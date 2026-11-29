@@ -132,4 +132,30 @@ public partial class UmpireCallBehaviour
         Assert.AreEqual(CallSafe, Dequeue());
         Assert.AreEqual(CallNone, Dequeue());
     }
+
+    // Calls never overlap: the next waits for the spacing and for the clip just played.
+    [TsukimiTest]
+    public void TheNextCallWaitsForTheClipToEnd()
+    {
+        callSpacingSeconds = 0.7f;
+        _lastCallLength = 0f;
+        Assert.AreEqual(0.7f, CallGap(), "no clip: the spacing");
+        _lastCallLength = ClipSeconds(1.41f, 1f);
+        Assert.AreEqual(1.41f, CallGap(), "a 1.41 s clip is heard to its end");
+        Assert.AreEqual(0.705f, ClipSeconds(1.41f, 2f), "a raised pitch plays shorter");
+        Assert.AreEqual(0f, ClipSeconds(0f, 1f));
+    }
+
+    // Practice: a strikeout is STRIKE THREE, then OUT (the official call folds the OUT into it).
+    [TsukimiTest]
+    public void APracticeStrikeoutCallsStrikeThreeThenOut()
+    {
+        while (Dequeue() != CallNone) { }
+        Enqueue(CallStrikeThree);
+        Enqueue(CallOut);
+        Assert.AreEqual(1, GetQueuedCount(), "official: one call says it");
+        EnqueueOutAfterStrikeThree();
+        Assert.AreEqual(CallStrikeThree, Dequeue());
+        Assert.AreEqual(CallOut, Dequeue(), "then OUT");
+    }
 }

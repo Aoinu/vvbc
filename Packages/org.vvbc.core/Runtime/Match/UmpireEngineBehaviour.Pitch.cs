@@ -145,6 +145,42 @@ public partial class UmpireEngineBehaviour
         return -1;
     }
 
+    // Official: the newest pitch of this play by the defense's P (manual) or by a batting
+    // pitcher (machine lineage, the main field's machine standing in for the pitcher).
+    private int LatestOfficialPitch(int pitcherP)
+    {
+        double earliest = _t[PlayRules.TimeStart];
+        for (int i = 0; i < _histCount; i++)
+        {
+            int kind = HistField(i, MatchBallQueryBehaviour.HistoryKind);
+            int pitcher = HistField(i, MatchBallQueryBehaviour.HistoryPitcher);
+            bool hand = kind == MatchBallQueryBehaviour.KindHandPitch && pitcherP > 0 && pitcher == pitcherP;
+            bool machine = kind == MatchBallQueryBehaviour.KindPitch && ContactRules.IsMachinePitcher(pitcher);
+            if (!hand && !machine) continue;
+            if (HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber) <= 0) continue;
+            return _histTimes[i] < earliest ? -1 : i;
+        }
+        return -1;
+    }
+
+    // Practice: the play's own pitch — the first pitch with a lineage (manual or batting pitcher)
+    // released at or after the play's start. A later pitch begins the next practice play and is
+    // never ruled in this one, whichever of the two notices this pass sees first.
+    private int LatestPracticePitch()
+    {
+        double earliest = _t[PlayRules.TimeStart];
+        int own = -1;
+        for (int i = 0; i < _histCount; i++)
+        {
+            int kind = HistField(i, MatchBallQueryBehaviour.HistoryKind);
+            if (kind != MatchBallQueryBehaviour.KindHandPitch && kind != MatchBallQueryBehaviour.KindPitch) continue;
+            if (HistField(i, MatchBallQueryBehaviour.HistoryPitcher) <= 0 || HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber) <= 0) continue;
+            if (_histTimes[i] < earliest) break;
+            own = i;
+        }
+        return own;
+    }
+
     // The accepted hit of the pitch (kind Hit with its lineage), -1 when none.
     private int FindHit(int pitcher, int number, double release)
     {
@@ -192,8 +228,11 @@ public partial class UmpireEngineBehaviour
 
     private void DecidePitch()
     {
-        int pitcher = DefenseRole(RosterRules.RoleP);
-        int at = LatestHandPitch(pitcher);
+        // Official: the defense's P's manual pitch. Practice: the play's own pitch, whoever or
+        // whatever (a batting pitcher's lineage) threw it.
+        bool practice = _p[PlayRules.Practice] == 1;
+        int at = practice ? LatestPracticePitch() : LatestOfficialPitch(DefenseRole(RosterRules.RoleP));
+        int pitcher = at >= 0 ? HistField(at, MatchBallQueryBehaviour.HistoryPitcher) : 0;
         if (at < 0) return;
         int number = HistField(at, MatchBallQueryBehaviour.HistoryPitchNumber);
         double release = _histTimes[at];

@@ -47,11 +47,18 @@ public static class RunnerRules
         return -1;
     }
 
+    // In a practice play a real runner and a virtual runner can stand on one base: the real
+    // runner is the one on it.
     public static int FindActiveOnBase(int[] p, int baseIndex)
     {
+        int found = -1;
         for (int s = 0; s < SlotCount; s++)
-            if (p[At(s, Status)] == StatusActive && p[At(s, Base)] == baseIndex) return s;
-        return -1;
+        {
+            if (p[At(s, Status)] != StatusActive || p[At(s, Base)] != baseIndex) continue;
+            if (p[At(s, Player)] >= 0 || p[PlayRules.Practice] == 0) return s;
+            if (found < 0) found = s;
+        }
+        return found;
     }
 
     public static int FindActiveByPlayer(int[] p, int playerId)
@@ -135,9 +142,12 @@ public static class RunnerRules
         if (!IsActive(p, slot) || target < 1 || target > Scored) return AdvanceInvalid;
         int current = p[At(slot, Base)];
         if (target <= current) return AdvanceInvalid;
+        bool practice = p[PlayRules.Practice] == 1;
         for (int s = 0; s < SlotCount; s++)
         {
             if (s == slot || p[At(s, Status)] != StatusActive) continue;
+            // Practice: virtual runners only make forces; a real runner passes or joins them.
+            if (practice && p[At(s, Player)] < 0) continue;
             int other = p[At(s, Base)];
             if (other <= current) continue;          // behind (or level with) this runner
             if (other < target) return AdvancePassing;

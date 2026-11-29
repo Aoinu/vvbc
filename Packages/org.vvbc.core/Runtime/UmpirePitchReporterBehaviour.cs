@@ -28,6 +28,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     public PitchCrossingBehaviour crossing;
     [Tooltip("The HomePlate's strike zone: its plate gives the direction toward the pitcher.")]
     public StrikeZoneBehaviour strikeZone;
+    [Tooltip("The main field's HomePlate: its pitches are adjudicated by the practice umpire while no official match is in progress. Off for bullpens, batting lanes and every other HomePlate.")]
+    public bool practiceField;
 
     [Header("Swing recognition")]
     [Tooltip("Seconds before the plate crossing the swing window starts. Default 0.25.")]
@@ -90,9 +92,11 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     // PitchCrossing: this pitch's outcome on this client is known.
     public void _OnPitchCrossingResult()
     {
-        if (match == null || ball == null || crossing == null || !match.IsLive()) return;
+        if (match == null || ball == null || crossing == null || !match.AdjLive()) return;
+        // The practice umpire is the main field's only: a reporter elsewhere reports official pitches only.
+        if (match.IsPracticeActive() && !practiceField) return;
         VRCPlayerApi local = Networking.LocalPlayer;
-        if (!Utilities.IsValid(local) || match.GetBatterId() != local.playerId) return;
+        if (!Utilities.IsValid(local) || match.AdjBatterId() != local.playerId) return;
         int pitcher = ball.CurrentLineagePitcher();
         int number = ball.CurrentLineageNumber();
         if (pitcher <= 0 || number <= 0) return;
@@ -104,6 +108,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         _waitPitcher = pitcher;
         _waitNumber = number;
         _waitFlags = OutcomeFlags(crossing.hasResult, crossing.isStrike, crossing.bounced, crossing.contactEnded);
+        _waitBatHeld = BatHeldNow();
         _waitServerTime = Networking.GetServerTimeInSeconds() - age;
         _waitLocalTime = Time.time - age;
         _waitPosition = crossing.hasResult ? crossing.resultCrossing : ball.transform.position;
@@ -140,6 +145,18 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         ReportWindow(_waitLocalTime - swingWindowBeforeSeconds, Time.time);
     }
 
+    private bool _waitBatHeld;
+
+    // Whether the local player holds their bat now (no Bat Motion found: no bat).
+    private bool BatHeldNow()
+    {
+        BatMotionBehaviour motion = Motion();
+        return motion != null && motion.IsLocallyHeld();
+    }
+
+    // No bat in the batter's hands around the pitch: no swing, whatever the (absent) measurement says.
+    public static int SwingWithBat(int swing, bool batHeld) { return batHeld ? swing : SwingRules.SwingNo; }
+
     // The swing's flag: a swing, or the swing could not be told (never a no swing by default).
     public static int SwingFlags(int flags, int swing)
     {
@@ -170,6 +187,9 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         _waiting = false;
         _lastMeasure = Measure(start, end);
         _lastSwing = SwingRules.Classify(_lastMeasure, swingMinSpeed, swingMinAngularSpeed, swingMinSweepDegrees, swingMinForward, swingRequireForward);
+        // A batter who held no bat at the crossing nor now cannot have swung: that is observed, not
+        // a missing measurement. A held bat that cannot be measured stays unknown (the umpire's).
+        _lastSwing = SwingWithBat(_lastSwing, _waitBatHeld || BatHeldNow());
         int flags = SwingFlags(_waitFlags, _lastSwing);
         if (_lastSwing == SwingRules.SwingYes)
         {

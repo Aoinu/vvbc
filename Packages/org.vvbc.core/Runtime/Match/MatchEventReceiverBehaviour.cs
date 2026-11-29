@@ -126,6 +126,9 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     private double _ctxPlayStart;
     private int _ctxDefense = -1;
     private int _ctxBatter;
+    // The context is a practice play (no roster: anyone takes part, anyone but the batter and the
+    // runners fields, the pitch result comes from the batter whoever pitched).
+    private bool _ctxPractice;
     private readonly int[] _ctxRoles = new int[RosterRules.RoleTableLength];
     private readonly int[] _ctxRunners = new int[RunnerRules.SlotCount];
     private bool _ctxHasBall;
@@ -361,12 +364,12 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     public void _OnMatchChanged()
     {
         if (!Networking.IsOwner(gameObject) || match == null) return;
-        if (!match.IsMatchReady() || !match.IsLive())
+        if (!match.IsMatchReady() || !match.AdjLive())
         {
             if (!match.IsMatchReady()) _scanPending = true;
             return;
         }
-        if (match.GetPlayId() != _ackPlayId || _scanPending) ScanAll();
+        if (match.AdjPlayId() != _ackPlayId || _scanPending) ScanAll();
     }
 
     public override void OnOwnershipTransferred(VRCPlayerApi player)
@@ -387,14 +390,15 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     // The controller's live play, roster snapshot, runners and the ball's confirmed hold.
     private bool PrepareContext()
     {
-        if (match == null || !match.IsMatchReady() || !match.IsLive()) return false;
-        _ctxPlayId = match.GetPlayId();
-        _ctxPlayStart = match.GetPlayStartServerTime();
-        _ctxDefense = match.GetDefenseTeam();
-        _ctxBatter = match.GetBatterId();
-        for (int i = 0; i < RosterRules.RoleTableLength; i++) _ctxRoles[i] = match.GetSnapshotRolePlayer(i);
+        if (match == null || !match.IsMatchReady() || !match.AdjLive()) return false;
+        _ctxPlayId = match.AdjPlayId();
+        _ctxPlayStart = match.AdjPlayStartServerTime();
+        _ctxDefense = match.AdjDefenseTeam();
+        _ctxBatter = match.AdjBatterId();
+        _ctxPractice = match.IsPracticeActive();
+        for (int i = 0; i < RosterRules.RoleTableLength; i++) _ctxRoles[i] = match.AdjSnapshotRolePlayer(i);
         for (int s = 0; s < RunnerRules.SlotCount; s++)
-            _ctxRunners[s] = match.GetRunnerStatus(s) == RunnerRules.StatusActive ? match.GetRunnerPlayer(s) : 0;
+            _ctxRunners[s] = match.AdjRunnerStatus(s) == RunnerRules.StatusActive ? match.AdjRunnerPlayer(s) : 0;
         LoadHoldHistory();
         BeginPlay(_ctxPlayId);
         return true;
@@ -487,6 +491,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         int type = r[at + ContactRules.RecType];
         if (!ContactRules.ValidType(type)) return RejectedInvalid;
         if (!PlayRules.ValidTime(time) || time < _ctxPlayStart - PlayRules.TimeSkew || time > serverNow + PlayRules.TimeSkew) return RejectedTime;
+        if (_ctxPractice) return ValidatePractice(source, r, at, time, serverNow, type);
         int roleSlot = RoleSlotOf(source);
         if (ContactRules.IsBaseType(type))
         {
@@ -499,7 +504,9 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
             int flags = r[at + ContactRules.RecParts];
             if (r[at + ContactRules.RecArg] <= 0 || flags < 0 || flags > ContactRules.PitchFlagAll) return RejectedInvalid;
             int pitcherSlot = RoleSlotOf(r[at + ContactRules.RecTarget]);
-            if (source != _ctxBatter || pitcherSlot != _ctxDefense * RosterRules.RoleCount + RosterRules.RoleP) return RejectedNotBatter;
+            bool pitcherOk = pitcherSlot == _ctxDefense * RosterRules.RoleCount + RosterRules.RoleP
+                || ContactRules.IsMachinePitcher(r[at + ContactRules.RecTarget]);   // a batting pitcher pitching for the defense
+            if (source != _ctxBatter || !pitcherOk) return RejectedNotBatter;
             return ResultAccepted;
         }
         // TagContactEnter
@@ -511,6 +518,30 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         int mode = r[at + ContactRules.RecHoldMode];
         int holdSeq = r[at + ContactRules.RecHoldSeq];
         int publisher = r[at + ContactRules.RecHoldPublisher];
+        return ValidateHold(source, mode, holdSeq, publisher, time, serverNow);
+    }
+
+    // Practice: any present player takes part; the pitch result only from the batter in the box;
+    // a tag from anyone who is neither the batter nor a runner, on a real runner, with its hold
+    // verified exactly as in a match.
+    private int ValidatePractice(int source, int[] r, int at, double time, double serverNow, int type)
+    {
+        if (source <= 0) return RejectedNotParticipant;
+        if (ContactRules.IsBaseType(type)) return ContactRules.ValidBase(r[at + ContactRules.RecBase]) ? ResultAccepted : RejectedInvalid;
+        if (type == ContactRules.TypePitchResult)
+        {
+            int flags = r[at + ContactRules.RecParts];
+            if (r[at + ContactRules.RecArg] <= 0 || flags < 0 || flags > ContactRules.PitchFlagAll) return RejectedInvalid;
+            return source == _ctxBatter && r[at + ContactRules.RecTarget] > 0 ? ResultAccepted : RejectedNotBatter;
+        }
+        if (source == _ctxBatter || IsActiveRunner(source)) return RejectedNotFielder;
+        int target = r[at + ContactRules.RecTarget];
+        if (target <= 0 || target == source || !IsActiveRunner(target)) return RejectedTarget;
+        return ValidateHold(source, r[at + ContactRules.RecHoldMode], r[at + ContactRules.RecHoldSeq], r[at + ContactRules.RecHoldPublisher], time, serverNow);
+    }
+
+    private int ValidateHold(int source, int mode, int holdSeq, int publisher, double time, double serverNow)
+    {
         if ((mode != ContactRules.HoldGlove && mode != ContactRules.HoldHand) || holdSeq <= 0 || publisher <= 0) return RejectedHold;
         if (!_ctxHasBall) return RejectedHoldUnverifiable;
         int verdict = ContactRules.VerifyHold(source, mode, holdSeq, publisher, time, _ctxHistory, _ctxHistoryTimes,

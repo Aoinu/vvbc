@@ -829,4 +829,65 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(0, CallCode(ContactRules.PitchFlagSwingUnknown | ContactRules.PitchFlagZoneStrike), "a swing not known is no call");
         Assert.AreEqual(0, CallCode(ContactRules.PitchFlagSwingUnknown | ContactRules.PitchFlagBounced));
     }
+
+    // A virtual runner (umpire console) has no body: nothing physical is read for them, so the
+    // engine neither rules nor reviews them; the batter-runner behind is ruled as usual.
+    [TsukimiTest]
+    public void AVirtualRunnerIsNeverRuledFromPhysicalEvents()
+    {
+        NewGameWithRunnersForTest(MatchRules.VirtualRunner, 0, 0);
+        int reviews = _reviewCount;
+        double hit = HitPitchForTest(1, 101.0);
+        GroundContact(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
+        CatchForTest(1, TSS, hit + 1.0, FieldPoint(14f, 14f));
+        EnterForTest(T2B, 2, hit + 1.2);
+        CatchForTest(1, T2B, hit + 1.6, FieldPoint(19.4f, 19.4f));
+        EnterForTest(T1B, 1, hit + 1.5);
+        CatchForTest(1, T1B, hit + 2.4, FieldPoint(27f, 0.5f));
+        EnterForTest(14, 1, hit + 2.7);
+        PassForTest(hit + 3.5);
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_p, 1), "left on 1B for the umpire");
+        Assert.AreEqual(reviews, _reviewCount, "and no review raised for them");
+        Assert.AreEqual(1, OutsForTest(), "only the batter-runner is ruled (force out at first)");
+    }
+
+    // ---- Practice (docs/development/practice-umpire.md) ----
+
+    // A batting pitcher's pitch (machine lineage, Pitch state) is the practice play's own pitch:
+    // it is called from the batter's result; a later pitch is never called inside this play.
+    [TsukimiTest]
+    public void APracticePlayCallsItsOwnMachinePitchOnly()
+    {
+        NewGameForTest();
+        _p[PlayRules.Practice] = 1;
+        int machine = 1000000000 + 5;   // PitchLineage.MachineBase (Ball/, not visible here) + a slot and owner
+        HistForTest(MatchBallQueryBehaviour.KindPitch, 7, 0, 0, 100.0, Vector3.zero);
+        _hist[MatchBallQueryBehaviour.HistoryPitcher] = machine;
+        ObserveStart(ObsPitch, machine, 7, 100.0);
+        EventForTest(BatterForTest(), ContactRules.TypePitchResult, machine, ContactRules.NoBase, ContactRules.PitchFlagZoneStrike, 7, 100.5);
+        // The next pitch is already in the history when this pass runs.
+        HistForTest(MatchBallQueryBehaviour.KindPitch, 8, 0, 0, 101.2, Vector3.zero);
+        _hist[MatchBallQueryBehaviour.HistoryPitcher] = machine;
+        EventForTest(BatterForTest(), ContactRules.TypePitchResult, machine, ContactRules.NoBase, 0, 8, 101.7);
+        PassForTest(102.5);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCalledStrike), "pitch 7: in the zone, no swing");
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeBall), "pitch 8 belongs to the next practice play");
+        Assert.AreEqual(1, StrikesForTest());
+    }
+
+    // Official: a batting pitcher's pitch (machine lineage) is called like the P's manual pitch.
+    [TsukimiTest]
+    public void AnOfficialPlayCallsABattingPitchersPitch()
+    {
+        NewGameForTest();
+        int machine = ContactRules.MachinePitcherBase + 5;
+        HistForTest(MatchBallQueryBehaviour.KindPitch, 3, 0, 0, 101.0, Vector3.zero);
+        _hist[MatchBallQueryBehaviour.HistoryPitcher] = machine;
+        ObserveStart(ObsPitch, machine, 3, 101.0);
+        EventForTest(BatterForTest(), ContactRules.TypePitchResult, machine, ContactRules.NoBase, 0, 3, 101.5);
+        PassForTest(102.5);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "outside, no swing: ball");
+        Assert.AreEqual(1, BallsForTest());
+        Assert.AreEqual(PlayRules.PhysStageCall, PlayRules.PhysicalStage(_p, machine, 3) & PlayRules.PhysStageCall, "never called twice");
+    }
 }

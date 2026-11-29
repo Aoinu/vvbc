@@ -446,7 +446,9 @@ public partial class UmpireEngineBehaviour
         int runnerId = _p[RunnerRules.At(slot, RunnerRules.Id)];
         int baseIndex = _p[RunnerRules.At(slot, RunnerRules.Base)];
         double since = _t[PlayRules.TimeRunner + slot];
-        if (HasPendingFor(runnerId) || IsDeferred(player)) return;
+        // A virtual runner (MatchRules.VirtualRunner) has no body, no contacts and no tags: nothing
+        // about them is observed, so they are ruled by hand only (no ruling, no review).
+        if (player < 0 || HasPendingFor(runnerId) || IsDeferred(player)) return;
 
         // The earliest undecided tag of this runner.
         int tag = -1;

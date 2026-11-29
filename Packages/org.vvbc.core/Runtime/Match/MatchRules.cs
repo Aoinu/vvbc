@@ -25,6 +25,11 @@ public static class MatchRules
     public const int ResultHomeWin = 2;
     public const int ResultTie = 3;
 
+    // A runner on a base who stands for no player (Runners and RunnerState Player): the rules
+    // treat them as any runner (forces, awards, runs, outs), nothing physical is read for them.
+    // Several may be on base at once; one player id is never on two bases.
+    public const int VirtualRunner = -1;
+
     // Known issues that need the umpire (bit flags). Any bit blocks a new live period until a
     // manual correction clears it; they describe what is known, they never repair anything.
     public const int AttentionUnresolvedRuling = 1;   // a ruling or runner was still open at commit
@@ -56,8 +61,12 @@ public static class MatchRules
     public const int CorrectionRevision = 19;   // manual corrections applied
     public const int Attention = 20;
     public const int Result = 21;
+    public const int Walks = 22;                // + team: bases on balls (BB) of the batting team
     public const int InningRuns = 24;           // + team * MaxInnings + (inning - 1)
-    public const int Length = InningRuns + 2 * MaxInnings;
+    // Increased by every match reset: what belongs to an earlier match (its event log, its
+    // pitch counts) is never shown in the new one. Kept by Reset.
+    public const int MatchSerial = InningRuns + 2 * MaxInnings;
+    public const int Length = MatchSerial + 1;
 
     public static int[] NewState()
     {
@@ -73,7 +82,9 @@ public static class MatchRules
         int revision = m[Revision];
         int lastPlay = m[LastCommittedPlayId];
         int corrections = m[CorrectionRevision];
+        int serial = m[MatchSerial];
         for (int i = 0; i < Length; i++) m[i] = 0;
+        m[MatchSerial] = serial;
         m[Revision] = revision;
         m[LastCommittedPlayId] = lastPlay;
         m[CorrectionRevision] = corrections;
@@ -118,7 +129,7 @@ public static class MatchRules
         return total;
     }
 
-    // 1..3 for a base, 0 when the player is on no base.
+    // 1..3 for a base, 0 when the player is on no base (a virtual runner is no player).
     public static int BaseOfRunner(int[] m, int playerId)
     {
         if (playerId <= 0) return 0;
@@ -129,11 +140,13 @@ public static class MatchRules
     // The first broken invariant, or 0:
     //  1 wrong length / revision, 2 phase or result, 3 inning or half, 4 outs, 5 count,
     //  6 runs (negative, or in an inning not reached), 7 hits or errors, 8 cursor,
-    //  9 plate appearance, 10 runners (invalid or one player on two bases),
-    // 11 the batter is also a runner, 12 attention bits out of range.
+    //  9 plate appearance, 10 runners (invalid or one player on two bases; virtual runners
+    //  may be on several), 11 the batter is also a runner, 12 attention bits out of range.
+    // Runs may stand in an inning the game has not reached (yet) only after the umpire moved the
+    // game back to an earlier half; they are kept, never negative.
     public static int FindViolation(int[] m)
     {
-        if (m == null || m.Length != Length || m[Revision] < 0 || m[LastCommittedPlayId] < 0 || m[CorrectionRevision] < 0) return 1;
+        if (m == null || m.Length != Length || m[Revision] < 0 || m[LastCommittedPlayId] < 0 || m[CorrectionRevision] < 0 || m[MatchSerial] < 0) return 1;
         int phase = m[Phase];
         if (phase < PhaseNotStarted || phase > PhaseEnded) return 2;
         if (m[Result] < ResultNone || m[Result] > ResultTie) return 2;
@@ -146,18 +159,16 @@ public static class MatchRules
         {
             for (int inning = 1; inning <= MaxInnings; inning++)
             {
-                int runs = m[InningRunsIndex(team, inning)];
-                if (runs < 0) return 6;
-                if (runs > 0 && !InningReached(m, team, inning)) return 6;
+                if (m[InningRunsIndex(team, inning)] < 0) return 6;
             }
-            if (m[Hits + team] < 0 || m[Errors + team] < 0) return 7;
+            if (m[Hits + team] < 0 || m[Errors + team] < 0 || m[Walks + team] < 0) return 7;
             if (!RosterRules.ValidRow(m[Cursor + team])) return 8;
         }
         if (m[PaId] < 0 || m[PaBatter] < 0 || (m[PaBatter] > 0 && m[PaId] == 0)) return 9;
         for (int b = 0; b < 3; b++)
         {
             int id = m[Runners + b];
-            if (id < 0) return 10;
+            if (id < VirtualRunner) return 10;
             if (id > 0 && BaseOfRunner(m, id) != b + 1) return 10;
         }
         if (m[PaBatter] > 0 && BaseOfRunner(m, m[PaBatter]) > 0) return 11;

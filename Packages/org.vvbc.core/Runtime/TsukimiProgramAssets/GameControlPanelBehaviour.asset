@@ -58300,7 +58300,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 16cfc5990420d7e48b552084aa27d792, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 25139e4ec50136fa628b0431af9abca486b9f4c331cbf70ea9f4eb6a418cbf8f
+  sourceFingerprint: 72e882404efd5dbb05a8c5bb98eaaf48fcb7d6b035beb8bf44d7895e43330737
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -175035,8 +175035,8 @@ MonoBehaviour:
     __X11zRosterRules__m__ValidTeam_retjump\n        JUMP_INDIRECT, __X11zRosterRules__m__ValidTeam_retjump\n.code_end\n"
   optBeforeInject:
   - "=editButtons\tArrayAlloc\t=UnityEngineUIButtonArray\t0\t\t\t\t\t"
-  - "=_view\tArrayAlloc\t=SystemInt32Array\t84\t\t\t\t\t"
-  - "=_edit\tArrayAlloc\t=SystemInt32Array\t84\t\t\t\t\t"
+  - "=_view\tArrayAlloc\t=SystemInt32Array\t85\t\t\t\t\t"
+  - "=_edit\tArrayAlloc\t=SystemInt32Array\t85\t\t\t\t\t"
   - "=_players\tArrayAlloc\t=VRCSDKBaseVRCPlayerApiArray\t128\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=8557467007164757918\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=8557467007164757918"
@@ -175053,8 +175053,8 @@ MonoBehaviour:
   - "=__X11zRosterRules__m__ShortName_intnl_7\tPrimConst\t=SystemChar\t0\tChar:="
   optAfterInject:
   - "=editButtons\tArrayAlloc\t=UnityEngineUIButtonArray\t0\t\t\t\t\t"
-  - "=_view\tArrayAlloc\t=SystemInt32Array\t84\t\t\t\t\t"
-  - "=_edit\tArrayAlloc\t=SystemInt32Array\t84\t\t\t\t\t"
+  - "=_view\tArrayAlloc\t=SystemInt32Array\t85\t\t\t\t\t"
+  - "=_edit\tArrayAlloc\t=SystemInt32Array\t85\t\t\t\t\t"
   - "=_players\tArrayAlloc\t=VRCSDKBaseVRCPlayerApiArray\t128\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=8557467007164757918\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=8557467007164757918"

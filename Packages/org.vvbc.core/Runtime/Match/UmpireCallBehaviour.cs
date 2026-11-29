@@ -34,9 +34,11 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     [Header("References")]
     [Tooltip("The MatchController (calls follow its applied rulings).")]
     public MatchControllerBehaviour match;
-    [Tooltip("3D AudioSource the calls play from. Unset = text only.")]
+    [Tooltip("AudioSource the calls play from. Unset = text only.")]
     public AudioSource audioSource;
-    [Tooltip("Where the calls are heard from (the AudioSource moves there). Unset = where it is.")]
+    [Tooltip("Calls are heard the same everywhere (2D: no distance fall-off, no direction). Off = a 3D source at callPosition.")]
+    public bool twoDimensional = true;
+    [Tooltip("Where the calls are heard from in 3D (the AudioSource moves there). Unset = where it is.")]
     public Transform callPosition;
     [Tooltip("Text showing the last call (optional).")]
     public TextMeshProUGUI callText;
@@ -70,7 +72,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     [Header("Timing")]
     [Tooltip("A ruling older than this (server time) when it arrives is not called. Default 3.")]
     public float maxCallAgeSeconds = 3f;
-    [Tooltip("Shortest time between two calls; later calls wait their turn. Default 0.7.")]
+    [Tooltip("Shortest time between two calls; later calls wait their turn, and never start before the previous clip has ended. Default 0.7.")]
     public float callSpacingSeconds = 0.7f;
     [Tooltip("How long the call text stays. Default 2.")]
     public float textSeconds = 2f;
@@ -90,6 +92,8 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     private int _queueCount;
     private bool _playing;
     private float _lastCallTime = -100f;
+    // The time the last call needs before the next may start: its clip's length, at least the spacing.
+    private float _lastCallLength;
     private int _textSerial;
     private bool _listening;
 
@@ -109,6 +113,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
 
     void Start()
     {
+        if (audioSource != null && twoDimensional) audioSource.spatialBlend = 0f;
         if (match != null && !_listening)
         {
             _listening = true;
@@ -188,9 +193,9 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     // commit of the play (Time). The first look only remembers what is there (a late joiner).
     public void Follow(double serverNow)
     {
-        bool live = match.IsLive();
-        int livePlay = live ? match.GetPlayId() : 0;
-        int committed = match.GetLastCommittedPlayId();
+        bool live = match.AdjLive();
+        int livePlay = live ? match.AdjPlayId() : 0;
+        int committed = match.AdjLastCommittedPlayId();
         if (!_primed)
         {
             _primed = true;
@@ -199,21 +204,24 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             RememberAll();
             return;
         }
+        bool practice = match.IsPracticeActive();
         if (live && livePlay != _lastLivePlayId)
         {
             _lastLivePlayId = livePlay;
-            if (serverNow - match.GetPlayStartServerTime() <= maxCallAgeSeconds) Enqueue(CallPlay);
+            // Practice plays begin by themselves at every pitch: no PLAY call for them.
+            if (!practice && serverNow - match.AdjPlayStartServerTime() <= maxCallAgeSeconds) Enqueue(CallPlay);
         }
-        int plays = match.GetHistoryPlayCount();
+        _practice = practice;
+        int plays = match.AdjHistoryPlayCount();
         // The newest plays only: the live one, and the one just committed.
         for (int index = Mathf.Min(plays, 2) - 1; index >= 0; index--) FollowPlay(index, serverNow);
         if (committed != _lastCommittedSeen)
         {
             _lastCommittedSeen = committed;
             int index = live ? 1 : 0;
-            if (index < plays && match.GetHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId) == committed)
+            if (index < plays && match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId) == committed)
             {
-                int reason = match.GetHistoryPlayField(index, MatchControllerBehaviour.HistoryEndReason);
+                int reason = match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryEndReason);
                 if (reason == PlayRules.DeadTime || reason == PlayRules.DeadForcedTime) Enqueue(CallTime);
             }
         }
@@ -222,32 +230,36 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
 
     private void FollowPlay(int index, double serverNow)
     {
-        int playId = match.GetHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId);
-        int entries = match.GetHistoryEntryCount(index);
+        int playId = match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId);
+        int entries = match.AdjHistoryEntryCount(index);
         // Oldest first, so rulings received together are called in the order they happened.
         for (int e = entries - 1; e >= 0; e--)
         {
-            int source = match.GetHistoryEntry(index, e, PlayEvents.LogSource);
-            int seq = match.GetHistoryEntry(index, e, PlayEvents.LogSeq);
+            int source = match.AdjHistoryEntry(index, e, PlayEvents.LogSource);
+            int seq = match.AdjHistoryEntry(index, e, PlayEvents.LogSeq);
             if (Seen(playId, source, seq)) { continue; }
             Remember(playId, source, seq);
-            if (serverNow - match.GetHistoryEntryTime(index, e) > maxCallAgeSeconds) { _skippedOld++; continue; }
-            int code = match.GetHistoryEntry(index, e, PlayEvents.LogCode);
-            int result = match.GetHistoryEntry(index, e, PlayEvents.LogResult);
-            int call = CallFor(code, result, match.GetHistoryEntry(index, e, PlayEvents.LogOutcome));
-            if (call != CallNone) Enqueue(call);
+            if (serverNow - match.AdjHistoryEntryTime(index, e) > maxCallAgeSeconds) { _skippedOld++; continue; }
+            int code = match.AdjHistoryEntry(index, e, PlayEvents.LogCode);
+            int result = match.AdjHistoryEntry(index, e, PlayEvents.LogResult);
+            int outcome = match.AdjHistoryEntry(index, e, PlayEvents.LogOutcome);
+            int call = CallFor(code, result, outcome);
+            if (call == CallNone) continue;
+            Enqueue(call);
+            // Practice: a third strike is the out itself: STRIKE THREE, then OUT.
+            if (_practice && call == CallStrikeThree && PlayEvents.OutcomePaResult(outcome) == PlayRules.PaStrikeout) EnqueueOutAfterStrikeThree();
         }
     }
 
     private void RememberAll()
     {
-        int plays = match.GetHistoryPlayCount();
+        int plays = match.AdjHistoryPlayCount();
         for (int index = 0; index < plays && index < 2; index++)
         {
-            int playId = match.GetHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId);
-            int entries = match.GetHistoryEntryCount(index);
+            int playId = match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId);
+            int entries = match.AdjHistoryEntryCount(index);
             for (int e = 0; e < entries; e++)
-                Remember(playId, match.GetHistoryEntry(index, e, PlayEvents.LogSource), match.GetHistoryEntry(index, e, PlayEvents.LogSeq));
+                Remember(playId, match.AdjHistoryEntry(index, e, PlayEvents.LogSource), match.AdjHistoryEntry(index, e, PlayEvents.LogSeq));
         }
     }
 
@@ -267,6 +279,15 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     }
 
     // ---- Queue and playback ----
+
+    private bool _practice;
+
+    // The OUT that follows a practice strikeout's STRIKE THREE (Enqueue folds it into the strike).
+    public void EnqueueOutAfterStrikeThree()
+    {
+        if (_queueCount >= MaxQueue) { _dropped++; return; }
+        _queue[_queueCount++] = CallOut;
+    }
 
     public void Enqueue(int call)
     {
@@ -288,7 +309,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     private void PlayNext()
     {
         if (_playing || _queueCount == 0) return;
-        float wait = callSpacingSeconds - (Time.time - _lastCallTime);
+        float wait = CallGap() - (Time.time - _lastCallTime);
         if (wait > 0f)
         {
             _playing = true;
@@ -299,8 +320,17 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         if (_queueCount > 0)
         {
             _playing = true;
-            SendCustomEventDelayedSeconds(nameof(_PlayQueued), Mathf.Max(0.05f, callSpacingSeconds));
+            SendCustomEventDelayedSeconds(nameof(_PlayQueued), Mathf.Max(0.05f, CallGap()));
         }
+    }
+
+    // Calls never overlap: the next one waits for the spacing and for the clip just played.
+    public float CallGap() { return Mathf.Max(callSpacingSeconds, _lastCallLength); }
+
+    public static float ClipSeconds(float length, float pitch)
+    {
+        if (!(length > 0f)) return 0f;
+        return pitch > 0.01f ? length / pitch : length;
     }
 
     public void _PlayQueued()
@@ -325,10 +355,12 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         _lastCallTime = Time.time;
         _played++;
         AudioClip clip = ClipFor(call);
+        _lastCallLength = 0f;
         if (audioSource != null && clip != null)
         {
-            if (callPosition != null) audioSource.transform.position = callPosition.position;
+            if (!twoDimensional && callPosition != null) audioSource.transform.position = callPosition.position;
             audioSource.PlayOneShot(clip, VolumeFor(call));
+            _lastCallLength = ClipSeconds(clip.length, audioSource.pitch);
         }
         if (callText != null)
         {

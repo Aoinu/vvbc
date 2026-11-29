@@ -109,12 +109,23 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(0, MatchRules.FindViolation(m));
         m[MatchRules.Strikes] = 0;
         m[MatchRules.Attention] = 0;
-        m[MatchRules.InningRunsIndex(1, 1)] = 1;
-        Assert.AreEqual(6, MatchRules.FindViolation(m), "Home has not batted in the top of the 1st");
+        m[MatchRules.InningRunsIndex(1, 1)] = -1;
+        Assert.AreEqual(6, MatchRules.FindViolation(m), "runs are never negative");
         m[MatchRules.InningRunsIndex(1, 1)] = 0;
+        // Runs kept in a later half after the umpire moved the game back are valid.
         m[MatchRules.InningRunsIndex(0, 2)] = 1;
-        Assert.AreEqual(6, MatchRules.FindViolation(m), "an inning not reached");
+        Assert.AreEqual(0, MatchRules.FindViolation(m), "runs kept in an inning not reached (moved back)");
         m[MatchRules.InningRunsIndex(0, 2)] = 0;
+        m[MatchRules.Walks + 1] = -1;
+        Assert.AreEqual(7, MatchRules.FindViolation(m), "walks are never negative");
+        m[MatchRules.Walks + 1] = 0;
+        m[MatchRules.Runners] = MatchRules.VirtualRunner;
+        m[MatchRules.Runners + 1] = MatchRules.VirtualRunner;
+        Assert.AreEqual(0, MatchRules.FindViolation(m), "several virtual runners");
+        m[MatchRules.Runners] = -2;
+        Assert.AreEqual(10, MatchRules.FindViolation(m), "no other negative runner");
+        m[MatchRules.Runners] = 0;
+        m[MatchRules.Runners + 1] = 0;
         m[MatchRules.Runners] = 5;
         m[MatchRules.Runners + 2] = 5;
         Assert.AreEqual(10, MatchRules.FindViolation(m), "one player on two bases");
@@ -305,23 +316,36 @@ public partial class MatchControllerBehaviour
     }
 
     [TsukimiTest]
-    public void NextBatterWhoIsARunnerStopsTheNextPlateAppearance()
+    public void NextBatterWhoIsARunnerLeavesAVirtualRunner()
     {
         NewGameForTest(1, 9);
         BeginForTest(1);
         Rule(PlayRules.JudgeFairBall);
-        Assert.AreEqual(0, PlayRules.PaBatter(_tp, _tm), "11 is running: no plate appearance starts");
-        Assert.IsTrue((_tp[PlayRules.DAttention] & MatchRules.AttentionRunnerConflict) != 0, "the umpire is asked");
-        Assert.AreEqual(1, RunnerRules.ActiveCount(_tp), "the runner is not removed");
-        Rule(PlayRules.JudgeRunnerAdvance, RunnerOn(0), 1);
-        Assert.AreEqual(PlayRules.RejectedNotAccepting, Rule(PlayRules.JudgeBall), "no pitch without a batter");
-        // The committed state never names the runner as the batter; the next start is refused.
+        int runnerId = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
+        Assert.AreEqual(11, PlayRules.PaBatter(_tp, _tm), "one batter: 11 bats again at once");
+        Assert.IsTrue((_tp[PlayRules.DAttention] & MatchRules.AttentionRunnerConflict) == 0, "no conflict");
+        Assert.AreEqual(1, RunnerRules.ActiveCount(_tp), "the runner is kept");
+        int slot = RunnerRules.FindById(_tp, runnerId);
+        Assert.AreEqual(MatchRules.VirtualRunner, _tp[RunnerRules.At(slot, RunnerRules.Player)], "only the player is no longer tied to the runner");
+        Assert.AreEqual(RunnerRules.HomePlate, _tp[RunnerRules.At(slot, RunnerRules.Base)], "same base, same runner id");
+        Assert.IsTrue(RunnerRules.IsForced(_tp, slot), "the force is kept");
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeRunnerAdvance, runnerId, 1));
+        // A walk forces the virtual runner on 1B; 11 becomes a runner and, batting again, a second virtual runner.
+        Walk();
+        Assert.AreEqual(2, RunnerRules.ActiveCount(_tp));
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 1));
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 2), "forced to 2B");
+        Assert.AreEqual(11, PlayRules.PaBatter(_tp, _tm));
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm), "a valid PlayState with two virtual runners");
         int[] next = CommitForTest();
-        Assert.AreEqual(0, next[MatchRules.PaBatter]);
-        Assert.AreEqual(11, next[MatchRules.Runners]);
+        Assert.AreEqual(0, MatchRules.FindViolation(next));
+        Assert.AreEqual(MatchRules.VirtualRunner, next[MatchRules.Runners]);
+        Assert.AreEqual(MatchRules.VirtualRunner, next[MatchRules.Runners + 1]);
+        Assert.AreEqual(1, next[MatchRules.Walks + MatchRules.OffenseTeam(next)], "the walk counted as a BB");
         _tm = next;
         _tp = PlayRules.NewPlay();
-        Assert.AreEqual(MatchRules.AttentionRunnerConflict, BeginForTest(2));
+        Assert.AreEqual(0, BeginForTest(2), "the next start is not refused");
+        Assert.AreEqual(2, RunnerRules.ActiveCount(_tp), "both virtual runners carried over");
     }
 
     // ---- Runners ----
@@ -755,5 +779,71 @@ public partial class MatchControllerBehaviour
         Assert.IsFalse(PlayRules.MarkPhysical(_tp, 0, 3, 1), "no pitcher");
         Assert.AreEqual(PlayRules.ResultEndsLive, Rule(PlayRules.JudgeDeadBall, 0, PlayRules.DeadThreeOuts), "the three-out dead ball is a cause");
         Assert.AreEqual(PlayRules.RejectedInvalid, Rule(PlayRules.JudgeDeadBall, 0, PlayRules.DeadMax + 1));
+    }
+
+    // ---- Virtual runners (umpire console) ----
+
+    [TsukimiTest]
+    public void VirtualRunnersTakePartInForcesRunsAndOuts()
+    {
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners] = MatchRules.VirtualRunner;
+        _tm[MatchRules.Runners + 1] = MatchRules.VirtualRunner;
+        _tm[MatchRules.Runners + 2] = 15;
+        Assert.AreEqual(0, BeginForTest(1));
+        Assert.AreEqual(3, RunnerRules.ActiveCount(_tp));
+        int first = RunnerOn(1);
+        int second = RunnerOn(2);
+        Assert.AreNotEqual(first, second, "two virtual runners, two runner ids");
+        // Bases loaded with two virtual runners: a walk forces a run in.
+        Walk();
+        Assert.AreEqual(1, _tp[PlayRules.DRuns], "the run forced in");
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 3), "the virtual runner from 2B is on 3B");
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 2));
+        Assert.AreEqual(11, RunnerRules.PlayerOnBase(_tp, 1));
+        // A batted ball: the virtual runners are forced; a force out and a run work as for anyone.
+        Rule(PlayRules.JudgeFairBall);
+        int onThird = RunnerOn(3);
+        Assert.IsTrue(RunnerRules.IsForced(_tp, RunnerRules.FindById(_tp, onThird)), "forced home");
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceOut, onThird, 4), "force out at home");
+        Assert.AreEqual(1, PlayRules.Outs(_tp, _tm));
+        int fromSecond = RunnerOn(2);
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeRunnerAdvance, fromSecond, 3));
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeRunScored, fromSecond, 0), "a virtual runner scores");
+        Assert.AreEqual(2, _tp[PlayRules.DRuns]);
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+    }
+
+    [TsukimiTest]
+    public void TimeSkipsVirtualRunnersButNotRealOnes()
+    {
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners + 1] = MatchRules.VirtualRunner;
+        BeginForTest(1);
+        Vector3[] positions = new Vector3[RunnerRules.SlotCount];
+        bool[] known = new bool[RunnerRules.SlotCount];
+        Vector3[] bases = new Vector3[] { new Vector3(20f, 0f, 20f), new Vector3(0f, 0f, 40f), new Vector3(-20f, 0f, 20f) };
+        bool[] set = new bool[] { true, true, true };
+        Assert.AreEqual(TimeRules.Accepted, TimeRules.Check(_tp, _tm, true, 21, positions, known, bases, set, 3f),
+            "a virtual runner has no position to check");
+        Walk();
+        Assert.AreEqual(TimeRules.RejectedRunnerUnknown, TimeRules.Check(_tp, _tm, true, 21, positions, known, bases, set, 3f),
+            "a real runner still needs a known position");
+        int slot = RunnerRules.FindActiveByPlayer(_tp, 11);
+        known[slot] = true;
+        positions[slot] = new Vector3(20f, 0f, 19f);
+        Assert.AreEqual(TimeRules.Accepted, TimeRules.Check(_tp, _tm, true, 21, positions, known, bases, set, 3f));
+    }
+
+    [TsukimiTest]
+    public void AHitByPitchIsNoBaseOnBalls()
+    {
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        PlayRules.ApplyDeadBallCause(_tp, _tt, _tm, PlayRules.DeadHitByPitch, 150.0);
+        Assert.AreEqual(0, _tp[PlayRules.DWalks], "HBP is not a walk");
+        Assert.AreEqual(11, RunnerRules.PlayerOnBase(_tp, 1));
+        Rule(PlayRules.JudgeWalk);
+        Assert.AreEqual(1, _tp[PlayRules.DWalks], "an intentional walk is one");
     }
 }

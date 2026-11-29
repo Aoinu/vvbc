@@ -136,15 +136,16 @@ public partial class MatchControllerBehaviour
     }
 
     [TsukimiTest]
-    public void BatterOnBaseRefusesTheStart()
+    public void BatterOnBaseStartsWithAVirtualRunner()
     {
         VRCPlayerApi owner = Mimic.Join();
         ResetControllerForTest();
         _match[MatchRules.Runners] = 11;
-        Assert.AreEqual(RejectedRunnerConflict, StartLiveForTest());
-        Assert.IsFalse(IsLive(), "nothing is removed or replaced by itself");
-        Assert.AreEqual(RejectedRunnerConflict, GetLastStartRejection());
-        Assert.IsFalse(IsPreparingLive());
+        Assert.AreEqual(Applied, StartLiveForTest());
+        Assert.IsTrue(IsLive());
+        Assert.AreEqual(11, GetBatterId(), "the next batter bats");
+        Assert.AreEqual(MatchRules.VirtualRunner, GetRunnerOnBase(1), "the runner stays on 1B as a virtual runner");
+        EndLive(PlayRules.DeadForcedTime, 1000.5);
         for (int r = 0; r < 9; r++) _snapBatters[RosterRules.OrderSlot(0, r)] = 0;
         _match[MatchRules.Runners] = 0;
         Assert.AreEqual(RejectedNoBatter, StartLiveForTest());

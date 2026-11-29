@@ -292,7 +292,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public bool HasOpenAdjudication()
     {
         if (!engineEnabled) return false;
-        bool reviews = _reviewCount > 0 && _reviewPlayId == (match != null ? match.GetPlayId() : _playId);
+        bool reviews = _reviewCount > 0 && _reviewPlayId == (match != null ? match.AdjPlayId() : _playId);
         return _open || reviews;
     }
 
@@ -398,7 +398,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         // incomplete from here (contact timelines are then only known where the inbox shows
         // every event of the player, ContactTimelineComplete).
         ResetLocal();
-        _logResetPlayId = match != null && match.IsLive() ? match.GetPlayId() : 0;
+        _logResetPlayId = match != null && match.AdjLive() ? match.AdjPlayId() : 0;
         Run();
     }
 
@@ -460,9 +460,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             _testSink.SendCustomEvent("_LoadForTest");
             return _testResult == 1;
         }
-        if (match == null || !match.IsMatchReady() || !match.IsLive()) return false;
-        _playId = match.GetPlayId();
-        if (!match.CopyPlayState(_p, _t) || !match.CopyBaseMatchState(_m)) return false;
+        if (match == null || !match.IsMatchReady() || !match.AdjLive()) return false;
+        _playId = match.AdjPlayId();
+        if (!match.AdjCopyPlayState(_p, _t) || !match.AdjCopyBaseMatchState(_m)) return false;
         _source = match.EngineSourceId();
         _now = Networking.GetServerTimeInSeconds();
         BeginPlay(_playId);
@@ -592,19 +592,19 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private int SendRuling(int i)
     {
         if (_testSink != null) return SendToTest(i);
-        return match.ApplyRuling(_playId, _source, _outSeq[i], _outTime[i], _outCode[i], _outRunner[i], _outArg[i], false);
+        return match.AdjApplyRuling(_playId, _source, _outSeq[i], _outTime[i], _outCode[i], _outRunner[i], _outArg[i], false);
     }
 
     private void SendMark(int i)
     {
         if (_testSink != null) { SendToTest(i); return; }
-        match.MarkPhysicalPitch(_playId, _outRunner[i], _outArg[i], _outCode[i]);
+        match.AdjMarkPhysicalPitch(_playId, _outRunner[i], _outArg[i], _outCode[i]);
     }
 
     private bool SendDeadBall(int i)
     {
         if (_testSink != null) return SendToTest(i) == 1;
-        return match.ReportDeadBall(_playId, _outCode[i], _outTime[i]);
+        return match.AdjReportDeadBall(_playId, _outCode[i], _outTime[i]);
     }
 
     private int SendToTest(int i)

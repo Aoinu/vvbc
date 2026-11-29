@@ -15,7 +15,8 @@ public partial class MatchControllerBehaviour
     private const int SnapshotHistoryNext = SnapshotIssued + 1;
     private const int SnapshotHistoryCount = SnapshotIssued + 2;
     private const int SnapshotHistory = SnapshotIssued + 3;
-    private const int SnapshotLength = SnapshotHistory + MaxHistoryPlays * HistoryStride;
+    private const int SnapshotPitches = SnapshotHistory + MaxHistoryPlays * HistoryStride;
+    private const int SnapshotLength = SnapshotPitches + PitchCountRules.Length;
     private const int SnapshotTimesLength = PlayRules.TimesLength + MaxHistoryPlays * PlayEvents.MaxLog;
     private const int MaxReporters = 128;
 
@@ -130,7 +131,8 @@ public partial class MatchControllerBehaviour
             && _corrections != null && _corrections.Length == MaxCorrections * CorrectionStride
             && _correctionTimes != null && _correctionTimes.Length == MaxCorrections
             && _history != null && _history.Length == MaxHistoryPlays * HistoryStride
-            && _historyTimes != null && _historyTimes.Length == MaxHistoryPlays * PlayEvents.MaxLog;
+            && _historyTimes != null && _historyTimes.Length == MaxHistoryPlays * PlayEvents.MaxLog
+            && _pitchCounts != null && _pitchCounts.Length == PitchCountRules.Length;
     }
 
     // ---- Owner recovery (instance start and every Ownership change) ----
@@ -249,6 +251,7 @@ public partial class MatchControllerBehaviour
         _historyTimes = new double[MaxHistoryPlays * PlayEvents.MaxLog];
         _historyNext = 0;
         _historyCount = 0;
+        _pitchCounts = new int[PitchCountRules.Length];
         _playConsistent = false;
     }
 
@@ -310,7 +313,7 @@ public partial class MatchControllerBehaviour
     }
 
     // 0 when the whole candidate is valid, else 100 * part + that part's violation:
-    // 1 shape, 2 MatchState, 3 PlayState (pairing included), 4 history.
+    // 1 shape, 2 MatchState, 3 PlayState (pairing included), 4 history, 5 pitch counts.
     private static int FindSnapshotViolation(int[] snapshot, double[] times, int[] m, int[] p, double[] t)
     {
         if (snapshot == null || snapshot.Length != SnapshotLength || times == null || times.Length != SnapshotTimesLength) return 100;
@@ -327,7 +330,11 @@ public partial class MatchControllerBehaviour
         for (int i = 0; i < history.Length; i++) history[i] = snapshot[SnapshotHistory + i];
         for (int i = 0; i < historyTimes.Length; i++) historyTimes[i] = times[PlayRules.TimesLength + i];
         int archive = FindHistoryViolation(history, historyTimes, snapshot[SnapshotHistoryNext], snapshot[SnapshotHistoryCount]);
-        return archive == 0 ? 0 : 400 + archive;
+        if (archive != 0) return 400 + archive;
+        int[] pitches = new int[PitchCountRules.Length];
+        for (int i = 0; i < PitchCountRules.Length; i++) pitches[i] = snapshot[SnapshotPitches + i];
+        int pitchViolation = PitchCountRules.FindViolation(pitches);
+        return pitchViolation == 0 ? 0 : 500 + pitchViolation;
     }
 
     // Keeps the newest valid set. Returns true when it became the best.
@@ -369,6 +376,7 @@ public partial class MatchControllerBehaviour
         snapshot[SnapshotHistoryNext] = _historyNext;
         snapshot[SnapshotHistoryCount] = _historyCount;
         for (int i = 0; i < MaxHistoryPlays * HistoryStride; i++) snapshot[SnapshotHistory + i] = _history[i];
+        for (int i = 0; i < PitchCountRules.Length; i++) snapshot[SnapshotPitches + i] = _pitchCounts[i];
         return snapshot;
     }
 
@@ -392,6 +400,9 @@ public partial class MatchControllerBehaviour
         for (int i = 0; i < PlayRules.TimesLength; i++) t[i] = times[i];
         for (int i = 0; i < history.Length; i++) history[i] = snapshot[SnapshotHistory + i];
         for (int i = 0; i < historyTimes.Length; i++) historyTimes[i] = times[PlayRules.TimesLength + i];
+        int[] pitches = new int[PitchCountRules.Length];
+        for (int i = 0; i < PitchCountRules.Length; i++) pitches[i] = snapshot[SnapshotPitches + i];
+        _pitchCounts = pitches;
         _match = m;
         _play = p;
         _playTimes = t;

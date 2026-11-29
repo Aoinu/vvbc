@@ -42,8 +42,9 @@ public partial class CountDisplayBehaviour : TsukimiBehaviour
 
     public void _OnMatchChanged()
     {
-        bool active = match != null && match.IsMatchReady() && match.GetPhase() == MatchRules.PhaseInProgress;
-        Show(active ? match.GetBalls() : 0, active ? match.GetStrikes() : 0, active ? match.GetOuts() : 0);
+        // The official count during a match, the practice count otherwise (main field practice umpire).
+        bool active = match != null && match.IsMatchReady() && (match.GetPhase() == MatchRules.PhaseInProgress || match.IsPracticeActive());
+        Show(active ? match.GetShownBalls() : 0, active ? match.GetShownStrikes() : 0, active ? match.GetShownOuts() : 0);
     }
 
     public void ApplyStyle()

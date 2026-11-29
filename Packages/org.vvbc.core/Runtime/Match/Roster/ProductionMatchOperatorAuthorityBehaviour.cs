@@ -12,9 +12,12 @@ using VRC.Udon.Common.Interfaces;
 // same question; it lives in Roster/ because the roster must see its base type.
 //
 // The umpire starts as the Instance Master. The umpire hands it to someone else, and any present
-// player can claim it for themselves at any time (the game panel's Claim umpire); it does not
-// follow later Master changes while the umpire is present. When the umpire leaves it goes to
-// the current Instance Master. Ownership of this object never grants it: the Owner only
+// player can claim it for themselves at any time (the game panel's Claim umpire, the umpire
+// console); it does not follow later Master changes while the umpire is present. The umpire can
+// release it (the umpire console): then nobody is the umpire until someone claims it, and that
+// unassigned state is kept (also by a recovery and when players leave). When the umpire leaves it
+// goes to the current Instance Master. The revision is the authority's generation: commands of
+// the match carry the one their sender saw (GetAuthorityGeneration). Ownership of this object never grants it: the Owner only
 // decides the requests (requester from NetworkCalling.CallingPlayer, the revision it saw)
 // and keeps the state. A new Owner recovers the state from the other players before deciding,
 // like the roster. The answer is the synced umpire id, the same on every client.
@@ -80,6 +83,8 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     public int GetUmpireId() { return _stateKnown ? _umpireId : 0; }
     public int GetRevision() { return _revision; }
     public bool IsLocalUmpire() { return IsMatchOperator(LocalId()); }
+    public override int GetAuthorityGeneration() { return _stateKnown ? _revision : 0; }
+    public int GetLastResult() { return _lastResult; }
 
     public void AddChangeListener(UdonBehaviour listener)
     {
@@ -156,6 +161,34 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
         return Result(Applied);
     }
 
+    // ---- Release (the umpire gives the authority up; nobody holds it then) ----
+
+    // Returns false when nothing was sent (not ready, or not the umpire).
+    public bool SubmitRelease()
+    {
+        if (!IsReady() || !IsLocalUmpire()) return false;
+        SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRelease), _revision);
+        return true;
+    }
+
+    [NetworkCallable(maxEventsPerSecond: 5)]
+    public void RequestRelease(int expectedRevision)
+    {
+        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
+        if (!Utilities.IsValid(caller)) return;
+        ApplyRelease(caller.playerId, expectedRevision);
+    }
+
+    private int ApplyRelease(int requester, int expectedRevision)
+    {
+        if (!CanCommit()) return Result(RejectedNotReady);
+        if (requester <= 0 || requester != _umpireId) return Result(RejectedDenied);
+        if (expectedRevision != _revision) return Result(RejectedStale);
+        _umpireId = 0;
+        Commit();
+        return Result(Applied);
+    }
+
     private int Result(int result)
     {
         _lastResult = result;
@@ -190,10 +223,10 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     }
 
     // The umpire is gone: the current Instance Master takes over. A present umpire keeps it,
-    // whoever the Master is now.
+    // whoever the Master is now; a released authority stays unassigned.
     private bool ReassignIfAbsent(bool umpirePresent, int masterId)
     {
-        if (!CanCommit() || (umpirePresent && _umpireId > 0) || masterId <= 0 || masterId == _umpireId) return false;
+        if (!CanCommit() || _umpireId <= 0 || umpirePresent || masterId <= 0 || masterId == _umpireId) return false;
         _umpireId = masterId;
         Commit();
         return true;
@@ -289,10 +322,11 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
         FinishRecovery(IsPresent(_bestRevision > 0 ? _bestUmpire : 0), MasterId());
     }
 
-    // The newest known umpire, kept while present; otherwise (and in a new instance) the
-    // current Instance Master.
+    // The newest known umpire, kept while present; a released (unassigned) authority stays so;
+    // otherwise (and in a new instance) the current Instance Master.
     private void FinishRecovery(bool bestUmpirePresent, int masterId)
     {
+        bool released = _bestRevision > 0 && _bestUmpire == 0;
         _recovering = false;
         if (_bestRevision > 0)
         {
@@ -304,7 +338,7 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
             _revision = 0;
             _umpireId = 0;
         }
-        if (!bestUmpirePresent || _umpireId <= 0) _umpireId = masterId;
+        if (!released && (!bestUmpirePresent || _umpireId <= 0)) _umpireId = masterId;
         _stateKnown = true;
         _confirmedRevision = 0;
         Commit();

@@ -35,6 +35,11 @@ public static class ContactRules
     public const int PartAll = 31;
     public const int SphereCount = 4;
 
+    // A batting pitcher's lineage pitcher id is at or above this (PitchLineage.MachineBase in
+    // Ball/, which this folder cannot see): never a player id.
+    public const int MachinePitcherBase = 1000000000;
+    public static bool IsMachinePitcher(int pitcher) { return pitcher >= MachinePitcherBase; }
+
     // ---- Bases: 0 home, 1 first, 2 second, 3 third (RunnerRules numbering) ----
     public const int BaseCount = 4;
     public const int NoBase = -1;

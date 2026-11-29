@@ -140,6 +140,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     void Start()
     {
         ListenToRoster();
+        ListenToBall();
         if (Networking.IsOwner(gameObject)) BeginRecovery();
     }
 
@@ -499,12 +500,14 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         return Applied;
     }
 
-    // A fresh match before the first pitch (1st inning, top, Away batting, nothing scored).
+    // A fresh match before the first pitch (1st inning, top, Away batting, nothing scored, no
+    // pitches counted, a new match serial).
     private int DecideInitialize(bool umpire, int expectedRevision)
     {
         int check = CheckDeadCommand(umpire, expectedRevision);
         if (check != Applied) return check;
-        MatchRules.Reset(_match);
+        MatchEditRules.ResetMatch(_match);
+        PitchCountRules.Clear(_pitchCounts);
         PublishMatch();
         return Applied;
     }
@@ -546,19 +549,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         next[MatchRules.CorrectionRevision] = _match[MatchRules.CorrectionRevision] + 1;
         int violation = MatchRules.FindViolation(next);
         if (violation != 0) return RejectedInvalid * 100 - violation;
-        MatchRules.Copy(_match, _correctionBefore);
-        MatchRules.Copy(next, _match);
-        int before = _match[MatchRules.Revision];
-        PublishMatch();
-        MatchRules.Copy(_match, _correctionAfter);
-        _hasCorrectionRecord = true;
-        int at = _correctionNext * CorrectionStride;
-        _corrections[at] = requester;
-        _corrections[at + 1] = before;
-        _corrections[at + 2] = _match[MatchRules.Revision];
-        _corrections[at + 3] = reason;
-        _correctionTimes[_correctionNext] = serverTime;
-        _correctionNext = (_correctionNext + 1) % MaxCorrections;
+        ApplyCorrection(requester, next, reason, serverTime);
         return Applied;
     }
 

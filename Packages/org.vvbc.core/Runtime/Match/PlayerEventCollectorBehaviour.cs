@@ -162,8 +162,8 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     public int RecordWithArg(int type, int target, int baseIndex, int parts, Vector3 position, int holdMode, int holdSequence, int holdPublisher, int arg, double serverTime)
     {
         if (!Networking.IsOwner(gameObject)) return -1;
-        int playId = match != null ? match.GetPlayId() : 0;
-        double playStart = match != null ? match.GetPlayStartServerTime() : 0.0;
+        int playId = match != null ? match.AdjPlayId() : 0;
+        double playStart = match != null ? match.AdjPlayStartServerTime() : 0.0;
         int slot = RecordAtWithArg(type, target, baseIndex, parts, position, holdMode, holdSequence, holdPublisher, arg, serverTime, playId, playStart);
         if (slot >= 0) AfterLocalChange();
         return slot;
@@ -261,7 +261,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     public void _OnMatchChanged()
     {
         if (!Networking.IsOwner(gameObject) || match == null) return;
-        if (ReconcileAt(match.GetPlayId(), match.GetPlayStartServerTime(), match.GetLastCommittedPlayId(), Networking.GetServerTimeInSeconds()))
+        if (ReconcileAt(match.AdjPlayId(), match.AdjPlayStartServerTime(), match.AdjLastCommittedPlayId(), Networking.GetServerTimeInSeconds()))
             AfterLocalChange();
     }
 
@@ -382,7 +382,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
         _resendScheduled = false;
         if (!Networking.IsOwner(gameObject)) return;
         AcksChanged();
-        int playId = match != null ? match.GetPlayId() : 0;
+        int playId = match != null ? match.AdjPlayId() : 0;
         if (playId <= 0 || CountOpen(playId) == 0) return;
         _resendCount++;
         Publish();

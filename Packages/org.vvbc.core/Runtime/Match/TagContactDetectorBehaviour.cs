@@ -106,14 +106,14 @@ public partial class TagContactDetectorBehaviour : TsukimiBehaviour
 
     public void _OnMatchChanged()
     {
-        if (_polling || match == null || !match.IsLive()) return;
+        if (_polling || match == null || !match.AdjLive()) return;
         _polling = true;
         SendCustomEventDelayedSeconds(nameof(_Poll), 0.05f);
     }
 
     public void _Poll()
     {
-        if (match == null || !match.IsLive())
+        if (match == null || !match.AdjLive())
         {
             _polling = false;
             Disarm();
@@ -123,10 +123,12 @@ public partial class TagContactDetectorBehaviour : TsukimiBehaviour
         VRCPlayerApi local = Networking.LocalPlayer;
         int localId = Utilities.IsValid(local) ? local.playerId : 0;
         bool holding = ballQuery != null && ballQuery.HasConfirmedHold() && ballQuery.ConfirmedHolderId() == localId;
-        int roleSlot = match.GetSnapshotRoleSlot(localId);
-        int defense = match.GetDefenseTeam();
+        // A fielder of the play: the roster's (official) or anyone not batting or running (practice),
+        // as one role slot of the defense for the arming rule.
+        int defense = match.AdjDefenseTeam();
+        int roleSlot = match.AdjIsFielder(localId) ? defense * RosterRules.RoleCount + RosterRules.RoleC : -1;
         for (int s = 0; s < Targets; s++)
-            SetTarget(s, match.GetRunnerStatus(s) == RunnerRules.StatusActive ? match.GetRunnerPlayer(s) : 0, localId);
+            SetTarget(s, match.AdjRunnerStatus(s) == RunnerRules.StatusActive ? match.AdjRunnerPlayer(s) : 0, localId);
         int mode = holding ? ballQuery.ConfirmedHoldMode() : ContactRules.HoldFree;
         int seq = holding ? ballQuery.ConfirmedHoldSequence() : 0;
         _holdPublisher = holding ? ballQuery.ConfirmedHoldPublisher() : 0;

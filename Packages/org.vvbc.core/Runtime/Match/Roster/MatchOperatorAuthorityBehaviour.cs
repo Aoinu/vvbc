@@ -11,4 +11,9 @@ using Tsukimi;
 public abstract class MatchOperatorAuthorityBehaviour : TsukimiBehaviour
 {
     public abstract bool IsMatchOperator(int playerId);
+
+    // Changes whenever the operator changes (the same number on every client once it has the
+    // state). A command carries the generation its sender saw, so a command sent before a hand-over
+    // is refused afterwards. 0 for an authority that never changes.
+    public virtual int GetAuthorityGeneration() { return 0; }
 }

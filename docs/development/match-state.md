@@ -43,11 +43,12 @@ Synced on `MatchControllerBehaviour`:
 
 | Field | Content |
 |---|---|
-| `_match int[84]` | MatchState (`MatchRules` layout) |
-| `_play int[262]`, `_playTimes double[27]` | PlayState (`PlayRules` layout, event table and current log included) and its server times |
+| `_match int[85]` | MatchState (`MatchRules` layout) |
+| `_play int[264]`, `_playTimes double[27]` | PlayState (`PlayRules` layout, event table and current log included) and its server times |
 | `_issuedPlayId` | Highest play id handed out (play ids are never reused) |
 | `_corrections int[16]`, `_correctionTimes double[4]`, `_correctionNext` | The last four manual corrections |
 | `_history int[408]`, `_historyTimes double[48]`, `_historyNext`, `_historyCount` | Display history of the last four committed plays |
+| `_pitchCounts int[48]` | Pitches per pitcher of this match ([umpire console](umpire-console.md#pitch-counts)) |
 
 Size is fixed (about 3.7 KB); a send happens on each accepted change (a ruling, a commit, a
 correction), never per frame. Nothing grows with the length of a live period: pitches fold into the
@@ -60,17 +61,18 @@ lock (`_lockPlayId`, `_lockHighPlayId`, `_lockGeneration`).
 ### MatchState (`MatchRules`)
 
 Phase (not started / in progress / ended) and result; inning (1..30), half (top = Away bats); outs
-0..2; balls 0..3; strikes 0..2 (3 only while `AttentionUnresolvedRuling` is set); hits and errors
+0..2; balls 0..3; strikes 0..2 (3 only while `AttentionUnresolvedRuling` is set); hits, errors and walks (BB)
 per team; per-team order cursor (row 0..8 of the batter up or next up); plate appearance id and the
-batter of the plate appearance in progress (0 = none); runners on 1B/2B/3B (player ids, the legal
-committed placement); `LastCommittedPlayId`, `Revision`, `CorrectionRevision`, `Attention`; inning
+batter of the plate appearance in progress (0 = none); runners on 1B/2B/3B (player ids, `VirtualRunner` -1 for a runner standing for no player, the legal
+committed placement); `MatchSerial` (+1 per match reset); `LastCommittedPlayId`, `Revision`, `CorrectionRevision`, `Attention`; inning
 runs `[team * 30 + inning - 1]`. Offense/defense are derived from the half, totals from the inning
 runs. A game past 30 innings stops advancing with `AttentionInningCapacity`; no inning is ever
 overwritten. A scoreboard shows `GetInningsToShow()` (the regulation, more when the game went on),
 independent of the data.
 
 `FindViolation` (also the answer to a rejected correction) checks: lengths and revisions, phase vs
-result, inning/half, outs, count, runs (never negative, never in an inning not reached), hits/errors,
+result, inning/half, outs, count, runs (never negative; runs in a half not reached are allowed since
+the umpire console can move the game back), hits/errors/walks,
 cursors, the plate appearance, runners (one player on one base) and that the batter is not a runner.
 
 Attention bits: unresolved ruling at commit, runner conflict, no batter, inning capacity, game-end
@@ -221,10 +223,11 @@ recovery candidate.
 6. It reads the roster snapshot (roles and resolved batters).
 7. `PlayRules.Begin`: committed runners become runners of the play; a plate appearance in
    progress continues only with its own batter in its own order row, otherwise the next batter's
-   starts. A changed batter of the plate appearance in progress (another player registered in the
+   starts. A next batter who is a runner leaves that runner on base as a virtual runner
+   ([umpire console](umpire-console.md#virtual-runners)); this replaced the former
+   `RejectedRunnerConflict` refusal. A changed batter of the plate appearance in progress (another player registered in the
    row, the order moved, the P/DH shared row now bats someone else) refuses the start with
-   `RejectedBatterChanged`; the batter who left refuses it with `RejectedNoBatter`; a batter who is a
-   runner with `RejectedRunnerConflict`. Nothing is removed, replaced or handed over (the count is
+   `RejectedBatterChanged`; the batter who left refuses it with `RejectedNoBatter`. Nothing is removed, replaced or handed over (the count is
    never given to another player); the lock is released and the umpire corrects the state (for
    example sets the new batter, or ends the plate appearance). Position changes that keep the same
    batter in the same row change nothing.

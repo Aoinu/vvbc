@@ -36,9 +36,9 @@ public partial class BaseRunnerDisplayBehaviour : TsukimiBehaviour
     public void _OnMatchChanged()
     {
         int mask = 0;
-        if (match != null && match.IsMatchReady() && match.GetPhase() == MatchRules.PhaseInProgress)
+        if (match != null && match.IsMatchReady() && (match.GetPhase() == MatchRules.PhaseInProgress || match.IsPracticeActive()))
             for (int b = 1; b <= 3; b++)
-                if (match.GetRunnerOnBase(b) > 0) mask |= 1 << (b - 1);
+                if (match.GetShownRunnerOnBase(b) != 0) mask |= 1 << (b - 1);   // virtual runners included
         Show(mask);
     }
 

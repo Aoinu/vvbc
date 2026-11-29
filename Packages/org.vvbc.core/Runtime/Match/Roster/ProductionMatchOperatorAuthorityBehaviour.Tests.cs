@@ -156,4 +156,40 @@ public partial class ProductionMatchOperatorAuthorityBehaviour
         Assert.IsFalse(IsMatchOperator(owner.playerId), "an initial value is not an umpire");
         Assert.AreEqual(0, GetUmpireId());
     }
+
+    // ---- Release (the umpire console) ----
+
+    [TsukimiTest]
+    public void TheUmpireReleasesAndNobodyHoldsItUntilAClaim()
+    {
+        VRCPlayerApi master = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        ResetForTest(master.playerId);
+        int generation = GetAuthorityGeneration();
+        Assert.AreEqual(RejectedDenied, ApplyRelease(other.playerId, GetRevision()), "only the umpire releases");
+        Assert.AreEqual(RejectedStale, ApplyRelease(master.playerId, GetRevision() - 1));
+        Assert.AreEqual(Applied, ApplyRelease(master.playerId, GetRevision()));
+        Assert.AreEqual(0, GetUmpireId(), "unassigned");
+        Assert.IsFalse(IsMatchOperator(master.playerId));
+        Assert.AreNotEqual(generation, GetAuthorityGeneration(), "a new generation: earlier commands are refused");
+        Assert.IsFalse(ReassignIfAbsent(false, master.playerId), "a released authority is not handed to the Master");
+        Assert.AreEqual(0, GetUmpireId());
+        Assert.AreEqual(Applied, ApplyClaim(other.playerId, GetRevision()), "anyone claims it again");
+        Assert.IsTrue(IsMatchOperator(other.playerId));
+    }
+
+    [TsukimiTest]
+    public void AReleasedAuthorityStaysUnassignedAfterARecovery()
+    {
+        VRCPlayerApi master = Mimic.Join();
+        ResetForTest(master.playerId);
+        ApplyRelease(master.playerId, GetRevision());
+        int revision = GetRevision();
+        _recovering = true;
+        _bestRevision = -1;
+        ConsiderState(revision, 0);
+        FinishRecovery(false, master.playerId);
+        Assert.AreEqual(0, GetUmpireId(), "kept unassigned, not given to the Master");
+        Assert.AreEqual(revision + 1, GetRevision());
+    }
 }

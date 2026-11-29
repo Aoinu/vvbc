@@ -12,6 +12,8 @@ public partial class MatchBallQueryAdapterBehaviour : MatchBallQueryBehaviour
 {
     [Tooltip("The match Ball. Empty = no possession is ever confirmed (general Time is then never accepted).")]
     public BallBehaviour ball;
+    [Tooltip("The main field's HomePlate (its batter's box occupant is the practice umpire's batter). Unset = no practice batter.")]
+    public StrikeZoneBehaviour strikeZone;
     [Tooltip("Radius of the tag region around the ball while it is held in the hand, in metres. Default 0.06.")]
     public float handTagRadius = 0.06f;
 
@@ -37,6 +39,13 @@ public partial class MatchBallQueryAdapterBehaviour : MatchBallQueryBehaviour
     public override int BallLineagePitcher() { return ball != null ? ball.CurrentLineagePitcher() : 0; }
     public override int BallLineageNumber() { return ball != null ? ball.CurrentLineageNumber() : 0; }
     public override void RegisterBallListener(UdonBehaviour listener) { if (ball != null) ball.RegisterPresentationListener(listener); }
+    public override int BatterInBox()
+    {
+        if (strikeZone == null) return 0;
+        int occupant = strikeZone.occupantPlayerId;
+        return occupant > 0 ? occupant : 0;
+    }
+    public override bool RecallBallToLocalGlove() { return ball != null && ball.RecallToLocalGlove(Networking.GetServerTimeInSeconds()); }
 
     public override bool LocalTagSensorReady()
     {

@@ -7,6 +7,12 @@ running to the ruling, the umpire's call and the scoreboard. It builds on the
 inbox), and keeps their rules: **a physical event is a fact, never a ruling**; only
 `MatchControllerBehaviour.ApplyRuling` / `ReportDeadBall` change the play, through `PlayRules`.
 
+While no official match is in progress the same pipeline adjudicates the main field's practice
+plays ([practice umpire](practice-umpire.md)): every stage asks the controller's adjudication context
+(`Adj*`), which is the official live play during a match and the practice play otherwise.
+The official pitch call also takes a batting pitcher's pitch (machine lineage) like the P's manual
+pitch, and a batter with no bat in hand is reported as no swing (see the practice umpire).
+
 Source: `Packages/org.vvbc.core/Runtime/Match/` and two files in `Runtime/` (the only places that
 see both `Ball/` / `Bat/` and `Match/`).
 

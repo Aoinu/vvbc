@@ -187,6 +187,14 @@ public partial class BallBehaviour
     public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
         int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
     {
+        return LaunchPitchLocal(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, 0, 0);
+    }
+
+    // A batting pitcher's pitch with its lineage (machine pitcher, number; 0, 0 = none), so the
+    // flight it starts on every client is told apart from every other pitch.
+    public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
+        int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+    {
         if (body == null || IsHeld()) return false;
         if (IsFieldingKind(_acceptedKind) &&
             Networking.CalculateServerDeltaTime(_acceptedServerTime, releaseTime) > 0.0) return false;
@@ -198,8 +206,12 @@ public partial class BallBehaviour
             dragCoefficient, magnusCoefficient, BallAerodynamics.PrepareWake(wake, spin), (float)elapsed, Time.fixedDeltaTime, 0f);
         _localPitchTime = releaseTime;
         _hasLocalPitch = true;
-        LaunchPitch(position, velocity, state.position, state.velocity, spin, wake, state.time);
         _lineage = new PitchLineage();
+        _lineage.pitcher = lineagePitcher;
+        _lineage.number = lineageNumber;
+        LaunchPitch(position, velocity, state.position, state.velocity, spin, wake, state.time);
+        _lineage.pitcher = lineagePitcher;
+        _lineage.number = lineageNumber;
         _localPitchFlight = flightSequence;
         return true;
     }
@@ -247,7 +259,18 @@ public partial class BallBehaviour
     public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
         int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
     {
+        QueuePitch(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, 0, 0);
+    }
+
+    // With the batting pitcher's lineage: the Pitch snapshot carries it (in the synced pitch
+    // fields), so every client's history records which pitch it was.
+    public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
+        int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+    {
         if (IsHeld() || FieldingPending()) return;
+        _machineLineage = new PitchLineage();
+        _machineLineage.pitcher = lineagePitcher;
+        _machineLineage.number = lineageNumber;
         QueueSnapshot(PitchState, position, velocity, spin, releaseTime, -1, 0f, HoldFree, 0,
             MakeWake(PitchState, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase));
     }

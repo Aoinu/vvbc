@@ -4,7 +4,7 @@ using UnityEngine;
 // Anyone may ask; a general request is accepted only when a fielder of the defense (P..RF in
 // the play's roster snapshot, not the DH) holds the ball by confirmed possession (glove or
 // hand) and every active runner is within the distance of 1B, 2B or 3B on the ground plane.
-// No runners means the position condition holds. Being near a base awards nothing: it only
+// No runners means the position condition holds; virtual runners are not checked. Being near a base awards nothing: it only
 // lets the live period end; the committed bases are the ones the rules awarded.
 // The umpire's Time skips both conditions.
 public static class TimeRules
@@ -44,7 +44,8 @@ public static class TimeRules
         if (!PlayRules.IsDefensiveFielder(p, m, holderId)) return RejectedHolderNotFielder;
         for (int s = 0; s < RunnerRules.SlotCount; s++)
         {
-            if (!RunnerRules.IsActive(p, s)) continue;
+            // A virtual runner has no body: there is no position to check.
+            if (!RunnerRules.IsActive(p, s) || p[RunnerRules.At(s, RunnerRules.Player)] < 0) continue;
             if (!runnerKnown[s]) return RejectedRunnerUnknown;
             if (!NearAnyBase(runnerPositions[s], bases, baseSet, distance)) return RejectedRunnerAway;
         }

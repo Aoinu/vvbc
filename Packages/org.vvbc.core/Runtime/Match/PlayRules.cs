@@ -73,7 +73,14 @@ public static class PlayRules
     public const int Pending = 110;            // MaxPending * PendingStride: rulings waiting for a base
     public const int Sources = 130;            // PlayEvents.MaxSources * SourceStride: dedup per source
     public const int Log = 166;                // PlayEvents.MaxLog * LogStride: display log
-    public const int Length = 262;
+    public const int DWalks = 262;             // + team: bases on balls of the play (Delta, additive)
+    // 1 for a practice play (PracticeGameStateBehaviour, docs/development/practice-umpire.md): one
+    // pitch per play, a third strike is the batter's out at once (no uncaught third strike), outs
+    // are never counted and never end anything, virtual runners only make forces (they never hold
+    // a base against a real runner), a plate appearance that ends starts no next one, no walk-off.
+    // 0 for every official play: none of these changes apply to it.
+    public const int Practice = 264;
+    public const int Length = 265;
 
     public const int MaxPending = 4;
     public const int PendingStride = 5;        // code, runnerId, base, source, seq
@@ -189,7 +196,8 @@ public static class PlayRules
     // SnapBatters of p): 0, or the attention bit that stops it. A plate appearance in progress
     // continues only with the same batter in the same row; any change of that batter (another
     // player registered there, the order changed, the P/DH batter changed, the batter left)
-    // stops the start, so nothing is carried over to another player by itself.
+    // stops the start, so nothing is carried over to another player by itself. A next batter who
+    // is a runner does not stop it: Begin turns that runner into a virtual runner.
     public static int CheckStart(int[] m, int[] p)
     {
         int off = MatchRules.OffenseTeam(m);
@@ -197,12 +205,20 @@ public static class PlayRules
         {
             int batter = GameFlowRules.BatterAt(p, off, m[MatchRules.Cursor + off]);
             if (batter <= 0) return MatchRules.AttentionNoBatter;
-            if (batter != m[MatchRules.PaBatter]) return MatchRules.AttentionBatterChanged;
-            return MatchRules.BaseOfRunner(m, batter) > 0 ? MatchRules.AttentionRunnerConflict : 0;
+            return batter != m[MatchRules.PaBatter] ? MatchRules.AttentionBatterChanged : 0;
         }
-        int row = GameFlowRules.NextBatterRow(p, off, m[MatchRules.Cursor + off]);
-        if (row < 0) return MatchRules.AttentionNoBatter;
-        return MatchRules.BaseOfRunner(m, GameFlowRules.BatterAt(p, off, row)) > 0 ? MatchRules.AttentionRunnerConflict : 0;
+        return GameFlowRules.NextBatterRow(p, off, m[MatchRules.Cursor + off]) < 0 ? MatchRules.AttentionNoBatter : 0;
+    }
+
+    // The batter cannot also be a runner: a runner who is the next batter (one player batting in
+    // every row, a short order) keeps their place, runner id, base and force as a virtual runner,
+    // only no longer tied to the player. Returns true when a runner was converted.
+    public static bool FreeBatterFromBases(int[] p, int batter)
+    {
+        int slot = RunnerRules.FindActiveByPlayer(p, batter);
+        if (slot < 0) return false;
+        p[RunnerRules.At(slot, RunnerRules.Player)] = MatchRules.VirtualRunner;
+        return true;
     }
 
     // Copies the roster snapshot into a cleared play (CheckStart reads it).
@@ -234,11 +250,12 @@ public static class PlayRules
         for (int b = 1; b <= 3; b++)
         {
             int runner = m[MatchRules.Runners + b - 1];
-            if (runner <= 0) continue;
+            if (runner == 0) continue;
             int slot = RunnerRules.Add(p, runner, 0, b);
             t[TimeRunner + slot] = startTime;
         }
         if (m[MatchRules.PaBatter] <= 0) StartNextPa(p, m);
+        else FreeBatterFromBases(p, m[MatchRules.PaBatter]);
         return 0;
     }
 
@@ -275,6 +292,9 @@ public static class PlayRules
     // A fielder (P..RF, not the DH) of the defense in the snapshot.
     public static bool IsDefensiveFielder(int[] p, int[] m, int playerId)
     {
+        // Practice has no roster: anyone who is neither the batter nor a runner fields.
+        if (p[Practice] == 1)
+            return playerId > 0 && playerId != PaBatter(p, m) && RunnerRules.FindActiveByPlayer(p, playerId) < 0;
         int slot = SnapRole(p, playerId);
         if (slot < 0) return false;
         return slot / RosterRules.RoleCount == MatchRules.DefenseTeam(m) && slot % RosterRules.RoleCount != RosterRules.RoleDH;
@@ -296,6 +316,7 @@ public static class PlayRules
         {
             e[MatchRules.Hits + team] += p[DHits + team];
             e[MatchRules.Errors + team] += p[DErrors + team];
+            e[MatchRules.Walks + team] += p[DWalks + team];
         }
         e[MatchRules.PaId] = PaId(p, m);
         e[MatchRules.PaBatter] = PaBatter(p, m);
@@ -518,7 +539,7 @@ public static class PlayRules
             case JudgeBall: return Ball(p, t, m, time);
             case JudgeCalledStrike:
             case JudgeSwingingStrike:
-            case JudgeFoulTip: return Strike(p, m);
+            case JudgeFoulTip: return Strike(p, t, m, time);
             case JudgeFoul: return Foul(p, m);
             case JudgeHitByPitch: return AcceptingPitch(p, m) ? ResultEndsLive : RejectedNotAccepting;
             case JudgeWalk: return AcceptingPitch(p, m) ? Award(p, t, m, PaWalk, time) : RejectedNotAccepting;
@@ -554,14 +575,18 @@ public static class PlayRules
         return ResultApplied;
     }
 
-    private static int Strike(int[] p, int[] m)
+    private static int Strike(int[] p, double[] t, int[] m, double time)
     {
         if (!AcceptingPitch(p, m)) return RejectedNotAccepting;
         NewPitch(p);
         int strikes = Strikes(p, m) + 1;
         SetCount(p, Balls(p, m), strikes);
+        if (strikes < 3) return ResultApplied;
+        // Practice: the third strike is the batter's out at once (no catch to rule, no uncaught
+        // third strike).
+        if (p[Practice] == 1) return BatterOut(p, t, m, ScoringRules.OutBatterBeforeFirst, PaStrikeout, time);
         // The third strike and the batter's out are separate rulings (caught or not).
-        if (strikes >= 3) p[PendingStrikeout] = 1;
+        p[PendingStrikeout] = 1;
         return ResultApplied;
     }
 
@@ -590,6 +615,8 @@ public static class PlayRules
         int added = RunnerRules.FindActiveByPlayer(p, batter);
         if (added >= 0) t[TimeRunner + added] = time;
         for (int i = 0; i < runs; i++) CountRun(p, t, m, time);
+        // A base on balls (an intentional walk included; a hit by pitch is none) for the offense.
+        if (paResult == PaWalk) p[DWalks + MatchRules.OffenseTeam(m)]++;
         EndPa(p, m, paResult);
         return ResultApplied;
     }
@@ -689,6 +716,8 @@ public static class PlayRules
 
     private static void RecordOut(int[] p, double[] t, int[] m, int kind, double time)
     {
+        // Practice never counts outs (the umpire sets O by hand) and never ends a half.
+        if (p[Practice] == 1) return;
         p[DOuts]++;
         if (Outs(p, m) < 3) return;
         p[DHalfEnd] = 1;
@@ -727,6 +756,7 @@ public static class PlayRules
     private static void CountRun(int[] p, double[] t, int[] m, double time)
     {
         p[DRuns]++;
+        if (p[Practice] == 1) return;
         int recent = p[RecentRuns];
         if (recent < MaxRecentRuns)
         {
@@ -755,12 +785,11 @@ public static class PlayRules
         p[DPaBatter] = 0;
         p[PendingStrikeout] = 0;
         SetCount(p, 0, 0);
-        if (p[DHalfEnd] == 0 && p[DGameEnd] == 0) StartNextPa(p, m);
+        if (p[DHalfEnd] == 0 && p[DGameEnd] == 0 && p[Practice] == 0) StartNextPa(p, m);
     }
 
-    // The next batter in order, skipping empty rows. A batter who is still a runner is never
-    // removed from the bases and nobody else is picked: the plate appearance does not start
-    // and the umpire is asked (pitches are refused until then).
+    // The next batter in order, skipping empty rows. A batter who is still a runner stays on the
+    // bases as a virtual runner (FreeBatterFromBases): nobody else is picked and nothing moves.
     private static void StartNextPa(int[] p, int[] m)
     {
         int off = MatchRules.OffenseTeam(m);
@@ -773,11 +802,7 @@ public static class PlayRules
         int batter = GameFlowRules.BatterAt(p, off, row);
         p[DCursorSet] = 1;
         p[DCursor] = row;
-        if (RunnerRules.FindActiveByPlayer(p, batter) >= 0)
-        {
-            p[DAttention] |= MatchRules.AttentionRunnerConflict;
-            return;
-        }
+        FreeBatterFromBases(p, batter);
         int paId = PaId(p, m) + 1;
         p[DPaSet] = 1;
         p[DPaId] = paId;
@@ -918,7 +943,7 @@ public static class PlayRules
         int strikes = Strikes(p, m);
         if (balls < 0 || balls > 3 || strikes < 0 || strikes > 3 || (strikes == 3) != (p[PendingStrikeout] == 1)) return 5;
 
-        if (p[DRuns] < 0 || p[DHits] < 0 || p[DHits + 1] < 0 || p[DErrors] < 0 || p[DErrors + 1] < 0) return 6;
+        if (p[DRuns] < 0 || p[DHits] < 0 || p[DHits + 1] < 0 || p[DErrors] < 0 || p[DErrors + 1] < 0 || p[DWalks] < 0 || p[DWalks + 1] < 0) return 6;
 
         if (!Flag(p[DPaSet]) || !Flag(p[DCursorSet]) || p[DPaEnded] < 0 || p[DLastPaResult] < PaNone || p[DLastPaResult] > PaFlyOut) return 7;
         if (p[DPaSet] == 1 && (p[DPaId] < m[MatchRules.PaId] || p[DPaBatter] < 0)) return 7;
@@ -928,7 +953,7 @@ public static class PlayRules
 
         if (!Flag(p[DGameEnd]) || !Flag(p[BattedBall]) || p[PitchSeq] < 0 || p[RecentRuns] < 0 || p[RecentRuns] > MaxRecentRuns
             || p[EndReason] < DeadNone || p[EndReason] > DeadMax || p[PendingCount] < 0 || p[PendingCount] > MaxPending
-            || p[DAttention] < 0 || p[DAttention] >= MatchRules.AttentionLimit) return 8;
+            || p[DAttention] < 0 || p[DAttention] >= MatchRules.AttentionLimit || !Flag(p[Practice])) return 8;
         if (p[PhysPitcher] < 0 || p[PhysPitchNumber] < 0 || p[PhysStage] < 0 || p[PhysStage] > PhysStageAll
             || (p[PhysPitcher] == 0) != (p[PhysPitchNumber] == 0) || (p[PhysPitcher] == 0 && p[PhysStage] != 0)) return 8;
         if (p[Live] == 1 && p[EndReason] != DeadNone) return 8;
@@ -946,7 +971,8 @@ public static class PlayRules
                 for (int f = 0; f < RunnerRules.Stride; f++) if (p[RunnerRules.At(s, f)] != 0) return 9;
                 continue;
             }
-            if (id <= 0 || id > runnerSeq || p[RunnerRules.At(s, RunnerRules.Player)] <= 0 || p[RunnerRules.At(s, RunnerRules.SourcePa)] < 0) return 9;
+            int player = p[RunnerRules.At(s, RunnerRules.Player)];
+            if (id <= 0 || id > runnerSeq || player == 0 || player < MatchRules.VirtualRunner || p[RunnerRules.At(s, RunnerRules.SourcePa)] < 0) return 9;
             int start = p[RunnerRules.At(s, RunnerRules.StartBase)];
             int touch = p[RunnerRules.At(s, RunnerRules.Touch)];
             if (baseIndex < 0 || baseIndex > RunnerRules.Scored || start < 0 || start > 3 || touch < -1 || touch > RunnerRules.Scored
@@ -957,8 +983,10 @@ public static class PlayRules
                 if (p[RunnerRules.At(o, RunnerRules.Status)] == RunnerRules.StatusEmpty) continue;
                 if (p[RunnerRules.At(o, RunnerRules.Id)] == id) return 10;
                 if (status != RunnerRules.StatusActive || p[RunnerRules.At(o, RunnerRules.Status)] != RunnerRules.StatusActive) continue;
-                if (p[RunnerRules.At(o, RunnerRules.Player)] == p[RunnerRules.At(s, RunnerRules.Player)]) return 10;
-                if (p[RunnerRules.At(o, RunnerRules.Base)] == baseIndex) return 10;
+                if (player > 0 && p[RunnerRules.At(o, RunnerRules.Player)] == player) return 10;
+                // Practice: a virtual runner never holds a base against a real runner.
+                bool virtualPair = p[Practice] == 1 && (player < 0 || p[RunnerRules.At(o, RunnerRules.Player)] < 0);
+                if (!virtualPair && p[RunnerRules.At(o, RunnerRules.Base)] == baseIndex) return 10;
             }
             if (status == RunnerRules.StatusActive && batter > 0 && p[RunnerRules.At(s, RunnerRules.Player)] == batter) return 10;
         }

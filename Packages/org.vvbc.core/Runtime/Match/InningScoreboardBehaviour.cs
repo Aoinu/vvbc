@@ -37,10 +37,12 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     [Header("Match")]
     [Tooltip("The only source of the match state.")]
     public MatchControllerBehaviour match;
-    [Tooltip("Away (first-batting) team name shown on the board.")]
+    [Tooltip("Away (first-batting) team name shown on the board (until teamNames has one).")]
     public string awayTeamName = "AWAY";
-    [Tooltip("Home team name shown on the board.")]
+    [Tooltip("Home team name shown on the board (until teamNames has one).")]
     public string homeTeamName = "HOME";
+    [Tooltip("Synced team names (MatchTeamMetadataBehaviour on the MatchManager). Unset = the two names above.")]
+    public MatchTeamMetadataBehaviour teamNames;
 
     [Header("Layout (design units, top-left origin)")]
     [Tooltip("Size of the whole board.")]
@@ -179,8 +181,22 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
         {
             _listening = true;
             match.AddChangeListener((UdonBehaviour)(Component)this);
+            if (teamNames != null) teamNames.AddChangeListener((UdonBehaviour)(Component)this);
         }
+        _OnTeamNamesChanged();
         _OnMatchChanged();
+    }
+
+    // The synced team names changed (the umpire console).
+    public void _OnTeamNamesChanged()
+    {
+        if (teamNames == null) return;
+        string away = teamNames.GetTeamName(RosterRules.TeamAway);
+        string home = teamNames.GetTeamName(RosterRules.TeamHome);
+        if (away == awayTeamName && home == homeTeamName) return;
+        awayTeamName = away;
+        homeTeamName = home;
+        ApplyNames();
     }
 
     // Initial draw, every commit, live ruling, correction, recovery and received state.
@@ -302,11 +318,13 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
         ShowOffense(inProgress ? MatchRules.OffenseTeam(m) : -1);
     }
 
-    // A half-inning not reached yet is blank; one reached shows its runs, 0 included.
+    // A half-inning not reached yet is blank; one reached shows its runs, 0 included. Runs kept in a
+    // later half after the umpire moved the game back are still shown (R counts them).
     private static int RunsCode(int[] m, int team, int inning)
     {
-        if (!MatchRules.InningReached(m, team, inning)) return CellBlank;
-        return MatchRules.RunsIn(m, team, inning);
+        int runs = MatchRules.RunsIn(m, team, inning);
+        if (!MatchRules.InningReached(m, team, inning) && runs == 0) return CellBlank;
+        return runs;
     }
 
     public static string CodeText(int code)
