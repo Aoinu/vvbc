@@ -45,7 +45,6 @@ public partial class UmpireEngineBehaviour
     private Vector3 _bbPrevious;
     private bool _bbHasPrevious;
     private double _bbSettleStart = -1.0;
-    private const int OutOfPlayDecision = 3;
     // The batted ball of this pitch was caught on the fly: runners must retouch (umpire).
     private int _flyPitcher;
     private int _flyNumber;
@@ -79,6 +78,7 @@ public partial class UmpireEngineBehaviour
         _bbGroundPosition = Vector3.zero;
         _bbHasPrevious = false;
         _bbSettleStart = -1.0;
+        ResetExit();
     }
 
     private void BeginPlay(int playId)
@@ -91,6 +91,8 @@ public partial class UmpireEngineBehaviour
         _snapWanted = true;
         // A new Owner's engine that starts in the middle of this play missed what was handed back.
         _logIncomplete = playId == _logResetPlayId;
+        // The field's zones and poles are read again for every play.
+        _zonesLoaded = false;
         ResetPitchTracking();
     }
 
@@ -256,6 +258,8 @@ public partial class UmpireEngineBehaviour
         if (PitchStageDone(stage, _p[PlayRules.PendingStrikeout] == 1))
         {
             if (result >= 0) _evDecided[result] = true;
+            // A fair ball already ruled may still leave the field (two bases, a home run).
+            if (FairRuledFor(pitcher, number, stage)) DecideExitAfterFair(pitcher, number, release);
             return;
         }
         int hit = FindHit(pitcher, number, release);
@@ -422,6 +426,15 @@ public partial class UmpireEngineBehaviour
         }
         if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);
         int c = FindCatch(pitcher, number, hitTime, 0);
+        // A possession and an exit of the field: the first decides; too close to order (a catch
+        // reaching over the fence) is the umpire's.
+        int order = c >= 0 ? CatchExitOrder(c) : CatchFirst;
+        if (order == CatchExitClose)
+        {
+            ExitToUmpire(ReviewOutOfPlay, pitcher, number);
+            return;
+        }
+        if (order == ExitFirst) c = -1;
         if (c >= 0)
         {
             double caught = _histTimes[c];
@@ -461,6 +474,11 @@ public partial class UmpireEngineBehaviour
             HandToUmpire(ReviewFairFoulUnknown, pitcher, number, hitTime);
             return;
         }
+        if (_exitKind != OutOfPlayRules.ExitNone)
+        {
+            DecideExit(pitcher, number, hitTime, false);
+            return;
+        }
         if (_bbDecision == FairFoulRules.Fair)
         {
             int applied = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);
@@ -477,11 +495,6 @@ public partial class UmpireEngineBehaviour
                 DeadBall(PlayRules.DeadFoul, Later(_bbDecisionTime, hitTime));
             }
             else HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
-            return;
-        }
-        if (_bbDecision == OutOfPlayDecision)
-        {
-            HandToUmpire(ReviewOutOfPlay, pitcher, number, _bbDecisionTime);
             return;
         }
         if (_now - hitTime > battedBallTimeoutSeconds)
@@ -604,21 +617,24 @@ public partial class UmpireEngineBehaviour
         return _frameValid;
     }
 
-    // One sample of the batted ball (this client's simulation), while fair / foul is open: out of
-    // play, a bag touched, passing a base (interpolated between samples) and settling decide.
+    // One sample of the batted ball (this client's simulation) while fair / foul is open or, after
+    // a fair ball, while it may still leave the field: an exit of the field (swept from the previous
+    // sample), a bag touched, passing a base (interpolated between samples) and settling decide.
     public void TrackSample(bool batted, bool grounded, int pitcher, int number, Vector3 position, Vector3 velocity, double time)
     {
         if (!batted || pitcher <= 0 || number <= 0) return;
         if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);
-        if (_bbDecision != FairFoulRules.Undecided || !FrameReady()) return;
-        float radius = field != null ? field.ballRadius : 0.037f;
-        if (field != null && field.OutOfPlay(_frame, position))
+        if (_exitKind != OutOfPlayRules.ExitNone || _bbDecision == FairFoulRules.Foul || !FrameReady()) return;
+        ZonesReady();
+        float radius = _zoneBallRadius;
+        if (grounded && !_bbGrounded) GroundContact(true, pitcher, number, position, time);
+        if (TrackExit(position, time))
         {
-            SetBattedDecision(OutOfPlayDecision, time);
+            RememberSample(position, time);
             return;
         }
-        if (grounded && !_bbGrounded) GroundContact(true, pitcher, number, position, time);
-        if (_bbGrounded && _bbDecision == FairFoulRules.Undecided)
+        if (_bbDecision == FairFoulRules.Fair) TrackRest(velocity, time);
+        else if (_bbGrounded)
         {
             if (FairFoulRules.TouchesCornerBase(_frame, position, _groundY, field != null ? field.baseTouchReach : 0.3f))
                 SetBattedDecision(FairFoulRules.Fair, time);
@@ -637,13 +653,24 @@ public partial class UmpireEngineBehaviour
                 else _bbSettleStart = -1.0;
             }
         }
+        RememberSample(position, time);
+    }
+
+    private void RememberSample(Vector3 position, double time)
+    {
         _bbPrevious = position;
+        _bbPreviousTime = time;
         _bbHasPrevious = true;
     }
 
+    // Samples are wanted while fair / foul is open, and after a fair ball while it flies or rolls
+    // and the field has somewhere to leave it (zones, poles, a distance): not after a foul, an
+    // exit, a possession (no batted flight any more) or once the ball has come to rest.
     private bool TrackingWanted()
     {
-        return engineEnabled && _bbPitcher > 0 && _bbDecision == FairFoulRules.Undecided && ballQuery != null && ballQuery.BallBattedFlight();
+        if (!engineEnabled || _bbPitcher <= 0 || ballQuery == null || !ballQuery.BallBattedFlight()) return false;
+        if (_bbDecision == FairFoulRules.Undecided) return true;
+        return _bbDecision == FairFoulRules.Fair && _exitKind == OutOfPlayRules.ExitNone && !_bbAtRest && ExitWatched();
     }
 
     // The batted ball of the current pitch is still open: runner decisions wait for it (a foul
@@ -652,7 +679,10 @@ public partial class UmpireEngineBehaviour
     {
         if (_pcNumber <= 0) return false;
         int stage = PlayRules.PhysicalStage(_p, _pcPitcher, _pcNumber);
-        if ((stage & (PlayRules.PhysStageBattedBall | PlayRules.PhysStageReview)) != 0) return false;
+        if ((stage & PlayRules.PhysStageReview) != 0) return false;
+        // The ball left the field: nothing a runner does from here is ruled before the exit is.
+        if (_exitKind != OutOfPlayRules.ExitNone && _bbPitcher == _pcPitcher && _bbNumber == _pcNumber) return true;
+        if ((stage & PlayRules.PhysStageBattedBall) != 0) return false;
         return FindHit(_pcPitcher, _pcNumber, _pcRelease) >= 0;
     }
 

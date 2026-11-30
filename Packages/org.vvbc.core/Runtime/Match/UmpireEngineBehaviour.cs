@@ -26,7 +26,8 @@ using VRC.Udon.Common;
 // shown on the panel) and the play is flagged at its commit.
 //
 // Nothing runs per frame: passes run on change notifications, and a timer runs only while
-// something is open; the batted-ball tracker samples the ball only until fair / foul is decided.
+// something is open; the batted-ball tracker samples the ball only until fair / foul is decided
+// and, after a fair ball, until it leaves the field, is fielded or comes to rest.
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class UmpireEngineBehaviour : TsukimiBehaviour
 {
@@ -248,6 +249,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         }
         if (receiver != null) receiver.SetConsumer(self);
         if (ballQuery != null) ballQuery.RegisterBallListener(self);
+        AttachZones();
         _listening = true;
     }
 
@@ -399,6 +401,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         // every event of the player, ContactTimelineComplete).
         ResetLocal();
         _logResetPlayId = match != null && match.AdjLive() ? match.AdjPlayId() : 0;
+        // A batted ball still flying is tracked again from here: a ball already inside a
+        // dead-ball zone left the field at a point this client did not see (the umpire's).
+        if (Networking.IsOwner(gameObject) && ballQuery != null && ballQuery.BallBattedFlight()) TrackNow();
         Run();
     }
 

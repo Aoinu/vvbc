@@ -366,7 +366,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         int result = PlayRules.Apply(_play, _playTimes, Base(), code, runnerId, arg, source, sequence, serverTime, umpire);
         if (result == PlayRules.ResultEndsLive)
         {
-            EndPlay(code == PlayRules.JudgeHitByPitch ? PlayRules.DeadHitByPitch : arg, serverTime);
+            EndPlay(PlayRules.EndCause(code, arg), serverTime);
             return result;
         }
         if (_play[PlayRules.Revision] != revision) Publish();

@@ -25,7 +25,8 @@ see both `Ball/` / `Bat/` and `Match/`).
 | `Runtime/MatchBallQueryAdapterBehaviour.cs`, `Match/MatchBallQueryBehaviour.cs` | Physical events | (changed) history fields, the ball's local flight, ball presentation events for the engine |
 | `Match/ContactRules.cs`, `PlayerEventCollectorBehaviour.cs`, `MatchEventReceiverBehaviour.cs`, `TagContactDetectorBehaviour.cs` | Event collection | (changed) `TypePitchResult`, the record's `RecArg`, the inbox's `InboxArg`, a tag's display delay |
 | `Match/UmpireEngineBehaviour*.cs` | Adjudication | The engine on the MatchManager Owner: pitch calls, strikeouts, fair / foul, catches, forces, tags, advances, runs, the three-out dead ball, review items |
-| `Match/FairFoulRules.cs`, `FairFoulFieldGeometryBehaviour.cs` | Adjudication | Fair / foul territory of one field, out-of-play extension |
+| `Match/FairFoulRules.cs`, `FairFoulFieldGeometryBehaviour.cs` | Adjudication | Fair / foul territory of one field, its dead-ball zones and foul poles |
+| `Match/DeadBallZoneBehaviour.cs`, `OutOfPlayRules.cs`, `UmpireEngineBehaviour.OutOfPlay.cs` | Adjudication | Out of play: zones (trigger boxes), the swept exit of a batted ball, foul / home run / two bases ([Out of play](#out-of-play)) |
 | `Match/PlayRules.cs`, `MatchControllerBehaviour*.cs` | State | (changed) the physical pitch handled (`PhysPitcher/Number/Stage`), `DeadThreeOuts`, engine queries, the commit flag for open adjudications |
 | `Match/UmpireCallBehaviour.cs` | Presentation | Calls (audio + text) from applied rulings |
 | `Match/InningScoreboardBehaviour.cs`, `CountDisplayBehaviour.cs`, `BaseRunnerDisplayBehaviour.cs` | Presentation | Scoreboard, B/S/O lamps, base diamonds |
@@ -215,7 +216,8 @@ contacts from the ball, samples every `trackIntervalSeconds` 0.05 only until dec
 | before the bases: passing a base (interpolated between samples) | by the point where it passes |
 | before the bases: settles (< `settleSpeed` 0.5 m/s for `settleSeconds` 0.6) | by where it settles |
 | first touched by a fielder after a bounce | by the touch (catch) position |
-| foul pole, beyond `outOfPlayDistance` | review (home run / ground rule: umpire) |
+| leaves the field (a dead-ball zone, a foul pole above the fence) | [Out of play](#out-of-play) |
+| beyond `outOfPlayDistance` (a field without zones only) | review |
 | no geometry, or undecided after `battedBallTimeoutSeconds` (15) | review |
 
 ### Ground contact of a flight
@@ -245,6 +247,82 @@ fair ground decides nothing by itself. Fair → `JudgeFairBall` at the hit time 
 forces start); uncaught foul → `JudgeFoul` (no strike at two strikes) and `ReportDeadBall(DeadFoul)`
 (immediate commit as before). Runner rulings wait while fair / foul is open; a foul sends everyone
 back (dead ball, nothing ruled for them).
+
+### Out of play
+
+**Zones.** `DeadBallZoneBehaviour` (Match/) is one box of out-of-play space with a `BoxCollider`
+(Is Trigger) and a `zoneType`: `HomeRunBoundary` (outfield stands a fair fly may leave the park
+over) or `GeneralOutOfPlay` (foul stands, dugouts, anything else); `zoneEnabled` switches it off.
+Up to 48 per field (the engine reads no more), listed in the field's
+`FairFoulFieldGeometryBehaviour.deadBallZones`; curved stands are several boxes. The type describes the space, never a ruling. Place a zone's playing-field
+face just **behind** the fence's playing surface (a few centimetres is enough): the box is grown by
+the ball radius, so a ball that only strikes the fence and comes back never enters it.
+`Runtime/Prefabs/DeadBallZone.prefab` is the reusable zone (1 m box, general); size, position and
+type are set per stadium.
+
+**Exit.** The engine reads the zones (centre, axes, half extents) and the poles once per play and
+keeps tracking the batted ball (`trackIntervalSeconds`) while fair / foul is open and, after a fair
+ball, until it leaves the field, is fielded (no batted flight) or rests (`settleSpeed` for
+`settleSeconds`); not after a foul. Each sample sweeps the path from the previous one through every
+zone (`OutOfPlayRules.BoxEntry`, ball radius included) and every pole between `foulPoleFenceHeight`
+and `foulPoleHeight` above its base (`PoleEntry`, before the first ground contact only), and keeps the
+**first** entry point and its interpolated time: a ball crossing a zone between two samples is found
+where it entered, overlapping or adjacent zones give the earliest entry whatever their order, and an
+equal entry (within 1 mm) is the general zone, never an automatic home run. One exit per batted ball;
+later samples, triggers or bounces change nothing. A zone's trigger only asks the Owner's engine for a
+sample at once (`_OnDeadBallZoneEntered`, only for the match ball's Rigidbody, `BallBody`); the order
+triggers arrive in never orders anything. Throws, pitches and held balls are never batted flights, so
+they never make an exit. A ball first seen already inside a zone (a new Owner, zones loaded late) left
+the field at an unknown point: review.
+
+**Ruling** (`OutOfPlayRules.Outcome`), `decisionDelaySeconds` after the exit, with the ground contact
+before it from what this client saw (`GroundRelation`: unknown is review "Ground contact unknown",
+too close is review "Out of play") and fair / foul as known before the exit:
+
+| Before the exit | Exit | Ruling |
+|---|---|---|
+| foul already (landing) | any | `JudgeFoul` + `DeadFoul` |
+| not decided, no ground | over foul ground | `JudgeFoul` + `DeadFoul` (no strike at two strikes) |
+| not decided, no ground | home-run boundary over fair ground, or a foul pole above the fence | home run |
+| not decided, no ground | general zone over fair ground | review (not a home-run boundary) |
+| not decided, ground | over foul ground (a grounder rolling out before the bases) | `JudgeFoul` + `DeadFoul` |
+| not decided, ground | over fair ground past a base | two bases; before the bases: review |
+| fair (landing, passing a base, or ruled) | ground before | two bases (also into foul stands or a dugout: never foul) |
+| fair | no ground | home-run boundary: home run; general: review |
+| first seen inside; legacy distance | any | review |
+
+A possession of the batted ball against the exit: before it (by more than
+`catchGroundToleranceSeconds`) the ball was fielded and the exit is dropped (this client's flight went
+on until the possession arrived; a fly caught at the fence stays a catch); within
+`decisionDelaySeconds` after it (a catch reaching over the fence, in the stands) review; later, the
+ball was dead first. Gloves have no physical collider, so a fielder touches the ball only by an
+accepted possession: there is no unrecorded deflection to miss. A review of an exit also takes every
+runner over (deferred): the ball is dead, nothing they do is ruled automatically. While an exit waits
+for its ruling no runner is ruled.
+
+**Award** (`PlayRules.JudgeOutOfPlayAward`, arg 4 = home run, 2 = two bases). A home run or two bases
+is first `JudgeFairBall` at the hit time (unless the engine ruled it already: then the batter-runner,
+the plate appearance and its end are not made again), then one award at the exit time that, in one
+`PlayRules.Apply`: awards every runner of the batted ball (the batter-runner included) `bases` from
+the base they started it from (the bases at the pitch: batter to 2B / home, 1B to 3B / home, 2B and
+3B home), lead runner first so every run counts in order; adds the offense's hit; supersedes pending
+rulings; closes the batted ball (`BattedBall` 0, so it is never applied twice); and returns
+`ResultEndsLive`, so the controller commits at once with `PlayRules.EndCause`: `DeadHomeRun` (new
+cause 8) or `DeadOutOfPlay`. Touching the bases is not waited for. A runner ruled at a later time than
+the exit, or already past the award, refuses it (contradiction; the engine checks first and reviews
+instead). A walk-off decides the game after all of the award's runs (`CountRun` per run); at the
+commit a `DeadHomeRun` play is not flagged `AttentionGameEndReview` for a lead of more than one run
+(every run of a ball out of the park counts). The hit of a home run or two-base award is counted
+automatically; every other H is still the umpire's.
+
+The ball is never stopped, frozen or moved by any of this: the dead ball is the game's, and its
+flight, bounces, trail and sounds go on. A new pitch starts a new tracker; the previous ball's
+samples never enter it.
+
+**Owner change.** The award ends the live period in the same call, so no second Owner can apply it
+again; before that, the new Owner keeps its own flight observations (start, ground), tracks a ball
+still in batted flight from its next sample, and the fair ball it finds in the PlayState is not
+ruled again. An exit it did not see from outside the zone is reviewed.
 
 ### Runners
 
@@ -523,8 +601,8 @@ step on the batter's client until it passes the plate, is hit or the pitch ends 
 
 ## Not implemented (umpire's)
 
-Hit by pitch detection, home runs and ground rules (an interface exists: poles, out-of-play
-distance), appeal plays and retouch after a caught fly, infield fly, interference / obstruction,
+Hit by pitch detection, local ground rules beyond the zones (a ball lodged in the fence, a fair fly
+over a general boundary: review), appeal plays and retouch after a caught fly, infield fly, interference / obstruction,
 balks, batting out of order, runner passing (detected, not ruled), first-base overrun intent,
 batting-pitcher pitches in a game (no lineage; not counted), rewinding a ruling that a late older
 event contradicts (the umpire corrects it).
@@ -533,6 +611,16 @@ event contradicts (the umpire corrects it).
 
 Tsukimi tests (default path):
 
+- `UmpireEngineBehaviour.OutOfPlay.Tests.cs` (16): the swept box and pole geometry (thin box crossed in
+  one step, rotated box, pole below the fence top), the outcome table, fouls into the left / right
+  foul stands (two strikes: no strike), home runs (bases empty: 1 run, 1 hit, bases clear; grand
+  slam: 4), the pole above / below the fence, two bases after a bounce over the fence (1B, 2B: 1 run,
+  2B and 3B) and a fair ball into the dugout after `JudgeFairBall` (one batter-runner, one plate
+  appearance, one hit), a fair ball into the foul stands (not foul), a grounder into the dugout before
+  the base (foul), reviews (fair fly over a general zone, catch over the fence, flight not seen),
+  catch before the exit, overlapping zones in either order and at the same point, one exit ruled
+  once, throws and an older pitch's flight, a new Owner (award once; first seen inside: review), a
+  walk-off home run (every run, no game-end review) and refused awards.
 - `UmpireEngineBehaviour.Tests.cs` (24): calls from the batter's result (inside / outside, swing /
   no swing, bounced), a pitch never called twice (resend, new Owner), walk, caught strikeout,
   uncaught third strike and the batter-runner safe at first, unknown / unordered third strikes,

@@ -65,6 +65,8 @@ public abstract class MatchBallQueryBehaviour : TsukimiBehaviour
     // listener receives the ball's presentation events (OnBallPitchReleased, OnBallGroundContact,
     // OnBallBattedFlightStarted, OnBallPresentationChanged) on this client.
     public abstract void RegisterBallListener(UdonBehaviour listener);
+    // The ball's Rigidbody (dead-ball zones tell it from other colliders entering them), null when none.
+    public virtual Rigidbody BallBody() { return null; }
     // The ball into the local player's glove, whatever its state (the umpire console's ball to the
     // pitcher, run on the pitcher's own client). False when there is no ball.
     public virtual bool RecallBallToLocalGlove() { return false; }

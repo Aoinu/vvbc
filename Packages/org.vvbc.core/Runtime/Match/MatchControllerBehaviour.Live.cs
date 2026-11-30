@@ -139,7 +139,8 @@ public partial class MatchControllerBehaviour
 
     // The entry for the automatic umpire on the Owner (and, through RequestRuling, the umpire).
     // source/sequence identify the event, serverTime places it; a ruling for a committed play is
-    // recorded as late and never applied. HitByPitch and DeadBall end the live period.
+    // recorded as late and never applied. HitByPitch, DeadBall and an out-of-play award end the
+    // live period (PlayRules.EndCause).
     public int ApplyRuling(int playId, int source, int sequence, double serverTime, int code, int runnerId, int arg, bool umpire)
     {
         if (!CanCommit()) return PlayRules.RejectedNotReady;
@@ -155,8 +156,7 @@ public partial class MatchControllerBehaviour
         int result = PlayRules.Apply(_play, _playTimes, _baseMatch, code, runnerId, arg, source, sequence, serverTime, umpire);
         if (result == PlayRules.ResultEndsLive)
         {
-            int cause = code == PlayRules.JudgeHitByPitch ? PlayRules.DeadHitByPitch : arg;
-            EndLive(cause, serverTime);
+            EndLive(PlayRules.EndCause(code, arg), serverTime);
             return result;
         }
         if (_play[PlayRules.Revision] != revision) Publish();

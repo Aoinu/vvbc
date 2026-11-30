@@ -128,6 +128,11 @@ public static class PlayRules
     public const int JudgeRunScored = 18;
     public const int JudgeBaseTouch = 19;      // arg = base * 2 + (1 touching / 0 left)
     public const int JudgeDeadBall = 20;       // arg = dead-ball cause; ends the live period
+    // The fair batted ball of the plate appearance just ended (JudgeFairBall) left the field:
+    // arg = bases awarded to the batter-runner and every runner from where they started the
+    // batted ball (4 = home run, 2 = two bases), all runs and the hit at once; ends the live
+    // period (DeadHomeRun / DeadOutOfPlay). docs/development/automatic-umpire.md#out-of-play
+    public const int JudgeOutOfPlayAward = 21;
     // Umpire rulings (require the umpire).
     public const int RulingAwardBase = 30;     // arg = base 0..4
     public const int RulingOut = 31;           // runner 0 = the batter
@@ -176,7 +181,8 @@ public static class PlayRules
     public const int DeadOutOfPlay = 5;
     public const int DeadOther = 6;
     public const int DeadThreeOuts = 7;        // the umpire engine ends the live period after the third out has settled
-    public const int DeadMax = 7;
+    public const int DeadHomeRun = 8;          // a fair ball out of the park in flight (JudgeOutOfPlayAward 4): every run counts on a walk-off
+    public const int DeadMax = 8;
 
     // Attention raised in a play that is carried into MatchState at commit. Runner conflicts
     // and a missing batter are checked again whenever live play starts, so they stay in the play.
@@ -347,11 +353,12 @@ public static class PlayRules
         }
         else if (GameFlowRules.WalkOff(next, regulation))
         {
-            // Only the runs needed to win count unless the ball left the park; that is not
-            // known here, so a lead of more than one run on the final play is reviewed.
+            // Only the runs needed to win count unless the ball left the park (a home run, the
+            // play's end reason): otherwise a lead of more than one run on the final play is
+            // reviewed.
             int lead = MatchRules.TeamRuns(next, RosterRules.TeamHome) - MatchRules.TeamRuns(next, RosterRules.TeamAway);
             GameFlowRules.EndGame(next, MatchRules.ResultHomeWin);
-            if (lead > 1 && p[DRuns] > 1) next[MatchRules.Attention] |= MatchRules.AttentionGameEndReview;
+            if (lead > 1 && p[DRuns] > 1 && p[EndReason] != DeadHomeRun) next[MatchRules.Attention] |= MatchRules.AttentionGameEndReview;
         }
         next[MatchRules.LastCommittedPlayId] = p[PlayId];
         next[MatchRules.Revision] = m[MatchRules.Revision] + 1;
@@ -427,6 +434,7 @@ public static class PlayRules
     {
         if (code == JudgeNoCatch) return ResultApplied;
         if (code == JudgeDeadBall) return arg > DeadNone && arg <= DeadMax ? ResultEndsLive : RejectedInvalid;
+        if (code == JudgeOutOfPlayAward) return OutOfPlayAward(p, t, m, arg, time);
         if (code == RulingHit || code == RulingError)
         {
             if (!RosterRules.ValidTeam(arg)) return RejectedInvalid;
@@ -680,6 +688,57 @@ public static class PlayRules
         if (!AcceptingPitch(p, m)) return RejectedNotAccepting;
         NewPitch(p);
         return BatterOut(p, t, m, ScoringRules.OutBatterBeforeFirst, PaFlyOut, time);
+    }
+
+    // The cause a ruling that ends the live period commits with.
+    public static int EndCause(int code, int arg)
+    {
+        if (code == JudgeHitByPitch) return DeadHitByPitch;
+        if (code == JudgeOutOfPlayAward) return arg == RunnerRules.Scored ? DeadHomeRun : DeadOutOfPlay;
+        return arg;
+    }
+
+    // The fair batted ball of the plate appearance just ended left the field (OBR 5.05(a)(5),
+    // 5.05(a)(6)): it follows JudgeFairBall of that ball, which made the batter-runner and ended
+    // the plate appearance, so neither happens again here. Every runner of the batted ball (the
+    // batter-runner included) is awarded `bases` from the base they started it from, lead runner
+    // first, so every run counts in order and a walk-off is decided with all of them; the hit is
+    // the offense's; rulings still waiting for a base are superseded. A runner already past the
+    // award, or ruled at a later time than the ball left the field, contradicts it. Everything is
+    // one ruling: the award, the runs, the hit and the end of the live period.
+    private static int OutOfPlayAward(int[] p, double[] t, int[] m, int bases, double time)
+    {
+        if (bases != 2 && bases != RunnerRules.Scored) return RejectedInvalid;
+        if (p[BattedBall] != 1 || p[DLastPaResult] != PaInPlay || p[DHalfEnd] != 0 || p[DGameEnd] != 0) return RejectedNotAccepting;
+        if (time < t[TimeLastPitch]) return Contradiction(p);
+        for (int s = 0; s < RunnerRules.SlotCount; s++)
+        {
+            int status = p[RunnerRules.At(s, RunnerRules.Status)];
+            if (status == RunnerRules.StatusEmpty) continue;
+            if (t[TimeRunner + s] > time) return Contradiction(p);
+            if (status == RunnerRules.StatusActive && p[RunnerRules.At(s, RunnerRules.Base)] > AwardTarget(p, s, bases)) return Contradiction(p);
+        }
+        for (int i = 0; i < MaxPending * PendingStride; i++) p[Pending + i] = 0;
+        for (int i = 0; i < MaxPending; i++) t[TimePending + i] = 0.0;
+        p[PendingCount] = 0;
+        for (int start = 3; start >= RunnerRules.HomePlate; start--)
+        {
+            for (int s = 0; s < RunnerRules.SlotCount; s++)
+            {
+                if (!RunnerRules.IsActive(p, s) || p[RunnerRules.At(s, RunnerRules.StartBase)] != start) continue;
+                AwardAt(p, t, m, s, AwardTarget(p, s, bases), time);
+            }
+        }
+        p[DHits + MatchRules.OffenseTeam(m)]++;
+        // The batted ball is over: nothing more of it is ruled (a repeat is not accepted).
+        p[BattedBall] = 0;
+        return ResultEndsLive;
+    }
+
+    private static int AwardTarget(int[] p, int slot, int bases)
+    {
+        int target = p[RunnerRules.At(slot, RunnerRules.StartBase)] + bases;
+        return target > RunnerRules.Scored ? RunnerRules.Scored : target;
     }
 
     // Contact reports only: the newest report of the runner's own sequence is kept.

@@ -39,6 +39,7 @@ public partial class MatchBallQueryAdapterBehaviour : MatchBallQueryBehaviour
     public override int BallLineagePitcher() { return ball != null ? ball.CurrentLineagePitcher() : 0; }
     public override int BallLineageNumber() { return ball != null ? ball.CurrentLineageNumber() : 0; }
     public override void RegisterBallListener(UdonBehaviour listener) { if (ball != null) ball.RegisterPresentationListener(listener); }
+    public override Rigidbody BallBody() { return ball != null ? ball.body : null; }
     public override int BatterInBox()
     {
         if (strikeZone == null) return 0;
