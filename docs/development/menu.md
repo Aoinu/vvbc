@@ -1,78 +1,49 @@
 # VVBC menus
 
-Two local menus form the base that VVBC's features will later be reached through: a small panel
-that follows the VRChat Quick Menu (**VVBC Quick Menu**) and a portable panel placed in the world
-(**VVBC Main Menu**). This stage is only the frame: showing, summoning, placing, carrying and
-resetting. Neither menu holds match, pitching, fielding, roster or umpire logic, and nothing of
-either is synced: each player's client shows, moves and resets its own copy.
+The **VVBC Main Menu** is a local, portable panel placed in the world and summoned in front of the
+player by an input gesture: the base that VVBC's features will later be reached through. This
+stage is only the frame: summoning, placing, carrying and resetting. It holds no match, pitching,
+fielding, roster or umpire logic, and nothing of it is synced: each player's client summons,
+moves and resets its own copy.
 
 Source: `Packages/org.vvbc.core/Runtime/Menu/`.
 
 | File | Responsibility |
 |---|---|
-| `MenuMath.cs` | Pure rules: the menu read from a collider count, view-relative poses, follow smoothing, the release-velocity mean and the throw decision |
-| `QuickMenuPanelBehaviour.cs` | VVBC Quick Menu: detects the VRChat Quick Menu, shows / hides and follows its panel, Open Main Menu |
+| `MenuMath.cs` | Pure rules: the summon pose, the release-velocity mean and the throw decision |
+| `MainMenuSummonBehaviour.cs` | The summon input: right-stick up-and-down flick (VR), `desktopKey` (desktop) |
 | `MainMenuBehaviour.cs` | VVBC Main Menu: start pose, summon, Reset Position, pickup, throw, flight and the reset after it |
-| `Editor/MenuBuilder.cs` | Builds the three prefabs from `black.kit.vrcui` parts and places / connects them in the open scene |
+| `Editor/MenuBuilder.cs` | Builds the two prefabs from `black.kit.vrcui` parts and places the menu in the open scene |
 
-Prefabs (`Runtime/Prefabs/`): `VVBCQuickMenu.prefab`, `VVBCMainMenu.prefab`,
-`VVBCMenuDisappearEffect.prefab`. **VVBC > Menu > Build Menu Prefabs** rebuilds all three (it
-creates the Program Assets first); **VVBC > Menu > Place Menus In Open Scene** places one of each
-(once) and sets the Quick Menu's `mainMenu`. The VRCUI parts (Panel, PanelWithBorder, Button,
-HorizontalLine) are nested prefab instances, never copied.
+Prefabs (`Runtime/Prefabs/`): `VVBCMainMenu.prefab`, `VVBCMenuDisappearEffect.prefab`.
+**VVBC > Menu > Build Menu Prefabs** rebuilds both (it creates the Program Assets first);
+**VVBC > Menu > Place Menus In Open Scene** places the Main Menu (once). The VRCUI parts (Panel,
+Button, HorizontalLine) are nested prefab instances, never copied.
 
-## VVBC Quick Menu
+## Summoning
 
-```text
-VVBCQuickMenu        QuickMenuPanelBehaviour (always active, moved to the view while shown)
-└── Panel            World Space Canvas 640 x 150 units x 0.0006 (0.38 m x 0.09 m), layer UiMenu (12),
-    │                VRCUiShape, trigger BoxCollider; inactive until the Quick Menu opens
-    ├── Background (VRCUI PanelWithBorder), Title "VVBC", Subtitle
-    └── Actions      HorizontalLayoutGroup: Open Main Menu (VRCUI Button); later buttons go here
-```
+`MainMenuSummonBehaviour` sits on the `VVBCMainMenu` root (Sync Method None) and calls the Main
+Menu's `_SummonToPlayer`. It replaces an earlier VVBC Quick Menu, a panel shown while the VRChat
+Quick Menu was open: Udon has no event or value for VRChat's menus, the only detection is a count
+of VRChat's InternalUI colliders around the view, and those counts are undocumented and changed
+(a desktop Quick Menu measured 21 colliders, outside the community's 15..20 band). An input
+gesture of VVBC's own does not depend on VRChat's menu build.
 
-The panel is on **UiMenu**: VRChat's pointer ignores that layer unless the VRChat menu is open, and
-the panel is shown only while it is. Whether a UiMenu canvas is drawn and clickable over the open
-Quick Menu has to be confirmed in a real client (see Validation).
+**VR: right stick up and down.** The `InputLookVertical` event (no polling) feeds `AcceptStick`:
+reaching one end (|value| >= `flickThreshold`, 0.65), then the opposite end within `flickSeconds`
+(0.75 s), in either order, summons. A single push either way never does; the same end again, or
+the opposite end after the window, starts a new flick from that end. After a summon the stick has
+to come back below `neutralThreshold` (0.3) before the next flick counts, so swinging on does not
+summon repeatedly. The window is a deadline compared on each input, not a delayed reset event, so
+nothing left from an earlier flick can cancel a later one. The gesture follows the right-stick flick
+of SylanTroh's GMMenu (`GMMenuToggle`, MIT: down then up, -0.65 / 0.5, 0.75 s, Tab on desktop).
 
-### Detection
+**Desktop: `desktopKey` (Tab).** Udon has no input event for an arbitrary key, so `Update` polls
+`Input.GetKeyDown`; for a VR player `Update` returns at once. Whether the player is in VR is read
+once in `Start`.
 
-The approach of TLP UdonUtils' `VrcMenuDetector` (MIT, © Guribo): VRChat's own menus put colliders
-on the **InternalUI** layer (19) around the view, and their number tells the Quick Menu from the Main
-Menu. `Physics.OverlapSphereNonAlloc` around `VRCCameraSettings.ScreenCamera` (head tracking if
-absent), radius `radiusPerEyeHeight` (2) x the avatar eye height (VRChat scales its menus with the
-avatar), into a 64-entry buffer allocated once.
-
-| Count (inclusive, Inspector) | Menu |
-|---|---|
-| `quickMenuMinColliders`..`quickMenuMaxColliders` (15..20) | Quick Menu: panel shown |
-| `mainMenuMinColliders`..`mainMenuMaxColliders` (7..14) | Main Menu: panel hidden |
-| anything else | closed: panel hidden |
-
-These are TLP's bands (exclusive 14 < n < 21 and 6 < n < 15). They depend on VRChat's menu build
-and are not documented by VRChat; `logColliderCounts` logs each sample's count for re-calibrating
-them in a client. A sample runs every `sampleSeconds` (0.1 s) from one delayed-event loop started
-in `Start`, also while the Behaviour is disabled. A state is confirmed only after `openSamples`
-(2) or `closeSamples` (2) samples in a row agree, so a single wrong sample never shows or hides the
-panel. No PlayerObject, sync or network event is involved.
-
-### Placement
-
-An approximation from the view, not the VRChat Quick Menu's own Transform (Udon cannot read it):
-the view's own axes, `distance` ahead, `up` and `right` offsets, a rotation offset (Euler) and a
-scale multiplying the authored canvas scale. VR and desktop each have their set
-(`vr*` / `desktop*`). On opening the panel snaps to its target; while shown it follows in
-`PostLateUpdate` (after VRChat's tracking and camera update) with exponential smoothing
-(`*SmoothSeconds`), ignoring target changes below `positionDeadzone` (4 mm) and `angleDeadzone`
-(0.8°) so head tremor does not shake it. The Behaviour is enabled only while the panel is shown;
-otherwise only the 10 Hz sample runs.
-
-The default offsets are estimates. In VR the VRChat Quick Menu is held relative to the hand, while
-this panel is placed relative to the view, so the two can drift apart when the hand moves; the
-offsets have to be tuned in a real client, and a hand anchor would be a design change.
-
-**Open Main Menu** (`_OpenMainMenu`) summons the Main Menu; with no `mainMenu` assigned it logs an
-error and does nothing. Closing the Quick Menu hides only this panel.
+VRChat sends no Udon input while its own menus (Main Menu, desktop Quick Menu, text input) are
+open, and releases held inputs when one opens. Summoning works from every Main Menu state (below).
 
 ## VVBC Main Menu
 
@@ -108,7 +79,7 @@ nothing is instantiated.
 | Flying | dynamic, gravity, flight collider | not pickupable | yes | one frame (the launch) |
 | Resetting | kinematic, at the start pose | not pickupable, handle off | no | none |
 
-The start pose is the menu's world pose at `Start`. **Summon** (from the Quick Menu) and **Reset
+The start pose is the menu's world pose at `Start`. **Summon** (the summon input) and **Reset
 Position** (button) work from every state: they end the hold (`Drop`, after the state is already
 Placed so the resulting `OnDrop` finds nothing to end), cancel a pending launch, a flight or a
 reset, zero the Rigidbody's velocities, make it kinematic, move it and show it. Summon puts it
@@ -158,30 +129,30 @@ Particle System assigned to `disappearEffect` is moved to `effectAnchor` and pla
 
 ## Scene
 
-TestStadium (a local, untracked scene) has `VVBCMainMenu` at (2.6, 1.45, 3.4) facing the spawn and
-`VVBCQuickMenu` connected to it.
+TestStadium (a local, untracked scene) has `VVBCMainMenu` at (2.6, 1.45, 3.4) facing the spawn.
 
 ## Validation
 
-T# tests (`*.Tests.cs` beside each Behaviour): detection bands, the open / close debounce (no
-flicker on a single sample, a run restarting after an interruption, Main Menu hides), panel axes
-and follow (tremor ignored, smoothing factor), the throw decision (threshold, relative to the
-player, mean of the last frames), flight and reappear deadlines, stale events after a summon and a
-second throw, cancelling from every state, the summon pose. The Transform rotation is not modelled
-by the test runner, so applying poses is checked in ClientSim.
+T# tests (`*.Tests.cs` beside each Behaviour): the flick (up then down, down then up, a single
+push, the window and a fresh flick after it, neutral required after a summon, defaults), the throw
+decision (threshold, relative to the player, mean of the last frames), flight and reappear
+deadlines, stale events after a summon and a second throw, cancelling from every state, the summon
+pose. The Transform rotation is not modelled by the test runner, so applying poses is checked in
+ClientSim.
 
-ClientSim was checked with colliders added on InternalUI by script (ClientSim itself has one there):
-open, follow at the desktop offsets, Main Menu band hides, close and reopen; Open Main Menu and
-Reset Position through their Button wiring; pickup and a still drop through ClientSim's hand; a
-6 m/s sweep thrown, flown 0.6 s, effect, hidden reset and reappearance; a summon 0.25 s into a
-flight that stays put after the old deadline; a summon while held.
+ClientSim: the flick driven through the UdonBehaviour's `_inputLookVertical` input event (up alone
+does nothing; up then down summons 1.5 m ahead; swinging on without neutral does not; neutral then
+down and up summons again); Reset Position through its Button wiring; pickup and a still drop
+through ClientSim's hand; a 6 m/s sweep thrown, flown 0.6 s, effect, hidden reset and
+reappearance; a summon 0.25 s into a flight that stays put after the old deadline; a summon while
+held. Keys sent to the Game view by the Editor do not reach `Input.GetKeyDown`, so the desktop key
+was not exercised there.
 
-ClientSim cannot open the VRChat menus and does not prove pickup, pointer or physics behaviour of
-the real client. The following need Build & Test and an uploaded
-world, VR and desktop:
+ClientSim does not prove controller input, pickup, pointer or physics behaviour of the real
+client. The following need Build & Test and an uploaded world, VR and desktop:
 
-- the collider-count bands, for Quick Menu / Main Menu / closed, and the absence of flicker;
-- that the UiMenu panel is drawn and its button clickable while the Quick Menu is open;
-- the panel's offsets relative to the VRChat Quick Menu (VR hand-held menu vs view placement);
+- the right-stick flick on each controller (Index, Touch, Vive wand trackpad), that a deliberate
+  flick summons and ordinary looking, snap turning and jumping do not;
+- the desktop key, and that it does not clash with a VRChat binding;
 - pickup on desktop and VR, the throw threshold with a real hand, the flight and the effect;
 - that another player's copy does not move.
