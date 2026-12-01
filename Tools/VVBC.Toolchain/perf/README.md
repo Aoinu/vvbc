@@ -118,6 +118,7 @@ and the `harness/*.Perf.cs` seams):
 | `BallBehaviour.ApplyContactResult` (Ball hand-off, network queue, physics apply) | `PerfUnity.HandOff` returns true | **excluded** from the Contact "hit" cost |
 | `motion.IgnoreBallCollision` (once per pitch), `GetComponentInParent<BatBehaviour>` | removed / null | excluded |
 | `Rigidbody.velocity/angularVelocity` on drop, hand-tracking reads in `RecordContactPose` (`_owner` is null) | removed / skipped | excluded |
+| Hand-bone reads of the owner's grip-pose capture (`TryCaptureGripPose` gets no local player) | capture fails at once and is not retried until the next periodic check | excluded; it runs once after a grip change, never every frame |
 | `WorldSettingsBehaviour.OnPlayerJoined` (`VRCPlayerApi.Set*Speed`, `SetJumpImpulse`, `SetVoiceDistance*`), raised by `Mimic.Join()` | returns at once | excluded; it runs once per join, never inside a measured call |
 | `LocomotionBehaviour.OnPlayerJoined` (delayed `ActivateLocalPlayer` send inside another Behaviour), raised by `Mimic.Join()` | returns at once | excluded; it runs once per join, never inside a measured call |
 

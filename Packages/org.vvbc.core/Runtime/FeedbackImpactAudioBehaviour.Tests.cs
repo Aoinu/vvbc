@@ -23,4 +23,10 @@ public partial class FeedbackImpactAudioBehaviour
         Assert.IsTrue(Mathf.Abs(ContactPitch(1f) - 1.2f) < 0.0001f);
     }
 
+    [TsukimiTest]
+    public void ImpactCooldownDefaultsToTwoTenthsOfASecond()
+    {
+        Assert.AreEqual(0.2f, cooldown);
+    }
+
 }

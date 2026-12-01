@@ -1,8 +1,10 @@
 using Tsukimi;
 using UnityEngine;
 using VRC.SDK3.Components;
+using VRC.SDK3.UdonNetworkCalling;
 using VRC.SDKBase;
 using VRC.Udon.Common;
+using VRC.Udon.Common.Interfaces;
 using VRC.Udon;
 
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
@@ -22,6 +24,12 @@ public partial class BatBehaviour : TsukimiBehaviour
     // Cross-folder Udon interface for resolving this player's contact effects.
     [HideInInspector] public UdonBehaviour vvbcBatContactEffects;
 
+    [Header("Automatic Stow")]
+    [Tooltip("Seconds a spawned Bat may stay unheld before it is stowed, when it was never picked up.")]
+    [SerializeField] private float unheldStowSeconds = 30f;
+    [Tooltip("Seconds after the last grip is released before the Bat is stowed.")]
+    [SerializeField] private float releasedStowSeconds = 10f;
+
     [Header("Diagnostics")]
     [SerializeField] private bool debugGripTransitions;
 
@@ -36,6 +44,24 @@ public partial class BatBehaviour : TsukimiBehaviour
     private int upperHand;
     [UdonSynced]
     private int stateRevision;
+    // The owner's grip pose relative to its own hand bones, valid only for gripPoseRevision
+    // == stateRevision. LowerHeld/Locked: Body relative to the lower hand bone.
+    // TwoHandHeld: lower Pickup relative to the lower hand bone, and the upper Pickup position
+    // relative to the upper hand bone.
+    [UdonSynced]
+    private int gripPoseRevision = -1;
+    [UdonSynced]
+    private Vector3 gripLowerOffsetPosition;
+    [UdonSynced]
+    private Quaternion gripLowerOffsetRotation = Quaternion.identity;
+    [UdonSynced]
+    private Vector3 gripUpperOffsetPosition;
+
+    // Owner-local stow reservation. The deadline identifies the newest reservation: an older
+    // delayed event that fires before it finds the deadline still ahead and does nothing.
+    private const float StowTimeTolerance = 0.05f;
+    private bool _stowPending;
+    private float _stowDeadline;
 
     private int _lowerProxy = BatGripConstants.ProxyA;
     private int _upperProxy = BatGripConstants.ProxyB;
@@ -121,11 +147,12 @@ public partial class BatBehaviour : TsukimiBehaviour
         BodyOwnershipChanged();
     }
 
+    // The owner's new avatar has other hand bones: capture the grip pose again. Observers keep
+    // the synchronized offset and simply follow the bones they see.
     public override void OnAvatarChanged(VRCPlayerApi player)
     {
-        if (player == null || motion == null || !motion.gameObject.activeSelf) return;
-        VRCPlayerApi owner = Networking.GetOwner(gameObject);
-        if (owner != null && owner.playerId == player.playerId) motion.ResetRemoteCalibration();
+        if (player == null || !player.isLocal || motion == null || !motion.gameObject.activeSelf) return;
+        if (gripState != BatGripConstants.GripIdle && CanControlBody()) motion.RequestGripPoseCapture();
     }
 
     // The proxy identifies the callback; hand == None is authoritative even if
@@ -235,6 +262,11 @@ public partial class BatBehaviour : TsukimiBehaviour
         _pickupRecoveryScheduled = false;
         if (!isSpawned || !CanControlBody()) return;
         if (!_gripSettlementScheduled) RefreshHeldPickups();
+        // The same tick recovers a stow whose delayed event was refused, and lets Motion
+        // notice a held Pickup offset that changed without a grip event (desktop, IK).
+        if (_stowPending && TryStowAt(Time.time)) return;
+        if (gripState != BatGripConstants.GripIdle && motion != null && motion.gameObject.activeSelf)
+            motion.RequestGripPoseCheck();
         SchedulePickupRecovery();
     }
 
@@ -292,6 +324,8 @@ public partial class BatBehaviour : TsukimiBehaviour
             return;
         }
         if (!target.activeSelf) target.SetActive(true);
+        if (mode == BatMotionBehaviour.RemoteHeld)
+            motion.SetRemoteGripPose(gripPoseRevision, gripLowerOffsetPosition, gripLowerOffsetRotation, gripUpperOffsetPosition);
         motion.Configure(mode, gripState, lowerHand, upperHand, _lowerProxy, _upperProxy,
             _lastLeftProxy, _lastRightProxy, stateRevision, owner, resetVelocity, solveNow, recaptureLock, this);
     }
@@ -389,8 +423,11 @@ public partial class BatBehaviour : TsukimiBehaviour
                 {
                     if (motion != null && motion.gameObject.activeSelf) motion.ReleaseVelocity();
                 }
+                // Only the last release starts the timer; changing hands or Lock does not.
+                ScheduleStow(releasedStowSeconds);
             }
         }
+        if (willBeHeld) _stowPending = false;
 
         RequestSerialization();
 
@@ -541,6 +578,7 @@ public partial class BatBehaviour : TsukimiBehaviour
         body.transform.SetPositionAndRotation(position, rotation);
         objectSync.FlagDiscontinuity();
         MarkSpawned();
+        ScheduleStow(unheldStowSeconds);
         ApplySpawnPresentation();
         UpdateMotion(true, false, false);
         ApplyBodyCollider();
@@ -592,10 +630,123 @@ public partial class BatBehaviour : TsukimiBehaviour
             (gripState != BatGripConstants.GripIdle && proxy == _upperProxy));
     }
 
+    // ---- Automatic stow (owner-local timer, synchronized through isSpawned) ----
 
+    private void ScheduleStow(float delay)
+    {
+        if (!(delay > 0f)) delay = 0f;
+        ReserveStowAt(Time.time, delay);
+        SendCustomEventDelayedSeconds(nameof(StowTimerElapsed), delay);
+    }
 
+    private void ReserveStowAt(float now, float delay)
+    {
+        _stowPending = true;
+        _stowDeadline = now + delay;
+    }
 
+    public void StowTimerElapsed()
+    {
+        if (_stowPending) TryStowAt(Time.time);
+    }
 
+    // A refused stow keeps its reservation; the pickup-recovery tick retries it.
+    private bool TryStowAt(float now)
+    {
+        if (!StowDueAt(now) || !ReferencesReady() || !CanControlBody() || gripA.IsHeld || gripB.IsHeld) return false;
+        _stowPending = false;
+        StowOwned();
+        return true;
+    }
 
+    private bool StowDueAt(float now)
+    {
+        if (!_stowPending) return false;
+        if (!isSpawned || gripState != BatGripConstants.GripIdle)
+        {
+            _stowPending = false;
+            return false;
+        }
+        return now + StowTimeTolerance >= _stowDeadline;
+    }
 
+    private void StowOwned()
+    {
+        if (!body.isKinematic)
+        {
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+        objectSync.SetKinematic(true);
+        objectSync.SetGravity(false);
+        body.isKinematic = true;
+        body.useGravity = false;
+        MarkStowed();
+        ApplySpawnPresentation();
+        UpdateProxyPresentation(BatGripConstants.ProxyNone, BatGripConstants.ProxyNone);
+        UpdateMotion(false, false, false);
+    }
+
+    private void MarkStowed()
+    {
+        if (!IsLocalOwner() || !isSpawned) return;
+        isSpawned = false;
+        RequestSerialization();
+    }
+
+    // ---- Grip pose relative to the owner's hand bones (Manual Sync) ----
+
+    // Motion calls this after the owner's Body pose was solved for this revision.
+    public bool PublishGripPose(int revision, Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition)
+    {
+        if (!CanControlBody()) return false;
+        return StoreGripPose(revision, lowerPosition, lowerRotation, upperPosition);
+    }
+
+    private bool StoreGripPose(int revision, Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition)
+    {
+        if (!IsLocalOwner() || revision != stateRevision || gripState == BatGripConstants.GripIdle) return false;
+        gripPoseRevision = revision;
+        gripLowerOffsetPosition = lowerPosition;
+        gripLowerOffsetRotation = lowerRotation;
+        gripUpperOffsetPosition = upperPosition;
+        RequestSerialization();
+        return true;
+    }
+
+    // ---- Drop/collision sound relayed to the other players ----
+
+    // Body's impact audio calls this after it played the owner's own sound.
+    public void SendImpact(Vector3 position, float volume)
+    {
+        if (!isSpawned || !IsLocalOwner()) return;
+        SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(ReceiveImpact), position, volume);
+    }
+
+    [NetworkCallable(maxEventsPerSecond: 10)]
+    public void ReceiveImpact(Vector3 position, float volume)
+    {
+        if (!ImpactAccepted(NetworkCalling.CallingPlayer, position, volume)) return;
+        PlayRemoteImpact(position, Mathf.Clamp01(volume));
+    }
+
+    private bool ImpactAccepted(VRCPlayerApi caller, Vector3 position, float volume)
+    {
+        if (!isSpawned || caller == null || caller.isLocal || !Networking.IsOwner(caller, gameObject)) return false;
+        return IsFinite(position.x) && IsFinite(position.y) && IsFinite(position.z) && IsFinite(volume);
+    }
+
+    private void PlayRemoteImpact(Vector3 position, float volume)
+    {
+        UdonBehaviour effects = vvbcBatContactEffects;
+        if (effects == null) return;
+        effects.SetProgramVariable("remoteImpactPosition", position);
+        effects.SetProgramVariable("remoteImpactVolume", volume);
+        effects.SendCustomEvent("PlayRemoteImpact");
+    }
+
+    private bool IsFinite(float value)
+    {
+        return !float.IsNaN(value) && value <= float.MaxValue && value >= -float.MaxValue;
+    }
 }
