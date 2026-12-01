@@ -16,7 +16,10 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
     public float minimumVolume = 0.35f;
     public float maximumVolume = 1f;
     public float pitch = 1f;
-    public float cooldown = 0.1f;
+    public float cooldown = 0.2f;
+    // Optional: the owning Bat relays the owner's impacts to the other players. With a Bat the
+    // impact is detected only by the Body owner, whatever requireLocalOwner says.
+    public BatBehaviour bat;
     [Header("Bat Contact")]
     public AudioSource contactAudio;
     public AudioClip contactClip;
@@ -29,7 +32,26 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
     public float hapticFrequency = 0.5f;
     [HideInInspector] public float remoteContactStrength;
     [HideInInspector] public Vector3 remoteContactPosition;
+    [HideInInspector] public float remoteImpactVolume;
+    [HideInInspector] public Vector3 remoteImpactPosition;
     private float _nextImpactTime;
+
+    // Called by the Bat for an impact its owner detected and sent.
+    public void PlayRemoteImpact()
+    {
+        PlayImpact(remoteImpactPosition, remoteImpactVolume);
+    }
+
+    private void PlayImpact(Vector3 position, float volume)
+    {
+        if (impactAudio == null || impactClip == null) return;
+        // A spatial source placed once at the collision point.
+        impactAudio.transform.position = position;
+        impactAudio.clip = impactClip;
+        impactAudio.pitch = pitch;
+        impactAudio.volume = volume;
+        impactAudio.Play();
+    }
 
     public void PlayLocalContact(Vector3 position, float strength, int hands)
     {
@@ -73,16 +95,15 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
         if (collision == null || collision.contactCount == 0 || impactAudio == null || impactClip == null ||
             Time.time < _nextImpactTime || (impactLayers.value != 0 &&
             (impactLayers.value & (1 << collision.gameObject.layer)) == 0)) return;
-        if (requireLocalOwner && (Networking.LocalPlayer == null || !Networking.IsOwner(Networking.LocalPlayer, gameObject))) return;
+        if ((requireLocalOwner || bat != null) &&
+            (Networking.LocalPlayer == null || !Networking.IsOwner(Networking.LocalPlayer, gameObject))) return;
         ContactPoint point = collision.GetContact(0);
         float speed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, point.normal));
         float volume = ImpactVolume(speed, minimumSpeed, maximumSpeed, minimumVolume, maximumVolume);
         if (speed < minimumSpeed) return;
         _nextImpactTime = Time.time + Mathf.Max(0f, cooldown);
-        impactAudio.clip = impactClip;
-        impactAudio.pitch = pitch;
-        impactAudio.volume = volume;
-        impactAudio.Play();
+        PlayImpact(point.point, volume);
+        if (bat != null) bat.SendImpact(point.point, volume);
     }
 
     private float ImpactVolume(float speed, float minimum, float maximum, float lowVolume, float highVolume)

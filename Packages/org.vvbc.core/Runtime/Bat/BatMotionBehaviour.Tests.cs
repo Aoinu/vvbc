@@ -288,24 +288,15 @@ public partial class BatMotionBehaviour
     }
 
     [TsukimiTest]
-    public void RemoteRegripDiscardsReleaseTransitionButPreservesUnchangedRevision()
+    public void RemoteRegripCancelsReleaseTransition()
     {
         _mode = RemoteRelease;
         _transitioning = true;
-        _visualCorrected = false;
-        _calibrated = true;
-        _remoteRevision = 7;
         Configure(RemoteHeld, BatGripConstants.GripLowerHeld, BatGripConstants.HandLeft,
             BatGripConstants.HandNone, BatGripConstants.ProxyA, BatGripConstants.ProxyB,
             BatGripConstants.ProxyNone, BatGripConstants.ProxyNone, 8, null, false, false, false, null);
         Assert.AreEqual(RemoteHeld, _mode);
         Assert.IsFalse(_transitioning);
-        Assert.IsFalse(_calibrated);
-        _calibrated = true;
-        Configure(RemoteHeld, BatGripConstants.GripLowerHeld, BatGripConstants.HandLeft,
-            BatGripConstants.HandNone, BatGripConstants.ProxyA, BatGripConstants.ProxyB,
-            BatGripConstants.ProxyNone, BatGripConstants.ProxyNone, 8, null, false, false, false, null);
-        Assert.IsTrue(_calibrated);
     }
 
     [TsukimiTest]
@@ -322,30 +313,47 @@ public partial class BatMotionBehaviour
         StopMotion();
         Assert.IsFalse(_hasLockOffset);
     }
+
     [TsukimiTest]
-    public void RemoteReleaseKeepsOnlyAnOutstandingVisualTransition()
+    public void RemoteReleaseInterpolatesOnlyAHandFollowingVisual()
     {
-        Assert.IsTrue(NeedsRemoteRelease(RemoteHeld, true, false, 0.15f));
-        Assert.IsTrue(NeedsRemoteRelease(RemoteHeld, false, true, 0.15f));
-        Assert.IsFalse(NeedsRemoteRelease(RemoteHeld, false, false, 0.15f));
-        Assert.IsFalse(NeedsRemoteRelease(RemoteHeld, true, false, 0f));
-        Assert.IsFalse(NeedsRemoteRelease(LocalHeld, true, false, 0.15f));
+        Assert.IsTrue(NeedsRemoteRelease(RemoteHeld, true, 0.15f));
+        Assert.IsFalse(NeedsRemoteRelease(RemoteHeld, false, 0.15f), "a Visual already on Body has nothing to return");
+        Assert.IsFalse(NeedsRemoteRelease(RemoteHeld, true, 0f));
+        Assert.IsFalse(NeedsRemoteRelease(LocalHeld, true, 0.15f));
     }
 
     [TsukimiTest]
-    public void StopClearsVelocityAndCalibrationBeforeReactivation()
+    public void ReleaseTransitionWithoutReferencesEndsAtOnce()
+    {
+        body = null;
+        _transitioning = true;
+        _visualCorrected = true;
+        Assert.IsTrue(StepReleaseTransition(0.016f));
+        Assert.IsFalse(_transitioning);
+        Assert.IsFalse(_visualCorrected);
+    }
+
+    [TsukimiTest]
+    public void StopClearsVelocityAndGripPoseState()
     {
         _mode = LocalHeld;
         _dropVelocity = new Vector3(1f, 2f, 3f);
         _dropAngularVelocity = Vector3.one;
         _hasPreviousDrivenPose = true;
-        _calibrated = true;
+        _gripPoseRequest = GripPoseCapture;
+        _publishedPoseRevision = 3;
+        _remotePoseRevision = 3;
+        _visualCorrected = true;
         StopMotion();
         Assert.AreEqual(Inactive, _mode);
         Assert.AreEqual(Vector3.zero, _dropVelocity);
         Assert.AreEqual(Vector3.zero, _dropAngularVelocity);
         Assert.IsFalse(_hasPreviousDrivenPose);
-        Assert.IsFalse(_calibrated);
+        Assert.AreEqual(GripPoseNone, _gripPoseRequest);
+        Assert.AreEqual(-1, _publishedPoseRevision);
+        Assert.AreEqual(-1, _remotePoseRevision);
+        Assert.IsFalse(_visualCorrected);
     }
 
     [CallLimit("SetPositionAndRotation", 0)]
@@ -357,144 +365,178 @@ public partial class BatMotionBehaviour
         Assert.AreEqual(Inactive, _mode);
     }
 
-    [TsukimiTest]
-    public void UnchangedStatePreservesRemoteCalibration()
+    private void ConfigureLocal(int mode, int state, int lower, int upper, int lowerProxy, int upperProxy, int revision)
     {
+        Configure(mode, state, lower, upper, lowerProxy, upperProxy,
+            BatGripConstants.ProxyNone, BatGripConstants.ProxyNone, revision, null, false, false, false, null);
+    }
+
+    [TsukimiTest]
+    public void EveryLocalGripStateTakesAFreshPose()
+    {
+        ConfigureLocal(LocalFree, BatGripConstants.GripIdle, BatGripConstants.HandNone, BatGripConstants.HandNone,
+            BatGripConstants.ProxyA, BatGripConstants.ProxyB, 0);
+        Assert.AreEqual(GripPoseNone, _gripPoseRequest, "not held: nothing to capture");
+        ConfigureLocal(LocalHeld, BatGripConstants.GripLowerHeld, BatGripConstants.HandLeft, BatGripConstants.HandNone,
+            BatGripConstants.ProxyA, BatGripConstants.ProxyB, 1);
+        Assert.AreEqual(GripPoseCapture, _gripPoseRequest, "pickup");
+        _gripPoseRequest = GripPoseNone;
+        ConfigureLocal(LocalHeld, BatGripConstants.GripLowerHeld, BatGripConstants.HandLeft, BatGripConstants.HandNone,
+            BatGripConstants.ProxyA, BatGripConstants.ProxyB, 1);
+        Assert.AreEqual(GripPoseNone, _gripPoseRequest, "an unchanged state keeps the sent pose");
+        ConfigureLocal(LocalHeld, BatGripConstants.GripTwoHandHeld, BatGripConstants.HandLeft, BatGripConstants.HandRight,
+            BatGripConstants.ProxyA, BatGripConstants.ProxyB, 2);
+        Assert.AreEqual(GripPoseCapture, _gripPoseRequest, "one hand to two hands");
+        _gripPoseRequest = GripPoseNone;
+        ConfigureLocal(LocalHeld, BatGripConstants.GripLocked, BatGripConstants.HandLeft, BatGripConstants.HandRight,
+            BatGripConstants.ProxyA, BatGripConstants.ProxyB, 3);
+        Assert.AreEqual(GripPoseCapture, _gripPoseRequest, "FreeGrip to Lock");
+        _gripPoseRequest = GripPoseNone;
+        ConfigureLocal(LocalHeld, BatGripConstants.GripLowerHeld, BatGripConstants.HandRight, BatGripConstants.HandNone,
+            BatGripConstants.ProxyB, BatGripConstants.ProxyA, 4);
+        Assert.AreEqual(GripPoseCapture, _gripPoseRequest, "the Lower role moved to the other hand");
+        ConfigureLocal(LocalFree, BatGripConstants.GripIdle, BatGripConstants.HandNone, BatGripConstants.HandNone,
+            BatGripConstants.ProxyB, BatGripConstants.ProxyA, 5);
+        Assert.AreEqual(GripPoseNone, _gripPoseRequest, "release drops a pending capture");
+    }
+
+    [TsukimiTest]
+    public void PeriodicCheckNeverDowngradesAPendingCapture()
+    {
+        _mode = LocalHeld;
+        RequestGripPoseCapture();
+        RequestGripPoseCheck();
+        Assert.AreEqual(GripPoseCapture, _gripPoseRequest);
+        _gripPoseRequest = GripPoseNone;
+        RequestGripPoseCheck();
+        Assert.AreEqual(GripPoseCheck, _gripPoseRequest);
+        _gripPoseRequest = GripPoseNone;
         _mode = RemoteHeld;
-        stateRevision = 7;
-        _remoteRevision = 7;
-        _calibrated = true;
-        Configure(RemoteHeld, BatGripConstants.GripLowerHeld, BatGripConstants.HandLeft,
-            BatGripConstants.HandNone, BatGripConstants.ProxyA, BatGripConstants.ProxyB,
-            BatGripConstants.ProxyNone, BatGripConstants.ProxyNone, 7, null, false, false, false, null);
-        Assert.IsTrue(_calibrated);
-        Configure(RemoteHeld, BatGripConstants.GripLowerHeld, BatGripConstants.HandLeft,
-            BatGripConstants.HandNone, BatGripConstants.ProxyA, BatGripConstants.ProxyB,
-            BatGripConstants.ProxyNone, BatGripConstants.ProxyNone, 8, null, false, false, false, null);
-        Assert.IsFalse(_calibrated);
-    }
-    [TsukimiTest]
-    public void CalibrationRequiresStableSamplesAndTracksHand()
-    {
-        velocitySmoothingSamples = 2;
-        calibrationStableDuration = 0.4f;
-        Vector3 hand = Vector3.zero;
-        Vector3 bodyPose = new Vector3(0f, 1f, 0f);
-        UpdateCalibration(hand, Quaternion.identity, bodyPose, Quaternion.identity, 0.1f);
-        UpdateCalibration(hand, Quaternion.identity, bodyPose, Quaternion.identity, 0.1f);
-        Assert.IsFalse(_calibrated);
-        UpdateCalibration(hand, Quaternion.identity, bodyPose, Quaternion.identity, 0.1f);
-        UpdateCalibration(hand, Quaternion.identity, bodyPose, Quaternion.identity, 0.1f);
-        Assert.IsFalse(_calibrated);
-        UpdateCalibration(hand, Quaternion.identity, bodyPose, Quaternion.identity, 0.1f);
-        UpdateCalibration(hand, Quaternion.identity, bodyPose, Quaternion.identity, 0.1f);
-        Assert.IsTrue(_calibrated);
-        BatPose pose = BatPoseSolver.ApplyLock(new Vector3(1f, 0f, 0f), Quaternion.Euler(0f, 0f, 90f), _remotePositionOffset, _remoteRotationOffset);
-        Assert.IsTrue(Vector3.Distance(pose.position, Vector3.zero) < 0.001f);
-        ResetVisualHistory();
-        Assert.IsFalse(_calibrated);
+        RequestGripPoseCheck();
+        RequestGripPoseCapture();
+        Assert.AreEqual(GripPoseNone, _gripPoseRequest, "observers never capture");
     }
 
     [TsukimiTest]
-    public void CalibrationRejectsBodyDriftAndMotion()
+    public void RemoteGripPoseIsUsedOnlyForItsRevisionAndWhenValid()
     {
-        velocitySmoothingSamples = 1;
-        calibrationStableDuration = 0.4f;
-        UpdateCalibration(Vector3.zero, Quaternion.identity, Vector3.zero, Quaternion.identity, 0.1f);
-        for (int i = 1; i <= 10; i++)
-            UpdateCalibration(Vector3.zero, Quaternion.identity, new Vector3(i * 0.01f, 0f, 0f), Quaternion.identity, 0.1f);
-        Assert.IsFalse(_calibrated);
+        gripState = BatGripConstants.GripLowerHeld;
+        stateRevision = 5;
+        SetRemoteGripPose(5, new Vector3(0f, 0.1f, 0f), Quaternion.Euler(10f, 20f, 30f), Vector3.zero);
+        Assert.IsTrue(RemoteGripPoseCurrent());
+        stateRevision = 6;
+        Assert.IsFalse(RemoteGripPoseCurrent(), "a state change waits for its own pose");
+        SetRemoteGripPose(6, Vector3.zero, Quaternion.Euler(10f, 20f, 30f), Vector3.zero);
+        Assert.IsTrue(RemoteGripPoseCurrent());
+        gripState = BatGripConstants.GripIdle;
+        Assert.IsFalse(RemoteGripPoseCurrent(), "not held");
+        gripState = BatGripConstants.GripLowerHeld;
+        Quaternion zero = Quaternion.identity;
+        zero.w = 0f;
+        SetRemoteGripPose(6, Vector3.zero, zero, Vector3.zero);
+        Assert.IsFalse(RemoteGripPoseCurrent(), "a zero quaternion");
+        SetRemoteGripPose(6, new Vector3(float.NaN, 0f, 0f), Quaternion.identity, Vector3.zero);
+        Assert.IsFalse(RemoteGripPoseCurrent(), "a non-finite position");
+        SetRemoteGripPose(6, Vector3.zero, Quaternion.identity, new Vector3(0f, float.PositiveInfinity, 0f));
+        Assert.IsFalse(RemoteGripPoseCurrent(), "a non-finite upper position");
     }
+
     [TsukimiTest]
-    public void FreeVisualPoseFollowsBothHandPositions()
+    public void OneHandAndLockedPoseFollowTheObservedBone()
     {
-        Vector3 lower = new Vector3(1f, 2f, 3f);
-        Vector3 upper = lower + Vector3.right;
+        // Owner: Body relative to its lower hand bone.
+        Vector3 bone = new Vector3(0.3f, 1.2f, -0.4f);
+        Quaternion boneRotation = Quaternion.Euler(10f, 30f, 20f);
+        Vector3 bodyPosition = new Vector3(0.35f, 1.25f, -0.3f);
+        Quaternion bodyRotation = Quaternion.Euler(80f, 45f, 5f);
+        BatPose offset = BatPoseSolver.CaptureLock(bone, boneRotation, bodyPosition, bodyRotation);
+        // Observer on the same bone pose: the owner's Body exactly.
+        BatPose same = BatPoseSolver.ApplyLock(bone, boneRotation, offset.position, offset.rotation);
+        Assert.IsTrue(Vector3.Distance(same.position, bodyPosition) < 0.001f);
+        Assert.IsTrue(BatVisualCorrection.RotationAngleDegrees(same.rotation, bodyRotation) < 0.1f);
+        // Observer on another bone pose (a swing, or another avatar): rigidly attached to it.
+        Vector3 movedBone = new Vector3(-0.5f, 1.4f, 0.2f);
+        Quaternion movedRotation = Quaternion.Euler(-40f, 120f, 10f);
+        BatPose moved = BatPoseSolver.ApplyLock(movedBone, movedRotation, offset.position, offset.rotation);
+        Assert.IsTrue(Mathf.Abs(Vector3.Distance(moved.position, movedBone) - Vector3.Distance(bodyPosition, bone)) < 0.001f);
+        Assert.IsTrue(Vector3.Distance(BatPoseSolver.ToHandLocal(movedBone, movedRotation, moved.position), offset.position) < 0.001f);
+    }
+
+    private BatPose TestOwnerTwoHandPose(Vector3 lower, Quaternion lowerRotation, Vector3 upper,
+        Vector3 anchor, Quaternion anchorRotation)
+    {
+        // The owner's inline FreeGrip geometry in SolveOwnerPose.
+        BatPose pose = new BatPose();
+        Quaternion baseRotation = lowerRotation * BatPoseSolver.InvertRotation(anchorRotation);
+        pose.rotation = BatPoseSolver.AlignLocalYToAxis(baseRotation, upper - lower);
+        pose.position = lower - pose.rotation * anchor;
+        return pose;
+    }
+
+    [TsukimiTest]
+    public void TwoHandRemotePoseRebuildsBothPickupsAndUsesTheOwnersGeometry()
+    {
+        minimumTwoHandSeparation = 0.04f;
         Vector3 anchor = new Vector3(0f, 0.1f, 0f);
-        BatPose pose = CalculateFreeVisualPose(lower, upper, anchor, Quaternion.identity);
-        Assert.IsTrue(Vector3.Distance(pose.position + pose.rotation * anchor, lower) < 0.001f);
-        Assert.IsTrue(Vector3.Dot(pose.rotation * Vector3.up, Vector3.right) > 0.999f);
-        BatPose moved = CalculateFreeVisualPose(lower + Vector3.forward, lower + Vector3.forward + Vector3.up, anchor, pose.rotation);
-        Assert.IsTrue(Vector3.Distance(moved.position + moved.rotation * anchor, lower + Vector3.forward) < 0.001f);
-        Assert.IsTrue(Vector3.Dot(moved.rotation * Vector3.up, Vector3.up) > 0.999f);
+        Quaternion anchorRotation = Quaternion.Euler(-90f, 0f, 0f);
+        Vector3 lowerBone = new Vector3(0.1f, 1.1f, 0.2f);
+        Quaternion lowerBoneRotation = Quaternion.Euler(5f, 60f, -20f);
+        Vector3 upperBone = new Vector3(0.15f, 1.3f, 0.35f);
+        Quaternion upperBoneRotation = Quaternion.Euler(-15f, 200f, 30f);
+        Vector3 lowerPickup = lowerBone + new Vector3(0.02f, -0.03f, 0.04f);
+        Quaternion lowerPickupRotation = Quaternion.Euler(20f, 70f, -10f);
+        Vector3 upperPickup = upperBone + new Vector3(-0.03f, 0.01f, 0.02f);
+        BatPose owner = TestOwnerTwoHandPose(lowerPickup, lowerPickupRotation, upperPickup, anchor, anchorRotation);
+
+        BatPose lowerOffset = BatPoseSolver.CaptureLock(lowerBone, lowerBoneRotation, lowerPickup, lowerPickupRotation);
+        gripState = BatGripConstants.GripTwoHandHeld;
+        stateRevision = 4;
+        SetRemoteGripPose(4, lowerOffset.position, lowerOffset.rotation,
+            BatPoseSolver.ToHandLocal(upperBone, upperBoneRotation, upperPickup));
+        Assert.IsTrue(RemoteGripPoseCurrent());
+        BatPose remote = RemoteTwoHandPose(lowerBone, lowerBoneRotation, upperBone, upperBoneRotation, anchor, anchorRotation);
+        Assert.IsTrue(Vector3.Distance(remote.position, owner.position) < 0.001f);
+        Assert.IsTrue(BatVisualCorrection.RotationAngleDegrees(remote.rotation, owner.rotation) < 0.1f);
+
+        // Both observed hands moved: the Bat axis still runs from the rebuilt Lower to Upper Pickup.
+        Vector3 movedLower = lowerBone + new Vector3(0.4f, -0.2f, 0.1f);
+        Vector3 movedUpper = movedLower + new Vector3(0.3f, 0.1f, -0.25f);
+        BatPose moved = RemoteTwoHandPose(movedLower, lowerBoneRotation, movedUpper, upperBoneRotation, anchor, anchorRotation);
+        Vector3 rebuiltLower = BatPoseSolver.FromHandLocal(movedLower, lowerBoneRotation, lowerOffset.position);
+        Vector3 rebuiltUpper = BatPoseSolver.FromHandLocal(movedUpper, upperBoneRotation, _remoteUpperPosition);
+        Assert.IsTrue(Vector3.Dot(moved.rotation * Vector3.up, (rebuiltUpper - rebuiltLower).normalized) > 0.999f);
+        Assert.IsTrue(Vector3.Distance(moved.position + moved.rotation * anchor, rebuiltLower) < 0.001f);
     }
 
     [TsukimiTest]
-    public void TransitionCancelsWhenHandStartsMoving()
+    public void TwoHandRemotePoseFallsBackToTheOneHandPoseWhenHandsMeet()
     {
-        Assert.IsFalse(ShouldCancelTransition(0.1f, 20f));
-        Assert.IsTrue(ShouldCancelTransition(0.16f, 0f));
-        Assert.IsTrue(ShouldCancelTransition(0f, 46f));
+        minimumTwoHandSeparation = 0.04f;
+        Vector3 anchor = new Vector3(0f, 0.1f, 0f);
+        Quaternion anchorRotation = Quaternion.Euler(-90f, 0f, 0f);
+        Vector3 bone = new Vector3(0.1f, 1.1f, 0.2f);
+        Quaternion boneRotation = Quaternion.Euler(5f, 60f, -20f);
+        gripState = BatGripConstants.GripTwoHandHeld;
+        stateRevision = 1;
+        SetRemoteGripPose(1, Vector3.zero, Quaternion.identity, new Vector3(0.01f, 0f, 0f));
+        BatPose remote = RemoteTwoHandPose(bone, boneRotation, bone, boneRotation, anchor, anchorRotation);
+        BatPose oneHand = BatPoseSolver.Lower(bone, boneRotation, anchor, anchorRotation);
+        Assert.IsTrue(Vector3.Distance(remote.position, oneHand.position) < 0.001f);
+        Assert.IsTrue(BatVisualCorrection.RotationAngleDegrees(remote.rotation, oneHand.rotation) < 0.1f);
     }
 
     [TsukimiTest]
-    public void CalibrationRejectsSlowDriftDespiteLowSpeed()
+    public void SentGripPoseIsResentOnlyAfterItDrifts()
     {
-        velocitySmoothingSamples = 1;
-        calibrationStableDuration = 1f;
-        UpdateCalibration(Vector3.zero, Quaternion.identity, Vector3.zero, Quaternion.identity, 0.1f);
-        for (int i = 1; i <= 15; i++)
-            UpdateCalibration(Vector3.zero, Quaternion.identity, new Vector3(i * 0.003f, 0f, 0f), Quaternion.identity, 0.1f);
-        Assert.IsFalse(_calibrated);
-    }
-    [TsukimiTest]
-    public void UncalibratedVisualUsesBodyRotationAndBodyRelativeGrip()
-    {
-        Vector3 bodyPosition = new Vector3(4f, 2f, -3f);
-        Quaternion bodyRotation = Quaternion.Euler(0f, 0f, 90f);
-        Vector3 gripInBody = new Vector3(0f, 0.2f, 0f);
-        Vector3 gripPosition = bodyPosition + bodyRotation * gripInBody;
-        Vector3 hand = new Vector3(1f, 3f, 5f);
-        _remotePositionOffset = new Vector3(100f, 100f, 100f);
-        BatPose pose = CalculateUncalibratedVisualPose(hand, bodyPosition, bodyRotation, gripPosition);
-        Assert.IsTrue(Vector3.Distance(pose.position + pose.rotation * gripInBody, hand) < 0.001f);
-        Assert.IsTrue(BatVisualCorrection.RotationAngleDegrees(pose.rotation, bodyRotation) < 0.01f);
-    }
-
-    [TsukimiTest]
-    public void CalibrationAndInvalidationTransitionBetweenCorrectionModes()
-    {
-        visualTransitionDuration = 0.15f;
-        Vector3 firstPosition = new Vector3(1f, 2f, 3f);
-        BeginVisualTransition(1, firstPosition, Quaternion.identity);
-        Assert.IsTrue(_visualCorrected);
-        Assert.AreEqual(1, _visualCorrectionMode);
-        Assert.IsTrue(_transitioning);
-        Assert.AreEqual(firstPosition, _transitionPosition);
-        Vector3 beforeFull = new Vector3(2f, 2f, 3f);
-        BeginVisualTransition(2, beforeFull, Quaternion.identity);
-        Assert.AreEqual(2, _visualCorrectionMode);
-        Assert.IsTrue(_transitioning);
-        Assert.AreEqual(beforeFull, _transitionPosition);
-        ResetRemoteCalibration();
-        Vector3 beforeInvalidation = new Vector3(3f, 2f, 3f);
-        BeginVisualTransition(1, beforeInvalidation, Quaternion.identity);
-        Assert.IsFalse(_calibrated);
-        Assert.AreEqual(1, _visualCorrectionMode);
-        Assert.IsTrue(_transitioning);
-        Assert.AreEqual(beforeInvalidation, _transitionPosition);
-        BeginVisualTransition(0, beforeInvalidation, Quaternion.identity);
-        Assert.AreEqual(0, _visualCorrectionMode);
-        Assert.IsTrue(_transitioning);
-        Assert.IsFalse(_visualCorrected);
-    }
-
-    [TsukimiTest]
-    public void CalibrationCapturesBodyPoseIndependentlyOfVisualPose()
-    {
-        visualRoot = transform;
-        transform.position = new Vector3(20f, 30f, 40f);
-        velocitySmoothingSamples = 1;
-        calibrationStableDuration = 0.1f;
-        Vector3 hand = new Vector3(1f, 2f, 3f);
-        Vector3 bodyPosition = new Vector3(2f, 4f, 6f);
-        Quaternion bodyRotation = Quaternion.Euler(0f, 30f, 0f);
-        UpdateCalibration(hand, Quaternion.identity, bodyPosition, bodyRotation, 0.1f);
-        UpdateCalibration(hand, Quaternion.identity, bodyPosition, bodyRotation, 0.1f);
-        Assert.IsTrue(_calibrated);
-        BatPose pose = BatPoseSolver.ApplyLock(hand, Quaternion.identity, _remotePositionOffset, _remoteRotationOffset);
-        Assert.IsTrue(Vector3.Distance(pose.position, bodyPosition) < 0.001f);
-        Assert.IsTrue(BatVisualCorrection.RotationAngleDegrees(pose.rotation, bodyRotation) < 0.01f);
+        gripPoseResyncDistance = 0.03f;
+        gripPoseResyncAngle = 10f;
+        _publishedLowerPosition = new Vector3(0f, 0.1f, 0f);
+        _publishedLowerRotation = Quaternion.Euler(0f, 0f, 0f);
+        _publishedUpperPosition = new Vector3(0f, 0.3f, 0f);
+        Assert.IsFalse(GripPoseDrifted(new Vector3(0.02f, 0.1f, 0f), Quaternion.Euler(5f, 0f, 0f), new Vector3(0f, 0.32f, 0f)));
+        Assert.IsTrue(GripPoseDrifted(new Vector3(0.04f, 0.1f, 0f), Quaternion.identity, _publishedUpperPosition));
+        Assert.IsTrue(GripPoseDrifted(_publishedLowerPosition, Quaternion.Euler(0f, 15f, 0f), _publishedUpperPosition));
+        Assert.IsTrue(GripPoseDrifted(_publishedLowerPosition, Quaternion.identity, new Vector3(0f, 0.3f, 0.05f)));
     }
 
     [TsukimiTest]
