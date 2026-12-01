@@ -13,24 +13,21 @@ using Object = UnityEngine.Object;
 
 namespace VVBC.Editor
 {
-    // Builds the VVBC menus (docs/development/menu.md): VVBCQuickMenu.prefab,
-    // VVBCMainMenu.prefab and VVBCMenuDisappearEffect.prefab, from black.kit.vrcui parts (nested,
-    // never copied), and places / connects them in the open scene.
+    // Builds the VVBC menus (docs/development/menu.md): VVBCMainMenu.prefab (with its summon
+    // input) and VVBCMenuDisappearEffect.prefab, from black.kit.vrcui parts (nested, never
+    // copied), and places it in the open scene.
     internal static class MenuBuilder
     {
         private const string PrefabFolder = "Packages/org.vvbc.core/Runtime/Prefabs/";
-        private const string QuickMenuPath = PrefabFolder + "VVBCQuickMenu.prefab";
         private const string MainMenuPath = PrefabFolder + "VVBCMainMenu.prefab";
         private const string EffectPath = PrefabFolder + "VVBCMenuDisappearEffect.prefab";
         private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Menu/";
         private const string VrcUi = "Packages/black.kit.vrcui/Runtime/Prefabs/";
 
         private const int LayerDefault = 0;
-        private const int LayerUiMenu = 12;
         private const int LayerPickup = 13;
 
         // ---- Sizes (canvas design units; metres = units x scale) ----
-        internal const float QuickW = 640f, QuickH = 150f, QuickScale = 0.0006f;
         internal const float MainW = 1200f, MainH = 720f, MainScale = 0.001f;
         internal const float HeaderH = 110f;
         private static readonly Color TitleColor = new Color(0.95f, 0.97f, 0.98f, 1f);
@@ -57,8 +54,8 @@ namespace VVBC.Editor
         [MenuItem("VVBC/Menu/Create Menu Program Assets")]
         internal static void CreatePrograms()
         {
-            Program("QuickMenuPanelBehaviour");
             Program("MainMenuBehaviour");
+            Program("MainMenuSummonBehaviour");
         }
 
         [MenuItem("VVBC/Menu/Build Menu Prefabs")]
@@ -67,7 +64,6 @@ namespace VVBC.Editor
             CreatePrograms();
             BuildEffect();
             BuildMainMenu();
-            BuildQuickMenu();
             AssetDatabase.SaveAssets();
         }
 
@@ -120,7 +116,8 @@ namespace VVBC.Editor
 
         // ---- VVBCMainMenu.prefab ----
         //
-        // VVBCMainMenu            container (the effect must not move with the menu)
+        // VVBCMainMenu            container (the effect must not move with the menu),
+        //                         MainMenuSummonBehaviour (right-stick flick / desktop key)
         // ├── Menu                Pickup layer: kinematic Rigidbody, VRC Pickup, handle BoxCollider,
         // │   │                   MainMenuBehaviour; its origin is the panel centre
         // │   ├── FlightCollider  covers the panel, enabled only while flying
@@ -208,72 +205,26 @@ namespace VVBC.Editor
                 UmpireConsoleBuilder.Set(logic, "disappearEffect", effect.GetComponent<ParticleSystem>());
                 OnClick(reset, logic, "_ResetPosition");
 
+                var summon = AddUdon(root, "MainMenuSummonBehaviour");
+                UmpireConsoleBuilder.Set(summon, "mainMenu", logic);
+
                 PrefabUtility.SaveAsPrefabAsset(root, MainMenuPath);
-            }
-            finally { Object.DestroyImmediate(root); }
-        }
-
-        // ---- VVBCQuickMenu.prefab ----
-        //
-        // VVBCQuickMenu       QuickMenuPanelBehaviour; moved to the view while shown
-        // └── Panel           World Space Canvas on UiMenu (the pointer reaches it while the VRChat
-        //     │               menu is open), VRCUiShape; inactive until the Quick Menu opens
-        //     ├── Background, Title, Subtitle
-        //     └── Actions     horizontal row of buttons: Open Main Menu
-
-        private static void BuildQuickMenu()
-        {
-            var root = new GameObject("VVBCQuickMenu");
-            try
-            {
-                root.layer = LayerUiMenu;
-                var panel = MakeCanvas(root.transform, "Panel", QuickW, QuickH, QuickScale, LayerUiMenu);
-                VrcUiPart("Atoms/Panels/PanelWithBorder", panel, "Background");
-                MakeText(panel, "Title", "VVBC", 54f, TitleColor, FontStyles.Bold, TextAlignmentOptions.MidlineLeft,
-                    new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(24f, 0f), new Vector2(190f, 0f));
-                MakeText(panel, "Subtitle", "Virtual Venue\nBaseball", 20f, SubtitleColor, FontStyles.Normal, TextAlignmentOptions.MidlineLeft,
-                    new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(206f, 0f), new Vector2(340f, 0f));
-                var actions = Area(panel, "Actions", 1f, 0f, 1f, 1f, new Vector2(-300f, 24f), new Vector2(-24f, -24f));
-                var row = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-                row.childAlignment = TextAnchor.MiddleRight;
-                row.spacing = 12f;
-                row.childControlWidth = true;
-                row.childControlHeight = true;
-                row.childForceExpandWidth = false;
-                row.childForceExpandHeight = true;
-                var open = MakeButton(actions, "OpenMainMenu", "Open Main Menu", 26f,
-                    Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
-                var layout = open.gameObject.AddComponent<LayoutElement>();
-                layout.preferredWidth = 276f;
-                SetLayerRecursively(panel.gameObject, LayerUiMenu);
-
-                var logic = AddUdon(root, "QuickMenuPanelBehaviour");
-                UmpireConsoleBuilder.Set(logic, "panel", panel.gameObject);
-                OnClick(open, logic, "_OpenMainMenu");
-                panel.gameObject.SetActive(false);
-
-                PrefabUtility.SaveAsPrefabAsset(root, QuickMenuPath);
             }
             finally { Object.DestroyImmediate(root); }
         }
 
         // ---- Scene ----
 
-        // Places both menus in the open scene (once each) and connects the Quick Menu to the Main
-        // Menu. The Main Menu's start pose is wherever it stands in the scene.
+        // Places the Main Menu in the open scene (once). Its start pose is wherever it stands
+        // in the scene; the summon input is part of the prefab.
         [MenuItem("VVBC/Menu/Place Menus In Open Scene")]
         internal static void PlaceInScene()
         {
             var scene = EditorSceneManager.GetActiveScene();
-            var main = FindInstance(MainMenuPath) ?? Instantiate(MainMenuPath, new Vector3(2.6f, 1.45f, 3.4f), Quaternion.Euler(0f, 90f, 0f));
-            var quick = FindInstance(QuickMenuPath) ?? Instantiate(QuickMenuPath, Vector3.zero, Quaternion.identity);
-            var quickUdon = quick.GetComponent<UdonBehaviour>();
-            var mainUdon = main.transform.Find("Menu").GetComponent<UdonBehaviour>();
-            Undo.RecordObject(quickUdon, "Connect VVBC menus");
-            UmpireConsoleBuilder.Set(quickUdon, "mainMenu", mainUdon);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(quickUdon);
+            if (FindInstance(MainMenuPath) == null)
+                Instantiate(MainMenuPath, new Vector3(2.6f, 1.45f, 3.4f), Quaternion.Euler(0f, 90f, 0f));
             EditorSceneManager.MarkSceneDirty(scene);
-            Debug.Log("[VVBC] Menus placed and connected in " + scene.name);
+            Debug.Log("[VVBC] Main Menu placed in " + scene.name);
         }
 
         private static GameObject FindInstance(string prefabPath)

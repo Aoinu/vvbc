@@ -113,7 +113,7 @@ namespace VVBC.Menu
 
         // ---- Summon and reset (any state) ----
 
-        // Quick Menu "Open Main Menu": in front of the local player's view.
+        // MainMenuSummonBehaviour (right-stick flick / desktop key): in front of the local player's view.
         public void _SummonToPlayer()
         {
             VRCPlayerApi player = Networking.LocalPlayer;
