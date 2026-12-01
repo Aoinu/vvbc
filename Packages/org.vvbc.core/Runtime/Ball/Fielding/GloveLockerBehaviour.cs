@@ -10,8 +10,10 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
 {
     [Tooltip("Status text showing the fitting and the calibration state.")]
     public Text statusText;
-    [Tooltip("Label of the equip button.")]
+    [Tooltip("Label of the equip button. Empty when the locker has no equip button.")]
     public Text equipLabel;
+    [Tooltip("Label of the catch volume button (ToggleCatchVolume). Empty when the locker has none.")]
+    public Text catchVolumeLabel;
 
     private GloveBehaviour _glove;
     private bool _saveRejected;
@@ -26,6 +28,14 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         if (!Bind()) return;
         // During a match the roster decides (the glove refuses manual equipping then).
         if (!_glove.IsCalibrating() && !_glove.IsAutomaticEquipment()) _glove.SetEquipped(!_glove.equipped);
+        Refresh();
+    }
+
+    // Shows or hides the catch volume to the glove's owner (local display only; catching is unchanged).
+    public void ToggleCatchVolume()
+    {
+        if (!Bind()) return;
+        _glove.SetCatchVolumeVisible(!_glove.showCatchVolume);
         Refresh();
     }
 
@@ -125,7 +135,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
 
     private void Refresh()
     {
-        if (statusText == null && equipLabel == null) return;
+        if (statusText == null && equipLabel == null && catchVolumeLabel == null) return;
         if (_glove == null && !Bind())
         {
             if (statusText != null) statusText.text = "Glove not available";
@@ -134,6 +144,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         bool calibrating = _glove.IsCalibrating();
         bool automatic = _glove.IsAutomaticEquipment();
         if (equipLabel != null) equipLabel.text = automatic ? "Automatic" : _glove.equipped ? "Unequip" : "Equip";
+        if (catchVolumeLabel != null) catchVolumeLabel.text = _glove.showCatchVolume ? "Catch area: On" : "Catch area: Off";
         if (statusText == null) return;
         int hand = calibrating ? _glove.DraftThrowHand() : _glove.throwHand;
         float scale = calibrating ? _glove.DraftScale() : _glove.gloveScale;
