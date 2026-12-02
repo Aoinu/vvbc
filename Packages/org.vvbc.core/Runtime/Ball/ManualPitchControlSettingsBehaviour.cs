@@ -21,6 +21,8 @@ public partial class ManualPitchControlSettingsBehaviour : TsukimiBehaviour
     [Header("UI (optional)")]
     public Slider capSlider;
     public Text capText;
+    [Tooltip("Sent OnManualPitchChanged when the value shown changes (the VVBC Main Menu's Manual Pitch page). Optional.")]
+    public VRC.Udon.UdonBehaviour changeListener;
 
     private void Start()
     {
@@ -82,6 +84,7 @@ public partial class ManualPitchControlSettingsBehaviour : TsukimiBehaviour
     {
         if (capSlider != null) capSlider.SetValueWithoutNotify(timingCap);
         if (capText != null) capText.text = CapLabel();
+        if (changeListener != null) changeListener.SendCustomEvent("OnManualPitchChanged");
     }
 
     public string CapLabel() { return "Timing cap (not ideal)  " + Mathf.RoundToInt(timingCap); }

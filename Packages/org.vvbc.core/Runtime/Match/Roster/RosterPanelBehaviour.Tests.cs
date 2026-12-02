@@ -26,6 +26,35 @@ public partial class RosterPanelBehaviour
     }
 
     [TsukimiTest]
+    public void TheMenuPageSwitchesTheTeamShown()
+    {
+        manager = null;
+        team = RosterRules.TeamAway;
+        _ShowHome();
+        Assert.AreEqual(RosterRules.TeamHome, team);
+        SetTeam(5);
+        Assert.AreEqual(RosterRules.TeamHome, team, "an invalid team is ignored");
+        _ShowAway();
+        Assert.AreEqual(RosterRules.TeamAway, team);
+        _OnPageHidden();
+        Assert.IsFalse(IsVisible());
+        _OnPageShown();
+        Assert.IsTrue(IsVisible());
+    }
+
+    [TsukimiTest]
+    public void PerTeamPointsAreIndexedByTeamThenRole()
+    {
+        int length = RosterRules.TeamCount * RosterRules.RoleCount;
+        Assert.AreEqual(RosterRules.RoleDH, TeamPointIndex(RosterRules.TeamAway, RosterRules.RoleDH, length));
+        Assert.AreEqual(RosterRules.RoleCount + RosterRules.RoleP, TeamPointIndex(RosterRules.TeamHome, RosterRules.RoleP, length));
+        Assert.AreEqual(-1, TeamPointIndex(RosterRules.TeamHome, RosterRules.RoleP, RosterRules.RoleCount), "an array for one team only");
+        Assert.AreEqual(-1, TeamPointIndex(RosterRules.TeamAway, RosterRules.RoleP, 0), "no per-team array: the panel's own points");
+        Assert.AreEqual(-1, TeamPointIndex(2, 0, length));
+        Assert.AreEqual(-1, TeamPointIndex(0, RosterRules.RoleCount, length));
+    }
+
+    [TsukimiTest]
     public void MoveButtonRules()
     {
         Assert.IsFalse(MoveAllowed(0, -1, 5, 0, 5, true, true), "1st up");

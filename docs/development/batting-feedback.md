@@ -4,6 +4,11 @@ Batting feedback is local to the batting lane. It observes Bat Contact and Ball
 Flight; it does not synchronize events, change a contact result, or control ball
 physics. The existing strike-zone Ball Phantom remains a separate component.
 
+**VVBC Main Menu.** With `infoPage` set, every new or updated result is also handed to the
+Batting page of the [Main Menu](menu.md#unified-menu) (`BattingInfoPageBehaviour.ShowResult`,
+one value per slot; values a result does not have stay empty and show `—`). Measuring does not
+depend on the menu. A connected scene hides the world `Metrics Display` and clears `metrics`.
+
 ## Development setup
 
 1. Configure Bat Contact, the pitcher, BallBehaviour and strike observer as in

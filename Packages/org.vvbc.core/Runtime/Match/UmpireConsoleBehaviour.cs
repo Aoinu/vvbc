@@ -18,6 +18,11 @@ using VRC.Udon;
 // one shows the confirmed value again. Everything is redrawn from the components' events,
 // never per frame. The console can be carried (its pickup handle) and works while held; nothing
 // of its position is synced.
+//
+// The same Behaviour draws the Umpire page of the VVBC Main Menu. There the menu tells it when
+// the page is shown or hidden (_OnPageShown / _OnPageHidden): while hidden it draws nothing,
+// but requests, answers, timeouts and the claim go on exactly as while shown; showing the page
+// draws the current state once. A standalone console is never hidden.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 {
@@ -170,6 +175,23 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public int GetLastRejection() { return _lastRejection; }
     public int GetSentCount() { return _sentCount; }
     public bool IsClaimPending() { return _claimPending; }
+    public bool IsVisible() { return _visible; }
+    public int GetDrawCount() { return _drawCount; }
+
+    // Drawn only while visible (the menu page shown); the standalone console always is.
+    private bool _visible = true;
+    private int _drawCount;
+
+    public void _OnPageShown()
+    {
+        _visible = true;
+        Refresh();
+    }
+
+    public void _OnPageHidden()
+    {
+        _visible = false;
+    }
 
     void Start()
     {
@@ -569,7 +591,8 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     private void Refresh()
     {
-        if (match == null) return;
+        if (match == null || !_visible) return;
+        _drawCount++;
         bool ready = match.IsMatchReady() && match.CopyEffectiveState(_view);
         // Practice (no official match in progress): the count and the bases are the practice umpire's.
         if (ready && match.IsPracticeActive())
@@ -704,6 +727,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     private void RefreshNames()
     {
+        if (!_visible) return;
         for (int team = 0; team < RosterRules.TeamCount; team++)
         {
             string name = teamNames != null ? teamNames.GetTeamName(team) : team == RosterRules.TeamAway ? "AWAY" : "HOME";
@@ -726,6 +750,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     private void RefreshLog()
     {
+        if (!_visible) return;
         int rows = logTimes.Length;
         int count = LogCountForView();
         // Oldest at the top; when there are more than fit, the newest that fit.

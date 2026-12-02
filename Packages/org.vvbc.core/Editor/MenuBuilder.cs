@@ -28,8 +28,9 @@ namespace VVBC.Editor
         private const int LayerPickup = 13;
 
         // ---- Sizes (canvas design units; metres = units x scale) ----
-        internal const float MainW = 1200f, MainH = 720f, MainScale = 0.001f;
-        internal const float HeaderH = 110f;
+        // 2060 x 1143 design units = 1.55 m x 0.86 m (fixed for every page).
+        internal const float MainW = UnifiedMenuBuilder.W, MainH = UnifiedMenuBuilder.H, MainScale = 1.55f / UnifiedMenuBuilder.W;
+        internal const float HeaderH = UnifiedMenuBuilder.HeaderH;
         private static readonly Color TitleColor = new Color(0.95f, 0.97f, 0.98f, 1f);
         private static readonly Color SubtitleColor = new Color(0.62f, 0.72f, 0.77f, 1f);
 
@@ -56,6 +57,7 @@ namespace VVBC.Editor
         {
             Program("MainMenuBehaviour");
             Program("MainMenuSummonBehaviour");
+            UnifiedMenuBuilder.CreatePrograms();
         }
 
         [MenuItem("VVBC/Menu/Build Menu Prefabs")]
@@ -124,8 +126,10 @@ namespace VVBC.Editor
         // │   └── Visual          hidden while resetting
         // │       ├── HandleBar   the visible handle (no collider)
         // │       └── Screen      World Space Canvas, VRCUiShape, kinematic Rigidbody of its own
-        // │           ├── Background, Header (Title, Subtitle, ResetPosition), Divider
-        // │           └── Content  empty: pages, tabs and settings go here
+        // │           ├── Background, Header (Title, Subtitle, ResetPosition, Close), Divider
+        // │           ├── CategoryNavigation  Match / Player (UnifiedMenuBuilder)
+        // │           └── ContentHost         TabNavigation, PageHost (the five pages)
+        // │   └── Logic           always active: navigation and the page views
         // └── DisappearEffect     VVBCMenuDisappearEffect.prefab
 
         private static void BuildMainMenu()
@@ -184,13 +188,14 @@ namespace VVBC.Editor
                 MakeText(header, "Subtitle", "Main Menu", 26f, SubtitleColor, FontStyles.Normal, TextAlignmentOptions.MidlineLeft,
                     new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(210f, 0f), new Vector2(560f, 0f));
                 var reset = MakeButton(header, "ResetPosition", "Reset Position", 26f,
-                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-260f, -34f), new Vector2(0f, 34f));
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-460f, -30f), new Vector2(-180f, 30f));
+                var close = MakeButton(header, "Close", "Close", 26f,
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-164f, -30f), new Vector2(0f, 30f));
                 var divider = VrcUiPart("Atoms/Panels/HorizontalLine", screen, "Divider");
                 divider.anchorMin = new Vector2(0f, 1f);
                 divider.anchorMax = new Vector2(1f, 1f);
-                divider.offsetMin = new Vector2(24f, -HeaderH - 3f);
-                divider.offsetMax = new Vector2(-24f, -HeaderH);
-                Area(screen, "Content", 0f, 0f, 1f, 1f, new Vector2(24f, 24f), new Vector2(-24f, -HeaderH - 16f));
+                divider.offsetMin = new Vector2(0f, -HeaderH - 3f);
+                divider.offsetMax = new Vector2(0f, -HeaderH);
 
                 var effect = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(EffectPath), root.transform);
                 effect.name = "DisappearEffect";
@@ -204,6 +209,9 @@ namespace VVBC.Editor
                 UmpireConsoleBuilder.Set(logic, "effectAnchor", screen);
                 UmpireConsoleBuilder.Set(logic, "disappearEffect", effect.GetComponent<ParticleSystem>());
                 OnClick(reset, logic, "_ResetPosition");
+                OnClick(close, logic, "_Close");
+                var navigation = UnifiedMenuBuilder.Build(screen, menu.transform, logic);
+                UmpireConsoleBuilder.Set(logic, "contentListener", navigation);
 
                 var summon = AddUdon(root, "MainMenuSummonBehaviour");
                 UmpireConsoleBuilder.Set(summon, "mainMenu", logic);

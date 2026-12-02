@@ -1,10 +1,11 @@
 # VVBC menus
 
 The **VVBC Main Menu** is a local, portable panel placed in the world and summoned in front of the
-player by an input gesture: the base that VVBC's features will later be reached through. This
-stage is only the frame: summoning, placing, carrying and resetting. It holds no match, pitching,
-fielding, roster or umpire logic, and nothing of it is synced: each player's client summons,
-moves and resets its own copy.
+player by an input gesture: the place VVBC's features are reached through. The frame summons,
+places, carries, closes and resets it; the content (the **unified menu**, below) shows five pages
+that draw and operate existing features. The menu holds no match, pitching, fielding, roster or
+umpire logic of its own, and nothing of it is synced: each player's client summons, moves, closes
+and resets its own copy, and chooses its own page.
 
 Source: `Packages/org.vvbc.core/Runtime/Menu/`.
 
@@ -12,8 +13,11 @@ Source: `Packages/org.vvbc.core/Runtime/Menu/`.
 |---|---|
 | `MenuMath.cs` | Pure rules: the summon pose, the release-velocity mean and the throw decision |
 | `MainMenuSummonBehaviour.cs` | The summon input: right-stick up-and-down flick (VR), `desktopKey` (desktop) |
-| `MainMenuBehaviour.cs` | VVBC Main Menu: start pose, summon, Reset Position, pickup, throw, flight and the reset after it |
+| `MainMenuBehaviour.cs` | VVBC Main Menu: start pose, summon, Reset Position, Close, pickup, throw, flight and the reset after it |
+| `UnifiedMenuNavigationBehaviour.cs` | Categories and pages: selection, the last page per category, showing / hiding the page views |
+| `BattingInfoPageBehaviour.cs` | Batting Info page: keeps and draws the latest batting result |
 | `Editor/MenuBuilder.cs` | Builds the two prefabs from `black.kit.vrcui` parts and places the menu in the open scene |
+| `Editor/UnifiedMenuBuilder.cs` | Builds the menu's categories, tabs and five pages; connects them in the open scene and retires the old world UIs |
 
 Prefabs (`Runtime/Prefabs/`): `VVBCMainMenu.prefab`, `VVBCMenuDisappearEffect.prefab`.
 **VVBC > Menu > Build Menu Prefabs** rebuilds both (it creates the Program Assets first);
@@ -54,12 +58,17 @@ VVBCMainMenu             container (the effect must not move with the menu)
 │   ├── FlightCollider   BoxCollider covering the panel, enabled only while flying
 │   └── Visual           hidden while resetting
 │       ├── HandleBar    the visible handle (no collider)
-│       └── Screen       World Space Canvas 1200 x 720 units x 0.001 (1.2 m x 0.72 m), layer Default,
-│           │            VRCUiShape, trigger BoxCollider, kinematic Rigidbody of its own
-│           ├── Background (VRCUI Panel)
-│           ├── Header   Title "VVBC", Subtitle "Main Menu", Reset Position (VRCUI Button)
-│           ├── Divider  (VRCUI HorizontalLine)
-│           └── Content  empty: category pages, tabs and settings panels go here
+│   │   └── Screen       World Space Canvas 2060 x 1143 units x 1.55/2060 (1.55 m x 0.86 m), layer
+│   │       │            Default, VRCUiShape, trigger BoxCollider, kinematic Rigidbody of its own
+│   │       ├── Background (VRCUI Panel)
+│   │       ├── Header   Title "VVBC", Subtitle "Main Menu", Reset Position, Close (VRCUI Buttons)
+│   │       ├── Divider  (VRCUI HorizontalLine)
+│   │       ├── CategoryNavigation   Match, Player (VRCUI CategoryItem, one ToggleGroup)
+│   │       └── ContentHost
+│   │           ├── TabNavigation    MatchTabs (Umpire, Roster), PlayerTabs (Pitcher, Glove, Batting)
+│   │           └── PageHost         UmpirePage, RosterPage, ManualPitchPage, GlovePage, BattingInfoPage
+│   └── Logic            always active (outside Visual): Navigation, UmpireConsole, RosterPanel,
+│                        ManualPitchPanel, GloveLocker, BattingInfo
 └── DisappearEffect      VVBCMenuDisappearEffect.prefab
 ```
 
@@ -78,6 +87,7 @@ nothing is instantiated.
 | Held | VRChat's pickup | held | yes | velocity sample |
 | Flying | dynamic, gravity, flight collider | not pickupable | yes | one frame (the launch) |
 | Resetting | kinematic, at the start pose | not pickupable, handle off | no | none |
+| Closed | kinematic, where it was | not pickupable, handle off | no | none |
 
 The start pose is the menu's world pose at `Start`. **Summon** (the summon input) and **Reset
 Position** (button) work from every state: they end the hold (`Drop`, after the state is already
@@ -87,6 +97,11 @@ reset, zero the Rigidbody's velocities, make it kinematic, move it and show it. 
 head, upright and turned to face the player (VR and desktop values are separate); it then stays
 there. Reset Position goes back to the start pose and plays no effect. Neither touches match state
 or any menu setting.
+
+**Close** (header button) ends a hold (`Drop`, after the state is already Closed), a flight or a
+pending reset, stops the body and hides the panel where it is; nothing is pickupable or clickable
+until a summon or Reset Position shows it again. The page selection is kept. Every change of the
+panel's visibility is sent to `contentListener` (the navigation): `_OnMenuShown` / `_OnMenuHidden`.
 
 A missed `OnDrop` is recovered: while Held, a frame in which the pickup is no longer held settles
 the menu where it is. An `OnPickup` during a flight or reset (reordered events) takes the menu over.
@@ -127,9 +142,123 @@ moving the menu never interrupts it; the effect is local only. Another effect ca
 Particle System assigned to `disappearEffect` is moved to `effectAnchor` and played with
 `Play(true)` (children included).
 
+## Unified menu
+
+The content of the Main Menu: one fixed wide layout for every page, built from `black.kit.vrcui`
+0.14.2 parts (Panel, PanelWithBorder, HorizontalLine, Button, CategoryItem, TextTabItem,
+WideSlider, TmpInputText), nested and never copied. Each part is laid out at 1 / 2.5 of its size
+and scaled by 2.5, so its own paddings, borders and animations stay as vrcui made them. Labels
+outside the parts are TextMeshPro in vrcui's font. **VVBC > Menu > Build Menu Prefabs** rebuilds
+it with the frame.
+
+| Region | Design units |
+|---|---|
+| Canvas | 2060 x 1143 (1.55 m x 0.86 m) |
+| Header | full width, height 88 |
+| Categories | x 0..272 |
+| Content | x 288..2060 (width 1772; gap 16) |
+| Sub tabs | height 64 |
+| Page | height 991; inner padding 48 left / right, 24 top / bottom (1676 x 943) |
+
+### Navigation
+
+`UnifiedMenuNavigationBehaviour` (local, Sync None). Category ids: Match 0, Player 1, and the
+reserved Training 2 and System 3 (no pages, not shown, refused). Page ids: Umpire 0, Roster 1
+(Match), Manual Pitch 2, Glove 3, Batting Info 4 (Player).
+
+- The menu opens on Match / Umpire.
+- A category item selects its category and shows the page it was left on (its first page before
+  that); a sub tab selects its page. Category items and tabs are vrcui toggles in one
+  ToggleGroup per row; each sends its change to the navigation, which reads which one is on and
+  sets them back (a press can never leave two on, or none).
+- There is no back button and nothing is synced; switching pages sends nothing over the network.
+- Only the selected page's object is active, and only its category's tab bar.
+
+**Views.** Each page has a view, the Behaviour that draws it. The views live on the always-active
+`Logic` object, not on the pages, so hiding a page or the whole menu never stops what they do
+besides drawing. The navigation tells the selected page's view `_OnPageShown` (it draws the
+current state once and then on every change) and every other view `_OnPageHidden` (it stops
+drawing). While the menu is closed or resetting no view draws; reopening draws the selected
+page. Features never depend on a view: the views read and request, the features decide.
+
+Every navigation press also sends `_OnMenuClick` to `clickObserver` (the Pitcher view): the VR
+trigger that pressed the menu must not record a calibration or toggle the course lock of the
+mound the player is pitching on, as with the mound panel's own buttons.
+
+### Pages
+
+| Page | View | Feature it operates |
+|---|---|---|
+| Umpire | `UmpireConsoleBehaviour` (+ `UmpireConsoleButtonBehaviour` per control) | [umpire console](umpire-console.md) |
+| Roster | `RosterPanelBehaviour` | [roster](roster.md) |
+| Pitcher | `ManualPitchPanelBehaviour` (+ the mound's `ManualPitchControlSettingsBehaviour`) | [manual pitching](manual-pitching.md) |
+| Glove | `GloveLockerBehaviour` | [glove](roster-glove-equipment.md) |
+| Batting | `BattingInfoPageBehaviour` (fed by `BattingFeedbackBehaviour`) | [batting feedback](batting-feedback.md) |
+
+**Umpire.** The umpire console's controls and data in vrcui parts: left the scoreboard (team
+names, 12 innings with ±, R, H / E / BB with ±, bases, status, RESET), then the away order, the
+centre (PLAY / TIME, BALL TO P, B / S / O lamps, the umpire and CLAIM / RELEASE, the four effects)
+and the home order; right the event log (ServerTime, Event, By, Target; 28 rows as on the world
+console, since the row count is the log's capacity). Colours the console draws (cells, lamps,
+bases, rows, PLAY / TIME) fill a vrcui Panel inside the part. The console's requests, queue, timeouts, authority claim and rules are
+unchanged; while the page is hidden the console keeps its listeners, its queue and the answers
+and only skips drawing. Everyone sees the page; only the confirmed umpire can press (the
+console's existing rule). The menu has the scene's only console, so no request is sent twice.
+
+**Roster.** AWAY / HOME tabs switch the one panel between the teams (local). Positions on the left
+(P..DH: Entry / name, TP), the batting order on the right (1-9: row, role, up / down), the status
+line at the bottom. The roster's own rules (pending request, live lock, DH / P, operator) are
+unchanged. TP closes the menu after the teleport. The points come from the per-team arrays
+(`teamTeleportPoints`, team x 10 + role) and the team respawn from `teamRespawnPoints`: after a
+respawn the local player goes to their own team's dugout, whichever team the page shows and
+whether or not the menu is open (the panel's object is always active). A panel without the
+per-team arrays keeps its own `positionTeleportPoints` and `respawnPoint` as before.
+
+**Pitcher.** One page for every mound (`mounds`): shown, it takes the mound the local player is
+in pitcher mode on, else the nearest one; the arrows step through the mounds. It becomes that
+mound's status listener and shows its pitch type, state, calibration, status and the last
+release (result and analysis), with Start / Cancel Calibration, Record Pose and Recall Ball (each
+first cancels the trigger press that made the click), and the mound's public timing cap (a vrcui
+WideSlider; the value is still published by the mound's own Manual-synced settings object, which
+now also tells its `changeListener`). World objects of the mound (cursor, release plate, markers)
+stay in the world. Debug output and the batting pitcher's settings are not on the page.
+
+**Glove.** The glove locker's operations: Equip / Unequip (not while the roster equips
+automatically or while adjusting), throwing hand, Adjust position, Size − / +, Save (only with a
+fitting inside the limits) / Cancel (only while adjusting), Catch area. The status names the
+state and every reason an operation is refused (automatic equipment, ball held, live play). The
+glove is still found once among the local PlayerObjects and the locker is its one listener; the
+glove's own rules decide every operation.
+
+**Batting.** The latest result only, in three groups: Swing (bat speed, peak, angular, peak
+angular), Contact (result, quality, swing type / bunt, impact point, normalized point, timing
+yaw, contact time, closest distance for a miss, power raw / cap / final) and Ball (exit speed,
+launch angle, direction, spin). The batting feedback keeps measuring whether or not the menu is
+open and hands every new or updated result (`infoPage.ShowResult`) to the page, which keeps it
+and draws it when shown. A value the result has none of shows `—`. Nothing is synced and no
+history is kept; the feedback's phantoms and contact marker stay in the world.
+
+### Old world UIs
+
+**VVBC > Menu > Connect Unified Menu In Open Scene** connects the menu in the open scene (match,
+authority, roster, team names, event log, presentation, roster manager and the old panels'
+points, every mound, every batting feedback) and retires the world UIs it replaces:
+
+| Old UI | Done | Why not deleted outright |
+|---|---|---|
+| Umpire console | removed | display and requests only |
+| Roster panels (Away, Home) | removed; their points move to the menu panel | the team respawn moved with them |
+| Glove locker | removed | display only; one listener per glove |
+| Mound panels | Canvas, raycaster and VRCUiShape disabled | `Panel/ControlSettings` is the synced timing cap |
+| Batting metrics display | hidden, `metrics` cleared | the feedback and its phantoms stay |
+
+The prefabs and Behaviours of the old UIs stay in the package for other scenes; a scene that
+keeps them works as before (a standalone view is never hidden).
+
 ## Scene
 
-TestStadium (a local, untracked scene) has `VVBCMainMenu` at (2.6, 1.45, 3.4) facing the spawn.
+Ballpark and TestStadium (local, untracked scenes) have `VVBCMainMenu` at (2.6, 1.45, 3.4)
+facing the spawn, connected with **Connect Unified Menu In Open Scene**.
 
 ## Validation
 

@@ -160,6 +160,30 @@ namespace VVBC.Menu
         }
 
         [TsukimiTest]
+        public void ClosingEndsAHoldAndASummonOpensItAgain()
+        {
+            BeginHold();
+            Assert.IsTrue(CloseNow(), "held: the caller drops the pickup");
+            Assert.AreEqual(StateClosed, State());
+            Assert.IsFalse(EndHoldAt(10f), "the OnDrop the release raises finds no hold");
+            Assert.AreEqual(StateClosed, State());
+            Assert.IsFalse(CancelActivity(), "a closed menu is not held");
+            Assert.AreEqual(StatePlaced, State(), "summon and Reset Position place it again");
+        }
+
+        [TsukimiTest]
+        public void ClosingDuringAFlightCancelsItsReset()
+        {
+            HoldAndMove(new Vector3(0f, 0f, 5f), Vector3.zero, 6);
+            Assert.IsTrue(EndHoldAt(10f));
+            Assert.IsFalse(CloseNow(), "a flight is not a hold");
+            Assert.IsFalse(LaunchPending());
+            Assert.IsFalse(BeginResetAt(10.6f), "the flight's event does nothing to a closed menu");
+            Assert.IsFalse(ReappearAt(11f));
+            Assert.AreEqual(StateClosed, State());
+        }
+
+        [TsukimiTest]
         public void RecentMeanUsesOnlyTheNewestSamples()
         {
             Vector3[] ring = new Vector3[4];

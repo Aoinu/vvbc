@@ -1,6 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 namespace VVBC.Menu
 {
@@ -9,8 +10,9 @@ namespace VVBC.Menu
     //
     // States: Placed (kinematic, where it was put), Held (in a VRC Pickup), Flying (thrown: a
     // non-kinematic Rigidbody with gravity, not pickupable), Resetting (the disappear effect has
-    // played, the panel is hidden at its start pose until it reappears). Summon and Reset
-    // Position work from every state and supersede any flight or pending reset.
+    // played, the panel is hidden at its start pose until it reappears), Closed (the header's
+    // Close: hidden where it is until summoned). Summon and Reset Position work from every
+    // state and supersede any flight, pending reset or close.
     //
     // Runs on the pickup object itself (VRChat sends OnPickup / OnDrop there). Per-frame work
     // (velocity sampling, the launch one frame after the release) runs only while needed;
@@ -30,6 +32,7 @@ namespace VVBC.Menu
         public const int StateHeld = 1;
         public const int StateFlying = 2;
         public const int StateResetting = 3;
+        public const int StateClosed = 4;
 
         [Header("References")]
         [Tooltip("The VRC Pickup on this object.")]
@@ -46,6 +49,8 @@ namespace VVBC.Menu
         public Transform effectAnchor;
         [Tooltip("The disappear effect: not a child of this object, so it keeps playing where the flight ended.")]
         public ParticleSystem disappearEffect;
+        [Tooltip("Told when the panel is shown (_OnMenuShown) or hidden (_OnMenuHidden): the content stops drawing while hidden.")]
+        public UdonBehaviour contentListener;
 
         [Header("Summon (from the view; height is relative to the view)")]
         public float summonDistanceVr = 1.5f;
@@ -87,6 +92,7 @@ namespace VVBC.Menu
         private bool _launchPending;
         private float _flightEndsAt;
         private float _reappearAt;
+        private bool _shown = true;
 
         private void Start()
         {
@@ -134,6 +140,26 @@ namespace VVBC.Menu
         {
             CaptureStart();
             PlaceAt(_startPosition, _startRotation);
+        }
+
+        // Close button: hidden where it is until the next summon or Reset Position. Any hold,
+        // flight or pending reset ends; the content keeps its selection.
+        public void _Close()
+        {
+            if (CloseNow() && pickup != null) pickup.Drop();
+            StopBody();
+            if (handleCollider != null) handleCollider.enabled = false;
+            if (flightCollider != null) flightCollider.enabled = false;
+            if (pickup != null) pickup.pickupable = false;
+            SetShown(false);
+        }
+
+        // Decision: the menu is Closed. True when it was held, so the caller releases the pickup.
+        public bool CloseNow()
+        {
+            bool wasHeld = CancelActivity();
+            _state = StateClosed;
+            return wasHeld;
         }
 
         // Decision: whatever was going on (hold, flight, pending reset) is over; the menu is
@@ -283,7 +309,7 @@ namespace VVBC.Menu
             // The effect where the flight ended, then the menu hides and goes back.
             PlayEffect();
             StopBody();
-            if (visual != null) visual.SetActive(false);
+            SetShown(false);
             if (handleCollider != null) handleCollider.enabled = false;
             if (flightCollider != null) flightCollider.enabled = false;
             CaptureStart();
@@ -357,10 +383,21 @@ namespace VVBC.Menu
         // Placed: shown, pickupable, only the handle collides.
         private void ApplyPlaced()
         {
-            if (visual != null) visual.SetActive(true);
+            SetShown(true);
             if (handleCollider != null) handleCollider.enabled = true;
             if (flightCollider != null) flightCollider.enabled = false;
             if (pickup != null) pickup.pickupable = true;
         }
+
+        // Shows or hides the panel and tells the content (only on a change).
+        private void SetShown(bool shown)
+        {
+            if (visual != null && visual.activeSelf != shown) visual.SetActive(shown);
+            if (_shown == shown) return;
+            _shown = shown;
+            if (contentListener != null) contentListener.SendCustomEvent(shown ? "_OnMenuShown" : "_OnMenuHidden");
+        }
+
+        public bool Shown() { return _shown; }
     }
 }

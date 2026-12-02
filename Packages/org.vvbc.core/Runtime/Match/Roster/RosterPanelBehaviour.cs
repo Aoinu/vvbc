@@ -17,6 +17,12 @@ using VRC.Udon;
 //
 // Batting order: a player gets a row automatically with their role. Tapping an empty row moves
 // their own row there; their own row cannot be released on its own.
+//
+// The Roster page of the VVBC Main Menu uses one panel for both teams: its AWAY / HOME tabs
+// (teamToggles) switch the team shown, the points come from the per-team arrays, the menu
+// closes after a teleport, and the team respawn follows the local player's own team. The menu
+// tells it when the page is hidden (no drawing) or shown (drawn once); the respawn does not
+// depend on that, and the panel's object stays active.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class RosterPanelBehaviour : TsukimiBehaviour
 {
@@ -36,6 +42,16 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public Transform[] positionTeleportPoints = new Transform[RosterRules.RoleCount];
     [Tooltip("Dugout spawn of this team. Registered players are moved here after they respawn. Leave empty to keep the VRChat spawn.")]
     public Transform respawnPoint;
+    [Tooltip("Both teams' position points (team * 10 + role). When set, they replace positionTeleportPoints for the team shown.")]
+    public Transform[] teamTeleportPoints = new Transform[0];
+    [Tooltip("Both teams' dugout spawns (by team). When set, the local player is moved to their own team's after a respawn, whichever team is shown.")]
+    public Transform[] teamRespawnPoints = new Transform[0];
+    [Tooltip("Sent _Close after a teleport (the VVBC Main Menu). Optional.")]
+    public UdonBehaviour closeAfterTeleport;
+
+    [Header("Team tabs (menu page)")]
+    [Tooltip("AWAY and HOME tabs (by team), toggles in one ToggleGroup sending _OnTeamToggle. Optional.")]
+    public Toggle[] teamToggles = new Toggle[0];
 
     [Header("Header")]
     public TextMeshProUGUI teamNameText;
@@ -80,6 +96,10 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public Color rowAltColor = new Color(0.9f, 0.92f, 0.88f, 1f);
 
     private bool _registered;
+    private bool _visible = true;
+    private bool _applyingTeam;
+
+    public bool IsVisible() { return _visible; }
 
     void Start()
     {
@@ -97,7 +117,41 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     {
         if (_registered || manager == null) return;
         _registered = true;
-        manager.AddChangeListener((UdonBehaviour)GetComponent(typeof(UdonBehaviour)));
+        manager.AddChangeListener((UdonBehaviour)(Component)this);
+    }
+
+    // ---- Menu page ----
+
+    public void _OnPageShown()
+    {
+        _visible = true;
+        ApplyHeader();
+        Refresh();
+    }
+
+    public void _OnPageHidden()
+    {
+        _visible = false;
+    }
+
+    // The team shown (AWAY / HOME tab). Local display only.
+    public void SetTeam(int shownTeam)
+    {
+        if (shownTeam != RosterRules.TeamAway && shownTeam != RosterRules.TeamHome) return;
+        team = shownTeam;
+        ApplyHeader();
+        Refresh();
+    }
+
+    public void _ShowAway() { SetTeam(RosterRules.TeamAway); }
+    public void _ShowHome() { SetTeam(RosterRules.TeamHome); }
+
+    public void _OnTeamToggle()
+    {
+        if (_applyingTeam) return;
+        for (int t = 0; t < teamToggles.Length && t < RosterRules.TeamCount; t++)
+            if (teamToggles[t] != null && teamToggles[t].isOn && t != team) { SetTeam(t); return; }
+        ApplyHeader();
     }
 
     // ---- Manager notification ----
@@ -170,18 +224,44 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     // Moves the local player to the position's point. Registration and team are unchanged.
     private void Teleport(int role)
     {
-        if (role < 0 || role >= positionTeleportPoints.Length) return;
-        Transform point = positionTeleportPoints[role];
+        Transform point = TeleportPoint(role);
         VRCPlayerApi local = Networking.LocalPlayer;
         if (point == null || !Utilities.IsValid(local)) return;
         local.TeleportTo(point.position, point.rotation);
+        if (closeAfterTeleport != null) closeAfterTeleport.SendCustomEvent("_Close");
+    }
+
+    // The team shown's point for a role: the per-team array when set, else the panel's own.
+    public Transform TeleportPoint(int role)
+    {
+        if (role < 0 || role >= RosterRules.RoleCount) return null;
+        int at = TeamPointIndex(team, role, teamTeleportPoints.Length);
+        if (at >= 0) return teamTeleportPoints[at];
+        return role < positionTeleportPoints.Length ? positionTeleportPoints[role] : null;
+    }
+
+    // Index into a per-team array (team * RoleCount + role), or -1 when the array does not cover it.
+    public static int TeamPointIndex(int pointTeam, int role, int length)
+    {
+        if (pointTeam < 0 || pointTeam >= RosterRules.TeamCount || role < 0 || role >= RosterRules.RoleCount) return -1;
+        int at = pointTeam * RosterRules.RoleCount + role;
+        return at < length ? at : -1;
+    }
+
+    // Where a respawned player of `playerTeam` goes: their team's point from the per-team array,
+    // else this panel's own point when it shows their team, else nowhere (the VRChat spawn).
+    public Transform RespawnPointFor(int playerTeam)
+    {
+        if (playerTeam < 0 || playerTeam >= RosterRules.TeamCount) return null;
+        if (teamRespawnPoints.Length >= RosterRules.TeamCount) return teamRespawnPoints[playerTeam];
+        return playerTeam == team ? respawnPoint : null;
     }
 
     // ---- Team respawn ----
 
     public override void OnPlayerRespawn(VRCPlayerApi player)
     {
-        if (!Utilities.IsValid(player) || !player.isLocal || respawnPoint == null) return;
+        if (!Utilities.IsValid(player) || !player.isLocal || (respawnPoint == null && teamRespawnPoints.Length == 0)) return;
         // One frame later, so VRChat's own respawn placement has finished.
         SendCustomEventDelayedFrames(nameof(_RespawnToTeam), 1);
     }
@@ -189,9 +269,10 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public void _RespawnToTeam()
     {
         VRCPlayerApi local = Networking.LocalPlayer;
-        if (manager == null || respawnPoint == null || !Utilities.IsValid(local)) return;
-        if (manager.GetTeamOfPlayer(local.playerId) != team) return;
-        local.TeleportTo(respawnPoint.position, respawnPoint.rotation);
+        if (manager == null || !Utilities.IsValid(local)) return;
+        Transform point = RespawnPointFor(manager.GetTeamOfPlayer(local.playerId));
+        if (point == null) return;
+        local.TeleportTo(point.position, point.rotation);
     }
 
     // ---- Pure display rules (tested) ----
@@ -227,6 +308,10 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     private void ApplyHeader()
     {
         bool away = team == RosterRules.TeamAway;
+        _applyingTeam = true;
+        for (int t = 0; t < teamToggles.Length && t < RosterRules.TeamCount; t++)
+            if (teamToggles[t] != null && teamToggles[t].isOn != (t == team)) teamToggles[t].isOn = t == team;
+        _applyingTeam = false;
         if (teamNameText != null) teamNameText.text = away ? awayName : homeName;
         if (teamIndicatorText != null) teamIndicatorText.text = away ? awayIndicator : homeIndicator;
         if (teamIndicatorImage != null) teamIndicatorImage.color = away ? awayColor : homeColor;
@@ -234,7 +319,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     private void Refresh()
     {
-        if (manager == null) return;
+        if (manager == null || !_visible) return;
         bool ready = manager.IsRosterReady();
         int local = LocalId();
         bool isOperator = manager.IsLocalOperator();

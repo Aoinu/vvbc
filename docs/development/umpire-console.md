@@ -9,6 +9,13 @@ data**; every press is a request the MatchManager Owner decides.
 
 Source: `Packages/org.vvbc.core/Runtime/Match/`.
 
+**VVBC Main Menu.** The same `UmpireConsoleBehaviour` also draws the Umpire page of the
+[Main Menu](menu.md#unified-menu), built from vrcui parts by `Editor/UnifiedMenuBuilder.cs`; that
+page replaces the world console in a scene connected with **VVBC > Menu > Connect Unified Menu In
+Open Scene**. The menu tells the console when its page is hidden (`_OnPageHidden`: no drawing;
+requests, answers and timeouts go on) or shown (`_OnPageShown`: drawn once). A standalone console
+is never hidden. A scene has one console, so a press is sent once.
+
 | File | Responsibility |
 |---|---|
 | `UmpireConsoleBehaviour.cs` | Display and requests only (no sync): drawing from events, the local request queue, the runner estimate, labels |

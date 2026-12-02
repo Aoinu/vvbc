@@ -9,6 +9,13 @@ from the mound's fixed release point `P0`, the point the solver aimed from, neve
 ball or the player's body. Phase 2 pitches every type with its default build: no pitch builder,
 abilities or choice of 3-4 registered types yet.
 
+**VVBC Main Menu.** The Pitcher page of the [Main Menu](menu.md#unified-menu) is a
+`ManualPitchPanelBehaviour` that serves every mound in `mounds` (the one the local player pitches
+on, else the nearest; arrows to switch), becoming that mound's `statusListener` and its
+`ControlSettings`' `changeListener`. It carries the same buttons and the public timing cap. A scene
+connected with **Connect Unified Menu In Open Scene** keeps each mound's `Panel/ControlSettings`
+(the synced cap) and disables only the mound panel's Canvas.
+
 T# source in `Packages/org.vvbc.core/Runtime/Ball` is authoritative.
 
 | Code | Responsibility |

@@ -67,6 +67,31 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual(8, GetQueuedCount());
     }
 
+    // The menu page hidden: nothing is drawn, but the queue and the answers go on as before;
+    // showing the page draws once.
+    [TsukimiTest]
+    public void AHiddenPageDrawsNothingButKeepsSending()
+    {
+        Mimic.Join();
+        ResetQueueForTest();
+        _OnPageHidden();
+        int draws = GetDrawCount();
+        Assert.IsTrue(Queue(MatchEditRules.OpAddRuns, 0, 1, 1));
+        Assert.IsTrue(Queue(MatchEditRules.OpAddRuns, 0, 1, 1));
+        _OnMatchChanged();
+        _OnRosterChanged();
+        _OnAuthorityChanged();
+        Assert.AreEqual(draws, GetDrawCount(), "hidden: no drawing");
+        AcceptAnswer(MatchControllerBehaviour.Applied, 3);
+        Assert.AreEqual(2, GetSentCount(), "the queue went on while hidden");
+        AcceptAnswer(MatchControllerBehaviour.Applied, 4);
+        Assert.AreEqual(0, GetQueuedCount());
+        Assert.AreEqual(4, BaseRevision());
+        _OnPageShown();
+        Assert.IsTrue(IsVisible());
+        Assert.AreEqual(draws + 1, GetDrawCount(), "shown: drawn once with the current state");
+    }
+
     [TsukimiTest]
     public void LabelsSayWhatAPressDoes()
     {
