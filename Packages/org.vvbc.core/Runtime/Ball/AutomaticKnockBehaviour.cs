@@ -40,10 +40,8 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     public float swingSeconds = 1.5f;
 
     [Header("Hit sound")]
-    [Tooltip("Play the bat contact sound at the launch. It is the local player's PlayerObject Bat sound (its contact source, clip, volume and pitch curve), so the knock and the bat sound the same.")]
+    [Tooltip("Play the bat contact sound at the launch. It is the local player's PlayerObject Bat sound (its contact source, clip, volume and pitch curve), so the knock and the bat sound the same. The launch speed that sounds as a full-strength hit comes from VVBCConfigRoot.")]
     public bool playHitSound = true;
-    [Tooltip("Launch speed that sounds as a full-strength hit, in km/h; slower shots are softer and lower.")]
-    public float hitSoundFullSpeedKmh = 160f;
 
     [Header("Ranges (UI steps and random draws stay inside)")]
     public float minSpeedKmh = 20f;
@@ -289,7 +287,6 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         impactSeconds = other.impactSeconds;
         swingSeconds = other.swingSeconds;
         playHitSound = other.playHitSound;
-        hitSoundFullSpeedKmh = other.hitSoundFullSpeedKmh;
         minSpeedKmh = other.minSpeedKmh;
         maxSpeedKmh = other.maxSpeedKmh;
         minLaunchAngle = other.minLaunchAngle;

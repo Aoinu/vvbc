@@ -78,9 +78,8 @@ generic prefab asset is expected.
 
 `Runtime/Prefabs/Ball.prefab` contains the Rigidbody, collider, Pickup,
 Manual Sync BallBehaviour, speed trail, world-space flight path and bounce and
-wind sources. `Visual/BallModel` uses the assets package ball model and `windClip` its
-`wind_noise.ogg`. `impactClip` is left unassigned because neither package has a bounce
-sound yet; the bounce source then stays silent. The trail appears at 80 km/h by default; the path records
+wind sources. `Visual/BallModel` uses the assets package ball model; the wind and bounce
+clips come from the scene's [common config](config-system.md). The trail appears at 80 km/h by default; the path records
 actual flight and is cleared on Stage. Its threshold, sampling distance and
 point limit are adjustable on BallBehaviour.
 

@@ -16,22 +16,23 @@ MonoBehaviour:
     type: 2}
   udonAssembly: ".data_start\n    Remembered: %SystemInt32, 32\n    effect: %UnityEngineParticleSystem,
     null\n    .export effect\n    sound: %UnityEngineAudioSource, null\n    .export
-    sound\n    emitCount: %SystemInt32, 24\n    .export emitCount\n    volume: %SystemSingle,
-    0.8\n    .export volume\n    effectScale: %SystemSingle, 1\n    .export effectScale\n   
-    maxAgeSeconds: %SystemSingle, 1.5\n    .export maxAgeSeconds\n    _seenPlay:
-    %SystemInt32Array, null\n    _seenSource: %SystemInt32Array, null\n    _seenSeq:
-    %SystemInt32Array, null\n    _seenNext: %SystemInt32, 0\n    _played: %SystemInt32,
-    0\n    _skippedDuplicate: %SystemInt32, 0\n    _skippedLate: %SystemInt32, 0\n   
-    _lastPosition: %UnityEngineVector3, null\n    __refl_typeid: %SystemInt64, null\n   
-    __refl_typename: %SystemString, \"TagContactFeedbackBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n    __GetPlayedCount_ret: %SystemInt32, 0\n    .export
-    __GetPlayedCount_ret\n    __GetPlayedCount_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __GetSkippedDuplicateCount_ret: %SystemInt32, 0\n    .export __GetSkippedDuplicateCount_ret\n   
-    __GetSkippedDuplicateCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetSkippedLateCount_ret:
-    %SystemInt32, 0\n    .export __GetSkippedLateCount_ret\n    __GetSkippedLateCount_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __GetLastPosition_ret: %UnityEngineVector3, null\n   
-    .export __GetLastPosition_ret\n    __GetLastPosition_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0:
+    sound\n    emitCount: %SystemInt32, 24\n    .export emitCount\n    effectScale:
+    %SystemSingle, 1\n    .export effectScale\n    maxAgeSeconds: %SystemSingle,
+    1.5\n    .export maxAgeSeconds\n    _seenPlay: %SystemInt32Array, null\n    _seenSource:
+    %SystemInt32Array, null\n    _seenSeq: %SystemInt32Array, null\n    _seenNext:
+    %SystemInt32, 0\n    _configLoaded: %SystemBoolean, null\n    clip: %UnityEngineAudioClip,
+    null\n    volume: %SystemSingle, 0.8\n    _played: %SystemInt32, 0\n    _skippedDuplicate:
+    %SystemInt32, 0\n    _skippedLate: %SystemInt32, 0\n    _lastPosition: %UnityEngineVector3,
+    null\n    ConfigRootName: %SystemString, \"VVBCConfigRoot\"\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"TagContactFeedbackBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __GetPlayedCount_ret: %SystemInt32,
+    0\n    .export __GetPlayedCount_ret\n    __GetPlayedCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedDuplicateCount_ret: %SystemInt32, 0\n    .export
+    __GetSkippedDuplicateCount_ret\n    __GetSkippedDuplicateCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedLateCount_ret: %SystemInt32, 0\n    .export __GetSkippedLateCount_ret\n   
+    __GetSkippedLateCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetLastPosition_ret:
+    %UnityEngineVector3, null\n    .export __GetLastPosition_ret\n    __GetLastPosition_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3:
@@ -45,12 +46,7 @@ MonoBehaviour:
     %SystemInt32Array, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t3:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t4:
     %SystemInt32Array, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t5:
-    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position:
-    %UnityEngineVector3, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t0:
-    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t:
-    %UnityEngineTransform, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t1:
-    %UnityEngineTransform, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t2:
-    %UnityEngineAudioSource, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump:
+    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2:
@@ -60,21 +56,16 @@ MonoBehaviour:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_6:
     %SystemDouble, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t0:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t1:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__playId:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__source:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__seq:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t0:
-    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t1:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t2:
-    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t3:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t4:
-    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t5:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position:
-    %UnityEngineVector3, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t0:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t:
-    %UnityEngineTransform, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t1:
-    %UnityEngineTransform, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t2:
-    %UnityEngineAudioSource, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__playId:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__source:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__seq:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t0:
+    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t1:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t2:
+    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t3:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t4:
+    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t5:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret:
     %SystemBoolean, null\n    .export __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n   
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __Seen__SystemInt32_SystemInt32_SystemInt32_p_0:
@@ -85,22 +76,61 @@ MonoBehaviour:
     null\n    __Seen__SystemInt32_SystemInt32_SystemInt32___t2: %SystemBoolean, null\n   
     __Seen__SystemInt32_SystemInt32_SystemInt32_ret: %SystemBoolean, null\n    .export
     __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n    __Seen__SystemInt32_SystemInt32_SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __Show__UnityEngineVector3_p_0: %UnityEngineVector3,
+    null\n    __Show__UnityEngineVector3___t0: %SystemInt32, 0\n    __Show__UnityEngineVector3_t:
+    %UnityEngineTransform, null\n    __Show__UnityEngineVector3___t1: %UnityEngineTransform,
+    null\n    __Show__UnityEngineVector3___t2: %UnityEngineAudioSource, null\n   
+    __Show__UnityEngineVector3___t3: %UnityEngineAudioSource, null\n    __Show__UnityEngineVector3___inl2__rootObject:
+    %UnityEngineGameObject, null\n    __Show__UnityEngineVector3___inl2__config:
+    %VRCUdonUdonBehaviour, null\n    __Show__UnityEngineVector3___inl4__config: %VRCUdonUdonBehaviour,
+    null\n    __Show__UnityEngineVector3___inl4__name: %SystemString, null\n    __Show__UnityEngineVector3___inl4__fallback:
+    %SystemSingle, 0\n    __Show__UnityEngineVector3___inl4__value: %SystemObject,
+    null\n    __Show__UnityEngineVector3___inl4____t0: %SystemSingle, 0\n    __Show__UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end:
     %SystemUInt32, 0xFFFFFFFC\n    __retaddr_0: %SystemUInt32, 0x00000138\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0:
-    %SystemBoolean, null\n    __const_0: %SystemInt32, 1\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2:
-    %SystemInt32, 0\n    __const_1: %SystemInt32, 32\n    __const_2: %UnityEngineObject,
-    null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7:
-    %UnityEngineVector3, null\n    __retaddr_1: %SystemUInt32, 0x000003F8\n    __const_3:
-    %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_4:
+    %SystemBoolean, null\n    __const_0: %SystemInt32, 1\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_1:
+    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2:
+    %SystemInt32, 0\n    __const_1: %SystemInt32, 32\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_3:
+    %SystemInt32, 0\n    __retaddr_1: %SystemUInt32, 0x00000344\n    __retaddr_2:
+    %SystemUInt32, 0x000003A4\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_0:
+    %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_1:
+    %SystemInt32, 0\n    __const_2: %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_3:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_4:
     %SystemDouble, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_5:
-    %SystemDouble, 0\n    __const_4: %SystemBoolean, null\n    __const_5: %SystemInt32,
-    0\n.data_end\n.code_start\n    .export GetPlayedCount\n    GetPlayedCount:\n       
-    PUSH, _played\n        PUSH, __GetPlayedCount_ret\n        COPY\n        PUSH,
-    _played\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n       
-    JUMP_INDIRECT, __GetPlayedCount_retjump\n    .export GetSkippedDuplicateCount\n   
-    GetSkippedDuplicateCount:\n        PUSH, _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n       
-    COPY\n        PUSH, _skippedDuplicate\n        PUSH, __returnValue\n        COPY\n       
-    JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n   
+    %SystemDouble, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_6:
+    %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_7:
+    %SystemInt32, 0\n    __retaddr_3: %SystemUInt32, 0x000006B8\n    __const_3: %SystemBoolean,
+    null\n    __const_4: %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_0:
+    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_1:
+    %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2: %SystemBoolean,
+    null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_3: %SystemInt32,
+    0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_4: %SystemBoolean, null\n   
+    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_5: %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_6:
+    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7:
+    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_8:
+    %SystemInt32, 0\n    __Show__UnityEngineVector3_intnl_0: %SystemInt32, 0\n   
+    __const_5: %UnityEngineObject, null\n    __Show__UnityEngineVector3_intnl_1:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_2: %UnityEngineTransform,
+    null\n    __Show__UnityEngineVector3_intnl_3: %UnityEngineVector3, null\n   
+    __Show__UnityEngineVector3_intnl_4: %SystemBoolean, null\n    __const_6: %SystemString,
+    \"VVBCConfigRoot\"\n    __Show__UnityEngineVector3_intnl_5: %UnityEngineGameObject,
+    null\n    __Show__UnityEngineVector3_intnl_6: %SystemBoolean, null\n    __const_7:
+    %SystemType, null\n    __Show__UnityEngineVector3_intnl_7: %UnityEngineComponent,
+    null\n    __Show__UnityEngineVector3_intnl_8: %SystemBoolean, null\n    __const_8:
+    %SystemString, \"tagContactClip\"\n    __Show__UnityEngineVector3_intnl_9: %SystemObject,
+    null\n    __const_9: %SystemString, \"tagContactVolume\"\n    __Show__UnityEngineVector3_intnl_10:
+    %SystemObject, null\n    __const_10: %SystemObject, null\n    __Show__UnityEngineVector3_intnl_11:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_12: %SystemSingle,
+    0\n    __Show__UnityEngineVector3_intnl_13: %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_14:
+    %UnityEngineTransform, null\n.data_end\n.code_start\n    .export GetPlayedCount\n   
+    GetPlayedCount:\n        PUSH, _played\n        PUSH, __GetPlayedCount_ret\n       
+    COPY\n        PUSH, _played\n        PUSH, __returnValue\n        COPY\n       
+    JUMP_INDIRECT, __GetPlayedCount_retjump\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n   
+    .export GetSkippedDuplicateCount\n    GetSkippedDuplicateCount:\n        PUSH,
+    _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n        COPY\n       
+    PUSH, _skippedDuplicate\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
+    __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n   
     .export GetSkippedLateCount\n    GetSkippedLateCount:\n        PUSH, _skippedLate\n       
     PUSH, __GetSkippedLateCount_ret\n        COPY\n        PUSH, _skippedLate\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetSkippedLateCount_retjump\n       
@@ -118,57 +148,43 @@ MonoBehaviour:
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n        COPY\n       
     PUSH, __retaddr_0\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
     COPY\n        JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_body\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n        JUMP_IF_FALSE,
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L1\n       
-    PUSH, _skippedDuplicate\n        PUSH, __const_0\n        PUSH, _skippedDuplicate\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
+    COPY\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    JUMP_IF_FALSE, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L1\n       
+    PUSH, _skippedDuplicate\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___t0\n       
+    COPY\n        PUSH, _skippedDuplicate\n        PUSH, __const_0\n        PUSH,
+    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    JUMP_INDIRECT, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump\n   
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_1\n       
+    PUSH, _skippedDuplicate\n        COPY\n        JUMP_INDIRECT, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump\n   
     __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L1:\n       
-    PUSH, _seenPlay\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0__playId\n       
+    COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0__source\n       
+    COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0__seq\n       
+    COPY\n        PUSH, _seenPlay\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t0\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t1\n       
+    COPY\n        PUSH, _seenPlay\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSource\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1\n       
+    PUSH, _seenSource\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t2\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t3\n       
+    COPY\n        PUSH, _seenSource\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSeq\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2\n       
+    PUSH, _seenSeq\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t4\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t5\n       
+    COPY\n        PUSH, _seenSeq\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, _seenNext\n        PUSH, __const_0\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __const_1\n        PUSH, _seenNext\n        EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    COPY\n        PUSH, _played\n        PUSH, __const_0\n        PUSH, _played\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3\n       
-    PUSH, _lastPosition\n        COPY\n        PUSH, effect\n        PUSH, __const_2\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L3\n       
-    PUSH, effect\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t\n       
-    EXTERN, \"UnityEngineParticleSystem.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effectScale\n        PUSH, effectScale\n        PUSH, effectScale\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effect\n        PUSH, emitCount\n        EXTERN, \"UnityEngineParticleSystem.__Emit__SystemInt32__SystemVoid\"\n   
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L3:\n       
-    PUSH, sound\n        PUSH, __const_2\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L5\n       
-    PUSH, sound\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t1\n       
-    EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t1\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, sound\n        PUSH, volume\n        EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
-    PUSH, sound\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L5:\n       
+    PUSH, __const_1\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_3\n       
+    EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_3\n       
+    PUSH, _seenNext\n        COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3\n       
+    PUSH, __Show__UnityEngineVector3_p_0\n        COPY\n        PUSH, __retaddr_1\n       
+    PUSH, __Show__UnityEngineVector3_retjump\n        COPY\n        JUMP, Show__UnityEngineVector3\n       
     JUMP_INDIRECT, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump\n   
     .export PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble\n   
     PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble:\n       
@@ -178,27 +194,46 @@ MonoBehaviour:
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_1\n        COPY\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n        COPY\n       
-    PUSH, __retaddr_1\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
+    PUSH, __retaddr_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
     COPY\n        JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_body\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n        JUMP_IF_FALSE,
-    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L1\n       
-    PUSH, _skippedDuplicate\n        PUSH, __const_0\n        PUSH, _skippedDuplicate\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_0\n       
+    COPY\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L1\n       
+    PUSH, _skippedDuplicate\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t0\n       
+    COPY\n        PUSH, _skippedDuplicate\n        PUSH, __const_0\n        PUSH,
+    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __const_3\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
-    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_1\n       
+    PUSH, _skippedDuplicate\n        COPY\n        PUSH, __const_2\n        PUSH,
+    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
+    COPY\n        PUSH, __const_2\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n   
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L1:\n       
-    PUSH, _seenPlay\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__playId\n       
+    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__source\n       
+    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__seq\n       
+    COPY\n        PUSH, _seenPlay\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t0\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t1\n       
+    COPY\n        PUSH, _seenPlay\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSource\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1\n       
+    PUSH, _seenSource\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t2\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t3\n       
+    COPY\n        PUSH, _seenSource\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSeq\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
+    PUSH, _seenSeq\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t4\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t5\n       
+    COPY\n        PUSH, _seenSeq\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenNext\n        PUSH, __const_0\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
+    PUSH, _seenNext\n        PUSH, __const_0\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_2\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __const_1\n        PUSH, _seenNext\n        EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_6\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_2\n       
+    PUSH, __const_1\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_3\n       
+    EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_3\n       
+    PUSH, _seenNext\n        COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_6\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_4\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_4\n       
     EXTERN, \"SystemDouble.__op_Subtraction__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -206,105 +241,150 @@ MonoBehaviour:
     EXTERN, \"SystemConvert.__ToDouble__SystemSingle__SystemDouble\"\n        PUSH,
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_4\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_5\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_6\n       
     EXTERN, \"SystemDouble.__op_GreaterThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_6\n       
     JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L3\n       
-    PUSH, _skippedLate\n        PUSH, __const_0\n        PUSH, _skippedLate\n       
+    PUSH, _skippedLate\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t1\n       
+    COPY\n        PUSH, _skippedLate\n        PUSH, __const_0\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_7\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __const_3\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
-    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_7\n       
+    PUSH, _skippedLate\n        COPY\n        PUSH, __const_2\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
+    COPY\n        PUSH, __const_2\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n   
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L3:\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_3\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    COPY\n        PUSH, _played\n        PUSH, __const_0\n        PUSH, _played\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_3\n       
-    PUSH, _lastPosition\n        COPY\n        PUSH, effect\n        PUSH, __const_2\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L5\n       
-    PUSH, effect\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t\n       
-    EXTERN, \"UnityEngineParticleSystem.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effectScale\n        PUSH, effectScale\n        PUSH, effectScale\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effect\n        PUSH, emitCount\n        EXTERN, \"UnityEngineParticleSystem.__Emit__SystemInt32__SystemVoid\"\n   
-    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L5:\n       
-    PUSH, sound\n        PUSH, __const_2\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L7\n       
-    PUSH, sound\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t1\n       
-    EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t1\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, sound\n        PUSH, volume\n        EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
-    PUSH, sound\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
-    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L7:\n       
-    PUSH, __const_4\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
-    COPY\n        PUSH, __const_4\n        PUSH, __returnValue\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3_p_0\n        COPY\n        PUSH, __retaddr_3\n       
+    PUSH, __Show__UnityEngineVector3_retjump\n        COPY\n        JUMP, Show__UnityEngineVector3\n       
+    PUSH, __const_3\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
+    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n       
     JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n   
     .export Seen__SystemInt32_SystemInt32_SystemInt32\n    Seen__SystemInt32_SystemInt32_SystemInt32:\n       
     PUSH, __retaddr_end\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
-    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_body:\n        PUSH, __const_5\n       
+    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_body:\n        PUSH, __const_4\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L0:\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __const_1\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __Seen__SystemInt32_SystemInt32_SystemInt32_L1\n        PUSH,
-    _seenSeq\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_0\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_0\n        JUMP_IF_FALSE,
+    __Seen__SystemInt32_SystemInt32_SystemInt32_L1\n        PUSH, _seenSeq\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_1\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_1\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n        JUMP_IF_FALSE,
-    __Seen__SystemInt32_SystemInt32_SystemInt32_L3\n        PUSH, _seenSource\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_1\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __Seen__SystemInt32_SystemInt32_SystemInt32_L3:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
+    COPY\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2\n       
+    JUMP_IF_FALSE, __Seen__SystemInt32_SystemInt32_SystemInt32_L3\n        PUSH,
+    _seenSource\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_3\n        EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_3\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_1\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_4\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
+    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L3:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n        COPY\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n        JUMP_IF_FALSE,
     __Seen__SystemInt32_SystemInt32_SystemInt32_L5\n        PUSH, _seenPlay\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_0\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __Seen__SystemInt32_SystemInt32_SystemInt32_L5:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_5\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_5\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_0\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_6\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_6\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n       
+    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L5:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n        COPY\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n        JUMP_IF_FALSE,
     __Seen__SystemInt32_SystemInt32_SystemInt32_L7\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n       
-    PUSH, __const_5\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
-    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __Seen__SystemInt32_SystemInt32_SystemInt32_L7:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
+    PUSH, __const_4\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
+    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L7:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
     JUMP_IF_FALSE, __Seen__SystemInt32_SystemInt32_SystemInt32_L9\n        PUSH,
-    __const_4\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
-    COPY\n        PUSH, __const_4\n        PUSH, __returnValue\n        COPY\n       
+    __const_3\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L9:\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __const_0\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_L0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L1:\n       
-    PUSH, __const_3\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
-    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_8\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_8\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
+    COPY\n        JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_L0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L1:\n       
+    PUSH, __const_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    COPY\n        PUSH, __const_2\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n        JUMP_INDIRECT,
-    __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n.code_end\n"
+    __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n    Show__UnityEngineVector3:\n       
+    PUSH, _played\n        PUSH, __Show__UnityEngineVector3___t0\n        COPY\n       
+    PUSH, _played\n        PUSH, __const_0\n        PUSH, __Show__UnityEngineVector3_intnl_0\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_0\n        PUSH, _played\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3_p_0\n        PUSH, _lastPosition\n        COPY\n       
+    PUSH, effect\n        PUSH, __const_5\n        PUSH, __Show__UnityEngineVector3_intnl_1\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_1\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L1\n       
+    PUSH, effect\n        PUSH, __Show__UnityEngineVector3_intnl_2\n        EXTERN,
+    \"UnityEngineParticleSystem.__get_transform__UnityEngineTransform\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_2\n        PUSH, __Show__UnityEngineVector3_t\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_2\n        PUSH, __Show__UnityEngineVector3_p_0\n       
+    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
+    PUSH, effectScale\n        PUSH, effectScale\n        PUSH, effectScale\n       
+    PUSH, __Show__UnityEngineVector3_intnl_3\n        EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_2\n        PUSH, __Show__UnityEngineVector3_intnl_3\n       
+    EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
+    PUSH, effect\n        PUSH, emitCount\n        EXTERN, \"UnityEngineParticleSystem.__Emit__SystemInt32__SystemVoid\"\n   
+    __Show__UnityEngineVector3_L1:\n        PUSH, sound\n        PUSH, __const_5\n       
+    PUSH, __Show__UnityEngineVector3_intnl_4\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_4\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L3\n       
+    PUSH, _configLoaded\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L4\n       
+    JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L4:\n       
+    PUSH, __const_3\n        PUSH, _configLoaded\n        COPY\n        PUSH, __const_6\n       
+    PUSH, __Show__UnityEngineVector3_intnl_5\n        EXTERN, \"UnityEngineGameObject.__Find__SystemString__UnityEngineGameObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_5\n        PUSH, __Show__UnityEngineVector3___inl2__rootObject\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_5\n        PUSH, __const_5\n       
+    PUSH, __Show__UnityEngineVector3_intnl_6\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_6\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L6\n       
+    JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L6:\n       
+    PUSH, __Show__UnityEngineVector3___inl2__rootObject\n        PUSH, __const_7\n       
+    PUSH, __Show__UnityEngineVector3_intnl_7\n        EXTERN, \"UnityEngineGameObject.__GetComponent__SystemType__UnityEngineComponent\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_7\n        PUSH, __Show__UnityEngineVector3___inl2__config\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_7\n        PUSH, __const_5\n       
+    PUSH, __Show__UnityEngineVector3_intnl_8\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_8\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L8\n       
+    JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L8:\n       
+    PUSH, __Show__UnityEngineVector3___inl2__config\n        PUSH, __const_8\n       
+    PUSH, __Show__UnityEngineVector3_intnl_9\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_9\n        PUSH, clip\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3___inl2__config\n        PUSH, __Show__UnityEngineVector3___inl4__config\n       
+    COPY\n        PUSH, __const_9\n        PUSH, __Show__UnityEngineVector3___inl4__name\n       
+    COPY\n        PUSH, volume\n        PUSH, __Show__UnityEngineVector3___inl4__fallback\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3___inl4__config\n        PUSH,
+    __Show__UnityEngineVector3___inl4__name\n        PUSH, __Show__UnityEngineVector3_intnl_10\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __Show__UnityEngineVector3___inl4__value\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __const_10\n       
+    PUSH, __Show__UnityEngineVector3_intnl_11\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_11\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L10\n       
+    PUSH, __Show__UnityEngineVector3___inl4__value\n        PUSH, __Show__UnityEngineVector3_intnl_12\n       
+    EXTERN, \"SystemConvert.__ToSingle__SystemObject__SystemSingle\"\n        PUSH,
+    __Show__UnityEngineVector3_intnl_12\n        PUSH, __Show__UnityEngineVector3___inl4____t0\n       
+    COPY\n        JUMP, __Show__UnityEngineVector3_L11\n    __Show__UnityEngineVector3_L10:\n       
+    PUSH, __Show__UnityEngineVector3___inl4__fallback\n        PUSH, __Show__UnityEngineVector3___inl4____t0\n       
+    COPY\n    __Show__UnityEngineVector3_L11:\n        PUSH, __Show__UnityEngineVector3___inl4____t0\n       
+    PUSH, volume\n        COPY\n    __Show__UnityEngineVector3_L9:\n        PUSH,
+    clip\n        PUSH, __const_5\n        PUSH, __Show__UnityEngineVector3_intnl_13\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_13\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L13\n       
+    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n    __Show__UnityEngineVector3_L13:\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        EXTERN,
+    \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n        PUSH,
+    __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3___t1\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3_p_0\n       
+    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3___t2\n        COPY\n       
+    PUSH, sound\n        PUSH, clip\n        EXTERN, \"UnityEngineAudioSource.__set_clip__UnityEngineAudioClip__SystemVoid\"\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3___t3\n        COPY\n       
+    PUSH, sound\n        PUSH, volume\n        EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
+    PUSH, sound\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
+    __Show__UnityEngineVector3_L3:\n        JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 4850ba9545bc8394e95f6b1e5d852e89, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 3c56485c17c225be01a2c7e9d1e17ab16c0698e8ce6ff1a605cc36bf90a71587
+  sourceFingerprint: d6072b07f75dd5f1dd0fe42ca9000da5ac54052423e726353d2ce3369aaf519b
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -321,7 +401,8 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: sound
     header: 
-    tooltip: Short contact sound, moved to the contact position.
+    tooltip: Short contact sound source, moved to the contact position. Its clip
+      is set when it plays.
     hidden: 0
     space: 0
     hasRange: 0
@@ -336,14 +417,6 @@ MonoBehaviour:
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
-  - symbol: volume
-    header: 
-    tooltip: Sound volume. Default 0.8.
-    hidden: 0
-    space: 0
-    hasRange: 1
-    rangeMin: 0
-    rangeMax: 1
   - symbol: effectScale
     header: 
     tooltip: Uniform scale of the effect. Default 1.
@@ -365,7 +438,6 @@ MonoBehaviour:
   - effect
   - sound
   - emitCount
-  - volume
   - effectScale
   - maxAgeSeconds
   inspectorPaths:
@@ -374,25 +446,25 @@ MonoBehaviour:
   - 
   - 
   - 
-  - 
   optBeforeUasm: ".data_start\n    Remembered: %SystemInt32, 32\n    effect: %UnityEngineParticleSystem,
     null\n    .export effect\n    sound: %UnityEngineAudioSource, null\n    .export
-    sound\n    emitCount: %SystemInt32, 24\n    .export emitCount\n    volume: %SystemSingle,
-    0.8\n    .export volume\n    effectScale: %SystemSingle, 1\n    .export effectScale\n   
-    maxAgeSeconds: %SystemSingle, 1.5\n    .export maxAgeSeconds\n    _seenPlay:
-    %SystemInt32Array, null\n    _seenSource: %SystemInt32Array, null\n    _seenSeq:
-    %SystemInt32Array, null\n    _seenNext: %SystemInt32, 0\n    _played: %SystemInt32,
-    0\n    _skippedDuplicate: %SystemInt32, 0\n    _skippedLate: %SystemInt32, 0\n   
-    _lastPosition: %UnityEngineVector3, null\n    __refl_typeid: %SystemInt64, null\n   
-    __refl_typename: %SystemString, \"TagContactFeedbackBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n    __GetPlayedCount_ret: %SystemInt32, 0\n    .export
-    __GetPlayedCount_ret\n    __GetPlayedCount_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __GetSkippedDuplicateCount_ret: %SystemInt32, 0\n    .export __GetSkippedDuplicateCount_ret\n   
-    __GetSkippedDuplicateCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetSkippedLateCount_ret:
-    %SystemInt32, 0\n    .export __GetSkippedLateCount_ret\n    __GetSkippedLateCount_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __GetLastPosition_ret: %UnityEngineVector3, null\n   
-    .export __GetLastPosition_ret\n    __GetLastPosition_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0:
+    sound\n    emitCount: %SystemInt32, 24\n    .export emitCount\n    effectScale:
+    %SystemSingle, 1\n    .export effectScale\n    maxAgeSeconds: %SystemSingle,
+    1.5\n    .export maxAgeSeconds\n    _seenPlay: %SystemInt32Array, null\n    _seenSource:
+    %SystemInt32Array, null\n    _seenSeq: %SystemInt32Array, null\n    _seenNext:
+    %SystemInt32, 0\n    _configLoaded: %SystemBoolean, null\n    clip: %UnityEngineAudioClip,
+    null\n    volume: %SystemSingle, 0.8\n    _played: %SystemInt32, 0\n    _skippedDuplicate:
+    %SystemInt32, 0\n    _skippedLate: %SystemInt32, 0\n    _lastPosition: %UnityEngineVector3,
+    null\n    ConfigRootName: %SystemString, \"VVBCConfigRoot\"\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"TagContactFeedbackBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __GetPlayedCount_ret: %SystemInt32,
+    0\n    .export __GetPlayedCount_ret\n    __GetPlayedCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedDuplicateCount_ret: %SystemInt32, 0\n    .export
+    __GetSkippedDuplicateCount_ret\n    __GetSkippedDuplicateCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedLateCount_ret: %SystemInt32, 0\n    .export __GetSkippedLateCount_ret\n   
+    __GetSkippedLateCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetLastPosition_ret:
+    %UnityEngineVector3, null\n    .export __GetLastPosition_ret\n    __GetLastPosition_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3:
@@ -406,12 +478,7 @@ MonoBehaviour:
     %SystemInt32Array, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t3:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t4:
     %SystemInt32Array, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t5:
-    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position:
-    %UnityEngineVector3, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t0:
-    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t:
-    %UnityEngineTransform, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t1:
-    %UnityEngineTransform, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t2:
-    %UnityEngineAudioSource, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump:
+    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2:
@@ -421,21 +488,16 @@ MonoBehaviour:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_6:
     %SystemDouble, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t0:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t1:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__playId:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__source:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__seq:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t0:
-    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t1:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t2:
-    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t3:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t4:
-    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t5:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position:
-    %UnityEngineVector3, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t0:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t:
-    %UnityEngineTransform, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t1:
-    %UnityEngineTransform, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t2:
-    %UnityEngineAudioSource, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__playId:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__source:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__seq:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t0:
+    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t1:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t2:
+    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t3:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t4:
+    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t5:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret:
     %SystemBoolean, null\n    .export __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n   
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __Seen__SystemInt32_SystemInt32_SystemInt32_p_0:
@@ -446,57 +508,69 @@ MonoBehaviour:
     null\n    __Seen__SystemInt32_SystemInt32_SystemInt32___t2: %SystemBoolean, null\n   
     __Seen__SystemInt32_SystemInt32_SystemInt32_ret: %SystemBoolean, null\n    .export
     __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n    __Seen__SystemInt32_SystemInt32_SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __Show__UnityEngineVector3_p_0: %UnityEngineVector3,
+    null\n    __Show__UnityEngineVector3___t0: %SystemInt32, 0\n    __Show__UnityEngineVector3_t:
+    %UnityEngineTransform, null\n    __Show__UnityEngineVector3___t1: %UnityEngineTransform,
+    null\n    __Show__UnityEngineVector3___t2: %UnityEngineAudioSource, null\n   
+    __Show__UnityEngineVector3___t3: %UnityEngineAudioSource, null\n    __Show__UnityEngineVector3___inl2__rootObject:
+    %UnityEngineGameObject, null\n    __Show__UnityEngineVector3___inl2__config:
+    %VRCUdonUdonBehaviour, null\n    __Show__UnityEngineVector3___inl4__config: %VRCUdonUdonBehaviour,
+    null\n    __Show__UnityEngineVector3___inl4__name: %SystemString, null\n    __Show__UnityEngineVector3___inl4__fallback:
+    %SystemSingle, 0\n    __Show__UnityEngineVector3___inl4__value: %SystemObject,
+    null\n    __Show__UnityEngineVector3___inl4____t0: %SystemSingle, 0\n    __Show__UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end:
     %SystemUInt32, 0xFFFFFFFC\n    __retaddr_0: %SystemUInt32, 0x00000138\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0:
     %SystemBoolean, null\n    __const_0: %SystemInt32, 1\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_1:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2:
     %SystemInt32, 0\n    __const_1: %SystemInt32, 32\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_3:
-    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_4:
-    %SystemInt32, 0\n    __const_2: %UnityEngineObject, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_5:
-    %SystemBoolean, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_6:
-    %UnityEngineTransform, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7:
-    %UnityEngineVector3, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_8:
-    %SystemBoolean, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_9:
-    %UnityEngineTransform, null\n    __retaddr_1: %SystemUInt32, 0x00000560\n   
-    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_0:
+    %SystemInt32, 0\n    __retaddr_1: %SystemUInt32, 0x00000344\n    __retaddr_2:
+    %SystemUInt32, 0x000003A4\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_0:
     %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_1:
-    %SystemInt32, 0\n    __const_3: %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __const_2: %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_2:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_3:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_4:
     %SystemDouble, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_5:
     %SystemDouble, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_6:
     %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_7:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_8:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_9:
-    %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_10:
-    %UnityEngineTransform, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_11:
-    %UnityEngineVector3, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_12:
-    %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_13:
-    %UnityEngineTransform, null\n    __const_4: %SystemBoolean, null\n    __const_5:
-    %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_0: %SystemBoolean,
-    null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_1: %SystemInt32,
-    0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2: %SystemBoolean, null\n   
-    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_3: %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_4:
-    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_5:
-    %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7: %SystemBoolean,
-    null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_8: %SystemInt32,
-    0\n.data_end\n.code_start\n    .export GetPlayedCount\n    GetPlayedCount:\n       
-    PUSH, _played\n        PUSH, __GetPlayedCount_ret\n        COPY\n        PUSH,
-    __GetPlayedCount_ret\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
-    __GetPlayedCount_retjump\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n   
-    .export GetSkippedDuplicateCount\n    GetSkippedDuplicateCount:\n        PUSH,
-    _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n        COPY\n       
-    PUSH, __GetSkippedDuplicateCount_ret\n        PUSH, __returnValue\n        COPY\n       
-    JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n   
-    .export GetSkippedLateCount\n    GetSkippedLateCount:\n        PUSH, _skippedLate\n       
-    PUSH, __GetSkippedLateCount_ret\n        COPY\n        PUSH, __GetSkippedLateCount_ret\n       
-    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetSkippedLateCount_retjump\n       
-    JUMP_INDIRECT, __GetSkippedLateCount_retjump\n    .export GetLastPosition\n   
-    GetLastPosition:\n        PUSH, _lastPosition\n        PUSH, __GetLastPosition_ret\n       
-    COPY\n        PUSH, __GetLastPosition_ret\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __GetLastPosition_retjump\n        JUMP_INDIRECT,
-    __GetLastPosition_retjump\n    .export PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3\n   
+    %SystemInt32, 0\n    __retaddr_3: %SystemUInt32, 0x000006B8\n    __const_3: %SystemBoolean,
+    null\n    __const_4: %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_0:
+    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_1:
+    %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2: %SystemBoolean,
+    null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_3: %SystemInt32,
+    0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_4: %SystemBoolean, null\n   
+    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_5: %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_6:
+    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7:
+    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_8:
+    %SystemInt32, 0\n    __Show__UnityEngineVector3_intnl_0: %SystemInt32, 0\n   
+    __const_5: %UnityEngineObject, null\n    __Show__UnityEngineVector3_intnl_1:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_2: %UnityEngineTransform,
+    null\n    __Show__UnityEngineVector3_intnl_3: %UnityEngineVector3, null\n   
+    __Show__UnityEngineVector3_intnl_4: %SystemBoolean, null\n    __const_6: %SystemString,
+    \"VVBCConfigRoot\"\n    __Show__UnityEngineVector3_intnl_5: %UnityEngineGameObject,
+    null\n    __Show__UnityEngineVector3_intnl_6: %SystemBoolean, null\n    __const_7:
+    %SystemType, null\n    __Show__UnityEngineVector3_intnl_7: %UnityEngineComponent,
+    null\n    __Show__UnityEngineVector3_intnl_8: %SystemBoolean, null\n    __const_8:
+    %SystemString, \"tagContactClip\"\n    __Show__UnityEngineVector3_intnl_9: %SystemObject,
+    null\n    __const_9: %SystemString, \"tagContactVolume\"\n    __Show__UnityEngineVector3_intnl_10:
+    %SystemObject, null\n    __const_10: %SystemObject, null\n    __Show__UnityEngineVector3_intnl_11:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_12: %SystemSingle,
+    0\n    __Show__UnityEngineVector3_intnl_13: %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_14:
+    %UnityEngineTransform, null\n.data_end\n.code_start\n    .export GetPlayedCount\n   
+    GetPlayedCount:\n        PUSH, _played\n        PUSH, __GetPlayedCount_ret\n       
+    COPY\n        PUSH, __GetPlayedCount_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n        JUMP_INDIRECT,
+    __GetPlayedCount_retjump\n    .export GetSkippedDuplicateCount\n    GetSkippedDuplicateCount:\n       
+    PUSH, _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n       
+    COPY\n        PUSH, __GetSkippedDuplicateCount_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT,
+    __GetSkippedDuplicateCount_retjump\n    .export GetSkippedLateCount\n    GetSkippedLateCount:\n       
+    PUSH, _skippedLate\n        PUSH, __GetSkippedLateCount_ret\n        COPY\n       
+    PUSH, __GetSkippedLateCount_ret\n        PUSH, __returnValue\n        COPY\n       
+    JUMP_INDIRECT, __GetSkippedLateCount_retjump\n        JUMP_INDIRECT, __GetSkippedLateCount_retjump\n   
+    .export GetLastPosition\n    GetLastPosition:\n        PUSH, _lastPosition\n       
+    PUSH, __GetLastPosition_ret\n        COPY\n        PUSH, __GetLastPosition_ret\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetLastPosition_retjump\n       
+    JUMP_INDIRECT, __GetLastPosition_retjump\n    .export PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3\n   
     PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3:\n        PUSH,
     __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_0\n        COPY\n       
@@ -547,49 +621,8 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_3\n       
     PUSH, _seenNext\n        COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    COPY\n        PUSH, _played\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t0\n       
-    COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t0\n       
-    PUSH, __const_0\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_4\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_4\n       
-    PUSH, _played\n        COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    PUSH, _lastPosition\n        COPY\n        PUSH, effect\n        PUSH, __const_2\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_5\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_5\n       
-    JUMP_IF_FALSE, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L3\n       
-    PUSH, effect\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_6\n       
-    EXTERN, \"UnityEngineParticleSystem.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_6\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t\n       
-    COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effectScale\n        PUSH, effectScale\n        PUSH, effectScale\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effect\n        PUSH, emitCount\n        EXTERN, \"UnityEngineParticleSystem.__Emit__SystemInt32__SystemVoid\"\n   
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L3:\n       
-    PUSH, sound\n        PUSH, __const_2\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_8\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_8\n       
-    JUMP_IF_FALSE, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L5\n       
-    PUSH, sound\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_9\n       
-    EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_9\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t1\n       
-    COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t1\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, sound\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t2\n       
-    COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t2\n       
-    PUSH, volume\n        EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
-    PUSH, sound\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L5:\n       
+    PUSH, __Show__UnityEngineVector3_p_0\n        COPY\n        PUSH, __retaddr_1\n       
+    PUSH, __Show__UnityEngineVector3_retjump\n        COPY\n        JUMP, Show__UnityEngineVector3\n       
     JUMP_INDIRECT, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump\n   
     .export PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble\n   
     PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble:\n       
@@ -599,7 +632,7 @@ MonoBehaviour:
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_1\n        COPY\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n        COPY\n       
-    PUSH, __retaddr_1\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
+    PUSH, __retaddr_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
     COPY\n        JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_body\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_0\n       
     COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_0\n       
@@ -609,34 +642,34 @@ MonoBehaviour:
     PUSH, __const_0\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_1\n       
-    PUSH, _skippedDuplicate\n        COPY\n        PUSH, __const_3\n        PUSH,
+    PUSH, _skippedDuplicate\n        COPY\n        PUSH, __const_2\n        PUSH,
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
     COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n   
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L1:\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__playId\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__playId\n       
     COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__source\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__source\n       
     COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__seq\n       
-    COPY\n        PUSH, _seenPlay\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t0\n       
-    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t1\n       
-    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t0\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t1\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__playId\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__seq\n       
+    COPY\n        PUSH, _seenPlay\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t0\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t1\n       
+    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t0\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t1\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__playId\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSource\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t2\n       
-    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t3\n       
-    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t2\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t3\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__source\n       
+    PUSH, _seenSource\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t2\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t3\n       
+    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t2\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t3\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__source\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSeq\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t4\n       
-    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t5\n       
-    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t4\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t5\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__seq\n       
+    PUSH, _seenSeq\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t4\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t5\n       
+    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t4\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t5\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__seq\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, _seenNext\n        PUSH, __const_0\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_2\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -661,62 +694,21 @@ MonoBehaviour:
     PUSH, __const_0\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_7\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_7\n       
-    PUSH, _skippedLate\n        COPY\n        PUSH, __const_3\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
+    PUSH, _skippedLate\n        COPY\n        PUSH, __const_2\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
     COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n   
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L3:\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_3\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    COPY\n        PUSH, _played\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t0\n       
-    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t0\n       
-    PUSH, __const_0\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_8\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_8\n       
-    PUSH, _played\n        COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    PUSH, _lastPosition\n        COPY\n        PUSH, effect\n        PUSH, __const_2\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_9\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_9\n       
-    JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L5\n       
-    PUSH, effect\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_10\n       
-    EXTERN, \"UnityEngineParticleSystem.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_10\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t\n       
-    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effectScale\n        PUSH, effectScale\n        PUSH, effectScale\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_11\n       
-    EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_11\n       
-    EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effect\n        PUSH, emitCount\n        EXTERN, \"UnityEngineParticleSystem.__Emit__SystemInt32__SystemVoid\"\n   
-    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L5:\n       
-    PUSH, sound\n        PUSH, __const_2\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_12\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_12\n       
-    JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L7\n       
-    PUSH, sound\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_13\n       
-    EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_13\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t1\n       
-    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t1\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, sound\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t2\n       
-    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t2\n       
-    PUSH, volume\n        EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
-    PUSH, sound\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
-    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L7:\n       
-    PUSH, __const_4\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
+    PUSH, __Show__UnityEngineVector3_p_0\n        COPY\n        PUSH, __retaddr_3\n       
+    PUSH, __Show__UnityEngineVector3_retjump\n        COPY\n        JUMP, Show__UnityEngineVector3\n       
+    PUSH, __const_3\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
     COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n       
     JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n   
     .export Seen__SystemInt32_SystemInt32_SystemInt32\n    Seen__SystemInt32_SystemInt32_SystemInt32:\n       
     PUSH, __retaddr_end\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
     COPY\n        JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_body\n    __Seen__SystemInt32_SystemInt32_SystemInt32_body:\n       
-    PUSH, __const_5\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
+    PUSH, __const_4\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
     COPY\n        ANNOTATION, \"@tsukimi loop trip=const:32 no-computed-jump\"\n   
     __Seen__SystemInt32_SystemInt32_SystemInt32_L0:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
     PUSH, __const_1\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_0\n       
@@ -748,12 +740,12 @@ MonoBehaviour:
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n        COPY\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n        JUMP_IF_FALSE,
     __Seen__SystemInt32_SystemInt32_SystemInt32_L7\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n       
-    PUSH, __const_5\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7\n       
+    PUSH, __const_4\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
     COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L7:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
     JUMP_IF_FALSE, __Seen__SystemInt32_SystemInt32_SystemInt32_L9\n        PUSH,
-    __const_4\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    __const_3\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
     COPY\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n   
     __Seen__SystemInt32_SystemInt32_SystemInt32_L9:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
@@ -761,28 +753,104 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_8\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
     COPY\n        JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_L0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L1:\n       
-    PUSH, __const_3\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    PUSH, __const_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
     COPY\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
-    JUMP_INDIRECT, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n.code_end\n"
+    JUMP_INDIRECT, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n    Show__UnityEngineVector3:\n       
+    PUSH, _played\n        PUSH, __Show__UnityEngineVector3___t0\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3___t0\n        PUSH, __const_0\n        PUSH,
+    __Show__UnityEngineVector3_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_0\n        PUSH, _played\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3_p_0\n        PUSH, _lastPosition\n        COPY\n       
+    PUSH, effect\n        PUSH, __const_5\n        PUSH, __Show__UnityEngineVector3_intnl_1\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_1\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L1\n       
+    PUSH, effect\n        PUSH, __Show__UnityEngineVector3_intnl_2\n        EXTERN,
+    \"UnityEngineParticleSystem.__get_transform__UnityEngineTransform\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_2\n        PUSH, __Show__UnityEngineVector3_t\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_t\n        PUSH, __Show__UnityEngineVector3_p_0\n       
+    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
+    PUSH, effectScale\n        PUSH, effectScale\n        PUSH, effectScale\n       
+    PUSH, __Show__UnityEngineVector3_intnl_3\n        EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __Show__UnityEngineVector3_t\n        PUSH, __Show__UnityEngineVector3_intnl_3\n       
+    EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
+    PUSH, effect\n        PUSH, emitCount\n        EXTERN, \"UnityEngineParticleSystem.__Emit__SystemInt32__SystemVoid\"\n   
+    __Show__UnityEngineVector3_L1:\n        PUSH, sound\n        PUSH, __const_5\n       
+    PUSH, __Show__UnityEngineVector3_intnl_4\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_4\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L3\n       
+    PUSH, _configLoaded\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L4\n       
+    JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L4:\n       
+    PUSH, __const_3\n        PUSH, _configLoaded\n        COPY\n        PUSH, __const_6\n       
+    PUSH, __Show__UnityEngineVector3_intnl_5\n        EXTERN, \"UnityEngineGameObject.__Find__SystemString__UnityEngineGameObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_5\n        PUSH, __Show__UnityEngineVector3___inl2__rootObject\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3___inl2__rootObject\n        PUSH,
+    __const_5\n        PUSH, __Show__UnityEngineVector3_intnl_6\n        EXTERN,
+    \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_6\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L6\n       
+    JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L6:\n       
+    PUSH, __Show__UnityEngineVector3___inl2__rootObject\n        PUSH, __const_7\n       
+    PUSH, __Show__UnityEngineVector3_intnl_7\n        EXTERN, \"UnityEngineGameObject.__GetComponent__SystemType__UnityEngineComponent\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_7\n        PUSH, __Show__UnityEngineVector3___inl2__config\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3___inl2__config\n        PUSH,
+    __const_5\n        PUSH, __Show__UnityEngineVector3_intnl_8\n        EXTERN,
+    \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_8\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L8\n       
+    JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L8:\n       
+    PUSH, __Show__UnityEngineVector3___inl2__config\n        PUSH, __const_8\n       
+    PUSH, __Show__UnityEngineVector3_intnl_9\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_9\n        PUSH, clip\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3___inl2__config\n        PUSH, __Show__UnityEngineVector3___inl4__config\n       
+    COPY\n        PUSH, __const_9\n        PUSH, __Show__UnityEngineVector3___inl4__name\n       
+    COPY\n        PUSH, volume\n        PUSH, __Show__UnityEngineVector3___inl4__fallback\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3___inl4__config\n        PUSH,
+    __Show__UnityEngineVector3___inl4__name\n        PUSH, __Show__UnityEngineVector3_intnl_10\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __Show__UnityEngineVector3___inl4__value\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3___inl4__value\n        PUSH, __const_10\n       
+    PUSH, __Show__UnityEngineVector3_intnl_11\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_11\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L10\n       
+    PUSH, __Show__UnityEngineVector3___inl4__value\n        PUSH, __Show__UnityEngineVector3_intnl_12\n       
+    EXTERN, \"SystemConvert.__ToSingle__SystemObject__SystemSingle\"\n        PUSH,
+    __Show__UnityEngineVector3_intnl_12\n        PUSH, __Show__UnityEngineVector3___inl4____t0\n       
+    COPY\n        JUMP, __Show__UnityEngineVector3_L11\n    __Show__UnityEngineVector3_L10:\n       
+    PUSH, __Show__UnityEngineVector3___inl4__fallback\n        PUSH, __Show__UnityEngineVector3___inl4____t0\n       
+    COPY\n    __Show__UnityEngineVector3_L11:\n        PUSH, __Show__UnityEngineVector3___inl4____t0\n       
+    PUSH, volume\n        COPY\n    __Show__UnityEngineVector3_L9:\n        PUSH,
+    clip\n        PUSH, __const_5\n        PUSH, __Show__UnityEngineVector3_intnl_13\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_13\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L13\n       
+    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n    __Show__UnityEngineVector3_L13:\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        EXTERN,
+    \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n        PUSH,
+    __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3___t1\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3___t1\n        PUSH, __Show__UnityEngineVector3_p_0\n       
+    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3___t2\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3___t2\n        PUSH, clip\n        EXTERN, \"UnityEngineAudioSource.__set_clip__UnityEngineAudioClip__SystemVoid\"\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3___t3\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3___t3\n        PUSH, volume\n        EXTERN,
+    \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n        PUSH,
+    sound\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n    __Show__UnityEngineVector3_L3:\n       
+    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n.code_end\n"
   optAfterUasm: ".data_start\n    Remembered: %SystemInt32, 32\n    effect: %UnityEngineParticleSystem,
     null\n    .export effect\n    sound: %UnityEngineAudioSource, null\n    .export
-    sound\n    emitCount: %SystemInt32, 24\n    .export emitCount\n    volume: %SystemSingle,
-    0.8\n    .export volume\n    effectScale: %SystemSingle, 1\n    .export effectScale\n   
-    maxAgeSeconds: %SystemSingle, 1.5\n    .export maxAgeSeconds\n    _seenPlay:
-    %SystemInt32Array, null\n    _seenSource: %SystemInt32Array, null\n    _seenSeq:
-    %SystemInt32Array, null\n    _seenNext: %SystemInt32, 0\n    _played: %SystemInt32,
-    0\n    _skippedDuplicate: %SystemInt32, 0\n    _skippedLate: %SystemInt32, 0\n   
-    _lastPosition: %UnityEngineVector3, null\n    __refl_typeid: %SystemInt64, null\n   
-    __refl_typename: %SystemString, \"TagContactFeedbackBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n    __GetPlayedCount_ret: %SystemInt32, 0\n    .export
-    __GetPlayedCount_ret\n    __GetPlayedCount_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __GetSkippedDuplicateCount_ret: %SystemInt32, 0\n    .export __GetSkippedDuplicateCount_ret\n   
-    __GetSkippedDuplicateCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetSkippedLateCount_ret:
-    %SystemInt32, 0\n    .export __GetSkippedLateCount_ret\n    __GetSkippedLateCount_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __GetLastPosition_ret: %UnityEngineVector3, null\n   
-    .export __GetLastPosition_ret\n    __GetLastPosition_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0:
+    sound\n    emitCount: %SystemInt32, 24\n    .export emitCount\n    effectScale:
+    %SystemSingle, 1\n    .export effectScale\n    maxAgeSeconds: %SystemSingle,
+    1.5\n    .export maxAgeSeconds\n    _seenPlay: %SystemInt32Array, null\n    _seenSource:
+    %SystemInt32Array, null\n    _seenSeq: %SystemInt32Array, null\n    _seenNext:
+    %SystemInt32, 0\n    _configLoaded: %SystemBoolean, null\n    clip: %UnityEngineAudioClip,
+    null\n    volume: %SystemSingle, 0.8\n    _played: %SystemInt32, 0\n    _skippedDuplicate:
+    %SystemInt32, 0\n    _skippedLate: %SystemInt32, 0\n    _lastPosition: %UnityEngineVector3,
+    null\n    ConfigRootName: %SystemString, \"VVBCConfigRoot\"\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"TagContactFeedbackBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __GetPlayedCount_ret: %SystemInt32,
+    0\n    .export __GetPlayedCount_ret\n    __GetPlayedCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedDuplicateCount_ret: %SystemInt32, 0\n    .export
+    __GetSkippedDuplicateCount_ret\n    __GetSkippedDuplicateCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedLateCount_ret: %SystemInt32, 0\n    .export __GetSkippedLateCount_ret\n   
+    __GetSkippedLateCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetLastPosition_ret:
+    %UnityEngineVector3, null\n    .export __GetLastPosition_ret\n    __GetLastPosition_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3:
@@ -796,12 +864,7 @@ MonoBehaviour:
     %SystemInt32Array, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t3:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t4:
     %SystemInt32Array, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t5:
-    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position:
-    %UnityEngineVector3, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t0:
-    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t:
-    %UnityEngineTransform, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t1:
-    %UnityEngineTransform, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t2:
-    %UnityEngineAudioSource, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump:
+    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2:
@@ -811,21 +874,16 @@ MonoBehaviour:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_6:
     %SystemDouble, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t0:
     %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t1:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__playId:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__source:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2__seq:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t0:
-    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t1:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t2:
-    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t3:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t4:
-    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl2____t5:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position:
-    %UnityEngineVector3, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t0:
-    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t:
-    %UnityEngineTransform, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t1:
-    %UnityEngineTransform, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t2:
-    %UnityEngineAudioSource, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__playId:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__source:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__seq:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t0:
+    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t1:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t2:
+    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t3:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t4:
+    %SystemInt32Array, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t5:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret:
     %SystemBoolean, null\n    .export __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n   
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __Seen__SystemInt32_SystemInt32_SystemInt32_p_0:
@@ -836,22 +894,61 @@ MonoBehaviour:
     null\n    __Seen__SystemInt32_SystemInt32_SystemInt32___t2: %SystemBoolean, null\n   
     __Seen__SystemInt32_SystemInt32_SystemInt32_ret: %SystemBoolean, null\n    .export
     __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n    __Seen__SystemInt32_SystemInt32_SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __Show__UnityEngineVector3_p_0: %UnityEngineVector3,
+    null\n    __Show__UnityEngineVector3___t0: %SystemInt32, 0\n    __Show__UnityEngineVector3_t:
+    %UnityEngineTransform, null\n    __Show__UnityEngineVector3___t1: %UnityEngineTransform,
+    null\n    __Show__UnityEngineVector3___t2: %UnityEngineAudioSource, null\n   
+    __Show__UnityEngineVector3___t3: %UnityEngineAudioSource, null\n    __Show__UnityEngineVector3___inl2__rootObject:
+    %UnityEngineGameObject, null\n    __Show__UnityEngineVector3___inl2__config:
+    %VRCUdonUdonBehaviour, null\n    __Show__UnityEngineVector3___inl4__config: %VRCUdonUdonBehaviour,
+    null\n    __Show__UnityEngineVector3___inl4__name: %SystemString, null\n    __Show__UnityEngineVector3___inl4__fallback:
+    %SystemSingle, 0\n    __Show__UnityEngineVector3___inl4__value: %SystemObject,
+    null\n    __Show__UnityEngineVector3___inl4____t0: %SystemSingle, 0\n    __Show__UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end:
     %SystemUInt32, 0xFFFFFFFC\n    __retaddr_0: %SystemUInt32, 0x00000138\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0:
-    %SystemBoolean, null\n    __const_0: %SystemInt32, 1\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2:
-    %SystemInt32, 0\n    __const_1: %SystemInt32, 32\n    __const_2: %UnityEngineObject,
-    null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7:
-    %UnityEngineVector3, null\n    __retaddr_1: %SystemUInt32, 0x000003F8\n    __const_3:
-    %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_4:
+    %SystemBoolean, null\n    __const_0: %SystemInt32, 1\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_1:
+    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2:
+    %SystemInt32, 0\n    __const_1: %SystemInt32, 32\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_3:
+    %SystemInt32, 0\n    __retaddr_1: %SystemUInt32, 0x00000344\n    __retaddr_2:
+    %SystemUInt32, 0x000003A4\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_0:
+    %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_1:
+    %SystemInt32, 0\n    __const_2: %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_3:
+    %SystemInt32, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_4:
     %SystemDouble, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_5:
-    %SystemDouble, 0\n    __const_4: %SystemBoolean, null\n    __const_5: %SystemInt32,
-    0\n.data_end\n.code_start\n    .export GetPlayedCount\n    GetPlayedCount:\n       
-    PUSH, _played\n        PUSH, __GetPlayedCount_ret\n        COPY\n        PUSH,
-    _played\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n       
-    JUMP_INDIRECT, __GetPlayedCount_retjump\n    .export GetSkippedDuplicateCount\n   
-    GetSkippedDuplicateCount:\n        PUSH, _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n       
-    COPY\n        PUSH, _skippedDuplicate\n        PUSH, __returnValue\n        COPY\n       
-    JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n   
+    %SystemDouble, 0\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_6:
+    %SystemBoolean, null\n    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_7:
+    %SystemInt32, 0\n    __retaddr_3: %SystemUInt32, 0x000006B8\n    __const_3: %SystemBoolean,
+    null\n    __const_4: %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_0:
+    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_1:
+    %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2: %SystemBoolean,
+    null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_3: %SystemInt32,
+    0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_4: %SystemBoolean, null\n   
+    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_5: %SystemInt32, 0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_6:
+    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7:
+    %SystemBoolean, null\n    __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_8:
+    %SystemInt32, 0\n    __Show__UnityEngineVector3_intnl_0: %SystemInt32, 0\n   
+    __const_5: %UnityEngineObject, null\n    __Show__UnityEngineVector3_intnl_1:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_2: %UnityEngineTransform,
+    null\n    __Show__UnityEngineVector3_intnl_3: %UnityEngineVector3, null\n   
+    __Show__UnityEngineVector3_intnl_4: %SystemBoolean, null\n    __const_6: %SystemString,
+    \"VVBCConfigRoot\"\n    __Show__UnityEngineVector3_intnl_5: %UnityEngineGameObject,
+    null\n    __Show__UnityEngineVector3_intnl_6: %SystemBoolean, null\n    __const_7:
+    %SystemType, null\n    __Show__UnityEngineVector3_intnl_7: %UnityEngineComponent,
+    null\n    __Show__UnityEngineVector3_intnl_8: %SystemBoolean, null\n    __const_8:
+    %SystemString, \"tagContactClip\"\n    __Show__UnityEngineVector3_intnl_9: %SystemObject,
+    null\n    __const_9: %SystemString, \"tagContactVolume\"\n    __Show__UnityEngineVector3_intnl_10:
+    %SystemObject, null\n    __const_10: %SystemObject, null\n    __Show__UnityEngineVector3_intnl_11:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_12: %SystemSingle,
+    0\n    __Show__UnityEngineVector3_intnl_13: %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_14:
+    %UnityEngineTransform, null\n.data_end\n.code_start\n    .export GetPlayedCount\n   
+    GetPlayedCount:\n        PUSH, _played\n        PUSH, __GetPlayedCount_ret\n       
+    COPY\n        PUSH, _played\n        PUSH, __returnValue\n        COPY\n       
+    JUMP_INDIRECT, __GetPlayedCount_retjump\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n   
+    .export GetSkippedDuplicateCount\n    GetSkippedDuplicateCount:\n        PUSH,
+    _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n        COPY\n       
+    PUSH, _skippedDuplicate\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
+    __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n   
     .export GetSkippedLateCount\n    GetSkippedLateCount:\n        PUSH, _skippedLate\n       
     PUSH, __GetSkippedLateCount_ret\n        COPY\n        PUSH, _skippedLate\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetSkippedLateCount_retjump\n       
@@ -869,57 +966,43 @@ MonoBehaviour:
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n        COPY\n       
     PUSH, __retaddr_0\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
     COPY\n        JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_body\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n        JUMP_IF_FALSE,
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L1\n       
-    PUSH, _skippedDuplicate\n        PUSH, __const_0\n        PUSH, _skippedDuplicate\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
+    COPY\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    JUMP_IF_FALSE, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L1\n       
+    PUSH, _skippedDuplicate\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___t0\n       
+    COPY\n        PUSH, _skippedDuplicate\n        PUSH, __const_0\n        PUSH,
+    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    JUMP_INDIRECT, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump\n   
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_1\n       
+    PUSH, _skippedDuplicate\n        COPY\n        JUMP_INDIRECT, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump\n   
     __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L1:\n       
-    PUSH, _seenPlay\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0__playId\n       
+    COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0__source\n       
+    COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0__seq\n       
+    COPY\n        PUSH, _seenPlay\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t0\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t1\n       
+    COPY\n        PUSH, _seenPlay\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSource\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1\n       
+    PUSH, _seenSource\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t2\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t3\n       
+    COPY\n        PUSH, _seenSource\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSeq\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2\n       
+    PUSH, _seenSeq\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t4\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl0____t5\n       
+    COPY\n        PUSH, _seenSeq\n        PUSH, _seenNext\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, _seenNext\n        PUSH, __const_0\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __const_1\n        PUSH, _seenNext\n        EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    COPY\n        PUSH, _played\n        PUSH, __const_0\n        PUSH, _played\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3\n       
-    PUSH, _lastPosition\n        COPY\n        PUSH, effect\n        PUSH, __const_2\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L3\n       
-    PUSH, effect\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t\n       
-    EXTERN, \"UnityEngineParticleSystem.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effectScale\n        PUSH, effectScale\n        PUSH, effectScale\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__t\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effect\n        PUSH, emitCount\n        EXTERN, \"UnityEngineParticleSystem.__Emit__SystemInt32__SystemVoid\"\n   
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L3:\n       
-    PUSH, sound\n        PUSH, __const_2\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L5\n       
-    PUSH, sound\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t1\n       
-    EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1____t1\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___inl1__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, sound\n        PUSH, volume\n        EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
-    PUSH, sound\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_L5:\n       
+    PUSH, __const_1\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_3\n       
+    EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_3\n       
+    PUSH, _seenNext\n        COPY\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3\n       
+    PUSH, __Show__UnityEngineVector3_p_0\n        COPY\n        PUSH, __retaddr_1\n       
+    PUSH, __Show__UnityEngineVector3_retjump\n        COPY\n        JUMP, Show__UnityEngineVector3\n       
     JUMP_INDIRECT, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_retjump\n   
     .export PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble\n   
     PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble:\n       
@@ -929,27 +1012,46 @@ MonoBehaviour:
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_1\n        COPY\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n        COPY\n       
-    PUSH, __retaddr_1\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
+    PUSH, __retaddr_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
     COPY\n        JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_body\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n        JUMP_IF_FALSE,
-    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L1\n       
-    PUSH, _skippedDuplicate\n        PUSH, __const_0\n        PUSH, _skippedDuplicate\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_0\n       
+    COPY\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L1\n       
+    PUSH, _skippedDuplicate\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t0\n       
+    COPY\n        PUSH, _skippedDuplicate\n        PUSH, __const_0\n        PUSH,
+    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __const_3\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
-    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_1\n       
+    PUSH, _skippedDuplicate\n        COPY\n        PUSH, __const_2\n        PUSH,
+    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
+    COPY\n        PUSH, __const_2\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n   
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L1:\n       
-    PUSH, _seenPlay\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__playId\n       
+    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__source\n       
+    COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1__seq\n       
+    COPY\n        PUSH, _seenPlay\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t0\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t1\n       
+    COPY\n        PUSH, _seenPlay\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSource\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1\n       
+    PUSH, _seenSource\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t2\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t3\n       
+    COPY\n        PUSH, _seenSource\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_1\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenSeq\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
+    PUSH, _seenSeq\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t4\n       
+    COPY\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl1____t5\n       
+    COPY\n        PUSH, _seenSeq\n        PUSH, _seenNext\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_2\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
-    PUSH, _seenNext\n        PUSH, __const_0\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
+    PUSH, _seenNext\n        PUSH, __const_0\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_2\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __const_1\n        PUSH, _seenNext\n        EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_6\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_2\n       
+    PUSH, __const_1\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_3\n       
+    EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_3\n       
+    PUSH, _seenNext\n        COPY\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_6\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_4\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_4\n       
     EXTERN, \"SystemDouble.__op_Subtraction__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -957,120 +1059,167 @@ MonoBehaviour:
     EXTERN, \"SystemConvert.__ToDouble__SystemSingle__SystemDouble\"\n        PUSH,
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_4\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_5\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_6\n       
     EXTERN, \"SystemDouble.__op_GreaterThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_6\n       
     JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L3\n       
-    PUSH, _skippedLate\n        PUSH, __const_0\n        PUSH, _skippedLate\n       
+    PUSH, _skippedLate\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___t1\n       
+    COPY\n        PUSH, _skippedLate\n        PUSH, __const_0\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_7\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __const_3\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
-    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
+    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_intnl_7\n       
+    PUSH, _skippedLate\n        COPY\n        PUSH, __const_2\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
+    COPY\n        PUSH, __const_2\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n   
     __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L3:\n       
     PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_3\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    COPY\n        PUSH, _played\n        PUSH, __const_0\n        PUSH, _played\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_p_3\n       
-    PUSH, _lastPosition\n        COPY\n        PUSH, effect\n        PUSH, __const_2\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L5\n       
-    PUSH, effect\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t\n       
-    EXTERN, \"UnityEngineParticleSystem.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effectScale\n        PUSH, effectScale\n        PUSH, effectScale\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__t\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_7\n       
-    EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, effect\n        PUSH, emitCount\n        EXTERN, \"UnityEngineParticleSystem.__Emit__SystemInt32__SystemVoid\"\n   
-    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L5:\n       
-    PUSH, sound\n        PUSH, __const_2\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L7\n       
-    PUSH, sound\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t1\n       
-    EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3____t1\n       
-    PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble___inl3__position\n       
-    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
-    PUSH, sound\n        PUSH, volume\n        EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
-    PUSH, sound\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
-    __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_L7:\n       
-    PUSH, __const_4\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
-    COPY\n        PUSH, __const_4\n        PUSH, __returnValue\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3_p_0\n        COPY\n        PUSH, __retaddr_3\n       
+    PUSH, __Show__UnityEngineVector3_retjump\n        COPY\n        JUMP, Show__UnityEngineVector3\n       
+    PUSH, __const_3\n        PUSH, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_ret\n       
+    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n       
     JUMP_INDIRECT, __PlayConfirmed__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_SystemInt32_SystemDouble_retjump\n   
     .export Seen__SystemInt32_SystemInt32_SystemInt32\n    Seen__SystemInt32_SystemInt32_SystemInt32:\n       
     PUSH, __retaddr_end\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n       
-    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_body:\n        PUSH, __const_5\n       
+    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_body:\n        PUSH, __const_4\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L0:\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __const_1\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_0\n       
-    JUMP_IF_FALSE, __Seen__SystemInt32_SystemInt32_SystemInt32_L1\n        PUSH,
-    _seenSeq\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
-    PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_0\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_0\n        JUMP_IF_FALSE,
+    __Seen__SystemInt32_SystemInt32_SystemInt32_L1\n        PUSH, _seenSeq\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_1\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_1\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n        JUMP_IF_FALSE,
-    __Seen__SystemInt32_SystemInt32_SystemInt32_L3\n        PUSH, _seenSource\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_1\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __Seen__SystemInt32_SystemInt32_SystemInt32_L3:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
+    COPY\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_2\n       
+    JUMP_IF_FALSE, __Seen__SystemInt32_SystemInt32_SystemInt32_L3\n        PUSH,
+    _seenSource\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_3\n        EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_3\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_1\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_4\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
+    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L3:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n        COPY\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t2\n        JUMP_IF_FALSE,
     __Seen__SystemInt32_SystemInt32_SystemInt32_L5\n        PUSH, _seenPlay\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_intnl_2\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_0\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __Seen__SystemInt32_SystemInt32_SystemInt32_L5:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_5\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_5\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_0\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_6\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_6\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n       
+    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L5:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n        COPY\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t1\n        JUMP_IF_FALSE,
     __Seen__SystemInt32_SystemInt32_SystemInt32_L7\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_2\n       
-    PUSH, __const_5\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
-    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __Seen__SystemInt32_SystemInt32_SystemInt32_L7:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
+    PUSH, __const_4\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_7\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
+    COPY\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L7:\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32___t0\n       
     JUMP_IF_FALSE, __Seen__SystemInt32_SystemInt32_SystemInt32_L9\n        PUSH,
-    __const_4\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
-    COPY\n        PUSH, __const_4\n        PUSH, __returnValue\n        COPY\n       
+    __const_3\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L9:\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        PUSH, __const_0\n       
-    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_L0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L1:\n       
-    PUSH, __const_3\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
-    COPY\n        PUSH, __const_3\n        PUSH, __returnValue\n        COPY\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_8\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_intnl_8\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_i\n       
+    COPY\n        JUMP, __Seen__SystemInt32_SystemInt32_SystemInt32_L0\n    __Seen__SystemInt32_SystemInt32_SystemInt32_L1:\n       
+    PUSH, __const_2\n        PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_ret\n       
+    COPY\n        PUSH, __const_2\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n        JUMP_INDIRECT,
-    __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n.code_end\n"
+    __Seen__SystemInt32_SystemInt32_SystemInt32_retjump\n    Show__UnityEngineVector3:\n       
+    PUSH, _played\n        PUSH, __Show__UnityEngineVector3___t0\n        COPY\n       
+    PUSH, _played\n        PUSH, __const_0\n        PUSH, __Show__UnityEngineVector3_intnl_0\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_0\n        PUSH, _played\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3_p_0\n        PUSH, _lastPosition\n        COPY\n       
+    PUSH, effect\n        PUSH, __const_5\n        PUSH, __Show__UnityEngineVector3_intnl_1\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_1\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L1\n       
+    PUSH, effect\n        PUSH, __Show__UnityEngineVector3_intnl_2\n        EXTERN,
+    \"UnityEngineParticleSystem.__get_transform__UnityEngineTransform\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_2\n        PUSH, __Show__UnityEngineVector3_t\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_2\n        PUSH, __Show__UnityEngineVector3_p_0\n       
+    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
+    PUSH, effectScale\n        PUSH, effectScale\n        PUSH, effectScale\n       
+    PUSH, __Show__UnityEngineVector3_intnl_3\n        EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_2\n        PUSH, __Show__UnityEngineVector3_intnl_3\n       
+    EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
+    PUSH, effect\n        PUSH, emitCount\n        EXTERN, \"UnityEngineParticleSystem.__Emit__SystemInt32__SystemVoid\"\n   
+    __Show__UnityEngineVector3_L1:\n        PUSH, sound\n        PUSH, __const_5\n       
+    PUSH, __Show__UnityEngineVector3_intnl_4\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_4\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L3\n       
+    PUSH, _configLoaded\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L4\n       
+    JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L4:\n       
+    PUSH, __const_3\n        PUSH, _configLoaded\n        COPY\n        PUSH, __const_6\n       
+    PUSH, __Show__UnityEngineVector3_intnl_5\n        EXTERN, \"UnityEngineGameObject.__Find__SystemString__UnityEngineGameObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_5\n        PUSH, __Show__UnityEngineVector3___inl2__rootObject\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_5\n        PUSH, __const_5\n       
+    PUSH, __Show__UnityEngineVector3_intnl_6\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_6\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L6\n       
+    JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L6:\n       
+    PUSH, __Show__UnityEngineVector3___inl2__rootObject\n        PUSH, __const_7\n       
+    PUSH, __Show__UnityEngineVector3_intnl_7\n        EXTERN, \"UnityEngineGameObject.__GetComponent__SystemType__UnityEngineComponent\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_7\n        PUSH, __Show__UnityEngineVector3___inl2__config\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_7\n        PUSH, __const_5\n       
+    PUSH, __Show__UnityEngineVector3_intnl_8\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_8\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L8\n       
+    JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L8:\n       
+    PUSH, __Show__UnityEngineVector3___inl2__config\n        PUSH, __const_8\n       
+    PUSH, __Show__UnityEngineVector3_intnl_9\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_9\n        PUSH, clip\n        COPY\n       
+    PUSH, __Show__UnityEngineVector3___inl2__config\n        PUSH, __Show__UnityEngineVector3___inl4__config\n       
+    COPY\n        PUSH, __const_9\n        PUSH, __Show__UnityEngineVector3___inl4__name\n       
+    COPY\n        PUSH, volume\n        PUSH, __Show__UnityEngineVector3___inl4__fallback\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3___inl4__config\n        PUSH,
+    __Show__UnityEngineVector3___inl4__name\n        PUSH, __Show__UnityEngineVector3_intnl_10\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __Show__UnityEngineVector3___inl4__value\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __const_10\n       
+    PUSH, __Show__UnityEngineVector3_intnl_11\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_11\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L10\n       
+    PUSH, __Show__UnityEngineVector3___inl4__value\n        PUSH, __Show__UnityEngineVector3_intnl_12\n       
+    EXTERN, \"SystemConvert.__ToSingle__SystemObject__SystemSingle\"\n        PUSH,
+    __Show__UnityEngineVector3_intnl_12\n        PUSH, __Show__UnityEngineVector3___inl4____t0\n       
+    COPY\n        JUMP, __Show__UnityEngineVector3_L11\n    __Show__UnityEngineVector3_L10:\n       
+    PUSH, __Show__UnityEngineVector3___inl4__fallback\n        PUSH, __Show__UnityEngineVector3___inl4____t0\n       
+    COPY\n    __Show__UnityEngineVector3_L11:\n        PUSH, __Show__UnityEngineVector3___inl4____t0\n       
+    PUSH, volume\n        COPY\n    __Show__UnityEngineVector3_L9:\n        PUSH,
+    clip\n        PUSH, __const_5\n        PUSH, __Show__UnityEngineVector3_intnl_13\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_13\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L13\n       
+    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n    __Show__UnityEngineVector3_L13:\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        EXTERN,
+    \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n        PUSH,
+    __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3___t1\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3_p_0\n       
+    EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3___t2\n        COPY\n       
+    PUSH, sound\n        PUSH, clip\n        EXTERN, \"UnityEngineAudioSource.__set_clip__UnityEngineAudioClip__SystemVoid\"\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3___t3\n        COPY\n       
+    PUSH, sound\n        PUSH, volume\n        EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
+    PUSH, sound\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
+    __Show__UnityEngineVector3_L3:\n        JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n.code_end\n"
   optBeforeInject:
   - "=_seenPlay\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_seenSource\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_seenSeq\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-119323849998826562\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-119323849998826562"
-  - "=__const_4\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=__const_3\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=__const_7\tTypeConst\t=VRCUdonUdonBehaviour\t0\t\t\t\t\t"
   optAfterInject:
   - "=_seenPlay\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_seenSource\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_seenSeq\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-119323849998826562\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-119323849998826562"
-  - "=__const_4\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=__const_3\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=__const_7\tTypeConst\t=VRCUdonUdonBehaviour\t0\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 49
-  optExternAfter: 49
-  optInsnBefore: 456
-  optInsnAfter: 325
-  optBytesBefore: 3340
-  optBytesAfter: 2464
+  optExternBefore: 47
+  optExternAfter: 47
+  optInsnBefore: 491
+  optInsnAfter: 489
+  optBytesBefore: 3588
+  optBytesAfter: 3572
   optStage: ran

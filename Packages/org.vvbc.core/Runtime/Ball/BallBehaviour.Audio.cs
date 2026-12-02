@@ -1,24 +1,67 @@
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
+// Bounce and flight wind sounds. The clips, volumes, pitch and speed ranges come from the scene's
+// VVBCConfigRoot (ball.bounce, ball.wind), read on the first sound
+// (docs/development/config-system.md); without a root the defaults below play no clip.
 public partial class BallBehaviour
 {
     [Header("Bounce Audio")]
-    [Tooltip("Collision clip; may be left unassigned.")] public AudioClip impactClip;
     // An empty mask accepts all layers; assign a mask to restrict collisions.
     [Tooltip("Collision layers that produce audio; zero accepts all layers.")] public LayerMask impactLayers;
     [Tooltip("Play only on the local owner when enabled.")] public bool requireLocalOwner;
-    [Tooltip("Minimum normal collision speed, in m/s.")] public float minimumSpeed = 0.8f;
-    [Tooltip("Normal collision speed for maximum volume, in m/s.")] public float maximumSpeed = 10f;
-    [Range(0f, 1f), Tooltip("Volume at minimum speed.")] public float minimumVolume = 0.35f;
-    [Range(0f, 1f), Tooltip("Volume at maximum speed.")] public float maximumVolume = 1f;
-    [Range(0.1f, 3f), Tooltip("Impact playback pitch.")] public float pitch = 1f;
     [Tooltip("Minimum time between impacts, in seconds.")] public float cooldown = 0.1f;
     private float _nextImpactTime;
 
+    // From VVBCConfigRoot (ball.bounce, ball.wind).
+    private bool _audioConfigLoaded;
+    private AudioClip impactClip;
+    private float minimumSpeed = 0.8f;
+    private float maximumSpeed = 10f;
+    private float minimumVolume = 0.35f;
+    private float maximumVolume = 1f;
+    private float pitch = 1f;
+    private AudioClip windClip;
+    private float windStartSpeed = 20f;
+    private float windMaxSpeed = 40f;
+    private float windMaxVolume = 0.35f;
+
+    // Once, before the first sound. The root sits outside this folder, so its values are read by
+    // name; a value the root does not hold keeps the default.
+    private void LoadAudioConfig()
+    {
+        if (_audioConfigLoaded) return;
+        _audioConfigLoaded = true;
+        GameObject rootObject = GameObject.Find(ConfigRootName);
+        if (rootObject == null) return;
+        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
+        if (config == null) return;
+        impactClip = (AudioClip)config.GetProgramVariable("ballBounceClip");
+        minimumSpeed = ConfigFloat(config, "ballBounceMinimumSpeed", minimumSpeed);
+        maximumSpeed = ConfigFloat(config, "ballBounceMaximumSpeed", maximumSpeed);
+        minimumVolume = ConfigFloat(config, "ballBounceMinimumVolume", minimumVolume);
+        maximumVolume = ConfigFloat(config, "ballBounceMaximumVolume", maximumVolume);
+        pitch = ConfigFloat(config, "ballBouncePitch", pitch);
+        windClip = (AudioClip)config.GetProgramVariable("ballWindClip");
+        windStartSpeed = ConfigFloat(config, "ballWindStartSpeed", windStartSpeed);
+        windMaxSpeed = ConfigFloat(config, "ballWindMaxSpeed", windMaxSpeed);
+        windMaxVolume = ConfigFloat(config, "ballWindMaxVolume", windMaxVolume);
+    }
+
+    private const string ConfigRootName = "VVBCConfigRoot";
+
+    private static float ConfigFloat(UdonBehaviour config, string name, float fallback)
+    {
+        object value = config.GetProgramVariable(name);
+        return value != null ? (float)value : fallback;
+    }
+
     private void PlayImpact(Collision collision)
     {
-        if (collision == null || collision.contactCount == 0 || impactAudio == null || impactClip == null ||
+        if (impactAudio == null) return;
+        LoadAudioConfig();
+        if (collision == null || collision.contactCount == 0 || impactClip == null ||
             Time.time < _nextImpactTime || (impactLayers.value != 0 &&
             (impactLayers.value & (1 << collision.gameObject.layer)) == 0)) return;
         if (requireLocalOwner && !IsLocalOwner()) return;
@@ -40,15 +83,11 @@ public partial class BallBehaviour
         return Mathf.Lerp(lowVolume, highVolume, (speed - minimum) / (maximum - minimum));
     }
 
-    [Header("Wind Audio")]
-    [Tooltip("Flight wind clip. Playback is one-shot until reset.")] public AudioClip windClip;
-    [Tooltip("Speed where wind begins, in metres per second.")] public float windStartSpeed = 20f;
-    [Tooltip("Speed where wind reaches maximum volume, in metres per second.")] public float windMaxSpeed = 40f;
-    [Range(0f, 1f), Tooltip("Maximum wind AudioSource volume.")] public float windMaxVolume = 0.35f;
-
+    // Wind playback is one-shot until reset.
     private void UpdateWind()
     {
         if (windAudio == null) return;
+        if (!_audioConfigLoaded) LoadAudioConfig();
         if (!flying || body == null || windClip == null)
         { if (windAudio.isPlaying) windAudio.Stop(); windAudio.volume = 0f; return; }
         float volume = WindVolume(body.velocity.magnitude, windStartSpeed, windMaxSpeed, windMaxVolume);

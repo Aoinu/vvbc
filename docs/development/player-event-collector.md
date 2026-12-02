@@ -308,7 +308,8 @@ The receiver checks the roster snapshot, the RunnerState and the hold again (abo
 ## Tag effect and sound
 
 `TagContactFeedback.prefab` (`TagContactFeedbackBehaviour`, a world-space Particle System and an
-AudioSource with `Sounds/TagContact.wav`, a short synthesized sound made for VVBC). It shows a
+AudioSource; the clip and volume come from the [common config](config-system.md) `tag.contact`, by default
+`org.vvbc.assets` `Runtime/Sounds/TagContact.wav`, a short synthesized retro sound made for VVBC). It shows a
 contact only: no OUT / SAFE.
 
 - The fielder's client plays it right after recording the event (`PlayLocal`).

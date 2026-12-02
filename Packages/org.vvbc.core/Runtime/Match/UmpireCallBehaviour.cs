@@ -11,9 +11,8 @@ using VRC.Udon;
 // rulings into the same calls. Each call is played once per ruling event id; a client that joins
 // later, or receives a ruling long after it happened, plays nothing of the past.
 //
-// Clips are optional Inspector references (a call without a clip still shows its text): the
-// package ships none, so a world assigns its own (the development project assigns local clips
-// in its sample scene).
+// Clips and volumes come from the scene's VVBCConfigRoot (umpire.*), read on the first call
+// (docs/development/config-system.md). A call without a clip still shows its text.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class UmpireCallBehaviour : TsukimiBehaviour
 {
@@ -43,32 +42,6 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     [Tooltip("Text showing the last call (optional).")]
     public TextMeshProUGUI callText;
 
-    [Header("Clips (optional; a missing clip shows the text only)")]
-    public AudioClip playClip;
-    public AudioClip ballClip;
-    public AudioClip strikeClip;
-    public AudioClip strikeThreeClip;
-    public AudioClip foulClip;
-    public AudioClip fairClip;
-    public AudioClip outClip;
-    public AudioClip safeClip;
-    public AudioClip timeClip;
-    public AudioClip walkClip;
-    public AudioClip hitByPitchClip;
-
-    [Header("Volumes (0..1)")]
-    [Range(0f, 1f)] public float playVolume = 1f;
-    [Range(0f, 1f)] public float ballVolume = 1f;
-    [Range(0f, 1f)] public float strikeVolume = 1f;
-    [Range(0f, 1f)] public float strikeThreeVolume = 1f;
-    [Range(0f, 1f)] public float foulVolume = 1f;
-    [Range(0f, 1f)] public float fairVolume = 1f;
-    [Range(0f, 1f)] public float outVolume = 1f;
-    [Range(0f, 1f)] public float safeVolume = 1f;
-    [Range(0f, 1f)] public float timeVolume = 1f;
-    [Range(0f, 1f)] public float walkVolume = 1f;
-    [Range(0f, 1f)] public float hitByPitchVolume = 1f;
-
     [Header("Timing")]
     [Tooltip("A ruling older than this (server time) when it arrives is not called. Default 3.")]
     public float maxCallAgeSeconds = 3f;
@@ -96,6 +69,32 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     private float _lastCallLength;
     private int _textSerial;
     private bool _listening;
+
+    // From VVBCConfigRoot (umpire.*). A missing clip shows the text only; StrikeThree and Walk
+    // without their own clip use the Strike and Ball clip and volume.
+    private bool _configLoaded;
+    private AudioClip playClip;
+    private AudioClip ballClip;
+    private AudioClip strikeClip;
+    private AudioClip strikeThreeClip;
+    private AudioClip foulClip;
+    private AudioClip fairClip;
+    private AudioClip outClip;
+    private AudioClip safeClip;
+    private AudioClip timeClip;
+    private AudioClip walkClip;
+    private AudioClip hitByPitchClip;
+    private float playVolume = 1f;
+    private float ballVolume = 1f;
+    private float strikeVolume = 1f;
+    private float strikeThreeVolume = 1f;
+    private float foulVolume = 1f;
+    private float fairVolume = 1f;
+    private float outVolume = 1f;
+    private float safeVolume = 1f;
+    private float timeVolume = 1f;
+    private float walkVolume = 1f;
+    private float hitByPitchVolume = 1f;
 
     // ---- Diagnostics ----
     private int _played;
@@ -354,6 +353,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         _lastCall = call;
         _lastCallTime = Time.time;
         _played++;
+        if (audioSource != null) LoadConfig();
         AudioClip clip = ClipFor(call);
         _lastCallLength = 0f;
         if (audioSource != null && clip != null)
@@ -373,6 +373,48 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     public void _ClearText()
     {
         if (callText != null && Time.time - _lastCallTime >= textSeconds - 0.05f) callText.text = "";
+    }
+
+    // Once, before the first call. The root sits outside this folder, so its values are read by
+    // name; a value the root does not hold keeps the default.
+    private void LoadConfig()
+    {
+        if (_configLoaded) return;
+        _configLoaded = true;
+        GameObject rootObject = GameObject.Find(ConfigRootName);
+        if (rootObject == null) return;
+        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
+        if (config == null) return;
+        playClip = (AudioClip)config.GetProgramVariable("umpirePlayClip");
+        ballClip = (AudioClip)config.GetProgramVariable("umpireBallClip");
+        strikeClip = (AudioClip)config.GetProgramVariable("umpireStrikeClip");
+        strikeThreeClip = (AudioClip)config.GetProgramVariable("umpireStrikeThreeClip");
+        foulClip = (AudioClip)config.GetProgramVariable("umpireFoulClip");
+        fairClip = (AudioClip)config.GetProgramVariable("umpireFairClip");
+        outClip = (AudioClip)config.GetProgramVariable("umpireOutClip");
+        safeClip = (AudioClip)config.GetProgramVariable("umpireSafeClip");
+        timeClip = (AudioClip)config.GetProgramVariable("umpireTimeClip");
+        walkClip = (AudioClip)config.GetProgramVariable("umpireWalkClip");
+        hitByPitchClip = (AudioClip)config.GetProgramVariable("umpireHitByPitchClip");
+        playVolume = ConfigFloat(config, "umpirePlayVolume", playVolume);
+        ballVolume = ConfigFloat(config, "umpireBallVolume", ballVolume);
+        strikeVolume = ConfigFloat(config, "umpireStrikeVolume", strikeVolume);
+        strikeThreeVolume = ConfigFloat(config, "umpireStrikeThreeVolume", strikeThreeVolume);
+        foulVolume = ConfigFloat(config, "umpireFoulVolume", foulVolume);
+        fairVolume = ConfigFloat(config, "umpireFairVolume", fairVolume);
+        outVolume = ConfigFloat(config, "umpireOutVolume", outVolume);
+        safeVolume = ConfigFloat(config, "umpireSafeVolume", safeVolume);
+        timeVolume = ConfigFloat(config, "umpireTimeVolume", timeVolume);
+        walkVolume = ConfigFloat(config, "umpireWalkVolume", walkVolume);
+        hitByPitchVolume = ConfigFloat(config, "umpireHitByPitchVolume", hitByPitchVolume);
+    }
+
+    private const string ConfigRootName = "VVBCConfigRoot";
+
+    private static float ConfigFloat(UdonBehaviour config, string name, float fallback)
+    {
+        object value = config.GetProgramVariable(name);
+        return value != null ? (float)value : fallback;
     }
 
     private AudioClip ClipFor(int call)

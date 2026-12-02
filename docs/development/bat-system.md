@@ -297,13 +297,15 @@ validation steps are in [bat contact](bat-contact.md).
 ## Bat sounds and haptics
 
 The Body's existing `FeedbackImpactAudioBehaviour` owns drop audio, contact
-audio and local haptics. Assign a contact clip and adjust its volume and pitch
-ranges and haptic settings there. `Contact Audio` is a direct child of the Bat root
+audio and local haptics. The contact and drop clips, volume and pitch ranges and
+the drop speed range come from the scene's [common config](config-system.md)
+(`bat.contact`, `bat.drop`); the haptic settings stay on the Behaviour. `Contact Audio` is a direct child of the Bat root
 (not Body), so it does not follow the swing; it is moved once to the contact
 position when a hit is played and is never moved during playback. It is a
 separate spatial AudioSource from `Body/Drop Audio`, so the two effects do not
 interrupt each other. Remote hits use the synchronized player's Bat and do not vibrate the
-observer. The package does not supply clips. See
+observer. The package default config uses the provisional sounds in
+`org.vvbc.assets` `Runtime/Sounds/`. See
 [batting feedback](batting-feedback.md) and the
 [Ball network prototype](ball-network-prototype.md).
 

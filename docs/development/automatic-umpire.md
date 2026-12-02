@@ -442,7 +442,7 @@ force, tag, strikeout, umpire's out), Safe (force / tag safe), Hit by pitch, Wal
 Time). Once per event id (last 48); a ruling older than `maxCallAgeSeconds` (3) when it arrives, and
 everything before a client's first look (late joiners), is not called. Calls play in order,
 `callSpacingSeconds` (0.7) apart, 4 queued at most (outs / safes / strike three first). A tag
-contact's effect is not a call. Clips and per-call volumes are optional Inspector fields; one 3D
+contact's effect is not a call. Clips and per-call volumes come from the [common config](config-system.md); one 3D
 AudioSource (`callPosition` moves it); `callText` shows the call. Without clips everything still
 works (text only).
 
@@ -566,14 +566,14 @@ background colour never changed. Not covered: several clients, a real Owner chan
 ## Inspector and prefabs
 
 - `MatchManager.prefab`: `UmpireEngineBehaviour` on the root (match, receiver, ball query, field),
-  `UmpireCall` child (UmpireCallBehaviour, 3D AudioSource, no clips).
+  `UmpireCall` child (UmpireCallBehaviour, 3D AudioSource; clips come from the common config).
 - `HomePlate.prefab`: `UmpirePitchReporter` child (crossing and strike zone set in the prefab; the
   ball defaults to the one the crossing observes; **match must be set on the scene instance**, a
   prefab cannot reference the scene's MatchManager). The sample `Match.unity` has no pitching lane,
   so it holds no HomePlate; a world with one sets it there.
 - Sample `Match.unity`: a `FieldGeometry` object (FairFoulFieldGeometryBehaviour with the bases),
-  the engine's field reference, the three display prefabs, the panel's review text and button, the
-  development clips on the UmpireCall instance.
+  the engine's field reference, the three display prefabs, the panel's review text and button, and
+  the `VVBCConfigRoot` (package default config).
 
 ## Network load
 

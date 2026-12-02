@@ -1,29 +1,34 @@
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 // Catch sound and haptics. The Ball decides that a catch happened and passes the catch
 // position, the ball speed just before the catch and whether that flight was a pitch.
 // Sound plays from a source that does not move with Mount or the ball; haptics only on
-// the catcher's own client. Nothing here is synced or runs outside a catch.
+// the catcher's own client. Nothing here is synced or runs outside a catch. The clips, the
+// fast-pitch threshold and the volume and pitch ranges come from the scene's VVBCConfigRoot
+// (glove.catch, glove.fastPitchCatch), read on the first catch
+// (docs/development/config-system.md); without a root the defaults below play no clip.
 public partial class GloveBehaviour
 {
     [Header("Catch Sound")]
     [Tooltip("3D AudioSources placed once at the catch point; not under Mount. Only an idle source is used, so a playing sound never moves. Spatial Blend, distances and rolloff are set on each source.")]
     public AudioSource[] catchAudioSources;
-    [Tooltip("Catch clip for hits, throws, slower pitches and unknown flights. When empty no catch sound plays.")]
-    public AudioClip normalCatchClip;
-    [Tooltip("Catch clip for a pitch caught at or above fastPitchThresholdKmh. When empty normalCatchClip is used.")]
-    public AudioClip fastPitchCatchClip;
-    [Tooltip("Ball speed just before the catch from which a pitch uses fastPitchCatchClip, in km/h. Default 130.")]
-    public float fastPitchThresholdKmh = 130f;
-    [Tooltip("Speed at or below which the catch uses the low volume and pitch, in km/h. Default 30.")]
-    public float catchSlowSpeedKmh = 30f;
-    [Tooltip("Speed at or above which the catch uses the high volume and pitch, in km/h. Default 150.")]
-    public float catchFastSpeedKmh = 150f;
-    [Range(0f, 1f), Tooltip("Volume of a slow catch. Default 0.35.")] public float catchMinVolume = 0.35f;
-    [Range(0f, 1f), Tooltip("Volume of a fast catch. Default 1.")] public float catchMaxVolume = 1f;
-    [Range(0.5f, 2f), Tooltip("Playback pitch of a slow catch. Default 0.9.")] public float catchMinPitch = 0.9f;
-    [Range(0.5f, 2f), Tooltip("Playback pitch of a fast catch. Default 1.1.")] public float catchMaxPitch = 1.1f;
+
+    // From VVBCConfigRoot. normalCatchClip: hits, throws, slower pitches and unknown flights (none =
+    // no catch sound). fastPitchCatchClip: a pitch at or above fastPitchThresholdKmh (none = the
+    // normal clip). Volume and pitch move from the Min to the Max values between
+    // catchSlowSpeedKmh and catchFastSpeedKmh.
+    private bool _catchConfigLoaded;
+    private AudioClip normalCatchClip;
+    private AudioClip fastPitchCatchClip;
+    private float fastPitchThresholdKmh = 130f;
+    private float catchSlowSpeedKmh = 30f;
+    private float catchFastSpeedKmh = 150f;
+    private float catchMinVolume = 0.35f;
+    private float catchMaxVolume = 1f;
+    private float catchMinPitch = 0.9f;
+    private float catchMaxPitch = 1.1f;
 
     [Header("Catch Haptics")]
     [Tooltip("Vibrate the glove-hand controller of the local catcher in VR. Default on.")]
@@ -47,11 +52,41 @@ public partial class GloveBehaviour
     // position is the catch position the Ball judged; a remote catch sounds at this glove instead.
     public void PlayCatch(Vector3 position, float speedMetersPerSecond, bool pitch, bool local)
     {
+        if (catchAudioSources != null && catchAudioSources.Length > 0) LoadCatchConfig();
         float speedKmh = CatchSpeedKmh(speedMetersPerSecond);
         bool gloveShown = !local && equipped && socket != null;
         Vector3 soundPosition = CatchSoundPosition(local, gloveShown, gloveShown ? socket.position : position, position);
         PlayCatchSound(CatchClip(pitch, speedKmh), soundPosition, CatchVolume(speedKmh), CatchPitch(speedKmh));
         if (local) PlayCatchHaptics();
+    }
+
+    // Once, before the first catch sound. The root sits outside this folder, so its values are
+    // read by name; a value the root does not hold keeps the default.
+    private void LoadCatchConfig()
+    {
+        if (_catchConfigLoaded) return;
+        _catchConfigLoaded = true;
+        GameObject rootObject = GameObject.Find(ConfigRootName);
+        if (rootObject == null) return;
+        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
+        if (config == null) return;
+        normalCatchClip = (AudioClip)config.GetProgramVariable("gloveCatchClip");
+        fastPitchCatchClip = (AudioClip)config.GetProgramVariable("gloveFastPitchCatchClip");
+        fastPitchThresholdKmh = ConfigFloat(config, "gloveFastPitchThresholdKmh", fastPitchThresholdKmh);
+        catchSlowSpeedKmh = ConfigFloat(config, "gloveCatchSlowSpeedKmh", catchSlowSpeedKmh);
+        catchFastSpeedKmh = ConfigFloat(config, "gloveCatchFastSpeedKmh", catchFastSpeedKmh);
+        catchMinVolume = ConfigFloat(config, "gloveCatchMinVolume", catchMinVolume);
+        catchMaxVolume = ConfigFloat(config, "gloveCatchMaxVolume", catchMaxVolume);
+        catchMinPitch = ConfigFloat(config, "gloveCatchMinPitch", catchMinPitch);
+        catchMaxPitch = ConfigFloat(config, "gloveCatchMaxPitch", catchMaxPitch);
+    }
+
+    private const string ConfigRootName = "VVBCConfigRoot";
+
+    private static float ConfigFloat(UdonBehaviour config, string name, float fallback)
+    {
+        object value = config.GetProgramVariable(name);
+        return value != null ? (float)value : fallback;
     }
 
     // A local catch sounds at the judged catch position. A remote catch sounds at the socket of

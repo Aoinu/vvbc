@@ -40,7 +40,12 @@ namespace VVBC.Editor
                 bool isZone = HomePlateConnections.IsProgram(behaviour, "StrikeZoneBehaviour");
                 var ballBefore = isZone ? HomePlateConnections.ReadReference(behaviour, "ball") : null;
                 bool dirty = false;
-                if (asset.name == "BatMotionBehaviour")
+                if (asset.name == VVBCConfigInspector.ProgramName)
+                {
+                    VVBCConfigInspector.Draw(behaviour);
+                    using (new EditorGUI.DisabledScope(true)) asset.DrawFriendlyInspector(behaviour, ref dirty);
+                }
+                else if (asset.name == "BatMotionBehaviour")
                 {
                     DrawBatGeometry(behaviour);
                     showAllBatFields = EditorGUILayout.Foldout(showAllBatFields, "All Public Variables", true);

@@ -29,4 +29,13 @@ public partial class FeedbackImpactAudioBehaviour
         Assert.AreEqual(0.2f, cooldown);
     }
 
+    // The config root is searched only when there is a source to play on.
+    [TsukimiTest]
+    public void WithoutAnAudioSourceTheConfigIsNotSearched()
+    {
+        PlayRemoteImpact();
+        PlayRemoteContact();
+        Assert.IsFalse(_configLoaded, "no source: nothing to play, no search");
+        Assert.AreEqual(1f, minimumSpeed, "the bat drop threshold defaults to the canonical 1 m/s");
+    }
 }
