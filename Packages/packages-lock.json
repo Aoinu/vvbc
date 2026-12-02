@@ -20,6 +20,12 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "com.logiccuteguy.clientnetsim": {
+      "version": "file:com.logiccuteguy.clientnetsim",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.tsukimicode.udon-tools": {
       "version": "file:com.tsukimicode.udon-tools",
       "depth": 0,
