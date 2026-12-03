@@ -114,11 +114,14 @@ namespace VVBC.Simulation
                     yield return Equip(baseman);
                 }
                 var release = home + Vector3.forward * 5 + Vector3.up;
+                double releaseTime = Networking.GetServerTimeInSeconds();
                 Pitch(ball, release, Vector3.back * 12,
-                    Vector3.zero, Networking.GetServerTimeInSeconds(), 0, 0f, Vector3.zero, 0f, 0f, 1000000000 + player.playerId, 1);
+                    Vector3.zero, releaseTime, 0, 0f, Vector3.zero, 0f, 0f, 1000000000 + player.playerId, 1);
                 yield return Await("live pitch with batter", () => Equals(Call(state, "GetBatterId"), player.playerId) &&
                     Equals(Call(ball, "CurrentLineageNumber"), 1) &&
-                    Vector3.Distance(ball.transform.position, release) > 0.5f);
+                    ContactServerTime() >= releaseTime + 0.025 &&
+                    Vector3.Distance(ball.GetComponent<Rigidbody>().position, release) > 0.5f,
+                    () => $"release {releaseTime:F3}, next contact {ContactServerTime():F3}");
                 Hit(ball, direction * 8 + Vector3.up * (fly ? 5 : -3), player.playerId, 0.8f);
                 var fielderBall = Other(ball);
                 yield return Await("remote batted flight", () => Equals(Call(fielderBall, "BattedFlight"), true));

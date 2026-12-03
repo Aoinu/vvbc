@@ -64,6 +64,9 @@ namespace VVBC.Simulation
             Call(ball, "QueuePitch", args);
         }
 
+        // BallBehaviour converts the fixed-time contact sample to server time before publishing.
+        static double ContactServerTime() => Networking.GetServerTimeInSeconds() - (Time.time - Time.fixedTime);
+
         static void Hit(UdonBehaviour ball, Vector3 velocity, int batter, float strength)
         {
             var body = ball.GetComponent<Rigidbody>();
@@ -332,14 +335,16 @@ namespace VVBC.Simulation
                 var pos = plate.position + plate.forward * 4 + plate.right * (pitch == 'S' ? 0 : 1.2f) + Vector3.up * (height + 0.1f);
                 int previous = (int)Call(calls, "GetPlayedCount");
                 int peerPrevious = (int)Call(Other(calls), "GetPlayedCount");
-                Pitch(ball, pos, -30f * plate.forward, Vector3.zero, Networking.GetServerTimeInSeconds(),
+                double releaseTime = Networking.GetServerTimeInSeconds();
+                Pitch(ball, pos, -30f * plate.forward, Vector3.zero, releaseTime,
                     0, 0f, Vector3.zero, 0f, 0f, 1000000000 + Networking.LocalPlayer.playerId, ++number);
                 if (pitch == 'F')
                 {
                     yield return Await("live pitched ball before contact", () =>
                         Equals(Call(ball, "CurrentLineageNumber"), number) && Equals(Call(state, "IsLive"), true));
                     yield return Await("foul contact close to home", () =>
-                        Vector3.Dot(ball.transform.position - plate.position, plate.forward) < 0.65f);
+                        Vector3.Dot(ball.GetComponent<Rigidbody>().position - plate.position, plate.forward) < 0.65f &&
+                        ContactServerTime() >= releaseTime + 0.025);
                     Hit(ball, plate.right * 0.3f + Vector3.down * 4f, Networking.LocalPlayer.playerId, 1f);
                     strikes = Math.Min(2, strikes + 1);
                 }
