@@ -19,6 +19,8 @@ namespace VVBC.Simulation
         [Serializable] class ClientState
         {
             public int playerId, ballOwner, holder, balls, strikes, outs, playId, lastCall;
+            public int matchPhase, matchRevision, committedPlayId, nextBatter, lateEvents;
+            public int[] occupiedBases;
             public Vector3 ballPosition;
             public List<Event> ballHistory = new List<Event>();
             public List<Event> contacts = new List<Event>();
@@ -33,16 +35,26 @@ namespace VVBC.Simulation
                 return id == Networking.LocalPlayer.playerId ? original : NetSim.Instance.UbIn(original, id);
             }
             var ball = View("BallBehaviour");
-            var state = View("PracticeGameStateBehaviour");
+            var practice = View("PracticeGameStateBehaviour");
+            var match = View("MatchControllerBehaviour");
+            bool isPractice = Equals(Call(practice, "IsActive"), true);
+            var state = isPractice ? practice : match;
             var receiver = View("MatchEventReceiverBehaviour");
             var client = new ClientState
             {
                 playerId = id, playId = (int)Call(state, "GetPlayId"),
                 ballOwner = Networking.GetOwner(ball.gameObject)?.playerId ?? 0,
                 ballPosition = ball.transform.position, holder = (int)Call(ball, "ConfirmedHolderId"),
-                balls = (int)Call(state, "GetShownBalls"), strikes = (int)Call(state, "GetShownStrikes"),
-                outs = (int)Call(state, "GetShownOuts"), lastCall = (int)Call(View("UmpireCallBehaviour"), "GetLastCall")
+                balls = (int)Call(state, isPractice ? "GetShownBalls" : "GetBalls"),
+                strikes = (int)Call(state, isPractice ? "GetShownStrikes" : "GetStrikes"),
+                outs = (int)Call(state, isPractice ? "GetShownOuts" : "GetOuts"),
+                lastCall = (int)Call(View("UmpireCallBehaviour"), "GetLastCall"),
+                matchPhase = (int)Call(match, "GetPhase"), matchRevision = (int)Call(match, "GetMatchRevision"),
+                committedPlayId = (int)Call(match, "GetLastCommittedPlayId"), nextBatter = (int)Call(match, "GetBatterId"),
+                lateEvents = (int)Call(match, "GetLateEventCount"), occupiedBases = new int[3]
             };
+            for (int i = 0; i < client.occupiedBases.Length; i++)
+                client.occupiedBases[i] = (int)Call(state, isPractice ? "GetShownRunner" : "GetRunnerOnBase", i + 1);
             int count = (int)Call(ball, "GetPossessionHistoryCount");
             for (int i = count - 1; i >= 0; i--)
             {

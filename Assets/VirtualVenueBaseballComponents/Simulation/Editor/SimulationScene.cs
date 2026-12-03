@@ -41,6 +41,9 @@ namespace VVBC.Simulation
                     "Packages/org.vvbc.core/Runtime/Prefabs/HomePlate.prefab"), scene);
                 var zone = Find(scene, "StrikeZoneBehaviour");
                 var ball = Find(scene, "BallBehaviour");
+                // The Match sample puts the floor on Default. Ball marks bounces on Environment.
+                scene.GetRootGameObjects().Single(root => root.name == "Ground").layer =
+                    LayerMask.NameToLayer("Environment");
                 var reporter = Find(scene, "UmpirePitchReporterBehaviour");
                 var adapter = Find(scene, "MatchBallQueryAdapterBehaviour");
                 var controller = Find(scene, "MatchControllerBehaviour");

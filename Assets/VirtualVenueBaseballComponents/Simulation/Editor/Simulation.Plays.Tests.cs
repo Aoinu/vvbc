@@ -3,7 +3,6 @@ using System.Linq;
 using ClientSimNet;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.TestTools;
 using VRC.SDKBase;
 using VRC.Udon;
 
@@ -13,14 +12,14 @@ namespace VVBC.Simulation
     {
         enum Play { GroundCatch, FlyOut, FirstOut, FirstSafe, SecondOut, TagOut, TagOnBase, DoublePlay }
 
-        [UnityTest, Category("Catch")] public IEnumerator A2_GroundCatch() => FieldPlay(Play.GroundCatch);
-        [UnityTest, Category("Catch")] public IEnumerator A3_FlyOut() => FieldPlay(Play.FlyOut);
-        [UnityTest, Category("Fielding")] public IEnumerator C1_FirstForce() => FieldPlay(Play.FirstOut);
-        [UnityTest, Category("Fielding")] public IEnumerator C2_FirstSafe() => FieldPlay(Play.FirstSafe);
-        [UnityTest, Category("Fielding")] public IEnumerator C3_SecondForce() => FieldPlay(Play.SecondOut);
-        [UnityTest, Category("Fielding")] public IEnumerator C4_TagOut() => FieldPlay(Play.TagOut);
-        [UnityTest, Category("Fielding")] public IEnumerator C5_TagOnBase() => FieldPlay(Play.TagOnBase);
-        [UnityTest, Category("Fielding")] public IEnumerator C6_DoublePlay() => FieldPlay(Play.DoublePlay);
+        [Category("Catch")] public IEnumerator A2_GroundCatch() => FieldPlay(Play.GroundCatch);
+        [Category("Catch")] public IEnumerator A3_FlyOut() => FieldPlay(Play.FlyOut);
+        [Category("Fielding")] public IEnumerator C1_FirstForce() => FieldPlay(Play.FirstOut);
+        [Category("Fielding")] public IEnumerator C2_FirstSafe() => FieldPlay(Play.FirstSafe);
+        [Category("Fielding")] public IEnumerator C3_SecondForce() => FieldPlay(Play.SecondOut);
+        [Category("Fielding")] public IEnumerator C4_TagOut() => FieldPlay(Play.TagOut);
+        [Category("Fielding")] public IEnumerator C5_TagOnBase() => FieldPlay(Play.TagOnBase);
+        [Category("Fielding")] public IEnumerator C6_DoublePlay() => FieldPlay(Play.DoublePlay);
 
         static UdonBehaviour PlayerProgram(VRCPlayerApi player, string program) =>
             Networking.GetPlayerObjects(player).Where(g => g).SelectMany(g => g.GetComponentsInChildren<UdonBehaviour>(true))
@@ -66,7 +65,8 @@ namespace VVBC.Simulation
         {
             yield return Await($"both play logs contain ruling {code} runner {runner} base {baseIndex}", () =>
                 HasRuling(state, code, runner, baseIndex) && HasRuling(Other(state), code, runner, baseIndex));
-            Assert.AreEqual(0, Call(state, "GetShownOuts"), "practice O");
+            Assert.AreEqual(0, Call(state, "GetShownOuts"), "practice O on owner");
+            Assert.AreEqual(0, Call(Other(state), "GetShownOuts"), "practice O on peer");
         }
 
         IEnumerator FieldPlay(Play play)
@@ -81,6 +81,9 @@ namespace VVBC.Simulation
             var third = ((Transform)geometry.GetProgramVariable("thirdBase")).position;
             var home = ((Transform)geometry.GetProgramVariable("homePlate")).position;
             var second = first + third - home;
+            var zones = (UdonBehaviour[])Find("BaseTouchDetectorBehaviour").GetProgramVariable("zones");
+            var firstContact = (Vector3)Call(zones[1], "GetBoxCenter");
+            var forceContact = (Vector3)Call(zones[(play == Play.SecondOut || play == Play.DoublePlay) ? 2 : 1], "GetBoxCenter");
             bool secondForce = play == Play.SecondOut || play == Play.DoublePlay;
             bool relay = secondForce || play == Play.FirstOut || play == Play.FirstSafe;
             NetSimPuppet extraRunner = secondForce ? NetSimApi.AddPlayer("First base runner") : null;
@@ -96,36 +99,44 @@ namespace VVBC.Simulation
             Vector3 target = secondForce ? second : first;
             bool fly = play == Play.FlyOut;
             Vector3 direction = (second - home).normalized;
-            Vector3 location = home + direction * (fly ? 5 : 4);
+            Vector3 location = home + direction * (fly ? 10 : 9);
             using (var pose = new ScenarioPose())
             {
                 remote.Teleport(location + Vector3.right, Quaternion.LookRotation(target - location));
-                Hands(pose, remote.Player, location + Vector3.up * 2);
+                Hands(pose, remote.Player, location + Vector3.up * 1.4f);
+                remote.GoTo(location);
                 yield return Equip(remote);
                 if (baseman)
                 {
                     baseman.Teleport(target, Quaternion.LookRotation(first - location));
+                    pose.Set(baseman.Player, HumanBodyBones.LeftFoot, forceContact, Quaternion.identity);
                     Hands(pose, baseman.Player, target + Vector3.up);
                     yield return Equip(baseman);
                 }
-                Pitch(ball, home + Vector3.forward * 5 + Vector3.up, Vector3.back * 12,
+                var release = home + Vector3.forward * 5 + Vector3.up;
+                Pitch(ball, release, Vector3.back * 12,
                     Vector3.zero, Networking.GetServerTimeInSeconds(), 0, 0f, Vector3.zero, 0f, 0f, 1000000000 + player.playerId, 1);
                 yield return Await("live pitch with batter", () => Equals(Call(state, "GetBatterId"), player.playerId) &&
-                    Equals(Call(ball, "CurrentLineageNumber"), 1));
+                    Equals(Call(ball, "CurrentLineageNumber"), 1) &&
+                    Vector3.Distance(ball.transform.position, release) > 0.5f);
                 Hit(ball, direction * 8 + Vector3.up * (fly ? 5 : -3), player.playerId, 0.8f);
                 var fielderBall = Other(ball);
                 yield return Await("remote batted flight", () => Equals(Call(fielderBall, "BattedFlight"), true));
                 yield return Await("fielder intercepts " + (fly ? "fly" : "grounder"), () =>
                 {
                     var pos = fielderBall.transform.position;
-                    if ((fly || Equals(Call(fielderBall, "FlightGrounded"), true)) && Vector3.Distance(pos, home) > 1.5f)
+                    if ((fly || Equals(Call(ball, "FlightGrounded"), true)) && Vector3.Distance(pos, home) > 1.5f)
                     {
-                        remote.GoTo(pos);
-                        if (Vector3.Distance(remote.SimPosition, pos) < 2.5f) Hands(pose, remote.Player, pos);
+                        var offset = pos - remote.SimPosition;
+                        offset.y = 0f;
+                        if (offset.sqrMagnitude < 2.25f && pos.y < remote.SimPosition.y + 2.5f)
+                            Hands(pose, remote.Player, pos);
                     }
                     return Equals(Call(ball, "ConfirmedHolderId"), remote.Player.playerId) &&
                         Equals(Call(fielderBall, "ConfirmedHolderId"), remote.Player.playerId);
-                });
+                }, () => $"grounded local/remote {Call(ball, "FlightGrounded")}/{Call(fielderBall, "FlightGrounded")}, ball {fielderBall.transform.position}, " +
+                    $"fielder {remote.SimPosition}, broad phase {fielderBall.GetProgramVariable("catchBroadPhaseTests")}, " +
+                    $"local/remote holder {Call(ball, "ConfirmedHolderId")}/{Call(fielderBall, "ConfirmedHolderId")}", 6);
                 if (fly) yield return Ruling(state, 11);
                 else
                 {
@@ -163,6 +174,7 @@ namespace VVBC.Simulation
                         if (play == Play.DoublePlay)
                         {
                             remote.Teleport(first, Quaternion.identity);
+                            pose.Set(remote.Player, HumanBodyBones.LeftFoot, firstContact, Quaternion.identity);
                             yield return ThrowTo(ball, baseman, remote, first, pose);
                             yield return Ruling(state, 13, player.playerId, 1);
                         }
@@ -179,6 +191,11 @@ namespace VVBC.Simulation
             NetSimApi.Grab(from.Player.displayName, ball.gameObject.name);
             yield return Await("ball moved into throwing hand", () => Equals(Call(ball, "ConfirmedHoldMode"), 2) &&
                 Equals(Call(ball, "ConfirmedHolderId"), from.Player.playerId));
+            var throwBall = OnField(from, ball);
+            var release = throwBall.transform.position;
+            var direction = target - release;
+            direction.y = 0f;
+            pose.Set(from.Player, HumanBodyBones.Head, start + Vector3.up * 1.6f, Quaternion.LookRotation(direction));
             NetSimApi.Drop(from.Player.displayName);
             var receiverBall = OnField(to, ball);
             yield return Await("receiver saw throw snapshot", () =>

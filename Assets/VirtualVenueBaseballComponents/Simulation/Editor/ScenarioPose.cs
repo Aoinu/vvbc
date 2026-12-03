@@ -16,12 +16,23 @@ namespace VVBC.Simulation
         {
             var position = VRCPlayerApi._GetBonePosition;
             var rotation = VRCPlayerApi._GetBoneRotation;
+            var tracking = VRCPlayerApi._GetTrackingData;
+            VRCPlayerApi._GetTrackingData = (p, t) =>
+            {
+                HumanBodyBones bone = t == VRCPlayerApi.TrackingDataType.Head ? HumanBodyBones.Head
+                    : t == VRCPlayerApi.TrackingDataType.LeftHand ? HumanBodyBones.LeftHand
+                    : t == VRCPlayerApi.TrackingDataType.RightHand ? HumanBodyBones.RightHand : HumanBodyBones.LastBone;
+                return bones.TryGetValue((p.playerId, bone), out var pose)
+                    ? new VRCPlayerApi.TrackingData(pose.position, pose.rotation)
+                    : tracking(p, t);
+            };
             VRCPlayerApi._GetBonePosition = (p, b) =>
                 bones.TryGetValue((p.playerId, b), out var pose) ? pose.position : position(p, b);
             VRCPlayerApi._GetBoneRotation = (p, b) =>
                 bones.TryGetValue((p.playerId, b), out var pose) ? pose.rotation : rotation(p, b);
             restore = () =>
             {
+                VRCPlayerApi._GetTrackingData = tracking;
                 VRCPlayerApi._GetBonePosition = position;
                 VRCPlayerApi._GetBoneRotation = rotation;
             };

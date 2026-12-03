@@ -3,7 +3,6 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.TestTools;
 using VRC.SDKBase;
 using VRC.Udon;
 
@@ -11,9 +10,9 @@ namespace VVBC.Simulation
 {
     public partial class SimulationTests
     {
-        [UnityTest, Category("Catch")]
+        [Category("Catch")]
         public IEnumerator A1_PitchCaught() => CatchPitch(true);
-        [UnityTest, Category("Catch")]
+        [Category("Catch")]
         public IEnumerator A4_MissedPitch() => CatchPitch(false);
 
         IEnumerator CatchPitch(bool shouldCatch)
@@ -59,7 +58,7 @@ namespace VVBC.Simulation
             result.status = "pass";
         }
 
-        [UnityTest, Category("Fielding")]
+        [Category("Fielding")]
         public IEnumerator C7_BaseContactRegions()
         {
             var detector = Find("BaseTouchDetectorBehaviour");
