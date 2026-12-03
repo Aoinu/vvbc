@@ -147,7 +147,10 @@ Particle System assigned to `disappearEffect` is moved to `effectAnchor` and pla
 The content of the Main Menu: one fixed wide layout for every page, built from `black.kit.vrcui`
 0.14.2 parts (Panel, PanelWithBorder, HorizontalLine, Button, CategoryItem, TextTabItem,
 WideSlider, TmpInputText), nested and never copied. Each part is laid out at 1 / 2.5 of its size
-and scaled by 2.5, so its own paddings, borders and animations stay as vrcui made them. Labels
+and scaled by 2.5, so its own paddings, borders and animations stay as vrcui made them. Small
+parts keep a rounded rectangle: a sliced sprite's corner radius is held to at most 0.3 of the
+part's shorter side (`FitCorners`), and a filled Button's indicator sits inside the frame line
+with the frame's radius less that line, so fills match their frames instead of turning oval. Labels
 outside the parts are TextMeshPro in vrcui's font. **VVBC > Menu > Build Menu Prefabs** rebuilds
 it with the frame.
 
@@ -196,19 +199,38 @@ mound the player is pitching on, as with the mound panel's own buttons.
 | Batting | `BattingInfoPageBehaviour` (fed by `BattingFeedbackBehaviour`) | [batting feedback](batting-feedback.md) |
 
 **Umpire.** The umpire console's controls and data in vrcui parts: left the scoreboard (team
-names, 12 innings with ±, R, H / E / BB with ±, bases, status, RESET), then the away order, the
+names, 12 innings, R, H / E / BB with ±, bases, status, RESET), then the away order, the
 centre (PLAY / TIME, BALL TO P, B / S / O lamps, the umpire and CLAIM / RELEASE, the four effects)
 and the home order; right the event log (ServerTime, Event, By, Target; 28 rows as on the world
-console, since the row count is the log's capacity). Colours the console draws (cells, lamps,
+console, since the row count is the log's capacity). As on the world scoreboard, nine inning
+columns are shown and an extra inning adds one (`GetInningsToShow`, at most 12); the shown columns
+share the inning area (618 units). Only the current inning's column (the first before a match is
+ready, the last past 12) is wide (120) and has the run ±, the others share the rest (62.25 with
+nine, 45.3 with twelve); to correct another inning, select its cell first. The console moves the
+columns (`inningColumns`, `inningCellRects`, `inningRunButtons`) only when the current column or
+the shown count changes; the world console leaves those arrays empty and keeps its fixed layout.
+H / E / BB keep their ± at 40 units wide with thin label margins so the signs stay readable. Colours the console draws (cells, lamps,
 bases, rows, PLAY / TIME) fill a vrcui Panel inside the part. The console's requests, queue, timeouts, authority claim and rules are
 unchanged; while the page is hidden the console keeps its listeners, its queue and the answers
 and only skips drawing. Everyone sees the page; only the confirmed umpire can press (the
 console's existing rule). The menu has the scene's only console, so no request is sent twice.
 
-**Roster.** AWAY / HOME tabs switch the one panel between the teams (local). Positions on the left
-(P..DH: Entry / name, TP), the batting order on the right (1-9: row, role, up / down), the status
+**Roster.** AWAY / HOME tabs switch the one panel between the teams (local); beside them only
+BATS FIRST / SECOND (the tabs name the team). Positions on the left (1080 wide) on a field image
+drawn for that space (`Editor/RosterFieldImage.cs` → `Runtime/Textures/MenuRosterField.png`,
+**VVBC > Menu > Generate Roster Field Image**; Build Menu Prefabs makes it again when the space
+changes size). It follows the Official Baseball Rules in feet: 90 ft base lines, the rubber's
+front 60.5 ft from home, the 18 ft mound centred 59 ft out, the infield arc 95 ft from the
+rubber, the 26 ft home circle, 325 ft down the lines and 400 ft to centre, 1B / 3B bags wholly in
+fair territory; chalk, bags and plate are drawn larger than life to show. It is shown with the
+infield enlarged: directions from home are kept, distance from home is uniform up to 160 ft (the
+infield keeps its true shape, 2B at half the fence radius) and the outfield beyond is compressed
+into the rest; the outfield grass is one colour. Each role's tag and TP over its Entry / name
+stand at a spot given in that shown space (`RoleSpots`: degrees from centre field and a fraction
+of the fence radius), near the fielding spot and about evenly apart without overlapping (C on
+home plate, DH level with C in foul ground; the image keeps only 0.09 of the radius below home). The batting order on the right (564 wide; 1-9: row, role, up / down), the status
 line at the bottom. The roster's own rules (pending request, live lock, DH / P, operator) are
-unchanged. TP closes the menu after the teleport. The points come from the per-team arrays
+unchanged. TP (the VRC Icons Join icon, `black.kit.launchpadicons`, in the label's colour) closes the menu after the teleport. The points come from the per-team arrays
 (`teamTeleportPoints`, team x 10 + role) and the team respawn from `teamRespawnPoints`: after a
 respawn the local player goes to their own team's dugout, whichever team the page shows and
 whether or not the menu is open (the panel's object is always active). A panel without the
@@ -242,7 +264,12 @@ history is kept; the feedback's phantoms and contact marker stay in the world.
 
 **VVBC > Menu > Connect Unified Menu In Open Scene** connects the menu in the open scene (match,
 authority, roster, team names, event log, presentation, roster manager and the old panels'
-points, every mound, every batting feedback) and retires the world UIs it replaces:
+points, every mound, every batting feedback) and retires the world UIs it replaces. The scene
+keeps a connected Behaviour's whole Udon variable table as one override, so Connect first reverts
+the menu's console, roster panel and pitch panel to the prefab (keeping the roster panel's
+per-team points once the old panels are gone) and then writes the scene references: run it again
+after **Build Menu Prefabs**, or the scene keeps the old table (missing variables, references
+into the rebuilt prefab mixed up). Connect is safe to run repeatedly.
 
 | Old UI | Done | Why not deleted outright |
 |---|---|---|

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using TsukimiCode.UdonTools.Editor;
 using UnityEditor;
@@ -194,17 +195,43 @@ namespace VVBC.Editor
         {
             var area = Area(parent, "Scoreboard", 0f, 0f, UmpireLeftW, BoardH);
             Part("Atoms/Panels/PanelWithBorder", area, "Background", 0f, 0f, UmpireLeftW, BoardH).GetComponent<Image>().raycastTarget = false;
-            const float pad = 8f, teamW = 172f, cellW = 54f, runsW = 52f, statW = 74f, headerH = 32f, rowH = 76f;
+            // Inning columns: nine shown (more in extra innings, up to 12) share the inning area;
+            // the current inning's is wider and alone has the run ± buttons
+            // (UmpireConsoleBehaviour.LayoutInnings moves them when the inning or the count changes).
+            const float pad = 8f, teamW = 156f, runsW = 52f, statW = 86f, statButtonW = 40f, headerH = 32f, rowH = 76f;
+            const float inningsW = UmpireLeftW - 2f * pad - teamW - runsW - 3f * statW;
+            const float currentW = 120f, plusW = 44f;
+            float cellW = UmpireConsoleBehaviour.NarrowColumnWidth(inningsW, currentW, UmpireConsoleBehaviour.BaseColumns);
             var headers = new TextMeshProUGUI[12];
             var cellTexts = new TextMeshProUGUI[24];
             var cellImages = new Image[24];
+            var columns = new RectTransform[12];
+            var cellRects = new RectTransform[24];
+            var runButtons = new GameObject[12];
             var stats = new TextMeshProUGUI[6];
             var runs = new TextMeshProUGUI[2];
             var inputs = new TMP_InputField[2];
             float x0 = pad + teamW;
+            float columnH = headerH + 2 * rowH;
             for (int c = 0; c < 12; c++)
-                headers[c] = Label(area, "Inning" + (c + 1), x0 + c * cellW, pad, cellW, headerH, (c + 1).ToString(), FontSmall, MutedText);
-            float rx = x0 + 12 * cellW;
+            {
+                float w = c == 0 ? currentW : cellW;
+                float x = UmpireConsoleBehaviour.ColumnLeft(x0, cellW, currentW, c, 0);
+                columns[c] = Area(area, "InningColumn" + (c + 1), x, pad, w, columnH);
+                headers[c] = Label(columns[c], "Inning" + (c + 1), 0f, 0f, w, headerH, (c + 1).ToString(), FontSmall, MutedText);
+                var header = (RectTransform)headers[c].transform;
+                header.anchorMin = new Vector2(0f, 1f);
+                header.anchorMax = new Vector2(1f, 1f);
+                header.sizeDelta = new Vector2(0f, headerH);
+                header.anchoredPosition = new Vector2(0f, -headerH / 2f);
+                var group = Area(columns[c], "RunButtons", w - plusW - 1f, headerH, plusW, 2 * rowH);
+                group.anchorMin = group.anchorMax = new Vector2(1f, 1f);
+                group.anchoredPosition = new Vector2(-plusW / 2f - 1f, -(headerH + rowH));
+                runButtons[c] = group.gameObject;
+                group.gameObject.SetActive(c == 0);
+                columns[c].gameObject.SetActive(c < UmpireConsoleBehaviour.BaseColumns);
+            }
+            float rx = x0 + inningsW;
             Label(area, "R", rx, pad, runsW, headerH, "R", FontSmall, MutedText);
             string[] statNames = { "H", "E", "BB" };
             for (int s = 0; s < 3; s++) Label(area, statNames[s], rx + runsW + s * statW, pad, statW, headerH, statNames[s], FontSmall, MutedText);
@@ -215,25 +242,34 @@ namespace VVBC.Editor
                 for (int c = 0; c < 12; c++)
                 {
                     int index = team * 12 + c;
-                    float x = x0 + c * cellW;
-                    var cell = ConsoleButton(area, "Cell" + index, x + 1f, y + 2f, cellW - 22f, rowH - 4f, "", FontLarge,
+                    float w = c == 0 ? currentW : cellW;
+                    float cy = headerH + team * rowH;
+                    var cell = ConsoleButton(columns[c], "Cell" + index, 1f, cy + 2f, w - 2f - (c == 0 ? plusW : 0f), rowH - 4f, "", FontLarge,
                         UmpireConsoleBehaviour.ActSelectCell, index, out cellTexts[index], DeadButtons);
                     cellImages[index] = Indicator(cell, "Fill");
-                    ConsoleButton(area, "Plus" + index, x + cellW - 20f, y + 2f, 19f, rowH / 2f - 3f, "+", FontSmall,
-                        UmpireConsoleBehaviour.ActRunsPlus, index, out _, DeadButtons);
-                    ConsoleButton(area, "Minus" + index, x + cellW - 20f, y + rowH / 2f + 1f, 19f, rowH / 2f - 3f, "-", FontSmall,
-                        UmpireConsoleBehaviour.ActRunsMinus, index, out _, DeadButtons);
+                    cellRects[index] = (RectTransform)cell.transform;
+                    // Two digits in a narrow column: thin side margins, shrink if still too wide.
+                    var cellText = cellTexts[index];
+                    cellText.margin = new Vector4(1f, cellText.margin.y, 1f, cellText.margin.w);
+                    cellText.enableAutoSizing = true;
+                    cellText.fontSizeMax = cellText.fontSize;
+                    cellText.fontSizeMin = cellText.fontSize * 0.5f;
+                    var group = (RectTransform)runButtons[c].transform;
+                    PlusMinus(group, "Plus" + index, 0f, team * rowH + 2f, plusW, rowH / 2f - 3f, "+",
+                        UmpireConsoleBehaviour.ActRunsPlus, index);
+                    PlusMinus(group, "Minus" + index, 0f, team * rowH + rowH / 2f + 1f, plusW, rowH / 2f - 3f, "-",
+                        UmpireConsoleBehaviour.ActRunsMinus, index);
                 }
                 runs[team] = Label(area, "Runs" + team, rx, y, runsW, rowH, "", FontLarge, AccentText);
                 for (int s = 0; s < 3; s++)
                 {
                     float sx = rx + runsW + s * statW;
                     int at = team * 3 + s;
-                    stats[at] = Label(area, "Stat" + at, sx, y, statW - 26f, rowH, "", FontLarge, TextColor);
-                    ConsoleButton(area, "StatPlus" + at, sx + statW - 25f, y + 2f, 23f, rowH / 2f - 3f, "+", FontSmall,
-                        UmpireConsoleBehaviour.ActStatPlus, at, out _, DeadButtons);
-                    ConsoleButton(area, "StatMinus" + at, sx + statW - 25f, y + rowH / 2f + 1f, 23f, rowH / 2f - 3f, "-", FontSmall,
-                        UmpireConsoleBehaviour.ActStatMinus, at, out _, DeadButtons);
+                    stats[at] = Label(area, "Stat" + at, sx, y, statW - statButtonW - 2f, rowH, "", FontLarge, TextColor);
+                    PlusMinus(area, "StatPlus" + at, sx + statW - statButtonW - 1f, y + 2f, statButtonW, rowH / 2f - 3f, "+",
+                        UmpireConsoleBehaviour.ActStatPlus, at);
+                    PlusMinus(area, "StatMinus" + at, sx + statW - statButtonW - 1f, y + rowH / 2f + 1f, statButtonW, rowH / 2f - 3f, "-",
+                        UmpireConsoleBehaviour.ActStatMinus, at);
                 }
             }
             // The bases (diamond: 2B top, 3B left, 1B right), the status line and the reset.
@@ -255,6 +291,13 @@ namespace VVBC.Editor
             Set(_console, "inningHeaders", headers);
             Set(_console, "cellTexts", cellTexts);
             Set(_console, "cellImages", cellImages);
+            Set(_console, "inningColumns", columns);
+            Set(_console, "inningCellRects", cellRects);
+            Set(_console, "inningRunButtons", runButtons);
+            Set(_console, "inningColumnsLeft", x0);
+            Set(_console, "inningAreaWidth", inningsW);
+            Set(_console, "currentInningColumnWidth", currentW);
+            Set(_console, "inningRunButtonsWidth", plusW);
             Set(_console, "runsTotals", runs);
             Set(_console, "statTexts", stats);
             Set(_console, "teamNameInputs", inputs);
@@ -404,6 +447,21 @@ namespace VVBC.Editor
         // ---- Roster page: AWAY / HOME tabs, positions on the left, the batting order on the right ----
 
         private static readonly string[] RoleNames = { "P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH" };
+        // Where each role's buttons stand on the shown field (RosterFieldImage.ToImage: degrees
+        // clockwise from centre field, fraction of the fence radius): near the fielding spots and
+        // about evenly apart, never overlapping; the catcher on home plate, DH level with it in foul ground.
+        private static readonly Vector2[] RoleSpots =
+        {
+            new Vector2(0f, 0.26f), new Vector2(0f, 0f), new Vector2(38f, 0.47f), new Vector2(15f, 0.64f),
+            new Vector2(-38f, 0.47f), new Vector2(-15f, 0.64f), new Vector2(-30f, 0.86f), new Vector2(0f, 0.88f),
+            new Vector2(30f, 0.86f), new Vector2(90f, 0.40f),
+        };
+
+        // Roster page layout (design units).
+        private const float RosterTop = TabH + 16f, RosterFooterH = 56f;
+        private const float RosterBodyH = InnerH - RosterTop - RosterFooterH - 12f;
+        private const float RosterFieldW = 1080f, RosterColGap = 32f, RosterImagePad = 8f;
+        internal const float RosterImageW = RosterFieldW - 2f * RosterImagePad, RosterImageH = RosterBodyH - 2f * RosterImagePad;
 
         private static GameObject BuildRosterPage(RectTransform host, UdonBehaviour roster, UdonBehaviour mainMenu)
         {
@@ -413,42 +471,58 @@ namespace VVBC.Editor
             var teamToggles = new Toggle[2];
             teamToggles[0] = TextTab((RectTransform)group.transform, "Away", 0f, 0f, 248f, TabH, "AWAY", group, roster, "_OnTeamToggle", true);
             teamToggles[1] = TextTab((RectTransform)group.transform, "Home", 260f, 0f, 248f, TabH, "HOME", group, roster, "_OnTeamToggle", false);
-            var teamName = Label(page, "TeamName", 560f, 0f, 300f, TabH, "AWAY", FontLarge, TextColor);
-            teamName.alignment = TextAlignmentOptions.MidlineLeft;
-            var indicator = Part("Atoms/Panels/Panel", page, "TeamIndicator", 880f, 12f, 260f, TabH - 24f);
+            // The tabs name the team; beside them only whether it bats first or second.
+            var indicator = Part("Atoms/Panels/Panel", page, "TeamIndicator", 528f, 12f, 220f, TabH - 24f);
             var indicatorImage = indicator.GetComponent<Image>();
             indicatorImage.raycastTarget = false;
-            var indicatorText = Label(indicator, "Label", 0f, 0f, 260f / PartScale, (TabH - 24f) / PartScale, "BATS FIRST", FontSmall / PartScale, TextColor);
+            var indicatorText = Label(indicator, "Label", 0f, 0f, 220f / PartScale, (TabH - 24f) / PartScale, "BATS FIRST", FontSmall / PartScale, TextColor);
             Stretch((RectTransform)indicatorText.transform);
 
-            const float top = TabH + 16f, footerH = 56f;
-            float bodyH = InnerH - top - footerH - 12f;
-            const float colGap = 32f;
-            float colW = (InnerW - colGap) / 2f;
+            const float top = RosterTop, footerH = RosterFooterH, bodyH = RosterBodyH, fieldW = RosterFieldW;
+            float colW = InnerW - RosterColGap - fieldW;
 
-            // Positions.
-            var field = Area(page, "FieldPanel", 0f, top, colW, bodyH);
-            Part("Atoms/Panels/PanelWithBorder", field, "Background", 0f, 0f, colW, bodyH).GetComponent<Image>().raycastTarget = false;
-            Label(field, "Heading", 16f, 8f, colW - 32f, 40f, "POSITIONS", FontNormal, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
-            float rowH = (bodyH - 56f - 8f) / 10f;
+            // Positions: each role's tag, TP and Entry stand at its place on the field image.
+            var field = Area(page, "FieldPanel", 0f, top, fieldW, bodyH);
+            Part("Atoms/Panels/PanelWithBorder", field, "Background", 0f, 0f, fieldW, bodyH).GetComponent<Image>().raycastTarget = false;
+            var fieldSprite = AssetDatabase.LoadAssetAtPath<Sprite>(RosterFieldImage.AssetPath);
+            // Drawn for this layout: made again when it is missing or the space changed size.
+            if (fieldSprite == null || Mathf.RoundToInt(fieldSprite.rect.width) != Mathf.RoundToInt(RosterImageW * 2f) ||
+                Mathf.RoundToInt(fieldSprite.rect.height) != Mathf.RoundToInt(RosterImageH * 2f))
+                fieldSprite = RosterFieldImage.Generate(RosterImageW, RosterImageH);
+            var image = Area(field, "FieldImage", RosterImagePad, RosterImagePad, RosterImageW, RosterImageH).gameObject.AddComponent<Image>();
+            image.sprite = fieldSprite;
+            image.raycastTarget = false;
+            Label(field, "Heading", 16f, 8f, 300f, 40f, "POSITIONS", FontNormal, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
+            const float tagW = 56f, tpW = 56f, topH = 40f, entryW = 150f, entryH = 48f, rowGap = 4f;
+            const float groupW = entryW, groupH = topH + rowGap + entryH;
             var roleButtons = new Button[10];
             var roleImages = new Image[10];
             var roleTexts = new TextMeshProUGUI[10];
             for (int role = 0; role < 10; role++)
             {
-                float y = 56f + role * rowH;
-                Label(field, "Role" + role, 16f, y, 80f, rowH, RoleNames[role], FontLarge, AccentText);
-                roleButtons[role] = MenuButton(field, "Entry" + role, 104f, y + 4f, colW - 104f - 170f, rowH - 8f, "Entry", FontNormal, roster, "_Role" + role, out roleTexts[role]);
+                var at = RosterFieldImage.ToImage(RoleSpots[role].x, RoleSpots[role].y, RosterImageW, RosterImageH);
+                float x = RosterImagePad + at.x - groupW / 2f;
+                float y = RosterImagePad + at.y - groupH / 2f;
+                float topX = x + (groupW - tagW - 6f - tpW) / 2f;
+                var tag = Part("Atoms/Panels/Panel", field, "RoleTag" + role, topX, y, tagW, topH);
+                tag.GetComponent<Image>().raycastTarget = false;
+                var tagText = Label(tag, "Label", 0f, 0f, tagW / PartScale, topH / PartScale, RoleNames[role], FontNormal / PartScale, AccentText);
+                Stretch((RectTransform)tagText.transform);
+                var tp = MenuButton(field, "Teleport" + role, topX + tagW + 6f, y, tpW, topH, "", FontSmall, roster, "_Tp" + role, out _);
+                ButtonIcon(tp, JoinIcon);
+                roleButtons[role] = MenuButton(field, "Entry" + role, x, y + topH + rowGap, entryW, entryH, "Entry", FontNormal, roster, "_Role" + role, out roleTexts[role]);
                 roleImages[role] = Indicator(roleButtons[role], "Fill");
-                MenuButton(field, "Teleport" + role, colW - 158f, y + 4f, 142f, rowH - 8f, "TP", FontNormal, roster, "_Tp" + role, out _);
                 AutoSize(roleTexts[role]);
             }
 
             // Batting order.
-            var order = Area(page, "BattingOrderPanel", colW + colGap, top, colW, bodyH);
+            var order = Area(page, "BattingOrderPanel", fieldW + RosterColGap, top, colW, bodyH);
             Part("Atoms/Panels/PanelWithBorder", order, "Background", 0f, 0f, colW, bodyH).GetComponent<Image>().raycastTarget = false;
             Label(order, "Heading", 16f, 8f, colW - 32f, 40f, "BATTING ORDER", FontNormal, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
             float orderRowH = (bodyH - 56f - 8f) / 9f;
+            const float numberW = 48f, roleW = 72f, arrowW = 48f;
+            float nameX = 16f + numberW + 8f;
+            float nameW = colW - nameX - 8f - roleW - 8f - 2f * arrowW - 8f - 16f;
             var orderButtons = new Button[9];
             var orderImages = new Image[9];
             var orderNames = new TextMeshProUGUI[9];
@@ -458,13 +532,13 @@ namespace VVBC.Editor
             for (int row = 0; row < 9; row++)
             {
                 float y = 56f + row * orderRowH;
-                Label(order, "Number" + row, 16f, y, 56f, orderRowH, (row + 1).ToString(), FontLarge, AccentText);
-                orderButtons[row] = MenuButton(order, "Row" + row, 80f, y + 4f, colW - 80f - 300f, orderRowH - 8f, "Entry", FontNormal, roster, "_Order" + row, out orderNames[row]);
+                Label(order, "Number" + row, 16f, y, numberW, orderRowH, (row + 1).ToString(), FontLarge, AccentText);
+                orderButtons[row] = MenuButton(order, "Row" + row, nameX, y + 4f, nameW, orderRowH - 8f, "Entry", FontNormal, roster, "_Order" + row, out orderNames[row]);
                 orderImages[row] = Indicator(orderButtons[row], "Fill");
                 AutoSize(orderNames[row]);
-                orderRoles[row] = Label(order, "Role" + row, colW - 212f, y, 90f, orderRowH, "", FontNormal, TextColor);
-                ups[row] = MenuButton(order, "Up" + row, colW - 116f, y + 4f, 48f, orderRowH - 8f, _up, FontSmall, roster, "_Up" + row, out _);
-                downs[row] = MenuButton(order, "Down" + row, colW - 62f, y + 4f, 48f, orderRowH - 8f, _down, FontSmall, roster, "_Down" + row, out _);
+                orderRoles[row] = Label(order, "Role" + row, nameX + nameW + 8f, y, roleW, orderRowH, "", FontNormal, TextColor);
+                ups[row] = MenuButton(order, "Up" + row, colW - 16f - 2f * arrowW - 8f, y + 4f, arrowW, orderRowH - 8f, _up, FontSmall, roster, "_Up" + row, out _);
+                downs[row] = MenuButton(order, "Down" + row, colW - 16f - arrowW, y + 4f, arrowW, orderRowH - 8f, _down, FontSmall, roster, "_Down" + row, out _);
             }
 
             var status = Label(page, "Status", 0f, InnerH - footerH, InnerW, footerH, "", FontNormal, TextColor);
@@ -472,7 +546,6 @@ namespace VVBC.Editor
             AutoSize(status);
 
             Set(roster, "teamToggles", teamToggles);
-            Set(roster, "teamNameText", teamName);
             Set(roster, "teamIndicatorText", indicatorText);
             Set(roster, "teamIndicatorImage", indicatorImage);
             Set(roster, "roleButtons", roleButtons);
@@ -685,7 +758,23 @@ namespace VVBC.Editor
                 else Debug.LogWarning("[VVBC] menu: no " + program + " in the scene for " + symbol);
             }
 
+            // The scene keeps each Behaviour's whole variable table as one override, so a table
+            // written by an earlier Connect would hide what a rebuilt prefab added or moved. Start
+            // every connected Behaviour again from the prefab; the roster's per-team points come
+            // from the old panels, which an earlier Connect removed, so they are carried over.
             var console = InMenu("UmpireConsoleBehaviour");
+            var roster = InMenu("RosterPanelBehaviour");
+            var pitch = InMenu("ManualPitchPanelBehaviour");
+            Transform[] keptPoints = null, keptSpawns = null;
+            if (roster != null)
+            {
+                roster.publicVariables.TryGetVariableValue("teamTeleportPoints", out keptPoints);
+                roster.publicVariables.TryGetVariableValue("teamRespawnPoints", out keptSpawns);
+            }
+            foreach (var udon in new[] { console, roster, pitch })
+                if (udon != null && PrefabUtility.IsPartOfPrefabInstance(udon))
+                    PrefabUtility.RevertObjectOverride(udon, InteractionMode.UserAction);
+
             Link(console, "match", "MatchControllerBehaviour");
             Link(console, "authority", "ProductionMatchOperatorAuthorityBehaviour");
             Link(console, "roster", "RosterManagerBehaviour");
@@ -693,7 +782,6 @@ namespace VVBC.Editor
             Link(console, "eventLog", "PlayEventLogSyncBehaviour");
             Link(console, "presentation", "MatchPresentationBehaviour");
 
-            var roster = InMenu("RosterPanelBehaviour");
             Link(roster, "manager", "RosterManagerBehaviour");
             var oldPanels = Outside("RosterPanelBehaviour");
             if (roster != null && oldPanels.Count > 0)
@@ -714,8 +802,12 @@ namespace VVBC.Editor
                 SetInScene(roster, "teamTeleportPoints", points);
                 if (spawns[0] != null || spawns[1] != null) SetInScene(roster, "teamRespawnPoints", spawns);
             }
+            else if (roster != null)
+            {
+                if (HasAny(keptPoints)) SetInScene(roster, "teamTeleportPoints", keptPoints);
+                if (HasAny(keptSpawns)) SetInScene(roster, "teamRespawnPoints", keptSpawns);
+            }
 
-            var pitch = InMenu("ManualPitchPanelBehaviour");
             var mounds = Outside("ManualPitchBehaviour");
             if (pitch != null)
                 SetInScene(pitch, "mounds", mounds.ToArray());
@@ -787,6 +879,13 @@ namespace VVBC.Editor
 
         // Writes a variable with the type the program declares (behaviour references included),
         // recorded as a scene / prefab instance change.
+        private static bool HasAny(Transform[] items)
+        {
+            if (items == null) return false;
+            foreach (var item in items) if (item != null) return true;
+            return false;
+        }
+
         private static void SetInScene(UdonBehaviour udon, string symbol, object value)
         {
             Undo.RecordObject(udon, "Connect VVBC menu");
@@ -846,8 +945,33 @@ namespace VVBC.Editor
             SetLayerRecursively(go, parent.gameObject.layer);
             var rect = (RectTransform)go.transform;
             Place(rect, x, y, w, h, PartScale);
+            FitCorners(go);
             return rect;
         }
+
+        // vrcui's rounded sprites (Panel, PanelWithBorder: a 240 px slice border) take their corner
+        // radius from pixelsPerUnitMultiplier, made for large parts; on a small part the corners
+        // would meet and draw an oval. Each sliced image keeps its radius but at most CornerShare
+        // of its shorter side, so a small part stays a rounded rectangle.
+        private const float CornerShare = 0.3f;
+        // The frame's line is this share of its corner radius (PanelWithBorder.svg: 12 of 38).
+        private const float FrameLineShare = 12f / 38f;
+
+        private static void FitCorners(GameObject go)
+        {
+            foreach (var image in go.GetComponentsInChildren<Image>(true))
+            {
+                if (image.type != Image.Type.Sliced || image.sprite == null || image.sprite.border.x <= 0f) continue;
+                var size = image.rectTransform.rect.size;
+                if (size.x <= 0f || size.y <= 0f) continue;
+                float radius = CornerRadius(image);
+                float fit = Mathf.Min(radius, CornerShare * Mathf.Min(size.x, size.y));
+                if (fit < radius) SetCornerRadius(image, fit);
+            }
+        }
+
+        private static float CornerRadius(Image image) { return image.sprite.border.x / image.pixelsPerUnitMultiplier; }
+        private static void SetCornerRadius(Image image, float radius) { image.pixelsPerUnitMultiplier = image.sprite.border.x / radius; }
 
         internal static TextMeshProUGUI Label(Transform parent, string name, float x, float y, float w, float h, string text, float size, Color color)
         {
@@ -927,15 +1051,57 @@ namespace VVBC.Editor
             var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
             go.name = name;
             SetLayerRecursively(go, parent.gameObject.layer);
+            // Inside the frame's line, with the frame's inner corner, so the fill follows its shape.
+            var frame = parent.GetComponent<Image>();
+            float frameRadius = frame != null && frame.sprite != null && frame.sprite.border.x > 0f ? CornerRadius(frame) : 6f;
+            float line = frameRadius * FrameLineShare;
             var rect = (RectTransform)go.transform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(2f, 2f);
-            rect.offsetMax = new Vector2(-2f, -2f);
+            rect.offsetMin = new Vector2(line, line);
+            rect.offsetMax = new Vector2(-line, -line);
             rect.SetSiblingIndex(0);
             var image = go.GetComponent<Image>();
             image.raycastTarget = false;
+            SetCornerRadius(image, Mathf.Max(0.5f, frameRadius - line));
             return image;
+        }
+
+        // VRC Icons (black.kit.launchpadicons): Join for a teleport.
+        private const string JoinIcon = "Packages/black.kit.launchpadicons/Runtime/Join.svg";
+
+        // An icon in place of a button's label: in the label's colour, square, centred in the body.
+        private static Image ButtonIcon(Button button, string iconPath)
+        {
+            var sprite = AssetDatabase.LoadAllAssetsAtPath(iconPath).OfType<Sprite>().FirstOrDefault();
+            if (sprite == null) throw new System.InvalidOperationException("No icon sprite at " + iconPath);
+            var label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+            var body = button.transform.Find("Body");
+            Transform parent = body != null ? body : button.transform;
+            var go = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            go.layer = parent.gameObject.layer;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(parent, false);
+            var box = ((RectTransform)parent).rect.size;
+            if (box.x <= 0f || box.y <= 0f) box = ((RectTransform)button.transform).rect.size;
+            float side = 0.7f * Mathf.Min(box.x, box.y);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(side, side);
+            rect.anchoredPosition = Vector2.zero;
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            image.color = label != null ? label.color : TextColor;
+            if (label != null) label.gameObject.SetActive(false);
+            return image;
+        }
+
+        // A small ± button: the label keeps thin side margins so the sign stays readable.
+        private static void PlusMinus(Transform parent, string name, float x, float y, float w, float h, string sign, int action, int index)
+        {
+            ConsoleButton(parent, name, x, y, w, h, sign, FontNormal, action, index, out var text, DeadButtons);
+            text.margin = new Vector4(1f, 0f, 1f, 0f);
         }
 
         private static TMP_InputField InputBox(Transform parent, string name, float x, float y, float w, float h, int team)
