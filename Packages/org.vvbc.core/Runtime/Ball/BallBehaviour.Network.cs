@@ -143,6 +143,9 @@ public partial class BallBehaviour
     // arriving after the contact is the hit's own history, not a newer state.
     private bool _pendingHitOnLocalPitch;
     private double _pendingHitRelease;
+    // Launch time of an automatic knock this client already launched from the shared schedule.
+    private double _localKnockTime;
+    private bool _hasLocalKnock;
 
     public bool IsLocalOwner()
     {
@@ -187,6 +190,14 @@ public partial class BallBehaviour
     public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
         int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
     {
+        return LaunchPitchLocal(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, 0, 0);
+    }
+
+    // A batting pitcher's pitch with its lineage (machine pitcher, number; 0, 0 = none), so the
+    // flight it starts on every client is told apart from every other pitch.
+    public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
+        int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+    {
         if (body == null || IsHeld()) return false;
         if (IsFieldingKind(_acceptedKind) &&
             Networking.CalculateServerDeltaTime(_acceptedServerTime, releaseTime) > 0.0) return false;
@@ -198,10 +209,52 @@ public partial class BallBehaviour
             dragCoefficient, magnusCoefficient, BallAerodynamics.PrepareWake(wake, spin), (float)elapsed, Time.fixedDeltaTime, 0f);
         _localPitchTime = releaseTime;
         _hasLocalPitch = true;
-        LaunchPitch(position, velocity, state.position, state.velocity, spin, wake, state.time);
         _lineage = new PitchLineage();
+        _lineage.pitcher = lineagePitcher;
+        _lineage.number = lineageNumber;
+        LaunchPitch(position, velocity, state.position, state.velocity, spin, wake, state.time);
+        _lineage.pitcher = lineagePitcher;
+        _lineage.number = lineageNumber;
         _localPitchFlight = flightSequence;
         return true;
+    }
+
+    // An automatic knock (AutomaticKnockBehaviour): a batted flight with no bat, started on every
+    // client at the shared launch time and caught up by the lateness, like LaunchPitchLocal. It
+    // flies as a Hit (batted spin decay, BattedFlight, no bat contact, no wake). The knock Owner
+    // then publishes the formal Hit snapshot with the same launch time, which does not launch it
+    // again here, and a Stage older than the launch cannot reset it. A held ball, or a fielding
+    // event newer than the launch, is never moved by it.
+    public bool LaunchKnockLocal(Vector3 position, Vector3 velocity, Vector3 spin, double launchTime)
+    {
+        if (body == null || IsHeld()) return false;
+        if (IsFieldingKind(_acceptedKind) &&
+            Networking.CalculateServerDeltaTime(_acceptedServerTime, launchTime) > 0.0) return false;
+        double elapsed = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), launchTime);
+        float duration = CatchUpSeconds(HitState, elapsed, Time.fixedDeltaTime);
+        if (duration < 0f) return false;
+        BallFlightState state = AdvanceToGround(position, velocity, spin, new BallWake(), duration,
+            Time.fixedDeltaTime, battedSpinHalfLife);
+        _localKnockTime = launchTime;
+        _hasLocalKnock = true;
+        _lineage = new PitchLineage();
+        StartFlight(state.position, state.velocity, state.spin, false, battedSpinHalfLife);
+        _flightOrigin = HitState;
+        NotifyBattedFlightListeners();
+        return true;
+    }
+
+    // The knock's own Hit snapshot carries the launch time unchanged.
+    private bool IsLocalKnock(double launchTime)
+    {
+        return _hasLocalKnock && (launchTime == _localKnockTime ||
+            Mathf.Abs((float)Networking.CalculateServerDeltaTime(launchTime, _localKnockTime)) < 0.001f);
+    }
+
+    // A Stage older than the knock already launched here must not reset that flight.
+    private bool StageBeforeLocalKnock(double stageTime)
+    {
+        return _hasLocalKnock && Networking.CalculateServerDeltaTime(stageTime, _localKnockTime) < 0.0;
     }
 
     // Anything but a pitch carries no wake.
@@ -247,7 +300,18 @@ public partial class BallBehaviour
     public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
         int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
     {
+        QueuePitch(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, 0, 0);
+    }
+
+    // With the batting pitcher's lineage: the Pitch snapshot carries it (in the synced pitch
+    // fields), so every client's history records which pitch it was.
+    public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
+        int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+    {
         if (IsHeld() || FieldingPending()) return;
+        _machineLineage = new PitchLineage();
+        _machineLineage.pitcher = lineagePitcher;
+        _machineLineage.number = lineageNumber;
         QueueSnapshot(PitchState, position, velocity, spin, releaseTime, -1, 0f, HoldFree, 0,
             MakeWake(PitchState, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase));
     }
@@ -505,6 +569,7 @@ public partial class BallBehaviour
         _publishedSequence = _acceptedSequence;
         _publishedKind = _acceptedKind;
         _serializationRetries = 0;
+        RecordAcceptedHistory();
         CopyAccepted();
         Send();
     }
@@ -539,6 +604,7 @@ public partial class BallBehaviour
         _lossSuspected = false;
         _ownershipRequested = false;
         ClearCandidates();
+        RecordAcceptedHistory();
         CopyAccepted();
         // Fielding actions were applied when they happened; pitcher states apply on publish.
         if (_acceptedKind == StageState)
@@ -652,6 +718,7 @@ public partial class BallBehaviour
         _acceptedPublisherId = _publisherId;
         _acceptedWake = SyncedWake();
         _acceptedLineage = SyncedLineage();
+        RecordAcceptedHistory();
         // The publisher's own older candidate can never be taken any more.
         int slot = FindCandidate(_acceptedPublisherId);
         if (slot >= 0 && !NewerThanAccepted(_candidateSequence[slot], _candidateKind[slot], _acceptedPublisherId))
@@ -752,6 +819,7 @@ public partial class BallBehaviour
         _acceptedWake = _candidateWake[slot];
         _acceptedLineage = _candidateLineage[slot];
         _acceptedPublisherId = publisher;
+        RecordAcceptedHistory();
         return true;
     }
 
@@ -957,7 +1025,7 @@ public partial class BallBehaviour
     {
         if (_acceptedKind == StageState)
         {
-            if (!StageBeforeLocalPitch(_acceptedServerTime))
+            if (!StageBeforeLocalPitch(_acceptedServerTime) && !StageBeforeLocalKnock(_acceptedServerTime))
             {
                 Stage(_acceptedPosition);
                 if (networkDiagnostics) Diag("apply Stage seq=" + _acceptedSequence + "/" + _acceptedPublisherId);
@@ -966,6 +1034,7 @@ public partial class BallBehaviour
         }
         if (!IsPitchKind(_acceptedKind) && _acceptedKind != HitState && _acceptedKind != ThrowState) return;
         if (_acceptedKind == PitchState && IsLocalPitch(_acceptedServerTime)) return;
+        if (_acceptedKind == HitState && IsLocalKnock(_acceptedServerTime)) return;
         if (body == null && (_acceptedKind != HitState || _acceptedBatterId <= 0)) return;
         double elapsed = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), _acceptedServerTime);
         if (body != null) LaunchAccepted(elapsed);
@@ -1084,6 +1153,7 @@ public partial class BallBehaviour
         _publishedSequence = _acceptedSequence;
         _publishedKind = _acceptedKind;
         _serializationRetries = 0;
+        RecordAcceptedHistory();
         CopyAccepted();
         Send();
     }
@@ -1100,10 +1170,19 @@ public partial class BallBehaviour
 
     private void PlayRemoteHitAudio(int batterId, float strength, Vector3 contactPosition)
     {
-        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(batterId);
-        if (!Utilities.IsValid(player)) return;
+        PlayBatContactAudio(batterId, strength, contactPosition);
+    }
+
+    // Plays the bat contact sound of the player's PlayerObject Bat (its contact source and clip,
+    // volume and pitch by strength 0-1) at a position. Used for a remote hit, and by the automatic
+    // knock with the local player's own Bat. False when the player has no single owned Bat with
+    // its wired effects.
+    public bool PlayBatContactAudio(int playerId, float strength, Vector3 contactPosition)
+    {
+        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(playerId);
+        if (!Utilities.IsValid(player)) return false;
         GameObject[] objects = Networking.GetPlayerObjects(player);
-        if (objects == null) return;
+        if (objects == null) return false;
         UdonBehaviour bat = null;
         for (int i = 0; i < objects.Length; i++)
         {
@@ -1113,16 +1192,17 @@ public partial class BallBehaviour
             {
                 UdonBehaviour candidate = (UdonBehaviour)candidates[j];
                 if (candidate == null || candidate.GetProgramVariableType("vvbcBatContactEffects") == null) continue;
-                if (bat != null) return;
+                if (bat != null) return false;
                 bat = candidate;
             }
         }
-        if (bat == null || !Networking.IsOwner(player, bat.gameObject)) return;
+        if (bat == null || !Networking.IsOwner(player, bat.gameObject)) return false;
         UdonBehaviour effects = (UdonBehaviour)bat.GetProgramVariable("vvbcBatContactEffects");
-        if (effects == null || effects == bat || !effects.transform.IsChildOf(bat.transform)) return;
+        if (effects == null || effects == bat || !effects.transform.IsChildOf(bat.transform)) return false;
         effects.SetProgramVariable("remoteContactStrength", strength);
         effects.SetProgramVariable("remoteContactPosition", contactPosition);
         effects.SendCustomEvent("PlayRemoteContact");
+        return true;
     }
 
     private bool CanCatchUp(double elapsed, float step)

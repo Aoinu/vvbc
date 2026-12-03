@@ -35,6 +35,8 @@ public partial class BallBehaviour
     private PitchLineage _lineage;
     // The lineage a HandPitch released here starts (from the mound at the release).
     private PitchLineage _releaseLineage;
+    // The lineage of the batting pitcher's Pitch being queued (none for an older caller).
+    private PitchLineage _machineLineage;
     // The highest pitch number per pitcher whose flight was planned or launched here.
     private PitchProgress[] _pitchProgress = new PitchProgress[0];
     // A HandPitch planned ahead of its displayed release: launched when that time comes, if it
@@ -137,7 +139,8 @@ public partial class BallBehaviour
     private PitchLineage LineageFor(int kind)
     {
         if (kind == HandPitchState) return _releaseLineage;
-        if (kind == StageState || kind == PitchState) return new PitchLineage();
+        if (kind == PitchState) return _machineLineage;
+        if (kind == StageState) return new PitchLineage();
         return _lineage;
     }
 

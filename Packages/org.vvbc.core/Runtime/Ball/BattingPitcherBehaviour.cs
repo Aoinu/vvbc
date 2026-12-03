@@ -19,6 +19,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     public GameObject animationBall;
     [Tooltip("Local practice copy (LocalRig): no Ownership, no serialization; reservations commit at once.")]
     public bool localOnly;
+    [Range(0, 9), Tooltip("Which machine this is among the world's batting pitchers (part of its pitches' lineage, PitchLineage.MachineBase). Give each machine its own.")]
+    public int lineageSlot;
 
     // Settings: applied from the next pitch preparation. Speed and spin are the 4-Seam's; every
     // pitch type derives its own from them (PitchPropertiesCalculator).
@@ -50,6 +52,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     // Committed pitch snapshot; settings changes never touch it.
     [UdonSynced] private int _pitchId;
+    // The player who scheduled the pitches (the schedule's owner): with lineageSlot and _pitchId it
+    // makes the pitch's lineage (PitchLineage.MachineBase), the same on every client.
+    [UdonSynced] private int _pitchOwner;
     [UdonSynced] private double _startTime;
     [UdonSynced] private double _releaseTime;
     [UdonSynced] private double _readyTime;
@@ -71,6 +76,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     // Local copy of the pitch being played. Delayed events read only these.
     private int _appliedId;
+    private int _appliedLineagePitcher;
+    private int _appliedLineageNumber;
     private double _appliedStart, _appliedRelease, _appliedReady;
     private Vector3 _appliedPosition, _appliedVelocity, _appliedSpin;
     private WakeProfile _appliedWake;
@@ -613,6 +620,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     {
         double now = ServerNow();
         _pitchId++;
+        VRCPlayerApi scheduler = Networking.LocalPlayer;
+        _pitchOwner = Utilities.IsValid(scheduler) ? scheduler.playerId : 0;
         _startTime = now + Mathf.Max(0f, leadSeconds);
         _releaseTime = _startTime + Mathf.Max(0f, releaseOffsetSeconds);
         float ready = _resetOnTimer
@@ -741,6 +750,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         _appliedWake.coneAngle = _releaseWakeConeAngle;
         _appliedWake.initialPhase = _releaseWakePhase;
         _appliedOnTimer = _resetOnTimer;
+        _appliedLineagePitcher = MachinePitcher(lineageSlot, _pitchOwner);
+        _appliedLineageNumber = _appliedLineagePitcher > 0 ? _pitchId : 0;
         _appliedDelay = _resetDelay;
         _appliedHasEvent = false;
         return true;
@@ -808,7 +819,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
             if (!IsDue(ServerLate(_appliedRelease))) return;
             _releasedId = _appliedId;
             if (ball.LaunchPitchLocal(_appliedPosition, _appliedVelocity, _appliedSpin, _appliedRelease,
-                _appliedWake.mode, _appliedWake.coefficient, _appliedWake.direction, _appliedWake.coneAngle, _appliedWake.initialPhase))
+                _appliedWake.mode, _appliedWake.coefficient, _appliedWake.direction, _appliedWake.coneAngle, _appliedWake.initialPhase,
+                _appliedLineagePitcher, _appliedLineageNumber))
                 _localLaunchId = _appliedId;
         }
         PublishRelease();
@@ -822,7 +834,15 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
             !ball.StageAccepted()) return;
         _publishedReleaseId = _appliedId;
         ball.QueuePitch(_appliedPosition, _appliedVelocity, _appliedSpin, _appliedRelease,
-            _appliedWake.mode, _appliedWake.coefficient, _appliedWake.direction, _appliedWake.coneAngle, _appliedWake.initialPhase);
+            _appliedWake.mode, _appliedWake.coefficient, _appliedWake.direction, _appliedWake.coneAngle, _appliedWake.initialPhase,
+            _appliedLineagePitcher, _appliedLineageNumber);
+    }
+
+    // The lineage pitcher ID of this machine's pitches scheduled by owner (0 without an owner).
+    public static int MachinePitcher(int slot, int owner)
+    {
+        if (owner <= 0 || owner >= PitchLineage.MachineSlotStride) return 0;
+        return PitchLineage.MachineBase + Mathf.Clamp(slot, 0, 9) * PitchLineage.MachineSlotStride + owner;
     }
 
     // Everyone returns to the idle pose; the Owner moves on once the reset rule allows it.

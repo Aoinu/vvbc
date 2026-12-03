@@ -26,13 +26,14 @@ MonoBehaviour:
     __IsListed__SystemString_i: %SystemInt32, 0\n    __IsListed__SystemString___licm_0:
     %SystemInt32, 0\n    __IsListed__SystemString_ret: %SystemBoolean, null\n   
     .export __IsListed__SystemString_ret\n    __IsListed__SystemString_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 0\n    __const_1: %SystemObject, null\n   
-    __IsMatchOperator__SystemInt32_intnl_2: %SystemInt32, 0\n    __const_2: %SystemBoolean,
-    null\n    __IsMatchOperator__SystemInt32_intnl_5: %SystemBoolean, null\n    __retaddr_0:
-    %SystemUInt32, 0x000001A8\n    __IsListed__SystemString_intnl_3: %SystemString,
-    null\n    __const_3: %SystemBoolean, null\n    __const_4: %SystemInt32, 1\n.data_end\n.code_start\n   
-    .export IsMatchOperator__SystemInt32\n    IsMatchOperator__SystemInt32:\n       
+    0xFFFFFFFC\n    __GetAuthorityGeneration_ret: %SystemInt32, 0\n    .export __GetAuthorityGeneration_ret\n   
+    __GetAuthorityGeneration_retjump: %SystemUInt32, 0xFFFFFFFC\n    __returnValue:
+    %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
+    %SystemInt32, 0\n    __const_1: %SystemObject, null\n    __IsMatchOperator__SystemInt32_intnl_2:
+    %SystemInt32, 0\n    __const_2: %SystemBoolean, null\n    __IsMatchOperator__SystemInt32_intnl_5:
+    %SystemBoolean, null\n    __retaddr_0: %SystemUInt32, 0x000001A8\n    __IsListed__SystemString_intnl_3:
+    %SystemString, null\n    __const_3: %SystemBoolean, null\n    __const_4: %SystemInt32,
+    1\n.data_end\n.code_start\n    .export IsMatchOperator__SystemInt32\n    IsMatchOperator__SystemInt32:\n       
     PUSH, __IsMatchOperator__SystemInt32_p_0\n        PUSH, __const_0\n        PUSH,
     __IsMatchOperator__SystemInt32___t1\n        EXTERN, \"SystemInt32.__op_LessThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __IsMatchOperator__SystemInt32___t1\n        JUMP_IF_FALSE, __IsMatchOperator__SystemInt32_L0\n       
@@ -92,11 +93,15 @@ MonoBehaviour:
     JUMP, __IsListed__SystemString_L2\n    __IsListed__SystemString_L3:\n       
     PUSH, __const_2\n        PUSH, __IsListed__SystemString_ret\n        COPY\n       
     PUSH, __const_2\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
-    __IsListed__SystemString_retjump\n        JUMP_INDIRECT, __IsListed__SystemString_retjump\n.code_end\n"
+    __IsListed__SystemString_retjump\n        JUMP_INDIRECT, __IsListed__SystemString_retjump\n   
+    .export GetAuthorityGeneration\n    GetAuthorityGeneration:\n        PUSH, __const_0\n       
+    PUSH, __GetAuthorityGeneration_ret\n        COPY\n        PUSH, __const_0\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetAuthorityGeneration_retjump\n       
+    JUMP_INDIRECT, __GetAuthorityGeneration_retjump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 9d3029f451547394486bc54704e04911, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 739e199d42f6243a5c00a2a693b87ac320360f2e5b88f5d156d31772280d2258
+  sourceFingerprint: 65a87f49d2dc1f1f90082a5473b72d70e81c234c60b481994b411c8dddf174fe
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -128,9 +133,11 @@ MonoBehaviour:
     __IsListed__SystemString_i: %SystemInt32, 0\n    __IsListed__SystemString___licm_0:
     %SystemInt32, 0\n    __IsListed__SystemString_ret: %SystemBoolean, null\n   
     .export __IsListed__SystemString_ret\n    __IsListed__SystemString_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 0\n    __IsMatchOperator__SystemInt32_intnl_0:
-    %SystemBoolean, null\n    __const_1: %SystemObject, null\n    __IsMatchOperator__SystemInt32_intnl_1:
+    0xFFFFFFFC\n    __GetAuthorityGeneration_ret: %SystemInt32, 0\n    .export __GetAuthorityGeneration_ret\n   
+    __GetAuthorityGeneration_retjump: %SystemUInt32, 0xFFFFFFFC\n    __returnValue:
+    %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
+    %SystemInt32, 0\n    __IsMatchOperator__SystemInt32_intnl_0: %SystemBoolean,
+    null\n    __const_1: %SystemObject, null\n    __IsMatchOperator__SystemInt32_intnl_1:
     %SystemBoolean, null\n    __IsMatchOperator__SystemInt32_intnl_2: %SystemInt32,
     0\n    __IsMatchOperator__SystemInt32_intnl_3: %SystemBoolean, null\n    __const_2:
     %SystemBoolean, null\n    __IsMatchOperator__SystemInt32_intnl_4: %VRCSDKBaseVRCPlayerApi,
@@ -212,7 +219,11 @@ MonoBehaviour:
     COPY\n        JUMP, __IsListed__SystemString_L2\n    __IsListed__SystemString_L3:\n       
     PUSH, __const_2\n        PUSH, __IsListed__SystemString_ret\n        COPY\n       
     PUSH, __IsListed__SystemString_ret\n        PUSH, __returnValue\n        COPY\n       
-    JUMP_INDIRECT, __IsListed__SystemString_retjump\n        JUMP_INDIRECT, __IsListed__SystemString_retjump\n.code_end\n"
+    JUMP_INDIRECT, __IsListed__SystemString_retjump\n        JUMP_INDIRECT, __IsListed__SystemString_retjump\n   
+    .export GetAuthorityGeneration\n    GetAuthorityGeneration:\n        PUSH, __const_0\n       
+    PUSH, __GetAuthorityGeneration_ret\n        COPY\n        PUSH, __GetAuthorityGeneration_ret\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetAuthorityGeneration_retjump\n       
+    JUMP_INDIRECT, __GetAuthorityGeneration_retjump\n.code_end\n"
   optAfterUasm: ".data_start\n    operatorDisplayNames: %SystemStringArray, null\n   
     .export operatorDisplayNames\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
     %SystemString, \"RosterTestOperatorAuthorityBehaviour\"\n    __refl_typeids:
@@ -225,13 +236,14 @@ MonoBehaviour:
     __IsListed__SystemString_i: %SystemInt32, 0\n    __IsListed__SystemString___licm_0:
     %SystemInt32, 0\n    __IsListed__SystemString_ret: %SystemBoolean, null\n   
     .export __IsListed__SystemString_ret\n    __IsListed__SystemString_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 0\n    __const_1: %SystemObject, null\n   
-    __IsMatchOperator__SystemInt32_intnl_2: %SystemInt32, 0\n    __const_2: %SystemBoolean,
-    null\n    __IsMatchOperator__SystemInt32_intnl_5: %SystemBoolean, null\n    __retaddr_0:
-    %SystemUInt32, 0x000001A8\n    __IsListed__SystemString_intnl_3: %SystemString,
-    null\n    __const_3: %SystemBoolean, null\n    __const_4: %SystemInt32, 1\n.data_end\n.code_start\n   
-    .export IsMatchOperator__SystemInt32\n    IsMatchOperator__SystemInt32:\n       
+    0xFFFFFFFC\n    __GetAuthorityGeneration_ret: %SystemInt32, 0\n    .export __GetAuthorityGeneration_ret\n   
+    __GetAuthorityGeneration_retjump: %SystemUInt32, 0xFFFFFFFC\n    __returnValue:
+    %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
+    %SystemInt32, 0\n    __const_1: %SystemObject, null\n    __IsMatchOperator__SystemInt32_intnl_2:
+    %SystemInt32, 0\n    __const_2: %SystemBoolean, null\n    __IsMatchOperator__SystemInt32_intnl_5:
+    %SystemBoolean, null\n    __retaddr_0: %SystemUInt32, 0x000001A8\n    __IsListed__SystemString_intnl_3:
+    %SystemString, null\n    __const_3: %SystemBoolean, null\n    __const_4: %SystemInt32,
+    1\n.data_end\n.code_start\n    .export IsMatchOperator__SystemInt32\n    IsMatchOperator__SystemInt32:\n       
     PUSH, __IsMatchOperator__SystemInt32_p_0\n        PUSH, __const_0\n        PUSH,
     __IsMatchOperator__SystemInt32___t1\n        EXTERN, \"SystemInt32.__op_LessThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __IsMatchOperator__SystemInt32___t1\n        JUMP_IF_FALSE, __IsMatchOperator__SystemInt32_L0\n       
@@ -291,7 +303,11 @@ MonoBehaviour:
     JUMP, __IsListed__SystemString_L2\n    __IsListed__SystemString_L3:\n       
     PUSH, __const_2\n        PUSH, __IsListed__SystemString_ret\n        COPY\n       
     PUSH, __const_2\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
-    __IsListed__SystemString_retjump\n        JUMP_INDIRECT, __IsListed__SystemString_retjump\n.code_end\n"
+    __IsListed__SystemString_retjump\n        JUMP_INDIRECT, __IsListed__SystemString_retjump\n   
+    .export GetAuthorityGeneration\n    GetAuthorityGeneration:\n        PUSH, __const_0\n       
+    PUSH, __GetAuthorityGeneration_ret\n        COPY\n        PUSH, __const_0\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetAuthorityGeneration_retjump\n       
+    JUMP_INDIRECT, __GetAuthorityGeneration_retjump\n.code_end\n"
   optBeforeInject:
   - "=operatorDisplayNames\tArrayAlloc\t=SystemStringArray\t0\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=272401677274304315\t\t\t\t"
@@ -305,8 +321,8 @@ MonoBehaviour:
   networkCallableSlots: []
   optExternBefore: 13
   optExternAfter: 13
-  optInsnBefore: 147
-  optInsnAfter: 121
-  optBytesBefore: 1080
-  optBytesAfter: 904
+  optInsnBefore: 155
+  optInsnAfter: 129
+  optBytesBefore: 1136
+  optBytesAfter: 960
   optStage: ran

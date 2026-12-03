@@ -1,0 +1,782 @@
+using TMPro;
+using Tsukimi;
+using UnityEngine;
+using UnityEngine.UI;
+using VRC.SDKBase;
+using VRC.Udon;
+
+// The umpire console (UmpireConsole.prefab, docs/development/umpire-console.md): one screen for
+// the umpire — the inning score with per-cell corrections, H / E / BB, both batting orders with
+// the pitchers' counts, PLAY / TIME, the ball to the pitcher, the count lamps, the umpire
+// authority, crowd effects, and the event log of the current play.
+//
+// Display and requests only: it owns no match data and syncs nothing. Every press sends one
+// request at once (no edit buffer); the Owner of the MatchManager decides it (umpire, authority
+// generation, revision, dead ball, ranges, duplicates). Requests wait in a small local queue and
+// go one at a time, each based on the revision the previous answer produced, so fast presses
+// are never lost to a stale revision; while one is on its way the status shows it, and a refused
+// one shows the confirmed value again. Everything is redrawn from the components' events,
+// never per frame. The console can be carried (its pickup handle) and works while held; nothing
+// of its position is synced.
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+public partial class UmpireConsoleBehaviour : TsukimiBehaviour
+{
+    // Actions of UmpireConsoleButtonBehaviour (index meaning in brackets).
+    public const int ActRunsPlus = 1;      // team * Innings + column
+    public const int ActRunsMinus = 2;
+    public const int ActSelectCell = 3;    // team * Innings + column: that inning, that team batting
+    public const int ActStatPlus = 4;      // team * 3 + stat (H, E, BB)
+    public const int ActStatMinus = 5;
+    public const int ActTeamName = 6;      // team (input field)
+    public const int ActOrderNumber = 7;   // team * 9 + row: the batter up / next up
+    public const int ActOrderUp = 8;       // team * 9 + row
+    public const int ActOrderDown = 9;
+    public const int ActRowBase = 10;      // (team * 9 + row) * 3 + base - 1
+    public const int ActPitchPlus = 11;    // team
+    public const int ActPitchMinus = 12;
+    public const int ActPlayTime = 13;
+    public const int ActBallToPitcher = 14;
+    public const int ActCountLamp = 15;    // 0..2 balls, 3..4 strikes, 5..6 outs
+    public const int ActAuthority = 16;
+    public const int ActEffect = 17;       // MatchPresentationBehaviour.Effect*
+    public const int ActBaseIcon = 18;     // base 1..3
+    public const int ActResetMatch = 19;
+
+    public const int Innings = 12;         // inning columns shown (the data keeps MatchRules.MaxInnings)
+    public const int Rows = 9;
+    public const int Lamps = 7;
+    private const int MaxQueue = 8;
+
+    [Header("References")]
+    public MatchControllerBehaviour match;
+    public ProductionMatchOperatorAuthorityBehaviour authority;
+    public RosterManagerBehaviour roster;
+    public MatchTeamMetadataBehaviour teamNames;
+    public PlayEventLogSyncBehaviour eventLog;
+    public MatchPresentationBehaviour presentation;
+
+    [Header("Size (fixed; applied at Start)")]
+    [Tooltip("Width of the console in metres. Default 1.2.")]
+    public float widthMeters = 1.2f;
+    [Tooltip("Height of the console in metres. Default 0.675 (16:9).")]
+    public float heightMeters = 0.675f;
+    [Tooltip("Design width of the canvas in UI units; the layout is built for it.")]
+    public float designWidth = 1600f;
+    [Tooltip("The World Space Canvas (sized and scaled from the metres above).")]
+    public RectTransform canvasRoot;
+
+    [Header("Behaviour")]
+    public int nameLimit = 16;
+    [Tooltip("Seconds before a request without an answer is given up and the next one goes. Default 3.")]
+    public float editTimeoutSeconds = 3f;
+    [Tooltip("Seconds the authority button shows CLAIMING… without a change. Default 5.")]
+    public float claimTimeoutSeconds = 5f;
+    [Tooltip("Seconds the reset button stays armed for the confirming second press. Default 3.")]
+    public float resetConfirmSeconds = 3f;
+
+    [Header("Colors")]
+    public Color lampBallColor = new Color(0.20f, 0.85f, 0.35f, 1f);
+    public Color lampStrikeColor = new Color(1f, 0.80f, 0.15f, 1f);
+    public Color lampOutColor = new Color(0.95f, 0.25f, 0.20f, 1f);
+    public Color lampOffColor = new Color(0.18f, 0.22f, 0.26f, 1f);
+    public Color baseOnColor = new Color(1f, 0.83f, 0.43f, 1f);
+    public Color baseVirtualColor = new Color(0.60f, 0.75f, 1f, 1f);
+    public Color baseOffColor = new Color(0.25f, 0.30f, 0.35f, 1f);
+    public Color cellColor = new Color(0.08f, 0.12f, 0.16f, 1f);
+    public Color currentCellColor = new Color(0.15f, 0.31f, 0.38f, 1f);
+    public Color currentRowColor = new Color(0.15f, 0.31f, 0.38f, 1f);
+    public Color rowColor = new Color(0.08f, 0.12f, 0.16f, 1f);
+    public Color playColor = new Color(0.15f, 0.55f, 0.25f, 1f);
+    public Color timeColor = new Color(0.70f, 0.15f, 0.15f, 1f);
+    public Color touchColor = new Color(0.45f, 0.90f, 0.45f, 1f);
+    public Color releaseColor = new Color(1f, 0.80f, 0.30f, 1f);
+    public Color tagColor = new Color(1f, 0.45f, 0.40f, 1f);
+    public Color catchColor = new Color(0.45f, 0.75f, 1f, 1f);
+
+    [Header("Scoreboard (set by the prefab)")]
+    public TextMeshProUGUI[] inningHeaders = new TextMeshProUGUI[Innings];
+    [Tooltip("team * Innings + column")]
+    public TextMeshProUGUI[] cellTexts = new TextMeshProUGUI[2 * Innings];
+    public Image[] cellImages = new Image[2 * Innings];
+    public TextMeshProUGUI[] runsTotals = new TextMeshProUGUI[2];
+    [Tooltip("team * 3 + stat (H, E, BB)")]
+    public TextMeshProUGUI[] statTexts = new TextMeshProUGUI[6];
+    public TMP_InputField[] teamNameInputs = new TMP_InputField[2];
+    public Image[] baseIcons = new Image[3];
+    public TextMeshProUGUI statusText;
+    public Button resetButton;
+    public TextMeshProUGUI resetLabel;
+
+    [Header("Orders (set by the prefab)")]
+    public TextMeshProUGUI[] headerTeamTexts = new TextMeshProUGUI[2];
+    public TextMeshProUGUI[] pitcherTexts = new TextMeshProUGUI[2];
+    public TextMeshProUGUI[] pitchCountTexts = new TextMeshProUGUI[2];
+    [Tooltip("team * 9 + row")]
+    public TextMeshProUGUI[] orderNumberTexts = new TextMeshProUGUI[2 * Rows];
+    public Image[] orderRowImages = new Image[2 * Rows];
+    public TextMeshProUGUI[] orderNameTexts = new TextMeshProUGUI[2 * Rows];
+    [Tooltip("(team * 9 + row) * 3 + base - 1")]
+    public Image[] rowBaseImages = new Image[2 * Rows * 3];
+
+    [Header("Centre (set by the prefab)")]
+    public TextMeshProUGUI playTimeText;
+    public Image playTimeImage;
+    [Tooltip("0..2 balls, 3..4 strikes, 5..6 outs")]
+    public Image[] lampImages = new Image[Lamps];
+    public TextMeshProUGUI umpireNameText;
+    public TextMeshProUGUI authorityText;
+
+    [Header("Event log (set by the prefab; one entry per row)")]
+    public TextMeshProUGUI[] logTimes = new TextMeshProUGUI[0];
+    public TextMeshProUGUI[] logEvents = new TextMeshProUGUI[0];
+    public TextMeshProUGUI[] logActors = new TextMeshProUGUI[0];
+    public TextMeshProUGUI[] logTargets = new TextMeshProUGUI[0];
+
+    [Header("Buttons by rule (set by the prefab)")]
+    [Tooltip("Corrections: the umpire, the ball dead.")]
+    public Button[] deadButtons = new Button[0];
+    [Tooltip("Batting order moves: the umpire, the roster not locked.")]
+    public Button[] orderMoveButtons = new Button[0];
+    [Tooltip("Effects: the umpire, live or dead.")]
+    public Button[] umpireButtons = new Button[0];
+    public Button playTimeButton;
+    public Button authorityButton;
+
+    // ---- Local state ----
+    private bool _registered;
+    private readonly int[] _view = new int[MatchRules.Length];
+    private readonly int[] _batters = new int[RosterRules.OrderTableLength];
+    private readonly int[] _qOp = new int[MaxQueue];
+    private readonly int[] _qA = new int[MaxQueue];
+    private readonly int[] _qB = new int[MaxQueue];
+    private readonly int[] _qC = new int[MaxQueue];
+    private int _qHead;
+    private int _qCount;
+    private int _outstanding;
+    private int _outstandingSerial;
+    private int _answeredRevision;
+    private int _lastRejection;
+    private int _sendSerial;
+    private bool _claimPending;
+    private float _claimSince;
+    private int _claimRevision;
+    private bool _resetArmed;
+    private float _resetArmedAt;
+    private int _pressCount;
+    private int _sentCount;
+
+    public int GetQueuedCount() { return _qCount; }
+    public int GetOutstandingSequence() { return _outstanding; }
+    public int GetLastRejection() { return _lastRejection; }
+    public int GetSentCount() { return _sentCount; }
+    public bool IsClaimPending() { return _claimPending; }
+
+    void Start()
+    {
+        ApplySize();
+        Register();
+        if (eventLog != null) eventLog.SetCapacity(Mathf.Max(1, logTimes.Length));
+        Refresh();
+    }
+
+    // Fixed size from the Inspector: the canvas keeps its design width and is scaled to metres.
+    public void ApplySize()
+    {
+        if (canvasRoot == null || designWidth <= 0f || widthMeters <= 0f || heightMeters <= 0f) return;
+        canvasRoot.sizeDelta = new Vector2(designWidth, designWidth * heightMeters / widthMeters);
+        float scale = widthMeters / designWidth;
+        canvasRoot.localScale = new Vector3(scale, scale, scale);
+    }
+
+    private void Register()
+    {
+        if (_registered) return;
+        _registered = true;
+        UdonBehaviour self = (UdonBehaviour)(Component)this;
+        if (match != null) match.AddChangeListener(self);
+        if (authority != null) authority.AddChangeListener(self);
+        if (roster != null) roster.AddChangeListener(self);
+        if (teamNames != null) teamNames.AddChangeListener(self);
+        if (eventLog != null) eventLog.AddChangeListener(self);
+    }
+
+    public void _OnMatchChanged()
+    {
+        TakeAnswer();
+        Refresh();
+    }
+
+    public void _OnAuthorityChanged()
+    {
+        if (_claimPending && authority != null && authority.GetRevision() != _claimRevision) _claimPending = false;
+        Refresh();
+    }
+
+    public void _OnRosterChanged() { Refresh(); }
+    public void _OnTeamNamesChanged() { RefreshNames(); }
+    public void _OnEventLogChanged() { RefreshLog(); }
+
+    // ---- Presses ----
+
+    public void Press(int action, int index)
+    {
+        _pressCount++;
+        if (action == ActAuthority) { PressAuthority(); return; }
+        if (!UmpireReady()) return;
+        switch (action)
+        {
+            case ActRunsPlus: Queue(MatchEditRules.OpAddRuns, index / Innings, index % Innings + 1, 1); break;
+            case ActRunsMinus: Queue(MatchEditRules.OpAddRuns, index / Innings, index % Innings + 1, -1); break;
+            case ActSelectCell:
+                Queue(MatchEditRules.OpSelectHalf, index % Innings + 1, index / Innings == RosterRules.TeamAway ? MatchRules.HalfTop : MatchRules.HalfBottom, 0);
+                break;
+            case ActStatPlus: Queue(MatchEditRules.OpAddStat, index % 3, index / 3, 1); break;
+            case ActStatMinus: Queue(MatchEditRules.OpAddStat, index % 3, index / 3, -1); break;
+            case ActOrderNumber: Queue(MatchEditRules.OpSetCursor, index / Rows, index % Rows, 0); break;
+            case ActOrderUp: MoveOrder(index, -1); break;
+            case ActOrderDown: MoveOrder(index, 1); break;
+            case ActRowBase: PressRowBase(index / 3, index % 3 + 1); break;
+            case ActPitchPlus: Queue(MatchEditRules.OpPitchCount, index, 1, 0); break;
+            case ActPitchMinus: Queue(MatchEditRules.OpPitchCount, index, -1, 0); break;
+            case ActPlayTime: PressPlayTime(); break;
+            case ActBallToPitcher: Queue(MatchEditRules.OpBallToPitcher, match.GetDefenseTeam(), 0, 0); break;
+            case ActCountLamp: PressLamp(index); break;
+            case ActEffect: if (presentation != null) presentation.SubmitEffect(index); break;
+            case ActBaseIcon: PressBaseIcon(index); break;
+            case ActResetMatch: PressReset(); break;
+        }
+        Refresh();
+    }
+
+    public void SubmitText(int action, int index, string text)
+    {
+        if (action != ActTeamName || teamNames == null || !UmpireReady()) { RefreshNames(); return; }
+        if (!teamNames.SubmitName(index, text)) RefreshNames();
+    }
+
+    private bool UmpireReady()
+    {
+        return match != null && match.IsMatchReady() && match.IsLocalUmpire();
+    }
+
+    private void PressAuthority()
+    {
+        if (authority == null || !authority.IsReady()) return;
+        if (authority.IsLocalUmpire())
+        {
+            authority.SubmitRelease();
+            return;
+        }
+        if (_claimPending) return;
+        if (!authority.SubmitClaim()) return;
+        _claimPending = true;
+        _claimRevision = authority.GetRevision();
+        _claimSince = Time.time;
+        SendCustomEventDelayedSeconds(nameof(_ClaimTimeout), Mathf.Max(0.5f, claimTimeoutSeconds));
+        Refresh();
+    }
+
+    public void _ClaimTimeout()
+    {
+        if (_claimPending && Time.time - _claimSince >= claimTimeoutSeconds - 0.05f) _claimPending = false;
+        Refresh();
+    }
+
+    private void PressPlayTime()
+    {
+        if (match.IsLive()) Queue(MatchEditRules.OpTime, 0, 0, 0);
+        else if (!match.IsPreparingLive()) Queue(MatchEditRules.OpStartLive, 1, 0, 0);
+    }
+
+    private void PressLamp(int lamp)
+    {
+        int count = lamp < 3 ? MatchEditRules.CountBalls : lamp < 5 ? MatchEditRules.CountStrikes : MatchEditRules.CountOuts;
+        int first = count == MatchEditRules.CountBalls ? 0 : count == MatchEditRules.CountStrikes ? 3 : 5;
+        int current = count == MatchEditRules.CountBalls ? match.GetShownBalls() : count == MatchEditRules.CountStrikes ? match.GetShownStrikes() : match.GetShownOuts();
+        Queue(MatchEditRules.OpSetCount, count, MatchEditRules.LampTarget(current, lamp - first), 0);
+    }
+
+    private void MoveOrder(int index, int direction)
+    {
+        if (roster == null) return;
+        roster.SubmitOrderMove(index / Rows, index % Rows + RosterRules.FirstOrder, direction);
+    }
+
+    // The diamond of an order row: put this player on the base, or (their own base again) off.
+    private void PressRowBase(int slot, int baseIndex)
+    {
+        if (roster == null) return;
+        int team = slot / Rows;
+        int player = roster.GetPlayerAtOrder(team, slot % Rows + RosterRules.FirstOrder);
+        if (player <= 0 || (team != match.GetOffenseTeam() && !match.IsPracticeActive())) return;
+        if (match.GetShownRunnerOnBase(baseIndex) == player) Queue(MatchEditRules.OpClearPlayerBases, player, 0, 0);
+        else Queue(MatchEditRules.OpSetRunner, baseIndex, player, 0);
+    }
+
+    // The scoreboard's base: an occupied base is cleared; an empty one gets the most likely runner
+    // of the last play, or a virtual runner.
+    private void PressBaseIcon(int baseIndex)
+    {
+        if (baseIndex < 1 || baseIndex > 3) return;
+        if (match.GetShownRunnerOnBase(baseIndex) != 0)
+        {
+            Queue(MatchEditRules.OpSetRunner, baseIndex, 0, 0);
+            return;
+        }
+        Queue(MatchEditRules.OpSetRunner, baseIndex, EstimateRunner(baseIndex), 0);
+    }
+
+    private int EstimateRunner(int baseIndex)
+    {
+        if (!match.CopyEffectiveState(_view)) return MatchRules.VirtualRunner;
+        ReadBatters();
+        int offense = MatchRules.OffenseTeam(_view);
+        int[] outs = new int[Rows];
+        for (int row = 0; row < Rows; row++)
+        {
+            int player = _batters[RosterRules.OrderSlot(offense, row)];
+            if (player > 0 && match.WasOutInLastPlay(player)) outs[row] = player;
+        }
+        int count = LogCountForView();
+        int[] kinds = new int[Mathf.Max(1, count)];
+        int[] actors = new int[Mathf.Max(1, count)];
+        int[] bases = new int[Mathf.Max(1, count)];
+        double[] times = new double[Mathf.Max(1, count)];
+        for (int i = 0; i < count; i++)
+        {
+            kinds[i] = eventLog.GetKind(i);
+            actors[i] = eventLog.GetActor(i);
+            bases[i] = eventLog.GetBase(i);
+            times[i] = eventLog.GetTime(i);
+        }
+        return MatchEditRules.EstimateRunner(_view, baseIndex, _batters, outs, kinds, actors, bases, times, count, PlayEventLogSyncBehaviour.KindTouch);
+    }
+
+    private void PressReset()
+    {
+        if (!_resetArmed || Time.time - _resetArmedAt > resetConfirmSeconds)
+        {
+            _resetArmed = true;
+            _resetArmedAt = Time.time;
+            SendCustomEventDelayedSeconds(nameof(_ResetDisarm), Mathf.Max(0.5f, resetConfirmSeconds));
+            return;
+        }
+        _resetArmed = false;
+        Queue(MatchEditRules.OpResetMatch, 0, 0, 0);
+    }
+
+    public void _ResetDisarm()
+    {
+        if (_resetArmed && Time.time - _resetArmedAt >= resetConfirmSeconds - 0.05f) _resetArmed = false;
+        Refresh();
+    }
+
+    private void ReadBatters()
+    {
+        for (int team = 0; team < RosterRules.TeamCount; team++)
+            for (int row = 0; row < Rows; row++)
+                _batters[RosterRules.OrderSlot(team, row)] = roster != null ? roster.GetPlayerAtOrder(team, row + RosterRules.FirstOrder) : 0;
+    }
+
+    // ---- Request queue: one on its way at a time ----
+
+    // Adds a request; false when the queue is full (the press is dropped and the status says so).
+    public bool Queue(int op, int a, int b, int c)
+    {
+        if (_qCount >= MaxQueue)
+        {
+            _lastRejection = MatchControllerBehaviour.RejectedInvalid;
+            return false;
+        }
+        int at = (_qHead + _qCount) % MaxQueue;
+        _qOp[at] = op;
+        _qA[at] = a;
+        _qB[at] = b;
+        _qC[at] = c;
+        _qCount++;
+        SendNext();
+        return true;
+    }
+
+    // The revision the next request is based on: the state's, or the one the last answer produced
+    // when that answer came before the state.
+    public int BaseRevision() { return Mathf.Max(match != null ? match.GetMatchRevision() : 0, _answeredRevision); }
+
+    // Sends while nothing is on its way. The request is marked as on its way before it is sent: on
+    // the Owner's own client the network event runs at once and its answer arrives inside
+    // SubmitEdit; that answer only clears the mark (a send in progress is not entered again), and
+    // this loop sends the next one.
+    private void SendNext()
+    {
+        if (_sending) return;
+        _sending = true;
+        while (_outstanding == 0 && _qCount > 0 && match != null)
+        {
+            int at = _qHead;
+            _qHead = (_qHead + 1) % MaxQueue;
+            _qCount--;
+            _sentCount++;
+            _sendSerial++;
+            _outstandingSerial = _sendSerial;
+            _outstanding = NextSequence();
+            _timeoutsPending++;
+            SendCustomEventDelayedSeconds(nameof(_EditTimeout), Mathf.Max(0.5f, editTimeoutSeconds));
+            SendEdit(_qOp[at], _qA[at], _qB[at], _qC[at], BaseRevision());
+        }
+        _sending = false;
+    }
+
+    private bool _sending;
+    // Timers of the sends so far; only the last one (the request on its way) acts.
+    private int _timeoutsPending;
+
+    // Tests stand in for the network (a network event with several values is not modelled there);
+    // _answerAtOnceForTest answers inside the send, as the Owner's own client does.
+    private bool _sendForTest;
+    private bool _answerAtOnceForTest;
+    private int _sentSequenceForTest;
+
+    private int NextSequence() { return _sendForTest ? _sentSequenceForTest + 1 : match.GetNextEditSequence(); }
+
+    private void SendEdit(int op, int a, int b, int c, int revision)
+    {
+        if (!_sendForTest)
+        {
+            match.SubmitEdit(op, a, b, c, revision);
+            return;
+        }
+        ++_sentSequenceForTest;
+        if (_answerAtOnceForTest) SendCustomEvent(nameof(_AnswerForTest));
+    }
+
+    // Tests only (_answerAtOnceForTest): the answer the Owner's own client gives inside the send.
+    public void _AnswerForTest()
+    {
+        if (_answerAtOnceForTest && _outstanding == _sentSequenceForTest) AcceptAnswer(MatchControllerBehaviour.Applied, _answeredRevision + 1);
+    }
+
+    // The answer of the request on its way (or of an older one) arrived with a change event.
+    public void TakeAnswer()
+    {
+        if (_outstanding == 0 || match == null || match.GetLastEditSequence() != _outstanding) return;
+        AcceptAnswer(match.GetLastEditResult(), match.GetLastEditRevision());
+    }
+
+    public void AcceptAnswer(int result, int revision)
+    {
+        _outstanding = 0;
+        if (revision > _answeredRevision) _answeredRevision = revision;
+        _lastRejection = result < 0 ? result : 0;
+        SendNext();
+    }
+
+    public void _EditTimeout()
+    {
+        _timeoutsPending--;
+        if (_timeoutsPending > 0 || _outstanding == 0) return;
+        // No answer: the request or its answer was lost (or the Owner moved). Go on.
+        _outstanding = 0;
+        _lastRejection = MatchControllerBehaviour.RejectedNotReady;
+        SendNext();
+        Refresh();
+    }
+
+    // ---- Pure display rules ----
+
+    public static string EffectLabel(int effect)
+    {
+        switch (effect)
+        {
+            case MatchPresentationBehaviour.EffectCheer: return "CHEER";
+            case MatchPresentationBehaviour.EffectGroan: return "GROAN";
+            case MatchPresentationBehaviour.EffectApplause: return "APPLAUSE";
+            case MatchPresentationBehaviour.EffectFireworks: return "FIREWORKS";
+        }
+        return "";
+    }
+
+    public static string KindLabel(int kind)
+    {
+        switch (kind)
+        {
+            case PlayEventLogSyncBehaviour.KindTouch: return "TOUCH";
+            case PlayEventLogSyncBehaviour.KindRelease: return "LEAVE";
+            case PlayEventLogSyncBehaviour.KindTag: return "TAG";
+            case PlayEventLogSyncBehaviour.KindCatch: return "CATCH";
+        }
+        return "";
+    }
+
+    public static string BaseLabel(int baseIndex)
+    {
+        switch (baseIndex)
+        {
+            case 0: return "HOME";
+            case 1: return "1B";
+            case 2: return "2B";
+            case 3: return "3B";
+        }
+        return "-";
+    }
+
+    // The PLAY / TIME button says what a press does: PLAY while dead, TIME while live.
+    public static string PlayTimeLabel(bool live, bool preparing) { return preparing ? "…" : live ? "TIME" : "PLAY"; }
+
+    // The authority button: claim, claiming, or release (the umpire).
+    public static string AuthorityLabel(bool ready, bool localUmpire, bool claiming)
+    {
+        if (!ready) return "SYNCING…";
+        if (localUmpire) return "RELEASE";
+        return claiming ? "CLAIMING…" : "CLAIM";
+    }
+
+    // Lamp i of a row is lit while the count reaches it.
+    public static bool LampLit(int value, int lamp) { return value > lamp; }
+
+    // Seconds of server time, shown with two decimals (minutes dropped past an hour).
+    public static string TimeLabel(double serverTime)
+    {
+        if (!(serverTime > 0.0)) return "";
+        double shown = serverTime - System.Math.Floor(serverTime / 3600.0) * 3600.0;
+        return shown.ToString("F2");
+    }
+
+    public static string RejectionText(int result)
+    {
+        switch (result)
+        {
+            case 0: return "";
+            case MatchControllerBehaviour.RejectedNotReady: return "not answered / not ready";
+            case MatchControllerBehaviour.RejectedDenied: return "not the umpire";
+            case MatchControllerBehaviour.RejectedStale: return "changed meanwhile (shown again)";
+            case MatchControllerBehaviour.RejectedLive: return "only during TIME";
+            case MatchControllerBehaviour.RejectedGeneration: return "umpire changed: request dropped";
+            case MatchControllerBehaviour.RejectedNoPitcher: return "no P registered";
+            case MatchControllerBehaviour.RejectedNoBatterInRow: return "empty order row";
+            case MatchControllerBehaviour.RejectedBatterOnBase: return "the batter cannot be a runner";
+            case MatchControllerBehaviour.RejectedNotInOrder: return "not in the batting order";
+            case MatchControllerBehaviour.RejectedAttention: return "needs the umpire";
+            case MatchControllerBehaviour.RejectedPhase: return "match over: reset first";
+            case MatchControllerBehaviour.RejectedRoster: return "roster not ready";
+            case MatchControllerBehaviour.RejectedNoBatter: return "no batter: register players in the Roster";
+            case MatchControllerBehaviour.RejectedLockTimeout: return "roster lock timed out: press PLAY again";
+            case MatchControllerBehaviour.RejectedBatterChanged: return "the batter up changed: set the batter (order number)";
+        }
+        return "refused (" + result + ")";
+    }
+
+    // ---- Drawing ----
+
+    private void Refresh()
+    {
+        if (match == null) return;
+        bool ready = match.IsMatchReady() && match.CopyEffectiveState(_view);
+        // Practice (no official match in progress): the count and the bases are the practice umpire's.
+        if (ready && match.IsPracticeActive())
+        {
+            _view[MatchRules.Balls] = match.GetShownBalls();
+            _view[MatchRules.Strikes] = match.GetShownStrikes();
+            _view[MatchRules.Outs] = match.GetShownOuts();
+            for (int b = 1; b <= 3; b++) _view[MatchRules.Runners + b - 1] = match.GetShownRunnerOnBase(b);
+        }
+        bool live = match.IsLive();
+        bool preparing = match.IsPreparingLive();
+        bool umpire = ready && match.IsLocalUmpire();
+        bool dead = ready && !live && !preparing;
+        ReadBatters();
+        DrawScore(ready);
+        DrawOrders(ready);
+        DrawCentre(ready, live, preparing, umpire);
+        RefreshNames();
+        RefreshLog();
+        for (int i = 0; i < deadButtons.Length; i++) SetInteractable(deadButtons[i], umpire && dead);
+        bool rosterOpen = roster != null && roster.IsRosterReady() && !roster.IsLiveLocked();
+        for (int i = 0; i < orderMoveButtons.Length; i++) SetInteractable(orderMoveButtons[i], umpire && rosterOpen);
+        for (int i = 0; i < umpireButtons.Length; i++) SetInteractable(umpireButtons[i], umpire);
+        SetInteractable(playTimeButton, umpire && !preparing && _view[MatchRules.Phase] != MatchRules.PhaseEnded);
+        SetInteractable(resetButton, umpire && dead);
+        SetText(resetLabel, _resetArmed ? "RESET?" : "RESET");
+        DrawStatus(ready, live);
+    }
+
+    private void DrawScore(bool ready)
+    {
+        int current = _view[MatchRules.Inning];
+        bool started = ready && _view[MatchRules.Phase] != MatchRules.PhaseNotStarted;
+        for (int c = 0; c < Innings; c++)
+        {
+            int inning = c + 1;
+            if (c < inningHeaders.Length) SetText(inningHeaders[c], inning.ToString());
+            for (int team = 0; team < RosterRules.TeamCount; team++)
+            {
+                int at = team * Innings + c;
+                int runs = MatchRules.RunsIn(_view, team, inning);
+                bool shown = ready && (MatchRules.InningReached(_view, team, inning) || runs > 0);
+                if (at < cellTexts.Length) SetText(cellTexts[at], shown ? runs.ToString() : "");
+                bool isCurrent = ready && inning == current && (team == RosterRules.TeamAway) == (_view[MatchRules.Half] == MatchRules.HalfTop);
+                if (at < cellImages.Length && cellImages[at] != null) cellImages[at].color = isCurrent && started ? currentCellColor : cellColor;
+            }
+        }
+        for (int team = 0; team < RosterRules.TeamCount; team++)
+        {
+            if (team < runsTotals.Length) SetText(runsTotals[team], ready ? MatchRules.TeamRuns(_view, team).ToString() : "");
+            for (int stat = 0; stat < 3; stat++)
+            {
+                int at = MatchEditRules.StatIndex(stat, team);
+                if (team * 3 + stat < statTexts.Length) SetText(statTexts[team * 3 + stat], ready ? _view[at].ToString() : "");
+            }
+        }
+        for (int b = 0; b < 3 && b < baseIcons.Length; b++)
+        {
+            if (baseIcons[b] == null) continue;
+            int runner = ready ? _view[MatchRules.Runners + b] : 0;
+            baseIcons[b].color = runner > 0 ? baseOnColor : runner < 0 ? baseVirtualColor : baseOffColor;
+        }
+    }
+
+    private void DrawOrders(bool ready)
+    {
+        int offense = MatchRules.OffenseTeam(_view);
+        for (int team = 0; team < RosterRules.TeamCount; team++)
+        {
+            int cursor = _view[MatchRules.Cursor + team];
+            for (int row = 0; row < Rows; row++)
+            {
+                int slot = team * Rows + row;
+                int player = _batters[RosterRules.OrderSlot(team, row)];
+                if (slot < orderNumberTexts.Length) SetText(orderNumberTexts[slot], (row + 1).ToString());
+                if (slot < orderNameTexts.Length) SetText(orderNameTexts[slot], player > 0 ? Name(player) : "-");
+                if (slot < orderRowImages.Length && orderRowImages[slot] != null)
+                    orderRowImages[slot].color = ready && row == cursor ? currentRowColor : rowColor;
+                for (int b = 1; b <= 3; b++)
+                {
+                    int at = slot * 3 + b - 1;
+                    if (at >= rowBaseImages.Length || rowBaseImages[at] == null) continue;
+                    bool on = ready && (team == offense || match.IsPracticeActive()) && player > 0 && _view[MatchRules.Runners + b - 1] == player;
+                    rowBaseImages[at].color = on ? baseOnColor : baseOffColor;
+                }
+            }
+            int pitcher = roster != null ? roster.GetPlayerAtRole(team, RosterRules.RoleP) : 0;
+            if (team < pitcherTexts.Length) SetText(pitcherTexts[team], pitcher > 0 ? "P " + Name(pitcher) : "P -");
+            if (team < pitchCountTexts.Length) SetText(pitchCountTexts[team], pitcher > 0 ? match.GetPitchCount(pitcher).ToString() : "-");
+        }
+    }
+
+    private void DrawCentre(bool ready, bool live, bool preparing, bool umpire)
+    {
+        SetText(playTimeText, PlayTimeLabel(live, preparing));
+        if (playTimeImage != null) playTimeImage.color = live ? timeColor : playColor;
+        for (int i = 0; i < Lamps && i < lampImages.Length; i++)
+        {
+            if (lampImages[i] == null) continue;
+            bool lit;
+            Color on;
+            if (i < 3) { lit = ready && LampLit(_view[MatchRules.Balls], i); on = lampBallColor; }
+            else if (i < 5) { lit = ready && LampLit(_view[MatchRules.Strikes], i - 3); on = lampStrikeColor; }
+            else { lit = ready && LampLit(_view[MatchRules.Outs], i - 5); on = lampOutColor; }
+            lampImages[i].color = lit ? on : lampOffColor;
+        }
+        bool authorityReady = authority != null && authority.IsReady();
+        int umpireId = authorityReady ? authority.GetUmpireId() : 0;
+        SetText(umpireNameText, "UMPIRE: " + (umpireId > 0 ? Name(umpireId) : "(none)"));
+        SetText(authorityText, AuthorityLabel(authorityReady, authorityReady && authority.IsLocalUmpire(), _claimPending));
+        SetInteractable(authorityButton, authorityReady && !_claimPending);
+    }
+
+    private void DrawStatus(bool ready, bool live)
+    {
+        if (statusText == null) return;
+        if (!ready)
+        {
+            SetText(statusText, match.IsRecovering() ? "Recovering the match…" : "Syncing the match…");
+            return;
+        }
+        string status = match.IsPracticeActive() ? "PRACTICE (umpire calls on, outs by hand)"
+            : (live ? "LIVE" : "TIME") + "  " + (_view[MatchRules.Half] == MatchRules.HalfTop ? "TOP " : "BOT ") + _view[MatchRules.Inning];
+        if (_view[MatchRules.Inning] > Innings) status += "  (inning " + _view[MatchRules.Inning] + ": the board shows 1-" + Innings + ")";
+        int attention = match.GetAttention();
+        if (attention != 0) status += "  CHECK (" + attention + "): PLAY confirms";
+        if (_outstanding != 0 || _qCount > 0) status += "  sending " + (_qCount + (_outstanding != 0 ? 1 : 0)) + "…";
+        if (_lastRejection != 0) status += "  " + RejectionText(_lastRejection);
+        if (!live && match.GetLastStartRejection() != 0) status += "  PLAY refused: " + RejectionText(match.GetLastStartRejection());
+        SetText(statusText, status);
+    }
+
+    private void RefreshNames()
+    {
+        for (int team = 0; team < RosterRules.TeamCount; team++)
+        {
+            string name = teamNames != null ? teamNames.GetTeamName(team) : team == RosterRules.TeamAway ? "AWAY" : "HOME";
+            if (team < headerTeamTexts.Length) SetText(headerTeamTexts[team], name);
+            if (team >= teamNameInputs.Length || teamNameInputs[team] == null) continue;
+            TMP_InputField input = teamNameInputs[team];
+            input.interactable = UmpireReady();
+            if (!input.isFocused && input.text != name) input.text = name;
+        }
+    }
+
+    // The entries of the play shown (the live one, else the one committed last) of this match.
+    private int LogCountForView()
+    {
+        if (eventLog == null || match == null || !match.IsMatchReady()) return 0;
+        int shownPlay = match.IsLive() ? match.GetPlayId() : match.GetLastCommittedPlayId();
+        if (eventLog.GetMatchSerial() != match.GetMatchSerial() || eventLog.GetPlayId() != shownPlay) return 0;
+        return eventLog.GetCount();
+    }
+
+    private void RefreshLog()
+    {
+        int rows = logTimes.Length;
+        int count = LogCountForView();
+        // Oldest at the top; when there are more than fit, the newest that fit.
+        int first = count > rows ? count - rows : 0;
+        for (int r = 0; r < rows; r++)
+        {
+            int i = first + r;
+            bool has = i < count;
+            int kind = has ? eventLog.GetKind(i) : 0;
+            SetText(logTimes[r], has ? TimeLabel(eventLog.GetTime(i)) : "");
+            if (r < logEvents.Length && logEvents[r] != null)
+            {
+                SetText(logEvents[r], has ? KindLabel(kind) : "");
+                logEvents[r].color = KindColor(kind);
+            }
+            if (r < logActors.Length) SetText(logActors[r], has ? Name(eventLog.GetActor(i)) : "");
+            if (r < logTargets.Length) SetText(logTargets[r], has ? TargetText(kind, eventLog.GetTarget(i), eventLog.GetBase(i)) : "");
+        }
+    }
+
+    private Color KindColor(int kind)
+    {
+        if (kind == PlayEventLogSyncBehaviour.KindTouch) return touchColor;
+        if (kind == PlayEventLogSyncBehaviour.KindRelease) return releaseColor;
+        if (kind == PlayEventLogSyncBehaviour.KindTag) return tagColor;
+        if (kind == PlayEventLogSyncBehaviour.KindCatch) return catchColor;
+        return Color.white;
+    }
+
+    private string TargetText(int kind, int target, int baseIndex)
+    {
+        if (kind == PlayEventLogSyncBehaviour.KindTag) return Name(target);
+        if (kind == PlayEventLogSyncBehaviour.KindCatch) return "BALL";
+        return BaseLabel(baseIndex);
+    }
+
+    private static void SetInteractable(Button button, bool on)
+    {
+        if (button != null && button.interactable != on) button.interactable = on;
+    }
+
+    private static void SetText(TextMeshProUGUI text, string value)
+    {
+        if (text != null && text.text != value) text.text = value;
+    }
+
+    private string Name(int playerId)
+    {
+        if (playerId == MatchRules.VirtualRunner) return "(virtual)";
+        if (playerId <= 0) return "-";
+        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(playerId);
+        return Utilities.IsValid(player) ? RosterRules.ShortName(player.displayName, nameLimit) : "#" + playerId;
+    }
+}

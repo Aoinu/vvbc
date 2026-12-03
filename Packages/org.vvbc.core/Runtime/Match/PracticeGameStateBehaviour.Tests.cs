@@ -1,0 +1,295 @@
+using Tsukimi;
+using UnityEngine;
+using VRC.SDKBase;
+
+// The practice umpire (docs/development/practice-umpire.md): practice plays with PlayRules'
+// practice profile, one play per pitch, the practice count and bases, the umpire's corrections.
+// Players: batter 12 (B), runners 11 (A), 13; fielders 21.. Times: the pitch at 100.
+public partial class PracticeGameStateBehaviour
+{
+    private int _seqForTest;
+
+    private void ResetForTest()
+    {
+        match = null;
+        ballQuery = null;
+        _activeForTest = true;
+        _counts = new int[3];
+        _bases = new int[3];
+        _play = PlayRules.NewPlay();
+        _playTimes = PlayRules.NewTimes();
+        _previous = new int[MatchControllerBehaviour.HistoryStride];
+        _issued = 0;
+        _startedPitcher = 0;
+        _startedNumber = 0;
+        _seqForTest = 0;
+        _batter = 0;
+    }
+
+    private int RuleForTest(int code, int runnerId, int arg, double time)
+    {
+        _seqForTest++;
+        return ApplyRuling(GetPlayId(), 7, _seqForTest, time, code, runnerId, arg, false);
+    }
+
+    private int RuleForTest(int code, double time) { return RuleForTest(code, 0, 0, time); }
+
+    private int RunnerIdOf(int player)
+    {
+        int slot = RunnerRules.FindActiveByPlayer(_play, player);
+        return slot < 0 ? 0 : _play[RunnerRules.At(slot, RunnerRules.Id)];
+    }
+
+    // ---- Mode ----
+
+    [TsukimiTest]
+    public void PracticeRunsOnlyOutsideAMatchInProgress()
+    {
+        Assert.IsTrue(PracticePhase(true, MatchRules.PhaseNotStarted), "before the match: practice umpire");
+        Assert.IsFalse(PracticePhase(true, MatchRules.PhaseInProgress), "during the match (Time and between innings too): official umpire");
+        Assert.IsTrue(PracticePhase(true, MatchRules.PhaseEnded), "after the match: practice umpire");
+        Assert.IsFalse(PracticePhase(false, MatchRules.PhaseNotStarted), "state unknown or recovering: nothing is decided as practice");
+    }
+
+    // ---- Count ----
+
+    [TsukimiTest]
+    public void BallsAndStrikesCountAndAThirdStrikeIsAnOutWithoutCountingIt()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _counts[CountOuts] = 1;
+        StartForPitch(5, 1, 100.0, 12);
+        Assert.IsTrue(IsLive());
+        Assert.AreEqual(12, GetBatterId(), "the batter in the box");
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        Assert.AreEqual(1, GetShownBalls());
+        StartForPitch(5, 2, 102.0, 12);
+        Assert.AreEqual(1, GetCount(CountBalls), "the play before was committed into the count");
+        RuleForTest(PlayRules.JudgeCalledStrike, 103.0);
+        StartForPitch(5, 3, 104.0, 12);
+        RuleForTest(PlayRules.JudgeFoul, 105.0);
+        Assert.AreEqual(2, GetShownStrikes(), "a foul adds a strike below two");
+        StartForPitch(5, 4, 106.0, 12);
+        RuleForTest(PlayRules.JudgeFoul, 107.0);
+        Assert.AreEqual(2, GetShownStrikes(), "a foul with two strikes adds nothing");
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeSwingingStrike, 107.5));
+        Assert.AreEqual(PlayRules.PaStrikeout, GetLastPlateAppearanceResult(), "the third strike is the out at once (no catch, no uncaught third strike)");
+        Assert.AreEqual(0, GetShownBalls() + GetShownStrikes(), "B / S reset");
+        Assert.AreEqual(1, GetShownOuts(), "O is never counted");
+        Assert.AreEqual(PlayEvents.OutcomePaEnded | (PlayRules.PaStrikeout << PlayEvents.OutcomePaShift),
+            GetHistoryEntry(0, 0, PlayEvents.LogOutcome), "the call reads STRIKE THREE then OUT from this outcome");
+    }
+
+    [TsukimiTest]
+    public void FourBallsWalkTheBatterAndResetTheCount()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _counts[CountBalls] = 3;
+        _counts[CountStrikes] = 1;
+        _batter = 12;   // the same batter's count goes on
+        _bases[0] = 11;
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        StartForPitch(5, 2, 102.0, 12);
+        Assert.AreEqual(0, GetCount(CountBalls) + GetCount(CountStrikes), "BALL FOUR resets B / S");
+        Assert.AreEqual(12, GetBase(1), "the batter on first");
+        Assert.AreEqual(11, GetBase(2), "the forced runner on second");
+    }
+
+    // ---- Fielding ----
+
+    [TsukimiTest]
+    public void AFlyOutTakesTheBatterOffAndKeepsO()
+    {
+        Mimic.Join();
+        ResetForTest();
+        StartForPitch(5, 1, 100.0, 12);
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeCatch, 101.0));
+        StartForPitch(5, 2, 103.0, 12);
+        Assert.AreEqual(0, GetBase(1) + GetBase(2) + GetBase(3));
+        Assert.AreEqual(0, GetCount(CountOuts), "O unchanged");
+    }
+
+    // The required double play: A on first, B bats a ground ball, A forced out at second, B forced
+    // out at first: bases empty, O still 0, and the next pitch is taken.
+    [TsukimiTest]
+    public void ADoublePlayClearsTheBasesAndLeavesOAtZero()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _bases[0] = 11;
+        StartForPitch(5, 1, 100.0, 12);
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeFairBall, 101.0));
+        int a = RunnerIdOf(11);
+        int b = RunnerIdOf(12);
+        Assert.IsTrue(RunnerRules.IsForced(_play, RunnerRules.FindById(_play, a)), "A is forced to second");
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeForceOut, a, 2, 103.0), "OUT at second");
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeForceOut, b, 1, 104.0), "OUT at first");
+        Assert.AreEqual(0, GetShownRunner(1) + GetShownRunner(2) + GetShownRunner(3), "nobody on");
+        Assert.AreEqual(0, PlayRules.Outs(_play, Base()), "the practice play counted no out (nothing ends at three)");
+        Assert.IsTrue(StartForPitch(5, 2, 106.0, 14), "the next pitch is taken");
+        Assert.AreEqual(0, GetBase(1) + GetBase(2) + GetBase(3));
+        Assert.AreEqual(0, GetCount(CountOuts), "O stays 0");
+    }
+
+    [TsukimiTest]
+    public void SafeAtSecondAndFirstMoveBothRunners()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _bases[0] = 11;
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeFairBall, 101.0);
+        int a = RunnerIdOf(11);
+        int b = RunnerIdOf(12);
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeForceSafe, a, 2, 103.0));
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeForceSafe, b, 1, 104.0));
+        StartForPitch(5, 2, 106.0, 14);
+        Assert.AreEqual(12, GetBase(1));
+        Assert.AreEqual(11, GetBase(2));
+    }
+
+    [TsukimiTest]
+    public void ATagOutTakesTheRunnerOffAndATagSafeKeepsHim()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _bases[0] = 11;
+        _bases[1] = 13;
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeTagOut, RunnerIdOf(11), 0, 102.0), "a pickoff tag out");
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeTagSafe, RunnerIdOf(13), 2, 102.5), "back to second, safe");
+        StartForPitch(5, 2, 104.0, 12);
+        Assert.AreEqual(0, GetBase(1), "the runner tagged out is off");
+        Assert.AreEqual(13, GetBase(2));
+        Assert.AreEqual(1, GetCount(CountBalls), "the count goes on");
+        Assert.AreEqual(0, GetCount(CountOuts));
+    }
+
+    // ---- Virtual runners ----
+
+    [TsukimiTest]
+    public void AVirtualRunnerOnlyMakesTheForce()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _bases[0] = MatchRules.VirtualRunner;
+        _bases[1] = 13;
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeFairBall, 101.0);
+        int c = RunnerIdOf(13);
+        Assert.IsTrue(RunnerRules.IsForced(_play, RunnerRules.FindById(_play, c)), "13 on second is forced by the virtual runner on first");
+        int b = RunnerIdOf(12);
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeForceSafe, b, 1, 103.0), "the batter takes first: the virtual runner does not hold it");
+        Assert.AreEqual(12, GetShownRunner(1), "a real runner on the base wins over the virtual one");
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeForceOut, c, 3, 104.0), "a force out at third");
+        Assert.AreEqual(0, PlayRules.FindViolation(_play, _playTimes, Base()), "a valid practice play");
+        StartForPitch(5, 2, 106.0, 14);
+        Assert.AreEqual(12, GetBase(1));
+        Assert.AreEqual(0, GetBase(2));
+    }
+
+    [TsukimiTest]
+    public void AVirtualRunnerStaysWhereItWasAndNeverAdvances()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _bases[1] = MatchRules.VirtualRunner;
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeFairBall, 101.0);
+        RuleForTest(PlayRules.JudgeForceSafe, RunnerIdOf(12), 1, 103.0);
+        StartForPitch(5, 2, 106.0, 14);
+        Assert.AreEqual(12, GetBase(1));
+        Assert.AreEqual(MatchRules.VirtualRunner, GetBase(2), "the virtual runner was not moved");
+    }
+
+    // ---- The next pitch is never held back ----
+
+    [TsukimiTest]
+    public void TheNextPitchIsTakenWhileThePlayIsOpenAndItsLateEventsAreRefused()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _bases[0] = 11;
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeFairBall, 101.0);
+        int oldPlay = GetPlayId();
+        int a = RunnerIdOf(11);
+        // Nothing decided yet (the ball still in the field): the next pitch comes.
+        Assert.IsTrue(StartForPitch(5, 2, 104.0, 14), "taken while the force plays are open");
+        Assert.AreNotEqual(oldPlay, GetPlayId(), "its own play");
+        Assert.AreEqual(11, GetBase(1), "the runner stays where the rules last put him; the open batter-runner is dropped");
+        _seqForTest++;
+        Assert.AreEqual(PlayRules.RejectedWrongPlay, ApplyRuling(oldPlay, 7, _seqForTest, 103.0, PlayRules.JudgeForceOut, a, 2, false),
+            "a late ruling of the earlier play never reaches the new one");
+        Assert.AreEqual(11, GetBase(1));
+        Assert.IsFalse(StartForPitch(5, 2, 104.0, 14), "the same pitch again starts nothing");
+        Assert.IsFalse(StartForPitch(5, 1, 100.0, 12), "nor an older one");
+        Assert.IsFalse(StartForPitch(0, 3, 108.0, 14), "a pitch without a lineage cannot be told apart");
+    }
+
+    [TsukimiTest]
+    public void ACorrectionIsNeverUndoneByALateRuling()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _bases[0] = 11;
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeFairBall, 101.0);
+        int oldPlay = GetPlayId();
+        int a = RunnerIdOf(11);
+        Assert.AreEqual(Applied, ApplyEdit(MatchEditRules.OpSetRunner, 3, 11), "the umpire puts A on third");
+        Assert.AreEqual(Applied, ApplyEdit(MatchEditRules.OpSetCount, MatchEditRules.CountOuts, 2));
+        Assert.IsFalse(IsLive(), "the open play was closed by the correction");
+        _seqForTest++;
+        Assert.AreNotEqual(PlayRules.ResultApplied, ApplyRuling(oldPlay, 7, _seqForTest, 103.0, PlayRules.JudgeForceOut, a, 2, false));
+        Assert.AreEqual(11, GetBase(3), "the correction stands");
+        Assert.AreEqual(0, GetBase(1), "one player on one base");
+        Assert.AreEqual(2, GetShownOuts());
+        Assert.AreEqual(Applied, ApplyEdit(MatchEditRules.OpSetRunner, 1, MatchRules.VirtualRunner));
+        Assert.AreEqual(Applied, ApplyEdit(MatchEditRules.OpSetRunner, 2, MatchRules.VirtualRunner), "several virtual runners");
+        Assert.AreEqual(RejectedInvalid, ApplyEdit(MatchEditRules.OpSetCount, MatchEditRules.CountBalls, 4));
+    }
+
+    [TsukimiTest]
+    public void PracticeIsSyncedToEveryone()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetForTest();
+        _bases[0] = 11;
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        Mimic.Deliver();
+        VRCPlayerApi other = Mimic.Join();
+        Mimic.Become(other);
+        _activeForTest = true;
+        Assert.IsTrue(IsLive(), "a late joiner sees the practice play");
+        Assert.AreEqual(1, GetShownBalls());
+        Assert.AreEqual(11, GetShownRunner(1));
+        Assert.AreEqual(PlayIdBase + 1, GetPlayId(), "practice play ids never meet official ones");
+    }
+
+    // The practice profile is the play's own flag: an official play keeps every official rule.
+    [TsukimiTest]
+    public void OfficialPlaysKeepTheirRules()
+    {
+        int[] m = new int[MatchRules.Length];
+        int[] counts = new int[3];
+        int[] bases = new int[3];
+        counts[CountStrikes] = 2;
+        bases[0] = MatchRules.VirtualRunner;
+        int[] p = PlayRules.NewPlay();
+        double[] t = PlayRules.NewTimes();
+        BeginPlay(p, t, m, counts, bases, 1, 12, 100.0);
+        p[PlayRules.Practice] = 0;
+        Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(p, t, m, PlayRules.JudgeCalledStrike, 0, 0, 7, 1, 101.0, false));
+        Assert.AreEqual(1, p[PlayRules.PendingStrikeout], "official: the third strike waits for caught / not caught");
+        Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(p, t, m, PlayRules.JudgeStrikeoutCaught, 0, 0, 7, 2, 102.0, false));
+        Assert.AreEqual(1, PlayRules.Outs(p, m), "official: the out is counted");
+        p[PlayRules.Practice] = 1;
+        Assert.AreEqual(1, PlayRules.Outs(p, m), "the flag changes no value already counted");
+    }
+}

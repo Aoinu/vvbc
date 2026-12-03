@@ -40,6 +40,9 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
 
 
     private int _mode;
+    // The local player holds this bat now (read-only; the umpire's pitch reporter: no bat in the
+    // hands, no swing).
+    public bool IsLocallyHeld() { return _mode == LocalHeld; }
     private int gripState;
     private int lowerHand;
     private int upperHand;

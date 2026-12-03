@@ -18,6 +18,8 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
     [Header("References (wired inside the HomePlate prefab)")]
     [Tooltip("The HomePlate whose Ball this indicator follows.")]
     public StrikeZoneBehaviour zone;
+    [Tooltip("The Ball to follow when there is no HomePlate (an automatic knock's own Ball). Ignored while Zone is set.")]
+    public BallBehaviour ball;
     [Tooltip("Horizontal Quad (1 x 1 in local XY) drawn with the landing marker material. No collider.")]
     public MeshRenderer marker;
     [Tooltip("Its world height is the ground plane. When empty, Ground Y is used.")]
@@ -174,18 +176,18 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
             ClearIndicator();
             return;
         }
-        BallBehaviour ball = zone.ball;
+        BallBehaviour followed = Ball();
         float now = Time.time;
         // A refresh also draws the frame.
-        if (PredictionDue(now)) RefreshFromBall(ball, _sequence, now);
-        else if (shown) AdvanceDisplay(now, ball.transform.position.y);
+        if (PredictionDue(now)) RefreshFromBall(followed, _sequence, now);
+        else if (shown) AdvanceDisplay(now, followed.transform.position.y);
     }
 
     // ---- Queries on other Behaviours ----
 
     private BallBehaviour Ball()
     {
-        return zone != null ? zone.ball : null;
+        return zone != null ? zone.ball : ball;
     }
 
     private bool TrackedFlightContinues()

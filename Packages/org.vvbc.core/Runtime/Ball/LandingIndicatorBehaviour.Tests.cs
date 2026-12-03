@@ -375,4 +375,18 @@ public partial class LandingIndicatorBehaviour
         Assert.IsTrue(PredictTest(new Vector3(0f, 1f, 0f), new Vector3(-3f, 4f, 40f), new Vector3(-120f, -40f, 0f), TestRadius, 0f));
         Assert.IsTrue(predictionSteps < 80);
     }
+
+    // An automatic knock has no HomePlate: the indicator follows the Ball it is given directly,
+    // while a HomePlate indicator keeps following its zone's Ball.
+    [TsukimiTest]
+    public void WithoutAHomePlateTheGivenBallIsFollowed()
+    {
+        BallBehaviour knockBall = ball;
+        zone = null;
+        Assert.IsTrue(knockBall != null, "the runner wires the field to a placed Ball");
+        Assert.IsTrue(Ball() == knockBall, "no zone: the direct Ball");
+        ball = null;
+        Assert.IsTrue(Ball() == null, "neither: nothing to follow");
+        Assert.IsFalse(TrackedFlightContinues());
+    }
 }

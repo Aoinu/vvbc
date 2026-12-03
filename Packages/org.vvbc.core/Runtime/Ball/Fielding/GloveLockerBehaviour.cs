@@ -10,8 +10,10 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
 {
     [Tooltip("Status text showing the fitting and the calibration state.")]
     public Text statusText;
-    [Tooltip("Label of the equip button.")]
+    [Tooltip("Label of the equip button. Empty when the locker has no equip button.")]
     public Text equipLabel;
+    [Tooltip("Label of the catch volume button (ToggleCatchVolume). Empty when the locker has none.")]
+    public Text catchVolumeLabel;
 
     private GloveBehaviour _glove;
     private bool _saveRejected;
@@ -24,7 +26,16 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     public void ToggleEquip()
     {
         if (!Bind()) return;
-        if (!_glove.IsCalibrating()) _glove.SetEquipped(!_glove.equipped);
+        // During a match the roster decides (the glove refuses manual equipping then).
+        if (!_glove.IsCalibrating() && !_glove.IsAutomaticEquipment()) _glove.SetEquipped(!_glove.equipped);
+        Refresh();
+    }
+
+    // Shows or hides the catch volume to the glove's owner (local display only; catching is unchanged).
+    public void ToggleCatchVolume()
+    {
+        if (!Bind()) return;
+        _glove.SetCatchVolumeVisible(!_glove.showCatchVolume);
         Refresh();
     }
 
@@ -110,21 +121,36 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         return true;
     }
 
+    private static string ReasonName(int reason)
+    {
+        switch (reason)
+        {
+            case GloveBehaviour.AutoReasonDefense: return "Defense";
+            case GloveBehaviour.AutoReasonOffense: return "Offense";
+            case GloveBehaviour.AutoReasonDesignatedHitter: return "DH";
+            case GloveBehaviour.AutoReasonNotRegistered: return "Not registered";
+        }
+        return "-";
+    }
+
     private void Refresh()
     {
-        if (statusText == null && equipLabel == null) return;
+        if (statusText == null && equipLabel == null && catchVolumeLabel == null) return;
         if (_glove == null && !Bind())
         {
             if (statusText != null) statusText.text = "Glove not available";
             return;
         }
         bool calibrating = _glove.IsCalibrating();
-        if (equipLabel != null) equipLabel.text = _glove.equipped ? "Unequip" : "Equip";
+        bool automatic = _glove.IsAutomaticEquipment();
+        if (equipLabel != null) equipLabel.text = automatic ? "Automatic" : _glove.equipped ? "Unequip" : "Equip";
+        if (catchVolumeLabel != null) catchVolumeLabel.text = _glove.showCatchVolume ? "Catch area: On" : "Catch area: Off";
         if (statusText == null) return;
         int hand = calibrating ? _glove.DraftThrowHand() : _glove.throwHand;
         float scale = calibrating ? _glove.DraftScale() : _glove.gloveScale;
         float distance = calibrating ? _glove.DraftOffsetDistance() : _glove.offsetPosition.magnitude;
-        string text = (_glove.equipped ? "Glove: worn" : "Glove: not worn") +
+        string text = (_glove.equipped ? "Glove: Equipped" : "Glove: Not equipped") +
+            "\nEquipment: " + (automatic ? "Automatic (" + ReasonName(_glove.AutomaticReason()) + ")" : "Manual") +
             "\nThrowing hand: " + (hand == GloveBehaviour.HandLeft ? "Left (glove on right)" : "Right (glove on left)") +
             "\nScale: " + scale.ToString("F2") +
             "\nOffset: " + distance.ToString("F2") + " m (max " + _glove.maxOffsetDistance.ToString("F2") + ")";
@@ -137,6 +163,8 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         }
         if (_saveRejected) text += "\nNot saved: the fitting is outside the limits.";
         if (_glove.HoldsBall()) text += "\nRelease the ball to change the glove.";
+        if (_glove.IsAutomaticPending()) text += "\n" + (_glove.AutomaticEquip() ? "Equipping" : "Unequipping") + " once the ball is released or adjusting ends.";
+        if (automatic && !_glove.IsCalibrationAllowed()) text += "\nAdjusting: only for a fielder while the ball is dead.";
         statusText.text = text;
     }
 }

@@ -1,0 +1,251 @@
+# Umpire console
+
+One screen for the umpire (`UmpireConsole.prefab`): the inning score with per-cell corrections,
+H / E / BB, both batting orders with the pitchers' counts and the runners, PLAY / TIME, the ball
+to the pitcher, the count lamps, the umpire authority, crowd effects and the event log of the
+current play. It builds on the [match state](match-state.md), the [automatic umpire](automatic-umpire.md)
+and the [roster](roster.md) and changes none of their ownership rules: **the console owns no match
+data**; every press is a request the MatchManager Owner decides.
+
+Source: `Packages/org.vvbc.core/Runtime/Match/`.
+
+| File | Responsibility |
+|---|---|
+| `UmpireConsoleBehaviour.cs` | Display and requests only (no sync): drawing from events, the local request queue, the runner estimate, labels |
+| `UmpireConsoleButtonBehaviour.cs` | One control: forwards its action and index (Button `_Press`, input field `_Submit`) |
+| `MatchEditRules.cs` | Pure single-field corrections of a MatchState copy, the runner estimate, the lamp rule |
+| `PitchCountRules.cs` | Pure pitch-count table (per pitcher id, once per PitchLineage number) |
+| `MatchControllerBehaviour.Edit.cs` | Owner: decides console requests (umpire, generation, revision, dead, range, duplicate), the pitch counts, the ball to the pitcher |
+| `MatchTeamMetadataBehaviour.cs` | Synced team names (Manual, MatchManager root, recovery like the authority) |
+| `PlayEventLogSyncBehaviour.cs` | Synced event log of the play (Manual, low-rate dirty sends) |
+| `MatchPresentationBehaviour.cs` | Cheer / groan / applause (2D, one channel) and the fireworks interface |
+| `Editor/UmpireConsoleBuilder.cs` | Builds the prefab, adds the components to `MatchManager.prefab`, connects a scene instance |
+
+## Components
+
+```text
+UmpireConsole.prefab (root: kinematic Rigidbody, VRCPickup AutoHold, handle bar collider; Pickup layer)
+├── HandleBar (visual)
+├── Screen (World Space Canvas 1600 x 900 design units, VRCUiShape, kinematic Rigidbody of its own)
+│   ├── Scoreboard / AwayOrder / Centre / HomeOrder / EventLog
+│   └── every control: Button + UmpireConsoleButtonBehaviour (action, index)
+└── Console (UmpireConsoleBehaviour)
+MatchManager.prefab (added)
+├── MatchTeamMetadataBehaviour, PlayEventLogSyncBehaviour (root: same Owner as the controller)
+└── Presentation (MatchPresentationBehaviour, 2D AudioSource)
+```
+
+The Screen's own kinematic Rigidbody keeps its UI collider out of the pickup's grab shape: pointing
+at a button presses it, the bar under the screen picks the console up. `AutoHold` keeps it in the
+hand while the other hand (or the desktop pointer) presses buttons; dropped, it stays where it was
+(kinematic, no gravity). Nothing of its position is synced (no VRCObjectSync).
+
+Size: `widthMeters` 1.2 and `heightMeters` 0.675 on the console; at Start the canvas keeps its design
+width and is scaled to them (`ApplySize`). No runtime zoom. The regions follow the design ratios:
+left 65 % (scoreboard 30 % on top, then orders 35 % / centre 30 % / orders 35 %) and the log 35 % at
+full height. Margins, font sizes and the log row height are the constants of `UmpireConsoleBuilder`
+(**VVBC > Match > Build Umpire Console Prefab** rebuilds the prefab); the log row count follows from
+its height (26 rows of 30 units) and is the log's capacity.
+
+Scene setup: place `UmpireConsole.prefab`, select it and run **VVBC > Match > Connect Selected
+Umpire Console** (match, authority, roster, team names, event log, presentation). For the back
+screen, set `InningScoreboardBehaviour.teamNames` to the MatchManager's `MatchTeamMetadataBehaviour`.
+Labels are ASCII (the bundled TMP font has no Japanese glyphs; change them in the prefab if wanted).
+
+## Requests and their checks
+
+Every press sends one request at once; there is no edit buffer as in the game panel.
+`MatchControllerBehaviour.SubmitEdit(op, a, b, c, revision)` → `RequestEdit(op, a, b, c, generation,
+revision, sequence)` on the Owner, which checks in this order: ready and Owner; the caller
+(`NetworkCalling.CallingPlayer`) is the umpire; the **authority generation** the sender saw equals
+the current one (`MatchOperatorAuthorityBehaviour.GetAuthorityGeneration`, the authority revision),
+so a request a former umpire sent before a hand-over is refused; the op exists; the caller's
+sequence was not decided yet (duplicate); the ball is dead (state edits); the **MatchState revision**
+is the current one (stale); then the op's own ranges and `MatchRules.FindViolation`. An applied edit
+is one correction (revision + 1, correction revision + 1, correction history with reason
+`100 + op`, one send). The answer (`EditAnswered(requester, sequence, result, revision)`) carries the
+revision it produced.
+
+The console keeps a queue of 8 requests and sends one at a time, each on
+`max(state revision, last answered revision)`, so fast presses (+ + +) are applied one after
+another and never refused as stale because an answer overtook the state; while one is on its way
+the status line shows `sending n…`; a refusal is named there and the confirmed value is drawn
+again. A request without an answer is given up after `editTimeoutSeconds` (3 s) and the queue goes
+on. Requests carry no physical position and nothing is applied locally before the Owner decides.
+
+| Op | Effect (MatchEditRules) |
+|---|---|
+| AddRuns(team, inning, ±1) | the cell only; R is the sum; inning and half never change; + only in a half reached |
+| SelectHalf(inning, half) | the same half: nothing; another: count, outs, bases and the plate appearance in progress cleared, cursors, runs, H / E / BB kept, never an end of the game |
+| AddStat(H / E / BB, team, ±1) | never below 0 |
+| SetCount(B / S / O, value) | B 0..3, S 0..2, O 0..2; a press on the highest lit lamp takes one back (`LampTarget`) |
+| SetCursor(team, row) | offense: that row's batter is up at once, the count kept, a new PA id for another player, a batter on base becomes a virtual runner; defense: who leads off next; an empty row is refused |
+| SetRunner(base, player / virtual / 0) | a player of the offense's order leaves any other base and replaces whoever was there; the batter up is refused |
+| ClearPlayerBases(player) | off every base, no longer tied to it |
+| PitchCount(team, ±1) | the team's **registered P only** (no P: refused, nobody else shown) |
+| ClearAttention | attention 0 |
+| ResetMatch | see Reset |
+| StartLive(ack) | PLAY: an unstarted match starts, flagged attention is confirmed (cleared), then the normal live start |
+| Time | the umpire's Time (`DecideForceTime`) |
+| BallToPitcher(team) | see Ball to the pitcher |
+
+The roster's order moves (▲ ▼) use `RosterManagerBehaviour.SubmitOrderMove` (the umpire is the
+roster operator; the live lock refuses them while live). Moving rows and choosing the batter up are
+separate controls.
+
+### Inning beyond 12
+
+The board shows 1..12; MatchState keeps 30 innings as before. Past 12 the status line says
+`inning N: the board shows 1-12`; the cells keep showing 1..12. Runs kept in a later half after the
+umpire moved the game back are valid (`MatchRules.FindViolation` no longer refuses runs in a half not
+reached, only negative runs) and every scoreboard shows them (`InningScoreboardBehaviour.RunsCode`).
+
+## MatchState / PlayState changes
+
+| Field | Change |
+|---|---|
+| `MatchRules.Walks` (22, + team) | BB of the batting team (the two reserved slots), checked ≥ 0 |
+| `MatchRules.MatchSerial` (84) | +1 at every reset, kept by `Reset`; `Length` 85 |
+| `MatchRules.VirtualRunner` (-1) | a base held by a runner who stands for no player; several allowed |
+| `PlayRules.DWalks` (262, + team) | BB of the play (additive); `Length` 264 |
+| Snapshot | + the pitch-count table (`PitchCountRules.Length` ints, validated as part 5) |
+
+BB is counted by `PlayRules` when a plate appearance ends `PaWalk` (four balls or an intentional
+walk; a hit by pitch is not a BB). **H and E are not inferred** (the engine cannot tell a hit from an
+error or a fielder's choice): the umpire enters them (console ±, or the existing `RulingHit` /
+`RulingError`).
+
+## Virtual runners
+
+`0` empty, `-1` virtual, `>0` a player. In the PlayState a virtual runner is an ordinary RunnerState
+slot (its own runner id, base, start base, status) whose player is `-1`; two virtual runners are told
+apart by runner id. They take part in occupancy, forces, walk / hit-by-pitch awards, advances, runs,
+outs and the end of the half like anyone. Nothing physical is read for them: Time skips their
+position (`TimeRules.Check`), the umpire engine neither rules nor reviews them
+(`UmpireEngineBehaviour.NextRunnerDecision`), contacts and tags never name them. They are ruled by
+the umpire (TIME, then the console).
+
+**One player, one place.** When the next batter is a runner (one player batting in every row, a
+short order), `PlayRules.FreeBatterFromBases` turns that runner into a virtual runner — same runner
+id, base, progress and force — and the batter bats (`StartNextPa`, and `Begin` for a committed
+runner). `CheckStart` therefore no longer refuses a start with `AttentionRunnerConflict`; the
+earlier tests of that refusal were changed to the new rule.
+
+### Setting runners
+
+Only during TIME. The scoreboard's base: occupied → empty; empty → the estimate
+(`MatchEditRules.EstimateRunner`): among the offense's batters who are not up, not on a base and not
+out in the last play (`WasOutInLastPlay`), the one whose latest touch in the event log was that base,
+the most recent first; otherwise a virtual runner. The umpire corrects a wrong guess with the
+order rows' diamonds: a base of that player's row puts them there (overwriting, leaving their other
+base), their own base again takes them off.
+
+## Pitch counts
+
+On the Owner the controller listens to the ball (`OnBallPitchReleased`) and counts each manual pitch
+(`KindHandPitch` of the ball history, PitchLineage pitcher and number) whose release server time is
+in the live play (`CountPitch`): never during TIME, never twice (a number at or below the highest
+counted for that pitcher is a copy), per actual pitcher id. Throws, pickoffs (`ThrowState`) and
+batting-pitcher pitches (no lineage) are not counted. The table (16 pitchers) is synced with the
+controller, part of the recovery snapshot, shown and corrected only for each team's registered P,
+and cleared by a reset. A pitch released during a live play but reported after its commit is not
+counted (the play is no longer live).
+
+## Umpire authority
+
+`ProductionMatchOperatorAuthorityBehaviour` gained `SubmitRelease` (the umpire gives it up: nobody
+holds it until someone claims it; a recovery and players leaving keep it unassigned) and
+`GetAuthorityGeneration` (its revision). The console's single button: `CLAIM` (anyone, at any time),
+`CLAIMING…` until the authority changes or `claimTimeoutSeconds` passes, `RELEASE` for the umpire.
+Nothing is enabled before the claim is confirmed (`IsLocalUmpire`).
+
+## Ball to the pitcher
+
+VRChat has no API to put a pickup into another player's hand, so the ball goes into the **glove**
+of the defense's registered P: the Owner checks the request and sends `BallToPitcher(pitcher,
+revision)` to everyone; the P's client (only it, and only from the Owner, for a current state) calls
+`MatchBallQueryBehaviour.RecallBallToLocalGlove` → `BallBehaviour.RecallToLocalGlove` (an ordinary
+Possession, GloveHeld; ownership and conflicts as for a catch). The P takes it into the throwing hand
+with the existing pickup, so the pitch and throw paths are unchanged. TIME only. **Needs real-device
+checks** (glove equipped for the P, ownership transfer to the P, a ball held by someone else).
+
+## Calls and effects
+
+`UmpireCallBehaviour` is 2D by default (`twoDimensional`: `spatialBlend` 0 at Start) and a call never
+starts before the previous clip has ended (`CallGap` = max(spacing, clip length / pitch)). Calls come
+only from applied rulings, a new live play (PLAY) and a commit by Time (TIME), whoever asked for it;
+corrections never produce calls. Effects (`MatchPresentationBehaviour`): the umpire's press is a
+network event to everyone, played when its sender is the umpire; one 2D AudioSource, a new effect
+stops the one playing; independent of the calls' source. Fireworks send `_OnFireworks` to
+`fireworksReceivers` (empty = nothing).
+
+## Event log
+
+`PlayEventLogSyncBehaviour` on the MatchManager root. The Owner adds, for the live play only:
+accepted base touch enter / exit and tag events of the receiver's checked log (`LogResult` accepted,
+`LogPlay` = the play), and the ball's accepted glove possessions (catches) at or after the play's
+start, each with its own server time. Entries are sorted by server time (oldest first), copies are
+dropped, at most the console's row count. A change marks the log dirty; one send follows when
+`sendIntervalSeconds` (≥ 1 s, default 1) has passed since the last; nothing is sent without a change.
+A new live play: the previous play's unsent entries are set aside locally (`GetStashCount`, never
+sent) and the log starts over for the new play; an event of another play is dropped; a reset (new
+match serial) clears it. The console shows the log only when its play is the live play (or, during
+TIME, the play committed last) and its serial is the match's. The match state's sync is untouched by
+it. A new Owner continues from the log it received.
+
+Columns: ServerTime (25 %, seconds, two decimals), Event (15 %, colour per kind: TOUCH, LEAVE, TAG,
+CATCH), By (30 %), Target (30 %: base, tagged runner, BALL). Names auto-size to the column.
+
+## Reset
+
+`ResetMatch` (console, two presses within 3 s; also the panel's Initialize): inning, half, count,
+outs, runs, H / E / BB, bases, cursors, attention and the pitch counts start over; the match serial
+moves on (the old event log is not shown). Team names, the roster, the batting order and the world
+settings are kept. Play ids keep increasing (`LastCommittedPlayId` is kept), so a late ruling or pitch
+of an earlier match is a late event of a committed play and never applied.
+
+## Validation
+
+Tsukimi tests (default path): `MatchControllerBehaviour.Edit.Tests.cs` (14: cell edits, half
+selection and its kept / cleared fields, H / E / BB, lamps, batter up with the count kept and the
+runner freed, runner overwrite and no double placement, the estimate, umpire / generation / stale /
+duplicate / live / not-ready refusals, PLAY starting and confirming, reset, pitch counting once and
+only while live, P-only correction, counts to late joiners and in the snapshot, the table rules),
+`MatchControllerBehaviour.Rules.Tests.cs` (+3 and 2 changed: virtual runners in forces, walks, runs
+and outs; Time skipping virtual runners; HBP no BB; one-batter loop; runs kept past the reached
+half), `MatchControllerBehaviour.Tests.cs` (1 changed: a batter on base starts with a virtual runner),
+`UmpireEngineBehaviour.Tests.cs` (+1: a virtual runner is never ruled or reviewed),
+`ProductionMatchOperatorAuthorityBehaviour.Tests.cs` (+2: release, unassigned after recovery),
+`MatchTeamMetadataBehaviour.Tests.cs` (2), `PlayEventLogSyncBehaviour.Tests.cs` (5: order, other
+plays, capacity, ≥ 1 s dirty sends and delivery, the new play's stash), `MatchPresentationBehaviour.Tests.cs`
+(1), `UmpireCallBehaviour.Tests.cs` (+1: no overlap), `UmpireConsoleBehaviour.Tests.cs` (3: one request
+at a time on the answered revision, a full queue, labels). Reverting the generation check and the
+engine's virtual-runner guard turned their tests red.
+
+Not covered by `test`: network events with several values (`RequestEdit`, `EditAnswered`,
+`BallToPitcher`, `RequestName`), `NetworkCalling.CallingPlayer`, the Owner and the umpire on different
+clients, the ball's real recall and ownership, pickups, UI raycasts, input fields and the VR keyboard,
+AudioSource playback, rendering and fonts.
+
+### Real-device checklist
+
+1. Console: grab the bar (VR and desktop), carry it, press buttons while holding it with the other
+   hand / the desktop pointer; drop it and it stays; pointing at the screen never picks it up.
+2. Readability at arm's length in VR: scores, names (long and Japanese names auto-size; CJK glyphs
+   come from the client's fallback), the log rows.
+3. Team name: type and confirm on desktop and with the VR keyboard; the back screen follows on
+   every client; a non-umpire cannot edit.
+4. Authority: CLAIM on two clients at once (one wins), CLAIMING… then RELEASE, RELEASE leaves nobody;
+   a request sent by the old umpire just before a claim is refused.
+5. Fast presses (+ five times, lamps) with lag: every press applied once, the status shows sending.
+6. PLAY / TIME: calls PLAY and TIME once each, also when a player's Time or the engine ends the play;
+   corrections make no call; calls do not overlap; effects play 2D and cut each other, never a call.
+7. Ball to P: from TIME, the ball goes into the P's glove (P on another client than the umpire and the
+   Owner; ball held by a fielder; ball free), the P throws and pitches as usual.
+8. Pitch counts: pitches counted on the pitcher's id while live, none during TIME, throws and
+   pickoffs not; an Owner change keeps them.
+9. One player alone: register in one row, PLAY, hit, run: the runner becomes virtual and the player
+   bats again; walks push virtual runners; TIME, then correct runners from the console.
+10. Event log: touches / tags / catches appear within about 1 s on every client; a new PLAY clears
+    it; nothing of the old play appears after.
+11. Reset: everything listed resets, names and order stay; late joiners see the same.

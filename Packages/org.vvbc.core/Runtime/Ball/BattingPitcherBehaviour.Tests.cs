@@ -199,4 +199,17 @@ public partial class BattingPitcherBehaviour
         BeginPreparation();
         Assert.IsFalse(_preparing, "the preparation itself also refuses a held ball");
     }
+
+    // A machine pitch's lineage: one ID per machine and schedule owner, never a player's ID.
+    [TsukimiTest]
+    public void MachinePitchesHaveTheirOwnLineage()
+    {
+        int a = MachinePitcher(0, 7);
+        int b = MachinePitcher(1, 7);
+        int c = MachinePitcher(0, 8);
+        Assert.IsTrue(a >= PitchLineage.MachineBase, "never a player id");
+        Assert.AreNotEqual(a, b, "another machine");
+        Assert.AreNotEqual(a, c, "another schedule owner (numbers restart under a new owner)");
+        Assert.AreEqual(0, MachinePitcher(0, 0), "no owner: no lineage");
+    }
 }
