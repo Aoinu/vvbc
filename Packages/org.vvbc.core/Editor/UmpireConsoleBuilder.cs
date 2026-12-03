@@ -143,7 +143,7 @@ namespace VVBC.Editor
         internal static void Build()
         {
             CreatePrograms();
-            _font = TMP_Settings.defaultFontAsset;
+            _font = VVBCFonts.Default;
             DeadButtons.Clear();
             OrderMoveButtons.Clear();
             UmpireButtons.Clear();

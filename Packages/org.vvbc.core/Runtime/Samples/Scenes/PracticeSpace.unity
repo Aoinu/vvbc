@@ -308,26 +308,6 @@ PrefabInstance:
       propertyPath: publicVariablesUnityEngineObjects.Array.data[6]
       value: 
       objectReference: {fileID: 159326664}
-    - target: {fileID: 3970706874513888551, guid: 13a26aba10b90c34eaad0d14871521cf,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[7]
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3970706874513888551, guid: 13a26aba10b90c34eaad0d14871521cf,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[8]
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3970706874513888551, guid: 13a26aba10b90c34eaad0d14871521cf,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[9]
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3970706874513888551, guid: 13a26aba10b90c34eaad0d14871521cf,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[10]
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: 5194204639690146488, guid: 13a26aba10b90c34eaad0d14871521cf,
         type: 3}
       propertyPath: serializedProgramAsset

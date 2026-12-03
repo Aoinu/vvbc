@@ -1030,7 +1030,7 @@ namespace VVBC.Editor
         {
             var button = AssetDatabase.LoadAssetAtPath<GameObject>(VrcUi + "Atoms/Buttons/Button.prefab");
             var label = button != null ? button.GetComponentInChildren<TextMeshProUGUI>(true) : null;
-            return label != null && label.font != null ? label.font : TMP_Settings.defaultFontAsset;
+            return label != null && label.font != null ? label.font : VVBCFonts.Default;
         }
 
         // Arrow glyphs only where the font has them.

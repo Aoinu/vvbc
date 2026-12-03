@@ -291,11 +291,6 @@ PrefabInstance:
       propertyPath: publicVariablesUnityEngineObjects.Array.data[8]
       value: 
       objectReference: {fileID: 906297063}
-    - target: {fileID: 3970706874513888551, guid: 13a26aba10b90c34eaad0d14871521cf,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[10]
-      value: 
-      objectReference: {fileID: 906297063}
     - target: {fileID: 5194204639690146488, guid: 13a26aba10b90c34eaad0d14871521cf,
         type: 3}
       propertyPath: serializedProgramAsset
@@ -982,11 +977,6 @@ PrefabInstance:
       propertyPath: publicVariablesUnityEngineObjects.Array.data[8]
       value: 
       objectReference: {fileID: 917659103}
-    - target: {fileID: 5021380801852361106, guid: 1d58c9d0d6c45214599086553da524cc,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[9]
-      value: 
-      objectReference: {fileID: 917659103}
     - target: {fileID: 5206534211363727935, guid: 1d58c9d0d6c45214599086553da524cc,
         type: 3}
       propertyPath: m_Name
@@ -1181,11 +1171,6 @@ PrefabInstance:
     - target: {fileID: 3970706874513888551, guid: 13a26aba10b90c34eaad0d14871521cf,
         type: 3}
       propertyPath: publicVariablesUnityEngineObjects.Array.data[8]
-      value: 
-      objectReference: {fileID: 1612333428}
-    - target: {fileID: 3970706874513888551, guid: 13a26aba10b90c34eaad0d14871521cf,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[10]
       value: 
       objectReference: {fileID: 1612333428}
     - target: {fileID: 5194204639690146488, guid: 13a26aba10b90c34eaad0d14871521cf,
@@ -2320,11 +2305,6 @@ PrefabInstance:
       propertyPath: publicVariablesUnityEngineObjects.Array.data[8]
       value: 
       objectReference: {fileID: 1559103886}
-    - target: {fileID: 3970706874513888551, guid: 13a26aba10b90c34eaad0d14871521cf,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[10]
-      value: 
-      objectReference: {fileID: 1559103886}
     - target: {fileID: 5194204639690146488, guid: 13a26aba10b90c34eaad0d14871521cf,
         type: 3}
       propertyPath: serializedProgramAsset
@@ -2613,11 +2593,6 @@ PrefabInstance:
       propertyPath: publicVariablesUnityEngineObjects.Array.data[8]
       value: 
       objectReference: {fileID: 2023161849}
-    - target: {fileID: 5021380801852361106, guid: 1d58c9d0d6c45214599086553da524cc,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[9]
-      value: 
-      objectReference: {fileID: 2023161849}
     - target: {fileID: 5206534211363727935, guid: 1d58c9d0d6c45214599086553da524cc,
         type: 3}
       propertyPath: m_Name
@@ -2740,11 +2715,6 @@ PrefabInstance:
     - target: {fileID: 5021380801852361106, guid: 1d58c9d0d6c45214599086553da524cc,
         type: 3}
       propertyPath: publicVariablesUnityEngineObjects.Array.data[8]
-      value: 
-      objectReference: {fileID: 2032328564}
-    - target: {fileID: 5021380801852361106, guid: 1d58c9d0d6c45214599086553da524cc,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[9]
       value: 
       objectReference: {fileID: 2032328564}
     - target: {fileID: 5206534211363727935, guid: 1d58c9d0d6c45214599086553da524cc,

@@ -241,7 +241,7 @@ pitcher. `Runtime/Prefabs/PitchSettingsPanel.prefab` is a standalone host: a Wor
 Canvas (scale 0.0012, about 1.54 m x 0.86 m) with `GraphicRaycaster`, `VRCUiShape` and a
 trigger `BoxCollider`, containing one page instance; set `pitcher` on that nested page.
 `PitchPlaylistRow.prefab` is the reusable playlist row. The look comes from
-`black.kit.vrcui` (a VPM dependency of core) and its `black.kit.launchpadicons` icons; VRCUI
+`black.kit.vrcui` and the `black.kit.launchpadicons` icons (both VPM dependencies of core); VRCUI
 prefabs are nested, never copied.
 
 The page shows, top to bottom: the header (`VVBC / PITCHING SYSTEM`, `Batting Pitcher`,

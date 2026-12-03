@@ -529,8 +529,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Clear reviews
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 11bad3e5a53cdbb429e47053b179854d, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 11bad3e5a53cdbb429e47053b179854d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6623,41 +6623,6 @@ PrefabInstance:
       propertyPath: publicVariablesUnityEngineObjects.Array.data[2]
       value: 
       objectReference: {fileID: 730396676}
-    - target: {fileID: 5107504775841025458, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[3]
-      value: 
-      objectReference: {fileID: 8300000, guid: 81ae2d51475d88e439ec2ffa8b6a73d5, type: 3}
-    - target: {fileID: 5107504775841025458, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[4]
-      value: 
-      objectReference: {fileID: 8300000, guid: 2e13cbfe23c71104896472723920e51a, type: 3}
-    - target: {fileID: 5107504775841025458, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[5]
-      value: 
-      objectReference: {fileID: 8300000, guid: f2accb3815cbf5e478046f1a1aba3889, type: 3}
-    - target: {fileID: 5107504775841025458, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[6]
-      value: 
-      objectReference: {fileID: 8300000, guid: 19617cb6ee9ae7243b77fe527ea7dd01, type: 3}
-    - target: {fileID: 5107504775841025458, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[7]
-      value: 
-      objectReference: {fileID: 8300000, guid: e0129aa969c3f0547b6ee29a1f392eec, type: 3}
-    - target: {fileID: 5107504775841025458, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[8]
-      value: 
-      objectReference: {fileID: 730396676}
-    - target: {fileID: 5107504775841025458, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[9]
-      value: 
-      objectReference: {fileID: 8300000, guid: fd70bfe396d0a4648941eda2e4d84df8, type: 3}
     - target: {fileID: 5724216579440782093, guid: abdeb172892cbf04697b9e0aae323498,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -6877,8 +6842,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Contacts
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 11bad3e5a53cdbb429e47053b179854d, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 11bad3e5a53cdbb429e47053b179854d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -8427,8 +8392,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Umpire review (0)
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 11bad3e5a53cdbb429e47053b179854d, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 11bad3e5a53cdbb429e47053b179854d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

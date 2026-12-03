@@ -7,8 +7,7 @@ synchronizes committed snapshots as described in the
 Place one HomePlate per batting lane and assign its Ball. Position its
 `ContactZone` child around the intended hitting area; `zoneHalfSize` is in that
 child's local coordinates and remains independent of the strike zone. Its
-batting reference direction follows HomePlate toward the pitcher. The old
-standalone contact prefab retains its legacy direction for existing scenes.
+batting reference direction follows HomePlate toward the pitcher.
 The local player enters either `BatterBoxLeft` or `BatterBoxRight` to request
 the HomePlate. The boxes share one occupant, and their trigger volumes must not
 overlap the triggers of another HomePlate. The occupant obtains HomePlate

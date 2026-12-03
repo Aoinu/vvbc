@@ -71,7 +71,7 @@ GameObject:
   - component: {fileID: 779555439367875552}
   - component: {fileID: 9188188207270390215}
   m_Layer: 0
-  m_Name: Cylinder
+  m_Name: SweetSpotMarker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -400,16 +400,6 @@ PrefabInstance:
     - target: {fileID: 3396254410825673886, guid: a38fa7a323f138a4a9be594329a68064,
         type: 3}
       propertyPath: publicVariablesUnityEngineObjects.Array.data[2]
-      value: 
-      objectReference: {fileID: 8037147825564456294}
-    - target: {fileID: 3396254410825673886, guid: a38fa7a323f138a4a9be594329a68064,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[3]
-      value: 
-      objectReference: {fileID: 8300000, guid: d3ead63852d2a2444b1eb66bfacb069f, type: 3}
-    - target: {fileID: 3396254410825673886, guid: a38fa7a323f138a4a9be594329a68064,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[4]
       value: 
       objectReference: {fileID: 8037147825564456294}
     - target: {fileID: 6189066503476267442, guid: a38fa7a323f138a4a9be594329a68064,

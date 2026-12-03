@@ -14,6 +14,7 @@ FIXTURE = 'Tools/VVBC.Toolchain/Fixtures'
 TSUKIMI = 'com.tsukimicode.udon-tools'
 ASSETS = 'Packages/org.vvbc.assets'
 VRCUI = 'black.kit.vrcui'
+LAUNCHPAD_ICONS = 'black.kit.launchpadicons'
 REQUIRED_RUNTIME_REFERENCES = {'TsukimiCode.UdonTools.Runtime', 'UdonSharp.Runtime', 'VRC.Udon', 'Unity.TextMeshPro'}
 
 
@@ -38,8 +39,9 @@ class Toolchain:
     def check(self):
         metadata = read_json(self.root / CORE / 'package.json')
         if metadata['name'] != 'org.vvbc.core' or metadata['vpmDependencies'] != {
-                'com.vrchat.worlds': '3.10.6', TSUKIMI: '0.10.2', 'org.vvbc.assets': '0.0.1', VRCUI: '0.14.2'}:
-            raise ValueError('Core must declare exactly the verified Worlds/Tsukimi/assets/VRCUI dependencies')
+                'com.vrchat.worlds': '3.10.6', TSUKIMI: '0.10.2', 'org.vvbc.assets': '0.0.1', VRCUI: '0.14.2',
+                LAUNCHPAD_ICONS: '0.14.1'}:
+            raise ValueError('Core must declare exactly the verified Worlds/Tsukimi/assets/VRCUI/icon dependencies')
         if metadata.get('dependencies'):
             raise ValueError('Core dependencies are resolved through its reviewed VPM declarations')
         asmdef = read_json(self.root / RUNTIME / 'VVBC.Runtime.asmdef')

@@ -105,7 +105,7 @@ namespace VVBC.Editor
         internal static void Build()
         {
             CreatePrograms();
-            _font = TMP_Settings.defaultFontAsset;
+            _font = VVBCFonts.Default;
             BuildLocalRig();
             BuildSet();
             AssetDatabase.SaveAssets();

@@ -313,7 +313,8 @@ namespace VVBC.Editor
             rect.offsetMin = offsetMin;
             rect.offsetMax = offsetMax;
             var tmp = go.GetComponent<TextMeshProUGUI>();
-            if (TMP_Settings.defaultFontAsset != null) tmp.font = TMP_Settings.defaultFontAsset;
+            var font = VVBCFonts.Default;
+            if (font != null) tmp.font = font;
             tmp.text = text;
             tmp.fontSize = size;
             tmp.fontStyle = style;

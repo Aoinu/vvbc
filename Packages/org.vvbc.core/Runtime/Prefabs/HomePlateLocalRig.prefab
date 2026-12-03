@@ -356,11 +356,6 @@ PrefabInstance:
       propertyPath: publicVariablesUnityEngineObjects.Array.data[8]
       value: 
       objectReference: {fileID: 6660354236066693565}
-    - target: {fileID: 5021380801852361106, guid: 1d58c9d0d6c45214599086553da524cc,
-        type: 3}
-      propertyPath: publicVariablesUnityEngineObjects.Array.data[9]
-      value: 
-      objectReference: {fileID: 6660354236066693565}
     - target: {fileID: 5206534211363727935, guid: 1d58c9d0d6c45214599086553da524cc,
         type: 3}
       propertyPath: m_Name
