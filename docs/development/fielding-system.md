@@ -708,25 +708,26 @@ serialization is added; the Ball still has 11 synced variables.
 
 ### Clip, volume and pitch
 
-Two clips on `GloveBehaviour` (Inspector of the PlayerObject template's `Glove`):
+Two clips, from the scene's [common config](config-system.md) (`gloveCatchClip`,
+`gloveFastPitchCatchClip`; the threshold is `gloveFastPitchThresholdKmh`):
 
 | Flight | Ball speed just before the catch | Clip |
 |---|---|---|
-| Pitch | ≥ `fastPitchThresholdKmh` (130; 130 itself included) | `fastPitchCatchClip` |
-| Pitch | < 130 km/h | `normalCatchClip` |
-| Hit, Throw, unknown | any | `normalCatchClip` |
+| Pitch | ≥ threshold (130 by default; the threshold itself included) | fast-pitch catch clip |
+| Pitch | below the threshold | normal catch clip |
+| Hit, Throw, unknown | any | normal catch clip |
 
-A missing `fastPitchCatchClip` falls back to `normalCatchClip`; without
-`normalCatchClip` nothing plays, and catching is unaffected. Speed is
+A missing fast-pitch clip falls back to the normal clip; without
+a normal clip nothing plays, and catching is unaffected. Speed is
 `m/s × 3.6`; a NaN, infinite or negative speed counts as 0 km/h (unknown).
 
 A pitch that bounced is still a pitch: a bounce never changes the flight kind.
 The speed is the speed at the catch, so a bounce's slow-down lowers the volume
 and pitch and can take a pitch below 130 km/h.
 
-Volume and pitch rise linearly with speed between `catchSlowSpeedKmh` (30) and
-`catchFastSpeedKmh` (150): volume `catchMinVolume`..`catchMaxVolume` (0.35..1,
-clamped to 0..1), pitch `catchMinPitch`..`catchMaxPitch` (0.9..1.1, clamped to
+Volume and pitch rise linearly with speed between `gloveCatchSlowSpeedKmh` (30) and
+`gloveCatchFastSpeedKmh` (150): volume `gloveCatchMinVolume`..`gloveCatchMaxVolume` (0.35..1,
+clamped to 0..1), pitch `gloveCatchMinPitch`..`gloveCatchMaxPitch` (0.9..1.1, clamped to
 0.5..2). A non-finite result is replaced by a safe value before it reaches the
 AudioSource. An `AnimationCurve` was considered: Udon accepts it, but a field
 shown in the Inspector cannot be given a default in T# (TUKI0001) and the test

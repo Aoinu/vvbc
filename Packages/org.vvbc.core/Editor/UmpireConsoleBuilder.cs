@@ -58,7 +58,13 @@ namespace VVBC.Editor
 
         internal static TsukimiProgramAsset EnsureProgram(string className)
         {
-            var script = AssetDatabase.LoadAssetAtPath<MonoScript>(MatchFolder + className + ".cs");
+            return EnsureProgram(className, MatchFolder);
+        }
+
+        // The Program Asset of the T# class in `sourceFolder`, created and compiled when missing.
+        internal static TsukimiProgramAsset EnsureProgram(string className, string sourceFolder)
+        {
+            var script = AssetDatabase.LoadAssetAtPath<MonoScript>(sourceFolder + className + ".cs");
             if (script == null) throw new InvalidOperationException("No script " + className);
             foreach (string guid in AssetDatabase.FindAssets("t:TsukimiProgramAsset " + className))
             {
@@ -137,7 +143,7 @@ namespace VVBC.Editor
         internal static void Build()
         {
             CreatePrograms();
-            _font = TMP_Settings.defaultFontAsset;
+            _font = VVBCFonts.Default;
             DeadButtons.Clear();
             OrderMoveButtons.Clear();
             UmpireButtons.Clear();

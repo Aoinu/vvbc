@@ -22,18 +22,13 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
     [Range(0.01f, 0.2f)]
     [SerializeField] private float minimumTwoHandSeparation = 0.04f;
 
-    [Header("Remote Visual Correction")]
-    [SerializeField] private float maxHandLinearSpeed = 0.05f;
-    [SerializeField] private float maxHandAngularSpeed = 15f;
-    [SerializeField] private float maxBodyLinearSpeed = 0.05f;
-    [SerializeField] private float maxBodyAngularSpeed = 15f;
-    [SerializeField] private float calibrationStableDuration = 0.4f;
-    [Range(1, 64)] [SerializeField] private int velocitySmoothingSamples = 5;
-    [SerializeField] private float maxCalibrationPositionDrift = 0.02f;
-    [SerializeField] private float maxCalibrationRotationDrift = 5f;
+    [Header("Remote Grip Pose")]
+    [Tooltip("Seconds an observer's Visual takes to return to the ObjectSync Body after the last grip is released.")]
     [SerializeField] private float visualTransitionDuration = 0.15f;
-    [SerializeField] private float transitionCancelLinearSpeed = 0.15f;
-    [SerializeField] private float transitionCancelAngularSpeed = 45f;
+    [Tooltip("Owner: resend the hand-relative grip pose when it moved farther than this (metres) since the last send.")]
+    [SerializeField] private float gripPoseResyncDistance = 0.03f;
+    [Tooltip("Owner: resend the hand-relative grip pose when it turned more than this (degrees) since the last send.")]
+    [SerializeField] private float gripPoseResyncAngle = 10f;
 
     [Header("Diagnostics")]
     [SerializeField] private bool debugGripTransitions;
@@ -65,32 +60,22 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
     private Quaternion _previousDrivenRotation = Quaternion.identity;
     private bool _hasPreviousDrivenPose;
 
-    private readonly float[] _handLinearSamples = new float[64];
-    private readonly float[] _handAngularSamples = new float[64];
-    private readonly float[] _bodyLinearSamples = new float[64];
-    private readonly float[] _bodyAngularSamples = new float[64];
-    private int _sampleCount;
-    private int _sampleNext;
-    private int _sampleCapacity;
-    private bool _hasSample;
-    private Vector3 _lastUpperPosition;
-    private bool _hasUpperSample;
-    private Vector3 _lastHandPosition;
-    private Quaternion _lastHandRotation = Quaternion.identity;
-    private Vector3 _lastBodyPosition;
-    private Quaternion _lastBodyRotation = Quaternion.identity;
-    private Vector3 _stableHandPosition;
-    private Quaternion _stableHandRotation = Quaternion.identity;
-    private Vector3 _stableBodyPosition;
-    private Quaternion _stableBodyRotation = Quaternion.identity;
-    private float _stableTime;
-    private bool _calibrated;
-    private Vector3 _remotePositionOffset;
-    private Quaternion _remoteRotationOffset = Quaternion.identity;
-    private int _remoteRevision = -1;
-    private int _remoteOwnerId = -1;
+    // Owner: what to do with the hand-relative grip pose after the next solved frame.
+    private const int GripPoseNone = 0;
+    private const int GripPoseCheck = 1;
+    private const int GripPoseCapture = 2;
+    private int _gripPoseRequest;
+    private int _publishedPoseRevision = -1;
+    private Vector3 _publishedLowerPosition;
+    private Quaternion _publishedLowerRotation = Quaternion.identity;
+    private Vector3 _publishedUpperPosition;
+
+    // Observer: the owner's synchronized hand-relative grip pose (see BatBehaviour).
+    private int _remotePoseRevision = -1;
+    private Vector3 _remoteLowerPosition;
+    private Quaternion _remoteLowerRotation = Quaternion.identity;
+    private Vector3 _remoteUpperPosition;
     private bool _visualCorrected;
-    private int _visualCorrectionMode;
     private bool _transitioning;
     private float _transitionTime;
     private Vector3 _transitionPosition;
@@ -107,16 +92,17 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
             ResetContactHistory();
             contactRevision++;
         }
-        bool resetVisual = _mode != mode || _remoteRevision != revision ||
-            (_owner != null && owner != null && _owner.playerId != owner.playerId);
+        // Every new grip state, Lower role or (re)start of local holding takes a fresh pose:
+        // an offset captured for another state is never reused.
+        if (mode == LocalHeld && (_mode != LocalHeld || stateRevision != revision ||
+            _lowerProxy != lowerProxy || _upperProxy != upperProxy))
+            _gripPoseRequest = GripPoseCapture;
+        else if (mode != LocalHeld)
+            _gripPoseRequest = GripPoseNone;
         if (gripState == BatGripConstants.GripLocked && state != BatGripConstants.GripLocked)
             _hasLockOffset = false;
-        if (_mode == RemoteRelease && mode == RemoteHeld)
-        {
-            _transitioning = false;
-            _visualCorrected = false;
-            _visualCorrectionMode = 0;
-        }
+        // A regrip during the release return switches straight back to the hand bones.
+        if (_mode == RemoteRelease && mode == RemoteHeld) _transitioning = false;
         _mode = mode;
         gripState = state;
         lowerHand = lower;
@@ -130,7 +116,6 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         _bat = controller;
         if (_gripATransform == null && gripA != null) _gripATransform = gripA.transform;
         if (_gripBTransform == null && gripB != null) _gripBTransform = gripB.transform;
-        if (resetVisual) ResetVisualHistory();
         if (mode != RemoteHeld) ResetVisualRoot();
         if (recaptureLock && mode == LocalHeld && state == BatGripConstants.GripLocked)
             CaptureLockOffset();
@@ -147,26 +132,60 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         _dropVelocity = Vector3.zero;
         _dropAngularVelocity = Vector3.zero;
         _hasLockOffset = false;
-        ResetVisualHistory();
+        _gripPoseRequest = GripPoseNone;
+        _publishedPoseRevision = -1;
+        _remotePoseRevision = -1;
         ResetVisualRoot();
     }
 
-    public void ResetRemoteCalibration() { ResetVisualHistory(); }
+    // Owner: capture and send the hand-relative grip pose after the next solved frame.
+    public void RequestGripPoseCapture()
+    {
+        if (_mode == LocalHeld) _gripPoseRequest = GripPoseCapture;
+    }
 
-    // Keep the existing return-to-Body interpolation alive after remote release.
+    // Owner: compare the current hand-relative pose with the sent one after the next solved frame.
+    public void RequestGripPoseCheck()
+    {
+        if (_mode == LocalHeld && _gripPoseRequest == GripPoseNone) _gripPoseRequest = GripPoseCheck;
+    }
+
+    // Observer: the synchronized pose; it is used only while revision matches the grip state.
+    public void SetRemoteGripPose(int revision, Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition)
+    {
+        _remotePoseRevision = IsValidGripPose(lowerPosition, lowerRotation, upperPosition) ? revision : -1;
+        _remoteLowerPosition = lowerPosition;
+        _remoteLowerRotation = lowerRotation;
+        _remoteUpperPosition = upperPosition;
+    }
+
+    private bool IsValidGripPose(Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition)
+    {
+        if (!IsFiniteVector(lowerPosition) || !IsFiniteVector(upperPosition)) return false;
+        if (!IsFiniteValue(lowerRotation.x) || !IsFiniteValue(lowerRotation.y) ||
+            !IsFiniteValue(lowerRotation.z) || !IsFiniteValue(lowerRotation.w)) return false;
+        float norm = lowerRotation.x * lowerRotation.x + lowerRotation.y * lowerRotation.y +
+            lowerRotation.z * lowerRotation.z + lowerRotation.w * lowerRotation.w;
+        return Mathf.Abs(norm - 1f) < 0.01f;
+    }
+
+    // Return the observer's Visual from the hand bones to the ObjectSync Body.
     public bool BeginRemoteRelease()
     {
         if (_mode == RemoteRelease) return true;
         if (body == null || visualRoot == null || !NeedsRemoteRelease(_mode, _visualCorrected,
-            _transitioning, visualTransitionDuration)) return false;
+            visualTransitionDuration)) return false;
         _mode = RemoteRelease;
-        ResetVisualHistory();
+        _transitionPosition = visualRoot.position;
+        _transitionRotation = visualRoot.rotation;
+        _transitionTime = 0f;
+        _transitioning = true;
         return true;
     }
 
-    private bool NeedsRemoteRelease(int mode, bool corrected, bool transitioning, float duration)
+    private bool NeedsRemoteRelease(int mode, bool corrected, float duration)
     {
-        return mode == RemoteHeld && duration > 0f && (corrected || transitioning);
+        return mode == RemoteHeld && duration > 0f && corrected;
     }
 
     public bool CaptureLock() { return CaptureLockOffset(); }
@@ -184,8 +203,7 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         if (_mode == Inactive || body == null) return;
         if (_mode == RemoteRelease)
         {
-            SetRemoteVisual(false, body.transform.position, body.transform.rotation, 0f, 0f);
-            if (!_transitioning)
+            if (StepReleaseTransition(Time.deltaTime))
             {
                 _mode = Inactive;
                 if (_bat != null)
@@ -193,13 +211,14 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
             }
             return;
         }
-        if (_mode == RemoteHeld) { UpdateRemoteVisualCorrection(); return; }
+        if (_mode == RemoteHeld) { UpdateRemoteGripVisual(); return; }
         if (_mode == LocalHeld)
         {
             if (SolveOwnerPose())
             {
                 UpdateDropVelocity(Time.deltaTime);
                 if (HasActiveContactListener()) RecordContactPose(Time.time);
+                if (_gripPoseRequest != GripPoseNone) UpdatePublishedGripPose();
             }
             else if (HasActiveContactListener()) ResetContactHistory();
         }
@@ -295,7 +314,7 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         return null;
     }
 
-    private bool TryGetRemoteHandPose(VRCPlayerApi player, int hand,
+    private bool TryGetHandBonePose(VRCPlayerApi player, int hand,
         out Vector3 position, out Quaternion rotation)
     {
         position = Vector3.zero;
@@ -389,189 +408,149 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         _previousDrivenRotation = currentRotation;
     }
 
-    private void UpdateRemoteVisualCorrection()
+    // ---- Owner: hand-relative grip pose ----
+
+    // Runs right after SolveOwnerPose, so Body and the Pickups are this frame's local pose.
+    private void UpdatePublishedGripPose()
     {
-        VRCPlayerApi owner = _owner;
-        if (owner == null || owner.isLocal || gripState == BatGripConstants.GripIdle)
-        {
-            ResetVisualHistory();
-            SetRemoteVisual(false, body.transform.position, body.transform.rotation, 0f, 0f);
-            return;
-        }
-        if (_remoteRevision != stateRevision || _remoteOwnerId != owner.playerId)
-        {
-            ResetVisualHistory();
-            _remoteRevision = stateRevision;
-            _remoteOwnerId = owner.playerId;
-        }
-        Vector3 handPosition;
-        Quaternion handRotation;
-        if (!TryGetRemoteHandPose(owner, lowerHand, out handPosition, out handRotation))
-        {
-            ResetVisualHistory();
-            SetRemoteVisual(false, body.transform.position, body.transform.rotation, 0f, 0f);
-            return;
-        }
-        float linearSpeed = 0f;
-        float angularSpeed = 0f;
-        if (_hasSample && Time.deltaTime > PoseEpsilon)
-        {
-            linearSpeed = Vector3.Distance(handPosition, _lastHandPosition) / Time.deltaTime;
-            angularSpeed = BatVisualCorrection.RotationAngleDegrees(handRotation, _lastHandRotation) / Time.deltaTime;
-        }
-        if (gripState == BatGripConstants.GripTwoHandHeld)
-        {
-            Vector3 upperPosition;
-            Quaternion upperRotation;
-            if (!TryGetRemoteHandPose(owner, upperHand, out upperPosition, out upperRotation) ||
-                (upperPosition - handPosition).sqrMagnitude < minimumTwoHandSeparation * minimumTwoHandSeparation)
-            {
-                ResetVisualHistory();
-                SetRemoteVisual(false, body.transform.position, body.transform.rotation, linearSpeed, angularSpeed);
-                return;
-            }
-            if (_hasUpperSample && Time.deltaTime > PoseEpsilon)
-                linearSpeed = Mathf.Max(linearSpeed, Vector3.Distance(upperPosition, _lastUpperPosition) / Time.deltaTime);
-            _lastUpperPosition = upperPosition;
-            _hasUpperSample = true;
-            Quaternion basis = _visualCorrected ? visualRoot.rotation : body.transform.rotation;
-            BatPose freePose = CalculateFreeVisualPose(handPosition, upperPosition, lowerGrip.localPosition, basis);
-            _lastHandPosition = handPosition;
-            _lastHandRotation = handRotation;
-            _hasSample = true;
-            SetRemoteVisual(true, freePose.position, freePose.rotation, linearSpeed, angularSpeed);
-            return;
-        }
-        UpdateCalibration(handPosition, handRotation, body.transform.position, body.transform.rotation, Time.deltaTime);
-        if (_calibrated)
-        {
-            BatPose pose = BatPoseSolver.ApplyLock(handPosition, handRotation, _remotePositionOffset, _remoteRotationOffset);
-            SetRemoteVisual(true, pose.position, pose.rotation, linearSpeed, angularSpeed);
-        }
-        else if (lowerGrip != null)
-        {
-            BatPose pose = CalculateUncalibratedVisualPose(handPosition, body.transform.position,
-                body.transform.rotation, lowerGrip.position);
-            SetRemoteVisualMode(1, pose.position, pose.rotation, linearSpeed, angularSpeed);
-        }
-        else SetRemoteVisual(false, body.transform.position, body.transform.rotation, linearSpeed, angularSpeed);
+        bool force = _gripPoseRequest == GripPoseCapture || _publishedPoseRevision != stateRevision;
+        _gripPoseRequest = GripPoseNone;
+        Vector3 lowerPosition;
+        Quaternion lowerRotation;
+        Vector3 upperPosition;
+        // A failed capture (no humanoid bones yet) is retried by the next periodic check.
+        if (!TryCaptureGripPose(Networking.LocalPlayer, out lowerPosition, out lowerRotation, out upperPosition)) return;
+        if (!force && !GripPoseDrifted(lowerPosition, lowerRotation, upperPosition)) return;
+        _publishedLowerPosition = lowerPosition;
+        _publishedLowerRotation = lowerRotation;
+        _publishedUpperPosition = upperPosition;
+        _publishedPoseRevision = SendGripPose(lowerPosition, lowerRotation, upperPosition) ? stateRevision : -1;
     }
 
-    // LowerGrip is a Body child, not a Visual child: its world position is unaffected
-    // by visual correction and includes the parent transforms and scale.
-    private BatPose CalculateUncalibratedVisualPose(Vector3 handPosition, Vector3 bodyPosition,
-        Quaternion bodyRotation, Vector3 gripPosition)
+    private bool SendGripPose(Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition)
     {
-        BatPose result = new BatPose();
-        result.position = handPosition - (gripPosition - bodyPosition);
-        result.rotation = bodyRotation;
-        return result;
+        return _bat != null && _bat.PublishGripPose(stateRevision, lowerPosition, lowerRotation, upperPosition);
     }
 
-    private BatPose CalculateFreeVisualPose(Vector3 lower, Vector3 upper, Vector3 anchor, Quaternion basis)
+    private bool TryCaptureGripPose(VRCPlayerApi player, out Vector3 lowerPosition,
+        out Quaternion lowerRotation, out Vector3 upperPosition)
     {
-        BatPose result = new BatPose();
-        result.rotation = BatPoseSolver.AlignLocalYToAxis(basis, upper - lower);
-        result.position = lower - result.rotation * anchor;
-        return result;
-    }
-
-    private bool ShouldCancelTransition(float linearSpeed, float angularSpeed)
-    {
-        return linearSpeed > transitionCancelLinearSpeed || angularSpeed > transitionCancelAngularSpeed;
-    }
-
-    private void UpdateCalibration(Vector3 handPosition, Quaternion handRotation,
-        Vector3 bodyPosition, Quaternion bodyRotation, float dt)
-    {
-        if (_calibrated) { _lastHandPosition = handPosition; _lastHandRotation = handRotation; return; }
-        int capacity = Mathf.Clamp(velocitySmoothingSamples, 1, 64);
-        if (!_hasSample || capacity != _sampleCapacity || dt <= PoseEpsilon)
+        lowerPosition = Vector3.zero;
+        lowerRotation = Quaternion.identity;
+        upperPosition = Vector3.zero;
+        Vector3 lowerBonePosition;
+        Quaternion lowerBoneRotation;
+        if (body == null || !TryGetHandBonePose(player, lowerHand, out lowerBonePosition, out lowerBoneRotation))
+            return false;
+        if (gripState == BatGripConstants.GripTwoHandHeld && upperHand != BatGripConstants.HandNone)
         {
-            _sampleCapacity = capacity;
-            _sampleCount = 0;
-            _sampleNext = 0;
-            _stableTime = 0f;
-            _stableHandPosition = handPosition;
-            _stableHandRotation = handRotation;
-            _stableBodyPosition = bodyPosition;
-            _stableBodyRotation = bodyRotation;
-            _lastHandPosition = handPosition;
-            _lastHandRotation = handRotation;
-            _lastBodyPosition = bodyPosition;
-            _lastBodyRotation = bodyRotation;
-            _hasSample = true;
-            return;
+            Transform lowerProxy = GetProxyTransform(_lowerProxy);
+            Transform upperProxy = GetProxyTransform(_upperProxy);
+            Vector3 upperBonePosition;
+            Quaternion upperBoneRotation;
+            if (lowerProxy == null || upperProxy == null ||
+                !TryGetHandBonePose(player, upperHand, out upperBonePosition, out upperBoneRotation)) return false;
+            BatPose lower = BatPoseSolver.CaptureLock(lowerBonePosition, lowerBoneRotation,
+                lowerProxy.position, lowerProxy.rotation);
+            lowerPosition = lower.position;
+            lowerRotation = lower.rotation;
+            upperPosition = BatPoseSolver.ToHandLocal(upperBonePosition, upperBoneRotation, upperProxy.position);
+            return true;
         }
-        _handLinearSamples[_sampleNext] = Vector3.Distance(handPosition, _lastHandPosition) / dt;
-        _handAngularSamples[_sampleNext] = BatVisualCorrection.RotationAngleDegrees(handRotation, _lastHandRotation) / dt;
-        _bodyLinearSamples[_sampleNext] = Vector3.Distance(bodyPosition, _lastBodyPosition) / dt;
-        _bodyAngularSamples[_sampleNext] = BatVisualCorrection.RotationAngleDegrees(bodyRotation, _lastBodyRotation) / dt;
-        _sampleNext = (_sampleNext + 1) % capacity;
-        if (_sampleCount < capacity) _sampleCount++;
-        _lastHandPosition = handPosition;
-        _lastHandRotation = handRotation;
-        _lastBodyPosition = bodyPosition;
-        _lastBodyRotation = bodyRotation;
-        float hl = 0f; float ha = 0f; float bl = 0f; float ba = 0f;
-        for (int i = 0; i < _sampleCount; i++)
-        {
-            hl += _handLinearSamples[i]; ha += _handAngularSamples[i];
-            bl += _bodyLinearSamples[i]; ba += _bodyAngularSamples[i];
-        }
-        bool stable = _sampleCount == capacity && hl / _sampleCount <= maxHandLinearSpeed &&
-            ha / _sampleCount <= maxHandAngularSpeed && bl / _sampleCount <= maxBodyLinearSpeed &&
-            ba / _sampleCount <= maxBodyAngularSpeed &&
-            Vector3.Distance(handPosition, _stableHandPosition) <= maxCalibrationPositionDrift &&
-            Vector3.Distance(bodyPosition, _stableBodyPosition) <= maxCalibrationPositionDrift &&
-            BatVisualCorrection.RotationAngleDegrees(handRotation, _stableHandRotation) <= maxCalibrationRotationDrift &&
-            BatVisualCorrection.RotationAngleDegrees(bodyRotation, _stableBodyRotation) <= maxCalibrationRotationDrift;
-        if (!stable)
-        {
-            _stableTime = 0f;
-            _stableHandPosition = handPosition; _stableHandRotation = handRotation;
-            _stableBodyPosition = bodyPosition; _stableBodyRotation = bodyRotation;
-            return;
-        }
-        _stableTime += dt;
-        if (_stableTime < calibrationStableDuration) return;
-        BatPose offset = BatPoseSolver.CaptureLock(handPosition, handRotation, bodyPosition, bodyRotation);
-        _remotePositionOffset = offset.position;
-        _remoteRotationOffset = offset.rotation;
-        _calibrated = true;
+        // LowerHeld and Locked: Body is rigid to the Lower Pickup, so one offset covers both.
+        BatPose offset = BatPoseSolver.CaptureLock(lowerBonePosition, lowerBoneRotation,
+            body.transform.position, body.transform.rotation);
+        lowerPosition = offset.position;
+        lowerRotation = offset.rotation;
+        return true;
     }
 
-    private void SetRemoteVisual(bool corrected, Vector3 position, Quaternion rotation, float linearSpeed, float angularSpeed)
+    private bool GripPoseDrifted(Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition)
     {
-        SetRemoteVisualMode(corrected ? 2 : 0, position, rotation, linearSpeed, angularSpeed);
+        return Vector3.Distance(lowerPosition, _publishedLowerPosition) > gripPoseResyncDistance ||
+            Vector3.Distance(upperPosition, _publishedUpperPosition) > gripPoseResyncDistance ||
+            BatVisualCorrection.RotationAngleDegrees(lowerRotation, _publishedLowerRotation) > gripPoseResyncAngle;
     }
 
-    private void SetRemoteVisualMode(int correctionMode, Vector3 position, Quaternion rotation, float linearSpeed, float angularSpeed)
+    // ---- Observer: Visual from the owner's hand bones ----
+
+    private void UpdateRemoteGripVisual()
     {
-        bool corrected = correctionMode != 0;
-        if (_visualCorrectionMode != correctionMode)
-            BeginVisualTransition(correctionMode, visualRoot.position, visualRoot.rotation);
-        if (_transitioning && ShouldCancelTransition(linearSpeed, angularSpeed))
-            _transitioning = false;
-        if (_transitioning)
+        Vector3 position;
+        Quaternion rotation;
+        if (TrySolveRemoteGripPose(_owner, out position, out rotation))
         {
-            _transitionTime += Time.deltaTime;
-            float t = Mathf.Clamp01(_transitionTime / visualTransitionDuration);
-            visualRoot.SetPositionAndRotation(Vector3.Lerp(_transitionPosition, position, t), Quaternion.Slerp(_transitionRotation, rotation, t));
-            if (t >= 1f) _transitioning = false;
+            visualRoot.SetPositionAndRotation(position, rotation);
+            _visualCorrected = true;
         }
-        else if (corrected) visualRoot.SetPositionAndRotation(position, rotation);
-        else ResetVisualRoot();
+        else if (_visualCorrected) ResetVisualRoot();
     }
 
-    private void BeginVisualTransition(int correctionMode, Vector3 currentPosition, Quaternion currentRotation)
+    private bool TrySolveRemoteGripPose(VRCPlayerApi owner, out Vector3 position, out Quaternion rotation)
     {
-        _visualCorrectionMode = correctionMode;
-        _visualCorrected = correctionMode != 0;
-        _transitionPosition = currentPosition;
-        _transitionRotation = currentRotation;
-        _transitionTime = 0f;
-        _transitioning = visualTransitionDuration > 0f;
+        position = Vector3.zero;
+        rotation = Quaternion.identity;
+        if (visualRoot == null || lowerGrip == null || !Utilities.IsValid(owner) || owner.isLocal ||
+            !RemoteGripPoseCurrent()) return false;
+        Vector3 lowerBonePosition;
+        Quaternion lowerBoneRotation;
+        if (!TryGetHandBonePose(owner, lowerHand, out lowerBonePosition, out lowerBoneRotation)) return false;
+        if (gripState == BatGripConstants.GripTwoHandHeld && upperHand != BatGripConstants.HandNone)
+        {
+            Vector3 upperBonePosition;
+            Quaternion upperBoneRotation;
+            if (!TryGetHandBonePose(owner, upperHand, out upperBonePosition, out upperBoneRotation)) return false;
+            BatPose twoHand = RemoteTwoHandPose(lowerBonePosition, lowerBoneRotation, upperBonePosition, upperBoneRotation,
+                lowerGrip.localPosition, lowerGrip.localRotation);
+            position = twoHand.position;
+            rotation = twoHand.rotation;
+            return true;
+        }
+        BatPose oneHand = BatPoseSolver.ApplyLock(lowerBonePosition, lowerBoneRotation, _remoteLowerPosition, _remoteLowerRotation);
+        position = oneHand.position;
+        rotation = oneHand.rotation;
+        return true;
+    }
+
+    private bool RemoteGripPoseCurrent()
+    {
+        return gripState != BatGripConstants.GripIdle && _remotePoseRevision >= 0 && _remotePoseRevision == stateRevision;
+    }
+
+    // Rebuild both Pickups on the observed bones, then use the owner's two-hand geometry.
+    private BatPose RemoteTwoHandPose(Vector3 lowerBonePosition, Quaternion lowerBoneRotation,
+        Vector3 upperBonePosition, Quaternion upperBoneRotation, Vector3 anchorPosition, Quaternion anchorRotation)
+    {
+        BatPose lower = BatPoseSolver.ApplyLock(lowerBonePosition, lowerBoneRotation,
+            _remoteLowerPosition, _remoteLowerRotation);
+        Vector3 upper = BatPoseSolver.FromHandLocal(upperBonePosition, upperBoneRotation, _remoteUpperPosition);
+        return BatPoseSolver.TwoHand(lower.position, lower.rotation, upper,
+            anchorPosition, anchorRotation, minimumTwoHandSeparation);
+    }
+
+    // Returns true when the Visual is back on Body.
+    private bool StepReleaseTransition(float deltaTime)
+    {
+        if (!_transitioning || visualRoot == null || body == null)
+        {
+            ResetVisualRoot();
+            return true;
+        }
+        _transitionTime += deltaTime;
+        float t = visualTransitionDuration > 0f ? Mathf.Clamp01(_transitionTime / visualTransitionDuration) : 1f;
+        if (t >= 1f)
+        {
+            ResetVisualRoot();
+            return true;
+        }
+        visualRoot.SetPositionAndRotation(Vector3.Lerp(_transitionPosition, body.transform.position, t),
+            Quaternion.Slerp(_transitionRotation, body.transform.rotation, t));
+        return false;
+    }
+
+    private bool IsFiniteVector(Vector3 value)
+    {
+        return IsFiniteValue(value.x) && IsFiniteValue(value.y) && IsFiniteValue(value.z);
     }
 
     private bool IsFiniteValue(float value)
@@ -579,24 +558,12 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         return !float.IsNaN(value) && value <= float.MaxValue && value >= -float.MaxValue;
     }
 
-    private void ResetVisualHistory()
-    {
-        _calibrated = false;
-        _hasSample = false;
-        _hasUpperSample = false;
-        _sampleCount = 0;
-        _stableTime = 0f;
-        _remoteRevision = stateRevision;
-        _remoteOwnerId = -1;
-    }
-
     private void ResetVisualRoot()
     {
+        _visualCorrected = false;
+        _transitioning = false;
         if (visualRoot == null) return;
         visualRoot.localPosition = Vector3.zero;
         visualRoot.localRotation = Quaternion.identity;
-        _visualCorrected = false;
-        _visualCorrectionMode = 0;
-        _transitioning = false;
     }
 }

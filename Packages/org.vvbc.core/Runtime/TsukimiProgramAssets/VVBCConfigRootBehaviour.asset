@@ -1,0 +1,440 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9a7b89c02db4ea99a275917b647a31c, type: 3}
+  m_Name: VVBCConfigRootBehaviour
+  m_EditorClassIdentifier: 
+  serializedUdonProgramAsset: {fileID: 11400000, guid: d38514c9b71456747a68de5a8d2e1fe9,
+    type: 2}
+  udonAssembly: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
+    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
+    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
+    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    ObjectName:
+    %SystemString, \"VVBCConfigRoot\"\n    batContactClip: %UnityEngineAudioClip,
+    null\n    .export batContactClip\n    batContactMinVolume: %SystemSingle, 0\n   
+    .export batContactMinVolume\n    batContactMaxVolume: %SystemSingle, 0\n    .export
+    batContactMaxVolume\n    batContactMinPitch: %SystemSingle, 0\n    .export batContactMinPitch\n   
+    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batDropClip:
+    %UnityEngineAudioClip, null\n    .export batDropClip\n    batDropMinimumSpeed:
+    %SystemSingle, 0\n    .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle,
+    0\n    .export batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle,
+    0\n    .export batDropMinimumVolume\n    batDropMaximumVolume: %SystemSingle,
+    0\n    .export batDropMaximumVolume\n    batDropPitch: %SystemSingle, 0\n   
+    .export batDropPitch\n    ballBounceClip: %UnityEngineAudioClip, null\n    .export
+    ballBounceClip\n    ballBounceMinimumSpeed: %SystemSingle, 0\n    .export ballBounceMinimumSpeed\n   
+    ballBounceMaximumSpeed: %SystemSingle, 0\n    .export ballBounceMaximumSpeed\n   
+    ballBounceMinimumVolume: %SystemSingle, 0\n    .export ballBounceMinimumVolume\n   
+    ballBounceMaximumVolume: %SystemSingle, 0\n    .export ballBounceMaximumVolume\n   
+    ballBouncePitch: %SystemSingle, 0\n    .export ballBouncePitch\n    ballWindClip:
+    %UnityEngineAudioClip, null\n    .export ballWindClip\n    ballWindStartSpeed:
+    %SystemSingle, 0\n    .export ballWindStartSpeed\n    ballWindMaxSpeed: %SystemSingle,
+    0\n    .export ballWindMaxSpeed\n    ballWindMaxVolume: %SystemSingle, 0\n   
+    .export ballWindMaxVolume\n    gloveCatchClip: %UnityEngineAudioClip, null\n   
+    .export gloveCatchClip\n    gloveFastPitchCatchClip: %UnityEngineAudioClip, null\n   
+    .export gloveFastPitchCatchClip\n    gloveFastPitchThresholdKmh: %SystemSingle,
+    0\n    .export gloveFastPitchThresholdKmh\n    gloveCatchSlowSpeedKmh: %SystemSingle,
+    0\n    .export gloveCatchSlowSpeedKmh\n    gloveCatchFastSpeedKmh: %SystemSingle,
+    0\n    .export gloveCatchFastSpeedKmh\n    gloveCatchMinVolume: %SystemSingle,
+    0\n    .export gloveCatchMinVolume\n    gloveCatchMaxVolume: %SystemSingle, 0\n   
+    .export gloveCatchMaxVolume\n    gloveCatchMinPitch: %SystemSingle, 0\n    .export
+    gloveCatchMinPitch\n    gloveCatchMaxPitch: %SystemSingle, 0\n    .export gloveCatchMaxPitch\n   
+    tagContactClip: %UnityEngineAudioClip, null\n    .export tagContactClip\n   
+    tagContactVolume: %SystemSingle, 0\n    .export tagContactVolume\n    umpirePlayClip:
+    %UnityEngineAudioClip, null\n    .export umpirePlayClip\n    umpireBallClip:
+    %UnityEngineAudioClip, null\n    .export umpireBallClip\n    umpireStrikeClip:
+    %UnityEngineAudioClip, null\n    .export umpireStrikeClip\n    umpireStrikeThreeClip:
+    %UnityEngineAudioClip, null\n    .export umpireStrikeThreeClip\n    umpireFoulClip:
+    %UnityEngineAudioClip, null\n    .export umpireFoulClip\n    umpireFairClip:
+    %UnityEngineAudioClip, null\n    .export umpireFairClip\n    umpireOutClip: %UnityEngineAudioClip,
+    null\n    .export umpireOutClip\n    umpireSafeClip: %UnityEngineAudioClip, null\n   
+    .export umpireSafeClip\n    umpireTimeClip: %UnityEngineAudioClip, null\n   
+    .export umpireTimeClip\n    umpireWalkClip: %UnityEngineAudioClip, null\n   
+    .export umpireWalkClip\n    umpireHitByPitchClip: %UnityEngineAudioClip, null\n   
+    .export umpireHitByPitchClip\n    umpirePlayVolume: %SystemSingle, 0\n    .export
+    umpirePlayVolume\n    umpireBallVolume: %SystemSingle, 0\n    .export umpireBallVolume\n   
+    umpireStrikeVolume: %SystemSingle, 0\n    .export umpireStrikeVolume\n    umpireStrikeThreeVolume:
+    %SystemSingle, 0\n    .export umpireStrikeThreeVolume\n    umpireFoulVolume:
+    %SystemSingle, 0\n    .export umpireFoulVolume\n    umpireFairVolume: %SystemSingle,
+    0\n    .export umpireFairVolume\n    umpireOutVolume: %SystemSingle, 0\n    .export
+    umpireOutVolume\n    umpireSafeVolume: %SystemSingle, 0\n    .export umpireSafeVolume\n   
+    umpireTimeVolume: %SystemSingle, 0\n    .export umpireTimeVolume\n    umpireWalkVolume:
+    %SystemSingle, 0\n    .export umpireWalkVolume\n    umpireHitByPitchVolume: %SystemSingle,
+    0\n    .export umpireHitByPitchVolume\n    crowdCheerClip: %UnityEngineAudioClip,
+    null\n    .export crowdCheerClip\n    crowdGroanClip: %UnityEngineAudioClip,
+    null\n    .export crowdGroanClip\n    crowdApplauseClip: %UnityEngineAudioClip,
+    null\n    .export crowdApplauseClip\n    crowdCheerVolume: %SystemSingle, 0\n   
+    .export crowdCheerVolume\n    crowdGroanVolume: %SystemSingle, 0\n    .export
+    crowdGroanVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n   
+    knockHitSoundFullSpeedKmh: %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n   
+    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
+  assemblyError: 
+  sourceCsScript: {fileID: 11500000, guid: f77432a3663ead247ad83104e7b95ea6, type: 3}
+  unresolvedCompileErrors: []
+  sourceFingerprint: 7e3ac6b478dc14d22cef54fe0bd4e2d987b1bda419c376e9f343b5e96f5d0ca4
+  compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
+  generatedGpuAssets: []
+  gpuLoadSourceFields: []
+  generatedGpuMaterials: []
+  declaredBehaviourSyncMode: 1
+  fieldLabels:
+  - symbol: batContactClip
+    header: Bat contact
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: batDropClip
+    header: Bat drop
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: ballBounceClip
+    header: Ball bounce
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: ballWindClip
+    header: Ball wind
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: gloveCatchClip
+    header: Glove catch
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: tagContactClip
+    header: Tag contact
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: umpirePlayClip
+    header: Umpire calls
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: crowdCheerClip
+    header: Crowd effects
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: knockHitSoundFullSpeedKmh
+    header: Automatic knock
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  inspectorFields:
+  - batContactClip
+  - batContactMinVolume
+  - batContactMaxVolume
+  - batContactMinPitch
+  - batContactMaxPitch
+  - batDropClip
+  - batDropMinimumSpeed
+  - batDropMaximumSpeed
+  - batDropMinimumVolume
+  - batDropMaximumVolume
+  - batDropPitch
+  - ballBounceClip
+  - ballBounceMinimumSpeed
+  - ballBounceMaximumSpeed
+  - ballBounceMinimumVolume
+  - ballBounceMaximumVolume
+  - ballBouncePitch
+  - ballWindClip
+  - ballWindStartSpeed
+  - ballWindMaxSpeed
+  - ballWindMaxVolume
+  - gloveCatchClip
+  - gloveFastPitchCatchClip
+  - gloveFastPitchThresholdKmh
+  - gloveCatchSlowSpeedKmh
+  - gloveCatchFastSpeedKmh
+  - gloveCatchMinVolume
+  - gloveCatchMaxVolume
+  - gloveCatchMinPitch
+  - gloveCatchMaxPitch
+  - tagContactClip
+  - tagContactVolume
+  - umpirePlayClip
+  - umpireBallClip
+  - umpireStrikeClip
+  - umpireStrikeThreeClip
+  - umpireFoulClip
+  - umpireFairClip
+  - umpireOutClip
+  - umpireSafeClip
+  - umpireTimeClip
+  - umpireWalkClip
+  - umpireHitByPitchClip
+  - umpirePlayVolume
+  - umpireBallVolume
+  - umpireStrikeVolume
+  - umpireStrikeThreeVolume
+  - umpireFoulVolume
+  - umpireFairVolume
+  - umpireOutVolume
+  - umpireSafeVolume
+  - umpireTimeVolume
+  - umpireWalkVolume
+  - umpireHitByPitchVolume
+  - crowdCheerClip
+  - crowdGroanClip
+  - crowdApplauseClip
+  - crowdCheerVolume
+  - crowdGroanVolume
+  - crowdApplauseVolume
+  - knockHitSoundFullSpeedKmh
+  inspectorPaths:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  optBeforeUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
+    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
+    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
+    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    ObjectName:
+    %SystemString, \"VVBCConfigRoot\"\n    batContactClip: %UnityEngineAudioClip,
+    null\n    .export batContactClip\n    batContactMinVolume: %SystemSingle, 0\n   
+    .export batContactMinVolume\n    batContactMaxVolume: %SystemSingle, 0\n    .export
+    batContactMaxVolume\n    batContactMinPitch: %SystemSingle, 0\n    .export batContactMinPitch\n   
+    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batDropClip:
+    %UnityEngineAudioClip, null\n    .export batDropClip\n    batDropMinimumSpeed:
+    %SystemSingle, 0\n    .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle,
+    0\n    .export batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle,
+    0\n    .export batDropMinimumVolume\n    batDropMaximumVolume: %SystemSingle,
+    0\n    .export batDropMaximumVolume\n    batDropPitch: %SystemSingle, 0\n   
+    .export batDropPitch\n    ballBounceClip: %UnityEngineAudioClip, null\n    .export
+    ballBounceClip\n    ballBounceMinimumSpeed: %SystemSingle, 0\n    .export ballBounceMinimumSpeed\n   
+    ballBounceMaximumSpeed: %SystemSingle, 0\n    .export ballBounceMaximumSpeed\n   
+    ballBounceMinimumVolume: %SystemSingle, 0\n    .export ballBounceMinimumVolume\n   
+    ballBounceMaximumVolume: %SystemSingle, 0\n    .export ballBounceMaximumVolume\n   
+    ballBouncePitch: %SystemSingle, 0\n    .export ballBouncePitch\n    ballWindClip:
+    %UnityEngineAudioClip, null\n    .export ballWindClip\n    ballWindStartSpeed:
+    %SystemSingle, 0\n    .export ballWindStartSpeed\n    ballWindMaxSpeed: %SystemSingle,
+    0\n    .export ballWindMaxSpeed\n    ballWindMaxVolume: %SystemSingle, 0\n   
+    .export ballWindMaxVolume\n    gloveCatchClip: %UnityEngineAudioClip, null\n   
+    .export gloveCatchClip\n    gloveFastPitchCatchClip: %UnityEngineAudioClip, null\n   
+    .export gloveFastPitchCatchClip\n    gloveFastPitchThresholdKmh: %SystemSingle,
+    0\n    .export gloveFastPitchThresholdKmh\n    gloveCatchSlowSpeedKmh: %SystemSingle,
+    0\n    .export gloveCatchSlowSpeedKmh\n    gloveCatchFastSpeedKmh: %SystemSingle,
+    0\n    .export gloveCatchFastSpeedKmh\n    gloveCatchMinVolume: %SystemSingle,
+    0\n    .export gloveCatchMinVolume\n    gloveCatchMaxVolume: %SystemSingle, 0\n   
+    .export gloveCatchMaxVolume\n    gloveCatchMinPitch: %SystemSingle, 0\n    .export
+    gloveCatchMinPitch\n    gloveCatchMaxPitch: %SystemSingle, 0\n    .export gloveCatchMaxPitch\n   
+    tagContactClip: %UnityEngineAudioClip, null\n    .export tagContactClip\n   
+    tagContactVolume: %SystemSingle, 0\n    .export tagContactVolume\n    umpirePlayClip:
+    %UnityEngineAudioClip, null\n    .export umpirePlayClip\n    umpireBallClip:
+    %UnityEngineAudioClip, null\n    .export umpireBallClip\n    umpireStrikeClip:
+    %UnityEngineAudioClip, null\n    .export umpireStrikeClip\n    umpireStrikeThreeClip:
+    %UnityEngineAudioClip, null\n    .export umpireStrikeThreeClip\n    umpireFoulClip:
+    %UnityEngineAudioClip, null\n    .export umpireFoulClip\n    umpireFairClip:
+    %UnityEngineAudioClip, null\n    .export umpireFairClip\n    umpireOutClip: %UnityEngineAudioClip,
+    null\n    .export umpireOutClip\n    umpireSafeClip: %UnityEngineAudioClip, null\n   
+    .export umpireSafeClip\n    umpireTimeClip: %UnityEngineAudioClip, null\n   
+    .export umpireTimeClip\n    umpireWalkClip: %UnityEngineAudioClip, null\n   
+    .export umpireWalkClip\n    umpireHitByPitchClip: %UnityEngineAudioClip, null\n   
+    .export umpireHitByPitchClip\n    umpirePlayVolume: %SystemSingle, 0\n    .export
+    umpirePlayVolume\n    umpireBallVolume: %SystemSingle, 0\n    .export umpireBallVolume\n   
+    umpireStrikeVolume: %SystemSingle, 0\n    .export umpireStrikeVolume\n    umpireStrikeThreeVolume:
+    %SystemSingle, 0\n    .export umpireStrikeThreeVolume\n    umpireFoulVolume:
+    %SystemSingle, 0\n    .export umpireFoulVolume\n    umpireFairVolume: %SystemSingle,
+    0\n    .export umpireFairVolume\n    umpireOutVolume: %SystemSingle, 0\n    .export
+    umpireOutVolume\n    umpireSafeVolume: %SystemSingle, 0\n    .export umpireSafeVolume\n   
+    umpireTimeVolume: %SystemSingle, 0\n    .export umpireTimeVolume\n    umpireWalkVolume:
+    %SystemSingle, 0\n    .export umpireWalkVolume\n    umpireHitByPitchVolume: %SystemSingle,
+    0\n    .export umpireHitByPitchVolume\n    crowdCheerClip: %UnityEngineAudioClip,
+    null\n    .export crowdCheerClip\n    crowdGroanClip: %UnityEngineAudioClip,
+    null\n    .export crowdGroanClip\n    crowdApplauseClip: %UnityEngineAudioClip,
+    null\n    .export crowdApplauseClip\n    crowdCheerVolume: %SystemSingle, 0\n   
+    .export crowdCheerVolume\n    crowdGroanVolume: %SystemSingle, 0\n    .export
+    crowdGroanVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n   
+    knockHitSoundFullSpeedKmh: %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n   
+    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
+  optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
+    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
+    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
+    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    ObjectName:
+    %SystemString, \"VVBCConfigRoot\"\n    batContactClip: %UnityEngineAudioClip,
+    null\n    .export batContactClip\n    batContactMinVolume: %SystemSingle, 0\n   
+    .export batContactMinVolume\n    batContactMaxVolume: %SystemSingle, 0\n    .export
+    batContactMaxVolume\n    batContactMinPitch: %SystemSingle, 0\n    .export batContactMinPitch\n   
+    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batDropClip:
+    %UnityEngineAudioClip, null\n    .export batDropClip\n    batDropMinimumSpeed:
+    %SystemSingle, 0\n    .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle,
+    0\n    .export batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle,
+    0\n    .export batDropMinimumVolume\n    batDropMaximumVolume: %SystemSingle,
+    0\n    .export batDropMaximumVolume\n    batDropPitch: %SystemSingle, 0\n   
+    .export batDropPitch\n    ballBounceClip: %UnityEngineAudioClip, null\n    .export
+    ballBounceClip\n    ballBounceMinimumSpeed: %SystemSingle, 0\n    .export ballBounceMinimumSpeed\n   
+    ballBounceMaximumSpeed: %SystemSingle, 0\n    .export ballBounceMaximumSpeed\n   
+    ballBounceMinimumVolume: %SystemSingle, 0\n    .export ballBounceMinimumVolume\n   
+    ballBounceMaximumVolume: %SystemSingle, 0\n    .export ballBounceMaximumVolume\n   
+    ballBouncePitch: %SystemSingle, 0\n    .export ballBouncePitch\n    ballWindClip:
+    %UnityEngineAudioClip, null\n    .export ballWindClip\n    ballWindStartSpeed:
+    %SystemSingle, 0\n    .export ballWindStartSpeed\n    ballWindMaxSpeed: %SystemSingle,
+    0\n    .export ballWindMaxSpeed\n    ballWindMaxVolume: %SystemSingle, 0\n   
+    .export ballWindMaxVolume\n    gloveCatchClip: %UnityEngineAudioClip, null\n   
+    .export gloveCatchClip\n    gloveFastPitchCatchClip: %UnityEngineAudioClip, null\n   
+    .export gloveFastPitchCatchClip\n    gloveFastPitchThresholdKmh: %SystemSingle,
+    0\n    .export gloveFastPitchThresholdKmh\n    gloveCatchSlowSpeedKmh: %SystemSingle,
+    0\n    .export gloveCatchSlowSpeedKmh\n    gloveCatchFastSpeedKmh: %SystemSingle,
+    0\n    .export gloveCatchFastSpeedKmh\n    gloveCatchMinVolume: %SystemSingle,
+    0\n    .export gloveCatchMinVolume\n    gloveCatchMaxVolume: %SystemSingle, 0\n   
+    .export gloveCatchMaxVolume\n    gloveCatchMinPitch: %SystemSingle, 0\n    .export
+    gloveCatchMinPitch\n    gloveCatchMaxPitch: %SystemSingle, 0\n    .export gloveCatchMaxPitch\n   
+    tagContactClip: %UnityEngineAudioClip, null\n    .export tagContactClip\n   
+    tagContactVolume: %SystemSingle, 0\n    .export tagContactVolume\n    umpirePlayClip:
+    %UnityEngineAudioClip, null\n    .export umpirePlayClip\n    umpireBallClip:
+    %UnityEngineAudioClip, null\n    .export umpireBallClip\n    umpireStrikeClip:
+    %UnityEngineAudioClip, null\n    .export umpireStrikeClip\n    umpireStrikeThreeClip:
+    %UnityEngineAudioClip, null\n    .export umpireStrikeThreeClip\n    umpireFoulClip:
+    %UnityEngineAudioClip, null\n    .export umpireFoulClip\n    umpireFairClip:
+    %UnityEngineAudioClip, null\n    .export umpireFairClip\n    umpireOutClip: %UnityEngineAudioClip,
+    null\n    .export umpireOutClip\n    umpireSafeClip: %UnityEngineAudioClip, null\n   
+    .export umpireSafeClip\n    umpireTimeClip: %UnityEngineAudioClip, null\n   
+    .export umpireTimeClip\n    umpireWalkClip: %UnityEngineAudioClip, null\n   
+    .export umpireWalkClip\n    umpireHitByPitchClip: %UnityEngineAudioClip, null\n   
+    .export umpireHitByPitchClip\n    umpirePlayVolume: %SystemSingle, 0\n    .export
+    umpirePlayVolume\n    umpireBallVolume: %SystemSingle, 0\n    .export umpireBallVolume\n   
+    umpireStrikeVolume: %SystemSingle, 0\n    .export umpireStrikeVolume\n    umpireStrikeThreeVolume:
+    %SystemSingle, 0\n    .export umpireStrikeThreeVolume\n    umpireFoulVolume:
+    %SystemSingle, 0\n    .export umpireFoulVolume\n    umpireFairVolume: %SystemSingle,
+    0\n    .export umpireFairVolume\n    umpireOutVolume: %SystemSingle, 0\n    .export
+    umpireOutVolume\n    umpireSafeVolume: %SystemSingle, 0\n    .export umpireSafeVolume\n   
+    umpireTimeVolume: %SystemSingle, 0\n    .export umpireTimeVolume\n    umpireWalkVolume:
+    %SystemSingle, 0\n    .export umpireWalkVolume\n    umpireHitByPitchVolume: %SystemSingle,
+    0\n    .export umpireHitByPitchVolume\n    crowdCheerClip: %UnityEngineAudioClip,
+    null\n    .export crowdCheerClip\n    crowdGroanClip: %UnityEngineAudioClip,
+    null\n    .export crowdGroanClip\n    crowdApplauseClip: %UnityEngineAudioClip,
+    null\n    .export crowdApplauseClip\n    crowdCheerVolume: %SystemSingle, 0\n   
+    .export crowdCheerVolume\n    crowdGroanVolume: %SystemSingle, 0\n    .export
+    crowdGroanVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n   
+    knockHitSoundFullSpeedKmh: %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n   
+    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
+  optBeforeInject:
+  - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
+  - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
+  - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
+    Run\x01String:=\x01String:=\x01String:=Tempo\x01String:=Direction\x01String:=\x01String:=Flutter
+    Rate\x01String:=Direction\x01String:=Flutter Size"
+  - "=__sf__X9zPitchType__LowLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Small\x01String:=Run\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Slow\x01String:=Small\x01String:=Horizontal\x01String:=Sweep\x01String:=\x01String:=\x01String:=Drop\x01String:=Normal\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Firm\x01String:=Arm
+    Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
+  - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
+    Side\x01String:=Large"
+  - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-1914243739951997284\t\t\t\t"
+  - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-1914243739951997284"
+  optAfterInject:
+  - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
+  - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
+  - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
+    Run\x01String:=\x01String:=\x01String:=Tempo\x01String:=Direction\x01String:=\x01String:=Flutter
+    Rate\x01String:=Direction\x01String:=Flutter Size"
+  - "=__sf__X9zPitchType__LowLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Small\x01String:=Run\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Slow\x01String:=Small\x01String:=Horizontal\x01String:=Sweep\x01String:=\x01String:=\x01String:=Drop\x01String:=Normal\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Firm\x01String:=Arm
+    Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
+  - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
+    Side\x01String:=Large"
+  - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-1914243739951997284\t\t\t\t"
+  - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-1914243739951997284"
+  networkCallableSlots: []
+  optExternBefore: 0
+  optExternAfter: 0
+  optInsnBefore: 0
+  optInsnAfter: 0
+  optBytesBefore: 0
+  optBytesAfter: 0
+  optStage: ran

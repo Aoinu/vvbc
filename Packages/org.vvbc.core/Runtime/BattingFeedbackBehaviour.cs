@@ -20,6 +20,8 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     public Transform contactPoint;
     public Renderer contactPointRenderer;
     public Text metrics;
+    [Tooltip("Batting Info page of the VVBC Main Menu: receives the latest result's values. Optional.")]
+    public VVBC.Menu.BattingInfoPageBehaviour infoPage;
     public float displayDelay = 1f;
     public float missSwingSpeed = 5f;
     public float peakBeforeEntry = 0.3f;
@@ -280,8 +282,11 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         return BatGeometry.Finite(value) ? value.ToString("F3") : "—";
     }
 
+    private readonly string[] _infoValues = new string[VVBC.Menu.BattingInfoPageBehaviour.SlotCount];
+
     private void UpdateMetrics()
     {
+        if (infoPage != null) UpdateInfoPage();
         if (metrics == null) return;
         string result = _isContact ? "Contact" : "Miss";
         string quality = _isContact ? (_quality * 100f).ToString("F1") + "%" : "—";
@@ -301,5 +306,37 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
             " cm\nNormalized X: " + FormatNormalizedX(_normalizedX) + "  Y: " + _normalizedY.ToString("F2") +
             "\nYaw: " + _yaw.ToString("F1") +
             "°\nTime: " + _time.ToString("F3") + "  Closest: " + distance + "\n\nBALL RESULT\nExit: " + ball;
+    }
+
+    // The same values as the metrics text, one per slot of the menu's Batting Info page; values
+    // this result has no measurement for (a miss has no contact or ball values) are left empty.
+    private void UpdateInfoPage()
+    {
+        string none = "";
+        string[] v = _infoValues;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotResult] = _isContact ? "Contact" : "Miss";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotBatSpeed] = _speed.ToString("F1") + " m/s";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPeakSpeed] = _peakSpeed.ToString("F1") + " m/s";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotAngularSpeed] = _angular.ToString("F1") + " deg/s";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPeakAngular] = _peakAngular.ToString("F1") + " deg/s";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotQuality] = _isContact ? (_quality * 100f).ToString("F1") + "%" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotSwingType] = _isContact ? AssistText().Trim() : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactPoint] = _isContact
+            ? "X " + (_planeX * 100f).ToString("F1") + " cm  Y " + (_planeY * 100f).ToString("F1") + " cm" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactNormalized] = _isContact
+            ? "X " + FormatNormalizedX(_normalizedX) + "  Y " + _normalizedY.ToString("F2") : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotTiming] = _isContact ? _yaw.ToString("F1") + "°" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotContactTime] = _isContact ? _time.ToString("F3") + " s" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotClosest] = _isContact ? none : (_distance * 100f).ToString("F1") + " cm";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerRaw] = _isContact ? (_rawPower * 100f).ToString("F1") + "%" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerCap] = _isContact
+            ? (_powerCap * 100f).ToString("F1") + "% (" + CapReason(_capReason) + ")" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerFinal] = _isContact ? (_power * 100f).ToString("F1") + "%" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotExitSpeed] = _isContact ? ExitKmh(_resultVelocity).ToString("F1") + " km/h" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotLaunchAngle] = _isContact ? LaunchAngle(_resultVelocity).ToString("F1") + "°" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotSprayAngle] = _isContact
+            ? SprayAngle(_resultVelocity, contact.CenterDirection()).ToString("F1") + "°" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotSpin] = _isContact ? SpinRpm(_resultSpin).ToString("F0") + " rpm" : none;
+        infoPage.ShowResult(v);
     }
 }

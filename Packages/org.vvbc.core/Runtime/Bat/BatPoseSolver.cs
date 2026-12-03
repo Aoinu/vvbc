@@ -38,6 +38,33 @@ public static class BatPoseSolver
         return pose;
     }
 
+    // A point relative to a hand bone, and back (the position half of CaptureLock / ApplyLock).
+    public static Vector3 ToHandLocal(Vector3 handPosition, Quaternion handRotation, Vector3 point)
+    {
+        return InvertRotation(handRotation) * (point - handPosition);
+    }
+
+    public static Vector3 FromHandLocal(Vector3 handPosition, Quaternion handRotation, Vector3 localPoint)
+    {
+        return handPosition + handRotation * localPoint;
+    }
+
+    // The owner's two-hand FreeGrip geometry (BatMotionBehaviour.SolveOwnerPose): local +Y from
+    // Lower to Upper, roll from the Lower Pickup, LowerGrip on Lower; below the separation it is
+    // the one-hand Lower pose.
+    public static BatPose TwoHand(Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition,
+        Vector3 anchorPosition, Quaternion anchorRotation, float minimumSeparation)
+    {
+        Vector3 axis = upperPosition - lowerPosition;
+        if (axis.sqrMagnitude < minimumSeparation * minimumSeparation)
+            return Lower(lowerPosition, lowerRotation, anchorPosition, anchorRotation);
+        Quaternion baseRotation = lowerRotation * InvertRotation(anchorRotation);
+        BatPose pose = new BatPose();
+        pose.rotation = AlignLocalYToAxis(baseRotation, axis);
+        pose.position = lowerPosition - pose.rotation * anchorPosition;
+        return pose;
+    }
+
     public static Quaternion AlignLocalYToAxis(Quaternion baseRotation, Vector3 targetAxis)
     {
         Vector3 up = targetAxis.normalized;

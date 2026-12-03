@@ -6,6 +6,11 @@ using the glove locker. Source: `Packages/org.vvbc.core/Runtime/RosterGloveEquip
 `Ball/Fielding/GloveBehaviour.cs`. It sits on `MatchManager/GloveEquipment` (sync None; `match` set
 in the prefab, `roster` taken from the controller when empty).
 
+**VVBC Main Menu.** The Glove page of the [Main Menu](menu.md#unified-menu) is the glove
+locker (`GloveLockerBehaviour`) with TextMeshPro outputs and button states; the automatic
+equipment and its limits are unchanged. A connected scene removes the world locker (the glove
+has one listener).
+
 ## Who wears it
 
 While `MatchRules.PhaseInProgress`:

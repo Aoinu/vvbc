@@ -4,10 +4,10 @@ VVBC runtime is authored directly in `Packages/org.vvbc.core`. Required versions
 Unity 2022.3.22f1, Worlds SDK 3.10.6, and `com.tsukimicode.udon-tools` 0.10.2.
 The compiler ID/version were verified against installed `package.json` metadata.
 Both SDK and compiler are formal VPM dependencies of core, as is the UI theme
-`black.kit.vrcui` 0.14.2 (with its `black.kit.launchpadicons` and `black.kit.toybox`
-dependencies) from its author's listing `https://kurone-kito.github.io/vpm/index.json`.
-The development project installs it through VPM (`Packages/vpm-manifest.json`); the
-clean consumer adds it with the VPM CLI. It is never copied into core. There is no generated
+`black.kit.vrcui` 0.14.2 (with its `black.kit.toybox` dependency) and
+`black.kit.launchpadicons` 0.14.1, whose icons core uses directly, from their author's listing `https://kurone-kito.github.io/vpm/index.json`.
+The development project installs them through VPM (`Packages/vpm-manifest.json`); the
+clean consumer adds them with the VPM CLI. It is never copied into core. There is no generated
 UdonSharp distribution or Export compatibility gate.
 
 ## Layout

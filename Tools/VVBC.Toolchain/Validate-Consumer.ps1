@@ -64,9 +64,13 @@ try {
     $vrcuiRepository = 'https://kurone-kito.github.io/vpm/index.json'
     $repositories = (& $script:vpmExecutable list repos 2>&1) -join "`n"
     if ($repositories -notmatch [regex]::Escape('black.kit.vpm-catalog')) { Invoke-Vpm @('add', 'repo', $vrcuiRepository) }
+    # Core uses the icons directly as well, so they are pinned before the theme that also needs them.
+    Invoke-Vpm @('add', 'package', 'black.kit.launchpadicons@0.14.1', '-p', $project)
     Invoke-Vpm @('add', 'package', 'black.kit.vrcui@0.14.2', '-p', $project)
     $vrcui = Get-Content -LiteralPath (Join-Path $project 'Packages/black.kit.vrcui/package.json') -Raw | ConvertFrom-Json
     if ($vrcui.version -ne '0.14.2') { throw 'VPM did not install the pinned black.kit.vrcui.' }
+    $icons = Get-Content -LiteralPath (Join-Path $project 'Packages/black.kit.launchpadicons/package.json') -Raw | ConvertFrom-Json
+    if ($icons.version -ne '0.14.1') { throw 'VPM did not install the pinned black.kit.launchpadicons.' }
     & $Python (Join-Path $PSScriptRoot 'toolchain.py') consumer-prepare --project $project --scope $Scope --tsukimi-package $TsukimiPackagePath
     if ($LASTEXITCODE -ne 0) { throw 'Consumer validation setup failed.' }
     $log = Join-Path $runRoot 'Editor.log'

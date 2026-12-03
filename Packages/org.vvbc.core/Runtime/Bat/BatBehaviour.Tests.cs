@@ -658,4 +658,197 @@ public partial class BatBehaviour
         Assert.IsTrue(nextState == BatGripConstants.GripLowerHeld);
     }
 
+    // ---- Automatic stow ----
+
+    [TsukimiTest]
+    public void StowDefaultsAreThirtyAndTenSeconds()
+    {
+        Assert.AreEqual(30f, unheldStowSeconds);
+        Assert.AreEqual(10f, releasedStowSeconds);
+    }
+
+    [TsukimiTest]
+    public void UnheldSpawnIsDueAfterThirtySeconds()
+    {
+        isSpawned = true;
+        ReserveStowAt(100f, unheldStowSeconds);
+        Assert.IsFalse(StowDueAt(129f), "29 s after spawn");
+        Assert.IsTrue(StowDueAt(130f));
+    }
+
+    [TsukimiTest]
+    public void ReleasedBatIsDueTenSecondsAfterTheLastDrop()
+    {
+        isSpawned = true;
+        ReserveStowAt(0f, unheldStowSeconds);
+        // Picked up at 5 s, dropped at 25 s: the spawn reservation's event at 30 s is stale.
+        ReserveStowAt(25f, releasedStowSeconds);
+        Assert.IsFalse(StowDueAt(30f), "the older spawn event finds the newer deadline ahead");
+        Assert.IsFalse(StowDueAt(34f), "9 s after the drop");
+        Assert.IsTrue(StowDueAt(35f));
+    }
+
+    [TsukimiTest]
+    public void RespawnJustBeforeTheDeadlineStartsAFreshTimer()
+    {
+        isSpawned = true;
+        ReserveStowAt(0f, releasedStowSeconds);
+        ReserveStowAt(9.9f, unheldStowSeconds);
+        Assert.IsFalse(StowDueAt(10f), "the old drop event does not stow the respawned Bat");
+        Assert.IsTrue(StowDueAt(39.9f));
+    }
+
+    [TsukimiTest]
+    public void HoldingCancelsTheReservationAndHandChangesDoNotStartIt()
+    {
+        Mimic.Join();
+        motion = null;
+        isSpawned = true;
+        ReserveStowAt(0f, unheldStowSeconds);
+        CommitAuthorizedGripState(BatGripConstants.GripLowerHeld, BatGripConstants.HandLeft, BatGripConstants.HandNone, false);
+        Assert.IsFalse(_stowPending, "picked up at 29 s");
+        Assert.IsFalse(StowDueAt(30f));
+        CommitAuthorizedGripState(BatGripConstants.GripTwoHandHeld, BatGripConstants.HandLeft, BatGripConstants.HandRight, false);
+        Assert.IsFalse(_stowPending, "one to two hands");
+        CommitAuthorizedGripState(BatGripConstants.GripLocked, BatGripConstants.HandLeft, BatGripConstants.HandRight, false);
+        Assert.IsFalse(_stowPending, "Lock");
+        CommitAuthorizedGripState(BatGripConstants.GripLowerHeld, BatGripConstants.HandRight, BatGripConstants.HandNone, true);
+        Assert.IsFalse(_stowPending, "two hands to one, with promotion");
+    }
+
+    [TsukimiTest]
+    public void HeldOrStowedBatIsNeverDue()
+    {
+        isSpawned = true;
+        gripState = BatGripConstants.GripLocked;
+        ReserveStowAt(0f, 10f);
+        Assert.IsFalse(StowDueAt(100f));
+        Assert.IsFalse(_stowPending, "a held Bat drops a stale reservation");
+        gripState = BatGripConstants.GripIdle;
+        isSpawned = false;
+        ReserveStowAt(0f, 10f);
+        Assert.IsFalse(StowDueAt(100f));
+        Assert.IsFalse(_stowPending);
+    }
+
+    [CallLimit("RequestSerialization", 0)]
+    [TsukimiTest]
+    public void StowWithoutBodyAuthorityKeepsTheReservation()
+    {
+        Mimic.Join();
+        isSpawned = true;
+        ReserveStowAt(0f, 10f);
+        Assert.IsFalse(TryStowAt(20f));
+        Assert.IsTrue(_stowPending, "the recovery tick retries it");
+        Assert.IsTrue(isSpawned);
+    }
+
+    [TsukimiTest]
+    public void StowedStateReachesRemoteAndLateJoiner()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi remote = Mimic.Join();
+        Mimic.Become(owner);
+        MarkSpawned();
+        Mimic.Deliver();
+        Mimic.Become(remote);
+        Assert.IsTrue(isSpawned);
+        MarkStowed();
+        Mimic.Become(owner);
+        Assert.IsTrue(isSpawned, "an observer cannot stow");
+        MarkStowed();
+        Mimic.Deliver();
+        Mimic.Become(remote);
+        Assert.IsFalse(isSpawned);
+        VRCPlayerApi late = Mimic.Join();
+        Mimic.Become(late);
+        Assert.IsFalse(isSpawned);
+        Mimic.Become(owner);
+        MarkSpawned();
+        Mimic.Deliver();
+        Mimic.Become(remote);
+        Assert.IsTrue(isSpawned, "spawning again after a stow");
+    }
+
+    // ---- Hand-relative grip pose ----
+
+    [TsukimiTest]
+    public void GripPoseIsSentOnlyForTheCurrentHeldRevision()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi remote = Mimic.Join();
+        Mimic.Become(owner);
+        Vector3 lower = new Vector3(0.01f, 0.2f, -0.03f);
+        Quaternion lowerRotation = Quaternion.Euler(10f, 20f, 30f);
+        Vector3 upper = new Vector3(0f, 0.05f, 0.02f);
+        Assert.IsFalse(StoreGripPose(0, lower, lowerRotation, upper), "idle has no grip pose");
+        gripState = BatGripConstants.GripTwoHandHeld;
+        lowerHand = BatGripConstants.HandLeft;
+        upperHand = BatGripConstants.HandRight;
+        stateRevision = 3;
+        Assert.IsFalse(StoreGripPose(2, lower, lowerRotation, upper), "a pose for an older state");
+        Assert.IsTrue(StoreGripPose(3, lower, lowerRotation, upper));
+        Mimic.Deliver();
+        Mimic.Become(remote);
+        Assert.AreEqual(3, stateRevision);
+        Assert.AreEqual(3, gripPoseRevision);
+        Assert.IsTrue(Vector3.Distance(gripLowerOffsetPosition, lower) < 0.0001f);
+        Assert.IsTrue(Mathf.Abs(TestRotationDot(gripLowerOffsetRotation, lowerRotation)) > 0.9999f);
+        Assert.IsTrue(Vector3.Distance(gripUpperOffsetPosition, upper) < 0.0001f);
+        Assert.IsFalse(StoreGripPose(3, Vector3.zero, Quaternion.identity, Vector3.zero), "observers do not send");
+        VRCPlayerApi late = Mimic.Join();
+        Mimic.Become(late);
+        Assert.AreEqual(3, gripPoseRevision, "a late joiner gets the current pose");
+    }
+
+    [TsukimiTest]
+    public void GripStateChangeLeavesThePoseOfThePreviousRevisionUnused()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi remote = Mimic.Join();
+        Mimic.Become(owner);
+        CommitAuthorizedGripState(BatGripConstants.GripLowerHeld, BatGripConstants.HandLeft, BatGripConstants.HandNone, false);
+        Assert.IsTrue(StoreGripPose(1, Vector3.one, Quaternion.identity, Vector3.zero));
+        CommitAuthorizedGripState(BatGripConstants.GripLocked, BatGripConstants.HandLeft, BatGripConstants.HandNone, false);
+        Mimic.Deliver();
+        Mimic.Become(remote);
+        Assert.AreEqual(2, stateRevision);
+        Assert.AreEqual(1, gripPoseRevision, "observers fall back to Body until the Lock pose arrives");
+    }
+
+    // ---- Remote impact sound ----
+
+    [CallLimit("SendCustomNetworkEvent", 0)]
+    [TsukimiTest]
+    public void ImpactIsNotSentWhileStowedOrByObservers()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi remote = Mimic.Join();
+        Mimic.Become(owner);
+        isSpawned = false;
+        SendImpact(Vector3.zero, 0.5f);
+        Mimic.Become(remote);
+        isSpawned = true;
+        SendImpact(Vector3.zero, 0.5f);
+    }
+
+    [TsukimiTest]
+    public void ImpactIsAcceptedOnlyFromTheSpawnedBatsOwner()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi remote = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        Mimic.Become(remote);
+        isSpawned = true;
+        Vector3 position = new Vector3(1f, 0.1f, 2f);
+        Assert.IsTrue(ImpactAccepted(owner, position, 0.6f));
+        Assert.IsFalse(ImpactAccepted(other, position, 0.6f), "not the Bat owner");
+        Assert.IsFalse(ImpactAccepted(remote, position, 0.6f), "own echo");
+        Assert.IsFalse(ImpactAccepted(null, position, 0.6f));
+        Assert.IsFalse(ImpactAccepted(owner, new Vector3(float.NaN, 0f, 0f), 0.6f));
+        Assert.IsFalse(ImpactAccepted(owner, position, float.PositiveInfinity));
+        isSpawned = false;
+        Assert.IsFalse(ImpactAccepted(owner, position, 0.6f), "stowed");
+    }
+
 }

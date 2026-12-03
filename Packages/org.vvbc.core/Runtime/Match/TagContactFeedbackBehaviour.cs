@@ -1,5 +1,6 @@
 using Tsukimi;
 using UnityEngine;
+using VRC.Udon;
 
 // The tag contact effect and sound (TagContactFeedback prefab,
 // docs/development/player-event-collector.md). It shows that a contact happened, never a call: no
@@ -12,6 +13,8 @@ using UnityEngine;
 // announcement, a second announcement after an Owner change, or the Owner's own echo are skipped.
 // An announcement older than maxAgeSeconds is not shown (the event itself is unaffected). Late
 // joiners never receive past announcements, so they see no past effects. Local only; no sync.
+// The clip and volume come from the scene's VVBCConfigRoot (tag.contact), read on the first
+// contact (docs/development/config-system.md); without a root no clip plays.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class TagContactFeedbackBehaviour : TsukimiBehaviour
 {
@@ -20,14 +23,12 @@ public partial class TagContactFeedbackBehaviour : TsukimiBehaviour
     [Header("References")]
     [Tooltip("Burst effect, moved to the contact position. Use world simulation space.")]
     public ParticleSystem effect;
-    [Tooltip("Short contact sound, moved to the contact position.")]
+    [Tooltip("Short contact sound source, moved to the contact position. Its clip is set when it plays.")]
     public AudioSource sound;
 
     [Header("Feedback")]
     [Tooltip("Particles emitted per contact. Their lifetime (display time) is set on the Particle System. Default 24.")]
     public int emitCount = 24;
-    [Range(0f, 1f), Tooltip("Sound volume. Default 0.8.")]
-    public float volume = 0.8f;
     [Tooltip("Uniform scale of the effect. Default 1.")]
     public float effectScale = 1f;
     [Tooltip("Announcements older than this many seconds (by the event's server time) are not shown. Default 1.5.")]
@@ -37,6 +38,11 @@ public partial class TagContactFeedbackBehaviour : TsukimiBehaviour
     private readonly int[] _seenSource = new int[Remembered];
     private readonly int[] _seenSeq = new int[Remembered];
     private int _seenNext;
+
+    // From VVBCConfigRoot.
+    private bool _configLoaded;
+    private AudioClip clip;
+    private float volume = 0.8f;
 
     // Diagnostics.
     private int _played;
@@ -107,9 +113,34 @@ public partial class TagContactFeedbackBehaviour : TsukimiBehaviour
         }
         if (sound != null)
         {
+            LoadConfig();
+            if (clip == null) return;
             sound.transform.position = position;
+            sound.clip = clip;
             sound.volume = volume;
             sound.Play();
         }
+    }
+
+    // Once, before the first sound. The root sits outside this folder, so its values are read by
+    // name; a value the root does not hold keeps the default.
+    private void LoadConfig()
+    {
+        if (_configLoaded) return;
+        _configLoaded = true;
+        GameObject rootObject = GameObject.Find(ConfigRootName);
+        if (rootObject == null) return;
+        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
+        if (config == null) return;
+        clip = (AudioClip)config.GetProgramVariable("tagContactClip");
+        volume = ConfigFloat(config, "tagContactVolume", volume);
+    }
+
+    private const string ConfigRootName = "VVBCConfigRoot";
+
+    private static float ConfigFloat(UdonBehaviour config, string name, float fallback)
+    {
+        object value = config.GetProgramVariable(name);
+        return value != null ? (float)value : fallback;
     }
 }

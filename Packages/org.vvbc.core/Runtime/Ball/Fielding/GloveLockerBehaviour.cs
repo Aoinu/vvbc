@@ -1,3 +1,4 @@
+using TMPro;
 using Tsukimi;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,6 +6,10 @@ using VRC.SDKBase;
 
 // Locker UI for the local player's glove. Buttons call these public events through
 // UdonBehaviour.SendCustomEvent. All state lives on the glove; this only displays it.
+//
+// Also the Glove page of the VVBC Main Menu (the TextMeshPro outputs below): the menu tells it
+// when the page is shown (drawn once, and the glove bound if it was not yet) or hidden (no
+// drawing). The glove's own rules (automatic equipment, ball held, live play) are unchanged.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class GloveLockerBehaviour : TsukimiBehaviour
 {
@@ -15,8 +20,34 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     [Tooltip("Label of the catch volume button (ToggleCatchVolume). Empty when the locker has none.")]
     public Text catchVolumeLabel;
 
+    [Header("Menu page (optional)")]
+    public TextMeshProUGUI statusTmp;
+    public TextMeshProUGUI equipTmp;
+    public TextMeshProUGUI catchVolumeTmp;
+    public TextMeshProUGUI handTmp;
+    [Tooltip("Equip / Unequip: not interactable while the roster equips automatically.")]
+    public Button equipButton;
+    [Tooltip("Save: interactable only while adjusting with a fitting inside the limits.")]
+    public Button saveButton;
+    [Tooltip("Cancel: interactable only while adjusting.")]
+    public Button cancelButton;
+
     private GloveBehaviour _glove;
     private bool _saveRejected;
+    private bool _visible = true;
+
+    public bool IsVisible() { return _visible; }
+
+    public void _OnPageShown()
+    {
+        _visible = true;
+        Refresh();
+    }
+
+    public void _OnPageHidden()
+    {
+        _visible = false;
+    }
 
     private void Start()
     {
@@ -135,18 +166,31 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
 
     private void Refresh()
     {
-        if (statusText == null && equipLabel == null && catchVolumeLabel == null) return;
+        if (!_visible) return;
+        if (statusText == null && equipLabel == null && catchVolumeLabel == null && statusTmp == null) return;
         if (_glove == null && !Bind())
         {
             if (statusText != null) statusText.text = "Glove not available";
+            if (statusTmp != null) statusTmp.text = "Glove not available: it appears once your player objects are ready.";
+            SetInteractable(equipButton, false);
+            SetInteractable(saveButton, false);
+            SetInteractable(cancelButton, false);
             return;
         }
         bool calibrating = _glove.IsCalibrating();
         bool automatic = _glove.IsAutomaticEquipment();
-        if (equipLabel != null) equipLabel.text = automatic ? "Automatic" : _glove.equipped ? "Unequip" : "Equip";
-        if (catchVolumeLabel != null) catchVolumeLabel.text = _glove.showCatchVolume ? "Catch area: On" : "Catch area: Off";
-        if (statusText == null) return;
+        string equip = automatic ? "Automatic" : _glove.equipped ? "Unequip" : "Equip";
+        string catchVolume = _glove.showCatchVolume ? "Catch area: On" : "Catch area: Off";
+        if (equipLabel != null) equipLabel.text = equip;
+        if (catchVolumeLabel != null) catchVolumeLabel.text = catchVolume;
+        if (equipTmp != null) equipTmp.text = equip;
+        if (catchVolumeTmp != null) catchVolumeTmp.text = catchVolume;
+        SetInteractable(equipButton, !automatic && !calibrating);
+        SetInteractable(saveButton, calibrating && _glove.DraftValid());
+        SetInteractable(cancelButton, calibrating);
         int hand = calibrating ? _glove.DraftThrowHand() : _glove.throwHand;
+        if (handTmp != null) handTmp.text = hand == GloveBehaviour.HandLeft ? "Throwing hand: Left" : "Throwing hand: Right";
+        if (statusText == null && statusTmp == null) return;
         float scale = calibrating ? _glove.DraftScale() : _glove.gloveScale;
         float distance = calibrating ? _glove.DraftOffsetDistance() : _glove.offsetPosition.magnitude;
         string text = (_glove.equipped ? "Glove: Equipped" : "Glove: Not equipped") +
@@ -165,6 +209,12 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         if (_glove.HoldsBall()) text += "\nRelease the ball to change the glove.";
         if (_glove.IsAutomaticPending()) text += "\n" + (_glove.AutomaticEquip() ? "Equipping" : "Unequipping") + " once the ball is released or adjusting ends.";
         if (automatic && !_glove.IsCalibrationAllowed()) text += "\nAdjusting: only for a fielder while the ball is dead.";
-        statusText.text = text;
+        if (statusText != null) statusText.text = text;
+        if (statusTmp != null) statusTmp.text = text;
+    }
+
+    private static void SetInteractable(Button button, bool on)
+    {
+        if (button != null && button.interactable != on) button.interactable = on;
     }
 }

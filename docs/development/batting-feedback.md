@@ -4,6 +4,11 @@ Batting feedback is local to the batting lane. It observes Bat Contact and Ball
 Flight; it does not synchronize events, change a contact result, or control ball
 physics. The existing strike-zone Ball Phantom remains a separate component.
 
+**VVBC Main Menu.** With `infoPage` set, every new or updated result is also handed to the
+Batting page of the [Main Menu](menu.md#unified-menu) (`BattingInfoPageBehaviour.ShowResult`,
+one value per slot; values a result does not have stay empty and show `—`). Measuring does not
+depend on the menu. A connected scene hides the world `Metrics Display` and clears `metrics`.
+
 ## Development setup
 
 1. Configure Bat Contact, the pitcher, BallBehaviour and strike observer as in
@@ -30,19 +35,20 @@ physics. The existing strike-zone Ball Phantom remains a separate component.
    phantom targets in a physics hierarchy are rejected so a
    bad reference cannot move physics objects.
 4. Ball bounce and wind are handled by the Ball prefab's BallBehaviour and
-   its `Audio/Bounce` and `Audio/Wind` sources. Configure `impactLayers`,
-   thresholds, cooldown, wind speeds and volumes there. An empty impact mask
+   its `Audio/Bounce` and `Audio/Wind` sources. Configure `impactLayers` and
+   the cooldown there; clips, thresholds, wind speeds and volumes are in the
+   [common config](config-system.md) (`ball.bounce`, `ball.wind`). An empty impact mask
    accepts all layers. Reset stops both sources.
 5. The Bat prefab's Body impact Behaviour owns both drop and contact effects.
-   Its drop threshold is 1 m/s and it only plays for the local owner. Assign
-   the Bat `contactClip` and `impactClip`, and BallBehaviour's `windClip` and
-   `impactClip` in the Inspector. Contact volume, pitch and haptic duration,
-   amplitude and frequency are configured on the Bat Behaviour, independently
-   of this optional practice feedback.
-6. In a local Sandbox, suitable example assignments are `bat_contact.mp3`,
-   `bat_drop.mp3`, `jet.ogg` and `ball_bounce.wav`, respectively.
-   The package contains no clips; unset clips are skipped safely. Wind is a
-   one-shot and does not restart until reset clears its clip.
+   It only plays for the local owner. The contact and drop clips, volumes and
+   pitches and the drop threshold (1 m/s) are in the common config
+   (`bat.contact`, `bat.drop`); haptic duration, amplitude and frequency are
+   configured on the Bat Behaviour, independently of this optional practice
+   feedback.
+6. The package default config uses the provisional sounds in `org.vvbc.assets`
+   `Runtime/Sounds/` and `wind_noise.ogg`; a project config asset can replace
+   them per scene. Unset clips are skipped safely. Wind is a one-shot and does
+   not restart until reset clears its clip.
 
 The delay defaults to one second and the marker diameter to 0.03 m. Measurements
 are taken in world units. Bat peak history holds 128 frame differences and is
@@ -129,7 +135,7 @@ These are runner instruction/extern counts for the replica, not CPU time.
 ## 3D audio settings and tuning
 
 These are initial values for client listening, not a loudness guarantee. The
-package contains no audio clips; clip loudness, VRChat settings and simultaneous
+package's clips are provisional; clip loudness, VRChat settings and simultaneous
 sounds all affect the result. The previous sources used inverse-square spatial
 falloff with Near 0, Far 40 m and Gain +10 dB; that falloff and low dynamic
 minimums can both make weak or distant events quiet. AudioSource volume alone
@@ -137,10 +143,10 @@ cannot establish the cause without listening to the actual clips in VRChat.
 
 | Sound | Prefab / GameObject | Min / Max distance | Dynamic volume controls |
 | --- | --- | --- | --- |
-| Bat contact | `Bat.prefab` / `Contact Audio` (Bat root child, placed at the contact point) | 1 / 350 m | Bat impact `contactMinVolume` 0.45, `contactMaxVolume` 1 |
-| Ball impact | `Ball.prefab` / `Audio/Bounce` | 1 / 250 m | Ball impact `minimumVolume` 0.35, `maximumVolume` 1 |
-| Bat drop / impact | `Bat.prefab` / `Body/Drop Audio` | 1 / 250 m | Body impact `minimumVolume` 0.35, `maximumVolume` 1 |
-| Flight wind | `Ball.prefab` / `Audio/Wind` | 1 / 200 m | Ball `windMaxVolume` 0.35 |
+| Bat contact | `Bat.prefab` / `Contact Audio` (Bat root child, placed at the contact point) | 1 / 350 m | config `batContactMinVolume` 0.45, `batContactMaxVolume` 1 |
+| Ball impact | `Ball.prefab` / `Audio/Bounce` | 1 / 250 m | config `ballBounceMinimumVolume` 0.35, `ballBounceMaximumVolume` 1 |
+| Bat drop / impact | `Bat.prefab` / `Body/Drop Audio` | 1 / 250 m | config `batDropMinimumVolume` 0.35, `batDropMaximumVolume` 1 |
+| Flight wind | `Ball.prefab` / `Audio/Wind` | 1 / 200 m | config `ballWindMaxVolume` 0.35 |
 
 Bat Contact plays the local Bat's contact sound and held-hand haptics after a
 confirmed hit. Ball Hit snapshots carry the batter ID and strength to other
@@ -149,12 +155,12 @@ network event is used. Practice feedback is optional. See the
 [network prototype](ball-network-prototype.md) for freshness and client checks.
 
 The existing wind follows **ball flight speed**, not bat swing speed: it starts
-at `windStartSpeed` 20 m/s and reaches `windMaxVolume` at `windMaxSpeed` 40 m/s.
+at `ballWindStartSpeed` 20 m/s and reaches `ballWindMaxVolume` at `ballWindMaxSpeed` 40 m/s.
 No new swing event is introduced. It is a one-shot and does not restart until
 reset clears its clip. Contact volume and pitch interpolate using
 `Clamp01(finalBatPower * contactQuality)`. Impact uses the absolute normal
 component of relative collision velocity, interpolating from minimum to maximum
-volume between `minimumSpeed` and `maximumSpeed`; below threshold it does not
+volume between the config's minimum and maximum speed; below threshold it does not
 play. Its layer filter, optional local-owner filter and cooldown are unchanged.
 Reset stops the Ball wind and impact sources; Bat contact playback is independent.
 
@@ -170,19 +176,17 @@ wind remain at +10 dB. Near/Far do not define these curves.
 See [VRChat spatial audio](https://creators.vrchat.com/worlds/components/vrc_spatialaudiosource/)
 and [Unity maxDistance](https://docs.unity3d.com/ScriptReference/AudioSource-maxDistance.html).
 
-Adjust `contactMinVolume` / `contactMaxVolume`, `minimumVolume` /
-`maximumVolume`, or `windMaxVolume` on the relevant T# behaviour inspector:
-these values set the base playback range and event-dependent scaling. Runtime
+Adjust the contact, bounce, drop and wind volumes in the scene's
+[config asset](config-system.md): these values set the base playback range and
+event-dependent scaling. Runtime
 writes `AudioSource.volume`, so editing that AudioSource field alone is not a
 persistent loudness adjustment. Keep ranges within 0–1 and minimum no greater
 than maximum. Change the source's curve and Max Distance separately to tune reach.
 The contact Gain boost is intentionally large: listen for clipping at close
 range and when several effects play together; reduce Gain if necessary.
-Existing scene/prefab instances can have overrides for these fields or audio
-settings: inspect and
-update those overrides explicitly; updating a package prefab does not replace them.
-For existing Ball instances, migrate the impact and wind clips and overrides to
-the BallBehaviour and its child AudioSources.
+Existing scene/prefab instances can have overrides for the AudioSource
+settings: inspect and update those overrides explicitly; updating a package
+prefab does not replace them.
 
 In VRChat, check weak, medium and strong contact and impacts at 1, 3, 100 and
 200 m, near the maximum and beyond it; compare the wind with contact and
@@ -201,7 +205,7 @@ pitches. Unity/ClientSim alone cannot certify actual VRChat loudness.
 - Test repeat pitches, early and late swings, high and low Bat pitch, different
   frame rates and a grip change. Compare the displayed contact and peak speeds,
   the raw/capped/final power, and the exit vector angles against recorded values.
-- With local clips set, check the hit, ground impact and dropped Bat at different
+- With the configured clips, check the hit, ground impact and dropped Bat at different
   strengths; confirm cooldown, 3D position, and wind volume at 20 and 40 m/s.
   Repeat with each clip unset and check that the other functions continue.
 - In VRChat on physical VR controllers, test left-only, right-only, two-hand and

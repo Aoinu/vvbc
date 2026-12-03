@@ -7,6 +7,13 @@ are not part of the roster; they read it through the query API below.
 Source: `Packages/org.vvbc.core/Runtime/Match/Roster/` (below the match module, which must see the
 roster types; see [match state](match-state.md)).
 
+**VVBC Main Menu.** The Roster page of the [Main Menu](menu.md#unified-menu) is one
+`RosterPanelBehaviour` for both teams: its AWAY / HOME tabs (`teamToggles`, `_OnTeamToggle`) set
+the team shown, `teamTeleportPoints` (team x 10 + role) and `teamRespawnPoints` (by team) replace
+the per-panel points, a teleport sends `_Close` to `closeAfterTeleport`, and the team respawn
+uses the local player's own team. It stops drawing while its page is hidden. Panels without
+those arrays (the RosterPanel prefab) behave as before.
+
 | File | Responsibility |
 |---|---|
 | `RosterRules.cs` | Constants, return conventions, the pure rules applied to the tables and the invariant check |

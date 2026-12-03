@@ -67,6 +67,31 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual(8, GetQueuedCount());
     }
 
+    // The menu page hidden: nothing is drawn, but the queue and the answers go on as before;
+    // showing the page draws once.
+    [TsukimiTest]
+    public void AHiddenPageDrawsNothingButKeepsSending()
+    {
+        Mimic.Join();
+        ResetQueueForTest();
+        _OnPageHidden();
+        int draws = GetDrawCount();
+        Assert.IsTrue(Queue(MatchEditRules.OpAddRuns, 0, 1, 1));
+        Assert.IsTrue(Queue(MatchEditRules.OpAddRuns, 0, 1, 1));
+        _OnMatchChanged();
+        _OnRosterChanged();
+        _OnAuthorityChanged();
+        Assert.AreEqual(draws, GetDrawCount(), "hidden: no drawing");
+        AcceptAnswer(MatchControllerBehaviour.Applied, 3);
+        Assert.AreEqual(2, GetSentCount(), "the queue went on while hidden");
+        AcceptAnswer(MatchControllerBehaviour.Applied, 4);
+        Assert.AreEqual(0, GetQueuedCount());
+        Assert.AreEqual(4, BaseRevision());
+        _OnPageShown();
+        Assert.IsTrue(IsVisible());
+        Assert.AreEqual(draws + 1, GetDrawCount(), "shown: drawn once with the current state");
+    }
+
     [TsukimiTest]
     public void LabelsSayWhatAPressDoes()
     {
@@ -82,5 +107,28 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual("12.50", TimeLabel(3612.5));
         Assert.AreEqual("", TimeLabel(0.0));
         Assert.AreEqual("no batter: register players in the Roster", RejectionText(MatchControllerBehaviour.RejectedNoBatter), "a refused PLAY says why");
+    }
+
+    // The current inning's column is the wide one; past 12 the last column; not ready the first.
+    [TsukimiTest]
+    public void CurrentInningColumnIsWideAndTheOthersShareTheRest()
+    {
+        Assert.AreEqual(0, CurrentColumn(false, 5), "not ready");
+        Assert.AreEqual(0, CurrentColumn(true, 0));
+        Assert.AreEqual(4, CurrentColumn(true, 5));
+        Assert.AreEqual(Innings - 1, CurrentColumn(true, Innings + 3), "past 12");
+        Assert.AreEqual(9, ShownColumns(false, 11), "not ready: nine");
+        Assert.AreEqual(9, ShownColumns(true, 7), "a shorter game still nine");
+        Assert.AreEqual(9, ShownColumns(true, 9));
+        Assert.AreEqual(10, ShownColumns(true, 10), "the tenth inning adds a column");
+        Assert.AreEqual(Innings, ShownColumns(true, 15), "at most 12");
+        Assert.AreEqual(62.25f, NarrowColumnWidth(618f, 120f, 9));
+        Assert.AreEqual(498f / 11f, NarrowColumnWidth(618f, 120f, 12));
+        Assert.AreEqual(100f + 618f, ColumnLeft(100f, NarrowColumnWidth(618f, 120f, 9), 120f, 8, 3) + NarrowColumnWidth(618f, 120f, 9), "nine shown fill the area");
+        Assert.AreEqual(100f, ColumnLeft(100f, 48f, 120f, 0, 3));
+        Assert.AreEqual(100f + 3f * 48f, ColumnLeft(100f, 48f, 120f, 3, 3), "the current starts after the narrow ones");
+        Assert.AreEqual(100f + 3f * 48f + 120f, ColumnLeft(100f, 48f, 120f, 4, 3), "the next after the wide one");
+        Assert.AreEqual(100f + 11f * 48f + 120f, ColumnLeft(100f, 48f, 120f, Innings - 1, 0) + 48f, "the total width does not depend on the inning");
+        Assert.AreEqual(100f + 11f * 48f + 120f, ColumnLeft(100f, 48f, 120f, Innings - 1, Innings - 1) + 120f);
     }
 }

@@ -1,6 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 // The shot cycle: reset gate, preparation (draw, stage), reservation, launch, swing and the
 // catch / bounce / timeout reset rule. See docs/development/automatic-knock.md.
@@ -379,7 +380,27 @@ public partial class AutomaticKnockBehaviour
     {
         VRCPlayerApi player = Networking.LocalPlayer;
         if (player == null) return;
+        LoadHitSoundConfig();
         ball.PlayBatContactAudio(player.playerId, KnockMath.HitSoundStrength(_appliedSpeed, hitSoundFullSpeedKmh), _appliedPosition);
+    }
+
+    // From VVBCConfigRoot (knock.hitSoundFullSpeedKmh): the launch speed that sounds as a
+    // full-strength hit, in km/h; slower shots are softer and lower.
+    private bool _hitSoundConfigLoaded;
+    private float hitSoundFullSpeedKmh = 160f;
+
+    // Once, before the first hit sound. The root sits outside this folder, so the value is read by
+    // name; when the root does not hold it the default stays.
+    private void LoadHitSoundConfig()
+    {
+        if (_hitSoundConfigLoaded) return;
+        _hitSoundConfigLoaded = true;
+        GameObject rootObject = GameObject.Find("VVBCConfigRoot");
+        if (rootObject == null) return;
+        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
+        if (config == null) return;
+        object value = config.GetProgramVariable("knockHitSoundFullSpeedKmh");
+        if (value != null) hitSoundFullSpeedKmh = (float)value;
     }
 
     // The formal Hit snapshot carries the shared launch time, so receivers do not launch twice.

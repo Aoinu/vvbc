@@ -13,7 +13,9 @@ using VRC.Udon.Common.Interfaces;
 // direction): a new effect stops the one playing and starts its own clip. Umpire calls have their
 // own source (UmpireCallBehaviour) and are never cut by an effect. Fireworks send
 // "_OnFireworks" to fireworksReceivers (none = nothing happens); the world places and runs them.
-// Nothing is synced: a player who joins later hears nothing of the past.
+// Nothing is synced: a player who joins later hears nothing of the past. The clips and volumes
+// come from the scene's VVBCConfigRoot (crowd.*), read on the first effect
+// (docs/development/config-system.md).
 [UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]
 public partial class MatchPresentationBehaviour : TsukimiBehaviour
 {
@@ -29,18 +31,21 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
     public MatchOperatorAuthorityBehaviour operatorAuthority;
     [Tooltip("The one channel the effects play on (set to 2D at Start).")]
     public AudioSource audioSource;
-    public AudioClip cheerClip;
-    public AudioClip groanClip;
-    public AudioClip applauseClip;
-    [Range(0f, 1f)] public float cheerVolume = 1f;
-    [Range(0f, 1f)] public float groanVolume = 1f;
-    [Range(0f, 1f)] public float applauseVolume = 1f;
     [Tooltip("Behaviours that receive _OnFireworks (the world's firework launchers). Empty = fireworks do nothing.")]
     public UdonBehaviour[] fireworksReceivers = new UdonBehaviour[0];
 
     private int _lastEffect;
     private int _played;
     private int _refused;
+
+    // From VVBCConfigRoot.
+    private bool _configLoaded;
+    private AudioClip cheerClip;
+    private AudioClip groanClip;
+    private AudioClip applauseClip;
+    private float cheerVolume = 1f;
+    private float groanVolume = 1f;
+    private float applauseVolume = 1f;
 
     public int GetLastEffect() { return _lastEffect; }
     public int GetPlayedCount() { return _played; }
@@ -92,8 +97,9 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
                 if (fireworksReceivers[i] != null) fireworksReceivers[i].SendCustomEvent(FireworksEventName);
             return true;
         }
-        AudioClip clip = ClipFor(effect);
         if (audioSource == null) return true;
+        LoadConfig();
+        AudioClip clip = ClipFor(effect);
         // One channel: the new effect replaces whatever is playing.
         audioSource.Stop();
         if (clip == null) return true;
@@ -101,6 +107,32 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
         audioSource.volume = VolumeFor(effect);
         audioSource.Play();
         return true;
+    }
+
+    // Once, before the first effect sound. The root sits outside this folder, so its values are
+    // read by name; a value the root does not hold keeps the default.
+    private void LoadConfig()
+    {
+        if (_configLoaded) return;
+        _configLoaded = true;
+        GameObject rootObject = GameObject.Find(ConfigRootName);
+        if (rootObject == null) return;
+        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
+        if (config == null) return;
+        cheerClip = (AudioClip)config.GetProgramVariable("crowdCheerClip");
+        groanClip = (AudioClip)config.GetProgramVariable("crowdGroanClip");
+        applauseClip = (AudioClip)config.GetProgramVariable("crowdApplauseClip");
+        cheerVolume = ConfigFloat(config, "crowdCheerVolume", cheerVolume);
+        groanVolume = ConfigFloat(config, "crowdGroanVolume", groanVolume);
+        applauseVolume = ConfigFloat(config, "crowdApplauseVolume", applauseVolume);
+    }
+
+    private const string ConfigRootName = "VVBCConfigRoot";
+
+    private static float ConfigFloat(UdonBehaviour config, string name, float fallback)
+    {
+        object value = config.GetProgramVariable(name);
+        return value != null ? (float)value : fallback;
     }
 
     private AudioClip ClipFor(int effect)

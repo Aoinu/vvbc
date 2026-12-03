@@ -42,7 +42,7 @@ class DirectPackageTests(unittest.TestCase):
     def test_declared_dependencies(self):
         self.assertEqual(self.tool.check()['vpmDependencies'], {
             MODULE.TSUKIMI: '0.10.2', 'com.vrchat.worlds': '3.10.6', 'org.vvbc.assets': '0.0.1',
-            MODULE.VRCUI: '0.14.2'})
+            MODULE.VRCUI: '0.14.2', MODULE.LAUNCHPAD_ICONS: '0.14.1'})
 
     def test_runtime_baseline_references_pass(self):
         path = self.root / MODULE.RUNTIME / 'VVBC.Runtime.asmdef'

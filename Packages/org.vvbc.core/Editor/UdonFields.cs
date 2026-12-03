@@ -62,6 +62,36 @@ namespace VVBC.Editor
             return true;
         }
 
+        // For generated values (the config bake): no Undo record, no dirty flag. Returns false when
+        // the stored value already equals `value`. Not for the self-resolving reference types.
+        internal static bool WriteGenerated(UdonBehaviour behaviour, string symbol, Type type, object value)
+        {
+            var table = behaviour.publicVariables;
+            if (table.TryGetVariableType(symbol, out Type storedType) && storedType == type &&
+                table.TryGetVariableValue(symbol, out object current) && ValuesEqual(current, value))
+                return false;
+            if (table.TryGetVariableType(symbol, out _) && (storedType != type || !table.TrySetVariableValue(symbol, value)))
+                table.RemoveVariable(symbol);
+            if (!table.TryGetVariableType(symbol, out _))
+            {
+                var variable = (IUdonVariable)Activator.CreateInstance(
+                    typeof(UdonVariable<>).MakeGenericType(type), symbol, value);
+                if (!table.TryAddVariable(variable))
+                    throw new InvalidOperationException("Cannot update " + symbol + " on " + behaviour.name + ".");
+            }
+            return true;
+        }
+
+        // The compiled Program's type of an exported symbol, or null.
+        internal static Type ExportedSymbolType(UdonBehaviour behaviour, string symbol)
+        {
+            var asset = behaviour != null ? behaviour.programSource as TsukimiProgramAsset : null;
+            var program = asset != null && asset.SerializedProgramAssetNoCreate != null
+                ? asset.SerializedProgramAssetNoCreate.RetrieveProgram() : null;
+            if (program?.SymbolTable == null || !program.SymbolTable.HasExportedSymbol(symbol)) return null;
+            return program.SymbolTable.GetSymbolType(symbol);
+        }
+
         internal static void MarkChanged(UdonBehaviour behaviour)
         {
             if (PrefabUtility.IsPartOfPrefabInstance(behaviour)) PrefabUtility.RecordPrefabInstancePropertyModifications(behaviour);

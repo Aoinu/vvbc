@@ -70,14 +70,14 @@ Without the perk it stays off, as everywhere.
 At the launch every client that launched the shot itself (at most the Ball's `maximumHitAudioAge`,
 0.75 s, late) plays the bat contact sound at the launch point through **its local player's own
 PlayerObject Bat**: `BallBehaviour.PlayBatContactAudio`, the same lookup a remote hit uses, which
-moves that Bat's `Contact Audio` source to the point and plays its `contactClip` with its volume and
-pitch curve (`FeedbackImpactAudioBehaviour`). The knock therefore has no clip or source of its own:
+moves that Bat's `Contact Audio` source to the point and plays the scene's `bat.contact` clip with its
+volume and pitch range (`FeedbackImpactAudioBehaviour`, [common config](config-system.md)). The knock therefore has no clip or source of its own:
 it always sounds like the world's bat. The strength is the launch speed over
-`hitSoundFullSpeedKmh` (160), so slower knocks are softer and lower. A cancelled shot, a ball that
+the common config's `knockHitSoundFullSpeedKmh` (160), so slower knocks are softer and lower. A cancelled shot, a ball that
 could not be launched here (held) and a late joiner are silent, and the knock's Hit snapshot carries
 no batter, so receivers never play it a second time. `playHitSound` turns it off. Without a
-PlayerObject Bat (no `VVBCPlayerObjectTemplate`) or without a contact clip on it, the knock is
-silent and works the same.
+PlayerObject Bat (no `VVBCPlayerObjectTemplate`) or without a contact clip in the config, the knock
+is silent and works the same.
 
 Only one loop mode exists (continuous). START begins it; STOP guarantees no new shot: an unsent
 preparation ends, and a committed shot that has not launched is cancelled everywhere (the synced

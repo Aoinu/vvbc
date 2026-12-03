@@ -9,20 +9,21 @@ physics validation. Scene instances may override prefab settings.
 ## Composition and responsibilities
 
 Each player gets a Bat under their `VVBCPlayerObjectTemplate`. The owner alone
-can spawn, pick up and drive it; other players see its synchronized Body and a
-local visual correction. The Bat represents a held or released object and owns
+can spawn, pick up and drive it; other players see its synchronized Body, or,
+while it is held, its Visual on the owner's hand bones from the synchronized
+hand-relative grip pose. The Bat represents a held or released object and owns
 the local player's batting parameters; HomePlate's Contact evaluates geometry
 and applies the ball result.
 
 | Code | Responsibility |
 |---|---|
-| `BatBehaviour` | Manual Sync state and authorized transitions, input, spawn, physics and presentation changes, pickup reconciliation and Motion lifecycle. |
+| `BatBehaviour` | Manual Sync state and authorized transitions, input, spawn and automatic stow, physics and presentation changes, pickup reconciliation, Motion lifecycle, the hand-relative grip pose and the relayed impact-sound event. |
 | `BatGripBehaviour` | One relay per Pickup: resolves the holding hand and forwards Pickup/Drop to Bat. |
-| `BatMotionBehaviour` | Active `PostLateUpdate` work, Bat batting settings and active contact-listener history: local Body pose and release velocity, available proxy following, remote visual correction and release interpolation. |
+| `BatMotionBehaviour` | Active `PostLateUpdate` work, Bat batting settings and active contact-listener history: local Body pose and release velocity, available proxy following, owner capture of the hand-relative grip pose, observer Visual from hand bones and release interpolation. |
 | `BatBodyOwnershipBehaviour` | Relays Body ownership changes to Bat; Body's callback is separate from Bat's. |
 | `BatSpawnSwitchBehaviour` | On interaction, resolve exactly one locally owned Bat among local PlayerObjects and request Respawn. |
 | `BatGripLogic`, `BatGripConstants` | Pure grip transitions and stable integer identifiers. |
-| `BatPoseSolver`, `BatKinematics`, `BatVisualCorrection` | Pose/offset math, driven-pose velocity, and rotation-angle calculation. |
+| `BatPoseSolver`, `BatKinematics`, `BatVisualCorrection` | Pose/offset and hand-relative math, driven-pose velocity, and rotation-angle calculation. |
 
 Five corresponding Tsukimi Program Assets live in
 `Packages/org.vvbc.core/Runtime/TsukimiProgramAssets/`; Grip uses the same
@@ -53,6 +54,30 @@ ownership of both Bat and Body, idle state and neither Pickup held. It zeroes
 dynamic velocity, makes Body kinematic without gravity, teleports it, flags an
 ObjectSync discontinuity, enables spawned presentation and places proxies at
 their anchors. Repeated respawn does not resend an unchanged spawn flag.
+
+### Automatic stow
+
+A spawned Bat is stowed by its owner when it was never held for
+`unheldStowSeconds` (30 s) after Respawn, or `releasedStowSeconds` (10 s) after
+the last grip was released. Motion or rest does not matter; any held state
+(one hand, two hands, Locked) cancels the reservation, and changing hands,
+Lock/Unlock or promotion never starts it. Only the transition to Idle does, and
+Respawn always starts a fresh 30 s reservation.
+
+The timer is owner-local, without Update polling: Respawn and the last release
+each record a deadline and schedule `StowTimerElapsed` with
+`SendCustomEventDelayedSeconds`. The deadline identifies the newest
+reservation, so an older event that fires earlier finds the deadline ahead and
+does nothing. When the event fires the owner re-checks: reservation present,
+spawned, Idle, deadline reached, Bat and Body owned by the local player, and
+neither Pickup held. A refused stow keeps its reservation and the existing
+60-frame pickup-recovery tick retries it. Stowing clears Body velocity, makes
+Body and ObjectSync kinematic without gravity, sets `isSpawned = false` and
+requests serialization; the existing spawn presentation then disables the model
+renderers, the Body collider and both Pickups (guide, collider, `pickupable`),
+and Motion stops. Observers apply the same presentation from the synchronized
+`isSpawned`. GameObjects are never destroyed or deactivated; Respawn works as
+before.
 
 Body starts at Bat's local origin and identity rotation. Visual also starts at
 Body's local origin/identity; LowerGrip and UpperGrip are separate Body children
@@ -161,12 +186,18 @@ Inspector workflow.
 ## Synchronization and authority
 
 `BatBehaviour` uses Manual Sync for `isSpawned`, `gripState`, `lowerHand`,
-`upperHand`, and `stateRevision`. Changed grip states increment revision and
-request serialization; unchanged states do not. Spawn requests serialization
-only on the first change. Proxy assignments, input, offsets, samples and visual
-transitions are local, not synchronized. `VRCObjectSync` separately transports
-Body state. Local Motion drives Body; remote Motion changes Visual only, using
-the remote owner's observed hand bones and synchronized Body as references.
+`upperHand`, `stateRevision` and the hand-relative grip pose
+(`gripPoseRevision`, `gripLowerOffsetPosition`, `gripLowerOffsetRotation`,
+`gripUpperOffsetPosition`). Changed grip states increment revision and
+request serialization; unchanged states do not. Spawn and stow request
+serialization only when `isSpawned` changes. Proxy assignments, input, lock
+offsets, samples and visual transitions are local, not synchronized.
+`VRCObjectSync` separately transports Body state. Local Motion drives Body;
+observer Motion changes Visual only. While the Bat is held, Visual follows the
+owner's observed hand bones with the synchronized hand-relative pose; while it
+is not held, Visual is the ObjectSync Body. The two paths never carry the same
+pose every frame: ObjectSync carries Body, Manual Sync carries the hand-relative
+pose only when it changes.
 
 The SDK PlayerObject ownership guarantee covers objects with synced
 UdonBehaviours. Body instead combines VRCObjectSync with a no-sync relay: the
@@ -178,80 +209,117 @@ Motion; ownership callbacks cause re-evaluation and pickup reconciliation on
 recovery. There is no automatic ownership transfer in this implementation.
 Real-client forced drops and ownership ordering remain to be verified.
 
-## Remote visual correction
+## Remote grip pose
 
-| State | Position | Rotation |
+The owner computes the grip pose relative to its own avatar's hand bones
+(`GetBonePosition` / `GetBoneRotation` of `LeftHand` / `RightHand`) and
+synchronizes it; observers apply it to the bones they observe. Nothing is
+estimated or calibrated on the observer.
+
+| Grip state | Synchronized (owner) | Observer Visual |
 |---|---|---|
-| Not held | ObjectSync Body | ObjectSync Body |
-| One hand, offset not calibrated | Corrected from hand position | Body rotation |
-| One hand, offset calibrated | Hand plus captured offset | Hand rotation plus captured offset |
-| Two-hand FreeGrip | Corrected from both hand positions | Corrected from both hand positions |
-| Remote release | Interpolate back to ObjectSync | Interpolate back to ObjectSync |
+| LowerHeld | Body relative to the lower hand bone | lower bone × offset |
+| Locked | Body relative to the lower hand bone (an Upper hand is ignored) | lower bone × offset |
+| TwoHandHeld (FreeGrip) | Lower Pickup pose relative to the lower bone; Upper Pickup position relative to the upper bone | both Pickups rebuilt on the observed bones, then the owner's two-hand geometry (`BatPoseSolver.TwoHand`), with the one-hand fallback below 0.04 m |
+| Idle | — | ObjectSync Body |
 
-Locked is a one-hand correction even if an Upper hand is still recorded. For
-uncalibrated position, `visualPosition = lowerHandPosition -
-(lowerGripWorldPosition - bodyWorldPosition)` and rotation is Body rotation.
-LowerGrip is a Body child, so this difference includes parent transforms and
-scale and is unaffected by Visual correction. Two-hand correction aligns +Y
-to the hand axis and anchors the lower hand, retaining a roll basis from the
-current corrected Visual or Body. Insufficient hand separation falls back to
-Body, not the local one-hand pose.
+For a hand bone `h` and a pose `p`, `relativePosition = Inverse(h.rotation) *
+(p.position - h.position)` and `relativeRotation = Inverse(h.rotation) *
+p.rotation`; the observer applies `h.position + h.rotation * relativePosition`
+and `h.rotation * relativeRotation` (`BatPoseSolver.CaptureLock` /
+`ApplyLock`, `ToHandLocal` / `FromHandLocal`). All values are world poses, so
+parent transforms and scale are already included. The owner's own Body pose,
+batting history and release velocity are unchanged.
 
-One-hand calibration samples the remote Lower hand bone and Body. A full rolling
-window must satisfy all four mean linear/angular speed limits, and both hand
-and Body must stay within the position and rotation drift limits from the start
-of the stable interval for the required duration. It captures Body pose relative
-to the hand, not the already corrected Visual. Once captured, it is retained
-until the revision or owner changes, the owner's avatar changes, tracking fails,
-the mode changes or Motion stops. Two-hand correction does not itself calibrate.
+**When the owner captures.** Motion captures after `SolveOwnerPose` in the
+same `PostLateUpdate`, so the pose is that of the frame's solved Bat. A
+capture is requested when local holding starts, on every grip-state revision
+(one/two hands, FreeGrip/Lock, promotion of the Upper grip, swapping hands),
+when the Lower/Upper proxy roles change and when the owner's own avatar
+changes. The existing 60-frame pickup-recovery tick also asks Motion to compare
+the current hand-relative pose with the last one sent; it is sent again only
+when it moved more than `gripPoseResyncDistance` (0.03 m) or turned more than
+`gripPoseResyncAngle` (10°), which covers a Pickup offset changed without a grip
+event (desktop, IK). A capture that fails because the bones are not available
+yet is retried by that tick. Swings themselves are never streamed.
 
-On correction mode changes, position uses Lerp and rotation Slerp from the
-previous Visual pose over the transition duration. If hand linear or angular
-speed exceeds the cancellation threshold, interpolation is cancelled. A remote
-release returns to Body over the same duration when a correction or transition
-is outstanding; a new hold cancels the release transition. If the needed hand
-bone data is absent, zero/invalid, non-finite or has invalid rotation, or the
-two hands are too close, history is reset and Visual returns to Body. Tracking
-data is observer-specific and does not modify Body or ObjectSync.
+**Ordering.** A grip change serializes the new `stateRevision` immediately;
+the pose for it is stored with `gripPoseRevision = stateRevision` in the same
+or a later frame. Observers use the pose only while `gripPoseRevision ==
+stateRevision`, so a pose captured for an earlier state is never applied to a
+later one; until the matching pose arrives they show the ObjectSync Body.
+
+**Fallback.** The observer shows the ObjectSync Body when the owner is not
+valid (left), when the pose revision does not match, when the synchronized pose
+has non-finite values or a non-unit rotation, or when a needed hand bone is
+missing, zero, non-finite or has an invalid rotation (avatar loading, a
+non-humanoid avatar). Differences between the owner's and the observer's view
+of a Fallback avatar's bones are accepted and not corrected.
+
+**Display switching.** Starting to hold switches straight to the hand bones,
+without interpolation. Releasing the last grip returns Visual from its current
+pose to the ObjectSync Body over `visualTransitionDuration` (0.15 s, Lerp /
+Slerp toward the moving Body); Motion then stops one frame later. A regrip
+during that return cancels it and follows the hand bones again; a stow,
+ownership change or owner mismatch stops Motion and puts Visual back on Body
+at once. Tracking data is observer-specific and never modifies Body or
+ObjectSync.
+
+The earlier observer-side calibration (hand/Body stillness detection, speed
+sample windows, stable-duration capture, uncalibrated position correction and
+speed-based transition cancellation) and its Inspector settings were removed.
 
 ### Current parameters
 
-These are the `BatMotionBehaviour` source defaults used by the packaged prefab;
-the prefab also explicitly serializes `minimumTwoHandSeparation = 0.04`.
+These are the source defaults used by the packaged prefab; the prefab also
+explicitly serializes `minimumTwoHandSeparation = 0.04`.
 
 | Parameter | Value |
 |---|---:|
 | Minimum two-hand separation | 0.04 m |
-| Maximum mean hand / Body linear speed | 0.05 / 0.05 m/s |
-| Maximum mean hand / Body angular speed | 15 / 15 degrees/s |
-| Stable duration | 0.4 s |
-| Velocity smoothing window | 5 samples (clamped to 1–64) |
-| Maximum position / rotation drift | 0.02 m / 5 degrees |
-| Visual transition duration | 0.15 s |
-| Transition cancellation linear / angular speed | 0.15 m/s / 45 degrees/s |
+| Visual return duration (`visualTransitionDuration`) | 0.15 s |
+| Grip pose resend distance / angle | 0.03 m / 10 degrees |
+| Unheld stow / released stow (`BatBehaviour`) | 30 s / 10 s |
 
 ## Validation limits and subsystem boundary
 
 The reported Desktop two-client exercise is a user-provided result; it does not
-cover comprehensive VR hardware testing. Calibration thresholds may need tuning.
-Real-client release dynamics, forced drops, multiple-client ownership ordering,
-and tracking-loss and avatar variation need further validation; do not infer
-their success from static compilation or simulated tests.
+cover comprehensive VR hardware testing. Real-client release dynamics, forced
+drops, multiple-client ownership ordering, tracking loss, avatar variation and
+the hand-relative grip pose on real clients need further validation; do not
+infer their success from static compilation or simulated tests.
 
 The optional local Ball integration records a separate driven-pose history
 after the held Bat pose update. Contact uses that physical Body history rather
-than remote visual correction or the Rigidbody's held velocity. Its setup,
-limits and validation steps are in [bat contact](bat-contact.md).
+than the observer Visual or the Rigidbody's held velocity. Its setup, limits and
+validation steps are in [bat contact](bat-contact.md).
 
-## Bat contact sound and haptics
+## Bat sounds and haptics
 
 The Body's existing `FeedbackImpactAudioBehaviour` owns drop audio, contact
-audio and local haptics. Assign a contact clip and adjust its volume and pitch
-ranges and haptic settings there. `Contact Audio` is a direct child of the Bat root
+audio and local haptics. The contact and drop clips, volume and pitch ranges and
+the drop speed range come from the scene's [common config](config-system.md)
+(`bat.contact`, `bat.drop`); the haptic settings stay on the Behaviour. `Contact Audio` is a direct child of the Bat root
 (not Body), so it does not follow the swing; it is moved once to the contact
 position when a hit is played and is never moved during playback. It is a
 separate spatial AudioSource from `Body/Drop Audio`, so the two effects do not
 interrupt each other. Remote hits use the synchronized player's Bat and do not vibrate the
-observer. The package does not supply clips. See
+observer. The package default config uses the provisional sounds in
+`org.vvbc.assets` `Runtime/Sounds/`. See
 [batting feedback](batting-feedback.md) and the
 [Ball network prototype](ball-network-prototype.md).
+
+**Drop and collision sound.** Only the Body owner detects Body collisions
+(`OnCollisionEnter` with the existing layer mask, speed threshold and volume
+mapping, and a `cooldown` of 0.2 s). The owner plays the sound at once at the
+first contact point, then calls `BatBehaviour.SendImpact(position, volume)`,
+which sends the parameterized network event `ReceiveImpact(Vector3, float)` to
+`Others` (the owner never hears it twice). Each observer checks that the
+sender owns the Bat, that the Bat is spawned and that the values are finite,
+then plays the same clip, pitch and spatial settings at that position with
+that volume through `PlayRemoteImpact` on the Body's audio Behaviour
+(`vvbcBatContactEffects`). Observers never detect Bat collisions themselves.
+A stowed Bat has no Body collider and neither sends nor plays. Network events
+are not replayed to late joiners. `maxEventsPerSecond` is 10, above the
+cooldown's 5 per second. The contact (hit) sound is a separate path and is
+unchanged.

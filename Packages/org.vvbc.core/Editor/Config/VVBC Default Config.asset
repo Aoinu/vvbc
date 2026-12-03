@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35fa03b8fe3beda4fab9e32e2553ebc5, type: 3}
+  m_Name: VVBC Default Config
+  m_EditorClassIdentifier: 
+  scenes: []
+  batContactClip: {fileID: 8300000, guid: 851b20a342294f3438f920a591165b83, type: 3}
+  batContactMinVolume: 0.45
+  batContactMaxVolume: 1
+  batContactMinPitch: 0.8
+  batContactMaxPitch: 1.2
+  batDropClip: {fileID: 8300000, guid: ddbc07f5ff9645f46af615720b20020f, type: 3}
+  batDropMinimumSpeed: 1
+  batDropMaximumSpeed: 10
+  batDropMinimumVolume: 0.35
+  batDropMaximumVolume: 1
+  batDropPitch: 1
+  ballBounceClip: {fileID: 8300000, guid: e58687ce44b4f6540af29294021df5ee, type: 3}
+  ballBounceMinimumSpeed: 0.8
+  ballBounceMaximumSpeed: 10
+  ballBounceMinimumVolume: 0.35
+  ballBounceMaximumVolume: 1
+  ballBouncePitch: 1
+  ballWindClip: {fileID: 8300000, guid: d8fea92cf6f354e42b18bb50f28efec0, type: 3}
+  ballWindStartSpeed: 20
+  ballWindMaxSpeed: 40
+  ballWindMaxVolume: 0.35
+  gloveCatchClip: {fileID: 8300000, guid: fbfccb3fa903c334b945adbee80ca426, type: 3}
+  gloveFastPitchCatchClip: {fileID: 8300000, guid: 1f4cdb124b397f641a26476ab82da7b2,
+    type: 3}
+  gloveFastPitchThresholdKmh: 130
+  gloveCatchSlowSpeedKmh: 30
+  gloveCatchFastSpeedKmh: 150
+  gloveCatchMinVolume: 0.35
+  gloveCatchMaxVolume: 1
+  gloveCatchMinPitch: 0.9
+  gloveCatchMaxPitch: 1.1
+  tagContactClip: {fileID: 8300000, guid: 7d602bb06f6580f4e9cf353bf23aee2e, type: 3}
+  tagContactVolume: 0.8
+  umpirePlayClip: {fileID: 8300000, guid: d9581f43ec7338d428c456eedb5809e4, type: 3}
+  umpireBallClip: {fileID: 8300000, guid: 093cea1cf22129f4e9966b1bb3931600, type: 3}
+  umpireStrikeClip: {fileID: 8300000, guid: 1f1eebf948189d54fb205010461b12d4, type: 3}
+  umpireStrikeThreeClip: {fileID: 0}
+  umpireFoulClip: {fileID: 8300000, guid: dd90b54c90530f14ba996819a238a6cd, type: 3}
+  umpireFairClip: {fileID: 8300000, guid: a45974ad14009924aa774ec5adde14aa, type: 3}
+  umpireOutClip: {fileID: 8300000, guid: 4bd5f8bbb561c8743a34db7abff5c985, type: 3}
+  umpireSafeClip: {fileID: 8300000, guid: f19c250cf1322b94e94da2a08b91d59c, type: 3}
+  umpireTimeClip: {fileID: 8300000, guid: 18fe00e0d316adc419882a64c97d4568, type: 3}
+  umpireWalkClip: {fileID: 0}
+  umpireHitByPitchClip: {fileID: 8300000, guid: e3fae2f0d68d44a45af1e805ef0b57b8,
+    type: 3}
+  umpirePlayVolume: 1
+  umpireBallVolume: 1
+  umpireStrikeVolume: 1
+  umpireStrikeThreeVolume: 1
+  umpireFoulVolume: 1
+  umpireFairVolume: 1
+  umpireOutVolume: 1
+  umpireSafeVolume: 1
+  umpireTimeVolume: 1
+  umpireWalkVolume: 1
+  umpireHitByPitchVolume: 1
+  crowdCheerClip: {fileID: 8300000, guid: 9780a8b9b505f074a8497d99b1a2ba04, type: 3}
+  crowdGroanClip: {fileID: 8300000, guid: 3fe88bdd2e0cfcb4e9f22e435b72d1aa, type: 3}
+  crowdApplauseClip: {fileID: 8300000, guid: e4c05cae3afbf7d4cb029a0a12fb16ff, type: 3}
+  crowdCheerVolume: 1
+  crowdGroanVolume: 1
+  crowdApplauseVolume: 1
+  knockHitSoundFullSpeedKmh: 160

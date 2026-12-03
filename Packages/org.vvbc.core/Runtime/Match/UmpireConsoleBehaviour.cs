@@ -18,6 +18,11 @@ using VRC.Udon;
 // one shows the confirmed value again. Everything is redrawn from the components' events,
 // never per frame. The console can be carried (its pickup handle) and works while held; nothing
 // of its position is synced.
+//
+// The same Behaviour draws the Umpire page of the VVBC Main Menu. There the menu tells it when
+// the page is shown or hidden (_OnPageShown / _OnPageHidden): while hidden it draws nothing,
+// but requests, answers, timeouts and the claim go on exactly as while shown; showing the page
+// draws the current state once. A standalone console is never hidden.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 {
@@ -98,6 +103,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     [Tooltip("team * Innings + column")]
     public TextMeshProUGUI[] cellTexts = new TextMeshProUGUI[2 * Innings];
     public Image[] cellImages = new Image[2 * Innings];
+    [Tooltip("Optional (the menu): one column per inning (header, both cells, the ± group), laid out by the current inning.")]
+    public RectTransform[] inningColumns = new RectTransform[0];
+    [Tooltip("team * Innings + column: the cells inside inningColumns, sized to what the ± group leaves.")]
+    public RectTransform[] inningCellRects = new RectTransform[0];
+    [Tooltip("column: the run ± buttons of that column, shown only in the current inning's column.")]
+    public GameObject[] inningRunButtons = new GameObject[0];
+    public float inningColumnsLeft;
+    [Tooltip("Width shared by the shown inning columns (9, more in extra innings, at most 12).")]
+    public float inningAreaWidth = 618f;
+    public float currentInningColumnWidth = 120f;
+    public float inningRunButtonsWidth = 44f;
     public TextMeshProUGUI[] runsTotals = new TextMeshProUGUI[2];
     [Tooltip("team * 3 + stat (H, E, BB)")]
     public TextMeshProUGUI[] statTexts = new TextMeshProUGUI[6];
@@ -170,6 +186,23 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public int GetLastRejection() { return _lastRejection; }
     public int GetSentCount() { return _sentCount; }
     public bool IsClaimPending() { return _claimPending; }
+    public bool IsVisible() { return _visible; }
+    public int GetDrawCount() { return _drawCount; }
+
+    // Drawn only while visible (the menu page shown); the standalone console always is.
+    private bool _visible = true;
+    private int _drawCount;
+
+    public void _OnPageShown()
+    {
+        _visible = true;
+        Refresh();
+    }
+
+    public void _OnPageHidden()
+    {
+        _visible = false;
+    }
 
     void Start()
     {
@@ -569,7 +602,8 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     private void Refresh()
     {
-        if (match == null) return;
+        if (match == null || !_visible) return;
+        _drawCount++;
         bool ready = match.IsMatchReady() && match.CopyEffectiveState(_view);
         // Practice (no official match in progress): the count and the bases are the practice umpire's.
         if (ready && match.IsPracticeActive())
@@ -599,9 +633,77 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         DrawStatus(ready, live);
     }
 
+    public const int BaseColumns = 9;      // inning columns shown until an extra inning needs more
+
+    // Inning columns shown: nine, more for the innings the game needs (extra innings), at most 12.
+    public static int ShownColumns(bool ready, int inningsToShow)
+    {
+        if (!ready || inningsToShow < BaseColumns) return BaseColumns;
+        return inningsToShow > Innings ? Innings : inningsToShow;
+    }
+
+    // The column of the current inning (1..12 on the board; past 12 the last column).
+    public static int CurrentColumn(bool ready, int inning)
+    {
+        if (!ready || inning < 1) return 0;
+        return inning > Innings ? Innings - 1 : inning - 1;
+    }
+
+    // Width of the other shown columns: what the current column leaves of the area.
+    public static float NarrowColumnWidth(float areaWidth, float currentWidth, int shown)
+    {
+        return shown > 1 ? (areaWidth - currentWidth) / (shown - 1) : areaWidth;
+    }
+
+    // Left edge of a column: the current one is wider, the others share the rest.
+    public static float ColumnLeft(float left, float width, float currentWidth, int column, int current)
+    {
+        return left + column * width + (column > current ? currentWidth - width : 0f);
+    }
+
+    private int _laidColumn = -1;
+    private int _laidShown = -1;
+
+    // Only when the current column or the shown count changes: the shown columns share the
+    // area, the current one wider with the run ± in it; the columns past the shown are hidden.
+    private void LayoutInnings(int current, int shown)
+    {
+        if ((current == _laidColumn && shown == _laidShown) || inningColumns.Length < Innings) return;
+        if (current >= shown) current = shown - 1;
+        _laidColumn = current;
+        _laidShown = shown;
+        float narrow = NarrowColumnWidth(inningAreaWidth, currentInningColumnWidth, shown);
+        for (int c = 0; c < Innings; c++)
+        {
+            bool isCurrent = c == current;
+            float width = isCurrent ? currentInningColumnWidth : narrow;
+            RectTransform column = inningColumns[c];
+            if (column != null)
+            {
+                column.gameObject.SetActive(c < shown);
+                Vector2 position = column.anchoredPosition;
+                column.anchoredPosition = new Vector2(ColumnLeft(inningColumnsLeft, narrow, currentInningColumnWidth, c, current) + width / 2f, position.y);
+                column.sizeDelta = new Vector2(width, column.sizeDelta.y);
+            }
+            if (c < inningRunButtons.Length && inningRunButtons[c] != null) inningRunButtons[c].SetActive(isCurrent);
+            float cellWidth = width - 2f - (isCurrent ? inningRunButtonsWidth : 0f);
+            for (int team = 0; team < RosterRules.TeamCount; team++)
+            {
+                int at = team * Innings + c;
+                if (at >= inningCellRects.Length || inningCellRects[at] == null) continue;
+                RectTransform cell = inningCellRects[at];
+                float scale = cell.localScale.x;
+                cell.sizeDelta = new Vector2(cellWidth / scale, cell.sizeDelta.y);
+                cell.anchoredPosition = new Vector2(1f + cellWidth / 2f, cell.anchoredPosition.y);
+            }
+        }
+    }
+
     private void DrawScore(bool ready)
     {
         int current = _view[MatchRules.Inning];
+        if (inningColumns.Length >= Innings)
+            LayoutInnings(CurrentColumn(ready, current), ShownColumns(ready, ready ? match.GetInningsToShow() : 0));
         bool started = ready && _view[MatchRules.Phase] != MatchRules.PhaseNotStarted;
         for (int c = 0; c < Innings; c++)
         {
@@ -704,6 +806,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     private void RefreshNames()
     {
+        if (!_visible) return;
         for (int team = 0; team < RosterRules.TeamCount; team++)
         {
             string name = teamNames != null ? teamNames.GetTeamName(team) : team == RosterRules.TeamAway ? "AWAY" : "HOME";
@@ -726,6 +829,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     private void RefreshLog()
     {
+        if (!_visible) return;
         int rows = logTimes.Length;
         int count = LogCountForView();
         // Oldest at the top; when there are more than fit, the newest that fit.
