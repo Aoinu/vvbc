@@ -35,14 +35,17 @@ public partial class ManualPitchBehaviour
     public float[] poseGoodAngles = { 35f, 35f, 35f, 35f, 35f, 35f, 35f, 35f, 35f, 35f };
     [Tooltip("Twist error with no quality left (the common failure mode), in degrees, by PitchType id. Provisional.")]
     public float[] poseBadAngles = { 45f, 45f, 45f, 45f, 45f, 45f, 45f, 45f, 45f, 45f };
-    [Tooltip("Palm normal in the right controller's tracking rotation (VRChat RightHand tracking data). Check with showLivePalm.")]
+    // VRChat's hand tracking rotation has the same axes for both hands (not mirrored): with the
+    // hand held out forward, X points to the fingertips, Y to the right and Z up (the thumb side).
+    // The palm is therefore -Y on the right hand and +Y on the left.
+    [Tooltip("Palm normal in the right controller's tracking rotation (VRChat RightHand tracking data; X fingertips, Y right, Z thumb for both hands). Default (0, -1, 0). Check with showLivePalm (green is Y).")]
     public Vector3 rightPalmLocal = new Vector3(0f, -1f, 0f);
-    [Tooltip("Palm normal in the left controller's tracking rotation (VRChat LeftHand tracking data). Check with showLivePalm.")]
-    public Vector3 leftPalmLocal = new Vector3(0f, -1f, 0f);
-    [Tooltip("Finger direction (wrist to fingertips) in the right controller's tracking rotation: the axis the twist is measured about. Provisional: check with showLivePalm (blue is Z).")]
-    public Vector3 rightFingerLocal = new Vector3(0f, 0f, 1f);
-    [Tooltip("Finger direction in the left controller's tracking rotation. Provisional: check with showLivePalm.")]
-    public Vector3 leftFingerLocal = new Vector3(0f, 0f, 1f);
+    [Tooltip("Palm normal in the left controller's tracking rotation (the same axes as the right hand, not mirrored, so the palm is +Y). Default (0, 1, 0). Check with showLivePalm (green is Y).")]
+    public Vector3 leftPalmLocal = new Vector3(0f, 1f, 0f);
+    [Tooltip("Finger direction (wrist to fingertips) in the right controller's tracking rotation: the axis the twist is measured about. Default (1, 0, 0). Check with showLivePalm (red is X).")]
+    public Vector3 rightFingerLocal = new Vector3(1f, 0f, 0f);
+    [Tooltip("Finger direction in the left controller's tracking rotation (the same axes as the right hand). Default (1, 0, 0). Check with showLivePalm (red is X).")]
+    public Vector3 leftFingerLocal = new Vector3(1f, 0f, 0f);
     [Tooltip("Seconds between the panel's Record Pose and the recording, to take the pose. Default 3.")]
     public float recordPoseDelaySeconds = 3f;
     [Range(0f, 1f), Tooltip("Quality cap of a release outside the ideal timing (early, late), every type. Independent of the control timing cap. Default 1 (off): a cap between 0 and 1 gives an in-between quality, whose aim is only approximate.")]

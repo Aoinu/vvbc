@@ -223,8 +223,11 @@ judged. Each type has an **ideal twist** in degrees; Inspector arrays on the mou
 ```text
 finger  = inverse(Qframe) * (Q * fingerLocal)        Q: the throwing controller's tracking rotation
 palm    = inverse(Qframe) * (Q * palmLocal), made perpendicular to the finger axis
-          fingerLocal = right/leftFingerLocal (0, 0, 1), palmLocal = right/leftPalmLocal (0, -1, 0)
-          (provisional per headset; read them with showLivePalm)
+          fingerLocal = right/leftFingerLocal (1, 0, 0)
+          palmLocal   = rightPalmLocal (0, -1, 0), leftPalmLocal (0, 1, 0)
+          (VRChat's hand tracking axes, the same for both hands and not mirrored: X the
+          fingertips, Y the right, Z up on the thumb side with the hand held out forward;
+          read them with showLivePalm)
 zero    = normalize(F - (F . finger) finger),  F = (0, 0, 1) toward the plate
           the palm as close to facing the plate as the fingers allow
 twist   = signed angle from zero to palm about the finger axis, in degrees
@@ -883,8 +886,10 @@ is shown or logged.
 Phase 2, not verified on real clients: the direction `InputLookVertical` reports for the right
 stick up and down on each controller (`invertPitchSelect`), and whether it arrives while the
 throwing hand holds the pickup; the right stick's own VRChat actions (jump, snap turn) still run;
-the palm normal in VRChat's hand tracking rotation of each hand and headset
-(`rightPalmLocal`/`leftPalmLocal`, provisional (0, -1, 0)); the provisional palms, angles,
+the finger axis and palm normal in VRChat's hand tracking rotation on each headset
+(`right/leftFingerLocal` (1, 0, 0), `rightPalmLocal` (0, -1, 0), `leftPalmLocal` (0, 1, 0), from
+the non-mirrored axes measured in https://note.com/hoatu86/n/n5497d08185f8; the left hand and the
+X finger axis are not yet confirmed on a real client); the provisional ideal twists, angles,
 `qualityTimingCap` and `failureSpinRatio` (game balance); the label's size and readability; a
 remote client's view of every type (Knuckle included).
 

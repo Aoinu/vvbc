@@ -361,6 +361,50 @@ public partial class ManualPitchBehaviour
             }
     }
 
+    // The controller rotation of a hand pose given in the pitching frame, from VRChat's own hand
+    // tracking axes rather than the Inspector fields: the same for both hands (not mirrored), X
+    // the fingertips, Y the right, Z the thumb, so the palm is -Y on the right hand, +Y on the left.
+    private Quaternion TrackedHand(bool left, Vector3 finger, Vector3 palm)
+    {
+        return ManualPitchMath.Multiply(TestFrame(TestChest), BasisRotation(finger, left ? palm : -palm));
+    }
+
+    // With VRChat's axes, a palm-to-the-plate overhand release reads 0 on either hand, the palm
+    // turned toward the arm side reads as pronation (+) and toward the glove side as supination
+    // (-) on either hand, and bending the wrist about the thumb leaves the twist alone.
+    [TsukimiTest]
+    public void TheTwistIsReadFromVRChatsHandAxesOnBothHands()
+    {
+        Mimic.Join();
+        Quaternion frame = TestFrame(TestChest);
+        for (int h = 0; h < 2; h++)
+        {
+            bool left = h == 1;
+            ActiveForTest(left ? GloveBehaviour.HandLeft : GloveBehaviour.HandRight);
+            string hand = left ? "left: " : "right: ";
+            float armSide = left ? -1f : 1f;
+            PitchQuality q = EvaluateQuality(PitchType.Slider, TrackedHand(left, Vector3.up, Vector3.forward), frame, ReleasePlateMath.TimingIdeal);
+            Assert.IsTrue(q.twistDefined && Near(q.actualTwist, 0f, 0.05f), hand + "palm to the plate " + q.actualTwist);
+            float[] twists = { 30f, -45f };
+            for (int i = 0; i < twists.Length; i++)
+            {
+                float t = twists[i] * Mathf.Deg2Rad;
+                Vector3 palm = new Vector3(armSide * Mathf.Sin(t), 0f, Mathf.Cos(t));
+                q = EvaluateQuality(PitchType.Slider, TrackedHand(left, Vector3.up, palm), frame, ReleasePlateMath.TimingIdeal);
+                Assert.IsTrue(Near(q.actualTwist, twists[i], 0.05f), hand + "twist " + twists[i] + ": " + q.actualTwist);
+            }
+            float[] bends = { -40f, 30f };
+            for (int i = 0; i < bends.Length; i++)
+            {
+                float b = bends[i] * Mathf.Deg2Rad;
+                Vector3 finger = new Vector3(0f, Mathf.Cos(b), Mathf.Sin(b));
+                Vector3 palm = new Vector3(0f, -Mathf.Sin(b), Mathf.Cos(b));
+                q = EvaluateQuality(PitchType.Slider, TrackedHand(left, finger, palm), frame, ReleasePlateMath.TimingIdeal);
+                Assert.IsTrue(Near(q.actualTwist, 0f, 0.05f), hand + "wrist bend " + bends[i] + ": " + q.actualTwist);
+            }
+        }
+    }
+
     // Record Pose: the throwing hand's twist becomes the selected type's ideal for this session
     // (rounded to a degree) and the next release is judged against it; never with the fingers at
     // the plate.
