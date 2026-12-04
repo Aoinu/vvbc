@@ -308,6 +308,14 @@ public partial class UmpireEngineBehaviour
             return;
         }
         int bases = outcome == OutOfPlayRules.OutcomeHomeRun ? RunnerRules.Scored : 2;
+        if (pitcher == PlayRules.KnockPitcher)
+        {
+            // A knock shot: a home run only (no FAIR first, no runners); two bases is not ruled.
+            if (bases != RunnerRules.Scored) { HandToUmpire(ReviewOutOfPlay, pitcher, number, _exitTime); return; }
+            int homeRun = Rule(PlayRules.JudgeOutOfPlayAward, 0, bases, Later(_exitTime, hitTime));
+            if (homeRun != PlayRules.ResultEndsLive) HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            return;
+        }
         if (!fairRuled)
         {
             int fair = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);

@@ -59569,7 +59569,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 16cfc5990420d7e48b552084aa27d792, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: e9d53138a98bdd95b7413f86e9ce19691942fad501989978a058a22a73416a01
+  sourceFingerprint: b498401ce5011b7f35df49ce74e94c852a50769aae1cb196cfc84f474fc23f01
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -178844,8 +178844,8 @@ MonoBehaviour:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t45\t\t\t\t\t=String:=GameControlPanelBehaviour\x01String:=none\x01String:=Start\x01String:=OnEnable\x01String:=_OnMatchChanged\x01String:=_OnAuthorityChanged\x01String:=_OnContactsChanged\x01String:=_OnUmpireChanged\x01String:=_ClearReviews\x01String:=_Initialize\x01String:=_StartMatch\x01String:=_EndMatch\x01String:=_StartLive\x01String:=_Time\x01String:=_ForceTime\x01String:=_NextTransferTarget\x01String:=_ClaimUmpire\x01String:=_Transfer\x01String:=_EditLoad\x01String:=_EditPrevField\x01String:=_EditNextField\x01String:=_EditMinus\x01String:=_EditPlus\x01String:=_EditApply\x01String:=_RulingBall\x01String:=_RulingStrike\x01String:=_RulingFoul\x01String:=_RulingHitByPitch\x01String:=_RulingWalk\x01String:=_RulingStrikeoutCaught\x01String:=_RulingThirdStrikeUncaught\x01String:=_RulingFair\x01String:=_RulingCatch\x01String:=_RulingForceOut\x01String:=_RulingForceSafe\x01String:=_RulingTagOut\x01String:=_RulingAdvance\x01String:=_RulingRunScored\x01String:=_RulingAward\x01String:=_RulingOut\x01String:=_RulingHit\x01String:=_RulingError\x01String:=_RulingClearPending\x01String:=_NextRulingRunner\x01String:=_NextRulingTarget"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t180\t\t\t\t\t"
   - "=editButtons\tArrayAlloc\t=UnityEngineUIButtonArray\t0\t\t\t\t\t"
-  - "=_view\tArrayAlloc\t=SystemInt32Array\t85\t\t\t\t\t"
-  - "=_edit\tArrayAlloc\t=SystemInt32Array\t85\t\t\t\t\t"
+  - "=_view\tArrayAlloc\t=SystemInt32Array\t86\t\t\t\t\t"
+  - "=_edit\tArrayAlloc\t=SystemInt32Array\t86\t\t\t\t\t"
   - "=_players\tArrayAlloc\t=VRCSDKBaseVRCPlayerApiArray\t128\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=8557467007164757918\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=8557467007164757918"
@@ -178882,8 +178882,8 @@ MonoBehaviour:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t45\t\t\t\t\t=String:=GameControlPanelBehaviour\x01String:=none\x01String:=Start\x01String:=OnEnable\x01String:=_OnMatchChanged\x01String:=_OnAuthorityChanged\x01String:=_OnContactsChanged\x01String:=_OnUmpireChanged\x01String:=_ClearReviews\x01String:=_Initialize\x01String:=_StartMatch\x01String:=_EndMatch\x01String:=_StartLive\x01String:=_Time\x01String:=_ForceTime\x01String:=_NextTransferTarget\x01String:=_ClaimUmpire\x01String:=_Transfer\x01String:=_EditLoad\x01String:=_EditPrevField\x01String:=_EditNextField\x01String:=_EditMinus\x01String:=_EditPlus\x01String:=_EditApply\x01String:=_RulingBall\x01String:=_RulingStrike\x01String:=_RulingFoul\x01String:=_RulingHitByPitch\x01String:=_RulingWalk\x01String:=_RulingStrikeoutCaught\x01String:=_RulingThirdStrikeUncaught\x01String:=_RulingFair\x01String:=_RulingCatch\x01String:=_RulingForceOut\x01String:=_RulingForceSafe\x01String:=_RulingTagOut\x01String:=_RulingAdvance\x01String:=_RulingRunScored\x01String:=_RulingAward\x01String:=_RulingOut\x01String:=_RulingHit\x01String:=_RulingError\x01String:=_RulingClearPending\x01String:=_NextRulingRunner\x01String:=_NextRulingTarget"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t180\t\t\t\t\t"
   - "=editButtons\tArrayAlloc\t=UnityEngineUIButtonArray\t0\t\t\t\t\t"
-  - "=_view\tArrayAlloc\t=SystemInt32Array\t85\t\t\t\t\t"
-  - "=_edit\tArrayAlloc\t=SystemInt32Array\t85\t\t\t\t\t"
+  - "=_view\tArrayAlloc\t=SystemInt32Array\t86\t\t\t\t\t"
+  - "=_edit\tArrayAlloc\t=SystemInt32Array\t86\t\t\t\t\t"
   - "=_players\tArrayAlloc\t=VRCSDKBaseVRCPlayerApiArray\t128\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=8557467007164757918\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=8557467007164757918"

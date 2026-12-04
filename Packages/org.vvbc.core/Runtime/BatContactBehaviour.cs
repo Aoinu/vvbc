@@ -737,8 +737,8 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         BatBehaviour bat = motion.GetComponentInParent<BatBehaviour>();
         FeedbackImpactAudioBehaviour effects = bat != null ? bat.GetComponentInChildren<FeedbackImpactAudioBehaviour>(true) : null;
         if (!flight.ApplyContactResult(_sequence, time, _ballPosition, _ballVelocity, _ballSpin,
-            result.linearVelocity, result.angularVelocity, batterId, strength)) return false;
-        if (effects != null) effects.PlayLocalContact(_ballPosition, strength, heldHands);
+            result.linearVelocity, result.angularVelocity, batterId, strength, bunt)) return false;
+        if (effects != null) effects.PlayLocalContact(_ballPosition, strength, result.linearVelocity.magnitude * 3.6f, bunt, heldHands);
         contactTime = time;
         contactPitchSequence = _sequence;
         contactSequence++;

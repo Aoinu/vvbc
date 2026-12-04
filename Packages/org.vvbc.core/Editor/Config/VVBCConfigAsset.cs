@@ -23,6 +23,12 @@ namespace VVBC.Editor
         [Range(0f, 1f), Tooltip("Volume of a full-strength contact.")] public float batContactMaxVolume = 1f;
         [Range(0.1f, 3f), Tooltip("Pitch of the weakest contact.")] public float batContactMinPitch = 0.8f;
         [Range(0.1f, 3f), Tooltip("Pitch of a full-strength contact.")] public float batContactMaxPitch = 1.2f;
+        [Tooltip("Played instead of the contact clip for a Bunt, at its own pitch. Empty: the contact clip.")]
+        public AudioClip batBuntContactClip;
+        [Tooltip("Played instead of the contact clip when the batted ball leaves at or above the critical speed (not a Bunt), at its own pitch. Empty: the contact clip.")]
+        public AudioClip batCriticalContactClip;
+        [Tooltip("Launch speed of the batted ball from which the critical clip plays, in km/h.")]
+        public float batCriticalContactSpeedKmh = 150f;
 
         [Header("Bat drop")]
         [Tooltip("Played where the bat hits something. Empty: no drop sound.")]
@@ -98,9 +104,12 @@ namespace VVBC.Editor
         public AudioClip crowdCheerClip;
         public AudioClip crowdGroanClip;
         public AudioClip crowdApplauseClip;
+        [Tooltip("Played on every client at a home run (no umpire call), and by the console's HOMER effect. Empty = silent.")]
+        public AudioClip crowdHomeRunClip;
         [Range(0f, 1f)] public float crowdCheerVolume = 1f;
         [Range(0f, 1f)] public float crowdGroanVolume = 1f;
         [Range(0f, 1f)] public float crowdApplauseVolume = 1f;
+        [Range(0f, 1f)] public float crowdHomeRunVolume = 1f;
 
         [Header("Automatic knock")]
         [Tooltip("Launch speed that sounds as a full-strength bat contact, in km/h; slower shots are softer and lower.")]

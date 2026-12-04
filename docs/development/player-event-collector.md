@@ -136,10 +136,13 @@ source id it publishes, and the id must be a player id, else nothing of it is re
 ### Tag hold verification
 
 A tag is accepted only when the hold it was made with is verified, never because the ball has
-simply moved on since. `BallBehaviour` keeps a local, fixed history of the last 8 accepted states it
+simply moved on since. `BallBehaviour` keeps a local, fixed history of the last 16 accepted states it
 has seen (`BallBehaviour.PossessionHistory.cs`: sequence, publisher, possession or not, hold mode,
 holder, server time; recorded at each change of the accepted state, never synced, nothing sent per
-frame), exposed through `MatchBallQueryBehaviour.HoldHistory*` and copied once per batch.
+frame), exposed through `MatchBallQueryBehaviour` and copied only when it changed: the Ball counts
+every recorded entry (`GetPossessionHistoryRevision`), and a reader holding a copy of the same
+revision keeps it; otherwise one call copies the whole history, newest first
+(`CopyHoldHistory(fields, times, positions)`, returns the count). No per-entry reads.
 `ContactRules.VerifyHold`:
 
 - the tag's (sequence, publisher) is in the history: it must be a possession of the tagging player
@@ -281,7 +284,7 @@ Glove
 ```
 
 `GloveBehaviour.tagSensor` (the `TagSensor` child of Mount, so it follows the calibration) and
-`tagSensorRadius` (0.10 m at glove scale 1, scaled with the glove; move the child for the offset,
+`tagSensorRadius` (0.10 m, not scaled with the glove; move the child for the offset,
 default local (0, 0, 0.06)). `TagSensorReady()` is true only while worn, with the ball in this
 glove's socket and a valid hand pose.
 

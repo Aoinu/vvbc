@@ -15,7 +15,8 @@ public partial class AutomaticKnockBehaviour
     public const int PhaseCaught = 5;
     public const int PhaseBounced = 6;
     public const int PhaseBallHeld = 7;
-    public const int PhaseSuspended = 8;
+    // A manual pitch (or a hit off it) is still in its first flight: the loop waits for it.
+    public const int PhasePitchInFlight = 8;
     private const float EventTolerance = 0.02f;
 
     // Local copy of the shot being played; delayed events read only these. _appliedId is a local
@@ -29,6 +30,11 @@ public partial class AutomaticKnockBehaviour
     // Seconds after the launch of the first catch and the first bounce this client saw (-1 none).
     private float _appliedCatchAt = -1f, _appliedBounceAt = -1f;
     private int _launchedId, _localLaunchId, _publishedId, _swungId;
+    // The swing playing on this client (an _appliedId), when it ends, and the last one put back.
+    private int _swingPlayId, _swingRestId;
+    private double _swingEndAt;
+    private Vector3 _batterStartPosition;
+    private Quaternion _batterStartRotation = Quaternion.identity;
 
     // Owner-only preparation.
     private bool _preparing, _reserving, _retryScheduled;
@@ -77,16 +83,23 @@ public partial class AutomaticKnockBehaviour
 
     private bool CanPrepare()
     {
-        return _initialized && !_suspended && ball != null && origin != null && _ownerReady && IsController();
+        return _initialized && ball != null && origin != null && _ownerReady && IsController();
+    }
+
+    // The ball is not the knock's to take: someone holds it, or a manual pitch (or a hit off it) is
+    // still in its first flight. The Ball's next presentation or ground event opens the gate again.
+    private bool BallBusy()
+    {
+        return ball.IsHeld() || ball.PitchFlightUnsettled();
     }
 
     // Owner: prepares the next shot when running, the ball is free and the reset time has come;
-    // otherwise arms one check. Every trigger (START, launch, catch, bounce, release, Ownership)
-    // funnels here.
+    // otherwise arms one check. Every trigger (START, launch, catch, bounce, release, ground
+    // contact, Ownership) funnels here.
     private void TryAdvanceCycle()
     {
         if (!CanPrepare() || _preparing || _reserving || !_running) return;
-        if (ball.IsHeld()) return;
+        if (BallBusy()) return;
         if (_appliedId != 0 && !_appliedCancelled)
         {
             double now = ServerNow();
@@ -163,7 +176,7 @@ public partial class AutomaticKnockBehaviour
     private void BeginPreparation()
     {
         if (!CanPrepare() || _preparing || _reserving || !_running) return;
-        if (ball.IsHeld()) return;
+        if (BallBusy()) return;
         _preparing = true;
         DrawShot();
         _stagePosition = origin.position;
@@ -221,7 +234,7 @@ public partial class AutomaticKnockBehaviour
     private void TryReserve()
     {
         if (!CanPrepare() || !_running) { _preparing = false; NotifyListeners(); return; }
-        if (ball.IsHeld()) { _preparing = false; NotifyListeners(); return; }
+        if (BallBusy()) { _preparing = false; NotifyListeners(); return; }
         if (!ball.ReadyForPitch())
         {
             if (!ball.AwaitingStage()) ball.QueueState(1, _stagePosition, Vector3.zero, Vector3.zero, ServerNow());
@@ -256,9 +269,8 @@ public partial class AutomaticKnockBehaviour
         _reserving = true;
         _reserveEpoch = _ownerEpoch;
         Sync();
-        // Nobody else to confirm the send (and ClientSim never calls OnPostSerialization), or a
-        // LocalRig: commit directly.
-        if (localOnly || VRCPlayerApi.GetPlayerCount() <= 1) CommitReservation();
+        // Nobody else to confirm the send (and ClientSim never calls OnPostSerialization): commit directly.
+        if (VRCPlayerApi.GetPlayerCount() <= 1) CommitReservation();
     }
 
     private void CommitReservation()
@@ -276,7 +288,6 @@ public partial class AutomaticKnockBehaviour
     {
         float ahead = _appliedId == 0 ? 1f : (float)ServerDelta(_launchTime, _appliedLaunch);
         if (!AcceptShot(ahead)) return false;
-        if (_suspended) { MarkAppliedHandled(); return true; }
         // Each event reads the clock when it runs and re-arms itself for the time still to go.
         if (batterAnimator != null && swingState != null && swingState.Length > 0)
             SendCustomEventDelayedSeconds(nameof(_OnSwingDue), 0f);
@@ -364,16 +375,71 @@ public partial class AutomaticKnockBehaviour
         late = Mathf.Max(0f, late);
         if (late > EventTolerance && (swingSeconds <= 0f || late >= swingSeconds)) return;
         if (!batterAnimator.isActiveAndEnabled) return;
+        PlaceBatter(late);
         batterAnimator.Play(swingState, 0, swingSeconds > 0f ? Mathf.Clamp01(late / swingSeconds) : 0f);
+        if (swingSeconds <= 0f) return;
+        _swingPlayId = _appliedId;
+        _swingEndAt = swingAt + swingSeconds;
+        SendCustomEventDelayedSeconds(nameof(_OnSwingEnd), swingSeconds - late);
+    }
+
+    // The swing is over: the batter goes back to its start pose and idleState. The swing plays
+    // with root motion, so without this a swing joined late or a frame-rate error would move it.
+#if VVBC_PROFILING
+    public void _OnSwingEnd()
+    {
+        double vvbcStart = VvbcBegin(14, false);
+        VvbcBodyU_OnSwingEnd();
+        VvbcEnd(14, vvbcStart);
+    }
+    private void VvbcBodyU_OnSwingEnd()
+#else
+    public void _OnSwingEnd()
+#endif
+    {
+        if (_swingPlayId == 0 || _swingRestId == _swingPlayId) return;
+        float late = (float)ServerDelta(ServerNow(), _swingEndAt);
+        if (!IsDue(late))
+        {
+            SendCustomEventDelayedSeconds(nameof(_OnSwingEnd), -late);
+            return;
+        }
+        _swingRestId = _swingPlayId;
+        if (!_initialized || batterAnimator == null) return;
+        Transform t = batterAnimator.transform;
+        t.localPosition = _batterStartPosition;
+        t.localRotation = _batterStartRotation;
+        if (batterAnimator.isActiveAndEnabled && idleState != null && idleState.Length > 0)
+            batterAnimator.Play(idleState, 0, 0f);
+    }
+
+    // Puts the batter at its start pose, moved by the baked root motion of the first `elapsed`
+    // seconds of the swing, so a swing joined late plays from where it would be.
+    private void PlaceBatter(float elapsed)
+    {
+        if (!_initialized) return;
+        Transform t = batterAnimator.transform;
+        t.localPosition = _batterStartPosition;
+        t.localRotation = _batterStartRotation;
+        int count = rootMotionPositions == null ? 0 : rootMotionPositions.Length;
+        if (elapsed <= EventTolerance || count < 2 || rootMotionRotations == null ||
+            rootMotionRotations.Length != count || rootMotionStep <= 0f) return;
+        float f = Mathf.Clamp(elapsed / rootMotionStep, 0f, count - 1);
+        int i = Mathf.Min((int)f, count - 2);
+        float k = f - i;
+        t.localPosition = _batterStartPosition +
+            _batterStartRotation * Vector3.Lerp(rootMotionPositions[i], rootMotionPositions[i + 1], k);
+        t.localRotation = _batterStartRotation *
+            Quaternion.Slerp(rootMotionRotations[i], rootMotionRotations[i + 1], k);
     }
 
     // Every client launches its own flight at the shared launch time; only the Owner publishes.
 #if VVBC_PROFILING
     public void _OnLaunchDue()
     {
-        double vvbcStart = VvbcBegin(14, false);
+        double vvbcStart = VvbcBegin(15, false);
         VvbcBodyU_OnLaunchDue();
-        VvbcEnd(14, vvbcStart);
+        VvbcEnd(15, vvbcStart);
     }
     private void VvbcBodyU_OnLaunchDue()
 #else
@@ -393,7 +459,7 @@ public partial class AutomaticKnockBehaviour
 
     private void TryLaunch()
     {
-        if (ball == null || _appliedId == 0 || _suspended || _appliedCancelled) return;
+        if (ball == null || _appliedId == 0 || _appliedCancelled) return;
         if (_launchedId != _appliedId)
         {
             float late = (float)ServerDelta(ServerNow(), _appliedLaunch);
@@ -421,7 +487,8 @@ public partial class AutomaticKnockBehaviour
         VRCPlayerApi player = Networking.LocalPlayer;
         if (player == null) return;
         LoadHitSoundConfig();
-        ball.PlayBatContactAudio(player.playerId, KnockMath.HitSoundStrength(_appliedSpeed, hitSoundFullSpeedKmh), _appliedPosition);
+        ball.PlayBatContactAudio(player.playerId, KnockMath.HitSoundStrength(_appliedSpeed, hitSoundFullSpeedKmh),
+            _appliedSpeed, false, _appliedPosition);
     }
 
     // From VVBCConfigRoot (knock.hitSoundFullSpeedKmh): the launch speed that sounds as a
@@ -449,17 +516,19 @@ public partial class AutomaticKnockBehaviour
     {
         if (!IsController() || _localLaunchId != _appliedId || _publishedId == _appliedId || !ball.StageAccepted()) return;
         _publishedId = _appliedId;
-        ball.QueueHit(_appliedPosition, _appliedVelocity, _appliedSpin, _appliedLaunch, 0, 0f);
+        ball.QueueHit(_appliedPosition, _appliedVelocity, _appliedSpin, _appliedLaunch, 0, 0f, false);
     }
 
     // ---- Catch, bounce, release (Ball presentation listener) ----
 
+    // The Ball is the main field's: while the knock is idle (stopped, no shot before its reset) its
+    // events change nothing here and the panel is not refreshed.
 #if VVBC_PROFILING
     public void OnBallPresentationChanged()
     {
-        double vvbcStart = VvbcBegin(15, false);
+        double vvbcStart = VvbcBegin(16, false);
         VvbcBody_OnBallPresentationChanged();
-        VvbcEnd(15, vvbcStart);
+        VvbcEnd(16, vvbcStart);
     }
     private void VvbcBody_OnBallPresentationChanged()
 #else
@@ -468,7 +537,9 @@ public partial class AutomaticKnockBehaviour
     {
         if (ball == null) return;
         RefreshDisplayBall();
-        if (ball.IsHeld()) RecordCatchAt(ServerNow());
+        double now = ServerNow();
+        if (Idle(now)) return;
+        if (ball.IsHeld()) RecordCatchAt(now);
         else TryAdvanceCycle();
         NotifyListeners();
     }
@@ -476,9 +547,9 @@ public partial class AutomaticKnockBehaviour
 #if VVBC_PROFILING
     public void OnBallGroundContact()
     {
-        double vvbcStart = VvbcBegin(16, false);
+        double vvbcStart = VvbcBegin(17, false);
         VvbcBody_OnBallGroundContact();
-        VvbcEnd(16, vvbcStart);
+        VvbcEnd(17, vvbcStart);
     }
     private void VvbcBody_OnBallGroundContact()
 #else
@@ -486,7 +557,33 @@ public partial class AutomaticKnockBehaviour
 #endif
     {
         if (ball == null || !ball.flying) return;
-        RecordBounceAt(ServerNow());
+        double now = ServerNow();
+        if (Idle(now)) return;
+        if (!RecordBounceAt(now)) TryAdvanceCycle();
+        NotifyListeners();
+    }
+
+    // A manual pitch started: the panel shows that the loop waits for it.
+#if VVBC_PROFILING
+    public void OnBallPitchReleased()
+    {
+        double vvbcStart = VvbcBegin(18, false);
+        VvbcBody_OnBallPitchReleased();
+        VvbcEnd(18, vvbcStart);
+    }
+    private void VvbcBody_OnBallPitchReleased()
+#else
+    public void OnBallPitchReleased()
+#endif
+    {
+        if (ball == null || Idle(ServerNow())) return;
+        NotifyListeners();
+    }
+
+    private bool Idle(double now)
+    {
+        if (_running || _preparing || _reserving) return false;
+        return _appliedId == 0 || _appliedCancelled || ServerDelta(ResetAt(), now) <= 0.0;
     }
 
     // Counts for the shot being played only: launched, not cancelled, and at or after its launch.
@@ -512,7 +609,7 @@ public partial class AutomaticKnockBehaviour
     // Seconds after the launch of the shot in play, or -1 when an event cannot belong to it.
     private float EventOffset(double now)
     {
-        if (_appliedId == 0 || _appliedCancelled || _launchedId != _appliedId || _suspended) return -1f;
+        if (_appliedId == 0 || _appliedCancelled || _launchedId != _appliedId) return -1f;
         float at = (float)ServerDelta(now, _appliedLaunch);
         if (at < -EventTolerance) return -1f;
         return Mathf.Max(0f, at);
@@ -547,11 +644,13 @@ public partial class AutomaticKnockBehaviour
 
     // ---- Presentation ----
 
-    // The display ball stands in for the staged (hidden, collider-less) ball at the origin.
+    // The display ball stands in for the staged (hidden, collider-less) ball at the origin while a
+    // shot of this knock waits there; the shared Ball staged by anything else is not shown here.
     private void RefreshDisplayBall()
     {
         if (displayBall == null) return;
-        bool show = !_suspended && ball != null && !ball.flying && !ball.IsHeld() &&
+        bool waiting = _preparing || _reserving || (_appliedId != 0 && !_appliedCancelled && _launchedId != _appliedId);
+        bool show = waiting && ball != null && !ball.flying && !ball.IsHeld() &&
             ball.ballRenderer != null && !ball.ballRenderer.enabled;
         if (displayBall.activeSelf != show) displayBall.SetActive(show);
     }
@@ -559,12 +658,13 @@ public partial class AutomaticKnockBehaviour
     // What the UI shows (computed locally; nothing about it is synced).
     public int PhaseAt(double now)
     {
-        if (_suspended) return PhaseSuspended;
         if (!_stateKnown) return PhaseSyncing;
         bool live = _appliedId != 0 && !_appliedCancelled;
         if (live && ServerDelta(_appliedLaunch, now) > 0.0) return PhaseHolding;
         if (!_running && (!live || ball == null || !ball.flying)) return PhaseStopped;
-        if (ball != null && ball.IsHeld() && live && ServerDelta(ResetAt(), now) <= 0.0) return PhaseBallHeld;
+        bool due = !live || ServerDelta(ResetAt(), now) <= 0.0;
+        if (ball != null && ball.IsHeld() && live && due) return PhaseBallHeld;
+        if (_running && due && ball != null && ball.PitchFlightUnsettled()) return PhasePitchInFlight;
         if (!live) return PhasePreparing;
         if (ServerDelta(ResetAt(), now) <= 0.0) return _running ? PhasePreparing : PhaseStopped;
         if (_appliedCatchAt >= 0f) return PhaseCaught;

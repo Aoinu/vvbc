@@ -218,16 +218,40 @@ public partial class GloveBehaviour
     }
 
     [TsukimiTest]
-    public void TheCatchVolumeMeshMatchesTheTriggerSphere()
+    public void TheCatchVolumeMeshMatchesTheTriggerCapsule()
     {
-        // Uniform glove scale: the unit mesh is the trigger's diameter in local units.
-        Assert.IsTrue((CatchVolumeLocalScale(0.12f, new Vector3(1.2f, 1.2f, 1.2f)) - new Vector3(0.24f, 0.24f, 0.24f)).sqrMagnitude < 0.00000001f);
-        // Non-uniform parent: every world axis equals the collider's world diameter (radius x largest axis).
-        Vector3 parent = new Vector3(1f, 2f, 0.5f);
-        Vector3 local = CatchVolumeLocalScale(0.12f, parent);
-        Vector3 world = new Vector3(local.x * parent.x, local.y * parent.y, local.z * parent.z);
-        Assert.IsTrue(Mathf.Abs(world.x - 0.48f) < 0.0001f && Mathf.Abs(world.y - 0.48f) < 0.0001f && Mathf.Abs(world.z - 0.48f) < 0.0001f);
-        Assert.IsTrue((CatchVolumeLocalScale(0.12f, Vector3.zero) - new Vector3(0.24f, 0.24f, 0.24f)).sqrMagnitude < 0.00000001f, "degenerate parent");
+        // Unity's capsule mesh: 1 wide, 2 long along its Y.
+        Assert.IsTrue((CatchVolumeLocalScale(0.12f, 0.48f) - new Vector3(0.24f, 0.24f, 0.24f)).sqrMagnitude < 0.00000001f);
+        Assert.IsTrue((CatchVolumeLocalScale(0.18f, 0.72f) - new Vector3(0.36f, 0.36f, 0.36f)).sqrMagnitude < 0.00000001f, "perk x1.5");
+        Assert.IsTrue((CatchVolumeLocalScale(0.12f, 0.1f) - new Vector3(0.24f, 0.12f, 0.24f)).sqrMagnitude < 0.00000001f, "shorter than a sphere: a sphere");
+    }
+
+    // The capsule follows the controller pose only: base on the controller, axis toward the
+    // fingertips ((1, 0, 1) in the tracking frame), half axis 0.12 m for the 0.12 m x 0.48 m capsule.
+    [TsukimiTest]
+    public void TheCatchCapsuleFollowsTheControllerNotTheFitting()
+    {
+        _catchAxis = new Vector3(0.70710677f, 0f, 0.70710677f);
+        _catchHalfLength = 0.12f;
+        catchBaseOffset = Vector3.zero;
+        Vector3 controller = new Vector3(0f, 1f, 0f);
+        PlaceCatch(controller, Quaternion.identity);
+        Vector3 half = new Vector3(0.08485281f, 0f, 0.08485281f);
+        Assert.IsTrue((catchHalfAxis - half).sqrMagnitude < 0.00000001f);
+        Assert.IsTrue((catchCenter - (controller + half)).sqrMagnitude < 0.00000001f);
+        // Turned 90 degrees about Y: the tracking X (fingertips) points to world -Z.
+        PlaceCatch(controller, Quaternion.Euler(0f, 90f, 0f));
+        Assert.IsTrue((catchHalfAxis - new Vector3(0.08485281f, 0f, -0.08485281f)).sqrMagnitude < 0.00000001f);
+        // The glove scale and calibration offset move only the visual.
+        _activeScale = 1.2f;
+        _activePosition = new Vector3(0.1f, 0f, 0f);
+        _activeRotation = Quaternion.Euler(0f, 0f, 45f);
+        PlaceCatch(controller, Quaternion.identity);
+        Assert.IsTrue((catchCenter - (controller + half)).sqrMagnitude < 0.00000001f);
+        // The base offset is in the tracking frame.
+        catchBaseOffset = new Vector3(0f, 0f, 0.05f);
+        PlaceCatch(controller, Quaternion.Euler(0f, 90f, 0f));
+        Assert.IsTrue((catchCenter - (controller + new Vector3(0.05f, 0f, 0f) + new Vector3(0.08485281f, 0f, -0.08485281f))).sqrMagnitude < 0.00000001f);
     }
 
     [CostLimit(steps: 49, externs: 3)]
@@ -250,6 +274,8 @@ public partial class GloveBehaviour
         tagSensor = transform;
         tagSensorRadius = 0.1f;
         Assert.IsTrue(TagSensorReady());
+        _activeScale = 1.2f;
+        Assert.AreEqual(0.1f, TagSensorRadius(), "the glove scale does not change it");
         Assert.IsFalse(CatchTriggerEnabled(), "catching stays off while the ball is in the glove");
         _mountValid = false;
         Assert.IsFalse(TagSensorReady(), "the hand pose is not valid");

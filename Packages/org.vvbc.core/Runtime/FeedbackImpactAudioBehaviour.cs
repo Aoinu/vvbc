@@ -3,7 +3,8 @@ using UnityEngine;
 using VRC.SDKBase;
 
 // Put this on the colliding Rigidbody, independently of physics observers. The clips, volumes,
-// pitches and speed range come from the scene's VVBCConfigRoot (bat.contact, bat.drop), read on
+// pitches and speed range come from the scene's VVBCConfigRoot (bat.contact, bat.buntContact,
+// bat.criticalContact, bat.drop), read on
 // the first sound (docs/development/config-system.md); without a root the defaults below play
 // no clip.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
@@ -94,6 +95,8 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
     public float hapticAmplitude = 0.5f;
     public float hapticFrequency = 0.5f;
     [HideInInspector] public float remoteContactStrength;
+    [HideInInspector] public float remoteContactSpeedKmh;
+    [HideInInspector] public bool remoteContactBunt;
     [HideInInspector] public Vector3 remoteContactPosition;
     [HideInInspector] public float remoteImpactVolume;
     [HideInInspector] public Vector3 remoteImpactPosition;
@@ -112,6 +115,9 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
     private float contactMaxVolume = 1f;
     private float contactMinPitch = 0.8f;
     private float contactMaxPitch = 1.2f;
+    private AudioClip buntContactClip;
+    private AudioClip criticalContactClip;
+    private float criticalContactSpeedKmh = 150f;
 
     // Once, before the first sound: the Body starts inactive and the remote sounds arrive as calls
     // from other Behaviours, so there is no earlier event that always runs.
@@ -134,6 +140,9 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
         contactMaxVolume = config.batContactMaxVolume;
         contactMinPitch = config.batContactMinPitch;
         contactMaxPitch = config.batContactMaxPitch;
+        buntContactClip = config.batBuntContactClip;
+        criticalContactClip = config.batCriticalContactClip;
+        criticalContactSpeedKmh = config.batCriticalContactSpeedKmh;
     }
 
     // Called by the Bat for an impact its owner detected and sent.
@@ -165,9 +174,10 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
         impactAudio.Play();
     }
 
-    public void PlayLocalContact(Vector3 position, float strength, int hands)
+    // speedKmh is the batted ball's launch speed.
+    public void PlayLocalContact(Vector3 position, float strength, float speedKmh, bool bunt, int hands)
     {
-        PlayContact(position, strength);
+        PlayContact(position, strength, speedKmh, bunt);
         VRCPlayerApi player = Networking.LocalPlayer;
         if (player == null || !player.IsUserInVR()) return;
         if ((hands & 1) != 0) player.PlayHapticEventInHand(VRC_Pickup.PickupHand.Left, hapticDuration, hapticAmplitude, hapticFrequency);
@@ -186,21 +196,41 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
     public void PlayRemoteContact()
 #endif
     {
-        PlayContact(remoteContactPosition, remoteContactStrength);
+        PlayContact(remoteContactPosition, remoteContactStrength, remoteContactSpeedKmh, remoteContactBunt);
     }
 
-    private void PlayContact(Vector3 position, float strength)
+    private void PlayContact(Vector3 position, float strength, float speedKmh, bool bunt)
     {
         if (contactAudio == null) return;
         LoadConfig();
-        if (contactClip == null) return;
+        AudioClip clip = ContactClip(speedKmh, bunt);
+        if (clip == null) return;
         strength = Mathf.Clamp01(strength);
         // Contact Audio is a Bat-root child (does not follow Body); place it once at the contact point.
         contactAudio.transform.position = position;
-        contactAudio.clip = contactClip;
+        contactAudio.clip = clip;
         contactAudio.volume = ContactVolume(strength);
-        contactAudio.pitch = ContactPitch(strength);
+        // The Bunt and critical clips are recorded for their case and play at their own pitch.
+        contactAudio.pitch = clip == contactClip ? ContactPitch(strength) : 1f;
         contactAudio.Play();
+    }
+
+    // A Bunt uses the Bunt clip; any other contact at or above the critical launch speed uses the
+    // critical clip; an empty special clip falls back to the normal contact clip.
+    private AudioClip ContactClip(float speedKmh, bool bunt)
+    {
+        int kind = ContactKind(speedKmh, bunt);
+        if (kind == BuntContact && buntContactClip != null) return buntContactClip;
+        if (kind == CriticalContact && criticalContactClip != null) return criticalContactClip;
+        return contactClip;
+    }
+
+    private const int NormalContact = 0, BuntContact = 1, CriticalContact = 2;
+
+    private int ContactKind(float speedKmh, bool bunt)
+    {
+        if (bunt) return BuntContact;
+        return speedKmh >= criticalContactSpeedKmh ? CriticalContact : NormalContact;
     }
 
 

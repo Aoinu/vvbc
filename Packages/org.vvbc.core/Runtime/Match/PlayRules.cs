@@ -80,7 +80,17 @@ public static class PlayRules
     // a base against a real runner), a plate appearance that ends starts no next one, no walk-off.
     // 0 for every official play: none of these changes apply to it.
     public const int Practice = 264;
-    public const int Length = 265;
+    // 1 for a knock play (practice only, docs/development/practice-umpire.md#knock-shots): a knock
+    // shot with no batter, no runners, no pitch and no count. Only a caught fly (JudgeCatch), a foul
+    // (JudgeFoul, then DeadFoul) and a home run (JudgeOutOfPlayAward 4, DeadHomeRun) are taken, and
+    // none of them changes the state: they are logged for the calls and the home run presentation.
+    public const int Knock = 265;
+    public const int Length = 266;
+
+    // The key the umpire engine follows a knock shot's flight by (a knock Hit has no PitchLineage):
+    // never a player id, never a machine pitcher.
+    public const int KnockPitcher = 2147483000;
+    public const int KnockNumber = 1;
 
     public const int MaxPending = 4;
     public const int PendingStride = 5;        // code, runnerId, base, source, seq
@@ -265,6 +275,30 @@ public static class PlayRules
         return 0;
     }
 
+    // A knock play from m (no batter, no runners: PracticeGameStateBehaviour builds it so) at the
+    // knock shot's launch. Nothing of the batting order or the roster is read.
+    public static void BeginKnock(int[] p, double[] t, int[] m, int playId, double startTime)
+    {
+        for (int i = 0; i < Length; i++) p[i] = 0;
+        p[PlayId] = playId;
+        p[Live] = 1;
+        p[Revision] = 1;
+        p[BaseMatchRevision] = m[MatchRules.Revision];
+        p[Regulation] = MatchRules.MaxInnings < 9 ? MatchRules.MaxInnings : 9;
+        p[Practice] = 1;
+        p[Knock] = 1;
+        for (int i = 0; i < TimesLength; i++) t[i] = 0.0;
+        t[TimeStart] = startTime;
+        t[TimeLastPitch] = startTime;
+    }
+
+    // A logged ruling that awarded a home run (an out-of-play award of every base that was taken).
+    public static bool IsHomeRunAward(int code, int result, int arg)
+    {
+        return code == JudgeOutOfPlayAward && arg == RunnerRules.Scored
+            && (result == ResultEndsLive || result == ResultApplied);
+    }
+
     // ---- Current values (base + delta) ----
 
     public static int Outs(int[] p, int[] m) { return m[MatchRules.Outs] + p[DOuts]; }
@@ -432,6 +466,7 @@ public static class PlayRules
 
     private static int Dispatch(int[] p, double[] t, int[] m, int code, int runnerId, int arg, int source, int seq, double time, bool umpire)
     {
+        if (p[Knock] == 1) return DispatchKnock(code, runnerId, arg);
         if (code == JudgeNoCatch) return ResultApplied;
         if (code == JudgeDeadBall) return arg > DeadNone && arg <= DeadMax ? ResultEndsLive : RejectedInvalid;
         if (code == JudgeOutOfPlayAward) return OutOfPlayAward(p, t, m, arg, time);
@@ -630,10 +665,20 @@ public static class PlayRules
     }
 
     // Applies the rules of a dead-ball cause before the commit (hit by pitch awards 1B).
+    // A knock play takes only what it calls; nothing changes the state (no count, out, run or hit).
+    private static int DispatchKnock(int code, int runnerId, int arg)
+    {
+        if (code == JudgeDeadBall) return arg > DeadNone && arg <= DeadMax ? ResultEndsLive : RejectedInvalid;
+        if (runnerId != 0) return RejectedNotAccepting;
+        if (code == JudgeCatch || code == JudgeFoul) return ResultApplied;
+        if (code == JudgeOutOfPlayAward) return arg == RunnerRules.Scored ? ResultEndsLive : RejectedNotAccepting;
+        return RejectedNotAccepting;
+    }
+
     public static int ApplyDeadBallCause(int[] p, double[] t, int[] m, int cause, double time)
     {
         p[EndReason] = cause;
-        if (cause != DeadHitByPitch) return ResultApplied;
+        if (cause != DeadHitByPitch || p[Knock] == 1) return ResultApplied;
         if (!AcceptingPitch(p, m)) return RejectedNotAccepting;
         return Award(p, t, m, PaHitByPitch, time);
     }
@@ -1012,7 +1057,8 @@ public static class PlayRules
 
         if (!Flag(p[DGameEnd]) || !Flag(p[BattedBall]) || p[PitchSeq] < 0 || p[RecentRuns] < 0 || p[RecentRuns] > MaxRecentRuns
             || p[EndReason] < DeadNone || p[EndReason] > DeadMax || p[PendingCount] < 0 || p[PendingCount] > MaxPending
-            || p[DAttention] < 0 || p[DAttention] >= MatchRules.AttentionLimit || !Flag(p[Practice])) return 8;
+            || p[DAttention] < 0 || p[DAttention] >= MatchRules.AttentionLimit || !Flag(p[Practice])
+            || !Flag(p[Knock]) || (p[Knock] == 1 && p[Practice] != 1)) return 8;
         if (p[PhysPitcher] < 0 || p[PhysPitchNumber] < 0 || p[PhysStage] < 0 || p[PhysStage] > PhysStageAll
             || (p[PhysPitcher] == 0) != (p[PhysPitchNumber] == 0) || (p[PhysPitcher] == 0 && p[PhysStage] != 0)) return 8;
         if (p[Live] == 1 && p[EndReason] != DeadNone) return 8;

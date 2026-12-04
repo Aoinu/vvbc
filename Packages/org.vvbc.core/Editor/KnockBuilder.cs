@@ -13,15 +13,14 @@ using Object = UnityEngine.Object;
 
 namespace VVBC.Editor
 {
-    // Builds the automatic knock prefabs (docs/development/automatic-knock.md):
-    // AutomaticKnock.prefab (the set: shared knock, its Ball, display ball, preset table, panel)
-    // and AutomaticKnockLocalRig.prefab (the Local practice copy), and places the set in the open
-    // scene at its HomePlateSet. The panel's layout is the Layout values below (rebuild to apply).
+    // Builds the automatic knock prefab (docs/development/automatic-knock.md): AutomaticKnock.prefab
+    // (the set: knock, display ball, preset table, panel; no Ball of its own) and places it in the
+    // open scene at its HomePlateSet, knocking that lane's Ball. The panel's layout is the Layout
+    // values below (rebuild to apply).
     internal static class KnockBuilder
     {
         private const string PrefabFolder = "Packages/org.vvbc.core/Runtime/Prefabs/";
         private const string SetPath = PrefabFolder + "AutomaticKnock.prefab";
-        private const string LocalRigPath = PrefabFolder + "AutomaticKnockLocalRig.prefab";
         private const string BallPath = PrefabFolder + "Ball.prefab";
         private const string BallFolder = "Packages/org.vvbc.core/Runtime/Ball/";
 
@@ -106,10 +105,9 @@ namespace VVBC.Editor
         {
             CreatePrograms();
             _font = VVBCFonts.Default;
-            BuildLocalRig();
             BuildSet();
             AssetDatabase.SaveAssets();
-            Debug.Log("[VVBC] AutomaticKnock.prefab and AutomaticKnockLocalRig.prefab written");
+            Debug.Log("[VVBC] AutomaticKnock.prefab written");
         }
 
         // The ball model of Ball.prefab, without collider or behaviour: the stand-in for the staged ball.
@@ -132,74 +130,21 @@ namespace VVBC.Editor
             return display;
         }
 
-        // HomePlate's LandingIndicator (marker Quad, material, settings) bound to this rig's Ball with
-        // no HomePlate. The ground is groundReference (a LocalRig takes the shared one at JOIN).
-        private static UdonBehaviour LandingIndicator(GameObject root, UdonBehaviour ball, Transform groundReference)
-        {
-            var homePlate = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "HomePlate.prefab");
-            Transform source = homePlate.transform.Find("LandingIndicator");
-            if (source == null) throw new InvalidOperationException("HomePlate.prefab has no LandingIndicator");
-            var copy = Object.Instantiate(source.gameObject, root.transform, false);
-            copy.name = "LandingIndicator";
-            copy.transform.localPosition = Vector3.zero;
-            copy.transform.localRotation = Quaternion.identity;
-            var indicator = copy.GetComponent<UdonBehaviour>();
-            Set(indicator, "zone", null);
-            Set(indicator, "ball", ball);
-            Set(indicator, "marker", copy.GetComponentInChildren<MeshRenderer>(true));
-            Set(indicator, "groundReference", groundReference);
-            return indicator;
-        }
-
-        // Knock + Ball + display ball under root, origin = originTransform.
-        private static UdonBehaviour BuildRig(GameObject root, Transform originTransform, bool localOnly)
-        {
-            var ballPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BallPath);
-            var ball = (GameObject)PrefabUtility.InstantiatePrefab(ballPrefab, root.transform);
-            ball.name = "Ball";
-            ball.transform.position = originTransform.position;
-            var ballUdon = ball.GetComponent<UdonBehaviour>();
-            if (localOnly) Set(ballUdon, "localOnly", true);
-            var display = DisplayBall(originTransform);
-            var knockObject = new GameObject("Knock");
-            knockObject.transform.SetParent(root.transform, false);
-            var knock = AddUdon(knockObject, "AutomaticKnockBehaviour");
-            Set(knock, "ball", ballUdon);
-            Set(knock, "origin", originTransform);
-            Set(knock, "displayBall", display);
-            Set(knock, "localOnly", localOnly);
-            // The shared ground is the set root (home plate, on the ground); a LocalRig copies it at JOIN.
-            Transform ground = localOnly ? null : root.transform.parent != null ? root.transform.parent : root.transform;
-            Set(knock, "landingIndicator", LandingIndicator(root, ballUdon, ground));
-            return knock;
-        }
-
-        private static void BuildLocalRig()
-        {
-            var root = new GameObject("AutomaticKnockLocalRig");
-            try
-            {
-                // The rig is instantiated as a child of the shared origin: its own origin is its root.
-                var origin = new GameObject("Origin").transform;
-                origin.SetParent(root.transform, false);
-                BuildRig(root, origin, true);
-                PrefabUtility.SaveAsPrefabAsset(root, LocalRigPath);
-            }
-            finally { Object.DestroyImmediate(root); }
-        }
-
         private static void BuildSet()
         {
             var root = new GameObject("AutomaticKnock");
             try
             {
                 var set = AddUdon(root, "AutomaticKnockSetBehaviour");
-                var shared = new GameObject("SharedRig");
-                shared.transform.SetParent(root.transform, false);
                 var origin = new GameObject("Origin").transform;
-                origin.SetParent(shared.transform, false);
+                origin.SetParent(root.transform, false);
                 origin.localPosition = OriginLocal;
-                var knock = BuildRig(shared, origin, false);
+                // The knock drives the lane's Ball (wired by Place In Open Scene).
+                var knockObject = new GameObject("Knock");
+                knockObject.transform.SetParent(root.transform, false);
+                var knock = AddUdon(knockObject, "AutomaticKnockBehaviour");
+                Set(knock, "origin", origin);
+                Set(knock, "displayBall", DisplayBall(origin));
                 var anchor = new GameObject("BatterAnchor").transform;
                 anchor.SetParent(root.transform, false);
                 anchor.localPosition = new Vector3(-0.9f, 0f, 0.5f);
@@ -217,9 +162,8 @@ namespace VVBC.Editor
                 Set(_panel, "knock", knock);
                 Set(_panel, "presets", table);
 
-                Set(set, "sharedKnock", knock);
+                Set(set, "knock", knock);
                 Set(set, "panel", _panel);
-                Set(set, "localRigPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(LocalRigPath));
                 PrefabUtility.SaveAsPrefabAsset(root, SetPath);
             }
             finally { Object.DestroyImmediate(root); }
@@ -256,11 +200,6 @@ namespace VVBC.Editor
             Label(t, "Title", 24, 10, 760, 40, "VVBC / FIELDING PRACTICE", FontSmall, HeaderText, TextAlignmentOptions.MidlineLeft);
             Label(t, "Name", 24, 44, 760, 50, "Automatic Knock", FontLarge, TextColor, TextAlignmentOptions.MidlineLeft);
             var owner = Label(t, "Owner", 24, 96, 520, 34, "", FontSmall, HeaderText, TextAlignmentOptions.MidlineLeft);
-            var mode = Label(t, "Mode", 560, 96, 260, 34, "", FontSmall, Accent, TextAlignmentOptions.MidlineLeft);
-            var local = Button(t, "SwitchLocal", 1240, 16, 340, 60, "SWITCH TO LOCAL", FontNormal, AutomaticKnockPanelBehaviour.ActLocal, 0);
-            var sharedButton = Button(t, "SwitchShared", 1240, 16, 340, 60, "SWITCH TO SHARED", FontNormal, AutomaticKnockPanelBehaviour.ActShared, 0);
-            var join = Button(t, "JoinPractice", 890, 16, 330, 60, "JOIN PRACTICE", FontNormal, AutomaticKnockPanelBehaviour.ActJoin, 0);
-            var end = Button(t, "EndPractice", 890, 16, 330, 60, "END PRACTICE", FontNormal, AutomaticKnockPanelBehaviour.ActEnd, 0);
 
             // Status and loop control
             Img(t, "StatusArea", 16, 140, W - 32, 90, Section, false);
@@ -304,24 +243,8 @@ namespace VVBC.Editor
             }
             var shot = Label(t, "Shot", 24, 852, W - 48, 40, "LAST SHOT: -", FontSmall, HeaderText, TextAlignmentOptions.MidlineLeft);
 
-            // Local Mode without practice: covers the controls (the header stays usable).
-            var overlay = Img(t, "LocalOverlay", 0, 136, W, H - 136, new Color(0.02f, 0.03f, 0.05f, 0.94f), true).gameObject;
-            Label(overlay.transform, "Text", 0, 0, W, H - 136, "LOCAL MODE\nPress JOIN PRACTICE to knock on your own.\nOther players' practice never affects yours.",
-                FontLarge, TextColor, TextAlignmentOptions.Center).enableWordWrapping = true;
-            overlay.SetActive(false);
-
-            // Confirmation for Local -> Shared.
-            var confirm = Img(t, "ConfirmShared", 0, 0, W, H, new Color(0f, 0f, 0f, 0.85f), true).gameObject;
-            Img(confirm.transform, "Box", 300, 250, 1000, 400, Section, false);
-            Label(confirm.transform, "Text", 340, 280, 920, 200, "Switching to Shared Mode will end all local practice sessions. Continue?",
-                FontLarge, TextColor, TextAlignmentOptions.Center).enableWordWrapping = true;
-            Button(confirm.transform, "Continue", 400, 520, 360, 80, "CONTINUE", FontLarge, AutomaticKnockPanelBehaviour.ActConfirmShared, 0);
-            Button(confirm.transform, "Cancel", 840, 520, 360, 80, "CANCEL", FontLarge, AutomaticKnockPanelBehaviour.ActCancelShared, 0);
-            confirm.SetActive(false);
-
             Set(_panel, "statusText", status);
             Set(_panel, "ownerText", owner);
-            Set(_panel, "modeText", mode);
             Set(_panel, "presetText", preset);
             Set(_panel, "shotText", shot);
             Set(_panel, "valueTexts", values);
@@ -329,15 +252,6 @@ namespace VVBC.Editor
             Set(_panel, "typeImages", TypeImages.ToArray());
             Set(_panel, "startImage", start.GetComponent<Image>());
             Set(_panel, "stopImage", stop.GetComponent<Image>());
-            Set(_panel, "localButton", local);
-            Set(_panel, "sharedButton", sharedButton);
-            Set(_panel, "joinButton", join);
-            Set(_panel, "endButton", end);
-            Set(_panel, "confirmShared", confirm);
-            Set(_panel, "localOverlay", overlay);
-            join.SetActive(false);
-            end.SetActive(false);
-            sharedButton.SetActive(false);
             return screen.transform;
         }
 
@@ -418,26 +332,53 @@ namespace VVBC.Editor
 
         // ---- Scene ----
 
-        // Places AutomaticKnock.prefab at the open scene's HomePlateSet (or at the scene origin), with
-        // the knock Ball's ground layers taken from that lane's Ball so bounces are seen on the same field.
+        // Places AutomaticKnock.prefab at the open scene's HomePlateSet (or at the scene origin) and
+        // wires it both ways: the knock knocks the lane's Ball, the set and the lane see each other
+        // (one runs at a time) and both follow the MatchManager's field mode. Run again on a placed
+        // set to rewire it.
         [MenuItem("Tools/VVBC/Knock/Place In Open Scene")]
         internal static GameObject PlaceInScene()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SetPath);
             if (prefab == null) throw new InvalidOperationException("Build the prefabs first");
-            var existing = GameObject.Find("AutomaticKnock");
-            if (existing != null) return existing;
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            var instance = GameObject.Find("AutomaticKnock");
             var lane = GameObject.Find("HomePlateSet");
-            if (lane != null) instance.transform.SetPositionAndRotation(lane.transform.position, lane.transform.rotation);
+            if (instance == null)
+            {
+                instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                if (lane != null) instance.transform.SetPositionAndRotation(lane.transform.position, lane.transform.rotation);
+                Undo.RegisterCreatedObjectUndo(instance, "Place Automatic Knock");
+            }
+            var set = Program(instance, "AutomaticKnockSetBehaviour");
+            var knock = Program(instance, "AutomaticKnockBehaviour");
+            var laneSet = lane != null ? Program(lane, "HomePlateSetBehaviour") : null;
             Transform laneBall = lane != null ? lane.transform.Find("SharedRig/Ball") : null;
-            var knockBall = instance.transform.Find("SharedRig/Ball");
-            if (laneBall != null && knockBall != null &&
-                laneBall.GetComponent<UdonBehaviour>().publicVariables.TryGetVariableValue("groundLayers", out object layers))
-                Set(knockBall.GetComponent<UdonBehaviour>(), "groundLayers", layers);
-            Undo.RegisterCreatedObjectUndo(instance, "Place Automatic Knock");
+            UdonBehaviour fieldMode = null;
+            foreach (var u in Object.FindObjectsOfType<UdonBehaviour>(true))
+                if (u.gameObject.scene == instance.scene && u.programSource != null && u.programSource.name == "FieldModeAdapterBehaviour") fieldMode = u;
+            const string label = "Place Automatic Knock";
+            if (laneBall != null) UdonFields.Write(knock, "ball", typeof(UdonBehaviour), laneBall.GetComponent<UdonBehaviour>(), label);
+            else Debug.LogWarning("[VVBC] no HomePlateSet/SharedRig/Ball: the knock has no Ball");
+            if (laneSet != null)
+            {
+                UdonFields.Write(set, "lane", typeof(UdonBehaviour), laneSet, label);
+                UdonFields.Write(laneSet, "knock", typeof(UdonBehaviour), set, label);
+            }
+            if (fieldMode != null)
+            {
+                UdonFields.Write(set, "fieldMode", typeof(UdonBehaviour), fieldMode, label);
+                if (laneSet != null) UdonFields.Write(laneSet, "fieldMode", typeof(UdonBehaviour), fieldMode, label);
+            }
+            else Debug.LogWarning("[VVBC] no FieldModeAdapter in the scene: knock and machine run without the field mode");
             EditorSceneManager.MarkSceneDirty(instance.scene);
             return instance;
+        }
+
+        private static UdonBehaviour Program(GameObject root, string program)
+        {
+            foreach (var u in root.GetComponentsInChildren<UdonBehaviour>(true))
+                if (u.programSource != null && u.programSource.name == program) return u;
+            return null;
         }
     }
 }

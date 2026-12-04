@@ -10,7 +10,7 @@ public partial class MatchControllerBehaviour
 {
     private int _rseq;
 
-    // An Owner holding a match in progress with nine batters on each team.
+    // An Owner holding a match in progress (match mode) with nine batters on each team.
     private void ResetControllerForTest()
     {
         // The test world places a RosterManager of its own (not ready, unlocked); these tests
@@ -18,6 +18,7 @@ public partial class MatchControllerBehaviour
         roster = null;
         _match = MatchRules.NewState();
         _match[MatchRules.Revision] = 1;
+        _match[MatchRules.FieldMode] = MatchRules.FieldMatch;
         _match[MatchRules.Phase] = MatchRules.PhaseInProgress;
         _play = PlayRules.NewPlay();
         _playTimes = PlayRules.NewTimes();
@@ -383,6 +384,10 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(MatchRules.PhaseNotStarted, GetPhase());
         Assert.AreEqual(1, GetInning());
         Assert.AreEqual(RejectedPhase, DecideEndMatch(true, MatchRules.ResultTie, GetMatchRevision()));
+        Assert.AreEqual(MatchRules.FieldMatch, GetFieldMode(), "a reset keeps the field mode");
+        _match[MatchRules.FieldMode] = MatchRules.FieldPractice;
+        Assert.AreEqual(RejectedFieldMode, DecideStartMatch(true, GetMatchRevision()), "no match starts in practice mode");
+        _match[MatchRules.FieldMode] = MatchRules.FieldMatch;
         Assert.AreEqual(Applied, DecideStartMatch(true, GetMatchRevision()));
         Assert.AreEqual(RejectedPhase, DecideStartMatch(true, GetMatchRevision()));
         Assert.AreEqual(RejectedDenied, DecideEndMatch(false, MatchRules.ResultTie, GetMatchRevision()), "the Owner is not the umpire");

@@ -117,6 +117,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public const int ActEffect = 17;       // MatchPresentationBehaviour.Effect*
     public const int ActBaseIcon = 18;     // base 1..3
     public const int ActResetMatch = 19;
+    public const int ActFieldMode = 20;    // practice <-> match (docs/development/match-state.md#field-mode)
 
     public const int Innings = 12;         // inning columns shown (the data keeps MatchRules.MaxInnings)
     public const int Rows = 9;
@@ -193,6 +194,8 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public TextMeshProUGUI statusText;
     public Button resetButton;
     public TextMeshProUGUI resetLabel;
+    public Button modeButton;
+    public TextMeshProUGUI modeLabel;
 
     [Header("Orders (set by the prefab)")]
     public TextMeshProUGUI[] headerTeamTexts = new TextMeshProUGUI[2];
@@ -390,6 +393,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             case ActEffect: if (presentation != null) presentation.SubmitEffect(index); break;
             case ActBaseIcon: PressBaseIcon(index); break;
             case ActResetMatch: PressReset(); break;
+            case ActFieldMode:
+                Queue(MatchEditRules.OpSetFieldMode, _view[MatchRules.FieldMode] == MatchRules.FieldMatch ? MatchRules.FieldPractice : MatchRules.FieldMatch, 0, 0);
+                break;
         }
         Refresh();
     }
@@ -669,6 +675,12 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     // ---- Pure display rules ----
 
+    public static string ModeLabel(bool ready, bool matchMode)
+    {
+        if (!ready) return "MODE: -";
+        return matchMode ? "MODE: MATCH" : "MODE: PRACTICE";
+    }
+
     public static string EffectLabel(int effect)
     {
         switch (effect)
@@ -677,6 +689,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             case MatchPresentationBehaviour.EffectGroan: return "GROAN";
             case MatchPresentationBehaviour.EffectApplause: return "APPLAUSE";
             case MatchPresentationBehaviour.EffectFireworks: return "FIREWORKS";
+            case MatchPresentationBehaviour.EffectHomeRun: return "HOMER";
         }
         return "";
     }
@@ -689,6 +702,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             case PlayEventLogSyncBehaviour.KindRelease: return "LEAVE";
             case PlayEventLogSyncBehaviour.KindTag: return "TAG";
             case PlayEventLogSyncBehaviour.KindCatch: return "CATCH";
+            case PlayEventLogSyncBehaviour.KindHomeRun: return "HOMER";
         }
         return "";
     }
@@ -783,6 +797,10 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         SetInteractable(playTimeButton, umpire && !preparing && _view[MatchRules.Phase] != MatchRules.PhaseEnded);
         SetInteractable(resetButton, umpire && dead);
         SetText(resetLabel, _resetArmed ? "RESET?" : "RESET");
+        bool matchMode = ready && _view[MatchRules.FieldMode] == MatchRules.FieldMatch;
+        // Back to practice only while no match is in progress.
+        SetInteractable(modeButton, umpire && dead && (!matchMode || _view[MatchRules.Phase] != MatchRules.PhaseInProgress));
+        SetText(modeLabel, ModeLabel(ready, matchMode));
         DrawStatus(ready, live);
     }
 
@@ -1008,14 +1026,14 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         if (kind == PlayEventLogSyncBehaviour.KindTouch) return touchColor;
         if (kind == PlayEventLogSyncBehaviour.KindRelease) return releaseColor;
         if (kind == PlayEventLogSyncBehaviour.KindTag) return tagColor;
-        if (kind == PlayEventLogSyncBehaviour.KindCatch) return catchColor;
+        if (kind == PlayEventLogSyncBehaviour.KindCatch || kind == PlayEventLogSyncBehaviour.KindHomeRun) return catchColor;
         return Color.white;
     }
 
     private string TargetText(int kind, int target, int baseIndex)
     {
         if (kind == PlayEventLogSyncBehaviour.KindTag) return Name(target);
-        if (kind == PlayEventLogSyncBehaviour.KindCatch) return "BALL";
+        if (kind == PlayEventLogSyncBehaviour.KindCatch || kind == PlayEventLogSyncBehaviour.KindHomeRun) return "BALL";
         return BaseLabel(baseIndex);
     }
 

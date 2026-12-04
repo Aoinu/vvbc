@@ -103,6 +103,10 @@ public partial class UmpireConsoleBehaviour
         Assert.IsTrue(LampLit(2, 1));
         Assert.IsFalse(LampLit(2, 2));
         Assert.AreEqual("TAG", KindLabel(PlayEventLogSyncBehaviour.KindTag));
+        Assert.AreEqual("HOMER", KindLabel(PlayEventLogSyncBehaviour.KindHomeRun));
+        Assert.AreEqual("MODE: MATCH", ModeLabel(true, true));
+        Assert.AreEqual("MODE: PRACTICE", ModeLabel(true, false));
+        Assert.AreEqual("MODE: -", ModeLabel(false, true), "no state yet");
         Assert.AreEqual("2B", BaseLabel(2));
         Assert.AreEqual("12.50", TimeLabel(3612.5));
         Assert.AreEqual("", TimeLabel(0.0));

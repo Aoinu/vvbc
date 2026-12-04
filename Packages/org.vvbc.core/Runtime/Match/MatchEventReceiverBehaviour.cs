@@ -728,6 +728,9 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     }
 
     // The ball's local history of accepted states (a copy for this batch).
+    // Copied again only when the ball recorded something since.
+    private int _ctxHistoryRevision = -1;
+
 #if VVBC_PROFILING
     private void LoadHoldHistory()
     {
@@ -741,18 +744,18 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
 #endif
     {
         _ctxHasBall = ballQuery != null;
-        _ctxHistoryCount = 0;
-        _ctxHistoryCapacity = 0;
-        if (!_ctxHasBall) return;
-        _ctxHistoryCapacity = Mathf.Min(ballQuery.HoldHistoryCapacity(), MaxHistory);
-        int count = Mathf.Min(ballQuery.HoldHistoryCount(), _ctxHistoryCapacity);
-        for (int i = 0; i < count; i++)
+        if (!_ctxHasBall)
         {
-            for (int f = 0; f < MatchBallQueryBehaviour.HistoryFields; f++)
-                _ctxHistory[i * MatchBallQueryBehaviour.HistoryFields + f] = ballQuery.HoldHistoryField(i, f);
-            _ctxHistoryTimes[i] = ballQuery.HoldHistoryTime(i);
+            _ctxHistoryCount = 0;
+            _ctxHistoryCapacity = 0;
+            _ctxHistoryRevision = -1;
+            return;
         }
-        _ctxHistoryCount = count;
+        int revision = ballQuery.HoldHistoryRevision();
+        if (revision == _ctxHistoryRevision) return;
+        _ctxHistoryRevision = revision;
+        _ctxHistoryCapacity = Mathf.Min(ballQuery.HoldHistoryCapacity(), MaxHistory);
+        _ctxHistoryCount = ballQuery.CopyHoldHistory(_ctxHistory, _ctxHistoryTimes, null);
     }
 
     // A new play starts a new table (events of other plays are never settled here); what the

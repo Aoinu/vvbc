@@ -14,9 +14,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void Stage(Vector3 position)
     {
-        double vvbcStart = VvbcBegin(48, false);
+        double vvbcStart = VvbcBegin(49, false);
         VvbcBody_Stage(position);
-        VvbcEnd(48, vvbcStart);
+        VvbcEnd(49, vvbcStart);
     }
     private void VvbcBody_Stage(Vector3 position)
 #else
@@ -67,9 +67,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void LaunchPitch(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 position, Vector3 velocity, Vector3 angularVelocity, WakeProfile wake, float elapsed)
     {
-        double vvbcStart = VvbcBegin(49, false);
+        double vvbcStart = VvbcBegin(50, false);
         VvbcBody_LaunchPitch(releasePosition, releaseVelocity, position, velocity, angularVelocity, wake, elapsed);
-        VvbcEnd(49, vvbcStart);
+        VvbcEnd(50, vvbcStart);
     }
     private void VvbcBody_LaunchPitch(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 position, Vector3 velocity, Vector3 angularVelocity, WakeProfile wake, float elapsed)
 #else
@@ -100,9 +100,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void RecordReleasedPitch(Vector3 position, Vector3 velocity, Vector3 spin, WakeProfile wake)
     {
-        double vvbcStart = VvbcBegin(50, false);
+        double vvbcStart = VvbcBegin(51, false);
         VvbcBody_RecordReleasedPitch(position, velocity, spin, wake);
-        VvbcEnd(50, vvbcStart);
+        VvbcEnd(51, vvbcStart);
     }
     private void VvbcBody_RecordReleasedPitch(Vector3 position, Vector3 velocity, Vector3 spin, WakeProfile wake)
 #else
@@ -135,9 +135,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void StartFlight(Vector3 position, Vector3 velocity, Vector3 angularVelocity, bool pitch, float spinHalfLife = ThrowSpinHalfLife)
     {
-        double vvbcStart = VvbcBegin(51, false);
+        double vvbcStart = VvbcBegin(52, false);
         VvbcBody_StartFlight(position, velocity, angularVelocity, pitch, spinHalfLife);
-        VvbcEnd(51, vvbcStart);
+        VvbcEnd(52, vvbcStart);
     }
     private void VvbcBody_StartFlight(Vector3 position, Vector3 velocity, Vector3 angularVelocity, bool pitch, float spinHalfLife = ThrowSpinHalfLife)
 #else
@@ -275,17 +275,17 @@ public partial class BallBehaviour
     // The incoming values are preserved for the strike observer; Launch is not
     // used because it would start a new pitch and overwrite the strike state.
 #if VVBC_PROFILING
-    public bool ApplyContactResult(int sequence, float time, Vector3 position, Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength)
+    public bool ApplyContactResult(int sequence, float time, Vector3 position, Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength, bool bunt)
     {
-        double vvbcStart = VvbcBegin(52, false);
-        bool vvbcResult = VvbcBody_ApplyContactResult(sequence, time, position, incomingVelocity, incomingSpin, velocity, spin, batterId, strength);
-        VvbcEnd(52, vvbcStart);
+        double vvbcStart = VvbcBegin(53, false);
+        bool vvbcResult = VvbcBody_ApplyContactResult(sequence, time, position, incomingVelocity, incomingSpin, velocity, spin, batterId, strength, bunt);
+        VvbcEnd(53, vvbcStart);
         return vvbcResult;
     }
-    private bool VvbcBody_ApplyContactResult(int sequence, float time, Vector3 position, Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength)
+    private bool VvbcBody_ApplyContactResult(int sequence, float time, Vector3 position, Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength, bool bunt)
 #else
     public bool ApplyContactResult(int sequence, float time, Vector3 position,
-        Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength)
+        Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength, bool bunt)
 #endif
     {
         if (!flying || body == null || body.isKinematic || contactConsumed || sequence != flightSequence ||
@@ -305,16 +305,16 @@ public partial class BallBehaviour
         if (motionObserver != null) motionObserver.NotifyContact(time, position, incomingVelocity, incomingSpin);
         if (Time.fixedTime >= time) ApplyPendingContact(Time.fixedTime);
         double eventTime = VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.time - time);
-        QueueHit(position, velocity, spin, eventTime, batterId, strength);
+        QueueHit(position, velocity, spin, eventTime, batterId, strength, bunt);
         return true;
     }
 
 #if VVBC_PROFILING
     private void ApplyPendingContact(float physicsTime)
     {
-        double vvbcStart = VvbcBegin(53, false);
+        double vvbcStart = VvbcBegin(54, false);
         VvbcBody_ApplyPendingContact(physicsTime);
-        VvbcEnd(53, vvbcStart);
+        VvbcEnd(54, vvbcStart);
     }
     private void VvbcBody_ApplyPendingContact(float physicsTime)
 #else

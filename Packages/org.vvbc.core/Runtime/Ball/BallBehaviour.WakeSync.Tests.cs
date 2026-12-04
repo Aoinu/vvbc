@@ -89,7 +89,7 @@ public partial class BallBehaviour
         Assert.AreEqual(BallAerodynamics.WakeNone, _acceptedWake.mode);
         // The hitter owns the ball now; the old owner's Pitch only becomes its candidate.
         Networking.SetOwner(me, gameObject);
-        QueueHit(Vector3.one, Vector3.forward * 40f, Vector3.left * 100f, 11.5, me.playerId, 1f);
+        QueueHit(Vector3.one, Vector3.forward * 40f, Vector3.left * 100f, 11.5, me.playerId, 1f, false);
         int hitSequence = _acceptedSequence;
         ArriveWake(4, PitchState, pitcher.playerId, 10.0, arm);
         Assert.AreEqual(HitState, _acceptedKind);

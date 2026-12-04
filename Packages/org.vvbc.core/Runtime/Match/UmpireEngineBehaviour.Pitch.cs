@@ -159,6 +159,8 @@ public partial class UmpireEngineBehaviour
 
     private bool SameLineage(int entry, int pitcher, int number)
     {
+        // A knock shot and what follows it carry no lineage (a later pitch's states carry their own).
+        if (pitcher == PlayRules.KnockPitcher) return HistField(entry, MatchBallQueryBehaviour.HistoryPitcher) <= 0;
         return pitcher > 0 && HistField(entry, MatchBallQueryBehaviour.HistoryPitcher) == pitcher && HistField(entry, MatchBallQueryBehaviour.HistoryPitchNumber) == number;
     }
 
@@ -285,8 +287,48 @@ public partial class UmpireEngineBehaviour
 
     private void HandToUmpire(int review, int pitcher, int number, double time)
     {
-        Review(review, pitcher, number, time);
+        // A knock shot is never reviewed: what the engine cannot call is dropped silently.
+        if (pitcher != PlayRules.KnockPitcher) Review(review, pitcher, number, time);
         Mark(pitcher, number, PlayRules.PhysStageAll);
+    }
+
+    // A new knock shot: the previous shot's flight (same key) is forgotten on this client.
+    private void ForgetKnockFlight()
+    {
+        if (_obsPitcher[ObsBatted] == PlayRules.KnockPitcher)
+        {
+            _obsPitcher[ObsBatted] = 0;
+            _obsNumber[ObsBatted] = 0;
+        }
+        if (_bbPitcher == PlayRules.KnockPitcher) ResetBatted(0, 0);
+    }
+
+    // A knock play (docs/development/practice-umpire.md#knock-shots): its knock shot's batted ball
+    // only, through the batted-ball rules; only a fly caught, a foul and a home run are ruled.
+#if VVBC_PROFILING
+    private void DecideKnock()
+    {
+        double vvbcStart = VvbcBegin(26, false);
+        VvbcBody_DecideKnock();
+        VvbcEnd(26, vvbcStart);
+    }
+    private void VvbcBody_DecideKnock()
+#else
+    private void DecideKnock()
+#endif
+    {
+        int pitcher = PlayRules.KnockPitcher;
+        int number = PlayRules.KnockNumber;
+        int stage = PlayRules.PhysicalStage(_p, pitcher, number);
+        if (PitchStageDone(stage, false)) return;
+        int hit = FindHit(pitcher, number, _t[PlayRules.TimeStart]);
+        if (hit < 0)
+        {
+            if (_now - _t[PlayRules.TimeStart] > battedBallTimeoutSeconds) Mark(pitcher, number, PlayRules.PhysStageAll);
+            else _open = true;
+            return;
+        }
+        DecideBattedBall(hit, pitcher, number);
     }
 
     // ---- Pitch ----
@@ -294,9 +336,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void DecidePitch()
     {
-        double vvbcStart = VvbcBegin(26, false);
+        double vvbcStart = VvbcBegin(27, false);
         VvbcBody_DecidePitch();
-        VvbcEnd(26, vvbcStart);
+        VvbcEnd(27, vvbcStart);
     }
     private void VvbcBody_DecidePitch()
 #else
@@ -305,6 +347,11 @@ public partial class UmpireEngineBehaviour
     {
         // Official: the defense's P's manual pitch. Practice: the play's own pitch, whoever or
         // whatever (a batting pitcher's lineage) threw it.
+        if (_p[PlayRules.Knock] == 1)
+        {
+            DecideKnock();
+            return;
+        }
         bool practice = _p[PlayRules.Practice] == 1;
         int at = practice ? LatestPracticePitch() : LatestOfficialPitch(DefenseRole(RosterRules.RoleP));
         int pitcher = at >= 0 ? HistField(at, MatchBallQueryBehaviour.HistoryPitcher) : 0;
@@ -370,9 +417,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void DecideCall(int result, int pitcher, int number)
     {
-        double vvbcStart = VvbcBegin(27, false);
+        double vvbcStart = VvbcBegin(28, false);
         VvbcBody_DecideCall(result, pitcher, number);
-        VvbcEnd(27, vvbcStart);
+        VvbcEnd(28, vvbcStart);
     }
     private void VvbcBody_DecideCall(int result, int pitcher, int number)
 #else
@@ -434,9 +481,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void DecideStrikeout(int result, int pitcher, int number, double release)
     {
-        double vvbcStart = VvbcBegin(28, false);
+        double vvbcStart = VvbcBegin(29, false);
         VvbcBody_DecideStrikeout(result, pitcher, number, release);
-        VvbcEnd(28, vvbcStart);
+        VvbcEnd(29, vvbcStart);
     }
     private void VvbcBody_DecideStrikeout(int result, int pitcher, int number, double release)
 #else
@@ -511,9 +558,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void DecideBattedBall(int hit, int pitcher, int number)
     {
-        double vvbcStart = VvbcBegin(29, false);
+        double vvbcStart = VvbcBegin(30, false);
         VvbcBody_DecideBattedBall(hit, pitcher, number);
-        VvbcEnd(29, vvbcStart);
+        VvbcEnd(30, vvbcStart);
     }
     private void VvbcBody_DecideBattedBall(int hit, int pitcher, int number)
 #else
@@ -584,6 +631,12 @@ public partial class UmpireEngineBehaviour
         }
         if (_bbDecision == FairFoulRules.Fair)
         {
+            // A knock calls no FAIR; a fair ball on the ground can no longer be caught or leave in flight.
+            if (pitcher == PlayRules.KnockPitcher)
+            {
+                Mark(pitcher, number, PlayRules.PhysStageAll);
+                return;
+            }
             int applied = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);
             if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
             else HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
@@ -644,9 +697,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     public void ObserveGround(int kind, int pitcher, int number, double time)
     {
-        double vvbcStart = VvbcBegin(30, false);
+        double vvbcStart = VvbcBegin(31, false);
         VvbcBody_ObserveGround(kind, pitcher, number, time);
-        VvbcEnd(30, vvbcStart);
+        VvbcEnd(31, vvbcStart);
     }
     private void VvbcBody_ObserveGround(int kind, int pitcher, int number, double time)
 #else
@@ -678,9 +731,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     public int GroundRelation(int kind, int pitcher, int number, double from, double time)
     {
-        double vvbcStart = VvbcBegin(31, false);
+        double vvbcStart = VvbcBegin(32, false);
         int vvbcResult = VvbcBody_GroundRelation(kind, pitcher, number, from, time);
-        VvbcEnd(31, vvbcStart);
+        VvbcEnd(32, vvbcStart);
         return vvbcResult;
     }
     private int VvbcBody_GroundRelation(int kind, int pitcher, int number, double from, double time)
@@ -711,9 +764,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     public void GroundContact(bool batted, int pitcher, int number, Vector3 position, double time)
     {
-        double vvbcStart = VvbcBegin(32, false);
+        double vvbcStart = VvbcBegin(33, false);
         VvbcBody_GroundContact(batted, pitcher, number, position, time);
-        VvbcEnd(32, vvbcStart);
+        VvbcEnd(33, vvbcStart);
     }
     private void VvbcBody_GroundContact(bool batted, int pitcher, int number, Vector3 position, double time)
 #else
@@ -757,9 +810,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     public void TrackSample(bool batted, bool grounded, int pitcher, int number, Vector3 position, Vector3 velocity, double time)
     {
-        double vvbcStart = VvbcBegin(33, false);
+        double vvbcStart = VvbcBegin(34, false);
         VvbcBody_TrackSample(batted, grounded, pitcher, number, position, velocity, time);
-        VvbcEnd(33, vvbcStart);
+        VvbcEnd(34, vvbcStart);
     }
     private void VvbcBody_TrackSample(bool batted, bool grounded, int pitcher, int number, Vector3 position, Vector3 velocity, double time)
 #else
@@ -814,6 +867,7 @@ public partial class UmpireEngineBehaviour
     {
         if (!engineEnabled || _bbPitcher <= 0 || ballQuery == null || !ballQuery.BallBattedFlight()) return false;
         if (_bbDecision == FairFoulRules.Undecided) return true;
+        if (_bbPitcher == PlayRules.KnockPitcher) return false;
         return _bbDecision == FairFoulRules.Fair && _exitKind == OutOfPlayRules.ExitNone && !_bbAtRest && ExitWatched();
     }
 

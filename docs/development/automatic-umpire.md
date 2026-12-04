@@ -151,7 +151,8 @@ outlive a failed pass. `GetRerunCount` counts the notifications that ran as a pa
 Each pass:
 
 1. copy the live PlayState, its times and base MatchState (`CopyPlayState`, `CopyBaseMatchState`),
-   the inbox, the ball history and the field frame;
+   the inbox, the ball history (copied in one call only when the Ball's history revision changed
+   since the engine's copy, `HoldHistoryRevision` / `CopyHoldHistory`) and the field frame;
 2. decide; each ruling is applied to the copy with `PlayRules.Apply` and the engine's event id
    (`EngineSourceId()`, sequence per play from 1, above the PlayState's watermark of that source), so
    later decisions of the pass see its effect (a force removed by an out);

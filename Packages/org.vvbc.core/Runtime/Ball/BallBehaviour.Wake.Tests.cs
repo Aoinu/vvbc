@@ -157,7 +157,7 @@ public partial class BallBehaviour
         Assert.AreEqual(Vector3.forward, _wakeDirection);
         Assert.AreEqual(1.2f, _wakeConeAngle);
         Assert.AreEqual(0.7f, _wakePhase);
-        QueueHit(Vector3.one, Vector3.right, Vector3.up, 11.0, 17, 0.5f);
+        QueueHit(Vector3.one, Vector3.right, Vector3.up, 11.0, 17, 0.5f, false);
         Assert.AreEqual((byte)HitState, _kind);
         Assert.AreEqual((byte)BallAerodynamics.WakeNone, _wakeMode);
         Assert.AreEqual(0f, SyncedWake().coefficient);

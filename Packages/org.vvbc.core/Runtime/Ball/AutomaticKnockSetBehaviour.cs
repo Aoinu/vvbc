@@ -1,14 +1,13 @@
 using Tsukimi;
 using UnityEngine;
-using VRC.SDKBase;
 using VRC.Udon;
-using VRC.Udon.Common;
 
-// One automatic knock with its Shared / Local mode (docs/development/automatic-knock.md), the
-// same model as HomePlateSet: only the mode is synced. In Local Mode every client suspends the
-// shared knock, and each player may practise on a LocalRig (its own knock and Ball, localOnly)
-// instantiated on their own client only, at the shared origin.
-[UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
+// The automatic knock on the main field (docs/development/automatic-knock.md#main-field-knock-and-batting-pitcher).
+// It keeps no synced state: it holds the references (the knock, the main HomePlateSet and the
+// field-mode source), hands them to the knock and the lane, and applies the knocker's
+// presentation on this client: while the main field's batting pitcher runs, the batter model, the
+// display ball and the knock panel are hidden.
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING
@@ -17,8 +16,8 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
     // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
     // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
     // then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "AutomaticKnockSetBehaviour", "manual", "Start", "OnDeserialization", "OnPostSerialization", "_RetrySerialization" };
-    private double[] _vvbcStats = new double[8 + 4 * 4];
+    private string[] _vvbcNames = { "AutomaticKnockSetBehaviour", "none", "Start", "_OnKnockStateChanged", "_OnFieldModeChanged" };
+    private double[] _vvbcStats = new double[8 + 4 * 3];
     // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
     private double VvbcBegin(int index, bool sampled)
     {
@@ -50,13 +49,6 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
             SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
         }
     }
-    private void VvbcSerialized(bool success, int bytes)
-    {
-        _vvbcStats[3] += 1.0;
-        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
-        _vvbcStats[6] += bytes;
-        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
-    }
     // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
     public void _VvbcFlush()
     {
@@ -74,15 +66,6 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
                 + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
             _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
         }
-        if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
-        {
-            Debug.Log("[VVBC-PROF] type=NET" + head + " sync=" + _vvbcNames[1] + " requests=" + (int)_vvbcStats[2]
-                + " serializations=" + (int)_vvbcStats[3] + " successes=" + (int)_vvbcStats[4]
-                + " failures=" + (int)_vvbcStats[5] + " bytes=" + (int)_vvbcStats[6]
-                + " avg_bytes=" + (_vvbcStats[3] > 0.0 ? VvbcFixed(_vvbcStats[6] / _vvbcStats[3], 1) : "0.0")
-                + " max_bytes=" + (int)_vvbcStats[7]);
-            for (int k = 2; k < 8; k++) _vvbcStats[k] = 0.0;
-        }
         _vvbcStats[0] = now;
         _vvbcStats[1] = now + 10.0;
     }
@@ -97,32 +80,20 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
         while (fraction.Length < digits) fraction = "0" + fraction;
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
-    private new void RequestSerialization()
-    {
-        _vvbcStats[2] += 1.0;
-        base.RequestSerialization();
-    }
 #endif
-    [Tooltip("Allow players to switch between Shared and Local Mode. Off: Shared Mode only.")]
-    public bool allowModeSwitching = true;
     [Header("Knock (wired inside the prefab)")]
-    public AutomaticKnockBehaviour sharedKnock;
-    [Tooltip("The knock panel(s) told about mode changes.")]
+    public AutomaticKnockBehaviour knock;
+    [Tooltip("The knock panel(s) told about field changes.")]
     public AutomaticKnockPanelBehaviour panel;
-    [Tooltip("Prefab asset instantiated on this client for Local practice.")]
-    public GameObject localRigPrefab;
-    public float serializationRetrySeconds = 1f;
-
-    [UdonSynced] private bool _localMode;
+    [Header("Main field (wired by Place In Open Scene)")]
+    [Tooltip("The main HomePlateSet: its batting pitcher and the knock never run together. Empty: no pitcher to yield to.")]
+    public HomePlateSetBehaviour lane;
+    [Tooltip("The field-mode source (the MatchManager's adapter): the knock runs in practice mode only. Empty: always practice.")]
+    public FieldModeSourceBehaviour fieldMode;
 
     private bool _started;
-    private bool _appliedLocal;
-    private bool _changing;
-    private GameObject _localRig;
-    private AutomaticKnockBehaviour _localKnock;
-    // Diagnostics: LocalRigs created and destroyed on this client.
-    [HideInInspector] public int localRigsCreated;
-    [HideInInspector] public int localRigsDestroyed;
+    private bool _knockRunning;
+    private bool _hidden;
 
 #if VVBC_PROFILING
     private void Start()
@@ -137,173 +108,90 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
 #endif
     {
         _started = true;
-        ApplyMode();
+        UdonBehaviour self = (UdonBehaviour)(Component)this;
+        if (knock != null)
+        {
+            knock.ConnectField(lane, fieldMode);
+            knock.RegisterStateListener(self);
+            _knockRunning = knock.IsRunning();
+        }
+        if (fieldMode != null) fieldMode.RegisterFieldModeListener(self);
+        RefreshPresentation();
     }
 
     // ---- Queries ----
 
-    public bool IsLocalMode() { return allowModeSwitching && _localMode; }
-    public bool HasLocalRig() { return _localRig != null; }
-    public AutomaticKnockBehaviour LocalKnock() { return _localKnock; }
+    public bool KnockRunning() { return knock != null && knock.IsRunning(); }
+    public double KnockRunningSince() { return knock != null ? knock.RunningSince() : 0.0; }
+    public bool IsMatchMode() { return fieldMode != null && fieldMode.IsMatchMode(); }
+    // The batting pitcher runs: the knocker is hidden on this client.
+    public bool IsKnockerHidden() { return _hidden; }
 
-    // The knock the panel edits now: the LocalRig's in Local Mode (none before JOIN).
-    public AutomaticKnockBehaviour ActiveKnock()
-    {
-        return IsLocalMode() ? _localKnock : sharedKnock;
-    }
+    // ---- Notifications ----
 
-    // ---- Requests (any player) ----
-
-    // Shared -> Local without confirmation; the requester joins at once. The shared knock stops.
-    public void RequestLocalMode()
-    {
-        if (!allowModeSwitching) return;
-        if (!_localMode)
-        {
-            if (!SetLocal(true)) return;
-            if (sharedKnock != null) sharedKnock.RequestRunning(false);
-        }
-        JoinPractice();
-    }
-
-    // Local -> Shared. The UI asks for confirmation first; every LocalRig ends on its own client.
-    public void RequestSharedMode()
-    {
-        if (!IsLocalMode()) return;
-        SetLocal(false);
-    }
-
-    private bool SetLocal(bool local)
-    {
-        VRCPlayerApi player = Networking.LocalPlayer;
-        if (player == null) return false;
-        if (!Networking.IsOwner(player, gameObject)) Networking.SetOwner(player, gameObject);
-        _localMode = local;
-        RequestSerialization();
-        ApplyMode();
-        return true;
-    }
-
+    // The knock's state changed (any client): the lane hears only a change of Running.
 #if VVBC_PROFILING
-    public override void OnDeserialization()
+    public void _OnKnockStateChanged()
     {
         double vvbcStart = VvbcBegin(1, false);
-        VvbcBody_OnDeserialization();
+        VvbcBodyU_OnKnockStateChanged();
         VvbcEnd(1, vvbcStart);
     }
-    private void VvbcBody_OnDeserialization()
+    private void VvbcBodyU_OnKnockStateChanged()
 #else
-    public override void OnDeserialization()
+    public void _OnKnockStateChanged()
 #endif
     {
-        ApplyMode();
-        // Two players switching at once: the Owner re-sends what it holds, so everyone converges.
-        VRCPlayerApi player = Networking.LocalPlayer;
-        if (player != null && Networking.IsOwner(player, gameObject)) RequestSerialization();
+        bool running = KnockRunning();
+        if (running == _knockRunning) return;
+        _knockRunning = running;
+        if (lane != null) lane._OnKnockRunningChanged();
     }
 
-#if VVBC_PROFILING
-    public override void OnPostSerialization(SerializationResult result)
-    {
-        VvbcSerialized(result.success, result.byteCount);
-        double vvbcStart = VvbcBegin(2, false);
-        VvbcBody_OnPostSerialization(result);
-        VvbcEnd(2, vvbcStart);
-    }
-    private void VvbcBody_OnPostSerialization(SerializationResult result)
-#else
-    public override void OnPostSerialization(SerializationResult result)
-#endif
-    {
-        if (!result.success) SendCustomEventDelayedSeconds(nameof(_RetrySerialization), Mathf.Max(0.1f, serializationRetrySeconds));
-    }
-
-#if VVBC_PROFILING
-    public void _RetrySerialization()
-    {
-        double vvbcStart = VvbcBegin(3, false);
-        VvbcBodyU_RetrySerialization();
-        VvbcEnd(3, vvbcStart);
-    }
-    private void VvbcBodyU_RetrySerialization()
-#else
-    public void _RetrySerialization()
-#endif
-    {
-        VRCPlayerApi player = Networking.LocalPlayer;
-        if (player != null && Networking.IsOwner(player, gameObject)) RequestSerialization();
-    }
-
-    // Brings this client to the synced mode; harmless to run again for the same mode.
-    private void ApplyMode()
+    // The main lane applied its state (HomePlateSetBehaviour.ApplyMode).
+    public void _OnLaneStateChanged()
     {
         if (!_started) return;
-        bool local = IsLocalMode();
-        if (local != _appliedLocal)
-        {
-            _appliedLocal = local;
-            if (local)
-            {
-                if (sharedKnock != null) sharedKnock.Suspend();
-            }
-            else
-            {
-                EndPractice();
-                if (sharedKnock != null) sharedKnock.Resume();
-            }
-        }
+        if (knock != null) knock.EnforceFieldGate();
+        RefreshPresentation();
+    }
+
+#if VVBC_PROFILING
+    public void _OnFieldModeChanged()
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBodyU_OnFieldModeChanged();
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBodyU_OnFieldModeChanged()
+#else
+    public void _OnFieldModeChanged()
+#endif
+    {
+        if (knock != null) knock.EnforceFieldGate();
         RefreshPanel();
     }
 
-    // ---- LocalRig lifecycle (this client only) ----
+    // ---- Presentation (this client only) ----
 
-    public void JoinPractice()
+    private void RefreshPresentation()
     {
-        if (!IsLocalMode() || _localRig != null || _changing || localRigPrefab == null || sharedKnock == null) return;
-        _changing = true;
-        GameObject rig = Instantiate(localRigPrefab);
-        Transform anchor = sharedKnock.origin != null ? sharedKnock.origin : transform;
-        rig.transform.SetParent(anchor, false);
-        rig.transform.localPosition = Vector3.zero;
-        rig.transform.localRotation = Quaternion.identity;
-        rig.transform.localScale = Vector3.one;
-        AutomaticKnockBehaviour knock = rig.GetComponentInChildren<AutomaticKnockBehaviour>(true);
-        if (knock == null)
+        bool hide = lane != null && lane.MachineState() == HomePlateSetBehaviour.MachineOn;
+        if (hide != _hidden)
         {
-            Debug.LogError("AutomaticKnockSet: LocalRig has no AutomaticKnockBehaviour");
-            Destroy(rig);
-            _changing = false;
-            return;
+            _hidden = hide;
+            if (knock != null)
+            {
+                if (knock.batterModel != null) knock.batterModel.SetActive(!hide);
+                if (hide && knock.displayBall != null) knock.displayBall.SetActive(false);
+            }
+            if (panel != null) panel.gameObject.SetActive(!hide);
         }
-        // Set again before their Start runs: the flags are baked in the prefab too.
-        knock.localOnly = true;
-        BallBehaviour[] balls = rig.GetComponentsInChildren<BallBehaviour>(true);
-        for (int i = 0; i < balls.Length; i++) balls[i].localOnly = true;
-        knock.CopyConfigurationFrom(sharedKnock);
-        _localRig = rig;
-        _localKnock = knock;
-        localRigsCreated++;
-        _changing = false;
         RefreshPanel();
-    }
-
-    // Ends only this client's LocalRig; the mode is unchanged.
-    public void EndPractice()
-    {
-        if (_localRig == null || _changing) return;
-        _changing = true;
-        GameObject rig = _localRig;
-        if (_localKnock != null) _localKnock.Suspend();
-        _localRig = null;
-        _localKnock = null;
-        RefreshPanel();
-        Destroy(rig);
-        localRigsDestroyed++;
-        _changing = false;
     }
 
     private void RefreshPanel()
     {
-        if (panel != null) panel._OnLaneChanged();
+        if (panel != null && panel.gameObject.activeInHierarchy) panel._OnLaneChanged();
     }
 }

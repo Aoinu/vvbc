@@ -382,7 +382,7 @@ catch are never changed afterwards; the next one uses the new value.
 | Acceleration | `SetAccelerationMultiplier(base multiplier × factor)` | base multiplier |
 | Initial Speed | `SetInitialSpeed(base × factor)`, capped by the Max Speed Debuff (`PerkEffectsBehaviour.InitialSpeedFor`); base = Inspector `initialSpeed` | base |
 | Jump Height | `LocomotionBehaviour.SetJumpImpulse(base × √factor)` (height ∝ impulse²); base = `GetJumpImpulse()` before the first jump perk. Going through Locomotion keeps the jump lockout and landing cooldown | base impulse |
-| Catch Radius | `GloveBehaviour.SetCatchRadiusMultiplier(factor)`: authored trigger radius × factor, then the glove scale as before (calibration independent); both catch paths and the debug sphere follow | multiplier 1 |
+| Catch Radius | `GloveBehaviour.SetCatchRadiusMultiplier(factor)`: the catch capsule's authored radius and height × factor (the base stays on the controller; glove scale and calibration do not apply, see [fielding](fielding-system.md#catch-detection)); both catch paths and the debug capsule follow. The reported stat is the radius | multiplier 1 |
 | Pitch Fade | each `PitchFadeBehaviour` finds the local `PlayerPerkBehaviour` (Start, then at a release), registers for `_OnPerksChanged` and calls `SetFadeLevel` / `SetFadeEnabled` | off |
 | Landing Indicator | each `LandingIndicatorBehaviour` likewise (Start, then at a batted flight), `SetLandingIndicatorEnabled` | off |
 | Jump (fence zones) | `LocomotionBehaviour.SetFenceJumpImpulse(base × √(1.30 / 0.46))`; zones count the player | 0 (normal jump inside zones) |

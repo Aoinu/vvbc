@@ -6,9 +6,9 @@ using VRC.SDKBase;
 using VRC.Udon;
 
 // The automatic knock panel (AutomaticKnockPanel.prefab, docs/development/automatic-knock.md):
-// presets, the five parameters with their random widths, timing, START / STOP and Shared /
-// Local. It never writes the knock's synced fields; it calls the knock's request methods, so
-// every change applies from the next shot. Selection, countdowns and the confirmation are local.
+// presets, the five parameters with their random widths, timing and START / STOP. It never
+// writes the knock's synced fields; it calls the knock's request methods, so every change applies
+// from the next shot. Selection and countdowns are local.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 {
@@ -89,15 +89,9 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     public const int ActType = 4;
     // index = setting * 4 + step (0: -big, 1: -small, 2: +small, 3: +big).
     public const int ActStep = 5;
-    public const int ActLocal = 6;
-    public const int ActShared = 7;
-    public const int ActConfirmShared = 8;
-    public const int ActCancelShared = 9;
-    public const int ActJoin = 10;
-    public const int ActEnd = 11;
 
     [Header("Knock")]
-    [Tooltip("The knock set (Shared / Local). When empty, knock is used directly in Shared Mode only.")]
+    [Tooltip("The knock set (field mode). Optional: without it the field counts as practice.")]
     public AutomaticKnockSetBehaviour knockSet;
     public AutomaticKnockBehaviour knock;
     public KnockPresetTableBehaviour presets;
@@ -113,7 +107,6 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     public TextMeshProUGUI ownerText;
     public TextMeshProUGUI presetText;
     public TextMeshProUGUI shotText;
-    public TextMeshProUGUI modeText;
     [Tooltip("One per setting (KnockMath order, 14).")]
     public TextMeshProUGUI[] valueTexts;
     [Tooltip("Position buttons P, C, 1B, 2B, 3B, SS, LF, CF, RF.")]
@@ -122,19 +115,12 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     public Image[] typeImages;
     public Image startImage;
     public Image stopImage;
-    public GameObject localButton;
-    public GameObject sharedButton;
-    public GameObject joinButton;
-    public GameObject endButton;
-    public GameObject confirmShared;
-    [Tooltip("Shown over the controls while Local Mode has no practice of this player.")]
-    public GameObject localOverlay;
     public Color normalColor = new Color(0.16f, 0.22f, 0.28f, 1f);
     public Color selectedColor = new Color(0.12f, 0.55f, 0.85f, 1f);
     public Color startColor = new Color(0.10f, 0.55f, 0.30f, 1f);
     public Color stopColor = new Color(0.70f, 0.20f, 0.20f, 1f);
 
-    private AutomaticKnockBehaviour _watched;
+    private bool _watching;
     private int _position = -1;
     private int _type = KnockPresetTableBehaviour.Fly;
     private bool _ticking;
@@ -153,8 +139,8 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     private void Start()
 #endif
     {
-        Rewatch();
-        int preset = _watched != null ? _watched.PresetId() : -1;
+        Watch();
+        int preset = knock != null ? knock.PresetId() : -1;
         if (preset >= 0)
         {
             _position = KnockMath.PresetPosition(preset);
@@ -163,28 +149,19 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
         Refresh();
     }
 
-    private AutomaticKnockBehaviour Active()
+    private void Watch()
     {
-        return knockSet != null ? knockSet.ActiveKnock() : knock;
+        if (_watching || knock == null) return;
+        _watching = true;
+        knock.RegisterStateListener((UdonBehaviour)(Component)this);
     }
 
-    private bool LocalMode() { return knockSet != null && knockSet.IsLocalMode(); }
+    private bool MatchMode() { return knockSet != null && knockSet.IsMatchMode(); }
 
-    // Follows the knock the panel edits (shared, or this client's LocalRig).
-    private void Rewatch()
-    {
-        AutomaticKnockBehaviour active = Active();
-        if (active == _watched) return;
-        UdonBehaviour self = (UdonBehaviour)(Component)this;
-        if (_watched != null) _watched.UnregisterStateListener(self);
-        _watched = active;
-        if (_watched != null) _watched.RegisterStateListener(self);
-    }
-
+    // The field mode or the main lane changed (AutomaticKnockSetBehaviour).
     public void _OnLaneChanged()
     {
-        Rewatch();
-        if (!LocalMode() && confirmShared != null) confirmShared.SetActive(false);
+        Watch();
         Refresh();
     }
 
@@ -207,25 +184,17 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 
     public void Press(int action, int index)
     {
-        AutomaticKnockBehaviour k = Active();
+        AutomaticKnockBehaviour k = knock;
         switch (action)
         {
-            case ActStart: if (k != null) k.RequestRunning(true); break;
+            // The knock's Owner refuses a START the field does not allow; asking here saves the send.
+            case ActStart: if (k != null && k.FieldAllowsStart()) k.RequestRunning(true); break;
             case ActStop: if (k != null) k.RequestRunning(false); break;
             case ActPosition: SelectPreset(k, index, _type); break;
             case ActType: SelectPreset(k, _position, index); break;
             case ActStep: Step(k, index / 4, index % 4); break;
-            case ActLocal: if (knockSet != null) knockSet.RequestLocalMode(); break;
-            case ActShared: if (confirmShared != null) confirmShared.SetActive(true); else if (knockSet != null) knockSet.RequestSharedMode(); break;
-            case ActConfirmShared:
-                if (confirmShared != null) confirmShared.SetActive(false);
-                if (knockSet != null) knockSet.RequestSharedMode();
-                break;
-            case ActCancelShared: if (confirmShared != null) confirmShared.SetActive(false); break;
-            case ActJoin: if (knockSet != null) knockSet.JoinPractice(); break;
-            case ActEnd: if (knockSet != null) knockSet.EndPractice(); break;
         }
-        Rewatch();
+        Watch();
         Refresh();
     }
 
@@ -259,17 +228,8 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 
     private void Refresh()
     {
-        AutomaticKnockBehaviour k = Active();
-        bool local = LocalMode();
-        bool hasRig = knockSet != null && knockSet.HasLocalRig();
-        bool switching = knockSet != null && knockSet.allowModeSwitching;
-        SetActive(localButton, switching && !local);
-        SetActive(sharedButton, switching && local);
-        SetActive(joinButton, local && !hasRig);
-        SetActive(endButton, local && hasRig);
-        SetActive(localOverlay, local && !hasRig);
-        if (modeText != null) modeText.text = !switching ? "" : local ? "LOCAL MODE" : "SHARED MODE";
-        if (ownerText != null) ownerText.text = OwnerLabel(k, local);
+        AutomaticKnockBehaviour k = knock;
+        if (ownerText != null) ownerText.text = OwnerLabel(k);
         if (k != null)
         {
             if (valueTexts != null)
@@ -292,10 +252,11 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 
     private void RefreshStatus()
     {
-        AutomaticKnockBehaviour k = Active();
+        AutomaticKnockBehaviour k = knock;
         string status;
         bool timed = false;
-        if (k == null) status = LocalMode() ? "LOCAL MODE - PRESS JOIN PRACTICE" : "NO KNOCK";
+        if (k == null) status = "NO KNOCK";
+        else if (!k.IsRunning() && k.Phase() == AutomaticKnockBehaviour.PhaseStopped && MatchMode()) status = "MATCH MODE";
         else
         {
             int phase = k.Phase();
@@ -349,7 +310,7 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
             case AutomaticKnockBehaviour.PhaseCaught: return "CAUGHT - RESET IN " + seconds;
             case AutomaticKnockBehaviour.PhaseBounced: return "BOUNCED - RESET IN " + seconds;
             case AutomaticKnockBehaviour.PhaseBallHeld: return "BALL HELD - RELEASE IT TO CONTINUE";
-            case AutomaticKnockBehaviour.PhaseSuspended: return "LOCAL MODE";
+            case AutomaticKnockBehaviour.PhasePitchInFlight: return "PITCH IN FLIGHT - WAITING";
         }
         return "";
     }
@@ -386,9 +347,8 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
             k.ShotParameter(3).ToString("F0") + " rpm   ROLL " + Signed(k.ShotParameter(4));
     }
 
-    private string OwnerLabel(AutomaticKnockBehaviour k, bool local)
+    private string OwnerLabel(AutomaticKnockBehaviour k)
     {
-        if (local) return "OWNER: LOCAL";
         if (k == null) return "";
         VRCPlayerApi owner = Networking.GetOwner(k.gameObject);
         if (!Utilities.IsValid(owner)) return "OWNER: CONNECTING...";

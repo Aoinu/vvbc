@@ -32,8 +32,8 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     // measured as sections, and calls of 2 ms or more are kept as SPIKE records with their frame and depth.
     // _vvbcStats: [0] period start, [1] next flush, [2] requests, [3] serializations, [4] successes,
     // [5] failures, [6] bytes, [7] max bytes, then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "PracticeGameStateBehaviour", "manual", "Start", "_OnMatchChanged", "OnBallPitchReleased", "OnBallPresentationChanged", "OnDeserialization", "OnOwnershipTransferred", "AddChangeListener", "GetShownRunner", "CopyPlayState", "CopyBaseMatchState", "GetSnapshotRolePlayer", "GetRunnerField", "GetHistoryPlayField", "GetHistoryEntryCount", "GetHistoryEntry", "GetHistoryEntryTime", "FollowBall", "StartForPitch", "CommitLive", "ApplyRuling", "MarkPhysicalPitch", "ReportDeadBall", "ApplyEdit" };
-    private double[] _vvbcStats = new double[8 + 4 * 23];
+    private string[] _vvbcNames = { "PracticeGameStateBehaviour", "manual", "Start", "_OnMatchChanged", "OnBallPitchReleased", "OnBallPresentationChanged", "OnDeserialization", "OnOwnershipTransferred", "AddChangeListener", "GetShownRunner", "CopyPlayState", "CopyBaseMatchState", "GetSnapshotRolePlayer", "GetRunnerField", "GetHistoryPlayField", "GetHistoryEntryCount", "GetHistoryEntry", "GetHistoryEntryTime", "FollowBall", "StartForKnock", "StartForPitch", "CommitLive", "ApplyRuling", "MarkPhysicalPitch", "ReportDeadBall", "ApplyEdit" };
+    private double[] _vvbcStats = new double[8 + 4 * 24];
     private int _vvbcFirstSection = 6;
     private int _vvbcDepth;
     // SPIKE records: index, start, elapsed, frame, depth.
@@ -188,6 +188,8 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     [UdonSynced] private int _issued;
     [UdonSynced] private int _startedPitcher;
     [UdonSynced] private int _startedNumber;
+    // Server time of the last knock shot (its accepted Hit) that began a knock play.
+    [UdonSynced] private double _startedKnock;
     // The batter of the practice count (the count goes on while the same player bats; another
     // batter in the box starts from 0-0) and of the live practice play.
     [UdonSynced] private int _batter;
@@ -198,6 +200,8 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     [UdonSynced] private double[] _previousTimes = new double[PlayEvents.MaxLog];
 
     private readonly int[] _m = new int[MatchRules.Length];
+    // A knock play is built on empty bases (it has no runners; the practice bases stay as they are).
+    private readonly int[] _noBases = new int[3];
     private readonly int[] _effective = new int[MatchRules.Length];
     private bool _listening;
     private bool _active;
@@ -256,11 +260,12 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 
     // ---- Mode ----
 
-    // Practice adjudicates only while the controller holds a known, ready state whose match is not
-    // in progress; while that state is unknown or recovering nothing is decided as practice.
-    public static bool PracticePhase(bool matchReady, int phase) { return matchReady && phase != MatchRules.PhaseInProgress; }
+    // Practice adjudicates only while the controller holds a known, ready state in practice mode
+    // (docs/development/match-state.md#field-mode); while that state is unknown or recovering
+    // nothing is decided as practice.
+    public static bool PracticePhase(bool matchReady, int fieldMode) { return matchReady && fieldMode == MatchRules.FieldPractice; }
 
-    public bool IsActive() { return _activeForTest || (match != null && PracticePhase(match.IsMatchReady(), match.GetPhase())); }
+    public bool IsActive() { return _activeForTest || (match != null && PracticePhase(match.IsMatchReady(), match.GetFieldMode())); }
 
     // Tests: the practice context without a started controller (the test runner places one that
     // never started). Never set by the world.
@@ -295,7 +300,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #endif
     {
         if (baseIndex < 1 || baseIndex > 3) return 0;
-        if (!IsLive()) return _bases[baseIndex - 1];
+        if (!IsLive() || _play[PlayRules.Knock] == 1) return _bases[baseIndex - 1];
         return CommittedRunner(_play, _bases, baseIndex);
     }
 
@@ -527,7 +532,8 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 
     private int[] Base()
     {
-        BuildBase(_m, _counts, _bases, _batter);
+        if (_play[PlayRules.Knock] == 1) BuildBase(_m, _counts, _noBases, 0);
+        else BuildBase(_m, _counts, _bases, _batter);
         return _m;
     }
 
@@ -573,6 +579,8 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     public void OnBallPresentationChanged() { FollowBall(); }
 #endif
 
+    // The newest pitch or knock shot of the ball's history begins its play. A knock shot is a Hit
+    // with no batter and no PitchLineage (every bat contact has a batter, every pitch a lineage).
 #if VVBC_PROFILING
     private void FollowBall()
     {
@@ -586,16 +594,63 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #endif
     {
         if (!CanDecide() || ballQuery == null) return;
-        int count = ballQuery.HoldHistoryCount();
-        for (int i = 0; i < count; i++)
+        int revision = ballQuery.HoldHistoryRevision();
+        if (revision != _ballHistoryRevision)
         {
-            int kind = ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryKind);
+            _ballHistoryRevision = revision;
+            _ballHistoryCount = ballQuery.CopyHoldHistory(_ballHistory, _ballHistoryTimes, null);
+        }
+        int f = MatchBallQueryBehaviour.HistoryFields;
+        for (int i = 0; i < _ballHistoryCount; i++)
+        {
+            int kind = _ballHistory[i * f + MatchBallQueryBehaviour.HistoryKind];
+            int pitcher = _ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitcher];
+            if (kind == MatchBallQueryBehaviour.KindHit && pitcher <= 0 && _ballHistory[i * f + MatchBallQueryBehaviour.HistoryBatter] <= 0)
+            {
+                if (StartForKnock(_ballHistoryTimes[i])) Publish();
+                return;
+            }
             if (kind != MatchBallQueryBehaviour.KindHandPitch && kind != MatchBallQueryBehaviour.KindPitch) continue;
-            int pitcher = ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryPitcher);
-            int number = ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryPitchNumber);
-            if (StartForPitch(pitcher, number, ballQuery.HoldHistoryTime(i), ballQuery.BatterInBox())) Publish();
+            int number = _ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitchNumber];
+            if (StartForPitch(pitcher, number, _ballHistoryTimes[i], ballQuery.BatterInBox())) Publish();
             return;
         }
+    }
+
+    // The ball's history, copied again only when it changed.
+    private const int BallHistoryCapacity = 16;
+    private readonly int[] _ballHistory = new int[BallHistoryCapacity * MatchBallQueryBehaviour.HistoryFields];
+    private readonly double[] _ballHistoryTimes = new double[BallHistoryCapacity];
+    private int _ballHistoryCount;
+    private int _ballHistoryRevision = -1;
+
+    // One knock play per knock shot (its accepted Hit's server time): the play so far is committed
+    // and the knock play begins at the launch. The same shot again changes nothing.
+#if VVBC_PROFILING
+    public bool StartForKnock(double launch)
+    {
+        double vvbcStart = VvbcBegin(17, false);
+        bool vvbcResult = VvbcBody_StartForKnock(launch);
+        VvbcEnd(17, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_StartForKnock(double launch)
+#else
+    public bool StartForKnock(double launch)
+#endif
+    {
+        if (launch <= _startedKnock) return false;
+        if (_play[PlayRules.Live] == 1 && launch <= _playTimes[PlayRules.TimeStart]) return false;
+        _startedKnock = launch;
+        CommitLive();
+        _issued++;
+        int[] p = PlayRules.NewPlay();
+        double[] t = PlayRules.NewTimes();
+        BuildBase(_m, _counts, _noBases, 0);
+        PlayRules.BeginKnock(p, t, _m, PlayIdBase + _issued, launch);
+        _play = p;
+        _playTimes = t;
+        return true;
     }
 
     // One play per pitch (pitcher, number): the same pitch again (a second notice, a new Owner)
@@ -603,9 +658,9 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public bool StartForPitch(int pitcher, int number, double release, int batter)
     {
-        double vvbcStart = VvbcBegin(17, false);
+        double vvbcStart = VvbcBegin(18, false);
         bool vvbcResult = VvbcBody_StartForPitch(pitcher, number, release, batter);
-        VvbcEnd(17, vvbcStart);
+        VvbcEnd(18, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_StartForPitch(int pitcher, int number, double release, int batter)
@@ -642,9 +697,9 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private void CommitLive()
     {
-        double vvbcStart = VvbcBegin(18, false);
+        double vvbcStart = VvbcBegin(19, false);
         VvbcBody_CommitLive();
-        VvbcEnd(18, vvbcStart);
+        VvbcEnd(19, vvbcStart);
     }
     private void VvbcBody_CommitLive()
 #else
@@ -652,8 +707,12 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #endif
     {
         if (_play[PlayRules.Live] != 1) return;
-        BuildBase(_m, _counts, _bases, _batter);
-        Commit(_play, _m, _counts, _bases);
+        // A knock play changes nothing: the count and the bases stay as they were.
+        if (_play[PlayRules.Knock] != 1)
+        {
+            BuildBase(_m, _counts, _bases, _batter);
+            Commit(_play, _m, _counts, _bases);
+        }
         _play[PlayRules.Live] = 0;
         _previous[MatchControllerBehaviour.HistoryPlayId] = _play[PlayRules.PlayId];
         _previous[MatchControllerBehaviour.HistoryEndReason] = _play[PlayRules.EndReason];
@@ -669,9 +728,9 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public int ApplyRuling(int playId, int source, int sequence, double serverTime, int code, int runnerId, int arg, bool umpire)
     {
-        double vvbcStart = VvbcBegin(19, false);
+        double vvbcStart = VvbcBegin(20, false);
         int vvbcResult = VvbcBody_ApplyRuling(playId, source, sequence, serverTime, code, runnerId, arg, umpire);
-        VvbcEnd(19, vvbcStart);
+        VvbcEnd(20, vvbcStart);
         return vvbcResult;
     }
     private int VvbcBody_ApplyRuling(int playId, int source, int sequence, double serverTime, int code, int runnerId, int arg, bool umpire)
@@ -695,9 +754,9 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public bool MarkPhysicalPitch(int playId, int pitcher, int number, int stage)
     {
-        double vvbcStart = VvbcBegin(20, false);
+        double vvbcStart = VvbcBegin(21, false);
         bool vvbcResult = VvbcBody_MarkPhysicalPitch(playId, pitcher, number, stage);
-        VvbcEnd(20, vvbcStart);
+        VvbcEnd(21, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_MarkPhysicalPitch(int playId, int pitcher, int number, int stage)
@@ -714,9 +773,9 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public bool ReportDeadBall(int playId, int cause, double serverTime)
     {
-        double vvbcStart = VvbcBegin(21, false);
+        double vvbcStart = VvbcBegin(22, false);
         bool vvbcResult = VvbcBody_ReportDeadBall(playId, cause, serverTime);
-        VvbcEnd(21, vvbcStart);
+        VvbcEnd(22, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_ReportDeadBall(int playId, int cause, double serverTime)
@@ -746,9 +805,9 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public int ApplyEdit(int op, int a, int b)
     {
-        double vvbcStart = VvbcBegin(22, false);
+        double vvbcStart = VvbcBegin(23, false);
         int vvbcResult = VvbcBody_ApplyEdit(op, a, b);
-        VvbcEnd(22, vvbcStart);
+        VvbcEnd(23, vvbcStart);
         return vvbcResult;
     }
     private int VvbcBody_ApplyEdit(int op, int a, int b)
@@ -760,7 +819,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         int[] counts = new int[3];
         int[] bases = new int[3];
         for (int i = 0; i < 3; i++) { counts[i] = _counts[i]; bases[i] = _bases[i]; }
-        if (_play[PlayRules.Live] == 1)
+        if (_play[PlayRules.Live] == 1 && _play[PlayRules.Knock] != 1)
         {
             BuildBase(_m, counts, bases, _batter);
             Commit(_play, _m, counts, bases);

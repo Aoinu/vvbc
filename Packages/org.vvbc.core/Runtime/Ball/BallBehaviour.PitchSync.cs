@@ -87,9 +87,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private int EnsurePitchProgress(int pitcher)
     {
-        double vvbcStart = VvbcBegin(95, false);
+        double vvbcStart = VvbcBegin(96, false);
         int vvbcResult = VvbcBody_EnsurePitchProgress(pitcher);
-        VvbcEnd(95, vvbcStart);
+        VvbcEnd(96, vvbcStart);
         return vvbcResult;
     }
     private int VvbcBody_EnsurePitchProgress(int pitcher)
@@ -135,9 +135,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private bool RejectPitchSnapshot(int kind, PitchLineage lineage, int hold, int holder, Vector3 spin, double time)
     {
-        double vvbcStart = VvbcBegin(96, false);
+        double vvbcStart = VvbcBegin(97, false);
         bool vvbcResult = VvbcBody_RejectPitchSnapshot(kind, lineage, hold, holder, spin, time);
-        VvbcEnd(96, vvbcStart);
+        VvbcEnd(97, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_RejectPitchSnapshot(int kind, PitchLineage lineage, int hold, int holder, Vector3 spin, double time)
@@ -205,9 +205,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void PlanAcceptedHandPitch()
     {
-        double vvbcStart = VvbcBegin(97, false);
+        double vvbcStart = VvbcBegin(98, false);
         VvbcBody_PlanAcceptedHandPitch();
-        VvbcEnd(97, vvbcStart);
+        VvbcEnd(98, vvbcStart);
     }
     private void VvbcBody_PlanAcceptedHandPitch()
 #else
@@ -238,9 +238,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void PlanHandPitchAt(double ageServer, float avatarDelay, float now)
     {
-        double vvbcStart = VvbcBegin(98, false);
+        double vvbcStart = VvbcBegin(99, false);
         VvbcBody_PlanHandPitchAt(ageServer, avatarDelay, now);
-        VvbcEnd(98, vvbcStart);
+        VvbcEnd(99, vvbcStart);
     }
     private void VvbcBody_PlanHandPitchAt(double ageServer, float avatarDelay, float now)
 #else
@@ -294,9 +294,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void LaunchWaitingHandPitchAt(float now)
     {
-        double vvbcStart = VvbcBegin(99, false);
+        double vvbcStart = VvbcBegin(100, false);
         VvbcBody_LaunchWaitingHandPitchAt(now);
-        VvbcEnd(99, vvbcStart);
+        VvbcEnd(100, vvbcStart);
     }
     private void VvbcBody_LaunchWaitingHandPitchAt(float now)
 #else
@@ -332,9 +332,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void LaunchHandPitchAt(float elapsed)
     {
-        double vvbcStart = VvbcBegin(100, false);
+        double vvbcStart = VvbcBegin(101, false);
         VvbcBody_LaunchHandPitchAt(elapsed);
-        VvbcEnd(100, vvbcStart);
+        VvbcEnd(101, vvbcStart);
     }
     private void VvbcBody_LaunchHandPitchAt(float elapsed)
 #else
@@ -419,9 +419,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void PitchDiagReceived(float sendTime, float receiveTime, bool storage)
     {
-        double vvbcStart = VvbcBegin(101, false);
+        double vvbcStart = VvbcBegin(102, false);
         VvbcBody_PitchDiagReceived(sendTime, receiveTime, storage);
-        VvbcEnd(101, vvbcStart);
+        VvbcEnd(102, vvbcStart);
     }
     private void VvbcBody_PitchDiagReceived(float sendTime, float receiveTime, bool storage)
 #else
@@ -463,9 +463,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void FlightDiagBegin(Vector3 position, Vector3 velocity, Vector3 spin, float elapsed)
     {
-        double vvbcStart = VvbcBegin(102, false);
+        double vvbcStart = VvbcBegin(103, false);
         VvbcBody_FlightDiagBegin(position, velocity, spin, elapsed);
-        VvbcEnd(102, vvbcStart);
+        VvbcEnd(103, vvbcStart);
     }
     private void VvbcBody_FlightDiagBegin(Vector3 position, Vector3 velocity, Vector3 spin, float elapsed)
 #else
@@ -490,9 +490,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void FlightDiagStep()
     {
-        double vvbcStart = VvbcBegin(103, false);
+        double vvbcStart = VvbcBegin(104, false);
         VvbcBody_FlightDiagStep();
-        VvbcEnd(103, vvbcStart);
+        VvbcEnd(104, vvbcStart);
     }
     private void VvbcBody_FlightDiagStep()
 #else

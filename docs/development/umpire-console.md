@@ -1,7 +1,8 @@
 # Umpire console
 
 One screen for the umpire (`UmpireConsole.prefab`): the inning score with per-cell corrections,
-H / E / BB, both batting orders with the pitchers' counts and the runners, PLAY / TIME, the ball
+H / E / BB, both batting orders with the pitchers' counts and the runners, the field mode
+(PRACTICE / MATCH), PLAY / TIME, the ball
 to the pitcher, the count lamps, the umpire authority, crowd effects and the event log of the
 current play. It builds on the [match state](match-state.md), the [automatic umpire](automatic-umpire.md)
 and the [roster](roster.md) and changes none of their ownership rules: **the console owns no match
@@ -92,9 +93,14 @@ on. Requests carry no physical position and nothing is applied locally before th
 | PitchCount(team, ±1) | the team's **registered P only** (no P: refused, nobody else shown) |
 | ClearAttention | attention 0 |
 | ResetMatch | see Reset |
-| StartLive(ack) | PLAY: an unstarted match starts, flagged attention is confirmed (cleared), then the normal live start |
+| SetFieldMode(mode) | practice / match ([field mode](match-state.md#field-mode)): to practice only while the match is not in progress; the same mode: applied, no change |
+| StartLive(ack) | PLAY: an unstarted match starts (match mode only), flagged attention is confirmed (cleared), then the normal live start |
 | Time | the umpire's Time (`DecideForceTime`) |
 | BallToPitcher(team) | see Ball to the pitcher |
+
+The Centre's **MODE** button shows the field mode (`PRACTICE` / `MATCH`) and asks for the other one
+(`SetFieldMode`); it is disabled for everyone but the umpire, while live and, for PRACTICE, while the
+match is in progress. PLAY on an unstarted match is disabled in practice mode.
 
 The roster's order moves (▲ ▼) use `RosterManagerBehaviour.SubmitOrderMove` (the umpire is the
 roster operator; the live lock refuses them while live). Moving rows and choosing the batter up are
@@ -112,7 +118,8 @@ reached, only negative runs) and every scoreboard shows them (`InningScoreboardB
 | Field | Change |
 |---|---|
 | `MatchRules.Walks` (22, + team) | BB of the batting team (the two reserved slots), checked ≥ 0 |
-| `MatchRules.MatchSerial` (84) | +1 at every reset, kept by `Reset`; `Length` 85 |
+| `MatchRules.MatchSerial` (84) | +1 at every reset, kept by `Reset` |
+| `MatchRules.FieldMode` (85) | practice / match, kept by `Reset` and by corrections; `Length` 86 |
 | `MatchRules.VirtualRunner` (-1) | a base held by a runner who stands for no player; several allowed |
 | `PlayRules.DWalks` (262, + team) | BB of the play (additive); `Length` 264 |
 | Snapshot | + the pitch-count table (`PitchCountRules.Length` ints, validated as part 5) |
@@ -186,12 +193,22 @@ network event to everyone, played when its sender is the umpire; one 2D AudioSou
 stops the one playing; independent of the calls' source. Fireworks send `_OnFireworks` to
 `fireworksReceivers` (empty = nothing).
 
+**Home run.** There is no umpire call for a home run. Every client, from the same applied rulings the
+calls come from (once per event id, official and practice plays alike, the knock included), meets a
+home-run award (`JudgeOutOfPlayAward` with arg 4) with the home run presentation: the crowd effect
+`EffectHomeRun` (`crowdHomeRunClip` / `crowdHomeRunVolume` of the [common config](config-system.md);
+no clip = silent) on the presentation's channel, and `_OnHomeRun` sent to `homeRunReceivers` (empty =
+nothing; the world's own celebration). The event log records it (below). The umpire can also play the
+home run effect by hand like the other effects.
+
 ## Event log
 
-`PlayEventLogSyncBehaviour` on the MatchManager root. The Owner adds, for the live play only:
-accepted base touch enter / exit and tag events of the receiver's checked log (`LogResult` accepted,
-`LogPlay` = the play), and the ball's accepted glove possessions (catches) at or after the play's
-start, each with its own server time. Entries are sorted by server time (oldest first), copies are
+`PlayEventLogSyncBehaviour` on the MatchManager root. The Owner adds, for the live play of the
+adjudication context only (the official play in match mode, the practice or knock play in practice
+mode, `AdjLive` / `AdjPlayId`): accepted base touch enter / exit and tag events of the receiver's
+checked log (`LogResult` accepted, `LogPlay` = the play), the ball's accepted glove possessions
+(catches) at or after the play's start, and a home-run award of the play (`HOMER`, target BALL, at
+the exit time), each with its own server time. Entries are sorted by server time (oldest first), copies are
 dropped, at most the console's row count. A change marks the log dirty; one send follows when
 `sendIntervalSeconds` (≥ 1 s, default 1) has passed since the last; nothing is sent without a change.
 A new live play: the previous play's unsent entries are set aside locally (`GetStashCount`, never
@@ -201,7 +218,7 @@ TIME, the play committed last) and its serial is the match's. The match state's 
 it. A new Owner continues from the log it received.
 
 Columns: ServerTime (25 %, seconds, two decimals), Event (15 %, colour per kind: TOUCH, LEAVE, TAG,
-CATCH), By (30 %), Target (30 %: base, tagged runner, BALL). Names auto-size to the column.
+CATCH, HOMER), By (30 %), Target (30 %: base, tagged runner, BALL). Names auto-size to the column.
 
 ## Reset
 
@@ -256,3 +273,5 @@ AudioSource playback, rendering and fonts.
 10. Event log: touches / tags / catches appear within about 1 s on every client; a new PLAY clears
     it; nothing of the old play appears after.
 11. Reset: everything listed resets, names and order stay; late joiners see the same.
+12. MODE: PRACTICE -> MATCH stops the main batting pitcher or knock on every client; PLAY is refused
+    in practice; MATCH -> PRACTICE is refused while the match is in progress; late joiners see the mode.

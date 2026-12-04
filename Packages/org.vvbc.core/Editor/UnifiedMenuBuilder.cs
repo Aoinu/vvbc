@@ -283,9 +283,11 @@ namespace VVBC.Editor
                 button.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
                 baseIcons[b] = Indicator(button, "Fill");
             }
-            var status = Label(area, "Status", 130f, by, UmpireLeftW - 130f - 150f, BoardH - by - pad, "", FontSmall, MutedText);
+            var status = Label(area, "Status", 130f, by, UmpireLeftW - 130f - 150f - 216f, BoardH - by - pad, "", FontSmall, MutedText);
             status.alignment = TextAlignmentOptions.MidlineLeft;
             status.enableWordWrapping = true;
+            var mode = ConsoleButton(area, "FieldMode", UmpireLeftW - 140f - pad - 8f - 200f, by + 6f, 200f, 52f, "MODE: -", FontSmall,
+                UmpireConsoleBehaviour.ActFieldMode, 0, out var modeLabel, null);
             var reset = ConsoleButton(area, "Reset", UmpireLeftW - 140f - pad, by + 6f, 140f, 52f, "RESET", FontNormal,
                 UmpireConsoleBehaviour.ActResetMatch, 0, out var resetLabel, null);
             Set(_console, "inningHeaders", headers);
@@ -305,6 +307,8 @@ namespace VVBC.Editor
             Set(_console, "statusText", status);
             Set(_console, "resetButton", reset);
             Set(_console, "resetLabel", resetLabel);
+            Set(_console, "modeButton", mode);
+            Set(_console, "modeLabel", modeLabel);
         }
 
         private static readonly TextMeshProUGUI[] OrderNumbers = new TextMeshProUGUI[18];
@@ -395,10 +399,10 @@ namespace VVBC.Editor
             var umpire = Label(area, "Umpire", pad, 380f, inner, 36f, "UMPIRE: -", FontNormal, TextColor);
             AutoSize(umpire);
             var authority = ConsoleButton(area, "Authority", pad, 420f, inner, 56f, "CLAIM", FontNormal, UmpireConsoleBehaviour.ActAuthority, 0, out var authorityText, null);
-            string[] effects = { "CHEER", "GROAN", "APPLAUSE", "FIREWORKS" };
+            string[] effects = { "CHEER", "GROAN", "APPLAUSE", "FIREWORKS", "HOMER" };
             float half = (inner - 8f) / 2f;
-            float effectH = (OrdersH - 488f - pad - 8f) / 2f;
-            for (int e = 0; e < 4; e++)
+            float effectH = (OrdersH - 488f - pad - 16f) / 3f;
+            for (int e = 0; e < effects.Length; e++)
                 ConsoleButton(area, "Effect" + (e + 1), pad + (e % 2) * (half + 8f), 488f + (e / 2) * (effectH + 8f), half, effectH, effects[e], FontSmall,
                     UmpireConsoleBehaviour.ActEffect, e + 1, out _, UmpireButtons);
             Set(_console, "playTimeText", playText);

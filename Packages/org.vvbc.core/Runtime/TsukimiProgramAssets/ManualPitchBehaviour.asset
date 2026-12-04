@@ -51941,7 +51941,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: af6ce4992a010e34cbdc2c74286f5d86, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 0e1678e6beaaa96a50ea4e4c0a59568b4c77027f51becdffef95a9e5dc30064a
+  sourceFingerprint: f3c760a84c3e182edeb57e6dc2d3d58419dfb2d23e2e1bbc0738acec6d8e8b90
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -52744,7 +52744,8 @@ MonoBehaviour:
   - symbol: rightPalmLocal
     header: 
     tooltip: Palm normal in the right controller's tracking rotation (VRChat RightHand
-      tracking data). Check with showLivePalm.
+      tracking data; X fingertips, Y right, Z thumb for both hands). Default (0,
+      -1, 0). Check with showLivePalm (green is Y).
     hidden: 0
     space: 0
     hasRange: 0
@@ -52752,8 +52753,9 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: leftPalmLocal
     header: 
-    tooltip: Palm normal in the left controller's tracking rotation (VRChat LeftHand
-      tracking data). Check with showLivePalm.
+    tooltip: Palm normal in the left controller's tracking rotation (the same axes
+      as the right hand, not mirrored, so the palm is +Y). Default (0, 1, 0). Check
+      with showLivePalm (green is Y).
     hidden: 0
     space: 0
     hasRange: 0
@@ -52762,8 +52764,8 @@ MonoBehaviour:
   - symbol: rightFingerLocal
     header: 
     tooltip: 'Finger direction (wrist to fingertips) in the right controller''s tracking
-      rotation: the axis the twist is measured about. Provisional: check with showLivePalm
-      (blue is Z).'
+      rotation: the axis the twist is measured about. Default (1, 0, 0). Check with
+      showLivePalm (red is X).'
     hidden: 0
     space: 0
     hasRange: 0
@@ -52771,8 +52773,9 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: leftFingerLocal
     header: 
-    tooltip: 'Finger direction in the left controller''s tracking rotation. Provisional:
-      check with showLivePalm.'
+    tooltip: Finger direction in the left controller's tracking rotation (the same
+      axes as the right hand). Default (1, 0, 0). Check with showLivePalm (red is
+      X).
     hidden: 0
     space: 0
     hasRange: 0
@@ -157120,9 +157123,9 @@ MonoBehaviour:
   - "=poseGoodAngles\tArrayConst\t=SystemSingleArray\t10\t\t\t\t\t=Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35"
   - "=poseBadAngles\tArrayConst\t=SystemSingleArray\t10\t\t\t\t\t=Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45"
   - "=rightPalmLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=-1\x01Single:=0\t"
-  - "=leftPalmLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=-1\x01Single:=0\t"
-  - "=rightFingerLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=0\x01Single:=1\t"
-  - "=leftFingerLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=0\x01Single:=1\t"
+  - "=leftPalmLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=1\x01Single:=0\t"
+  - "=rightFingerLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=1\x01Single:=0\x01Single:=0\t"
+  - "=leftFingerLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=1\x01Single:=0\x01Single:=0\t"
   - "=_pitchBuilds\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111"
   - "=_selectArmed\tBoolTrue\t\t0\t\t\t\t\t"
   - "=showPoseFeedback\tBoolTrue\t\t0\t\t\t\t\t"
@@ -157225,9 +157228,9 @@ MonoBehaviour:
   - "=poseGoodAngles\tArrayConst\t=SystemSingleArray\t10\t\t\t\t\t=Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35\x01Single:=35"
   - "=poseBadAngles\tArrayConst\t=SystemSingleArray\t10\t\t\t\t\t=Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45\x01Single:=45"
   - "=rightPalmLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=-1\x01Single:=0\t"
-  - "=leftPalmLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=-1\x01Single:=0\t"
-  - "=rightFingerLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=0\x01Single:=1\t"
-  - "=leftFingerLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=0\x01Single:=1\t"
+  - "=leftPalmLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=1\x01Single:=0\t"
+  - "=rightFingerLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=1\x01Single:=0\x01Single:=0\t"
+  - "=leftFingerLocal\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=1\x01Single:=0\x01Single:=0\t"
   - "=_pitchBuilds\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111\x01Int32:=536346111"
   - "=_selectArmed\tBoolTrue\t\t0\t\t\t\t\t"
   - "=showPoseFeedback\tBoolTrue\t\t0\t\t\t\t\t"

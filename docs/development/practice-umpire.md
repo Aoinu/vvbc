@@ -11,28 +11,57 @@ Source: `Packages/org.vvbc.core/Runtime/Match/` and `Runtime/Ball/` (pitch linea
 | File | Responsibility |
 |---|---|
 | `PracticeGameStateBehaviour.cs` | Practice count (B / S / O), bases (empty / player / virtual), the practice play, one play per pitch, corrections |
-| `MatchControllerBehaviour.Practice.cs` | The adjudication context (`Adj*` queries): practice or official by `MatchRules.Phase`; shown count and bases |
-| `PlayRules.cs` (`Practice` flag), `RunnerRules.cs` | The practice profile of a play |
+| `MatchControllerBehaviour.Practice.cs` | The adjudication context (`Adj*` queries): practice or official by the field mode (`MatchRules.FieldMode`); shown count and bases |
+| `PlayRules.cs` (`Practice` and `Knock` flags), `RunnerRules.cs` | The practice profile of a play, the knock play |
 | `UmpireEngineBehaviour*.cs`, `MatchEventReceiverBehaviour.cs`, `TagContactDetectorBehaviour.cs`, `PlayerEventCollectorBehaviour.cs`, `UmpireCallBehaviour.cs`, `Runtime/UmpirePitchReporterBehaviour.cs` | Ask the controller's adjudication context instead of the official play |
 | `CountDisplayBehaviour.cs`, `BaseRunnerDisplayBehaviour.cs`, `UmpireConsoleBehaviour.cs` | Show (and correct) the practice count and bases while practising |
 | `Ball/Model/PitchLineage.cs`, `Ball/BallBehaviour.Network.cs`, `Ball/BallBehaviour.PitchSync.cs`, `Ball/BattingPitcherBehaviour.cs` | Batting-pitcher pitches carry a lineage |
 
 ## Mode
 
-| `MatchRules.Phase` | Umpire |
-|---|---|
-| not started | practice |
-| in progress (Time and between innings included) | official (`UmpireEngine` on the official play, unchanged) |
-| ended | practice |
+The field mode ([match state](match-state.md#field-mode)) decides it, never the phase alone:
 
-`IsLive()` never switches it. While the controller's state is unknown or an Owner recovers
-(`IsMatchReady` false) there is neither: nothing is decided as practice. Entering the match ends the
+| Field mode | Umpire |
+|---|---|
+| practice (phase not started or ended) | practice |
+| match | official (`UmpireEngine` on the official play, live plays only; nothing while dead) |
+
+The umpire switches the mode from the console; the field leaves practice only by that switch, so
+the end of a match does not bring practice back by itself. `IsLive()` never switches it.
+While the controller's state is unknown or an Owner recovers
+(`IsMatchReady` false) there is neither: nothing is decided as practice. Entering match mode ends the
 practice play without a commit; practice play ids start at `PracticeGameStateBehaviour.PlayIdBase`
 (1 000 000), so an event, ruling or call of one mode never matches a play of the other (collectors,
 receiver, engine and calls key everything by play id). The practice umpire is the main field only:
 its state follows the MatchManager's ball (`MatchBallQueryAdapterBehaviour.ball`) and only the
 HomePlate whose `UmpirePitchReporterBehaviour.practiceField` is on reports practice pitches. Bullpens,
 batting lanes, LocalRigs and practice spaces get nothing.
+
+## Knock shots
+
+The [automatic knock](automatic-knock.md) launches the main Ball in practice mode. A knock shot is
+told from a hit by the Ball's accepted Hit itself: no batter and no PitchLineage (every bat contact
+has a batter; every pitch, and so every hit off one, has a lineage). Nothing new is synced.
+
+When the main Ball's knock Hit is accepted, the practice play so far is committed as it stands (as
+for a pitch) and a **knock play** begins at the launch time: `PlayRules.Practice` plus the knock
+profile (`PlayRules.Knock` = 1). It has no batter, no runners and no count:
+
+- **fly out**: a catch before the ball touches the ground (the same `JudgeCatch` order and
+  tolerances as any fly out, fair or foul territory alike) is called **OUT**;
+- **foul**: a foul by the usual fair / foul rules (landing, passing a base, leaving the field over
+  foul ground, [out of play](automatic-umpire.md#out-of-play)) is called **FOUL** and ends the knock
+  play (`DeadFoul`);
+- **home run**: an exit the out-of-play rules make a home run (a home-run boundary or a foul pole in
+  flight) is a home run: no call, the [home run presentation](umpire-console.md#calls-and-effects)
+  (cheer, event log entry, `_OnHomeRun`) and the end of the knock play (`DeadHomeRun`);
+- nothing else is ruled or called: no FAIR, no two-base award, no review (an outcome that would be
+  a review is dropped silently), no forces or tags;
+- its commit changes nothing: B / S / O and the bases stay as they were (a FOUL never adds a strike).
+
+This also makes the knock a tool for checking a field's foul lines, foul poles and dead-ball zones.
+
+The next knock Hit, a pitch, a dead ball or a correction commits it, as any practice play.
 
 ## Pitch identity
 
@@ -46,7 +75,9 @@ synced pitch fields, so the ball history records which pitch each state belongs 
 umpire takes the defense P's manual pitches (`KindHandPitch`) **and batting-pitcher pitches**
 (`KindPitch` with a machine lineage, `ContactRules.IsMachinePitcher`): a machine on the main field can
 pitch an official game; the receiver accepts a pitch result about the defense's P or a machine.
-Batting-pitcher pitches are not counted as pitches of a pitcher.
+Batting-pitcher pitches are not counted as pitches of a pitcher. Since the field mode, the batting
+pitcher runs in practice mode only, so the official umpire no longer receives machine pitches; the
+acceptance is kept unchanged.
 
 **No bat, no swing.** The batter's reporter reads the swing from Bat Motion; a batter who held no bat
 in hand (`BatMotionBehaviour.IsLocallyHeld`) at the crossing nor at the report cannot have swung, so
@@ -111,7 +142,8 @@ the console) show the practice values while practising and the official ones dur
    `strikeZone` = that HomePlate (the practice batter), the scene controller instance's `practice`.
 3. The machine, the reporter, the pitch crossing and the MatchManager's ball query must use one Ball
    (the main HomePlateSet's shared Ball); give every batting pitcher its own `lineageSlot`.
-4. The machine pitches while its lane is shown and running (HomePlateSet: visibility, Start).
+4. The machine pitches while its lane is shown and running (HomePlateSet: visibility, Start), in
+   practice mode only, and never while the knock runs ([automatic knock](automatic-knock.md#main-field-knock-and-batting-pitcher)).
 
 TestStadium (local sandbox scene) is set up this way.
 
@@ -143,7 +175,7 @@ changes in the middle of a practice play.
 
 ### Real-device checklist
 
-1. Before the match: batting pitcher pitches to a batter in the box: BALL / STRIKE / FOUL called, B / S
+1. Practice mode: batting pitcher pitches to a batter in the box: BALL / STRIKE / FOUL called, B / S
    on the board; four balls BALL FOUR and the batter on first; three strikes STRIKE THREE, OUT, O unchanged.
 2. A manual pitcher on the main mound: the same.
 3. Runner A on first, B bats a grounder: force at second then first (OUT, OUT), bases empty, O 0; the
@@ -151,7 +183,10 @@ changes in the middle of a practice play.
 4. Safe at second / first, a fly out, a tag on a runner off the base, a runner back to the base.
 5. A virtual runner on first (console): the runner on second is forced; nothing is called for the
    virtual runner; the batter takes first.
-6. Start the match: the official umpire takes over (no practice calls), Time keeps it official; end the
-   match: practice again.
+6. Switch to match mode: the machine or knock stops, no practice calls; start the match: the official
+   umpire takes over, Time keeps it official with nothing called; end the match: still match mode
+   until the umpire switches to practice.
+9. Knock in practice mode: a caught fly is called OUT (count and bases unchanged); a grounder or a
+   bounced fly is not called.
 7. Two clients: calls heard once on each; the board the same; the MatchManager Owner leaves mid-play.
 8. Bullpens and batting lanes: no calls.

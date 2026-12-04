@@ -19,8 +19,9 @@ public partial class BallBehaviour
     [UdonSynced] private Vector3 _velocity;
     [UdonSynced] private Vector3 _spin;
     [UdonSynced] private double _serverTime;
-    // Hit supplies the batter ID and strength. Possession uses the ID for the holder,
-    // and Pitch or HandPitch uses the float for the wake coefficient.
+    // Hit supplies the batter ID and the hit sound code (HitSoundCode: strength 0-1, a Bunt as
+    // -1 - strength). Possession uses the ID for the holder, and Pitch or HandPitch uses the float
+    // for the wake coefficient.
     [UdonSynced] private int _batterOrHolderId;
     [UdonSynced] private float _hitStrengthOrWakeCoefficient;
     [UdonSynced] private byte _hold;
@@ -150,9 +151,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool IsLocalOwner()
     {
-        double vvbcStart = VvbcBegin(62, false);
+        double vvbcStart = VvbcBegin(63, false);
         bool vvbcResult = VvbcBody_IsLocalOwner();
-        VvbcEnd(62, vvbcStart);
+        VvbcEnd(63, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_IsLocalOwner()
@@ -181,9 +182,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool ReadyForPitch()
     {
-        double vvbcStart = VvbcBegin(63, false);
+        double vvbcStart = VvbcBegin(64, false);
         bool vvbcResult = VvbcBody_ReadyForPitch();
-        VvbcEnd(63, vvbcStart);
+        VvbcEnd(64, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_ReadyForPitch()
@@ -198,9 +199,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool StageAccepted()
     {
-        double vvbcStart = VvbcBegin(64, false);
+        double vvbcStart = VvbcBegin(65, false);
         bool vvbcResult = VvbcBody_StageAccepted();
-        VvbcEnd(64, vvbcStart);
+        VvbcEnd(65, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_StageAccepted()
@@ -217,9 +218,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime)
     {
-        double vvbcStart = VvbcBegin(65, false);
+        double vvbcStart = VvbcBegin(66, false);
         bool vvbcResult = VvbcBody_LaunchPitchLocal(position, velocity, spin, releaseTime);
-        VvbcEnd(65, vvbcStart);
+        VvbcEnd(66, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime)
@@ -234,9 +235,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
     {
-        double vvbcStart = VvbcBegin(66, false);
+        double vvbcStart = VvbcBegin(67, false);
         bool vvbcResult = VvbcBody_LaunchPitchLocal(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase);
-        VvbcEnd(66, vvbcStart);
+        VvbcEnd(67, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
@@ -253,9 +254,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
     {
-        double vvbcStart = VvbcBegin(67, false);
+        double vvbcStart = VvbcBegin(68, false);
         bool vvbcResult = VvbcBody_LaunchPitchLocal(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, lineagePitcher, lineageNumber);
-        VvbcEnd(67, vvbcStart);
+        VvbcEnd(68, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
@@ -294,9 +295,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool LaunchKnockLocal(Vector3 position, Vector3 velocity, Vector3 spin, double launchTime)
     {
-        double vvbcStart = VvbcBegin(68, false);
+        double vvbcStart = VvbcBegin(69, false);
         bool vvbcResult = VvbcBody_LaunchKnockLocal(position, velocity, spin, launchTime);
-        VvbcEnd(68, vvbcStart);
+        VvbcEnd(69, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_LaunchKnockLocal(Vector3 position, Vector3 velocity, Vector3 spin, double launchTime)
@@ -338,9 +339,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private WakeProfile MakeWake(int kind, int mode, float coefficient, Vector3 direction, float coneAngle, float phase)
     {
-        double vvbcStart = VvbcBegin(69, false);
+        double vvbcStart = VvbcBegin(70, false);
         WakeProfile vvbcResult = VvbcBody_MakeWake(kind, mode, coefficient, direction, coneAngle, phase);
-        VvbcEnd(69, vvbcStart);
+        VvbcEnd(70, vvbcStart);
         return vvbcResult;
     }
     private WakeProfile VvbcBody_MakeWake(int kind, int mode, float coefficient, Vector3 direction, float coneAngle, float phase)
@@ -374,9 +375,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool AwaitingStage()
     {
-        double vvbcStart = VvbcBegin(70, false);
+        double vvbcStart = VvbcBegin(71, false);
         bool vvbcResult = VvbcBody_AwaitingStage();
-        VvbcEnd(70, vvbcStart);
+        VvbcEnd(71, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_AwaitingStage()
@@ -392,9 +393,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void QueueState(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime)
     {
-        double vvbcStart = VvbcBegin(71, false);
+        double vvbcStart = VvbcBegin(72, false);
         VvbcBody_QueueState(kind, position, velocity, spin, serverTime);
-        VvbcEnd(71, vvbcStart);
+        VvbcEnd(72, vvbcStart);
     }
     private void VvbcBody_QueueState(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime)
 #else
@@ -409,9 +410,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
     {
-        double vvbcStart = VvbcBegin(72, false);
+        double vvbcStart = VvbcBegin(73, false);
         VvbcBody_QueuePitch(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase);
-        VvbcEnd(72, vvbcStart);
+        VvbcEnd(73, vvbcStart);
     }
     private void VvbcBody_QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
 #else
@@ -427,9 +428,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
     {
-        double vvbcStart = VvbcBegin(73, false);
+        double vvbcStart = VvbcBegin(74, false);
         VvbcBody_QueuePitch(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, lineagePitcher, lineageNumber);
-        VvbcEnd(73, vvbcStart);
+        VvbcEnd(74, vvbcStart);
     }
     private void VvbcBody_QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
 #else
@@ -446,21 +447,33 @@ public partial class BallBehaviour
     }
 
 #if VVBC_PROFILING
-    public void QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength)
+    public void QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, bool bunt)
     {
-        double vvbcStart = VvbcBegin(74, false);
-        VvbcBody_QueueHit(position, velocity, spin, serverTime, batterId, strength);
-        VvbcEnd(74, vvbcStart);
+        double vvbcStart = VvbcBegin(75, false);
+        VvbcBody_QueueHit(position, velocity, spin, serverTime, batterId, strength, bunt);
+        VvbcEnd(75, vvbcStart);
     }
-    private void VvbcBody_QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength)
+    private void VvbcBody_QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, bool bunt)
 #else
-    public void QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength)
+    public void QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, bool bunt)
 #endif
     {
         _pendingHitOnLocalPitch = _hasLocalPitch && _localPitchFlight == flightSequence;
         _pendingHitRelease = _localPitchTime;
-        QueueSnapshot(HitState, position, velocity, spin, serverTime, batterId, Mathf.Clamp01(strength), HoldFree, 0);
+        QueueSnapshot(HitState, position, velocity, spin, serverTime, batterId, HitSoundCode(strength, bunt), HoldFree, 0);
     }
+
+    // The Hit snapshot's float: the contact strength 0-1 for a normal hit, -1 - strength for a
+    // Bunt, so receivers can choose the Bunt sound without another synced field.
+    private float HitSoundCode(float strength, bool bunt)
+    {
+        strength = Mathf.Clamp01(strength);
+        return bunt ? -1f - strength : strength;
+    }
+
+    private bool HitSoundCodeIsBunt(float code) => code < -0.5f;
+
+    private float HitSoundCodeStrength(float code) => code < -0.5f ? Mathf.Clamp01(-1f - code) : Mathf.Clamp01(code);
 
     // A single snapshot is kept before SetOwner, which can invoke callbacks inline.
     private void QueueSnapshot(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime,
@@ -472,9 +485,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void QueueSnapshot(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, int hold, int holderId, WakeProfile wake)
     {
-        double vvbcStart = VvbcBegin(75, false);
+        double vvbcStart = VvbcBegin(76, false);
         VvbcBody_QueueSnapshot(kind, position, velocity, spin, serverTime, batterId, strength, hold, holderId, wake);
-        VvbcEnd(75, vvbcStart);
+        VvbcEnd(76, vvbcStart);
     }
     private void VvbcBody_QueueSnapshot(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, int hold, int holderId, WakeProfile wake)
 #else
@@ -544,9 +557,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void RecordPending(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, int hold, int holderId, WakeProfile wake)
     {
-        double vvbcStart = VvbcBegin(76, false);
+        double vvbcStart = VvbcBegin(77, false);
         VvbcBody_RecordPending(kind, position, velocity, spin, serverTime, batterId, strength, hold, holderId, wake);
-        VvbcEnd(76, vvbcStart);
+        VvbcEnd(77, vvbcStart);
     }
     private void VvbcBody_RecordPending(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, int hold, int holderId, WakeProfile wake)
 #else
@@ -616,9 +629,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void AbandonSpeculation()
     {
-        double vvbcStart = VvbcBegin(77, false);
+        double vvbcStart = VvbcBegin(78, false);
         VvbcBody_AbandonSpeculation();
-        VvbcEnd(77, vvbcStart);
+        VvbcEnd(78, vvbcStart);
     }
     private void VvbcBody_AbandonSpeculation()
 #else
@@ -660,9 +673,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void SettleOwnership()
     {
-        double vvbcStart = VvbcBegin(78, false);
+        double vvbcStart = VvbcBegin(79, false);
         VvbcBody_SettleOwnership();
-        VvbcEnd(78, vvbcStart);
+        VvbcEnd(79, vvbcStart);
     }
     private void VvbcBody_SettleOwnership()
 #else
@@ -709,9 +722,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void SettleLocalOwnership()
     {
-        double vvbcStart = VvbcBegin(79, false);
+        double vvbcStart = VvbcBegin(80, false);
         VvbcBody_SettleLocalOwnership();
-        VvbcEnd(79, vvbcStart);
+        VvbcEnd(80, vvbcStart);
     }
     private void VvbcBody_SettleLocalOwnership()
 #else
@@ -736,9 +749,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void SettleRemoteOwnership(int owner)
     {
-        double vvbcStart = VvbcBegin(80, false);
+        double vvbcStart = VvbcBegin(81, false);
         VvbcBody_SettleRemoteOwnership(owner);
-        VvbcEnd(80, vvbcStart);
+        VvbcEnd(81, vvbcStart);
     }
     private void VvbcBody_SettleRemoteOwnership(int owner)
 #else
@@ -792,9 +805,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void AdoptAcceptedState()
     {
-        double vvbcStart = VvbcBegin(81, false);
+        double vvbcStart = VvbcBegin(82, false);
         VvbcBody_AdoptAcceptedState();
-        VvbcEnd(81, vvbcStart);
+        VvbcEnd(82, vvbcStart);
     }
     private void VvbcBody_AdoptAcceptedState()
 #else
@@ -816,9 +829,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void PublishPending()
     {
-        double vvbcStart = VvbcBegin(82, false);
+        double vvbcStart = VvbcBegin(83, false);
         VvbcBody_PublishPending();
-        VvbcEnd(82, vvbcStart);
+        VvbcEnd(83, vvbcStart);
     }
     private void VvbcBody_PublishPending()
 #else
@@ -879,9 +892,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private bool PendingSuperseded()
     {
-        double vvbcStart = VvbcBegin(83, false);
+        double vvbcStart = VvbcBegin(84, false);
         bool vvbcResult = VvbcBody_PendingSuperseded();
-        VvbcEnd(83, vvbcStart);
+        VvbcEnd(84, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_PendingSuperseded()
@@ -916,9 +929,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void CopyAccepted()
     {
-        double vvbcStart = VvbcBegin(84, false);
+        double vvbcStart = VvbcBegin(85, false);
         VvbcBody_CopyAccepted();
-        VvbcEnd(84, vvbcStart);
+        VvbcEnd(85, vvbcStart);
     }
     private void VvbcBody_CopyAccepted()
 #else
@@ -976,9 +989,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void AcceptSynced()
     {
-        double vvbcStart = VvbcBegin(85, false);
+        double vvbcStart = VvbcBegin(86, false);
         VvbcBody_AcceptSynced();
-        VvbcEnd(85, vvbcStart);
+        VvbcEnd(86, vvbcStart);
     }
     private void VvbcBody_AcceptSynced()
 #else
@@ -1042,9 +1055,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void StoreCandidate()
     {
-        double vvbcStart = VvbcBegin(86, false);
+        double vvbcStart = VvbcBegin(87, false);
         VvbcBody_StoreCandidate();
-        VvbcEnd(86, vvbcStart);
+        VvbcEnd(87, vvbcStart);
     }
     private void VvbcBody_StoreCandidate()
 #else
@@ -1086,9 +1099,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private bool AcceptCandidateOf(int publisher)
     {
-        double vvbcStart = VvbcBegin(87, false);
+        double vvbcStart = VvbcBegin(88, false);
         bool vvbcResult = VvbcBody_AcceptCandidateOf(publisher);
-        VvbcEnd(87, vvbcStart);
+        VvbcEnd(88, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_AcceptCandidateOf(int publisher)
@@ -1245,9 +1258,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void ReceiveSnapshot()
     {
-        double vvbcStart = VvbcBegin(88, false);
+        double vvbcStart = VvbcBegin(89, false);
         VvbcBody_ReceiveSnapshot();
-        VvbcEnd(88, vvbcStart);
+        VvbcEnd(89, vvbcStart);
     }
     private void VvbcBody_ReceiveSnapshot()
 #else
@@ -1355,9 +1368,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void ApplyAccepted()
     {
-        double vvbcStart = VvbcBegin(89, false);
+        double vvbcStart = VvbcBegin(90, false);
         VvbcBody_ApplyAccepted();
-        VvbcEnd(89, vvbcStart);
+        VvbcEnd(90, vvbcStart);
     }
     private void VvbcBody_ApplyAccepted()
 #else
@@ -1396,9 +1409,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void ApplyMotionSnapshot()
     {
-        double vvbcStart = VvbcBegin(90, false);
+        double vvbcStart = VvbcBegin(91, false);
         VvbcBody_ApplyMotionSnapshot();
-        VvbcEnd(90, vvbcStart);
+        VvbcEnd(91, vvbcStart);
     }
     private void VvbcBody_ApplyMotionSnapshot()
 #else
@@ -1423,16 +1436,16 @@ public partial class BallBehaviour
         VRCPlayerApi localPlayer = Networking.LocalPlayer;
         if (_acceptedKind == HitState && localPlayer != null &&
             ShouldPlayHitAudio(_acceptedBatterId, localPlayer.playerId, elapsed < 0.0 ? 0.0 : elapsed))
-            PlayRemoteHitAudio(_acceptedBatterId, _acceptedHitStrength, _acceptedPosition);
+            PlayRemoteHitAudio(_acceptedBatterId, _acceptedHitStrength, _acceptedVelocity, _acceptedPosition);
     }
 
     // Starts the accepted flight where it is after elapsed seconds, or stops a stale pitch.
 #if VVBC_PROFILING
     private void LaunchAccepted(double elapsed)
     {
-        double vvbcStart = VvbcBegin(91, false);
+        double vvbcStart = VvbcBegin(92, false);
         VvbcBody_LaunchAccepted(elapsed);
-        VvbcEnd(91, vvbcStart);
+        VvbcEnd(92, vvbcStart);
     }
     private void VvbcBody_LaunchAccepted(double elapsed)
 #else
@@ -1487,9 +1500,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private BallFlightState AdvanceToGround(Vector3 position, Vector3 velocity, Vector3 spin, BallWake wake, float duration, float step, float spinHalfLife)
     {
-        double vvbcStart = VvbcBegin(92, false);
+        double vvbcStart = VvbcBegin(93, false);
         BallFlightState vvbcResult = VvbcBody_AdvanceToGround(position, velocity, spin, wake, duration, step, spinHalfLife);
-        VvbcEnd(92, vvbcStart);
+        VvbcEnd(93, vvbcStart);
         return vvbcResult;
     }
     private BallFlightState VvbcBody_AdvanceToGround(Vector3 position, Vector3 velocity, Vector3 spin, BallWake wake, float duration, float step, float spinHalfLife)
@@ -1581,26 +1594,28 @@ public partial class BallBehaviour
         return batterId > 0 && batterId != localId && elapsed >= 0.0 && elapsed <= Mathf.Max(0f, maximumHitAudioAge);
     }
 
-    private void PlayRemoteHitAudio(int batterId, float strength, Vector3 contactPosition)
+    // The Hit snapshot's velocity is the launch velocity, so its speed chooses the critical sound.
+    private void PlayRemoteHitAudio(int batterId, float code, Vector3 launchVelocity, Vector3 contactPosition)
     {
-        PlayBatContactAudio(batterId, strength, contactPosition);
+        PlayBatContactAudio(batterId, HitSoundCodeStrength(code), launchVelocity.magnitude * 3.6f,
+            HitSoundCodeIsBunt(code), contactPosition);
     }
 
-    // Plays the bat contact sound of the player's PlayerObject Bat (its contact source and clip,
-    // volume and pitch by strength 0-1) at a position. Used for a remote hit, and by the automatic
-    // knock with the local player's own Bat. False when the player has no single owned Bat with
-    // its wired effects.
+    // Plays the bat contact sound of the player's PlayerObject Bat (its contact source; the Bunt,
+    // critical or normal clip by bunt and launch speed in km/h; volume and pitch by strength 0-1)
+    // at a position. Used for a remote hit, and by the automatic knock with the local player's own
+    // Bat. False when the player has no single owned Bat with its wired effects.
 #if VVBC_PROFILING
-    public bool PlayBatContactAudio(int playerId, float strength, Vector3 contactPosition)
+    public bool PlayBatContactAudio(int playerId, float strength, float speedKmh, bool bunt, Vector3 contactPosition)
     {
-        double vvbcStart = VvbcBegin(93, false);
-        bool vvbcResult = VvbcBody_PlayBatContactAudio(playerId, strength, contactPosition);
-        VvbcEnd(93, vvbcStart);
+        double vvbcStart = VvbcBegin(94, false);
+        bool vvbcResult = VvbcBody_PlayBatContactAudio(playerId, strength, speedKmh, bunt, contactPosition);
+        VvbcEnd(94, vvbcStart);
         return vvbcResult;
     }
-    private bool VvbcBody_PlayBatContactAudio(int playerId, float strength, Vector3 contactPosition)
+    private bool VvbcBody_PlayBatContactAudio(int playerId, float strength, float speedKmh, bool bunt, Vector3 contactPosition)
 #else
-    public bool PlayBatContactAudio(int playerId, float strength, Vector3 contactPosition)
+    public bool PlayBatContactAudio(int playerId, float strength, float speedKmh, bool bunt, Vector3 contactPosition)
 #endif
     {
         VRCPlayerApi player = VRCPlayerApi.GetPlayerById(playerId);
@@ -1624,6 +1639,8 @@ public partial class BallBehaviour
         UdonBehaviour effects = (UdonBehaviour)bat.GetProgramVariable("vvbcBatContactEffects");
         if (effects == null || effects == bat || !effects.transform.IsChildOf(bat.transform)) return false;
         effects.SetProgramVariable("remoteContactStrength", strength);
+        effects.SetProgramVariable("remoteContactSpeedKmh", speedKmh);
+        effects.SetProgramVariable("remoteContactBunt", bunt);
         effects.SetProgramVariable("remoteContactPosition", contactPosition);
         effects.SendCustomEvent("PlayRemoteContact");
         return true;
@@ -1700,9 +1717,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void RegisterPresentationListener(UdonBehaviour listener)
     {
-        double vvbcStart = VvbcBegin(94, false);
+        double vvbcStart = VvbcBegin(95, false);
         VvbcBody_RegisterPresentationListener(listener);
-        VvbcEnd(94, vvbcStart);
+        VvbcEnd(95, vvbcStart);
     }
     private void VvbcBody_RegisterPresentationListener(UdonBehaviour listener)
 #else

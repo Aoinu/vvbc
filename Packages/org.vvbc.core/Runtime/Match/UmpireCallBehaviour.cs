@@ -112,6 +112,8 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     public Transform callPosition;
     [Tooltip("Text showing the last call (optional).")]
     public TextMeshProUGUI callText;
+    [Tooltip("Plays the home run presentation when a home run award is applied (no umpire call). Optional.")]
+    public MatchPresentationBehaviour presentation;
 
     [Header("Timing")]
     [Tooltip("A ruling older than this (server time) when it arrives is not called. Default 3.")]
@@ -333,6 +335,12 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             int code = match.AdjHistoryEntry(index, e, PlayEvents.LogCode);
             int result = match.AdjHistoryEntry(index, e, PlayEvents.LogResult);
             int outcome = match.AdjHistoryEntry(index, e, PlayEvents.LogOutcome);
+            // A home run has no call: every client plays the home run presentation instead.
+            if (PlayRules.IsHomeRunAward(code, result, match.AdjHistoryEntry(index, e, PlayEvents.LogArg)))
+            {
+                if (presentation != null) presentation.PlayHomeRun();
+                continue;
+            }
             int call = CallFor(code, result, outcome);
             if (call == CallNone) continue;
             Enqueue(call);

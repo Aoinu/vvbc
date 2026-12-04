@@ -28,5 +28,6 @@ public partial class AutomaticKnockPanelBehaviour
         Assert.AreEqual("READY - LAUNCH IN 1.5 s", PhaseLabel(AutomaticKnockBehaviour.PhaseHolding, 1.5f));
         Assert.AreEqual("CAUGHT - RESET IN 2.0 s", PhaseLabel(AutomaticKnockBehaviour.PhaseCaught, 2f));
         Assert.AreEqual("STOPPED", PhaseLabel(AutomaticKnockBehaviour.PhaseStopped, 0f));
+        Assert.AreEqual("PITCH IN FLIGHT - WAITING", PhaseLabel(AutomaticKnockBehaviour.PhasePitchInFlight, 0f));
     }
 }

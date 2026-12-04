@@ -709,6 +709,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         int check = CheckDeadCommand(umpire, expectedRevision);
         if (check != Applied) return check;
         if (_match[MatchRules.Phase] != MatchRules.PhaseNotStarted) return RejectedPhase;
+        if (_match[MatchRules.FieldMode] != MatchRules.FieldMatch) return RejectedFieldMode;
         _match[MatchRules.Phase] = MatchRules.PhaseInProgress;
         PublishMatch();
         return Applied;
@@ -739,8 +740,11 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         next[MatchRules.Revision] = _match[MatchRules.Revision];
         next[MatchRules.LastCommittedPlayId] = _match[MatchRules.LastCommittedPlayId];
         next[MatchRules.CorrectionRevision] = _match[MatchRules.CorrectionRevision] + 1;
+        // The field mode changes by SetFieldMode only; practice never has a match in progress.
+        next[MatchRules.FieldMode] = _match[MatchRules.FieldMode];
         int violation = MatchRules.FindViolation(next);
         if (violation != 0) return RejectedInvalid * 100 - violation;
+        if (next[MatchRules.FieldMode] != MatchRules.FieldMatch && next[MatchRules.Phase] == MatchRules.PhaseInProgress) return RejectedFieldMode;
         ApplyCorrection(requester, next, reason, serverTime);
         return Applied;
     }

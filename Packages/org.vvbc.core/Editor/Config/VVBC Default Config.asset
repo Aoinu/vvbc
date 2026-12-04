@@ -18,6 +18,9 @@ MonoBehaviour:
   batContactMaxVolume: 1
   batContactMinPitch: 0.8
   batContactMaxPitch: 1.2
+  batBuntContactClip: {fileID: 0}
+  batCriticalContactClip: {fileID: 0}
+  batCriticalContactSpeedKmh: 150
   batDropClip: {fileID: 8300000, guid: ddbc07f5ff9645f46af615720b20020f, type: 3}
   batDropMinimumSpeed: 1
   batDropMaximumSpeed: 10
@@ -72,7 +75,9 @@ MonoBehaviour:
   crowdCheerClip: {fileID: 8300000, guid: 9780a8b9b505f074a8497d99b1a2ba04, type: 3}
   crowdGroanClip: {fileID: 8300000, guid: 3fe88bdd2e0cfcb4e9f22e435b72d1aa, type: 3}
   crowdApplauseClip: {fileID: 8300000, guid: e4c05cae3afbf7d4cb029a0a12fb16ff, type: 3}
+  crowdHomeRunClip: {fileID: 0}
   crowdCheerVolume: 1
   crowdGroanVolume: 1
   crowdApplauseVolume: 1
+  crowdHomeRunVolume: 1
   knockHitSoundFullSpeedKmh: 160

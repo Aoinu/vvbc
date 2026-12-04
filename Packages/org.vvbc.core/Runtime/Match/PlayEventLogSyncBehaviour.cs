@@ -10,7 +10,9 @@ using VRC.Udon;
 // On the MatchManager object (the controller's Owner collects). The log is separate from the
 // rulings, the PlayEvents table, the receiver's inbox and the play history: it decides nothing.
 // The Owner reads the receiver's checked contact events (accepted only) and the ball's accepted
-// glove possessions (catches) of the live play; an event of another play is dropped. Entries are
+// glove possessions (catches) of the live play of the adjudication context (the official play in
+// match mode, the practice or knock play in practice mode: AdjLive / AdjPlayId), and a home run
+// award of that play; an event of another play is dropped. Entries are
 // kept in server time order, at most the capacity the console can show. A change only marks the
 // log dirty; one send follows at most every sendIntervalSeconds (1 s or more), never per event,
 // so the match state's own sync is never held up by it.
@@ -125,6 +127,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public const int KindRelease = 2;   // left the base: actor, base
     public const int KindTag = 3;       // a tag: actor = fielder, target = runner
     public const int KindCatch = 4;     // the ball caught (glove possession): actor = fielder
+    public const int KindHomeRun = 5;   // a home run award of the play (at the exit time)
 
     [Tooltip("The MatchController (live play, match serial).")]
     public MatchControllerBehaviour match;
@@ -272,7 +275,33 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
 #endif
     {
         if (!Networking.IsOwner(gameObject) || match == null || !match.IsMatchReady()) return;
-        FollowPlay(match.GetMatchSerial(), match.IsLive() ? match.GetPlayId() : 0, Time.time);
+        FollowPlay(match.GetMatchSerial(), match.AdjLive() ? match.AdjPlayId() : 0, Time.time);
+        FollowHomeRun();
+    }
+
+    // A home run award ends its play at once: it is found among the rulings of the log's play,
+    // which is then the newest committed one.
+    private int _homeRunChecked;
+
+    private void FollowHomeRun()
+    {
+        // Once per play, when it has been committed (a home run award commits its play at once).
+        if (_playId <= 0 || _homeRunChecked == _playId || match.AdjLastCommittedPlayId() != _playId) return;
+        _homeRunChecked = _playId;
+        int plays = Mathf.Min(match.AdjHistoryPlayCount(), 2);
+        for (int index = 0; index < plays; index++)
+        {
+            if (match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId) != _playId) continue;
+            int entries = match.AdjHistoryEntryCount(index);
+            for (int e = 0; e < entries; e++)
+            {
+                if (match.AdjHistoryEntry(index, e, PlayEvents.LogCode) != PlayRules.JudgeOutOfPlayAward) continue;
+                if (!PlayRules.IsHomeRunAward(PlayRules.JudgeOutOfPlayAward, match.AdjHistoryEntry(index, e, PlayEvents.LogResult),
+                    match.AdjHistoryEntry(index, e, PlayEvents.LogArg))) continue;
+                if (Add(_playId, _playId, KindHomeRun, 0, 0, -1, match.AdjHistoryEntryTime(index, e))) MarkDirty(Time.time);
+            }
+            return;
+        }
     }
 
 #if VVBC_PROFILING
@@ -287,12 +316,12 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public void _OnContactsChanged()
 #endif
     {
-        if (!Networking.IsOwner(gameObject) || receiver == null || match == null || !match.IsLive()) return;
+        if (!Networking.IsOwner(gameObject) || receiver == null || match == null || !match.AdjLive()) return;
         int total = receiver.GetLogTotal();
         int fresh = Mathf.Min(total - _receiverSeen, receiver.GetLogCount());
         if (total < _receiverSeen) fresh = receiver.GetLogCount();
         _receiverSeen = total;
-        int playId = match.GetPlayId();
+        int playId = match.AdjPlayId();
         bool changed = false;
         // Newest first in the receiver; added in any order, the log sorts by time.
         for (int e = fresh - 1; e >= 0; e--)
@@ -322,21 +351,34 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public void OnBallPresentationChanged()
 #endif
     {
-        if (!Networking.IsOwner(gameObject) || ballQuery == null || match == null || !match.IsLive()) return;
-        int count = ballQuery.HoldHistoryCount();
-        int playId = match.GetPlayId();
-        double start = match.GetPlayStartServerTime();
-        bool changed = false;
-        // Entries already in the log are found again and skipped (Add), so the whole history is read.
-        for (int i = count - 1; i >= 0; i--)
+        if (!Networking.IsOwner(gameObject) || ballQuery == null || match == null || !match.AdjLive()) return;
+        int revision = ballQuery.HoldHistoryRevision();
+        if (revision != _ballHistoryRevision)
         {
-            if (ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryIsPossession) != 1) continue;
-            if (ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryHold) != MatchBallQueryBehaviour.HoldGlove) continue;
-            double time = ballQuery.HoldHistoryTime(i);
-            if (Add(time >= start ? playId : 0, playId, KindCatch, ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryHolder), 0, -1, time)) changed = true;
+            _ballHistoryRevision = revision;
+            _ballHistoryCount = ballQuery.CopyHoldHistory(_ballHistory, _ballHistoryTimes, null);
+        }
+        int playId = match.AdjPlayId();
+        double start = match.AdjPlayStartServerTime();
+        bool changed = false;
+        int f = MatchBallQueryBehaviour.HistoryFields;
+        // Entries already in the log are found again and skipped (Add), so the whole history is read.
+        for (int i = _ballHistoryCount - 1; i >= 0; i--)
+        {
+            if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryIsPossession] != 1) continue;
+            if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryHold] != MatchBallQueryBehaviour.HoldGlove) continue;
+            double time = _ballHistoryTimes[i];
+            if (Add(time >= start ? playId : 0, playId, KindCatch, _ballHistory[i * f + MatchBallQueryBehaviour.HistoryHolder], 0, -1, time)) changed = true;
         }
         if (changed) MarkDirty(Time.time);
     }
+
+    // The ball's history, copied again only when it changed.
+    private const int BallHistoryCapacity = 16;
+    private readonly int[] _ballHistory = new int[BallHistoryCapacity * MatchBallQueryBehaviour.HistoryFields];
+    private readonly double[] _ballHistoryTimes = new double[BallHistoryCapacity];
+    private int _ballHistoryCount;
+    private int _ballHistoryRevision = -1;
 
     // A new play (or a new match) starts its own log; what the previous one had not sent is set
     // aside, never sent with the new play.

@@ -39,62 +39,44 @@ public partial class BallBehaviour
     private readonly Vector3[] _possessionHistoryPositions = new Vector3[PossessionHistoryCapacity];
     private int _possessionHistoryNext;
     private int _possessionHistoryCount;
+    // Counts every recorded entry: a reader copies the history again only when it changed.
+    private int _possessionHistoryRevision;
 
     // The publisher of the confirmed hold (sequences are compared only within one publisher).
     public int ConfirmedHoldPublisher() { return HasConfirmedHold() ? _acceptedPublisherId : 0; }
 
     public int GetPossessionHistoryCount() { return _possessionHistoryCount; }
+    public int GetPossessionHistoryRevision() { return _possessionHistoryRevision; }
 
-    // Entry 0 is the newest accepted state.
+    // The whole history in one call, entry 0 the newest accepted state: fields (stride
+    // PossessionHistoryStride), times and (when given) positions. As many entries as times holds
+    // are copied; returns how many.
 #if VVBC_PROFILING
-    public int GetPossessionHistoryField(int entry, int field)
-    {
-        double vvbcStart = VvbcBegin(104, false);
-        int vvbcResult = VvbcBody_GetPossessionHistoryField(entry, field);
-        VvbcEnd(104, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_GetPossessionHistoryField(int entry, int field)
-#else
-    public int GetPossessionHistoryField(int entry, int field)
-#endif
-    {
-        if (entry < 0 || entry >= _possessionHistoryCount || field < 0 || field >= PossessionHistoryStride) return 0;
-        return _possessionHistory[PossessionHistoryIndex(entry) * PossessionHistoryStride + field];
-    }
-
-#if VVBC_PROFILING
-    public double GetPossessionHistoryTime(int entry)
+    public int CopyPossessionHistory(int[] fields, double[] times, Vector3[] positions)
     {
         double vvbcStart = VvbcBegin(105, false);
-        double vvbcResult = VvbcBody_GetPossessionHistoryTime(entry);
+        int vvbcResult = VvbcBody_CopyPossessionHistory(fields, times, positions);
         VvbcEnd(105, vvbcStart);
         return vvbcResult;
     }
-    private double VvbcBody_GetPossessionHistoryTime(int entry)
+    private int VvbcBody_CopyPossessionHistory(int[] fields, double[] times, Vector3[] positions)
 #else
-    public double GetPossessionHistoryTime(int entry)
+    public int CopyPossessionHistory(int[] fields, double[] times, Vector3[] positions)
 #endif
     {
-        if (entry < 0 || entry >= _possessionHistoryCount) return 0.0;
-        return _possessionHistoryTimes[PossessionHistoryIndex(entry)];
-    }
-
-#if VVBC_PROFILING
-    public Vector3 GetPossessionHistoryPosition(int entry)
-    {
-        double vvbcStart = VvbcBegin(106, false);
-        Vector3 vvbcResult = VvbcBody_GetPossessionHistoryPosition(entry);
-        VvbcEnd(106, vvbcStart);
-        return vvbcResult;
-    }
-    private Vector3 VvbcBody_GetPossessionHistoryPosition(int entry)
-#else
-    public Vector3 GetPossessionHistoryPosition(int entry)
-#endif
-    {
-        if (entry < 0 || entry >= _possessionHistoryCount) return Vector3.zero;
-        return _possessionHistoryPositions[PossessionHistoryIndex(entry)];
+        if (fields == null || times == null) return 0;
+        int count = _possessionHistoryCount;
+        if (count > times.Length) count = times.Length;
+        if (count * PossessionHistoryStride > fields.Length) count = fields.Length / PossessionHistoryStride;
+        if (positions != null && count > positions.Length) count = positions.Length;
+        for (int entry = 0; entry < count; entry++)
+        {
+            int index = PossessionHistoryIndex(entry);
+            System.Array.Copy(_possessionHistory, index * PossessionHistoryStride, fields, entry * PossessionHistoryStride, PossessionHistoryStride);
+            times[entry] = _possessionHistoryTimes[index];
+            if (positions != null) positions[entry] = _possessionHistoryPositions[index];
+        }
+        return count;
     }
 
     // The lineage of the flight this client simulates now (the batter's pitch result names it).
@@ -111,9 +93,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void RecordAcceptedHistory()
     {
-        double vvbcStart = VvbcBegin(107, false);
+        double vvbcStart = VvbcBegin(106, false);
         VvbcBody_RecordAcceptedHistory();
-        VvbcEnd(107, vvbcStart);
+        VvbcEnd(106, vvbcStart);
     }
     private void VvbcBody_RecordAcceptedHistory()
 #else
@@ -141,5 +123,6 @@ public partial class BallBehaviour
         _possessionHistoryPositions[_possessionHistoryNext] = _acceptedPosition;
         _possessionHistoryNext = (_possessionHistoryNext + 1) % PossessionHistoryCapacity;
         if (_possessionHistoryCount < PossessionHistoryCapacity) _possessionHistoryCount++;
+        _possessionHistoryRevision++;
     }
 }

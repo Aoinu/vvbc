@@ -23,9 +23,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void Ingest(int source, int seq, int type, int target, int baseIndex, int parts, int arg, double time)
     {
-        double vvbcStart = VvbcBegin(34, false);
+        double vvbcStart = VvbcBegin(35, false);
         VvbcBody_Ingest(source, seq, type, target, baseIndex, parts, arg, time);
-        VvbcEnd(34, vvbcStart);
+        VvbcEnd(35, vvbcStart);
     }
     private void VvbcBody_Ingest(int source, int seq, int type, int target, int baseIndex, int parts, int arg, double time)
 #else
@@ -62,9 +62,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private bool DropOldestAcked()
     {
-        double vvbcStart = VvbcBegin(35, false);
+        double vvbcStart = VvbcBegin(36, false);
         bool vvbcResult = VvbcBody_DropOldestAcked();
-        VvbcEnd(35, vvbcStart);
+        VvbcEnd(36, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_DropOldestAcked()
@@ -136,9 +136,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void TakeSnapshot(double time)
     {
-        double vvbcStart = VvbcBegin(36, false);
+        double vvbcStart = VvbcBegin(37, false);
         VvbcBody_TakeSnapshot(time);
-        VvbcEnd(36, vvbcStart);
+        VvbcEnd(37, vvbcStart);
     }
     private void VvbcBody_TakeSnapshot(double time)
 #else
@@ -171,9 +171,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void KeepBaseline(int player, double time)
     {
-        double vvbcStart = VvbcBegin(37, false);
+        double vvbcStart = VvbcBegin(38, false);
         VvbcBody_KeepBaseline(player, time);
-        VvbcEnd(37, vvbcStart);
+        VvbcEnd(38, vvbcStart);
     }
     private void VvbcBody_KeepBaseline(int player, double time)
 #else
@@ -217,9 +217,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private int TouchAt(int player, int baseIndex, double time)
     {
-        double vvbcStart = VvbcBegin(38, false);
+        double vvbcStart = VvbcBegin(39, false);
         int vvbcResult = VvbcBody_TouchAt(player, baseIndex, time);
-        VvbcEnd(38, vvbcStart);
+        VvbcEnd(39, vvbcStart);
         return vvbcResult;
     }
     private int VvbcBody_TouchAt(int player, int baseIndex, double time)
@@ -307,9 +307,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private double NearestContactChange(int player, double time)
     {
-        double vvbcStart = VvbcBegin(39, false);
+        double vvbcStart = VvbcBegin(40, false);
         double vvbcResult = VvbcBody_NearestContactChange(player, time);
-        VvbcEnd(39, vvbcStart);
+        VvbcEnd(40, vvbcStart);
         return vvbcResult;
     }
     private double VvbcBody_NearestContactChange(int player, double time)
@@ -355,9 +355,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private double ForceHoldTime(int baseIndex, double from)
     {
-        double vvbcStart = VvbcBegin(40, false);
+        double vvbcStart = VvbcBegin(41, false);
         double vvbcResult = VvbcBody_ForceHoldTime(baseIndex, from);
-        VvbcEnd(40, vvbcStart);
+        VvbcEnd(41, vvbcStart);
         return vvbcResult;
     }
     private double VvbcBody_ForceHoldTime(int baseIndex, double from)
@@ -410,9 +410,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private double TouchOverlap(int fielder, int baseIndex, double start, double end)
     {
-        double vvbcStart = VvbcBegin(41, false);
+        double vvbcStart = VvbcBegin(42, false);
         double vvbcResult = VvbcBody_TouchOverlap(fielder, baseIndex, start, end);
-        VvbcEnd(41, vvbcStart);
+        VvbcEnd(42, vvbcStart);
         return vvbcResult;
     }
     private double VvbcBody_TouchOverlap(int fielder, int baseIndex, double start, double end)
@@ -448,9 +448,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private bool ForcedAt(int slot, double time)
     {
-        double vvbcStart = VvbcBegin(42, false);
+        double vvbcStart = VvbcBegin(43, false);
         bool vvbcResult = VvbcBody_ForcedAt(slot, time);
-        VvbcEnd(42, vvbcStart);
+        VvbcEnd(43, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_ForcedAt(int slot, double time)
@@ -490,9 +490,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void DecideRunners()
     {
-        double vvbcStart = VvbcBegin(43, false);
+        double vvbcStart = VvbcBegin(44, false);
         VvbcBody_DecideRunners();
-        VvbcEnd(43, vvbcStart);
+        VvbcEnd(44, vvbcStart);
     }
     private void VvbcBody_DecideRunners()
 #else
@@ -546,9 +546,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void NextRunnerDecision(int slot)
     {
-        double vvbcStart = VvbcBegin(44, false);
+        double vvbcStart = VvbcBegin(45, false);
         VvbcBody_NextRunnerDecision(slot);
-        VvbcEnd(44, vvbcStart);
+        VvbcEnd(45, vvbcStart);
     }
     private void VvbcBody_NextRunnerDecision(int slot)
 #else
@@ -636,9 +636,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void DecideForceOut(int slot, int player, int target, double lo, double hi, double arrivalTime)
     {
-        double vvbcStart = VvbcBegin(45, false);
+        double vvbcStart = VvbcBegin(46, false);
         VvbcBody_DecideForceOut(slot, player, target, lo, hi, arrivalTime);
-        VvbcEnd(45, vvbcStart);
+        VvbcEnd(46, vvbcStart);
     }
     private void VvbcBody_DecideForceOut(int slot, int player, int target, double lo, double hi, double arrivalTime)
 #else
@@ -673,9 +673,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void MarkMissedBase(int slot, int player, int baseIndex, double since)
     {
-        double vvbcStart = VvbcBegin(46, false);
+        double vvbcStart = VvbcBegin(47, false);
         VvbcBody_MarkMissedBase(slot, player, baseIndex, since);
-        VvbcEnd(46, vvbcStart);
+        VvbcEnd(47, vvbcStart);
     }
     private void VvbcBody_MarkMissedBase(int slot, int player, int baseIndex, double since)
 #else
@@ -709,9 +709,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void DecideTag(int slot, int player, int tag, double time, bool forced)
     {
-        double vvbcStart = VvbcBegin(47, false);
+        double vvbcStart = VvbcBegin(48, false);
         VvbcBody_DecideTag(slot, player, tag, time, forced);
-        VvbcEnd(47, vvbcStart);
+        VvbcEnd(48, vvbcStart);
     }
     private void VvbcBody_DecideTag(int slot, int player, int tag, double time, bool forced)
 #else
@@ -766,9 +766,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void DecideThirdOut()
     {
-        double vvbcStart = VvbcBegin(48, false);
+        double vvbcStart = VvbcBegin(49, false);
         VvbcBody_DecideThirdOut();
-        VvbcEnd(48, vvbcStart);
+        VvbcEnd(49, vvbcStart);
     }
     private void VvbcBody_DecideThirdOut()
 #else
@@ -794,9 +794,9 @@ public partial class UmpireEngineBehaviour
 #if VVBC_PROFILING
     private void DecideAcks()
     {
-        double vvbcStart = VvbcBegin(49, false);
+        double vvbcStart = VvbcBegin(50, false);
         VvbcBody_DecideAcks();
-        VvbcEnd(49, vvbcStart);
+        VvbcEnd(50, vvbcStart);
     }
     private void VvbcBody_DecideAcks()
 #else

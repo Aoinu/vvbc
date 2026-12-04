@@ -37,8 +37,8 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     // measured as sections, and calls of 2 ms or more are kept as SPIKE records with their frame and depth.
     // _vvbcStats: [0] period start, [1] next flush, [2] requests, [3] serializations, [4] successes,
     // [5] failures, [6] bytes, [7] max bytes, then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "UmpireEngineBehaviour", "manual", "Start", "_OnMatchChanged", "_OnContactsChanged", "OnBallPresentationChanged", "OnBallPitchReleased", "OnBallBattedFlightStarted", "OnBallGroundContact", "_Pass", "_Track", "OnOwnershipTransferred", "RequestClearReviews", "OnPostSerialization", "_RetrySerialization", "OnDeserialization", "_OnDeadBallZoneEntered", "TrackExit", "CatchExitOrder", "DecideExitAfterFair", "DecideExit", "AwardFits", "ResetBatted", "BeginPlay", "Decide", "LatestHandPitch", "LatestOfficialPitch", "LatestPracticePitch", "DecidePitch", "DecideCall", "DecideStrikeout", "DecideBattedBall", "ObserveGround", "GroundRelation", "GroundContact", "TrackSample", "Ingest", "DropOldestAcked", "TakeSnapshot", "KeepBaseline", "TouchAt", "NearestContactChange", "ForceHoldTime", "TouchOverlap", "ForcedAt", "DecideRunners", "NextRunnerDecision", "DecideForceOut", "MarkMissedBase", "DecideTag", "DecideThirdOut", "DecideAcks", "GetReviewField", "HasOpenAdjudication", "AddChangeListener", "Run", "Pass", "LoadContext", "LoadInbox", "LoadHistory", "Dispatch", "Rule", "Review", "Defer", "StoreDeferral", "StoreReview", "SubmitClearReviews" };
-    private double[] _vvbcStats = new double[8 + 4 * 65];
+    private string[] _vvbcNames = { "UmpireEngineBehaviour", "manual", "Start", "_OnMatchChanged", "_OnContactsChanged", "OnBallPresentationChanged", "OnBallPitchReleased", "OnBallBattedFlightStarted", "OnBallGroundContact", "_Pass", "_Track", "OnOwnershipTransferred", "RequestClearReviews", "OnPostSerialization", "_RetrySerialization", "OnDeserialization", "_OnDeadBallZoneEntered", "TrackExit", "CatchExitOrder", "DecideExitAfterFair", "DecideExit", "AwardFits", "ResetBatted", "BeginPlay", "Decide", "LatestHandPitch", "LatestOfficialPitch", "LatestPracticePitch", "DecideKnock", "DecidePitch", "DecideCall", "DecideStrikeout", "DecideBattedBall", "ObserveGround", "GroundRelation", "GroundContact", "TrackSample", "Ingest", "DropOldestAcked", "TakeSnapshot", "KeepBaseline", "TouchAt", "NearestContactChange", "ForceHoldTime", "TouchOverlap", "ForcedAt", "DecideRunners", "NextRunnerDecision", "DecideForceOut", "MarkMissedBase", "DecideTag", "DecideThirdOut", "DecideAcks", "GetReviewField", "HasOpenAdjudication", "AddChangeListener", "Run", "Pass", "LoadContext", "LoadInbox", "LoadHistory", "Dispatch", "Rule", "Review", "Defer", "StoreDeferral", "StoreReview", "SubmitClearReviews" };
+    private double[] _vvbcStats = new double[8 + 4 * 66];
     private int _vvbcFirstSection = 15;
     private int _vvbcDepth;
     // SPIKE records: index, start, elapsed, frame, depth.
@@ -408,9 +408,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public int GetReviewField(int index, int field)
     {
-        double vvbcStart = VvbcBegin(50, false);
+        double vvbcStart = VvbcBegin(51, false);
         int vvbcResult = VvbcBody_GetReviewField(index, field);
-        VvbcEnd(50, vvbcStart);
+        VvbcEnd(51, vvbcStart);
         return vvbcResult;
     }
     private int VvbcBody_GetReviewField(int index, int field)
@@ -451,9 +451,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public bool HasOpenAdjudication()
     {
-        double vvbcStart = VvbcBegin(51, false);
+        double vvbcStart = VvbcBegin(52, false);
         bool vvbcResult = VvbcBody_HasOpenAdjudication();
-        VvbcEnd(51, vvbcStart);
+        VvbcEnd(52, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_HasOpenAdjudication()
@@ -471,9 +471,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void AddChangeListener(UdonBehaviour listener)
     {
-        double vvbcStart = VvbcBegin(52, false);
+        double vvbcStart = VvbcBegin(53, false);
         VvbcBody_AddChangeListener(listener);
-        VvbcEnd(52, vvbcStart);
+        VvbcEnd(53, vvbcStart);
     }
     private void VvbcBody_AddChangeListener(UdonBehaviour listener)
 #else
@@ -543,7 +543,13 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #endif
     {
         if (ballQuery != null)
-            ObserveStart(ObsBatted, ballQuery.BallLineagePitcher(), ballQuery.BallLineageNumber(), Networking.GetServerTimeInSeconds());
+        {
+            int pitcher = ballQuery.BallLineagePitcher();
+            // A knock shot (no lineage): every shot is a new flight under the one knock key.
+            if (pitcher <= 0) ForgetKnockFlight();
+            ObserveStart(ObsBatted, pitcher > 0 ? pitcher : PlayRules.KnockPitcher,
+                pitcher > 0 ? ballQuery.BallLineageNumber() : PlayRules.KnockNumber, Networking.GetServerTimeInSeconds());
+        }
         if (!Networking.IsOwner(gameObject)) return;
         TrackNow();
         Run();
@@ -566,6 +572,11 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         bool batted = ballQuery.BallBattedFlight();
         int pitcher = ballQuery.BallLineagePitcher();
         int number = ballQuery.BallLineageNumber();
+        if (batted && pitcher <= 0)
+        {
+            pitcher = PlayRules.KnockPitcher;
+            number = PlayRules.KnockNumber;
+        }
         if (!Networking.IsOwner(gameObject))
         {
             ObserveGround(batted ? ObsBatted : ObsPitch, pitcher, number, now);
@@ -627,7 +638,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private void TrackNow()
     {
         if (ballQuery == null) return;
-        TrackSample(ballQuery.BallBattedFlight(), ballQuery.BallFlightGrounded(), ballQuery.BallLineagePitcher(), ballQuery.BallLineageNumber(),
+        int pitcher = ballQuery.BallLineagePitcher();
+        int number = pitcher > 0 ? ballQuery.BallLineageNumber() : PlayRules.KnockNumber;
+        TrackSample(ballQuery.BallBattedFlight(), ballQuery.BallFlightGrounded(), pitcher > 0 ? pitcher : PlayRules.KnockPitcher, number,
             ballQuery.BallPosition(), ballQuery.BallVelocity(), Networking.GetServerTimeInSeconds());
         if (TrackingWanted()) ScheduleTrack();
     }
@@ -665,9 +678,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private void Run()
     {
-        double vvbcStart = VvbcBegin(53, false);
+        double vvbcStart = VvbcBegin(54, false);
         VvbcBody_Run();
-        VvbcEnd(53, vvbcStart);
+        VvbcEnd(54, vvbcStart);
     }
     private void VvbcBody_Run()
 #else
@@ -702,9 +715,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private void Pass()
     {
-        double vvbcStart = VvbcBegin(54, false);
+        double vvbcStart = VvbcBegin(55, false);
         VvbcBody_Pass();
-        VvbcEnd(54, vvbcStart);
+        VvbcEnd(55, vvbcStart);
     }
     private void VvbcBody_Pass()
 #else
@@ -729,9 +742,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private bool LoadContext()
     {
-        double vvbcStart = VvbcBegin(55, false);
+        double vvbcStart = VvbcBegin(56, false);
         bool vvbcResult = VvbcBody_LoadContext();
-        VvbcEnd(55, vvbcStart);
+        VvbcEnd(56, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_LoadContext()
@@ -766,9 +779,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private void LoadInbox()
     {
-        double vvbcStart = VvbcBegin(56, false);
+        double vvbcStart = VvbcBegin(57, false);
         VvbcBody_LoadInbox();
-        VvbcEnd(56, vvbcStart);
+        VvbcEnd(57, vvbcStart);
     }
     private void VvbcBody_LoadInbox()
 #else
@@ -788,29 +801,31 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         }
     }
 
+    // The ball's history, copied again only when it changed.
+    private int _histRevision = -1;
+
 #if VVBC_PROFILING
     private void LoadHistory()
     {
-        double vvbcStart = VvbcBegin(57, false);
+        double vvbcStart = VvbcBegin(58, false);
         VvbcBody_LoadHistory();
-        VvbcEnd(57, vvbcStart);
+        VvbcEnd(58, vvbcStart);
     }
     private void VvbcBody_LoadHistory()
 #else
     private void LoadHistory()
 #endif
     {
-        _histCount = 0;
-        if (ballQuery == null) return;
-        int count = Mathf.Min(ballQuery.HoldHistoryCount(), MaxHistory);
-        int f = MatchBallQueryBehaviour.HistoryFields;
-        for (int i = 0; i < count; i++)
+        if (ballQuery == null)
         {
-            for (int k = 0; k < f; k++) _hist[i * f + k] = ballQuery.HoldHistoryField(i, k);
-            _histTimes[i] = ballQuery.HoldHistoryTime(i);
-            _histPositions[i] = ballQuery.HoldHistoryPosition(i);
+            _histCount = 0;
+            _histRevision = -1;
+            return;
         }
-        _histCount = count;
+        int revision = ballQuery.HoldHistoryRevision();
+        if (revision == _histRevision) return;
+        _histRevision = revision;
+        _histCount = ballQuery.CopyHoldHistory(_hist, _histTimes, _histPositions);
     }
 
     // The current contact bits of the runners and of both teams' players of the play's roster
@@ -853,9 +868,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private bool Dispatch()
     {
-        double vvbcStart = VvbcBegin(58, false);
+        double vvbcStart = VvbcBegin(59, false);
         bool vvbcResult = VvbcBody_Dispatch();
-        VvbcEnd(58, vvbcStart);
+        VvbcEnd(59, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_Dispatch()
@@ -956,9 +971,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private int Rule(int code, int runnerId, int arg, double time)
     {
-        double vvbcStart = VvbcBegin(59, false);
+        double vvbcStart = VvbcBegin(60, false);
         int vvbcResult = VvbcBody_Rule(code, runnerId, arg, time);
-        VvbcEnd(59, vvbcStart);
+        VvbcEnd(60, vvbcStart);
         return vvbcResult;
     }
     private int VvbcBody_Rule(int code, int runnerId, int arg, double time)
@@ -1005,9 +1020,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private void Review(int code, int player, int arg, double time)
     {
-        double vvbcStart = VvbcBegin(60, false);
+        double vvbcStart = VvbcBegin(61, false);
         VvbcBody_Review(code, player, arg, time);
-        VvbcEnd(60, vvbcStart);
+        VvbcEnd(61, vvbcStart);
     }
     private void VvbcBody_Review(int code, int player, int arg, double time)
 #else
@@ -1056,9 +1071,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private void Defer(int player)
     {
-        double vvbcStart = VvbcBegin(61, false);
+        double vvbcStart = VvbcBegin(62, false);
         VvbcBody_Defer(player);
-        VvbcEnd(61, vvbcStart);
+        VvbcEnd(62, vvbcStart);
     }
     private void VvbcBody_Defer(int player)
 #else
@@ -1080,9 +1095,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private bool StoreDeferral(int player)
     {
-        double vvbcStart = VvbcBegin(62, false);
+        double vvbcStart = VvbcBegin(63, false);
         bool vvbcResult = VvbcBody_StoreDeferral(player);
-        VvbcEnd(62, vvbcStart);
+        VvbcEnd(63, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_StoreDeferral(int player)
@@ -1115,9 +1130,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private bool StoreReview(int code, int player, int arg, double time)
     {
-        double vvbcStart = VvbcBegin(63, false);
+        double vvbcStart = VvbcBegin(64, false);
         bool vvbcResult = VvbcBody_StoreReview(code, player, arg, time);
-        VvbcEnd(63, vvbcStart);
+        VvbcEnd(64, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_StoreReview(int code, int player, int arg, double time)
@@ -1165,9 +1180,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void SubmitClearReviews()
     {
-        double vvbcStart = VvbcBegin(64, false);
+        double vvbcStart = VvbcBegin(65, false);
         VvbcBody_SubmitClearReviews();
-        VvbcEnd(64, vvbcStart);
+        VvbcEnd(65, vvbcStart);
     }
     private void VvbcBody_SubmitClearReviews()
 #else

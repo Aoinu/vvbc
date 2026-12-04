@@ -7,6 +7,8 @@ using VRC.Udon.Common;
 // One lane (HomePlateSet). Syncs the lane's batting machine state (Hidden / Off / On) and the
 // lane mode. In Local Mode every client suspends the SharedRig, and each player may practise on
 // a LocalRig instantiated on their own client only. See docs/development/home-plate-set.md.
+// The main field's set also follows the field mode and never runs together with the knock
+// (docs/development/home-plate-set.md#main-field).
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class HomePlateSetBehaviour : TsukimiBehaviour
 {
@@ -16,8 +18,8 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
     // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
     // then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "HomePlateSetBehaviour", "manual", "Start", "OnDeserialization", "OnPostSerialization", "_RetrySerialization" };
-    private double[] _vvbcStats = new double[8 + 4 * 4];
+    private string[] _vvbcNames = { "HomePlateSetBehaviour", "manual", "Start", "OnDeserialization", "OnOwnershipTransferred", "_OnFieldModeChanged", "OnPostSerialization", "_RetrySerialization" };
+    private double[] _vvbcStats = new double[8 + 4 * 6];
     // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
     private double VvbcBegin(int index, bool sampled)
     {
@@ -119,6 +121,11 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     [Tooltip("Parent and pose of the LocalRig.")]
     public Transform localRigAnchor;
     public float serializationRetrySeconds = 1f;
+    [Header("Main field (empty on bullpens and practice lanes)")]
+    [Tooltip("The field-mode source (the MatchManager's adapter): the machine pitches in practice mode only. Empty: always practice.")]
+    public FieldModeSourceBehaviour fieldMode;
+    [Tooltip("The main field's automatic knock: the two never run together. Empty: no knock.")]
+    public AutomaticKnockSetBehaviour knock;
 
     // Batting machine of the SharedRig. Manual pitching on the mound is never affected.
     public const int MachineHidden = 0;
@@ -128,6 +135,8 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     [UdonSynced] private int _machineState = MachineHidden;
     // Local Mode exists only while the machine is shown; Hidden always ends it.
     [UdonSynced] private bool _localMode;
+    // Server time of the change to On (the field gate with the knock compares it).
+    [UdonSynced] private double _runningSince;
 
     private bool _started;
     private bool _appliedLocal;
@@ -137,6 +146,8 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     // Diagnostics: LocalRigs created and destroyed on this client.
     public int localRigsCreated;
     public int localRigsDestroyed;
+
+    private bool _switchShown = true;
 
 #if VVBC_PROFILING
     private void Start()
@@ -151,6 +162,7 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
 #endif
     {
         _started = true;
+        if (fieldMode != null) fieldMode.RegisterFieldModeListener((UdonBehaviour)(Component)this);
         ApplyMode();
     }
 
@@ -166,6 +178,17 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     public bool IsLocalMode() { return allowModeSwitching && _localMode && IsMachineShown(); }
     public bool HasLocalRig() { return _localRig != null; }
     public BattingPitcherBehaviour LocalPitcher() { return _localPitcher; }
+    public double RunningSince() { return _runningSince; }
+    public bool IsFieldMatchMode() { return fieldMode != null && fieldMode.IsMatchMode(); }
+    public bool KnockRunning() { return knock != null && knock.KnockRunning(); }
+
+    // START (On) is accepted only in practice mode (an unset source counts as practice) and while
+    // the knock does not run.
+    public bool FieldAllowsStart()
+    {
+        if (fieldMode != null && !fieldMode.IsPracticeMode()) return false;
+        return !KnockRunning();
+    }
 
     // The pitcher the lane UI edits now: the LocalRig's in Local Mode (none before Join).
     public BattingPitcherBehaviour ActivePitcher()
@@ -197,6 +220,7 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
             if (_localPitcher != null) _localPitcher.RequestRunning(running);
             return;
         }
+        if (running && !FieldAllowsStart()) return;
         if (!SetState(running ? MachineOn : MachineOff, false)) return;
         if (sharedPitcher != null) sharedPitcher.RequestRunning(running);
     }
@@ -227,7 +251,9 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
         VRCPlayerApi player = Networking.LocalPlayer;
         if (player == null) return false;
         if (!Networking.IsOwner(player, gameObject)) Networking.SetOwner(player, gameObject);
-        _machineState = state == MachineOff || state == MachineOn ? state : MachineHidden;
+        int next = state == MachineOff || state == MachineOn ? state : MachineHidden;
+        if (next == MachineOn && _machineState != MachineOn) _runningSince = Networking.GetServerTimeInSeconds();
+        _machineState = next;
         _localMode = local && _machineState != MachineHidden;
         RequestSerialization();
         ApplyMode();
@@ -250,16 +276,75 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
         // Two players switching at once: the Owner re-sends what it now holds, so every client
         // ends on the Owner's value.
         VRCPlayerApi player = Networking.LocalPlayer;
-        if (player != null && Networking.IsOwner(player, gameObject)) RequestSerialization();
+        if (player != null && Networking.IsOwner(player, gameObject))
+        {
+            RequestSerialization();
+            EnforceFieldGate();
+        }
+    }
+
+#if VVBC_PROFILING
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
+    {
+        if (player != null && player.isLocal) EnforceFieldGate();
+    }
+
+    // ---- Field gate (main field only) ----
+
+#if VVBC_PROFILING
+    public void _OnFieldModeChanged()
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBodyU_OnFieldModeChanged();
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBodyU_OnFieldModeChanged()
+#else
+    public void _OnFieldModeChanged()
+#endif
+    {
+        EnforceFieldGate();
+        RefreshPage();
+    }
+
+    // The knock started or stopped (AutomaticKnockSetBehaviour, any client).
+    public void _OnKnockRunningChanged()
+    {
+        EnforceFieldGate();
+        RefreshVisuals();
+        RefreshPage();
+    }
+
+    // Owner: On while the field is in match mode, or together with a knock whose START was earlier
+    // (the knock yields on a tie), goes Off: the pitcher Stopped, the machine stays shown.
+    private void EnforceFieldGate()
+    {
+        if (!_started || MachineState() != MachineOn || IsLocalMode()) return;
+        VRCPlayerApi player = Networking.LocalPlayer;
+        if (player == null || !Networking.IsOwner(player, gameObject)) return;
+        bool stop = IsFieldMatchMode();
+        if (!stop && KnockRunning()) stop = _runningSince > knock.KnockRunningSince();
+        if (!stop) return;
+        if (!SetState(MachineOff, false)) return;
+        if (sharedPitcher != null) sharedPitcher.RequestRunning(false);
     }
 
 #if VVBC_PROFILING
     public override void OnPostSerialization(SerializationResult result)
     {
         VvbcSerialized(result.success, result.byteCount);
-        double vvbcStart = VvbcBegin(2, false);
+        double vvbcStart = VvbcBegin(4, false);
         VvbcBody_OnPostSerialization(result);
-        VvbcEnd(2, vvbcStart);
+        VvbcEnd(4, vvbcStart);
     }
     private void VvbcBody_OnPostSerialization(SerializationResult result)
 #else
@@ -272,9 +357,9 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _RetrySerialization()
     {
-        double vvbcStart = VvbcBegin(3, false);
+        double vvbcStart = VvbcBegin(5, false);
         VvbcBodyU_RetrySerialization();
-        VvbcEnd(3, vvbcStart);
+        VvbcEnd(5, vvbcStart);
     }
     private void VvbcBodyU_RetrySerialization()
 #else
@@ -310,16 +395,27 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
         }
         RefreshVisuals();
         RefreshPage();
+        if (knock != null) knock._OnLaneStateChanged();
     }
 
     // The only place that shows or hides the shared machine model, the lane page and the switch.
+    // While the main field's knock runs all three are hidden on this client (the state is kept).
     private void RefreshVisuals()
     {
-        bool shown = IsMachineShown();
+        bool knockRunning = KnockRunning();
+        bool shown = IsMachineShown() && !knockRunning;
         if (sharedPitcher != null) sharedPitcher.SetVisualHidden(!shown || _localRig != null);
         if (settingsCanvas != null) settingsCanvas.enabled = shown;
         if (settingsCollider != null) settingsCollider.enabled = shown;
-        if (visibilitySwitch != null) visibilitySwitch._OnMachineStateChanged();
+        if (visibilitySwitch != null)
+        {
+            if (_switchShown == knockRunning)
+            {
+                _switchShown = !knockRunning;
+                visibilitySwitch.gameObject.SetActive(!knockRunning);
+            }
+            visibilitySwitch._OnMachineStateChanged();
+        }
     }
 
     // ---- LocalRig lifecycle (this client only) ----

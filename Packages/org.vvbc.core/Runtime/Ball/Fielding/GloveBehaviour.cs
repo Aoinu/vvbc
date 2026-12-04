@@ -120,8 +120,8 @@ public partial class GloveBehaviour : TsukimiBehaviour
     [SerializeField] private Transform mount;
     [Tooltip("Ball position while the ball is in this glove.")]
     [SerializeField] private Transform socket;
-    [Tooltip("Catch volume. Enabled only on the owner's client while worn and not holding the ball.")]
-    [SerializeField] private SphereCollider catchTrigger;
+    [Tooltip("Catch volume: a trigger CapsuleCollider along its local Z whose base hemisphere sits on its pivot. Not under Mount: it is placed on the glove-hand controller, so the glove scale and the calibration do not change it. Enabled only on the owner's client while worn and not holding the ball.")]
+    [SerializeField] private CapsuleCollider catchTrigger;
     [Tooltip("Visual root; hidden while not worn.")]
     [SerializeField] private GameObject visual;
     [Tooltip("Optional Animator with a bool parameter named by closedParameter.")]
@@ -132,8 +132,14 @@ public partial class GloveBehaviour : TsukimiBehaviour
     [SerializeField] private Transform tagSensor;
 
     [Header("Tag Sensor")]
-    [Tooltip("Radius of the tag region at glove scale 1, in metres; it scales with the glove. Move the TagSensor child to change its offset. Default 0.10.")]
+    [Tooltip("Radius of the tag region, in metres; the glove scale does not change it. Move the TagSensor child to change its offset. Default 0.10.")]
     public float tagSensorRadius = 0.10f;
+
+    [Header("Catch Volume")]
+    [Tooltip("Capsule axis toward the fingertips in VRChat's hand tracking frame, the same for both hands (X the fingertips with the hand held out, Y right, Z up on the thumb side). Default (1, 0, 1), halfway between X and Z.")]
+    public Vector3 catchTipDirection = new Vector3(1f, 0f, 1f);
+    [Tooltip("Centre of the capsule's base hemisphere relative to the controller, in the hand tracking frame, in metres. Default zero.")]
+    public Vector3 catchBaseOffset = Vector3.zero;
 
     [Header("Defaults")]
     [Tooltip("Throwing hand before calibration: 1 Left, 2 Right. The glove is worn on the other hand.")]
@@ -157,9 +163,9 @@ public partial class GloveBehaviour : TsukimiBehaviour
     public string closedParameter = "Closed";
 
     [Header("Debug (local only)")]
-    [Tooltip("Show the catch volume as a translucent sphere to the glove's owner while worn or calibrating. Local, not synced, no effect on catching. Default off.")]
+    [Tooltip("Show the catch volume as a translucent capsule to the glove's owner while worn or calibrating. Local, not synced, no effect on catching. Default off.")]
     public bool showCatchVolume = false;
-    [Tooltip("Display-only sphere (unit mesh, no collider) under the catch trigger; it is fitted to the trigger's center and radius.")]
+    [Tooltip("Display-only capsule (Unity capsule mesh rotated 90 degrees about X, no collider) under the catch trigger; it is fitted to the trigger's center, radius and height.")]
     [SerializeField] private Transform catchVolumeVisual;
 
     // Synced fitting; written only by the owner, sent only on change.
@@ -169,9 +175,11 @@ public partial class GloveBehaviour : TsukimiBehaviour
     [UdonSynced, HideInInspector] public Quaternion offsetRotation = new Quaternion(0f, 0f, 0f, 1f);
     [UdonSynced, HideInInspector] public float gloveScale = 1f;
 
-    // Read by the local Ball's catch check; valid only on the owner's client.
+    // Read by the local Ball's catch check; valid only on the owner's client. The capsule is the
+    // segment catchCenter +- catchHalfAxis grown by catchRadius.
     [HideInInspector] public bool catchReady;
     [HideInInspector] public Vector3 catchCenter;
+    [HideInInspector] public Vector3 catchHalfAxis;
     [HideInInspector] public float catchRadius;
 
     private VRCPlayerApi _owner;
@@ -210,10 +218,18 @@ public partial class GloveBehaviour : TsukimiBehaviour
     private int _autoReason;
     private bool _catchVolumeShown;
     private float _catchVolumeRadius = -1f;
-    private Vector3 _catchVolumeCenter;
-    // Catch radius perk: the trigger radius before any multiplier (-1 until first set).
+    private float _catchVolumeHeight = -1f;
+    // Catch radius perk: the capsule's radius and height before any multiplier (-1 until read).
     private float _authoredCatchRadius = -1f;
+    private float _authoredCatchHeight = -1f;
     private float _catchRadiusMultiplier = 1f;
+    // Capsule axis in the hand tracking frame, the trigger's rotation from its Z onto it, and the
+    // distance from the capsule midpoint to either hemisphere centre. The rotation is made on
+    // the first placement.
+    private Vector3 _catchAxis = new Vector3(0.70710677f, 0f, 0.70710677f);
+    private Quaternion _catchAxisRotation = new Quaternion(0f, 0f, 0f, 1f);
+    private bool _catchAxisRotationSet;
+    private float _catchHalfLength;
     // The last mount update had a valid hand pose (the tag sensor is usable).
     private bool _mountValid;
 
@@ -238,6 +254,8 @@ public partial class GloveBehaviour : TsukimiBehaviour
         _initialized = true;
         if (calibrationHandle != null) _handleTransform = calibrationHandle.transform;
         if (catchTrigger != null) _catchTransform = catchTrigger.transform;
+        SetCatchAxis(catchTipDirection);
+        ApplyCatchShape();
         // A scene instance that keeps its own variable table may predate the TagSensor reference.
         if (tagSensor == null && mount != null) tagSensor = mount.Find("TagSensor");
         RefreshOwner();
@@ -290,11 +308,10 @@ public partial class GloveBehaviour : TsukimiBehaviour
     public bool TagSensorReady() { return tagSensor != null && equipped && _ballMode == BallInSocket && _mountValid; }
     public Vector3 TagSensorCenter() { return tagSensor != null ? tagSensor.position : Vector3.zero; }
 
+    // The glove scale does not change the tag region.
     public float TagSensorRadius()
     {
-        if (tagSensor == null) return 0f;
-        Vector3 lossy = tagSensor.lossyScale;
-        return tagSensorRadius * Mathf.Max(Mathf.Abs(lossy.x), Mathf.Max(Mathf.Abs(lossy.y), Mathf.Abs(lossy.z)));
+        return tagSensor != null ? tagSensorRadius : 0f;
     }
 
     public bool IsCatchCollider(Collider other)
@@ -302,31 +319,88 @@ public partial class GloveBehaviour : TsukimiBehaviour
         return other != null && other == catchTrigger;
     }
 
+    // ---- Catch volume (owner only) ----
+    // A capsule on the glove-hand controller, pointing toward the fingertips; the glove scale and
+    // the calibration (which move only the visual) never change it.
+
+    // Axis in the hand tracking frame; a zero or non-finite direction keeps the default (1, 0, 1).
+    private void SetCatchAxis(Vector3 direction)
+    {
+        float length = direction.magnitude;
+        _catchAxis = length > 0.000001f && FieldingMath.Finite(length)
+            ? direction / length : new Vector3(0.70710677f, 0f, 0.70710677f);
+        _catchAxisRotationSet = false;
+    }
+
+    // Writes the capsule (authored size x the perk multiplier) to the trigger, with its base
+    // hemisphere on the pivot, and publishes the radius. The authored size is read once.
+    private void ApplyCatchShape()
+    {
+        if (catchTrigger == null) return;
+        if (_authoredCatchRadius < 0f)
+        {
+            _authoredCatchRadius = catchTrigger.radius;
+            _authoredCatchHeight = catchTrigger.height;
+        }
+        float radius = _authoredCatchRadius * _catchRadiusMultiplier;
+        float height = Mathf.Max(_authoredCatchHeight, 2f * _authoredCatchRadius) * _catchRadiusMultiplier;
+        catchTrigger.radius = radius;
+        catchTrigger.height = height;
+        _catchHalfLength = 0.5f * height - radius;
+        catchTrigger.center = new Vector3(0f, 0f, _catchHalfLength);
+        catchRadius = radius;
+    }
+
+    // Publishes the capsule for a controller pose (position and rotation from the tracking data).
+    public void PlaceCatch(Vector3 position, Quaternion rotation)
+    {
+        catchHalfAxis = rotation * _catchAxis * _catchHalfLength;
+        catchCenter = position + rotation * catchBaseOffset + catchHalfAxis;
+    }
+
+    // Owner only, while worn or calibrating: places the capsule on the glove-hand controller.
+    // Catching is ready only while worn, not calibrating and with a valid controller pose; an
+    // invalid pose keeps the last placement.
+    private void UpdateCatch()
+    {
+        if (!_isLocalOwner || catchTrigger == null) { catchReady = false; return; }
+        VRCPlayerApi.TrackingData hand = _owner.GetTrackingData(_activeHand == HandLeft
+            ? VRCPlayerApi.TrackingDataType.RightHand : VRCPlayerApi.TrackingDataType.LeftHand);
+        Vector3 position = hand.position;
+        Quaternion rotation = hand.rotation;
+        if (!FieldingMath.ValidPose(position, rotation)) { catchReady = false; return; }
+        PlaceCatch(position, rotation);
+        if (!_catchAxisRotationSet)
+        {
+            _catchAxisRotation = Quaternion.FromToRotation(Vector3.forward, _catchAxis);
+            _catchAxisRotationSet = true;
+        }
+        _catchTransform.SetPositionAndRotation(position + rotation * catchBaseOffset, rotation * _catchAxisRotation);
+        catchReady = equipped && !_calibrating;
+    }
+
     // ---- Catch radius modifier (player perks; local, never synced) ----
-    // The trigger's authored radius times this multiplier, then the glove scale as before: the
-    // calibration fit and the perk stay independent, and multiplier 1 is the authored catch.
-    // Both catch paths (swept test and trigger) and the debug display follow the trigger radius.
+    // The capsule's authored radius and height times this multiplier; the base stays on the
+    // controller, and multiplier 1 is the authored catch. Both catch paths (swept test and
+    // trigger) and the debug display follow the trigger.
 
     public bool SetCatchRadiusMultiplier(float multiplier)
     {
         if (!(multiplier > 0f) || !(multiplier < 100f)) return false;
         if (catchTrigger == null) return false;
-        if (_authoredCatchRadius < 0f) _authoredCatchRadius = catchTrigger.radius;
         _catchRadiusMultiplier = multiplier;
-        catchTrigger.radius = _authoredCatchRadius * multiplier;
-        // Recomputes catchRadius on the next mount update (it is cached per scale change).
-        _appliedScale = -1f;
+        ApplyCatchShape();
         return true;
     }
 
     public float CatchRadiusMultiplier() { return _catchRadiusMultiplier; }
 
-    // Catch radius of this glove at a multiplier, in metres: authored radius x multiplier x glove scale.
+    // Catch radius of this glove at a multiplier, in metres: authored radius x multiplier.
     public float CatchRadiusAt(float multiplier)
     {
         if (catchTrigger == null) return 0f;
         float authored = _authoredCatchRadius >= 0f ? _authoredCatchRadius : catchTrigger.radius;
-        return authored * multiplier * Mathf.Abs(_activeScale);
+        return authored * multiplier;
     }
 
     public void SetListener(GloveLockerBehaviour listener)
@@ -409,9 +483,9 @@ public partial class GloveBehaviour : TsukimiBehaviour
         UpdateCatchVolumeVisual();
     }
 
-    // The visual is a child of the trigger, so it follows Mount (bone, calibration and scale)
-    // through the hierarchy. Only its local fit to the trigger's center and radius is written,
-    // and only when they change. Nothing runs here while the display is off.
+    // The visual is a child of the trigger, so it follows the controller through the hierarchy.
+    // Only its local fit to the trigger's center, radius and height is written, and only when
+    // they change. Nothing runs here while the display is off.
     private void UpdateCatchVolumeVisual()
     {
         if (catchVolumeVisual == null) return;
@@ -423,24 +497,20 @@ public partial class GloveBehaviour : TsukimiBehaviour
         }
         if (!show) return;
         float radius = catchTrigger.radius;
-        Vector3 center = catchTrigger.center;
-        if (radius == _catchVolumeRadius && center == _catchVolumeCenter) return;
+        float height = catchTrigger.height;
+        if (radius == _catchVolumeRadius && height == _catchVolumeHeight) return;
         _catchVolumeRadius = radius;
-        _catchVolumeCenter = center;
-        catchVolumeVisual.localPosition = center;
-        catchVolumeVisual.localScale = CatchVolumeLocalScale(radius, catchVolumeVisual.parent.lossyScale);
+        _catchVolumeHeight = height;
+        catchVolumeVisual.localPosition = catchTrigger.center;
+        catchVolumeVisual.localScale = CatchVolumeLocalScale(radius, height);
     }
 
-    // A SphereCollider's world radius is its radius times the largest absolute axis of its
-    // lossy scale; a unit sphere mesh under it is scaled per axis. This local scale makes the
-    // mesh that same sphere, also under a non-uniform parent scale.
-    public static Vector3 CatchVolumeLocalScale(float radius, Vector3 parentLossy)
+    // Unity's capsule mesh is 1 wide and 2 long along its Y (rotated onto the trigger's Z). This
+    // scale gives it the trigger's radius and height; its ends are exact for height = 4 radius.
+    public static Vector3 CatchVolumeLocalScale(float radius, float height)
     {
-        float x = Mathf.Abs(parentLossy.x), y = Mathf.Abs(parentLossy.y), z = Mathf.Abs(parentLossy.z);
-        float largest = Mathf.Max(x, Mathf.Max(y, z));
-        float diameter = 2f * radius * largest;
-        if (!(x > 0.000001f) || !(y > 0.000001f) || !(z > 0.000001f)) return Vector3.one * (2f * radius);
-        return new Vector3(diameter / x, diameter / y, diameter / z);
+        float diameter = 2f * radius;
+        return new Vector3(diameter, 0.5f * Mathf.Max(height, diameter), diameter);
     }
 
     private void ApplyClosed()
@@ -469,6 +539,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
             if (!Utilities.IsValid(_owner)) { catchReady = false; return; }
         }
         if (equipped || _calibrating || _ballMode == BallInSocket) UpdateMount();
+        if (_isLocalOwner && (equipped || _calibrating)) UpdateCatch();
         if (_ball == null) return;
         if (_ballMode == BallInSocket && socket != null) _ball.SetPositionAndRotation(socket.position, socket.rotation);
         else if (_ballMode == BallInRemoteHand) UpdateRemoteHandBall();
@@ -488,14 +559,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         {
             _appliedScale = _activeScale;
             mount.localScale = new Vector3(_activeScale, _activeScale, _activeScale);
-            if (catchTrigger != null)
-            {
-                Vector3 lossy = _catchTransform.lossyScale;
-                catchRadius = catchTrigger.radius * Mathf.Max(Mathf.Abs(lossy.x), Mathf.Max(Mathf.Abs(lossy.y), Mathf.Abs(lossy.z)));
-            }
         }
-        catchReady = valid && _isLocalOwner && equipped && !_calibrating && catchTrigger != null;
-        if (catchReady) catchCenter = _catchTransform.TransformPoint(catchTrigger.center);
         // Debug only: picks up the Inspector toggle and trigger edits while the display is on.
         if (showCatchVolume || _catchVolumeShown) UpdateCatchVolumeVisual();
     }

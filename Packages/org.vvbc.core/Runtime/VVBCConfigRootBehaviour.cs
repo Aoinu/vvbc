@@ -22,6 +22,9 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public float batContactMaxVolume;
     public float batContactMinPitch;
     public float batContactMaxPitch;
+    public AudioClip batBuntContactClip;
+    public AudioClip batCriticalContactClip;
+    public float batCriticalContactSpeedKmh;
 
     [Header("Bat drop")]
     public AudioClip batDropClip;
@@ -88,9 +91,11 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public AudioClip crowdCheerClip;
     public AudioClip crowdGroanClip;
     public AudioClip crowdApplauseClip;
+    public AudioClip crowdHomeRunClip;
     public float crowdCheerVolume;
     public float crowdGroanVolume;
     public float crowdApplauseVolume;
+    public float crowdHomeRunVolume;
 
     [Header("Automatic knock")]
     public float knockHitSoundFullSpeedKmh;

@@ -19,9 +19,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void BeginFlight()
     {
-        double vvbcStart = VvbcBegin(108, false);
+        double vvbcStart = VvbcBegin(107, false);
         VvbcBody_BeginFlight();
-        VvbcEnd(108, vvbcStart);
+        VvbcEnd(107, vvbcStart);
     }
     private void VvbcBody_BeginFlight()
 #else
@@ -43,9 +43,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void EndFlight()
     {
-        double vvbcStart = VvbcBegin(109, false);
+        double vvbcStart = VvbcBegin(108, false);
         VvbcBody_EndFlight();
-        VvbcEnd(109, vvbcStart);
+        VvbcEnd(108, vvbcStart);
     }
     private void VvbcBody_EndFlight()
 #else
@@ -70,9 +70,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void UpdateFlightVisual()
     {
-        double vvbcStart = VvbcBegin(110, false);
+        double vvbcStart = VvbcBegin(109, false);
         VvbcBody_UpdateFlightVisual();
-        VvbcEnd(110, vvbcStart);
+        VvbcEnd(109, vvbcStart);
     }
     private void VvbcBody_UpdateFlightVisual()
 #else

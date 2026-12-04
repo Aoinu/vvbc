@@ -390,7 +390,7 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         if (pitcher == null) return;
         if (ownerText != null) ownerText.text = OwnerLabel();
         bool running = pitcher.IsRunning();
-        if (runStateText != null) runStateText.text = running ? "RUNNING" : "STOPPED";
+        if (runStateText != null) runStateText.text = running ? "RUNNING" : lane != null && lane.IsFieldMatchMode() ? "MATCH MODE" : "STOPPED";
         if (runStateImage != null) runStateImage.color = running ? runningColor : doneColor;
         if (startStopText != null) startStopText.text = running ? "STOP" : "START";
         if (startStopImage != null) startStopImage.color = running ? stopColor : runningColor;

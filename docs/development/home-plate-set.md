@@ -50,6 +50,24 @@ not synced.
   Late joiners receive it. When two players switch at once, the final Owner re-sends what it
   holds after it receives the other value, so every client ends on the same mode.
 
+## Main field
+
+The game field's HomePlateSet (Shared only) also has:
+
+- `fieldMode` (`FieldModeSourceBehaviour`, the MatchManager's adapter): the machine pitches in the
+  field's **practice mode** only ([match state](match-state.md#field-mode)). START (lane state On) is
+  refused unless `IsPracticeMode()`. When the field is in match mode the lane's Owner sets the
+  lane state from On to Off itself (the pitcher Stopped; the machine stays shown or hidden as it
+  was): on the field-mode notification, and again whenever it receives the lane state or becomes
+  Owner, so a lost notification or a late join cannot leave it pitching. The page shows `MATCH MODE`.
+- `knock` (`AutomaticKnockSetBehaviour`): the machine and the [automatic knock](automatic-knock.md#main-field-knock-and-batting-pitcher)
+  never run together. While the knock runs, this client hides the machine model, the settings
+  page and the SHOW / HIDE switch (presentation only; the lane state is unchanged) and START is
+  refused. The lane syncs `_runningSince` (server time of the change to On) with the lane state;
+  when the lane's Owner sees the knock running too and its own START was later, it sets Off.
+
+Both are empty on bullpens and practice lanes: they always count as practice and have no knock.
+
 ## Shared / Local operation
 
 | Action | Who | What happens |

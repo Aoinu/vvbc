@@ -9,7 +9,8 @@ using VRC.Udon.Common.Interfaces;
 // the settings, START / STOP and each shot (its random draw included); every client plays the
 // committed shot from shared server time, like the batting pitcher: the ball waits at the origin,
 // launches at the shared launch time through BallBehaviour.LaunchKnockLocal, and the Owner
-// publishes the formal Hit snapshot. The knock has its own Ball, so nothing of a match changes.
+// publishes the formal Hit snapshot. The Ball is the main HomePlateSet's: the knock runs only in
+// the field's practice mode and never together with the batting pitcher (the field gate below).
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class AutomaticKnockBehaviour : TsukimiBehaviour
 {
@@ -19,8 +20,8 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
     // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
     // then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "AutomaticKnockBehaviour", "manual", "Start", "_StartController", "OnOwnershipTransferred", "_OwnerSettled", "OnPreSerialization", "OnPostSerialization", "_RetrySerialization", "OnDeserialization", "RequestEdit", "_RetryStateRequest", "ResendState", "_CheckCycle", "_TryReserve", "_OnSwingDue", "_OnLaunchDue", "OnBallPresentationChanged", "OnBallGroundContact" };
-    private double[] _vvbcStats = new double[8 + 4 * 17];
+    private string[] _vvbcNames = { "AutomaticKnockBehaviour", "manual", "Start", "_StartController", "OnOwnershipTransferred", "_OwnerSettled", "OnPreSerialization", "OnPostSerialization", "_RetrySerialization", "OnDeserialization", "RequestEdit", "_RetryStateRequest", "ResendState", "_CheckCycle", "_TryReserve", "_OnSwingDue", "_OnSwingEnd", "_OnLaunchDue", "OnBallPresentationChanged", "OnBallGroundContact", "OnBallPitchReleased" };
+    private double[] _vvbcStats = new double[8 + 4 * 19];
     // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
     private double VvbcBegin(int index, bool sampled)
     {
@@ -105,17 +106,13 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         base.RequestSerialization();
     }
 #endif
-    [Header("Knock (wired inside the prefab)")]
-    [Tooltip("The knock's own Ball. Never the match Ball.")]
+    [Header("Knock (wired by Place In Open Scene)")]
+    [Tooltip("The main HomePlateSet's shared Ball.")]
     public BallBehaviour ball;
     [Tooltip("Launch point and basis: +Z toward centre field (direction 0), +Y up. Only its yaw counts.")]
     public Transform origin;
     [Tooltip("Ball model shown at the origin while the staged ball waits for its launch. No collider.")]
     public GameObject displayBall;
-    [Tooltip("Local practice copy (LocalRig): no Ownership, no serialization; shots commit at once.")]
-    public bool localOnly;
-    [Tooltip("Landing indicator following this knock's Ball (the Landing Indicator perk switches it). Optional.")]
-    public LandingIndicatorBehaviour landingIndicator;
 
     [Header("Batter (optional)")]
     [Tooltip("Optional character model; placed at batterAnchor at Start. The knock works without it.")]
@@ -128,8 +125,14 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     public string swingState = "Swing";
     [Tooltip("Seconds from the start of the swing state to the impact; the swing starts this long before the launch.")]
     public float impactSeconds = 0.5f;
-    [Tooltip("Length of the swing state in seconds, used to join a swing already under way. 0: a late swing is skipped.")]
+    [Tooltip("Length of the swing state in seconds: the batter is put back at its start pose and idleState this long after the swing starts, and a late client joins a swing already under way. 0: a late swing is skipped and the batter is never put back. Set by Bake Batter Root Motion.")]
     public float swingSeconds = 1.5f;
+    [Tooltip("Animator state played when the swing ends (layer 0). Empty: the swing's last frame stays.")]
+    public string idleState = "Idle";
+    [Tooltip("Root motion of the swing every rootMotionStep seconds, relative to the batter's start pose (Tools > VVBC > Knock > Bake Batter Root Motion). Empty: a late client joins the swing from the start pose.")]
+    public Vector3[] rootMotionPositions = new Vector3[0];
+    public Quaternion[] rootMotionRotations = new Quaternion[0];
+    public float rootMotionStep = 0.1f;
 
     [Header("Hit sound")]
     [Tooltip("Play the bat contact sound at the launch. It is the local player's PlayerObject Bat sound (its contact source, clip, volume and pitch curve), so the knock and the bat sound the same. The launch speed that sounds as a full-strength hit comes from VVBCConfigRoot.")]
@@ -164,6 +167,8 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     [UdonSynced] public float bounceResetSeconds = 8f;
     [UdonSynced] public float timeoutSeconds = 30f;
     [UdonSynced] private bool _running;
+    // Server time of the START that set Running (the field gate with the batting pitcher compares it).
+    [UdonSynced] private double _runningSince;
     // Last preset loaded (position * 3 + type, -1 none) and whether a setting changed since.
     [UdonSynced] private int _preset = -1;
     [UdonSynced] private bool _presetModified;
@@ -197,7 +202,11 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     [UdonSynced] private float _eventCatchAt = -1f, _eventBounceAt = -1f;
 
     private UdonBehaviour[] _listeners = new UdonBehaviour[0];
-    private bool _initialized, _stateKnown, _ownerReady, _suspended;
+    private bool _initialized, _stateKnown, _ownerReady;
+    // The field gate (AutomaticKnockSetBehaviour.Start hands them over): the main lane and the
+    // field mode. Unset: no batting pitcher to yield to, and the field counts as practice.
+    private HomePlateSetBehaviour _lane;
+    private FieldModeSourceBehaviour _fieldMode;
     private int _startAttempts;
     private int _randomSeed = 24680;
 
@@ -225,10 +234,15 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         _randomSeed = Random.Range(1, int.MaxValue);
         if (batterModel != null && batterAnchor != null)
             batterModel.transform.SetPositionAndRotation(batterAnchor.position, batterAnchor.rotation);
+        // The pose every swing starts from and returns to, so root motion never accumulates.
+        if (batterAnimator != null)
+        {
+            _batterStartPosition = batterAnimator.transform.localPosition;
+            _batterStartRotation = batterAnimator.transform.localRotation;
+        }
         ball.RegisterPresentationListener((UdonBehaviour)(Component)this);
-        // A ball with no flight or hold yet waits at the origin (shown by the display ball) instead
-        // of dropping from it. A late joiner's ball already showing a shot or a hold is left alone.
-        if (!ball.flying && !ball.IsHeld()) ball.Stage(origin.position);
+        // The Ball is shared with the batting pitcher and manual pitching: it is staged at the
+        // origin only by a shot's preparation, never at Start.
         _initialized = true;
         RefreshDisplayBall();
         _StartController();
@@ -249,8 +263,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
 #endif
     {
         if (!_initialized || _ownerReady) return;
-        VRCPlayerApi owner = Networking.LocalPlayer == null ? null
-            : localOnly ? Networking.LocalPlayer : Networking.GetOwner(gameObject);
+        VRCPlayerApi owner = Networking.LocalPlayer == null ? null : Networking.GetOwner(gameObject);
         if (!Utilities.IsValid(owner))
         {
             if (_startAttempts++ < 10) SendCustomEventDelayedSeconds(nameof(_StartController), 0.5f);
@@ -261,7 +274,46 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         _ownerReady = true;
         Sync();
         ApplyPendingEdits();
+        EnforceFieldGate();
         TryAdvanceCycle();
+        NotifyListeners();
+    }
+
+    // ---- Field gate (docs/development/automatic-knock.md#main-field-knock-and-batting-pitcher) ----
+
+    public void ConnectField(HomePlateSetBehaviour lane, FieldModeSourceBehaviour fieldMode)
+    {
+        _lane = lane;
+        _fieldMode = fieldMode;
+        EnforceFieldGate();
+    }
+
+    // START is accepted only in practice mode (an unset source counts as practice) and while the
+    // batting pitcher does not run.
+    public bool FieldAllowsStart()
+    {
+        if (_fieldMode != null && !_fieldMode.IsPracticeMode()) return false;
+        return !LaneRunning();
+    }
+
+    public bool FieldIsMatchMode() { return _fieldMode != null && _fieldMode.IsMatchMode(); }
+
+    private bool LaneRunning() { return _lane != null && _lane.MachineState() == HomePlateSetBehaviour.MachineOn; }
+
+    public double RunningSince() { return _runningSince; }
+
+    // Owner: Running while the field is in match mode, or together with a batting pitcher whose
+    // START was not later (the knock yields on a tie), stops itself as a STOP does.
+    public void EnforceFieldGate()
+    {
+        if (!_running || !_stateKnown || !IsController()) return;
+        bool stop = FieldIsMatchMode();
+        if (!stop && LaneRunning()) stop = ServerDelta(_runningSince, _lane.RunningSince()) >= 0.0;
+        if (!stop) return;
+        _running = false;
+        StopShot();
+        RefreshDisplayBall();
+        Sync();
         NotifyListeners();
     }
 
@@ -299,11 +351,9 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
 
     public bool IsRunning() { return _running; }
     public bool StateKnown() { return _stateKnown; }
-    public bool IsSuspended() { return _suspended; }
     public int PresetId() { return _preset; }
     public bool PresetModified() { return _presetModified; }
     public int ShotId() { return _appliedShotId; }
-    public bool IsLocalOnly() { return localOnly; }
 
     // Setting by index (KnockMath: centres 0-4, widths 5-9, timing 10-13).
     public float Setting(int index)
@@ -384,90 +434,15 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         return 0f;
     }
 
-    // ---- Lane control (AutomaticKnockSetBehaviour) ----
-
-    // A LocalRig, before its Start: the scene's batter, ranges, timing defaults and ball
-    // physics come from the shared knock, so practice behaves like the shared one. Its own
-    // origin (the rig sits at the shared origin) and its own Ball are kept.
-    public void CopyConfigurationFrom(AutomaticKnockBehaviour other)
-    {
-        if (other == null) return;
-        batterModel = other.batterModel;
-        batterAnchor = other.batterAnchor;
-        batterAnimator = other.batterAnimator;
-        swingState = other.swingState;
-        impactSeconds = other.impactSeconds;
-        swingSeconds = other.swingSeconds;
-        playHitSound = other.playHitSound;
-        minSpeedKmh = other.minSpeedKmh;
-        maxSpeedKmh = other.maxSpeedKmh;
-        minLaunchAngle = other.minLaunchAngle;
-        maxLaunchAngle = other.maxLaunchAngle;
-        maxSpinRpm = other.maxSpinRpm;
-        maxSpeedWidth = other.maxSpeedWidth;
-        maxAngleWidth = other.maxAngleWidth;
-        maxDirectionWidth = other.maxDirectionWidth;
-        maxSpinWidth = other.maxSpinWidth;
-        maxRollWidth = other.maxRollWidth;
-        maximumLocalLaunchLateness = other.maximumLocalLaunchLateness;
-        for (int i = 0; i < KnockMath.SettingCount; i++) WriteSetting(i, other.Setting(i));
-        _preset = other.PresetId();
-        _presetModified = other.PresetModified();
-        // The LocalRig's indicator lies on the same ground as the shared one (the rig itself sits at
-        // the origin, above the ground).
-        if (landingIndicator != null && other.landingIndicator != null)
-        {
-            landingIndicator.groundReference = other.landingIndicator.groundReference;
-            landingIndicator.groundY = other.landingIndicator.groundY;
-        }
-        if (ball != null && other.ball != null)
-        {
-            ball.groundLayers = other.ball.groundLayers;
-            ball.dragCoefficient = other.ball.dragCoefficient;
-            ball.magnusCoefficient = other.ball.magnusCoefficient;
-            ball.battedSpinHalfLife = other.ball.battedSpinHalfLife;
-            ball.bounceSpinRetention = other.ball.bounceSpinRetention;
-            ball.rollingAngularDrag = other.ball.rollingAngularDrag;
-        }
-    }
-
-    // Local Mode or LocalRig ending: a forced stop. No preparation or launch; the shared ball is
-    // staged unless someone holds it; leftover events find their shot handled. Settings are kept.
-    public void Suspend()
-    {
-        if (_suspended) return;
-        _suspended = true;
-        DropOwnerWork();
-        _checkPending = false;
-        MarkAppliedHandled();
-        if (ball != null && !ball.IsHeld() && origin != null) ball.Stage(origin.position);
-        RefreshDisplayBall();
-        NotifyListeners();
-    }
-
-    // Back to Shared Mode: an old shot is never replayed; the gate opens from now.
-    public void Resume()
-    {
-        if (!_suspended) return;
-        _suspended = false;
-        MarkAppliedHandled();
-        if (_initialized && _stateKnown && IsController()) _ownerReady = true;
-        else _StartController();
-        RefreshDisplayBall();
-        TryAdvanceCycle();
-        NotifyListeners();
-    }
-
     // ---- Ownership and sync ----
 
     private void Sync()
     {
-        if (!localOnly) RequestSerialization();
+        RequestSerialization();
     }
 
     private bool IsController()
     {
-        if (localOnly) return Networking.LocalPlayer != null;
         VRCPlayerApi player = Networking.LocalPlayer;
         return player != null && Networking.IsOwner(player, gameObject);
     }
@@ -524,6 +499,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         _ownerReady = true;
         if (_appliedShotId != 0 && PublishLocalEvents()) Sync();
         ApplyPendingEdits();
+        EnforceFieldGate();
         TryAdvanceCycle();
         NotifyListeners();
     }
@@ -630,6 +606,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         AdoptSyncedEvents();
         if (!_running) _preparing = _reserving;
         if (_ownerReady) ApplyPendingEdits();
+        if (_ownerReady) EnforceFieldGate();
         ResumeAwaitedEdits();
         RefreshDisplayBall();
         NotifyListeners();
@@ -767,7 +744,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     public void ResendState()
 #endif
     {
-        if (!localOnly && _stateKnown && IsController()) RequestSerialization();
+        if (_stateKnown && IsController()) RequestSerialization();
     }
 
     private void ResumeAwaitedEdits()
@@ -791,7 +768,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         bool wasRunning = _running;
         for (int i = 0; i < _opCount; i++) ApplyOp(_opIndex[i], _opValue[i]);
         _opCount = 0;
-        if (wasRunning && !_running) StopShot();
+        if (wasRunning && !_running) { StopShot(); RefreshDisplayBall(); }
         Sync();
         if (!wasRunning && _running) TryAdvanceCycle();
         NotifyListeners();
@@ -799,7 +776,16 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
 
     private void ApplyOp(int index, float value)
     {
-        if (index == OpRunning) { _running = value > 0.5f; return; }
+        if (index == OpRunning)
+        {
+            bool running = value > 0.5f;
+            if (running == _running) return;
+            // A START the field does not allow now (match mode, the batting pitcher runs) is refused.
+            if (running && !FieldAllowsStart()) return;
+            _running = running;
+            if (running) _runningSince = ServerNow();
+            return;
+        }
         if (index == OpPreset)
         {
             int preset = Mathf.RoundToInt(value);

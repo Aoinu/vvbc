@@ -22,14 +22,17 @@ MonoBehaviour:
     null\n    .export batContactClip\n    batContactMinVolume: %SystemSingle, 0\n   
     .export batContactMinVolume\n    batContactMaxVolume: %SystemSingle, 0\n    .export
     batContactMaxVolume\n    batContactMinPitch: %SystemSingle, 0\n    .export batContactMinPitch\n   
-    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batDropClip:
-    %UnityEngineAudioClip, null\n    .export batDropClip\n    batDropMinimumSpeed:
-    %SystemSingle, 0\n    .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle,
-    0\n    .export batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle,
-    0\n    .export batDropMinimumVolume\n    batDropMaximumVolume: %SystemSingle,
-    0\n    .export batDropMaximumVolume\n    batDropPitch: %SystemSingle, 0\n   
-    .export batDropPitch\n    ballBounceClip: %UnityEngineAudioClip, null\n    .export
-    ballBounceClip\n    ballBounceMinimumSpeed: %SystemSingle, 0\n    .export ballBounceMinimumSpeed\n   
+    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batBuntContactClip:
+    %UnityEngineAudioClip, null\n    .export batBuntContactClip\n    batCriticalContactClip:
+    %UnityEngineAudioClip, null\n    .export batCriticalContactClip\n    batCriticalContactSpeedKmh:
+    %SystemSingle, 0\n    .export batCriticalContactSpeedKmh\n    batDropClip: %UnityEngineAudioClip,
+    null\n    .export batDropClip\n    batDropMinimumSpeed: %SystemSingle, 0\n   
+    .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle, 0\n    .export
+    batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle, 0\n    .export
+    batDropMinimumVolume\n    batDropMaximumVolume: %SystemSingle, 0\n    .export
+    batDropMaximumVolume\n    batDropPitch: %SystemSingle, 0\n    .export batDropPitch\n   
+    ballBounceClip: %UnityEngineAudioClip, null\n    .export ballBounceClip\n   
+    ballBounceMinimumSpeed: %SystemSingle, 0\n    .export ballBounceMinimumSpeed\n   
     ballBounceMaximumSpeed: %SystemSingle, 0\n    .export ballBounceMaximumSpeed\n   
     ballBounceMinimumVolume: %SystemSingle, 0\n    .export ballBounceMinimumVolume\n   
     ballBounceMaximumVolume: %SystemSingle, 0\n    .export ballBounceMaximumVolume\n   
@@ -70,16 +73,18 @@ MonoBehaviour:
     0\n    .export umpireHitByPitchVolume\n    crowdCheerClip: %UnityEngineAudioClip,
     null\n    .export crowdCheerClip\n    crowdGroanClip: %UnityEngineAudioClip,
     null\n    .export crowdGroanClip\n    crowdApplauseClip: %UnityEngineAudioClip,
-    null\n    .export crowdApplauseClip\n    crowdCheerVolume: %SystemSingle, 0\n   
+    null\n    .export crowdApplauseClip\n    crowdHomeRunClip: %UnityEngineAudioClip,
+    null\n    .export crowdHomeRunClip\n    crowdCheerVolume: %SystemSingle, 0\n   
     .export crowdCheerVolume\n    crowdGroanVolume: %SystemSingle, 0\n    .export
     crowdGroanVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n   
-    knockHitSoundFullSpeedKmh: %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n   
-    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
+    crowdHomeRunVolume: %SystemSingle, 0\n    .export crowdHomeRunVolume\n    knockHitSoundFullSpeedKmh:
+    %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n    __refl_typeid: %SystemInt64,
+    null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids:
+    %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: f77432a3663ead247ad83104e7b95ea6, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 96f54b4710c7c723d1fd43b7723cdaf8370ed9d8865cb7644b4b107a615f3ab9
+  sourceFingerprint: 0c2b94e5fd29b3fbcff319b100f288dfb2e192e19d77c5feba0aea1b7f2b97ff
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -164,6 +169,9 @@ MonoBehaviour:
   - batContactMaxVolume
   - batContactMinPitch
   - batContactMaxPitch
+  - batBuntContactClip
+  - batCriticalContactClip
+  - batCriticalContactSpeedKmh
   - batDropClip
   - batDropMinimumSpeed
   - batDropMaximumSpeed
@@ -216,11 +224,18 @@ MonoBehaviour:
   - crowdCheerClip
   - crowdGroanClip
   - crowdApplauseClip
+  - crowdHomeRunClip
   - crowdCheerVolume
   - crowdGroanVolume
   - crowdApplauseVolume
+  - crowdHomeRunVolume
   - knockHitSoundFullSpeedKmh
   inspectorPaths:
+  - 
+  - 
+  - 
+  - 
+  - 
   - 
   - 
   - 
@@ -290,14 +305,17 @@ MonoBehaviour:
     null\n    .export batContactClip\n    batContactMinVolume: %SystemSingle, 0\n   
     .export batContactMinVolume\n    batContactMaxVolume: %SystemSingle, 0\n    .export
     batContactMaxVolume\n    batContactMinPitch: %SystemSingle, 0\n    .export batContactMinPitch\n   
-    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batDropClip:
-    %UnityEngineAudioClip, null\n    .export batDropClip\n    batDropMinimumSpeed:
-    %SystemSingle, 0\n    .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle,
-    0\n    .export batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle,
-    0\n    .export batDropMinimumVolume\n    batDropMaximumVolume: %SystemSingle,
-    0\n    .export batDropMaximumVolume\n    batDropPitch: %SystemSingle, 0\n   
-    .export batDropPitch\n    ballBounceClip: %UnityEngineAudioClip, null\n    .export
-    ballBounceClip\n    ballBounceMinimumSpeed: %SystemSingle, 0\n    .export ballBounceMinimumSpeed\n   
+    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batBuntContactClip:
+    %UnityEngineAudioClip, null\n    .export batBuntContactClip\n    batCriticalContactClip:
+    %UnityEngineAudioClip, null\n    .export batCriticalContactClip\n    batCriticalContactSpeedKmh:
+    %SystemSingle, 0\n    .export batCriticalContactSpeedKmh\n    batDropClip: %UnityEngineAudioClip,
+    null\n    .export batDropClip\n    batDropMinimumSpeed: %SystemSingle, 0\n   
+    .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle, 0\n    .export
+    batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle, 0\n    .export
+    batDropMinimumVolume\n    batDropMaximumVolume: %SystemSingle, 0\n    .export
+    batDropMaximumVolume\n    batDropPitch: %SystemSingle, 0\n    .export batDropPitch\n   
+    ballBounceClip: %UnityEngineAudioClip, null\n    .export ballBounceClip\n   
+    ballBounceMinimumSpeed: %SystemSingle, 0\n    .export ballBounceMinimumSpeed\n   
     ballBounceMaximumSpeed: %SystemSingle, 0\n    .export ballBounceMaximumSpeed\n   
     ballBounceMinimumVolume: %SystemSingle, 0\n    .export ballBounceMinimumVolume\n   
     ballBounceMaximumVolume: %SystemSingle, 0\n    .export ballBounceMaximumVolume\n   
@@ -338,12 +356,14 @@ MonoBehaviour:
     0\n    .export umpireHitByPitchVolume\n    crowdCheerClip: %UnityEngineAudioClip,
     null\n    .export crowdCheerClip\n    crowdGroanClip: %UnityEngineAudioClip,
     null\n    .export crowdGroanClip\n    crowdApplauseClip: %UnityEngineAudioClip,
-    null\n    .export crowdApplauseClip\n    crowdCheerVolume: %SystemSingle, 0\n   
+    null\n    .export crowdApplauseClip\n    crowdHomeRunClip: %UnityEngineAudioClip,
+    null\n    .export crowdHomeRunClip\n    crowdCheerVolume: %SystemSingle, 0\n   
     .export crowdCheerVolume\n    crowdGroanVolume: %SystemSingle, 0\n    .export
     crowdGroanVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n   
-    knockHitSoundFullSpeedKmh: %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n   
-    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
+    crowdHomeRunVolume: %SystemSingle, 0\n    .export crowdHomeRunVolume\n    knockHitSoundFullSpeedKmh:
+    %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n    __refl_typeid: %SystemInt64,
+    null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids:
+    %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
   optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
     null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
     %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
@@ -352,14 +372,17 @@ MonoBehaviour:
     null\n    .export batContactClip\n    batContactMinVolume: %SystemSingle, 0\n   
     .export batContactMinVolume\n    batContactMaxVolume: %SystemSingle, 0\n    .export
     batContactMaxVolume\n    batContactMinPitch: %SystemSingle, 0\n    .export batContactMinPitch\n   
-    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batDropClip:
-    %UnityEngineAudioClip, null\n    .export batDropClip\n    batDropMinimumSpeed:
-    %SystemSingle, 0\n    .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle,
-    0\n    .export batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle,
-    0\n    .export batDropMinimumVolume\n    batDropMaximumVolume: %SystemSingle,
-    0\n    .export batDropMaximumVolume\n    batDropPitch: %SystemSingle, 0\n   
-    .export batDropPitch\n    ballBounceClip: %UnityEngineAudioClip, null\n    .export
-    ballBounceClip\n    ballBounceMinimumSpeed: %SystemSingle, 0\n    .export ballBounceMinimumSpeed\n   
+    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batBuntContactClip:
+    %UnityEngineAudioClip, null\n    .export batBuntContactClip\n    batCriticalContactClip:
+    %UnityEngineAudioClip, null\n    .export batCriticalContactClip\n    batCriticalContactSpeedKmh:
+    %SystemSingle, 0\n    .export batCriticalContactSpeedKmh\n    batDropClip: %UnityEngineAudioClip,
+    null\n    .export batDropClip\n    batDropMinimumSpeed: %SystemSingle, 0\n   
+    .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle, 0\n    .export
+    batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle, 0\n    .export
+    batDropMinimumVolume\n    batDropMaximumVolume: %SystemSingle, 0\n    .export
+    batDropMaximumVolume\n    batDropPitch: %SystemSingle, 0\n    .export batDropPitch\n   
+    ballBounceClip: %UnityEngineAudioClip, null\n    .export ballBounceClip\n   
+    ballBounceMinimumSpeed: %SystemSingle, 0\n    .export ballBounceMinimumSpeed\n   
     ballBounceMaximumSpeed: %SystemSingle, 0\n    .export ballBounceMaximumSpeed\n   
     ballBounceMinimumVolume: %SystemSingle, 0\n    .export ballBounceMinimumVolume\n   
     ballBounceMaximumVolume: %SystemSingle, 0\n    .export ballBounceMaximumVolume\n   
@@ -400,12 +423,14 @@ MonoBehaviour:
     0\n    .export umpireHitByPitchVolume\n    crowdCheerClip: %UnityEngineAudioClip,
     null\n    .export crowdCheerClip\n    crowdGroanClip: %UnityEngineAudioClip,
     null\n    .export crowdGroanClip\n    crowdApplauseClip: %UnityEngineAudioClip,
-    null\n    .export crowdApplauseClip\n    crowdCheerVolume: %SystemSingle, 0\n   
+    null\n    .export crowdApplauseClip\n    crowdHomeRunClip: %UnityEngineAudioClip,
+    null\n    .export crowdHomeRunClip\n    crowdCheerVolume: %SystemSingle, 0\n   
     .export crowdCheerVolume\n    crowdGroanVolume: %SystemSingle, 0\n    .export
     crowdGroanVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n   
-    knockHitSoundFullSpeedKmh: %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n   
-    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
+    crowdHomeRunVolume: %SystemSingle, 0\n    .export crowdHomeRunVolume\n    knockHitSoundFullSpeedKmh:
+    %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n    __refl_typeid: %SystemInt64,
+    null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids:
+    %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
   optBeforeInject:
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"

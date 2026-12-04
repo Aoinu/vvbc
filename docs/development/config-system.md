@@ -73,17 +73,18 @@ Remote sounds are unchanged: each client plays them with its own copy of the sce
 | Setting | Root fields | Reader |
 |---|---|---|
 | `bat.contact` | `batContactClip`, `batContactMin/MaxVolume`, `batContactMin/MaxPitch` | `FeedbackImpactAudioBehaviour` (Bat) |
+| `bat.buntContact`, `bat.criticalContact` | `batBuntContactClip`, `batCriticalContactClip`, `batCriticalContactSpeedKmh` | same |
 | `bat.drop` | `batDropClip`, `batDropMinimum/MaximumSpeed`, `batDropMinimum/MaximumVolume`, `batDropPitch` | same |
 | `ball.bounce` | `ballBounceClip`, `ballBounceMinimum/MaximumSpeed`, `ballBounceMinimum/MaximumVolume`, `ballBouncePitch` | `BallBehaviour` (every ball) |
 | `ball.wind` | `ballWindClip`, `ballWindStartSpeed`, `ballWindMaxSpeed`, `ballWindMaxVolume` | same |
 | `glove.catch`, `glove.fastPitchCatch` | `gloveCatchClip`, `gloveFastPitchCatchClip`, `gloveFastPitchThresholdKmh`, `gloveCatchSlow/FastSpeedKmh`, `gloveCatchMin/MaxVolume`, `gloveCatchMin/MaxPitch` | `GloveBehaviour` |
 | `tag.contact` | `tagContactClip`, `tagContactVolume` | `TagContactFeedbackBehaviour` |
 | `umpire.*` (11 calls) | `umpire<Call>Clip`, `umpire<Call>Volume` | `UmpireCallBehaviour` |
-| `crowd.*` | `crowdCheer/Groan/ApplauseClip`, `crowd…Volume` | `MatchPresentationBehaviour` |
+| `crowd.*` | `crowdCheer/Groan/Applause/HomeRunClip`, `crowd…Volume` | `MatchPresentationBehaviour` (the home run clip: [home run presentation](umpire-console.md#calls-and-effects); the package default has none) |
 | `knock.hitSoundFullSpeedKmh` | `knockHitSoundFullSpeedKmh` | `AutomaticKnockBehaviour` |
 
 An empty clip keeps its meaning: no sound, or the documented fallback (the fast-pitch catch uses
-the normal catch clip; Strike Three and Walk use the Strike and Ball clip and volume; an umpire
+the normal catch clip; the Bunt and critical bat contacts use the contact clip; Strike Three and Walk use the Strike and Ball clip and volume; an umpire
 call without a clip still shows its text).
 
 AudioSources and their 3D settings, cooldowns, collision layers, haptics, timing limits and the

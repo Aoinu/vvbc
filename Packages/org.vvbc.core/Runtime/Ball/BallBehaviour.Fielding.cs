@@ -172,8 +172,8 @@ public partial class BallBehaviour
     }
 
     // Called from FixedUpdate before the new sample is recorded, only for a free flying
-    // ball and a ready glove. The swept test covers the ball and glove motion since the
-    // previous step.
+    // ball and a ready glove. The swept test covers the ball and capsule-midpoint motion
+    // since the previous step; the capsule axis is taken at its current orientation.
 #if VVBC_PROFILING
     private void CheckLocalCatch(GloveBehaviour glove, Vector3 ballPosition)
     {
@@ -192,19 +192,19 @@ public partial class BallBehaviour
         _hasGloveSample = true;
         if (Time.time < _catchBlockedUntil) return;
         Vector3 previousBall = _sampleCount > 0 ? _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity] : ballPosition;
-        if (SweptCatch(previousBall, ballPosition, previousGlove, gloveCenter, glove.catchRadius + BallRadius()))
+        if (SweptCatch(previousBall, ballPosition, previousGlove, gloveCenter, glove.catchHalfAxis, glove.catchRadius + BallRadius()))
             LocalCatch(glove);
     }
 
-    private bool SweptCatch(Vector3 ballFrom, Vector3 ballTo, Vector3 gloveFrom, Vector3 gloveTo, float radius)
+    private bool SweptCatch(Vector3 ballFrom, Vector3 ballTo, Vector3 gloveFrom, Vector3 gloveTo, Vector3 halfAxis, float radius)
     {
         Vector3 relativeStart = ballFrom - gloveFrom;
         Vector3 relativeEnd = ballTo - gloveTo;
         Vector3 motion = relativeEnd - relativeStart;
         catchBroadPhaseTests++;
-        if (!FieldingMath.CatchBroadPhase(relativeEnd, motion, radius)) return false;
+        if (!FieldingMath.CatchBroadPhase(relativeEnd, motion, radius + halfAxis.magnitude)) return false;
         catchNarrowPhaseTests++;
-        return FieldingMath.CatchFraction(relativeStart, motion, radius) >= 0f;
+        return FieldingMath.CatchFraction(relativeStart, motion, halfAxis, radius) >= 0f;
     }
 
     // Slow balls and a glove moved onto a resting ball also arrive through the trigger.
@@ -282,6 +282,25 @@ public partial class BallBehaviour
         return flying && _flightOrigin == HitState;
     }
 
+    // A pitch (manual or machine), or a hit off one, still in its first flight: not caught (a
+    // catch ends the flight) and not yet on the ground. Throws and knock shots (no lineage) are not.
+#if VVBC_PROFILING
+    public bool PitchFlightUnsettled()
+    {
+        double vvbcStart = VvbcBegin(32, false);
+        bool vvbcResult = VvbcBody_PitchFlightUnsettled();
+        VvbcEnd(32, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_PitchFlightUnsettled()
+#else
+    public bool PitchFlightUnsettled()
+#endif
+    {
+        if (!flying || _flightGrounded) return false;
+        return _flightOrigin == PitchState || (_flightOrigin == HitState && _lineage.pitcher > 0);
+    }
+
     // Forces the ball into the local player's glove as a catch would, without catch effects,
     // whatever its state: in the air, out of play, held by anyone, or behind a local action
     // that still waits for ownership (the recall replaces it). Published as an ordinary
@@ -289,9 +308,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool RecallToLocalGlove(double serverTime)
     {
-        double vvbcStart = VvbcBegin(32, false);
+        double vvbcStart = VvbcBegin(33, false);
         bool vvbcResult = VvbcBody_RecallToLocalGlove(serverTime);
-        VvbcEnd(32, vvbcStart);
+        VvbcEnd(33, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_RecallToLocalGlove(double serverTime)
@@ -341,9 +360,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private GloveBehaviour GloveOf(VRCPlayerApi player)
     {
-        double vvbcStart = VvbcBegin(33, false);
+        double vvbcStart = VvbcBegin(34, false);
         GloveBehaviour vvbcResult = VvbcBody_GloveOf(player);
-        VvbcEnd(33, vvbcStart);
+        VvbcEnd(34, vvbcStart);
         return vvbcResult;
     }
     private GloveBehaviour VvbcBody_GloveOf(VRCPlayerApi player)
@@ -418,9 +437,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void EnterHold(int hold, int holderId, Vector3 offset)
     {
-        double vvbcStart = VvbcBegin(34, false);
+        double vvbcStart = VvbcBegin(35, false);
         VvbcBody_EnterHold(hold, holderId, offset);
-        VvbcEnd(34, vvbcStart);
+        VvbcEnd(35, vvbcStart);
     }
     private void VvbcBody_EnterHold(int hold, int holderId, Vector3 offset)
 #else
@@ -454,9 +473,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void StopFlightForHold()
     {
-        double vvbcStart = VvbcBegin(35, false);
+        double vvbcStart = VvbcBegin(36, false);
         VvbcBody_StopFlightForHold();
-        VvbcEnd(35, vvbcStart);
+        VvbcEnd(36, vvbcStart);
     }
     private void VvbcBody_StopFlightForHold()
 #else
@@ -485,9 +504,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void ExitHold()
     {
-        double vvbcStart = VvbcBegin(36, false);
+        double vvbcStart = VvbcBegin(37, false);
         VvbcBody_ExitHold();
-        VvbcEnd(36, vvbcStart);
+        VvbcEnd(37, vvbcStart);
     }
     private void VvbcBody_ExitHold()
 #else
@@ -528,9 +547,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void ApplyPossession()
     {
-        double vvbcStart = VvbcBegin(37, false);
+        double vvbcStart = VvbcBegin(38, false);
         VvbcBody_ApplyPossession();
-        VvbcEnd(37, vvbcStart);
+        VvbcEnd(38, vvbcStart);
     }
     private void VvbcBody_ApplyPossession()
 #else
@@ -556,9 +575,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void DropLocalSpeculation(bool releasedLocally)
     {
-        double vvbcStart = VvbcBegin(38, false);
+        double vvbcStart = VvbcBegin(39, false);
         VvbcBody_DropLocalSpeculation(releasedLocally);
-        VvbcEnd(38, vvbcStart);
+        VvbcEnd(39, vvbcStart);
     }
     private void VvbcBody_DropLocalSpeculation(bool releasedLocally)
 #else
@@ -613,9 +632,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void ReleaseDepartedHolder(double serverTime)
     {
-        double vvbcStart = VvbcBegin(39, false);
+        double vvbcStart = VvbcBegin(40, false);
         VvbcBody_ReleaseDepartedHolder(serverTime);
-        VvbcEnd(39, vvbcStart);
+        VvbcEnd(40, vvbcStart);
     }
     private void VvbcBody_ReleaseDepartedHolder(double serverTime)
 #else
@@ -720,9 +739,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void TakeIntoHand(VRCPlayerApi player)
     {
-        double vvbcStart = VvbcBegin(40, false);
+        double vvbcStart = VvbcBegin(41, false);
         VvbcBody_TakeIntoHand(player);
-        VvbcEnd(40, vvbcStart);
+        VvbcEnd(41, vvbcStart);
     }
     private void VvbcBody_TakeIntoHand(VRCPlayerApi player)
 #else
@@ -748,9 +767,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void RestoreAfterRejectedPickup()
     {
-        double vvbcStart = VvbcBegin(41, false);
+        double vvbcStart = VvbcBegin(42, false);
         VvbcBody_RestoreAfterRejectedPickup();
-        VvbcEnd(41, vvbcStart);
+        VvbcEnd(42, vvbcStart);
     }
     private void VvbcBody_RestoreAfterRejectedPickup()
 #else
@@ -847,9 +866,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool AutoReleaseHand(int session)
     {
-        double vvbcStart = VvbcBegin(42, false);
+        double vvbcStart = VvbcBegin(43, false);
         bool vvbcResult = VvbcBody_AutoReleaseHand(session);
-        VvbcEnd(42, vvbcStart);
+        VvbcEnd(43, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_AutoReleaseHand(int session)
@@ -865,9 +884,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void SetManualPitcher(ManualPitchBehaviour pitcher)
     {
-        double vvbcStart = VvbcBegin(43, false);
+        double vvbcStart = VvbcBegin(44, false);
         VvbcBody_SetManualPitcher(pitcher);
-        VvbcEnd(43, vvbcStart);
+        VvbcEnd(44, vvbcStart);
     }
     private void VvbcBody_SetManualPitcher(ManualPitchBehaviour pitcher)
 #else
@@ -881,9 +900,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void ClearManualPitcher(ManualPitchBehaviour pitcher)
     {
-        double vvbcStart = VvbcBegin(44, false);
+        double vvbcStart = VvbcBegin(45, false);
         VvbcBody_ClearManualPitcher(pitcher);
-        VvbcEnd(44, vvbcStart);
+        VvbcEnd(45, vvbcStart);
     }
     private void VvbcBody_ClearManualPitcher(ManualPitchBehaviour pitcher)
 #else
@@ -909,9 +928,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void ReleaseThrow(int input)
     {
-        double vvbcStart = VvbcBegin(45, false);
+        double vvbcStart = VvbcBegin(46, false);
         VvbcBody_ReleaseThrow(input);
-        VvbcEnd(45, vvbcStart);
+        VvbcEnd(46, vvbcStart);
     }
     private void VvbcBody_ReleaseThrow(int input)
 #else
@@ -971,9 +990,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void LaunchRelease(Vector3 position, Vector3 velocity, Vector3 spin, bool pitched, WakeProfile wake, double serverTime, float now)
     {
-        double vvbcStart = VvbcBegin(46, false);
+        double vvbcStart = VvbcBegin(47, false);
         VvbcBody_LaunchRelease(position, velocity, spin, pitched, wake, serverTime, now);
-        VvbcEnd(46, vvbcStart);
+        VvbcEnd(47, vvbcStart);
     }
     private void VvbcBody_LaunchRelease(Vector3 position, Vector3 velocity, Vector3 spin, bool pitched, WakeProfile wake, double serverTime, float now)
 #else
@@ -1011,9 +1030,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void ReassertRelease()
     {
-        double vvbcStart = VvbcBegin(47, false);
+        double vvbcStart = VvbcBegin(48, false);
         VvbcBody_ReassertRelease();
-        VvbcEnd(47, vvbcStart);
+        VvbcEnd(48, vvbcStart);
     }
     private void VvbcBody_ReassertRelease()
 #else

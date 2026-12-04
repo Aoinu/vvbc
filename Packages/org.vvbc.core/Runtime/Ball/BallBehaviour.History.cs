@@ -22,9 +22,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void RecordMotion(float time, Vector3 position, Vector3 velocity, Vector3 angularVelocity)
     {
-        double vvbcStart = VvbcBegin(54, false);
+        double vvbcStart = VvbcBegin(55, false);
         VvbcBody_RecordMotion(time, position, velocity, angularVelocity);
-        VvbcEnd(54, vvbcStart);
+        VvbcEnd(55, vvbcStart);
     }
     private void VvbcBody_RecordMotion(float time, Vector3 position, Vector3 velocity, Vector3 angularVelocity)
 #else
@@ -58,9 +58,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool TrySampleFeedbackRotation(float time, float maxExtrapolation)
     {
-        double vvbcStart = VvbcBegin(55, false);
+        double vvbcStart = VvbcBegin(56, false);
         bool vvbcResult = VvbcBody_TrySampleFeedbackRotation(time, maxExtrapolation);
-        VvbcEnd(55, vvbcStart);
+        VvbcEnd(56, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_TrySampleFeedbackRotation(float time, float maxExtrapolation)
@@ -100,9 +100,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool TrySampleMotion(float time)
     {
-        double vvbcStart = VvbcBegin(56, false);
+        double vvbcStart = VvbcBegin(57, false);
         bool vvbcResult = VvbcBody_TrySampleMotion(time);
-        VvbcEnd(56, vvbcStart);
+        VvbcEnd(57, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_TrySampleMotion(float time)
@@ -133,9 +133,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public float NextMotionSampleTime(float time, float limit)
     {
-        double vvbcStart = VvbcBegin(57, false);
+        double vvbcStart = VvbcBegin(58, false);
         float vvbcResult = VvbcBody_NextMotionSampleTime(time, limit);
-        VvbcEnd(57, vvbcStart);
+        VvbcEnd(58, vvbcStart);
         return vvbcResult;
     }
     private float VvbcBody_NextMotionSampleTime(float time, float limit)
@@ -157,9 +157,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool TrySampleContactMotion(float time, float maxExtrapolation)
     {
-        double vvbcStart = VvbcBegin(58, false);
+        double vvbcStart = VvbcBegin(59, false);
         bool vvbcResult = VvbcBody_TrySampleContactMotion(time, maxExtrapolation);
-        VvbcEnd(58, vvbcStart);
+        VvbcEnd(59, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_TrySampleContactMotion(float time, float maxExtrapolation)
@@ -173,9 +173,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private bool SampleContactMotion(float time, float maxExtrapolation, Vector3 gravity, float fixedStep)
     {
-        double vvbcStart = VvbcBegin(59, false);
+        double vvbcStart = VvbcBegin(60, false);
         bool vvbcResult = VvbcBody_SampleContactMotion(time, maxExtrapolation, gravity, fixedStep);
-        VvbcEnd(59, vvbcStart);
+        VvbcEnd(60, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_SampleContactMotion(float time, float maxExtrapolation, Vector3 gravity, float fixedStep)
@@ -236,9 +236,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool ContactPathOutsideBox(float start, float end, float maxExtrapolation, Transform box, Vector3 half)
     {
-        double vvbcStart = VvbcBegin(60, false);
+        double vvbcStart = VvbcBegin(61, false);
         bool vvbcResult = VvbcBody_ContactPathOutsideBox(start, end, maxExtrapolation, box, half);
-        VvbcEnd(60, vvbcStart);
+        VvbcEnd(61, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_ContactPathOutsideBox(float start, float end, float maxExtrapolation, Transform box, Vector3 half)
@@ -258,9 +258,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public bool ContactPathOutsideLocalBox(float start, float end, float maxExtrapolation, Vector3 center, Quaternion inverseRotation, Vector3 inverseScale, Vector3 half, Vector3 gravity)
     {
-        double vvbcStart = VvbcBegin(61, false);
+        double vvbcStart = VvbcBegin(62, false);
         bool vvbcResult = VvbcBody_ContactPathOutsideLocalBox(start, end, maxExtrapolation, center, inverseRotation, inverseScale, half, gravity);
-        VvbcEnd(61, vvbcStart);
+        VvbcEnd(62, vvbcStart);
         return vvbcResult;
     }
     private bool VvbcBody_ContactPathOutsideLocalBox(float start, float end, float maxExtrapolation, Vector3 center, Quaternion inverseRotation, Vector3 inverseScale, Vector3 half, Vector3 gravity)

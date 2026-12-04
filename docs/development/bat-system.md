@@ -304,7 +304,15 @@ the drop speed range come from the scene's [common config](config-system.md)
 position when a hit is played and is never moved during playback. It is a
 separate spatial AudioSource from `Body/Drop Audio`, so the two effects do not
 interrupt each other. Remote hits use the synchronized player's Bat and do not vibrate the
-observer. The package default config uses the provisional sounds in
+observer.
+
+The contact clip depends on the contact: a Bunt plays `batBuntContactClip`, any other hit
+whose batted ball leaves at or above `batCriticalContactSpeedKmh` (150 km/h) plays
+`batCriticalContactClip`, and the rest play `batContactClip` (also the fallback for an empty special
+clip). Volume follows the strength as before; the special clips play at their own pitch. Remote
+clients take the speed from the Hit snapshot's launch velocity, and the Bunt from the Hit strength
+float, which carries a Bunt as `-1 - strength` (no extra synced field). The automatic knock is
+never a Bunt and uses its shot speed. The package default config uses the provisional sounds in
 `org.vvbc.assets` `Runtime/Sounds/`. See
 [batting feedback](batting-feedback.md) and the
 [Ball network prototype](ball-network-prototype.md).

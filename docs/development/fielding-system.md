@@ -45,10 +45,11 @@ VVBCPlayerObjectTemplate (VRCPlayerObject)
 └── Glove (GloveBehaviour, Manual Sync)    root is never moved
     ├── Mount                              written in PostLateUpdate: hand bone x fitting
     │   ├── GloveVisual (Animator, placeholder mesh)
-    │   ├── CatchTrigger (SphereCollider trigger, kinematic Rigidbody; Default layer)
-    │   │   └── CatchVolume (debug sphere mesh, no collider, inactive)
     │   ├── BallSocket
     │   └── TagSensor (no collider; tag region, see player-event-collector.md)
+    ├── CatchTrigger                       written in PostLateUpdate on the owner: glove-hand controller
+    │   │                                  (CapsuleCollider trigger along local Z, kinematic Rigidbody; Default layer)
+    │   └── CatchVolume (debug capsule mesh, no collider, inactive)
     ├── CatchAudio1, CatchAudio2           3D AudioSources, moved only when a catch sound starts
     └── CalibrationHandle (VRCPickup, kinematic Rigidbody, collider; Pickup layer, inactive)
 
@@ -78,11 +79,12 @@ places the handle on `Mount`.
 The placeholder visual is a primitive and a two-state Animator controller
 (`Runtime/Animations/GloveAnimator.controller`) with a `Closed` bool. A real
 glove model replaces `GloveVisual` children; the controller only needs the same
-parameter. `CatchTrigger` is a sphere whose `center` must stay at zero; its
-radius times the Mount scale is the catch radius. The Catch Radius
-[perk](player-perks.md) sets `SetCatchRadiusMultiplier(m)`: the trigger radius becomes the
-authored radius times `m` (local, owner only, not synced), and the Mount scale still applies, so
-calibration and the perk stay independent.
+parameter. `CatchTrigger` is not under `Mount`: it follows the glove-hand controller, so
+neither the glove scale nor the calibration changes the catch volume (see
+[Catch detection](#catch-detection)). The `Glove` root must stay unscaled. The Catch Radius
+[perk](player-perks.md) sets `SetCatchRadiusMultiplier(m)`: the capsule's radius and height both
+become the authored values times `m` (local, owner only, not synced); the base stays on the
+controller.
 
 ## Scene setup
 
@@ -136,9 +138,11 @@ the holder left is checked one frame later, after the player list settles.
 
 `PostLateUpdate` returns immediately unless the glove is equipped, calibrating
 or presenting a held ball. Otherwise it reads the glove-hand bone. A zero,
-non-finite or non-normalized bone pose is invalid: `Mount` and the published
-catch volume keep their last values and catching is disabled for that frame.
-No automatic per-avatar correction is done.
+non-finite or non-normalized bone pose is invalid: `Mount` keeps its last
+value. On the owner's client, while worn or calibrating, it also reads the
+glove-hand controller's tracking data and places the catch volume; an invalid
+tracking pose leaves the published catch volume at its last values and disables
+catching for that frame. No automatic per-avatar correction is done.
 
 ### Calibration
 
@@ -166,11 +170,12 @@ they use the synced fitting.
 
 ### Tag sensor
 
-`Mount/TagSensor` (`tagSensor`, `tagSensorRadius` 0.10 m at glove scale 1) is the glove's tag
+`Mount/TagSensor` (`tagSensor`, `tagSensorRadius` 0.10 m, not scaled with the glove) is the glove's tag
 region for `TagContactDetectorBehaviour` ([player event collector](player-event-collector.md#tag-contact)).
 It is separate from `CatchTrigger`, which keeps its behaviour (off while the ball is in the glove).
 `TagSensorReady()` is true only while worn, with the ball in the socket and a valid hand pose;
-`TagSensorCenter()` / `TagSensorRadius()` follow the calibrated mount and the glove scale. A hand
+`TagSensorCenter()` follows the calibrated mount; `TagSensorRadius()` is `tagSensorRadius` whatever
+the glove scale. A hand
 hold uses a sphere around the ball instead (`MatchBallQueryAdapterBehaviour.handTagRadius`). The
 match ball query also exposes `ConfirmedHoldSequence()` and `ConfirmedHoldPublisher()`. Nothing of
 the ball's possession, sync, collider, layer or pickup changed.
@@ -655,20 +660,36 @@ listed above and check `short at max elevation` and a bounce.
 
 ## Catch detection
 
-The catch volume is a sphere and catches from every direction: a ball entering
-from the face or the back of the glove is caught alike. There is no restriction
-by glove orientation, no normal test and no box shape; this is the intended
-rule, not a placeholder.
+The catch volume is a capsule fixed to the glove-hand controller, not to the
+glove visual. Its long axis points toward the fingertips, so a glove lowered to
+the ground reaches a grounder; it catches from every side of that capsule (face
+or back of the glove alike, no normal test). The capsule does not turn toward
+the ball: a capsule that always pointed at the ball would only be a larger
+sphere.
 
-Ball's existing `FixedUpdate` runs only while a free ball is flying. When the
-local player's glove is ready (owner, equipped, not calibrating, valid bone),
-it tests the segment from the previous recorded fixed position to the current
-one, relative to the glove-center motion since the previous check, against a
-sphere of radius `catchRadius + ballRadius`:
+| Setting | Value |
+|---|---|
+| Basis | `GetTrackingData(RightHand/LeftHand)` of the glove hand, owner's client only |
+| Tip direction | `catchTipDirection` in the hand tracking frame, default (1, 0, 1): halfway between X (the fingertips with the hand held out) and Z (up on the thumb side), like VRChat's Exact Gun. VRChat's hand tracking axes are the same for both hands (see [manual pitching](manual-pitching.md)), so one direction serves both |
+| Base | the base hemisphere's centre is the controller position plus `catchBaseOffset` (tracking frame, default zero) |
+| Size | the `CatchTrigger` CapsuleCollider (direction Z): radius 0.12 m, height 0.48 m including both hemispheres, so the tip reaches 0.36 m ahead of the controller. The Glove writes the collider's `center` (0, 0, height / 2 − radius) so that the base sits on its pivot |
+| Not applied | glove scale, calibration offset and rotation (those move only the visual) |
+| Perk | radius and height × the Catch Radius multiplier |
 
-1. Broad phase: squared distance between ball and glove centers against
-   `(R + |relative displacement|)²`. Most steps end here.
-2. Narrow phase: closest point of the relative segment to the origin.
+The Glove publishes for the local Ball `catchReady`, `catchCenter` (midpoint of
+the capsule axis), `catchHalfAxis` (from the midpoint to the tip hemisphere's
+centre) and `catchRadius`. Ball's existing `FixedUpdate` runs only while a free
+ball is flying. When the local player's glove is ready (owner, equipped, not
+calibrating, valid controller pose), it tests the segment from the previous
+recorded fixed position to the current one, relative to the capsule-midpoint
+motion since the previous check, against the capsule axis segment with radius
+`catchRadius + ballRadius` (`R`). The axis is taken at its current orientation;
+a turn of the hand between two steps is not swept.
+
+1. Broad phase: squared distance between ball and capsule midpoint against
+   `(R + |catchHalfAxis| + |relative displacement|)²`. Most steps end here.
+2. Narrow phase: closest distance between the relative ball segment and the
+   capsule axis segment (segment–segment), against `R`.
 
 At 160 km/h (44.4 m/s) a 20 ms step moves 0.89 m, far more than the catch
 radius, which is why the segment test is required. The trigger collider is a
@@ -689,16 +710,19 @@ nothing by itself; only an accepted catch queues one snapshot.
 
 `GloveBehaviour.showCatchVolume` (default off; Inspector on the PlayerObject
 template's `Glove`, or `SetCatchVolumeVisible(bool)` for a future UI) shows
-`Mount/CatchTrigger/CatchVolume`, a translucent unit sphere without collider or
-Rigidbody, to the glove's owner while the glove is worn or calibrating; other
-players never see it. As a child of `CatchTrigger` it follows the bone,
-calibration pose and glove scale through the hierarchy. Its local position is
-the trigger's `center` and its local scale makes its world size equal to the
-collider's effective radius (radius × largest absolute lossy-scale axis), so
-editing the trigger's radius or center is followed while the display is on.
-The trigger itself is not modified and catching does not read the display.
-While it is off, nothing runs for it; while on, the trigger radius and center
-are compared once per frame in the worn glove's existing update.
+`CatchTrigger/CatchVolume`, a translucent Unity capsule mesh (rotated 90° about
+X so that its length lies along the trigger's Z) without collider or Rigidbody,
+to the glove's owner while the glove is worn or calibrating; other players never
+see it. As a child of `CatchTrigger` it follows the controller pose. Its local
+position is the trigger's `center` and its local scale is
+(2 × radius, height / 2, 2 × radius). The Unity capsule mesh is exact for a
+height of four radii (the default, kept by the perk, which scales both); other
+ratios show slightly stretched ends. While the display is on, the trigger's
+radius and height are compared once per frame in the worn glove's existing
+update, so perk changes are followed. Catching does not read the display, and
+while it is off nothing runs for it. During calibration the capsule keeps
+following the controller (catching stays off), so the display shows that the
+fitting does not move it.
 
 ## Catch sound and haptics
 

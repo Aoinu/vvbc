@@ -5,7 +5,8 @@ using VRC.SDKBase;
 public partial class BallBehaviour
 {
     // 160 km/h is 44.4 m/s: one 20 ms step moves the ball 0.89 m, past a glove whose
-    // catch radius plus ball radius is about 0.16 m. Neither endpoint is inside.
+    // catch radius plus ball radius is about 0.16 m. Neither endpoint is inside. A zero
+    // half axis is a sphere.
     [TsukimiTest]
     public void SweptCatchFindsA160KmhBallThatSkipsOverTheGlove()
     {
@@ -14,9 +15,9 @@ public partial class BallBehaviour
         Vector3 from = new Vector3(-0.45f, 1.02f, 0f);
         Vector3 to = from + new Vector3(160f / 3.6f * 0.02f, 0f, 0f);
         Assert.IsTrue((from - glove).magnitude > radius && (to - glove).magnitude > radius, "a discrete check misses");
-        Assert.IsTrue(SweptCatch(from, to, glove, glove, radius));
+        Assert.IsTrue(SweptCatch(from, to, glove, glove, Vector3.zero, radius));
         Vector3 high = new Vector3(0f, 0.2f, 0f);
-        Assert.IsFalse(SweptCatch(from + high, to + high, glove, glove, radius), "passing 0.2 m above is not caught");
+        Assert.IsFalse(SweptCatch(from + high, to + high, glove, glove, Vector3.zero, radius), "passing 0.2 m above is not caught");
     }
 
     [TsukimiTest]
@@ -24,11 +25,43 @@ public partial class BallBehaviour
     {
         float radius = 0.1566f;
         Vector3 ball = new Vector3(0.5f, 1f, 0f);
-        Assert.IsTrue(SweptCatch(ball, ball, new Vector3(0f, 1f, 0f), new Vector3(0.9f, 1f, 0f), radius), "glove swept over a resting ball");
-        Assert.IsFalse(SweptCatch(ball, ball, new Vector3(0f, 1f, 0f), new Vector3(0.2f, 1f, 0f), radius));
+        Assert.IsTrue(SweptCatch(ball, ball, new Vector3(0f, 1f, 0f), new Vector3(0.9f, 1f, 0f), Vector3.zero, radius), "glove swept over a resting ball");
+        Assert.IsFalse(SweptCatch(ball, ball, new Vector3(0f, 1f, 0f), new Vector3(0.2f, 1f, 0f), Vector3.zero, radius));
         // Ball and glove moving together never meet.
         Assert.IsFalse(SweptCatch(new Vector3(-1f, 1f, 0f), new Vector3(-0.1f, 1f, 0f),
-            new Vector3(0f, 1f, 0f), new Vector3(0.9f, 1f, 0f), radius));
+            new Vector3(0f, 1f, 0f), new Vector3(0.9f, 1f, 0f), Vector3.zero, radius));
+    }
+
+    // A glove lowered for a grounder: the controller at 1 m, the capsule (0.12 m radius, 0.48 m
+    // long) pointing straight down, so its tip hemisphere centre is at 0.76 m and it reaches 0.64 m.
+    // A fast ball 0.3 m below the controller is caught; one 0.3 m beside it (across the axis) is not.
+    [TsukimiTest]
+    public void TheCapsuleReachesAlongItsAxisOnly()
+    {
+        float radius = 0.12f + 0.0366f;
+        Vector3 halfAxis = new Vector3(0f, -0.12f, 0f);
+        Vector3 center = new Vector3(0f, 0.88f, 0f);
+        Vector3 step = new Vector3(0f, 0f, 160f / 3.6f * 0.02f);
+        Vector3 low = new Vector3(0f, 0.7f, -0.45f);
+        Assert.IsTrue(SweptCatch(low, low + step, center, center, halfAxis, radius), "below the controller, along the axis");
+        Assert.IsFalse(SweptCatch(low, low + step, center, center, Vector3.zero, radius), "the sphere at the midpoint misses it");
+        Vector3 side = new Vector3(0.3f, 1f, -0.45f);
+        Assert.IsFalse(SweptCatch(side, side + step, center, center, halfAxis, radius), "beside the controller, across the axis");
+        Vector3 under = new Vector3(0f, 0.55f, -0.45f);
+        Assert.IsFalse(SweptCatch(under, under + step, center, center, halfAxis, radius), "below the tip");
+    }
+
+    // A ball travelling along the axis (parallel segments) is caught at the tip, and a slow ball
+    // that stops short of the tip is not.
+    [TsukimiTest]
+    public void ABallAlongTheAxisMeetsTheTip()
+    {
+        float radius = 0.1566f;
+        Vector3 halfAxis = new Vector3(0.12f, 0f, 0f);
+        Vector3 center = new Vector3(0.12f, 1f, 0f);
+        Assert.IsTrue(SweptCatch(new Vector3(1.2f, 1f, 0f), new Vector3(0.3f, 1f, 0f), center, center, halfAxis, radius));
+        Assert.IsFalse(SweptCatch(new Vector3(1.2f, 1f, 0f), new Vector3(0.45f, 1f, 0f), center, center, halfAxis, radius));
+        Assert.IsTrue(SweptCatch(new Vector3(0.3f, 1f, 0f), new Vector3(0.3f, 1f, 0f), center, center, halfAxis, radius), "resting inside");
     }
 
     [TsukimiTest]
@@ -37,26 +70,27 @@ public partial class BallBehaviour
         catchBroadPhaseTests = 0;
         catchNarrowPhaseTests = 0;
         Vector3 glove = new Vector3(0f, 1f, 0f);
-        Assert.IsFalse(SweptCatch(new Vector3(10f, 1f, 0f), new Vector3(9.2f, 1f, 0f), glove, glove, 0.16f));
+        Vector3 halfAxis = new Vector3(0.085f, 0f, 0.085f);
+        Assert.IsFalse(SweptCatch(new Vector3(10f, 1f, 0f), new Vector3(9.2f, 1f, 0f), glove, glove, halfAxis, 0.16f));
         Assert.AreEqual(1, catchBroadPhaseTests);
         Assert.AreEqual(0, catchNarrowPhaseTests);
-        SweptCatch(new Vector3(-0.45f, 1f, 0f), new Vector3(0.44f, 1f, 0f), glove, glove, 0.16f);
+        SweptCatch(new Vector3(-0.45f, 1f, 0f), new Vector3(0.44f, 1f, 0f), glove, glove, halfAxis, 0.16f);
         Assert.AreEqual(2, catchBroadPhaseTests);
         Assert.AreEqual(1, catchNarrowPhaseTests);
     }
 
-    [CostLimit(steps: 136, externs: 14)]
+    [CostLimit(steps: 115, externs: 13)]
     [TsukimiTest]
     public void CatchBroadPhaseRejectCost()
     {
-        SweptCatch(new Vector3(10f, 1f, 0f), new Vector3(9.2f, 1f, 0f), Vector3.up, Vector3.up, 0.16f);
+        SweptCatch(new Vector3(10f, 1f, 0f), new Vector3(9.2f, 1f, 0f), Vector3.up, Vector3.up, new Vector3(0.085f, 0f, 0.085f), 0.16f);
     }
 
-    [CostLimit(steps: 246, externs: 27)]
+    [CostLimit(steps: 326, externs: 45)]
     [TsukimiTest]
     public void CatchNarrowPhaseCost()
     {
-        SweptCatch(new Vector3(-0.45f, 1f, 0f), new Vector3(0.44f, 1f, 0f), Vector3.up, Vector3.up, 0.16f);
+        SweptCatch(new Vector3(-0.45f, 1f, 0f), new Vector3(0.44f, 1f, 0f), Vector3.up, Vector3.up, new Vector3(0.085f, 0f, 0.085f), 0.16f);
     }
 
     // Most fixed steps on most clients: the local glove is not worn. The per-step cost is
