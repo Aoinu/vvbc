@@ -214,13 +214,23 @@ New controller queries for this (read only): `GetSnapshotRolePlayer(roleSlot)` a
 Bases (BaseTouchDetector, BaseHighlight)
   ├─ Home / 1B / 2B / 3B
   │    ├─ Visual      (existing look, unchanged)
-  │    ├─ TouchBox    (BoxCollider, Is Trigger, BaseZoneBehaviour)
-  │    └─ Highlight   (emissive plate, shown while touched)
+  │    ├─ TouchBox    (BoxCollider, Is Trigger, BaseZoneBehaviour; Home: + convex MeshCollider)
+  │    └─ Highlight   (flat emissive outline around the base on the ground, shown while touched)
   └─ ...
 ```
 
-The TouchBox's size, centre and rotation are set in the Inspector (default 0.45 x 0.25 x 0.45 m
-standing on the ground). It is a trigger: nothing is pushed. The base meshes are not changed.
+The touch volume takes the base's own shape, 0.25 m high standing on the ground. 1B / 2B / 3B: an
+18 in (0.4572 m) square turned 45 degrees with the base. Home: the 17 in (0.4318 m) plate, a
+box whose two +Z corners are cut at 45 degrees (`cornerCut` = half the width, the pentagon with
+its point toward +Z, the catcher). For Home the BoxCollider is disabled and only carries the
+geometry; a convex trigger MeshCollider of the pentagon beside it takes the player capsule. The
+hand and foot spheres are tested against the cut box with math. It is a trigger: nothing is
+pushed. The base meshes are not changed.
+
+**Tools/VVBC/Bases/Apply Base Shapes In Open Scene** generates the outline and pentagon meshes
+(`Runtime/Meshes`) and sets every base zone of the open scene: TouchBox rotation, size and
+`cornerCut`, the Home MeshCollider, and the Highlight's mesh, rotation and height (an outline
+0.05 m wide, 0.02 m outside the base's edge, 5 mm above the ground).
 
 ### Five regions, OR per base
 

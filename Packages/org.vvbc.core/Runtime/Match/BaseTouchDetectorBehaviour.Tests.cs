@@ -13,6 +13,7 @@ public partial class BaseTouchDetectorBehaviour
         for (int b = 0; b < ContactRules.BaseCount; b++)
         {
             _hasBase[b] = false;
+            _cut[b] = 0f;
             _capsule[b] = false;
             _parts[b] = 0;
             _enters[b] = 0;
@@ -135,6 +136,34 @@ public partial class BaseTouchDetectorBehaviour
         SetSphere(0, new Vector3(20.24f, 0.1f, 20f), true);
         Evaluate(NearFirst);
         Assert.AreEqual(1, GetEnterCount(1));
+    }
+
+    // Home plate: a 0.432 m square with its two +Z corners cut by half the width, a pentagon whose
+    // point is at +Z. The cut corners no longer touch; the point, the cut edges and the back do.
+    [TsukimiTest]
+    public void ACutBoxIsThePentagonOfHomePlate()
+    {
+        ResetDetectorForTest();
+        Vector3 home = new Vector3(0f, 0.1f, 0f);
+        Vector3 half = new Vector3(0.216f, 0.1f, 0.216f);
+        SetBaseGeometry(0, home, Quaternion.identity, half);
+        SetBaseCornerCut(0, 0.216f);
+        SetSphere(0, new Vector3(0.2f, 0.1f, 0.2f), true);    // a cut corner: 0.13 m from the edge
+        Evaluate(Far);
+        Assert.AreEqual(0, GetEnterCount(0), "a cut corner is outside");
+        SetSphere(0, new Vector3(-0.2f, 0.1f, -0.2f), true);  // a back corner is kept
+        Evaluate(Far);
+        Assert.AreEqual(1, GetEnterCount(0));
+        Assert.IsTrue(SphereTouchesCutBox(new Vector3(0f, 0.1f, 0.25f), 0.05f, home, Quaternion.identity, half, 0.216f), "0.034 m beyond the point");
+        Assert.IsFalse(SphereTouchesCutBox(new Vector3(0f, 0.1f, 0.27f), 0.05f, home, Quaternion.identity, half, 0.216f), "0.054 m beyond the point");
+        Assert.IsTrue(SphereTouchesCutBox(new Vector3(0.1f, 0.1f, 0.15f), 0.05f, home, Quaternion.identity, half, 0.216f), "0.024 m off a cut edge");
+        Assert.IsFalse(SphereTouchesCutBox(new Vector3(-0.1f, 0.1f, 0.2f), 0.05f, home, Quaternion.identity, half, 0.216f), "0.059 m off the other cut edge");
+        Assert.IsTrue(SphereTouchesCutBox(new Vector3(0.25f, 0.1f, -0.1f), 0.05f, home, Quaternion.identity, half, 0.216f), "a side face is unchanged");
+        Assert.IsFalse(SphereTouchesCutBox(new Vector3(0f, 0.25f, 0f), 0.05f, home, Quaternion.identity, half, 0.216f), "above the top");
+        // Rotated with the base: turned 180 degrees, the point is at -Z.
+        Quaternion turn = Quaternion.Euler(0f, 180f, 0f);
+        Assert.IsTrue(SphereTouchesCutBox(new Vector3(0f, 0.1f, -0.25f), 0.05f, home, turn, half, 0.216f));
+        Assert.IsFalse(SphereTouchesCutBox(new Vector3(0.2f, 0.1f, -0.2f), 0.05f, home, turn, half, 0.216f));
     }
 
     [TsukimiTest]

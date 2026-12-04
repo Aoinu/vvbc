@@ -4,7 +4,9 @@ using VRC.SDKBase;
 
 // The touch volume of one base (the base's TouchBox child, docs/development/player-event-collector.md):
 // a trigger BoxCollider (no physical push) whose size, position and rotation are set in the
-// Inspector. It reports only the local player's capsule entering, staying (to fill in a missed
+// Inspector. With a corner cut (Home plate) the shape is the box with its two +Z corners cut off;
+// a convex trigger MeshCollider of that shape on this object then takes the player capsule, and the
+// box, disabled, only carries the geometry. It reports only the local player's capsule entering, staying (to fill in a missed
 // enter) and leaving to the detector; remote players' capsule events are ignored here (each player
 // detects their own contact).
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
@@ -85,8 +87,10 @@ public partial class BaseZoneBehaviour : TsukimiBehaviour
     public int baseIndex;
     [Tooltip("The scene's BaseTouchDetector.")]
     public BaseTouchDetectorBehaviour detector;
-    [Tooltip("Trigger box of this base (on this object). Is Trigger must be on.")]
+    [Tooltip("Box of this base (on this object): the trigger (Is Trigger on), or with a corner cut only the geometry (disabled, a convex trigger MeshCollider of the cut shape beside it).")]
     public BoxCollider box;
+    [Tooltip("Cuts the box's two +Z corners at 45 degrees, this far along each side, in metres. 0 = a plain box. Home plate: half its width, the pentagon with its point toward +Z (the catcher).")]
+    public float cornerCut;
 
 #if VVBC_PROFILING
     public override void OnPlayerTriggerEnter(VRCPlayerApi player)

@@ -158,6 +158,7 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
     private readonly Vector3[] _center = new Vector3[ContactRules.BaseCount];
     private readonly Quaternion[] _rotation = new Quaternion[ContactRules.BaseCount];
     private readonly Vector3[] _half = new Vector3[ContactRules.BaseCount];
+    private readonly float[] _cut = new float[ContactRules.BaseCount];
     private readonly bool[] _hasBase = new bool[ContactRules.BaseCount];
     private readonly bool[] _capsule = new bool[ContactRules.BaseCount];
     private readonly int[] _parts = new int[ContactRules.BaseCount];
@@ -240,6 +241,7 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
                 continue;
             }
             SetBaseGeometry(b, zone.GetBoxCenter(), zone.GetBoxRotation(), zone.GetBoxHalfExtents());
+            SetBaseCornerCut(b, zone.cornerCut);
         }
     }
 
@@ -250,6 +252,13 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
         _rotation[baseIndex] = rotation;
         _half[baseIndex] = halfExtents;
         _hasBase[baseIndex] = halfExtents.x > 0f && halfExtents.y > 0f && halfExtents.z > 0f;
+    }
+
+    // The two +Z corners of the base's box cut at 45 degrees, this far along each side (0 = none).
+    public void SetBaseCornerCut(int baseIndex, float cut)
+    {
+        if (!ContactRules.ValidBase(baseIndex)) return;
+        _cut[baseIndex] = Mathf.Max(0f, cut);
     }
 
     // ---- Capsule (base zones; local player only) ----
@@ -410,7 +419,7 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
                 for (int i = ContactRules.SphereCount - 1; i >= 0; i--)
                 {
                     if (!_sphereValid[i]) continue;
-                    if (!ContactRules.SphereTouchesBox(_spheres[i], sphereRadius, _center[b], _rotation[b], _half[b])) continue;
+                    if (!SphereTouchesBase(b, _spheres[i])) continue;
                     parts |= ContactRules.SpherePart(i);
                     cause = _spheres[i];
                 }
@@ -423,6 +432,37 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
         }
         _touchMask = mask;
         return mask;
+    }
+
+    private bool SphereTouchesBase(int b, Vector3 sphere)
+    {
+        if (_cut[b] <= 0f) return ContactRules.SphereTouchesBox(sphere, sphereRadius, _center[b], _rotation[b], _half[b]);
+        return SphereTouchesCutBox(sphere, sphereRadius, _center[b], _rotation[b], _half[b], _cut[b]);
+    }
+
+    // A box whose two +Z corners are cut at 45 degrees, `cut` along each side (Home plate: half its
+    // width, the pentagon with its point toward +Z). Closest point in the box's own frame, as for a
+    // plain box: the box-clamped point when it lies inside the cut shape, else the nearest point of
+    // the cut edge (its ends included). Touching the surface counts.
+    public static bool SphereTouchesCutBox(Vector3 sphere, float radius, Vector3 boxCenter, Quaternion boxRotation, Vector3 halfExtents, float cut)
+    {
+        Quaternion inverse = new Quaternion(-boxRotation.x, -boxRotation.y, -boxRotation.z, boxRotation.w);
+        Vector3 local = inverse * (sphere - boxCenter);
+        float c = Mathf.Min(cut, Mathf.Min(halfExtents.x, halfExtents.z));
+        float u = Mathf.Abs(local.x);   // the shape is symmetric about x = 0
+        float cu = Mathf.Min(u, halfExtents.x);
+        float cz = Mathf.Clamp(local.z, -halfExtents.z, halfExtents.z);
+        // The cut edge runs from (half.x, half.z - c) to (half.x - c, half.z): inside, u + z <= limit.
+        float limit = halfExtents.x + halfExtents.z - c;
+        if (cu + cz > limit)
+        {
+            cu = Mathf.Clamp((u - local.z + limit) * 0.5f, halfExtents.x - c, halfExtents.x);
+            cz = limit - cu;
+        }
+        float dx = u - cu;
+        float dy = Mathf.Max(Mathf.Abs(local.y) - halfExtents.y, 0f);
+        float dz = local.z - cz;
+        return dx * dx + dy * dy + dz * dz <= radius * radius;
     }
 
     private bool AwayFromBox(int b, Vector3 playerPosition)

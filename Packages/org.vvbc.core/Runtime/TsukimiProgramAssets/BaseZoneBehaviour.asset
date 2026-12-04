@@ -17,15 +17,16 @@ MonoBehaviour:
   udonAssembly: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    baseIndex: %SystemInt32, 0\n    .export baseIndex\n   
     detector: %VRCUdonUdonBehaviour, null\n    .export detector\n    box: %UnityEngineBoxCollider,
-    null\n    .export box\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"BaseZoneBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __VvbcEnd__SystemInt32_SystemDouble_p_0: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble_p_1:
-    %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_now: %SystemDouble,
-    0\n    __VvbcEnd__SystemInt32_SystemDouble_elapsed: %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_k:
-    %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t0: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemInt32_SystemDouble___t1: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t3: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemInt32_SystemDouble___t4: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t5:
+    null\n    .export box\n    cornerCut: %SystemSingle, 0\n    .export cornerCut\n   
+    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"BaseZoneBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __VvbcEnd__SystemInt32_SystemDouble_p_0:
+    %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble_p_1: %SystemDouble,
+    0\n    __VvbcEnd__SystemInt32_SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_elapsed:
+    %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_k: %SystemInt32, 0\n   
+    __VvbcEnd__SystemInt32_SystemDouble___t0: %SystemDoubleArray, null\n    __VvbcEnd__SystemInt32_SystemDouble___t1:
+    %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t2: %SystemDouble,
+    0\n    __VvbcEnd__SystemInt32_SystemDouble___t3: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemInt32_SystemDouble___t4: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t5:
     %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t6: %SystemDoubleArray,
     null\n    __VvbcEnd__SystemInt32_SystemDouble___t7: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t8:
     %SystemDoubleArray, null\n    __VvbcEnd__SystemInt32_SystemDouble___t9: %SystemDoubleArray,
@@ -1447,7 +1448,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: f2b4f7ecf2f1f7c4fb0aa9a3a56d7a61, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: da98fdf473fe840e257ba132dc5b139724f5237ab6d0d02363ca32549f23fc3d
+  sourceFingerprint: 9f6f9c4a9a771eafc39dca81520994ff988126dc7e08839a9f75af93d0e24e39
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -1472,7 +1473,19 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: box
     header: 
-    tooltip: Trigger box of this base (on this object). Is Trigger must be on.
+    tooltip: 'Box of this base (on this object): the trigger (Is Trigger on), or
+      with a corner cut only the geometry (disabled, a convex trigger MeshCollider
+      of the cut shape beside it).'
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: cornerCut
+    header: 
+    tooltip: 'Cuts the box''s two +Z corners at 45 degrees, this far along each side,
+      in metres. 0 = a plain box. Home plate: half its width, the pentagon with its
+      point toward +Z (the catcher).'
     hidden: 0
     space: 0
     hasRange: 0
@@ -1482,22 +1495,25 @@ MonoBehaviour:
   - baseIndex
   - detector
   - box
+  - cornerCut
   inspectorPaths:
+  - 
   - 
   - 
   - 
   optBeforeUasm: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    baseIndex: %SystemInt32, 0\n    .export baseIndex\n   
     detector: %VRCUdonUdonBehaviour, null\n    .export detector\n    box: %UnityEngineBoxCollider,
-    null\n    .export box\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"BaseZoneBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __VvbcEnd__SystemInt32_SystemDouble_p_0: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble_p_1:
-    %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_now: %SystemDouble,
-    0\n    __VvbcEnd__SystemInt32_SystemDouble_elapsed: %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_k:
-    %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t0: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemInt32_SystemDouble___t1: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t3: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemInt32_SystemDouble___t4: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t5:
+    null\n    .export box\n    cornerCut: %SystemSingle, 0\n    .export cornerCut\n   
+    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"BaseZoneBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __VvbcEnd__SystemInt32_SystemDouble_p_0:
+    %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble_p_1: %SystemDouble,
+    0\n    __VvbcEnd__SystemInt32_SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_elapsed:
+    %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_k: %SystemInt32, 0\n   
+    __VvbcEnd__SystemInt32_SystemDouble___t0: %SystemDoubleArray, null\n    __VvbcEnd__SystemInt32_SystemDouble___t1:
+    %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t2: %SystemDouble,
+    0\n    __VvbcEnd__SystemInt32_SystemDouble___t3: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemInt32_SystemDouble___t4: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t5:
     %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t6: %SystemDoubleArray,
     null\n    __VvbcEnd__SystemInt32_SystemDouble___t7: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t8:
     %SystemDoubleArray, null\n    __VvbcEnd__SystemInt32_SystemDouble___t9: %SystemDoubleArray,
@@ -3016,15 +3032,16 @@ MonoBehaviour:
   optAfterUasm: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    baseIndex: %SystemInt32, 0\n    .export baseIndex\n   
     detector: %VRCUdonUdonBehaviour, null\n    .export detector\n    box: %UnityEngineBoxCollider,
-    null\n    .export box\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"BaseZoneBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __VvbcEnd__SystemInt32_SystemDouble_p_0: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble_p_1:
-    %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_now: %SystemDouble,
-    0\n    __VvbcEnd__SystemInt32_SystemDouble_elapsed: %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_k:
-    %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t0: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemInt32_SystemDouble___t1: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t3: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemInt32_SystemDouble___t4: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t5:
+    null\n    .export box\n    cornerCut: %SystemSingle, 0\n    .export cornerCut\n   
+    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"BaseZoneBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __VvbcEnd__SystemInt32_SystemDouble_p_0:
+    %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble_p_1: %SystemDouble,
+    0\n    __VvbcEnd__SystemInt32_SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_elapsed:
+    %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble_k: %SystemInt32, 0\n   
+    __VvbcEnd__SystemInt32_SystemDouble___t0: %SystemDoubleArray, null\n    __VvbcEnd__SystemInt32_SystemDouble___t1:
+    %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t2: %SystemDouble,
+    0\n    __VvbcEnd__SystemInt32_SystemDouble___t3: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemInt32_SystemDouble___t4: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t5:
     %SystemDouble, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t6: %SystemDoubleArray,
     null\n    __VvbcEnd__SystemInt32_SystemDouble___t7: %SystemInt32, 0\n    __VvbcEnd__SystemInt32_SystemDouble___t8:
     %SystemDoubleArray, null\n    __VvbcEnd__SystemInt32_SystemDouble___t9: %SystemDoubleArray,
