@@ -79,7 +79,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: f77432a3663ead247ad83104e7b95ea6, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 7e3ac6b478dc14d22cef54fe0bd4e2d987b1bda419c376e9f343b5e96f5d0ca4
+  sourceFingerprint: 96f54b4710c7c723d1fd43b7723cdaf8370ed9d8865cb7644b4b107a615f3ab9
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []

@@ -147,7 +147,18 @@ public partial class BallBehaviour
     private double _localKnockTime;
     private bool _hasLocalKnock;
 
+#if VVBC_PROFILING
     public bool IsLocalOwner()
+    {
+        double vvbcStart = VvbcBegin(62, false);
+        bool vvbcResult = VvbcBody_IsLocalOwner();
+        VvbcEnd(62, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_IsLocalOwner()
+#else
+    public bool IsLocalOwner()
+#endif
     {
         VRCPlayerApi player = Networking.LocalPlayer;
         if (localOnly) return player != null;
@@ -167,13 +178,35 @@ public partial class BallBehaviour
         return Utilities.IsValid(owner) ? owner.playerId : -1;
     }
 
+#if VVBC_PROFILING
     public bool ReadyForPitch()
+    {
+        double vvbcStart = VvbcBegin(63, false);
+        bool vvbcResult = VvbcBody_ReadyForPitch();
+        VvbcEnd(63, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_ReadyForPitch()
+#else
+    public bool ReadyForPitch()
+#endif
     {
         return !_pending && _publishedSequence == _acceptedSequence &&
             _acceptedKind == StageState && _publishedKind == StageState && IsLocalOwner() && !IsHeld();
     }
 
+#if VVBC_PROFILING
     public bool StageAccepted()
+    {
+        double vvbcStart = VvbcBegin(64, false);
+        bool vvbcResult = VvbcBody_StageAccepted();
+        VvbcEnd(64, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_StageAccepted()
+#else
+    public bool StageAccepted()
+#endif
     {
         return !_pending && _acceptedKind == StageState;
     }
@@ -181,22 +214,55 @@ public partial class BallBehaviour
     // Starts the local flight at the shared release time, caught up by the lateness.
     // The formal Pitch snapshot carrying the same release time then does not restart it.
     // A held ball, or a fielding event newer than this release, is never moved by a pitch.
+#if VVBC_PROFILING
     public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime)
+    {
+        double vvbcStart = VvbcBegin(65, false);
+        bool vvbcResult = VvbcBody_LaunchPitchLocal(position, velocity, spin, releaseTime);
+        VvbcEnd(65, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime)
+#else
+    public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime)
+#endif
     {
         return LaunchPitchLocal(position, velocity, spin, releaseTime, BallAerodynamics.WakeNone, 0f, Vector3.zero, 0f, 0f);
     }
 
     // The wake is the pitch's world-space WakeProfile, decided by the pitcher before the release.
+#if VVBC_PROFILING
+    public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
+    {
+        double vvbcStart = VvbcBegin(66, false);
+        bool vvbcResult = VvbcBody_LaunchPitchLocal(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase);
+        VvbcEnd(66, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
+#else
     public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
         int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
+#endif
     {
         return LaunchPitchLocal(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, 0, 0);
     }
 
     // A batting pitcher's pitch with its lineage (machine pitcher, number; 0, 0 = none), so the
     // flight it starts on every client is told apart from every other pitch.
+#if VVBC_PROFILING
+    public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+    {
+        double vvbcStart = VvbcBegin(67, false);
+        bool vvbcResult = VvbcBody_LaunchPitchLocal(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, lineagePitcher, lineageNumber);
+        VvbcEnd(67, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+#else
     public bool LaunchPitchLocal(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
         int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+#endif
     {
         if (body == null || IsHeld()) return false;
         if (IsFieldingKind(_acceptedKind) &&
@@ -225,7 +291,18 @@ public partial class BallBehaviour
     // then publishes the formal Hit snapshot with the same launch time, which does not launch it
     // again here, and a Stage older than the launch cannot reset it. A held ball, or a fielding
     // event newer than the launch, is never moved by it.
+#if VVBC_PROFILING
     public bool LaunchKnockLocal(Vector3 position, Vector3 velocity, Vector3 spin, double launchTime)
+    {
+        double vvbcStart = VvbcBegin(68, false);
+        bool vvbcResult = VvbcBody_LaunchKnockLocal(position, velocity, spin, launchTime);
+        VvbcEnd(68, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_LaunchKnockLocal(Vector3 position, Vector3 velocity, Vector3 spin, double launchTime)
+#else
+    public bool LaunchKnockLocal(Vector3 position, Vector3 velocity, Vector3 spin, double launchTime)
+#endif
     {
         if (body == null || IsHeld()) return false;
         if (IsFieldingKind(_acceptedKind) &&
@@ -258,7 +335,18 @@ public partial class BallBehaviour
     }
 
     // Anything but a pitch carries no wake.
+#if VVBC_PROFILING
     private WakeProfile MakeWake(int kind, int mode, float coefficient, Vector3 direction, float coneAngle, float phase)
+    {
+        double vvbcStart = VvbcBegin(69, false);
+        WakeProfile vvbcResult = VvbcBody_MakeWake(kind, mode, coefficient, direction, coneAngle, phase);
+        VvbcEnd(69, vvbcStart);
+        return vvbcResult;
+    }
+    private WakeProfile VvbcBody_MakeWake(int kind, int mode, float coefficient, Vector3 direction, float coneAngle, float phase)
+#else
+    private WakeProfile MakeWake(int kind, int mode, float coefficient, Vector3 direction, float coneAngle, float phase)
+#endif
     {
         WakeProfile wake = new WakeProfile();
         if (!IsPitchKind(kind)) return wake;
@@ -283,30 +371,71 @@ public partial class BallBehaviour
         return _hasLocalPitch && Networking.CalculateServerDeltaTime(stageTime, _localPitchTime) < 0.0;
     }
 
+#if VVBC_PROFILING
     public bool AwaitingStage()
+    {
+        double vvbcStart = VvbcBegin(70, false);
+        bool vvbcResult = VvbcBody_AwaitingStage();
+        VvbcEnd(70, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_AwaitingStage()
+#else
+    public bool AwaitingStage()
+#endif
     {
         return _pending && _pendingKind == StageState;
     }
 
     // Pitcher entry point. Nothing is staged or pitched while the ball is held or while a
     // local fielding action (such as an unpublished throw) waits for ownership.
+#if VVBC_PROFILING
     public void QueueState(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime)
+    {
+        double vvbcStart = VvbcBegin(71, false);
+        VvbcBody_QueueState(kind, position, velocity, spin, serverTime);
+        VvbcEnd(71, vvbcStart);
+    }
+    private void VvbcBody_QueueState(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime)
+#else
+    public void QueueState(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime)
+#endif
     {
         if (IsHeld() || FieldingPending()) return;
         QueueSnapshot(kind, position, velocity, spin, serverTime, -1, 0f, HoldFree, 0);
     }
 
     // The formal Pitch snapshot, with the same wake LaunchPitchLocal was given.
+#if VVBC_PROFILING
+    public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
+    {
+        double vvbcStart = VvbcBegin(72, false);
+        VvbcBody_QueuePitch(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase);
+        VvbcEnd(72, vvbcStart);
+    }
+    private void VvbcBody_QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
+#else
     public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
         int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase)
+#endif
     {
         QueuePitch(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, 0, 0);
     }
 
     // With the batting pitcher's lineage: the Pitch snapshot carries it (in the synced pitch
     // fields), so every client's history records which pitch it was.
+#if VVBC_PROFILING
+    public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+    {
+        double vvbcStart = VvbcBegin(73, false);
+        VvbcBody_QueuePitch(position, velocity, spin, releaseTime, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase, lineagePitcher, lineageNumber);
+        VvbcEnd(73, vvbcStart);
+    }
+    private void VvbcBody_QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime, int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+#else
     public void QueuePitch(Vector3 position, Vector3 velocity, Vector3 spin, double releaseTime,
         int wakeMode, float wakeCoefficient, Vector3 wakeDirection, float wakeConeAngle, float wakePhase, int lineagePitcher, int lineageNumber)
+#endif
     {
         if (IsHeld() || FieldingPending()) return;
         _machineLineage = new PitchLineage();
@@ -316,7 +445,17 @@ public partial class BallBehaviour
             MakeWake(PitchState, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase));
     }
 
+#if VVBC_PROFILING
     public void QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength)
+    {
+        double vvbcStart = VvbcBegin(74, false);
+        VvbcBody_QueueHit(position, velocity, spin, serverTime, batterId, strength);
+        VvbcEnd(74, vvbcStart);
+    }
+    private void VvbcBody_QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength)
+#else
+    public void QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength)
+#endif
     {
         _pendingHitOnLocalPitch = _hasLocalPitch && _localPitchFlight == flightSequence;
         _pendingHitRelease = _localPitchTime;
@@ -330,8 +469,18 @@ public partial class BallBehaviour
         QueueSnapshot(kind, position, velocity, spin, serverTime, batterId, strength, hold, holderId, new WakeProfile());
     }
 
+#if VVBC_PROFILING
+    private void QueueSnapshot(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, int hold, int holderId, WakeProfile wake)
+    {
+        double vvbcStart = VvbcBegin(75, false);
+        VvbcBody_QueueSnapshot(kind, position, velocity, spin, serverTime, batterId, strength, hold, holderId, wake);
+        VvbcEnd(75, vvbcStart);
+    }
+    private void VvbcBody_QueueSnapshot(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, int hold, int holderId, WakeProfile wake)
+#else
     private void QueueSnapshot(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime,
         int batterId, float strength, int hold, int holderId, WakeProfile wake)
+#endif
     {
         if (Networking.LocalPlayer == null) return;
         RecordPending(kind, position, velocity, spin, serverTime, batterId, strength, hold, holderId, wake);
@@ -392,8 +541,18 @@ public partial class BallBehaviour
         RecordPending(kind, position, velocity, spin, serverTime, batterId, strength, hold, holderId, new WakeProfile());
     }
 
+#if VVBC_PROFILING
+    private void RecordPending(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, int hold, int holderId, WakeProfile wake)
+    {
+        double vvbcStart = VvbcBegin(76, false);
+        VvbcBody_RecordPending(kind, position, velocity, spin, serverTime, batterId, strength, hold, holderId, wake);
+        VvbcEnd(76, vvbcStart);
+    }
+    private void VvbcBody_RecordPending(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, int hold, int holderId, WakeProfile wake)
+#else
     private void RecordPending(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime,
         int batterId, float strength, int hold, int holderId, WakeProfile wake)
+#endif
     {
         _pending = true;
         _pendingBaseSequence = _acceptedSequence;
@@ -414,7 +573,17 @@ public partial class BallBehaviour
     // Delayed check of an ownership request. Recovers a missed callback; a fielding action
     // re-requests a bounded number of times while no other player is known to have taken
     // the ball, then converges on the owner's state. Local actions are never blocked meanwhile.
+#if VVBC_PROFILING
     public void CheckPendingOwnership()
+    {
+        double vvbcStart = VvbcBegin(12, false);
+        VvbcBody_CheckPendingOwnership();
+        VvbcEnd(12, vvbcStart);
+    }
+    private void VvbcBody_CheckPendingOwnership()
+#else
+    public void CheckPendingOwnership()
+#endif
     {
         _ownershipCheckScheduled = false;
         if (!_pending && !_lossSuspected) return;
@@ -444,7 +613,17 @@ public partial class BallBehaviour
     // The contest was lost or never granted: drop the local action and show the owner's
     // state, or a local free ball until the owner's state arrives. A local throw that was
     // never published is stopped as well; it is not the network state.
+#if VVBC_PROFILING
     private void AbandonSpeculation()
+    {
+        double vvbcStart = VvbcBegin(77, false);
+        VvbcBody_AbandonSpeculation();
+        VvbcEnd(77, vvbcStart);
+    }
+    private void VvbcBody_AbandonSpeculation()
+#else
+    private void AbandonSpeculation()
+#endif
     {
         bool releasedLocally = _pending && (_pendingKind == ThrowState || _pendingKind == HandPitchState);
         _pending = false;
@@ -462,13 +641,33 @@ public partial class BallBehaviour
     // The owner as it is now decides, not the order notifications arrive in: a notification
     // that arrives late for an earlier transfer is settled against the current owner, so
     // the named player's candidate is never taken unless that player still owns the ball.
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(13, false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(13, vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         if (!Utilities.IsValid(player)) return;
         SettleOwnership();
     }
 
+#if VVBC_PROFILING
     private void SettleOwnership()
+    {
+        double vvbcStart = VvbcBegin(78, false);
+        VvbcBody_SettleOwnership();
+        VvbcEnd(78, vvbcStart);
+    }
+    private void VvbcBody_SettleOwnership()
+#else
+    private void SettleOwnership()
+#endif
     {
         int owner = OwnerId();
         if (owner <= 0)
@@ -491,13 +690,33 @@ public partial class BallBehaviour
         SendCustomEventDelayedSeconds(nameof(RecheckOwnership), ownershipCheckSeconds);
     }
 
+#if VVBC_PROFILING
     public void RecheckOwnership()
+    {
+        double vvbcStart = VvbcBegin(14, false);
+        VvbcBody_RecheckOwnership();
+        VvbcEnd(14, vvbcStart);
+    }
+    private void VvbcBody_RecheckOwnership()
+#else
+    public void RecheckOwnership()
+#endif
     {
         _ownerRecheckScheduled = false;
         SettleOwnership();
     }
 
+#if VVBC_PROFILING
     private void SettleLocalOwnership()
+    {
+        double vvbcStart = VvbcBegin(79, false);
+        VvbcBody_SettleLocalOwnership();
+        VvbcEnd(79, vvbcStart);
+    }
+    private void VvbcBody_SettleLocalOwnership()
+#else
+    private void SettleLocalOwnership()
+#endif
     {
         _lossSuspected = false;
         _ownershipRequested = false;
@@ -514,7 +733,17 @@ public partial class BallBehaviour
         if (IsHeld()) SendCustomEventDelayedFrames(nameof(CheckHolderPresent), 1);
     }
 
+#if VVBC_PROFILING
     private void SettleRemoteOwnership(int owner)
+    {
+        double vvbcStart = VvbcBegin(80, false);
+        VvbcBody_SettleRemoteOwnership(owner);
+        VvbcEnd(80, vvbcStart);
+    }
+    private void VvbcBody_SettleRemoteOwnership(int owner)
+#else
+    private void SettleRemoteOwnership(int owner)
+#endif
     {
         NoteOwner(owner);
         // A pitcher or hit request cannot be published by this client any more.
@@ -560,7 +789,17 @@ public partial class BallBehaviour
     // Ownership arrived without a local action (automatic transfer or a pickup): the owner
     // republishes the accepted state as its own once, so late joiners, who accept only the
     // owner's snapshots, still receive it. Receivers recognise the same content.
+#if VVBC_PROFILING
     private void AdoptAcceptedState()
+    {
+        double vvbcStart = VvbcBegin(81, false);
+        VvbcBody_AdoptAcceptedState();
+        VvbcEnd(81, vvbcStart);
+    }
+    private void VvbcBody_AdoptAcceptedState()
+#else
+    private void AdoptAcceptedState()
+#endif
     {
         int local = LocalId();
         if (_acceptedSequence <= 0 || local <= 0 || _acceptedPublisherId == local) return;
@@ -574,7 +813,17 @@ public partial class BallBehaviour
         Send();
     }
 
+#if VVBC_PROFILING
     private void PublishPending()
+    {
+        double vvbcStart = VvbcBegin(82, false);
+        VvbcBody_PublishPending();
+        VvbcEnd(82, vvbcStart);
+    }
+    private void VvbcBody_PublishPending()
+#else
+    private void PublishPending()
+#endif
     {
         if (!_pending || !IsLocalOwner()) return;
         if (PendingSuperseded())
@@ -627,7 +876,18 @@ public partial class BallBehaviour
     // is what this player physically did; the winner publishes it regardless. A hit answers
     // the local pitch it was struck on, so that pitch's own Pitch snapshot, or a Stage before
     // its release, reaching this client after the contact does not supersede the hit.
+#if VVBC_PROFILING
     private bool PendingSuperseded()
+    {
+        double vvbcStart = VvbcBegin(83, false);
+        bool vvbcResult = VvbcBody_PendingSuperseded();
+        VvbcEnd(83, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_PendingSuperseded()
+#else
+    private bool PendingSuperseded()
+#endif
     {
         if (!_pending || IsFieldingKind(_pendingKind)) return false;
         if (_pendingBaseSequence == _acceptedSequence && _pendingBasePublisher == _acceptedPublisherId) return false;
@@ -653,7 +913,17 @@ public partial class BallBehaviour
         BeginFlight();
     }
 
+#if VVBC_PROFILING
     private void CopyAccepted()
+    {
+        double vvbcStart = VvbcBegin(84, false);
+        VvbcBody_CopyAccepted();
+        VvbcEnd(84, vvbcStart);
+    }
+    private void VvbcBody_CopyAccepted()
+#else
+    private void CopyAccepted()
+#endif
     {
         _sequence = _acceptedSequence;
         _kind = (byte)_acceptedKind;
@@ -703,7 +973,17 @@ public partial class BallBehaviour
         RequestSerialization();
     }
 
+#if VVBC_PROFILING
     private void AcceptSynced()
+    {
+        double vvbcStart = VvbcBegin(85, false);
+        VvbcBody_AcceptSynced();
+        VvbcEnd(85, vvbcStart);
+    }
+    private void VvbcBody_AcceptSynced()
+#else
+    private void AcceptSynced()
+#endif
     {
         _acceptedSequence = _sequence;
         _acceptedKind = _kind;
@@ -759,7 +1039,17 @@ public partial class BallBehaviour
 
     // Keeps the received snapshot as its publisher's candidate unless that publisher's
     // candidate is already newer. A full table replaces the slot that arrived first.
+#if VVBC_PROFILING
     private void StoreCandidate()
+    {
+        double vvbcStart = VvbcBegin(86, false);
+        VvbcBody_StoreCandidate();
+        VvbcEnd(86, vvbcStart);
+    }
+    private void VvbcBody_StoreCandidate()
+#else
+    private void StoreCandidate()
+#endif
     {
         int slot = FindCandidate(_publisherId);
         if (slot >= 0)
@@ -793,7 +1083,18 @@ public partial class BallBehaviour
 
     // Makes the publisher's candidate the accepted state when it is newer than what was
     // accepted from that publisher. Presentation is up to the caller.
+#if VVBC_PROFILING
     private bool AcceptCandidateOf(int publisher)
+    {
+        double vvbcStart = VvbcBegin(87, false);
+        bool vvbcResult = VvbcBody_AcceptCandidateOf(publisher);
+        VvbcEnd(87, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_AcceptCandidateOf(int publisher)
+#else
+    private bool AcceptCandidateOf(int publisher)
+#endif
     {
         int slot = FindCandidate(publisher);
         if (slot < 0) return false;
@@ -832,7 +1133,17 @@ public partial class BallBehaviour
         SendCustomEventDelayedSeconds(nameof(ResolveCandidates), ownershipCheckSeconds);
     }
 
+#if VVBC_PROFILING
     public void ResolveCandidates()
+    {
+        double vvbcStart = VvbcBegin(15, false);
+        VvbcBody_ResolveCandidates();
+        VvbcEnd(15, vvbcStart);
+    }
+    private void VvbcBody_ResolveCandidates()
+#else
+    public void ResolveCandidates()
+#endif
     {
         _candidateCheckScheduled = false;
         int owner = OwnerId();
@@ -851,7 +1162,17 @@ public partial class BallBehaviour
     }
 
     // The owner always serializes the accepted snapshot, including for late joiners.
+#if VVBC_PROFILING
     public override void OnPreSerialization()
+    {
+        double vvbcStart = VvbcBegin(16, false);
+        VvbcBody_OnPreSerialization();
+        VvbcEnd(16, vvbcStart);
+    }
+    private void VvbcBody_OnPreSerialization()
+#else
+    public override void OnPreSerialization()
+#endif
     {
         if (IsLocalOwner()) CopyAccepted();
         if (networkDiagnostics)
@@ -859,7 +1180,18 @@ public partial class BallBehaviour
         if (pitchSyncDiagnostics && _kind == HandPitchState) PitchDiagSerialize();
     }
 
+#if VVBC_PROFILING
     public override void OnPostSerialization(SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(17, false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(17, vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(SerializationResult result)
+#else
+    public override void OnPostSerialization(SerializationResult result)
+#endif
     {
         if (networkDiagnostics) Diag("sent success=" + result.success + " bytes=" + result.byteCount + " seq=" + _sequence);
         if (pitchSyncDiagnostics && _kind == HandPitchState) PitchDiagSerialized(result.success, result.byteCount);
@@ -874,13 +1206,33 @@ public partial class BallBehaviour
         SendCustomEventDelayedSeconds(nameof(RetrySerialization), serializationRetrySeconds);
     }
 
+#if VVBC_PROFILING
     public void RetrySerialization()
+    {
+        double vvbcStart = VvbcBegin(18, false);
+        VvbcBody_RetrySerialization();
+        VvbcEnd(18, vvbcStart);
+    }
+    private void VvbcBody_RetrySerialization()
+#else
+    public void RetrySerialization()
+#endif
     {
         if (IsLocalOwner() && _publishedSequence == _acceptedSequence && _publishedKind == _acceptedKind) Send();
     }
 
     // sendTime and receiveTime are only read for diagnostics.
+#if VVBC_PROFILING
     public override void OnDeserialization(DeserializationResult result)
+    {
+        double vvbcStart = VvbcBegin(19, false);
+        VvbcBody_OnDeserialization(result);
+        VvbcEnd(19, vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization(DeserializationResult result)
+#else
+    public override void OnDeserialization(DeserializationResult result)
+#endif
     {
         if (networkDiagnostics)
             Diag("receive kind=" + _kind + " seq=" + _sequence + " publisher=" + _publisherId + " time=" + _serverTime +
@@ -890,7 +1242,17 @@ public partial class BallBehaviour
         ReceiveSnapshot();
     }
 
+#if VVBC_PROFILING
     private void ReceiveSnapshot()
+    {
+        double vvbcStart = VvbcBegin(88, false);
+        VvbcBody_ReceiveSnapshot();
+        VvbcEnd(88, vvbcStart);
+    }
+    private void VvbcBody_ReceiveSnapshot()
+#else
+    private void ReceiveSnapshot()
+#endif
     {
         if (_sequence > _maxSeenSequence) _maxSeenSequence = _sequence;
         PitchLineage lineage = SyncedLineage();
@@ -990,7 +1352,17 @@ public partial class BallBehaviour
     // Applies a newly accepted snapshot to the local ball. A pitcher or hit request is
     // superseded by it. An unresolved local fielding action keeps its presentation: the
     // accepted state is shown when the contest is lost or abandoned.
+#if VVBC_PROFILING
     private void ApplyAccepted()
+    {
+        double vvbcStart = VvbcBegin(89, false);
+        VvbcBody_ApplyAccepted();
+        VvbcEnd(89, vvbcStart);
+    }
+    private void VvbcBody_ApplyAccepted()
+#else
+    private void ApplyAccepted()
+#endif
     {
         DropSupersededPending();
         if (SpeculationUnresolved())
@@ -1021,7 +1393,17 @@ public partial class BallBehaviour
         NotifyPresentationListeners();
     }
 
+#if VVBC_PROFILING
     private void ApplyMotionSnapshot()
+    {
+        double vvbcStart = VvbcBegin(90, false);
+        VvbcBody_ApplyMotionSnapshot();
+        VvbcEnd(90, vvbcStart);
+    }
+    private void VvbcBody_ApplyMotionSnapshot()
+#else
+    private void ApplyMotionSnapshot()
+#endif
     {
         if (_acceptedKind == StageState)
         {
@@ -1045,7 +1427,17 @@ public partial class BallBehaviour
     }
 
     // Starts the accepted flight where it is after elapsed seconds, or stops a stale pitch.
+#if VVBC_PROFILING
     private void LaunchAccepted(double elapsed)
+    {
+        double vvbcStart = VvbcBegin(91, false);
+        VvbcBody_LaunchAccepted(elapsed);
+        VvbcEnd(91, vvbcStart);
+    }
+    private void VvbcBody_LaunchAccepted(double elapsed)
+#else
+    private void LaunchAccepted(double elapsed)
+#endif
     {
         float duration = CatchUpSeconds(_acceptedKind, elapsed, Time.fixedDeltaTime);
         if (duration < 0f)
@@ -1092,8 +1484,19 @@ public partial class BallBehaviour
     // free-flight model has no collisions, so a ball advanced past its first bounce was placed
     // under the field and fell out of sight. From that contact the physics engine bounces it;
     // the flight time after the contact is not reproduced. state.time is the time reached.
+#if VVBC_PROFILING
+    private BallFlightState AdvanceToGround(Vector3 position, Vector3 velocity, Vector3 spin, BallWake wake, float duration, float step, float spinHalfLife)
+    {
+        double vvbcStart = VvbcBegin(92, false);
+        BallFlightState vvbcResult = VvbcBody_AdvanceToGround(position, velocity, spin, wake, duration, step, spinHalfLife);
+        VvbcEnd(92, vvbcStart);
+        return vvbcResult;
+    }
+    private BallFlightState VvbcBody_AdvanceToGround(Vector3 position, Vector3 velocity, Vector3 spin, BallWake wake, float duration, float step, float spinHalfLife)
+#else
     private BallFlightState AdvanceToGround(Vector3 position, Vector3 velocity, Vector3 spin, BallWake wake,
         float duration, float step, float spinHalfLife)
+#endif
     {
         BallFlightState state = new BallFlightState();
         state.position = position;
@@ -1138,7 +1541,17 @@ public partial class BallBehaviour
         SendCustomEventDelayedSeconds(nameof(ResolveOwnershipConflict), ownershipCheckSeconds);
     }
 
+#if VVBC_PROFILING
     public void ResolveOwnershipConflict()
+    {
+        double vvbcStart = VvbcBegin(20, false);
+        VvbcBody_ResolveOwnershipConflict();
+        VvbcEnd(20, vvbcStart);
+    }
+    private void VvbcBody_ResolveOwnershipConflict()
+#else
+    public void ResolveOwnershipConflict()
+#endif
     {
         _conflictCheckScheduled = false;
         if (!HasCandidates() || _pending || !IsLocalOwner() || _acceptedPublisherId != LocalId()) return;
@@ -1177,7 +1590,18 @@ public partial class BallBehaviour
     // volume and pitch by strength 0-1) at a position. Used for a remote hit, and by the automatic
     // knock with the local player's own Bat. False when the player has no single owned Bat with
     // its wired effects.
+#if VVBC_PROFILING
     public bool PlayBatContactAudio(int playerId, float strength, Vector3 contactPosition)
+    {
+        double vvbcStart = VvbcBegin(93, false);
+        bool vvbcResult = VvbcBody_PlayBatContactAudio(playerId, strength, contactPosition);
+        VvbcEnd(93, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_PlayBatContactAudio(int playerId, float strength, Vector3 contactPosition)
+#else
+    public bool PlayBatContactAudio(int playerId, float strength, Vector3 contactPosition)
+#endif
     {
         VRCPlayerApi player = VRCPlayerApi.GetPlayerById(playerId);
         if (!Utilities.IsValid(player)) return false;
@@ -1273,7 +1697,17 @@ public partial class BallBehaviour
             if (_presentationListeners[i] != null) _presentationListeners[i].SendCustomEvent("OnBallBattedFlightStarted");
     }
 
+#if VVBC_PROFILING
     public void RegisterPresentationListener(UdonBehaviour listener)
+    {
+        double vvbcStart = VvbcBegin(94, false);
+        VvbcBody_RegisterPresentationListener(listener);
+        VvbcEnd(94, vvbcStart);
+    }
+    private void VvbcBody_RegisterPresentationListener(UdonBehaviour listener)
+#else
+    public void RegisterPresentationListener(UdonBehaviour listener)
+#endif
     {
         if (listener == null) return;
         for (int i = 0; i < _presentationListeners.Length; i++)

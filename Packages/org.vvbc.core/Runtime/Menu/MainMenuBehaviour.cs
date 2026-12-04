@@ -28,6 +28,77 @@ namespace VVBC.Menu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public partial class MainMenuBehaviour : TsukimiBehaviour
     {
+#if VVBC_PROFILING
+        // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+        // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+        // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+        // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+        // then calls, samples, summed seconds and max seconds per event.
+        private string[] _vvbcNames = { "MainMenuBehaviour", "none", "Start", "_ResetPosition", "_Close", "OnPickup", "Update", "OnDrop", "_FlightEnded", "_Reappear", "PlayEffect" };
+        private double[] _vvbcStats = new double[8 + 4 * 9];
+        // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+        private double VvbcBegin(int index, bool sampled)
+        {
+            int k = 8 + 4 * index;
+            double calls = _vvbcStats[k] + 1.0;
+            _vvbcStats[k] = calls;
+            if (sampled && ((int)calls & 15) != 1) return -1.0;
+            return Time.realtimeSinceStartupAsDouble;
+        }
+        private void VvbcEnd(int index, double start)
+        {
+            if (start < 0.0) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            double elapsed = now - start;
+            int k = 8 + 4 * index;
+            _vvbcStats[k + 1] += 1.0;
+            _vvbcStats[k + 2] += elapsed;
+            if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+            if (_vvbcStats[1] == 0.0)
+            {
+                // First period: spread the flushes of Behaviours that start in the same frame.
+                _vvbcStats[0] = start;
+                _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+            }
+            else if (now >= _vvbcStats[1])
+            {
+                // Log one frame later, outside every measured interval.
+                _vvbcStats[1] = now + 10.0;
+                SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+            }
+        }
+        // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+        public void _VvbcFlush()
+        {
+            double now = Time.realtimeSinceStartupAsDouble;
+            string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+                + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+            for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+            {
+                double calls = _vvbcStats[k];
+                if (calls <= 0.0) continue;
+                double samples = _vvbcStats[k + 1];
+                Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                    + " samples=" + (int)samples
+                    + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                    + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+                _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+            }
+            _vvbcStats[0] = now;
+            _vvbcStats[1] = now + 10.0;
+        }
+        // Culture-independent fixed-point text (a client locale may use a decimal comma).
+        private static string VvbcFixed(double value, int digits)
+        {
+            long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+            bool negative = value < 0.0;
+            long scaled = (long)((negative ? -value : value) * scale + 0.5);
+            long whole = scaled / scale;
+            string fraction = ((int)(scaled - whole * scale)).ToString();
+            while (fraction.Length < digits) fraction = "0" + fraction;
+            return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+        }
+#endif
         public const int StatePlaced = 0;
         public const int StateHeld = 1;
         public const int StateFlying = 2;
@@ -94,7 +165,17 @@ namespace VVBC.Menu
         private float _reappearAt;
         private bool _shown = true;
 
+#if VVBC_PROFILING
         private void Start()
+        {
+            double vvbcStart = VvbcBegin(0, false);
+            VvbcBody_Start();
+            VvbcEnd(0, vvbcStart);
+        }
+        private void VvbcBody_Start()
+#else
+        private void Start()
+#endif
         {
             CaptureStart();
             ApplyPlaced();
@@ -136,7 +217,17 @@ namespace VVBC.Menu
         }
 
         // Reset Position button: back to the start pose, without the disappear effect.
+#if VVBC_PROFILING
         public void _ResetPosition()
+        {
+            double vvbcStart = VvbcBegin(1, false);
+            VvbcBodyU_ResetPosition();
+            VvbcEnd(1, vvbcStart);
+        }
+        private void VvbcBodyU_ResetPosition()
+#else
+        public void _ResetPosition()
+#endif
         {
             CaptureStart();
             PlaceAt(_startPosition, _startRotation);
@@ -144,7 +235,17 @@ namespace VVBC.Menu
 
         // Close button: hidden where it is until the next summon or Reset Position. Any hold,
         // flight or pending reset ends; the content keeps its selection.
+#if VVBC_PROFILING
         public void _Close()
+        {
+            double vvbcStart = VvbcBegin(2, false);
+            VvbcBodyU_Close();
+            VvbcEnd(2, vvbcStart);
+        }
+        private void VvbcBodyU_Close()
+#else
+        public void _Close()
+#endif
         {
             if (CloseNow() && pickup != null) pickup.Drop();
             StopBody();
@@ -183,7 +284,17 @@ namespace VVBC.Menu
 
         // ---- Hold ----
 
+#if VVBC_PROFILING
         public override void OnPickup()
+        {
+            double vvbcStart = VvbcBegin(3, false);
+            VvbcBody_OnPickup();
+            VvbcEnd(3, vvbcStart);
+        }
+        private void VvbcBody_OnPickup()
+#else
+        public override void OnPickup()
+#endif
         {
             BeginHold();
             enabled = true;
@@ -202,7 +313,17 @@ namespace VVBC.Menu
 
         // While held: one velocity sample per frame, and recovery from a missed OnDrop. After a
         // throw: the launch, one frame after VRChat finished its own drop.
+#if VVBC_PROFILING
         private void Update()
+        {
+            double vvbcStart = VvbcBegin(4, true);
+            VvbcBody_Update();
+            VvbcEnd(4, vvbcStart);
+        }
+        private void VvbcBody_Update()
+#else
+        private void Update()
+#endif
         {
             if (_state == StateFlying && _launchPending)
             {
@@ -257,7 +378,17 @@ namespace VVBC.Menu
 
         // ---- Drop and throw ----
 
+#if VVBC_PROFILING
         public override void OnDrop()
+        {
+            double vvbcStart = VvbcBegin(5, false);
+            VvbcBody_OnDrop();
+            VvbcEnd(5, vvbcStart);
+        }
+        private void VvbcBody_OnDrop()
+#else
+        public override void OnDrop()
+#endif
         {
             if (_state != StateHeld) return;
             // A throw needs Update for its launch next frame; otherwise Update switches itself off.
@@ -303,7 +434,17 @@ namespace VVBC.Menu
             body.angularVelocity = _launchAngularVelocity;
         }
 
+#if VVBC_PROFILING
         public void _FlightEnded()
+        {
+            double vvbcStart = VvbcBegin(6, false);
+            VvbcBodyU_FlightEnded();
+            VvbcEnd(6, vvbcStart);
+        }
+        private void VvbcBodyU_FlightEnded()
+#else
+        public void _FlightEnded()
+#endif
         {
             if (!BeginResetAt(Time.time)) return;
             // The effect where the flight ended, then the menu hides and goes back.
@@ -328,7 +469,17 @@ namespace VVBC.Menu
             return true;
         }
 
+#if VVBC_PROFILING
         public void _Reappear()
+        {
+            double vvbcStart = VvbcBegin(7, false);
+            VvbcBodyU_Reappear();
+            VvbcEnd(7, vvbcStart);
+        }
+        private void VvbcBodyU_Reappear()
+#else
+        public void _Reappear()
+#endif
         {
             ReappearAt(Time.time);
         }
@@ -341,7 +492,17 @@ namespace VVBC.Menu
             return true;
         }
 
+#if VVBC_PROFILING
         private void PlayEffect()
+        {
+            double vvbcStart = VvbcBegin(8, false);
+            VvbcBody_PlayEffect();
+            VvbcEnd(8, vvbcStart);
+        }
+        private void VvbcBody_PlayEffect()
+#else
+        private void PlayEffect()
+#endif
         {
             if (disappearEffect == null) return;
             Transform anchor = effectAnchor != null ? effectAnchor : transform;

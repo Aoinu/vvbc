@@ -12,6 +12,77 @@ namespace VVBC.Locomotion
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public partial class LocomotionBehaviour : TsukimiBehaviour
     {
+#if VVBC_PROFILING
+        // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+        // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+        // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+        // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+        // then calls, samples, summed seconds and max seconds per event.
+        private string[] _vvbcNames = { "LocomotionBehaviour", "none", "InputMoveHorizontal", "InputMoveVertical", "InputJump", "OnPlayerJoined", "ActivateLocalPlayer", "OnPlayerRespawn", "OnDisable", "OnEnable", "FixedUpdate" };
+        private double[] _vvbcStats = new double[8 + 4 * 9];
+        // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+        private double VvbcBegin(int index, bool sampled)
+        {
+            int k = 8 + 4 * index;
+            double calls = _vvbcStats[k] + 1.0;
+            _vvbcStats[k] = calls;
+            if (sampled && ((int)calls & 15) != 1) return -1.0;
+            return Time.realtimeSinceStartupAsDouble;
+        }
+        private void VvbcEnd(int index, double start)
+        {
+            if (start < 0.0) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            double elapsed = now - start;
+            int k = 8 + 4 * index;
+            _vvbcStats[k + 1] += 1.0;
+            _vvbcStats[k + 2] += elapsed;
+            if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+            if (_vvbcStats[1] == 0.0)
+            {
+                // First period: spread the flushes of Behaviours that start in the same frame.
+                _vvbcStats[0] = start;
+                _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+            }
+            else if (now >= _vvbcStats[1])
+            {
+                // Log one frame later, outside every measured interval.
+                _vvbcStats[1] = now + 10.0;
+                SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+            }
+        }
+        // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+        public void _VvbcFlush()
+        {
+            double now = Time.realtimeSinceStartupAsDouble;
+            string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+                + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+            for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+            {
+                double calls = _vvbcStats[k];
+                if (calls <= 0.0) continue;
+                double samples = _vvbcStats[k + 1];
+                Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                    + " samples=" + (int)samples
+                    + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                    + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+                _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+            }
+            _vvbcStats[0] = now;
+            _vvbcStats[1] = now + 10.0;
+        }
+        // Culture-independent fixed-point text (a client locale may use a decimal comma).
+        private static string VvbcFixed(double value, int digits)
+        {
+            long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+            bool negative = value < 0.0;
+            long scaled = (long)((negative ? -value : value) * scale + 0.5);
+            long whole = scaled / scale;
+            string fraction = ((int)(scaled - whole * scale)).ToString();
+            while (fraction.Length < digits) fraction = "0" + fraction;
+            return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+        }
+#endif
         [Header("Speed control (m/s, m/s²)")]
         public float maximumSpeed = 8f;
         [Tooltip("Acceleration at rest (m/s²). It falls linearly with speed and reaches zero at the maximum: a(v) = a0 (1 - v / max). With the 3 m/s initial speed, 6.24 covers home to first base in 4.2 s (docs/development/player-perks.md).")]
@@ -142,9 +213,21 @@ namespace VVBC.Locomotion
         // Home plate to first base; the push that covers it is logged to check the 4.5 s target.
         private const float BaseDistance = 27.43f;
 
+#if VVBC_PROFILING
+        public override void InputMoveHorizontal(float value, UdonInputEventArgs args) { double vvbcStart = VvbcBegin(0, true); VvbcBody_InputMoveHorizontal(value, args); VvbcEnd(0, vvbcStart); } private void VvbcBody_InputMoveHorizontal(float value, UdonInputEventArgs args) { _x = value; }
+#else
         public override void InputMoveHorizontal(float value, UdonInputEventArgs args) { _x = value; }
+#endif
+#if VVBC_PROFILING
+        public override void InputMoveVertical(float value, UdonInputEventArgs args) { double vvbcStart = VvbcBegin(1, true); VvbcBody_InputMoveVertical(value, args); VvbcEnd(1, vvbcStart); } private void VvbcBody_InputMoveVertical(float value, UdonInputEventArgs args) { _y = value; }
+#else
         public override void InputMoveVertical(float value, UdonInputEventArgs args) { _y = value; }
+#endif
+#if VVBC_PROFILING
+        public override void InputJump(bool value, UdonInputEventArgs args) { double vvbcStart = VvbcBegin(2, false); VvbcBody_InputJump(value, args); VvbcEnd(2, vvbcStart); } private void VvbcBody_InputJump(bool value, UdonInputEventArgs args) { JumpInput(value, Time.time); }
+#else
         public override void InputJump(bool value, UdonInputEventArgs args) { JumpInput(value, Time.time); }
+#endif
 
         private void JumpInput(bool value, float now)
         {
@@ -152,7 +235,17 @@ namespace VVBC.Locomotion
             if (value) _jumpPressTime = now;
         }
 
+#if VVBC_PROFILING
         public override void OnPlayerJoined(VRCPlayerApi player)
+        {
+            double vvbcStart = VvbcBegin(3, false);
+            VvbcBody_OnPlayerJoined(player);
+            VvbcEnd(3, vvbcStart);
+        }
+        private void VvbcBody_OnPlayerJoined(VRCPlayerApi player)
+#else
+        public override void OnPlayerJoined(VRCPlayerApi player)
+#endif
         {
             if (!Utilities.IsValid(player) || !player.isLocal || _active || _activationPending) return;
             _activationPending = true;
@@ -160,7 +253,17 @@ namespace VVBC.Locomotion
             SendCustomEventDelayedFrames(nameof(ActivateLocalPlayer), 1);
         }
 
+#if VVBC_PROFILING
         public void ActivateLocalPlayer()
+        {
+            double vvbcStart = VvbcBegin(4, false);
+            VvbcBody_ActivateLocalPlayer();
+            VvbcEnd(4, vvbcStart);
+        }
+        private void VvbcBody_ActivateLocalPlayer()
+#else
+        public void ActivateLocalPlayer()
+#endif
         {
             _activationPending = false;
             VRCPlayerApi player = Networking.LocalPlayer;
@@ -281,7 +384,17 @@ namespace VVBC.Locomotion
             Log("parameters changed; " + Settings());
         }
 
+#if VVBC_PROFILING
         public override void OnPlayerRespawn(VRCPlayerApi player)
+        {
+            double vvbcStart = VvbcBegin(5, false);
+            VvbcBody_OnPlayerRespawn(player);
+            VvbcEnd(5, vvbcStart);
+        }
+        private void VvbcBody_OnPlayerRespawn(VRCPlayerApi player)
+#else
+        public override void OnPlayerRespawn(VRCPlayerApi player)
+#endif
         {
             if (!Utilities.IsValid(player) || !player.isLocal || !_active) return;
             ResetControl();
@@ -290,7 +403,17 @@ namespace VVBC.Locomotion
             Log("respawn; measurement, inertia and jump reset");
         }
 
+#if VVBC_PROFILING
         private void OnDisable()
+        {
+            double vvbcStart = VvbcBegin(6, false);
+            VvbcBody_OnDisable();
+            VvbcEnd(6, vvbcStart);
+        }
+        private void VvbcBody_OnDisable()
+#else
+        private void OnDisable()
+#endif
         {
             if (!_active) return;
             VRCPlayerApi player = Networking.LocalPlayer;
@@ -304,7 +427,17 @@ namespace VVBC.Locomotion
             Log("disabled; restored walk/run/strafe and jump impulse");
         }
 
+#if VVBC_PROFILING
         private void OnEnable()
+        {
+            double vvbcStart = VvbcBegin(7, false);
+            VvbcBody_OnEnable();
+            VvbcEnd(7, vvbcStart);
+        }
+        private void VvbcBody_OnEnable()
+#else
+        private void OnEnable()
+#endif
         {
             if (!_active) return;
             ResetControl();
@@ -344,7 +477,17 @@ namespace VVBC.Locomotion
 
         // The player controller moves on physics steps, so sampling per rendered frame aliases
         // into alternating zero and doubled deltas. Measure and control once per physics step.
+#if VVBC_PROFILING
         private void FixedUpdate()
+        {
+            double vvbcStart = VvbcBegin(8, true);
+            VvbcBody_FixedUpdate();
+            VvbcEnd(8, vvbcStart);
+        }
+        private void VvbcBody_FixedUpdate()
+#else
+        private void FixedUpdate()
+#endif
         {
             if (!_active) return;
             VRCPlayerApi player = Networking.LocalPlayer;

@@ -10,6 +10,77 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PitchFadeBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "PitchFadeBehaviour", "none", "Start", "OnDisable", "_OnPerksChanged", "OnBallPitchReleased", "OnBallGroundContact", "OnBallPresentationChanged", "Update" };
+    private double[] _vvbcStats = new double[8 + 4 * 7];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public const int FadeOff = 0;
     public const int FadeOne = 1;
     public const int FadeTwo = 2;
@@ -70,7 +141,17 @@ public partial class PitchFadeBehaviour : TsukimiBehaviour
     // The local player's perks once found (null without a perk system).
     private PlayerPerkBehaviour _perks;
 
+#if VVBC_PROFILING
     public void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    public void Start()
+#endif
     {
         HideAllRings();
         _running = true;
@@ -80,7 +161,17 @@ public partial class PitchFadeBehaviour : TsukimiBehaviour
     }
 
     // Shared/Local switches and LocalRig teardown: nothing stays shown while this is off.
+#if VVBC_PROFILING
     public void OnDisable()
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBody_OnDisable();
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBody_OnDisable()
+#else
+    public void OnDisable()
+#endif
     {
         ResetRings();
     }
@@ -90,7 +181,17 @@ public partial class PitchFadeBehaviour : TsukimiBehaviour
     // without it, Fade I or II with it. The Inspector values hold only until it is found (at Start,
     // else at the next release, before it is used) and in a world without one.
 
+#if VVBC_PROFILING
     public void _OnPerksChanged()
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBodyU_OnPerksChanged();
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBodyU_OnPerksChanged()
+#else
+    public void _OnPerksChanged()
+#endif
     {
         if (_perks == null) return;
         int level = _perks.GetFadeLevel();
@@ -142,7 +243,17 @@ public partial class PitchFadeBehaviour : TsukimiBehaviour
     // ---- Ball events (BallBehaviour presentation listener) ----
 
     // Sent by the Ball once its pitch launch is complete (flight, wake, strike observer).
+#if VVBC_PROFILING
     public void OnBallPitchReleased()
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBody_OnBallPitchReleased();
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBody_OnBallPitchReleased()
+#else
+    public void OnBallPitchReleased()
+#endif
     {
         if (zone == null || zone.ball == null) return;
         BallBehaviour ball = zone.ball;
@@ -175,17 +286,47 @@ public partial class PitchFadeBehaviour : TsukimiBehaviour
         SetRunning(shownRings > 0);
     }
 
+#if VVBC_PROFILING
     public void OnBallGroundContact()
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBody_OnBallGroundContact();
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBody_OnBallGroundContact()
+#else
+    public void OnBallGroundContact()
+#endif
     {
         ClearFade();
     }
 
+#if VVBC_PROFILING
     public void OnBallPresentationChanged()
+    {
+        double vvbcStart = VvbcBegin(5, false);
+        VvbcBody_OnBallPresentationChanged();
+        VvbcEnd(5, vvbcStart);
+    }
+    private void VvbcBody_OnBallPresentationChanged()
+#else
+    public void OnBallPresentationChanged()
+#endif
     {
         if (shownRings > 0 && !FlightContinues()) ClearFade();
     }
 
+#if VVBC_PROFILING
     public void Update()
+    {
+        double vvbcStart = VvbcBegin(6, true);
+        VvbcBody_Update();
+        VvbcEnd(6, vvbcStart);
+    }
+    private void VvbcBody_Update()
+#else
+    public void Update()
+#endif
     {
         if (shownRings == 0 || !FlightContinues() || !FadeActive() || !LocalBatter())
         {

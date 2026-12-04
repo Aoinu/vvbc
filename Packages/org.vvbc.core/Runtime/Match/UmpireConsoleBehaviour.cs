@@ -26,6 +26,77 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "UmpireConsoleBehaviour", "none", "Start", "_OnMatchChanged", "_OnAuthorityChanged", "_OnRosterChanged", "_OnTeamNamesChanged", "_OnEventLogChanged", "_ClaimTimeout", "_ResetDisarm", "_AnswerForTest", "_EditTimeout" };
+    private double[] _vvbcStats = new double[8 + 4 * 10];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     // Actions of UmpireConsoleButtonBehaviour (index meaning in brackets).
     public const int ActRunsPlus = 1;      // team * Innings + column
     public const int ActRunsMinus = 2;
@@ -204,7 +275,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         _visible = false;
     }
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         ApplySize();
         Register();
@@ -233,21 +314,53 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         if (eventLog != null) eventLog.AddChangeListener(self);
     }
 
+#if VVBC_PROFILING
     public void _OnMatchChanged()
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBodyU_OnMatchChanged();
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBodyU_OnMatchChanged()
+#else
+    public void _OnMatchChanged()
+#endif
     {
         TakeAnswer();
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void _OnAuthorityChanged()
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBodyU_OnAuthorityChanged();
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBodyU_OnAuthorityChanged()
+#else
+    public void _OnAuthorityChanged()
+#endif
     {
         if (_claimPending && authority != null && authority.GetRevision() != _claimRevision) _claimPending = false;
         Refresh();
     }
 
+#if VVBC_PROFILING
+    public void _OnRosterChanged() { double vvbcStart = VvbcBegin(3, false); VvbcBodyU_OnRosterChanged(); VvbcEnd(3, vvbcStart); } private void VvbcBodyU_OnRosterChanged() { Refresh(); }
+#else
     public void _OnRosterChanged() { Refresh(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnTeamNamesChanged() { double vvbcStart = VvbcBegin(4, false); VvbcBodyU_OnTeamNamesChanged(); VvbcEnd(4, vvbcStart); } private void VvbcBodyU_OnTeamNamesChanged() { RefreshNames(); }
+#else
     public void _OnTeamNamesChanged() { RefreshNames(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnEventLogChanged() { double vvbcStart = VvbcBegin(5, false); VvbcBodyU_OnEventLogChanged(); VvbcEnd(5, vvbcStart); } private void VvbcBodyU_OnEventLogChanged() { RefreshLog(); }
+#else
     public void _OnEventLogChanged() { RefreshLog(); }
+#endif
 
     // ---- Presses ----
 
@@ -309,7 +422,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void _ClaimTimeout()
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        VvbcBodyU_ClaimTimeout();
+        VvbcEnd(6, vvbcStart);
+    }
+    private void VvbcBodyU_ClaimTimeout()
+#else
+    public void _ClaimTimeout()
+#endif
     {
         if (_claimPending && Time.time - _claimSince >= claimTimeoutSeconds - 0.05f) _claimPending = false;
         Refresh();
@@ -398,7 +521,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         Queue(MatchEditRules.OpResetMatch, 0, 0, 0);
     }
 
+#if VVBC_PROFILING
     public void _ResetDisarm()
+    {
+        double vvbcStart = VvbcBegin(7, false);
+        VvbcBodyU_ResetDisarm();
+        VvbcEnd(7, vvbcStart);
+    }
+    private void VvbcBodyU_ResetDisarm()
+#else
+    public void _ResetDisarm()
+#endif
     {
         if (_resetArmed && Time.time - _resetArmedAt >= resetConfirmSeconds - 0.05f) _resetArmed = false;
         Refresh();
@@ -483,7 +616,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     }
 
     // Tests only (_answerAtOnceForTest): the answer the Owner's own client gives inside the send.
+#if VVBC_PROFILING
     public void _AnswerForTest()
+    {
+        double vvbcStart = VvbcBegin(8, false);
+        VvbcBodyU_AnswerForTest();
+        VvbcEnd(8, vvbcStart);
+    }
+    private void VvbcBodyU_AnswerForTest()
+#else
+    public void _AnswerForTest()
+#endif
     {
         if (_answerAtOnceForTest && _outstanding == _sentSequenceForTest) AcceptAnswer(MatchControllerBehaviour.Applied, _answeredRevision + 1);
     }
@@ -503,7 +646,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         SendNext();
     }
 
+#if VVBC_PROFILING
     public void _EditTimeout()
+    {
+        double vvbcStart = VvbcBegin(9, false);
+        VvbcBodyU_EditTimeout();
+        VvbcEnd(9, vvbcStart);
+    }
+    private void VvbcBodyU_EditTimeout()
+#else
+    public void _EditTimeout()
+#endif
     {
         _timeoutsPending--;
         if (_timeoutsPending > 0 || _outstanding == 0) return;

@@ -7,6 +7,102 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class StrikeZoneBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "StrikeZoneBehaviour", "manual", "Start", "OnOwnershipRequest", "OnOwnershipTransferred", "RepairOwnership", "OnPlayerLeft", "RepairDepartedOccupant", "OnDeserialization", "OnAvatarChanged", "OnAvatarEyeHeightChanged" };
+    private double[] _vvbcStats = new double[8 + 4 * 9];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSerialized(bool success, int bytes)
+    {
+        _vvbcStats[3] += 1.0;
+        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
+        _vvbcStats[6] += bytes;
+        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=NET" + head + " sync=" + _vvbcNames[1] + " requests=" + (int)_vvbcStats[2]
+                + " serializations=" + (int)_vvbcStats[3] + " successes=" + (int)_vvbcStats[4]
+                + " failures=" + (int)_vvbcStats[5] + " bytes=" + (int)_vvbcStats[6]
+                + " avg_bytes=" + (_vvbcStats[3] > 0.0 ? VvbcFixed(_vvbcStats[6] / _vvbcStats[3], 1) : "0.0")
+                + " max_bytes=" + (int)_vvbcStats[7]);
+            for (int k = 2; k < 8; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+    private new void RequestSerialization()
+    {
+        _vvbcStats[2] += 1.0;
+        base.RequestSerialization();
+    }
+    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+    }
+#endif
     // Legacy standalone prefabs can retain their original origin; HomePlate uses its root.
     [HideInInspector] public Transform plateOrigin;
     [Header("Home Plate")]
@@ -59,7 +155,17 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
     // (the bat switches) stay available without claiming the shared plate.
     private bool _occupantObjectsForced;
 
+#if VVBC_PROFILING
     public void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    public void Start()
+#endif
     {
         UpdateLocalAccess();
     }
@@ -128,13 +234,34 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
         UpdateLocalAccess();
     }
 
+#if VVBC_PROFILING
     public override bool OnOwnershipRequest(VRCPlayerApi requestingPlayer, VRCPlayerApi requestedOwner)
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        bool vvbcResult = VvbcBody_OnOwnershipRequest(requestingPlayer, requestedOwner);
+        VvbcEnd(1, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_OnOwnershipRequest(VRCPlayerApi requestingPlayer, VRCPlayerApi requestedOwner)
+#else
+    public override bool OnOwnershipRequest(VRCPlayerApi requestingPlayer, VRCPlayerApi requestedOwner)
+#endif
     {
         return occupantPlayerId < 0 || (Utilities.IsValid(requestingPlayer) && Utilities.IsValid(requestedOwner) &&
             requestingPlayer.playerId == occupantPlayerId && requestedOwner.playerId == occupantPlayerId);
     }
 
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         _ownershipLost = !Utilities.IsValid(player) || !player.isLocal;
         // Keep an entry request until the player exits. Competing ownership
@@ -151,7 +278,17 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
         RepairOwnership();
     }
 
+#if VVBC_PROFILING
     public void RepairOwnership()
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBody_RepairOwnership();
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBody_RepairOwnership()
+#else
+    public void RepairOwnership()
+#endif
     {
         if (_ownershipLost) return;
         if (!Networking.IsOwner(gameObject)) return;
@@ -159,7 +296,17 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
         else if (occupantPlayerId >= 0 && !IsLocalOccupant()) ClearOccupant();
     }
 
+#if VVBC_PROFILING
     public override void OnPlayerLeft(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBody_OnPlayerLeft(player);
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBody_OnPlayerLeft(VRCPlayerApi player)
+#else
+    public override void OnPlayerLeft(VRCPlayerApi player)
+#endif
     {
         // The departing player's API may already be invalid. Recheck the
         // synchronized ID after the player list settles as well as now.
@@ -167,14 +314,34 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
         SendCustomEventDelayedFrames(nameof(RepairDepartedOccupant), 1);
     }
 
+#if VVBC_PROFILING
     public void RepairDepartedOccupant()
+    {
+        double vvbcStart = VvbcBegin(5, false);
+        VvbcBody_RepairDepartedOccupant();
+        VvbcEnd(5, vvbcStart);
+    }
+    private void VvbcBody_RepairDepartedOccupant()
+#else
+    public void RepairDepartedOccupant()
+#endif
     {
         if (localOnly) return;
         if (occupantPlayerId >= 0 && Networking.IsOwner(gameObject) &&
             !Utilities.IsValid(VRCPlayerApi.GetPlayerById(occupantPlayerId))) ClearOccupant();
     }
 
+#if VVBC_PROFILING
     public override void OnDeserialization()
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        VvbcBody_OnDeserialization();
+        VvbcEnd(6, vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization()
+#else
+    public override void OnDeserialization()
+#endif
     {
         VRCPlayerApi local = Networking.LocalPlayer;
         if (Utilities.IsValid(local) && Networking.IsOwner(gameObject) && !_ownershipLost && _confirmedLocal &&
@@ -188,8 +355,16 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
         if (Networking.IsOwner(gameObject)) RepairOwnership();
     }
 
+#if VVBC_PROFILING
+    public override void OnAvatarChanged(VRCPlayerApi player) { double vvbcStart = VvbcBegin(7, false); VvbcBody_OnAvatarChanged(player); VvbcEnd(7, vvbcStart); } private void VvbcBody_OnAvatarChanged(VRCPlayerApi player) { RefreshLocalHeight(player); }
+#else
     public override void OnAvatarChanged(VRCPlayerApi player) { RefreshLocalHeight(player); }
+#endif
+#if VVBC_PROFILING
+    public override void OnAvatarEyeHeightChanged(VRCPlayerApi player, float previousHeight) { double vvbcStart = VvbcBegin(8, false); VvbcBody_OnAvatarEyeHeightChanged(player, previousHeight); VvbcEnd(8, vvbcStart); } private void VvbcBody_OnAvatarEyeHeightChanged(VRCPlayerApi player, float previousHeight) { RefreshLocalHeight(player); }
+#else
     public override void OnAvatarEyeHeightChanged(VRCPlayerApi player, float previousHeight) { RefreshLocalHeight(player); }
+#endif
 
     private void RefreshLocalHeight(VRCPlayerApi player)
     {

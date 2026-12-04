@@ -110,6 +110,27 @@ API and checks `SerializedProgramAssetNoCreate.RetrieveProgram()` is non-null.
 It rejects unbound/outside-source Program Assets. Program Assets belong to the
 package; Unity's derived serialized-program caches are not source of truth.
 
+## Compile-time discipline
+
+Unity compiles T# programs one at a time on the Editor main thread, and VVBC programs are
+large (70k-135k Udon instructions for the biggest; about 1.9M across all 74). A program is
+recompiled whenever any source it can see changes: a module's programs see their whole folder
+tree, and the eight programs directly under `Runtime/` see every runtime source. Editing files
+in every module therefore recompiles every program (20-30 minutes on the development PC).
+
+- Do not run Tsukimi MCP `inspect`/`test` batches, the Performance Budget or clean consumers
+  while Unity is compiling T# programs (the Editor shows "Hold on ... TsukimiEditorLater.Drain").
+  They compete for CPU and memory and both get slower.
+- Converge edits with MCP `inspect` first. `inspect` needs no Unity; pass changed text in
+  `sources` under the file's project path to override the saved file. Then write all edits at once
+  and let Unity compile once. Saving a follow-up fix (a rename, reformatting) during a compile
+  queues the affected programs again. Developers can turn off Preferences > Asset Pipeline >
+  Auto Refresh and refresh (Ctrl+R) once the batch is written.
+- Run `test` per changed program (`path` = that program's main `.cs`), never on a module or the
+  whole `Runtime/` folder: each call compiles everything the program sees, and a large module
+  program can take 10-15 minutes on the default path. Iterate with `fast: true`, then finish
+  with one default-path run.
+
 ## Regression fixture
 
 `ToolchainFixtureBehaviour`, namespace `VVBC.Toolchain.Fixtures`, verifies

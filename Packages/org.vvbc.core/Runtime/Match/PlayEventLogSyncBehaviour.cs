@@ -22,6 +22,102 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "PlayEventLogSyncBehaviour", "manual", "Start", "OnDeserialization", "_OnMatchChanged", "_OnContactsChanged", "OnBallPresentationChanged", "_Flush", "OnOwnershipTransferred" };
+    private double[] _vvbcStats = new double[8 + 4 * 7];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSerialized(bool success, int bytes)
+    {
+        _vvbcStats[3] += 1.0;
+        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
+        _vvbcStats[6] += bytes;
+        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=NET" + head + " sync=" + _vvbcNames[1] + " requests=" + (int)_vvbcStats[2]
+                + " serializations=" + (int)_vvbcStats[3] + " successes=" + (int)_vvbcStats[4]
+                + " failures=" + (int)_vvbcStats[5] + " bytes=" + (int)_vvbcStats[6]
+                + " avg_bytes=" + (_vvbcStats[3] > 0.0 ? VvbcFixed(_vvbcStats[6] / _vvbcStats[3], 1) : "0.0")
+                + " max_bytes=" + (int)_vvbcStats[7]);
+            for (int k = 2; k < 8; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+    private new void RequestSerialization()
+    {
+        _vvbcStats[2] += 1.0;
+        base.RequestSerialization();
+    }
+    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+    }
+#endif
     public const string ChangedEventName = "_OnEventLogChanged";
     public const int MaxEntries = 40;
 
@@ -72,7 +168,17 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     private readonly UdonBehaviour[] _listeners = new UdonBehaviour[MaxListeners];
     private int _listenerCount;
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         Listen();
     }
@@ -125,7 +231,17 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
             if (_listeners[i] != null) _listeners[i].SendCustomEvent(ChangedEventName);
     }
 
+#if VVBC_PROFILING
     public override void OnDeserialization()
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBody_OnDeserialization();
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization()
+#else
+    public override void OnDeserialization()
+#endif
     {
         if (_kinds == null || _kinds.Length != MaxEntries || _actors == null || _actors.Length != MaxEntries || _targets == null
             || _targets.Length != MaxEntries || _bases == null || _bases.Length != MaxEntries || _times == null || _times.Length != MaxEntries)
@@ -143,13 +259,33 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
 
     // ---- Owner: collecting ----
 
+#if VVBC_PROFILING
     public void _OnMatchChanged()
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBodyU_OnMatchChanged();
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBodyU_OnMatchChanged()
+#else
+    public void _OnMatchChanged()
+#endif
     {
         if (!Networking.IsOwner(gameObject) || match == null || !match.IsMatchReady()) return;
         FollowPlay(match.GetMatchSerial(), match.IsLive() ? match.GetPlayId() : 0, Time.time);
     }
 
+#if VVBC_PROFILING
     public void _OnContactsChanged()
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBodyU_OnContactsChanged();
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBodyU_OnContactsChanged()
+#else
+    public void _OnContactsChanged()
+#endif
     {
         if (!Networking.IsOwner(gameObject) || receiver == null || match == null || !match.IsLive()) return;
         int total = receiver.GetLogTotal();
@@ -174,7 +310,17 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     }
 
     // Catches: the ball's accepted glove possessions of the live play.
+#if VVBC_PROFILING
     public void OnBallPresentationChanged()
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBody_OnBallPresentationChanged();
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBody_OnBallPresentationChanged()
+#else
+    public void OnBallPresentationChanged()
+#endif
     {
         if (!Networking.IsOwner(gameObject) || ballQuery == null || match == null || !match.IsLive()) return;
         int count = ballQuery.HoldHistoryCount();
@@ -302,7 +448,11 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         SendCustomEventDelayedSeconds(nameof(_Flush), Mathf.Max(0.05f, wait));
     }
 
+#if VVBC_PROFILING
+    public void _Flush() { double vvbcStart = VvbcBegin(5, false); VvbcBodyU_Flush(); VvbcEnd(5, vvbcStart); } private void VvbcBodyU_Flush() { FlushAt(Time.time); }
+#else
     public void _Flush() { FlushAt(Time.time); }
+#endif
 
     public bool FlushAt(float now)
     {
@@ -322,7 +472,17 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         return true;
     }
 
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(6, vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         // A new Owner goes on from the log it received; the receiver's log here is its own.
         _receiverSeen = receiver != null ? receiver.GetLogTotal() : 0;

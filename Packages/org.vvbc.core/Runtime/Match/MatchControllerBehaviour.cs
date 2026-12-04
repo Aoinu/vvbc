@@ -23,6 +23,98 @@ using VRC.Udon.Common.Interfaces;
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class MatchControllerBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "MatchControllerBehaviour", "manual", "Start", "RequestInitializeMatch", "RequestStartMatch", "RequestEndMatch", "RequestStartLive", "RequestTime", "RequestForceTime", "RequestCorrection", "RequestRuling", "CommandAnswer", "RequestEdit", "EditAnswered", "BallToPitcher", "OnBallPitchReleased", "_PrepareCheck", "_OnRosterChanged", "OnPreSerialization", "OnPostSerialization", "_RetrySerialization", "OnDeserialization", "_RecoveryCheck", "RequestRecoveryReset", "OwnerNeedsState", "ProvideState", "ReportNoState", "OnOwnershipTransferred" };
+    private double[] _vvbcStats = new double[8 + 4 * 26];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSerialized(bool success, int bytes)
+    {
+        _vvbcStats[3] += 1.0;
+        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
+        _vvbcStats[6] += bytes;
+        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=NET" + head + " sync=" + _vvbcNames[1] + " requests=" + (int)_vvbcStats[2]
+                + " serializations=" + (int)_vvbcStats[3] + " successes=" + (int)_vvbcStats[4]
+                + " failures=" + (int)_vvbcStats[5] + " bytes=" + (int)_vvbcStats[6]
+                + " avg_bytes=" + (_vvbcStats[3] > 0.0 ? VvbcFixed(_vvbcStats[6] / _vvbcStats[3], 1) : "0.0")
+                + " max_bytes=" + (int)_vvbcStats[7]);
+            for (int k = 2; k < 8; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+    private new void RequestSerialization()
+    {
+        _vvbcStats[2] += 1.0;
+        base.RequestSerialization();
+    }
+#endif
     public const string ChangedEventName = "_OnMatchChanged";
 
     // Answers to commands (CommandAnswer) and their kinds.
@@ -137,7 +229,17 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     private readonly int[] _correctionAfter = new int[MatchRules.Length];
     private bool _hasCorrectionRecord;
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         ListenToRoster();
         ListenToBall();
@@ -388,56 +490,136 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void RequestInitializeMatch(int expectedRevision)
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBody_RequestInitializeMatch(expectedRevision);
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBody_RequestInitializeMatch(int expectedRevision)
+#else
+    public void RequestInitializeMatch(int expectedRevision)
+#endif
     {
         int caller = CallerId();
         Answer(caller, CommandInitialize, DecideInitialize(IsUmpire(caller), expectedRevision));
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void RequestStartMatch(int expectedRevision)
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBody_RequestStartMatch(expectedRevision);
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBody_RequestStartMatch(int expectedRevision)
+#else
+    public void RequestStartMatch(int expectedRevision)
+#endif
     {
         int caller = CallerId();
         Answer(caller, CommandStartMatch, DecideStartMatch(IsUmpire(caller), expectedRevision));
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void RequestEndMatch(int result, int expectedRevision)
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBody_RequestEndMatch(result, expectedRevision);
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBody_RequestEndMatch(int result, int expectedRevision)
+#else
+    public void RequestEndMatch(int result, int expectedRevision)
+#endif
     {
         int caller = CallerId();
         Answer(caller, CommandEndMatch, DecideEndMatch(IsUmpire(caller), result, expectedRevision));
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void RequestStartLive(int expectedRevision)
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBody_RequestStartLive(expectedRevision);
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBody_RequestStartLive(int expectedRevision)
+#else
+    public void RequestStartLive(int expectedRevision)
+#endif
     {
         int caller = CallerId();
         Answer(caller, CommandStartLive, DecideStartLive(IsUmpire(caller), expectedRevision, Time.time));
     }
 
     [NetworkCallable(maxEventsPerSecond: 10)]
+#if VVBC_PROFILING
     public void RequestTime(int playId)
+    {
+        double vvbcStart = VvbcBegin(5, false);
+        VvbcBody_RequestTime(playId);
+        VvbcEnd(5, vvbcStart);
+    }
+    private void VvbcBody_RequestTime(int playId)
+#else
+    public void RequestTime(int playId)
+#endif
     {
         int caller = CallerId();
         Answer(caller, CommandTime, DecideTime(caller, playId));
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void RequestForceTime(int playId)
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        VvbcBody_RequestForceTime(playId);
+        VvbcEnd(6, vvbcStart);
+    }
+    private void VvbcBody_RequestForceTime(int playId)
+#else
+    public void RequestForceTime(int playId)
+#endif
     {
         int caller = CallerId();
         Answer(caller, CommandForceTime, DecideForceTime(IsUmpire(caller), playId, Networking.GetServerTimeInSeconds()));
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void RequestCorrection(int[] proposed, int reason, int expectedRevision)
+    {
+        double vvbcStart = VvbcBegin(7, false);
+        VvbcBody_RequestCorrection(proposed, reason, expectedRevision);
+        VvbcEnd(7, vvbcStart);
+    }
+    private void VvbcBody_RequestCorrection(int[] proposed, int reason, int expectedRevision)
+#else
+    public void RequestCorrection(int[] proposed, int reason, int expectedRevision)
+#endif
     {
         int caller = CallerId();
         Answer(caller, CommandCorrection, DecideCorrection(caller, IsUmpire(caller), proposed, reason, expectedRevision, Networking.GetServerTimeInSeconds()));
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void RequestRuling(int playId, int sequence, double serverTime, int code, int runnerId, int arg)
+    {
+        double vvbcStart = VvbcBegin(8, false);
+        VvbcBody_RequestRuling(playId, sequence, serverTime, code, runnerId, arg);
+        VvbcEnd(8, vvbcStart);
+    }
+    private void VvbcBody_RequestRuling(int playId, int sequence, double serverTime, int code, int runnerId, int arg)
+#else
+    public void RequestRuling(int playId, int sequence, double serverTime, int code, int runnerId, int arg)
+#endif
     {
         int caller = CallerId();
         if (caller <= 0) return;
@@ -451,7 +633,17 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
 
     // The Owner's answer to the requester (requester * 64 + command, result).
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void CommandAnswer(int requesterAndCommand, int result)
+    {
+        double vvbcStart = VvbcBegin(9, false);
+        VvbcBody_CommandAnswer(requesterAndCommand, result);
+        VvbcEnd(9, vvbcStart);
+    }
+    private void VvbcBody_CommandAnswer(int requesterAndCommand, int result)
+#else
+    public void CommandAnswer(int requesterAndCommand, int result)
+#endif
     {
         ReceiveAnswer(requesterAndCommand / 64, requesterAndCommand % 64, result);
     }

@@ -9,6 +9,77 @@ using VRC.Udon;
 // local and never synced; only confirmed changes are sent to BattingPitcherBehaviour.
 public partial class PitchSettingsBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "PitchSettingsBehaviour", "none", "Start", "_OnPitcherStateChanged", "OnPlayerLeft", "Update", "_ToggleRunning", "_ShowControls", "_ShowEditor", "_SetRandom", "_SetSequence", "_SetOnEvent", "_SetOnTimer", "_Commit", "_Row0", "_Row1", "_Row2", "_Row3", "_Row4", "_Row5", "_Row6", "_Row7", "_Row8", "_Row9", "_Up0", "_Up1", "_Up2", "_Up3", "_Up4", "_Up5", "_Up6", "_Up7", "_Up8", "_Down0", "_Down1", "_Down2", "_Down3", "_Down4", "_Down5", "_Down6", "_Down7", "_Down8", "_Zone0", "_Zone1", "_Zone2", "_Zone3", "_Zone4", "_Zone5", "_Zone6", "_Zone7", "_Zone8", "_SaveEdit" };
+    private double[] _vvbcStats = new double[8 + 4 * 50];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public BattingPitcherBehaviour pitcher;
     [Tooltip("Optional lane (HomePlateSet). When set, the lane decides which pitcher this page edits.")]
     public HomePlateSetBehaviour lane;
@@ -123,7 +194,17 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     // True while the shown phase counts down or animates; static phases wait for a notification.
     private bool animating;
 
+#if VVBC_PROFILING
     private void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    private void Start()
+#endif
     {
         if (footerText != null) _sharedFooter = footerText.text;
         if (lane != null) pitcher = lane.ActivePitcher();
@@ -213,7 +294,17 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     public void _EndPractice() { if (lane != null) lane.EndPractice(); }
 
     // Synced state, Ownership or the cycle changed. A pending local draft is not overwritten.
+#if VVBC_PROFILING
     public void _OnPitcherStateChanged()
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBodyU_OnPitcherStateChanged();
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBodyU_OnPitcherStateChanged()
+#else
+    public void _OnPitcherStateChanged()
+#endif
     {
         if (pitcher == null) return;
         if (!commitScheduled)
@@ -234,14 +325,34 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         RefreshProgress();
     }
 
+#if VVBC_PROFILING
     public override void OnPlayerLeft(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBody_OnPlayerLeft(player);
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBody_OnPlayerLeft(VRCPlayerApi player)
+#else
+    public override void OnPlayerLeft(VRCPlayerApi player)
+#endif
     {
         RefreshHeader();
     }
 
     // Countdown and gauge only; runs while the page is active and the phase moves by itself.
     // Stopped, Ball Held and Syncing change only through _OnPitcherStateChanged.
+#if VVBC_PROFILING
     private void Update()
+    {
+        double vvbcStart = VvbcBegin(3, true);
+        VvbcBody_Update();
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBody_Update()
+#else
+    private void Update()
+#endif
     {
         if (pitcher == null || !animating || Time.time < nextDisplay) return;
         nextDisplay = Time.time + Mathf.Max(0.02f, displayInterval);
@@ -257,7 +368,17 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
 
     // A lane page goes through the lane, which keeps its machine state and the pitcher together;
     // a page placed on its own drives its pitcher directly.
+#if VVBC_PROFILING
     public void _ToggleRunning()
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBodyU_ToggleRunning();
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBodyU_ToggleRunning()
+#else
+    public void _ToggleRunning()
+#endif
     {
         if (pitcher == null) return;
         if (lane != null) lane.RequestMachineRunning(!pitcher.IsRunning());
@@ -363,19 +484,47 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
 
     // ---- Tabs and mode ----
 
+#if VVBC_PROFILING
     public void _ShowControls()
+    {
+        double vvbcStart = VvbcBegin(5, false);
+        VvbcBodyU_ShowControls();
+        VvbcEnd(5, vvbcStart);
+    }
+    private void VvbcBodyU_ShowControls()
+#else
+    public void _ShowControls()
+#endif
     {
         editing = false;
         ShowEditor(false);
     }
 
+#if VVBC_PROFILING
     public void _ShowEditor()
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        VvbcBodyU_ShowEditor();
+        VvbcEnd(6, vvbcStart);
+    }
+    private void VvbcBodyU_ShowEditor()
+#else
+    public void _ShowEditor()
+#endif
     {
         if (!editing) BeginEdit(0, PitchType.FourSeam, PitchPlaylist.CenterMask, PitchPlaylist.DefaultBuild);
     }
 
+#if VVBC_PROFILING
+    public void _SetRandom() { double vvbcStart = VvbcBegin(7, false); VvbcBodyU_SetRandom(); VvbcEnd(7, vvbcStart); } private void VvbcBodyU_SetRandom() { if (pitcher != null) pitcher.RequestSequence(false); }
+#else
     public void _SetRandom() { if (pitcher != null) pitcher.RequestSequence(false); }
+#endif
+#if VVBC_PROFILING
+    public void _SetSequence() { double vvbcStart = VvbcBegin(8, false); VvbcBodyU_SetSequence(); VvbcEnd(8, vvbcStart); } private void VvbcBodyU_SetSequence() { if (pitcher != null) pitcher.RequestSequence(true); }
+#else
     public void _SetSequence() { if (pitcher != null) pitcher.RequestSequence(true); }
+#endif
 
     private void ShowEditor(bool show)
     {
@@ -390,8 +539,16 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     public void _SpeedChanged() { Edited(); }
     public void _SpinChanged() { Edited(); }
     public void _ResetChanged() { Edited(); }
+#if VVBC_PROFILING
+    public void _SetOnEvent() { double vvbcStart = VvbcBegin(9, false); VvbcBodyU_SetOnEvent(); VvbcEnd(9, vvbcStart); } private void VvbcBodyU_SetOnEvent() { draftTimer = false; Edited(); }
+#else
     public void _SetOnEvent() { draftTimer = false; Edited(); }
+#endif
+#if VVBC_PROFILING
+    public void _SetOnTimer() { double vvbcStart = VvbcBegin(10, false); VvbcBodyU_SetOnTimer(); VvbcEnd(10, vvbcStart); } private void VvbcBodyU_SetOnTimer() { draftTimer = true; Edited(); }
+#else
     public void _SetOnTimer() { draftTimer = true; Edited(); }
+#endif
 
     // Slider changes come from drag, click and keyboard alike; the commit waits for the edits to settle.
     private void Edited()
@@ -410,7 +567,17 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         return Mathf.Max(0.05f, commitDelaySeconds) - (now - lastEditTime);
     }
 
+#if VVBC_PROFILING
     public void _Commit()
+    {
+        double vvbcStart = VvbcBegin(11, false);
+        VvbcBodyU_Commit();
+        VvbcEnd(11, vvbcStart);
+    }
+    private void VvbcBodyU_Commit()
+#else
+    public void _Commit()
+#endif
     {
         if (!commitScheduled) return;
         float remaining = CommitRemaining(Time.time);
@@ -472,17 +639,57 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         pitcher.RequestDeleteItem(PitchPlaylist.Id(pitcher.PlaylistItem(index)));
     }
 
+#if VVBC_PROFILING
+    public void _Row0() { double vvbcStart = VvbcBegin(12, false); VvbcBodyU_Row0(); VvbcEnd(12, vvbcStart); } private void VvbcBodyU_Row0() { SelectRow(0); } public void _Row1() { double vvbcStart = VvbcBegin(13, false); VvbcBodyU_Row1(); VvbcEnd(13, vvbcStart); } private void VvbcBodyU_Row1() { SelectRow(1); } public void _Row2() { double vvbcStart = VvbcBegin(14, false); VvbcBodyU_Row2(); VvbcEnd(14, vvbcStart); } private void VvbcBodyU_Row2() { SelectRow(2); }
+#else
     public void _Row0() { SelectRow(0); } public void _Row1() { SelectRow(1); } public void _Row2() { SelectRow(2); }
+#endif
+#if VVBC_PROFILING
+    public void _Row3() { double vvbcStart = VvbcBegin(15, false); VvbcBodyU_Row3(); VvbcEnd(15, vvbcStart); } private void VvbcBodyU_Row3() { SelectRow(3); } public void _Row4() { double vvbcStart = VvbcBegin(16, false); VvbcBodyU_Row4(); VvbcEnd(16, vvbcStart); } private void VvbcBodyU_Row4() { SelectRow(4); } public void _Row5() { double vvbcStart = VvbcBegin(17, false); VvbcBodyU_Row5(); VvbcEnd(17, vvbcStart); } private void VvbcBodyU_Row5() { SelectRow(5); }
+#else
     public void _Row3() { SelectRow(3); } public void _Row4() { SelectRow(4); } public void _Row5() { SelectRow(5); }
+#endif
+#if VVBC_PROFILING
+    public void _Row6() { double vvbcStart = VvbcBegin(18, false); VvbcBodyU_Row6(); VvbcEnd(18, vvbcStart); } private void VvbcBodyU_Row6() { SelectRow(6); } public void _Row7() { double vvbcStart = VvbcBegin(19, false); VvbcBodyU_Row7(); VvbcEnd(19, vvbcStart); } private void VvbcBodyU_Row7() { SelectRow(7); } public void _Row8() { double vvbcStart = VvbcBegin(20, false); VvbcBodyU_Row8(); VvbcEnd(20, vvbcStart); } private void VvbcBodyU_Row8() { SelectRow(8); }
+#else
     public void _Row6() { SelectRow(6); } public void _Row7() { SelectRow(7); } public void _Row8() { SelectRow(8); }
+#endif
+#if VVBC_PROFILING
+    public void _Row9() { double vvbcStart = VvbcBegin(21, false); VvbcBodyU_Row9(); VvbcEnd(21, vvbcStart); } private void VvbcBodyU_Row9() { SelectRow(9); }
+#else
     public void _Row9() { SelectRow(9); }
+#endif
+#if VVBC_PROFILING
+    public void _Up0() { double vvbcStart = VvbcBegin(22, false); VvbcBodyU_Up0(); VvbcEnd(22, vvbcStart); } private void VvbcBodyU_Up0() { MoveRow(0, -1); } public void _Up1() { double vvbcStart = VvbcBegin(23, false); VvbcBodyU_Up1(); VvbcEnd(23, vvbcStart); } private void VvbcBodyU_Up1() { MoveRow(1, -1); } public void _Up2() { double vvbcStart = VvbcBegin(24, false); VvbcBodyU_Up2(); VvbcEnd(24, vvbcStart); } private void VvbcBodyU_Up2() { MoveRow(2, -1); }
+#else
     public void _Up0() { MoveRow(0, -1); } public void _Up1() { MoveRow(1, -1); } public void _Up2() { MoveRow(2, -1); }
+#endif
+#if VVBC_PROFILING
+    public void _Up3() { double vvbcStart = VvbcBegin(25, false); VvbcBodyU_Up3(); VvbcEnd(25, vvbcStart); } private void VvbcBodyU_Up3() { MoveRow(3, -1); } public void _Up4() { double vvbcStart = VvbcBegin(26, false); VvbcBodyU_Up4(); VvbcEnd(26, vvbcStart); } private void VvbcBodyU_Up4() { MoveRow(4, -1); } public void _Up5() { double vvbcStart = VvbcBegin(27, false); VvbcBodyU_Up5(); VvbcEnd(27, vvbcStart); } private void VvbcBodyU_Up5() { MoveRow(5, -1); }
+#else
     public void _Up3() { MoveRow(3, -1); } public void _Up4() { MoveRow(4, -1); } public void _Up5() { MoveRow(5, -1); }
+#endif
+#if VVBC_PROFILING
+    public void _Up6() { double vvbcStart = VvbcBegin(28, false); VvbcBodyU_Up6(); VvbcEnd(28, vvbcStart); } private void VvbcBodyU_Up6() { MoveRow(6, -1); } public void _Up7() { double vvbcStart = VvbcBegin(29, false); VvbcBodyU_Up7(); VvbcEnd(29, vvbcStart); } private void VvbcBodyU_Up7() { MoveRow(7, -1); } public void _Up8() { double vvbcStart = VvbcBegin(30, false); VvbcBodyU_Up8(); VvbcEnd(30, vvbcStart); } private void VvbcBodyU_Up8() { MoveRow(8, -1); }
+#else
     public void _Up6() { MoveRow(6, -1); } public void _Up7() { MoveRow(7, -1); } public void _Up8() { MoveRow(8, -1); }
+#endif
     public void _Up9() { MoveRow(9, -1); }
+#if VVBC_PROFILING
+    public void _Down0() { double vvbcStart = VvbcBegin(31, false); VvbcBodyU_Down0(); VvbcEnd(31, vvbcStart); } private void VvbcBodyU_Down0() { MoveRow(0, 1); } public void _Down1() { double vvbcStart = VvbcBegin(32, false); VvbcBodyU_Down1(); VvbcEnd(32, vvbcStart); } private void VvbcBodyU_Down1() { MoveRow(1, 1); } public void _Down2() { double vvbcStart = VvbcBegin(33, false); VvbcBodyU_Down2(); VvbcEnd(33, vvbcStart); } private void VvbcBodyU_Down2() { MoveRow(2, 1); }
+#else
     public void _Down0() { MoveRow(0, 1); } public void _Down1() { MoveRow(1, 1); } public void _Down2() { MoveRow(2, 1); }
+#endif
+#if VVBC_PROFILING
+    public void _Down3() { double vvbcStart = VvbcBegin(34, false); VvbcBodyU_Down3(); VvbcEnd(34, vvbcStart); } private void VvbcBodyU_Down3() { MoveRow(3, 1); } public void _Down4() { double vvbcStart = VvbcBegin(35, false); VvbcBodyU_Down4(); VvbcEnd(35, vvbcStart); } private void VvbcBodyU_Down4() { MoveRow(4, 1); } public void _Down5() { double vvbcStart = VvbcBegin(36, false); VvbcBodyU_Down5(); VvbcEnd(36, vvbcStart); } private void VvbcBodyU_Down5() { MoveRow(5, 1); }
+#else
     public void _Down3() { MoveRow(3, 1); } public void _Down4() { MoveRow(4, 1); } public void _Down5() { MoveRow(5, 1); }
+#endif
+#if VVBC_PROFILING
+    public void _Down6() { double vvbcStart = VvbcBegin(37, false); VvbcBodyU_Down6(); VvbcEnd(37, vvbcStart); } private void VvbcBodyU_Down6() { MoveRow(6, 1); } public void _Down7() { double vvbcStart = VvbcBegin(38, false); VvbcBodyU_Down7(); VvbcEnd(38, vvbcStart); } private void VvbcBodyU_Down7() { MoveRow(7, 1); } public void _Down8() { double vvbcStart = VvbcBegin(39, false); VvbcBodyU_Down8(); VvbcEnd(39, vvbcStart); } private void VvbcBodyU_Down8() { MoveRow(8, 1); }
+#else
     public void _Down6() { MoveRow(6, 1); } public void _Down7() { MoveRow(7, 1); } public void _Down8() { MoveRow(8, 1); }
+#endif
     public void _Down9() { MoveRow(9, 1); }
     public void _Delete0() { DeleteRow(0); } public void _Delete1() { DeleteRow(1); } public void _Delete2() { DeleteRow(2); }
     public void _Delete3() { DeleteRow(3); } public void _Delete4() { DeleteRow(4); } public void _Delete5() { DeleteRow(5); }
@@ -569,9 +776,21 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         RefreshEditor();
     }
 
+#if VVBC_PROFILING
+    public void _Zone0() { double vvbcStart = VvbcBegin(40, false); VvbcBodyU_Zone0(); VvbcEnd(40, vvbcStart); } private void VvbcBodyU_Zone0() { ToggleZone(0); } public void _Zone1() { double vvbcStart = VvbcBegin(41, false); VvbcBodyU_Zone1(); VvbcEnd(41, vvbcStart); } private void VvbcBodyU_Zone1() { ToggleZone(1); } public void _Zone2() { double vvbcStart = VvbcBegin(42, false); VvbcBodyU_Zone2(); VvbcEnd(42, vvbcStart); } private void VvbcBodyU_Zone2() { ToggleZone(2); }
+#else
     public void _Zone0() { ToggleZone(0); } public void _Zone1() { ToggleZone(1); } public void _Zone2() { ToggleZone(2); }
+#endif
+#if VVBC_PROFILING
+    public void _Zone3() { double vvbcStart = VvbcBegin(43, false); VvbcBodyU_Zone3(); VvbcEnd(43, vvbcStart); } private void VvbcBodyU_Zone3() { ToggleZone(3); } public void _Zone4() { double vvbcStart = VvbcBegin(44, false); VvbcBodyU_Zone4(); VvbcEnd(44, vvbcStart); } private void VvbcBodyU_Zone4() { ToggleZone(4); } public void _Zone5() { double vvbcStart = VvbcBegin(45, false); VvbcBodyU_Zone5(); VvbcEnd(45, vvbcStart); } private void VvbcBodyU_Zone5() { ToggleZone(5); }
+#else
     public void _Zone3() { ToggleZone(3); } public void _Zone4() { ToggleZone(4); } public void _Zone5() { ToggleZone(5); }
+#endif
+#if VVBC_PROFILING
+    public void _Zone6() { double vvbcStart = VvbcBegin(46, false); VvbcBodyU_Zone6(); VvbcEnd(46, vvbcStart); } private void VvbcBodyU_Zone6() { ToggleZone(6); } public void _Zone7() { double vvbcStart = VvbcBegin(47, false); VvbcBodyU_Zone7(); VvbcEnd(47, vvbcStart); } private void VvbcBodyU_Zone7() { ToggleZone(7); } public void _Zone8() { double vvbcStart = VvbcBegin(48, false); VvbcBodyU_Zone8(); VvbcEnd(48, vvbcStart); } private void VvbcBodyU_Zone8() { ToggleZone(8); }
+#else
     public void _Zone6() { ToggleZone(6); } public void _Zone7() { ToggleZone(7); } public void _Zone8() { ToggleZone(8); }
+#endif
 
     public void _ClearZones()
     {
@@ -619,7 +838,17 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     }
 
     // The draft stays open until the Owner confirms the save; a full list keeps it for another try.
+#if VVBC_PROFILING
     public void _SaveEdit()
+    {
+        double vvbcStart = VvbcBegin(49, false);
+        VvbcBodyU_SaveEdit();
+        VvbcEnd(49, vvbcStart);
+    }
+    private void VvbcBodyU_SaveEdit()
+#else
+    public void _SaveEdit()
+#endif
     {
         if (!editing || pitcher == null || saveToken != 0) return;
         bool exists = editItemId != 0 && pitcher.IndexOfItem(editItemId) >= 0;

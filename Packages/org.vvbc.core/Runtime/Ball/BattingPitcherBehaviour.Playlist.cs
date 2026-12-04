@@ -89,7 +89,18 @@ public partial class BattingPitcherBehaviour
     public float PhaseRemaining() { return PhaseRemainingAt(ServerNow()); }
     public float PhaseSpan() { return PhaseSpanAt(ServerNow()); }
 
+#if VVBC_PROFILING
     private int CyclePhaseAt(double now)
+    {
+        double vvbcStart = VvbcBegin(20, false);
+        int vvbcResult = VvbcBody_CyclePhaseAt(now);
+        VvbcEnd(20, vvbcStart);
+        return vvbcResult;
+    }
+    private int VvbcBody_CyclePhaseAt(double now)
+#else
+    private int CyclePhaseAt(double now)
+#endif
     {
         if (!_stateKnown) return PhaseSyncing;
         if (_suspended) return PhaseStopped;
@@ -103,7 +114,18 @@ public partial class BattingPitcherBehaviour
 
     // Seconds until the phase's own deadline: the motion start when scheduled, the fallback
     // when awaiting contact, the earliest preparation when resetting. Zero otherwise.
+#if VVBC_PROFILING
     private float PhaseRemainingAt(double now)
+    {
+        double vvbcStart = VvbcBegin(21, false);
+        float vvbcResult = VvbcBody_PhaseRemainingAt(now);
+        VvbcEnd(21, vvbcStart);
+        return vvbcResult;
+    }
+    private float VvbcBody_PhaseRemainingAt(double now)
+#else
+    private float PhaseRemainingAt(double now)
+#endif
     {
         if (_appliedId == 0) return 0f;
         int phase = CyclePhaseAt(now);
@@ -116,7 +138,18 @@ public partial class BattingPitcherBehaviour
     }
 
     // Length of the span PhaseRemaining counts down, for the progress gauge.
+#if VVBC_PROFILING
     private float PhaseSpanAt(double now)
+    {
+        double vvbcStart = VvbcBegin(22, false);
+        float vvbcResult = VvbcBody_PhaseSpanAt(now);
+        VvbcEnd(22, vvbcStart);
+        return vvbcResult;
+    }
+    private float VvbcBody_PhaseSpanAt(double now)
+#else
+    private float PhaseSpanAt(double now)
+#endif
     {
         if (_appliedId == 0) return 0f;
         int phase = CyclePhaseAt(now);
@@ -132,21 +165,51 @@ public partial class BattingPitcherBehaviour
 
     // ---- Requests (any player) ----
 
+#if VVBC_PROFILING
     public void RequestRunning(bool running)
+    {
+        double vvbcStart = VvbcBegin(23, false);
+        VvbcBody_RequestRunning(running);
+        VvbcEnd(23, vvbcStart);
+    }
+    private void VvbcBody_RequestRunning(bool running)
+#else
+    public void RequestRunning(bool running)
+#endif
     {
         _runningPending = true;
         _pendingRunning = running;
         RequestEdit();
     }
 
+#if VVBC_PROFILING
     public void RequestSequence(bool sequence)
+    {
+        double vvbcStart = VvbcBegin(24, false);
+        VvbcBody_RequestSequence(sequence);
+        VvbcEnd(24, vvbcStart);
+    }
+    private void VvbcBody_RequestSequence(bool sequence)
+#else
+    public void RequestSequence(bool sequence)
+#endif
     {
         _modePending = true;
         _pendingSequence = sequence;
         RequestEdit();
     }
 
+#if VVBC_PROFILING
     public void SubmitSettings(float speed, float spin, float reset, bool onTimer)
+    {
+        double vvbcStart = VvbcBegin(25, false);
+        VvbcBody_SubmitSettings(speed, spin, reset, onTimer);
+        VvbcEnd(25, vvbcStart);
+    }
+    private void VvbcBody_SubmitSettings(float speed, float spin, float reset, bool onTimer)
+#else
+    public void SubmitSettings(float speed, float spin, float reset, bool onTimer)
+#endif
     {
         _pendingSpeed = speed;
         _pendingSpin = spin;
@@ -159,7 +222,18 @@ public partial class BattingPitcherBehaviour
     // Saves an item with its packed build (PitchPlaylist.PackBuild) in one edit: the item with
     // this id is updated, otherwise (new, or deleted meanwhile) a new id is appended. Returns a
     // token for SaveResult.
+#if VVBC_PROFILING
     public int RequestSaveItem(int itemId, int type, int mask, int build)
+    {
+        double vvbcStart = VvbcBegin(26, false);
+        int vvbcResult = VvbcBody_RequestSaveItem(itemId, type, mask, build);
+        VvbcEnd(26, vvbcStart);
+        return vvbcResult;
+    }
+    private int VvbcBody_RequestSaveItem(int itemId, int type, int mask, int build)
+#else
+    public int RequestSaveItem(int itemId, int type, int mask, int build)
+#endif
     {
         _saveToken++;
         int safeType = PitchType.Safe(type);
@@ -171,7 +245,18 @@ public partial class BattingPitcherBehaviour
     public void RequestDeleteItem(int itemId) { QueueOp(OpDelete, itemId, 0, 0, 0); }
 
     // SavePending until the Owner applied the save with this token.
+#if VVBC_PROFILING
     public int SaveResult(int token)
+    {
+        double vvbcStart = VvbcBegin(27, false);
+        int vvbcResult = VvbcBody_SaveResult(token);
+        VvbcEnd(27, vvbcStart);
+        return vvbcResult;
+    }
+    private int VvbcBody_SaveResult(int token)
+#else
+    public int SaveResult(int token)
+#endif
     {
         if (token <= 0 || token > _resultToken) return SavePending;
         // A failed save keeps its own result after later saves finish.
@@ -181,7 +266,17 @@ public partial class BattingPitcherBehaviour
 
     public int SavedItemId() { return _savedItemId; }
 
+#if VVBC_PROFILING
     private void QueueOp(int kind, int id, int value, int build, int token)
+    {
+        double vvbcStart = VvbcBegin(28, false);
+        VvbcBody_QueueOp(kind, id, value, build, token);
+        VvbcEnd(28, vvbcStart);
+    }
+    private void VvbcBody_QueueOp(int kind, int id, int value, int build, int token)
+#else
+    private void QueueOp(int kind, int id, int value, int build, int token)
+#endif
     {
         if (_opCount >= OpCapacity)
         {
@@ -209,7 +304,17 @@ public partial class BattingPitcherBehaviour
     // Ownership is taken only with the synced state in hand: an Owner never receives the state,
     // so a client taking Ownership without it could never apply its queue. Until the state
     // arrives the queue waits and the Owner is asked to send it again.
+#if VVBC_PROFILING
     private void RequestEdit()
+    {
+        double vvbcStart = VvbcBegin(17, false);
+        VvbcBody_RequestEdit();
+        VvbcEnd(17, vvbcStart);
+    }
+    private void VvbcBody_RequestEdit()
+#else
+    private void RequestEdit()
+#endif
     {
         if (IsPitchController())
         {
@@ -238,7 +343,17 @@ public partial class BattingPitcherBehaviour
         SendCustomEventDelayedSeconds(nameof(_RetryStateRequest), StateRequestSeconds);
     }
 
+#if VVBC_PROFILING
     public void _RetryStateRequest()
+    {
+        double vvbcStart = VvbcBegin(18, false);
+        VvbcBodyU_RetryStateRequest();
+        VvbcEnd(18, vvbcStart);
+    }
+    private void VvbcBodyU_RetryStateRequest()
+#else
+    public void _RetryStateRequest()
+#endif
     {
         _stateRetryScheduled = false;
         if (!_awaitingState) return;
@@ -252,7 +367,17 @@ public partial class BattingPitcherBehaviour
     }
 
     // Owner: a client without the synced state asked for it; the whole state is sent again.
+#if VVBC_PROFILING
     public void ResendState()
+    {
+        double vvbcStart = VvbcBegin(19, false);
+        VvbcBody_ResendState();
+        VvbcEnd(19, vvbcStart);
+    }
+    private void VvbcBody_ResendState()
+#else
+    public void ResendState()
+#endif
     {
         if (!localOnly && _stateKnown && IsPitchController()) RequestSerialization();
     }
@@ -292,7 +417,17 @@ public partial class BattingPitcherBehaviour
     }
 
     // Owner with a synced state: applies everything queued and sends once.
+#if VVBC_PROFILING
     private void ApplyPendingEdits()
+    {
+        double vvbcStart = VvbcBegin(29, false);
+        VvbcBody_ApplyPendingEdits();
+        VvbcEnd(29, vvbcStart);
+    }
+    private void VvbcBody_ApplyPendingEdits()
+#else
+    private void ApplyPendingEdits()
+#endif
     {
         if (!IsPitchController() || !_stateKnown) return;
         if (!HasPendingEdits()) return;
@@ -326,7 +461,17 @@ public partial class BattingPitcherBehaviour
         NotifyListeners();
     }
 
+#if VVBC_PROFILING
     private void ApplyOp(int kind, int id, int value, int build, int token)
+    {
+        double vvbcStart = VvbcBegin(30, false);
+        VvbcBody_ApplyOp(kind, id, value, build, token);
+        VvbcEnd(30, vvbcStart);
+    }
+    private void VvbcBody_ApplyOp(int kind, int id, int value, int build, int token)
+#else
+    private void ApplyOp(int kind, int id, int value, int build, int token)
+#endif
     {
         int index = PitchPlaylist.IndexOf(_playlist, _playlistState, id);
         if (kind == OpSave)

@@ -67,7 +67,17 @@ public partial class BallBehaviour
 
     // Applies another player's possession; a catch observed on this client gets its effect,
     // judged from the flight shown before the hold stops it and requested after the hold.
+#if VVBC_PROFILING
     private void ApplyRemotePossession()
+    {
+        double vvbcStart = VvbcBegin(25, false);
+        VvbcBody_ApplyRemotePossession();
+        VvbcEnd(25, vvbcStart);
+    }
+    private void VvbcBody_ApplyRemotePossession()
+#else
+    private void ApplyRemotePossession()
+#endif
     {
         bool caught = false;
         float speed = -1f;

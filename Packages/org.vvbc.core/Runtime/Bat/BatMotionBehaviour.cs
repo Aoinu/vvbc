@@ -5,6 +5,121 @@ using VRC.SDKBase;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BatMotionBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Detailed runtime profiling (docs/development/runtime-profiling.md). Same as the standard block,
+    // except: every call is timed (no 1-in-16 sampling), helper methods from index _vvbcFirstSection are
+    // measured as sections, and calls of 2 ms or more are kept as SPIKE records with their frame and depth.
+    // _vvbcStats: [0] period start, [1] next flush, [2] requests, [3] serializations, [4] successes,
+    // [5] failures, [6] bytes, [7] max bytes, then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "BatMotionBehaviour", "none", "Start", "PostLateUpdate", "EffectiveHomingRate", "SetHoming", "SetBuntEnabled", "SetBattedBallSpeed", "SetSpeedQualityGamma", "SetContactWidthOffset", "SetTimingTolerance", "ContactPlaneDistanceToLocalY", "PlaneDistanceFromLocalY", "NormalizedContactXAtLocalY", "ContactWidthAtLocalY", "PrepareFeedbackGeometry", "FeedbackSampleWidth", "FeedbackOutlineWidth", "IsInsideContactRange", "ContactQualityAtLocalY", "EvaluateRawPower", "CreateDefaultPowerCurve", "CaptureBattingDefaults", "SetBatGeometry", "ApplyBattingCapSetting", "ResetBattingSettings", "LocalHeldHands", "RegisterContactListener", "UnregisterContactListener", "SetContactListenerActive", "IgnoreBallCollision", "ResetContactHistory", "RecordContactPose", "TryGetMeasuredPeaks", "NextContactSampleTime", "TrySampleContactPose", "ContactUpperGripFraction", "ContactPowerCap", "Configure", "StopMotion", "RequestGripPoseCapture", "RequestGripPoseCheck", "SetRemoteGripPose", "BeginRemoteRelease", "ReleaseVelocity", "SolveOwnerPose", "TryGetHandBonePose", "CaptureLockOffset", "UpdateDropVelocity", "UpdatePublishedGripPose", "TryCaptureGripPose", "UpdateRemoteGripVisual", "TrySolveRemoteGripPose", "StepReleaseTransition" };
+    private double[] _vvbcStats = new double[8 + 4 * 52];
+    private int _vvbcFirstSection = 2;
+    private int _vvbcDepth;
+    // SPIKE records: index, start, elapsed, frame, depth.
+    private double[] _vvbcSpikes = new double[5 * 64];
+    private int _vvbcSpikeCount;
+    private int _vvbcSpikeDropped;
+    private bool _vvbcSpikeFlushScheduled;
+    private double VvbcBegin(int index, bool sampled)
+    {
+        _vvbcStats[8 + 4 * index] += 1.0;
+        _vvbcDepth++;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcDepth--;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (elapsed >= 0.002) VvbcSpike(index, start, elapsed);
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSpike(int index, double start, double elapsed)
+    {
+        if (_vvbcSpikeCount >= 64)
+        {
+            _vvbcSpikeDropped++;
+            return;
+        }
+        int s = 5 * _vvbcSpikeCount;
+        _vvbcSpikeCount++;
+        _vvbcSpikes[s] = index;
+        _vvbcSpikes[s + 1] = start;
+        _vvbcSpikes[s + 2] = elapsed;
+        _vvbcSpikes[s + 3] = Time.frameCount;
+        _vvbcSpikes[s + 4] = _vvbcDepth;
+        if (_vvbcSpikeFlushScheduled) return;
+        // Log a second later, so a burst of spikes is written together and away from the slow frames.
+        _vvbcSpikeFlushScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_VvbcFlushSpikes), 1.0f);
+    }
+    // Writes one CPU line per event or section called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i]
+                + " kind=" + (i - 2 >= _vvbcFirstSection ? "section" : "event") + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Writes the SPIKE records kept since the last call: start_ms is realtimeSinceStartup in ms,
+    // depth counts the measured calls of this Behaviour that enclose it (0 = called from outside).
+    public void _VvbcFlushSpikes()
+    {
+        _vvbcSpikeFlushScheduled = false;
+        string head = " component=" + _vvbcNames[0] + " obj=" + gameObject.name.Replace(' ', '_')
+            + " id=" + gameObject.GetInstanceID();
+        for (int s = 0; s < 5 * _vvbcSpikeCount; s += 5)
+        {
+            int i = (int)_vvbcSpikes[s];
+            Debug.Log("[VVBC-PROF] type=SPIKE" + head + " event=" + _vvbcNames[i + 2]
+                + " kind=" + (i >= _vvbcFirstSection ? "section" : "event") + " depth=" + (int)_vvbcSpikes[s + 4]
+                + " frame=" + (int)_vvbcSpikes[s + 3] + " start_ms=" + VvbcFixed(_vvbcSpikes[s + 1] * 1000.0, 3)
+                + " ms=" + VvbcFixed(_vvbcSpikes[s + 2] * 1000.0, 3));
+        }
+        if (_vvbcSpikeDropped > 0) Debug.Log("[VVBC-PROF] type=SPIKE" + head + " dropped=" + _vvbcSpikeDropped);
+        _vvbcSpikeCount = 0;
+        _vvbcSpikeDropped = 0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     private const float PoseEpsilon = 0.0001f;
     public const int Inactive = 0;
     public const int LocalFree = 1;
@@ -83,9 +198,19 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
 
 
     // Called only on state/authority changes, after the object is enabled.
+#if VVBC_PROFILING
+    public void Configure(int mode, int state, int lower, int upper, int lowerProxy, int upperProxy, int leftProxy, int rightProxy, int revision, VRCPlayerApi owner, bool resetVelocity, bool solveNow, bool recaptureLock, BatBehaviour controller)
+    {
+        double vvbcStart = VvbcBegin(36, false);
+        VvbcBody_Configure(mode, state, lower, upper, lowerProxy, upperProxy, leftProxy, rightProxy, revision, owner, resetVelocity, solveNow, recaptureLock, controller);
+        VvbcEnd(36, vvbcStart);
+    }
+    private void VvbcBody_Configure(int mode, int state, int lower, int upper, int lowerProxy, int upperProxy, int leftProxy, int rightProxy, int revision, VRCPlayerApi owner, bool resetVelocity, bool solveNow, bool recaptureLock, BatBehaviour controller)
+#else
     public void Configure(int mode, int state, int lower, int upper, int lowerProxy,
         int upperProxy, int leftProxy, int rightProxy, int revision, VRCPlayerApi owner,
         bool resetVelocity, bool solveNow, bool recaptureLock, BatBehaviour controller)
+#endif
     {
         if (_mode != mode || stateRevision != revision || _lowerProxy != lowerProxy || _upperProxy != upperProxy)
         {
@@ -124,7 +249,17 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
             ResetVelocityTracking();
     }
 
+#if VVBC_PROFILING
     public void StopMotion()
+    {
+        double vvbcStart = VvbcBegin(37, false);
+        VvbcBody_StopMotion();
+        VvbcEnd(37, vvbcStart);
+    }
+    private void VvbcBody_StopMotion()
+#else
+    public void StopMotion()
+#endif
     {
         ResetContactHistory();
         _mode = Inactive;
@@ -139,19 +274,49 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
     }
 
     // Owner: capture and send the hand-relative grip pose after the next solved frame.
+#if VVBC_PROFILING
     public void RequestGripPoseCapture()
+    {
+        double vvbcStart = VvbcBegin(38, false);
+        VvbcBody_RequestGripPoseCapture();
+        VvbcEnd(38, vvbcStart);
+    }
+    private void VvbcBody_RequestGripPoseCapture()
+#else
+    public void RequestGripPoseCapture()
+#endif
     {
         if (_mode == LocalHeld) _gripPoseRequest = GripPoseCapture;
     }
 
     // Owner: compare the current hand-relative pose with the sent one after the next solved frame.
+#if VVBC_PROFILING
     public void RequestGripPoseCheck()
+    {
+        double vvbcStart = VvbcBegin(39, false);
+        VvbcBody_RequestGripPoseCheck();
+        VvbcEnd(39, vvbcStart);
+    }
+    private void VvbcBody_RequestGripPoseCheck()
+#else
+    public void RequestGripPoseCheck()
+#endif
     {
         if (_mode == LocalHeld && _gripPoseRequest == GripPoseNone) _gripPoseRequest = GripPoseCheck;
     }
 
     // Observer: the synchronized pose; it is used only while revision matches the grip state.
+#if VVBC_PROFILING
     public void SetRemoteGripPose(int revision, Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition)
+    {
+        double vvbcStart = VvbcBegin(40, false);
+        VvbcBody_SetRemoteGripPose(revision, lowerPosition, lowerRotation, upperPosition);
+        VvbcEnd(40, vvbcStart);
+    }
+    private void VvbcBody_SetRemoteGripPose(int revision, Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition)
+#else
+    public void SetRemoteGripPose(int revision, Vector3 lowerPosition, Quaternion lowerRotation, Vector3 upperPosition)
+#endif
     {
         _remotePoseRevision = IsValidGripPose(lowerPosition, lowerRotation, upperPosition) ? revision : -1;
         _remoteLowerPosition = lowerPosition;
@@ -170,7 +335,18 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
     }
 
     // Return the observer's Visual from the hand bones to the ObjectSync Body.
+#if VVBC_PROFILING
     public bool BeginRemoteRelease()
+    {
+        double vvbcStart = VvbcBegin(41, false);
+        bool vvbcResult = VvbcBody_BeginRemoteRelease();
+        VvbcEnd(41, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_BeginRemoteRelease()
+#else
+    public bool BeginRemoteRelease()
+#endif
     {
         if (_mode == RemoteRelease) return true;
         if (body == null || visualRoot == null || !NeedsRemoteRelease(_mode, _visualCorrected,
@@ -190,7 +366,17 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
 
     public bool CaptureLock() { return CaptureLockOffset(); }
 
+#if VVBC_PROFILING
     public void ReleaseVelocity()
+    {
+        double vvbcStart = VvbcBegin(42, false);
+        VvbcBody_ReleaseVelocity();
+        VvbcEnd(42, vvbcStart);
+    }
+    private void VvbcBody_ReleaseVelocity()
+#else
+    public void ReleaseVelocity()
+#endif
     {
         if (body == null) return;
         body.velocity = _dropVelocity;
@@ -198,7 +384,17 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         _hasPreviousDrivenPose = false;
     }
 
+#if VVBC_PROFILING
     public override void PostLateUpdate()
+    {
+        double vvbcStart = VvbcBegin(1, true);
+        VvbcBody_PostLateUpdate();
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBody_PostLateUpdate()
+#else
+    public override void PostLateUpdate()
+#endif
     {
         if (_mode == Inactive || body == null) return;
         if (_mode == RemoteRelease)
@@ -241,7 +437,18 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         return "None";
     }
 
+#if VVBC_PROFILING
     private bool SolveOwnerPose()
+    {
+        double vvbcStart = VvbcBegin(43, false);
+        bool vvbcResult = VvbcBody_SolveOwnerPose();
+        VvbcEnd(43, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_SolveOwnerPose()
+#else
+    private bool SolveOwnerPose()
+#endif
     {
         _poseHandDistance = -1f;
         if (lowerHand == BatGripConstants.HandNone)
@@ -314,8 +521,19 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         return null;
     }
 
+#if VVBC_PROFILING
+    private bool TryGetHandBonePose(VRCPlayerApi player, int hand, out Vector3 position, out Quaternion rotation)
+    {
+        double vvbcStart = VvbcBegin(44, false);
+        bool vvbcResult = VvbcBody_TryGetHandBonePose(player, hand, out position, out rotation);
+        VvbcEnd(44, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_TryGetHandBonePose(VRCPlayerApi player, int hand, out Vector3 position, out Quaternion rotation)
+#else
     private bool TryGetHandBonePose(VRCPlayerApi player, int hand,
         out Vector3 position, out Quaternion rotation)
+#endif
     {
         position = Vector3.zero;
         rotation = Quaternion.identity;
@@ -342,7 +560,18 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         rootRotation = pose.rotation;
     }
 
+#if VVBC_PROFILING
     private bool CaptureLockOffset()
+    {
+        double vvbcStart = VvbcBegin(45, false);
+        bool vvbcResult = VvbcBody_CaptureLockOffset();
+        VvbcEnd(45, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_CaptureLockOffset()
+#else
+    private bool CaptureLockOffset()
+#endif
     {
         Transform lowerProxyTransform = GetProxyTransform(_lowerProxy);
         if (lowerProxyTransform == null || body == null)
@@ -388,7 +617,17 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         _hasPreviousDrivenPose = true;
     }
 
+#if VVBC_PROFILING
     private void UpdateDropVelocity(float deltaTime)
+    {
+        double vvbcStart = VvbcBegin(46, false);
+        VvbcBody_UpdateDropVelocity(deltaTime);
+        VvbcEnd(46, vvbcStart);
+    }
+    private void VvbcBody_UpdateDropVelocity(float deltaTime)
+#else
+    private void UpdateDropVelocity(float deltaTime)
+#endif
     {
         if (deltaTime <= PoseEpsilon) return;
         Vector3 currentPosition = body.transform.position;
@@ -411,7 +650,17 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
     // ---- Owner: hand-relative grip pose ----
 
     // Runs right after SolveOwnerPose, so Body and the Pickups are this frame's local pose.
+#if VVBC_PROFILING
     private void UpdatePublishedGripPose()
+    {
+        double vvbcStart = VvbcBegin(47, false);
+        VvbcBody_UpdatePublishedGripPose();
+        VvbcEnd(47, vvbcStart);
+    }
+    private void VvbcBody_UpdatePublishedGripPose()
+#else
+    private void UpdatePublishedGripPose()
+#endif
     {
         bool force = _gripPoseRequest == GripPoseCapture || _publishedPoseRevision != stateRevision;
         _gripPoseRequest = GripPoseNone;
@@ -432,8 +681,19 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         return _bat != null && _bat.PublishGripPose(stateRevision, lowerPosition, lowerRotation, upperPosition);
     }
 
+#if VVBC_PROFILING
+    private bool TryCaptureGripPose(VRCPlayerApi player, out Vector3 lowerPosition, out Quaternion lowerRotation, out Vector3 upperPosition)
+    {
+        double vvbcStart = VvbcBegin(48, false);
+        bool vvbcResult = VvbcBody_TryCaptureGripPose(player, out lowerPosition, out lowerRotation, out upperPosition);
+        VvbcEnd(48, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_TryCaptureGripPose(VRCPlayerApi player, out Vector3 lowerPosition, out Quaternion lowerRotation, out Vector3 upperPosition)
+#else
     private bool TryCaptureGripPose(VRCPlayerApi player, out Vector3 lowerPosition,
         out Quaternion lowerRotation, out Vector3 upperPosition)
+#endif
     {
         lowerPosition = Vector3.zero;
         lowerRotation = Quaternion.identity;
@@ -474,7 +734,17 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
 
     // ---- Observer: Visual from the owner's hand bones ----
 
+#if VVBC_PROFILING
     private void UpdateRemoteGripVisual()
+    {
+        double vvbcStart = VvbcBegin(49, false);
+        VvbcBody_UpdateRemoteGripVisual();
+        VvbcEnd(49, vvbcStart);
+    }
+    private void VvbcBody_UpdateRemoteGripVisual()
+#else
+    private void UpdateRemoteGripVisual()
+#endif
     {
         Vector3 position;
         Quaternion rotation;
@@ -486,7 +756,18 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         else if (_visualCorrected) ResetVisualRoot();
     }
 
+#if VVBC_PROFILING
     private bool TrySolveRemoteGripPose(VRCPlayerApi owner, out Vector3 position, out Quaternion rotation)
+    {
+        double vvbcStart = VvbcBegin(50, false);
+        bool vvbcResult = VvbcBody_TrySolveRemoteGripPose(owner, out position, out rotation);
+        VvbcEnd(50, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_TrySolveRemoteGripPose(VRCPlayerApi owner, out Vector3 position, out Quaternion rotation)
+#else
+    private bool TrySolveRemoteGripPose(VRCPlayerApi owner, out Vector3 position, out Quaternion rotation)
+#endif
     {
         position = Vector3.zero;
         rotation = Quaternion.identity;
@@ -529,7 +810,18 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
     }
 
     // Returns true when the Visual is back on Body.
+#if VVBC_PROFILING
     private bool StepReleaseTransition(float deltaTime)
+    {
+        double vvbcStart = VvbcBegin(51, false);
+        bool vvbcResult = VvbcBody_StepReleaseTransition(deltaTime);
+        VvbcEnd(51, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_StepReleaseTransition(float deltaTime)
+#else
+    private bool StepReleaseTransition(float deltaTime)
+#endif
     {
         if (!_transitioning || visualRoot == null || body == null)
         {

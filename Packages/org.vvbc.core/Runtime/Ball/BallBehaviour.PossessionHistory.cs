@@ -46,19 +46,52 @@ public partial class BallBehaviour
     public int GetPossessionHistoryCount() { return _possessionHistoryCount; }
 
     // Entry 0 is the newest accepted state.
+#if VVBC_PROFILING
     public int GetPossessionHistoryField(int entry, int field)
+    {
+        double vvbcStart = VvbcBegin(104, false);
+        int vvbcResult = VvbcBody_GetPossessionHistoryField(entry, field);
+        VvbcEnd(104, vvbcStart);
+        return vvbcResult;
+    }
+    private int VvbcBody_GetPossessionHistoryField(int entry, int field)
+#else
+    public int GetPossessionHistoryField(int entry, int field)
+#endif
     {
         if (entry < 0 || entry >= _possessionHistoryCount || field < 0 || field >= PossessionHistoryStride) return 0;
         return _possessionHistory[PossessionHistoryIndex(entry) * PossessionHistoryStride + field];
     }
 
+#if VVBC_PROFILING
     public double GetPossessionHistoryTime(int entry)
+    {
+        double vvbcStart = VvbcBegin(105, false);
+        double vvbcResult = VvbcBody_GetPossessionHistoryTime(entry);
+        VvbcEnd(105, vvbcStart);
+        return vvbcResult;
+    }
+    private double VvbcBody_GetPossessionHistoryTime(int entry)
+#else
+    public double GetPossessionHistoryTime(int entry)
+#endif
     {
         if (entry < 0 || entry >= _possessionHistoryCount) return 0.0;
         return _possessionHistoryTimes[PossessionHistoryIndex(entry)];
     }
 
+#if VVBC_PROFILING
     public Vector3 GetPossessionHistoryPosition(int entry)
+    {
+        double vvbcStart = VvbcBegin(106, false);
+        Vector3 vvbcResult = VvbcBody_GetPossessionHistoryPosition(entry);
+        VvbcEnd(106, vvbcStart);
+        return vvbcResult;
+    }
+    private Vector3 VvbcBody_GetPossessionHistoryPosition(int entry)
+#else
+    public Vector3 GetPossessionHistoryPosition(int entry)
+#endif
     {
         if (entry < 0 || entry >= _possessionHistoryCount) return Vector3.zero;
         return _possessionHistoryPositions[PossessionHistoryIndex(entry)];
@@ -75,7 +108,17 @@ public partial class BallBehaviour
 
     // After every change of the accepted state. The same state again (a repeated receive) is
     // recorded once.
+#if VVBC_PROFILING
     private void RecordAcceptedHistory()
+    {
+        double vvbcStart = VvbcBegin(107, false);
+        VvbcBody_RecordAcceptedHistory();
+        VvbcEnd(107, vvbcStart);
+    }
+    private void VvbcBody_RecordAcceptedHistory()
+#else
+    private void RecordAcceptedHistory()
+#endif
     {
         if (localOnly || _acceptedSequence <= 0) return;
         if (_possessionHistoryCount > 0)

@@ -11,7 +11,17 @@ public partial class BallBehaviour
         body.maxAngularVelocity = 400f;
     }
 
+#if VVBC_PROFILING
     public void Stage(Vector3 position)
+    {
+        double vvbcStart = VvbcBegin(48, false);
+        VvbcBody_Stage(position);
+        VvbcEnd(48, vvbcStart);
+    }
+    private void VvbcBody_Stage(Vector3 position)
+#else
+    public void Stage(Vector3 position)
+#endif
     {
         ExitHold();
         _releaseReassert = false;
@@ -54,8 +64,18 @@ public partial class BallBehaviour
     // given state is at (non-zero after a network catch-up). releasePosition and
     // releaseVelocity are the pitch's own state at flight time 0 (equal to position and
     // velocity when elapsed is 0).
+#if VVBC_PROFILING
+    private void LaunchPitch(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 position, Vector3 velocity, Vector3 angularVelocity, WakeProfile wake, float elapsed)
+    {
+        double vvbcStart = VvbcBegin(49, false);
+        VvbcBody_LaunchPitch(releasePosition, releaseVelocity, position, velocity, angularVelocity, wake, elapsed);
+        VvbcEnd(49, vvbcStart);
+    }
+    private void VvbcBody_LaunchPitch(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 position, Vector3 velocity, Vector3 angularVelocity, WakeProfile wake, float elapsed)
+#else
     private void LaunchPitch(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 position, Vector3 velocity,
         Vector3 angularVelocity, WakeProfile wake, float elapsed)
+#endif
     {
         StartFlight(position, velocity, angularVelocity, true);
         if (body == null) return;
@@ -77,7 +97,17 @@ public partial class BallBehaviour
 
     // The launched pitch is complete here (flight, wake and strike observer). Local visual
     // listeners (the pitch fade) read the released* fields once; nothing here is synced.
+#if VVBC_PROFILING
     private void RecordReleasedPitch(Vector3 position, Vector3 velocity, Vector3 spin, WakeProfile wake)
+    {
+        double vvbcStart = VvbcBegin(50, false);
+        VvbcBody_RecordReleasedPitch(position, velocity, spin, wake);
+        VvbcEnd(50, vvbcStart);
+    }
+    private void VvbcBody_RecordReleasedPitch(Vector3 position, Vector3 velocity, Vector3 spin, WakeProfile wake)
+#else
+    private void RecordReleasedPitch(Vector3 position, Vector3 velocity, Vector3 spin, WakeProfile wake)
+#endif
     {
         releasedPitchPosition = position;
         releasedPitchVelocity = velocity;
@@ -102,7 +132,17 @@ public partial class BallBehaviour
         StartFlight(position, velocity, angularVelocity, false, battedSpinHalfLife);
     }
 
+#if VVBC_PROFILING
     private void StartFlight(Vector3 position, Vector3 velocity, Vector3 angularVelocity, bool pitch, float spinHalfLife = ThrowSpinHalfLife)
+    {
+        double vvbcStart = VvbcBegin(51, false);
+        VvbcBody_StartFlight(position, velocity, angularVelocity, pitch, spinHalfLife);
+        VvbcEnd(51, vvbcStart);
+    }
+    private void VvbcBody_StartFlight(Vector3 position, Vector3 velocity, Vector3 angularVelocity, bool pitch, float spinHalfLife = ThrowSpinHalfLife)
+#else
+    private void StartFlight(Vector3 position, Vector3 velocity, Vector3 angularVelocity, bool pitch, float spinHalfLife = ThrowSpinHalfLife)
+#endif
     {
         ClearWake();
         CancelHandPitchWait();
@@ -143,7 +183,17 @@ public partial class BallBehaviour
         }
     }
 
+#if VVBC_PROFILING
     public void FixedUpdate()
+    {
+        double vvbcStart = VvbcBegin(10, true);
+        VvbcBody_FixedUpdate();
+        VvbcEnd(10, vvbcStart);
+    }
+    private void VvbcBody_FixedUpdate()
+#else
+    public void FixedUpdate()
+#endif
     {
         if (_releaseReassert) ReassertRelease();
         if (!flying || body == null || body.isKinematic) return;
@@ -173,7 +223,17 @@ public partial class BallBehaviour
         body.AddForce(acceleration, ForceMode.Acceleration);
     }
 
+#if VVBC_PROFILING
     public void OnCollisionEnter(Collision collision)
+    {
+        double vvbcStart = VvbcBegin(11, false);
+        VvbcBody_OnCollisionEnter(collision);
+        VvbcEnd(11, vvbcStart);
+    }
+    private void VvbcBody_OnCollisionEnter(Collision collision)
+#else
+    public void OnCollisionEnter(Collision collision)
+#endif
     {
         // The strike observer extrapolates the pre-impact pitch, wake included.
         BallWake wake = _wake;
@@ -214,8 +274,19 @@ public partial class BallBehaviour
     // Called after the result has been computed from a frozen contact snapshot.
     // The incoming values are preserved for the strike observer; Launch is not
     // used because it would start a new pitch and overwrite the strike state.
+#if VVBC_PROFILING
+    public bool ApplyContactResult(int sequence, float time, Vector3 position, Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength)
+    {
+        double vvbcStart = VvbcBegin(52, false);
+        bool vvbcResult = VvbcBody_ApplyContactResult(sequence, time, position, incomingVelocity, incomingSpin, velocity, spin, batterId, strength);
+        VvbcEnd(52, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_ApplyContactResult(int sequence, float time, Vector3 position, Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength)
+#else
     public bool ApplyContactResult(int sequence, float time, Vector3 position,
         Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength)
+#endif
     {
         if (!flying || body == null || body.isKinematic || contactConsumed || sequence != flightSequence ||
             !Finite(time) || !FiniteVector(position) || !FiniteVector(incomingVelocity) ||
@@ -238,7 +309,17 @@ public partial class BallBehaviour
         return true;
     }
 
+#if VVBC_PROFILING
     private void ApplyPendingContact(float physicsTime)
+    {
+        double vvbcStart = VvbcBegin(53, false);
+        VvbcBody_ApplyPendingContact(physicsTime);
+        VvbcEnd(53, vvbcStart);
+    }
+    private void VvbcBody_ApplyPendingContact(float physicsTime)
+#else
+    private void ApplyPendingContact(float physicsTime)
+#endif
     {
         if (!_contactPending || _pendingSequence != flightSequence || body == null || physicsTime < _pendingTime) return;
         BallFlightState state = new BallFlightState();

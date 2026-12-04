@@ -15,6 +15,77 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PerkPanelBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "PerkPanelBehaviour", "none", "Start", "OnEnable", "FindPerks", "_OnPerksChanged", "_OnPerkStatsChanged", "_Category0", "_Category1", "_Category2", "_Category3", "_Category4", "_Row0", "_Row1", "_Row2", "_Row3", "_Row4", "_Row5", "_Row6", "_Row7", "_Row8", "_Row9", "_Row10", "_Row11", "_PagePrev", "_PageNext", "_Clear" };
+    private double[] _vvbcStats = new double[8 + 4 * 25];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public const int RowCount = 12;
     public const int RowSelected = 0;
     public const int RowAvailable = 1;
@@ -53,19 +124,49 @@ public partial class PerkPanelBehaviour : TsukimiBehaviour
     private string _status = "";
     private int _searches;
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         FindPerks();
         Refresh();
     }
 
+#if VVBC_PROFILING
     void OnEnable()
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBody_OnEnable();
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBody_OnEnable()
+#else
+    void OnEnable()
+#endif
     {
         Refresh();
     }
 
     // The local PlayerObject can appear after this panel starts: retry once a second for a while.
+#if VVBC_PROFILING
     public void FindPerks()
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBody_FindPerks();
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBody_FindPerks()
+#else
+    public void FindPerks()
+#endif
     {
         if (_perks != null) return;
         _perks = PerkLookup.Local();
@@ -78,30 +179,86 @@ public partial class PerkPanelBehaviour : TsukimiBehaviour
         if (_searches++ < 60) SendCustomEventDelayedSeconds(nameof(FindPerks), 1f);
     }
 
+#if VVBC_PROFILING
     public void _OnPerksChanged()
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBodyU_OnPerksChanged();
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBodyU_OnPerksChanged()
+#else
+    public void _OnPerksChanged()
+#endif
     {
         Refresh();
     }
 
     // The applied values changed without a selection change (a system became ready).
+#if VVBC_PROFILING
     public void _OnPerkStatsChanged()
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBodyU_OnPerkStatsChanged();
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBodyU_OnPerkStatsChanged()
+#else
+    public void _OnPerkStatsChanged()
+#endif
     {
         Refresh();
     }
 
     // ---- Buttons ----
 
+#if VVBC_PROFILING
+    public void _Category0() { double vvbcStart = VvbcBegin(5, false); VvbcBodyU_Category0(); VvbcEnd(5, vvbcStart); } private void VvbcBodyU_Category0() { SelectCategory(0); } public void _Category1() { double vvbcStart = VvbcBegin(6, false); VvbcBodyU_Category1(); VvbcEnd(6, vvbcStart); } private void VvbcBodyU_Category1() { SelectCategory(1); }
+#else
     public void _Category0() { SelectCategory(0); } public void _Category1() { SelectCategory(1); }
+#endif
+#if VVBC_PROFILING
+    public void _Category2() { double vvbcStart = VvbcBegin(7, false); VvbcBodyU_Category2(); VvbcEnd(7, vvbcStart); } private void VvbcBodyU_Category2() { SelectCategory(2); } public void _Category3() { double vvbcStart = VvbcBegin(8, false); VvbcBodyU_Category3(); VvbcEnd(8, vvbcStart); } private void VvbcBodyU_Category3() { SelectCategory(3); }
+#else
     public void _Category2() { SelectCategory(2); } public void _Category3() { SelectCategory(3); }
+#endif
+#if VVBC_PROFILING
+    public void _Category4() { double vvbcStart = VvbcBegin(9, false); VvbcBodyU_Category4(); VvbcEnd(9, vvbcStart); } private void VvbcBodyU_Category4() { SelectCategory(4); }
+#else
     public void _Category4() { SelectCategory(4); }
+#endif
 
+#if VVBC_PROFILING
+    public void _Row0() { double vvbcStart = VvbcBegin(10, false); VvbcBodyU_Row0(); VvbcEnd(10, vvbcStart); } private void VvbcBodyU_Row0() { PressRow(0); } public void _Row1() { double vvbcStart = VvbcBegin(11, false); VvbcBodyU_Row1(); VvbcEnd(11, vvbcStart); } private void VvbcBodyU_Row1() { PressRow(1); } public void _Row2() { double vvbcStart = VvbcBegin(12, false); VvbcBodyU_Row2(); VvbcEnd(12, vvbcStart); } private void VvbcBodyU_Row2() { PressRow(2); }
+#else
     public void _Row0() { PressRow(0); } public void _Row1() { PressRow(1); } public void _Row2() { PressRow(2); }
+#endif
+#if VVBC_PROFILING
+    public void _Row3() { double vvbcStart = VvbcBegin(13, false); VvbcBodyU_Row3(); VvbcEnd(13, vvbcStart); } private void VvbcBodyU_Row3() { PressRow(3); } public void _Row4() { double vvbcStart = VvbcBegin(14, false); VvbcBodyU_Row4(); VvbcEnd(14, vvbcStart); } private void VvbcBodyU_Row4() { PressRow(4); } public void _Row5() { double vvbcStart = VvbcBegin(15, false); VvbcBodyU_Row5(); VvbcEnd(15, vvbcStart); } private void VvbcBodyU_Row5() { PressRow(5); }
+#else
     public void _Row3() { PressRow(3); } public void _Row4() { PressRow(4); } public void _Row5() { PressRow(5); }
+#endif
+#if VVBC_PROFILING
+    public void _Row6() { double vvbcStart = VvbcBegin(16, false); VvbcBodyU_Row6(); VvbcEnd(16, vvbcStart); } private void VvbcBodyU_Row6() { PressRow(6); } public void _Row7() { double vvbcStart = VvbcBegin(17, false); VvbcBodyU_Row7(); VvbcEnd(17, vvbcStart); } private void VvbcBodyU_Row7() { PressRow(7); } public void _Row8() { double vvbcStart = VvbcBegin(18, false); VvbcBodyU_Row8(); VvbcEnd(18, vvbcStart); } private void VvbcBodyU_Row8() { PressRow(8); }
+#else
     public void _Row6() { PressRow(6); } public void _Row7() { PressRow(7); } public void _Row8() { PressRow(8); }
+#endif
+#if VVBC_PROFILING
+    public void _Row9() { double vvbcStart = VvbcBegin(19, false); VvbcBodyU_Row9(); VvbcEnd(19, vvbcStart); } private void VvbcBodyU_Row9() { PressRow(9); } public void _Row10() { double vvbcStart = VvbcBegin(20, false); VvbcBodyU_Row10(); VvbcEnd(20, vvbcStart); } private void VvbcBodyU_Row10() { PressRow(10); } public void _Row11() { double vvbcStart = VvbcBegin(21, false); VvbcBodyU_Row11(); VvbcEnd(21, vvbcStart); } private void VvbcBodyU_Row11() { PressRow(11); }
+#else
     public void _Row9() { PressRow(9); } public void _Row10() { PressRow(10); } public void _Row11() { PressRow(11); }
+#endif
 
+#if VVBC_PROFILING
+    public void _PagePrev() { double vvbcStart = VvbcBegin(22, false); VvbcBodyU_PagePrev(); VvbcEnd(22, vvbcStart); } private void VvbcBodyU_PagePrev() { SelectPage(_page - 1); }
+#else
     public void _PagePrev() { SelectPage(_page - 1); }
+#endif
+#if VVBC_PROFILING
+    public void _PageNext() { double vvbcStart = VvbcBegin(23, false); VvbcBodyU_PageNext(); VvbcEnd(23, vvbcStart); } private void VvbcBodyU_PageNext() { SelectPage(_page + 1); }
+#else
     public void _PageNext() { SelectPage(_page + 1); }
+#endif
 
     public void SelectPage(int page)
     {
@@ -111,7 +268,17 @@ public partial class PerkPanelBehaviour : TsukimiBehaviour
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void _Clear()
+    {
+        double vvbcStart = VvbcBegin(24, false);
+        VvbcBodyU_Clear();
+        VvbcEnd(24, vvbcStart);
+    }
+    private void VvbcBodyU_Clear()
+#else
+    public void _Clear()
+#endif
     {
         if (_perks == null) return;
         int result = _perks.ClearPerks();

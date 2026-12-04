@@ -110,7 +110,17 @@ public partial class AutomaticKnockBehaviour
         SendCustomEventDelayedSeconds(nameof(_CheckCycle), seconds);
     }
 
+#if VVBC_PROFILING
     public void _CheckCycle()
+    {
+        double vvbcStart = VvbcBegin(11, false);
+        VvbcBodyU_CheckCycle();
+        VvbcEnd(11, vvbcStart);
+    }
+    private void VvbcBodyU_CheckCycle()
+#else
+    public void _CheckCycle()
+#endif
     {
         if (_checkPending)
         {
@@ -192,7 +202,17 @@ public partial class AutomaticKnockBehaviour
         return ((_randomSeed >> 7) & 0xFFFFFF) / (float)0xFFFFFF;
     }
 
+#if VVBC_PROFILING
     public void _TryReserve()
+    {
+        double vvbcStart = VvbcBegin(12, false);
+        VvbcBodyU_TryReserve();
+        VvbcEnd(12, vvbcStart);
+    }
+    private void VvbcBodyU_TryReserve()
+#else
+    public void _TryReserve()
+#endif
     {
         _retryScheduled = false;
         if (_preparing && !_reserving) TryReserve();
@@ -320,7 +340,17 @@ public partial class AutomaticKnockBehaviour
     }
 
     // The swing starts impactSeconds before the launch; a late client joins it under way.
+#if VVBC_PROFILING
     public void _OnSwingDue()
+    {
+        double vvbcStart = VvbcBegin(13, false);
+        VvbcBodyU_OnSwingDue();
+        VvbcEnd(13, vvbcStart);
+    }
+    private void VvbcBodyU_OnSwingDue()
+#else
+    public void _OnSwingDue()
+#endif
     {
         if (batterAnimator == null || _appliedId == 0 || _swungId == _appliedId || _appliedCancelled) return;
         double swingAt = _appliedLaunch - Mathf.Max(0f, impactSeconds);
@@ -338,7 +368,17 @@ public partial class AutomaticKnockBehaviour
     }
 
     // Every client launches its own flight at the shared launch time; only the Owner publishes.
+#if VVBC_PROFILING
     public void _OnLaunchDue()
+    {
+        double vvbcStart = VvbcBegin(14, false);
+        VvbcBodyU_OnLaunchDue();
+        VvbcEnd(14, vvbcStart);
+    }
+    private void VvbcBodyU_OnLaunchDue()
+#else
+    public void _OnLaunchDue()
+#endif
     {
         if (_appliedId == 0 || _launchedId == _appliedId) return;
         float late = (float)ServerDelta(ServerNow(), _appliedLaunch);
@@ -414,7 +454,17 @@ public partial class AutomaticKnockBehaviour
 
     // ---- Catch, bounce, release (Ball presentation listener) ----
 
+#if VVBC_PROFILING
     public void OnBallPresentationChanged()
+    {
+        double vvbcStart = VvbcBegin(15, false);
+        VvbcBody_OnBallPresentationChanged();
+        VvbcEnd(15, vvbcStart);
+    }
+    private void VvbcBody_OnBallPresentationChanged()
+#else
+    public void OnBallPresentationChanged()
+#endif
     {
         if (ball == null) return;
         RefreshDisplayBall();
@@ -423,7 +473,17 @@ public partial class AutomaticKnockBehaviour
         NotifyListeners();
     }
 
+#if VVBC_PROFILING
     public void OnBallGroundContact()
+    {
+        double vvbcStart = VvbcBegin(16, false);
+        VvbcBody_OnBallGroundContact();
+        VvbcEnd(16, vvbcStart);
+    }
+    private void VvbcBody_OnBallGroundContact()
+#else
+    public void OnBallGroundContact()
+#endif
     {
         if (ball == null || !ball.flying) return;
         RecordBounceAt(ServerNow());

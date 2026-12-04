@@ -80,7 +80,17 @@ public partial class ManualPitchBehaviour
 
     // ---- Selection ----
 
+#if VVBC_PROFILING
     public override void InputLookVertical(float value, UdonInputEventArgs args)
+    {
+        double vvbcStart = VvbcBegin(12, true);
+        VvbcBody_InputLookVertical(value, args);
+        VvbcEnd(12, vvbcStart);
+    }
+    private void VvbcBody_InputLookVertical(float value, UdonInputEventArgs args)
+#else
+    public override void InputLookVertical(float value, UdonInputEventArgs args)
+#endif
     {
         PitchSelectInput(value);
     }
@@ -309,7 +319,17 @@ public partial class ManualPitchBehaviour
         SendCustomEventDelayedSeconds(nameof(_RecordIdealTwistNow), delay);
     }
 
+#if VVBC_PROFILING
     public void _RecordIdealTwistNow()
+    {
+        double vvbcStart = VvbcBegin(13, false);
+        VvbcBodyU_RecordIdealTwistNow();
+        VvbcEnd(13, vvbcStart);
+    }
+    private void VvbcBodyU_RecordIdealTwistNow()
+#else
+    public void _RecordIdealTwistNow()
+#endif
     {
         if (Time.time + 0.05f < _recordDue) return;
         VRCPlayerApi player = Networking.LocalPlayer;

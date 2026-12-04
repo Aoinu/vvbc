@@ -13,6 +13,77 @@ using VRC.SDKBase;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class GloveLockerBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "GloveLockerBehaviour", "none", "Start", "ToggleEquip", "ToggleCatchVolume", "BeginAdjust", "ToggleThrowHand", "ScaleDown", "ScaleUp", "ConfirmAdjust", "CancelAdjust" };
+    private double[] _vvbcStats = new double[8 + 4 * 9];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     [Tooltip("Status text showing the fitting and the calibration state.")]
     public Text statusText;
     [Tooltip("Label of the equip button. Empty when the locker has no equip button.")]
@@ -49,12 +120,32 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         _visible = false;
     }
 
+#if VVBC_PROFILING
     private void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    private void Start()
+#endif
     {
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void ToggleEquip()
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBody_ToggleEquip();
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBody_ToggleEquip()
+#else
+    public void ToggleEquip()
+#endif
     {
         if (!Bind()) return;
         // During a match the roster decides (the glove refuses manual equipping then).
@@ -63,14 +154,34 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     }
 
     // Shows or hides the catch volume to the glove's owner (local display only; catching is unchanged).
+#if VVBC_PROFILING
     public void ToggleCatchVolume()
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBody_ToggleCatchVolume();
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBody_ToggleCatchVolume()
+#else
+    public void ToggleCatchVolume()
+#endif
     {
         if (!Bind()) return;
         _glove.SetCatchVolumeVisible(!_glove.showCatchVolume);
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void BeginAdjust()
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBody_BeginAdjust();
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBody_BeginAdjust()
+#else
+    public void BeginAdjust()
+#endif
     {
         if (!Bind()) return;
         _saveRejected = false;
@@ -78,7 +189,17 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void ToggleThrowHand()
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBody_ToggleThrowHand();
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBody_ToggleThrowHand()
+#else
+    public void ToggleThrowHand()
+#endif
     {
         if (!BeginIfNeeded()) return;
         _glove.SetDraftThrowHand(_glove.DraftThrowHand() == GloveBehaviour.HandLeft
@@ -86,28 +207,68 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void ScaleDown()
+    {
+        double vvbcStart = VvbcBegin(5, false);
+        VvbcBody_ScaleDown();
+        VvbcEnd(5, vvbcStart);
+    }
+    private void VvbcBody_ScaleDown()
+#else
+    public void ScaleDown()
+#endif
     {
         if (!BeginIfNeeded()) return;
         _glove.StepDraftScale(-1);
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void ScaleUp()
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        VvbcBody_ScaleUp();
+        VvbcEnd(6, vvbcStart);
+    }
+    private void VvbcBody_ScaleUp()
+#else
+    public void ScaleUp()
+#endif
     {
         if (!BeginIfNeeded()) return;
         _glove.StepDraftScale(1);
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void ConfirmAdjust()
+    {
+        double vvbcStart = VvbcBegin(7, false);
+        VvbcBody_ConfirmAdjust();
+        VvbcEnd(7, vvbcStart);
+    }
+    private void VvbcBody_ConfirmAdjust()
+#else
+    public void ConfirmAdjust()
+#endif
     {
         if (!Bind()) return;
         _saveRejected = _glove.IsCalibrating() && !_glove.ConfirmCalibration();
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void CancelAdjust()
+    {
+        double vvbcStart = VvbcBegin(8, false);
+        VvbcBody_CancelAdjust();
+        VvbcEnd(8, vvbcStart);
+    }
+    private void VvbcBody_CancelAdjust()
+#else
+    public void CancelAdjust()
+#endif
     {
         if (!Bind()) return;
         _saveRejected = false;

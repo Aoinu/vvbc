@@ -22,6 +22,121 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Detailed runtime profiling (docs/development/runtime-profiling.md). Same as the standard block,
+    // except: every call is timed (no 1-in-16 sampling), helper methods from index _vvbcFirstSection are
+    // measured as sections, and calls of 2 ms or more are kept as SPIKE records with their frame and depth.
+    // _vvbcStats: [0] period start, [1] next flush, [2] requests, [3] serializations, [4] successes,
+    // [5] failures, [6] bytes, [7] max bytes, then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "UmpirePitchReporterBehaviour", "none", "Start", "_OnPitchCrossingResult", "_OnPitchPlateReached", "_PlateTimeout", "_Report", "ReportWindow", "Measure", "Motion" };
+    private double[] _vvbcStats = new double[8 + 4 * 8];
+    private int _vvbcFirstSection = 5;
+    private int _vvbcDepth;
+    // SPIKE records: index, start, elapsed, frame, depth.
+    private double[] _vvbcSpikes = new double[5 * 64];
+    private int _vvbcSpikeCount;
+    private int _vvbcSpikeDropped;
+    private bool _vvbcSpikeFlushScheduled;
+    private double VvbcBegin(int index, bool sampled)
+    {
+        _vvbcStats[8 + 4 * index] += 1.0;
+        _vvbcDepth++;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcDepth--;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (elapsed >= 0.002) VvbcSpike(index, start, elapsed);
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSpike(int index, double start, double elapsed)
+    {
+        if (_vvbcSpikeCount >= 64)
+        {
+            _vvbcSpikeDropped++;
+            return;
+        }
+        int s = 5 * _vvbcSpikeCount;
+        _vvbcSpikeCount++;
+        _vvbcSpikes[s] = index;
+        _vvbcSpikes[s + 1] = start;
+        _vvbcSpikes[s + 2] = elapsed;
+        _vvbcSpikes[s + 3] = Time.frameCount;
+        _vvbcSpikes[s + 4] = _vvbcDepth;
+        if (_vvbcSpikeFlushScheduled) return;
+        // Log a second later, so a burst of spikes is written together and away from the slow frames.
+        _vvbcSpikeFlushScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_VvbcFlushSpikes), 1.0f);
+    }
+    // Writes one CPU line per event or section called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i]
+                + " kind=" + (i - 2 >= _vvbcFirstSection ? "section" : "event") + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Writes the SPIKE records kept since the last call: start_ms is realtimeSinceStartup in ms,
+    // depth counts the measured calls of this Behaviour that enclose it (0 = called from outside).
+    public void _VvbcFlushSpikes()
+    {
+        _vvbcSpikeFlushScheduled = false;
+        string head = " component=" + _vvbcNames[0] + " obj=" + gameObject.name.Replace(' ', '_')
+            + " id=" + gameObject.GetInstanceID();
+        for (int s = 0; s < 5 * _vvbcSpikeCount; s += 5)
+        {
+            int i = (int)_vvbcSpikes[s];
+            Debug.Log("[VVBC-PROF] type=SPIKE" + head + " event=" + _vvbcNames[i + 2]
+                + " kind=" + (i >= _vvbcFirstSection ? "section" : "event") + " depth=" + (int)_vvbcSpikes[s + 4]
+                + " frame=" + (int)_vvbcSpikes[s + 3] + " start_ms=" + VvbcFixed(_vvbcSpikes[s + 1] * 1000.0, 3)
+                + " ms=" + VvbcFixed(_vvbcSpikes[s + 2] * 1000.0, 3));
+        }
+        if (_vvbcSpikeDropped > 0) Debug.Log("[VVBC-PROF] type=SPIKE" + head + " dropped=" + _vvbcSpikeDropped);
+        _vvbcSpikeCount = 0;
+        _vvbcSpikeDropped = 0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     [Header("References (the HomePlate's own)")]
     public MatchControllerBehaviour match;
     public BallBehaviour ball;
@@ -81,7 +196,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     public float GetLastPeakSpeed() { return _lastMeasure.peakSpeed; }
     public float GetLastPeakAngularSpeed() { return _lastMeasure.peakAngularSpeed; }
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         if (crossing == null) return;
         crossing.resultListener = (UdonBehaviour)(Component)this;
@@ -90,7 +215,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     }
 
     // PitchCrossing: this pitch's outcome on this client is known.
+#if VVBC_PROFILING
     public void _OnPitchCrossingResult()
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBodyU_OnPitchCrossingResult();
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBodyU_OnPitchCrossingResult()
+#else
+    public void _OnPitchCrossingResult()
+#endif
     {
         if (match == null || ball == null || crossing == null || !match.AdjLive()) return;
         // The practice umpire is the main field's only: a reporter elsewhere reports official pitches only.
@@ -124,7 +259,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     }
 
     // PitchCrossing: the bounced pitch passed the plate, or a bat contact ended it first.
+#if VVBC_PROFILING
     public void _OnPitchPlateReached()
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBodyU_OnPitchPlateReached();
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBodyU_OnPitchPlateReached()
+#else
+    public void _OnPitchPlateReached()
+#endif
     {
         if (!_waiting || !_waitPlate || crossing == null) return;
         _waitPlate = false;
@@ -138,7 +283,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 
     // The bounced pitch never reached the plate: the swing is measured from before the bounce
     // until now, and the pitch is reported as it is (bounced).
+#if VVBC_PROFILING
     public void _PlateTimeout()
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBodyU_PlateTimeout();
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBodyU_PlateTimeout()
+#else
+    public void _PlateTimeout()
+#endif
     {
         if (!_waiting || !_waitPlate || Time.time < _plateDeadline - 0.01f) return;
         _waitPlate = false;
@@ -175,14 +330,34 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         return flags;
     }
 
+#if VVBC_PROFILING
     public void _Report()
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBodyU_Report();
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBodyU_Report()
+#else
+    public void _Report()
+#endif
     {
         if (!_waiting || _waitPlate) return;
         ReportWindow(_waitLocalTime - swingWindowBeforeSeconds, _waitLocalTime + swingWindowAfterSeconds);
     }
 
     // Measures the swing over [start, end] (Time.time) and records the pitch's one event.
+#if VVBC_PROFILING
     private void ReportWindow(float start, float end)
+    {
+        double vvbcStart = VvbcBegin(5, false);
+        VvbcBody_ReportWindow(start, end);
+        VvbcEnd(5, vvbcStart);
+    }
+    private void VvbcBody_ReportWindow(float start, float end)
+#else
+    private void ReportWindow(float start, float end)
+#endif
     {
         _waiting = false;
         _lastMeasure = Measure(start, end);
@@ -212,7 +387,18 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     }
 
     // The bat's own history (Bat Motion, recorded during the pitch) over [start, end] (Time.time).
+#if VVBC_PROFILING
     private SwingMeasure Measure(float start, float end)
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        SwingMeasure vvbcResult = VvbcBody_Measure(start, end);
+        VvbcEnd(6, vvbcStart);
+        return vvbcResult;
+    }
+    private SwingMeasure VvbcBody_Measure(float start, float end)
+#else
+    private SwingMeasure Measure(float start, float end)
+#endif
     {
         SwingMeasure m = new SwingMeasure();
         BatMotionBehaviour motion = Motion();
@@ -239,7 +425,18 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         return m;
     }
 
+#if VVBC_PROFILING
     private BatMotionBehaviour Motion()
+    {
+        double vvbcStart = VvbcBegin(7, false);
+        BatMotionBehaviour vvbcResult = VvbcBody_Motion();
+        VvbcEnd(7, vvbcStart);
+        return vvbcResult;
+    }
+    private BatMotionBehaviour VvbcBody_Motion()
+#else
+    private BatMotionBehaviour Motion()
+#endif
     {
         if (_motion != null) return _motion;
         VRCPlayerApi player = Networking.LocalPlayer;

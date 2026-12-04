@@ -22,6 +22,121 @@ using VRC.SDKBase;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Detailed runtime profiling (docs/development/runtime-profiling.md). Same as the standard block,
+    // except: every call is timed (no 1-in-16 sampling), helper methods from index _vvbcFirstSection are
+    // measured as sections, and calls of 2 ms or more are kept as SPIKE records with their frame and depth.
+    // _vvbcStats: [0] period start, [1] next flush, [2] requests, [3] serializations, [4] successes,
+    // [5] failures, [6] bytes, [7] max bytes, then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "BaseTouchDetectorBehaviour", "none", "Start", "OnPlayerRespawn", "_Poll", "PostLateUpdate", "CacheGeometry", "SetCapsule", "ShouldTrack", "Evaluate", "Transition", "Flush" };
+    private double[] _vvbcStats = new double[8 + 4 * 10];
+    private int _vvbcFirstSection = 4;
+    private int _vvbcDepth;
+    // SPIKE records: index, start, elapsed, frame, depth.
+    private double[] _vvbcSpikes = new double[5 * 64];
+    private int _vvbcSpikeCount;
+    private int _vvbcSpikeDropped;
+    private bool _vvbcSpikeFlushScheduled;
+    private double VvbcBegin(int index, bool sampled)
+    {
+        _vvbcStats[8 + 4 * index] += 1.0;
+        _vvbcDepth++;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcDepth--;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (elapsed >= 0.002) VvbcSpike(index, start, elapsed);
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSpike(int index, double start, double elapsed)
+    {
+        if (_vvbcSpikeCount >= 64)
+        {
+            _vvbcSpikeDropped++;
+            return;
+        }
+        int s = 5 * _vvbcSpikeCount;
+        _vvbcSpikeCount++;
+        _vvbcSpikes[s] = index;
+        _vvbcSpikes[s + 1] = start;
+        _vvbcSpikes[s + 2] = elapsed;
+        _vvbcSpikes[s + 3] = Time.frameCount;
+        _vvbcSpikes[s + 4] = _vvbcDepth;
+        if (_vvbcSpikeFlushScheduled) return;
+        // Log a second later, so a burst of spikes is written together and away from the slow frames.
+        _vvbcSpikeFlushScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_VvbcFlushSpikes), 1.0f);
+    }
+    // Writes one CPU line per event or section called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i]
+                + " kind=" + (i - 2 >= _vvbcFirstSection ? "section" : "event") + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Writes the SPIKE records kept since the last call: start_ms is realtimeSinceStartup in ms,
+    // depth counts the measured calls of this Behaviour that enclose it (0 = called from outside).
+    public void _VvbcFlushSpikes()
+    {
+        _vvbcSpikeFlushScheduled = false;
+        string head = " component=" + _vvbcNames[0] + " obj=" + gameObject.name.Replace(' ', '_')
+            + " id=" + gameObject.GetInstanceID();
+        for (int s = 0; s < 5 * _vvbcSpikeCount; s += 5)
+        {
+            int i = (int)_vvbcSpikes[s];
+            Debug.Log("[VVBC-PROF] type=SPIKE" + head + " event=" + _vvbcNames[i + 2]
+                + " kind=" + (i >= _vvbcFirstSection ? "section" : "event") + " depth=" + (int)_vvbcSpikes[s + 4]
+                + " frame=" + (int)_vvbcSpikes[s + 3] + " start_ms=" + VvbcFixed(_vvbcSpikes[s + 1] * 1000.0, 3)
+                + " ms=" + VvbcFixed(_vvbcSpikes[s + 2] * 1000.0, 3));
+        }
+        if (_vvbcSpikeDropped > 0) Debug.Log("[VVBC-PROF] type=SPIKE" + head + " dropped=" + _vvbcSpikeDropped);
+        _vvbcSpikeCount = 0;
+        _vvbcSpikeDropped = 0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     [Header("Bases")]
     [Tooltip("Zones of Home, 1B, 2B, 3B (index = base).")]
     public BaseZoneBehaviour[] zones = new BaseZoneBehaviour[ContactRules.BaseCount];
@@ -72,7 +187,17 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
     private int _missedCapsuleExits;
     private int _samples;
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         CacheGeometry();
         enabled = false;
@@ -93,7 +218,17 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
     public int GetSampleCount() { return _samples; }
 
     // Bases do not move during a match: their boxes are read once (and again on request).
+#if VVBC_PROFILING
     public void CacheGeometry()
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBody_CacheGeometry();
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBody_CacheGeometry()
+#else
+    public void CacheGeometry()
+#endif
     {
         _geometryCached = true;
         for (int b = 0; b < ContactRules.BaseCount; b++)
@@ -119,7 +254,17 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
 
     // ---- Capsule (base zones; local player only) ----
 
+#if VVBC_PROFILING
     public void SetCapsule(int baseIndex, bool inside)
+    {
+        double vvbcStart = VvbcBegin(5, false);
+        VvbcBody_SetCapsule(baseIndex, inside);
+        VvbcEnd(5, vvbcStart);
+    }
+    private void VvbcBody_SetCapsule(int baseIndex, bool inside)
+#else
+    public void SetCapsule(int baseIndex, bool inside)
+#endif
     {
         if (SetCapsuleFlag(baseIndex, inside) && inside) enabled = true;
     }
@@ -131,7 +276,17 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
         return true;
     }
 
+#if VVBC_PROFILING
     public override void OnPlayerRespawn(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBody_OnPlayerRespawn(player);
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBody_OnPlayerRespawn(VRCPlayerApi player)
+#else
+    public override void OnPlayerRespawn(VRCPlayerApi player)
+#endif
     {
         if (!Utilities.IsValid(player) || !player.isLocal) return;
         for (int b = 0; b < ContactRules.BaseCount; b++) _capsule[b] = false;
@@ -140,7 +295,17 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
 
     // ---- Activation ----
 
+#if VVBC_PROFILING
     public void _Poll()
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBodyU_Poll();
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBodyU_Poll()
+#else
+    public void _Poll()
+#endif
     {
         SendCustomEventDelayedSeconds(nameof(_Poll), Mathf.Max(0.05f, pollSeconds));
         if (enabled) return;
@@ -149,7 +314,18 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
         if (ShouldTrack(local.GetPosition())) enabled = true;
     }
 
+#if VVBC_PROFILING
     public bool ShouldTrack(Vector3 playerPosition)
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        bool vvbcResult = VvbcBody_ShouldTrack(playerPosition);
+        VvbcEnd(6, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_ShouldTrack(Vector3 playerPosition)
+#else
+    public bool ShouldTrack(Vector3 playerPosition)
+#endif
     {
         if (_touchMask != 0) return true;
         for (int b = 0; b < ContactRules.BaseCount; b++)
@@ -165,7 +341,17 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
 
     // ---- Per frame while near a base ----
 
+#if VVBC_PROFILING
     public override void PostLateUpdate()
+    {
+        double vvbcStart = VvbcBegin(3, true);
+        VvbcBody_PostLateUpdate();
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBody_PostLateUpdate()
+#else
+    public override void PostLateUpdate()
+#endif
     {
         VRCPlayerApi local = Networking.LocalPlayer;
         if (!Utilities.IsValid(local)) return;
@@ -195,7 +381,18 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
 
     // Region masks of every base from the current spheres and capsule flags; enter and exit on the
     // OR of them. Returns the new contact bits.
+#if VVBC_PROFILING
     public int Evaluate(Vector3 playerPosition)
+    {
+        double vvbcStart = VvbcBegin(7, false);
+        int vvbcResult = VvbcBody_Evaluate(playerPosition);
+        VvbcEnd(7, vvbcStart);
+        return vvbcResult;
+    }
+    private int VvbcBody_Evaluate(Vector3 playerPosition)
+#else
+    public int Evaluate(Vector3 playerPosition)
+#endif
     {
         int mask = 0;
         for (int b = 0; b < ContactRules.BaseCount; b++)
@@ -237,7 +434,17 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
         return dx * dx + dz * dz > reach * reach;
     }
 
+#if VVBC_PROFILING
     private void Transition(int type, int baseIndex, int parts, Vector3 position)
+    {
+        double vvbcStart = VvbcBegin(8, false);
+        VvbcBody_Transition(type, baseIndex, parts, position);
+        VvbcEnd(8, vvbcStart);
+    }
+    private void VvbcBody_Transition(int type, int baseIndex, int parts, Vector3 position)
+#else
+    private void Transition(int type, int baseIndex, int parts, Vector3 position)
+#endif
     {
         if (type == ContactRules.TypeBaseTouchEnter) _enters[baseIndex]++;
         else _exits[baseIndex]++;
@@ -258,7 +465,17 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
     // ---- Collector (thin wrappers; the local PlayerObject) ----
 
     // The queued transitions in detection order, then the contact bits when they changed.
+#if VVBC_PROFILING
     private void Flush()
+    {
+        double vvbcStart = VvbcBegin(9, false);
+        VvbcBody_Flush();
+        VvbcEnd(9, vvbcStart);
+    }
+    private void VvbcBody_Flush()
+#else
+    private void Flush()
+#endif
     {
         if (_queued == 0 && _touchMask == _publishedMask) return;
         PlayerEventCollectorBehaviour collector = LocalCollector();

@@ -15,6 +15,77 @@ using VRC.Udon.Common;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class ManualPitchBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "ManualPitchBehaviour", "none", "CancelCalibration", "OnPlayerRestored", "Start", "OnPlayerTriggerEnter", "OnPlayerTriggerExit", "PostLateUpdate", "_OnPerksChanged", "InputUse", "ApplyLeftPress", "ApplyRightPress", "RecallBall", "HideReleaseDebug", "InputLookVertical", "_RecordIdealTwistNow" };
+    private double[] _vvbcStats = new double[8 + 4 * 14];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public const int StateInactive = 0;
     public const int StateTargeting = 1;
     public const int StateSolving = 2;
@@ -404,7 +475,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     [HideInInspector] public Vector2 arrivalError;
     [HideInInspector] public Vector3 arrivalCrossing;
 
+#if VVBC_PROFILING
     private void Start()
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBody_Start();
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    private void Start()
+#endif
     {
         if (strikeZone != null) _ball = strikeZone.ball;
         // Scene instances that override the mound's variables keep their own table, without
@@ -456,7 +537,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         renderer.SetPropertyBlock(_markerBlock);
     }
 
+#if VVBC_PROFILING
     public override void OnPlayerTriggerEnter(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBody_OnPlayerTriggerEnter(player);
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBody_OnPlayerTriggerEnter(VRCPlayerApi player)
+#else
+    public override void OnPlayerTriggerEnter(VRCPlayerApi player)
+#endif
     {
         if (!Utilities.IsValid(player) || !player.isLocal) return;
         _inMound = true;
@@ -464,7 +555,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         Evaluate();
     }
 
+#if VVBC_PROFILING
     public override void OnPlayerTriggerExit(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBody_OnPlayerTriggerExit(player);
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBody_OnPlayerTriggerExit(VRCPlayerApi player)
+#else
+    public override void OnPlayerTriggerExit(VRCPlayerApi player)
+#endif
     {
         if (!Utilities.IsValid(player) || !player.isLocal) return;
         _inMound = false;
@@ -475,7 +576,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // tracking data after VRChat has updated it for this frame. The Ball's release events
     // (Use up, Drop) arrive earlier in the frame; the release reads the tracking itself and
     // checks the segment from this loop's last sample, so no crossing is missed either way.
+#if VVBC_PROFILING
     public override void PostLateUpdate()
+    {
+        double vvbcStart = VvbcBegin(5, true);
+        VvbcBody_PostLateUpdate();
+        VvbcEnd(5, vvbcStart);
+    }
+    private void VvbcBody_PostLateUpdate()
+#else
+    public override void PostLateUpdate()
+#endif
     {
         if (!_inMound) return;
         UpdateInMound();
@@ -702,7 +813,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // A changed selection never reaches a course solved before it: the default course is solved
     // again and a lock is solved again for its target, as after a type switch. A release already
     // fixed is not touched.
+#if VVBC_PROFILING
     public void _OnPerksChanged()
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        VvbcBodyU_OnPerksChanged();
+        VvbcEnd(6, vvbcStart);
+    }
+    private void VvbcBodyU_OnPerksChanged()
+#else
+    public void _OnPerksChanged()
+#endif
     {
         if (_perks == null) return;
         ReadPerks();
@@ -788,7 +909,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // trigger's change, in an order the client does not promise. Each hand is tracked on its
     // own, and a click cancels only the press it is matched to (CancelPressAt): a glove-hand
     // toggle is undone, a calibration record is dropped.
+#if VVBC_PROFILING
     public override void InputUse(bool value, UdonInputEventArgs args)
+    {
+        double vvbcStart = VvbcBegin(7, false);
+        VvbcBody_InputUse(value, args);
+        VvbcEnd(7, vvbcStart);
+    }
+    private void VvbcBody_InputUse(bool value, UdonInputEventArgs args)
+#else
+    public override void InputUse(bool value, UdonInputEventArgs args)
+#endif
     {
         int hand = args.handType == HandType.LEFT ? GloveBehaviour.HandLeft : GloveBehaviour.HandRight;
         int frame = Time.frameCount;
@@ -900,8 +1031,16 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         Notify();
     }
 
+#if VVBC_PROFILING
+    public void ApplyLeftPress() { double vvbcStart = VvbcBegin(8, false); VvbcBody_ApplyLeftPress(); VvbcEnd(8, vvbcStart); } private void VvbcBody_ApplyLeftPress() { ApplyPress(GloveBehaviour.HandLeft); }
+#else
     public void ApplyLeftPress() { ApplyPress(GloveBehaviour.HandLeft); }
+#endif
+#if VVBC_PROFILING
+    public void ApplyRightPress() { double vvbcStart = VvbcBegin(9, false); VvbcBody_ApplyRightPress(); VvbcEnd(9, vvbcStart); } private void VvbcBody_ApplyRightPress() { ApplyPress(GloveBehaviour.HandRight); }
+#else
     public void ApplyRightPress() { ApplyPress(GloveBehaviour.HandRight); }
+#endif
 
     // The throwing hand's calibration record, after the click window of its release.
     public void ApplyPress(int hand)
@@ -1200,7 +1339,18 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     // Panel button: calls the lane's ball into the pitcher's glove. Only in pitcher mode (on
     // the mound, in VR, glove worn); there the ball is always taken, whatever its state.
+#if VVBC_PROFILING
     public bool RecallBall()
+    {
+        double vvbcStart = VvbcBegin(10, false);
+        bool vvbcResult = VvbcBody_RecallBall();
+        VvbcEnd(10, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_RecallBall()
+#else
+    public bool RecallBall()
+#endif
     {
         return RecallBallAt(Networking.GetServerTimeInSeconds());
     }
@@ -2282,7 +2432,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         SendCustomEventDelayedSeconds(nameof(HideReleaseDebug), Mathf.Max(0.1f, debugSeconds));
     }
 
+#if VVBC_PROFILING
     public void HideReleaseDebug()
+    {
+        double vvbcStart = VvbcBegin(11, false);
+        VvbcBody_HideReleaseDebug();
+        VvbcEnd(11, vvbcStart);
+    }
+    private void VvbcBody_HideReleaseDebug()
+#else
+    public void HideReleaseDebug()
+#endif
     {
         if (--_debugToken > 0) return;
         _debugToken = 0;

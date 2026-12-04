@@ -221,7 +221,17 @@ public partial class ManualPitchBehaviour
         return true;
     }
 
+#if VVBC_PROFILING
     public void CancelCalibration()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_CancelCalibration();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_CancelCalibration()
+#else
+    public void CancelCalibration()
+#endif
     {
         if (!_calibrating) return;
         EndCalibration();
@@ -239,7 +249,17 @@ public partial class ManualPitchBehaviour
     }
 
     // Read once for the local player; Save is refused until this has run.
+#if VVBC_PROFILING
     public override void OnPlayerRestored(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBody_OnPlayerRestored(player);
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBody_OnPlayerRestored(VRCPlayerApi player)
+#else
+    public override void OnPlayerRestored(VRCPlayerApi player)
+#endif
     {
         if (!Utilities.IsValid(player) || !player.isLocal || _restored) return;
         _restored = true;

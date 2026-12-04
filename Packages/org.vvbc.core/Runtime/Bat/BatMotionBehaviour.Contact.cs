@@ -69,7 +69,18 @@ public partial class BatMotionBehaviour
     // 0 None, 1 one-hand, 2 wrist, 3 push, 4 tracking spike.
     public int contactPowerCapReason;
 
+#if VVBC_PROFILING
     public int LocalHeldHands()
+    {
+        double vvbcStart = VvbcBegin(24, false);
+        int vvbcResult = VvbcBody_LocalHeldHands();
+        VvbcEnd(24, vvbcStart);
+        return vvbcResult;
+    }
+    private int VvbcBody_LocalHeldHands()
+#else
+    public int LocalHeldHands()
+#endif
     {
         if (_mode != LocalHeld) return 0;
         int mask = 0;
@@ -78,7 +89,17 @@ public partial class BatMotionBehaviour
         return mask;
     }
 
+#if VVBC_PROFILING
     public void RegisterContactListener(UdonBehaviour listener, bool active)
+    {
+        double vvbcStart = VvbcBegin(25, false);
+        VvbcBody_RegisterContactListener(listener, active);
+        VvbcEnd(25, vvbcStart);
+    }
+    private void VvbcBody_RegisterContactListener(UdonBehaviour listener, bool active)
+#else
+    public void RegisterContactListener(UdonBehaviour listener, bool active)
+#endif
     {
         if (listener == null) return;
         bool wasActive = HasActiveContactListener();
@@ -104,7 +125,17 @@ public partial class BatMotionBehaviour
     }
 
     // A listener that goes away (a LocalRig ending) is removed, together with destroyed ones.
+#if VVBC_PROFILING
     public void UnregisterContactListener(UdonBehaviour listener)
+    {
+        double vvbcStart = VvbcBegin(26, false);
+        VvbcBody_UnregisterContactListener(listener);
+        VvbcEnd(26, vvbcStart);
+    }
+    private void VvbcBody_UnregisterContactListener(UdonBehaviour listener)
+#else
+    public void UnregisterContactListener(UdonBehaviour listener)
+#endif
     {
         int keep = 0;
         for (int i = 0; i < _contactListeners.Length; i++)
@@ -126,7 +157,17 @@ public partial class BatMotionBehaviour
 
     public int ContactListenerCount() { return _contactListeners.Length; }
 
+#if VVBC_PROFILING
     public void SetContactListenerActive(UdonBehaviour listener, bool active)
+    {
+        double vvbcStart = VvbcBegin(27, false);
+        VvbcBody_SetContactListenerActive(listener, active);
+        VvbcEnd(27, vvbcStart);
+    }
+    private void VvbcBody_SetContactListenerActive(UdonBehaviour listener, bool active)
+#else
+    public void SetContactListenerActive(UdonBehaviour listener, bool active)
+#endif
     {
         bool wasActive = HasActiveContactListener();
         for (int i = 0; i < _contactListeners.Length; i++)
@@ -141,7 +182,17 @@ public partial class BatMotionBehaviour
         return false;
     }
 
+#if VVBC_PROFILING
     public void IgnoreBallCollision(Collider ballCollider)
+    {
+        double vvbcStart = VvbcBegin(28, false);
+        VvbcBody_IgnoreBallCollision(ballCollider);
+        VvbcEnd(28, vvbcStart);
+    }
+    private void VvbcBody_IgnoreBallCollision(Collider ballCollider)
+#else
+    public void IgnoreBallCollision(Collider ballCollider)
+#endif
     {
         if (ballCollider == null) return;
         Collider batBodyCollider = body != null ? body.GetComponent<Collider>() : null;
@@ -152,7 +203,17 @@ public partial class BatMotionBehaviour
         if (gripBCollider != null) Physics.IgnoreCollision(ballCollider, gripBCollider, true);
     }
 
+#if VVBC_PROFILING
     private void ResetContactHistory()
+    {
+        double vvbcStart = VvbcBegin(29, false);
+        VvbcBody_ResetContactHistory();
+        VvbcEnd(29, vvbcStart);
+    }
+    private void VvbcBody_ResetContactHistory()
+#else
+    private void ResetContactHistory()
+#endif
     {
         contactHistoryRevision++;
         _contactNext = 0;
@@ -166,7 +227,17 @@ public partial class BatMotionBehaviour
         contactOldestTime = 0f;
     }
 
+#if VVBC_PROFILING
     private void RecordContactPose(float time)
+    {
+        double vvbcStart = VvbcBegin(30, false);
+        VvbcBody_RecordContactPose(time);
+        VvbcEnd(30, vvbcStart);
+    }
+    private void VvbcBody_RecordContactPose(float time)
+#else
+    private void RecordContactPose(float time)
+#endif
     {
         if (body == null) return;
         // The driven Transform has just moved in PostLateUpdate. Contact uses the
@@ -268,7 +339,18 @@ public partial class BatMotionBehaviour
 
     // Samples are timestamped at the end of each measured frame interval.
     // Callers must accumulate before old samples leave this bounded history.
+#if VVBC_PROFILING
     public bool TryGetMeasuredPeaks(float start, float end)
+    {
+        double vvbcStart = VvbcBegin(31, false);
+        bool vvbcResult = VvbcBody_TryGetMeasuredPeaks(start, end);
+        VvbcEnd(31, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_TryGetMeasuredPeaks(float start, float end)
+#else
+    public bool TryGetMeasuredPeaks(float start, float end)
+#endif
     {
         measuredPeakReferenceSpeed = 0f;
         measuredPeakAngularSpeed = 0f;
@@ -287,7 +369,18 @@ public partial class BatMotionBehaviour
         return found;
     }
 
+#if VVBC_PROFILING
     public float NextContactSampleTime(float time, float limit)
+    {
+        double vvbcStart = VvbcBegin(32, false);
+        float vvbcResult = VvbcBody_NextContactSampleTime(time, limit);
+        VvbcEnd(32, vvbcStart);
+        return vvbcResult;
+    }
+    private float VvbcBody_NextContactSampleTime(float time, float limit)
+#else
+    public float NextContactSampleTime(float time, float limit)
+#endif
     {
         int first = (_contactNext - _contactCount + ContactHistoryCapacity) % ContactHistoryCapacity;
         float next = limit;
@@ -300,7 +393,18 @@ public partial class BatMotionBehaviour
         return next;
     }
 
+#if VVBC_PROFILING
     public bool TrySampleContactPose(float time, float maxExtrapolation)
+    {
+        double vvbcStart = VvbcBegin(33, false);
+        bool vvbcResult = VvbcBody_TrySampleContactPose(time, maxExtrapolation);
+        VvbcEnd(33, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_TrySampleContactPose(float time, float maxExtrapolation)
+#else
+    public bool TrySampleContactPose(float time, float maxExtrapolation)
+#endif
     {
         if (_contactCount < 2 || !ContactFinite(time) || !ContactFinite(maxExtrapolation)) return false;
         int first = (_contactNext - _contactCount + ContactHistoryCapacity) % ContactHistoryCapacity;
@@ -355,7 +459,18 @@ public partial class BatMotionBehaviour
     // Bunt Pattern B: upper hand position as a fraction of Bat length at the
     // given contact time, from the recorded grip of the bracketing samples.
     // NaN when either sample was not a two-hand free (non-Lock) pose.
+#if VVBC_PROFILING
     public float ContactUpperGripFraction(float time)
+    {
+        double vvbcStart = VvbcBegin(34, false);
+        float vvbcResult = VvbcBody_ContactUpperGripFraction(time);
+        VvbcEnd(34, vvbcStart);
+        return vvbcResult;
+    }
+    private float VvbcBody_ContactUpperGripFraction(float time)
+#else
+    public float ContactUpperGripFraction(float time)
+#endif
     {
         if (_contactCount < 1 || !ContactFinite(time)) return float.NaN;
         int first = (_contactNext - _contactCount + ContactHistoryCapacity) % ContactHistoryCapacity;
@@ -387,7 +502,18 @@ public partial class BatMotionBehaviour
 
     // A short hand-history window only caps clear cases. Missing history does
     // not classify a normal swing as invalid.
+#if VVBC_PROFILING
     public float ContactPowerCap(float time, Vector3 centerDirection, float rawPower)
+    {
+        double vvbcStart = VvbcBegin(35, false);
+        float vvbcResult = VvbcBody_ContactPowerCap(time, centerDirection, rawPower);
+        VvbcEnd(35, vvbcStart);
+        return vvbcResult;
+    }
+    private float VvbcBody_ContactPowerCap(float time, Vector3 centerDirection, float rawPower)
+#else
+    public float ContactPowerCap(float time, Vector3 centerDirection, float rawPower)
+#endif
     {
         contactPowerCapReason = 0;
         if (_contactCount < 2 || invalidWindowSeconds <= 0f) return 1f;

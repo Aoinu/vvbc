@@ -61,7 +61,17 @@ public partial class UmpireEngineBehaviour
 
     // A zone's trigger saw the match ball enter (any client): the Owner samples the ball at once.
     // The sample sweeps from the previous one, so the exit point does not depend on this event.
+#if VVBC_PROFILING
     public void _OnDeadBallZoneEntered()
+    {
+        double vvbcStart = VvbcBegin(14, false);
+        VvbcBodyU_OnDeadBallZoneEntered();
+        VvbcEnd(14, vvbcStart);
+    }
+    private void VvbcBodyU_OnDeadBallZoneEntered()
+#else
+    public void _OnDeadBallZoneEntered()
+#endif
     {
         if (!Networking.IsOwner(gameObject) || !TrackingWanted()) return;
         TrackNow();
@@ -108,7 +118,18 @@ public partial class UmpireEngineBehaviour
     // (on a tie the general zone, never an automatic home run from an overlap), a pole touched
     // above the fence before the ground, or the legacy distance. A ball first seen inside a zone
     // left the field somewhere unknown. True when an exit was recorded.
+#if VVBC_PROFILING
     private bool TrackExit(Vector3 position, double time)
+    {
+        double vvbcStart = VvbcBegin(15, false);
+        bool vvbcResult = VvbcBody_TrackExit(position, time);
+        VvbcEnd(15, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_TrackExit(Vector3 position, double time)
+#else
+    private bool TrackExit(Vector3 position, double time)
+#endif
     {
         float radius = _zoneBallRadius;
         if (!_bbHasPrevious)
@@ -186,7 +207,18 @@ public partial class UmpireEngineBehaviour
     // exit but within decisionDelaySeconds (a catch reaching over the fence, a catch in the
     // stands) the umpire decides; later, the ball was dead already and the possession changes
     // nothing.
+#if VVBC_PROFILING
     private int CatchExitOrder(int c)
+    {
+        double vvbcStart = VvbcBegin(16, false);
+        int vvbcResult = VvbcBody_CatchExitOrder(c);
+        VvbcEnd(16, vvbcStart);
+        return vvbcResult;
+    }
+    private int VvbcBody_CatchExitOrder(int c)
+#else
+    private int CatchExitOrder(int c)
+#endif
     {
         if (_exitKind == OutOfPlayRules.ExitNone) return CatchFirst;
         double caught = _histTimes[c];
@@ -206,7 +238,17 @@ public partial class UmpireEngineBehaviour
         return _p[PlayRules.BattedBall] == 1 && _p[PlayRules.DLastPaResult] == PlayRules.PaInPlay && _bbPitcher == pitcher && _bbNumber == number;
     }
 
+#if VVBC_PROFILING
     private void DecideExitAfterFair(int pitcher, int number, double release)
+    {
+        double vvbcStart = VvbcBegin(17, false);
+        VvbcBody_DecideExitAfterFair(pitcher, number, release);
+        VvbcEnd(17, vvbcStart);
+    }
+    private void VvbcBody_DecideExitAfterFair(int pitcher, int number, double release)
+#else
+    private void DecideExitAfterFair(int pitcher, int number, double release)
+#endif
     {
         if (_exitKind == OutOfPlayRules.ExitNone) return;
         int hit = FindHit(pitcher, number, release);
@@ -223,7 +265,17 @@ public partial class UmpireEngineBehaviour
     // earlier can still arrive, the rules (OutOfPlayRules.Outcome) on what this client saw of the
     // flight. A home run or two bases is the fair ball first (unless ruled already) and then one
     // award that moves every runner, scores every run and ends the live period at once.
+#if VVBC_PROFILING
     private void DecideExit(int pitcher, int number, double hitTime, bool fairRuled)
+    {
+        double vvbcStart = VvbcBegin(18, false);
+        VvbcBody_DecideExit(pitcher, number, hitTime, fairRuled);
+        VvbcEnd(18, vvbcStart);
+    }
+    private void VvbcBody_DecideExit(int pitcher, int number, double hitTime, bool fairRuled)
+#else
+    private void DecideExit(int pitcher, int number, double hitTime, bool fairRuled)
+#endif
     {
         if (_now < _exitTime + decisionDelaySeconds) { _open = true; return; }
         if (_exitKind == OutOfPlayRules.ExitUnknownEntry || _exitKind == OutOfPlayRules.ExitDistance)
@@ -277,7 +329,18 @@ public partial class UmpireEngineBehaviour
         if (award != PlayRules.ResultEndsLive) ExitToUmpire(ReviewRulingRefused, pitcher, number);
     }
 
+#if VVBC_PROFILING
     private bool AwardFits(int bases)
+    {
+        double vvbcStart = VvbcBegin(19, false);
+        bool vvbcResult = VvbcBody_AwardFits(bases);
+        VvbcEnd(19, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_AwardFits(int bases)
+#else
+    private bool AwardFits(int bases)
+#endif
     {
         for (int s = 0; s < RunnerRules.SlotCount; s++)
         {

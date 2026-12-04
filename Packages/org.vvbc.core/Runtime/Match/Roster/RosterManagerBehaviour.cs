@@ -26,6 +26,98 @@ using VRC.Udon.Common.Interfaces;
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class RosterManagerBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
+    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
+    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
+    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
+    // then calls, samples, summed seconds and max seconds per event.
+    private string[] _vvbcNames = { "RosterManagerBehaviour", "manual", "Start", "_RequestTimeout", "RequestRejected", "RequestRole", "RequestOrder", "RequestOrderMove", "RequestLiveLock", "RequestLiveUnlock", "OnPreSerialization", "OnPostSerialization", "_RetrySerialization", "_RecoveryCheck", "OwnerNeedsState", "ProvideState", "ReportNoState", "OnOwnershipTransferred", "OnPlayerLeft", "_SweepAbsentPlayers", "OnDeserialization" };
+    private double[] _vvbcStats = new double[8 + 4 * 19];
+    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(int index, bool sampled)
+    {
+        int k = 8 + 4 * index;
+        double calls = _vvbcStats[k] + 1.0;
+        _vvbcStats[k] = calls;
+        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(int index, double start)
+    {
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        int k = 8 + 4 * index;
+        _vvbcStats[k + 1] += 1.0;
+        _vvbcStats[k + 2] += elapsed;
+        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSerialized(bool success, int bytes)
+    {
+        _vvbcStats[3] += 1.0;
+        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
+        _vvbcStats[6] += bytes;
+        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+    }
+    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        {
+            double calls = _vvbcStats[k];
+            if (calls <= 0.0) continue;
+            double samples = _vvbcStats[k + 1];
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
+                + " samples=" + (int)samples
+                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
+                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
+            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+        }
+        if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=NET" + head + " sync=" + _vvbcNames[1] + " requests=" + (int)_vvbcStats[2]
+                + " serializations=" + (int)_vvbcStats[3] + " successes=" + (int)_vvbcStats[4]
+                + " failures=" + (int)_vvbcStats[5] + " bytes=" + (int)_vvbcStats[6]
+                + " avg_bytes=" + (_vvbcStats[3] > 0.0 ? VvbcFixed(_vvbcStats[6] / _vvbcStats[3], 1) : "0.0")
+                + " max_bytes=" + (int)_vvbcStats[7]);
+            for (int k = 2; k < 8; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+    private new void RequestSerialization()
+    {
+        _vvbcStats[2] += 1.0;
+        base.RequestSerialization();
+    }
+#endif
     public const string ChangedEventName = "_OnRosterChanged";
 
     // Recovery snapshot: [0] revision, then the role table, then the order table.
@@ -110,7 +202,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     // Result of the last request this client decided as Owner (tests and diagnostics).
     private int _lastResult;
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(0, false);
+        VvbcBody_Start();
+        VvbcEnd(0, vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         if (Networking.IsOwner(gameObject)) BeginRecovery();
     }
@@ -316,7 +418,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     // No answer arrived (the request or the answer was lost, or Ownership moved in flight). The
     // request is never sent again: the UI shows the current roster and can be pressed again,
     // and a late copy of the old request is rejected because what it expected has changed.
+#if VVBC_PROFILING
     public void _RequestTimeout()
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBodyU_RequestTimeout();
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBodyU_RequestTimeout()
+#else
+    public void _RequestTimeout()
+#endif
     {
         if (_reqKind == RosterRules.RequestNone) return;
         float remaining = _reqDeadline - Time.time;
@@ -331,7 +443,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
 
     // The Owner's answer to a rejected request: requesterId * RequestSequenceRange + sequence.
     [NetworkCallable(maxEventsPerSecond: 10)]
+#if VVBC_PROFILING
     public void RequestRejected(int answer)
+    {
+        double vvbcStart = VvbcBegin(2, false);
+        VvbcBody_RequestRejected(answer);
+        VvbcEnd(2, vvbcStart);
+    }
+    private void VvbcBody_RequestRejected(int answer)
+#else
+    public void RequestRejected(int answer)
+#endif
     {
         ReceiveRejection(answer / RequestSequenceRange, answer % RequestSequenceRange);
     }
@@ -346,7 +468,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     // ---- Owner: network requests ----
 
     [NetworkCallable(maxEventsPerSecond: 10)]
+#if VVBC_PROFILING
     public void RequestRole(int team, int role, int expected, int expectedOwnSlot, int lockGeneration, int sequence)
+    {
+        double vvbcStart = VvbcBegin(3, false);
+        VvbcBody_RequestRole(team, role, expected, expectedOwnSlot, lockGeneration, sequence);
+        VvbcEnd(3, vvbcStart);
+    }
+    private void VvbcBody_RequestRole(int team, int role, int expected, int expectedOwnSlot, int lockGeneration, int sequence)
+#else
+    public void RequestRole(int team, int role, int expected, int expectedOwnSlot, int lockGeneration, int sequence)
+#endif
     {
         int requester = CallerId();
         if (requester <= 0) return;
@@ -360,7 +492,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 10)]
+#if VVBC_PROFILING
     public void RequestOrder(int team, int row, int expectedSourceRow, int lockGeneration, int sequence)
+    {
+        double vvbcStart = VvbcBegin(4, false);
+        VvbcBody_RequestOrder(team, row, expectedSourceRow, lockGeneration, sequence);
+        VvbcEnd(4, vvbcStart);
+    }
+    private void VvbcBody_RequestOrder(int team, int row, int expectedSourceRow, int lockGeneration, int sequence)
+#else
+    public void RequestOrder(int team, int row, int expectedSourceRow, int lockGeneration, int sequence)
+#endif
     {
         int requester = CallerId();
         if (requester <= 0) return;
@@ -369,7 +511,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 10)]
+#if VVBC_PROFILING
     public void RequestOrderMove(int team, int row, int direction, int expectedKey, int expectedTargetKey, int lockGeneration, int sequence)
+    {
+        double vvbcStart = VvbcBegin(5, false);
+        VvbcBody_RequestOrderMove(team, row, direction, expectedKey, expectedTargetKey, lockGeneration, sequence);
+        VvbcEnd(5, vvbcStart);
+    }
+    private void VvbcBody_RequestOrderMove(int team, int row, int direction, int expectedKey, int expectedTargetKey, int lockGeneration, int sequence)
+#else
+    public void RequestOrderMove(int team, int row, int direction, int expectedKey, int expectedTargetKey, int lockGeneration, int sequence)
+#endif
     {
         int requester = CallerId();
         if (requester <= 0) return;
@@ -464,13 +616,33 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void RequestLiveLock(int playId)
+    {
+        double vvbcStart = VvbcBegin(6, false);
+        VvbcBody_RequestLiveLock(playId);
+        VvbcEnd(6, vvbcStart);
+    }
+    private void VvbcBody_RequestLiveLock(int playId)
+#else
+    public void RequestLiveLock(int playId)
+#endif
     {
         ApplyLiveLock(playId, IsLockAuthority(CallerId()));
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void RequestLiveUnlock(int playId)
+    {
+        double vvbcStart = VvbcBegin(7, false);
+        VvbcBody_RequestLiveUnlock(playId);
+        VvbcEnd(7, vvbcStart);
+    }
+    private void VvbcBody_RequestLiveUnlock(int playId)
+#else
+    public void RequestLiveUnlock(int playId)
+#endif
     {
         ApplyLiveUnlock(playId, IsLockAuthority(CallerId()));
     }
@@ -520,7 +692,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
 
     // ---- Owner: serialization results ----
 
+#if VVBC_PROFILING
     public override void OnPreSerialization()
+    {
+        double vvbcStart = VvbcBegin(8, false);
+        VvbcBody_OnPreSerialization();
+        VvbcEnd(8, vvbcStart);
+    }
+    private void VvbcBody_OnPreSerialization()
+#else
+    public override void OnPreSerialization()
+#endif
     {
         _serializedRevision = _revision;
     }
@@ -529,7 +711,18 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     // times after serializationRetrySeconds, then five times slower until one gets through. A retry
     // always sends the current tables, so a change made meanwhile goes with it, and a retry is
     // dropped once a later send of the same or a newer revision succeeded, or Ownership moved.
+#if VVBC_PROFILING
     public override void OnPostSerialization(SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(9, false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(9, vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(SerializationResult result)
+#else
+    public override void OnPostSerialization(SerializationResult result)
+#endif
     {
         if (result.success)
         {
@@ -552,7 +745,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
         SendCustomEventDelayedSeconds(nameof(_RetrySerialization), delay);
     }
 
+#if VVBC_PROFILING
     public void _RetrySerialization()
+    {
+        double vvbcStart = VvbcBegin(10, false);
+        VvbcBodyU_RetrySerialization();
+        VvbcEnd(10, vvbcStart);
+    }
+    private void VvbcBodyU_RetrySerialization()
+#else
+    public void _RetrySerialization()
+#endif
     {
         _retryScheduled = false;
         if (!RetryNeeded()) return;
@@ -605,7 +808,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
         SendCustomEventDelayedSeconds(nameof(_RecoveryCheck), window);
     }
 
+#if VVBC_PROFILING
     public void _RecoveryCheck()
+    {
+        double vvbcStart = VvbcBegin(11, false);
+        VvbcBodyU_RecoveryCheck();
+        VvbcEnd(11, vvbcStart);
+    }
+    private void VvbcBodyU_RecoveryCheck()
+#else
+    public void _RecoveryCheck()
+#endif
     {
         if (!_recovering) return;
         float remaining = _recoveryDeadline - Time.time;
@@ -656,7 +869,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     // when it is sent (this client's view of Ownership may lag behind the request), and an
     // Owner that is not recovering ignores it.
     [NetworkCallable(maxEventsPerSecond: 2)]
+#if VVBC_PROFILING
     public void OwnerNeedsState()
+    {
+        double vvbcStart = VvbcBegin(12, false);
+        VvbcBody_OwnerNeedsState();
+        VvbcEnd(12, vvbcStart);
+    }
+    private void VvbcBody_OwnerNeedsState()
+#else
+    public void OwnerNeedsState()
+#endif
     {
         if (Networking.IsOwner(gameObject)) return;
         if (_stateKnown) SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(ProvideState), Snapshot());
@@ -664,14 +887,34 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void ProvideState(int[] snapshot)
+    {
+        double vvbcStart = VvbcBegin(13, false);
+        VvbcBody_ProvideState(snapshot);
+        VvbcEnd(13, vvbcStart);
+    }
+    private void VvbcBody_ProvideState(int[] snapshot)
+#else
+    public void ProvideState(int[] snapshot)
+#endif
     {
         if (!_recovering || !Networking.IsOwner(gameObject)) return;
         ConsiderSnapshot(snapshot);
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void ReportNoState()
+    {
+        double vvbcStart = VvbcBegin(14, false);
+        VvbcBody_ReportNoState();
+        VvbcEnd(14, vvbcStart);
+    }
+    private void VvbcBody_ReportNoState()
+#else
+    public void ReportNoState()
+#endif
     {
         RecordNoState(CallerId());
     }
@@ -717,7 +960,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
         _lockGeneration = snapshot[SnapshotLock + 2];
     }
 
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(15, false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(15, vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         if (!Networking.IsOwner(gameObject))
         {
@@ -732,7 +985,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
 
     // The leaving player's data is not relied on (VRChat has been seen to hand over an invalid
     // player here). After a short delay the Owner compares the roster with the players present.
+#if VVBC_PROFILING
     public override void OnPlayerLeft(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(16, false);
+        VvbcBody_OnPlayerLeft(player);
+        VvbcEnd(16, vvbcStart);
+    }
+    private void VvbcBody_OnPlayerLeft(VRCPlayerApi player)
+#else
+    public override void OnPlayerLeft(VRCPlayerApi player)
+#endif
     {
         ScheduleAbsentSweep();
     }
@@ -744,7 +1007,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
         SendCustomEventDelayedSeconds(nameof(_SweepAbsentPlayers), Mathf.Max(0.1f, absentSweepSeconds));
     }
 
+#if VVBC_PROFILING
     public void _SweepAbsentPlayers()
+    {
+        double vvbcStart = VvbcBegin(17, false);
+        VvbcBodyU_SweepAbsentPlayers();
+        VvbcEnd(17, vvbcStart);
+    }
+    private void VvbcBodyU_SweepAbsentPlayers()
+#else
+    public void _SweepAbsentPlayers()
+#endif
     {
         _sweepScheduled = false;
         if (!CanCommit()) return;
@@ -785,7 +1058,17 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
 
     // ---- Everyone: received roster ----
 
+#if VVBC_PROFILING
     public override void OnDeserialization()
+    {
+        double vvbcStart = VvbcBegin(18, false);
+        VvbcBody_OnDeserialization();
+        VvbcEnd(18, vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization()
+#else
+    public override void OnDeserialization()
+#endif
     {
         if (_rolePlayerIds == null || _rolePlayerIds.Length != RosterRules.RoleTableLength
             || _battingKeys == null || _battingKeys.Length != RosterRules.OrderTableLength)

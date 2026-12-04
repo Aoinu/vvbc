@@ -84,7 +84,17 @@ public partial class MatchControllerBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void RequestEdit(int op, int a, int b, int c, int generation, int expectedRevision, int sequence)
+    {
+        double vvbcStart = VvbcBegin(10, false);
+        VvbcBody_RequestEdit(op, a, b, c, generation, expectedRevision, sequence);
+        VvbcEnd(10, vvbcStart);
+    }
+    private void VvbcBody_RequestEdit(int op, int a, int b, int c, int generation, int expectedRevision, int sequence)
+#else
+    public void RequestEdit(int op, int a, int b, int c, int generation, int expectedRevision, int sequence)
+#endif
     {
         int caller = CallerId();
         if (caller <= 0) return;
@@ -94,7 +104,17 @@ public partial class MatchControllerBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void EditAnswered(int requester, int sequence, int result, int revision)
+    {
+        double vvbcStart = VvbcBegin(11, false);
+        VvbcBody_EditAnswered(requester, sequence, result, revision);
+        VvbcEnd(11, vvbcStart);
+    }
+    private void VvbcBody_EditAnswered(int requester, int sequence, int result, int revision)
+#else
+    public void EditAnswered(int requester, int sequence, int result, int revision)
+#endif
     {
         ReceiveEditAnswer(requester, sequence, result, revision);
     }
@@ -243,7 +263,17 @@ public partial class MatchControllerBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void BallToPitcher(int pitcher, int matchRevision)
+    {
+        double vvbcStart = VvbcBegin(12, false);
+        VvbcBody_BallToPitcher(pitcher, matchRevision);
+        VvbcEnd(12, vvbcStart);
+    }
+    private void VvbcBody_BallToPitcher(int pitcher, int matchRevision)
+#else
+    public void BallToPitcher(int pitcher, int matchRevision)
+#endif
     {
         VRCPlayerApi caller = NetworkCalling.CallingPlayer;
         if (!Utilities.IsValid(caller) || !Networking.IsOwner(caller, gameObject)) return;
@@ -283,7 +313,17 @@ public partial class MatchControllerBehaviour
     }
 
     // The ball released a manual pitch (every client is told; the Owner counts).
+#if VVBC_PROFILING
     public void OnBallPitchReleased()
+    {
+        double vvbcStart = VvbcBegin(13, false);
+        VvbcBody_OnBallPitchReleased();
+        VvbcEnd(13, vvbcStart);
+    }
+    private void VvbcBody_OnBallPitchReleased()
+#else
+    public void OnBallPitchReleased()
+#endif
     {
         if (!CanCommit() || !IsLive() || ballQuery == null) return;
         int count = ballQuery.HoldHistoryCount();

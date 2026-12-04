@@ -28,7 +28,17 @@ public partial class BattingFeedbackBehaviour
     public string trailRejectionReason;
     private bool _poseGap;
 
+#if VVBC_PROFILING
     private void ResetTrail()
+    {
+        double vvbcStart = VvbcBegin(19, false);
+        VvbcBody_ResetTrail();
+        VvbcEnd(19, vvbcStart);
+    }
+    private void VvbcBody_ResetTrail()
+#else
+    private void ResetTrail()
+#endif
     {
         _poseCount = 0; _poseSegment = 0; _poseRevision = -1; _poseSource = null;
         _trailHasSample = false; _trailInside = false; _trailEntered = false;
@@ -43,7 +53,17 @@ public partial class BattingFeedbackBehaviour
 
     // Contact invokes this before scanning its own candidates. This prevents a
     // same-frame hit from replacing the pitch history before Feedback reads it.
+#if VVBC_PROFILING
     public void OnFeedbackBatPose()
+    {
+        double vvbcStart = VvbcBegin(8, false);
+        VvbcBody_OnFeedbackBatPose();
+        VvbcEnd(8, vvbcStart);
+    }
+    private void VvbcBody_OnFeedbackBatPose()
+#else
+    public void OnFeedbackBatPose()
+#endif
     {
         if (flight == null || contact == null || !flight.flying) return;
         if (_sequence != flight.flightSequence) ResetForSequence(flight.flightSequence);
@@ -52,7 +72,17 @@ public partial class BattingFeedbackBehaviour
 
     // The final candidate may be ahead of the latest physics sample. Inspect
     // the permitted incoming extrapolation before Ball Flight consumes it.
+#if VVBC_PROFILING
     public void OnFeedbackPreContact()
+    {
+        double vvbcStart = VvbcBegin(9, false);
+        VvbcBody_OnFeedbackPreContact();
+        VvbcEnd(9, vvbcStart);
+    }
+    private void VvbcBody_OnFeedbackPreContact()
+#else
+    public void OnFeedbackPreContact()
+#endif
     {
         if (flight == null || contact == null || _sequence != flight.flightSequence || flight.contactConsumed) return;
         ScanPitchZone(contact.feedbackCandidateTime);
@@ -68,7 +98,17 @@ public partial class BattingFeedbackBehaviour
         if (contact != null) contact.feedbackPoseWanted = _trailEntered && !_trailReady;
     }
 
+#if VVBC_PROFILING
     private void UpdateTrailCore()
+    {
+        double vvbcStart = VvbcBegin(20, false);
+        VvbcBody_UpdateTrailCore();
+        VvbcEnd(20, vvbcStart);
+    }
+    private void VvbcBody_UpdateTrailCore()
+#else
+    private void UpdateTrailCore()
+#endif
     {
         if (_trailReady || flight == null || contact == null || contact.motion == null || !flight.flying) return;
         BatMotionBehaviour motion = contact.motion;
@@ -94,7 +134,17 @@ public partial class BattingFeedbackBehaviour
             Time.time >= _trailExit + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f)) FreezeTrail();
     }
 
+#if VVBC_PROFILING
     private void ScanPitchZone(float limit)
+    {
+        double vvbcStart = VvbcBegin(21, false);
+        VvbcBody_ScanPitchZone(limit);
+        VvbcEnd(21, vvbcStart);
+    }
+    private void VvbcBody_ScanPitchZone(float limit)
+#else
+    private void ScanPitchZone(float limit)
+#endif
     {
         if (contact.contactZone == null || _trailEndKnown) return;
         float start = _trailHasSample ? Mathf.Max(_trailScanTime, flight.oldestMotionTime) : flight.oldestMotionTime;
@@ -149,7 +199,17 @@ public partial class BattingFeedbackBehaviour
     }
 
     // Use precisely the incoming state saved by Contact, never resultVelocity.
+#if VVBC_PROFILING
     private void PredictTrailExit()
+    {
+        double vvbcStart = VvbcBegin(22, false);
+        VvbcBody_PredictTrailExit();
+        VvbcEnd(22, vvbcStart);
+    }
+    private void VvbcBody_PredictTrailExit()
+#else
+    private void PredictTrailExit()
+#endif
     {
         _trailEndKnown = false;
         if (!_trailEntered || contact.contactZone == null || !InZone(contact.contactPosition)) return;
@@ -192,7 +252,17 @@ public partial class BattingFeedbackBehaviour
             (-2f * u3 + 3f * u2) * p1 + (u3 - u2) * dt * v1;
     }
 
+#if VVBC_PROFILING
     private void CapturePoses(BatMotionBehaviour motion)
+    {
+        double vvbcStart = VvbcBegin(23, false);
+        VvbcBody_CapturePoses(motion);
+        VvbcEnd(23, vvbcStart);
+    }
+    private void VvbcBody_CapturePoses(BatMotionBehaviour motion)
+#else
+    private void CapturePoses(BatMotionBehaviour motion)
+#endif
     {
         if (motion.contactLatestTime <= 0f) return;
         bool gap = _poseCount > 0 && (motion != _poseSource || motion.contactHistoryRevision != _poseRevision ||
@@ -210,7 +280,17 @@ public partial class BattingFeedbackBehaviour
         }
     }
 
+#if VVBC_PROFILING
     private void AddPose(BatMotionBehaviour motion, float time)
+    {
+        double vvbcStart = VvbcBegin(24, false);
+        VvbcBody_AddPose(motion, time);
+        VvbcEnd(24, vvbcStart);
+    }
+    private void VvbcBody_AddPose(BatMotionBehaviour motion, float time)
+#else
+    private void AddPose(BatMotionBehaviour motion, float time)
+#endif
     {
         if (_poseCount > 0 && time <= _poseTimes[_poseCount - 1]) return;
         if (_poseCount == _poseTimes.Length) GrowPoses();
@@ -223,7 +303,17 @@ public partial class BattingFeedbackBehaviour
         _poseCount++;
     }
 
+#if VVBC_PROFILING
     private void GrowPoses()
+    {
+        double vvbcStart = VvbcBegin(25, false);
+        VvbcBody_GrowPoses();
+        VvbcEnd(25, vvbcStart);
+    }
+    private void VvbcBody_GrowPoses()
+#else
+    private void GrowPoses()
+#endif
     {
         int size = _poseTimes.Length * 2;
         float[] times = new float[size]; Vector3[] cores = new Vector3[size];
@@ -239,7 +329,17 @@ public partial class BattingFeedbackBehaviour
         _poseOmegas = omegas; _poseRotations = rotations; _poseSegments = segments;
     }
 
+#if VVBC_PROFILING
     private void FreezeTrail()
+    {
+        double vvbcStart = VvbcBegin(26, false);
+        VvbcBody_FreezeTrail();
+        VvbcEnd(26, vvbcStart);
+    }
+    private void VvbcBody_FreezeTrail()
+#else
+    private void FreezeTrail()
+#endif
     {
         if (_trailReady) return;
         _trailReady = true;
@@ -315,7 +415,18 @@ public partial class BattingFeedbackBehaviour
 
     private Vector3 _savedPosition;
     private Quaternion _savedRotation;
+#if VVBC_PROFILING
     private bool SampleSavedPose(float time)
+    {
+        double vvbcStart = VvbcBegin(27, false);
+        bool vvbcResult = VvbcBody_SampleSavedPose(time);
+        VvbcEnd(27, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_SampleSavedPose(float time)
+#else
+    private bool SampleSavedPose(float time)
+#endif
     {
         if (_poseCount == 0 || time < _poseTimes[0]) return false;
         if (time <= _poseTimes[_poseCount - 1])
@@ -341,7 +452,17 @@ public partial class BattingFeedbackBehaviour
         return true;
     }
 
+#if VVBC_PROFILING
     private void ShowBatTrail()
+    {
+        double vvbcStart = VvbcBegin(28, false);
+        VvbcBody_ShowBatTrail();
+        VvbcEnd(28, vvbcStart);
+    }
+    private void VvbcBody_ShowBatTrail()
+#else
+    private void ShowBatTrail()
+#endif
     {
         for (int i = 0; i < _trailCount; i++)
         {

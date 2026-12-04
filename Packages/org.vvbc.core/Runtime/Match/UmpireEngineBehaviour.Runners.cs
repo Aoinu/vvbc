@@ -20,7 +20,17 @@ public partial class UmpireEngineBehaviour
 
     // ---- Local event log ----
 
+#if VVBC_PROFILING
     private void Ingest(int source, int seq, int type, int target, int baseIndex, int parts, int arg, double time)
+    {
+        double vvbcStart = VvbcBegin(34, false);
+        VvbcBody_Ingest(source, seq, type, target, baseIndex, parts, arg, time);
+        VvbcEnd(34, vvbcStart);
+    }
+    private void VvbcBody_Ingest(int source, int seq, int type, int target, int baseIndex, int parts, int arg, double time)
+#else
+    private void Ingest(int source, int seq, int type, int target, int baseIndex, int parts, int arg, double time)
+#endif
     {
         for (int i = 0; i < _evCount; i++)
         {
@@ -49,7 +59,18 @@ public partial class UmpireEngineBehaviour
         _evInInbox[at] = true;
     }
 
+#if VVBC_PROFILING
     private bool DropOldestAcked()
+    {
+        double vvbcStart = VvbcBegin(35, false);
+        bool vvbcResult = VvbcBody_DropOldestAcked();
+        VvbcEnd(35, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_DropOldestAcked()
+#else
+    private bool DropOldestAcked()
+#endif
     {
         int oldest = -1;
         for (int i = 0; i < _evCount; i++)
@@ -112,7 +133,17 @@ public partial class UmpireEngineBehaviour
     }
 
     // Takes the snapshot from the contact bits just loaded (the first pass of a play).
+#if VVBC_PROFILING
     private void TakeSnapshot(double time)
+    {
+        double vvbcStart = VvbcBegin(36, false);
+        VvbcBody_TakeSnapshot(time);
+        VvbcEnd(36, vvbcStart);
+    }
+    private void VvbcBody_TakeSnapshot(double time)
+#else
+    private void TakeSnapshot(double time)
+#endif
     {
         _snapWanted = false;
         _snapTime = time;
@@ -137,7 +168,17 @@ public partial class UmpireEngineBehaviour
         return -1;
     }
 
+#if VVBC_PROFILING
     private void KeepBaseline(int player, double time)
+    {
+        double vvbcStart = VvbcBegin(37, false);
+        VvbcBody_KeepBaseline(player, time);
+        VvbcEnd(37, vvbcStart);
+    }
+    private void VvbcBody_KeepBaseline(int player, double time)
+#else
+    private void KeepBaseline(int player, double time)
+#endif
     {
         int at = BaselineIndex(player);
         if (at < 0)
@@ -173,7 +214,18 @@ public partial class UmpireEngineBehaviour
     }
 
     // Player's contact with baseIndex (0 home .. 3) at time: TouchYes, TouchNo or TouchUnknown.
+#if VVBC_PROFILING
     private int TouchAt(int player, int baseIndex, double time)
+    {
+        double vvbcStart = VvbcBegin(38, false);
+        int vvbcResult = VvbcBody_TouchAt(player, baseIndex, time);
+        VvbcEnd(38, vvbcStart);
+        return vvbcResult;
+    }
+    private int VvbcBody_TouchAt(int player, int baseIndex, double time)
+#else
+    private int TouchAt(int player, int baseIndex, double time)
+#endif
     {
         int mi = MaskIndex(player);
         if (mi < 0 || !_maskComplete[mi]) return TouchUnknown;
@@ -252,7 +304,18 @@ public partial class UmpireEngineBehaviour
     }
 
     // The nearest change of any base contact of player to time, in seconds (large when none).
+#if VVBC_PROFILING
     private double NearestContactChange(int player, double time)
+    {
+        double vvbcStart = VvbcBegin(39, false);
+        double vvbcResult = VvbcBody_NearestContactChange(player, time);
+        VvbcEnd(39, vvbcStart);
+        return vvbcResult;
+    }
+    private double VvbcBody_NearestContactChange(int player, double time)
+#else
+    private double NearestContactChange(int player, double time)
+#endif
     {
         double best = 1e9;
         for (int i = 0; i < _evCount; i++)
@@ -289,7 +352,18 @@ public partial class UmpireEngineBehaviour
     private double _forceHi;
     private double _overlapHi;
 
+#if VVBC_PROFILING
     private double ForceHoldTime(int baseIndex, double from)
+    {
+        double vvbcStart = VvbcBegin(40, false);
+        double vvbcResult = VvbcBody_ForceHoldTime(baseIndex, from);
+        VvbcEnd(40, vvbcStart);
+        return vvbcResult;
+    }
+    private double VvbcBody_ForceHoldTime(int baseIndex, double from)
+#else
+    private double ForceHoldTime(int baseIndex, double from)
+#endif
     {
         _forceLo = -1.0;
         _forceHi = Unbounded;
@@ -333,7 +407,18 @@ public partial class UmpireEngineBehaviour
     // The earliest time in [start, end) at which fielder touches baseIndex, -1 when never. With
     // the contact at start not known, the touch is somewhere from start to the first known
     // touch (_overlapHi; Unbounded without one).
+#if VVBC_PROFILING
     private double TouchOverlap(int fielder, int baseIndex, double start, double end)
+    {
+        double vvbcStart = VvbcBegin(41, false);
+        double vvbcResult = VvbcBody_TouchOverlap(fielder, baseIndex, start, end);
+        VvbcEnd(41, vvbcStart);
+        return vvbcResult;
+    }
+    private double VvbcBody_TouchOverlap(int fielder, int baseIndex, double start, double end)
+#else
+    private double TouchOverlap(int fielder, int baseIndex, double start, double end)
+#endif
     {
         _overlapHi = Unbounded;
         if (end <= start) return -1.0;
@@ -360,7 +445,18 @@ public partial class UmpireEngineBehaviour
 
     // Forced at time (RunnerRules.IsForced, with outs made after that time not yet counted): the
     // force a following runner's out removes only exists from that out on.
+#if VVBC_PROFILING
     private bool ForcedAt(int slot, double time)
+    {
+        double vvbcStart = VvbcBegin(42, false);
+        bool vvbcResult = VvbcBody_ForcedAt(slot, time);
+        VvbcEnd(42, vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_ForcedAt(int slot, double time)
+#else
+    private bool ForcedAt(int slot, double time)
+#endif
     {
         if (_p[PlayRules.BattedBall] == 0 || !RunnerRules.IsActive(_p, slot)) return false;
         int start = _p[RunnerRules.At(slot, RunnerRules.StartBase)];
@@ -391,7 +487,17 @@ public partial class UmpireEngineBehaviour
 
     // ---- Runner decisions ----
 
+#if VVBC_PROFILING
     private void DecideRunners()
+    {
+        double vvbcStart = VvbcBegin(43, false);
+        VvbcBody_DecideRunners();
+        VvbcEnd(43, vvbcStart);
+    }
+    private void VvbcBody_DecideRunners()
+#else
+    private void DecideRunners()
+#endif
     {
         if (BattedBallOpen())
         {
@@ -437,7 +543,17 @@ public partial class UmpireEngineBehaviour
     // The earliest decidable thing of the runner in slot, by server time: an undecided tag, the
     // force play at the force base, or the touch of the next base. Fills _cand*; CandNone when
     // nothing is decidable yet (waiting marks the events it needs and keeps the engine open).
+#if VVBC_PROFILING
     private void NextRunnerDecision(int slot)
+    {
+        double vvbcStart = VvbcBegin(44, false);
+        VvbcBody_NextRunnerDecision(slot);
+        VvbcEnd(44, vvbcStart);
+    }
+    private void VvbcBody_NextRunnerDecision(int slot)
+#else
+    private void NextRunnerDecision(int slot)
+#endif
     {
         _candKind = CandNone;
         _candEvent = -1;
@@ -517,7 +633,17 @@ public partial class UmpireEngineBehaviour
     // The force made (by a hold on the base) before the runner reached it: out at the time the
     // force is certainly made. Unknown contacts (the fielder's, or whether the runner had reached
     // the base) and a runner within contestedMarginSeconds go to the umpire.
+#if VVBC_PROFILING
     private void DecideForceOut(int slot, int player, int target, double lo, double hi, double arrivalTime)
+    {
+        double vvbcStart = VvbcBegin(45, false);
+        VvbcBody_DecideForceOut(slot, player, target, lo, hi, arrivalTime);
+        VvbcEnd(45, vvbcStart);
+    }
+    private void VvbcBody_DecideForceOut(int slot, int player, int target, double lo, double hi, double arrivalTime)
+#else
+    private void DecideForceOut(int slot, int player, int target, double lo, double hi, double arrivalTime)
+#endif
     {
         if (hi >= Unbounded) { SetReview(ReviewTouchUnknown, target, -1); return; }
         if (arrivalTime >= 0.0 && arrivalTime - hi < contestedMarginSeconds)
@@ -544,7 +670,17 @@ public partial class UmpireEngineBehaviour
 
     // A touch of a base beyond the next one without the next one: a missed base (appeal) is the
     // umpire's, never an award.
+#if VVBC_PROFILING
     private void MarkMissedBase(int slot, int player, int baseIndex, double since)
+    {
+        double vvbcStart = VvbcBegin(46, false);
+        VvbcBody_MarkMissedBase(slot, player, baseIndex, since);
+        VvbcEnd(46, vvbcStart);
+    }
+    private void VvbcBody_MarkMissedBase(int slot, int player, int baseIndex, double since)
+#else
+    private void MarkMissedBase(int slot, int player, int baseIndex, double since)
+#endif
     {
         for (int b = baseIndex + 2; b <= RunnerRules.Scored; b++)
         {
@@ -570,7 +706,17 @@ public partial class UmpireEngineBehaviour
     // nothing when they were on their base or had reached the next one, the umpire when the touch
     // and the tag are too close to order, when a batter-runner may be returning from an overrun of
     // first base, or when the runner stood on a base they do not hold.
+#if VVBC_PROFILING
     private void DecideTag(int slot, int player, int tag, double time, bool forced)
+    {
+        double vvbcStart = VvbcBegin(47, false);
+        VvbcBody_DecideTag(slot, player, tag, time, forced);
+        VvbcEnd(47, vvbcStart);
+    }
+    private void VvbcBody_DecideTag(int slot, int player, int tag, double time, bool forced)
+#else
+    private void DecideTag(int slot, int player, int tag, double time, bool forced)
+#endif
     {
         _lastTagRawTime = _evTime[tag];
         _lastTagCorrectedTime = time;
@@ -617,7 +763,17 @@ public partial class UmpireEngineBehaviour
 
     // After the third out the half-inning waits for a dead ball; once nothing is open for a while
     // the engine reports it, so the commit and the change of sides need no Time.
+#if VVBC_PROFILING
     private void DecideThirdOut()
+    {
+        double vvbcStart = VvbcBegin(48, false);
+        VvbcBody_DecideThirdOut();
+        VvbcEnd(48, vvbcStart);
+    }
+    private void VvbcBody_DecideThirdOut()
+#else
+    private void DecideThirdOut()
+#endif
     {
         if (_endsLive || _p[PlayRules.DHalfEnd] != 1 || thirdOutDeadBallSeconds <= 0f) return;
         if (_open) return;
@@ -635,7 +791,17 @@ public partial class UmpireEngineBehaviour
     // once, events of players who are neither runners nor fielders at once, base contacts after
     // eventRetentionSeconds. When the inbox nears its capacity the oldest events nothing open
     // needs go first (counted), so the senders are never blocked by the engine.
+#if VVBC_PROFILING
     private void DecideAcks()
+    {
+        double vvbcStart = VvbcBegin(49, false);
+        VvbcBody_DecideAcks();
+        VvbcEnd(49, vvbcStart);
+    }
+    private void VvbcBody_DecideAcks()
+#else
+    private void DecideAcks()
+#endif
     {
         int inbox = receiver != null ? receiver.GetInboxCount() : 0;
         int capacity = receiver != null ? receiver.GetInboxCapacity() : MatchEventReceiverBehaviour.MaxInbox;
