@@ -18,18 +18,33 @@ public partial class FrameRateProfilerBehaviour
     [TsukimiTest]
     public void SampledEventsCountEveryCallButTimeOneInSixteen()
     {
-        _vvbcStats[8] = 1.0; // event 0 already called once (that call was timed)
+        _vvbcStats[13] = 1.0; // one sampled call already made (that call was timed)
         int timed = 0;
         for (int i = 0; i < 15; i++)
         {
-            double start = VvbcBegin(0, true);
+            double start = VvbcBegin(true);
             if (start >= 0.0) timed++;
-            VvbcEnd(0, start);
+            VvbcEnd(start);
         }
         Assert.AreEqual(0, timed);
-        Assert.AreEqual(16.0, _vvbcStats[8]);
-        Assert.AreEqual(0.0, _vvbcStats[8 + 1]);
+        Assert.AreEqual(15.0, _vvbcStats[8]);
+        Assert.AreEqual(16.0, _vvbcStats[13]);
+        Assert.AreEqual(0.0, _vvbcStats[9]);
         Assert.AreEqual(0.0, _vvbcStats[1]);
+        Assert.AreEqual(0, _vvbcDepth);
+    }
+
+    [TsukimiTest]
+    public void NestedCallsBelongToTheOutermostCall()
+    {
+        _vvbcStats[13] = 1.0;
+        double outer = VvbcBegin(true); // not timed: no clock read
+        double inner = VvbcBegin(false);
+        Assert.IsTrue(inner < 0.0, "a nested call is not timed on its own");
+        VvbcEnd(inner);
+        VvbcEnd(outer);
+        Assert.AreEqual(1.0, _vvbcStats[8], "only the outermost call is counted");
+        Assert.AreEqual(0, _vvbcDepth);
     }
 
     [TsukimiTest]

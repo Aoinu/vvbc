@@ -11,36 +11,42 @@ using VRC.Udon.Common;
 public partial class BattingPitcherBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING
-    // Detailed runtime profiling (docs/development/runtime-profiling.md). Same as the standard block,
-    // except: every call is timed (no 1-in-16 sampling), helper methods from index _vvbcFirstSection are
-    // measured as sections, and calls of 2 ms or more are kept as SPIKE records with their frame and depth.
-    // _vvbcStats: [0] period start, [1] next flush, [2] requests, [3] serializations, [4] successes,
-    // [5] failures, [6] bytes, [7] max bytes, then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "BattingPitcherBehaviour", "manual", "Start", "_StartController", "OnOwnershipTransferred", "_OwnerSettled", "_CheckCycle", "_BeginPreparation", "Update", "_TryReserve", "OnPreSerialization", "OnPostSerialization", "_RetrySerialization", "OnDeserialization", "_OnMotionDue", "_OnReleaseDue", "_OnCycleReady", "OnBallPresentationChanged", "OnBallGroundContact", "RequestEdit", "_RetryStateRequest", "ResendState", "CyclePhaseAt", "PhaseRemainingAt", "PhaseSpanAt", "RequestRunning", "RequestSequence", "SubmitSettings", "RequestSaveItem", "SaveResult", "QueueOp", "ApplyPendingEdits", "ApplyOp", "RegisterSettingsListener", "UnregisterSettingsListener", "Suspend", "Halt", "SuspendAt", "SetLaneStopped", "Resume", "SetVisualHidden", "MarkAppliedHandled", "TryAdvanceCycle", "BeginPreparation", "PreparedProperties", "ChooseNextIndex", "TryReserve", "Reserve", "ApplyPitch", "AcceptPitch", "PlaceAnimator", "TryRelease", "RecordContact" };
-    private double[] _vvbcStats = new double[8 + 4 * 51];
-    private int _vvbcFirstSection = 20;
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "BattingPitcherBehaviour", "manual" };
+    private double[] _vvbcStats = new double[14];
     private int _vvbcDepth;
-    // SPIKE records: index, start, elapsed, frame, depth.
-    private double[] _vvbcSpikes = new double[5 * 64];
-    private int _vvbcSpikeCount;
-    private int _vvbcSpikeDropped;
-    private bool _vvbcSpikeFlushScheduled;
-    private double VvbcBegin(int index, bool sampled)
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
     {
-        _vvbcStats[8 + 4 * index] += 1.0;
         _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
         return Time.realtimeSinceStartupAsDouble;
     }
-    private void VvbcEnd(int index, double start)
+    private void VvbcEnd(double start)
     {
+        _vvbcDepth--;
+        if (start < 0.0) return;
         double now = Time.realtimeSinceStartupAsDouble;
         double elapsed = now - start;
-        _vvbcDepth--;
-        int k = 8 + 4 * index;
-        _vvbcStats[k + 1] += 1.0;
-        _vvbcStats[k + 2] += elapsed;
-        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
-        if (elapsed >= 0.002) VvbcSpike(index, start, elapsed);
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
         if (_vvbcStats[1] == 0.0)
         {
             // First period: spread the flushes of Behaviours that start in the same frame.
@@ -54,25 +60,6 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
             SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
         }
     }
-    private void VvbcSpike(int index, double start, double elapsed)
-    {
-        if (_vvbcSpikeCount >= 64)
-        {
-            _vvbcSpikeDropped++;
-            return;
-        }
-        int s = 5 * _vvbcSpikeCount;
-        _vvbcSpikeCount++;
-        _vvbcSpikes[s] = index;
-        _vvbcSpikes[s + 1] = start;
-        _vvbcSpikes[s + 2] = elapsed;
-        _vvbcSpikes[s + 3] = Time.frameCount;
-        _vvbcSpikes[s + 4] = _vvbcDepth;
-        if (_vvbcSpikeFlushScheduled) return;
-        // Log a second later, so a burst of spikes is written together and away from the slow frames.
-        _vvbcSpikeFlushScheduled = true;
-        SendCustomEventDelayedSeconds(nameof(_VvbcFlushSpikes), 1.0f);
-    }
     private void VvbcSerialized(bool success, int bytes)
     {
         _vvbcStats[3] += 1.0;
@@ -80,23 +67,20 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         _vvbcStats[6] += bytes;
         if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
     }
-    // Writes one CPU line per event or section called in the period (and one NET line), then starts the next period.
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
     {
         double now = Time.realtimeSinceStartupAsDouble;
         string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
             + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
-        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
         {
-            double calls = _vvbcStats[k];
-            if (calls <= 0.0) continue;
-            double samples = _vvbcStats[k + 1];
-            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i]
-                + " kind=" + (i - 2 >= _vvbcFirstSection ? "section" : "event") + " calls=" + (int)calls
-                + " samples=" + (int)samples
-                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
-                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
-            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
         }
         if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
         {
@@ -109,25 +93,6 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         }
         _vvbcStats[0] = now;
         _vvbcStats[1] = now + 10.0;
-    }
-    // Writes the SPIKE records kept since the last call: start_ms is realtimeSinceStartup in ms,
-    // depth counts the measured calls of this Behaviour that enclose it (0 = called from outside).
-    public void _VvbcFlushSpikes()
-    {
-        _vvbcSpikeFlushScheduled = false;
-        string head = " component=" + _vvbcNames[0] + " obj=" + gameObject.name.Replace(' ', '_')
-            + " id=" + gameObject.GetInstanceID();
-        for (int s = 0; s < 5 * _vvbcSpikeCount; s += 5)
-        {
-            int i = (int)_vvbcSpikes[s];
-            Debug.Log("[VVBC-PROF] type=SPIKE" + head + " event=" + _vvbcNames[i + 2]
-                + " kind=" + (i >= _vvbcFirstSection ? "section" : "event") + " depth=" + (int)_vvbcSpikes[s + 4]
-                + " frame=" + (int)_vvbcSpikes[s + 3] + " start_ms=" + VvbcFixed(_vvbcSpikes[s + 1] * 1000.0, 3)
-                + " ms=" + VvbcFixed(_vvbcSpikes[s + 2] * 1000.0, 3));
-        }
-        if (_vvbcSpikeDropped > 0) Debug.Log("[VVBC-PROF] type=SPIKE" + head + " dropped=" + _vvbcSpikeDropped);
-        _vvbcSpikeCount = 0;
-        _vvbcSpikeDropped = 0;
     }
     // Culture-independent fixed-point text (a client locale may use a decimal comma).
     private static string VvbcFixed(double value, int digits)
@@ -266,9 +231,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private void Start()
     {
-        double vvbcStart = VvbcBegin(0, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_Start();
-        VvbcEnd(0, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Start()
 #else
@@ -296,9 +261,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _StartController()
     {
-        double vvbcStart = VvbcBegin(1, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_StartController();
-        VvbcEnd(1, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_StartController()
 #else
@@ -323,17 +288,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // UIs register to hear about synced state, Ownership and cycle changes.
-#if VVBC_PROFILING
     public void RegisterSettingsListener(UdonBehaviour listener)
-    {
-        double vvbcStart = VvbcBegin(31, false);
-        VvbcBody_RegisterSettingsListener(listener);
-        VvbcEnd(31, vvbcStart);
-    }
-    private void VvbcBody_RegisterSettingsListener(UdonBehaviour listener)
-#else
-    public void RegisterSettingsListener(UdonBehaviour listener)
-#endif
     {
         if (listener == null) return;
         for (int i = 0; i < _listeners.Length; i++) if (_listeners[i] == listener) return;
@@ -343,17 +298,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         _listeners = next;
     }
 
-#if VVBC_PROFILING
     public void UnregisterSettingsListener(UdonBehaviour listener)
-    {
-        double vvbcStart = VvbcBegin(32, false);
-        VvbcBody_UnregisterSettingsListener(listener);
-        VvbcEnd(32, vvbcStart);
-    }
-    private void VvbcBody_UnregisterSettingsListener(UdonBehaviour listener)
-#else
-    public void UnregisterSettingsListener(UdonBehaviour listener)
-#endif
     {
         int keep = 0;
         for (int i = 0; i < _listeners.Length; i++) if (_listeners[i] != null && _listeners[i] != listener) keep++;
@@ -368,17 +313,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // Lane switched to Local Mode, or this LocalRig is ending. A forced stop, unlike Stop: the
     // committed motion, an unsent reservation and the flight end now, and leftover delayed events
     // find their pitch already handled. Settings and the playlist are kept.
-#if VVBC_PROFILING
     public void Suspend()
-    {
-        double vvbcStart = VvbcBegin(33, false);
-        VvbcBody_Suspend();
-        VvbcEnd(33, vvbcStart);
-    }
-    private void VvbcBody_Suspend()
-#else
-    public void Suspend()
-#endif
     {
         SuspendAt(ServerNow(), true);
     }
@@ -386,33 +321,13 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // The lane hid the machine. The same forced stop as Suspend, but the Ball is left exactly as
     // it is: a released pitch keeps flying, and a manual pitch, a batted ball, a throw or a held
     // ball are not touched. An unreleased schedule never releases. Repeating it does nothing.
-#if VVBC_PROFILING
     public void Halt()
-    {
-        double vvbcStart = VvbcBegin(34, false);
-        VvbcBody_Halt();
-        VvbcEnd(34, vvbcStart);
-    }
-    private void VvbcBody_Halt()
-#else
-    public void Halt()
-#endif
     {
         if (_suspended) return;
         SuspendAt(ServerNow(), false);
     }
 
-#if VVBC_PROFILING
     private void SuspendAt(double now, bool stageBall)
-    {
-        double vvbcStart = VvbcBegin(35, false);
-        VvbcBody_SuspendAt(now, stageBall);
-        VvbcEnd(35, vvbcStart);
-    }
-    private void VvbcBody_SuspendAt(double now, bool stageBall)
-#else
-    private void SuspendAt(double now, bool stageBall)
-#endif
     {
         _suspended = true;
         DropOwnerWork();
@@ -432,17 +347,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     // The lane runs (false) or stops (true) this pitcher. Stopping cancels only an unsent
     // preparation, as STOP does; a committed schedule plays on unless the lane also halts it.
-#if VVBC_PROFILING
     public void SetLaneStopped(bool stopped)
-    {
-        double vvbcStart = VvbcBegin(36, false);
-        VvbcBody_SetLaneStopped(stopped);
-        VvbcEnd(36, vvbcStart);
-    }
-    private void VvbcBody_SetLaneStopped(bool stopped)
-#else
-    public void SetLaneStopped(bool stopped)
-#endif
     {
         if (_laneStopped == stopped) return;
         _laneStopped = stopped;
@@ -452,17 +357,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Back to Shared Mode: an old schedule is never replayed; the cycle gate starts from now.
-#if VVBC_PROFILING
     public void Resume()
-    {
-        double vvbcStart = VvbcBegin(37, false);
-        VvbcBody_Resume();
-        VvbcEnd(37, vvbcStart);
-    }
-    private void VvbcBody_Resume()
-#else
-    public void Resume()
-#endif
     {
         if (_suspended) ResumeAt(ServerNow());
     }
@@ -481,34 +376,14 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     public bool IsSuspended() { return _suspended; }
 
     // Hides the model while this client practises on a LocalRig in the same place.
-#if VVBC_PROFILING
     public void SetVisualHidden(bool hidden)
-    {
-        double vvbcStart = VvbcBegin(38, false);
-        VvbcBody_SetVisualHidden(hidden);
-        VvbcEnd(38, vvbcStart);
-    }
-    private void VvbcBody_SetVisualHidden(bool hidden)
-#else
-    public void SetVisualHidden(bool hidden)
-#endif
     {
         if (animator != null && animator.gameObject != gameObject) animator.gameObject.SetActive(!hidden);
     }
 
     // The pitch being played counts as finished: its events do nothing and it no longer holds
     // the cycle gate.
-#if VVBC_PROFILING
     private void MarkAppliedHandled(double now)
-    {
-        double vvbcStart = VvbcBegin(39, false);
-        VvbcBody_MarkAppliedHandled(now);
-        VvbcEnd(39, vvbcStart);
-    }
-    private void VvbcBody_MarkAppliedHandled(double now)
-#else
-    private void MarkAppliedHandled(double now)
-#endif
     {
         _motionStartedId = _appliedId;
         _releasedId = _appliedId;
@@ -610,9 +485,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
     {
-        double vvbcStart = VvbcBegin(2, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnOwnershipTransferred(player);
-        VvbcEnd(2, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
 #else
@@ -650,9 +525,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _OwnerSettled()
     {
-        double vvbcStart = VvbcBegin(3, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_OwnerSettled();
-        VvbcEnd(3, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_OwnerSettled()
 #else
@@ -702,17 +577,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     // Owner: prepares the next pitch when running, free and reset; otherwise arms one check.
     // Every entry point (start, ready event, bounce, catch release, Ownership) funnels here.
-#if VVBC_PROFILING
     private void TryAdvanceCycle()
-    {
-        double vvbcStart = VvbcBegin(40, false);
-        VvbcBody_TryAdvanceCycle();
-        VvbcEnd(40, vvbcStart);
-    }
-    private void VvbcBody_TryAdvanceCycle()
-#else
-    private void TryAdvanceCycle()
-#endif
     {
         if (!CanPrepare() || _preparing || _reserving || !IsRunning()) return;
         if (ball.IsHeld()) return;
@@ -742,9 +607,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _CheckCycle()
     {
-        double vvbcStart = VvbcBegin(4, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_CheckCycle();
-        VvbcEnd(4, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_CheckCycle()
 #else
@@ -768,9 +633,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _BeginPreparation()
     {
-        double vvbcStart = VvbcBegin(5, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_BeginPreparation();
-        VvbcEnd(5, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_BeginPreparation()
 #else
@@ -782,17 +647,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     // Owner: snapshot the settings, pick the next playlist item, fix its physical properties,
     // stage the ball and solve the aim. Later edits never change this snapshot.
-#if VVBC_PROFILING
     private void BeginPreparation()
-    {
-        double vvbcStart = VvbcBegin(41, false);
-        VvbcBody_BeginPreparation();
-        VvbcEnd(41, vvbcStart);
-    }
-    private void VvbcBody_BeginPreparation()
-#else
-    private void BeginPreparation()
-#endif
     {
         if (!CanPrepare() || _preparing || _reserving || !IsRunning()) return;
         if (ball.IsHeld()) return;
@@ -824,18 +679,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // The item's properties from the current base speed and spin, captured into the snapshot.
     // A Rotating wake gets its initial phase here, drawn once per pitch by the preparing Owner
     // from its own phase seed; receivers take it from the schedule and never draw one.
-#if VVBC_PROFILING
     private PitchProperties PreparedProperties(int item, int build)
-    {
-        double vvbcStart = VvbcBegin(42, false);
-        PitchProperties vvbcResult = VvbcBody_PreparedProperties(item, build);
-        VvbcEnd(42, vvbcStart);
-        return vvbcResult;
-    }
-    private PitchProperties VvbcBody_PreparedProperties(int item, int build)
-#else
-    private PitchProperties PreparedProperties(int item, int build)
-#endif
     {
         selectedPitchType = PitchType.Safe(PitchPlaylist.Type(item));
         PitchProperties properties = PitchPropertiesCalculator.Calculate(PitchPlaylist.Build(item, build),
@@ -852,18 +696,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     // Index of the next playlist item, or -1 for an empty list (the fallback). A completed lap
     // restarts first (Random reshuffles). Nothing is marked pitched here.
-#if VVBC_PROFILING
     private int ChooseNextIndex()
-    {
-        double vvbcStart = VvbcBegin(43, false);
-        int vvbcResult = VvbcBody_ChooseNextIndex();
-        VvbcEnd(43, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_ChooseNextIndex()
-#else
-    private int ChooseNextIndex()
-#endif
     {
         int lap = PitchPlaylist.BeginLapIfComplete(_playlist, _playlistBuilds, _playlistState, NextShuffleSeed());
         if (lap != _playlistState)
@@ -892,9 +725,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private void Update()
     {
-        double vvbcStart = VvbcBegin(6, true);
+        double vvbcStart = VvbcBegin(true);
         VvbcBody_Update();
-        VvbcEnd(6, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Update()
 #else
@@ -912,9 +745,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _TryReserve()
     {
-        double vvbcStart = VvbcBegin(7, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_TryReserve();
-        VvbcEnd(7, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_TryReserve()
 #else
@@ -925,17 +758,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         if (_preparing && !_reserving && !solver.solving) TryReserve();
     }
 
-#if VVBC_PROFILING
     private void TryReserve()
-    {
-        double vvbcStart = VvbcBegin(44, false);
-        VvbcBody_TryReserve();
-        VvbcEnd(44, vvbcStart);
-    }
-    private void VvbcBody_TryReserve()
-#else
-    private void TryReserve()
-#endif
     {
         if (!CanPrepare() || !IsRunning()) { _preparing = false; NotifyListeners(); return; }
         if (ball.IsHeld())
@@ -974,17 +797,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     // Publishes a schedule together with the chosen item marked as pitched. Nothing is played
     // until the send is confirmed; a send that finally fails gives the item back.
-#if VVBC_PROFILING
     private void Reserve()
-    {
-        double vvbcStart = VvbcBegin(45, false);
-        VvbcBody_Reserve();
-        VvbcEnd(45, vvbcStart);
-    }
-    private void VvbcBody_Reserve()
-#else
-    private void Reserve()
-#endif
     {
         double now = ServerNow();
         _pitchId++;
@@ -1017,9 +830,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public override void OnPreSerialization()
     {
-        double vvbcStart = VvbcBegin(8, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPreSerialization();
-        VvbcEnd(8, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPreSerialization()
 #else
@@ -1034,9 +847,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     public override void OnPostSerialization(SerializationResult result)
     {
         VvbcSerialized(result.success, result.byteCount);
-        double vvbcStart = VvbcBegin(9, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPostSerialization(result);
-        VvbcEnd(9, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPostSerialization(SerializationResult result)
 #else
@@ -1079,9 +892,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _RetrySerialization()
     {
-        double vvbcStart = VvbcBegin(10, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_RetrySerialization();
-        VvbcEnd(10, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_RetrySerialization()
 #else
@@ -1096,9 +909,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public override void OnDeserialization()
     {
-        double vvbcStart = VvbcBegin(11, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnDeserialization();
-        VvbcEnd(11, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnDeserialization()
 #else
@@ -1126,18 +939,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Copies the synced schedule and arms the motion, release and cycle-ready events.
-#if VVBC_PROFILING
     private bool ApplyPitch()
-    {
-        double vvbcStart = VvbcBegin(46, false);
-        bool vvbcResult = VvbcBody_ApplyPitch();
-        VvbcEnd(46, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_ApplyPitch()
-#else
-    private bool ApplyPitch()
-#endif
     {
         float ahead = _appliedId == 0 ? 1f : (float)Networking.CalculateServerDeltaTime(_startTime, _appliedStart);
         if (!AcceptPitch(ahead)) return false;
@@ -1154,18 +956,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // Takes a synced schedule once. Order is by start time, so an id reused after an Ownership
     // change still counts as new, while repeated or older schedules are ignored. _appliedId is a
     // local generation bumped per accepted schedule: every executed-flag compares it, never the synced id.
-#if VVBC_PROFILING
     private bool AcceptPitch(float startAhead)
-    {
-        double vvbcStart = VvbcBegin(47, false);
-        bool vvbcResult = VvbcBody_AcceptPitch(startAhead);
-        VvbcEnd(47, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_AcceptPitch(float startAhead)
-#else
-    private bool AcceptPitch(float startAhead)
-#endif
     {
         if (_pitchId <= 0 || (_appliedId != 0 && startAhead <= 0.001f)) return false;
         _appliedId++;
@@ -1200,9 +991,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _OnMotionDue()
     {
-        double vvbcStart = VvbcBegin(12, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_OnMotionDue();
-        VvbcEnd(12, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_OnMotionDue()
 #else
@@ -1224,17 +1015,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Restores the start pose, or the baked root pose when joining mid-motion.
-#if VVBC_PROFILING
     private void PlaceAnimator(float elapsed)
-    {
-        double vvbcStart = VvbcBegin(48, false);
-        VvbcBody_PlaceAnimator(elapsed);
-        VvbcEnd(48, vvbcStart);
-    }
-    private void VvbcBody_PlaceAnimator(float elapsed)
-#else
-    private void PlaceAnimator(float elapsed)
-#endif
     {
         Transform t = animator.transform;
         t.localPosition = _visualStartPosition;
@@ -1253,9 +1034,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _OnReleaseDue()
     {
-        double vvbcStart = VvbcBegin(13, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_OnReleaseDue();
-        VvbcEnd(13, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_OnReleaseDue()
 #else
@@ -1272,17 +1053,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         TryRelease();
     }
 
-#if VVBC_PROFILING
     private void TryRelease()
-    {
-        double vvbcStart = VvbcBegin(49, false);
-        VvbcBody_TryRelease();
-        VvbcEnd(49, vvbcStart);
-    }
-    private void VvbcBody_TryRelease()
-#else
-    private void TryRelease()
-#endif
     {
         if (ball == null || _appliedId == 0 || _suspended) return;
         if (_releasedId != _appliedId)
@@ -1320,9 +1091,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _OnCycleReady()
     {
-        double vvbcStart = VvbcBegin(14, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_OnCycleReady();
-        VvbcEnd(14, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_OnCycleReady()
 #else
@@ -1348,9 +1119,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void OnBallPresentationChanged()
     {
-        double vvbcStart = VvbcBegin(15, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallPresentationChanged();
-        VvbcEnd(15, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallPresentationChanged()
 #else
@@ -1369,9 +1140,9 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void OnBallGroundContact()
     {
-        double vvbcStart = VvbcBegin(16, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallGroundContact();
-        VvbcEnd(16, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallGroundContact()
 #else
@@ -1381,17 +1152,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         RecordContact();
     }
 
-#if VVBC_PROFILING
     private void RecordContact()
-    {
-        double vvbcStart = VvbcBegin(50, false);
-        VvbcBody_RecordContact();
-        VvbcEnd(50, vvbcStart);
-    }
-    private void VvbcBody_RecordContact()
-#else
-    private void RecordContact()
-#endif
     {
         if (_suspended || !ContactCounts(ServerLate(_appliedRelease))) return;
         double now = ServerNow();

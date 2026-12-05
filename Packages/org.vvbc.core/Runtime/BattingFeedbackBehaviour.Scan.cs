@@ -23,17 +23,7 @@ public partial class BattingFeedbackBehaviour
     private float _scanPendingTime;
     private float _scanLeftTime, _scanLeftDistance, _scanMiddleTime, _scanMiddleDistance;
 
-#if VVBC_PROFILING
     private void Scan(BatMotionBehaviour motion)
-    {
-        double vvbcStart = VvbcBegin(10, false);
-        VvbcBody_Scan(motion);
-        VvbcEnd(10, vvbcStart);
-    }
-    private void VvbcBody_Scan(BatMotionBehaviour motion)
-#else
-    private void Scan(BatMotionBehaviour motion)
-#endif
     {
         if (contact.contactZone == null || motion.contactLatestTime <= 0f) return;
         float start = Mathf.Max(motion.contactOldestTime, flight.oldestMotionTime);
@@ -117,17 +107,7 @@ public partial class BattingFeedbackBehaviour
     }
 
     // Vertices 1..upTo are built in order; the work can be split across frames.
-#if VVBC_PROFILING
     private void BuildOutline(BatMotionBehaviour motion, int upTo)
-    {
-        double vvbcStart = VvbcBegin(11, false);
-        VvbcBody_BuildOutline(motion, upTo);
-        VvbcEnd(11, vvbcStart);
-    }
-    private void VvbcBody_BuildOutline(BatMotionBehaviour motion, int upTo)
-#else
-    private void BuildOutline(BatMotionBehaviour motion, int upTo)
-#endif
     {
         if (_outlineReady) return;
         if (_outlineBuilt == 0)
@@ -160,17 +140,7 @@ public partial class BattingFeedbackBehaviour
         else BuildOutline(motion, (stage - 1) * 4);
     }
 
-#if VVBC_PROFILING
     private void PrepareScanGeometry(BatMotionBehaviour motion)
-    {
-        double vvbcStart = VvbcBegin(12, false);
-        VvbcBody_PrepareScanGeometry(motion);
-        VvbcEnd(12, vvbcStart);
-    }
-    private void VvbcBody_PrepareScanGeometry(BatMotionBehaviour motion)
-#else
-    private void PrepareScanGeometry(BatMotionBehaviour motion)
-#endif
     {
         _scanHasBallCollider = flight.ballCollider != null;
         _candidateBallRadius = _scanHasBallCollider
@@ -184,17 +154,7 @@ public partial class BattingFeedbackBehaviour
         }
     }
 
-#if VVBC_PROFILING
     private void ConsiderScannedPoint(BatMotionBehaviour motion, float time)
-    {
-        double vvbcStart = VvbcBegin(13, false);
-        VvbcBody_ConsiderScannedPoint(motion, time);
-        VvbcEnd(13, vvbcStart);
-    }
-    private void VvbcBody_ConsiderScannedPoint(BatMotionBehaviour motion, float time)
-#else
-    private void ConsiderScannedPoint(BatMotionBehaviour motion, float time)
-#endif
     {
         float distance = CandidateDistance(motion);
         ConsiderCandidate(motion, time, distance);
@@ -206,17 +166,7 @@ public partial class BattingFeedbackBehaviour
         if (_scanPoints < 2) _scanPoints++;
     }
 
-#if VVBC_PROFILING
     private void RefineClosest(BatMotionBehaviour motion, float left, float right)
-    {
-        double vvbcStart = VvbcBegin(14, false);
-        VvbcBody_RefineClosest(motion, left, right);
-        VvbcEnd(14, vvbcStart);
-    }
-    private void VvbcBody_RefineClosest(BatMotionBehaviour motion, float left, float right)
-#else
-    private void RefineClosest(BatMotionBehaviour motion, float left, float right)
-#endif
     {
         for (int i = 0; i < 10; i++)
         {
@@ -239,18 +189,7 @@ public partial class BattingFeedbackBehaviour
         return Mathf.Abs(p.x) <= half.x && Mathf.Abs(p.y) <= half.y && Mathf.Abs(p.z) <= half.z;
     }
 
-#if VVBC_PROFILING
     private bool SampleCandidate(BatMotionBehaviour motion, float time)
-    {
-        double vvbcStart = VvbcBegin(15, false);
-        bool vvbcResult = VvbcBody_SampleCandidate(motion, time);
-        VvbcEnd(15, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_SampleCandidate(BatMotionBehaviour motion, float time)
-#else
-    private bool SampleCandidate(BatMotionBehaviour motion, float time)
-#endif
     {
         if (!flight.TrySampleContactMotion(time, contact.maxExtrapolation) ||
             !motion.TrySampleContactPose(time, contact.maxExtrapolation)) return false;
@@ -308,18 +247,7 @@ public partial class BattingFeedbackBehaviour
     }
 
     // Approximate the curve-defined boundary in the existing contact plane.
-#if VVBC_PROFILING
     private float CandidateDistance(BatMotionBehaviour motion)
-    {
-        double vvbcStart = VvbcBegin(16, false);
-        float vvbcResult = VvbcBody_CandidateDistance(motion);
-        VvbcEnd(16, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_CandidateDistance(BatMotionBehaviour motion)
-#else
-    private float CandidateDistance(BatMotionBehaviour motion)
-#endif
     {
         float px = _candidateX, py = _candidateYValue;
         if (!_outlineEndsReady) EnsureOutlineEnds(motion);
@@ -340,18 +268,7 @@ public partial class BattingFeedbackBehaviour
     }
 
     // Squared planar distance to the 17-vertex contour, min'd into planar.
-#if VVBC_PROFILING
     private float ContourPlanar(float px, float py, float minX, float maxX, float planar)
-    {
-        double vvbcStart = VvbcBegin(17, false);
-        float vvbcResult = VvbcBody_ContourPlanar(px, py, minX, maxX, planar);
-        VvbcEnd(17, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_ContourPlanar(float px, float py, float minX, float maxX, float planar)
-#else
-    private float ContourPlanar(float px, float py, float minX, float maxX, float planar)
-#endif
     {
         float reflectedY = Mathf.Abs(py);
         bool canReflect = _outlineFinite && BatGeometry.Finite(py);
@@ -426,17 +343,7 @@ public partial class BattingFeedbackBehaviour
         _hasClosest = true; _distance = distance; _bestTime = time; _bestPending = true;
     }
 
-#if VVBC_PROFILING
     private void FlushBest(BatMotionBehaviour motion)
-    {
-        double vvbcStart = VvbcBegin(18, false);
-        VvbcBody_FlushBest(motion);
-        VvbcEnd(18, vvbcStart);
-    }
-    private void VvbcBody_FlushBest(BatMotionBehaviour motion)
-#else
-    private void FlushBest(BatMotionBehaviour motion)
-#endif
     {
         if (!_bestPending) return;
         _bestPending = false;

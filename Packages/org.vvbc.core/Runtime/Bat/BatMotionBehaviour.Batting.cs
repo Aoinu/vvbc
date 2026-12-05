@@ -35,35 +35,13 @@ public partial class BatMotionBehaviour
     [Range(0f, 1f)] public float homingRate = 0f;
 
     // Rate applied to a normal swing; zero when disabled or invalid.
-#if VVBC_PROFILING
     public float EffectiveHomingRate()
-    {
-        double vvbcStart = VvbcBegin(2, false);
-        float vvbcResult = VvbcBody_EffectiveHomingRate();
-        VvbcEnd(2, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_EffectiveHomingRate()
-#else
-    public float EffectiveHomingRate()
-#endif
     {
         if (!homingEnabled || !ContactFinite(homingRate)) return 0f;
         return Mathf.Clamp01(homingRate);
     }
 
-#if VVBC_PROFILING
     public bool SetHoming(bool enabled, float rate)
-    {
-        double vvbcStart = VvbcBegin(3, false);
-        bool vvbcResult = VvbcBody_SetHoming(enabled, rate);
-        VvbcEnd(3, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_SetHoming(bool enabled, float rate)
-#else
-    public bool SetHoming(bool enabled, float rate)
-#endif
     {
         if (!ContactFinite(rate) || rate < 0f || rate > 1f) return false;
         CaptureBattingDefaults();
@@ -72,17 +50,7 @@ public partial class BatMotionBehaviour
         return true;
     }
 
-#if VVBC_PROFILING
     public void SetBuntEnabled(bool enabled)
-    {
-        double vvbcStart = VvbcBegin(4, false);
-        VvbcBody_SetBuntEnabled(enabled);
-        VvbcEnd(4, vvbcStart);
-    }
-    private void VvbcBody_SetBuntEnabled(bool enabled)
-#else
-    public void SetBuntEnabled(bool enabled)
-#endif
     {
         CaptureBattingDefaults();
         buntEnabled = enabled;
@@ -111,18 +79,7 @@ public partial class BatMotionBehaviour
 
     // topKmh above 162 (the formula's 45 m/s maximum) gives the bonus; capKmh above 0 the debuff
     // cap. Both 0: neither. Invalid values are rejected and leave the settings unchanged.
-#if VVBC_PROFILING
     public bool SetBattedBallSpeed(float topKmh, float capKmh)
-    {
-        double vvbcStart = VvbcBegin(5, false);
-        bool vvbcResult = VvbcBody_SetBattedBallSpeed(topKmh, capKmh);
-        VvbcEnd(5, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_SetBattedBallSpeed(float topKmh, float capKmh)
-#else
-    public bool SetBattedBallSpeed(float topKmh, float capKmh)
-#endif
     {
         if (!ContactFinite(topKmh) || !ContactFinite(capKmh) || topKmh < 0f || capKmh < 0f || topKmh > 400f || capKmh > 400f) return false;
         CaptureBattingDefaults();
@@ -131,18 +88,7 @@ public partial class BatMotionBehaviour
         return true;
     }
 
-#if VVBC_PROFILING
     public bool SetSpeedQualityGamma(float gamma)
-    {
-        double vvbcStart = VvbcBegin(6, false);
-        bool vvbcResult = VvbcBody_SetSpeedQualityGamma(gamma);
-        VvbcEnd(6, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_SetSpeedQualityGamma(float gamma)
-#else
-    public bool SetSpeedQualityGamma(float gamma)
-#endif
     {
         if (!ContactFinite(gamma) || gamma <= 0f || gamma > 10f) return false;
         CaptureBattingDefaults();
@@ -150,18 +96,7 @@ public partial class BatMotionBehaviour
         return true;
     }
 
-#if VVBC_PROFILING
     public bool SetContactWidthOffset(float offsetMeters)
-    {
-        double vvbcStart = VvbcBegin(7, false);
-        bool vvbcResult = VvbcBody_SetContactWidthOffset(offsetMeters);
-        VvbcEnd(7, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_SetContactWidthOffset(float offsetMeters)
-#else
-    public bool SetContactWidthOffset(float offsetMeters)
-#endif
     {
         if (!ContactFinite(offsetMeters) || offsetMeters < -0.5f || offsetMeters > 0.5f) return false;
         CaptureBattingDefaults();
@@ -170,18 +105,7 @@ public partial class BatMotionBehaviour
     }
 
     // 0 for either side: that side uses timingYawDegrees.
-#if VVBC_PROFILING
     public bool SetTimingTolerance(float earlyDegrees, float lateDegrees)
-    {
-        double vvbcStart = VvbcBegin(8, false);
-        bool vvbcResult = VvbcBody_SetTimingTolerance(earlyDegrees, lateDegrees);
-        VvbcEnd(8, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_SetTimingTolerance(float earlyDegrees, float lateDegrees)
-#else
-    public bool SetTimingTolerance(float earlyDegrees, float lateDegrees)
-#endif
     {
         if (!ContactFinite(earlyDegrees) || !ContactFinite(lateDegrees) || earlyDegrees < 0f || lateDegrees < 0f ||
             earlyDegrees > 90f || lateDegrees > 90f) return false;
@@ -195,71 +119,27 @@ public partial class BatMotionBehaviour
     public float ContactStartLocalY() { return BatGeometry.NormalizedToLocalY(batLength, contactStartNormalized); }
     public float ContactEndLocalY() { return BatGeometry.NormalizedToLocalY(batLength, contactEndNormalized); }
 
-#if VVBC_PROFILING
     public float ContactPlaneDistanceToLocalY(float distance)
-    {
-        double vvbcStart = VvbcBegin(9, false);
-        float vvbcResult = VvbcBody_ContactPlaneDistanceToLocalY(distance);
-        VvbcEnd(9, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_ContactPlaneDistanceToLocalY(float distance)
-#else
-    public float ContactPlaneDistanceToLocalY(float distance)
-#endif
     {
         float scale = body != null ? Mathf.Abs(body.transform.lossyScale.y) : 1f;
         if (!BatGeometry.Finite(distance) || !BatGeometry.Finite(scale) || scale <= 0.000001f) return float.NaN;
         return distance / scale;
     }
 
-#if VVBC_PROFILING
     public float PlaneDistanceFromLocalY(float localY)
-    {
-        double vvbcStart = VvbcBegin(10, false);
-        float vvbcResult = VvbcBody_PlaneDistanceFromLocalY(localY);
-        VvbcEnd(10, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_PlaneDistanceFromLocalY(float localY)
-#else
-    public float PlaneDistanceFromLocalY(float localY)
-#endif
     {
         float scale = body != null ? Mathf.Abs(body.transform.lossyScale.y) : 1f;
         if (!BatGeometry.Finite(localY) || !BatGeometry.Finite(scale) || scale <= 0.000001f) return float.NaN;
         return localY * scale;
     }
 
-#if VVBC_PROFILING
     public float NormalizedContactXAtLocalY(float localY)
-    {
-        double vvbcStart = VvbcBegin(11, false);
-        float vvbcResult = VvbcBody_NormalizedContactXAtLocalY(localY);
-        VvbcEnd(11, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_NormalizedContactXAtLocalY(float localY)
-#else
-    public float NormalizedContactXAtLocalY(float localY)
-#endif
     {
         return BatGeometry.NormalizedContactX(batLength, localY, contactStartNormalized,
             sweetSpotNormalized, contactEndNormalized);
     }
 
-#if VVBC_PROFILING
     public float ContactWidthAtLocalY(float localY, float ballRadiusWorld)
-    {
-        double vvbcStart = VvbcBegin(12, false);
-        float vvbcResult = VvbcBody_ContactWidthAtLocalY(localY, ballRadiusWorld);
-        VvbcEnd(12, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_ContactWidthAtLocalY(float localY, float ballRadiusWorld)
-#else
-    public float ContactWidthAtLocalY(float localY, float ballRadiusWorld)
-#endif
     {
         if (!GeometrySettingsValid() || !BatGeometry.Finite(localY) ||
             !BatGeometry.Finite(ballRadiusWorld) || ballRadiusWorld < 0f) return 0f;
@@ -285,17 +165,7 @@ public partial class BatMotionBehaviour
     public int FeedbackGeometryRevision() { return _feedbackGeometryRevision; }
     public bool FeedbackGeometryIsValid() { return _feedbackGeometryValid; }
 
-#if VVBC_PROFILING
     public void PrepareFeedbackGeometry(float ballRadiusWorld)
-    {
-        double vvbcStart = VvbcBegin(13, false);
-        VvbcBody_PrepareFeedbackGeometry(ballRadiusWorld);
-        VvbcEnd(13, vvbcStart);
-    }
-    private void VvbcBody_PrepareFeedbackGeometry(float ballRadiusWorld)
-#else
-    public void PrepareFeedbackGeometry(float ballRadiusWorld)
-#endif
     {
         _feedbackGeometryValid = false;
         if (!GeometrySettingsValid() || !BatGeometry.Finite(ballRadiusWorld) || ballRadiusWorld < 0f) return;
@@ -324,18 +194,7 @@ public partial class BatMotionBehaviour
         _feedbackGeometryValid = true;
     }
 
-#if VVBC_PROFILING
     public float FeedbackSampleWidth(float planeDistance)
-    {
-        double vvbcStart = VvbcBegin(14, false);
-        float vvbcResult = VvbcBody_FeedbackSampleWidth(planeDistance);
-        VvbcEnd(14, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_FeedbackSampleWidth(float planeDistance)
-#else
-    public float FeedbackSampleWidth(float planeDistance)
-#endif
     {
         if (!_feedbackGeometryValid || !BatGeometry.Finite(planeDistance)) return 0f;
         float localY = planeDistance / _feedbackAxisScale;
@@ -346,18 +205,7 @@ public partial class BatMotionBehaviour
 
     // Contour vertices must retain the original x / axialScale rounding; unlike
     // a candidate position they are not clamped to the contact range first.
-#if VVBC_PROFILING
     public float FeedbackOutlineWidth(float planeDistance)
-    {
-        double vvbcStart = VvbcBegin(15, false);
-        float vvbcResult = VvbcBody_FeedbackOutlineWidth(planeDistance);
-        VvbcEnd(15, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_FeedbackOutlineWidth(float planeDistance)
-#else
-    public float FeedbackOutlineWidth(float planeDistance)
-#endif
     {
         if (!_feedbackGeometryValid || !BatGeometry.Finite(planeDistance)) return 0f;
         float localY = planeDistance / _feedbackAxisScale;
@@ -373,35 +221,13 @@ public partial class BatMotionBehaviour
         return Mathf.Max(0f, radius) * _feedbackRadialScale + _feedbackBallRadius + _feedbackMargin;
     }
 
-#if VVBC_PROFILING
     public bool IsInsideContactRange(float localY)
-    {
-        double vvbcStart = VvbcBegin(16, false);
-        bool vvbcResult = VvbcBody_IsInsideContactRange(localY);
-        VvbcEnd(16, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_IsInsideContactRange(float localY)
-#else
-    public bool IsInsideContactRange(float localY)
-#endif
     {
         if (!GeometrySettingsValid() || !BatGeometry.Finite(localY)) return false;
         return localY >= ContactStartLocalY() && localY <= ContactEndLocalY();
     }
 
-#if VVBC_PROFILING
     public float ContactQualityAtLocalY(float localY)
-    {
-        double vvbcStart = VvbcBegin(17, false);
-        float vvbcResult = VvbcBody_ContactQualityAtLocalY(localY);
-        VvbcEnd(17, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_ContactQualityAtLocalY(float localY)
-#else
-    public float ContactQualityAtLocalY(float localY)
-#endif
     {
         if (!GeometrySettingsValid() || !BatGeometry.Finite(localY)) return 0f;
         return BatGeometry.ContactQuality(BatGeometry.LocalYToNormalized(batLength, localY), contactStartNormalized,
@@ -414,18 +240,7 @@ public partial class BatMotionBehaviour
             contactStartNormalized, contactEndNormalized, contactMargin, minimumQuality);
     }
 
-#if VVBC_PROFILING
     public float EvaluateRawPower(float speed)
-    {
-        double vvbcStart = VvbcBegin(18, false);
-        float vvbcResult = VvbcBody_EvaluateRawPower(speed);
-        VvbcEnd(18, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_EvaluateRawPower(float speed)
-#else
-    public float EvaluateRawPower(float speed)
-#endif
     {
         if (float.IsNaN(speed) || speed <= 0f || speed > float.MaxValue) return 0f;
         if (powerCurve == null) powerCurve = CreateDefaultPowerCurve();
@@ -436,18 +251,7 @@ public partial class BatMotionBehaviour
         return float.IsNaN(power) ? 0f : Mathf.Clamp01(power);
     }
 
-#if VVBC_PROFILING
     private AnimationCurve CreateDefaultPowerCurve()
-    {
-        double vvbcStart = VvbcBegin(19, false);
-        AnimationCurve vvbcResult = VvbcBody_CreateDefaultPowerCurve();
-        VvbcEnd(19, vvbcStart);
-        return vvbcResult;
-    }
-    private AnimationCurve VvbcBody_CreateDefaultPowerCurve()
-#else
-    private AnimationCurve CreateDefaultPowerCurve()
-#endif
     {
         AnimationCurve curve = AnimationCurve.Linear(0f, 0f, 2.5f, 0f);
         curve.AddKey(2.75f, 0.03437588f);
@@ -478,9 +282,9 @@ public partial class BatMotionBehaviour
 #if VVBC_PROFILING
     public void Start()
     {
-        double vvbcStart = VvbcBegin(0, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_Start();
-        VvbcEnd(0, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Start()
 #else
@@ -493,17 +297,7 @@ public partial class BatMotionBehaviour
         _feedbackCurveSnapshot = _defaultRadiusCurve;
     }
 
-#if VVBC_PROFILING
     private void CaptureBattingDefaults()
-    {
-        double vvbcStart = VvbcBegin(20, false);
-        VvbcBody_CaptureBattingDefaults();
-        VvbcEnd(20, vvbcStart);
-    }
-    private void VvbcBody_CaptureBattingDefaults()
-#else
-    private void CaptureBattingDefaults()
-#endif
     {
         if (_battingDefaultsCaptured) return;
         _defaultPowerCurve = CloneCurve(powerCurve);
@@ -537,19 +331,8 @@ public partial class BatMotionBehaviour
         return true;
     }
 
-#if VVBC_PROFILING
-    public bool SetBatGeometry(float length, AnimationCurve curve, float sweetSpot, float contactStart, float contactEnd, float margin, float quality)
-    {
-        double vvbcStart = VvbcBegin(21, false);
-        bool vvbcResult = VvbcBody_SetBatGeometry(length, curve, sweetSpot, contactStart, contactEnd, margin, quality);
-        VvbcEnd(21, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_SetBatGeometry(float length, AnimationCurve curve, float sweetSpot, float contactStart, float contactEnd, float margin, float quality)
-#else
     public bool SetBatGeometry(float length, AnimationCurve curve, float sweetSpot,
         float contactStart, float contactEnd, float margin, float quality)
-#endif
     {
         if (!BatGeometry.IsValidBatGeometry(length, curve, sweetSpot, contactStart, contactEnd, margin, quality)) return false;
         CaptureBattingDefaults();
@@ -581,17 +364,7 @@ public partial class BatMotionBehaviour
         return true;
     }
 
-#if VVBC_PROFILING
     private void ApplyBattingCapSetting(int setting, float value)
-    {
-        double vvbcStart = VvbcBegin(22, false);
-        VvbcBody_ApplyBattingCapSetting(setting, value);
-        VvbcEnd(22, vvbcStart);
-    }
-    private void VvbcBody_ApplyBattingCapSetting(int setting, float value)
-#else
-    private void ApplyBattingCapSetting(int setting, float value)
-#endif
     {
         if (setting == 0) invalidWindowSeconds = value;
         else if (setting == 1) oneHandMovingDistance = value;
@@ -609,17 +382,7 @@ public partial class BatMotionBehaviour
         else if (setting == 13) spikePowerCap = value;
     }
 
-#if VVBC_PROFILING
     public void ResetBattingSettings()
-    {
-        double vvbcStart = VvbcBegin(23, false);
-        VvbcBody_ResetBattingSettings();
-        VvbcEnd(23, vvbcStart);
-    }
-    private void VvbcBody_ResetBattingSettings()
-#else
-    public void ResetBattingSettings()
-#endif
     {
         CaptureBattingDefaults();
         powerCurve = CloneCurve(_defaultPowerCurve);

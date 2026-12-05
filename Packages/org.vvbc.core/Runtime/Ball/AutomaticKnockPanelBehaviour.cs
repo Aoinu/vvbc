@@ -15,31 +15,42 @@ using VRC.Udon;
 public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING
-    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
-    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
-    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
-    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
-    // then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "AutomaticKnockPanelBehaviour", "none", "Start", "_OnKnockStateChanged", "_Start", "_Stop", "_Fly", "_Liner", "_Grounder", "_SliderChanged", "_Commit", "_Tick" };
-    private double[] _vvbcStats = new double[8 + 4 * 10];
-    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
-    private double VvbcBegin(int index, bool sampled)
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "AutomaticKnockPanelBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
     {
-        int k = 8 + 4 * index;
-        double calls = _vvbcStats[k] + 1.0;
-        _vvbcStats[k] = calls;
-        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
         return Time.realtimeSinceStartupAsDouble;
     }
-    private void VvbcEnd(int index, double start)
+    private void VvbcEnd(double start)
     {
+        _vvbcDepth--;
         if (start < 0.0) return;
         double now = Time.realtimeSinceStartupAsDouble;
         double elapsed = now - start;
-        int k = 8 + 4 * index;
-        _vvbcStats[k + 1] += 1.0;
-        _vvbcStats[k + 2] += elapsed;
-        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
         if (_vvbcStats[1] == 0.0)
         {
             // First period: spread the flushes of Behaviours that start in the same frame.
@@ -53,22 +64,20 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
             SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
         }
     }
-    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
     {
         double now = Time.realtimeSinceStartupAsDouble;
         string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
             + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
-        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
         {
-            double calls = _vvbcStats[k];
-            if (calls <= 0.0) continue;
-            double samples = _vvbcStats[k + 1];
-            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
-                + " samples=" + (int)samples
-                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
-                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
-            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
         }
         _vvbcStats[0] = now;
         _vvbcStats[1] = now + 10.0;
@@ -140,9 +149,9 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     private void Start()
     {
-        double vvbcStart = VvbcBegin(0, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_Start();
-        VvbcEnd(0, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Start()
 #else
@@ -183,9 +192,9 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _OnKnockStateChanged()
     {
-        double vvbcStart = VvbcBegin(1, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_OnKnockStateChanged();
-        VvbcEnd(1, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_OnKnockStateChanged()
 #else
@@ -198,12 +207,12 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     // ---- Controls ----
 
 #if VVBC_PROFILING
-    public void _Start() { double vvbcStart = VvbcBegin(2, false); VvbcBodyU_Start(); VvbcEnd(2, vvbcStart); } private void VvbcBodyU_Start() { Press(ActStart, 0); }
+    public void _Start() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Start(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Start() { Press(ActStart, 0); }
 #else
     public void _Start() { Press(ActStart, 0); }
 #endif
 #if VVBC_PROFILING
-    public void _Stop() { double vvbcStart = VvbcBegin(3, false); VvbcBodyU_Stop(); VvbcEnd(3, vvbcStart); } private void VvbcBodyU_Stop() { Press(ActStop, 0); }
+    public void _Stop() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Stop(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Stop() { Press(ActStop, 0); }
 #else
     public void _Stop() { Press(ActStop, 0); }
 #endif
@@ -217,17 +226,17 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     public void _Position7() { Press(ActPosition, 7); }
     public void _Position8() { Press(ActPosition, 8); }
 #if VVBC_PROFILING
-    public void _Fly() { double vvbcStart = VvbcBegin(4, false); VvbcBodyU_Fly(); VvbcEnd(4, vvbcStart); } private void VvbcBodyU_Fly() { Press(ActType, KnockPresetTableBehaviour.Fly); }
+    public void _Fly() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Fly(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Fly() { Press(ActType, KnockPresetTableBehaviour.Fly); }
 #else
     public void _Fly() { Press(ActType, KnockPresetTableBehaviour.Fly); }
 #endif
 #if VVBC_PROFILING
-    public void _Liner() { double vvbcStart = VvbcBegin(5, false); VvbcBodyU_Liner(); VvbcEnd(5, vvbcStart); } private void VvbcBodyU_Liner() { Press(ActType, KnockPresetTableBehaviour.Liner); }
+    public void _Liner() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Liner(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Liner() { Press(ActType, KnockPresetTableBehaviour.Liner); }
 #else
     public void _Liner() { Press(ActType, KnockPresetTableBehaviour.Liner); }
 #endif
 #if VVBC_PROFILING
-    public void _Grounder() { double vvbcStart = VvbcBegin(6, false); VvbcBodyU_Grounder(); VvbcEnd(6, vvbcStart); } private void VvbcBodyU_Grounder() { Press(ActType, KnockPresetTableBehaviour.Grounder); }
+    public void _Grounder() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Grounder(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Grounder() { Press(ActType, KnockPresetTableBehaviour.Grounder); }
 #else
     public void _Grounder() { Press(ActType, KnockPresetTableBehaviour.Grounder); }
 #endif
@@ -263,9 +272,9 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _SliderChanged()
     {
-        double vvbcStart = VvbcBegin(7, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_SliderChanged();
-        VvbcEnd(7, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_SliderChanged()
 #else
@@ -320,9 +329,9 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _Commit()
     {
-        double vvbcStart = VvbcBegin(8, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_Commit();
-        VvbcEnd(8, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_Commit()
 #else
@@ -440,9 +449,9 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _Tick()
     {
-        double vvbcStart = VvbcBegin(9, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_Tick();
-        VvbcEnd(9, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_Tick()
 #else

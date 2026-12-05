@@ -245,9 +245,9 @@ public partial class ManualPitchBehaviour
 #if VVBC_PROFILING
     public void CancelCalibration()
     {
-        double vvbcStart = VvbcBegin(0, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_CancelCalibration();
-        VvbcEnd(0, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_CancelCalibration()
 #else
@@ -273,9 +273,9 @@ public partial class ManualPitchBehaviour
 #if VVBC_PROFILING
     public override void OnPlayerRestored(VRCPlayerApi player)
     {
-        double vvbcStart = VvbcBegin(1, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPlayerRestored(player);
-        VvbcEnd(1, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPlayerRestored(VRCPlayerApi player)
 #else

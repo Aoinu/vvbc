@@ -32,36 +32,42 @@ using VRC.Udon.Common;
 public partial class UmpireEngineBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING
-    // Detailed runtime profiling (docs/development/runtime-profiling.md). Same as the standard block,
-    // except: every call is timed (no 1-in-16 sampling), helper methods from index _vvbcFirstSection are
-    // measured as sections, and calls of 2 ms or more are kept as SPIKE records with their frame and depth.
-    // _vvbcStats: [0] period start, [1] next flush, [2] requests, [3] serializations, [4] successes,
-    // [5] failures, [6] bytes, [7] max bytes, then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "UmpireEngineBehaviour", "manual", "Start", "_OnMatchChanged", "_OnContactsChanged", "OnBallPresentationChanged", "OnBallPitchReleased", "OnBallBattedFlightStarted", "OnBallGroundContact", "_Pass", "_Track", "OnOwnershipTransferred", "RequestClearReviews", "OnPostSerialization", "_RetrySerialization", "OnDeserialization", "_OnDeadBallZoneEntered", "TrackExit", "CatchExitOrder", "DecideExitAfterFair", "DecideExit", "AwardFits", "ResetBatted", "BeginPlay", "Decide", "LatestHandPitch", "LatestOfficialPitch", "LatestPracticePitch", "DecideKnock", "DecidePitch", "DecideCall", "DecideStrikeout", "DecideBattedBall", "ObserveGround", "GroundRelation", "GroundContact", "TrackSample", "Ingest", "DropOldestAcked", "TakeSnapshot", "KeepBaseline", "TouchAt", "NearestContactChange", "ForceHoldTime", "TouchOverlap", "ForcedAt", "DecideRunners", "NextRunnerDecision", "DecideForceOut", "MarkMissedBase", "DecideTag", "DecideThirdOut", "DecideAcks", "GetReviewField", "HasOpenAdjudication", "AddChangeListener", "Run", "Pass", "LoadContext", "LoadInbox", "LoadHistory", "Dispatch", "Rule", "Review", "Defer", "StoreDeferral", "StoreReview", "SubmitClearReviews" };
-    private double[] _vvbcStats = new double[8 + 4 * 66];
-    private int _vvbcFirstSection = 15;
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "UmpireEngineBehaviour", "manual" };
+    private double[] _vvbcStats = new double[14];
     private int _vvbcDepth;
-    // SPIKE records: index, start, elapsed, frame, depth.
-    private double[] _vvbcSpikes = new double[5 * 64];
-    private int _vvbcSpikeCount;
-    private int _vvbcSpikeDropped;
-    private bool _vvbcSpikeFlushScheduled;
-    private double VvbcBegin(int index, bool sampled)
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
     {
-        _vvbcStats[8 + 4 * index] += 1.0;
         _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
         return Time.realtimeSinceStartupAsDouble;
     }
-    private void VvbcEnd(int index, double start)
+    private void VvbcEnd(double start)
     {
+        _vvbcDepth--;
+        if (start < 0.0) return;
         double now = Time.realtimeSinceStartupAsDouble;
         double elapsed = now - start;
-        _vvbcDepth--;
-        int k = 8 + 4 * index;
-        _vvbcStats[k + 1] += 1.0;
-        _vvbcStats[k + 2] += elapsed;
-        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
-        if (elapsed >= 0.002) VvbcSpike(index, start, elapsed);
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
         if (_vvbcStats[1] == 0.0)
         {
             // First period: spread the flushes of Behaviours that start in the same frame.
@@ -75,25 +81,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
         }
     }
-    private void VvbcSpike(int index, double start, double elapsed)
-    {
-        if (_vvbcSpikeCount >= 64)
-        {
-            _vvbcSpikeDropped++;
-            return;
-        }
-        int s = 5 * _vvbcSpikeCount;
-        _vvbcSpikeCount++;
-        _vvbcSpikes[s] = index;
-        _vvbcSpikes[s + 1] = start;
-        _vvbcSpikes[s + 2] = elapsed;
-        _vvbcSpikes[s + 3] = Time.frameCount;
-        _vvbcSpikes[s + 4] = _vvbcDepth;
-        if (_vvbcSpikeFlushScheduled) return;
-        // Log a second later, so a burst of spikes is written together and away from the slow frames.
-        _vvbcSpikeFlushScheduled = true;
-        SendCustomEventDelayedSeconds(nameof(_VvbcFlushSpikes), 1.0f);
-    }
     private void VvbcSerialized(bool success, int bytes)
     {
         _vvbcStats[3] += 1.0;
@@ -101,23 +88,20 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _vvbcStats[6] += bytes;
         if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
     }
-    // Writes one CPU line per event or section called in the period (and one NET line), then starts the next period.
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
     {
         double now = Time.realtimeSinceStartupAsDouble;
         string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
             + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
-        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
         {
-            double calls = _vvbcStats[k];
-            if (calls <= 0.0) continue;
-            double samples = _vvbcStats[k + 1];
-            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i]
-                + " kind=" + (i - 2 >= _vvbcFirstSection ? "section" : "event") + " calls=" + (int)calls
-                + " samples=" + (int)samples
-                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
-                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
-            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
         }
         if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
         {
@@ -130,25 +114,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         }
         _vvbcStats[0] = now;
         _vvbcStats[1] = now + 10.0;
-    }
-    // Writes the SPIKE records kept since the last call: start_ms is realtimeSinceStartup in ms,
-    // depth counts the measured calls of this Behaviour that enclose it (0 = called from outside).
-    public void _VvbcFlushSpikes()
-    {
-        _vvbcSpikeFlushScheduled = false;
-        string head = " component=" + _vvbcNames[0] + " obj=" + gameObject.name.Replace(' ', '_')
-            + " id=" + gameObject.GetInstanceID();
-        for (int s = 0; s < 5 * _vvbcSpikeCount; s += 5)
-        {
-            int i = (int)_vvbcSpikes[s];
-            Debug.Log("[VVBC-PROF] type=SPIKE" + head + " event=" + _vvbcNames[i + 2]
-                + " kind=" + (i >= _vvbcFirstSection ? "section" : "event") + " depth=" + (int)_vvbcSpikes[s + 4]
-                + " frame=" + (int)_vvbcSpikes[s + 3] + " start_ms=" + VvbcFixed(_vvbcSpikes[s + 1] * 1000.0, 3)
-                + " ms=" + VvbcFixed(_vvbcSpikes[s + 2] * 1000.0, 3));
-        }
-        if (_vvbcSpikeDropped > 0) Debug.Log("[VVBC-PROF] type=SPIKE" + head + " dropped=" + _vvbcSpikeDropped);
-        _vvbcSpikeCount = 0;
-        _vvbcSpikeDropped = 0;
     }
     // Culture-independent fixed-point text (a client locale may use a decimal comma).
     private static string VvbcFixed(double value, int digits)
@@ -378,9 +343,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     void Start()
     {
-        double vvbcStart = VvbcBegin(0, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_Start();
-        VvbcEnd(0, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Start()
 #else
@@ -405,18 +370,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public int GetReviewCount() { return _reviewCount; }
     public int GetReviewTotal() { return _reviewTotal; }
     // Newest first; field 0 code, 1 player, 2 arg.
-#if VVBC_PROFILING
     public int GetReviewField(int index, int field)
-    {
-        double vvbcStart = VvbcBegin(51, false);
-        int vvbcResult = VvbcBody_GetReviewField(index, field);
-        VvbcEnd(51, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_GetReviewField(int index, int field)
-#else
-    public int GetReviewField(int index, int field)
-#endif
     {
         if (index < 0 || index >= _reviewCount || field < 0 || field >= ReviewStride) return 0;
         return _reviews[(_reviewCount - 1 - index) * ReviewStride + field];
@@ -448,18 +402,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public static string ReviewName(int code) { return UmpireReviewNames.Name(code); }
 
     // The controller asks at a commit: something of the play is still open or waits for the umpire.
-#if VVBC_PROFILING
     public bool HasOpenAdjudication()
-    {
-        double vvbcStart = VvbcBegin(52, false);
-        bool vvbcResult = VvbcBody_HasOpenAdjudication();
-        VvbcEnd(52, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_HasOpenAdjudication()
-#else
-    public bool HasOpenAdjudication()
-#endif
     {
         if (!engineEnabled) return false;
         bool reviews = _reviewCount > 0 && _reviewPlayId == (match != null ? match.AdjPlayId() : _playId);
@@ -468,17 +411,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 
     // ---- Listeners ----
 
-#if VVBC_PROFILING
     public void AddChangeListener(UdonBehaviour listener)
-    {
-        double vvbcStart = VvbcBegin(53, false);
-        VvbcBody_AddChangeListener(listener);
-        VvbcEnd(53, vvbcStart);
-    }
-    private void VvbcBody_AddChangeListener(UdonBehaviour listener)
-#else
-    public void AddChangeListener(UdonBehaviour listener)
-#endif
     {
         if (listener == null) return;
         for (int i = 0; i < _runtimeListenerCount; i++) if (_runtimeListeners[i] == listener) return;
@@ -496,17 +429,17 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     // ---- Triggers (every client; only the Owner adjudicates) ----
 
 #if VVBC_PROFILING
-    public void _OnMatchChanged() { double vvbcStart = VvbcBegin(1, false); VvbcBodyU_OnMatchChanged(); VvbcEnd(1, vvbcStart); } private void VvbcBodyU_OnMatchChanged() { Run(); }
+    public void _OnMatchChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnMatchChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnMatchChanged() { Run(); }
 #else
     public void _OnMatchChanged() { Run(); }
 #endif
 #if VVBC_PROFILING
-    public void _OnContactsChanged() { double vvbcStart = VvbcBegin(2, false); VvbcBodyU_OnContactsChanged(); VvbcEnd(2, vvbcStart); } private void VvbcBodyU_OnContactsChanged() { Run(); }
+    public void _OnContactsChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnContactsChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnContactsChanged() { Run(); }
 #else
     public void _OnContactsChanged() { Run(); }
 #endif
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged() { double vvbcStart = VvbcBegin(3, false); VvbcBody_OnBallPresentationChanged(); VvbcEnd(3, vvbcStart); } private void VvbcBody_OnBallPresentationChanged() { Run(); }
+    public void OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPresentationChanged() { Run(); }
 #else
     public void OnBallPresentationChanged() { Run(); }
 #endif
@@ -516,9 +449,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void OnBallPitchReleased()
     {
-        double vvbcStart = VvbcBegin(4, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallPitchReleased();
-        VvbcEnd(4, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallPitchReleased()
 #else
@@ -533,9 +466,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void OnBallBattedFlightStarted()
     {
-        double vvbcStart = VvbcBegin(5, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallBattedFlightStarted();
-        VvbcEnd(5, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallBattedFlightStarted()
 #else
@@ -558,9 +491,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void OnBallGroundContact()
     {
-        double vvbcStart = VvbcBegin(6, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallGroundContact();
-        VvbcEnd(6, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallGroundContact()
 #else
@@ -589,9 +522,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _Pass()
     {
-        double vvbcStart = VvbcBegin(7, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_Pass();
-        VvbcEnd(7, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_Pass()
 #else
@@ -605,9 +538,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _Track()
     {
-        double vvbcStart = VvbcBegin(8, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_Track();
-        VvbcEnd(8, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_Track()
 #else
@@ -648,9 +581,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
     {
-        double vvbcStart = VvbcBegin(9, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnOwnershipTransferred(player);
-        VvbcEnd(9, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
 #else
@@ -675,17 +608,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     // Runs a pass, or, while one is running (a notification sent from inside its Dispatch),
     // asks for another one after it. Nothing between setting and clearing _processing returns
     // early; an Udon error stops the whole Behaviour, so the flag cannot outlive a failed pass.
-#if VVBC_PROFILING
     private void Run()
-    {
-        double vvbcStart = VvbcBegin(54, false);
-        VvbcBody_Run();
-        VvbcEnd(54, vvbcStart);
-    }
-    private void VvbcBody_Run()
-#else
-    private void Run()
-#endif
     {
         if (!engineEnabled || !Networking.IsOwner(gameObject)) return;
         if (_processing)
@@ -712,17 +635,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         }
     }
 
-#if VVBC_PROFILING
     private void Pass()
-    {
-        double vvbcStart = VvbcBegin(55, false);
-        VvbcBody_Pass();
-        VvbcEnd(55, vvbcStart);
-    }
-    private void VvbcBody_Pass()
-#else
-    private void Pass()
-#endif
     {
         if (!LoadContext())
         {
@@ -739,18 +652,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 
     // The controller's live play, the inbox, the ball history and the field. False when there is
     // nothing to adjudicate (not ready, not live).
-#if VVBC_PROFILING
     private bool LoadContext()
-    {
-        double vvbcStart = VvbcBegin(56, false);
-        bool vvbcResult = VvbcBody_LoadContext();
-        VvbcEnd(56, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_LoadContext()
-#else
-    private bool LoadContext()
-#endif
     {
         if (_testSink != null)
         {
@@ -776,17 +678,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         return true;
     }
 
-#if VVBC_PROFILING
     private void LoadInbox()
-    {
-        double vvbcStart = VvbcBegin(57, false);
-        VvbcBody_LoadInbox();
-        VvbcEnd(57, vvbcStart);
-    }
-    private void VvbcBody_LoadInbox()
-#else
-    private void LoadInbox()
-#endif
     {
         for (int i = 0; i < _evCount; i++) _evInInbox[i] = false;
         if (receiver == null) return;
@@ -804,17 +696,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     // The ball's history, copied again only when it changed.
     private int _histRevision = -1;
 
-#if VVBC_PROFILING
     private void LoadHistory()
-    {
-        double vvbcStart = VvbcBegin(58, false);
-        VvbcBody_LoadHistory();
-        VvbcEnd(58, vvbcStart);
-    }
-    private void VvbcBody_LoadHistory()
-#else
-    private void LoadHistory()
-#endif
     {
         if (ballQuery == null)
         {
@@ -865,18 +747,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     // events is undone (_evDecidedBefore), so the next pass decides the unsent outputs again from
     // the controller's state. False when outputs were left unsent for that reason; the end of the
     // live period (a ruling that ends it, a dead ball) also stops the rest, which is complete.
-#if VVBC_PROFILING
     private bool Dispatch()
-    {
-        double vvbcStart = VvbcBegin(59, false);
-        bool vvbcResult = VvbcBody_Dispatch();
-        VvbcEnd(59, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_Dispatch()
-#else
-    private bool Dispatch()
-#endif
     {
         bool reviewChanged = false;
         bool complete = true;
@@ -968,18 +839,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 
     // A ruling, applied to the pass's copy first with the same rules and event id the controller
     // will use. Returns the result; only a settled one is sent.
-#if VVBC_PROFILING
     private int Rule(int code, int runnerId, int arg, double time)
-    {
-        double vvbcStart = VvbcBegin(60, false);
-        int vvbcResult = VvbcBody_Rule(code, runnerId, arg, time);
-        VvbcEnd(60, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_Rule(int code, int runnerId, int arg, double time)
-#else
-    private int Rule(int code, int runnerId, int arg, double time)
-#endif
     {
         if (_endsLive || _outCount >= MaxOut) return PlayRules.RejectedFull;
         int result = PlayRules.Apply(_p, _t, _m, code, runnerId, arg, _source, _seqNext, time, false);
@@ -1017,17 +877,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _endsLive = true;
     }
 
-#if VVBC_PROFILING
     private void Review(int code, int player, int arg, double time)
-    {
-        double vvbcStart = VvbcBegin(61, false);
-        VvbcBody_Review(code, player, arg, time);
-        VvbcEnd(61, vvbcStart);
-    }
-    private void VvbcBody_Review(int code, int player, int arg, double time)
-#else
-    private void Review(int code, int player, int arg, double time)
-#endif
     {
         if (_outCount >= MaxOut || HasReview(code, player, arg)) return;
         for (int i = 0; i < _outCount; i++)
@@ -1068,17 +918,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     }
 
     // The review just queued also takes its runner over (stored with it at dispatch).
-#if VVBC_PROFILING
     private void Defer(int player)
-    {
-        double vvbcStart = VvbcBegin(62, false);
-        VvbcBody_Defer(player);
-        VvbcEnd(62, vvbcStart);
-    }
-    private void VvbcBody_Defer(int player)
-#else
-    private void Defer(int player)
-#endif
     {
         for (int i = _outCount - 1; i >= 0; i--)
             if (_outKind[i] == OutReview && _outRunner[i] == player) { _outExtra[i] = 1; return; }
@@ -1092,18 +932,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _outTime[at] = _now;
     }
 
-#if VVBC_PROFILING
     private bool StoreDeferral(int player)
-    {
-        double vvbcStart = VvbcBegin(63, false);
-        bool vvbcResult = VvbcBody_StoreDeferral(player);
-        VvbcEnd(63, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_StoreDeferral(int player)
-#else
-    private bool StoreDeferral(int player)
-#endif
     {
         if (player <= 0) return false;
         for (int i = 0; i < MaxDeferred; i++) if (_deferred[i] == player) return false;
@@ -1127,18 +956,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         return false;
     }
 
-#if VVBC_PROFILING
     private bool StoreReview(int code, int player, int arg, double time)
-    {
-        double vvbcStart = VvbcBegin(64, false);
-        bool vvbcResult = VvbcBody_StoreReview(code, player, arg, time);
-        VvbcEnd(64, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_StoreReview(int code, int player, int arg, double time)
-#else
-    private bool StoreReview(int code, int player, int arg, double time)
-#endif
     {
         NewReviewPlay();
         if (HasReview(code, player, arg)) return false;
@@ -1177,17 +995,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 
     // The umpire has looked at the review items of the play (panel): they are cleared, so the
     // commit is not flagged for them. Nothing is ruled by it.
-#if VVBC_PROFILING
     public void SubmitClearReviews()
-    {
-        double vvbcStart = VvbcBegin(65, false);
-        VvbcBody_SubmitClearReviews();
-        VvbcEnd(65, vvbcStart);
-    }
-    private void VvbcBody_SubmitClearReviews()
-#else
-    public void SubmitClearReviews()
-#endif
     {
         SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, nameof(RequestClearReviews), _reviewPlayId);
     }
@@ -1196,9 +1004,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void RequestClearReviews(int playId)
     {
-        double vvbcStart = VvbcBegin(10, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_RequestClearReviews(playId);
-        VvbcEnd(10, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_RequestClearReviews(int playId)
 #else
@@ -1223,9 +1031,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public override void OnPostSerialization(SerializationResult result)
     {
         VvbcSerialized(result.success, result.byteCount);
-        double vvbcStart = VvbcBegin(11, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPostSerialization(result);
-        VvbcEnd(11, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPostSerialization(SerializationResult result)
 #else
@@ -1245,9 +1053,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _RetrySerialization()
     {
-        double vvbcStart = VvbcBegin(12, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_RetrySerialization();
-        VvbcEnd(12, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_RetrySerialization()
 #else
@@ -1260,9 +1068,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public override void OnDeserialization()
     {
-        double vvbcStart = VvbcBegin(13, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnDeserialization();
-        VvbcEnd(13, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnDeserialization()
 #else

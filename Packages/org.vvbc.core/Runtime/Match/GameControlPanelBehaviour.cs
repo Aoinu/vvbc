@@ -18,31 +18,42 @@ using VRC.Udon;
 public partial class GameControlPanelBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING
-    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
-    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
-    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
-    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
-    // then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "GameControlPanelBehaviour", "none", "Start", "OnEnable", "_OnMatchChanged", "_OnAuthorityChanged", "_OnContactsChanged", "_OnUmpireChanged", "_ClearReviews", "_Initialize", "_StartMatch", "_EndMatch", "_StartLive", "_Time", "_ForceTime", "_NextTransferTarget", "_ClaimUmpire", "_Transfer", "_EditLoad", "_EditPrevField", "_EditNextField", "_EditMinus", "_EditPlus", "_EditApply", "_RulingBall", "_RulingStrike", "_RulingFoul", "_RulingHitByPitch", "_RulingWalk", "_RulingStrikeoutCaught", "_RulingThirdStrikeUncaught", "_RulingFair", "_RulingCatch", "_RulingForceOut", "_RulingForceSafe", "_RulingTagOut", "_RulingAdvance", "_RulingRunScored", "_RulingAward", "_RulingOut", "_RulingHit", "_RulingError", "_RulingClearPending", "_NextRulingRunner", "_NextRulingTarget" };
-    private double[] _vvbcStats = new double[8 + 4 * 43];
-    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
-    private double VvbcBegin(int index, bool sampled)
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "GameControlPanelBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
     {
-        int k = 8 + 4 * index;
-        double calls = _vvbcStats[k] + 1.0;
-        _vvbcStats[k] = calls;
-        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
         return Time.realtimeSinceStartupAsDouble;
     }
-    private void VvbcEnd(int index, double start)
+    private void VvbcEnd(double start)
     {
+        _vvbcDepth--;
         if (start < 0.0) return;
         double now = Time.realtimeSinceStartupAsDouble;
         double elapsed = now - start;
-        int k = 8 + 4 * index;
-        _vvbcStats[k + 1] += 1.0;
-        _vvbcStats[k + 2] += elapsed;
-        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
         if (_vvbcStats[1] == 0.0)
         {
             // First period: spread the flushes of Behaviours that start in the same frame.
@@ -56,22 +67,20 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
             SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
         }
     }
-    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
     {
         double now = Time.realtimeSinceStartupAsDouble;
         string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
             + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
-        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
         {
-            double calls = _vvbcStats[k];
-            if (calls <= 0.0) continue;
-            double samples = _vvbcStats[k + 1];
-            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
-                + " samples=" + (int)samples
-                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
-                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
-            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
         }
         _vvbcStats[0] = now;
         _vvbcStats[1] = now + 10.0;
@@ -169,9 +178,9 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     void Start()
     {
-        double vvbcStart = VvbcBegin(0, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_Start();
-        VvbcEnd(0, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Start()
 #else
@@ -185,9 +194,9 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     void OnEnable()
     {
-        double vvbcStart = VvbcBegin(1, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnEnable();
-        VvbcEnd(1, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnEnable()
 #else
@@ -216,22 +225,22 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void _OnMatchChanged() { double vvbcStart = VvbcBegin(2, false); VvbcBodyU_OnMatchChanged(); VvbcEnd(2, vvbcStart); } private void VvbcBodyU_OnMatchChanged() { Refresh(); }
+    public void _OnMatchChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnMatchChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnMatchChanged() { Refresh(); }
 #else
     public void _OnMatchChanged() { Refresh(); }
 #endif
 #if VVBC_PROFILING
-    public void _OnAuthorityChanged() { double vvbcStart = VvbcBegin(3, false); VvbcBodyU_OnAuthorityChanged(); VvbcEnd(3, vvbcStart); } private void VvbcBodyU_OnAuthorityChanged() { Refresh(); }
+    public void _OnAuthorityChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnAuthorityChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnAuthorityChanged() { Refresh(); }
 #else
     public void _OnAuthorityChanged() { Refresh(); }
 #endif
 #if VVBC_PROFILING
-    public void _OnContactsChanged() { double vvbcStart = VvbcBegin(4, false); VvbcBodyU_OnContactsChanged(); VvbcEnd(4, vvbcStart); } private void VvbcBodyU_OnContactsChanged() { RefreshContacts(); }
+    public void _OnContactsChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnContactsChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnContactsChanged() { RefreshContacts(); }
 #else
     public void _OnContactsChanged() { RefreshContacts(); }
 #endif
 #if VVBC_PROFILING
-    public void _OnUmpireChanged() { double vvbcStart = VvbcBegin(5, false); VvbcBodyU_OnUmpireChanged(); VvbcEnd(5, vvbcStart); } private void VvbcBodyU_OnUmpireChanged() { RefreshReviews(); }
+    public void _OnUmpireChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnUmpireChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnUmpireChanged() { RefreshReviews(); }
 #else
     public void _OnUmpireChanged() { RefreshReviews(); }
 #endif
@@ -240,9 +249,9 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _ClearReviews()
     {
-        double vvbcStart = VvbcBegin(6, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_ClearReviews();
-        VvbcEnd(6, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_ClearReviews()
 #else
@@ -273,9 +282,9 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _Initialize()
     {
-        double vvbcStart = VvbcBegin(7, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_Initialize();
-        VvbcEnd(7, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_Initialize()
 #else
@@ -287,27 +296,27 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
         else if (Umpire()) controller.SubmitInitializeMatch();
     }
 #if VVBC_PROFILING
-    public void _StartMatch() { double vvbcStart = VvbcBegin(8, false); VvbcBodyU_StartMatch(); VvbcEnd(8, vvbcStart); } private void VvbcBodyU_StartMatch() { if (Umpire()) controller.SubmitStartMatch(); }
+    public void _StartMatch() { double vvbcStart = VvbcBegin(false); VvbcBodyU_StartMatch(); VvbcEnd(vvbcStart); } private void VvbcBodyU_StartMatch() { if (Umpire()) controller.SubmitStartMatch(); }
 #else
     public void _StartMatch() { if (Umpire()) controller.SubmitStartMatch(); }
 #endif
 #if VVBC_PROFILING
-    public void _EndMatch() { double vvbcStart = VvbcBegin(9, false); VvbcBodyU_EndMatch(); VvbcEnd(9, vvbcStart); } private void VvbcBodyU_EndMatch() { if (Umpire()) controller.SubmitEndMatch(ResultByScore(controller.GetRuns(0), controller.GetRuns(1))); }
+    public void _EndMatch() { double vvbcStart = VvbcBegin(false); VvbcBodyU_EndMatch(); VvbcEnd(vvbcStart); } private void VvbcBodyU_EndMatch() { if (Umpire()) controller.SubmitEndMatch(ResultByScore(controller.GetRuns(0), controller.GetRuns(1))); }
 #else
     public void _EndMatch() { if (Umpire()) controller.SubmitEndMatch(ResultByScore(controller.GetRuns(0), controller.GetRuns(1))); }
 #endif
 #if VVBC_PROFILING
-    public void _StartLive() { double vvbcStart = VvbcBegin(10, false); VvbcBodyU_StartLive(); VvbcEnd(10, vvbcStart); } private void VvbcBodyU_StartLive() { if (Umpire()) controller.SubmitStartLive(); }
+    public void _StartLive() { double vvbcStart = VvbcBegin(false); VvbcBodyU_StartLive(); VvbcEnd(vvbcStart); } private void VvbcBodyU_StartLive() { if (Umpire()) controller.SubmitStartLive(); }
 #else
     public void _StartLive() { if (Umpire()) controller.SubmitStartLive(); }
 #endif
 #if VVBC_PROFILING
-    public void _Time() { double vvbcStart = VvbcBegin(11, false); VvbcBodyU_Time(); VvbcEnd(11, vvbcStart); } private void VvbcBodyU_Time() { if (controller != null && controller.IsLive()) controller.SubmitTime(); }
+    public void _Time() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Time(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Time() { if (controller != null && controller.IsLive()) controller.SubmitTime(); }
 #else
     public void _Time() { if (controller != null && controller.IsLive()) controller.SubmitTime(); }
 #endif
 #if VVBC_PROFILING
-    public void _ForceTime() { double vvbcStart = VvbcBegin(12, false); VvbcBodyU_ForceTime(); VvbcEnd(12, vvbcStart); } private void VvbcBodyU_ForceTime() { if (Umpire() && controller.IsLive()) controller.SubmitForceTime(); }
+    public void _ForceTime() { double vvbcStart = VvbcBegin(false); VvbcBodyU_ForceTime(); VvbcEnd(vvbcStart); } private void VvbcBodyU_ForceTime() { if (Umpire() && controller.IsLive()) controller.SubmitForceTime(); }
 #else
     public void _ForceTime() { if (Umpire() && controller.IsLive()) controller.SubmitForceTime(); }
 #endif
@@ -315,9 +324,9 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _NextTransferTarget()
     {
-        double vvbcStart = VvbcBegin(13, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_NextTransferTarget();
-        VvbcEnd(13, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_NextTransferTarget()
 #else
@@ -332,9 +341,9 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _ClaimUmpire()
     {
-        double vvbcStart = VvbcBegin(14, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_ClaimUmpire();
-        VvbcEnd(14, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_ClaimUmpire()
 #else
@@ -347,9 +356,9 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _Transfer()
     {
-        double vvbcStart = VvbcBegin(15, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_Transfer();
-        VvbcEnd(15, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_Transfer()
 #else
@@ -363,9 +372,9 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _EditLoad()
     {
-        double vvbcStart = VvbcBegin(16, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_EditLoad();
-        VvbcEnd(16, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_EditLoad()
 #else
@@ -379,22 +388,22 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void _EditPrevField() { double vvbcStart = VvbcBegin(17, false); VvbcBodyU_EditPrevField(); VvbcEnd(17, vvbcStart); } private void VvbcBodyU_EditPrevField() { _editField = (_editField + FieldCount - 1) % FieldCount; Refresh(); }
+    public void _EditPrevField() { double vvbcStart = VvbcBegin(false); VvbcBodyU_EditPrevField(); VvbcEnd(vvbcStart); } private void VvbcBodyU_EditPrevField() { _editField = (_editField + FieldCount - 1) % FieldCount; Refresh(); }
 #else
     public void _EditPrevField() { _editField = (_editField + FieldCount - 1) % FieldCount; Refresh(); }
 #endif
 #if VVBC_PROFILING
-    public void _EditNextField() { double vvbcStart = VvbcBegin(18, false); VvbcBodyU_EditNextField(); VvbcEnd(18, vvbcStart); } private void VvbcBodyU_EditNextField() { _editField = (_editField + 1) % FieldCount; Refresh(); }
+    public void _EditNextField() { double vvbcStart = VvbcBegin(false); VvbcBodyU_EditNextField(); VvbcEnd(vvbcStart); } private void VvbcBodyU_EditNextField() { _editField = (_editField + 1) % FieldCount; Refresh(); }
 #else
     public void _EditNextField() { _editField = (_editField + 1) % FieldCount; Refresh(); }
 #endif
 #if VVBC_PROFILING
-    public void _EditMinus() { double vvbcStart = VvbcBegin(19, false); VvbcBodyU_EditMinus(); VvbcEnd(19, vvbcStart); } private void VvbcBodyU_EditMinus() { Step(-1); }
+    public void _EditMinus() { double vvbcStart = VvbcBegin(false); VvbcBodyU_EditMinus(); VvbcEnd(vvbcStart); } private void VvbcBodyU_EditMinus() { Step(-1); }
 #else
     public void _EditMinus() { Step(-1); }
 #endif
 #if VVBC_PROFILING
-    public void _EditPlus() { double vvbcStart = VvbcBegin(20, false); VvbcBodyU_EditPlus(); VvbcEnd(20, vvbcStart); } private void VvbcBodyU_EditPlus() { Step(1); }
+    public void _EditPlus() { double vvbcStart = VvbcBegin(false); VvbcBodyU_EditPlus(); VvbcEnd(vvbcStart); } private void VvbcBodyU_EditPlus() { Step(1); }
 #else
     public void _EditPlus() { Step(1); }
 #endif
@@ -402,9 +411,9 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void _EditApply()
     {
-        double vvbcStart = VvbcBegin(21, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_EditApply();
-        VvbcEnd(21, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_EditApply()
 #else
@@ -431,107 +440,107 @@ public partial class GameControlPanelBehaviour : TsukimiBehaviour
 
     // Development rulings (the umpire, with allowDevelopmentRulings).
 #if VVBC_PROFILING
-    public void _RulingBall() { double vvbcStart = VvbcBegin(22, false); VvbcBodyU_RulingBall(); VvbcEnd(22, vvbcStart); } private void VvbcBodyU_RulingBall() { Ruling(PlayRules.JudgeBall, false); }
+    public void _RulingBall() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingBall(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingBall() { Ruling(PlayRules.JudgeBall, false); }
 #else
     public void _RulingBall() { Ruling(PlayRules.JudgeBall, false); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingStrike() { double vvbcStart = VvbcBegin(23, false); VvbcBodyU_RulingStrike(); VvbcEnd(23, vvbcStart); } private void VvbcBodyU_RulingStrike() { Ruling(PlayRules.JudgeCalledStrike, false); }
+    public void _RulingStrike() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingStrike(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingStrike() { Ruling(PlayRules.JudgeCalledStrike, false); }
 #else
     public void _RulingStrike() { Ruling(PlayRules.JudgeCalledStrike, false); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingFoul() { double vvbcStart = VvbcBegin(24, false); VvbcBodyU_RulingFoul(); VvbcEnd(24, vvbcStart); } private void VvbcBodyU_RulingFoul() { Ruling(PlayRules.JudgeFoul, false); }
+    public void _RulingFoul() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingFoul(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingFoul() { Ruling(PlayRules.JudgeFoul, false); }
 #else
     public void _RulingFoul() { Ruling(PlayRules.JudgeFoul, false); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingHitByPitch() { double vvbcStart = VvbcBegin(25, false); VvbcBodyU_RulingHitByPitch(); VvbcEnd(25, vvbcStart); } private void VvbcBodyU_RulingHitByPitch() { Ruling(PlayRules.JudgeHitByPitch, false); }
+    public void _RulingHitByPitch() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingHitByPitch(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingHitByPitch() { Ruling(PlayRules.JudgeHitByPitch, false); }
 #else
     public void _RulingHitByPitch() { Ruling(PlayRules.JudgeHitByPitch, false); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingWalk() { double vvbcStart = VvbcBegin(26, false); VvbcBodyU_RulingWalk(); VvbcEnd(26, vvbcStart); } private void VvbcBodyU_RulingWalk() { Ruling(PlayRules.JudgeWalk, false); }
+    public void _RulingWalk() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingWalk(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingWalk() { Ruling(PlayRules.JudgeWalk, false); }
 #else
     public void _RulingWalk() { Ruling(PlayRules.JudgeWalk, false); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingStrikeoutCaught() { double vvbcStart = VvbcBegin(27, false); VvbcBodyU_RulingStrikeoutCaught(); VvbcEnd(27, vvbcStart); } private void VvbcBodyU_RulingStrikeoutCaught() { Ruling(PlayRules.JudgeStrikeoutCaught, false); }
+    public void _RulingStrikeoutCaught() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingStrikeoutCaught(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingStrikeoutCaught() { Ruling(PlayRules.JudgeStrikeoutCaught, false); }
 #else
     public void _RulingStrikeoutCaught() { Ruling(PlayRules.JudgeStrikeoutCaught, false); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingThirdStrikeUncaught() { double vvbcStart = VvbcBegin(28, false); VvbcBodyU_RulingThirdStrikeUncaught(); VvbcEnd(28, vvbcStart); } private void VvbcBodyU_RulingThirdStrikeUncaught() { Ruling(PlayRules.JudgeThirdStrikeUncaught, false); }
+    public void _RulingThirdStrikeUncaught() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingThirdStrikeUncaught(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingThirdStrikeUncaught() { Ruling(PlayRules.JudgeThirdStrikeUncaught, false); }
 #else
     public void _RulingThirdStrikeUncaught() { Ruling(PlayRules.JudgeThirdStrikeUncaught, false); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingFair() { double vvbcStart = VvbcBegin(29, false); VvbcBodyU_RulingFair(); VvbcEnd(29, vvbcStart); } private void VvbcBodyU_RulingFair() { Ruling(PlayRules.JudgeFairBall, false); }
+    public void _RulingFair() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingFair(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingFair() { Ruling(PlayRules.JudgeFairBall, false); }
 #else
     public void _RulingFair() { Ruling(PlayRules.JudgeFairBall, false); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingCatch() { double vvbcStart = VvbcBegin(30, false); VvbcBodyU_RulingCatch(); VvbcEnd(30, vvbcStart); } private void VvbcBodyU_RulingCatch() { Ruling(PlayRules.JudgeCatch, _rulingBase == 0); }
+    public void _RulingCatch() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingCatch(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingCatch() { Ruling(PlayRules.JudgeCatch, _rulingBase == 0); }
 #else
     public void _RulingCatch() { Ruling(PlayRules.JudgeCatch, _rulingBase == 0); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingForceOut() { double vvbcStart = VvbcBegin(31, false); VvbcBodyU_RulingForceOut(); VvbcEnd(31, vvbcStart); } private void VvbcBodyU_RulingForceOut() { Ruling(PlayRules.JudgeForceOut, true); }
+    public void _RulingForceOut() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingForceOut(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingForceOut() { Ruling(PlayRules.JudgeForceOut, true); }
 #else
     public void _RulingForceOut() { Ruling(PlayRules.JudgeForceOut, true); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingForceSafe() { double vvbcStart = VvbcBegin(32, false); VvbcBodyU_RulingForceSafe(); VvbcEnd(32, vvbcStart); } private void VvbcBodyU_RulingForceSafe() { Ruling(PlayRules.JudgeForceSafe, true); }
+    public void _RulingForceSafe() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingForceSafe(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingForceSafe() { Ruling(PlayRules.JudgeForceSafe, true); }
 #else
     public void _RulingForceSafe() { Ruling(PlayRules.JudgeForceSafe, true); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingTagOut() { double vvbcStart = VvbcBegin(33, false); VvbcBodyU_RulingTagOut(); VvbcEnd(33, vvbcStart); } private void VvbcBodyU_RulingTagOut() { Ruling(PlayRules.JudgeTagOut, true); }
+    public void _RulingTagOut() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingTagOut(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingTagOut() { Ruling(PlayRules.JudgeTagOut, true); }
 #else
     public void _RulingTagOut() { Ruling(PlayRules.JudgeTagOut, true); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingAdvance() { double vvbcStart = VvbcBegin(34, false); VvbcBodyU_RulingAdvance(); VvbcEnd(34, vvbcStart); } private void VvbcBodyU_RulingAdvance() { Ruling(PlayRules.JudgeRunnerAdvance, true); }
+    public void _RulingAdvance() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingAdvance(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingAdvance() { Ruling(PlayRules.JudgeRunnerAdvance, true); }
 #else
     public void _RulingAdvance() { Ruling(PlayRules.JudgeRunnerAdvance, true); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingRunScored() { double vvbcStart = VvbcBegin(35, false); VvbcBodyU_RulingRunScored(); VvbcEnd(35, vvbcStart); } private void VvbcBodyU_RulingRunScored() { Ruling(PlayRules.JudgeRunScored, true); }
+    public void _RulingRunScored() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingRunScored(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingRunScored() { Ruling(PlayRules.JudgeRunScored, true); }
 #else
     public void _RulingRunScored() { Ruling(PlayRules.JudgeRunScored, true); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingAward() { double vvbcStart = VvbcBegin(36, false); VvbcBodyU_RulingAward(); VvbcEnd(36, vvbcStart); } private void VvbcBodyU_RulingAward() { Ruling(PlayRules.RulingAwardBase, true); }
+    public void _RulingAward() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingAward(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingAward() { Ruling(PlayRules.RulingAwardBase, true); }
 #else
     public void _RulingAward() { Ruling(PlayRules.RulingAwardBase, true); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingOut() { double vvbcStart = VvbcBegin(37, false); VvbcBodyU_RulingOut(); VvbcEnd(37, vvbcStart); } private void VvbcBodyU_RulingOut() { Ruling(PlayRules.RulingOut, true); }
+    public void _RulingOut() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingOut(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingOut() { Ruling(PlayRules.RulingOut, true); }
 #else
     public void _RulingOut() { Ruling(PlayRules.RulingOut, true); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingHit() { double vvbcStart = VvbcBegin(38, false); VvbcBodyU_RulingHit(); VvbcEnd(38, vvbcStart); } private void VvbcBodyU_RulingHit() { if (Umpire()) controller.SubmitRuling(PlayRules.RulingHit, 0, controller.GetOffenseTeam()); }
+    public void _RulingHit() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingHit(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingHit() { if (Umpire()) controller.SubmitRuling(PlayRules.RulingHit, 0, controller.GetOffenseTeam()); }
 #else
     public void _RulingHit() { if (Umpire()) controller.SubmitRuling(PlayRules.RulingHit, 0, controller.GetOffenseTeam()); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingError() { double vvbcStart = VvbcBegin(39, false); VvbcBodyU_RulingError(); VvbcEnd(39, vvbcStart); } private void VvbcBodyU_RulingError() { if (Umpire()) controller.SubmitRuling(PlayRules.RulingError, 0, controller.GetDefenseTeam()); }
+    public void _RulingError() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingError(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingError() { if (Umpire()) controller.SubmitRuling(PlayRules.RulingError, 0, controller.GetDefenseTeam()); }
 #else
     public void _RulingError() { if (Umpire()) controller.SubmitRuling(PlayRules.RulingError, 0, controller.GetDefenseTeam()); }
 #endif
 #if VVBC_PROFILING
-    public void _RulingClearPending() { double vvbcStart = VvbcBegin(40, false); VvbcBodyU_RulingClearPending(); VvbcEnd(40, vvbcStart); } private void VvbcBodyU_RulingClearPending() { Ruling(PlayRules.RulingClearPending, false); }
+    public void _RulingClearPending() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RulingClearPending(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RulingClearPending() { Ruling(PlayRules.RulingClearPending, false); }
 #else
     public void _RulingClearPending() { Ruling(PlayRules.RulingClearPending, false); }
 #endif
 #if VVBC_PROFILING
-    public void _NextRulingRunner() { double vvbcStart = VvbcBegin(41, false); VvbcBodyU_NextRulingRunner(); VvbcEnd(41, vvbcStart); } private void VvbcBodyU_NextRulingRunner() { _rulingBase = (_rulingBase + 1) % 4; Refresh(); }
+    public void _NextRulingRunner() { double vvbcStart = VvbcBegin(false); VvbcBodyU_NextRulingRunner(); VvbcEnd(vvbcStart); } private void VvbcBodyU_NextRulingRunner() { _rulingBase = (_rulingBase + 1) % 4; Refresh(); }
 #else
     public void _NextRulingRunner() { _rulingBase = (_rulingBase + 1) % 4; Refresh(); }
 #endif
 #if VVBC_PROFILING
-    public void _NextRulingTarget() { double vvbcStart = VvbcBegin(42, false); VvbcBodyU_NextRulingTarget(); VvbcEnd(42, vvbcStart); } private void VvbcBodyU_NextRulingTarget() { _rulingTarget = _rulingTarget % 4 + 1; Refresh(); }
+    public void _NextRulingTarget() { double vvbcStart = VvbcBegin(false); VvbcBodyU_NextRulingTarget(); VvbcEnd(vvbcStart); } private void VvbcBodyU_NextRulingTarget() { _rulingTarget = _rulingTarget % 4 + 1; Refresh(); }
 #else
     public void _NextRulingTarget() { _rulingTarget = _rulingTarget % 4 + 1; Refresh(); }
 #endif

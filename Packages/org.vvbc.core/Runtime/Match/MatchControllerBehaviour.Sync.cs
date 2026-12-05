@@ -61,9 +61,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public override void OnPreSerialization()
     {
-        double vvbcStart = VvbcBegin(16, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPreSerialization();
-        VvbcEnd(16, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPreSerialization()
 #else
@@ -78,9 +78,9 @@ public partial class MatchControllerBehaviour
     public override void OnPostSerialization(SerializationResult result)
     {
         VvbcSerialized(result.success, result.byteCount);
-        double vvbcStart = VvbcBegin(17, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPostSerialization(result);
-        VvbcEnd(17, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPostSerialization(SerializationResult result)
 #else
@@ -108,9 +108,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void _RetrySerialization()
     {
-        double vvbcStart = VvbcBegin(18, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_RetrySerialization();
-        VvbcEnd(18, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_RetrySerialization()
 #else
@@ -136,9 +136,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public override void OnDeserialization()
     {
-        double vvbcStart = VvbcBegin(19, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnDeserialization();
-        VvbcEnd(19, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnDeserialization()
 #else
@@ -229,9 +229,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void _RecoveryCheck()
     {
-        double vvbcStart = VvbcBegin(20, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_RecoveryCheck();
-        VvbcEnd(20, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_RecoveryCheck()
 #else
@@ -330,9 +330,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void RequestRecoveryReset()
     {
-        double vvbcStart = VvbcBegin(21, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_RequestRecoveryReset();
-        VvbcEnd(21, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_RequestRecoveryReset()
 #else
@@ -349,9 +349,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void OwnerNeedsState()
     {
-        double vvbcStart = VvbcBegin(22, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OwnerNeedsState();
-        VvbcEnd(22, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OwnerNeedsState()
 #else
@@ -367,9 +367,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void ProvideState(int[] snapshot, double[] times)
     {
-        double vvbcStart = VvbcBegin(23, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_ProvideState(snapshot, times);
-        VvbcEnd(23, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_ProvideState(int[] snapshot, double[] times)
 #else
@@ -384,9 +384,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void ReportNoState()
     {
-        double vvbcStart = VvbcBegin(24, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_ReportNoState();
-        VvbcEnd(24, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_ReportNoState()
 #else
@@ -509,9 +509,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
     {
-        double vvbcStart = VvbcBegin(25, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnOwnershipTransferred(player);
-        VvbcEnd(25, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
 #else

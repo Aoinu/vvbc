@@ -1,6 +1,6 @@
 # 実機プロファイリング（`VVBC_PROFILING`）
 
-VRChat 実機（PCVR）で VVBC の T# Behaviour のイベント処理時間・呼び出し回数、Manual Sync の
+VRChat 実機（PCVR）で VVBC の T# Behaviour ごと（コンポーネント単位）の処理時間・呼び出し回数、Manual Sync の
 通信量、クライアントの実測 FPS を VRChat 標準ログ（`output_log_*.txt`）へ 1 行 1 レコードで
 出力する。ClientSim では再現できない VR 操作（投球・送球・移動）中の負荷を、プレイ後に
 ログから機械的に分析するための仕組みで、ゲーム内表示はない。
@@ -13,7 +13,7 @@ VRChat 実機（PCVR）で VVBC の T# Behaviour のイベント処理時間・�
 
 | 要素 | 場所 | 役割 |
 |---|---|---|
-| 各 Behaviour の計測ブロック | 各 Behaviour のメインファイル冒頭の `#if VVBC_PROFILING` | `_vvbcNames`（コンポーネント名・同期方式・イベント名）、`_vvbcStats`（集計配列）、`VvbcBegin` / `VvbcEnd`（時刻取得・集計）、`_VvbcFlush`（ログ出力）、`VvbcFixed`（数値整形）。Manual Sync では `VvbcSerialized`、NET 行、`RequestSerialization` の差し替えと（未実装なら）`OnPostSerialization` |
+| 各 Behaviour の計測ブロック | 各 Behaviour のメインファイル冒頭の `#if VVBC_PROFILING` | `_vvbcNames`（コンポーネント名・同期方式）、`_vvbcStats`（集計配列）、`VvbcBegin` / `VvbcEnd`（時刻取得・集計）、`_VvbcFlush`（ログ出力）、`VvbcFixed`（数値整形）。Manual Sync では `VvbcSerialized`、NET 行、`RequestSerialization` の差し替えと（未実装なら）`OnPostSerialization` |
 | イベントの計測ラッパー | 各イベントの宣言位置 | 下記のヘッダー差し替え |
 | `FrameRateProfilerBehaviour` | `Runtime/Profiling/` | FPS 記録と起動時のタイマー較正。**開発用シーンにのみ置く**。OFF ではイベントを持たない空プログラム |
 
@@ -28,9 +28,9 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 #if VVBC_PROFILING
     public override void OnDeserialization()
     {
-        double vvbcStart = VvbcBegin(1, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnDeserialization();
-        VvbcEnd(1, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnDeserialization()
 #else
@@ -44,10 +44,14 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 1 行に書かれたメソッド（UI ボタン用の `_Row0()` など）は行ごと `#if / #else` で複製している
 （ON 側にラッパーと本体、`#else` 側に元の行）。
 
-- `VvbcBegin` は呼び出し回数を数え、計測対象の呼び出しだけ開始時刻を返す（対象外は -1）。
+- 集計はコンポーネント（Behaviour インスタンス）単位で、イベント別には分けない。イベントの
+  ラッパーは計測の入口を示すだけで、どのイベントの時間もそのコンポーネントの 1 つの集計に入る。
+- `VvbcBegin` は入れ子の深さを数え、最も外側の呼び出しだけを数えて、計測対象なら開始時刻を返す
+  （対象外と内側の呼び出しは -1）。同じ Behaviour 内で計測中に別の計測入口を直接呼んだ時間は
+  外側の呼び出しに含まれ、二重計上されない。
   毎フレーム系イベント（`Update`、`FixedUpdate`、`LateUpdate`、`PostLateUpdate`、`*Stay`、
-  `InputMove*`、`InputLook*`）は 16 回に 1 回、それ以外は全件を計測する。
-- `VvbcEnd` は経過時間を集計し、10 秒周期の締めが来たら
+  `InputMove*`、`InputLook*`）は 16 回に 1 回（専用の回数で数える）、それ以外は全件を計測する。
+- `VvbcEnd` は経過時間を集計し（サンプリング分は 16 倍の重みで推定合計に加える）、10 秒周期の締めが来たら
   `SendCustomEventDelayedFrames(_VvbcFlush, 1)` で次フレームにフラッシュを予約するので、
   ログ出力と文字列生成はどのイベントの計測区間にも入らない。
 - 最初の周期の長さは 10 秒 + 起動時刻のマイクロ秒桁から作る 0〜10 秒のずれとし、同じ
@@ -86,7 +90,7 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
   `MatchBallQueryBehaviour`、`MatchOperatorAuthorityBehaviour` は単独のプログラムを持たない。
 - 別 Behaviour からの直接メソッド呼び出し（クエリ・コマンド）は初期段階では個別計測しない。
   呼び出し元イベントの時間に含まれる。同じ Behaviour 内で計測対象イベントを直接呼んだ場合
-  （例: `Start` から `_OnMatchChanged()`）は、内側のイベント行にも計上される（入れ子）。
+  （例: `Start` から `_OnMatchChanged()`）は、外側の呼び出しの時間に含まれる（入れ子は数えない）。
 - 同期: Manual 19、NoVariableSync 1（`MatchPresentationBehaviour`、変数同期なしのため NET 行なし）、
   Continuous 0。同期方式を宣言しない 4 Behaviour は同期変数を持たない。
 - 計測できないもの: 各イベントの Udon 外のコスト（VRChat のイベントディスパッチ、PhysX、
@@ -155,6 +159,7 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | TagContactDetectorBehaviour | None | Start, _OnMatchChanged, _Poll, PostLateUpdate* |
 | ThrowAimBehaviour | None | PostLateUpdate*, EndReleaseFeedback, InputGrab |
 | UmpireCallBehaviour | None | Start, _OnMatchChanged, _PlayQueued, _ClearText |
+| UmpireCallEffectBehaviour | None | _Follow* |
 | UmpireConsoleBehaviour | None | Start, _OnMatchChanged, _OnAuthorityChanged, _OnRosterChanged, _OnTeamNamesChanged, _OnEventLogChanged, _ClaimTimeout, _ResetDisarm, _AnswerForTest, _EditTimeout |
 | UmpireConsoleButtonBehaviour | None | _Press, _Submit |
 | UmpireEngineBehaviour | Manual | Start, _OnMatchChanged, _OnContactsChanged, OnBallPresentationChanged, OnBallPitchReleased, OnBallBattedFlightStarted, OnBallGroundContact, _Pass, _Track, OnOwnershipTransferred, RequestClearReviews, OnPostSerialization, _RetrySerialization, OnDeserialization, _OnDeadBallZoneEntered |
@@ -169,24 +174,21 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 置換した GameObject 名、`id` はインスタンス ID（同名オブジェクトの区別用）。
 
 ```text
-[VVBC-PROF] type=META rt=12.345 format=2 mode=profiling build=<buildLabel>
+[VVBC-PROF] type=META rt=12.345 format=3 mode=profiling build=<buildLabel>
 [VVBC-PROF] type=TIMER api=realtimeSinceStartupAsDouble rounds=1000 read_us=… min_step_us=… pair_us=… empty_event_us=…
 [VVBC-PROF] type=FPS t=120.004 rt=132.349 dt=1.003 frames=90 fps=89.73 avg_frame_ms=11.14 max_frame_ms=14.20
-[VVBC-PROF] type=CPU t0=110.001 t1=120.017 component=BallBehaviour obj=Ball id=-41234 event=FixedUpdate calls=500 samples=32 avg_us=132.1 max_us=601.4
-[VVBC-PROF] type=CPU t0=110.001 t1=120.017 component=UmpireEngineBehaviour obj=MatchManager id=597198 event=Run kind=section calls=23 samples=23 avg_us=3810.4 max_us=33012.9
-[VVBC-PROF] type=SPIKE component=UmpireEngineBehaviour obj=MatchManager id=597198 event=Run kind=section depth=1 frame=4211 start_ms=67321.512 ms=33.013
+[VVBC-PROF] type=CPU t0=110.001 t1=120.017 component=BallBehaviour obj=Ball id=-41234 calls=541 samples=73 total_ms=88.412 avg_us=163.4 max_us=601.4
 [VVBC-PROF] type=HITCH frame=4212 start_ms=67310.844 end_ms=67376.771 frame_ms=65.927
 [VVBC-PROF] type=NET t0=110.001 t1=120.017 component=BallBehaviour obj=Ball id=-41234 sync=manual requests=18 serializations=17 successes=17 failures=0 bytes=2592 avg_bytes=152.5 max_bytes=180
 ```
 
 | type | 間隔 | 内容 |
 |---|---|---|
-| META | 起動時 1 回 | 形式バージョン（2 = `kind`・SPIKE・HITCH あり）、`buildLabel`（Inspector で入力。Git コミットなど） |
+| META | 起動時 1 回 | 形式バージョン（3 = CPU 行はコンポーネント単位、SPIKE なし。2 = イベント別・`kind`・SPIKE あり）、`buildLabel`（Inspector で入力。Git コミットなど） |
 | TIMER | 起動時 1 回 | タイマー 1 回の読み取り時間、最小刻み、`VvbcBegin`/`VvbcEnd` 1 組のコスト、空イベントの計測値（計測バイアス） |
 | FPS | 1 秒 | `t` 計測開始からの経過、`rt` 絶対時刻（CPU 行と突き合わせ用）、`dt` 実経過、フレーム数、平均 FPS、平均・最大フレーム時間 |
-| CPU | 10 秒 | 周期 `t0`〜`t1` の呼び出し回数（非サンプリング分も含む）、計測サンプル数、平均・最大実行時間 µs。呼ばれなかったイベントは出力しない |
+| CPU | 10 秒 | コンポーネント 1 行。周期 `t0`〜`t1` の最も外側の呼び出し回数 `calls`（非サンプリング分も含む）、計測サンプル数 `samples`、推定合計時間 `total_ms`（サンプリング分は 16 倍）、1 呼び出しあたりの平均 `avg_us`（`total_ms / calls`）、計測した呼び出しの最大 `max_us`。周期内に呼ばれなかった Behaviour は出力しない |
 | NET | 10 秒 | 要求（`RequestSerialization` 呼び出し）回数、`OnPostSerialization` 回数、成功・失敗、`byteCount` の合計・平均・最大 |
-| SPIKE | 記録から 1 秒後にまとめて | [詳細計測](#詳細計測)の Behaviour で 2 ms 以上かかった呼び出し 1 件ずつ。`kind`（event / section）、`depth`（同じ Behaviour 内で外側にある計測中の呼び出しの数）、`frame`（`Time.frameCount`）、`start_ms`、`ms` |
 | HITCH | 1 秒（FPS 行と同時） | 30 ms 以上かかったフレーム。`frame`、`start_ms`〜`end_ms`（前回と今回の `Update` の時刻）、`frame_ms` |
 
 CPU / NET 行は、その Behaviour のいずれかのイベントが計測された後にしか締められない。
@@ -194,40 +196,12 @@ CPU / NET 行は、その Behaviour のいずれかのイベントが計測さ�
 長い行はその結果）。FPS は `Update` ごとの実時間差から計算するアプリケーションのフレームレートで、
 HMD の再投影（モーションスムージング等）による表示フレームレートではない。
 
-### 詳細計測
+### 詳細計測（廃止）
 
-前回の実機ログで負荷が大きかった 11 Behaviour は、標準の計測ブロックの代わりに詳細計測ブロックを持つ。
-
-| 対象 | イベント | セクション |
-|---|---:|---:|
-| `BallBehaviour` | 22 | 89 |
-| `UmpireEngineBehaviour` | 15 | 50 |
-| `BatMotionBehaviour` | 2 | 50 |
-| `BattingPitcherBehaviour` | 20 | 31 |
-| `BattingFeedbackBehaviour` | 10 | 24 |
-| `MatchEventReceiverBehaviour` | 7 | 23 |
-| `PracticeGameStateBehaviour` | 6 | 17 |
-| `BatContactBehaviour` | 8 | 10 |
-| `TagContactDetectorBehaviour` | 4 | 7 |
-| `BaseTouchDetectorBehaviour` | 4 | 6 |
-| `UmpirePitchReporterBehaviour` | 5 | 3 |
-
-- **セクション:** イベントの中で呼ばれる処理の内訳を知るため、本体が 10 行以上のメソッドと、他の
-  Behaviour から直接呼ばれる public メソッド（`BallBehaviour.LaunchPitchLocal`・`QueuePitch` など）を
-  イベントと同じヘッダー差し替えで計測する（static・式本体・ジェネリックは除く）。CPU 行に
-  `kind=section` が付き、時間は内側の呼び出しを含む。セクションはイベントの内側なので、イベントの行と
-  足し合わせない。オーバーロードは `名前#1`、`名前#2`。
-- **全件計測:** 毎フレーム系のイベントも 16 回に 1 回にせず、すべて計測する（`samples` = `calls`）。
-- **SPIKE:** 2 ms 以上かかった呼び出しを 64 件まで保持し、最初の記録から 1 秒後にまとめて出力する
-  （あふれた件数は `dropped`）。`start_ms` と `frame` で、別の Behaviour の SPIKE や FPS プロファイラの
-  HITCH と突き合わせられる。`depth` は同じ Behaviour 内の入れ子だけを数える（他の Behaviour から
-  呼ばれた場合も 0 から数える）。
-- **HITCH:** `FrameRateProfilerBehaviour` が 30 ms 以上のフレームを 1 秒ごとに出力する。遅い処理は
-  前回の `Update` の後（`frame - 1`）から今回の `Update` の前（`frame`）までのどこかで動いている。
-- 詳細計測はラッパーが増える分、標準計測よりプログラムの形と計測のオーバーヘッド（1 呼び出しあたり
-  TIMER 行の `pair_us` 程度）が大きい。小さなセクションを多数呼ぶ処理では時間が大きめに出る。
-  原因の特定に使い、改善の効果は FPS と標準計測で確かめる。対象を変えるときは、HEAD のソースから
-  同じ規則で生成し直す（イベントの番号は標準ブロックと同じ順）。
+2026-12-04 に負荷の大きい 11 Behaviour へ追加したメソッド単位のセクション計測と SPIKE 行は、
+短時間で巨大なログになるため 2026-12-05 に廃止し、全 Behaviour をコンポーネント単位の 1 行にそろえた。
+内訳が必要なときは、Unity / ClientSim のプロファイラや T# の命令数（`Tools/VVBC.Toolchain/perf`）で調べる。
+HITCH（`FrameRateProfilerBehaviour`、30 ms 以上のフレーム）は残している。
 
 ## 切り替え方法
 
@@ -278,7 +252,7 @@ C = 導入後・定義あり。
   13,291 → 4,618）。イベント本体を private メソッドへ移したことで T# が生成する退避コードが変わるため。
   **これらのプログラムでは ON の計測値が OFF の実行時間より小さく出る可能性がある**。合計で C が A より
   小さいのはこの 9 個による。
-- **詳細計測（2026-12-04 追加）:** 上の C は標準計測だけの値。[詳細計測](#詳細計測)の 11 プログラムは
+- **詳細計測（2026-12-04 追加、2026-12-05 廃止）:** 上の C は標準計測だけの値。[詳細計測](#詳細計測)の 11 プログラムは
   さらに増え、合計は 1,906,328 命令（A 比 −1.4%）。導入前比で `BatMotionBehaviour` +18%、
   `BattingPitcherBehaviour` +15%、`PracticeGameStateBehaviour` +14%、`MatchEventReceiverBehaviour` +13%、
   `BallBehaviour` +12%、`BaseTouchDetectorBehaviour` +12%、`UmpireEngineBehaviour` +7%、`BattingFeedbackBehaviour`
@@ -316,10 +290,11 @@ C = 導入後・定義あり。
   （本書の比較表、`Tools/VVBC.Toolchain/perf`）を補助指標にする。
 - 計測 ON ではラッパー追加により T# の最適化（インライン化など）が変わり得る。関数別の値は
   元の処理の正確な実行時間と断定しない。FPS 差は ON/OFF の同条件比較で評価する。
-- 入れ子: 同じ Behaviour 内から直接呼ばれた計測対象イベントの時間は、呼び出し元の行にも
-  含まれる。行を単純に合計すると二重計上になる。
-- サンプリング（*）のイベントは `samples` が `calls / 16` 程度。最大値は標本中の最大で、
-  取りこぼした最悪値はあり得る。
-- `calls` が 0 のイベントは行が出ない（欠損ではない）。
+- 入れ子: 同じ Behaviour 内から直接呼ばれた計測対象イベントの時間は、外側の呼び出しの時間にだけ
+  含まれる（二重計上されない）。別の Behaviour を直接呼んだ時間は呼び出し元にも含まれるので、
+  コンポーネントの行を単純に合計すると、その分は二重に数えられる。
+- サンプリング（*）のイベントは 16 回に 1 回しか時間を測らないので、`total_ms` は推定値で、
+  `max_us` は標本中の最大。取りこぼした最悪値はあり得る。
+- 周期内に計測入口が呼ばれなかった Behaviour は CPU 行が出ない（欠損ではない）。
 - NET の `bytes` は `OnPostSerialization` の `byteCount`（送信側 1 回分）で、受信側の通信量ではない。
   `requests` と `serializations` は別物で、要求がまとめられると `serializations` が少なくなる。

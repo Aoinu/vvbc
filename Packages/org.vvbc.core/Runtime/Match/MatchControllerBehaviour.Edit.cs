@@ -93,9 +93,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void RequestEdit(int op, int a, int b, int c, int generation, int expectedRevision, int sequence)
     {
-        double vvbcStart = VvbcBegin(10, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_RequestEdit(op, a, b, c, generation, expectedRevision, sequence);
-        VvbcEnd(10, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_RequestEdit(int op, int a, int b, int c, int generation, int expectedRevision, int sequence)
 #else
@@ -113,9 +113,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void EditAnswered(int requester, int sequence, int result, int revision)
     {
-        double vvbcStart = VvbcBegin(11, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_EditAnswered(requester, sequence, result, revision);
-        VvbcEnd(11, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_EditAnswered(int requester, int sequence, int result, int revision)
 #else
@@ -273,9 +273,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void BallToPitcher(int pitcher, int matchRevision)
     {
-        double vvbcStart = VvbcBegin(12, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_BallToPitcher(pitcher, matchRevision);
-        VvbcEnd(12, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_BallToPitcher(int pitcher, int matchRevision)
 #else
@@ -323,9 +323,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void OnBallPitchReleased()
     {
-        double vvbcStart = VvbcBegin(13, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallPitchReleased();
-        VvbcEnd(13, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallPitchReleased()
 #else

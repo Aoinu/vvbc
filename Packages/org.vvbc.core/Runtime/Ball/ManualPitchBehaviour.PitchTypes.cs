@@ -82,9 +82,9 @@ public partial class ManualPitchBehaviour
 #if VVBC_PROFILING
     public override void InputLookVertical(float value, UdonInputEventArgs args)
     {
-        double vvbcStart = VvbcBegin(12, true);
+        double vvbcStart = VvbcBegin(true);
         VvbcBody_InputLookVertical(value, args);
-        VvbcEnd(12, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_InputLookVertical(float value, UdonInputEventArgs args)
 #else
@@ -330,9 +330,9 @@ public partial class ManualPitchBehaviour
 #if VVBC_PROFILING
     public void _RecordIdealTwistNow()
     {
-        double vvbcStart = VvbcBegin(13, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_RecordIdealTwistNow();
-        VvbcEnd(13, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_RecordIdealTwistNow()
 #else

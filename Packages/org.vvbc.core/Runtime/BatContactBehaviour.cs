@@ -8,36 +8,42 @@ using VRC.Udon;
 public partial class BatContactBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING
-    // Detailed runtime profiling (docs/development/runtime-profiling.md). Same as the standard block,
-    // except: every call is timed (no 1-in-16 sampling), helper methods from index _vvbcFirstSection are
-    // measured as sections, and calls of 2 ms or more are kept as SPIKE records with their frame and depth.
-    // _vvbcStats: [0] period start, [1] next flush, [2] requests, [3] serializations, [4] successes,
-    // [5] failures, [6] bytes, [7] max bytes, then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "BatContactBehaviour", "none", "Start", "IgnorePlayerBatCollisions", "BindMotion", "Shutdown", "OnOccupancyChanged", "OnBallPitchStarted", "OnBallPitchStopped", "OnBatContactPose", "CenterDirection", "EvaluateRawPower", "ScanInterval", "Evaluate", "BuildPlane", "AcceptCandidate", "ClassifyCandidate", "ResolveZoneEntry", "StoreAssistDiagnostics", "LogContact" };
-    private double[] _vvbcStats = new double[8 + 4 * 18];
-    private int _vvbcFirstSection = 8;
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "BatContactBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
     private int _vvbcDepth;
-    // SPIKE records: index, start, elapsed, frame, depth.
-    private double[] _vvbcSpikes = new double[5 * 64];
-    private int _vvbcSpikeCount;
-    private int _vvbcSpikeDropped;
-    private bool _vvbcSpikeFlushScheduled;
-    private double VvbcBegin(int index, bool sampled)
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
     {
-        _vvbcStats[8 + 4 * index] += 1.0;
         _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
         return Time.realtimeSinceStartupAsDouble;
     }
-    private void VvbcEnd(int index, double start)
+    private void VvbcEnd(double start)
     {
+        _vvbcDepth--;
+        if (start < 0.0) return;
         double now = Time.realtimeSinceStartupAsDouble;
         double elapsed = now - start;
-        _vvbcDepth--;
-        int k = 8 + 4 * index;
-        _vvbcStats[k + 1] += 1.0;
-        _vvbcStats[k + 2] += elapsed;
-        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
-        if (elapsed >= 0.002) VvbcSpike(index, start, elapsed);
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
         if (_vvbcStats[1] == 0.0)
         {
             // First period: spread the flushes of Behaviours that start in the same frame.
@@ -51,64 +57,23 @@ public partial class BatContactBehaviour : TsukimiBehaviour
             SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
         }
     }
-    private void VvbcSpike(int index, double start, double elapsed)
-    {
-        if (_vvbcSpikeCount >= 64)
-        {
-            _vvbcSpikeDropped++;
-            return;
-        }
-        int s = 5 * _vvbcSpikeCount;
-        _vvbcSpikeCount++;
-        _vvbcSpikes[s] = index;
-        _vvbcSpikes[s + 1] = start;
-        _vvbcSpikes[s + 2] = elapsed;
-        _vvbcSpikes[s + 3] = Time.frameCount;
-        _vvbcSpikes[s + 4] = _vvbcDepth;
-        if (_vvbcSpikeFlushScheduled) return;
-        // Log a second later, so a burst of spikes is written together and away from the slow frames.
-        _vvbcSpikeFlushScheduled = true;
-        SendCustomEventDelayedSeconds(nameof(_VvbcFlushSpikes), 1.0f);
-    }
-    // Writes one CPU line per event or section called in the period (and one NET line), then starts the next period.
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
     {
         double now = Time.realtimeSinceStartupAsDouble;
         string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
             + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
-        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
         {
-            double calls = _vvbcStats[k];
-            if (calls <= 0.0) continue;
-            double samples = _vvbcStats[k + 1];
-            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i]
-                + " kind=" + (i - 2 >= _vvbcFirstSection ? "section" : "event") + " calls=" + (int)calls
-                + " samples=" + (int)samples
-                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
-                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
-            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
         }
         _vvbcStats[0] = now;
         _vvbcStats[1] = now + 10.0;
-    }
-    // Writes the SPIKE records kept since the last call: start_ms is realtimeSinceStartup in ms,
-    // depth counts the measured calls of this Behaviour that enclose it (0 = called from outside).
-    public void _VvbcFlushSpikes()
-    {
-        _vvbcSpikeFlushScheduled = false;
-        string head = " component=" + _vvbcNames[0] + " obj=" + gameObject.name.Replace(' ', '_')
-            + " id=" + gameObject.GetInstanceID();
-        for (int s = 0; s < 5 * _vvbcSpikeCount; s += 5)
-        {
-            int i = (int)_vvbcSpikes[s];
-            Debug.Log("[VVBC-PROF] type=SPIKE" + head + " event=" + _vvbcNames[i + 2]
-                + " kind=" + (i >= _vvbcFirstSection ? "section" : "event") + " depth=" + (int)_vvbcSpikes[s + 4]
-                + " frame=" + (int)_vvbcSpikes[s + 3] + " start_ms=" + VvbcFixed(_vvbcSpikes[s + 1] * 1000.0, 3)
-                + " ms=" + VvbcFixed(_vvbcSpikes[s + 2] * 1000.0, 3));
-        }
-        if (_vvbcSpikeDropped > 0) Debug.Log("[VVBC-PROF] type=SPIKE" + head + " dropped=" + _vvbcSpikeDropped);
-        _vvbcSpikeCount = 0;
-        _vvbcSpikeDropped = 0;
     }
     // Culture-independent fixed-point text (a client locale may use a decimal comma).
     private static string VvbcFixed(double value, int digits)
@@ -221,9 +186,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void Start()
     {
-        double vvbcStart = VvbcBegin(0, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_Start();
-        VvbcEnd(0, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Start()
 #else
@@ -241,18 +206,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         if (CanUseContact()) BindMotion();
     }
 
-#if VVBC_PROFILING
     public Vector3 CenterDirection()
-    {
-        double vvbcStart = VvbcBegin(8, false);
-        Vector3 vvbcResult = VvbcBody_CenterDirection();
-        VvbcEnd(8, vvbcStart);
-        return vvbcResult;
-    }
-    private Vector3 VvbcBody_CenterDirection()
-#else
-    public Vector3 CenterDirection()
-#endif
     {
         if (strikeZone != null) return StrikeZoneGeometry.Forward(strikeZone.PlateTransform().forward);
         // Keep existing standalone contact prefabs usable until migrated.
@@ -267,18 +221,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         return float.IsNaN(ratio) ? 0f : Mathf.Clamp01(ratio);
     }
 
-#if VVBC_PROFILING
     public float EvaluateRawPower(float speed)
-    {
-        double vvbcStart = VvbcBegin(9, false);
-        float vvbcResult = VvbcBody_EvaluateRawPower(speed);
-        VvbcEnd(9, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_EvaluateRawPower(float speed)
-#else
-    public float EvaluateRawPower(float speed)
-#endif
     {
         return motion != null ? motion.EvaluateRawPower(speed) : 0f;
     }
@@ -288,9 +231,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void IgnorePlayerBatCollisions()
     {
-        double vvbcStart = VvbcBegin(1, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_IgnorePlayerBatCollisions();
-        VvbcEnd(1, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_IgnorePlayerBatCollisions()
 #else
@@ -317,9 +260,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void BindMotion()
     {
-        double vvbcStart = VvbcBegin(2, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_BindMotion();
-        VvbcEnd(2, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_BindMotion()
 #else
@@ -363,9 +306,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void Shutdown()
     {
-        double vvbcStart = VvbcBegin(3, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_Shutdown();
-        VvbcEnd(3, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Shutdown()
 #else
@@ -388,9 +331,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void OnOccupancyChanged()
     {
-        double vvbcStart = VvbcBegin(4, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnOccupancyChanged();
-        VvbcEnd(4, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnOccupancyChanged()
 #else
@@ -421,9 +364,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void OnBallPitchStarted()
     {
-        double vvbcStart = VvbcBegin(5, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallPitchStarted();
-        VvbcEnd(5, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallPitchStarted()
 #else
@@ -440,9 +383,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void OnBallPitchStopped()
     {
-        double vvbcStart = VvbcBegin(6, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallPitchStopped();
-        VvbcEnd(6, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallPitchStopped()
 #else
@@ -455,9 +398,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void OnBatContactPose()
     {
-        double vvbcStart = VvbcBegin(7, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBatContactPose();
-        VvbcEnd(7, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBatContactPose()
 #else
@@ -534,18 +477,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 
     // Each interval lies within one Bat and one Ball history segment, or the
     // permitted extrapolated tail. Evaluate roots in chronological order.
-#if VVBC_PROFILING
     private bool ScanInterval(float start, float end)
-    {
-        double vvbcStart = VvbcBegin(10, false);
-        bool vvbcResult = VvbcBody_ScanInterval(start, end);
-        VvbcEnd(10, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_ScanInterval(float start, float end)
-#else
-    private bool ScanInterval(float start, float end)
-#endif
     {
         float left = start;
         if (!Evaluate(left)) return false;
@@ -589,18 +521,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         return false;
     }
 
-#if VVBC_PROFILING
     private bool Evaluate(float time)
-    {
-        double vvbcStart = VvbcBegin(11, false);
-        bool vvbcResult = VvbcBody_Evaluate(time);
-        VvbcEnd(11, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_Evaluate(float time)
-#else
-    private bool Evaluate(float time)
-#endif
     {
         if (!flight.TrySampleContactMotion(time, maxExtrapolation) || !motion.TrySampleContactPose(time, maxExtrapolation)) return false;
         _ballPosition = flight.sampledPosition;
@@ -616,18 +537,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         return !float.IsNaN(_planeValue) && _planeValue <= float.MaxValue && _planeValue >= -float.MaxValue;
     }
 
-#if VVBC_PROFILING
     private bool BuildPlane(Vector3 axis, Vector3 velocity, Vector3 centerDirectionValue)
-    {
-        double vvbcStart = VvbcBegin(12, false);
-        bool vvbcResult = VvbcBody_BuildPlane(axis, velocity, centerDirectionValue);
-        VvbcEnd(12, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_BuildPlane(Vector3 axis, Vector3 velocity, Vector3 centerDirectionValue)
-#else
-    private bool BuildPlane(Vector3 axis, Vector3 velocity, Vector3 centerDirectionValue)
-#endif
     {
         _axis = axis;
         if (!FiniteVector(_axis) || !FiniteVector(velocity) || !FiniteVector(centerDirectionValue) ||
@@ -666,18 +576,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // contact width and limits Power; Homing only moves the virtual contact
     // coordinates of a normal swing. Both are decided before any width test,
     // so the standard width never rejects a candidate they would accept.
-#if VVBC_PROFILING
     private bool AcceptCandidate(float time)
-    {
-        double vvbcStart = VvbcBegin(13, false);
-        bool vvbcResult = VvbcBody_AcceptCandidate(time);
-        VvbcEnd(13, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_AcceptCandidate(float time)
-#else
-    private bool AcceptCandidate(float time)
-#endif
     {
         if (!InsideZone(_ballPosition)) return false;
         Vector3 center = _centerDirectionSnapshot;
@@ -808,18 +707,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // Decides Bunt or normal swing for a candidate that already passed the zone
     // and timing gates, applies Homing to a normal swing, then tests the Bat
     // length range (never widened) and the possibly widened contact width.
-#if VVBC_PROFILING
     private bool ClassifyCandidate(float time, float px, float py, float rawPower, float ballRadius)
-    {
-        double vvbcStart = VvbcBegin(14, false);
-        bool vvbcResult = VvbcBody_ClassifyCandidate(time, px, py, rawPower, ballRadius);
-        VvbcEnd(14, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_ClassifyCandidate(float time, float px, float py, float rawPower, float ballRadius)
-#else
-    private bool ClassifyCandidate(float time, float px, float py, float rawPower, float ballRadius)
-#endif
     {
         _candidatePattern = BattingAssist.BuntNone;
         _candidateUpperGrip = float.NaN;
@@ -908,17 +796,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // Bisects the Ball history for the zone boundary between the last scanned
     // outside time and insideTime, then checks the sweet spot of the Bat pose
     // interpolated at the outside side of that boundary (just before entry).
-#if VVBC_PROFILING
     private void ResolveZoneEntry(float insideTime)
-    {
-        double vvbcStart = VvbcBegin(15, false);
-        VvbcBody_ResolveZoneEntry(insideTime);
-        VvbcEnd(15, vvbcStart);
-    }
-    private void VvbcBody_ResolveZoneEntry(float insideTime)
-#else
-    private void ResolveZoneEntry(float insideTime)
-#endif
     {
         _buntEntryState = BattingAssist.EntryHistoryMissing;
         if (!_hasLastOutside || !(_lastOutsideTime < insideTime)) return;
@@ -936,17 +814,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         _buntEntryState = InsideZone(sweetSpot) ? BattingAssist.EntrySweetSpotInside : BattingAssist.EntrySweetSpotOutside;
     }
 
-#if VVBC_PROFILING
     private void StoreAssistDiagnostics()
-    {
-        double vvbcStart = VvbcBegin(16, false);
-        VvbcBody_StoreAssistDiagnostics();
-        VvbcEnd(16, vvbcStart);
-    }
-    private void VvbcBody_StoreAssistDiagnostics()
-#else
-    private void StoreAssistDiagnostics()
-#endif
     {
         contactIsBunt = _candidatePattern != BattingAssist.BuntNone;
         contactBuntPattern = _candidatePattern;
@@ -965,17 +833,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         snapshotExtensionFraction = contactIsBunt ? 0f : _candidateExtension;
     }
 
-#if VVBC_PROFILING
     private void LogContact()
-    {
-        double vvbcStart = VvbcBegin(17, false);
-        VvbcBody_LogContact();
-        VvbcEnd(17, vvbcStart);
-    }
-    private void VvbcBody_LogContact()
-#else
-    private void LogContact()
-#endif
     {
         Debug.Log("[VVBC Contact] bunt=" + contactIsBunt + " pattern=" + contactBuntPattern +
             " entry=" + snapshotBuntEntryState + "@" + snapshotBuntEntryTime.ToString("F3") +

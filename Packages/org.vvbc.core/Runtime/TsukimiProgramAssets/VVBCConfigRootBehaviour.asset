@@ -70,7 +70,17 @@ MonoBehaviour:
     umpireOutVolume\n    umpireSafeVolume: %SystemSingle, 0\n    .export umpireSafeVolume\n   
     umpireTimeVolume: %SystemSingle, 0\n    .export umpireTimeVolume\n    umpireWalkVolume:
     %SystemSingle, 0\n    .export umpireWalkVolume\n    umpireHitByPitchVolume: %SystemSingle,
-    0\n    .export umpireHitByPitchVolume\n    crowdCheerClip: %UnityEngineAudioClip,
+    0\n    .export umpireHitByPitchVolume\n    umpireEffectOutColor: %UnityEngineColor,
+    null\n    .export umpireEffectOutColor\n    umpireEffectSafeColor: %UnityEngineColor,
+    null\n    .export umpireEffectSafeColor\n    umpireEffectEmission: %SystemSingle,
+    0\n    .export umpireEffectEmission\n    umpireEffectTextHeight: %SystemSingle,
+    0\n    .export umpireEffectTextHeight\n    umpireEffectTextSize: %SystemSingle,
+    0\n    .export umpireEffectTextSize\n    umpireEffectTextSeconds: %SystemSingle,
+    0\n    .export umpireEffectTextSeconds\n    umpireEffectBarrierHeight: %SystemSingle,
+    0\n    .export umpireEffectBarrierHeight\n    umpireEffectBarrierRadius: %SystemSingle,
+    0\n    .export umpireEffectBarrierRadius\n    umpireEffectBarrierSeconds: %SystemSingle,
+    0\n    .export umpireEffectBarrierSeconds\n    umpireEffectShatterDelay: %SystemSingle,
+    0\n    .export umpireEffectShatterDelay\n    crowdCheerClip: %UnityEngineAudioClip,
     null\n    .export crowdCheerClip\n    crowdGroanClip: %UnityEngineAudioClip,
     null\n    .export crowdGroanClip\n    crowdApplauseClip: %UnityEngineAudioClip,
     null\n    .export crowdApplauseClip\n    crowdHomeRunClip: %UnityEngineAudioClip,
@@ -104,7 +114,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: f77432a3663ead247ad83104e7b95ea6, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: c288fb84a2c5a7b21e6629482693a8d680280929432c6856cbfb2f3dc682e356
+  sourceFingerprint: 253194aee16a242562509af3366902180cb95c530973658bdc36a450edaf0683
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -161,6 +171,14 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: umpirePlayClip
     header: Umpire calls
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: umpireEffectOutColor
+    header: Umpire call effects
     tooltip: 
     hidden: 0
     space: 0
@@ -257,6 +275,16 @@ MonoBehaviour:
   - umpireTimeVolume
   - umpireWalkVolume
   - umpireHitByPitchVolume
+  - umpireEffectOutColor
+  - umpireEffectSafeColor
+  - umpireEffectEmission
+  - umpireEffectTextHeight
+  - umpireEffectTextSize
+  - umpireEffectTextSeconds
+  - umpireEffectBarrierHeight
+  - umpireEffectBarrierRadius
+  - umpireEffectBarrierSeconds
+  - umpireEffectShatterDelay
   - crowdCheerClip
   - crowdGroanClip
   - crowdApplauseClip
@@ -288,6 +316,16 @@ MonoBehaviour:
   - throwSelfCatchDelay
   - throwCatchRadiusMultiplier
   inspectorPaths:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
   - 
   - 
   - 
@@ -431,7 +469,17 @@ MonoBehaviour:
     umpireOutVolume\n    umpireSafeVolume: %SystemSingle, 0\n    .export umpireSafeVolume\n   
     umpireTimeVolume: %SystemSingle, 0\n    .export umpireTimeVolume\n    umpireWalkVolume:
     %SystemSingle, 0\n    .export umpireWalkVolume\n    umpireHitByPitchVolume: %SystemSingle,
-    0\n    .export umpireHitByPitchVolume\n    crowdCheerClip: %UnityEngineAudioClip,
+    0\n    .export umpireHitByPitchVolume\n    umpireEffectOutColor: %UnityEngineColor,
+    null\n    .export umpireEffectOutColor\n    umpireEffectSafeColor: %UnityEngineColor,
+    null\n    .export umpireEffectSafeColor\n    umpireEffectEmission: %SystemSingle,
+    0\n    .export umpireEffectEmission\n    umpireEffectTextHeight: %SystemSingle,
+    0\n    .export umpireEffectTextHeight\n    umpireEffectTextSize: %SystemSingle,
+    0\n    .export umpireEffectTextSize\n    umpireEffectTextSeconds: %SystemSingle,
+    0\n    .export umpireEffectTextSeconds\n    umpireEffectBarrierHeight: %SystemSingle,
+    0\n    .export umpireEffectBarrierHeight\n    umpireEffectBarrierRadius: %SystemSingle,
+    0\n    .export umpireEffectBarrierRadius\n    umpireEffectBarrierSeconds: %SystemSingle,
+    0\n    .export umpireEffectBarrierSeconds\n    umpireEffectShatterDelay: %SystemSingle,
+    0\n    .export umpireEffectShatterDelay\n    crowdCheerClip: %UnityEngineAudioClip,
     null\n    .export crowdCheerClip\n    crowdGroanClip: %UnityEngineAudioClip,
     null\n    .export crowdGroanClip\n    crowdApplauseClip: %UnityEngineAudioClip,
     null\n    .export crowdApplauseClip\n    crowdHomeRunClip: %UnityEngineAudioClip,
@@ -518,7 +566,17 @@ MonoBehaviour:
     umpireOutVolume\n    umpireSafeVolume: %SystemSingle, 0\n    .export umpireSafeVolume\n   
     umpireTimeVolume: %SystemSingle, 0\n    .export umpireTimeVolume\n    umpireWalkVolume:
     %SystemSingle, 0\n    .export umpireWalkVolume\n    umpireHitByPitchVolume: %SystemSingle,
-    0\n    .export umpireHitByPitchVolume\n    crowdCheerClip: %UnityEngineAudioClip,
+    0\n    .export umpireHitByPitchVolume\n    umpireEffectOutColor: %UnityEngineColor,
+    null\n    .export umpireEffectOutColor\n    umpireEffectSafeColor: %UnityEngineColor,
+    null\n    .export umpireEffectSafeColor\n    umpireEffectEmission: %SystemSingle,
+    0\n    .export umpireEffectEmission\n    umpireEffectTextHeight: %SystemSingle,
+    0\n    .export umpireEffectTextHeight\n    umpireEffectTextSize: %SystemSingle,
+    0\n    .export umpireEffectTextSize\n    umpireEffectTextSeconds: %SystemSingle,
+    0\n    .export umpireEffectTextSeconds\n    umpireEffectBarrierHeight: %SystemSingle,
+    0\n    .export umpireEffectBarrierHeight\n    umpireEffectBarrierRadius: %SystemSingle,
+    0\n    .export umpireEffectBarrierRadius\n    umpireEffectBarrierSeconds: %SystemSingle,
+    0\n    .export umpireEffectBarrierSeconds\n    umpireEffectShatterDelay: %SystemSingle,
+    0\n    .export umpireEffectShatterDelay\n    crowdCheerClip: %UnityEngineAudioClip,
     null\n    .export crowdCheerClip\n    crowdGroanClip: %UnityEngineAudioClip,
     null\n    .export crowdGroanClip\n    crowdApplauseClip: %UnityEngineAudioClip,
     null\n    .export crowdApplauseClip\n    crowdHomeRunClip: %UnityEngineAudioClip,

@@ -25,31 +25,42 @@ using VRC.Udon.Common.Interfaces;
 public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAuthorityBehaviour
 {
 #if VVBC_PROFILING
-    // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
-    // module folders, so every profiled Behaviour carries this same block; keep the copies identical.
-    // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
-    // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
-    // then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "ProductionMatchOperatorAuthorityBehaviour", "manual", "Start", "RequestTransfer", "RequestClaim", "RequestRelease", "OnPlayerLeft", "_CheckUmpirePresent", "OnPreSerialization", "OnPostSerialization", "_RetrySerialization", "OnDeserialization", "OnOwnershipTransferred", "_RecoveryCheck", "OwnerNeedsState", "ProvideState", "ReportNoState" };
-    private double[] _vvbcStats = new double[8 + 4 * 15];
-    // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
-    private double VvbcBegin(int index, bool sampled)
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "ProductionMatchOperatorAuthorityBehaviour", "manual" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
     {
-        int k = 8 + 4 * index;
-        double calls = _vvbcStats[k] + 1.0;
-        _vvbcStats[k] = calls;
-        if (sampled && ((int)calls & 15) != 1) return -1.0;
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
         return Time.realtimeSinceStartupAsDouble;
     }
-    private void VvbcEnd(int index, double start)
+    private void VvbcEnd(double start)
     {
+        _vvbcDepth--;
         if (start < 0.0) return;
         double now = Time.realtimeSinceStartupAsDouble;
         double elapsed = now - start;
-        int k = 8 + 4 * index;
-        _vvbcStats[k + 1] += 1.0;
-        _vvbcStats[k + 2] += elapsed;
-        if (elapsed > _vvbcStats[k + 3]) _vvbcStats[k + 3] = elapsed;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
         if (_vvbcStats[1] == 0.0)
         {
             // First period: spread the flushes of Behaviours that start in the same frame.
@@ -70,22 +81,20 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
         _vvbcStats[6] += bytes;
         if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
     }
-    // Writes one CPU line per event called in the period (and one NET line), then starts the next period.
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
     {
         double now = Time.realtimeSinceStartupAsDouble;
         string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
             + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
-        for (int k = 8, i = 2; k < _vvbcStats.Length; k += 4, i++)
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
         {
-            double calls = _vvbcStats[k];
-            if (calls <= 0.0) continue;
-            double samples = _vvbcStats[k + 1];
-            Debug.Log("[VVBC-PROF] type=CPU" + head + " event=" + _vvbcNames[i] + " calls=" + (int)calls
-                + " samples=" + (int)samples
-                + " avg_us=" + (samples > 0.0 ? VvbcFixed(_vvbcStats[k + 2] / samples * 1000000.0, 1) : "0.0")
-                + " max_us=" + VvbcFixed(_vvbcStats[k + 3] * 1000000.0, 1));
-            _vvbcStats[k] = 0.0; _vvbcStats[k + 1] = 0.0; _vvbcStats[k + 2] = 0.0; _vvbcStats[k + 3] = 0.0;
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
         }
         if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
         {
@@ -161,9 +170,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     void Start()
     {
-        double vvbcStart = VvbcBegin(0, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_Start();
-        VvbcEnd(0, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Start()
 #else
@@ -215,9 +224,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public void RequestTransfer(int targetId, int expectedRevision)
     {
-        double vvbcStart = VvbcBegin(1, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_RequestTransfer(targetId, expectedRevision);
-        VvbcEnd(1, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_RequestTransfer(int targetId, int expectedRevision)
 #else
@@ -256,9 +265,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public void RequestClaim(int expectedRevision)
     {
-        double vvbcStart = VvbcBegin(2, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_RequestClaim(expectedRevision);
-        VvbcEnd(2, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_RequestClaim(int expectedRevision)
 #else
@@ -297,9 +306,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public void RequestRelease(int expectedRevision)
     {
-        double vvbcStart = VvbcBegin(3, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_RequestRelease(expectedRevision);
-        VvbcEnd(3, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_RequestRelease(int expectedRevision)
 #else
@@ -344,9 +353,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public override void OnPlayerLeft(VRCPlayerApi player)
     {
-        double vvbcStart = VvbcBegin(4, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPlayerLeft(player);
-        VvbcEnd(4, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPlayerLeft(VRCPlayerApi player)
 #else
@@ -361,9 +370,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public void _CheckUmpirePresent()
     {
-        double vvbcStart = VvbcBegin(5, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_CheckUmpirePresent();
-        VvbcEnd(5, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_CheckUmpirePresent()
 #else
@@ -387,7 +396,7 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     // ---- Sync ----
 
 #if VVBC_PROFILING
-    public override void OnPreSerialization() { double vvbcStart = VvbcBegin(6, false); VvbcBody_OnPreSerialization(); VvbcEnd(6, vvbcStart); } private void VvbcBody_OnPreSerialization() { _serializedRevision = _revision; }
+    public override void OnPreSerialization() { double vvbcStart = VvbcBegin(false); VvbcBody_OnPreSerialization(); VvbcEnd(vvbcStart); } private void VvbcBody_OnPreSerialization() { _serializedRevision = _revision; }
 #else
     public override void OnPreSerialization() { _serializedRevision = _revision; }
 #endif
@@ -396,9 +405,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     public override void OnPostSerialization(SerializationResult result)
     {
         VvbcSerialized(result.success, result.byteCount);
-        double vvbcStart = VvbcBegin(7, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPostSerialization(result);
-        VvbcEnd(7, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPostSerialization(SerializationResult result)
 #else
@@ -418,9 +427,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public void _RetrySerialization()
     {
-        double vvbcStart = VvbcBegin(8, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_RetrySerialization();
-        VvbcEnd(8, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_RetrySerialization()
 #else
@@ -434,9 +443,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public override void OnDeserialization()
     {
-        double vvbcStart = VvbcBegin(9, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnDeserialization();
-        VvbcEnd(9, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnDeserialization()
 #else
@@ -454,9 +463,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
     {
-        double vvbcStart = VvbcBegin(10, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnOwnershipTransferred(player);
-        VvbcEnd(10, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
 #else
@@ -500,9 +509,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public void _RecoveryCheck()
     {
-        double vvbcStart = VvbcBegin(11, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_RecoveryCheck();
-        VvbcEnd(11, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_RecoveryCheck()
 #else
@@ -555,9 +564,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public void OwnerNeedsState()
     {
-        double vvbcStart = VvbcBegin(12, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OwnerNeedsState();
-        VvbcEnd(12, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OwnerNeedsState()
 #else
@@ -573,9 +582,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public void ProvideState(int revision, int umpireId)
     {
-        double vvbcStart = VvbcBegin(13, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_ProvideState(revision, umpireId);
-        VvbcEnd(13, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_ProvideState(int revision, int umpireId)
 #else
@@ -590,9 +599,9 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
 #if VVBC_PROFILING
     public void ReportNoState()
     {
-        double vvbcStart = VvbcBegin(14, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_ReportNoState();
-        VvbcEnd(14, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_ReportNoState()
 #else

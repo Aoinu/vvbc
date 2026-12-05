@@ -67,17 +67,7 @@ public partial class UmpireEngineBehaviour
         _flyPitcher = 0; _flyNumber = 0;
     }
 
-#if VVBC_PROFILING
     private void ResetBatted(int pitcher, int number)
-    {
-        double vvbcStart = VvbcBegin(20, false);
-        VvbcBody_ResetBatted(pitcher, number);
-        VvbcEnd(20, vvbcStart);
-    }
-    private void VvbcBody_ResetBatted(int pitcher, int number)
-#else
-    private void ResetBatted(int pitcher, int number)
-#endif
     {
         _bbPitcher = pitcher;
         _bbNumber = number;
@@ -91,17 +81,7 @@ public partial class UmpireEngineBehaviour
         ResetExit();
     }
 
-#if VVBC_PROFILING
     private void BeginPlay(int playId)
-    {
-        double vvbcStart = VvbcBegin(21, false);
-        VvbcBody_BeginPlay(playId);
-        VvbcEnd(21, vvbcStart);
-    }
-    private void VvbcBody_BeginPlay(int playId)
-#else
-    private void BeginPlay(int playId)
-#endif
     {
         if (_evPlayId == playId) return;
         _evPlayId = playId;
@@ -118,17 +98,7 @@ public partial class UmpireEngineBehaviour
 
     // ---- The whole decision of one pass ----
 
-#if VVBC_PROFILING
     private void Decide()
-    {
-        double vvbcStart = VvbcBegin(22, false);
-        VvbcBody_Decide();
-        VvbcEnd(22, vvbcStart);
-    }
-    private void VvbcBody_Decide()
-#else
-    private void Decide()
-#endif
     {
         _outCount = 0;
         _endsLive = false;
@@ -165,18 +135,7 @@ public partial class UmpireEngineBehaviour
     }
 
     // The newest manual pitch of pitcher in this play, -1 when none.
-#if VVBC_PROFILING
     private int LatestHandPitch(int pitcher)
-    {
-        double vvbcStart = VvbcBegin(23, false);
-        int vvbcResult = VvbcBody_LatestHandPitch(pitcher);
-        VvbcEnd(23, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_LatestHandPitch(int pitcher)
-#else
-    private int LatestHandPitch(int pitcher)
-#endif
     {
         if (pitcher <= 0) return -1;
         double earliest = _t[PlayRules.TimeStart];
@@ -192,18 +151,7 @@ public partial class UmpireEngineBehaviour
 
     // Official: the newest pitch of this play by the defense's P (manual) or by a batting
     // pitcher (machine lineage, the main field's machine standing in for the pitcher).
-#if VVBC_PROFILING
     private int LatestOfficialPitch(int pitcherP)
-    {
-        double vvbcStart = VvbcBegin(24, false);
-        int vvbcResult = VvbcBody_LatestOfficialPitch(pitcherP);
-        VvbcEnd(24, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_LatestOfficialPitch(int pitcherP)
-#else
-    private int LatestOfficialPitch(int pitcherP)
-#endif
     {
         double earliest = _t[PlayRules.TimeStart];
         for (int i = 0; i < _histCount; i++)
@@ -222,18 +170,7 @@ public partial class UmpireEngineBehaviour
     // Practice: the play's own pitch — the first pitch with a lineage (manual or batting pitcher)
     // released at or after the play's start. A later pitch begins the next practice play and is
     // never ruled in this one, whichever of the two notices this pass sees first.
-#if VVBC_PROFILING
     private int LatestPracticePitch()
-    {
-        double vvbcStart = VvbcBegin(25, false);
-        int vvbcResult = VvbcBody_LatestPracticePitch();
-        VvbcEnd(25, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_LatestPracticePitch()
-#else
-    private int LatestPracticePitch()
-#endif
     {
         double earliest = _t[PlayRules.TimeStart];
         int own = -1;
@@ -305,17 +242,7 @@ public partial class UmpireEngineBehaviour
 
     // A knock play (docs/development/practice-umpire.md#knock-shots): its knock shot's batted ball
     // only, through the batted-ball rules; only a fly caught, a foul and a home run are ruled.
-#if VVBC_PROFILING
     private void DecideKnock()
-    {
-        double vvbcStart = VvbcBegin(26, false);
-        VvbcBody_DecideKnock();
-        VvbcEnd(26, vvbcStart);
-    }
-    private void VvbcBody_DecideKnock()
-#else
-    private void DecideKnock()
-#endif
     {
         int pitcher = PlayRules.KnockPitcher;
         int number = PlayRules.KnockNumber;
@@ -333,17 +260,7 @@ public partial class UmpireEngineBehaviour
 
     // ---- Pitch ----
 
-#if VVBC_PROFILING
     private void DecidePitch()
-    {
-        double vvbcStart = VvbcBegin(27, false);
-        VvbcBody_DecidePitch();
-        VvbcEnd(27, vvbcStart);
-    }
-    private void VvbcBody_DecidePitch()
-#else
-    private void DecidePitch()
-#endif
     {
         // Official: the defense's P's manual pitch. Practice: the play's own pitch, whoever or
         // whatever (a batting pitcher's lineage) threw it.
@@ -414,17 +331,7 @@ public partial class UmpireEngineBehaviour
     }
 
     // Ball, called strike or swinging strike from the batter's pitch result.
-#if VVBC_PROFILING
     private void DecideCall(int result, int pitcher, int number)
-    {
-        double vvbcStart = VvbcBegin(28, false);
-        VvbcBody_DecideCall(result, pitcher, number);
-        VvbcEnd(28, vvbcStart);
-    }
-    private void VvbcBody_DecideCall(int result, int pitcher, int number)
-#else
-    private void DecideCall(int result, int pitcher, int number)
-#endif
     {
         int flags = _evParts[result];
         double time = _evTime[result];
@@ -478,17 +385,7 @@ public partial class UmpireEngineBehaviour
     // Third strike: legally caught by the catcher (before the ball touched the ground) is a
     // strikeout; otherwise PlayRules decides (out with 1B occupied and fewer than two out, else the
     // batter runs). A catch and a ground contact too close to order go to the umpire.
-#if VVBC_PROFILING
     private void DecideStrikeout(int result, int pitcher, int number, double release)
-    {
-        double vvbcStart = VvbcBegin(29, false);
-        VvbcBody_DecideStrikeout(result, pitcher, number, release);
-        VvbcEnd(29, vvbcStart);
-    }
-    private void VvbcBody_DecideStrikeout(int result, int pitcher, int number, double release)
-#else
-    private void DecideStrikeout(int result, int pitcher, int number, double release)
-#endif
     {
         double strike = _t[PlayRules.TimeLastPitch];
         int catcher = DefenseRole(RosterRules.RoleC);
@@ -555,17 +452,7 @@ public partial class UmpireEngineBehaviour
 
     // ---- Batted ball ----
 
-#if VVBC_PROFILING
     private void DecideBattedBall(int hit, int pitcher, int number)
-    {
-        double vvbcStart = VvbcBegin(30, false);
-        VvbcBody_DecideBattedBall(hit, pitcher, number);
-        VvbcEnd(30, vvbcStart);
-    }
-    private void VvbcBody_DecideBattedBall(int hit, int pitcher, int number)
-#else
-    private void DecideBattedBall(int hit, int pitcher, int number)
-#endif
     {
         double hitTime = _histTimes[hit];
         int batter = HistField(hit, MatchBallQueryBehaviour.HistoryBatter);
@@ -694,17 +581,7 @@ public partial class UmpireEngineBehaviour
 
     // The first ground contact of that flight here (later ones are ignored). A contact of a
     // lineage this client did not see starting is kept with an unknown start.
-#if VVBC_PROFILING
     public void ObserveGround(int kind, int pitcher, int number, double time)
-    {
-        double vvbcStart = VvbcBegin(31, false);
-        VvbcBody_ObserveGround(kind, pitcher, number, time);
-        VvbcEnd(31, vvbcStart);
-    }
-    private void VvbcBody_ObserveGround(int kind, int pitcher, int number, double time)
-#else
-    public void ObserveGround(int kind, int pitcher, int number, double time)
-#endif
     {
         if (pitcher <= 0 || number <= 0) return;
         if (_obsPitcher[kind] != pitcher || _obsNumber[kind] != number)
@@ -728,18 +605,7 @@ public partial class UmpireEngineBehaviour
     // (a catch), with catchGroundToleranceSeconds. Confirmed answers need this client to have
     // flown the flight from its start, within the ball's catch-up window; a contact seen right
     // after a late start may have been anywhere since `from`.
-#if VVBC_PROFILING
     public int GroundRelation(int kind, int pitcher, int number, double from, double time)
-    {
-        double vvbcStart = VvbcBegin(32, false);
-        int vvbcResult = VvbcBody_GroundRelation(kind, pitcher, number, from, time);
-        VvbcEnd(32, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_GroundRelation(int kind, int pitcher, int number, double from, double time)
-#else
-    public int GroundRelation(int kind, int pitcher, int number, double from, double time)
-#endif
     {
         if (pitcher <= 0 || _obsPitcher[kind] != pitcher || _obsNumber[kind] != number) return GroundUnknown;
         double start = _obsStart[kind];
@@ -761,17 +627,7 @@ public partial class UmpireEngineBehaviour
     }
 
     // A ground contact of the flight this client simulates (the pitch, or its batted ball).
-#if VVBC_PROFILING
     public void GroundContact(bool batted, int pitcher, int number, Vector3 position, double time)
-    {
-        double vvbcStart = VvbcBegin(33, false);
-        VvbcBody_GroundContact(batted, pitcher, number, position, time);
-        VvbcEnd(33, vvbcStart);
-    }
-    private void VvbcBody_GroundContact(bool batted, int pitcher, int number, Vector3 position, double time)
-#else
-    public void GroundContact(bool batted, int pitcher, int number, Vector3 position, double time)
-#endif
     {
         if (pitcher <= 0 || number <= 0) return;
         ObserveGround(batted ? ObsBatted : ObsPitch, pitcher, number, time);
@@ -807,17 +663,7 @@ public partial class UmpireEngineBehaviour
     // One sample of the batted ball (this client's simulation) while fair / foul is open or, after
     // a fair ball, while it may still leave the field: an exit of the field (swept from the previous
     // sample), a bag touched, passing a base (interpolated between samples) and settling decide.
-#if VVBC_PROFILING
     public void TrackSample(bool batted, bool grounded, int pitcher, int number, Vector3 position, Vector3 velocity, double time)
-    {
-        double vvbcStart = VvbcBegin(34, false);
-        VvbcBody_TrackSample(batted, grounded, pitcher, number, position, velocity, time);
-        VvbcEnd(34, vvbcStart);
-    }
-    private void VvbcBody_TrackSample(bool batted, bool grounded, int pitcher, int number, Vector3 position, Vector3 velocity, double time)
-#else
-    public void TrackSample(bool batted, bool grounded, int pitcher, int number, Vector3 position, Vector3 velocity, double time)
-#endif
     {
         if (!batted || pitcher <= 0 || number <= 0) return;
         if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);

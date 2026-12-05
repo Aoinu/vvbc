@@ -65,9 +65,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     private void Start()
     {
-        double vvbcStart = VvbcBegin(0, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_Start();
-        VvbcEnd(0, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_Start()
 #else
@@ -106,18 +106,7 @@ public partial class BallBehaviour
 
     // True while anyone holds the ball as far as this client knows, including an
     // unconfirmed local hold and a pending possession.
-#if VVBC_PROFILING
     public bool IsHeld()
-    {
-        double vvbcStart = VvbcBegin(26, false);
-        bool vvbcResult = VvbcBody_IsHeld();
-        VvbcEnd(26, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_IsHeld()
-#else
-    public bool IsHeld()
-#endif
     {
         return _localHold != HoldFree || (_acceptedKind == PossessionState && _acceptedHold != HoldFree) ||
             (_pending && _pendingHold != HoldFree);
@@ -131,18 +120,7 @@ public partial class BallBehaviour
     // local catch or pickup still waiting for ownership, no suspected loss, no LocalRig copy.
     // GloveHeld and HandHeld both count. Read-only; nothing of the ball's sync changes.
 
-#if VVBC_PROFILING
     public bool HasConfirmedHold()
-    {
-        double vvbcStart = VvbcBegin(27, false);
-        bool vvbcResult = VvbcBody_HasConfirmedHold();
-        VvbcEnd(27, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_HasConfirmedHold()
-#else
-    public bool HasConfirmedHold()
-#endif
     {
         return !localOnly && !_pending && !_lossSuspected && _acceptedSequence > 0
             && _acceptedKind == PossessionState && _acceptedHold != HoldFree && _acceptedHolderId > 0
@@ -165,18 +143,7 @@ public partial class BallBehaviour
 
     // Cheap gate for every free fixed step: the local glove when it is worn and ready,
     // else null. Kept free of calls into other Behaviours so it stays inexpensive.
-#if VVBC_PROFILING
     private GloveBehaviour ReadyCatchGlove()
-    {
-        double vvbcStart = VvbcBegin(28, false);
-        GloveBehaviour vvbcResult = VvbcBody_ReadyCatchGlove();
-        VvbcEnd(28, vvbcStart);
-        return vvbcResult;
-    }
-    private GloveBehaviour VvbcBody_ReadyCatchGlove()
-#else
-    private GloveBehaviour ReadyCatchGlove()
-#endif
     {
         GloveBehaviour glove = _localGlove;
         if (glove == null)
@@ -193,17 +160,7 @@ public partial class BallBehaviour
     // Called from FixedUpdate before the new sample is recorded, only for a free flying
     // ball and a ready glove. The swept test covers the ball and capsule-midpoint motion
     // since the previous step; the capsule axis is taken at its current orientation.
-#if VVBC_PROFILING
     private void CheckLocalCatch(GloveBehaviour glove, Vector3 ballPosition)
-    {
-        double vvbcStart = VvbcBegin(29, false);
-        VvbcBody_CheckLocalCatch(glove, ballPosition);
-        VvbcEnd(29, vvbcStart);
-    }
-    private void VvbcBody_CheckLocalCatch(GloveBehaviour glove, Vector3 ballPosition)
-#else
-    private void CheckLocalCatch(GloveBehaviour glove, Vector3 ballPosition)
-#endif
     {
         Vector3 gloveCenter = glove.catchCenter;
         Vector3 previousGlove = _hasGloveSample ? _lastGloveCenter : gloveCenter;
@@ -238,9 +195,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void OnTriggerEnter(Collider other)
     {
-        double vvbcStart = VvbcBegin(1, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnTriggerEnter(other);
-        VvbcEnd(1, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnTriggerEnter(Collider other)
 #else
@@ -275,54 +232,21 @@ public partial class BallBehaviour
     // ---- Recall ----
 
     // Whether the current flight has touched a groundLayers collider (cleared by every new flight).
-#if VVBC_PROFILING
     public bool FlightGrounded()
-    {
-        double vvbcStart = VvbcBegin(30, false);
-        bool vvbcResult = VvbcBody_FlightGrounded();
-        VvbcEnd(30, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_FlightGrounded()
-#else
-    public bool FlightGrounded()
-#endif
     {
         return _flightGrounded;
     }
 
     // The ball is flying freely in a batted flight (normal hit or bunt, local or received);
     // pitches, throws, holds and staged balls are not.
-#if VVBC_PROFILING
     public bool BattedFlight()
-    {
-        double vvbcStart = VvbcBegin(31, false);
-        bool vvbcResult = VvbcBody_BattedFlight();
-        VvbcEnd(31, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_BattedFlight()
-#else
-    public bool BattedFlight()
-#endif
     {
         return flying && _flightOrigin == HitState;
     }
 
     // A pitch (manual or machine), or a hit off one, still in its first flight: not caught (a
     // catch ends the flight) and not yet on the ground. Throws and knock shots (no lineage) are not.
-#if VVBC_PROFILING
     public bool PitchFlightUnsettled()
-    {
-        double vvbcStart = VvbcBegin(32, false);
-        bool vvbcResult = VvbcBody_PitchFlightUnsettled();
-        VvbcEnd(32, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_PitchFlightUnsettled()
-#else
-    public bool PitchFlightUnsettled()
-#endif
     {
         if (!flying || _flightGrounded) return false;
         return _flightOrigin == PitchState || (_flightOrigin == HitState && _lineage.pitcher > 0);
@@ -332,18 +256,7 @@ public partial class BallBehaviour
     // whatever its state: in the air, out of play, held by anyone, or behind a local action
     // that still waits for ownership (the recall replaces it). Published as an ordinary
     // Possession, so ownership and conflicts follow the catch path.
-#if VVBC_PROFILING
     public bool RecallToLocalGlove(double serverTime)
-    {
-        double vvbcStart = VvbcBegin(33, false);
-        bool vvbcResult = VvbcBody_RecallToLocalGlove(serverTime);
-        VvbcEnd(33, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_RecallToLocalGlove(double serverTime)
-#else
-    public bool RecallToLocalGlove(double serverTime)
-#endif
     {
         int local = LocalId();
         if (local <= 0) return false;
@@ -384,18 +297,7 @@ public partial class BallBehaviour
     }
 
     // Exactly one GloveBehaviour among the player's PlayerObjects, else none.
-#if VVBC_PROFILING
     private GloveBehaviour GloveOf(VRCPlayerApi player)
-    {
-        double vvbcStart = VvbcBegin(34, false);
-        GloveBehaviour vvbcResult = VvbcBody_GloveOf(player);
-        VvbcEnd(34, vvbcStart);
-        return vvbcResult;
-    }
-    private GloveBehaviour VvbcBody_GloveOf(VRCPlayerApi player)
-#else
-    private GloveBehaviour GloveOf(VRCPlayerApi player)
-#endif
     {
         if (!Utilities.IsValid(player)) return null;
         GameObject[] objects = Networking.GetPlayerObjects(player);
@@ -434,9 +336,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void RetryHolderGlove()
     {
-        double vvbcStart = VvbcBegin(2, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_RetryHolderGlove();
-        VvbcEnd(2, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_RetryHolderGlove()
 #else
@@ -461,17 +363,7 @@ public partial class BallBehaviour
 
     // ---- Possession transitions ----
 
-#if VVBC_PROFILING
     private void EnterHold(int hold, int holderId, Vector3 offset)
-    {
-        double vvbcStart = VvbcBegin(35, false);
-        VvbcBody_EnterHold(hold, holderId, offset);
-        VvbcEnd(35, vvbcStart);
-    }
-    private void VvbcBody_EnterHold(int hold, int holderId, Vector3 offset)
-#else
-    private void EnterHold(int hold, int holderId, Vector3 offset)
-#endif
     {
         bool localHolder = holderId > 0 && holderId == LocalId();
         if (!localHolder && pickup != null && pickup.IsHeld) ForceDropPickup();
@@ -497,17 +389,7 @@ public partial class BallBehaviour
         NotifyPresentationListeners();
     }
 
-#if VVBC_PROFILING
     private void StopFlightForHold()
-    {
-        double vvbcStart = VvbcBegin(36, false);
-        VvbcBody_StopFlightForHold();
-        VvbcEnd(36, vvbcStart);
-    }
-    private void VvbcBody_StopFlightForHold()
-#else
-    private void StopFlightForHold()
-#endif
     {
         ClearWake();
         CancelHandPitchWait();
@@ -528,17 +410,7 @@ public partial class BallBehaviour
         body.isKinematic = true;
     }
 
-#if VVBC_PROFILING
     private void ExitHold()
-    {
-        double vvbcStart = VvbcBegin(37, false);
-        VvbcBody_ExitHold();
-        VvbcEnd(37, vvbcStart);
-    }
-    private void VvbcBody_ExitHold()
-#else
-    private void ExitHold()
-#endif
     {
         if (_localHold == HoldFree) return;
         if (_holderGlove != null) _holderGlove.ReleaseBall();
@@ -571,17 +443,7 @@ public partial class BallBehaviour
         if (pickup.pickupable != value) pickup.pickupable = value;
     }
 
-#if VVBC_PROFILING
     private void ApplyPossession()
-    {
-        double vvbcStart = VvbcBegin(38, false);
-        VvbcBody_ApplyPossession();
-        VvbcEnd(38, vvbcStart);
-    }
-    private void VvbcBody_ApplyPossession()
-#else
-    private void ApplyPossession()
-#endif
     {
         int local = LocalId();
         if (_acceptedHolderId == local && local > 0)
@@ -599,17 +461,7 @@ public partial class BallBehaviour
     // After losing ownership, a local possession that was never confirmed, or a local throw
     // that was never published, becomes a local free ball dropped where it is until the
     // owner's state arrives. Nothing is published for it.
-#if VVBC_PROFILING
     private void DropLocalSpeculation(bool releasedLocally)
-    {
-        double vvbcStart = VvbcBegin(39, false);
-        VvbcBody_DropLocalSpeculation(releasedLocally);
-        VvbcEnd(39, vvbcStart);
-    }
-    private void VvbcBody_DropLocalSpeculation(bool releasedLocally)
-#else
-    private void DropLocalSpeculation(bool releasedLocally)
-#endif
     {
         if (!HeldLocally() && !releasedLocally) return;
         Vector3 position = transform.position;
@@ -624,9 +476,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public override void OnPlayerLeft(VRCPlayerApi player)
     {
-        double vvbcStart = VvbcBegin(3, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPlayerLeft(player);
-        VvbcEnd(3, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPlayerLeft(VRCPlayerApi player)
 #else
@@ -641,9 +493,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void CheckHolderPresent()
     {
-        double vvbcStart = VvbcBegin(4, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_CheckHolderPresent();
-        VvbcEnd(4, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_CheckHolderPresent()
 #else
@@ -656,17 +508,7 @@ public partial class BallBehaviour
         ReleaseDepartedHolder(Networking.GetServerTimeInSeconds());
     }
 
-#if VVBC_PROFILING
     private void ReleaseDepartedHolder(double serverTime)
-    {
-        double vvbcStart = VvbcBegin(40, false);
-        VvbcBody_ReleaseDepartedHolder(serverTime);
-        VvbcEnd(40, vvbcStart);
-    }
-    private void VvbcBody_ReleaseDepartedHolder(double serverTime)
-#else
-    private void ReleaseDepartedHolder(double serverTime)
-#endif
     {
         bool acceptedHeld = _acceptedKind == PossessionState && _acceptedHold != HoldFree;
         Vector3 position = transform.position;
@@ -684,9 +526,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public override void OnPickup()
     {
-        double vvbcStart = VvbcBegin(5, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPickup();
-        VvbcEnd(5, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPickup()
 #else
@@ -720,9 +562,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void ResolvePickupHand()
     {
-        double vvbcStart = VvbcBegin(6, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_ResolvePickupHand();
-        VvbcEnd(6, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_ResolvePickupHand()
 #else
@@ -763,17 +605,7 @@ public partial class BallBehaviour
         return 0;
     }
 
-#if VVBC_PROFILING
     private void TakeIntoHand(VRCPlayerApi player)
-    {
-        double vvbcStart = VvbcBegin(41, false);
-        VvbcBody_TakeIntoHand(player);
-        VvbcEnd(41, vvbcStart);
-    }
-    private void VvbcBody_TakeIntoHand(VRCPlayerApi player)
-#else
-    private void TakeIntoHand(VRCPlayerApi player)
-#endif
     {
         int local = player.playerId;
         Vector3 position = transform.position;
@@ -791,17 +623,7 @@ public partial class BallBehaviour
     // The wrong hand grabbed the ball: a ball from the local glove returns there; a
     // free ball drops where it is. The pickup already moved Ball ownership here, so the
     // drop is published and every client converges on it.
-#if VVBC_PROFILING
     private void RestoreAfterRejectedPickup()
-    {
-        double vvbcStart = VvbcBegin(42, false);
-        VvbcBody_RestoreAfterRejectedPickup();
-        VvbcEnd(42, vvbcStart);
-    }
-    private void VvbcBody_RestoreAfterRejectedPickup()
-#else
-    private void RestoreAfterRejectedPickup()
-#endif
     {
         if (HeldLocally() && _localHold == HoldGlove)
         {
@@ -818,9 +640,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public override void OnDrop()
     {
-        double vvbcStart = VvbcBegin(7, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnDrop();
-        VvbcEnd(7, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnDrop()
 #else
@@ -842,9 +664,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public override void OnPickupUseDown()
     {
-        double vvbcStart = VvbcBegin(8, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPickupUseDown();
-        VvbcEnd(8, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPickupUseDown()
 #else
@@ -857,9 +679,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public override void OnPickupUseUp()
     {
-        double vvbcStart = VvbcBegin(9, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnPickupUseUp();
-        VvbcEnd(9, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnPickupUseUp()
 #else
@@ -890,51 +712,20 @@ public partial class BallBehaviour
     // hold (a stale reservation after a new hold, a lost ownership or the end of pitcher mode)
     // or a hold already released does nothing. The pickup Drop it causes is suppressed, and a
     // later Use up or Drop of the same hold finds the gate closed.
-#if VVBC_PROFILING
     public bool AutoReleaseHand(int session)
-    {
-        double vvbcStart = VvbcBegin(43, false);
-        bool vvbcResult = VvbcBody_AutoReleaseHand(session);
-        VvbcEnd(43, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_AutoReleaseHand(int session)
-#else
-    public bool AutoReleaseHand(int session)
-#endif
     {
         if (manualPitcher == null || session != _handSession || _releasedHandSession == _handSession) return false;
         TryReleaseBall(ManualPitchBehaviour.InputAuto);
         return _releasedHandSession == session;
     }
 
-#if VVBC_PROFILING
     public void SetManualPitcher(ManualPitchBehaviour pitcher)
-    {
-        double vvbcStart = VvbcBegin(44, false);
-        VvbcBody_SetManualPitcher(pitcher);
-        VvbcEnd(44, vvbcStart);
-    }
-    private void VvbcBody_SetManualPitcher(ManualPitchBehaviour pitcher)
-#else
-    public void SetManualPitcher(ManualPitchBehaviour pitcher)
-#endif
     {
         manualPitcher = pitcher;
         UpdateAimPitcherMode();
     }
 
-#if VVBC_PROFILING
     public void ClearManualPitcher(ManualPitchBehaviour pitcher)
-    {
-        double vvbcStart = VvbcBegin(45, false);
-        VvbcBody_ClearManualPitcher(pitcher);
-        VvbcEnd(45, vvbcStart);
-    }
-    private void VvbcBody_ClearManualPitcher(ManualPitchBehaviour pitcher)
-#else
-    public void ClearManualPitcher(ManualPitchBehaviour pitcher)
-#endif
     {
         if (manualPitcher == pitcher) manualPitcher = null;
         UpdateAimPitcherMode();
@@ -952,17 +743,7 @@ public partial class BallBehaviour
     // Everything is read before ExitHold drops the pickup. A recognized pitch launches as a
     // HandPitch with its wake from the mound's release point (the solver's, never the ball
     // centre); anything else is the existing throw from the ball centre.
-#if VVBC_PROFILING
     private void ReleaseThrow(int input)
-    {
-        double vvbcStart = VvbcBegin(46, false);
-        VvbcBody_ReleaseThrow(input);
-        VvbcEnd(46, vvbcStart);
-    }
-    private void VvbcBody_ReleaseThrow(int input)
-#else
-    private void ReleaseThrow(int input)
-#endif
     {
         if (body == null) return;
         Vector3 position = transform.position;
@@ -1014,17 +795,7 @@ public partial class BallBehaviour
 
     // position is where the flight starts, here and in the snapshot: the ball centre for a
     // throw, the mound's fixed release point P0 for a pitch. now is Time.time.
-#if VVBC_PROFILING
     private void LaunchRelease(Vector3 position, Vector3 velocity, Vector3 spin, bool pitched, WakeProfile wake, double serverTime, float now)
-    {
-        double vvbcStart = VvbcBegin(47, false);
-        VvbcBody_LaunchRelease(position, velocity, spin, pitched, wake, serverTime, now);
-        VvbcEnd(47, vvbcStart);
-    }
-    private void VvbcBody_LaunchRelease(Vector3 position, Vector3 velocity, Vector3 spin, bool pitched, WakeProfile wake, double serverTime, float now)
-#else
-    private void LaunchRelease(Vector3 position, Vector3 velocity, Vector3 spin, bool pitched, WakeProfile wake, double serverTime, float now)
-#endif
     {
         ExitHold();
         _catchBlockedUntil = now + Mathf.Max(0f, selfCatchDelay);
@@ -1054,17 +825,7 @@ public partial class BallBehaviour
     // The SDK may apply its own throw velocity, restore kinematic state or move the body back
     // to the hand after OnDrop; the first fixed step after a release restores the decided
     // flight. Runs once per release, never during the flight.
-#if VVBC_PROFILING
     private void ReassertRelease()
-    {
-        double vvbcStart = VvbcBegin(48, false);
-        VvbcBody_ReassertRelease();
-        VvbcEnd(48, vvbcStart);
-    }
-    private void VvbcBody_ReassertRelease()
-#else
-    private void ReassertRelease()
-#endif
     {
         _releaseReassert = false;
         if (body == null || !flying || _releaseFlight != flightSequence) return;

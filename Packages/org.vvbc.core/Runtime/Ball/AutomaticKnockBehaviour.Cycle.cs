@@ -126,9 +126,9 @@ public partial class AutomaticKnockBehaviour
 #if VVBC_PROFILING
     public void _CheckCycle()
     {
-        double vvbcStart = VvbcBegin(11, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_CheckCycle();
-        VvbcEnd(11, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_CheckCycle()
 #else
@@ -218,9 +218,9 @@ public partial class AutomaticKnockBehaviour
 #if VVBC_PROFILING
     public void _TryReserve()
     {
-        double vvbcStart = VvbcBegin(12, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_TryReserve();
-        VvbcEnd(12, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_TryReserve()
 #else
@@ -354,9 +354,9 @@ public partial class AutomaticKnockBehaviour
 #if VVBC_PROFILING
     public void _OnSwingDue()
     {
-        double vvbcStart = VvbcBegin(13, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_OnSwingDue();
-        VvbcEnd(13, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_OnSwingDue()
 #else
@@ -388,9 +388,9 @@ public partial class AutomaticKnockBehaviour
 #if VVBC_PROFILING
     public void _OnSwingEnd()
     {
-        double vvbcStart = VvbcBegin(14, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_OnSwingEnd();
-        VvbcEnd(14, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_OnSwingEnd()
 #else
@@ -437,9 +437,9 @@ public partial class AutomaticKnockBehaviour
 #if VVBC_PROFILING
     public void _OnLaunchDue()
     {
-        double vvbcStart = VvbcBegin(15, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_OnLaunchDue();
-        VvbcEnd(15, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_OnLaunchDue()
 #else
@@ -526,9 +526,9 @@ public partial class AutomaticKnockBehaviour
 #if VVBC_PROFILING
     public void OnBallPresentationChanged()
     {
-        double vvbcStart = VvbcBegin(16, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallPresentationChanged();
-        VvbcEnd(16, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallPresentationChanged()
 #else
@@ -547,9 +547,9 @@ public partial class AutomaticKnockBehaviour
 #if VVBC_PROFILING
     public void OnBallGroundContact()
     {
-        double vvbcStart = VvbcBegin(17, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallGroundContact();
-        VvbcEnd(17, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallGroundContact()
 #else
@@ -567,9 +567,9 @@ public partial class AutomaticKnockBehaviour
 #if VVBC_PROFILING
     public void OnBallPitchReleased()
     {
-        double vvbcStart = VvbcBegin(18, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_OnBallPitchReleased();
-        VvbcEnd(18, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_OnBallPitchReleased()
 #else

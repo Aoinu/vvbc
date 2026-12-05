@@ -51,18 +51,7 @@ public partial class BallBehaviour
     // The whole history in one call, entry 0 the newest accepted state: fields (stride
     // PossessionHistoryStride), times and (when given) positions. As many entries as times holds
     // are copied; returns how many.
-#if VVBC_PROFILING
     public int CopyPossessionHistory(int[] fields, double[] times, Vector3[] positions)
-    {
-        double vvbcStart = VvbcBegin(105, false);
-        int vvbcResult = VvbcBody_CopyPossessionHistory(fields, times, positions);
-        VvbcEnd(105, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_CopyPossessionHistory(int[] fields, double[] times, Vector3[] positions)
-#else
-    public int CopyPossessionHistory(int[] fields, double[] times, Vector3[] positions)
-#endif
     {
         if (fields == null || times == null) return 0;
         int count = _possessionHistoryCount;
@@ -90,17 +79,7 @@ public partial class BallBehaviour
 
     // After every change of the accepted state. The same state again (a repeated receive) is
     // recorded once.
-#if VVBC_PROFILING
     private void RecordAcceptedHistory()
-    {
-        double vvbcStart = VvbcBegin(106, false);
-        VvbcBody_RecordAcceptedHistory();
-        VvbcEnd(106, vvbcStart);
-    }
-    private void VvbcBody_RecordAcceptedHistory()
-#else
-    private void RecordAcceptedHistory()
-#endif
     {
         if (localOnly || _acceptedSequence <= 0) return;
         if (_possessionHistoryCount > 0)

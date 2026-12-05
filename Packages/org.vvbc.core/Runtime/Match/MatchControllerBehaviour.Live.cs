@@ -54,9 +54,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void _PrepareCheck()
     {
-        double vvbcStart = VvbcBegin(14, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_PrepareCheck();
-        VvbcEnd(14, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_PrepareCheck()
 #else
@@ -85,9 +85,9 @@ public partial class MatchControllerBehaviour
 #if VVBC_PROFILING
     public void _OnRosterChanged()
     {
-        double vvbcStart = VvbcBegin(15, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBodyU_OnRosterChanged();
-        VvbcEnd(15, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBodyU_OnRosterChanged()
 #else

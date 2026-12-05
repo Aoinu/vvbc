@@ -16,17 +16,7 @@ public partial class BallBehaviour
     // Full trail duration read from the renderer; the speed fraction scales it.
     private float _trailFullTime;
 
-#if VVBC_PROFILING
     public void BeginFlight()
-    {
-        double vvbcStart = VvbcBegin(107, false);
-        VvbcBody_BeginFlight();
-        VvbcEnd(107, vvbcStart);
-    }
-    private void VvbcBody_BeginFlight()
-#else
-    public void BeginFlight()
-#endif
     {
         if (body == null || speedTrail == null || flightPath == null) return;
         _trailVisible = false;
@@ -40,17 +30,7 @@ public partial class BallBehaviour
         flightPath.enabled = true;
     }
 
-#if VVBC_PROFILING
     public void EndFlight()
-    {
-        double vvbcStart = VvbcBegin(108, false);
-        VvbcBody_EndFlight();
-        VvbcEnd(108, vvbcStart);
-    }
-    private void VvbcBody_EndFlight()
-#else
-    public void EndFlight()
-#endif
     {
         _trailVisible = false;
         if (speedTrail != null)
@@ -67,17 +47,7 @@ public partial class BallBehaviour
         _pathCount = 0;
     }
 
-#if VVBC_PROFILING
     private void UpdateFlightVisual()
-    {
-        double vvbcStart = VvbcBegin(109, false);
-        VvbcBody_UpdateFlightVisual();
-        VvbcEnd(109, vvbcStart);
-    }
-    private void VvbcBody_UpdateFlightVisual()
-#else
-    private void UpdateFlightVisual()
-#endif
     {
         if (body == null || speedTrail == null || flightPath == null || body.isKinematic) return;
         Vector3 position = body.position;

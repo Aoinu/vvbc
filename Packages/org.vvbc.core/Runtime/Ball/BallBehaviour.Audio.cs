@@ -29,17 +29,7 @@ public partial class BallBehaviour
 
     // Once, before the first sound. The root sits outside this folder, so its values are read by
     // name; a value the root does not hold keeps the default.
-#if VVBC_PROFILING
     private void LoadAudioConfig()
-    {
-        double vvbcStart = VvbcBegin(22, false);
-        VvbcBody_LoadAudioConfig();
-        VvbcEnd(22, vvbcStart);
-    }
-    private void VvbcBody_LoadAudioConfig()
-#else
-    private void LoadAudioConfig()
-#endif
     {
         if (_audioConfigLoaded) return;
         _audioConfigLoaded = true;
@@ -67,17 +57,7 @@ public partial class BallBehaviour
         return value != null ? (float)value : fallback;
     }
 
-#if VVBC_PROFILING
     private void PlayImpact(Collision collision)
-    {
-        double vvbcStart = VvbcBegin(23, false);
-        VvbcBody_PlayImpact(collision);
-        VvbcEnd(23, vvbcStart);
-    }
-    private void VvbcBody_PlayImpact(Collision collision)
-#else
-    private void PlayImpact(Collision collision)
-#endif
     {
         if (impactAudio == null) return;
         LoadAudioConfig();
@@ -104,17 +84,7 @@ public partial class BallBehaviour
     }
 
     // Wind playback is one-shot until reset.
-#if VVBC_PROFILING
     private void UpdateWind()
-    {
-        double vvbcStart = VvbcBegin(24, false);
-        VvbcBody_UpdateWind();
-        VvbcEnd(24, vvbcStart);
-    }
-    private void VvbcBody_UpdateWind()
-#else
-    private void UpdateWind()
-#endif
     {
         if (windAudio == null) return;
         if (!_audioConfigLoaded) LoadAudioConfig();

@@ -84,18 +84,7 @@ public partial class BallBehaviour
         return -1;
     }
 
-#if VVBC_PROFILING
     private int EnsurePitchProgress(int pitcher)
-    {
-        double vvbcStart = VvbcBegin(96, false);
-        int vvbcResult = VvbcBody_EnsurePitchProgress(pitcher);
-        VvbcEnd(96, vvbcStart);
-        return vvbcResult;
-    }
-    private int VvbcBody_EnsurePitchProgress(int pitcher)
-#else
-    private int EnsurePitchProgress(int pitcher)
-#endif
     {
         int slot = PitchProgressSlot(pitcher);
         if (slot >= 0) return slot;
@@ -132,18 +121,7 @@ public partial class BallBehaviour
     // A pitch that was already planned here, a hand hold it was pitched from, or a pitch state
     // older than the accepted state is history: it never restores a flight, a hold, or a hit or
     // catch that the pitch led to.
-#if VVBC_PROFILING
     private bool RejectPitchSnapshot(int kind, PitchLineage lineage, int hold, int holder, Vector3 spin, double time)
-    {
-        double vvbcStart = VvbcBegin(97, false);
-        bool vvbcResult = VvbcBody_RejectPitchSnapshot(kind, lineage, hold, holder, spin, time);
-        VvbcEnd(97, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_RejectPitchSnapshot(int kind, PitchLineage lineage, int hold, int holder, Vector3 spin, double time)
-#else
-    private bool RejectPitchSnapshot(int kind, PitchLineage lineage, int hold, int holder, Vector3 spin, double time)
-#endif
     {
         if (lineage.IsPitch() && !_acceptedLineage.IsPitch() && _acceptedSequence > 0 && time < _acceptedServerTime)
             return true;
@@ -202,17 +180,7 @@ public partial class BallBehaviour
 
     // Reads the clocks once and plans the accepted HandPitch. SimulationTime is read only when
     // the pitcher is a valid remote player; otherwise the server time alone decides.
-#if VVBC_PROFILING
     private void PlanAcceptedHandPitch()
-    {
-        double vvbcStart = VvbcBegin(98, false);
-        VvbcBody_PlanAcceptedHandPitch();
-        VvbcEnd(98, vvbcStart);
-    }
-    private void VvbcBody_PlanAcceptedHandPitch()
-#else
-    private void PlanAcceptedHandPitch()
-#endif
     {
         double age = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), _acceptedServerTime);
         float now = Time.realtimeSinceStartup;
@@ -235,17 +203,7 @@ public partial class BallBehaviour
 
     // The plan from given clocks (tested directly). ageServer is server seconds since the
     // release; avatarDelay and now are this client's Time.realtimeSinceStartup seconds.
-#if VVBC_PROFILING
     public void PlanHandPitchAt(double ageServer, float avatarDelay, float now)
-    {
-        double vvbcStart = VvbcBegin(99, false);
-        VvbcBody_PlanHandPitchAt(ageServer, avatarDelay, now);
-        VvbcEnd(99, vvbcStart);
-    }
-    private void VvbcBody_PlanHandPitchAt(double ageServer, float avatarDelay, float now)
-#else
-    public void PlanHandPitchAt(double ageServer, float avatarDelay, float now)
-#endif
     {
         if (_acceptedKind != HandPitchState || !_acceptedLineage.IsPitch() || HandPitchApplied(_acceptedLineage)) return;
         MarkHandPitchApplied(_acceptedLineage);
@@ -276,9 +234,9 @@ public partial class BallBehaviour
 #if VVBC_PROFILING
     public void LaunchWaitingHandPitch()
     {
-        double vvbcStart = VvbcBegin(21, false);
+        double vvbcStart = VvbcBegin(false);
         VvbcBody_LaunchWaitingHandPitch();
-        VvbcEnd(21, vvbcStart);
+        VvbcEnd(vvbcStart);
     }
     private void VvbcBody_LaunchWaitingHandPitch()
 #else
@@ -291,17 +249,7 @@ public partial class BallBehaviour
     // The delayed event runs on the frame clock, the due time on Time.realtimeSinceStartup read
     // mid-frame, so the event can come a little early: it is then scheduled again for the rest
     // of the wait (never dropped). A late event launches that much into the flight.
-#if VVBC_PROFILING
     public void LaunchWaitingHandPitchAt(float now)
-    {
-        double vvbcStart = VvbcBegin(100, false);
-        VvbcBody_LaunchWaitingHandPitchAt(now);
-        VvbcEnd(100, vvbcStart);
-    }
-    private void VvbcBody_LaunchWaitingHandPitchAt(float now)
-#else
-    public void LaunchWaitingHandPitchAt(float now)
-#endif
     {
         if (!_handPitchWaiting) return;
         float remaining = _waitingDue - now;
@@ -329,17 +277,7 @@ public partial class BallBehaviour
     // Starts the accepted HandPitch `elapsed` seconds into its flight, from its own P0, velocity,
     // spin and wake. Older than the catch-up window, it is shown from the window (or where it
     // first met the ground), never hidden or invalidated, and it can no longer meet a bat.
-#if VVBC_PROFILING
     private void LaunchHandPitchAt(float elapsed)
-    {
-        double vvbcStart = VvbcBegin(101, false);
-        VvbcBody_LaunchHandPitchAt(elapsed);
-        VvbcEnd(101, vvbcStart);
-    }
-    private void VvbcBody_LaunchHandPitchAt(float elapsed)
-#else
-    private void LaunchHandPitchAt(float elapsed)
-#endif
     {
         _lineage = _acceptedLineage;
         if (body == null) return;
@@ -416,17 +354,7 @@ public partial class BallBehaviour
     // Receiver: what arrived, and whether the deserialization brought anything new. A repeated
     // sequence from the same publisher is reported, so that a send that succeeded but left the
     // synced fields unchanged on this client can be told apart from a missing send.
-#if VVBC_PROFILING
     private void PitchDiagReceived(float sendTime, float receiveTime, bool storage)
-    {
-        double vvbcStart = VvbcBegin(102, false);
-        VvbcBody_PitchDiagReceived(sendTime, receiveTime, storage);
-        VvbcEnd(102, vvbcStart);
-    }
-    private void VvbcBody_PitchDiagReceived(float sendTime, float receiveTime, bool storage)
-#else
-    private void PitchDiagReceived(float sendTime, float receiveTime, bool storage)
-#endif
     {
         bool unchanged = _sequence == _diagReceivedSequence && _publisherId == _diagReceivedPublisher;
         _diagReceivedSequence = _sequence;
@@ -460,17 +388,7 @@ public partial class BallBehaviour
             " fixedDt=" + Time.fixedDeltaTime.ToString("F5") + " " + message);
     }
 
-#if VVBC_PROFILING
     private void FlightDiagBegin(Vector3 position, Vector3 velocity, Vector3 spin, float elapsed)
-    {
-        double vvbcStart = VvbcBegin(103, false);
-        VvbcBody_FlightDiagBegin(position, velocity, spin, elapsed);
-        VvbcEnd(103, vvbcStart);
-    }
-    private void VvbcBody_FlightDiagBegin(Vector3 position, Vector3 velocity, Vector3 spin, float elapsed)
-#else
-    private void FlightDiagBegin(Vector3 position, Vector3 velocity, Vector3 spin, float elapsed)
-#endif
     {
         _diagFlightStep = 0;
         _diagFlightSequence = flightSequence;
@@ -487,17 +405,7 @@ public partial class BallBehaviour
     }
 
     // Before this step's force: the body as PhysX left it against the model at the same time.
-#if VVBC_PROFILING
     private void FlightDiagStep()
-    {
-        double vvbcStart = VvbcBegin(104, false);
-        VvbcBody_FlightDiagStep();
-        VvbcEnd(104, vvbcStart);
-    }
-    private void VvbcBody_FlightDiagStep()
-#else
-    private void FlightDiagStep()
-#endif
     {
         if (flightSequence != _diagFlightSequence)
         {

@@ -19,17 +19,7 @@ public partial class BallBehaviour
     [HideInInspector] public float oldestMotionTime;
     [HideInInspector] public float latestMotionTime;
 
-#if VVBC_PROFILING
     private void RecordMotion(float time, Vector3 position, Vector3 velocity, Vector3 angularVelocity)
-    {
-        double vvbcStart = VvbcBegin(55, false);
-        VvbcBody_RecordMotion(time, position, velocity, angularVelocity);
-        VvbcEnd(55, vvbcStart);
-    }
-    private void VvbcBody_RecordMotion(float time, Vector3 position, Vector3 velocity, Vector3 angularVelocity)
-#else
-    private void RecordMotion(float time, Vector3 position, Vector3 velocity, Vector3 angularVelocity)
-#endif
     {
         if (_sampleCount > 0)
         {
@@ -55,18 +45,7 @@ public partial class BallBehaviour
     }
 
     // The ball pose history is independent of flight and result calculations.
-#if VVBC_PROFILING
     public bool TrySampleFeedbackRotation(float time, float maxExtrapolation)
-    {
-        double vvbcStart = VvbcBegin(56, false);
-        bool vvbcResult = VvbcBody_TrySampleFeedbackRotation(time, maxExtrapolation);
-        VvbcEnd(56, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_TrySampleFeedbackRotation(float time, float maxExtrapolation)
-#else
-    public bool TrySampleFeedbackRotation(float time, float maxExtrapolation)
-#endif
     {
         if (_sampleCount == 0 || !Finite(time) || !Finite(maxExtrapolation)) return false;
         int first = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
@@ -97,18 +76,7 @@ public partial class BallBehaviour
     }
 
     // Returns false outside the recorded interval; launch and reset clear it.
-#if VVBC_PROFILING
     public bool TrySampleMotion(float time)
-    {
-        double vvbcStart = VvbcBegin(57, false);
-        bool vvbcResult = VvbcBody_TrySampleMotion(time);
-        VvbcEnd(57, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_TrySampleMotion(float time)
-#else
-    public bool TrySampleMotion(float time)
-#endif
     {
         if (_sampleCount == 0) return false;
         int first = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
@@ -130,18 +98,7 @@ public partial class BallBehaviour
 
     // Contact reconstruction uses the derivative of the same Hermite curve as
     // the returned position. Extrapolated values never enter the fixed history.
-#if VVBC_PROFILING
     public float NextMotionSampleTime(float time, float limit)
-    {
-        double vvbcStart = VvbcBegin(58, false);
-        float vvbcResult = VvbcBody_NextMotionSampleTime(time, limit);
-        VvbcEnd(58, vvbcStart);
-        return vvbcResult;
-    }
-    private float VvbcBody_NextMotionSampleTime(float time, float limit)
-#else
-    public float NextMotionSampleTime(float time, float limit)
-#endif
     {
         int first = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
         float next = limit;
@@ -154,34 +111,12 @@ public partial class BallBehaviour
         return next;
     }
 
-#if VVBC_PROFILING
     public bool TrySampleContactMotion(float time, float maxExtrapolation)
-    {
-        double vvbcStart = VvbcBegin(59, false);
-        bool vvbcResult = VvbcBody_TrySampleContactMotion(time, maxExtrapolation);
-        VvbcEnd(59, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_TrySampleContactMotion(float time, float maxExtrapolation)
-#else
-    public bool TrySampleContactMotion(float time, float maxExtrapolation)
-#endif
     {
         return SampleContactMotion(time, maxExtrapolation, Physics.gravity, Time.fixedDeltaTime);
     }
 
-#if VVBC_PROFILING
     private bool SampleContactMotion(float time, float maxExtrapolation, Vector3 gravity, float fixedStep)
-    {
-        double vvbcStart = VvbcBegin(60, false);
-        bool vvbcResult = VvbcBody_SampleContactMotion(time, maxExtrapolation, gravity, fixedStep);
-        VvbcEnd(60, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_SampleContactMotion(float time, float maxExtrapolation, Vector3 gravity, float fixedStep)
-#else
-    private bool SampleContactMotion(float time, float maxExtrapolation, Vector3 gravity, float fixedStep)
-#endif
     {
         if (_sampleCount == 0 || !Finite(time) || !Finite(maxExtrapolation)) return false;
         int first = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
@@ -233,18 +168,7 @@ public partial class BallBehaviour
     // extents); false means "unknown", so callers must run the exact scan.
     // A Hermite interval inside one history segment is a cubic Bezier whose
     // convex hull bounds it. The extrapolated tail is bounded by a speed limit.
-#if VVBC_PROFILING
     public bool ContactPathOutsideBox(float start, float end, float maxExtrapolation, Transform box, Vector3 half)
-    {
-        double vvbcStart = VvbcBegin(61, false);
-        bool vvbcResult = VvbcBody_ContactPathOutsideBox(start, end, maxExtrapolation, box, half);
-        VvbcEnd(61, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_ContactPathOutsideBox(float start, float end, float maxExtrapolation, Transform box, Vector3 half)
-#else
-    public bool ContactPathOutsideBox(float start, float end, float maxExtrapolation, Transform box, Vector3 half)
-#endif
     {
         if (box == null) return false;
         Vector3 scale = box.lossyScale;
@@ -255,19 +179,8 @@ public partial class BallBehaviour
     }
 
     // Box-local point = Scale(inverseRotation * (p - center), inverseScale).
-#if VVBC_PROFILING
-    public bool ContactPathOutsideLocalBox(float start, float end, float maxExtrapolation, Vector3 center, Quaternion inverseRotation, Vector3 inverseScale, Vector3 half, Vector3 gravity)
-    {
-        double vvbcStart = VvbcBegin(62, false);
-        bool vvbcResult = VvbcBody_ContactPathOutsideLocalBox(start, end, maxExtrapolation, center, inverseRotation, inverseScale, half, gravity);
-        VvbcEnd(62, vvbcStart);
-        return vvbcResult;
-    }
-    private bool VvbcBody_ContactPathOutsideLocalBox(float start, float end, float maxExtrapolation, Vector3 center, Quaternion inverseRotation, Vector3 inverseScale, Vector3 half, Vector3 gravity)
-#else
     public bool ContactPathOutsideLocalBox(float start, float end, float maxExtrapolation, Vector3 center,
         Quaternion inverseRotation, Vector3 inverseScale, Vector3 half, Vector3 gravity)
-#endif
     {
         if (_sampleCount == 0 || !Finite(start) || !Finite(end) || !Finite(maxExtrapolation) ||
             end < start || !FiniteVector(half)) return false;
