@@ -29,7 +29,7 @@ public partial class ManualPitchBehaviour
     [Header("Pitch quality (each array is indexed by PitchType id: 0 4-Seam, 1 2-Seam, 2 Sinker, 3 Cutter, 4 Slider, 5 Sweeper, 6 Curve, 7 Split, 8 Change, 9 Knuckle)")]
     [Tooltip("Whether the type's forearm twist is evaluated, by PitchType id. Off: pose quality 1. Default: off for the 4-Seam, on for the others.")]
     public bool[] poseEvaluation = { false, true, true, true, true, true, true, true, true, true };
-    [Tooltip("Ideal forearm twist at the release, in degrees, by PitchType id: the palm turned about the finger axis from 0 (the palm facing the plate as far as the fingers allow); pronation (toward the arm side) positive, supination (toward the glove side) negative, the same for both hands and every arm slot. Record one in VR with the panel's Record Pose. Provisional.")]
+    [Tooltip("Ideal twist at the release, in degrees, by PitchType id: the palm turned in the pitching frame about the calibrated arm slot axis (the calibrated release seen from behind the pitcher: its right and up from the chest, the depth ignored) from 0 (the palm facing the plate); pronation (toward the arm side) positive, supination (toward the glove side) negative, the same for both hands. Record one in VR with the panel's Record Pose. Provisional.")]
     public float[] idealTwistAngles = { 0f, 20f, 35f, -20f, -45f, -60f, -75f, 0f, 30f, 0f };
     [Tooltip("Twist error with full quality, in degrees, by PitchType id. Keep it close to the bad angle: the quality then falls steeply and seldom stops in between (the aim is exact only at 0 and 1). Provisional.")]
     public float[] poseGoodAngles = { 35f, 35f, 35f, 35f, 35f, 35f, 35f, 35f, 35f, 35f };
@@ -37,15 +37,11 @@ public partial class ManualPitchBehaviour
     public float[] poseBadAngles = { 45f, 45f, 45f, 45f, 45f, 45f, 45f, 45f, 45f, 45f };
     // VRChat's hand tracking rotation has the same axes for both hands (not mirrored): with the
     // hand held out forward, X points to the fingertips, Y to the right and Z up (the thumb side).
-    // The palm is therefore -Y on the right hand and +Y on the left.
+    // The palm is therefore -Y on the right hand and +Y on the left. Only the palm is judged.
     [Tooltip("Palm normal in the right controller's tracking rotation (VRChat RightHand tracking data; X fingertips, Y right, Z thumb for both hands). Default (0, -1, 0). Check with showLivePalm (green is Y).")]
     public Vector3 rightPalmLocal = new Vector3(0f, -1f, 0f);
     [Tooltip("Palm normal in the left controller's tracking rotation (the same axes as the right hand, not mirrored, so the palm is +Y). Default (0, 1, 0). Check with showLivePalm (green is Y).")]
     public Vector3 leftPalmLocal = new Vector3(0f, 1f, 0f);
-    [Tooltip("Finger direction (wrist to fingertips) in the right controller's tracking rotation: the axis the twist is measured about. Default (1, 0, 0). Check with showLivePalm (red is X).")]
-    public Vector3 rightFingerLocal = new Vector3(1f, 0f, 0f);
-    [Tooltip("Finger direction in the left controller's tracking rotation (the same axes as the right hand). Default (1, 0, 0). Check with showLivePalm (red is X).")]
-    public Vector3 leftFingerLocal = new Vector3(1f, 0f, 0f);
     [Tooltip("Seconds between the panel's Record Pose and the recording, to take the pose. Default 3.")]
     public float recordPoseDelaySeconds = 3f;
     [Range(0f, 1f), Tooltip("Quality cap of a release outside the ideal timing (early, late), every type. Independent of the control timing cap. Default 1 (off): a cap between 0 and 1 gives an in-between quality, whose aim is only approximate.")]
@@ -135,7 +131,7 @@ public partial class ManualPitchBehaviour
         int safe = PitchType.Safe(type);
         if (safe == _selectedType) return;
         _selectedType = safe;
-        ShowPitchTypeLabel();
+        ShowPlateLabelAndGuide();
         InvalidateDefaultCourse();
         if (state == StateSolving || state == StateLockedReady) RestartLockSolve(gravity, fixedStep);
         Notify();
@@ -154,8 +150,11 @@ public partial class ManualPitchBehaviour
         return showPitchTypeLabel && !_calibrating && state != StateInactive && _plate.valid;
     }
 
-    private void ShowPitchTypeLabel()
+    // What the release plate shows of the selected type: its label and its pose guide. Called
+    // whenever the plate, the type, the mode, the hand or calibration changes.
+    private void ShowPlateLabelAndGuide()
     {
+        ShowPoseGuide();
         if (pitchTypeLabel == null) return;
         bool shown = PitchTypeLabelShown();
         if (shown)
@@ -271,8 +270,16 @@ public partial class ManualPitchBehaviour
         return poseBadAngles != null && type >= 0 && type < poseBadAngles.Length ? poseBadAngles[type] : 0f;
     }
 
+    // The axis the twist is measured about: the calibrated release of the throwing hand seen
+    // from behind (ManualPitchQuality.SlotAxis); straight up without a calibration of this hand.
+    public Vector3 SlotAxisNow()
+    {
+        return CalibrationUsable() ? ManualPitchQuality.SlotAxis(_calPosition) : Vector3.up;
+    }
+
     // The pose and timing quality of one release from the controller rotation it is judged by
-    // (the crossing's, or the early release's own). frame is the pitching frame.
+    // (the crossing's, or the early release's own). frame is the release plate's (PlateFrame). Only the palm's
+    // direction counts: the fingers and the hand's position never move the ideal.
     public PitchQuality EvaluateQuality(int type, Quaternion handRotation, Quaternion frame, int timing)
     {
         PitchQuality q = new PitchQuality();
@@ -280,19 +287,17 @@ public partial class ManualPitchBehaviour
         q.poseEvaluated = PoseEvaluated(type);
         Quaternion toFrame = ManualPitchMath.Inverse(frame);
         Vector3 palmLocal = ManualPitchQuality.Unit(left ? leftPalmLocal : rightPalmLocal);
-        Vector3 fingerLocal = ManualPitchQuality.Unit(left ? leftFingerLocal : rightFingerLocal);
-        q.fingerAxis = ManualPitchQuality.Unit(ManualPitchMath.Rotate(toFrame, ManualPitchMath.Rotate(handRotation, fingerLocal)));
-        q.actualPalm = ManualPitchQuality.PalmAroundFingers(q.fingerAxis,
-            ManualPitchMath.Rotate(toFrame, ManualPitchMath.Rotate(handRotation, palmLocal)));
-        q.referencePalm = ManualPitchQuality.ReferencePalm(q.fingerAxis);
-        q.twistDefined = q.referencePalm != Vector3.zero && q.actualPalm != Vector3.zero;
+        q.slotAxis = SlotAxisNow();
+        q.handPalm = ManualPitchQuality.Unit(ManualPitchMath.Rotate(toFrame, ManualPitchMath.Rotate(handRotation, palmLocal)));
+        q.actualPalm = ManualPitchQuality.PalmAroundAxis(q.slotAxis, q.handPalm);
+        q.twistDefined = q.actualPalm != Vector3.zero;
         q.idealTwist = IdealTwist(type);
-        q.actualTwist = q.twistDefined ? ManualPitchQuality.Twist(q.fingerAxis, q.referencePalm, q.actualPalm, left) : 0f;
-        q.idealPalm = q.twistDefined ? ManualPitchQuality.PalmAtTwist(q.fingerAxis, q.referencePalm, q.idealTwist, left) : Vector3.zero;
+        q.actualTwist = q.twistDefined ? ManualPitchQuality.Twist(q.slotAxis, Vector3.forward, q.actualPalm, left) : 0f;
+        q.idealPalm = ManualPitchQuality.PalmAtTwist(q.slotAxis, Vector3.forward, q.idealTwist, left);
         q.poseAngle = q.twistDefined ? ManualPitchQuality.TwistError(q.actualTwist, q.idealTwist) : 180f;
         q.goodAngle = PoseGoodAngle(type);
         q.badAngle = PoseBadAngle(type);
-        // A twist that cannot be measured (fingers at the plate) is never rewarded.
+        // A twist that cannot be measured (the palm along the slot axis) is never rewarded.
         q.poseQuality = ManualPitchQuality.PoseQuality(q.poseEvaluated, q.twistDefined ? q.poseAngle : float.NaN, q.goodAngle, q.badAngle);
         q.timingIdeal = ReleasePlateMath.QualityTimingIdeal(timing);
         q.timingCap = ManualPitchMath.Finite(qualityTimingCap) ? Mathf.Clamp01(qualityTimingCap) : 0f;
@@ -336,20 +341,19 @@ public partial class ManualPitchBehaviour
     {
         if (Time.time + 0.05f < _recordDue) return;
         VRCPlayerApi player = Networking.LocalPlayer;
-        if (!Utilities.IsValid(player) || strikeZone == null || state == StateInactive) return;
-        Quaternion frame = ManualPitchMath.Frame(ManualPitchMath.HorizontalDirection(Vector3.zero,
-            -StrikeZoneGeometry.Forward(strikeZone.PlateTransform().forward)));
-        RecordIdealTwistAt(player.GetTrackingData(HandTracking()).rotation, frame);
+        if (!Utilities.IsValid(player) || state == StateInactive || !_plate.valid) return;
+        RecordIdealTwistAt(player.GetTrackingData(HandTracking()).rotation, PlateFrame());
     }
 
-    // The recording itself, from an explicit controller rotation and pitching frame (tested).
+    // The recording itself, from an explicit controller rotation and the plate's frame (tested).
+    // The guide follows the new ideal at once.
     public bool RecordIdealTwistAt(Quaternion handRotation, Quaternion frame)
     {
         int type = _selectedType;
         PitchQuality q = EvaluateQuality(type, handRotation, frame, ReleasePlateMath.TimingIdeal);
         if (!q.twistDefined)
         {
-            statusText = "Not recorded: the fingers point at the plate (no twist).";
+            statusText = "Not recorded: the palm points along the arm slot (no twist).";
             Notify();
             return false;
         }
@@ -364,6 +368,7 @@ public partial class ManualPitchBehaviour
         statusText = PitchType.Name(type) + " ideal twist set to " + TwistName(twist) +
             " (this session only: set idealTwistAngles[" + type + "] = " + twist.ToString("F0") + " in the Inspector).";
         Debug.Log("ManualPitch: recorded ideal twist " + PitchType.Name(type) + " idealTwistAngles[" + type + "] = " + twist.ToString("F0"));
+        ShowPoseGuide();
         Notify();
         return true;
     }

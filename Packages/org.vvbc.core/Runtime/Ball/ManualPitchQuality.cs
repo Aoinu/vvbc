@@ -1,22 +1,23 @@
 using UnityEngine;
 
-// The quality of one manual pitch (Phase 2): how far the forearm twist of the throwing hand
-// (its palm turned about the finger axis) was from the type's ideal twist, whether the release
-// came at the ideal timing, and the final quality the release blends the type's ideal flight
-// with the common failure mode by. A snapshot of one release: nothing here is synced or recomputed.
+// The quality of one manual pitch (Phase 2): how far the twist of the throwing hand (its palm
+// turned about the calibrated arm slot axis, in the pitching frame) was from the type's ideal
+// twist, whether the release came at the ideal timing, and the final quality the release blends
+// the type's ideal flight with the common failure mode by. A snapshot of one release: nothing here
+// is synced or recomputed.
 public partial struct PitchQuality
 {
     public bool poseEvaluated;
-    // False when the fingers pointed (almost) at the plate: no 0-degree reference, no twist.
+    // False when the palm pointed (almost) along the slot axis: no twist.
     public bool twistDefined;
-    // At the judged moment, pitch-local (x right, y up, z toward the plate), unit: the finger
-    // axis, the 0-degree palm (the palm around the finger axis closest to the plate), the ideal
-    // palm (the reference turned by the ideal twist) and the measured palm (made perpendicular
-    // to the finger axis).
-    public Vector3 fingerAxis;
-    public Vector3 referencePalm;
+    // Pitch-local (x right, y up, z toward the plate), unit: the slot axis the twist is measured
+    // about (ManualPitchQuality.SlotAxis; the 0-degree palm is +z, the palm facing the plate), the
+    // ideal palm (+z turned by the ideal twist) and the measured palm (made perpendicular to the
+    // slot axis), and the palm as measured (unit, its snap kept: what the guide shows).
+    public Vector3 slotAxis;
     public Vector3 idealPalm;
     public Vector3 actualPalm;
+    public Vector3 handPalm;
     // Twists in degrees from the reference: pronation (toward the arm side) positive, supination
     // (toward the glove side) negative, the same for both hands.
     public float idealTwist;
@@ -154,51 +155,48 @@ public static class ManualPitchQuality
         return Mathf.Atan2(x, relative.y) * Mathf.Rad2Deg;
     }
 
-    // ---- Forearm twist about the finger axis ----
+    // ---- Twist about the arm slot axis ----
 
-    // Shortest length the plate direction keeps perpendicular to the finger axis for a 0-degree
-    // reference: fingers within about 11.5 deg of the plate direction have no twist.
-    public const float MinReferenceLength = 0.2f;
-
-    // The 0-degree palm for a finger axis: the direction perpendicular to the fingers that is
-    // closest to the plate (pitch-local +z). It turns with the arm, so the same twist means the
-    // same hand shape at every arm slot and whatever the wrist's bend. Zero when undefined.
-    public static Vector3 ReferencePalm(Vector3 finger)
+    // The axis the twist is measured about, in the pitching frame: the calibrated release seen
+    // from behind (its right and up from the chest, the depth dropped), so the ideal palm changes
+    // with the release height and never with how far forward the hand is or where the fingers
+    // point. Straight up when there is no such direction (no slot, or a release at the chest).
+    // Always perpendicular to the plate direction, so the 0-degree palm (+z) is always defined.
+    public static Vector3 SlotAxis(Vector3 relative)
     {
-        Vector3 f = Unit(finger);
-        if (f == Vector3.zero) return f;
-        Vector3 r = Vector3.forward - f * f.z;
-        float length = r.magnitude;
-        return length >= MinReferenceLength ? r / length : Vector3.zero;
+        if (!ManualPitchMath.FiniteVector(relative)) return Vector3.up;
+        Vector3 s = new Vector3(relative.x, relative.y, 0f);
+        float length = s.magnitude;
+        return length > 0.0001f ? s / length : Vector3.up;
     }
 
-    // The palm made perpendicular to the finger axis (its tilt along the fingers removed).
-    public static Vector3 PalmAroundFingers(Vector3 finger, Vector3 palm)
+    // The palm made perpendicular to the axis (its tilt along the axis removed).
+    public static Vector3 PalmAroundAxis(Vector3 axis, Vector3 palm)
     {
-        Vector3 f = Unit(finger);
-        if (f == Vector3.zero) return f;
-        return Unit(palm - f * Vector3.Dot(palm, f));
+        Vector3 a = Unit(axis);
+        if (a == Vector3.zero) return a;
+        return Unit(palm - a * Vector3.Dot(palm, a));
     }
 
-    // The palm's signed twist from the reference about the finger axis, in degrees (-180..180):
+    // The palm's signed twist from the reference about the axis, in degrees (-180..180):
     // pronation (the palm turning toward the arm side) positive. A left-hander's is mirrored, so
     // the same number is the same hand shape for both hands. NaN when undefined.
-    public static float Twist(Vector3 finger, Vector3 reference, Vector3 palm, bool leftHanded)
+    public static float Twist(Vector3 axis, Vector3 reference, Vector3 palm, bool leftHanded)
     {
-        Vector3 f = Unit(finger);
-        Vector3 n = PalmAroundFingers(f, palm);
-        if (f == Vector3.zero || n == Vector3.zero || reference == Vector3.zero) return float.NaN;
-        float a = Mathf.Atan2(Vector3.Dot(Vector3.Cross(reference, n), f), Vector3.Dot(reference, n)) * Mathf.Rad2Deg;
-        return leftHanded ? -a : a;
+        Vector3 a = Unit(axis);
+        Vector3 n = PalmAroundAxis(a, palm);
+        if (a == Vector3.zero || n == Vector3.zero || reference == Vector3.zero) return float.NaN;
+        float angle = Mathf.Atan2(Vector3.Dot(Vector3.Cross(reference, n), a), Vector3.Dot(reference, n)) * Mathf.Rad2Deg;
+        return leftHanded ? -angle : angle;
     }
 
-    // The palm at a twist (degrees, pronation positive) from the reference about the finger axis.
-    public static Vector3 PalmAtTwist(Vector3 finger, Vector3 reference, float twistDegrees, bool leftHanded)
+    // The palm at a twist (degrees, pronation positive) from the reference about the axis.
+    public static Vector3 PalmAtTwist(Vector3 axis, Vector3 reference, float twistDegrees, bool leftHanded)
     {
-        Vector3 f = Unit(finger);
-        if (f == Vector3.zero || reference == Vector3.zero) return Vector3.zero;
+        Vector3 a = Unit(axis);
+        if (a == Vector3.zero || reference == Vector3.zero) return Vector3.zero;
         float t = (ManualPitchMath.Finite(twistDegrees) ? twistDegrees : 0f) * Mathf.Deg2Rad;
-        return Unit(ManualPitchMath.RotateAbout(reference, f, leftHanded ? -t : t));
+        return Unit(ManualPitchMath.RotateAbout(reference, a, leftHanded ? -t : t));
     }
 
     // |actual - ideal| wrapped into 0..180 degrees; 180 when either is not finite.

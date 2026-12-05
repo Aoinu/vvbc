@@ -1,27 +1,31 @@
 using TMPro;
 using UnityEngine;
 
-// Pose feedback (local to the pitcher, no collider, nothing synced): a protractor about the
-// finger axis where the release's twist was judged. The ideal palm (a thin line in one fixed
-// colour) and the measured palm (a thick line coloured by the pose quality) point from the
-// hand, the good range is an arc around the ideal, the bad limits a wider arc inside it, and a
-// label gives the numbers. Kept until the next hold, like the hand trail. A diagnostic mode draws
-// the same live for the selected type, with the controller's own axes, every frame while on.
-// See docs/development/manual-pitching.md.
+// Pose guide and feedback (local to the pitcher, no collider, nothing synced), drawn at the
+// centre of the release plate in its axes. The guide shows the selected type's ideal release
+// palm: the snap (wrist bend) is not judged, so every palm tipped from the ideal toward the arm
+// slot axis s is ideal, and the guide is the half circle from +s through the ideal palm to -s,
+// with the good and bad ranges as lunes (that half circle turned about s by +-good and +-bad
+// degrees). It is redrawn only when what it shows changes, never per frame. After a pitch the
+// measured palm (a thick line coloured by the pose quality) and the numbers are laid over it
+// until the next hold. A diagnostic mode draws the twist live at the controller, with the
+// controller's own axes, every frame while on. See docs/development/manual-pitching.md.
 public partial class ManualPitchBehaviour
 {
-    [Header("Pose feedback (local)")]
-    [Tooltip("Show the ideal and the measured twist of the last release as a protractor about the finger axis, with the numbers. Needs showReleaseFeedback. Default on.")]
+    [Header("Pose guide and feedback (local)")]
+    [Tooltip("Show the selected type's ideal release palm at the release plate in pitcher mode: the ideal half circle (the snap is free) with the good and bad ranges about the arm slot axis. Default on.")]
+    public bool showPoseGuide = true;
+    [Tooltip("Lay the measured palm of the last pitch and its twist numbers over the guide until the next hold. Needs showReleaseFeedback. Default on.")]
     public bool showPoseFeedback = true;
-    [Tooltip("Diagnostics: every frame in pitcher mode, the live twist protractor of the selected type with its numbers, and the controller's X (red), Y (green), Z (blue) axes. Default off.")]
+    [Tooltip("Diagnostics: every frame in pitcher mode, the live twist of the selected type at the controller with its numbers, and the controller's X (red), Y (green), Z (blue) axes. Default off.")]
     public bool showLivePalm;
-    [Tooltip("Length of the palm lines and radius of the arcs, in metres. Default 0.25.")]
+    [Tooltip("Radius of the guide and length of the palm lines, in metres. Default 0.25.")]
     public float poseArrowLength = 0.25f;
-    [Tooltip("Width of the measured palm line, in metres; the ideal line and the arcs are thinner. Default 0.008.")]
+    [Tooltip("Width of the measured palm line, in metres; the guide's lines are thinner. Default 0.008.")]
     public float poseArrowWidth = 0.008f;
-    [Tooltip("Font size of the twist numbers next to the protractor (TextMeshPro). Default 0.5.")]
+    [Tooltip("Font size of the twist numbers (TextMeshPro). Default 0.5.")]
     public float poseLabelFontSize = 0.5f;
-    [Tooltip("Ideal palm line: one fixed colour, never a quality colour.")]
+    [Tooltip("Ideal half circle: one fixed colour, never a quality colour.")]
     public Color idealPalmColor = new Color(0.2f, 0.85f, 1f, 1f);
     [Tooltip("Lines of a type whose twist is not evaluated.")]
     public Color unevaluatedPalmColor = new Color(0.6f, 0.6f, 0.6f, 0.7f);
@@ -29,19 +33,23 @@ public partial class ManualPitchBehaviour
     public Color goodPalmColor = new Color(0.2f, 1f, 0.3f, 1f);
     public Color warnPalmColor = new Color(1f, 0.9f, 0.1f, 1f);
     public Color badPalmColor = new Color(1f, 0.2f, 0.15f, 1f);
-    [Tooltip("Arc of the good range (full quality) around the ideal.")]
+    [Tooltip("Outline of the good range (full quality) around the ideal.")]
     public Color goodArcColor = new Color(0.2f, 1f, 0.3f, 0.45f);
-    [Tooltip("Arc up to the bad angle (no quality left) around the ideal.")]
+    [Tooltip("Outline of the range up to the bad angle (no quality left) around the ideal.")]
     public Color badArcColor = new Color(1f, 0.25f, 0.2f, 0.45f);
-    [Tooltip("Ideal palm line. When empty, the child Feedback/IdealPalm is used.")]
+    [Tooltip("The arm slot axis the twist is measured about.")]
+    public Color slotAxisColor = new Color(1f, 1f, 1f, 0.6f);
+    [Tooltip("Ideal half circle. When empty, the child Feedback/IdealPalm is used.")]
     public LineRenderer idealPalmLine;
     [Tooltip("Measured palm line. When empty, the child Feedback/ActualPalm is used.")]
     public LineRenderer actualPalmLine;
-    [Tooltip("Arc of the good range. When empty, the child Feedback/GoodAngleRing is used.")]
+    [Tooltip("Outline of the good range. When empty, the child Feedback/GoodAngleRing is used.")]
     public LineRenderer goodAngleRing;
-    [Tooltip("Arc up to the bad angle. When empty, the child Feedback/BadAngleRing is used.")]
+    [Tooltip("Outline of the range up to the bad angle. When empty, the child Feedback/BadAngleRing is used.")]
     public LineRenderer badAngleRing;
-    [Tooltip("Twist numbers of the last release. When empty, the child Feedback/PoseLabel is used.")]
+    [Tooltip("Arm slot axis line. When empty, the child Feedback/SlotAxis is used.")]
+    public LineRenderer slotAxisLine;
+    [Tooltip("Twist numbers of the last pitch. When empty, the child Feedback/PoseLabel is used.")]
     public TextMeshPro poseLabel;
     [Tooltip("Live measured palm (diagnostics). When empty, the child Feedback/LivePalm is used.")]
     public LineRenderer livePalmLine;
@@ -54,13 +62,16 @@ public partial class ManualPitchBehaviour
     [Tooltip("Live twist numbers (diagnostics). When empty, the child Feedback/LivePoseLabel is used.")]
     public TextMeshPro livePoseLabel;
 
-    private const int ArcPoints = 24;
-    private readonly Vector3[] _arcPoints = new Vector3[ArcPoints];
+    // Points of one half circle (snap -90..+90 deg); an outline is two of them.
+    private const int GuideArcPoints = 25;
+    private readonly Vector3[] _guideArc = new Vector3[GuideArcPoints];
+    private readonly Vector3[] _guideOutline = new Vector3[2 * GuideArcPoints];
     private readonly Vector3[] _arrowPoints = new Vector3[2];
-    // Where and in which pitching frame the last release's pose was judged.
+    // The last pitch's measured palm is laid over the guide (set at the release, cleared by the
+    // next hold).
     private bool _resultPoseValid;
-    private Vector3 _resultPoseOrigin;
-    private Quaternion _resultPoseFrame = Quaternion.identity;
+    // Lines may be drawn (the first hide always clears what the scene saved).
+    private bool _poseGuideDrawn = true;
 
     private void FindPoseFeedbackChildren()
     {
@@ -68,6 +79,7 @@ public partial class ManualPitchBehaviour
         if (actualPalmLine == null) actualPalmLine = FeedbackLine("Feedback/ActualPalm");
         if (goodAngleRing == null) goodAngleRing = FeedbackLine("Feedback/GoodAngleRing");
         if (badAngleRing == null) badAngleRing = FeedbackLine("Feedback/BadAngleRing");
+        if (slotAxisLine == null) slotAxisLine = FeedbackLine("Feedback/SlotAxis");
         if (livePalmLine == null) livePalmLine = FeedbackLine("Feedback/LivePalm");
         if (liveIdealLine == null) liveIdealLine = FeedbackLine("Feedback/LiveIdealPalm");
         if (liveAxisX == null) liveAxisX = FeedbackLine("Feedback/LiveAxisX");
@@ -89,7 +101,12 @@ public partial class ManualPitchBehaviour
         return child != null ? child.GetComponent<TextMeshPro>() : null;
     }
 
-    // ---- The judged twist of the last release ----
+    // The release plate's axes (right, up, toward the plate): the frame the twist is judged and
+    // the guide is drawn in.
+    public Quaternion PlateFrame()
+    {
+        return ManualPitchMath.Frame(_plate.normal);
+    }
 
     // The measured palm's colour: good at quality 1, warning at 0.5, bad at 0.
     public Color QualityColor(float quality)
@@ -98,86 +115,123 @@ public partial class ManualPitchBehaviour
         return q >= 0.5f ? Color.Lerp(warnPalmColor, goodPalmColor, (q - 0.5f) * 2f) : Color.Lerp(badPalmColor, warnPalmColor, q * 2f);
     }
 
-    // The lines' end points of the last release (world): ideal and measured palm from the origin.
-    public Vector3 IdealPalmTip()
-    {
-        return _resultPoseOrigin + ManualPitchMath.Rotate(_resultPoseFrame, _resultQuality.idealPalm) * ArrowLength();
-    }
-
-    public Vector3 ActualPalmTip()
-    {
-        return _resultPoseOrigin + ManualPitchMath.Rotate(_resultPoseFrame, _resultQuality.actualPalm) * ArrowLength();
-    }
-
-    public Vector3 PoseOrigin() { return _resultPoseOrigin; }
-    public bool PoseFeedbackShown() { return showReleaseFeedback && showPoseFeedback && _resultPitched && _resultPoseValid; }
-
     private float ArrowLength()
     {
         return ManualPitchMath.Finite(poseArrowLength) ? Mathf.Max(0.01f, poseArrowLength) : 0.25f;
     }
 
-    // A point of the arc about the finger axis at the twist `twistDegrees` (pronation positive),
-    // `radius` x the line length from the origin, in world space.
-    public Vector3 ArcPoint(Vector3 origin, Quaternion frame, PitchQuality q, float twistDegrees, float radius)
+    private float LineWidth()
     {
-        Vector3 local = ManualPitchQuality.PalmAtTwist(q.fingerAxis, q.referencePalm, twistDegrees, _activeHand == GloveBehaviour.HandLeft);
-        return origin + ManualPitchMath.Rotate(frame, local) * (ArrowLength() * radius);
+        return ManualPitchMath.Finite(poseArrowWidth) ? Mathf.Max(0.001f, poseArrowWidth) : 0.008f;
     }
 
-    // The label text: ideal, measured, error, pose quality (ASCII: the label font has no Japanese).
-    public string PoseLabelText(PitchQuality q)
+    // ---- Guide at the release plate ----
+
+    // The palm at a twist (pronation positive) about the slot axis s, tipped by the snap toward
+    // +s (snap 90: along +s, -90: along -s), pitch-local and unit.
+    public static Vector3 GuidePalm(Vector3 slotAxis, float twistDegrees, float snapDegrees, bool leftHanded)
     {
-        if (!q.poseEvaluated) return "twist not evaluated" + (q.twistDefined ? "\nActual " + TwistLabel(q.actualTwist) : "");
-        if (!q.twistDefined) return "twist not measured\n(fingers at the plate)";
-        return "Ideal " + TwistLabel(q.idealTwist) + "\nActual " + TwistLabel(q.actualTwist) +
-            "\nError " + q.poseAngle.ToString("F0") + "°  Pose " + Percent(q.poseQuality);
+        Vector3 palm = ManualPitchQuality.PalmAtTwist(slotAxis, Vector3.forward, twistDegrees, leftHanded);
+        float snap = (ManualPitchMath.Finite(snapDegrees) ? Mathf.Clamp(snapDegrees, -90f, 90f) : 0f) * Mathf.Deg2Rad;
+        return ManualPitchQuality.Unit(palm * Mathf.Cos(snap) + ManualPitchQuality.Unit(slotAxis) * Mathf.Sin(snap));
     }
 
-    // Drawn when the release is decided; the next hold, the end of pitcher mode and calibration
-    // clear it (ClearReleaseFeedback).
-    private void ShowPoseFeedback()
+    // A point of the guide in world space: that palm from the plate centre, at the guide radius.
+    public Vector3 GuidePoint(float twistDegrees, float snapDegrees)
     {
-        if (!PoseFeedbackShown())
+        return _plate.centre + ManualPitchMath.Rotate(PlateFrame(),
+            GuidePalm(SlotAxisNow(), twistDegrees, snapDegrees, _activeHand == GloveBehaviour.HandLeft)) * ArrowLength();
+    }
+
+    // The ideal palm's tip (no snap) and the measured palm's tip of the last pitch, world.
+    public Vector3 IdealPalmTip() { return GuidePoint(IdealTwist(_selectedType), 0f); }
+
+    public Vector3 ActualPalmTip()
+    {
+        return _plate.centre + ManualPitchMath.Rotate(PlateFrame(), _resultQuality.handPalm) * ArrowLength();
+    }
+
+    public Vector3 PoseOrigin() { return _plate.centre; }
+
+    // In pitcher mode with the plate placed, outside calibration: with the guide on, or with the
+    // last pitch's palm to lay over it.
+    public bool PoseGuideShown()
+    {
+        return state != StateInactive && !_calibrating && _plate.valid && (showPoseGuide || PoseFeedbackShown());
+    }
+
+    // The last pitch's measured palm, until the next hold, while its type is the selected one
+    // (another type's guide is not the one it was judged against).
+    public bool PoseFeedbackShown()
+    {
+        return showReleaseFeedback && showPoseFeedback && _resultPitched && _resultPoseValid && _resultType == _selectedType &&
+            state != StateInactive && !_calibrating && _plate.valid;
+    }
+
+    // Redraws the guide and the last pitch's palm. Called when what they show changes (pitcher
+    // mode, the plate, the type, the calibration, the hand, an ideal recorded, a pitch, a hold);
+    // when hidden it does nothing but clear once.
+    public void ShowPoseGuide()
+    {
+        if (!PoseGuideShown())
         {
-            HidePoseFeedback();
+            if (_poseGuideDrawn) HidePoseGuide();
             return;
         }
-        DrawProtractor(_resultPoseOrigin, _resultPoseFrame, _resultQuality, idealPalmLine, actualPalmLine, goodAngleRing,
-            badAngleRing, poseLabel);
+        _poseGuideDrawn = true;
+        int type = _selectedType;
+        bool evaluated = PoseEvaluated(type);
+        float ideal = IdealTwist(type);
+        float length = ArrowLength();
+        float width = LineWidth();
+        DrawGuideArc(idealPalmLine, ideal, evaluated ? idealPalmColor : unevaluatedPalmColor, width * 0.5f);
+        DrawGuideOutline(goodAngleRing, evaluated, ideal, PoseGoodAngle(type), goodArcColor, width * 0.4f);
+        DrawGuideOutline(badAngleRing, evaluated, ideal, PoseBadAngle(type), badArcColor, width * 0.4f);
+        Vector3 axis = ManualPitchMath.Rotate(PlateFrame(), SlotAxisNow()) * length;
+        DrawLine(slotAxisLine, _plate.centre - axis, _plate.centre + axis, slotAxisColor, width * 0.4f);
+        if (PoseFeedbackShown())
+        {
+            PitchQuality q = _resultQuality;
+            if (q.handPalm != Vector3.zero)
+                DrawLine(actualPalmLine, _plate.centre, ActualPalmTip(), q.poseEvaluated ? QualityColor(q.poseQuality) : unevaluatedPalmColor, width);
+            else ClearLine(actualPalmLine);
+            ShowLabel(poseLabel, true, _plate.centre + axis * 0.35f, PoseLabelText(q));
+        }
+        else
+        {
+            ClearLine(actualPalmLine);
+            ShowLabel(poseLabel, false, Vector3.zero, "");
+        }
     }
 
-    private void HidePoseFeedback()
+    private void HidePoseGuide()
     {
+        _poseGuideDrawn = false;
         ClearLine(idealPalmLine);
         ClearLine(actualPalmLine);
         ClearLine(goodAngleRing);
         ClearLine(badAngleRing);
+        ClearLine(slotAxisLine);
         ShowLabel(poseLabel, false, Vector3.zero, "");
     }
 
-    // The ideal (thin, fixed colour) and the measured palm (thick, quality colour), the good arc
-    // around the ideal at full radius and the bad arc at 0.8 of it, and the numbers.
-    private void DrawProtractor(Vector3 origin, Quaternion frame, PitchQuality q, LineRenderer ideal, LineRenderer actual,
-        LineRenderer good, LineRenderer bad, TextMeshPro label)
+    // The half circle of one twist, snap -90..+90 (from -s through the palm to +s).
+    private void DrawGuideArc(LineRenderer line, float twist, Color color, float width)
     {
-        float length = ArrowLength();
-        Color measured = q.poseEvaluated ? QualityColor(q.poseQuality) : unevaluatedPalmColor;
-        if (q.actualPalm != Vector3.zero)
-            DrawLine(actual, origin, origin + ManualPitchMath.Rotate(frame, q.actualPalm) * length, measured, LineWidth());
-        else ClearLine(actual);
-        bool arcs = q.poseEvaluated && q.twistDefined;
-        if (q.twistDefined)
-            DrawLine(ideal, origin, origin + ManualPitchMath.Rotate(frame, q.idealPalm) * length,
-                q.poseEvaluated ? idealPalmColor : unevaluatedPalmColor, LineWidth() * 0.5f);
-        else ClearLine(ideal);
-        DrawArc(good, arcs, origin, frame, q, q.goodAngle, 1f, goodArcColor);
-        DrawArc(bad, arcs, origin, frame, q, q.badAngle, 0.8f, badArcColor);
-        ShowLabel(label, true, origin + ManualPitchMath.Rotate(frame, q.fingerAxis) * (length * 0.35f), PoseLabelText(q));
+        if (line == null) return;
+        for (int i = 0; i < GuideArcPoints; i++)
+            _guideArc[i] = GuidePoint(twist, -90f + 180f * i / (GuideArcPoints - 1));
+        line.loop = false;
+        line.widthMultiplier = width;
+        line.startColor = color;
+        line.endColor = color;
+        line.positionCount = GuideArcPoints;
+        line.SetPositions(_guideArc);
     }
 
-    // The arc from ideal - degrees to ideal + degrees about the finger axis.
-    private void DrawArc(LineRenderer line, bool shown, Vector3 origin, Quaternion frame, PitchQuality q, float degrees, float radius, Color color)
+    // The outline of the range ideal +- degrees: the half circle at ideal - degrees up from -s to
+    // +s, then the one at ideal + degrees back down, closed (the two meet at the poles +-s).
+    private void DrawGuideOutline(LineRenderer line, bool shown, float ideal, float degrees, Color color, float width)
     {
         if (line == null) return;
         if (!shown)
@@ -186,14 +240,27 @@ public partial class ManualPitchBehaviour
             return;
         }
         float half = Mathf.Clamp(ManualPitchMath.Finite(degrees) ? degrees : 0f, 0f, 180f);
-        for (int i = 0; i < ArcPoints; i++)
-            _arcPoints[i] = ArcPoint(origin, frame, q, q.idealTwist - half + 2f * half * i / (ArcPoints - 1), radius);
-        line.loop = false;
-        line.widthMultiplier = LineWidth() * 0.4f;
+        for (int i = 0; i < GuideArcPoints; i++)
+        {
+            float snap = -90f + 180f * i / (GuideArcPoints - 1);
+            _guideOutline[i] = GuidePoint(ideal - half, snap);
+            _guideOutline[2 * GuideArcPoints - 1 - i] = GuidePoint(ideal + half, snap);
+        }
+        line.loop = true;
+        line.widthMultiplier = width;
         line.startColor = color;
         line.endColor = color;
-        line.positionCount = ArcPoints;
-        line.SetPositions(_arcPoints);
+        line.positionCount = 2 * GuideArcPoints;
+        line.SetPositions(_guideOutline);
+    }
+
+    // The label text: ideal, measured, error, pose quality (ASCII: the label font has no Japanese).
+    public string PoseLabelText(PitchQuality q)
+    {
+        if (!q.poseEvaluated) return "twist not evaluated" + (q.twistDefined ? "\nActual " + TwistLabel(q.actualTwist) : "");
+        if (!q.twistDefined) return "twist not measured\n(palm along the arm)";
+        return "Ideal " + TwistLabel(q.idealTwist) + "\nActual " + TwistLabel(q.actualTwist) +
+            "\nError " + q.poseAngle.ToString("F0") + "°  Pose " + Percent(q.poseQuality);
     }
 
     private void DrawLine(LineRenderer line, Vector3 from, Vector3 to, Color color, float width)
@@ -201,6 +268,7 @@ public partial class ManualPitchBehaviour
         if (line == null) return;
         _arrowPoints[0] = from;
         _arrowPoints[1] = to;
+        line.loop = false;
         line.widthMultiplier = width;
         line.startColor = color;
         line.endColor = color;
@@ -221,11 +289,6 @@ public partial class ManualPitchBehaviour
         if (label.gameObject.activeSelf != shown) label.gameObject.SetActive(shown);
     }
 
-    private float LineWidth()
-    {
-        return ManualPitchMath.Finite(poseArrowWidth) ? Mathf.Max(0.001f, poseArrowWidth) : 0.008f;
-    }
-
     private static void ClearLine(LineRenderer line)
     {
         if (line != null && line.positionCount != 0) line.positionCount = 0;
@@ -233,26 +296,33 @@ public partial class ManualPitchBehaviour
 
     // ---- Live twist (diagnostics) ----
 
-    // Every frame while showLivePalm: the selected type's protractor for the current hand and
-    // the controller's own axes, to take a pose or to read which controller axis is the palm.
+    // Every frame while showLivePalm: from the controller, the selected type's ideal palm and the
+    // measured palm about the slot axis with the numbers, and the controller's own axes, to take
+    // a pose or to read which controller axis is the palm.
     private void ShowLivePalm(Vector3 position, Quaternion rotation)
     {
-        if (!showLivePalm || state == StateInactive || strikeZone == null)
+        if (!showLivePalm || state == StateInactive || !_plate.valid)
         {
             // Off: nothing per frame, only one clean-up after the last live frame.
             if (_livePalmShown) HideLivePalm();
             return;
         }
         _livePalmShown = true;
-        Quaternion frame = ManualPitchMath.Frame(ManualPitchMath.HorizontalDirection(Vector3.zero,
-            -StrikeZoneGeometry.Forward(strikeZone.PlateTransform().forward)));
+        Quaternion frame = PlateFrame();
         PitchQuality q = EvaluateQuality(_selectedType, rotation, frame, ReleasePlateMath.TimingIdeal);
-        DrawProtractor(position, frame, q, liveIdealLine, livePalmLine, null, null, livePoseLabel);
-        float axisLength = ArrowLength() * 0.4f;
-        float width = LineWidth() * 0.5f;
-        DrawLine(liveAxisX, position, position + ManualPitchMath.Rotate(rotation, Vector3.right) * axisLength, Color.red, width);
-        DrawLine(liveAxisY, position, position + ManualPitchMath.Rotate(rotation, Vector3.up) * axisLength, Color.green, width);
-        DrawLine(liveAxisZ, position, position + ManualPitchMath.Rotate(rotation, Vector3.forward) * axisLength, Color.blue, width);
+        float length = ArrowLength();
+        float width = LineWidth();
+        DrawLine(liveIdealLine, position, position + ManualPitchMath.Rotate(frame, q.idealPalm) * length,
+            q.poseEvaluated ? idealPalmColor : unevaluatedPalmColor, width * 0.5f);
+        if (q.handPalm != Vector3.zero)
+            DrawLine(livePalmLine, position, position + ManualPitchMath.Rotate(frame, q.handPalm) * length,
+                q.poseEvaluated ? QualityColor(q.poseQuality) : unevaluatedPalmColor, width);
+        else ClearLine(livePalmLine);
+        ShowLabel(livePoseLabel, true, position + ManualPitchMath.Rotate(frame, q.slotAxis) * (length * 0.35f), PoseLabelText(q));
+        float axisLength = length * 0.4f;
+        DrawLine(liveAxisX, position, position + ManualPitchMath.Rotate(rotation, Vector3.right) * axisLength, Color.red, width * 0.5f);
+        DrawLine(liveAxisY, position, position + ManualPitchMath.Rotate(rotation, Vector3.up) * axisLength, Color.green, width * 0.5f);
+        DrawLine(liveAxisZ, position, position + ManualPitchMath.Rotate(rotation, Vector3.forward) * axisLength, Color.blue, width * 0.5f);
     }
 
     private bool _livePalmShown;

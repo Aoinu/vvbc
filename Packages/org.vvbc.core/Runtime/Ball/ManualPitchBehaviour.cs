@@ -640,7 +640,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             releasePlate.SetPositionAndRotation(_plate.centre, Quaternion.LookRotation(_plate.normal, Vector3.up));
         SetActive(releasePlate, shown);
         if (!_calibrating) SetActive(idealMarker, false);
-        ShowPitchTypeLabel();
+        ShowPlateLabelAndGuide();
     }
 
     // One controller sample against the plate. session is the hold of the ball in the local
@@ -751,7 +751,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             SetActive(releasePlate, false);
             SetActive(trackingPointMarker, false);
             HideLivePalm();
-            ShowPitchTypeLabel();
+            ShowPlateLabelAndGuide();
             _markerPlaced = false;
             ClearCrossing();
             ClearReleaseFeedback();
@@ -1743,15 +1743,14 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         _penaltyDirection = directionMiss == 0f ? Vector2.zero
             : ManualPitchMath.PlaneDirection(arm.direction == Vector3.zero ? Vector3.zero : ManualPitchMath.Rotate(toFrame, arm.direction) - idealLocal) * directionMiss;
 
-        // Quality: the forearm twist (from the rotation the release is judged by) against the
-        // type's ideal twist, capped outside the ideal timing. It blends the type's ideal flight
-        // toward the common failure mode; it never changes the speed or the control. The
-        // diagnostic setting keeps the ideal flight.
-        _resultQuality = EvaluateQuality(type, handRotation, frame, _resultTiming);
-        // Where the pose was judged: the crossing (its rotation) or, early, the release itself.
+        // Quality: the twist about the calibrated arm slot axis, in the release plate's axes (from
+        // the rotation the release is judged by: the crossing's, or early, the release's own)
+        // against the type's ideal twist, capped outside the ideal timing. It blends the type's
+        // ideal flight toward the common failure mode; it never changes the speed or the control.
+        // The diagnostic setting keeps the ideal flight. The measured palm is laid over the
+        // plate's guide until the next hold.
+        _resultQuality = EvaluateQuality(type, handRotation, PlateFrame(), _resultTiming);
         _resultPoseValid = true;
-        _resultPoseFrame = frame;
-        _resultPoseOrigin = actual ? _crossPoint : handPosition;
         float quality = diagnosticIdealSpin ? 1f : _resultQuality.finalQuality;
 
         // The aim for this quality: the course was solved for the ideal flight (quality 1) and
@@ -1916,7 +1915,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         SetActive(crossingMarker, false);
         if (handTrail != null) handTrail.positionCount = 0;
         if (predictionLine != null) predictionLine.positionCount = 0;
-        HidePoseFeedback();
+        // The guide stays; only the last pitch's palm leaves it.
+        _resultPoseValid = false;
+        ShowPoseGuide();
     }
 
     // Shown when the release is decided and kept until the next hold: the actual or predicted
@@ -1959,7 +1960,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
                 predictionLine.SetPositions(_predictPoints);
             }
         }
-        ShowPoseFeedback();
+        ShowPoseGuide();
     }
 
     // The controller samples of the last handTrailSeconds before the release, oldest first, in
@@ -1999,7 +2000,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     {
         _markerPlaced = false;
         SetActive(releasePlate, false);
-        ShowPitchTypeLabel();
+        ShowPlateLabelAndGuide();
         bool tracked = _frameValid && ManualPitchMath.FiniteVector(_frameController);
         if (tracked && idealMarker != null) idealMarker.position = _frameController;
         SetActive(idealMarker, tracked);
@@ -2217,9 +2218,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             (q.twistDefined
                 ? "\n  twist ideal " + TwistName(q.idealTwist) + "   actual " + TwistName(q.actualTwist) + "   error " +
                     q.poseAngle.ToString("F0") + " deg"
-                : "\n  twist not measured: the fingers pointed at the plate") +
+                : "\n  twist not measured: the palm pointed along the arm slot") +
             " (good " + q.goodAngle.ToString("F0") + ", bad " + q.badAngle.ToString("F0") + ")   pose " + Percent(q.poseQuality) +
-            "\n  finger axis " + q.fingerAxis.ToString("F2") + "   palm " + q.actualPalm.ToString("F2") +
+            "\n  slot axis " + q.slotAxis.ToString("F2") + "   palm " + q.actualPalm.ToString("F2") +
             "\n  timing " + (q.timingIdeal ? "ideal" : "outside the ideal: cap " + Percent(q.timingCap)) +
             "   final quality " + Percent(debugQuality) + (_resultIdealSpin ? " (diagnostic: ideal flight)" : "");
         return text;
