@@ -111,6 +111,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         base.RequestSerialization();
     }
 #endif
+    [Tooltip("Optional model (a machine or a Humanoid) with Pitch Idle and Pitching states. Without one the pitcher runs unseen from ReleasePoint.")]
     public Animator animator;
     private BallBehaviour ball;
     public BallAimSolverBehaviour solver;
@@ -241,16 +242,18 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 #endif
     {
         if (strikeZone != null) ball = strikeZone.ball;
-        if (animator == null || ball == null || ball.body == null || solver == null ||
-            releasePoint == null || strikeZone == null)
+        if (ball == null || ball.body == null || solver == null || releasePoint == null || strikeZone == null)
         {
             Debug.LogError("BattingPitcher: required reference is missing");
             return;
         }
         _shuffleSeed = Random.Range(1, int.MaxValue);
         _phaseSeed = Random.Range(1, int.MaxValue);
-        _visualStartPosition = animator.transform.localPosition;
-        _visualStartRotation = animator.transform.localRotation;
+        if (animator != null)
+        {
+            _visualStartPosition = animator.transform.localPosition;
+            _visualStartRotation = animator.transform.localRotation;
+        }
         ball.RegisterPresentationListener(GetComponent<UdonBehaviour>());
         OnBallPresentationChanged();
         _initialized = true;
@@ -1000,15 +1003,21 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     public void _OnMotionDue()
 #endif
     {
-        if (animator == null || _appliedId == 0 || _motionStartedId == _appliedId) return;
+        if (_appliedId == 0 || _motionStartedId == _appliedId) return;
         float elapsed = ServerLate(_appliedStart);
         if (!IsDue(elapsed))
         {
             SendCustomEventDelayedSeconds(nameof(_OnMotionDue), -elapsed);
             return;
         }
+        StartMotion(elapsed);
+    }
+
+    // The motion counts as started with or without a model; only its playback needs one.
+    private void StartMotion(float elapsed)
+    {
         _motionStartedId = _appliedId;
-        if (elapsed >= motionSeconds) return;
+        if (animator == null || elapsed >= motionSeconds) return;
         elapsed = Mathf.Max(0f, elapsed);
         PlaceAnimator(elapsed);
         animator.Play("Pitching", 0, Mathf.Clamp01(elapsed / Mathf.Max(0.01f, motionSeconds)));
@@ -1100,17 +1109,26 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     public void _OnCycleReady()
 #endif
     {
-        if (animator == null || _appliedId == 0 || _readyHandledId == _appliedId) return;
+        if (_appliedId == 0 || _readyHandledId == _appliedId) return;
         float late = ServerLate(_appliedReady);
         if (!IsDue(late))
         {
             SendCustomEventDelayedSeconds(nameof(_OnCycleReady), -late);
             return;
         }
+        FinishMotion();
+    }
+
+    // The cycle moves on with or without a model; only the idle pose needs one.
+    private void FinishMotion()
+    {
         _readyHandledId = _appliedId;
-        animator.transform.localPosition = _visualStartPosition;
-        animator.transform.localRotation = _visualStartRotation;
-        animator.Play("Pitch Idle", 0, 0f);
+        if (animator != null)
+        {
+            animator.transform.localPosition = _visualStartPosition;
+            animator.transform.localRotation = _visualStartRotation;
+            animator.Play("Pitch Idle", 0, 0f);
+        }
         TryAdvanceCycle();
     }
 

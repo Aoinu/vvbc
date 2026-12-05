@@ -267,7 +267,7 @@ C = 導入後・定義あり。
 
 ## 実機（PCVR）での計測手順
 
-1. 開発用シーン（例: `Assets/Development/Scenes/Ballpark.unity`）に `FrameRateProfilerBehaviour` を
+1. 開発用シーン（例: `Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity`）に `FrameRateProfilerBehaviour` を
    置いた GameObject を 1 つ用意し、`buildLabel` に `git rev-parse --short HEAD` の値と
    `on` などの識別を入れる。本番用シーン・`org.vvbc.core` の Prefab / Samples には置かない。
 2. `VVBC_PROFILING` が定義されていること（現在の既定）と、T# の再コンパイルが完了していることを確認する。

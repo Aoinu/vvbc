@@ -200,6 +200,23 @@ public partial class BattingPitcherBehaviour
         Assert.IsFalse(_preparing, "the preparation itself also refuses a held ball");
     }
 
+    // A pitcher without a model (its Humanoid missing in a clone, or the bare gimmick prefab)
+    // still starts, finishes and moves on through the same schedule.
+    [TsukimiTest]
+    public void WithoutAModelTheMotionAndTheReadyStillRunTheCycle()
+    {
+        Mimic.Join();
+        animator = null;
+        _stateKnown = true;
+        CommitPitch(100.0, false, 3f);
+        Assert.AreEqual(PhaseScheduled, CyclePhaseAt(99.9));
+        StartMotion(0f);
+        Assert.AreEqual(_appliedId, _motionStartedId, "the motion counts as started without a model");
+        Assert.AreNotEqual(PhaseScheduled, CyclePhaseAt(99.9), "the start countdown ends");
+        FinishMotion();
+        Assert.AreEqual(_appliedId, _readyHandledId, "the ready is handled without a model");
+    }
+
     // A machine pitch's lineage: one ID per machine and schedule owner, never a player's ID.
     [TsukimiTest]
     public void MachinePitchesHaveTheirOwnLineage()
