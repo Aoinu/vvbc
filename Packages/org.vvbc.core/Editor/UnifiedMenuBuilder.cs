@@ -75,7 +75,7 @@ namespace VVBC.Editor
         private static readonly string[] BallPrograms =
         {
             "PracticeEquipmentToggleBehaviour", "AutomaticKnockPanelBehaviour", "MenuLocationRouteBehaviour",
-            "ManualPitchPlayerSettingsBehaviour",
+            "ManualPitchPlayerSettingsBehaviour", "BallVisibilitySettingsBehaviour",
         };
 
         private static UdonBehaviour AddUdon(GameObject go, string className, string folder)
@@ -125,6 +125,8 @@ namespace VVBC.Editor
             var locationRoute = Logic("LocationRoute", "MenuLocationRouteBehaviour", BallFolder);
             var pitcherSettings = Logic("PitcherSettings", "ManualPitchPlayerSettingsBehaviour", BallFolder);
             Set(pitch, "playerSettings", pitcherSettings);
+            // Found by name (BallBehaviour.VisibilitySettingsName) by every ball and the roster glove equipment.
+            var visibility = Logic("VVBCBallVisibility", "BallVisibilitySettingsBehaviour", BallFolder);
 
             // Category column (left) and content host (right).
             var categories = Area(screen, "CategoryNavigation", 0f, HeaderH, CategoryW, H - HeaderH);
@@ -136,17 +138,18 @@ namespace VVBC.Editor
             var pageHost = Area(host, "PageHost", 0f, TabH, ContentW, PageH);
             Part("Atoms/Panels/PanelWithBorder", pageHost, "Background", 0f, 0f, ContentW, PageH).GetComponent<Image>().raycastTarget = false;
 
-            const int pageCount = 8;
+            const int pageCount = 9;
             var categoryToggles = new Toggle[4];
             var tabBars = new GameObject[4];
             var pageToggles = new Toggle[pageCount];
             var pages = new GameObject[pageCount];
             var views = new UdonBehaviour[pageCount];
-            // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2).
-            int[] categoryIds = { 0, 2, 1 };
-            string[] categoryNames = { "Match", "Practice", "Player" };
-            string[][] pageNames = { new[] { "Umpire", "Roster" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Pitcher", "Glove", "Batting" } };
-            int[][] pageIds = { new[] { 0, 1 }, new[] { 5, 6, 7 }, new[] { 2, 3, 4 } };
+            // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3).
+            int[] categoryIds = { 0, 2, 1, 3 };
+            string[] categoryNames = { "Match", "Practice", "Player", "Config" };
+            string[][] pageNames = { new[] { "Umpire", "Roster" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Pitcher", "Glove", "Batting" },
+                new[] { "Ball" } };
+            int[][] pageIds = { new[] { 0, 1 }, new[] { 5, 6, 7 }, new[] { 2, 3, 4 }, new[] { 8 } };
             for (int slot = 0; slot < categoryIds.Length; slot++)
             {
                 int c = categoryIds[slot];
@@ -173,9 +176,10 @@ namespace VVBC.Editor
             pages[5] = BuildPracticeSettingsPage(pageHost, fieldMode);
             pages[6] = BuildBattingPitcherPage(pageHost, equipment);
             pages[7] = BuildKnockPage(pageHost, knockPanel, equipment);
+            pages[8] = BuildBallVisibilityPage(pageHost, visibility);
             for (int p = 1; p < pageCount; p++) pages[p].SetActive(false);
             views[0] = _console; views[1] = roster; views[2] = pitch; views[3] = glove; views[4] = batting;
-            views[5] = fieldMode; views[6] = equipment; views[7] = knockPanel;
+            views[5] = fieldMode; views[6] = equipment; views[7] = knockPanel; views[8] = visibility;
 
             // Field-mode overlays: the Umpire page in practice mode, the batting pitcher and knock
             // tabs in match mode (each the last child of its page, so it covers and blocks it).
@@ -209,6 +213,47 @@ namespace VVBC.Editor
 
         // The page objects the builders return are the pages' Content areas.
         private static RectTransform PageContent(GameObject page) { return (RectTransform)page.transform; }
+
+        // ---- Config pages ----
+
+        // The local player's ball visibility settings (docs/development/ball-visibility.md): one row
+        // per aid with a switch. The switches show the saved settings, whether or not they apply.
+        private static GameObject BuildBallVisibilityPage(RectTransform host, UdonBehaviour visibility)
+        {
+            var page = Page(host, "BallVisibilityPage");
+            Label(page, "Heading", 32f, 16f, InnerW - 64f, 48f, "BALL VISIBILITY", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var explain = Label(page, "Explain", 32f, 68f, InnerW - 64f, 60f,
+                "Your own view only. Used while fielding: in a match by the defense's fielders and players outside the roster, otherwise while wearing the glove.",
+                FontSmall, MutedText);
+            explain.alignment = TextAlignmentOptions.TopLeft;
+            explain.enableWordWrapping = true;
+            const float top = 150f, rowH = 150f, gap = 24f;
+            var path = VisibilityRow(page, "Path", top, rowH, "FLIGHT PATH", "A line along the whole flight of the ball.", visibility, "_PathToggled");
+            var enlarge = VisibilityRow(page, "Enlarge", top + (rowH + gap), rowH, "DISTANCE ENLARGEMENT",
+                "Beyond 20 m the ball is drawn larger, keeping its apparent size (up to 4x).", visibility, "_EnlargeToggled");
+            var marker = VisibilityRow(page, "Marker", top + 2f * (rowH + gap), rowH, "MARKER",
+                "A ring around the ball beyond 25 m, always facing you at the same size, shown through walls.", visibility, "_MarkerToggled");
+            Set(visibility, "pathToggle", path);
+            Set(visibility, "enlargeToggle", enlarge);
+            Set(visibility, "markerToggle", marker);
+            return page.gameObject;
+        }
+
+        private static Toggle VisibilityRow(RectTransform page, string name, float y, float h, string title, string description,
+            UdonBehaviour target, string eventName)
+        {
+            Part("Atoms/Panels/PanelWithBorder", page, name + "Panel", 0f, y, InnerW, h).GetComponent<Image>().raycastTarget = false;
+            Label(page, name + "Title", 32f, y + 18f, InnerW - 300f, 52f, title, FontLarge, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+            var text = Label(page, name + "Description", 32f, y + 76f, InnerW - 300f, h - 90f, description, FontSmall, MutedText);
+            text.alignment = TextAlignmentOptions.TopLeft;
+            text.enableWordWrapping = true;
+            var rect = Part("Atoms/Toggles/SlideSwitch", page, name + "Switch", InnerW - 220f, y + (h - 72f) / 2f, 180f, 72f);
+            var toggle = rect.GetComponent<Toggle>();
+            toggle.navigation = new Navigation { mode = Navigation.Mode.None };
+            toggle.SetIsOnWithoutNotify(false);
+            UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, target.SendCustomEvent, eventName);
+            return toggle;
+        }
 
         // ---- Practice pages ----
 

@@ -23,20 +23,32 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PagePracticeSettings));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageBattingPitcher));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageKnock));
+            Assert.AreEqual(CategoryConfig, CategoryOfPage(PageBallVisibility));
             Assert.AreEqual(-1, CategoryOfPage(PageCount));
             Assert.AreEqual(PageUmpire, FirstPageOf(CategoryMatch));
             Assert.AreEqual(PageManualPitch, FirstPageOf(CategoryPlayer));
             Assert.AreEqual(PagePracticeSettings, FirstPageOf(CategoryPractice));
+            Assert.AreEqual(PageBallVisibility, FirstPageOf(CategoryConfig));
         }
 
         [TsukimiTest]
-        public void ReservedCategoriesHaveNoPagesAndCannotBeSelected()
+        public void CategoriesOutsideTheRangeCannotBeSelected()
         {
-            Assert.AreEqual(-1, FirstPageOf(CategorySystem));
-            Assert.IsFalse(SelectCategory(CategorySystem));
+            Assert.AreEqual(-1, FirstPageOf(CategoryCount));
+            Assert.IsFalse(SelectCategory(CategoryCount));
             Assert.IsFalse(SelectCategory(-1));
             Assert.AreEqual(CategoryMatch, CurrentCategory(), "the selection is unchanged");
             Assert.AreEqual(PageUmpire, CurrentPage());
+        }
+
+        [TsukimiTest]
+        public void ConfigCategoryOpensTheBallPage()
+        {
+            Assert.IsTrue(SelectCategory(CategoryConfig));
+            Assert.AreEqual(PageBallVisibility, CurrentPage());
+            Assert.IsTrue(SelectCategory(CategoryMatch));
+            Assert.IsTrue(SelectPage(PageBallVisibility));
+            Assert.AreEqual(CategoryConfig, CurrentCategory());
         }
 
         [TsukimiTest]

@@ -166,9 +166,9 @@ it with the frame.
 ### Navigation
 
 `UnifiedMenuNavigationBehaviour` (local, Sync None). Category ids: Match 0, Player 1, Practice 2,
-and the reserved System 3 (no pages, not shown, refused); they are shown in the order Match,
-Practice, Player. Page ids: Umpire 0, Roster 1 (Match), Manual Pitch 2, Glove 3, Batting Info 4
-(Player), Practice Settings 5, Batting Pitcher 6, Knock 7 (Practice).
+Config 3 (the id once reserved as System); they are shown in the order Match, Practice, Player,
+Config. Page ids: Umpire 0, Roster 1 (Match), Manual Pitch 2, Glove 3, Batting Info 4 (Player),
+Practice Settings 5, Batting Pitcher 6, Knock 7 (Practice), Ball Visibility 8 (Config).
 
 - **The page it opens on** is chosen on every summon (`_OnMenuSummoned`, sent by the Main Menu
   before it is placed), never while it stays open, in this order:
@@ -214,6 +214,7 @@ mound the player is pitching on, as with the mound panel's own buttons.
 | Practice / Settings | `FieldModeMenuBehaviour` | [field mode](match-state.md#field-mode) through the [umpire console](umpire-console.md) |
 | Practice / BP | `PracticeEquipmentToggleBehaviour` + the nested `PitchSettingsPage` | [batting pitcher](home-plate-set.md#main-field) |
 | Practice / Knock | `AutomaticKnockPanelBehaviour` (+ `PracticeEquipmentToggleBehaviour`) | [automatic knock](automatic-knock.md) |
+| Config / Ball | `BallVisibilitySettingsBehaviour` (`Logic/VVBCBallVisibility`) | [ball visibility](ball-visibility.md) |
 
 **Umpire.** The umpire console's controls and data in vrcui parts: left the scoreboard (team
 names, 12 innings, R, H / E / BB with ±, bases, status, RESET), then the away order, the
@@ -314,6 +315,14 @@ turns the other OFF ([automatic knock](automatic-knock.md#main-field-knock-and-b
 Both start OFF. In match mode both are OFF and ON is refused. After a press the switch waits
 `settleSeconds` (3 s) for the synced answer before it draws again, so a press is not undone by a
 state that has not arrived yet.
+
+### Config
+
+**Ball.** The local player's [ball visibility](ball-visibility.md) settings: FLIGHT PATH,
+DISTANCE ENLARGEMENT and MARKER, each a row with a short description and a vrcui SlideSwitch. The
+switches show the saved settings (PlayerData) whether or not the player may use the aids now; no
+reason is shown when they do not apply. The view is also the settings store: it lives on
+`Logic/VVBCBallVisibility`, the name every ball and the roster glove equipment look it up by.
 
 ### Old world UIs
 
