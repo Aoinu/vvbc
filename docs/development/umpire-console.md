@@ -1,8 +1,7 @@
 # Umpire console
 
 One screen for the umpire (`UmpireConsole.prefab`): the inning score with per-cell corrections,
-H / E / BB, both batting orders with the pitchers' counts and the runners, the field mode
-(PRACTICE / MATCH), PLAY / TIME, the ball
+H / E / BB, both batting orders with the pitchers' counts and the runners, PLAY / TIME, the ball
 to the pitcher, the count lamps, the umpire authority, crowd effects and the event log of the
 current play. It builds on the [match state](match-state.md), the [automatic umpire](automatic-umpire.md)
 and the [roster](roster.md) and changes none of their ownership rules: **the console owns no match
@@ -98,9 +97,13 @@ on. Requests carry no physical position and nothing is applied locally before th
 | Time | the umpire's Time (`DecideForceTime`) |
 | BallToPitcher(team) | see Ball to the pitcher |
 
-The Centre's **MODE** button shows the field mode (`PRACTICE` / `MATCH`) and asks for the other one
-(`SetFieldMode`); it is disabled for everyone but the umpire, while live and, for PRACTICE, while the
-match is in progress. PLAY on an unstarted match is disabled in practice mode.
+The console has no field-mode button. The field mode is switched from the main menu's Practice /
+Settings tab and the menu's overlays ([menu](menu.md#practice)), which ask the console
+(`RequestFieldMode(mode)`, queued as `SetFieldMode` with the same checks; `CanSetFieldMode(mode)`
+says whether the umpire may ask now: disabled for everyone but the umpire, while live and, for
+PRACTICE, while the match is in progress). The menu also uses the console's authority press for its
+CLAIM / RELEASE buttons (`ClaimLabel`, `IsClaimPending`, `ClaimTimeoutSeconds`) and shows the last
+refusal (`LastRejectionText`). PLAY on an unstarted match is disabled in practice mode.
 
 The roster's order moves (▲ ▼) use `RosterManagerBehaviour.SubmitOrderMove` (the umpire is the
 roster operator; the live lock refuses them while live). Moving rows and choosing the batter up are
@@ -273,5 +276,5 @@ AudioSource playback, rendering and fonts.
 10. Event log: touches / tags / catches appear within about 1 s on every client; a new PLAY clears
     it; nothing of the old play appears after.
 11. Reset: everything listed resets, names and order stay; late joiners see the same.
-12. MODE: PRACTICE -> MATCH stops the main batting pitcher or knock on every client; PLAY is refused
+12. Field mode (menu Practice / Settings): PRACTICE -> MATCH hides and stops the main batting pitcher or knock on every client; PLAY is refused
     in practice; MATCH -> PRACTICE is refused while the match is in progress; late joiners see the mode.

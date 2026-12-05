@@ -247,4 +247,29 @@ public partial class HomePlateSetBehaviour
         Assert.AreEqual(MachineOff, MachineState());
         Assert.IsFalse(_appliedLocal);
     }
+
+    [TsukimiTest]
+    public void TheDisplayRequestSetsTheStateItNames()
+    {
+        Mimic.Join();
+        RequestMachineShown(true);
+        Assert.AreEqual(MachineOff, MachineState(), "ON shows the machine stopped");
+        RequestMachineShown(true);
+        Assert.AreEqual(MachineOff, MachineState(), "ON again changes nothing");
+        RequestMachineRunning(true);
+        RequestMachineShown(true);
+        Assert.AreEqual(MachineOn, MachineState(), "ON never stops a running machine");
+        RequestMachineShown(false);
+        Assert.AreEqual(MachineHidden, MachineState());
+        RequestMachineShown(false);
+        Assert.AreEqual(MachineHidden, MachineState());
+    }
+
+    [TsukimiTest]
+    public void NobodyStandsInTheBatterBoxWithoutAPlate()
+    {
+        Mimic.Join();
+        sharedHomePlate = null;
+        Assert.IsFalse(IsLocalInBatterBox());
+    }
 }

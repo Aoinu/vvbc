@@ -90,9 +90,10 @@ always receives the mode together with the phase it belongs to.
 | Field mode | Phase allowed | Umpire | Batting pitcher / knock |
 |---|---|---|---|
 | practice | not started, ended | [practice umpire](practice-umpire.md) | usable |
-| match | not started, in progress, ended | official umpire on live plays only; nothing automatic while dead (Time, between plays, before the start, after the end) | stopped, START refused |
+| match | not started, in progress, ended | official umpire on live plays only; nothing automatic while dead (Time, between plays, before the start, after the end) | hidden and stopped; showing and START refused |
 
-- **Switching**: the umpire only, from the Main Menu's Umpire page: the console edit
+- **Switching**: the umpire only, from the Main Menu's Practice / Settings tab or a mode overlay
+  ([menu](menu.md#practice)), through the console edit
   `SetFieldMode(mode)` ([umpire console](umpire-console.md#requests-and-their-checks)), with the
   console's checks (umpire, authority generation, dead, revision) and applied as one correction
   (revision + 1, one send). To practice only while the phase is not in progress; a request for the
@@ -103,12 +104,13 @@ always receives the mode together with the phase it belongs to.
   Initialize / `ResetMatch` / `SubmitRecoveryReset` keep it, a new match state with nothing to
   recover starts in practice. Ownership changes recover it with the rest of the MatchState.
 - **Consumers** read it, they never store it: the practice umpire (`PracticeGameStateBehaviour.IsActive`),
-  the adjudication context (`Adj*`), the umpire console (mode display and switch), the game
+  the adjudication context (`Adj*`), the umpire console (the switch's checks), the main menu (the
+  Practice / Settings tab, the overlays and the page it opens on), the game
   control panel (display only), and through the root adapter `FieldModeAdapterBehaviour` (Ball/ cannot see Match/) the
   main HomePlateSet and the automatic knock (`FieldModeSourceBehaviour.IsPracticeMode()` /
   `IsMatchMode()`, `_OnFieldModeChanged` to registered listeners when the mode changes). Until the
   controller is ready (`IsMatchReady`) both answer false: START of the machine and the knock is
-  refused until a state is known, and only a known match mode stops them.
+  refused until a state is known, and only a known match mode hides and stops them.
 
 ### PlayState (`PlayRules`)
 

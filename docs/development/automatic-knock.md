@@ -25,9 +25,11 @@ AutomaticKnock            AutomaticKnockSetBehaviour (no sync: the knocker's pre
 │   └── DisplayBall       the ball shown while a shot waits at the origin (no collider)
 ├── Knock                 AutomaticKnockBehaviour (Manual sync), `ball` = the main HomePlateSet's Ball
 ├── BatterAnchor          optional pose of a batter model
-├── PresetTable           KnockPresetTableBehaviour (27 presets of this field)
-└── Panel                 World Space canvas, AutomaticKnockPanelBehaviour
+└── PresetTable           KnockPresetTableBehaviour (27 presets of this field)
 ```
+
+The knock's controls are the main menu's Practice / Knock tab ([menu](menu.md#pages)); the prefab
+has no world panel.
 
 Place the root like a HomePlateSet: at the rear tip of home plate, +Z toward the mound, scale 1 and
 yaw-only rotation. **Tools > VVBC > Knock > Place In Open Scene** puts it on the scene's main
@@ -35,8 +37,7 @@ yaw-only rotation. **Tools > VVBC > Knock > Place In Open Scene** puts it on the
 HomePlateSet (and the lane's `knock` to this set), and the set's `fieldMode` to the MatchManager's
 field-mode adapter. `Origin` sits 1 m
 above the ground, 0.6 m in front of the plate tip; move it to change the launch point. Only its yaw
-counts: a direction of 0 is the origin's horizontal forward, never a world axis. Move `Panel`
-wherever players can reach it.
+counts: a direction of 0 is the origin's horizontal forward, never a world axis.
 
 Optional batter (Inspector of `Knock`): `batterModel` (any GameObject, placed at `batterAnchor` at
 Start), `batterAnimator`, `swingState` (layer 0 state played for the swing), `impactSeconds` (from
@@ -158,26 +159,34 @@ perpendicular to the flight and side is the flight's right, and the spin axis is
 side for a ball hit to centre); this is checked against `BallAerodynamics.Acceleration` in
 `KnockMath.Tests.cs`.
 
-Each parameter has its own random width `d`: the shot uses `x + Uniform(-d, +d)`, drawn
-independently per parameter for every shot by the Owner (an owner-local LCG seeded at Start; the
-high bits give the unit). The drawn values are then made valid: speed inside its range (never
-negative), spin rate 0 or more, launch angle inside its range and short of vertical, direction and
-roll wrapped to [-180, 180). The Owner syncs the drawn shot (velocity, spin and the five values for
-the panel); no client draws its own and no seed is synced.
+Each parameter is a range, MIN and MAX (`speedMinKmh` / `speedMaxKmh`, `angleMin` / `angleMax`,
+`directionMin` / `directionMax`, `spinMinRpm` / `spinMaxRpm`, `rollMin` / `rollMax`): the shot uses
+`Uniform(MIN, MAX)` (`KnockMath.DrawRange`), drawn independently per parameter for every shot by the
+Owner (an owner-local LCG seeded at Start; the high bits give the unit). Equal bounds draw that value
+exactly. Each bound is kept inside the parameter's range (`KnockMath.LimitBound`; direction and roll
+are clamped to -180 .. 180, never wrapped). For speed, angle, direction and spin MIN is never above
+MAX: the Owner swaps a pair that arrives the wrong way round. The roll is the exception: a MIN above
+MAX is the range that passes through +-180 (170 .. -170 is topspin +-10 deg), so it is never swapped.
+The drawn values are then made valid: speed inside its range (never negative), spin rate 0 or more,
+launch angle inside its range and short of vertical, direction and roll wrapped to [-180, 180). The
+Owner syncs the drawn shot (velocity, spin and the five values for the menu); no client draws its own
+and no seed is synced.
 
 ## Presets
 
 `KnockPresetTableBehaviour` holds 27 presets (`P C 1B 2B 3B SS LF CF RF` x `Fly Liner Grounder`,
-index `position * 3 + type`), each the five centres and five widths. Loading one (choosing a
-position or a type on the panel) sends its ten values in one edit; it never launches anything, and
-every value stays editable afterwards (the panel shows `(EDITED)`). The table is per field: adjust
+index `position * 3 + type`), each the five MIN and five MAX values. Loading one (choosing a
+position or a type in the menu) sends its ten values in one edit; it never launches anything, and
+every value stays editable afterwards (the menu shows `EDITED`). The table is per field: adjust
 its arrays in the Inspector of the scene instance.
 
 The defaults are fixed values tuned in advance (no target solving at runtime). Each preset aims at
 its position's usual fielding spot (`KnockMath.PresetTarget`, origin frame, metres: x toward the
-right-field side, y toward centre field):
+right-field side, y toward centre field). The table below gives each range as its centre and
+half-width `w` (MIN = centre - w, MAX = centre + w, inside the parameter's range); the topspin of a
+grounder (roll 180, w 10) is stored as MIN 170, MAX -170:
 
-| Preset | Target (x, y) m | Speed km/h | Angle deg | Direction deg | Spin rpm | Roll deg | Widths (speed / angle / dir / spin / roll) |
+| Preset | Target (x, y) m | Speed km/h | Angle deg | Direction deg | Spin rpm | Roll deg | Half-widths (speed / angle / dir / spin / roll) |
 |---|---|---|---|---|---|---|---|
 | P Fly | (0, 17) | 70 | 70 | 0 | 2500 | 0 | 3 / 2 / 5 / 200 / 10 |
 | P Liner | (0, 17) | 90 | 8 | 0 | 1500 | 0 | 3 / 2 / 3 / 150 / 10 |
@@ -266,7 +275,8 @@ settings, Running, the preset id and its edited flag, the committed shot (ShotId
 time, position, velocity, spin, the drawn values, the shot's reset rule, its cancel flag) and the
 first catch / bounce of the shot in play. Nothing is sent per frame.
 
-- Any player may edit. Edits are queued (`RequestSetting`, `RequestRunning`, `RequestPreset`) and
+- Any player may edit. Edits are queued (`RequestSetting`, `RequestRange` for both bounds of a
+  parameter, `RequestRunning`, `RequestShown`, `RequestPreset`) and
   applied by the Owner in order, then sent once. A non-Owner takes Ownership with
   `Networking.SetOwner` only once it holds the synced state; without it, it asks the Owner to
   resend (`ResendState`, three times, 2 s apart) and drops the queue if nobody answers. Ownership
@@ -274,8 +284,8 @@ first catch / bounce of the shot in play. Nothing is sent per frame.
   late joiner always receives it.
 - The Owner commits a shot only after `OnPostSerialization` confirms its send (directly when alone,
   as in ClientSim). A failed send is retried with a fresh launch time.
-- `_runningSince` (server time of the START that set Running) is synced with Running; the
-  [knock / batting pitcher gate](#main-field-knock-and-batting-pitcher) compares it.
+- `_shown` and `_shownSince` (server time of the request that showed it) are synced; the
+  [knock / batting pitcher gate](#main-field-knock-and-batting-pitcher) compares them.
 - Every client copies a new shot once (ordered by launch time) and arms its swing and launch events,
   which read the server clock when they run and re-arm themselves for the time still to go.
 - A new Owner waits `ownerSettleSeconds` and for a synced state before preparing; the committed
@@ -291,38 +301,34 @@ The knock has no Local mode and no LocalRig: practice uses the shared knock only
 main `HomePlateSetBehaviour`, `fieldMode` = the field-mode source) and applies the knocker's
 presentation on this client.
 
-**Practice mode only.** START is accepted only while the field is in practice mode
+**Display.** The knock has a synced display switch (`_shown`, `OpShown`, default OFF), set from the
+menu's Practice / Knock tab. OFF hides the batter model and the display ball on every client and
+stops the knock (the usual STOP); START is refused while it is OFF. Settings stay editable while it
+is OFF and apply from the next shot.
+
+**Practice mode only.** START and display ON are accepted only while the field is in practice mode
 (`FieldModeSourceBehaviour.IsPracticeMode()`; an unset source counts as practice, for fields
-without a MatchManager). When the field enters match mode, the knock's Owner requests Stopped
-itself: on the field-mode notification, and again whenever it receives the knock's state or becomes
-Owner while the field is in match mode, so a lost notification or a late join cannot leave it
-running. Stopping is the usual STOP (an unlaunched shot is cancelled; a flight under way ends where
-it ends). The panel then shows `MATCH MODE` and refuses START.
+without a MatchManager). When the field enters match mode, the knock's Owner turns the display OFF
+(which stops it) itself: on the field-mode notification, and again whenever it receives the knock's
+state or becomes Owner while the field is in match mode, so a lost notification or a late join
+cannot leave it shown. Stopping is the usual STOP (an unlaunched shot is cancelled; a flight under
+way ends where it ends). The menu then covers the Knock tab with its match-mode overlay.
 
-**One of the two.** The knock and the main field's batting pitcher never run together; the first
-to run keeps the field:
+**One of the two.** The knock and the main field's batting pitcher are never shown together. The
+batting pitcher counts as shown while its lane state is not Hidden (`HomePlateSetBehaviour.IsMachineShown`);
+the lane syncs `_shownSince` when it leaves Hidden. Turning one side ON from the menu turns the other
+side OFF (`AutomaticKnockSetBehaviour.RequestKnockShown` / `RequestPitcherShown`). Two ON requests
+sent at nearly the same time can both be accepted: each Owner, seeing both shown, hides its own side
+when its `shownSince` is the later one (the knock on a tie). Both start OFF.
 
-| Running | Shown on every client |
+| Shown | On every client |
 |---|---|
-| neither | the knocker and the machine (the machine as its lane state says: hidden / shown) |
-| the knock | the knocker; the machine model, its settings page and its SHOW / HIDE switch are hidden |
-| the batting pitcher (lane state On) | the machine; the knocker (batter model, display ball, knock panel) is hidden |
+| neither | no knocker, no machine |
+| the knock | the knocker (batter model, display ball); the machine is hidden |
+| the batting pitcher | the machine; no knocker |
 
-Hiding is presentation only on each client (no synced state changes). START of either side is
-refused while the other runs; its panel is hidden then anyway. Two STARTs sent at nearly the same
-time can both be accepted: each side syncs the server time of its START (`_runningSince` on the
-knock and on the lane), and whichever Owner sees both running and its own START later (the knock on
-a tie) requests Stopped. A stopped side becomes visible again when the other stops.
-
-## Panel
-
-`Panel` (1.6 m x 0.9 m): header with the owner; the status (`STOPPED`,
-`READY - LAUNCH IN`, `IN PLAY / CAUGHT / BOUNCED - RESET IN`, `BALL HELD`, `PITCH IN FLIGHT`,
-`PREPARING`, `SYNCING...`, `MATCH MODE`) with START / STOP; the preset rows (FLY / LINER / GROUNDER, nine positions); the five
-parameters, each with its value and its random width, stepped by `<<` `<` `>` `>>` (steps in
-`smallSteps` / `bigSteps`); timing (hold, after catch, after bounce, timeout); and the last shot as
-drawn. Buttons are at least 50 x 50 mm. Countdowns refresh every `tickSeconds` only while one is
-shown. The panel never writes synced fields; everything applies from the next shot.
+The main field's batting pitcher has no world SHOW / HIDE switch and no world settings panel: both
+are in the menu's Practice / BP tab. Bullpen lanes keep theirs.
 
 ## Verification status
 
@@ -337,6 +343,10 @@ Done (Unity 2022.3.22f1, Worlds SDK 3.10.6, Tsukimi 0.10.2):
   and the panel. Reversing the catch / bounce priority turns the reset tests red. The existing
   `BallBehaviour` and `BattingPitcherBehaviour` suites stay green.
 - **Verify Presets** on TestStadium: 27 / 27.
+- The min / max ranges, the display switch and the exclusive display with the batting pitcher:
+  T# tests (`ARangeSetByOneRequestKeepsItsOrderAndTheRollMayWrap`, `EqualBoundsDrawThatValueExactly`,
+  `ATopspinRangeIsDrawnThroughOneEighty`, `StartIsRefusedWhileHiddenAndHidingStopsTheKnock`, the
+  `KnockMath` range tests). Not yet run in ClientSim or with several clients.
 - ClientSim, TestStadium: hold at the origin with the display ball, launch at the scheduled time,
   bounce reset, next shot with a new draw, STOP during the hold (the shot never launches), START,
   a glove hold after a bounce (catch timer, BALL HELD, reset on release). These ran with the
@@ -346,8 +356,7 @@ Done (Unity 2022.3.22f1, Worlds SDK 3.10.6, Tsukimi 0.10.2):
 
 Not done here (needs VRChat clients): two or more clients (the launch seen at the same time, the
 formal Hit not relaunching, Ownership changes and late joiners during a flight, concurrent edits),
-a real glove catch and throw in VR, a batter model with an Animator (none in the package), and the
-panel's readability and reach in VR.
+a real glove catch and throw in VR, and the menu tab's readability and reach in VR.
 
 ## Known limits
 

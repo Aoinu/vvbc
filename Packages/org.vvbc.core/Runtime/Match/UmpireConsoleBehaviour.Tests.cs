@@ -104,9 +104,6 @@ public partial class UmpireConsoleBehaviour
         Assert.IsFalse(LampLit(2, 2));
         Assert.AreEqual("TAG", KindLabel(PlayEventLogSyncBehaviour.KindTag));
         Assert.AreEqual("HOMER", KindLabel(PlayEventLogSyncBehaviour.KindHomeRun));
-        Assert.AreEqual("MODE: MATCH", ModeLabel(true, true));
-        Assert.AreEqual("MODE: PRACTICE", ModeLabel(true, false));
-        Assert.AreEqual("MODE: -", ModeLabel(false, true), "no state yet");
         Assert.AreEqual("2B", BaseLabel(2));
         Assert.AreEqual("12.50", TimeLabel(3612.5));
         Assert.AreEqual("", TimeLabel(0.0));
@@ -134,5 +131,17 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual(100f + 3f * 48f + 120f, ColumnLeft(100f, 48f, 120f, 4, 3), "the next after the wide one");
         Assert.AreEqual(100f + 11f * 48f + 120f, ColumnLeft(100f, 48f, 120f, Innings - 1, 0) + 48f, "the total width does not depend on the inning");
         Assert.AreEqual(100f + 11f * 48f + 120f, ColumnLeft(100f, 48f, 120f, Innings - 1, Innings - 1) + 120f);
+    }
+
+    [TsukimiTest]
+    public void TheFieldModeIsNotSwitchedWithoutAReadyMatch()
+    {
+        Mimic.Join();
+        ResetQueueForTest();
+        Assert.IsFalse(CanSetFieldMode(MatchRules.FieldMatch), "no umpire on a match that is not ready");
+        Assert.IsFalse(RequestFieldMode(MatchRules.FieldPractice));
+        Assert.IsFalse(CanSetFieldMode(7), "an unknown mode");
+        Assert.AreEqual(0, GetQueuedCount(), "nothing is queued");
+        Assert.AreEqual(0, GetSentCount(), "nothing is sent");
     }
 }

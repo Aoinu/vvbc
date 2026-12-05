@@ -4,9 +4,9 @@ using VRC.Udon;
 
 // The automatic knock on the main field (docs/development/automatic-knock.md#main-field-knock-and-batting-pitcher).
 // It keeps no synced state: it holds the references (the knock, the main HomePlateSet and the
-// field-mode source), hands them to the knock and the lane, and applies the knocker's
-// presentation on this client: while the main field's batting pitcher runs, the batter model, the
-// display ball and the knock panel are hidden.
+// field-mode source), hands them to the knock and the lane, and is the one place the menu's
+// display toggles go through: showing one of the knock and the batting pitcher asks the other to
+// hide. Display listeners hear "_OnPracticeDisplayChanged" when either one is shown or hidden.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
 {
@@ -83,17 +83,15 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
 #endif
     [Header("Knock (wired inside the prefab)")]
     public AutomaticKnockBehaviour knock;
-    [Tooltip("The knock panel(s) told about field changes.")]
-    public AutomaticKnockPanelBehaviour panel;
     [Header("Main field (wired by Place In Open Scene)")]
-    [Tooltip("The main HomePlateSet: its batting pitcher and the knock never run together. Empty: no pitcher to yield to.")]
+    [Tooltip("The main HomePlateSet: its batting pitcher and the knock are never shown together. Empty: no pitcher to yield to.")]
     public HomePlateSetBehaviour lane;
-    [Tooltip("The field-mode source (the MatchManager's adapter): the knock runs in practice mode only. Empty: always practice.")]
+    [Tooltip("The field-mode source (the MatchManager's adapter): the knock is shown in practice mode only. Empty: always practice.")]
     public FieldModeSourceBehaviour fieldMode;
 
     private bool _started;
-    private bool _knockRunning;
-    private bool _hidden;
+    private bool _knockShown, _pitcherShown;
+    private UdonBehaviour[] _listeners = new UdonBehaviour[0];
 
 #if VVBC_PROFILING
     private void Start()
@@ -113,23 +111,58 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
         {
             knock.ConnectField(lane, fieldMode);
             knock.RegisterStateListener(self);
-            _knockRunning = knock.IsRunning();
+            _knockShown = knock.IsShown();
         }
+        _pitcherShown = PitcherShown();
         if (fieldMode != null) fieldMode.RegisterFieldModeListener(self);
-        RefreshPresentation();
     }
 
     // ---- Queries ----
 
-    public bool KnockRunning() { return knock != null && knock.IsRunning(); }
-    public double KnockRunningSince() { return knock != null ? knock.RunningSince() : 0.0; }
+    public bool KnockShown() { return knock != null && knock.IsShown(); }
+    public double KnockShownSince() { return knock != null ? knock.ShownSince() : 0.0; }
+    public bool PitcherShown() { return lane != null && lane.IsMachineShown(); }
     public bool IsMatchMode() { return fieldMode != null && fieldMode.IsMatchMode(); }
-    // The batting pitcher runs: the knocker is hidden on this client.
-    public bool IsKnockerHidden() { return _hidden; }
+
+    // ---- Requests (the menu's display toggles, any player) ----
+
+    // ON is refused in match mode; ON hides the batting pitcher.
+    public void RequestKnockShown(bool shown)
+    {
+        if (knock == null || (shown && IsMatchMode())) return;
+        knock.RequestShown(shown);
+        if (shown && lane != null) lane.RequestMachineShown(false);
+    }
+
+    // ON is refused in match mode; ON hides the knock.
+    public void RequestPitcherShown(bool shown)
+    {
+        if (lane == null || (shown && IsMatchMode())) return;
+        lane.RequestMachineShown(shown);
+        if (shown && knock != null) knock.RequestShown(false);
+    }
+
+    // ---- Listeners ----
+
+    public void RegisterDisplayListener(UdonBehaviour listener)
+    {
+        if (listener == null) return;
+        for (int i = 0; i < _listeners.Length; i++) if (_listeners[i] == listener) return;
+        UdonBehaviour[] next = new UdonBehaviour[_listeners.Length + 1];
+        for (int i = 0; i < _listeners.Length; i++) next[i] = _listeners[i];
+        next[next.Length - 1] = listener;
+        _listeners = next;
+    }
+
+    private void NotifyListeners()
+    {
+        for (int i = 0; i < _listeners.Length; i++)
+            if (_listeners[i] != null) _listeners[i].SendCustomEvent("_OnPracticeDisplayChanged");
+    }
 
     // ---- Notifications ----
 
-    // The knock's state changed (any client): the lane hears only a change of Running.
+    // The knock's state changed (any client): the lane and the listeners hear only a display change.
 #if VVBC_PROFILING
     public void _OnKnockStateChanged()
     {
@@ -142,10 +175,11 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
     public void _OnKnockStateChanged()
 #endif
     {
-        bool running = KnockRunning();
-        if (running == _knockRunning) return;
-        _knockRunning = running;
-        if (lane != null) lane._OnKnockRunningChanged();
+        bool shown = KnockShown();
+        if (shown == _knockShown) return;
+        _knockShown = shown;
+        if (lane != null) lane._OnKnockShownChanged();
+        NotifyListeners();
     }
 
     // The main lane applied its state (HomePlateSetBehaviour.ApplyMode).
@@ -153,7 +187,10 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
     {
         if (!_started) return;
         if (knock != null) knock.EnforceFieldGate();
-        RefreshPresentation();
+        bool shown = PitcherShown();
+        if (shown == _pitcherShown) return;
+        _pitcherShown = shown;
+        NotifyListeners();
     }
 
 #if VVBC_PROFILING
@@ -169,29 +206,6 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
 #endif
     {
         if (knock != null) knock.EnforceFieldGate();
-        RefreshPanel();
-    }
-
-    // ---- Presentation (this client only) ----
-
-    private void RefreshPresentation()
-    {
-        bool hide = lane != null && lane.MachineState() == HomePlateSetBehaviour.MachineOn;
-        if (hide != _hidden)
-        {
-            _hidden = hide;
-            if (knock != null)
-            {
-                if (knock.batterModel != null) knock.batterModel.SetActive(!hide);
-                if (hide && knock.displayBall != null) knock.displayBall.SetActive(false);
-            }
-            if (panel != null) panel.gameObject.SetActive(!hide);
-        }
-        RefreshPanel();
-    }
-
-    private void RefreshPanel()
-    {
-        if (panel != null && panel.gameObject.activeInHierarchy) panel._OnLaneChanged();
+        NotifyListeners();
     }
 }

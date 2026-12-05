@@ -12,9 +12,9 @@ using VRC.Udon;
 // Pitch page of the VVBC Main Menu, which serves every mound in `mounds`: when the page is shown
 // it takes the mound the local player is pitching on (pitcher mode), else the nearest one, and
 // the player can step through them; the selected mound notifies this panel (its
-// statusListener). The page also carries the mound's public timing cap (its
-// ManualPitchControlSettingsBehaviour; the value and its sync are unchanged). While the page is
-// hidden nothing is drawn; the mound itself never depends on the panel.
+// statusListener). The page also carries the player's own timing cap
+// (ManualPitchPlayerSettingsBehaviour, the same on every mound). While the page is hidden nothing
+// is drawn; the mound itself never depends on the panel.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
 {
@@ -104,7 +104,9 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public TextMeshProUGUI detailText;
     [Tooltip("Name of the selected mound and its position in the list.")]
     public TextMeshProUGUI moundText;
-    [Tooltip("The selected mound's timing cap (sends _CapChanged).")]
+    [Tooltip("The local player's pitching settings (timing cap).")]
+    public ManualPitchPlayerSettingsBehaviour playerSettings;
+    [Tooltip("The player's timing cap (sends _CapChanged).")]
     public Slider capSlider;
     public TextMeshProUGUI capText;
 
@@ -123,6 +125,7 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     private void Start()
 #endif
     {
+        if (playerSettings != null) playerSettings.changeListener = (UdonBehaviour)(Component)this;
         if (mounds.Length > 0 && pitcher == null) Select(PreferredMound());
         Refresh();
     }
@@ -220,18 +223,16 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         return best >= 0 ? best : 0;
     }
 
-    // The page follows this mound: it becomes the mound's listener (and its timing cap's).
+    // The page follows this mound: it becomes the mound's listener.
     public void Select(int index)
     {
         if (index < 0 || index >= mounds.Length || mounds[index] == null) return;
         _selected = index;
         pitcher = mounds[index];
-        UdonBehaviour self = (UdonBehaviour)(Component)this;
-        pitcher.statusListener = self;
-        if (pitcher.controlSettings != null) pitcher.controlSettings.changeListener = self;
+        pitcher.statusListener = (UdonBehaviour)(Component)this;
     }
 
-    // Timing cap slider (On Value Changed): published by the mound's own settings object.
+    // Timing cap slider (On Value Changed): the player's own, for every mound.
 #if VVBC_PROFILING
     public void _CapChanged()
     {
@@ -244,8 +245,9 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public void _CapChanged()
 #endif
     {
-        if (capSlider == null || pitcher == null || pitcher.controlSettings == null) return;
-        pitcher.controlSettings.Submit(capSlider.value);
+        if (capSlider == null || playerSettings == null) return;
+        playerSettings.SetTimingCap(capSlider.value);
+        Refresh();
     }
 
     // ---- Buttons ----
@@ -298,11 +300,11 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         if (detailText != null) detailText.text = pitcher.releaseDetailText;
         if (moundText != null)
             moundText.text = pitcher.gameObject.name + (mounds.Length > 1 ? "  (" + (_selected + 1) + " / " + mounds.Length + ")" : "");
-        ManualPitchControlSettingsBehaviour settings = pitcher.controlSettings;
+        ManualPitchPlayerSettingsBehaviour settings = playerSettings;
         if (capSlider != null)
         {
             capSlider.interactable = settings != null;
-            if (settings != null) capSlider.SetValueWithoutNotify(settings.timingCap);
+            if (settings != null) capSlider.SetValueWithoutNotify(settings.TimingCap());
         }
         if (capText != null) capText.text = settings != null ? settings.CapLabel() : "Timing cap: —";
     }

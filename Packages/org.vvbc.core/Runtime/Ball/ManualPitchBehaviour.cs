@@ -169,9 +169,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     public float maxPredictionDistance = 0.30f;
 
     [Header("Control score")]
-    [Tooltip("Synced timing cap of this mound. When empty, the child ManualPitchControlSettingsBehaviour is used, else timingScoreCap below.")]
-    public ManualPitchControlSettingsBehaviour controlSettings;
-    [Range(0f, 100f), Tooltip("Score cap of every release outside the ideal timing (early, auto, late), used when no Control Settings is found. Default 60.")]
+    [Tooltip("The local player's pitching settings, shared by every mound (wired by the menu's Connect): it sets timingScoreCap and receives calibrations saved here.")]
+    public ManualPitchPlayerSettingsBehaviour playerSettings;
+    [Range(0f, 100f), Tooltip("Score cap of every release outside the ideal timing (early, auto, late). The player's own value is set here by ManualPitchPlayerSettingsBehaviour; this is used until then. Default 60.")]
     public float timingScoreCap = 60f;
     [Tooltip("Control error sigma (1 sigma of the normal draw) at score 0, in metres at the plate's front edge, used only in a world without the player perk system (with it, the pitcher's Control perk). Default 0.90, the perk standard.")]
     public float controlSigmaMeters = 0.90f;
@@ -520,7 +520,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             Transform line = transform.Find("Feedback/PredictionLine");
             if (line != null) predictionLine = line.GetComponent<LineRenderer>();
         }
-        if (controlSettings == null) controlSettings = GetComponentInChildren<ManualPitchControlSettingsBehaviour>(true);
         if (trackingPointMarker == null) trackingPointMarker = transform.Find("Feedback/TrackingPoint");
         FindPoseFeedbackChildren();
     }
@@ -1523,12 +1522,12 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         return ResolveTrackedReleaseAt(Time.time, hand.position, hand.rotation, ballPosition, PlanePoint(plate, forward), forward, input);
     }
 
-    // The timing cap of this release: the mound's synced one, else the Inspector value. Read
-    // once here, so a change during the flight never reaches it. The sigma at score 0 is the
-    // pitcher's own (Control perk, read locally), never a mound setting.
+    // The timing cap of this release: the player's own (handed to this mound by
+    // ManualPitchPlayerSettingsBehaviour). Read once here, so a change during the flight never
+    // reaches it. The sigma at score 0 is the pitcher's own (Control perk, read locally).
     private void ReadControlSettings()
     {
-        SetTimingCap(controlSettings != null ? controlSettings.timingCap : timingScoreCap);
+        SetTimingCap(timingScoreCap);
         ReportPerkStats();
     }
 

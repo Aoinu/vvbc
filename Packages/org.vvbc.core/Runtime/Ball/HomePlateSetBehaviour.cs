@@ -7,7 +7,7 @@ using VRC.Udon.Common;
 // One lane (HomePlateSet). Syncs the lane's batting machine state (Hidden / Off / On) and the
 // lane mode. In Local Mode every client suspends the SharedRig, and each player may practise on
 // a LocalRig instantiated on their own client only. See docs/development/home-plate-set.md.
-// The main field's set also follows the field mode and never runs together with the knock
+// The main field's set also follows the field mode and is never shown together with the knock
 // (docs/development/home-plate-set.md#main-field).
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class HomePlateSetBehaviour : TsukimiBehaviour
@@ -110,11 +110,11 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     public BattingPitcherBehaviour sharedPitcher;
     public StrikeZoneBehaviour sharedHomePlate;
     public PitchSettingsBehaviour settingsPage;
-    [Tooltip("Canvas of the lane's PitchSettingsPanel: drawn only while the machine is shown.")]
+    [Tooltip("Canvas of the lane's PitchSettingsPanel: drawn only while the machine is shown. Empty on the main field (the menu's page).")]
     public Canvas settingsCanvas;
-    [Tooltip("Pointer collider of the PitchSettingsPanel: enabled only while the machine is shown.")]
+    [Tooltip("Pointer collider of the PitchSettingsPanel: enabled only while the machine is shown. Empty on the main field.")]
     public Collider settingsCollider;
-    [Tooltip("The lane's SHOW / HIDE switch for the batting machine.")]
+    [Tooltip("The lane's SHOW / HIDE switch for the batting machine. Empty on the main field (the menu's toggle).")]
     public MachineVisibilitySwitchBehaviour visibilitySwitch;
     [Tooltip("Prefab asset instantiated on this client for Local practice.")]
     public GameObject localRigPrefab;
@@ -124,7 +124,7 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     [Header("Main field (empty on bullpens and practice lanes)")]
     [Tooltip("The field-mode source (the MatchManager's adapter): the machine pitches in practice mode only. Empty: always practice.")]
     public FieldModeSourceBehaviour fieldMode;
-    [Tooltip("The main field's automatic knock: the two never run together. Empty: no knock.")]
+    [Tooltip("The main field's automatic knock: the two are never shown together. Empty: no knock.")]
     public AutomaticKnockSetBehaviour knock;
 
     // Batting machine of the SharedRig. Manual pitching on the mound is never affected.
@@ -135,8 +135,8 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     [UdonSynced] private int _machineState = MachineHidden;
     // Local Mode exists only while the machine is shown; Hidden always ends it.
     [UdonSynced] private bool _localMode;
-    // Server time of the change to On (the field gate with the knock compares it).
-    [UdonSynced] private double _runningSince;
+    // Server time of the change from Hidden to shown (the field gate with the knock compares it).
+    [UdonSynced] private double _shownSince;
 
     private bool _started;
     private bool _appliedLocal;
@@ -146,8 +146,6 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     // Diagnostics: LocalRigs created and destroyed on this client.
     public int localRigsCreated;
     public int localRigsDestroyed;
-
-    private bool _switchShown = true;
 
 #if VVBC_PROFILING
     private void Start()
@@ -178,16 +176,24 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     public bool IsLocalMode() { return allowModeSwitching && _localMode && IsMachineShown(); }
     public bool HasLocalRig() { return _localRig != null; }
     public BattingPitcherBehaviour LocalPitcher() { return _localPitcher; }
-    public double RunningSince() { return _runningSince; }
+    public double ShownSince() { return _shownSince; }
     public bool IsFieldMatchMode() { return fieldMode != null && fieldMode.IsMatchMode(); }
-    public bool KnockRunning() { return knock != null && knock.KnockRunning(); }
+    public bool KnockShown() { return knock != null && knock.KnockShown(); }
 
-    // START (On) is accepted only in practice mode (an unset source counts as practice) and while
-    // the knock does not run.
+    // START (On) is accepted only in practice mode (an unset source counts as practice).
     public bool FieldAllowsStart()
     {
-        if (fieldMode != null && !fieldMode.IsPracticeMode()) return false;
-        return !KnockRunning();
+        return fieldMode == null || fieldMode.IsPracticeMode();
+    }
+
+    // The local player stands in this lane's batter box (the shared plate or this client's LocalRig).
+    public bool IsLocalInBatterBox()
+    {
+        if (sharedHomePlate != null && sharedHomePlate.IsLocalOccupant()) return true;
+        if (_localRig == null) return false;
+        StrikeZoneBehaviour[] zones = _localRig.GetComponentsInChildren<StrikeZoneBehaviour>(true);
+        for (int i = 0; i < zones.Length; i++) if (zones[i].IsLocalOccupant()) return true;
+        return false;
     }
 
     // The pitcher the lane UI edits now: the LocalRig's in Local Mode (none before Join).
@@ -201,13 +207,23 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     // The visibility switch: Hidden -> Off (shown, Shared, stopped); Off / On / Local -> Hidden.
     public void ToggleMachineVisibility()
     {
-        if (IsMachineShown())
+        RequestMachineShown(!IsMachineShown());
+    }
+
+    // Display ON / OFF. ON (Hidden -> Off) is refused in match mode. The main field's other side
+    // is turned OFF by AutomaticKnockSetBehaviour, which the menu toggles go through.
+    public void RequestMachineShown(bool shown)
+    {
+        if (shown == IsMachineShown()) return;
+        if (!shown)
         {
             if (!SetState(MachineHidden, false)) return;
             // The shared pitcher waits Stopped; its playlist and settings are kept.
             if (sharedPitcher != null) sharedPitcher.RequestRunning(false);
+            return;
         }
-        else SetState(MachineOff, false);
+        if (IsFieldMatchMode()) return;
+        SetState(MachineOff, false);
     }
 
     // START / STOP of the lane page. Shared: the lane state and the shared pitcher's Running flag
@@ -252,7 +268,7 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
         if (player == null) return false;
         if (!Networking.IsOwner(player, gameObject)) Networking.SetOwner(player, gameObject);
         int next = state == MachineOff || state == MachineOn ? state : MachineHidden;
-        if (next == MachineOn && _machineState != MachineOn) _runningSince = Networking.GetServerTimeInSeconds();
+        if (next != MachineHidden && MachineState() == MachineHidden) _shownSince = Networking.GetServerTimeInSeconds();
         _machineState = next;
         _localMode = local && _machineState != MachineHidden;
         RequestSerialization();
@@ -316,25 +332,25 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
         RefreshPage();
     }
 
-    // The knock started or stopped (AutomaticKnockSetBehaviour, any client).
-    public void _OnKnockRunningChanged()
+    // The knock was shown or hidden (AutomaticKnockSetBehaviour, any client).
+    public void _OnKnockShownChanged()
     {
         EnforceFieldGate();
-        RefreshVisuals();
         RefreshPage();
     }
 
-    // Owner: On while the field is in match mode, or together with a knock whose START was earlier
-    // (the knock yields on a tie), goes Off: the pitcher Stopped, the machine stays shown.
+    // Owner: shown while the field is in match mode, or together with a knock shown earlier (the
+    // knock yields on a tie), hides the machine: the pitcher Stopped, Local Mode ended.
     private void EnforceFieldGate()
     {
-        if (!_started || MachineState() != MachineOn || IsLocalMode()) return;
+        if (!_started || !IsMachineShown()) return;
+        if (fieldMode == null && knock == null) return;
         VRCPlayerApi player = Networking.LocalPlayer;
         if (player == null || !Networking.IsOwner(player, gameObject)) return;
-        bool stop = IsFieldMatchMode();
-        if (!stop && KnockRunning()) stop = _runningSince > knock.KnockRunningSince();
-        if (!stop) return;
-        if (!SetState(MachineOff, false)) return;
+        bool hide = IsFieldMatchMode();
+        if (!hide && KnockShown()) hide = _shownSince > knock.KnockShownSince();
+        if (!hide) return;
+        if (!SetState(MachineHidden, false)) return;
         if (sharedPitcher != null) sharedPitcher.RequestRunning(false);
     }
 
@@ -399,23 +415,13 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     }
 
     // The only place that shows or hides the shared machine model, the lane page and the switch.
-    // While the main field's knock runs all three are hidden on this client (the state is kept).
     private void RefreshVisuals()
     {
-        bool knockRunning = KnockRunning();
-        bool shown = IsMachineShown() && !knockRunning;
+        bool shown = IsMachineShown();
         if (sharedPitcher != null) sharedPitcher.SetVisualHidden(!shown || _localRig != null);
         if (settingsCanvas != null) settingsCanvas.enabled = shown;
         if (settingsCollider != null) settingsCollider.enabled = shown;
-        if (visibilitySwitch != null)
-        {
-            if (_switchShown == knockRunning)
-            {
-                _switchShown = !knockRunning;
-                visibilitySwitch.gameObject.SetActive(!knockRunning);
-            }
-            visibilitySwitch._OnMachineStateChanged();
-        }
+        if (visibilitySwitch != null) visibilitySwitch._OnMachineStateChanged();
     }
 
     // ---- LocalRig lifecycle (this client only) ----

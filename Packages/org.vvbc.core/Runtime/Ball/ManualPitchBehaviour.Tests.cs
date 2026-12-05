@@ -1768,4 +1768,21 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(RestoreCalibration(CalibrationVersion, GloveBehaviour.HandRight, Overhand));
         Assert.IsFalse(HasCalibratedRelease(), "restoring a calibration starts without an offset");
     }
+
+    // A calibration saved on another mound is used here as it is (ManualPitchPlayerSettingsBehaviour).
+    [TsukimiTest]
+    public void ACalibrationSavedOnAnotherMoundIsUsedHere()
+    {
+        Assert.IsTrue(AdoptCalibration(GloveBehaviour.HandRight, Overhand, true, new Vector3(0.1f, 0.05f, 0f)));
+        Assert.IsTrue(HasCalibration());
+        Assert.AreEqual(GloveBehaviour.HandRight, CalibratedHand());
+        Assert.AreEqual(Overhand, CalibratedPosition());
+        Assert.IsTrue(HasCalibratedRelease());
+        Assert.AreEqual(new Vector3(0.1f, 0.05f, 0f), CalibratedReleaseOffset());
+        Assert.IsTrue(AdoptCalibration(GloveBehaviour.HandLeft, Overhand, false, new Vector3(9f, 9f, 9f)));
+        Assert.IsFalse(HasCalibratedRelease());
+        Assert.AreEqual(Vector3.zero, CalibratedReleaseOffset(), "no release: the anchor itself");
+        Assert.IsFalse(AdoptCalibration(3, Overhand, false, Vector3.zero), "unknown hand");
+        Assert.AreEqual(GloveBehaviour.HandLeft, CalibratedHand(), "a refused one changes nothing");
+    }
 }

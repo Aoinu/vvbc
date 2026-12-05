@@ -11,10 +11,9 @@ abilities or choice of 3-4 registered types yet.
 
 **VVBC Main Menu.** The Pitcher page of the [Main Menu](menu.md#unified-menu) is a
 `ManualPitchPanelBehaviour` that serves every mound in `mounds` (the one the local player pitches
-on, else the nearest; arrows to switch), becoming that mound's `statusListener` and its
-`ControlSettings`' `changeListener`. It carries the same buttons and the public timing cap. A scene
-connected with **Connect Unified Menu In Open Scene** keeps each mound's `Panel/ControlSettings`
-(the synced cap) and disables only the mound panel's Canvas.
+on, else the nearest; arrows to switch), becoming that mound's `statusListener`. It carries the
+buttons and the player's own timing cap ([player settings](#player-settings)). Mounds have no world
+panel: the menu is their only UI.
 
 T# source in `Packages/org.vvbc.core/Runtime/Ball` is authoritative.
 
@@ -27,9 +26,9 @@ T# source in `Packages/org.vvbc.core/Runtime/Ball` is authoritative.
 | `Ball/PitchPropertiesCalculator.cs` | The physical definition of every type (shared with the batting pitcher): also `SpeedMultiplier` and `MirrorForLeftHand`. |
 | `Ball/ReleasePlateMath.cs` | Pure math of the release plate: plate frame, segment crossing, early-release prediction, position score, binary timing cap, maximum and random control error. |
 | `Ball/ManualPitchBehaviour.cs` | Mound component (local, no sync of its own; see [manual pitch sync](manual-pitch-sync.md)): mound trigger, pitcher-mode state, fixed release point and release plate, throwing-controller sampling and crossing, auto release, cursor, glove-hand lock, solver, release resolution, control, feedback, debug. |
-| `Ball/ManualPitchControlSettingsBehaviour.cs` | The mound's timing cap, Manual-synced on its own object, with its panel slider. |
+| `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap (PlayerData) and sharing a saved calibration with every mound. |
 | `Ball/ManualPitchBehaviour.Calibration.cs` | Calibration draft, commit, PlayerData persistence. |
-| `Ball/ManualPitchPanelBehaviour.cs` | World-space panel: buttons and status text only. |
+| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher page: buttons and status text only. |
 | `Ball/BallBehaviour.Fielding.cs` | Single release gate (Pickup Use / Drop / the mound's auto release, `AutoReleaseHand`), pitch-or-throw branch, launch (a pitch from the mound's `releasePosition`, `P0`), release re-assertion. |
 | `Ball/BallBehaviour.Network.cs` | `HandPitch` snapshot kind. |
 | `Ball/Fielding/FieldingMath.cs` | `SampleMotion` / `EstimateArmMotion`: the arm sampler (no speed rejection, gap restart; weighted speed and direction of the newest three segments) shared by ThrowAim (throws) and the mound (pitches), both from the throwing controller. |
@@ -114,11 +113,13 @@ that key; it is never read nor deleted, and the rest of the data (version 1, sam
 as it is, so no player has to calibrate again (`ARightHandedCalibrationIsSavedAndRestored`,
 `AnyFiniteStoredCalibrationIsRestored`). A calibration saved now simply has no rotation key.
 
-Flow (panel `ManualPitchPanel` beside the mound): **Start Calibration** (only in pitcher
+Flow (the menu's Pitcher page): **Start Calibration** (only in pitcher
 mode; course locking is off meanwhile) → put the ball down and hold the **empty throwing
 hand** where it releases the ball → pull and release the **throwing-hand trigger**. That one
 press records the position (taken when the trigger goes down), saves it to PlayerData and ends
-calibration; the panel then shows what was saved (release offset, arm-slot angle and form, spin
+calibration and hands it to every other mound of the scene at once
+(`ManualPitchPlayerSettingsBehaviour.ShareCalibration` → `AdoptCalibration`: the same values, no
+PlayerData write), so one calibration serves every mound; the page then shows what was saved (release offset, arm-slot angle and form, spin
 axis, break direction). **Cancel** leaves without recording. While the throwing hand holds the
 ball, its trigger is the ball's release and records nothing (the panel asks to put the ball
 down). The glove-hand trigger does nothing while calibrating.
@@ -569,26 +570,31 @@ arm-direction penalty, default 0, is unchanged). The five uniforms
 are drawn only on the pitcher's client, once per release; the error turns only the launch
 direction (no new solve): `P0`, speed, spin, axis and SSW are untouched. The drawn error is an
 aimed offset at the front-edge plane; the measured arrival (below) is shown separately. The
-timing cap comes from the mound's `ManualPitchControlSettingsBehaviour` (synced; see
-[Control settings](#control-settings)) and the sigma from the pitcher's own perks, both read once
-at the release, so a change never reaches a pitch in flight; without the settings object the
-mound's `timingScoreCap` is used. Another player's perks never reach a pitch: each client reads
+timing cap is the pitcher's own ([player settings](#player-settings)), read from the mound's
+`timingScoreCap` (the copy the player settings keep up to date), and the sigma comes from the
+pitcher's own perks, both read once at the release, so a change never reaches a pitch in flight. Another player's perks never reach a pitch: each client reads
 only its local player's `PlayerPerkBehaviour`.
 
-### Control settings
+### Player settings
 
-`Panel/ControlSettings` (`ManualPitchControlSettingsBehaviour`, Manual sync, its own object; the
-Ball's pitch sync is unchanged) holds one synced float, the timing cap, with its slider and
-value label:
+`ManualPitchPlayerSettingsBehaviour` (one per scene, in the menu's `Logic`; local, nothing synced)
+holds the local player's timing cap, the same on every mound:
 
-| Slider | Range, step | Default |
-|---|---|---|
-| Timing cap (every release but Ideal) | 0-100, 5 | 60 |
+| Setting | Range, step | Default | PlayerData key |
+|---|---|---|---|
+| Timing cap (every release but Ideal) | 0-100, 5 | 60 | `vvbc.pitching.timingCap` (float) |
 
-An edit takes Ownership, snaps and clamps the value and requests a serialization; others and
-late joiners receive the owner's value in `OnDeserialization` (clamped again). Shown values
-are set with `SetValueWithoutNotify`, so they never call back. Plate size, auto-release frames
-and prediction distance stay Inspector settings of the mound.
+An edit (the Pitcher page's WideSlider) snaps and clamps the value, saves it once the stored value
+has been read (`OnPlayerRestored`; an edit before that applies until the stored value replaces it)
+and tells its `changeListener`. The settings hand the value to every mound's `timingScoreCap` when
+it changes, so a release reads only its own mound. A cached copy on each mound is used instead of a
+call into the settings at the release (a cross-Behaviour call costs about ten times a field read);
+the settings are the only writer. Plate size, auto-release frames and prediction distance stay
+Inspector settings of the mound.
+
+Difference from before (changed on purpose): the cap was a public, Manual-synced value per mound
+(`ManualPitchControlSettingsBehaviour` on the mound panel); it is now each player's own and kept
+between visits.
 
 ### Launch point and direction
 
@@ -872,11 +878,6 @@ ManualPitchMound (ManualPitchBehaviour, BoxCollider trigger 3 x 2.5 x 3 m; Defau
 │   ├── ActualPalm (LineRenderer), PoseLabel (TextMeshPro): the last pitch's palm over the guide
 │   ├── LivePalm, LiveIdealPalm, LiveAxisX/Y/Z (LineRenderers), LivePoseLabel (TextMeshPro): showLivePalm diagnostics
 │   └── TrackingPoint (3 cm sphere, no collider: showTrackingPoint diagnostics)
-├── Panel (world-space Canvas, VRC_UiShape, ManualPitchPanelBehaviour)
-│   ├── Title, Status (Text), Result (Text, summary), Detail (Text, analysis; detailLabel)
-│   ├── DebugLabel (Text, inactive; ManualPitchBehaviour.debugLabel)
-│   ├── Buttons: Start Calibration, Cancel, Ball → Glove, Record Pose
-│   └── ControlSettings (ManualPitchControlSettingsBehaviour; three sliders with labels)
 ├── MoundCenter (the pitcher's plate on the mound surface: extension and height origin)
 └── ReleaseAnchor (local 0, 1.8, 1.5: origin of the calibrated release and of the release range)
 ```
@@ -894,8 +895,8 @@ in the instance when the root stands below a raised mound), and assign `strikeZo
 [Batting pitcher](#batting-pitcher)). The instances override the mound's Udon variables, and a
 prefab instance stores them as one table, so references added to the prefab later do not reach
 it by themselves: `moundCenter`, `releaseAnchor`, the feedback objects (`Feedback/ReleasePlate`,
-`CrossingMarker`, `HandTrail`, `PredictionLine`) and the child `ManualPitchControlSettingsBehaviour`
-are therefore also found at `Start`. Value fields not in an instance table take the program's defaults (the release range). `armSpeedCurve` has no program default and is set in the prefab's table **and** in every
+`CrossingMarker`, `HandTrail`, `PredictionLine`) are therefore also found at `Start`.
+`playerSettings` is wired by the menu's Connect. Value fields not in an instance table take the program's defaults (the release range). `armSpeedCurve` has no program default and is set in the prefab's table **and** in every
 instance's table.
 
 The prefab's table overrides these program defaults (provisional tuning from client tests),

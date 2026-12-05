@@ -1,10 +1,11 @@
 using Tsukimi;
 using UnityEngine;
 
-// One control of the automatic knock panel: the Button's OnClick sends "_Press" here, and this
-// forwards its action and index to the panel. It holds nothing else.
+// The main menu's location route (docs/development/menu.md#initial-page): when the menu is
+// summoned it asks here, before the field mode, whether the local player is pitching on a mound
+// (pitcher mode) or standing in a batter box. Local only; read only on a summon.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
-public partial class AutomaticKnockButtonBehaviour : TsukimiBehaviour
+public partial class MenuLocationRouteBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING
     // Runtime profiling (docs/development/runtime-profiling.md). T# cannot share a helper type across
@@ -12,7 +13,7 @@ public partial class AutomaticKnockButtonBehaviour : TsukimiBehaviour
     // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
     // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
     // then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "AutomaticKnockButtonBehaviour", "none", "_Press" };
+    private string[] _vvbcNames = { "MenuLocationRouteBehaviour", "none", "_UpdateMenuRoute" };
     private double[] _vvbcStats = new double[8 + 4 * 1];
     // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
     private double VvbcBegin(int index, bool sampled)
@@ -77,24 +78,43 @@ public partial class AutomaticKnockButtonBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    public AutomaticKnockPanelBehaviour panel;
-    [Tooltip("AutomaticKnockPanelBehaviour.Act* constant.")]
-    public int action;
-    [Tooltip("Which position, type, setting step or mode the action is for.")]
-    public int index;
+    // Route kinds (VVBC.Menu.MenuMath; that folder is not visible from here).
+    public const int RouteNone = 0;
+    public const int RoutePitcher = 1;
+    public const int RouteBatter = 2;
+
+    [Tooltip("Every mound of the scene, field and bullpens (wired by the menu's Connect).")]
+    public ManualPitchBehaviour[] mounds = new ManualPitchBehaviour[0];
+    [Tooltip("Every lane of the scene, field and bullpens (wired by the menu's Connect).")]
+    public HomePlateSetBehaviour[] lanes = new HomePlateSetBehaviour[0];
+
+    [Header("Menu route (read by the menu)")]
+    public int menuRouteKind;
 
 #if VVBC_PROFILING
-    public void _Press()
+    public void _UpdateMenuRoute()
     {
         double vvbcStart = VvbcBegin(0, false);
-        VvbcBodyU_Press();
+        VvbcBodyU_UpdateMenuRoute();
         VvbcEnd(0, vvbcStart);
     }
-    private void VvbcBodyU_Press()
+    private void VvbcBodyU_UpdateMenuRoute()
 #else
-    public void _Press()
+    public void _UpdateMenuRoute()
 #endif
     {
-        if (panel != null) panel.Press(action, index);
+        menuRouteKind = RouteNone;
+        for (int i = 0; i < mounds.Length; i++)
+            if (mounds[i] != null && mounds[i].state != ManualPitchBehaviour.StateInactive)
+            {
+                menuRouteKind = RoutePitcher;
+                return;
+            }
+        for (int i = 0; i < lanes.Length; i++)
+            if (lanes[i] != null && lanes[i].IsLocalInBatterBox())
+            {
+                menuRouteKind = RouteBatter;
+                return;
+            }
     }
 }

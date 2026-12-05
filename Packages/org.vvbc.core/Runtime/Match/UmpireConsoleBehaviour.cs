@@ -117,7 +117,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public const int ActEffect = 17;       // MatchPresentationBehaviour.Effect*
     public const int ActBaseIcon = 18;     // base 1..3
     public const int ActResetMatch = 19;
-    public const int ActFieldMode = 20;    // practice <-> match (docs/development/match-state.md#field-mode)
 
     public const int Innings = 12;         // inning columns shown (the data keeps MatchRules.MaxInnings)
     public const int Rows = 9;
@@ -194,8 +193,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public TextMeshProUGUI statusText;
     public Button resetButton;
     public TextMeshProUGUI resetLabel;
-    public Button modeButton;
-    public TextMeshProUGUI modeLabel;
 
     [Header("Orders (set by the prefab)")]
     public TextMeshProUGUI[] headerTeamTexts = new TextMeshProUGUI[2];
@@ -393,12 +390,40 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             case ActEffect: if (presentation != null) presentation.SubmitEffect(index); break;
             case ActBaseIcon: PressBaseIcon(index); break;
             case ActResetMatch: PressReset(); break;
-            case ActFieldMode:
-                Queue(MatchEditRules.OpSetFieldMode, _view[MatchRules.FieldMode] == MatchRules.FieldMatch ? MatchRules.FieldPractice : MatchRules.FieldMatch, 0, 0);
-                break;
         }
         Refresh();
     }
+
+    // ---- Field mode (the menu's Practice Settings tab and overlays, docs/development/menu.md) ----
+
+    // The umpire switches the field mode while the ball is dead; back to practice only while no
+    // match is in progress. Asking for the mode the field is in already is not a switch.
+    public bool CanSetFieldMode(int mode)
+    {
+        if (mode != MatchRules.FieldPractice && mode != MatchRules.FieldMatch) return false;
+        if (!UmpireReady() || match.IsLive() || match.IsPreparingLive() || match.GetFieldMode() == mode) return false;
+        return mode == MatchRules.FieldMatch || match.GetPhase() != MatchRules.PhaseInProgress;
+    }
+
+    // Sends the switch through the console's edit queue (its refusal is GetLastRejection).
+    public bool RequestFieldMode(int mode)
+    {
+        _pressCount++;
+        if (!CanSetFieldMode(mode)) return false;
+        Queue(MatchEditRules.OpSetFieldMode, mode, 0, 0);
+        Refresh();
+        return true;
+    }
+
+    public string LastRejectionText() { return RejectionText(_lastRejection); }
+
+    // The authority button's label as the console shows it (CLAIM / CLAIMING… / RELEASE).
+    public string ClaimLabel()
+    {
+        bool ready = authority != null && authority.IsReady();
+        return AuthorityLabel(ready, ready && authority.IsLocalUmpire(), _claimPending);
+    }
+    public float ClaimTimeoutSeconds() { return Mathf.Max(0.5f, claimTimeoutSeconds); }
 
     public void SubmitText(int action, int index, string text)
     {
@@ -675,12 +700,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     // ---- Pure display rules ----
 
-    public static string ModeLabel(bool ready, bool matchMode)
-    {
-        if (!ready) return "MODE: -";
-        return matchMode ? "MODE: MATCH" : "MODE: PRACTICE";
-    }
-
     public static string EffectLabel(int effect)
     {
         switch (effect)
@@ -797,10 +816,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         SetInteractable(playTimeButton, umpire && !preparing && _view[MatchRules.Phase] != MatchRules.PhaseEnded);
         SetInteractable(resetButton, umpire && dead);
         SetText(resetLabel, _resetArmed ? "RESET?" : "RESET");
-        bool matchMode = ready && _view[MatchRules.FieldMode] == MatchRules.FieldMatch;
-        // Back to practice only while no match is in progress.
-        SetInteractable(modeButton, umpire && dead && (!matchMode || _view[MatchRules.Phase] != MatchRules.PhaseInProgress));
-        SetText(modeLabel, ModeLabel(ready, matchMode));
         DrawStatus(ready, live);
     }
 

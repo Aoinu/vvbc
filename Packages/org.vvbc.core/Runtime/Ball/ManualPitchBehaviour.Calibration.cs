@@ -9,6 +9,8 @@ using VRC.SDKBase;
 // controller or chest rotation is recorded or read: the pose quality compares the palm with each
 // type's ideal palm (turned by the arm slot), never with a calibrated rotation. Persisted in
 // PlayerData for the local player; derived values (arm slot, P0) are recomputed, never stored.
+// Every mound restores the same stored calibration, and one saved on a mound is handed to every
+// other mound at once (ManualPitchPlayerSettingsBehaviour.ShareCalibration).
 // A calibration saved earlier also holds "vvbc.pitching.calib.rotation": it is never read
 // (nor deleted), so an earlier calibration is used again as it is, without a new calibration.
 public partial class ManualPitchBehaviour
@@ -186,6 +188,25 @@ public partial class ManualPitchBehaviour
         PlayerData.SetFloat(KeyReleaseForward, _calReleaseOffset.x);
         PlayerData.SetFloat(KeyReleaseUp, _calReleaseOffset.y);
         PlayerData.SetFloat(KeyReleaseSide, _calReleaseOffset.z);
+        if (playerSettings != null) playerSettings.ShareCalibration(this);
+        return true;
+    }
+
+    // A calibration saved on another mound (ManualPitchPlayerSettingsBehaviour): used here as it
+    // is, the release offset relative to this mound's own ReleaseAnchor. A calibration in
+    // progress here keeps its draft.
+    public bool AdoptCalibration(int hand, Vector3 position, bool hasRelease, Vector3 releaseOffset)
+    {
+        if ((hand != GloveBehaviour.HandLeft && hand != GloveBehaviour.HandRight) || !ManualPitchMath.ValidRelativePosition(position) ||
+            !ManualPitchMath.FiniteVector(releaseOffset)) return false;
+        _hasCalibration = true;
+        _calHand = hand;
+        _calPosition = position;
+        _calHasRelease = hasRelease;
+        _calReleaseOffset = hasRelease ? releaseOffset : Vector3.zero;
+        _markerPlaced = false;
+        InvalidateDefaultCourse();
+        Notify();
         return true;
     }
 

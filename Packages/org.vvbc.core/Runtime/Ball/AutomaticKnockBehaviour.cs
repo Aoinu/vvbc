@@ -9,8 +9,9 @@ using VRC.Udon.Common.Interfaces;
 // the settings, START / STOP and each shot (its random draw included); every client plays the
 // committed shot from shared server time, like the batting pitcher: the ball waits at the origin,
 // launches at the shared launch time through BallBehaviour.LaunchKnockLocal, and the Owner
-// publishes the formal Hit snapshot. The Ball is the main HomePlateSet's: the knock runs only in
-// the field's practice mode and never together with the batting pitcher (the field gate below).
+// publishes the formal Hit snapshot. The Ball is the main HomePlateSet's: the knock is shown and
+// runs only in the field's practice mode and is never shown together with the batting pitcher
+// (the field gate below).
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class AutomaticKnockBehaviour : TsukimiBehaviour
 {
@@ -138,37 +139,36 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     [Tooltip("Play the bat contact sound at the launch. It is the local player's PlayerObject Bat sound (its contact source, clip, volume and pitch curve), so the knock and the bat sound the same. The launch speed that sounds as a full-strength hit comes from VVBCConfigRoot.")]
     public bool playHitSound = true;
 
-    [Header("Ranges (UI steps and random draws stay inside)")]
+    [Header("Ranges (UI sliders and random draws stay inside)")]
     public float minSpeedKmh = 20f;
     public float maxSpeedKmh = 200f;
     public float minLaunchAngle = -10f;
     public float maxLaunchAngle = 85f;
     public float maxSpinRpm = 3500f;
-    public float maxSpeedWidth = 50f;
-    public float maxAngleWidth = 30f;
-    public float maxDirectionWidth = 90f;
-    public float maxSpinWidth = 1500f;
-    public float maxRollWidth = 180f;
 
-    // Settings: initial values here, then synced. They apply from the next shot.
+    // Settings: initial values here, then synced. They apply from the next shot. Each parameter
+    // is drawn uniformly between its minimum and its maximum; the spin roll range runs from its
+    // minimum up to its maximum and may pass through 180 (KnockMath.DrawRange).
     [Header("Settings (initial values)")]
-    [UdonSynced] public float speedKmh = 100f;
-    [UdonSynced] public float launchAngle = 15f;
-    [UdonSynced] public float direction = 0f;
-    [UdonSynced] public float spinRpm = 1500f;
-    [UdonSynced] public float spinRoll = 0f;
-    [UdonSynced] public float speedWidth = 0f;
-    [UdonSynced] public float angleWidth = 0f;
-    [UdonSynced] public float directionWidth = 0f;
-    [UdonSynced] public float spinWidth = 0f;
-    [UdonSynced] public float rollWidth = 0f;
+    [UdonSynced] public float speedMinKmh = 100f;
+    [UdonSynced] public float angleMin = 15f;
+    [UdonSynced] public float directionMin = 0f;
+    [UdonSynced] public float spinMinRpm = 1500f;
+    [UdonSynced] public float rollMin = 0f;
+    [UdonSynced] public float speedMaxKmh = 100f;
+    [UdonSynced] public float angleMax = 15f;
+    [UdonSynced] public float directionMax = 0f;
+    [UdonSynced] public float spinMaxRpm = 1500f;
+    [UdonSynced] public float rollMax = 0f;
     [UdonSynced] public float holdSeconds = 2f;
     [UdonSynced] public float catchResetSeconds = 2f;
     [UdonSynced] public float bounceResetSeconds = 8f;
     [UdonSynced] public float timeoutSeconds = 30f;
     [UdonSynced] private bool _running;
-    // Server time of the START that set Running (the field gate with the batting pitcher compares it).
-    [UdonSynced] private double _runningSince;
+    // Display: hidden, the batter model and the display ball are not drawn and START is refused.
+    [UdonSynced] private bool _shown;
+    // Server time of the change to shown (the field gate with the batting pitcher compares it).
+    [UdonSynced] private double _shownSince;
     // Last preset loaded (position * 3 + type, -1 none) and whether a setting changed since.
     [UdonSynced] private int _preset = -1;
     [UdonSynced] private bool _presetModified;
@@ -244,7 +244,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         // The Ball is shared with the batting pitcher and manual pitching: it is staged at the
         // origin only by a shot's preparation, never at Start.
         _initialized = true;
-        RefreshDisplayBall();
+        RefreshPresentation();
         _StartController();
     }
 
@@ -288,31 +288,38 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         EnforceFieldGate();
     }
 
-    // START is accepted only in practice mode (an unset source counts as practice) and while the
-    // batting pitcher does not run.
+    // START is accepted only while shown, in practice mode (an unset source counts as practice).
     public bool FieldAllowsStart()
     {
-        if (_fieldMode != null && !_fieldMode.IsPracticeMode()) return false;
-        return !LaneRunning();
+        if (!_shown) return false;
+        return _fieldMode == null || _fieldMode.IsPracticeMode();
     }
+
+    // Showing is refused in match mode (an unset source counts as practice).
+    public bool FieldAllowsShow() { return !FieldIsMatchMode(); }
 
     public bool FieldIsMatchMode() { return _fieldMode != null && _fieldMode.IsMatchMode(); }
 
-    private bool LaneRunning() { return _lane != null && _lane.MachineState() == HomePlateSetBehaviour.MachineOn; }
+    private bool LaneShown() { return _lane != null && _lane.IsMachineShown(); }
 
-    public double RunningSince() { return _runningSince; }
+    public bool IsShown() { return _shown; }
+    public double ShownSince() { return _shownSince; }
 
-    // Owner: Running while the field is in match mode, or together with a batting pitcher whose
-    // START was not later (the knock yields on a tie), stops itself as a STOP does.
+    // Owner: shown while the field is in match mode, or together with a batting pitcher shown not
+    // later (the knock yields on a tie), hides itself: STOP, then hidden.
     public void EnforceFieldGate()
     {
-        if (!_running || !_stateKnown || !IsController()) return;
-        bool stop = FieldIsMatchMode();
-        if (!stop && LaneRunning()) stop = ServerDelta(_runningSince, _lane.RunningSince()) >= 0.0;
-        if (!stop) return;
-        _running = false;
-        StopShot();
-        RefreshDisplayBall();
+        if (!_shown || !_stateKnown || !IsController()) return;
+        bool hide = FieldIsMatchMode();
+        if (!hide && LaneShown()) hide = ServerDelta(_shownSince, _lane.ShownSince()) >= 0.0;
+        if (!hide) return;
+        _shown = false;
+        if (_running)
+        {
+            _running = false;
+            StopShot();
+        }
+        RefreshPresentation();
         Sync();
         NotifyListeners();
     }
@@ -355,21 +362,21 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     public bool PresetModified() { return _presetModified; }
     public int ShotId() { return _appliedShotId; }
 
-    // Setting by index (KnockMath: centres 0-4, widths 5-9, timing 10-13).
+    // Setting by index (KnockMath: minimums 0-4, maximums 5-9, timing 10-13).
     public float Setting(int index)
     {
         switch (index)
         {
-            case 0: return speedKmh;
-            case 1: return launchAngle;
-            case 2: return direction;
-            case 3: return spinRpm;
-            case 4: return spinRoll;
-            case 5: return speedWidth;
-            case 6: return angleWidth;
-            case 7: return directionWidth;
-            case 8: return spinWidth;
-            case 9: return rollWidth;
+            case 0: return speedMinKmh;
+            case 1: return angleMin;
+            case 2: return directionMin;
+            case 3: return spinMinRpm;
+            case 4: return rollMin;
+            case 5: return speedMaxKmh;
+            case 6: return angleMax;
+            case 7: return directionMax;
+            case 8: return spinMaxRpm;
+            case 9: return rollMax;
             case 10: return holdSeconds;
             case 11: return catchResetSeconds;
             case 12: return bounceResetSeconds;
@@ -381,20 +388,8 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     // The value a setting takes when set to value: inside its range.
     public float LimitSetting(int index, float value)
     {
-        if (float.IsNaN(value)) value = 0f;
-        switch (index)
-        {
-            case 0: return Mathf.Clamp(value, minSpeedKmh, maxSpeedKmh);
-            case 1: return Mathf.Clamp(value, Mathf.Max(minLaunchAngle, -KnockMath.MaxAbsLaunchAngle), Mathf.Min(maxLaunchAngle, KnockMath.MaxAbsLaunchAngle));
-            case 2: return KnockMath.WrapDegrees(value);
-            case 3: return Mathf.Clamp(value, 0f, maxSpinRpm);
-            case 4: return KnockMath.WrapDegrees(value);
-            case 5: return Mathf.Clamp(value, 0f, maxSpeedWidth);
-            case 6: return Mathf.Clamp(value, 0f, maxAngleWidth);
-            case 7: return Mathf.Clamp(value, 0f, maxDirectionWidth);
-            case 8: return Mathf.Clamp(value, 0f, maxSpinWidth);
-            case 9: return Mathf.Clamp(value, 0f, maxRollWidth);
-        }
+        if (index >= 0 && index < KnockMath.ParameterCount * 2)
+            return KnockMath.LimitBound(index % KnockMath.ParameterCount, value, minSpeedKmh, maxSpeedKmh, minLaunchAngle, maxLaunchAngle, maxSpinRpm);
         return KnockMath.LimitTiming(index, value);
     }
 
@@ -403,16 +398,16 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         float v = LimitSetting(index, value);
         switch (index)
         {
-            case 0: speedKmh = v; break;
-            case 1: launchAngle = v; break;
-            case 2: direction = v; break;
-            case 3: spinRpm = v; break;
-            case 4: spinRoll = v; break;
-            case 5: speedWidth = v; break;
-            case 6: angleWidth = v; break;
-            case 7: directionWidth = v; break;
-            case 8: spinWidth = v; break;
-            case 9: rollWidth = v; break;
+            case 0: speedMinKmh = v; break;
+            case 1: angleMin = v; break;
+            case 2: directionMin = v; break;
+            case 3: spinMinRpm = v; break;
+            case 4: rollMin = v; break;
+            case 5: speedMaxKmh = v; break;
+            case 6: angleMax = v; break;
+            case 7: directionMax = v; break;
+            case 8: spinMaxRpm = v; break;
+            case 9: rollMax = v; break;
             case 10: holdSeconds = v; break;
             case 11: catchResetSeconds = v; break;
             case 12: bounceResetSeconds = v; break;
@@ -608,16 +603,18 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         if (_ownerReady) ApplyPendingEdits();
         if (_ownerReady) EnforceFieldGate();
         ResumeAwaitedEdits();
-        RefreshDisplayBall();
+        RefreshPresentation();
         NotifyListeners();
     }
 
     // ---- Requests (any player) ----
 
     // Edits are queued here and applied by the Owner with the synced state in hand. An index is
-    // a setting (KnockMath), OpRunning (value 1 = running) or OpPreset (value = preset id).
+    // a setting (KnockMath), OpRunning (value 1 = running), OpPreset (value = preset id) or
+    // OpShown (value 1 = shown).
     public const int OpRunning = 14;
     public const int OpPreset = 15;
+    public const int OpShown = 16;
     private const int OpCapacity = 32;
     private readonly int[] _opIndex = new int[OpCapacity];
     private readonly float[] _opValue = new float[OpCapacity];
@@ -633,6 +630,13 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         RequestEdit();
     }
 
+    // Display ON / OFF. OFF stops the knock; ON is refused in match mode.
+    public void RequestShown(bool shown)
+    {
+        QueueOp(OpShown, shown ? 1f : 0f);
+        RequestEdit();
+    }
+
     public void RequestSetting(int index, float value)
     {
         if (index < 0 || index >= KnockMath.SettingCount) return;
@@ -640,7 +644,16 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         RequestEdit();
     }
 
-    // Loads a preset: its ten values (centres then widths, KnockMath order) and its id, in one
+    // The minimum and the maximum of one parameter (KnockMath parameter index) in one edit.
+    public void RequestRange(int parameter, float min, float max)
+    {
+        if (parameter < 0 || parameter >= KnockMath.ParameterCount) return;
+        QueueOp(KnockMath.MinIndex(parameter), min);
+        QueueOp(KnockMath.MaxIndex(parameter), max);
+        RequestEdit();
+    }
+
+    // Loads a preset: its ten values (minimums then maximums, KnockMath order) and its id, in one
     // edit. Nothing is launched by it; the values apply from the next shot.
     public void RequestPreset(int preset, float[] values)
     {
@@ -768,7 +781,9 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         bool wasRunning = _running;
         for (int i = 0; i < _opCount; i++) ApplyOp(_opIndex[i], _opValue[i]);
         _opCount = 0;
-        if (wasRunning && !_running) { StopShot(); RefreshDisplayBall(); }
+        OrderRanges();
+        if (wasRunning && !_running) StopShot();
+        RefreshPresentation();
         Sync();
         if (!wasRunning && _running) TryAdvanceCycle();
         NotifyListeners();
@@ -776,14 +791,23 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
 
     private void ApplyOp(int index, float value)
     {
+        if (index == OpShown)
+        {
+            bool shown = value > 0.5f;
+            if (shown == _shown) return;
+            if (shown && !FieldAllowsShow()) return;
+            _shown = shown;
+            if (shown) _shownSince = ServerNow();
+            else _running = false;
+            return;
+        }
         if (index == OpRunning)
         {
             bool running = value > 0.5f;
             if (running == _running) return;
-            // A START the field does not allow now (match mode, the batting pitcher runs) is refused.
+            // A START the field does not allow now (hidden, match mode) is refused.
             if (running && !FieldAllowsStart()) return;
             _running = running;
-            if (running) _runningSince = ServerNow();
             return;
         }
         if (index == OpPreset)
@@ -795,5 +819,20 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         }
         WriteSetting(index, value);
         if (index < KnockMath.ParameterCount * 2) _presetModified = true;
+    }
+
+    // Owner: a minimum above its maximum is swapped (the spin roll range may wrap through 180 and
+    // is kept as it is).
+    private void OrderRanges()
+    {
+        for (int p = 0; p < KnockMath.ParameterCount; p++)
+        {
+            if (KnockMath.Wraps(p)) continue;
+            float min = Setting(KnockMath.MinIndex(p));
+            float max = Setting(KnockMath.MaxIndex(p));
+            if (min <= max) continue;
+            WriteSetting(KnockMath.MinIndex(p), max);
+            WriteSetting(KnockMath.MaxIndex(p), min);
+        }
     }
 }

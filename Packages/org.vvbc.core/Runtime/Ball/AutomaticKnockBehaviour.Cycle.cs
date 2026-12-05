@@ -191,19 +191,19 @@ public partial class AutomaticKnockBehaviour
         TryReserve();
     }
 
-    // Each parameter drawn independently: centre + Uniform(-width, +width), then made valid.
+    // Each parameter drawn independently: Uniform(minimum, maximum), then made valid.
     private void DrawShot()
     {
-        _preparedSpeed = DrawParameter(KnockMath.Speed, speedKmh, speedWidth);
-        _preparedAngle = DrawParameter(KnockMath.LaunchAngle, launchAngle, angleWidth);
-        _preparedDirection = DrawParameter(KnockMath.Direction, direction, directionWidth);
-        _preparedRpm = DrawParameter(KnockMath.SpinRate, spinRpm, spinWidth);
-        _preparedRoll = DrawParameter(KnockMath.SpinRoll, spinRoll, rollWidth);
+        _preparedSpeed = DrawParameter(KnockMath.Speed, speedMinKmh, speedMaxKmh);
+        _preparedAngle = DrawParameter(KnockMath.LaunchAngle, angleMin, angleMax);
+        _preparedDirection = DrawParameter(KnockMath.Direction, directionMin, directionMax);
+        _preparedRpm = DrawParameter(KnockMath.SpinRate, spinMinRpm, spinMaxRpm);
+        _preparedRoll = DrawParameter(KnockMath.SpinRoll, rollMin, rollMax);
     }
 
-    private float DrawParameter(int parameter, float center, float width)
+    private float DrawParameter(int parameter, float min, float max)
     {
-        float value = KnockMath.Jitter(center, width, NextUnit());
+        float value = KnockMath.DrawRange(parameter, min, max, NextUnit());
         return KnockMath.Limit(parameter, value, minSpeedKmh, maxSpeedKmh, minLaunchAngle, maxLaunchAngle, maxSpinRpm);
     }
 
@@ -644,13 +644,20 @@ public partial class AutomaticKnockBehaviour
 
     // ---- Presentation ----
 
+    // Hidden: the batter model and the display ball are not drawn (a flight already launched goes on).
+    private void RefreshPresentation()
+    {
+        if (batterModel != null && batterModel.activeSelf != _shown) batterModel.SetActive(_shown);
+        RefreshDisplayBall();
+    }
+
     // The display ball stands in for the staged (hidden, collider-less) ball at the origin while a
     // shot of this knock waits there; the shared Ball staged by anything else is not shown here.
     private void RefreshDisplayBall()
     {
         if (displayBall == null) return;
         bool waiting = _preparing || _reserving || (_appliedId != 0 && !_appliedCancelled && _launchedId != _appliedId);
-        bool show = waiting && ball != null && !ball.flying && !ball.IsHeld() &&
+        bool show = _shown && waiting && ball != null && !ball.flying && !ball.IsHeld() &&
             ball.ballRenderer != null && !ball.ballRenderer.enabled;
         if (displayBall.activeSelf != show) displayBall.SetActive(show);
     }

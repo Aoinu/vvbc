@@ -274,8 +274,6 @@ namespace VVBC.Editor
             var status = Label(area, "Status", 110, by, 620, 270 - by - Pad, "", FontSmall, HeaderText);
             status.alignment = TextAlignmentOptions.MidlineLeft;
             status.enableWordWrapping = true;
-            var mode = ButtonWithText(area, "FieldMode", 1040 - 120 - Pad - 6 - 170, by + 4, 170, 40, "MODE: -", FontSmall,
-                UmpireConsoleBehaviour.ActFieldMode, 0, out var modeLabel, null);
             var reset = ButtonWithText(area, "Reset", 1040 - 120 - Pad, by + 4, 120, 40, "RESET", FontNormal,
                 UmpireConsoleBehaviour.ActResetMatch, 0, out var resetLabel, null);
             Set(_console, "inningHeaders", headers);
@@ -288,8 +286,6 @@ namespace VVBC.Editor
             Set(_console, "statusText", status);
             Set(_console, "resetButton", reset);
             Set(_console, "resetLabel", resetLabel);
-            Set(_console, "modeButton", mode);
-            Set(_console, "modeLabel", modeLabel);
         }
 
         // ---- Orders (35 % columns: 364 x 630 from y 270) ----

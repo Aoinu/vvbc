@@ -11,7 +11,7 @@ player practises on a private copy instantiated only on their own client).
 HomePlateSet            HomePlateSetBehaviour (Manual sync: the lane mode only)
 ├── PermanentObjects    always running
 │   ├── BatSpawnSwitch L / R
-│   └── PitchSettingsPanel   (World Space canvas; its page edits this lane)
+│   └── PitchSettingsPanel   (World Space canvas; its page edits this lane; inactive on the main field)
 ├── SharedRig           the networked pitcher, ball and judgment
 │   ├── HomePlate       HomePlateVisual (StrikeZone, Contact, Crossing, Phantom, BatterBoxes, PitchFade, LandingIndicator)
 │   ├── Ball
@@ -54,17 +54,21 @@ not synced.
 
 The game field's HomePlateSet (Shared only) also has:
 
-- `fieldMode` (`FieldModeSourceBehaviour`, the MatchManager's adapter): the machine pitches in the
-  field's **practice mode** only ([match state](match-state.md#field-mode)). START (lane state On) is
-  refused unless `IsPracticeMode()`. When the field is in match mode the lane's Owner sets the
-  lane state from On to Off itself (the pitcher Stopped; the machine stays shown or hidden as it
-  was): on the field-mode notification, and again whenever it receives the lane state or becomes
-  Owner, so a lost notification or a late join cannot leave it pitching. The page shows `MATCH MODE`.
+- `fieldMode` (`FieldModeSourceBehaviour`, the MatchManager's adapter): the machine is shown and
+  pitches in the field's **practice mode** only ([match state](match-state.md#field-mode)). START
+  (lane state On) and showing the machine are refused unless `IsPracticeMode()`. When the field is
+  in match mode the lane's Owner sets the lane state to Hidden itself (the pitcher Stopped): on the
+  field-mode notification, and again whenever it receives the lane state or becomes Owner, so a lost
+  notification or a late join cannot leave it shown. The menu covers its BP tab in match mode.
 - `knock` (`AutomaticKnockSetBehaviour`): the machine and the [automatic knock](automatic-knock.md#main-field-knock-and-batting-pitcher)
-  never run together. While the knock runs, this client hides the machine model, the settings
-  page and the SHOW / HIDE switch (presentation only; the lane state is unchanged) and START is
-  refused. The lane syncs `_runningSince` (server time of the change to On) with the lane state;
-  when the lane's Owner sees the knock running too and its own START was later, it sets Off.
+  are never shown together. The machine counts as shown while the lane state is not Hidden; the
+  lane syncs `_shownSince` (server time of the change out of Hidden) with the lane state. Showing
+  one side from the menu hides the other; when the lane's Owner sees the knock shown too and its
+  own `_shownSince` is later, it sets Hidden (the knock yields on a tie).
+- `settingsPage`: the menu's Practice / BP tab (`PitchSettingsPage` nested in the menu), which
+  replaces the lane's world settings canvas and SHOW / HIDE switch. Connect clears the lane's
+  `settingsCanvas`, collider and `visibilitySwitch` and deactivates the old canvas and switch. The
+  machine starts Hidden (display OFF).
 
 Both are empty on bullpens and practice lanes: they always count as practice and have no knock.
 

@@ -14,9 +14,9 @@ using Object = UnityEngine.Object;
 namespace VVBC.Editor
 {
     // Builds the automatic knock prefab (docs/development/automatic-knock.md): AutomaticKnock.prefab
-    // (the set: knock, display ball, preset table, panel; no Ball of its own) and places it in the
-    // open scene at its HomePlateSet, knocking that lane's Ball. The panel's layout is the Layout
-    // values below (rebuild to apply).
+    // (the set: knock, display ball, preset table; no Ball of its own and no panel: the main menu's
+    // Knock tab is its UI) and places it in the open scene at its HomePlateSet, knocking that
+    // lane's Ball.
     internal static class KnockBuilder
     {
         private const string PrefabFolder = "Packages/org.vvbc.core/Runtime/Prefabs/";
@@ -28,23 +28,9 @@ namespace VVBC.Editor
         // of the plate at a knocker's toss height.
         internal static readonly Vector3 OriginLocal = new Vector3(0f, 1f, 0.6f);
 
-        // ---- Layout (design units; 1 unit = 1 mm) ----
-        internal const float W = 1600f, H = 900f;
-        private const float FontSmall = 20f, FontNormal = 26f, FontLarge = 34f;
-        private static readonly Color Panel = new Color(0.06f, 0.09f, 0.12f, 0.97f);
-        private static readonly Color Section = new Color(0.09f, 0.13f, 0.17f, 1f);
-        private static readonly Color ButtonColor = new Color(0.16f, 0.22f, 0.28f, 1f);
-        private static readonly Color TextColor = new Color(0.95f, 0.97f, 0.98f, 1f);
-        private static readonly Color HeaderText = new Color(0.69f, 0.76f, 0.80f, 1f);
-        private static readonly Color Accent = new Color(1f, 0.83f, 0.43f, 1f);
-
-        private static TMP_FontAsset _font;
-        private static UdonBehaviour _panel;
-
         private static readonly string[] Programs =
         {
-            "AutomaticKnockBehaviour", "AutomaticKnockSetBehaviour", "AutomaticKnockPanelBehaviour",
-            "AutomaticKnockButtonBehaviour", "KnockPresetTableBehaviour"
+            "AutomaticKnockBehaviour", "AutomaticKnockSetBehaviour", "AutomaticKnockPanelBehaviour", "KnockPresetTableBehaviour"
         };
 
         // ---- Program assets ----
@@ -104,7 +90,6 @@ namespace VVBC.Editor
         internal static void Build()
         {
             CreatePrograms();
-            _font = VVBCFonts.Default;
             BuildSet();
             AssetDatabase.SaveAssets();
             Debug.Log("[VVBC] AutomaticKnock.prefab written");
@@ -153,181 +138,12 @@ namespace VVBC.Editor
 
                 var tableObject = new GameObject("PresetTable");
                 tableObject.transform.SetParent(root.transform, false);
-                var table = AddUdon(tableObject, "KnockPresetTableBehaviour");
-
-                var panelRoot = BuildPanel(root.transform);
-                panelRoot.localPosition = new Vector3(-4f, 1.45f, -2.5f);
-                panelRoot.localRotation = Quaternion.Euler(0f, -120f, 0f);
-                Set(_panel, "knockSet", set);
-                Set(_panel, "knock", knock);
-                Set(_panel, "presets", table);
+                AddUdon(tableObject, "KnockPresetTableBehaviour");
 
                 Set(set, "knock", knock);
-                Set(set, "panel", _panel);
                 PrefabUtility.SaveAsPrefabAsset(root, SetPath);
             }
             finally { Object.DestroyImmediate(root); }
-        }
-
-        // ---- Panel ----
-
-        private static readonly List<Image> PositionImages = new List<Image>();
-        private static readonly List<Image> TypeImages = new List<Image>();
-
-        private static Transform BuildPanel(Transform parent)
-        {
-            PositionImages.Clear();
-            TypeImages.Clear();
-            var screen = new GameObject("Panel", typeof(RectTransform));
-            screen.transform.SetParent(parent, false);
-            var canvas = screen.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            screen.AddComponent<CanvasScaler>();
-            screen.AddComponent<GraphicRaycaster>();
-            var rect = (RectTransform)screen.transform;
-            rect.sizeDelta = new Vector2(W, H);
-            rect.localScale = Vector3.one * 0.001f;
-            screen.AddComponent<VRCUiShape>();
-            var box = screen.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            box.size = new Vector3(W, H, 10f);
-
-            _panel = AddUdon(screen, "AutomaticKnockPanelBehaviour");
-            var t = screen.transform;
-            Img(t, "Background", 0, 0, W, H, Panel, false);
-
-            // Header
-            Label(t, "Title", 24, 10, 760, 40, "VVBC / FIELDING PRACTICE", FontSmall, HeaderText, TextAlignmentOptions.MidlineLeft);
-            Label(t, "Name", 24, 44, 760, 50, "Automatic Knock", FontLarge, TextColor, TextAlignmentOptions.MidlineLeft);
-            var owner = Label(t, "Owner", 24, 96, 520, 34, "", FontSmall, HeaderText, TextAlignmentOptions.MidlineLeft);
-
-            // Status and loop control
-            Img(t, "StatusArea", 16, 140, W - 32, 90, Section, false);
-            var status = Label(t, "Status", 36, 140, 960, 90, "STOPPED", FontLarge, TextColor, TextAlignmentOptions.MidlineLeft);
-            var start = Button(t, "Start", 1060, 150, 250, 70, "START", FontLarge, AutomaticKnockPanelBehaviour.ActStart, 0);
-            var stop = Button(t, "Stop", 1324, 150, 250, 70, "STOP", FontLarge, AutomaticKnockPanelBehaviour.ActStop, 0);
-
-            // Presets
-            Img(t, "PresetArea", 16, 244, W - 32, 170, Section, false);
-            Label(t, "PresetLabel", 36, 250, 200, 36, "PRESET", FontSmall, HeaderText, TextAlignmentOptions.MidlineLeft);
-            var preset = Label(t, "Preset", 240, 250, 600, 36, "PRESET: CUSTOM", FontSmall, Accent, TextAlignmentOptions.MidlineLeft);
-            for (int type = 0; type < KnockPresetTableBehaviour.TypeCount; type++)
-                TypeImages.Add(Button(t, "Type" + type, 36 + type * 250, 292, 236, 56, KnockMath.TypeName(type), FontNormal,
-                    AutomaticKnockPanelBehaviour.ActType, type).GetComponent<Image>());
-            for (int position = 0; position < KnockPresetTableBehaviour.PositionCount; position++)
-                PositionImages.Add(Button(t, "Position" + position, 36 + position * 170, 352, 158, 56, KnockMath.PositionName(position), FontNormal,
-                    AutomaticKnockPanelBehaviour.ActPosition, position).GetComponent<Image>());
-
-            // Parameters: centre and random width
-            Img(t, "ParameterArea", 16, 428, W - 32, 330, Section, false);
-            string[] names = { "SPEED", "LAUNCH ANGLE", "DIRECTION", "SPIN RATE", "SPIN AXIS ROLL" };
-            var values = new TextMeshProUGUI[KnockMath.SettingCount];
-            Label(t, "CentreHeader", 300, 432, 560, 30, "VALUE", FontSmall, HeaderText, TextAlignmentOptions.Center);
-            Label(t, "WidthHeader", 1000, 432, 560, 30, "RANDOM WIDTH (UNIFORM)", FontSmall, HeaderText, TextAlignmentOptions.Center);
-            for (int p = 0; p < KnockMath.ParameterCount; p++)
-            {
-                float y = 466 + p * 58;
-                Label(t, "Name" + p, 36, y, 260, 54, names[p], FontNormal, TextColor, TextAlignmentOptions.MidlineLeft);
-                StepRow(t, "Centre" + p, 300, y, KnockMath.CenterIndex(p), true, out values[KnockMath.CenterIndex(p)]);
-                StepRow(t, "Width" + p, 1000, y, KnockMath.WidthIndex(p), true, out values[KnockMath.WidthIndex(p)]);
-            }
-
-            // Timing
-            Img(t, "TimingArea", 16, 772, W - 32, 74, Section, false);
-            string[] timing = { "HOLD", "AFTER CATCH", "AFTER BOUNCE", "TIMEOUT" };
-            for (int i = 0; i < 4; i++)
-            {
-                float x = 28 + i * 392;
-                Label(t, "TimingName" + i, x, 772, 130, 74, timing[i], FontSmall, HeaderText, TextAlignmentOptions.MidlineLeft);
-                StepRowCompact(t, "Timing" + i, x + 130, 782, KnockMath.HoldSeconds + i, out values[KnockMath.HoldSeconds + i]);
-            }
-            var shot = Label(t, "Shot", 24, 852, W - 48, 40, "LAST SHOT: -", FontSmall, HeaderText, TextAlignmentOptions.MidlineLeft);
-
-            Set(_panel, "statusText", status);
-            Set(_panel, "ownerText", owner);
-            Set(_panel, "presetText", preset);
-            Set(_panel, "shotText", shot);
-            Set(_panel, "valueTexts", values);
-            Set(_panel, "positionImages", PositionImages.ToArray());
-            Set(_panel, "typeImages", TypeImages.ToArray());
-            Set(_panel, "startImage", start.GetComponent<Image>());
-            Set(_panel, "stopImage", stop.GetComponent<Image>());
-            return screen.transform;
-        }
-
-        // [--][-] value [+][++] in a 560-wide row.
-        private static void StepRow(Transform t, string name, float x, float y, int setting, bool big, out TextMeshProUGUI value)
-        {
-            int action = AutomaticKnockPanelBehaviour.ActStep;
-            Button(t, name + "MinusBig", x, y + 2, 80, 50, "<<", FontNormal, action, setting * 4 + 0);
-            Button(t, name + "Minus", x + 86, y + 2, 80, 50, "<", FontNormal, action, setting * 4 + 1);
-            value = Label(t, name + "Value", x + 170, y, 220, 54, "-", FontNormal, TextColor, TextAlignmentOptions.Center);
-            Button(t, name + "Plus", x + 394, y + 2, 80, 50, ">", FontNormal, action, setting * 4 + 2);
-            Button(t, name + "PlusBig", x + 480, y + 2, 80, 50, ">>", FontNormal, action, setting * 4 + 3);
-        }
-
-        // [-] value [+] in a 250-wide cell.
-        private static void StepRowCompact(Transform t, string name, float x, float y, int setting, out TextMeshProUGUI value)
-        {
-            int action = AutomaticKnockPanelBehaviour.ActStep;
-            Button(t, name + "Minus", x, y, 64, 54, "-", FontNormal, action, setting * 4 + 1);
-            value = Label(t, name + "Value", x + 66, y, 120, 54, "-", FontSmall, TextColor, TextAlignmentOptions.Center);
-            Button(t, name + "Plus", x + 188, y, 64, 54, "+", FontNormal, action, setting * 4 + 2);
-        }
-
-        private static void Place(RectTransform rect, float x, float y, float w, float h)
-        {
-            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(w, h);
-            rect.anchoredPosition = new Vector2(x + w / 2f, -(y + h / 2f));
-        }
-
-        private static Image Img(Transform parent, string name, float x, float y, float w, float h, Color color, bool raycast)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            go.transform.SetParent(parent, false);
-            Place((RectTransform)go.transform, x, y, w, h);
-            var image = go.GetComponent<Image>();
-            image.color = color;
-            image.raycastTarget = raycast;
-            return image;
-        }
-
-        private static TextMeshProUGUI Label(Transform parent, string name, float x, float y, float w, float h, string text, float size,
-            Color color, TextAlignmentOptions alignment)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            go.transform.SetParent(parent, false);
-            Place((RectTransform)go.transform, x, y, w, h);
-            var tmp = go.GetComponent<TextMeshProUGUI>();
-            if (_font != null) tmp.font = _font;
-            tmp.text = text;
-            tmp.fontSize = size;
-            tmp.color = color;
-            tmp.alignment = alignment;
-            tmp.enableWordWrapping = false;
-            tmp.overflowMode = TextOverflowModes.Ellipsis;
-            tmp.raycastTarget = false;
-            tmp.enableAutoSizing = true;
-            tmp.fontSizeMax = size;
-            tmp.fontSizeMin = 10f;
-            return tmp;
-        }
-
-        private static GameObject Button(Transform parent, string name, float x, float y, float w, float h, string label, float size,
-            int action, int index)
-        {
-            var image = Img(parent, name, x, y, w, h, ButtonColor, true);
-            var button = image.gameObject.AddComponent<UnityEngine.UI.Button>();
-            button.targetGraphic = image;
-            Label(image.transform, "Label", 0, 0, w, h, label, size, TextColor, TextAlignmentOptions.Center);
-            var relay = AddUdon(image.gameObject, "AutomaticKnockButtonBehaviour");
-            Set(relay, "panel", _panel);
-            Set(relay, "action", action);
-            Set(relay, "index", index);
-            UnityEventTools.AddStringPersistentListener(button.onClick, relay.SendCustomEvent, "_Press");
-            return image.gameObject;
         }
 
         // ---- Scene ----

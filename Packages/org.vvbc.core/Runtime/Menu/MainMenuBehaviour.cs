@@ -120,7 +120,7 @@ namespace VVBC.Menu
         public Transform effectAnchor;
         [Tooltip("The disappear effect: not a child of this object, so it keeps playing where the flight ended.")]
         public ParticleSystem disappearEffect;
-        [Tooltip("Told when the panel is shown (_OnMenuShown) or hidden (_OnMenuHidden): the content stops drawing while hidden.")]
+        [Tooltip("Told when the panel is shown (_OnMenuShown) or hidden (_OnMenuHidden): the content stops drawing while hidden. Also told _OnMenuSummoned on the summon gesture (it picks the page).")]
         public UdonBehaviour contentListener;
 
         [Header("Summon (from the view; height is relative to the view)")]
@@ -207,6 +207,8 @@ namespace VVBC.Menu
             if (!Utilities.IsValid(player)) return;
             VRCPlayerApi.TrackingData head = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
             bool vr = player.IsUserInVR();
+            // Only the summon picks the page (where the player is, the field mode).
+            if (contentListener != null) contentListener.SendCustomEvent("_OnMenuSummoned");
             PlaceAt(SummonPosition(head.position, head.rotation, vr), MenuMath.SummonRotation(head.rotation));
         }
 
