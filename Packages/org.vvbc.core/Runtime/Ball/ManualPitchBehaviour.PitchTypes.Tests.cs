@@ -270,14 +270,30 @@ public partial class ManualPitchBehaviour
 
     // ---- Arm slot, wrist and hands ----
 
-    // The twist is measured about the calibrated arm slot axis (the calibrated release seen from
-    // behind): the ideal palm turns with the slot (the release height), so the same twist is the
-    // same quality overhand, three-quarter, sidearm or underhand, and a palm facing the same
-    // world direction at another slot is not.
+    // By default the twist is measured about straight up whatever the calibrated release.
+    [TsukimiTest]
+    public void TheIdealIgnoresTheArmSlotByDefault()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsFalse(poseFollowsArmSlot);
+        Assert.IsTrue(CalibrateForTest(new Vector3(0.6f, 0f, 0.2f)));
+        Assert.AreEqual(Vector3.up, SlotAxisNow(), "sidearm calibration, axis still up");
+        Assert.IsFalse(PreviewText().Contains("slot"), PreviewText());
+        Vector3 overhandPalm = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, IdealTwist(PitchType.Slider), false);
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.up, overhandPalm)));
+        Assert.IsTrue(Near(debugPoseAngle, 0f, 0.05f) && debugQuality == 1f, "the overhand palm is ideal at any slot: " + debugPoseAngle);
+    }
+
+    // With poseFollowsArmSlot the twist is measured about the calibrated arm slot axis (the
+    // calibrated release seen from behind): the ideal palm turns with the slot (the release
+    // height), so the same twist is the same quality overhand, three-quarter, sidearm or
+    // underhand, and a palm facing the same world direction at another slot is not.
     [TsukimiTest]
     public void TheIdealTurnsWithTheCalibratedArmSlot()
     {
         Mimic.Join();
+        poseFollowsArmSlot = true;
         ActiveForTest(GloveBehaviour.HandRight);
         float slider = IdealTwist(PitchType.Slider);
         Vector3[] slots = { Overhand, new Vector3(0.45f, 0.3f, 0.2f), new Vector3(0.6f, 0f, 0.2f), new Vector3(0.5f, -0.3f, 0.3f) };
@@ -293,12 +309,13 @@ public partial class ManualPitchBehaviour
             if (i == 0) axis = debugSpinAxis;
             Assert.IsTrue(Vector3.Distance(axis, debugSpinAxis) < 0.00001f, "the spin axis never follows the slot");
         }
+        Assert.IsTrue(PreviewText().Contains("slot"), PreviewText());
         // Sidearm with the straight-overhand Slider's world palm (45 deg toward the glove side):
-        // about the sidearm axis that palm faces the plate, 45 deg off.
+        // about the sidearm axis that palm is 30 deg off the ideal half circle.
         Vector3 overhandPalm = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, slider, false);
         Assert.IsTrue(CalibrateForTest(new Vector3(0.6f, 0f, 0.2f)));
         Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, overhandPalm)));
-        Assert.IsTrue(Near(debugPoseAngle, 45f, 0.1f) && debugQuality < 0.7f, "the overhand world palm at sidearm " + debugPoseAngle);
+        Assert.IsTrue(Near(debugPoseAngle, 30f, 0.1f), "the overhand world palm at sidearm " + debugPoseAngle);
         // Without a calibration of the throwing hand the axis is straight up.
         ActiveForTest(GloveBehaviour.HandLeft);
         Assert.IsFalse(CalibrationUsable());
@@ -348,6 +365,7 @@ public partial class ManualPitchBehaviour
     public void ALeftHandersMirrorImageReleaseIsJudgedTheSame()
     {
         Mimic.Join();
+        poseFollowsArmSlot = true;
         int[] types = { PitchType.Slider, PitchType.Sinker, PitchType.Curve, PitchType.Knuckle };
         Vector3[] forms = { Overhand, new Vector3(0.6f, 0f, 0.2f) };
         for (int f = 0; f < forms.Length; f++)
@@ -435,6 +453,9 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, TwistHand(-32f)));
         Assert.AreEqual(1f, debugQuality, "the recorded pose is now ideal");
         Assert.IsFalse(RecordIdealTwistAt(HandWith(Vector3.forward, SlotAxisNow()), TestFrame(TestChest)), "palm along the slot axis");
+        Vector3 tipped = GuidePalm(SlotAxisNow(), -10f, 60f, false);
+        Assert.IsFalse(RecordIdealTwistAt(HandWith(Vector3.right, tipped), TestFrame(TestChest)), "palm tipped beyond the snap limit");
+        Assert.IsTrue(statusText.Contains("limit 50"), statusText);
         Assert.AreEqual(-32f, IdealTwist(PitchType.Slider));
         // An older, shorter table grows to every type before it is written.
         idealTwistAngles = new float[2];

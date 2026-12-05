@@ -143,22 +143,30 @@ public partial class ManualPitchBehaviour
         return true;
     }
 
-    // Arm slot, spin axis and stored release, shown before Save.
+    // Release, arm slot (only when the ideal palm follows it), spin axis and stored release,
+    // shown before Save.
     public string PreviewText()
     {
         if (!_draftHasPosition) return "Position not recorded yet.";
-        // The arm slot every type's ideal palm is turned by: 0 straight up, 90 to the side.
-        float slotAngle = ManualPitchQuality.SlotAngle(_draftPosition);
-        string form = slotAngle <= 45f ? "overhand" : slotAngle <= 110f ? "sidearm" : "underhand";
-        // The 4-Seam axis is fixed by the throwing hand; the slot is shown for the form only.
+        // The 4-Seam axis is fixed by the throwing hand.
         bool left = _activeHand == GloveBehaviour.HandLeft;
         Vector3 axis = ManualPitchMath.FixedFourSeamAxis(left);
         Vector3 magnus = Vector3.Cross(axis, Vector3.forward);
-        return "Release " + _draftPosition.ToString("F2") + "  slot " + slotAngle.ToString("F0") + " deg (" + form + ")" +
+        return "Release " + _draftPosition.ToString("F2") + SlotText(_draftPosition) +
             "\nSpin axis " + axis.ToString("F2") + " (fixed, " + (left ? "11-5" : "1-7") + " o'clock)  break dir " + magnus.ToString("F2") +
             (_draftHasRelease ? "\nRelease point: " + ReleaseOffsetText(_draftReleaseOffset) +
                 (_draftReleaseLimited ? "\n  outside the release range: the plate is placed at the nearest point inside it" : "")
                 : "\nRelease point: ReleaseAnchor (limited to the release range)");
+    }
+
+    // "  slot 52 deg (sidearm)" with poseFollowsArmSlot (the arm slot the ideal palm is turned by:
+    // 0 straight up, 90 to the side); empty otherwise, since nothing then uses the slot.
+    public string SlotText(Vector3 relative)
+    {
+        if (!poseFollowsArmSlot) return "";
+        float slotAngle = ManualPitchQuality.SlotAngle(relative);
+        string form = slotAngle <= 45f ? "overhand" : slotAngle <= 110f ? "sidearm" : "underhand";
+        return "  slot " + slotAngle.ToString("F0") + " deg (" + form + ")";
     }
 
     public static string ReleaseOffsetText(Vector3 offset)
@@ -236,8 +244,7 @@ public partial class ManualPitchBehaviour
         InvalidateDefaultCourse();
         statusText = "Calibration saved.\n" + PreviewText();
         if (showDebug) Debug.Log("ManualPitch: calibration saved, hand " + _calHand + ", release " + _calPosition.ToString("F2") +
-            " (right, up, forward from the chest), arm slot " + ManualPitchQuality.SlotAngle(_calPosition).ToString("F0") +
-            " deg, release point " + (_calHasRelease ? ReleaseOffsetText(_calReleaseOffset) : "ReleaseAnchor"));
+            " (right, up, forward from the chest)" + SlotText(_calPosition) + ", release point " + (_calHasRelease ? ReleaseOffsetText(_calReleaseOffset) : "ReleaseAnchor"));
         Notify();
         return true;
     }

@@ -1751,9 +1751,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         _penaltyDirection = directionMiss == 0f ? Vector2.zero
             : ManualPitchMath.PlaneDirection(arm.direction == Vector3.zero ? Vector3.zero : ManualPitchMath.Rotate(toFrame, arm.direction) - idealLocal) * directionMiss;
 
-        // Quality: the twist about the calibrated arm slot axis, in the release plate's axes (from
-        // the rotation the release is judged by: the crossing's, or early, the release's own)
-        // against the type's ideal twist, capped outside the ideal timing. It blends the type's
+        // Quality: the palm's distance from the type's ideal half circle about the slot axis, in
+        // the release plate's axes (from the rotation the release is judged by: the crossing's,
+        // or early, the release's own), capped outside the ideal timing. It blends the type's
         // ideal flight toward the common failure mode; it never changes the speed or the control.
         // The diagnostic setting keeps the ideal flight. The measured palm is laid over the
         // plate's guide until the next hold.
@@ -2215,8 +2215,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         return (value * 100f).ToString("F0") + "%";
     }
 
-    // Form: the arm-motion direction (shown only) and, for a pitch, the forearm twist against
-    // the type's ideal twist, the angles and the quality made from it.
+    // Form: the arm-motion direction (shown only) and, for a pitch, the palm against the type's
+    // ideal half circle (its signed error and snap), the angles and the quality made from it.
     public string FormText()
     {
         string text = "\nFORM  arm direction error " + debugDirectionError.ToString("F0") + " deg";
@@ -2224,9 +2224,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         PitchQuality q = _resultQuality;
         text += "\n  pose evaluation " + (q.poseEvaluated ? "on" : "off (quality 100%)") +
             (q.twistDefined
-                ? "\n  twist ideal " + TwistName(q.idealTwist) + "   actual " + TwistName(q.actualTwist) + "   error " +
-                    q.poseAngle.ToString("F0") + " deg"
-                : "\n  twist not measured: the palm pointed along the arm slot") +
+                ? "\n  twist ideal " + TwistName(q.idealTwist) + "   error " + TwistName(q.poseError) + "   snap " +
+                    q.snapAngle.ToString("F0") + " deg" + (q.snapLimited ? " (beyond the limit " + SnapLimit().ToString("F0") + ": BAD)" : "")
+                : "\n  twist not measured: the palm pointed along the slot axis") +
             " (good " + q.goodAngle.ToString("F0") + ", bad " + q.badAngle.ToString("F0") + ")   pose " + Percent(q.poseQuality) +
             "\n  slot axis " + q.slotAxis.ToString("F2") + "   palm " + q.actualPalm.ToString("F2") +
             "\n  timing " + (q.timingIdeal ? "ideal" : "outside the ideal: cap " + Percent(q.timingCap)) +

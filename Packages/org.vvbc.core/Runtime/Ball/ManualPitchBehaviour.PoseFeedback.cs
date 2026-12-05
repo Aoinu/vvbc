@@ -3,17 +3,18 @@ using UnityEngine;
 
 // Pose guide and feedback (local to the pitcher, no collider, nothing synced), drawn at the
 // centre of the release plate in its axes. The guide shows the selected type's ideal release
-// palm: the snap (wrist bend) is not judged, so every palm tipped from the ideal toward the arm
-// slot axis s is ideal, and the guide is the half circle from +s through the ideal palm to -s,
-// with the good and bad ranges as lunes (that half circle turned about s by +-good and +-bad
-// degrees). It is redrawn only when what it shows changes, never per frame. After a pitch the
+// palm: the snap (wrist bend) is not judged up to the snap limit, so every palm tipped from the
+// ideal toward the slot axis s is ideal, and the guide is the half circle from -s through the
+// ideal palm to +s, cut at the snap limit, with the good and bad ranges as bands of constant
+// width (two open edges each, the half circle moved +-good and +-bad degrees to either side).
+// It is redrawn only when what it shows changes, never per frame. After a pitch the
 // measured palm (a thick line coloured by the pose quality) and the numbers are laid over it
 // until the next hold. A diagnostic mode draws the twist live at the controller, with the
 // controller's own axes, every frame while on. See docs/development/manual-pitching.md.
 public partial class ManualPitchBehaviour
 {
     [Header("Pose guide and feedback (local)")]
-    [Tooltip("Show the selected type's ideal release palm at the release plate in pitcher mode: the ideal half circle (the snap is free) with the good and bad ranges about the arm slot axis. Default on.")]
+    [Tooltip("Show the selected type's ideal release palm at the release plate in pitcher mode: the ideal half circle (the snap is free up to poseSnapLimit) with the good and bad bands about it. Default on.")]
     public bool showPoseGuide = true;
     [Tooltip("Lay the measured palm of the last pitch and its twist numbers over the guide until the next hold. Needs showReleaseFeedback. Default on.")]
     public bool showPoseFeedback = true;
@@ -33,20 +34,24 @@ public partial class ManualPitchBehaviour
     public Color goodPalmColor = new Color(0.2f, 1f, 0.3f, 1f);
     public Color warnPalmColor = new Color(1f, 0.9f, 0.1f, 1f);
     public Color badPalmColor = new Color(1f, 0.2f, 0.15f, 1f);
-    [Tooltip("Outline of the good range (full quality) around the ideal.")]
+    [Tooltip("Edges of the good band (full quality) around the ideal.")]
     public Color goodArcColor = new Color(0.2f, 1f, 0.3f, 0.45f);
-    [Tooltip("Outline of the range up to the bad angle (no quality left) around the ideal.")]
+    [Tooltip("Edges of the band up to the bad angle (no quality left) around the ideal.")]
     public Color badArcColor = new Color(1f, 0.25f, 0.2f, 0.45f);
-    [Tooltip("The arm slot axis the twist is measured about.")]
+    [Tooltip("The slot axis the twist is measured about.")]
     public Color slotAxisColor = new Color(1f, 1f, 1f, 0.6f);
     [Tooltip("Ideal half circle. When empty, the child Feedback/IdealPalm is used.")]
     public LineRenderer idealPalmLine;
     [Tooltip("Measured palm line. When empty, the child Feedback/ActualPalm is used.")]
     public LineRenderer actualPalmLine;
-    [Tooltip("Outline of the good range. When empty, the child Feedback/GoodAngleRing is used.")]
+    [Tooltip("Supination-side edge of the good band. When empty, the child Feedback/GoodAngleRing is used.")]
     public LineRenderer goodAngleRing;
-    [Tooltip("Outline of the range up to the bad angle. When empty, the child Feedback/BadAngleRing is used.")]
+    [Tooltip("Supination-side edge of the bad band. When empty, the child Feedback/BadAngleRing is used.")]
     public LineRenderer badAngleRing;
+    [Tooltip("Pronation-side edge of the good band. When empty, the child Feedback/GoodAngleEdge is used.")]
+    public LineRenderer goodAngleEdge;
+    [Tooltip("Pronation-side edge of the bad band. When empty, the child Feedback/BadAngleEdge is used.")]
+    public LineRenderer badAngleEdge;
     [Tooltip("Arm slot axis line. When empty, the child Feedback/SlotAxis is used.")]
     public LineRenderer slotAxisLine;
     [Tooltip("Twist numbers of the last pitch. When empty, the child Feedback/PoseLabel is used.")]
@@ -62,10 +67,9 @@ public partial class ManualPitchBehaviour
     [Tooltip("Live twist numbers (diagnostics). When empty, the child Feedback/LivePoseLabel is used.")]
     public TextMeshPro livePoseLabel;
 
-    // Points of one half circle (snap -90..+90 deg); an outline is two of them.
+    // Points of one arc of the guide (the half circle or a band edge, cut at the snap limit).
     private const int GuideArcPoints = 25;
     private readonly Vector3[] _guideArc = new Vector3[GuideArcPoints];
-    private readonly Vector3[] _guideOutline = new Vector3[2 * GuideArcPoints];
     private readonly Vector3[] _arrowPoints = new Vector3[2];
     // The last pitch's measured palm is laid over the guide (set at the release, cleared by the
     // next hold).
@@ -79,6 +83,8 @@ public partial class ManualPitchBehaviour
         if (actualPalmLine == null) actualPalmLine = FeedbackLine("Feedback/ActualPalm");
         if (goodAngleRing == null) goodAngleRing = FeedbackLine("Feedback/GoodAngleRing");
         if (badAngleRing == null) badAngleRing = FeedbackLine("Feedback/BadAngleRing");
+        if (goodAngleEdge == null) goodAngleEdge = FeedbackLine("Feedback/GoodAngleEdge");
+        if (badAngleEdge == null) badAngleEdge = FeedbackLine("Feedback/BadAngleEdge");
         if (slotAxisLine == null) slotAxisLine = FeedbackLine("Feedback/SlotAxis");
         if (livePalmLine == null) livePalmLine = FeedbackLine("Feedback/LivePalm");
         if (liveIdealLine == null) liveIdealLine = FeedbackLine("Feedback/LiveIdealPalm");
@@ -143,6 +149,14 @@ public partial class ManualPitchBehaviour
             GuidePalm(SlotAxisNow(), twistDegrees, snapDegrees, _activeHand == GloveBehaviour.HandLeft)) * ArrowLength();
     }
 
+    // A point of a band edge in world space (ManualPitchQuality.BandPalm): the half circle of the
+    // ideal twist moved offsetDegrees toward the pronation side, at the arc parameter.
+    public Vector3 BandPoint(float idealTwistDegrees, float offsetDegrees, float arcDegrees)
+    {
+        return _plate.centre + ManualPitchMath.Rotate(PlateFrame(), ManualPitchQuality.BandPalm(SlotAxisNow(), idealTwistDegrees,
+            offsetDegrees, arcDegrees, _activeHand == GloveBehaviour.HandLeft)) * ArrowLength();
+    }
+
     // The ideal palm's tip (no snap) and the measured palm's tip of the last pitch, world.
     public Vector3 IdealPalmTip() { return GuidePoint(IdealTwist(_selectedType), 0f); }
 
@@ -184,9 +198,13 @@ public partial class ManualPitchBehaviour
         float ideal = IdealTwist(type);
         float length = ArrowLength();
         float width = LineWidth();
-        DrawGuideArc(idealPalmLine, ideal, evaluated ? idealPalmColor : unevaluatedPalmColor, width * 0.5f);
-        DrawGuideOutline(goodAngleRing, evaluated, ideal, PoseGoodAngle(type), goodArcColor, width * 0.4f);
-        DrawGuideOutline(badAngleRing, evaluated, ideal, PoseBadAngle(type), badArcColor, width * 0.4f);
+        float good = BandHalfWidth(PoseGoodAngle(type));
+        float bad = BandHalfWidth(PoseBadAngle(type));
+        DrawGuideArc(idealPalmLine, true, ideal, 0f, evaluated ? idealPalmColor : unevaluatedPalmColor, width * 0.5f);
+        DrawGuideArc(goodAngleRing, evaluated, ideal, -good, goodArcColor, width * 0.4f);
+        DrawGuideArc(goodAngleEdge, evaluated, ideal, good, goodArcColor, width * 0.4f);
+        DrawGuideArc(badAngleRing, evaluated, ideal, -bad, badArcColor, width * 0.4f);
+        DrawGuideArc(badAngleEdge, evaluated, ideal, bad, badArcColor, width * 0.4f);
         Vector3 axis = ManualPitchMath.Rotate(PlateFrame(), SlotAxisNow()) * length;
         DrawLine(slotAxisLine, _plate.centre - axis, _plate.centre + axis, slotAxisColor, width * 0.4f);
         if (PoseFeedbackShown())
@@ -211,16 +229,32 @@ public partial class ManualPitchBehaviour
         ClearLine(actualPalmLine);
         ClearLine(goodAngleRing);
         ClearLine(badAngleRing);
+        ClearLine(goodAngleEdge);
+        ClearLine(badAngleEdge);
         ClearLine(slotAxisLine);
         ShowLabel(poseLabel, false, Vector3.zero, "");
     }
 
-    // The half circle of one twist, snap -90..+90 (from -s through the palm to +s).
-    private void DrawGuideArc(LineRenderer line, float twist, Color color, float width)
+    // A band's half width as drawn, 0..90 degrees (an edge beyond 90 would lie behind the ideal).
+    private static float BandHalfWidth(float degrees)
+    {
+        return Mathf.Clamp(ManualPitchMath.Finite(degrees) ? degrees : 0f, 0f, 90f);
+    }
+
+    // One open arc of the guide: the half circle of the ideal twist (offset 0) or a band edge
+    // offsetDegrees to the pronation side (negative: supination), from -s to +s, cut where its
+    // palms reach the snap limit (ManualPitchQuality.BandArcLimit). Not shown: cleared.
+    private void DrawGuideArc(LineRenderer line, bool shown, float idealTwist, float offsetDegrees, Color color, float width)
     {
         if (line == null) return;
+        if (!shown)
+        {
+            ClearLine(line);
+            return;
+        }
+        float limit = ManualPitchQuality.BandArcLimit(offsetDegrees, SnapLimit());
         for (int i = 0; i < GuideArcPoints; i++)
-            _guideArc[i] = GuidePoint(twist, -90f + 180f * i / (GuideArcPoints - 1));
+            _guideArc[i] = BandPoint(idealTwist, offsetDegrees, -limit + 2f * limit * i / (GuideArcPoints - 1));
         line.loop = false;
         line.widthMultiplier = width;
         line.startColor = color;
@@ -229,38 +263,16 @@ public partial class ManualPitchBehaviour
         line.SetPositions(_guideArc);
     }
 
-    // The outline of the range ideal +- degrees: the half circle at ideal - degrees up from -s to
-    // +s, then the one at ideal + degrees back down, closed (the two meet at the poles +-s).
-    private void DrawGuideOutline(LineRenderer line, bool shown, float ideal, float degrees, Color color, float width)
-    {
-        if (line == null) return;
-        if (!shown)
-        {
-            line.positionCount = 0;
-            return;
-        }
-        float half = Mathf.Clamp(ManualPitchMath.Finite(degrees) ? degrees : 0f, 0f, 180f);
-        for (int i = 0; i < GuideArcPoints; i++)
-        {
-            float snap = -90f + 180f * i / (GuideArcPoints - 1);
-            _guideOutline[i] = GuidePoint(ideal - half, snap);
-            _guideOutline[2 * GuideArcPoints - 1 - i] = GuidePoint(ideal + half, snap);
-        }
-        line.loop = true;
-        line.widthMultiplier = width;
-        line.startColor = color;
-        line.endColor = color;
-        line.positionCount = 2 * GuideArcPoints;
-        line.SetPositions(_guideOutline);
-    }
-
-    // The label text: ideal, measured, error, pose quality (ASCII: the label font has no Japanese).
+    // The label text: the ideal twist, the signed error from the ideal half circle and the pose
+    // quality (ASCII: the label font has no Japanese).
     public string PoseLabelText(PitchQuality q)
     {
-        if (!q.poseEvaluated) return "twist not evaluated" + (q.twistDefined ? "\nActual " + TwistLabel(q.actualTwist) : "");
+        if (!q.poseEvaluated) return "twist not evaluated";
         if (!q.twistDefined) return "twist not measured\n(palm along the arm)";
-        return "Ideal " + TwistLabel(q.idealTwist) + "\nActual " + TwistLabel(q.actualTwist) +
-            "\nError " + q.poseAngle.ToString("F0") + "°  Pose " + Percent(q.poseQuality);
+        if (q.snapLimited)
+            return "Ideal " + TwistLabel(q.idealTwist) + "\nSnap " + Mathf.Abs(q.snapAngle).ToString("F0") + "° > " +
+                SnapLimit().ToString("F0") + "°  Pose " + Percent(q.poseQuality);
+        return "Ideal " + TwistLabel(q.idealTwist) + "\nError " + TwistLabel(q.poseError) + "  Pose " + Percent(q.poseQuality);
     }
 
     private void DrawLine(LineRenderer line, Vector3 from, Vector3 to, Color color, float width)

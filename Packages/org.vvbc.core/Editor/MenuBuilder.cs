@@ -120,17 +120,21 @@ namespace VVBC.Editor
         //
         // VVBCMainMenu            container (the effect must not move with the menu),
         //                         MainMenuSummonBehaviour (right-stick flick / desktop key)
-        // ├── Menu                Pickup layer: kinematic Rigidbody, VRC Pickup, handle BoxCollider,
+        // ├── Menu                Pickup layer: kinematic Rigidbody, VRC Pickup, grab BoxCollider
+        // │   │                   behind the panel and a little larger (held anywhere),
         // │   │                   MainMenuBehaviour; its origin is the panel centre
         // │   ├── FlightCollider  covers the panel, enabled only while flying
         // │   └── Visual          hidden while resetting
-        // │       ├── HandleBar   the visible handle (no collider)
         // │       └── Screen      World Space Canvas, VRCUiShape, kinematic Rigidbody of its own
         // │           ├── Background, Header (Title, Subtitle, ResetPosition, Close), Divider
         // │           ├── CategoryNavigation  Match / Player (UnifiedMenuBuilder)
         // │           └── ContentHost         TabNavigation, PageHost (the five pages)
         // │   └── Logic           always active: navigation and the page views
         // └── DisappearEffect     VVBCMenuDisappearEffect.prefab
+
+        // Grab collider of the 1.55 m x 0.86 m panel, 3 cm behind it.
+        private static readonly Vector3 GrabCenter = new Vector3(0f, 0f, 0.03f);
+        private static readonly Vector3 GrabSize = new Vector3(1.6f, 0.9f, 0.05f);
 
         private static void BuildMainMenu()
         {
@@ -147,9 +151,12 @@ namespace VVBC.Editor
                 body.interpolation = RigidbodyInterpolation.Interpolate;
                 body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
                 body.angularDrag = 0.5f;
+                // The grab collider: the whole back of the panel and a little beyond its edges, so
+                // the menu is held wherever it is grabbed. The pointer presses the Screen's own
+                // collider in front of it.
                 var handle = menu.AddComponent<BoxCollider>();
-                handle.center = new Vector3(0f, -h / 2f - 0.035f, 0f);
-                handle.size = new Vector3(0.6f, 0.05f, 0.05f);
+                handle.center = GrabCenter;
+                handle.size = GrabSize;
                 var pickup = menu.AddComponent<VRCPickup>();
                 pickup.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
                 pickup.orientation = VRC_Pickup.PickupOrientation.Any;
@@ -168,13 +175,6 @@ namespace VVBC.Editor
                 var visual = new GameObject("Visual");
                 visual.layer = LayerPickup;
                 visual.transform.SetParent(menu.transform, false);
-                var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                bar.name = "HandleBar";
-                Object.DestroyImmediate(bar.GetComponent<Collider>());
-                bar.layer = LayerPickup;
-                bar.transform.SetParent(visual.transform, false);
-                bar.transform.localPosition = handle.center;
-                bar.transform.localScale = new Vector3(0.6f, 0.03f, 0.03f);
 
                 var screen = MakeCanvas(visual.transform, "Screen", MainW, MainH, MainScale, LayerDefault);
                 var screenBody = screen.gameObject.AddComponent<Rigidbody>();

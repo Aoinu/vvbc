@@ -23,9 +23,9 @@ public partial class ManualPitchBehaviour
         Vector3 expected = ManualPitchQuality.PalmAtTwist(SlotAxisNow(), Vector3.forward, IdealTwist(PitchType.Slider), false);
         Assert.IsTrue(Vector3.Angle(ideal, ManualPitchMath.Rotate(PlateFrame(), expected)) < 0.05f, "the ideal twist about the slot axis");
         Assert.IsTrue(Vector3.Distance(IdealPalmTip(), GuidePoint(IdealTwist(PitchType.Slider), 0f)) < 0.00001f, "on the guide's half circle");
-        Assert.IsTrue(PoseLabelText(_resultQuality).Contains("Ideal Sup -45°") && PoseLabelText(_resultQuality).Contains("Actual Sup -5°") &&
-            PoseLabelText(_resultQuality).Contains("Error 40°"), PoseLabelText(_resultQuality));
-        Assert.IsTrue(FormText().Contains("twist ideal 回外 -45°   actual 回外 -5°"), FormText());
+        Assert.IsTrue(PoseLabelText(_resultQuality).Contains("Ideal Sup -45°") && PoseLabelText(_resultQuality).Contains("Error Pro +40°") &&
+            !PoseLabelText(_resultQuality).Contains("Actual"), PoseLabelText(_resultQuality));
+        Assert.IsTrue(FormText().Contains("twist ideal 回外 -45°   error 回内 +40°   snap "), FormText());
         Assert.IsTrue(Near(Vector3.Angle(ideal, actual), 40f, 0.1f), "the measured palm, 40 deg off: " + Vector3.Angle(ideal, actual));
         Assert.IsTrue(Near(debugPoseAngle, Vector3.Angle(ideal, actual), 0.1f), "the angle judged");
         // Another type's guide is not the one it was judged against: the palm leaves, the guide stays.
@@ -112,6 +112,27 @@ public partial class ManualPitchBehaviour
                         Assert.IsTrue(Near(ManualPitchQuality.Twist(s, Vector3.forward, palm, hands[h]), twists[t], 0.05f), name + ": twist");
                     }
             }
+    }
+
+    // A palm on the ideal half circle is ideal up to the snap limit and BAD beyond it, for every
+    // evaluated type (near the axis every type's band would cover it); the label says why.
+    [TsukimiTest]
+    public void APalmTippedBeyondTheSnapLimitIsBad()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        Assert.AreEqual(50f, SnapLimit());
+        float slider = IdealTwist(PitchType.Slider);
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, GuidePalm(SlotAxisNow(), slider, 45f, false))));
+        Assert.IsTrue(!_resultQuality.snapLimited && debugQuality == 1f, "snap 45: ideal");
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, GuidePalm(SlotAxisNow(), slider, 55f, false))));
+        Assert.IsTrue(_resultQuality.snapLimited && debugPoseQuality == 0f, "snap 55: BAD");
+        Assert.IsTrue(PoseLabelText(_resultQuality).Contains("Snap 55° > 50°"), PoseLabelText(_resultQuality));
+        Assert.IsTrue(FormText().Contains("beyond the limit 50: BAD"), FormText());
+        poseSnapLimit = 90f;
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, GuidePalm(SlotAxisNow(), slider, 55f, false))));
+        Assert.IsTrue(!_resultQuality.snapLimited && debugQuality == 1f, "no limit");
     }
 
     [TsukimiTest]

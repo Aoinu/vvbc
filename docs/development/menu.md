@@ -54,28 +54,31 @@ open, and releases held inputs when one opens. Summoning works from every Main M
 ```text
 VVBCMainMenu             container (the effect must not move with the menu)
 ├── Menu                 layer Pickup: kinematic Rigidbody (interpolated), VRC Pickup (AutoHold),
-│   │                    handle BoxCollider under the panel, MainMenuBehaviour; origin = panel centre
+│   │                    grab BoxCollider 1.6 m x 0.9 m x 0.05 m, 3 cm behind the panel centre,
+│   │                    MainMenuBehaviour; origin = panel centre
 │   ├── FlightCollider   BoxCollider covering the panel, enabled only while flying
-│   └── Visual           hidden while resetting
-│       ├── HandleBar    the visible handle (no collider)
+│   ├── Visual           hidden while resetting
 │   │   └── Screen       World Space Canvas 2060 x 1143 units x 1.55/2060 (1.55 m x 0.86 m), layer
 │   │       │            Default, VRCUiShape, trigger BoxCollider, kinematic Rigidbody of its own
 │   │       ├── Background (VRCUI Panel)
 │   │       ├── Header   Title "VVBC", Subtitle "Main Menu", Reset Position, Close (VRCUI Buttons)
 │   │       ├── Divider  (VRCUI HorizontalLine)
-│   │       ├── CategoryNavigation   Match, Player (VRCUI CategoryItem, one ToggleGroup)
+│   │       ├── CategoryNavigation   Match, Practice, Player, Config (VRCUI CategoryItem, one ToggleGroup)
 │   │       └── ContentHost
-│   │           ├── TabNavigation    MatchTabs (Umpire, Roster), PlayerTabs (Pitcher, Glove, Batting)
-│   │           └── PageHost         UmpirePage, RosterPage, ManualPitchPage, GlovePage, BattingInfoPage
+│   │           ├── TabNavigation    MatchTabs (Umpire, Roster), PracticeTabs (Settings, Batting
+│   │           │                    Pitcher, Knock), PlayerTabs (Pitcher, Glove, Batting), ConfigTabs (Ball)
+│   │           └── PageHost         one page per page id (UmpirePage ... BallVisibilityPage)
 │   └── Logic            always active (outside Visual): Navigation, UmpireConsole, RosterPanel,
-│                        ManualPitchPanel, GloveLocker, BattingInfo
+│                        ManualPitchPanel, GloveLocker, BattingInfo, FieldModeMenu, PracticeEquipment,
+│                        KnockPanel, LocationRoute, PitcherSettings, VVBCBallVisibility
 └── DisappearEffect      VVBCMenuDisappearEffect.prefab
 ```
 
 As with the umpire console, the Screen's own kinematic Rigidbody keeps its UI collider out of the
-pickup's grab shape: pointing at the panel presses buttons, the bar under it picks the menu up, and
-the flight collider exists only during a flight. No VRC Object Sync, no synced field, no network
-event; picking it up moves only the local copy. Both menus' UdonBehaviours are set to Sync Method
+pickup's grab shape: pointing at the panel presses buttons, and grabbing the menu anywhere (the
+grab collider covers the whole back of the panel and a little beyond its edges) picks it up. There
+is no separate handle bar. The flight collider exists only during a flight. No VRC Object Sync, no
+synced field, no network event; picking it up moves only the local copy. Both menus' UdonBehaviours are set to Sync Method
 **None** by the builder (the component default, Unknown, runs as Continuous). The scene object is the same on every client and
 nothing is instantiated.
 
@@ -86,8 +89,8 @@ nothing is instantiated.
 | Placed | kinematic, no gravity | pickupable | yes | none |
 | Held | VRChat's pickup | held | yes | velocity sample |
 | Flying | dynamic, gravity, flight collider | not pickupable | yes | one frame (the launch) |
-| Resetting | kinematic, at the start pose | not pickupable, handle off | no | none |
-| Closed | kinematic, where it was | not pickupable, handle off | no | none |
+| Resetting | kinematic, at the start pose | not pickupable, grab collider off | no | none |
+| Closed | kinematic, where it was | not pickupable, grab collider off | no | none |
 
 The start pose is the menu's world pose at `Start`. **Summon** (the summon input) and **Reset
 Position** (button) work from every state: they end the hold (`Drop`, after the state is already
