@@ -37,14 +37,14 @@ namespace VVBC.Editor
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
         }
 
-        // The baked settings: every AudioClip and float field of the asset, by field name.
+        // The baked settings: every AudioClip, float and Color field of the asset, by field name.
         internal static FieldInfo[] Fields
         {
             get
             {
                 if (_fields == null)
                     _fields = typeof(VVBCConfigAsset).GetFields(BindingFlags.Instance | BindingFlags.Public)
-                        .Where(f => f.FieldType == typeof(AudioClip) || f.FieldType == typeof(float)).ToArray();
+                        .Where(f => f.FieldType == typeof(AudioClip) || f.FieldType == typeof(float) || f.FieldType == typeof(Color)).ToArray();
                 return _fields;
             }
         }

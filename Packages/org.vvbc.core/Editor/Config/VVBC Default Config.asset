@@ -72,6 +72,16 @@ MonoBehaviour:
   umpireTimeVolume: 1
   umpireWalkVolume: 1
   umpireHitByPitchVolume: 1
+  umpireEffectOutColor: {r: 1, g: 0.16, b: 0.12, a: 1}
+  umpireEffectSafeColor: {r: 0.16, g: 1, b: 0.36, a: 1}
+  umpireEffectEmission: 1.5
+  umpireEffectTextHeight: 2.3
+  umpireEffectTextSize: 1.2
+  umpireEffectTextSeconds: 2
+  umpireEffectBarrierHeight: 1
+  umpireEffectBarrierRadius: 1.5
+  umpireEffectBarrierSeconds: 1.4
+  umpireEffectShatterDelay: 0.2
   crowdCheerClip: {fileID: 8300000, guid: 9780a8b9b505f074a8497d99b1a2ba04, type: 3}
   crowdGroanClip: {fileID: 8300000, guid: 3fe88bdd2e0cfcb4e9f22e435b72d1aa, type: 3}
   crowdApplauseClip: {fileID: 8300000, guid: e4c05cae3afbf7d4cb029a0a12fb16ff, type: 3}

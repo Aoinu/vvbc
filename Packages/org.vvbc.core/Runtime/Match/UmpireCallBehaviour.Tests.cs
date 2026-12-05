@@ -158,4 +158,51 @@ public partial class UmpireCallBehaviour
         Assert.AreEqual(CallStrikeThree, Dequeue());
         Assert.AreEqual(CallOut, Dequeue(), "then OUT");
     }
+
+    // ---- Call effects: which calls, and over whom ----
+
+    [TsukimiTest]
+    public void OutsAndSafesHaveTheirEffect()
+    {
+        int paStrikeout = PlayEvents.OutcomePaEnded | (PlayRules.PaStrikeout << PlayEvents.OutcomePaShift);
+        Assert.AreEqual(UmpireCallEffectBehaviour.KindOut, EffectFor(CallOut, 0));
+        Assert.AreEqual(UmpireCallEffectBehaviour.KindSafe, EffectFor(CallSafe, 0));
+        Assert.AreEqual(UmpireCallEffectBehaviour.KindOut, EffectFor(CallStrikeThree, paStrikeout), "a strikeout that ended the plate appearance is the batter's out");
+        Assert.AreEqual(UmpireCallEffectBehaviour.KindNone, EffectFor(CallStrikeThree, PlayEvents.OutcomeStrikeoutPending), "an open third strike is no out yet");
+        Assert.AreEqual(UmpireCallEffectBehaviour.KindNone, EffectFor(CallStrike, 0));
+        Assert.AreEqual(UmpireCallEffectBehaviour.KindNone, EffectFor(CallWalk, 0));
+        Assert.AreEqual(UmpireCallEffectBehaviour.KindNone, EffectFor(CallFoul, 0));
+    }
+
+    private int LogFieldForTest(int newestFirst, int field)
+    {
+        int at = (_tp[PlayRules.LogNext] - 1 - newestFirst + PlayEvents.MaxLog * 2) % PlayEvents.MaxLog;
+        return _tp[PlayRules.Log + at * PlayEvents.LogStride + field];
+    }
+
+    [TsukimiTest]
+    public void AStrikeoutIsLoggedOverTheBatterWhoStruckOut()
+    {
+        NewPlayForTest();
+        int batter = PlayRules.PaBatter(_tp, _tm);
+        Assert.IsTrue(batter > 0, "a batter is up");
+        for (int i = 0; i < 3; i++) RuleForTest(PlayRules.JudgeSwingingStrike, 101.0 + i);
+        RuleForTest(PlayRules.JudgeStrikeoutCaught, 104.0);
+        Assert.AreEqual(CallOut, LogCallForTest(0), "the caught third strike is the out");
+        Assert.AreEqual(batter, LogFieldForTest(0, PlayEvents.LogPlayer), "logged over the batter who struck out");
+        Assert.AreNotEqual(batter, PlayRules.PaBatter(_tp, _tm), "the next batter is already up: reading the batter now would show it over them");
+        Assert.AreEqual(batter, LogFieldForTest(1, PlayEvents.LogPlayer), "pitches are about the batter too");
+    }
+
+    [TsukimiTest]
+    public void ARunnerRulingNamesTheRunnersPlayer()
+    {
+        NewPlayForTest();
+        int slot = RunnerRules.Add(_tp, 42, 0, 1);
+        int runnerId = _tp[RunnerRules.At(slot, RunnerRules.Id)];
+        Assert.AreEqual(42, PlayRules.RulingPlayer(_tp, _tm, runnerId));
+        int virtualSlot = RunnerRules.Add(_tp, -1, 0, 2);
+        Assert.AreEqual(0, PlayRules.RulingPlayer(_tp, _tm, _tp[RunnerRules.At(virtualSlot, RunnerRules.Id)]), "a virtual runner is no player");
+        Assert.AreEqual(0, PlayRules.RulingPlayer(_tp, _tm, 999), "an unknown runner is no player");
+    }
 }

@@ -39,7 +39,7 @@ The asset's values are written into the root's UdonBehaviour variables:
 - on demand: **Bake Now** in the root's Inspector, **Tools > VVBC > Config > Bake Open Scenes**.
 
 Never while values are edited in the Inspector. Only values that differ from the stored value are
-written, without Undo. Nothing is converted: clips are references, floats are copied as they are.
+written, without Undo. Nothing is converted: clips are references, floats and colours are copied as they are.
 A root whose Program lacks one of the asset's fields (an uncompiled or outdated Program) is not
 baked, and the problem is reported.
 
@@ -81,6 +81,7 @@ Remote sounds are unchanged: each client plays them with its own copy of the sce
 | `glove.catch`, `glove.fastPitchCatch` | `gloveCatchClip`, `gloveFastPitchCatchClip`, `gloveFastPitchThresholdKmh`, `gloveCatchSlow/FastSpeedKmh`, `gloveCatchMin/MaxVolume`, `gloveCatchMin/MaxPitch` | `GloveBehaviour` |
 | `tag.contact` | `tagContactClip`, `tagContactVolume` | `TagContactFeedbackBehaviour` |
 | `umpire.*` (11 calls) | `umpire<Call>Clip`, `umpire<Call>Volume` | `UmpireCallBehaviour` |
+| `umpire.effect` | `umpireEffectOut/SafeColor` (Color), `umpireEffectEmission`, `umpireEffectTextHeight/Size/Seconds`, `umpireEffectBarrierHeight/Radius/Seconds`, `umpireEffectShatterDelay` | `UmpireCallEffectBehaviour` ([call effects](automatic-umpire.md#call-effects)) |
 | `crowd.*` | `crowdCheer/Groan/Applause/HomeRunClip`, `crowd…Volume` | `MatchPresentationBehaviour` (the home run clip: [home run presentation](umpire-console.md#calls-and-effects); the package default has none) |
 | `knock.hitSoundFullSpeedKmh` | `knockHitSoundFullSpeedKmh` | `AutomaticKnockBehaviour` |
 
@@ -125,7 +126,7 @@ glove's catch capsule, scale limits and haptics stay on the prefabs and scenes.
 
 ## Adding a setting
 
-1. Add the field to `VVBCConfigAsset` (AudioClip or float) and a field with the same name and type,
+1. Add the field to `VVBCConfigAsset` (AudioClip, float or Color) and a field with the same name and type,
    **without an initializer**, to `VVBCConfigRootBehaviour`. A computed initializer would run at the
    first event and replace the baked value.
 2. Read it in the Behaviour that uses it, as above, and remove that Behaviour's own public field.

@@ -6,7 +6,7 @@ namespace VVBC.Editor
     // The canonical common VVBC settings (docs/development/config-system.md). The Editor bakes them
     // into each scene's VVBCConfigRoot; nothing reads this asset at runtime.
     //
-    // Every AudioClip and float field below is baked into the VVBCConfigRoot field of the same
+    // Every AudioClip, float and Color field below is baked into the VVBCConfigRoot field of the same
     // name, so the names are part of that contract. The package default asset applies to every
     // scene that no other asset lists in `scenes`; a project asset lists the scenes it replaces the
     // default for (one asset per scene).
@@ -99,6 +99,18 @@ namespace VVBC.Editor
         [Range(0f, 1f)] public float umpireTimeVolume = 1f;
         [Range(0f, 1f)] public float umpireWalkVolume = 1f;
         [Range(0f, 1f)] public float umpireHitByPitchVolume = 1f;
+
+        [Header("Umpire call effects (OUT / SAFE over the player)")]
+        [Tooltip("Colour of the OUT text, barrier, shards and sparks.")] public Color umpireEffectOutColor = new Color(1f, 0.16f, 0.12f, 1f);
+        [Tooltip("Colour of the SAFE text, barrier and motes.")] public Color umpireEffectSafeColor = new Color(0.16f, 1f, 0.36f, 1f);
+        [Range(0f, 8f), Tooltip("Brightness multiplier of every effect (above 1 blooms with post-processing).")] public float umpireEffectEmission = 1.5f;
+        [Tooltip("Height of the text centre above the player's feet, in m.")] public float umpireEffectTextHeight = 2.3f;
+        [Tooltip("Width of the text, in m.")] public float umpireEffectTextSize = 1.2f;
+        [Tooltip("How long the text stays, in s (the pop and the fade scale with it).")] public float umpireEffectTextSeconds = 2f;
+        [Tooltip("Height of the barrier centre above the player's feet, in m.")] public float umpireEffectBarrierHeight = 1f;
+        [Tooltip("Radius of the barrier, in m.")] public float umpireEffectBarrierRadius = 1.5f;
+        [Tooltip("How long the SAFE barrier stays, in s.")] public float umpireEffectBarrierSeconds = 1.4f;
+        [Tooltip("How long the OUT barrier shows before it shatters, in s.")] public float umpireEffectShatterDelay = 0.2f;
 
         [Header("Crowd effects (umpire console)")]
         public AudioClip crowdCheerClip;

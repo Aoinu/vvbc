@@ -87,6 +87,18 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public float umpireWalkVolume;
     public float umpireHitByPitchVolume;
 
+    [Header("Umpire call effects")]
+    public Color umpireEffectOutColor;
+    public Color umpireEffectSafeColor;
+    public float umpireEffectEmission;
+    public float umpireEffectTextHeight;
+    public float umpireEffectTextSize;
+    public float umpireEffectTextSeconds;
+    public float umpireEffectBarrierHeight;
+    public float umpireEffectBarrierRadius;
+    public float umpireEffectBarrierSeconds;
+    public float umpireEffectShatterDelay;
+
     [Header("Crowd effects")]
     public AudioClip crowdCheerClip;
     public AudioClip crowdGroanClip;

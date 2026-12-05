@@ -73,19 +73,19 @@ public static class PlayRules
     public const int Pending = 110;            // MaxPending * PendingStride: rulings waiting for a base
     public const int Sources = 130;            // PlayEvents.MaxSources * SourceStride: dedup per source
     public const int Log = 166;                // PlayEvents.MaxLog * LogStride: display log
-    public const int DWalks = 262;             // + team: bases on balls of the play (Delta, additive)
+    public const int DWalks = 274;             // + team: bases on balls of the play (Delta, additive)
     // 1 for a practice play (PracticeGameStateBehaviour, docs/development/practice-umpire.md): one
     // pitch per play, a third strike is the batter's out at once (no uncaught third strike), outs
     // are never counted and never end anything, virtual runners only make forces (they never hold
     // a base against a real runner), a plate appearance that ends starts no next one, no walk-off.
     // 0 for every official play: none of these changes apply to it.
-    public const int Practice = 264;
+    public const int Practice = 276;
     // 1 for a knock play (practice only, docs/development/practice-umpire.md#knock-shots): a knock
     // shot with no batter, no runners, no pitch and no count. Only a caught fly (JudgeCatch), a foul
     // (JudgeFoul, then DeadFoul) and a home run (JudgeOutOfPlayAward 4, DeadHomeRun) are taken, and
     // none of them changes the state: they are logged for the calls and the home run presentation.
-    public const int Knock = 265;
-    public const int Length = 266;
+    public const int Knock = 277;
+    public const int Length = 278;
 
     // The key the umpire engine follows a knock shot's flight by (a knock Hit has no PitchLineage):
     // never a player id, never a machine pitcher.
@@ -427,11 +427,12 @@ public static class PlayRules
             return RejectedFull;
         }
         int paEnded = p[DPaEnded];
+        int player = RulingPlayer(p, m, runnerId);
         int result = Dispatch(p, t, m, code, runnerId, arg, source, seq, serverTime, umpire);
         if (Settles(result))
         {
             PlayEvents.Settle(p, source, seq);
-            PlayEvents.Log(p, t, code, source, seq, runnerId, arg, result, serverTime, PlayEvents.Outcome(p, paEnded));
+            PlayEvents.Log(p, t, code, source, seq, runnerId, arg, result, serverTime, PlayEvents.Outcome(p, paEnded), player);
             if (result == ResultApplied) RetryPending(p, t, m);
             p[Revision]++;
         }
@@ -449,9 +450,23 @@ public static class PlayRules
         if (seen == PlayEvents.Seen) return ResultDuplicate;
         if (seen != PlayEvents.Unseen) return RejectedFull;
         PlayEvents.Settle(p, source, seq);
-        PlayEvents.Log(p, t, EventMissing, source, seq, 0, 0, ResultApplied, ValidTime(serverTime) ? serverTime : t[TimeStart], 0);
+        PlayEvents.Log(p, t, EventMissing, source, seq, 0, 0, ResultApplied, ValidTime(serverTime) ? serverTime : t[TimeStart], 0, 0);
         p[Revision]++;
         return ResultApplied;
+    }
+
+    // The player a ruling is about, as the play stands before it is applied: the runner's playerId,
+    // or the batter's for runner id 0 (pitch, catch of the batter, the batter's out). 0 when none.
+    public static int RulingPlayer(int[] p, int[] m, int runnerId)
+    {
+        int player;
+        if (runnerId == 0) player = PaBatter(p, m);
+        else
+        {
+            int slot = RunnerRules.FindById(p, runnerId);
+            player = slot < 0 ? 0 : p[RunnerRules.At(slot, RunnerRules.Player)];
+        }
+        return player > 0 ? player : 0;
     }
 
     public static bool ValidTime(double time)
@@ -990,8 +1005,9 @@ public static class PlayRules
             RemovePending(p, t, best);
             int runner = RunnerRules.FindById(p, runnerId);
             int paEnded = p[DPaEnded];
+            int player = runner < 0 ? 0 : p[RunnerRules.At(runner, RunnerRules.Player)];
             int result = runner < 0 ? Contradiction(p) : RunnerEvent(p, t, m, runner, code, target, source, seq, time);
-            PlayEvents.Log(p, t, code, source, seq, runnerId, target, result == ResultApplied ? ResultAppliedFromPending : result, time, PlayEvents.Outcome(p, paEnded));
+            PlayEvents.Log(p, t, code, source, seq, runnerId, target, result == ResultApplied ? ResultAppliedFromPending : result, time, PlayEvents.Outcome(p, paEnded), player);
         }
     }
 

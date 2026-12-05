@@ -36,7 +36,7 @@ public static class PlayEvents
     public const int NoRoom = 2;                // beyond the window of this source
     public const int NoSlot = 3;                // a new source and the table is full
 
-    public const int LogStride = 8;             // code, source, seq, runnerId, arg, result, pitch, outcome
+    public const int LogStride = 9;             // code, source, seq, runnerId, arg, result, pitch, outcome, player
     public const int LogCode = 0;
     public const int LogSource = 1;
     public const int LogSeq = 2;
@@ -50,6 +50,10 @@ public static class PlayEvents
     public const int OutcomeStrikeoutPending = 1;   // a third strike is open after it
     public const int OutcomePaEnded = 2;            // it ended the plate appearance
     public const int OutcomePaShift = 4;
+    // The player the ruling was about, fixed when it was applied: the runner's playerId, or the
+    // batter's for a ruling on the batter (runner id 0). 0 when none or not a player (a virtual
+    // runner, no batter). The call effects show over this player.
+    public const int LogPlayer = 8;
     public const int MaxLog = 12;
 
     public static bool ValidSource(int source) { return source > 0 && source < SourceMax; }
@@ -124,7 +128,7 @@ public static class PlayEvents
 
     public static int OutcomePaResult(int outcome) { return (outcome & OutcomePaEnded) != 0 ? outcome >> OutcomePaShift : PlayRules.PaNone; }
 
-    public static void Log(int[] p, double[] t, int code, int source, int seq, int runnerId, int arg, int result, double time, int outcome)
+    public static void Log(int[] p, double[] t, int code, int source, int seq, int runnerId, int arg, int result, double time, int outcome, int player)
     {
         int index = p[PlayRules.LogNext];
         int at = PlayRules.Log + index * LogStride;
@@ -136,6 +140,7 @@ public static class PlayEvents
         p[at + LogResult] = result;
         p[at + LogPitch] = p[PlayRules.PitchSeq];
         p[at + LogOutcome] = outcome;
+        p[at + LogPlayer] = player > 0 ? player : 0;
         t[PlayRules.TimeLog + index] = time;
         p[PlayRules.LogNext] = (index + 1) % MaxLog;
         p[PlayRules.LogTotal]++;
