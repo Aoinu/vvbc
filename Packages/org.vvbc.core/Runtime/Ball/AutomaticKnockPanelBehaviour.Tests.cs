@@ -1,32 +1,60 @@
 using Tsukimi;
 
-// The knock panel's step and text rules (its display wiring is checked in ClientSim).
+// The knock page's slider and text rules (its display wiring is checked in ClientSim).
 public partial class AutomaticKnockPanelBehaviour
 {
     [TsukimiTest]
-    public void StepsMoveBySmallAndBigAmounts()
+    public void SliderValuesSnapToTheirSteps()
     {
-        Assert.AreEqual(95f, SteppedValue(100f, KnockMath.CenterIndex(KnockMath.Speed), 0), "<< speed");
-        Assert.AreEqual(99f, SteppedValue(100f, KnockMath.CenterIndex(KnockMath.Speed), 1), "< speed");
-        Assert.AreEqual(101f, SteppedValue(100f, KnockMath.CenterIndex(KnockMath.Speed), 2), "> speed");
-        Assert.AreEqual(105f, SteppedValue(100f, KnockMath.CenterIndex(KnockMath.Speed), 3), ">> speed");
-        Assert.AreEqual(2250f, SteppedValue(2000f, KnockMath.CenterIndex(KnockMath.SpinRate), 3), ">> spin");
-        Assert.AreEqual(1.5f, SteppedValue(2f, KnockMath.HoldSeconds, 1), "- hold");
-        Assert.AreEqual(35f, SteppedValue(30f, KnockMath.TimeoutSeconds, 2), "+ timeout");
-        Assert.AreEqual(7f, SteppedValue(7f, 99, 2), "an unknown setting is unchanged");
+        knock = null;
+        Assert.AreEqual(101f, Quantize(KnockMath.MinIndex(KnockMath.Speed), 100.6f), "speed: 1 km/h");
+        Assert.AreEqual(2050f, Quantize(KnockMath.MaxIndex(KnockMath.SpinRate), 2031f), "spin: 50 rpm");
+        Assert.AreEqual(-175f, Quantize(KnockMath.MinIndex(KnockMath.SpinRoll), -173f), "roll: 5 deg");
+        Assert.AreEqual(2.5f, Quantize(KnockMath.HoldSeconds, 2.6f), "hold: 0.5 s");
+    }
+
+    [TsukimiTest]
+    public void AMinimumPastItsMaximumPushesTheMaximumAndTheOtherWayRound()
+    {
+        knock = null;
+        sliders = null;
+        int min = KnockMath.MinIndex(KnockMath.Speed), max = KnockMath.MaxIndex(KnockMath.Speed);
+        EditDraft(min, 80f);
+        EditDraft(max, 100f);
+        EditDraft(min, 120f);
+        Assert.AreEqual(120f, _draft[min]);
+        Assert.AreEqual(120f, _draft[max], "the maximum is pushed up");
+        EditDraft(max, 60f);
+        Assert.AreEqual(60f, _draft[min], "the minimum is pushed down");
+        Assert.AreEqual(60f, _draft[max]);
+        Assert.IsTrue(_edited[min] && _edited[max], "both wait to be sent together");
+    }
+
+    [TsukimiTest]
+    public void TheRollRangeIsNotPushed()
+    {
+        knock = null;
+        sliders = null;
+        int min = KnockMath.MinIndex(KnockMath.SpinRoll), max = KnockMath.MaxIndex(KnockMath.SpinRoll);
+        EditDraft(max, -170f);
+        EditDraft(min, 170f);
+        Assert.AreEqual(170f, _draft[min]);
+        Assert.AreEqual(-170f, _draft[max], "a roll range through 180 stays as set");
+        Assert.IsFalse(_edited[KnockMath.MinIndex(KnockMath.Direction)], "other settings are untouched");
     }
 
     [TsukimiTest]
     public void SettingsAndPhasesReadAsTheyShould()
     {
-        Assert.AreEqual("120 km/h", FormatSetting(0, 120f));
-        Assert.AreEqual("+15 deg", FormatSetting(1, 15f));
-        Assert.AreEqual("-30 deg", FormatSetting(2, -30f));
-        Assert.AreEqual("0 deg", FormatSetting(4, 0f));
-        Assert.AreEqual("+/- 5 km/h", FormatSetting(5, 5f));
+        Assert.AreEqual("95 km/h", FormatSetting(KnockMath.MaxIndex(KnockMath.Speed), 95f));
+        Assert.AreEqual("+12 deg", FormatSetting(KnockMath.MinIndex(KnockMath.LaunchAngle), 12f));
+        Assert.AreEqual("-170 deg", FormatSetting(KnockMath.MaxIndex(KnockMath.SpinRoll), -170f));
+        Assert.AreEqual("0 deg", FormatSetting(KnockMath.MinIndex(KnockMath.Direction), 0f));
+        Assert.AreEqual("2200 rpm", FormatSetting(KnockMath.MinIndex(KnockMath.SpinRate), 2200f));
         Assert.AreEqual("2.0 s", FormatSetting(KnockMath.HoldSeconds, 2f));
         Assert.AreEqual("READY - LAUNCH IN 1.5 s", PhaseLabel(AutomaticKnockBehaviour.PhaseHolding, 1.5f));
         Assert.AreEqual("CAUGHT - RESET IN 2.0 s", PhaseLabel(AutomaticKnockBehaviour.PhaseCaught, 2f));
         Assert.AreEqual("STOPPED", PhaseLabel(AutomaticKnockBehaviour.PhaseStopped, 0f));
+        Assert.AreEqual("PITCH IN FLIGHT - WAITING", PhaseLabel(AutomaticKnockBehaviour.PhasePitchInFlight, 0f));
     }
 }

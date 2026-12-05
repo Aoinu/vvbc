@@ -26,6 +26,111 @@ using VRC.Udon.Common;
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "PracticeGameStateBehaviour", "manual" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSerialized(bool success, int bytes)
+    {
+        _vvbcStats[3] += 1.0;
+        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
+        _vvbcStats[6] += bytes;
+        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=NET" + head + " sync=" + _vvbcNames[1] + " requests=" + (int)_vvbcStats[2]
+                + " serializations=" + (int)_vvbcStats[3] + " successes=" + (int)_vvbcStats[4]
+                + " failures=" + (int)_vvbcStats[5] + " bytes=" + (int)_vvbcStats[6]
+                + " avg_bytes=" + (_vvbcStats[3] > 0.0 ? VvbcFixed(_vvbcStats[6] / _vvbcStats[3], 1) : "0.0")
+                + " max_bytes=" + (int)_vvbcStats[7]);
+            for (int k = 2; k < 8; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+    private new void RequestSerialization()
+    {
+        _vvbcStats[2] += 1.0;
+        base.RequestSerialization();
+    }
+    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+    }
+#endif
     public const string ChangedEventName = "_OnPracticeChanged";
     public const int PlayIdBase = 1000000;      // practice play ids never meet official ones
     public const int CountBalls = 0;
@@ -48,6 +153,8 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     [UdonSynced] private int _issued;
     [UdonSynced] private int _startedPitcher;
     [UdonSynced] private int _startedNumber;
+    // Server time of the last knock shot (its accepted Hit) that began a knock play.
+    [UdonSynced] private double _startedKnock;
     // The batter of the practice count (the count goes on while the same player bats; another
     // batter in the box starts from 0-0) and of the live practice play.
     [UdonSynced] private int _batter;
@@ -58,6 +165,8 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     [UdonSynced] private double[] _previousTimes = new double[PlayEvents.MaxLog];
 
     private readonly int[] _m = new int[MatchRules.Length];
+    // A knock play is built on empty bases (it has no runners; the practice bases stay as they are).
+    private readonly int[] _noBases = new int[3];
     private readonly int[] _effective = new int[MatchRules.Length];
     private bool _listening;
     private bool _active;
@@ -66,7 +175,17 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     private readonly UdonBehaviour[] _listeners = new UdonBehaviour[MaxListeners];
     private int _listenerCount;
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         Listen();
     }
@@ -96,11 +215,12 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 
     // ---- Mode ----
 
-    // Practice adjudicates only while the controller holds a known, ready state whose match is not
-    // in progress; while that state is unknown or recovering nothing is decided as practice.
-    public static bool PracticePhase(bool matchReady, int phase) { return matchReady && phase != MatchRules.PhaseInProgress; }
+    // Practice adjudicates only while the controller holds a known, ready state in practice mode
+    // (docs/development/match-state.md#field-mode); while that state is unknown or recovering
+    // nothing is decided as practice.
+    public static bool PracticePhase(bool matchReady, int fieldMode) { return matchReady && fieldMode == MatchRules.FieldPractice; }
 
-    public bool IsActive() { return _activeForTest || (match != null && PracticePhase(match.IsMatchReady(), match.GetPhase())); }
+    public bool IsActive() { return _activeForTest || (match != null && PracticePhase(match.IsMatchReady(), match.GetFieldMode())); }
 
     // Tests: the practice context without a started controller (the test runner places one that
     // never started). Never set by the world.
@@ -124,7 +244,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     public int GetShownRunner(int baseIndex)
     {
         if (baseIndex < 1 || baseIndex > 3) return 0;
-        if (!IsLive()) return _bases[baseIndex - 1];
+        if (!IsLive() || _play[PlayRules.Knock] == 1) return _bases[baseIndex - 1];
         return CommittedRunner(_play, _bases, baseIndex);
     }
 
@@ -268,13 +388,24 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 
     private int[] Base()
     {
-        BuildBase(_m, _counts, _bases, _batter);
+        if (_play[PlayRules.Knock] == 1) BuildBase(_m, _counts, _noBases, 0);
+        else BuildBase(_m, _counts, _bases, _batter);
         return _m;
     }
 
     private bool CanDecide() { return Networking.IsOwner(gameObject) && IsActive(); }
 
+#if VVBC_PROFILING
     public void _OnMatchChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnMatchChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnMatchChanged()
+#else
+    public void _OnMatchChanged()
+#endif
     {
         bool active = IsActive();
         if (active == _active) return;
@@ -293,22 +424,68 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     // schedule, whose formal Pitch state is accepted a moment later: both notices are read, the
     // pitch is taken once): the practice play so far is committed and the pitch's own play begins
     // at its release, with the batter in the box.
+#if VVBC_PROFILING
+    public void OnBallPitchReleased() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPitchReleased(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPitchReleased() { FollowBall(); }
+#else
     public void OnBallPitchReleased() { FollowBall(); }
+#endif
+#if VVBC_PROFILING
+    public void OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPresentationChanged() { FollowBall(); }
+#else
     public void OnBallPresentationChanged() { FollowBall(); }
+#endif
 
+    // The newest pitch or knock shot of the ball's history begins its play. A knock shot is a Hit
+    // with no batter and no PitchLineage (every bat contact has a batter, every pitch a lineage).
     private void FollowBall()
     {
         if (!CanDecide() || ballQuery == null) return;
-        int count = ballQuery.HoldHistoryCount();
-        for (int i = 0; i < count; i++)
+        int revision = ballQuery.HoldHistoryRevision();
+        if (revision != _ballHistoryRevision)
         {
-            int kind = ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryKind);
+            _ballHistoryRevision = revision;
+            _ballHistoryCount = ballQuery.CopyHoldHistory(_ballHistory, _ballHistoryTimes, null);
+        }
+        int f = MatchBallQueryBehaviour.HistoryFields;
+        for (int i = 0; i < _ballHistoryCount; i++)
+        {
+            int kind = _ballHistory[i * f + MatchBallQueryBehaviour.HistoryKind];
+            int pitcher = _ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitcher];
+            if (kind == MatchBallQueryBehaviour.KindHit && pitcher <= 0 && _ballHistory[i * f + MatchBallQueryBehaviour.HistoryBatter] <= 0)
+            {
+                if (StartForKnock(_ballHistoryTimes[i])) Publish();
+                return;
+            }
             if (kind != MatchBallQueryBehaviour.KindHandPitch && kind != MatchBallQueryBehaviour.KindPitch) continue;
-            int pitcher = ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryPitcher);
-            int number = ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryPitchNumber);
-            if (StartForPitch(pitcher, number, ballQuery.HoldHistoryTime(i), ballQuery.BatterInBox())) Publish();
+            int number = _ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitchNumber];
+            if (StartForPitch(pitcher, number, _ballHistoryTimes[i], ballQuery.BatterInBox())) Publish();
             return;
         }
+    }
+
+    // The ball's history, copied again only when it changed.
+    private const int BallHistoryCapacity = 16;
+    private readonly int[] _ballHistory = new int[BallHistoryCapacity * MatchBallQueryBehaviour.HistoryFields];
+    private readonly double[] _ballHistoryTimes = new double[BallHistoryCapacity];
+    private int _ballHistoryCount;
+    private int _ballHistoryRevision = -1;
+
+    // One knock play per knock shot (its accepted Hit's server time): the play so far is committed
+    // and the knock play begins at the launch. The same shot again changes nothing.
+    public bool StartForKnock(double launch)
+    {
+        if (launch <= _startedKnock) return false;
+        if (_play[PlayRules.Live] == 1 && launch <= _playTimes[PlayRules.TimeStart]) return false;
+        _startedKnock = launch;
+        CommitLive();
+        _issued++;
+        int[] p = PlayRules.NewPlay();
+        double[] t = PlayRules.NewTimes();
+        BuildBase(_m, _counts, _noBases, 0);
+        PlayRules.BeginKnock(p, t, _m, PlayIdBase + _issued, launch);
+        _play = p;
+        _playTimes = t;
+        return true;
     }
 
     // One play per pitch (pitcher, number): the same pitch again (a second notice, a new Owner)
@@ -344,8 +521,12 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     private void CommitLive()
     {
         if (_play[PlayRules.Live] != 1) return;
-        BuildBase(_m, _counts, _bases, _batter);
-        Commit(_play, _m, _counts, _bases);
+        // A knock play changes nothing: the count and the bases stay as they were.
+        if (_play[PlayRules.Knock] != 1)
+        {
+            BuildBase(_m, _counts, _bases, _batter);
+            Commit(_play, _m, _counts, _bases);
+        }
         _play[PlayRules.Live] = 0;
         _previous[MatchControllerBehaviour.HistoryPlayId] = _play[PlayRules.PlayId];
         _previous[MatchControllerBehaviour.HistoryEndReason] = _play[PlayRules.EndReason];
@@ -408,7 +589,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         int[] counts = new int[3];
         int[] bases = new int[3];
         for (int i = 0; i < 3; i++) { counts[i] = _counts[i]; bases[i] = _bases[i]; }
-        if (_play[PlayRules.Live] == 1)
+        if (_play[PlayRules.Live] == 1 && _play[PlayRules.Knock] != 1)
         {
             BuildBase(_m, counts, bases, _batter);
             Commit(_play, _m, counts, bases);
@@ -456,7 +637,17 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         NotifyChanged();
     }
 
+#if VVBC_PROFILING
     public override void OnDeserialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnDeserialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization()
+#else
+    public override void OnDeserialization()
+#endif
     {
         if (_counts == null || _counts.Length != 3) _counts = new int[3];
         if (_bases == null || _bases.Length != 3) _bases = new int[3];
@@ -470,7 +661,17 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         NotifyChanged();
     }
 
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         _active = IsActive();
     }

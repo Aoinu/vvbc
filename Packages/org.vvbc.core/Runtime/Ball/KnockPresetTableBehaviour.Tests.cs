@@ -1,8 +1,8 @@
 using Tsukimi;
 using UnityEngine;
 
-// The default presets: all 27 are present and loadable, valid for the knock's ranges, and fly as
-// their type to their position's target with the shared flight model (BallFlightModel, Ball
+// The default presets: all 27 are present and loadable, valid for the knock's ranges, and the
+// middle of each range flies as its type to its position's target with the shared flight model (BallFlightModel, Ball
 // defaults, origin 1 m above the ground at home plate). The bounces and the roll of grounders are
 // checked in PhysX by Tools > VVBC > Knock > Verify Presets (KnockPresetVerifier).
 public partial class KnockPresetTableBehaviour
@@ -18,17 +18,25 @@ public partial class KnockPresetTableBehaviour
         return KnockMath.LaunchDirection(Vector3.forward, Vector3.up, angle, direction) * (speed / 3.6f);
     }
 
+    // The middle of a preset's range of one parameter.
+    private float Mid(int preset, int parameter)
+    {
+        float[] values = new float[10];
+        Read(preset, values);
+        return KnockMath.RangeCenter(parameter, values[KnockMath.MinIndex(parameter)], values[KnockMath.MaxIndex(parameter)]);
+    }
+
     // Flies a preset with the flight model until it first touches the ground. Returns the first
     // contact; apex[0] gets the highest point, and heightAt[0] the height where the ball first
     // reaches the given horizontal range (-1 if it lands before).
     private Vector3 FlyPreset(int preset, float range, float[] apex, float[] heightAt)
     {
-        Vector3 v = Velocity(speedKmh[preset], launchAngle[preset], direction[preset]);
+        Vector3 v = Velocity(Mid(preset, KnockMath.Speed), Mid(preset, KnockMath.LaunchAngle), Mid(preset, KnockMath.Direction));
         Vector3 d = v.normalized;
         BallFlightState state = new BallFlightState();
         state.position = new Vector3(0f, OriginHeight, 0f);
         state.velocity = v;
-        state.spin = KnockMath.SpinVector(d, Vector3.up, spinRpm[preset], spinRoll[preset]);
+        state.spin = KnockMath.SpinVector(d, Vector3.up, Mid(preset, KnockMath.SpinRate), Mid(preset, KnockMath.SpinRoll));
         apex[0] = OriginHeight;
         heightAt[0] = -1f;
         for (int i = 0; i < 1000; i++)
@@ -62,16 +70,16 @@ public partial class KnockPresetTableBehaviour
             {
                 int preset = KnockMath.PresetIndex(p, t);
                 Assert.IsTrue(Read(preset, values), "preset " + preset);
-                Assert.AreEqual(speedKmh[preset], values[0]);
-                Assert.AreEqual(launchAngle[preset], values[1]);
-                Assert.AreEqual(direction[preset], values[2]);
-                Assert.AreEqual(spinRpm[preset], values[3]);
-                Assert.AreEqual(spinRoll[preset], values[4]);
-                Assert.AreEqual(speedWidth[preset], values[5]);
-                Assert.AreEqual(angleWidth[preset], values[6]);
-                Assert.AreEqual(directionWidth[preset], values[7]);
-                Assert.AreEqual(spinWidth[preset], values[8]);
-                Assert.AreEqual(rollWidth[preset], values[9]);
+                Assert.AreEqual(speedMinKmh[preset], values[0]);
+                Assert.AreEqual(angleMin[preset], values[1]);
+                Assert.AreEqual(directionMin[preset], values[2]);
+                Assert.AreEqual(spinMinRpm[preset], values[3]);
+                Assert.AreEqual(rollMin[preset], values[4]);
+                Assert.AreEqual(speedMaxKmh[preset], values[5]);
+                Assert.AreEqual(angleMax[preset], values[6]);
+                Assert.AreEqual(directionMax[preset], values[7]);
+                Assert.AreEqual(spinMaxRpm[preset], values[8]);
+                Assert.AreEqual(rollMax[preset], values[9]);
             }
         Assert.IsFalse(Read(-1, values));
         Assert.IsFalse(Read(PresetCount, values));
@@ -83,12 +91,12 @@ public partial class KnockPresetTableBehaviour
     {
         for (int i = 0; i < PresetCount; i++)
         {
-            Assert.IsTrue(speedKmh[i] >= 20f && speedKmh[i] <= 200f, "speed " + i);
-            Assert.IsTrue(launchAngle[i] >= -10f && launchAngle[i] <= 85f, "angle " + i);
-            Assert.IsTrue(direction[i] >= -180f && direction[i] <= 180f, "direction " + i);
-            Assert.IsTrue(spinRpm[i] >= 0f && spinRpm[i] <= 3500f, "spin " + i);
-            Assert.IsTrue(spinRoll[i] >= -180f && spinRoll[i] <= 180f, "roll " + i);
-            Assert.IsTrue(speedWidth[i] >= 0f && angleWidth[i] >= 0f && directionWidth[i] >= 0f && spinWidth[i] >= 0f && rollWidth[i] >= 0f, "widths " + i);
+            Assert.IsTrue(speedMinKmh[i] >= 20f && speedMaxKmh[i] <= 200f && speedMinKmh[i] <= speedMaxKmh[i], "speed " + i);
+            Assert.IsTrue(angleMin[i] >= -10f && angleMax[i] <= 85f && angleMin[i] <= angleMax[i], "angle " + i);
+            Assert.IsTrue(directionMin[i] >= -180f && directionMax[i] <= 180f && directionMin[i] <= directionMax[i], "direction " + i);
+            Assert.IsTrue(spinMinRpm[i] >= 0f && spinMaxRpm[i] <= 3500f && spinMinRpm[i] <= spinMaxRpm[i], "spin " + i);
+            Assert.IsTrue(rollMin[i] >= -180f && rollMin[i] <= 180f && rollMax[i] >= -180f && rollMax[i] <= 180f, "roll " + i);
+            Assert.IsTrue(KnockMath.RangeSpan(KnockMath.SpinRoll, rollMin[i], rollMax[i]) <= 30f, "a narrow roll range " + i);
         }
     }
 
@@ -98,11 +106,12 @@ public partial class KnockPresetTableBehaviour
         for (int p = 0; p < PositionCount; p++)
         {
             int fly = KnockMath.PresetIndex(p, Fly), liner = KnockMath.PresetIndex(p, Liner), grounder = KnockMath.PresetIndex(p, Grounder);
-            Assert.IsTrue(launchAngle[fly] > launchAngle[liner] && launchAngle[liner] > launchAngle[grounder], KnockMath.PositionName(p) + " angles");
-            Assert.IsTrue(Mathf.Abs(spinRoll[fly]) < 45f, KnockMath.PositionName(p) + " fly has backspin");
-            Assert.IsTrue(Mathf.Abs(spinRoll[grounder]) > 135f, KnockMath.PositionName(p) + " grounder has topspin");
+            Assert.IsTrue(Mid(fly, KnockMath.LaunchAngle) > Mid(liner, KnockMath.LaunchAngle) &&
+                Mid(liner, KnockMath.LaunchAngle) > Mid(grounder, KnockMath.LaunchAngle), KnockMath.PositionName(p) + " angles");
+            Assert.IsTrue(Mathf.Abs(Mid(fly, KnockMath.SpinRoll)) < 45f, KnockMath.PositionName(p) + " fly has backspin");
+            Assert.IsTrue(Mathf.Abs(Mid(grounder, KnockMath.SpinRoll)) > 135f, KnockMath.PositionName(p) + " grounder has topspin");
         }
-        Assert.IsTrue(speedKmh[KnockMath.PresetIndex(Center, Fly)] > speedKmh[KnockMath.PresetIndex(Second, Fly)],
+        Assert.IsTrue(Mid(KnockMath.PresetIndex(Center, Fly), KnockMath.Speed) > Mid(KnockMath.PresetIndex(Second, Fly), KnockMath.Speed),
             "outfield flies are hit harder than infield pop-ups");
     }
 

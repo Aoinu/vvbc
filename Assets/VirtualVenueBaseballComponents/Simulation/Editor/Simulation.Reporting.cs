@@ -55,15 +55,14 @@ namespace VVBC.Simulation
             };
             for (int i = 0; i < client.occupiedBases.Length; i++)
                 client.occupiedBases[i] = (int)Call(state, isPractice ? "GetShownRunner" : "GetRunnerOnBase", i + 1);
-            int count = (int)Call(ball, "GetPossessionHistoryCount");
-            for (int i = count - 1; i >= 0; i--)
+            var history = History(ball);
+            for (int i = history.count - 1; i >= 0; i--)
             {
-                var e = new Event { fields = new int[9], position = (Vector3)Call(ball, "GetPossessionHistoryPosition", i),
-                    serverTime = (double)Call(ball, "GetPossessionHistoryTime", i) };
-                for (int k = 0; k < e.fields.Length; k++) e.fields[k] = (int)Call(ball, "GetPossessionHistoryField", i, k);
+                var e = new Event { fields = new int[9], position = history.positions[i], serverTime = history.times[i] };
+                Array.Copy(history.fields, i * 9, e.fields, 0, 9);
                 client.ballHistory.Add(e);
             }
-            count = (int)Call(receiver, "GetLogCount");
+            int count = (int)Call(receiver, "GetLogCount");
             for (int i = count - 1; i >= 0; i--)
             {
                 var e = new Event { fields = new int[8], position = (Vector3)Call(receiver, "GetLogPosition", i),

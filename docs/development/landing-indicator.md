@@ -10,10 +10,9 @@ the ball's flight, the strike judgment, contact, fielding or any synchronised st
 HomePlateSet) has its own, bound to that HomePlate's `StrikeZoneBehaviour` and, through it, to
 its Ball. A lane's indicator therefore only ever follows its own Ball.
 
-An indicator without a HomePlate (`zone` empty) follows the Ball in its `ball` field instead. The
-[automatic knock](automatic-knock.md) uses this: its own Ball has no HomePlate, so each knock rig
-(shared and LocalRig) carries a copy of this `LandingIndicator` bound to that Ball, on the same
-ground as the field. While `zone` is set, `ball` is ignored.
+An indicator without a HomePlate (`zone` empty) follows the Ball in its `ball` field instead.
+While `zone` is set, `ball` is ignored. The [automatic knock](automatic-knock.md) launches the main
+HomePlateSet's Ball, so the main HomePlate's indicator shows knock shots; the knock has none of its own.
 
 ## Which flights
 

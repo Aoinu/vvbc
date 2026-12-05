@@ -18,6 +18,9 @@ MonoBehaviour:
   batContactMaxVolume: 1
   batContactMinPitch: 0.8
   batContactMaxPitch: 1.2
+  batBuntContactClip: {fileID: 0}
+  batCriticalContactClip: {fileID: 0}
+  batCriticalContactSpeedKmh: 150
   batDropClip: {fileID: 8300000, guid: ddbc07f5ff9645f46af615720b20020f, type: 3}
   batDropMinimumSpeed: 1
   batDropMaximumSpeed: 10
@@ -69,10 +72,43 @@ MonoBehaviour:
   umpireTimeVolume: 1
   umpireWalkVolume: 1
   umpireHitByPitchVolume: 1
+  umpireEffectOutColor: {r: 1, g: 0.16, b: 0.12, a: 1}
+  umpireEffectSafeColor: {r: 0.16, g: 1, b: 0.36, a: 1}
+  umpireEffectEmission: 1.5
+  umpireEffectTextHeight: 2.3
+  umpireEffectTextSize: 1.2
+  umpireEffectTextSeconds: 2
+  umpireEffectBarrierHeight: 1
+  umpireEffectBarrierRadius: 1.5
+  umpireEffectBarrierSeconds: 1.4
+  umpireEffectShatterDelay: 0.2
   crowdCheerClip: {fileID: 8300000, guid: 9780a8b9b505f074a8497d99b1a2ba04, type: 3}
   crowdGroanClip: {fileID: 8300000, guid: 3fe88bdd2e0cfcb4e9f22e435b72d1aa, type: 3}
   crowdApplauseClip: {fileID: 8300000, guid: e4c05cae3afbf7d4cb029a0a12fb16ff, type: 3}
+  crowdHomeRunClip: {fileID: 0}
   crowdCheerVolume: 1
   crowdGroanVolume: 1
   crowdApplauseVolume: 1
+  crowdHomeRunVolume: 1
   knockHitSoundFullSpeedKmh: 160
+  throwAimDistance: 1.5
+  throwMaxAimElevation: 30
+  throwAimElevationGain: 1.5
+  throwReferenceSpeedKmh: 110
+  throwMinSpeedKmh: 90
+  throwMaxSpeedKmh: 120
+  throwSlowArmSpeed: 5
+  throwFastArmSpeed: 20
+  throwMinArmSpeed: 5
+  throwMaxLaunchElevation: 30
+  throwSpinRpm: 1500
+  throwPerfectAimRadius: 0.15
+  throwWildAimRadius: 1
+  throwMinErrorDegrees: 0
+  throwMaxErrorDegrees: 0
+  throwMaxSampleGapSeconds: 0.1
+  throwMinDirectionSpeed: 1
+  throwReceiverHeight: 1.5
+  throwFallbackSpeedKmh: 90
+  throwSelfCatchDelay: 0.3
+  throwCatchRadiusMultiplier: 2

@@ -1,7 +1,8 @@
 # Common configuration (VVBC Config)
 
 Settings that must be the same everywhere in a world (Phase 1: every audio clip and the volume,
-pitch and speed ranges that go with it) have one canonical source, a `VVBCConfigAsset`, instead of
+pitch and speed ranges that go with it; then the throw and catch balance values, see
+[Fielding settings](#fielding-settings)) have one canonical source, a `VVBCConfigAsset`, instead of
 copies on each prefab and scene instance. The Editor bakes that asset into one `VVBCConfigRoot` per
 scene; Behaviours read the root at runtime. The pre-implementation audit and the decisions behind
 this design are in [config-data-audit.md](config-data-audit.md).
@@ -38,7 +39,7 @@ The asset's values are written into the root's UdonBehaviour variables:
 - on demand: **Bake Now** in the root's Inspector, **Tools > VVBC > Config > Bake Open Scenes**.
 
 Never while values are edited in the Inspector. Only values that differ from the stored value are
-written, without Undo. Nothing is converted: clips are references, floats are copied as they are.
+written, without Undo. Nothing is converted: clips are references, floats and colours are copied as they are.
 A root whose Program lacks one of the asset's fields (an uncompiled or outdated Program) is not
 baked, and the problem is reported.
 
@@ -73,25 +74,59 @@ Remote sounds are unchanged: each client plays them with its own copy of the sce
 | Setting | Root fields | Reader |
 |---|---|---|
 | `bat.contact` | `batContactClip`, `batContactMin/MaxVolume`, `batContactMin/MaxPitch` | `FeedbackImpactAudioBehaviour` (Bat) |
+| `bat.buntContact`, `bat.criticalContact` | `batBuntContactClip`, `batCriticalContactClip`, `batCriticalContactSpeedKmh` | same |
 | `bat.drop` | `batDropClip`, `batDropMinimum/MaximumSpeed`, `batDropMinimum/MaximumVolume`, `batDropPitch` | same |
 | `ball.bounce` | `ballBounceClip`, `ballBounceMinimum/MaximumSpeed`, `ballBounceMinimum/MaximumVolume`, `ballBouncePitch` | `BallBehaviour` (every ball) |
 | `ball.wind` | `ballWindClip`, `ballWindStartSpeed`, `ballWindMaxSpeed`, `ballWindMaxVolume` | same |
 | `glove.catch`, `glove.fastPitchCatch` | `gloveCatchClip`, `gloveFastPitchCatchClip`, `gloveFastPitchThresholdKmh`, `gloveCatchSlow/FastSpeedKmh`, `gloveCatchMin/MaxVolume`, `gloveCatchMin/MaxPitch` | `GloveBehaviour` |
 | `tag.contact` | `tagContactClip`, `tagContactVolume` | `TagContactFeedbackBehaviour` |
 | `umpire.*` (11 calls) | `umpire<Call>Clip`, `umpire<Call>Volume` | `UmpireCallBehaviour` |
-| `crowd.*` | `crowdCheer/Groan/ApplauseClip`, `crowd…Volume` | `MatchPresentationBehaviour` |
+| `umpire.effect` | `umpireEffectOut/SafeColor` (Color), `umpireEffectEmission`, `umpireEffectTextHeight/Size/Seconds`, `umpireEffectBarrierHeight/Radius/Seconds`, `umpireEffectShatterDelay` | `UmpireCallEffectBehaviour` ([call effects](automatic-umpire.md#call-effects)) |
+| `crowd.*` | `crowdCheer/Groan/Applause/HomeRunClip`, `crowd…Volume` | `MatchPresentationBehaviour` (the home run clip: [home run presentation](umpire-console.md#calls-and-effects); the package default has none) |
 | `knock.hitSoundFullSpeedKmh` | `knockHitSoundFullSpeedKmh` | `AutomaticKnockBehaviour` |
 
 An empty clip keeps its meaning: no sound, or the documented fallback (the fast-pitch catch uses
-the normal catch clip; Strike Three and Walk use the Strike and Ball clip and volume; an umpire
+the normal catch clip; the Bunt and critical bat contacts use the contact clip; Strike Three and Walk use the Strike and Ball clip and volume; an umpire
 call without a clip still shows its text).
 
 AudioSources and their 3D settings, cooldowns, collision layers, haptics, timing limits and the
 `playHitSound` switch stay on the prefabs (scene- or prefab-local).
 
+## Fielding settings
+
+The throw and catch balance values moved here from `ThrowAimBehaviour` and `BallBehaviour`
+([fielding system](fielding-system.md#release)). The package default and the development config
+hold the same values (the ones `Ballpark` used); no scene overrides them.
+
+| Root field | Behaviour field | Value | Reader |
+|---|---|---|---|
+| `throwAimDistance` | `aimDistance` | 1.5 m | `ThrowAimBehaviour`, at its first hold |
+| `throwMaxAimElevation` | `maxAimElevation` | 30° | same |
+| `throwAimElevationGain` | `aimElevationGain` | 1.5 | same |
+| `throwReferenceSpeedKmh` | `referenceSpeedKmh` | 110 km/h | same |
+| `throwMinSpeedKmh`, `throwMaxSpeedKmh` | `minThrowSpeedKmh`, `maxThrowSpeedKmh` | 90 / 120 km/h | same |
+| `throwSlowArmSpeed`, `throwFastArmSpeed` | `slowArmSpeed`, `fastArmSpeed` | 5 / 20 m/s | same |
+| `throwMinArmSpeed` | `minThrowArmSpeed` | 5 m/s | same |
+| `throwMaxLaunchElevation` | `maxLaunchElevation` | 30° | same |
+| `throwSpinRpm` | `throwSpinRpm` | 1500 rpm | same |
+| `throwPerfectAimRadius`, `throwWildAimRadius` | `perfectAimRadius`, `wildAimRadius` | 0.15 / 1 m | same |
+| `throwMinErrorDegrees`, `throwMaxErrorDegrees` | `minErrorDegrees`, `maxErrorDegrees` | 0 / 0° | same |
+| `throwMaxSampleGapSeconds` | `maxSampleGapSeconds` | 0.1 s | same |
+| `throwMinDirectionSpeed` | `minDirectionSpeed` | 1 m/s | same |
+| `throwReceiverHeight` | `receiverHeight` | 1.5 m | same ([player targets](fielding-system.md#player-targets)) |
+| `throwFallbackSpeedKmh` | `fallbackThrowSpeedKmh` | 90 km/h | `BallBehaviour`, at `Start` |
+| `throwSelfCatchDelay` | `selfCatchDelay` | 0.3 s | same |
+| `throwCatchRadiusMultiplier` | `throwCatchRadiusMultiplier` | 2 | same |
+
+The Behaviour fields are private; their initializers hold the same values and apply when a
+scene has no root. ThrowAim reads at `BeginHold` rather than `Start` because its object is
+inactive until the first hold, and the Ball's tests never raise `Start`, so neither reader
+searches during unit tests. Targets (`TargetBehaviour`), markers, the release feedback, the
+glove's catch capsule, scale limits and haptics stay on the prefabs and scenes.
+
 ## Adding a setting
 
-1. Add the field to `VVBCConfigAsset` (AudioClip or float) and a field with the same name and type,
+1. Add the field to `VVBCConfigAsset` (AudioClip, float or Color) and a field with the same name and type,
    **without an initializer**, to `VVBCConfigRootBehaviour`. A computed initializer would run at the
    first event and replace the baked value.
 2. Read it in the Behaviour that uses it, as above, and remove that Behaviour's own public field.

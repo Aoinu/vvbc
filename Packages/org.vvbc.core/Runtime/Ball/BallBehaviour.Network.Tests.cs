@@ -125,18 +125,32 @@ public partial class BallBehaviour
         Assert.AreEqual(1, _sequence);
     }
 
+    // A Bunt travels in the Hit strength float as -1 - strength, so 0 strength stays a Bunt.
+    [TsukimiTest]
+    public void HitSoundCodeCarriesBuntAndStrength()
+    {
+        Assert.AreEqual(0.4f, HitSoundCode(0.4f, false));
+        Assert.AreEqual(1f, HitSoundCode(1.5f, false));
+        Assert.IsFalse(HitSoundCodeIsBunt(HitSoundCode(0f, false)));
+        Assert.IsTrue(HitSoundCodeIsBunt(HitSoundCode(0f, true)));
+        Assert.IsTrue(HitSoundCodeIsBunt(HitSoundCode(1f, true)));
+        Assert.IsTrue(Mathf.Abs(HitSoundCodeStrength(HitSoundCode(0.3f, true)) - 0.3f) < 0.0001f);
+        Assert.IsTrue(Mathf.Abs(HitSoundCodeStrength(HitSoundCode(0.65f, false)) - 0.65f) < 0.0001f);
+        Assert.AreEqual(0f, HitSoundCodeStrength(HitSoundCode(-2f, true)));
+    }
+
     [TsukimiTest]
     public void HitMetadataIsPublishedAndClearedByPitchAndStage()
     {
         Mimic.Join();
-        QueueHit(Vector3.one, Vector3.right, Vector3.up, 42.0, 17, 1.5f);
+        QueueHit(Vector3.one, Vector3.right, Vector3.up, 42.0, 17, 1.5f, false);
         Assert.AreEqual(17, SyncedBatterId());
         Assert.AreEqual(1f, SyncedHitStrength());
         Assert.AreEqual(42.0, _serverTime);
         QueueState(2, Vector3.zero, Vector3.right, Vector3.zero, 43.0);
         Assert.AreEqual(-1, SyncedBatterId());
         Assert.AreEqual(0f, SyncedHitStrength());
-        QueueHit(Vector3.one, Vector3.right, Vector3.up, 44.0, 17, 0.4f);
+        QueueHit(Vector3.one, Vector3.right, Vector3.up, 44.0, 17, 0.4f, false);
         QueueState(1, Vector3.zero, Vector3.zero, Vector3.zero, 45.0);
         Assert.AreEqual(-1, SyncedBatterId());
         Assert.AreEqual(0f, SyncedHitStrength());

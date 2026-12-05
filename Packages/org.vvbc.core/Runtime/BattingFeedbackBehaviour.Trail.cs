@@ -43,7 +43,17 @@ public partial class BattingFeedbackBehaviour
 
     // Contact invokes this before scanning its own candidates. This prevents a
     // same-frame hit from replacing the pitch history before Feedback reads it.
+#if VVBC_PROFILING
     public void OnFeedbackBatPose()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnFeedbackBatPose();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnFeedbackBatPose()
+#else
+    public void OnFeedbackBatPose()
+#endif
     {
         if (flight == null || contact == null || !flight.flying) return;
         if (_sequence != flight.flightSequence) ResetForSequence(flight.flightSequence);
@@ -52,7 +62,17 @@ public partial class BattingFeedbackBehaviour
 
     // The final candidate may be ahead of the latest physics sample. Inspect
     // the permitted incoming extrapolation before Ball Flight consumes it.
+#if VVBC_PROFILING
     public void OnFeedbackPreContact()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnFeedbackPreContact();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnFeedbackPreContact()
+#else
+    public void OnFeedbackPreContact()
+#endif
     {
         if (flight == null || contact == null || _sequence != flight.flightSequence || flight.contactConsumed) return;
         ScanPitchZone(contact.feedbackCandidateTime);

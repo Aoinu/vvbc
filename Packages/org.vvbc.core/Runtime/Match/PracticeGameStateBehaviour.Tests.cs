@@ -22,6 +22,7 @@ public partial class PracticeGameStateBehaviour
         _issued = 0;
         _startedPitcher = 0;
         _startedNumber = 0;
+        _startedKnock = 0.0;
         _seqForTest = 0;
         _batter = 0;
     }
@@ -45,10 +46,9 @@ public partial class PracticeGameStateBehaviour
     [TsukimiTest]
     public void PracticeRunsOnlyOutsideAMatchInProgress()
     {
-        Assert.IsTrue(PracticePhase(true, MatchRules.PhaseNotStarted), "before the match: practice umpire");
-        Assert.IsFalse(PracticePhase(true, MatchRules.PhaseInProgress), "during the match (Time and between innings too): official umpire");
-        Assert.IsTrue(PracticePhase(true, MatchRules.PhaseEnded), "after the match: practice umpire");
-        Assert.IsFalse(PracticePhase(false, MatchRules.PhaseNotStarted), "state unknown or recovering: nothing is decided as practice");
+        Assert.IsTrue(PracticePhase(true, MatchRules.FieldPractice), "practice mode: practice umpire");
+        Assert.IsFalse(PracticePhase(true, MatchRules.FieldMatch), "match mode (before, during and after the match): official umpire");
+        Assert.IsFalse(PracticePhase(false, MatchRules.FieldPractice), "state unknown or recovering: nothing is decided as practice");
     }
 
     // ---- Count ----
@@ -96,6 +96,40 @@ public partial class PracticeGameStateBehaviour
         Assert.AreEqual(0, GetCount(CountBalls) + GetCount(CountStrikes), "BALL FOUR resets B / S");
         Assert.AreEqual(12, GetBase(1), "the batter on first");
         Assert.AreEqual(11, GetBase(2), "the forced runner on second");
+    }
+
+    // ---- Knock shots ----
+
+    // A knock shot begins its own play: the play before is committed, the knock play takes only a
+    // caught fly, a foul and a home run, and leaves the count and the bases as they were.
+    [TsukimiTest]
+    public void AKnockPlayCallsOnlyAndChangesNothing()
+    {
+        Mimic.Join();
+        ResetForTest();
+        _counts[CountStrikes] = 1;
+        _batter = 12;
+        _bases[0] = 11;
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        Assert.IsTrue(StartForKnock(110.0));
+        Assert.AreEqual(1, GetCount(CountBalls), "the pitch's play was committed");
+        Assert.IsTrue(IsLive());
+        Assert.AreEqual(1, _play[PlayRules.Knock]);
+        Assert.AreEqual(11, GetShownRunner(1), "the practice bases are shown as they are");
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeFoul, 111.0));
+        Assert.AreEqual(PlayRules.ResultApplied, RuleForTest(PlayRules.JudgeCatch, 112.0));
+        Assert.AreEqual(PlayRules.RejectedNotAccepting, RuleForTest(PlayRules.JudgeBall, 112.5), "no pitch calls");
+        Assert.AreEqual(PlayRules.RejectedNotAccepting, RuleForTest(PlayRules.JudgeOutOfPlayAward, 0, 2, 113.0), "no two-base award");
+        Assert.AreEqual(PlayRules.ResultEndsLive, RuleForTest(PlayRules.JudgeOutOfPlayAward, 0, RunnerRules.Scored, 114.0), "a home run");
+        Assert.IsTrue(PlayRules.IsHomeRunAward(PlayRules.JudgeOutOfPlayAward, PlayRules.ResultEndsLive, RunnerRules.Scored));
+        Assert.IsFalse(PlayRules.IsHomeRunAward(PlayRules.JudgeOutOfPlayAward, PlayRules.RejectedNotAccepting, RunnerRules.Scored), "a refused award is none");
+        Assert.IsFalse(StartForKnock(110.0), "the same shot again changes nothing");
+        StartForPitch(5, 2, 120.0, 12);
+        Assert.AreEqual(1, GetCount(CountBalls), "the knock play left the count");
+        Assert.AreEqual(1, GetCount(CountStrikes), "a knock foul is no strike");
+        Assert.AreEqual(0, GetCount(CountOuts));
+        Assert.AreEqual(11, GetBase(1), "the knock play left the bases");
     }
 
     // ---- Fielding ----

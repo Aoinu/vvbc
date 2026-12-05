@@ -139,12 +139,12 @@ public partial class ThrowAimBehaviour
         Assert.AreEqual(1, selectedTarget, "second base");
         Assert.IsTrue(releaseMiss < 0.01f, "the arm ray passes through the marker");
         float speed = releaseVelocity.magnitude;
-        Assert.IsTrue(Mathf.Abs(speed - FieldingMath.ThrowSpeed(8f, 2f, 10f, 25f, 120f / 3.6f)) < 0.01f, "arm speed 8 m/s (the default 120 km/h maximum)");
+        Assert.IsTrue(Mathf.Abs(speed - FieldingMath.ThrowSpeed(8f, slowArmSpeed, fastArmSpeed, 25f, 120f / 3.6f)) < 0.01f, "arm speed 8 m/s (the default 120 km/h maximum)");
         Vector3 flat = new Vector3(releaseVelocity.x, 0f, releaseVelocity.z).normalized;
         Vector3 wanted = new Vector3(-release.x, 0f, 38.8f - release.z).normalized;
         Assert.IsTrue(Vector3.Dot(flat, wanted) > 0.9999f, "heading at the base itself, not the marker");
         float elevation = Mathf.Asin(releaseVelocity.y / speed) * Mathf.Rad2Deg;
-        Assert.IsTrue(elevation > -12.001f && elevation <= 12.001f, "within the elevation limit");
+        Assert.IsTrue(elevation > -maxLaunchElevation - 0.001f && elevation <= maxLaunchElevation + 0.001f, "within the elevation limit");
         Assert.IsTrue(Mathf.Abs(elevation - releaseElevation) < 0.01f, "no control error by default");
         Assert.IsTrue(releaseSpin.sqrMagnitude > 0f, "backspin");
     }
@@ -172,6 +172,9 @@ public partial class ThrowAimBehaviour
     [TsukimiTest(seeds: 12)]
     public void AConfiguredControlErrorStaysInsideTheCone(int seed)
     {
+        // The cone is an angle around the solved direction; at the earlier tuning the solved
+        // elevation stays low, so the drawn yaw is not shortened by a steep launch.
+        UseEarlierTuning();
         minErrorDegrees = 0.5f;
         maxErrorDegrees = 8f;
         float angle = (seed % 6) * 1.047198f;
@@ -194,6 +197,8 @@ public partial class ThrowAimBehaviour
     [TsukimiTest(seeds: 3)]
     public void ReachableThrowsPassTheTargetAtItsHeight(int seed)
     {
+        // The reach counts below were measured at the earlier 12 degree limit.
+        maxLaunchElevation = 12f;
         float speed = (seed == 0 ? 90f : seed == 1 ? 115f : 145f) / 3.6f;
         float[] distances = { 6f, 18f, 27.43f, 38.8f, 50f, 65f };
         float[] heights = { -0.7f, -1.5f, 0f, 0.5f };
@@ -294,6 +299,7 @@ public partial class ThrowAimBehaviour
     [TsukimiTest(seeds: 3)]
     public void AReachedThrowDoesNotGoBelowTheGroundFirst(int seed)
     {
+        maxLaunchElevation = 12f;
         float speed = (seed == 0 ? 90f : seed == 1 ? 115f : 145f) / 3.6f;
         float ground = -1.5f;
         float[] distances = { 6f, 18f, 27.43f, 38.8f, 50f, 65f };
@@ -353,11 +359,13 @@ public partial class ThrowAimBehaviour
     // Udon cost of one solve at release (instructions and externs of the test runner, not
     // CPU time): second base at 115 km/h (3 predictions), the longest reachable throw here
     // (145 km/h, 60 m), a 145 km/h throw at 80 m that is short at 12 degrees (1 prediction)
-    // and 90 km/h at 90 m (1 prediction, stopped when the ball falls 20 m below the target).
+    // and 90 km/h at 90 m (1 prediction, stopped when the ball falls 20 m below the target),
+    // all measured at the earlier 12 degree limit (the shared config now uses 30).
     [CostLimit(steps: 39000, externs: 6000)]
     [TsukimiTest]
     public void SolveCostSecondBase()
     {
+        maxLaunchElevation = 12f;
         SolveElevation(115f / 3.6f, 38.8f, -0.7f, TestDrag, TestMagnus, TestHalfLife, TestGravity, TestStep, float.NaN);
         Assert.AreEqual(ReachExact, releaseReach);
         Assert.AreEqual(3, releaseSolverEvaluations);
@@ -367,6 +375,7 @@ public partial class ThrowAimBehaviour
     [TsukimiTest]
     public void SolveCostLongReachableThrow()
     {
+        maxLaunchElevation = 12f;
         SolveElevation(145f / 3.6f, 60f, -0.7f, TestDrag, TestMagnus, TestHalfLife, TestGravity, TestStep, float.NaN);
         Assert.AreEqual(ReachExact, releaseReach);
     }
@@ -375,6 +384,7 @@ public partial class ThrowAimBehaviour
     [TsukimiTest]
     public void SolveCostLongThrow()
     {
+        maxLaunchElevation = 12f;
         SolveElevation(145f / 3.6f, 80f, -0.7f, TestDrag, TestMagnus, TestHalfLife, TestGravity, TestStep, float.NaN);
         Assert.AreEqual(ReachShortAtLimit, releaseReach);
     }
@@ -383,6 +393,7 @@ public partial class ThrowAimBehaviour
     [TsukimiTest]
     public void SolveCostUnreachable()
     {
+        maxLaunchElevation = 12f;
         SolveElevation(90f / 3.6f, 90f, -0.7f, TestDrag, TestMagnus, TestHalfLife, TestGravity, TestStep, float.NaN);
         Assert.AreEqual(ReachShortAtLimit, releaseReach);
     }
@@ -906,10 +917,10 @@ public partial class ThrowAimBehaviour
             Assert.IsTrue(Mathf.Abs(fast - limits[i]) < 0.05f, "a fast arm reaches the limit " + limits[i] + ": " + fast);
             Assert.AreEqual(limits[i], releaseMaxSpeedKmh);
             Assert.AreEqual(Mathf.Min(90f, limits[i]), releaseMinSpeedKmh, "the minimum never exceeds the limit");
-            float slow = ThrowSpeedKmhWith(limits[i], 0.02f);
-            Assert.IsTrue(Mathf.Abs(slow - 90f) < 0.05f, "a slow arm keeps the 90 km/h minimum: " + slow);
+            float slow = ThrowSpeedKmhWith(limits[i], 0.1004f);
+            Assert.IsTrue(Mathf.Abs(slow - 90f) < 0.05f, "the slowest throwing arm (5 m/s) keeps the 90 km/h minimum: " + slow);
             float middle = ThrowSpeedKmhWith(limits[i], 0.16f);
-            float expected = FieldingMath.ThrowSpeed(8f, 2f, 10f, 25f, limits[i] / 3.6f) * 3.6f;
+            float expected = FieldingMath.ThrowSpeed(8f, slowArmSpeed, fastArmSpeed, 25f, limits[i] / 3.6f) * 3.6f;
             Assert.IsTrue(Mathf.Abs(middle - expected) < 0.05f, "the arm-speed curve is unchanged");
         }
         Assert.AreEqual(120f, maxThrowSpeedKmh, "the Inspector setting is not changed");
@@ -918,7 +929,122 @@ public partial class ThrowAimBehaviour
         Assert.AreEqual(145f, ThrowMaxSpeedKmh(145f, -1f));
     }
 
+    // ---- Minimum arm speed and the player's own movement (fielding-system.md#release) ----
+
+    private Vector3 ArmReleasePosition()
+    {
+        return new Vector3(0f, 1.5f, 10f) + new Vector3(0.3f, -0.2f, 0f);
+    }
+
+    [TsukimiTest]
+    public void ASlowArmDropsTheBallWithItsOwnVelocity()
+    {
+        SetBases();
+        PlaceMarkersAt(new Vector3(0f, 1.5f, 10f));
+        Vector3 release = ArmReleasePosition();
+        ResetSamples();
+        // 3 m/s along +X, below the 5 m/s minimum.
+        for (int i = 0; i < 5; i++) Sample(i * 0.02f, release - new Vector3(0.06f, 0f, 0f) * (4 - i));
+        Release(release, 1.1f, 0.7f);
+        Assert.AreEqual(5f, minThrowArmSpeed, "the package default");
+        Assert.IsFalse(releaseThrown, "below the minimum arm speed");
+        Assert.AreEqual(NoTarget, selectedTarget, "no target is chosen");
+        Assert.IsTrue((releaseVelocity - new Vector3(3f, 0f, 0f)).magnitude < 0.01f, "the arm's own velocity: " + releaseVelocity);
+        Assert.AreEqual(Vector3.zero, releaseSpin, "no spin");
+        Assert.AreEqual(ReachNoTarget, releaseReach, "no solver");
+        Assert.IsFalse(releaseAimValid, "no aim point");
+        Assert.IsTrue(ReleaseFeedbackText().StartsWith("Drop"), "the feedback says so");
+    }
+
+    [TsukimiTest]
+    public void AnArmAtTheMinimumThrowsAtTheMinimumSpeed()
+    {
+        SetBases();
+        PlaceMarkersAt(new Vector3(0f, 1.5f, 10f));
+        Vector3 release = ArmReleasePosition();
+        Vector3 toSecond = (_markerPositions[1] - release).normalized;
+        ResetSamples();
+        for (int i = 0; i < 5; i++) Sample(i * 0.02f, release - toSecond * (0.1004f * (4 - i)));
+        Release(release, 0f, 0f);
+        Assert.IsTrue(releaseThrown, "5.02 m/s is a throw");
+        Assert.AreEqual(1, selectedTarget, "second base");
+        Assert.IsTrue(Mathf.Abs(releaseVelocity.magnitude * 3.6f - 90f) < 0.05f, "90 km/h at the slow arm speed: " + releaseVelocity.magnitude * 3.6f);
+    }
+
+    [TsukimiTest]
+    public void AnUnmeasuredMotionIsAThrow()
+    {
+        SetBases();
+        PlaceMarkersAt(new Vector3(0f, 1.5f, 10f));
+        HeadRelease(ArmReleasePosition());
+        Assert.IsTrue(releaseThrown, "no samples: a throw");
+        Assert.AreNotEqual(NoTarget, selectedTarget);
+        Assert.IsTrue(Mathf.Abs(releaseVelocity.magnitude * 3.6f - 90f) < 0.05f, "the minimum speed");
+        Sample(0f, ArmReleasePosition());
+        Release(ArmReleasePosition(), 0f, 0f);
+        Assert.IsTrue(releaseThrown, "one sample: still not measured");
+    }
+
+    [TsukimiTest]
+    public void RunningWithAStillArmDropsTheBallAtTheRunningVelocity()
+    {
+        SetBases();
+        PlaceMarkersAt(new Vector3(0f, 1.5f, 10f));
+        Vector3 release = ArmReleasePosition();
+        Vector3 run = new Vector3(0f, 0f, 7f);
+        ResetSamples();
+        for (int i = 0; i < 5; i++) Sample(i * 0.02f, release - run * (0.02f * (4 - i)), run);
+        Release(release, 0f, 0f);
+        Assert.IsTrue(releaseArmSpeed < 0.01f, "the player's movement is removed: " + releaseArmSpeed);
+        Assert.IsFalse(releaseThrown, "a 7 m/s run alone is not a throw");
+        Assert.IsTrue((releaseVelocity - run).magnitude < 0.01f, "the dropped ball keeps the running velocity: " + releaseVelocity);
+    }
+
+    [TsukimiTest]
+    public void RunningDoesNotChangeTheThrow()
+    {
+        SetBases();
+        PlaceMarkersAt(new Vector3(0f, 1.5f, 10f));
+        Vector3 release = ArmReleasePosition();
+        Vector3 toSecond = (_markerPositions[1] - release).normalized;
+        ResetSamples();
+        for (int i = 0; i < 5; i++) Sample(i * 0.02f, release - toSecond * (0.16f * (4 - i)));
+        Release(release, 0f, 0f);
+        Vector3 standing = releaseVelocity;
+        float standingArm = releaseArmSpeed;
+        Assert.AreEqual(1, selectedTarget);
+        Vector3 run = new Vector3(6f, 0f, -3f);
+        ResetSamples();
+        for (int i = 0; i < 5; i++) Sample(i * 0.02f, release - (toSecond * 8f + run) * (0.02f * (4 - i)), run);
+        Release(release, 0f, 0f);
+        Assert.IsTrue(releaseThrown);
+        Assert.AreEqual(1, selectedTarget, "the aim ray is not turned by the run");
+        Assert.IsTrue(Mathf.Abs(releaseArmSpeed - standingArm) < 0.01f, "the arm speed is not raised: " + releaseArmSpeed);
+        Assert.IsTrue((releaseVelocity - standing).magnitude < 0.01f, "the same launch");
+    }
+
+    [TsukimiTest]
+    public void ThePitchArmMotionKeepsThePlayerMovement()
+    {
+        Vector3 run = new Vector3(0f, 0f, 7f);
+        ResetSamples();
+        for (int i = 0; i < 4; i++) Sample(i * 0.02f, run * (0.02f * i), run);
+        Assert.IsTrue(Mathf.Abs(RawArmMotionNow().speed - 7f) < 0.001f, "EstimateArmMotion (shared with the mound) is unchanged");
+        Assert.IsTrue(ArmMotionNow().speed < 0.001f, "only the throw removes it");
+        Sample(0.08f, run * 0.08f, new Vector3(float.NaN, 0f, 0f));
+        Assert.IsTrue(FieldingMath.Finite(ArmMotionNow().speed), "a non-finite player velocity counts as zero");
+    }
+
     // ---- helpers ----
+
+    // The ThrowAim.prefab values before the shared config (arm 2 / 10 m/s, 12 degree limit),
+    // for tests whose geometry was calibrated with them.
+    private void UseEarlierTuning()
+    {
+        slowArmSpeed = 2f;
+        fastArmSpeed = 10f;
+        maxLaunchElevation = 12f;
+    }
 
     private void Release(Vector3 release, float randomAngle, float randomRadius)
     {
@@ -976,6 +1102,233 @@ public partial class ThrowAimBehaviour
         ResetSamples();
         for (int i = 0; i < 5; i++) Sample(i * 0.02f, release - toSecond * (0.16f * (4 - i)) + new Vector3(0f, 0.03f * (4 - i), 0f));
         Release(release, 1.1f, 0.7f);
+    }
+
+    // ---- 5. Player targets (the glove hand's Grip) ----
+
+    [TsukimiTest]
+    public void OnlyTheGloveHandsGripSwitchesPlayerModeDuringAVrHold()
+    {
+        _ball = transform;
+        _vr = true;
+        _hand = GloveBehaviour.HandRight;
+        ApplyGloveGrip(true, GloveBehaviour.HandRight);
+        Assert.IsFalse(PlayerMode(), "the hand holding the ball does not switch");
+        ApplyGloveGrip(true, GloveBehaviour.HandLeft);
+        Assert.IsTrue(PlayerMode(), "glove hand gripped");
+        ApplyGloveGrip(false, GloveBehaviour.HandLeft);
+        Assert.IsFalse(PlayerMode(), "glove hand let go");
+        _hand = GloveBehaviour.HandLeft;
+        ApplyGloveGrip(true, GloveBehaviour.HandRight);
+        Assert.IsTrue(PlayerMode(), "a left-handed thrower's glove is on the right");
+        ApplyGloveGrip(false, GloveBehaviour.HandRight);
+        _vr = false;
+        ApplyGloveGrip(true, GloveBehaviour.HandRight);
+        Assert.IsFalse(PlayerMode(), "desktop never enters player mode");
+        _vr = true;
+        _ball = null;
+        ApplyGloveGrip(true, GloveBehaviour.HandRight);
+        Assert.IsFalse(PlayerMode(), "not holding the ball");
+    }
+
+    [TsukimiTest]
+    public void ReleasingTheBallEndsPlayerMode()
+    {
+        EnterPlayerMode();
+        Assert.IsTrue(PlayerMode());
+        EndHold();
+        Assert.IsFalse(PlayerMode());
+        ApplyGloveGrip(true, GloveBehaviour.HandLeft);
+        Assert.IsFalse(PlayerMode(), "a grip after the release changes nothing");
+    }
+
+    [TsukimiTest]
+    public void InPlayerModeOnlyReceiversAreShownAndChosen()
+    {
+        SetBases();
+        SetReceivers(ReceiverPositions(), null);
+        Vector3 origin = new Vector3(0f, 1.5f, 10f);
+        PlaceMarkersAt(origin);
+        for (int i = 0; i < 4; i++) Assert.IsTrue(MarkerShown(i), "base " + i + " outside player mode");
+        Assert.IsFalse(ReceiverShown(0) || ReceiverShown(1), "no receiver outside player mode");
+        EnterPlayerMode();
+        PlaceMarkersAt(origin);
+        for (int i = 0; i < 4; i++) Assert.IsFalse(MarkerShown(i), "base " + i + " in player mode");
+        Assert.IsTrue(ReceiverShown(0) && ReceiverShown(1));
+        AimAtReceiver(origin, 1);
+        Assert.AreEqual(ReceiverTarget(1), selectedTarget);
+        Assert.AreEqual("Receiver1", TargetName(selectedTarget));
+        Vector3 flat = new Vector3(releaseVelocity.x, 0f, releaseVelocity.z).normalized;
+        Vector3 wanted = ReceiverPositions()[1] - origin;
+        wanted.y = 0f;
+        Assert.IsTrue(Vector3.Dot(flat, wanted.normalized) > 0.999f, "heading at the receiver");
+        AimAtPoint(origin, BasePositions()[1]);
+        Assert.IsTrue(selectedTarget >= TargetCount(), "a throw toward second base still picks a receiver");
+        ApplyGloveGrip(false, GloveBehaviour.HandLeft);
+        PlaceMarkersAt(origin);
+        Assert.IsTrue(MarkerShown(1) && !ReceiverShown(1), "the bases return when the grip is let go");
+        AimAtPoint(origin, BasePositions()[1]);
+        Assert.AreEqual(1, selectedTarget);
+    }
+
+    [TsukimiTest]
+    public void AThrowToAReceiverIsSolvedForTheReceiversPoint()
+    {
+        SetTargets(new Vector3[0]);
+        Vector3 receiver = new Vector3(4f, 1.5f, 40f);
+        SetReceivers(new Vector3[] { receiver }, null);
+        EnterPlayerMode();
+        Vector3 origin = new Vector3(0f, 1.5f, 10f);
+        PlaceMarkersAt(origin);
+        AimAtReceiver(origin, 0);
+        Assert.AreEqual(ReceiverTarget(0), selectedTarget);
+        Assert.AreEqual(ReachExact, releaseReach);
+        Assert.IsTrue(Mathf.Abs(releaseHeightError) < 0.01f, "arrives at the receiver's height: " + releaseHeightError);
+        Assert.IsTrue(releaseDistance > 29f && releaseDistance < 31f, "distance " + releaseDistance);
+    }
+
+    [TsukimiTest]
+    public void WithoutReceiversPlayerModeShowsNothingAndThrowsWithoutATarget()
+    {
+        SetBases();
+        SetReceivers(new Vector3[0], null);
+        EnterPlayerMode();
+        Vector3 origin = new Vector3(0f, 1.5f, 10f);
+        PlaceMarkersAt(origin);
+        for (int i = 0; i < 4; i++) Assert.IsFalse(MarkerShown(i), "base " + i);
+        AimAtPoint(origin, BasePositions()[1]);
+        Assert.IsTrue(releaseThrown, "a fast arm still throws");
+        Assert.AreEqual(NoTarget, selectedTarget);
+        Assert.IsTrue(releaseVelocity.sqrMagnitude > 1f);
+    }
+
+    [TsukimiTest]
+    public void InPitcherModeOnlyTheCatcherIsLeftOut()
+    {
+        SetTargets(new Vector3[0]);
+        SetReceivers(new Vector3[] { new Vector3(0f, 1.5f, 0f), new Vector3(15f, 1.5f, 25f) }, new int[] { 11, 12 });
+        _catcherId = 11;
+        EnterPlayerMode();
+        Vector3 origin = new Vector3(0f, 1.5f, 18.44f);
+        PlaceMarkersAt(origin);
+        Assert.IsTrue(ReceiverShown(0), "the catcher outside pitcher mode");
+        SetPitcherMode(true);
+        PlaceMarkersAt(origin);
+        Assert.IsFalse(ReceiverShown(0), "no catcher marker in pitcher mode");
+        Assert.IsTrue(ReceiverShown(1), "other receivers stay");
+        AimAtPoint(origin, new Vector3(0f, 1.5f, 0f));
+        Assert.AreEqual(ReceiverTarget(1), selectedTarget, "the throw home is not offered");
+        _catcherId = 0;
+        PlaceMarkersAt(origin);
+        Assert.IsTrue(ReceiverShown(0), "an unknown catcher leaves nobody out");
+    }
+
+    [TsukimiTest]
+    public void SelectionChecksThePitcherModeForReceiversToo()
+    {
+        SetTargets(new Vector3[0]);
+        SetReceivers(new Vector3[] { new Vector3(0f, 1.5f, 0f) }, new int[] { 11 });
+        _catcherId = 11;
+        EnterPlayerMode();
+        Vector3 origin = new Vector3(0f, 1.5f, 18.44f);
+        PlaceMarkersAt(origin);
+        SetPitcherMode(true);
+        AimAtPoint(origin, new Vector3(0f, 1.5f, 0f));
+        Assert.AreEqual(NoTarget, selectedTarget);
+    }
+
+    [TsukimiTest]
+    public void AReceiverWhoIsGoneOrTooCloseIsNotOffered()
+    {
+        SetTargets(new Vector3[0]);
+        Vector3 origin = new Vector3(0f, 1.5f, 10f);
+        SetReceivers(new Vector3[] { new Vector3(0.5f, 1.5f, 10.5f), new Vector3(0f, 1.5f, 30f), new Vector3(-10f, 1.5f, 30f) }, null);
+        _receiverPresent[2] = false;
+        EnterPlayerMode();
+        PlaceMarkersAt(origin);
+        Assert.IsFalse(ReceiverShown(0), "closer than 1 m");
+        Assert.IsTrue(ReceiverShown(1));
+        Assert.IsFalse(ReceiverShown(2), "left, or took the glove off");
+        AimAtPoint(origin, new Vector3(-10f, 1.5f, 30f));
+        Assert.AreEqual(ReceiverTarget(1), selectedTarget);
+    }
+
+    [TsukimiTest]
+    public void MoreThanNineReceiversAreAllOffered()
+    {
+        SetTargets(new Vector3[0]);
+        Vector3 origin = new Vector3(0f, 1.5f, 0f);
+        Vector3[] positions = RingOfReceivers(origin, 12);
+        SetReceivers(positions, null);
+        EnterPlayerMode();
+        PlaceMarkersAt(origin);
+        for (int j = 0; j < 12; j++)
+        {
+            Assert.IsTrue(ReceiverShown(j), "receiver " + j);
+            AimAtReceiver(origin, j);
+            Assert.AreEqual(ReceiverTarget(j), selectedTarget, "receiver " + j);
+        }
+    }
+
+    // Placing every marker for 20 receivers (with the test's own setup): the work of a frame in
+    // which a receiver moved more than 5 cm. Measured 12.2k steps, 1.9k externs.
+    [CostLimit(steps: 13500, externs: 2100)]
+    [TsukimiTest]
+    public void PlacementCostTwentyReceivers()
+    {
+        SetTargets(new Vector3[0]);
+        Vector3 origin = new Vector3(0f, 1.5f, 0f);
+        SetReceivers(RingOfReceivers(origin, 20), null);
+        EnterPlayerMode();
+        PlaceMarkersAt(origin);
+        Assert.IsTrue(ReceiverShown(19));
+    }
+
+    private Vector3[] ReceiverPositions()
+    {
+        return new Vector3[] { new Vector3(12f, 1.5f, 30f), new Vector3(-15f, 1.5f, 32f) };
+    }
+
+    private Vector3[] RingOfReceivers(Vector3 origin, int count)
+    {
+        Vector3[] positions = new Vector3[count];
+        for (int j = 0; j < count; j++)
+        {
+            float angle = j * 2f * Mathf.PI / count;
+            positions[j] = origin + new Vector3(Mathf.Sin(angle) * 25f, 0f, Mathf.Cos(angle) * 25f);
+        }
+        return positions;
+    }
+
+    // Receivers known by position only. A test run has no other players or PlayerObjects, so the
+    // listing (CollectReceivers) is replaced; everything after it is the real code.
+    private void SetReceivers(Vector3[] positions, int[] ids)
+    {
+        int count = positions.Length;
+        EnsureReceiverCapacity(count);
+        for (int j = 0; j < count; j++)
+        {
+            _receiverIds[j] = ids != null ? ids[j] : 100 + j;
+            _receiverNames[j] = "Receiver" + j;
+            _receiverPositions[j] = positions[j];
+            _receiverPresent[j] = true;
+        }
+        _receiverCount = count;
+    }
+
+    // A VR hold in the right hand with the left (glove) hand's Grip held; the listing is done.
+    private void EnterPlayerMode()
+    {
+        _ball = transform;
+        _vr = true;
+        _hand = GloveBehaviour.HandRight;
+        ApplyGloveGrip(true, GloveBehaviour.HandLeft);
+        _receiversStale = false;
+    }
+
+    private void AimAtReceiver(Vector3 origin, int j)
+    {
+        AimAtPoint(origin, _receiverMarkerPositions[j] + (_receiverMarkerPositions[j] - origin));
     }
 
     private bool Near(float expected, float actual)

@@ -23,14 +23,14 @@ MonoBehaviour:
     2\n    Second: %SystemInt32, 3\n    Third: %SystemInt32, 4\n    Short: %SystemInt32,
     5\n    Left: %SystemInt32, 6\n    Center: %SystemInt32, 7\n    Right: %SystemInt32,
     8\n    Fly: %SystemInt32, 0\n    Liner: %SystemInt32, 1\n    Grounder: %SystemInt32,
-    2\n    speedKmh: %SystemSingleArray, null\n    .export speedKmh\n    launchAngle:
-    %SystemSingleArray, null\n    .export launchAngle\n    direction: %SystemSingleArray,
-    null\n    .export direction\n    spinRpm: %SystemSingleArray, null\n    .export
-    spinRpm\n    spinRoll: %SystemSingleArray, null\n    .export spinRoll\n    speedWidth:
-    %SystemSingleArray, null\n    .export speedWidth\n    angleWidth: %SystemSingleArray,
-    null\n    .export angleWidth\n    directionWidth: %SystemSingleArray, null\n   
-    .export directionWidth\n    spinWidth: %SystemSingleArray, null\n    .export
-    spinWidth\n    rollWidth: %SystemSingleArray, null\n    .export rollWidth\n   
+    2\n    speedMinKmh: %SystemSingleArray, null\n    .export speedMinKmh\n    angleMin:
+    %SystemSingleArray, null\n    .export angleMin\n    directionMin: %SystemSingleArray,
+    null\n    .export directionMin\n    spinMinRpm: %SystemSingleArray, null\n   
+    .export spinMinRpm\n    rollMin: %SystemSingleArray, null\n    .export rollMin\n   
+    speedMaxKmh: %SystemSingleArray, null\n    .export speedMaxKmh\n    angleMax:
+    %SystemSingleArray, null\n    .export angleMax\n    directionMax: %SystemSingleArray,
+    null\n    .export directionMax\n    spinMaxRpm: %SystemSingleArray, null\n   
+    .export spinMaxRpm\n    rollMax: %SystemSingleArray, null\n    .export rollMax\n   
     __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"KnockPresetTableBehaviour\"\n   
     __refl_typeids: %SystemInt64Array, null\n    __IsComplete___t0: %SystemBoolean,
     null\n    __IsComplete___t1: %SystemBoolean, null\n    __IsComplete___t2: %SystemBoolean,
@@ -77,8 +77,8 @@ MonoBehaviour:
     7\n    __const_12: %SystemInt32, 8\n    __const_13: %SystemInt32, 9\n    __const_14:
     %SystemBoolean, null\n.data_end\n.code_start\n    .export IsComplete\n    IsComplete:\n       
     PUSH, __retaddr_end\n        PUSH, __IsComplete_retjump\n        COPY\n    __IsComplete_body:\n       
-    PUSH, speedKmh\n        PUSH, __IsComplete___inl0__values\n        COPY\n       
-    PUSH, speedKmh\n        PUSH, __const_0\n        PUSH, __IsComplete___inl0____t0\n       
+    PUSH, speedMinKmh\n        PUSH, __IsComplete___inl0__values\n        COPY\n       
+    PUSH, speedMinKmh\n        PUSH, __const_0\n        PUSH, __IsComplete___inl0____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl0____t0\n        JUMP_IF_FALSE, __IsComplete_L1\n       
     PUSH, __IsComplete___inl0__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -86,8 +86,8 @@ MonoBehaviour:
     PUSH, __const_1\n        PUSH, __IsComplete___inl0____t0\n        EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n   
     __IsComplete_L1:\n        PUSH, __IsComplete___inl0____t0\n        PUSH, __IsComplete___t8\n       
     COPY\n        PUSH, __IsComplete___inl0____t0\n        JUMP_IF_FALSE, __IsComplete_L3\n       
-    PUSH, launchAngle\n        PUSH, __IsComplete___inl1__values\n        COPY\n       
-    PUSH, launchAngle\n        PUSH, __const_0\n        PUSH, __IsComplete___inl1____t0\n       
+    PUSH, angleMin\n        PUSH, __IsComplete___inl1__values\n        COPY\n       
+    PUSH, angleMin\n        PUSH, __const_0\n        PUSH, __IsComplete___inl1____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl1____t0\n        JUMP_IF_FALSE, __IsComplete_L5\n       
     PUSH, __IsComplete___inl1__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -96,8 +96,8 @@ MonoBehaviour:
     __IsComplete_L5:\n        PUSH, __IsComplete___inl1____t0\n        PUSH, __IsComplete___t8\n       
     COPY\n    __IsComplete_L3:\n        PUSH, __IsComplete___t8\n        PUSH, __IsComplete___t7\n       
     COPY\n        PUSH, __IsComplete___t8\n        JUMP_IF_FALSE, __IsComplete_L7\n       
-    PUSH, direction\n        PUSH, __IsComplete___inl2__values\n        COPY\n       
-    PUSH, direction\n        PUSH, __const_0\n        PUSH, __IsComplete___inl2____t0\n       
+    PUSH, directionMin\n        PUSH, __IsComplete___inl2__values\n        COPY\n       
+    PUSH, directionMin\n        PUSH, __const_0\n        PUSH, __IsComplete___inl2____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl2____t0\n        JUMP_IF_FALSE, __IsComplete_L9\n       
     PUSH, __IsComplete___inl2__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -106,8 +106,8 @@ MonoBehaviour:
     __IsComplete_L9:\n        PUSH, __IsComplete___inl2____t0\n        PUSH, __IsComplete___t7\n       
     COPY\n    __IsComplete_L7:\n        PUSH, __IsComplete___t7\n        PUSH, __IsComplete___t6\n       
     COPY\n        PUSH, __IsComplete___t7\n        JUMP_IF_FALSE, __IsComplete_L11\n       
-    PUSH, spinRpm\n        PUSH, __IsComplete___inl3__values\n        COPY\n       
-    PUSH, spinRpm\n        PUSH, __const_0\n        PUSH, __IsComplete___inl3____t0\n       
+    PUSH, spinMinRpm\n        PUSH, __IsComplete___inl3__values\n        COPY\n       
+    PUSH, spinMinRpm\n        PUSH, __const_0\n        PUSH, __IsComplete___inl3____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl3____t0\n        JUMP_IF_FALSE, __IsComplete_L13\n       
     PUSH, __IsComplete___inl3__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -116,8 +116,8 @@ MonoBehaviour:
     __IsComplete_L13:\n        PUSH, __IsComplete___inl3____t0\n        PUSH, __IsComplete___t6\n       
     COPY\n    __IsComplete_L11:\n        PUSH, __IsComplete___t6\n        PUSH, __IsComplete___t5\n       
     COPY\n        PUSH, __IsComplete___t6\n        JUMP_IF_FALSE, __IsComplete_L15\n       
-    PUSH, spinRoll\n        PUSH, __IsComplete___inl4__values\n        COPY\n       
-    PUSH, spinRoll\n        PUSH, __const_0\n        PUSH, __IsComplete___inl4____t0\n       
+    PUSH, rollMin\n        PUSH, __IsComplete___inl4__values\n        COPY\n       
+    PUSH, rollMin\n        PUSH, __const_0\n        PUSH, __IsComplete___inl4____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl4____t0\n        JUMP_IF_FALSE, __IsComplete_L17\n       
     PUSH, __IsComplete___inl4__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -126,8 +126,8 @@ MonoBehaviour:
     __IsComplete_L17:\n        PUSH, __IsComplete___inl4____t0\n        PUSH, __IsComplete___t5\n       
     COPY\n    __IsComplete_L15:\n        PUSH, __IsComplete___t5\n        PUSH, __IsComplete___t4\n       
     COPY\n        PUSH, __IsComplete___t5\n        JUMP_IF_FALSE, __IsComplete_L19\n       
-    PUSH, speedWidth\n        PUSH, __IsComplete___inl5__values\n        COPY\n       
-    PUSH, speedWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl5____t0\n       
+    PUSH, speedMaxKmh\n        PUSH, __IsComplete___inl5__values\n        COPY\n       
+    PUSH, speedMaxKmh\n        PUSH, __const_0\n        PUSH, __IsComplete___inl5____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl5____t0\n        JUMP_IF_FALSE, __IsComplete_L21\n       
     PUSH, __IsComplete___inl5__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -136,8 +136,8 @@ MonoBehaviour:
     __IsComplete_L21:\n        PUSH, __IsComplete___inl5____t0\n        PUSH, __IsComplete___t4\n       
     COPY\n    __IsComplete_L19:\n        PUSH, __IsComplete___t4\n        PUSH, __IsComplete___t3\n       
     COPY\n        PUSH, __IsComplete___t4\n        JUMP_IF_FALSE, __IsComplete_L23\n       
-    PUSH, angleWidth\n        PUSH, __IsComplete___inl6__values\n        COPY\n       
-    PUSH, angleWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl6____t0\n       
+    PUSH, angleMax\n        PUSH, __IsComplete___inl6__values\n        COPY\n       
+    PUSH, angleMax\n        PUSH, __const_0\n        PUSH, __IsComplete___inl6____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl6____t0\n        JUMP_IF_FALSE, __IsComplete_L25\n       
     PUSH, __IsComplete___inl6__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -146,8 +146,8 @@ MonoBehaviour:
     __IsComplete_L25:\n        PUSH, __IsComplete___inl6____t0\n        PUSH, __IsComplete___t3\n       
     COPY\n    __IsComplete_L23:\n        PUSH, __IsComplete___t3\n        PUSH, __IsComplete___t2\n       
     COPY\n        PUSH, __IsComplete___t3\n        JUMP_IF_FALSE, __IsComplete_L27\n       
-    PUSH, directionWidth\n        PUSH, __IsComplete___inl7__values\n        COPY\n       
-    PUSH, directionWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl7____t0\n       
+    PUSH, directionMax\n        PUSH, __IsComplete___inl7__values\n        COPY\n       
+    PUSH, directionMax\n        PUSH, __const_0\n        PUSH, __IsComplete___inl7____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl7____t0\n        JUMP_IF_FALSE, __IsComplete_L29\n       
     PUSH, __IsComplete___inl7__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -156,8 +156,8 @@ MonoBehaviour:
     __IsComplete_L29:\n        PUSH, __IsComplete___inl7____t0\n        PUSH, __IsComplete___t2\n       
     COPY\n    __IsComplete_L27:\n        PUSH, __IsComplete___t2\n        PUSH, __IsComplete___t1\n       
     COPY\n        PUSH, __IsComplete___t2\n        JUMP_IF_FALSE, __IsComplete_L31\n       
-    PUSH, spinWidth\n        PUSH, __IsComplete___inl8__values\n        COPY\n       
-    PUSH, spinWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl8____t0\n       
+    PUSH, spinMaxRpm\n        PUSH, __IsComplete___inl8__values\n        COPY\n       
+    PUSH, spinMaxRpm\n        PUSH, __const_0\n        PUSH, __IsComplete___inl8____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl8____t0\n        JUMP_IF_FALSE, __IsComplete_L33\n       
     PUSH, __IsComplete___inl8__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -166,8 +166,8 @@ MonoBehaviour:
     __IsComplete_L33:\n        PUSH, __IsComplete___inl8____t0\n        PUSH, __IsComplete___t1\n       
     COPY\n    __IsComplete_L31:\n        PUSH, __IsComplete___t1\n        PUSH, __IsComplete___t0\n       
     COPY\n        PUSH, __IsComplete___t1\n        JUMP_IF_FALSE, __IsComplete_L35\n       
-    PUSH, rollWidth\n        PUSH, __IsComplete___inl9__values\n        COPY\n       
-    PUSH, rollWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl9____t0\n       
+    PUSH, rollMax\n        PUSH, __IsComplete___inl9__values\n        COPY\n       
+    PUSH, rollMax\n        PUSH, __const_0\n        PUSH, __IsComplete___inl9____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl9____t0\n        JUMP_IF_FALSE, __IsComplete_L37\n       
     PUSH, __IsComplete___inl9__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -210,43 +210,43 @@ MonoBehaviour:
     PUSH, __Read__SystemInt32_SystemSingleArray_ret\n        COPY\n        PUSH,
     __const_4\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
     __Read__SystemInt32_SystemSingleArray_retjump\n    __Read__SystemInt32_SystemSingleArray_L9:\n       
-    PUSH, speedKmh\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, speedMinKmh\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_2\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, launchAngle\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, angleMin\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_5\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, direction\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, directionMin\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_6\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, spinRpm\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, spinMinRpm\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_7\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, spinRoll\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, rollMin\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_8\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, speedWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, speedMaxKmh\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_9\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, angleWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, angleMax\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_10\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, directionWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, directionMax\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_11\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, spinWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, spinMaxRpm\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_12\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, rollWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, rollMax\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_13\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
@@ -257,64 +257,107 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 1ddc175d34050be41bdd633429fb4520, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 2712dfdc11116d34b31827f2e1e61fcea9a6d1227e1eec9d3a628ec9db72b1ac
+  sourceFingerprint: f298ebb944430360a4f63ed49b4654486c83ec00a8e5f19b9cf6fae7f1f4d7bf
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
   generatedGpuMaterials: []
   declaredBehaviourSyncMode: 1
   fieldLabels:
-  - symbol: speedKmh
+  - symbol: speedMinKmh
     header: 
-    tooltip: 'Launch speed, km/h, per preset (position * 3 + type: Fly, Liner, Grounder).'
+    tooltip: 'Launch speed minimum, km/h, per preset (position * 3 + type: Fly, Liner,
+      Grounder).'
     hidden: 0
     space: 0
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
-  - symbol: launchAngle
+  - symbol: angleMin
     header: 
-    tooltip: Launch angle, degrees above horizontal.
+    tooltip: Launch angle minimum, degrees above horizontal.
     hidden: 0
     space: 0
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
-  - symbol: direction
+  - symbol: directionMin
     header: 
-    tooltip: 'Direction, degrees: 0 centre field, + right field.'
+    tooltip: 'Direction minimum, degrees: 0 centre field, + right field.'
     hidden: 0
     space: 0
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
-  - symbol: spinRpm
+  - symbol: spinMinRpm
     header: 
-    tooltip: Spin rate, rpm.
+    tooltip: Spin rate minimum, rpm.
     hidden: 0
     space: 0
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
-  - symbol: spinRoll
+  - symbol: rollMin
     header: 
-    tooltip: 'Spin axis roll, degrees: 0 backspin, 180 topspin, +90 breaks right.'
+    tooltip: 'Spin axis roll range start, degrees: 0 backspin, 180 topspin, +90 breaks
+      right.'
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: speedMaxKmh
+    header: 
+    tooltip: Launch speed maximum, km/h.
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: angleMax
+    header: 
+    tooltip: Launch angle maximum, degrees above horizontal.
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: directionMax
+    header: 
+    tooltip: Direction maximum, degrees.
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: spinMaxRpm
+    header: 
+    tooltip: Spin rate maximum, rpm.
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: rollMax
+    header: 
+    tooltip: Spin axis roll range end, degrees (a range below its start passes through
+      180).
     hidden: 0
     space: 0
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
   inspectorFields:
-  - speedKmh
-  - launchAngle
-  - direction
-  - spinRpm
-  - spinRoll
-  - speedWidth
-  - angleWidth
-  - directionWidth
-  - spinWidth
-  - rollWidth
+  - speedMinKmh
+  - angleMin
+  - directionMin
+  - spinMinRpm
+  - rollMin
+  - speedMaxKmh
+  - angleMax
+  - directionMax
+  - spinMaxRpm
+  - rollMax
   inspectorPaths:
   - 
   - 
@@ -335,14 +378,14 @@ MonoBehaviour:
     2\n    Second: %SystemInt32, 3\n    Third: %SystemInt32, 4\n    Short: %SystemInt32,
     5\n    Left: %SystemInt32, 6\n    Center: %SystemInt32, 7\n    Right: %SystemInt32,
     8\n    Fly: %SystemInt32, 0\n    Liner: %SystemInt32, 1\n    Grounder: %SystemInt32,
-    2\n    speedKmh: %SystemSingleArray, null\n    .export speedKmh\n    launchAngle:
-    %SystemSingleArray, null\n    .export launchAngle\n    direction: %SystemSingleArray,
-    null\n    .export direction\n    spinRpm: %SystemSingleArray, null\n    .export
-    spinRpm\n    spinRoll: %SystemSingleArray, null\n    .export spinRoll\n    speedWidth:
-    %SystemSingleArray, null\n    .export speedWidth\n    angleWidth: %SystemSingleArray,
-    null\n    .export angleWidth\n    directionWidth: %SystemSingleArray, null\n   
-    .export directionWidth\n    spinWidth: %SystemSingleArray, null\n    .export
-    spinWidth\n    rollWidth: %SystemSingleArray, null\n    .export rollWidth\n   
+    2\n    speedMinKmh: %SystemSingleArray, null\n    .export speedMinKmh\n    angleMin:
+    %SystemSingleArray, null\n    .export angleMin\n    directionMin: %SystemSingleArray,
+    null\n    .export directionMin\n    spinMinRpm: %SystemSingleArray, null\n   
+    .export spinMinRpm\n    rollMin: %SystemSingleArray, null\n    .export rollMin\n   
+    speedMaxKmh: %SystemSingleArray, null\n    .export speedMaxKmh\n    angleMax:
+    %SystemSingleArray, null\n    .export angleMax\n    directionMax: %SystemSingleArray,
+    null\n    .export directionMax\n    spinMaxRpm: %SystemSingleArray, null\n   
+    .export spinMaxRpm\n    rollMax: %SystemSingleArray, null\n    .export rollMax\n   
     __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"KnockPresetTableBehaviour\"\n   
     __refl_typeids: %SystemInt64Array, null\n    __IsComplete___t0: %SystemBoolean,
     null\n    __IsComplete___t1: %SystemBoolean, null\n    __IsComplete___t2: %SystemBoolean,
@@ -414,7 +457,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_14: %SystemBoolean, null\n.data_end\n.code_start\n   
     .export IsComplete\n    IsComplete:\n        PUSH, __retaddr_end\n        PUSH,
     __IsComplete_retjump\n        COPY\n        JUMP, __IsComplete_body\n    __IsComplete_body:\n       
-    PUSH, speedKmh\n        PUSH, __IsComplete___inl0__values\n        COPY\n       
+    PUSH, speedMinKmh\n        PUSH, __IsComplete___inl0__values\n        COPY\n       
     PUSH, __IsComplete___inl0__values\n        PUSH, __const_0\n        PUSH, __IsComplete_intnl_0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_0\n        PUSH, __IsComplete___inl0____t0\n       
@@ -425,7 +468,7 @@ MonoBehaviour:
     PUSH, __IsComplete_intnl_2\n        PUSH, __IsComplete___inl0____t0\n       
     COPY\n    __IsComplete_L1:\n        PUSH, __IsComplete___inl0____t0\n       
     PUSH, __IsComplete___t8\n        COPY\n        PUSH, __IsComplete___t8\n       
-    JUMP_IF_FALSE, __IsComplete_L3\n        PUSH, launchAngle\n        PUSH, __IsComplete___inl1__values\n       
+    JUMP_IF_FALSE, __IsComplete_L3\n        PUSH, angleMin\n        PUSH, __IsComplete___inl1__values\n       
     COPY\n        PUSH, __IsComplete___inl1__values\n        PUSH, __const_0\n       
     PUSH, __IsComplete_intnl_3\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_3\n        PUSH, __IsComplete___inl1____t0\n       
@@ -437,7 +480,7 @@ MonoBehaviour:
     COPY\n    __IsComplete_L5:\n        PUSH, __IsComplete___inl1____t0\n       
     PUSH, __IsComplete___t8\n        COPY\n    __IsComplete_L3:\n        PUSH, __IsComplete___t8\n       
     PUSH, __IsComplete___t7\n        COPY\n        PUSH, __IsComplete___t7\n       
-    JUMP_IF_FALSE, __IsComplete_L7\n        PUSH, direction\n        PUSH, __IsComplete___inl2__values\n       
+    JUMP_IF_FALSE, __IsComplete_L7\n        PUSH, directionMin\n        PUSH, __IsComplete___inl2__values\n       
     COPY\n        PUSH, __IsComplete___inl2__values\n        PUSH, __const_0\n       
     PUSH, __IsComplete_intnl_6\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_6\n        PUSH, __IsComplete___inl2____t0\n       
@@ -449,7 +492,7 @@ MonoBehaviour:
     COPY\n    __IsComplete_L9:\n        PUSH, __IsComplete___inl2____t0\n       
     PUSH, __IsComplete___t7\n        COPY\n    __IsComplete_L7:\n        PUSH, __IsComplete___t7\n       
     PUSH, __IsComplete___t6\n        COPY\n        PUSH, __IsComplete___t6\n       
-    JUMP_IF_FALSE, __IsComplete_L11\n        PUSH, spinRpm\n        PUSH, __IsComplete___inl3__values\n       
+    JUMP_IF_FALSE, __IsComplete_L11\n        PUSH, spinMinRpm\n        PUSH, __IsComplete___inl3__values\n       
     COPY\n        PUSH, __IsComplete___inl3__values\n        PUSH, __const_0\n       
     PUSH, __IsComplete_intnl_9\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_9\n        PUSH, __IsComplete___inl3____t0\n       
@@ -461,7 +504,7 @@ MonoBehaviour:
     COPY\n    __IsComplete_L13:\n        PUSH, __IsComplete___inl3____t0\n       
     PUSH, __IsComplete___t6\n        COPY\n    __IsComplete_L11:\n        PUSH, __IsComplete___t6\n       
     PUSH, __IsComplete___t5\n        COPY\n        PUSH, __IsComplete___t5\n       
-    JUMP_IF_FALSE, __IsComplete_L15\n        PUSH, spinRoll\n        PUSH, __IsComplete___inl4__values\n       
+    JUMP_IF_FALSE, __IsComplete_L15\n        PUSH, rollMin\n        PUSH, __IsComplete___inl4__values\n       
     COPY\n        PUSH, __IsComplete___inl4__values\n        PUSH, __const_0\n       
     PUSH, __IsComplete_intnl_12\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_12\n        PUSH, __IsComplete___inl4____t0\n       
@@ -473,7 +516,7 @@ MonoBehaviour:
     COPY\n    __IsComplete_L17:\n        PUSH, __IsComplete___inl4____t0\n       
     PUSH, __IsComplete___t5\n        COPY\n    __IsComplete_L15:\n        PUSH, __IsComplete___t5\n       
     PUSH, __IsComplete___t4\n        COPY\n        PUSH, __IsComplete___t4\n       
-    JUMP_IF_FALSE, __IsComplete_L19\n        PUSH, speedWidth\n        PUSH, __IsComplete___inl5__values\n       
+    JUMP_IF_FALSE, __IsComplete_L19\n        PUSH, speedMaxKmh\n        PUSH, __IsComplete___inl5__values\n       
     COPY\n        PUSH, __IsComplete___inl5__values\n        PUSH, __const_0\n       
     PUSH, __IsComplete_intnl_15\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_15\n        PUSH, __IsComplete___inl5____t0\n       
@@ -485,7 +528,7 @@ MonoBehaviour:
     COPY\n    __IsComplete_L21:\n        PUSH, __IsComplete___inl5____t0\n       
     PUSH, __IsComplete___t4\n        COPY\n    __IsComplete_L19:\n        PUSH, __IsComplete___t4\n       
     PUSH, __IsComplete___t3\n        COPY\n        PUSH, __IsComplete___t3\n       
-    JUMP_IF_FALSE, __IsComplete_L23\n        PUSH, angleWidth\n        PUSH, __IsComplete___inl6__values\n       
+    JUMP_IF_FALSE, __IsComplete_L23\n        PUSH, angleMax\n        PUSH, __IsComplete___inl6__values\n       
     COPY\n        PUSH, __IsComplete___inl6__values\n        PUSH, __const_0\n       
     PUSH, __IsComplete_intnl_18\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_18\n        PUSH, __IsComplete___inl6____t0\n       
@@ -497,9 +540,9 @@ MonoBehaviour:
     COPY\n    __IsComplete_L25:\n        PUSH, __IsComplete___inl6____t0\n       
     PUSH, __IsComplete___t3\n        COPY\n    __IsComplete_L23:\n        PUSH, __IsComplete___t3\n       
     PUSH, __IsComplete___t2\n        COPY\n        PUSH, __IsComplete___t2\n       
-    JUMP_IF_FALSE, __IsComplete_L27\n        PUSH, directionWidth\n        PUSH,
-    __IsComplete___inl7__values\n        COPY\n        PUSH, __IsComplete___inl7__values\n       
-    PUSH, __const_0\n        PUSH, __IsComplete_intnl_21\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    JUMP_IF_FALSE, __IsComplete_L27\n        PUSH, directionMax\n        PUSH, __IsComplete___inl7__values\n       
+    COPY\n        PUSH, __IsComplete___inl7__values\n        PUSH, __const_0\n       
+    PUSH, __IsComplete_intnl_21\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_21\n        PUSH, __IsComplete___inl7____t0\n       
     COPY\n        PUSH, __IsComplete___inl7____t0\n        JUMP_IF_FALSE, __IsComplete_L29\n       
     PUSH, __IsComplete___inl7__values\n        PUSH, __IsComplete_intnl_22\n       
@@ -509,7 +552,7 @@ MonoBehaviour:
     COPY\n    __IsComplete_L29:\n        PUSH, __IsComplete___inl7____t0\n       
     PUSH, __IsComplete___t2\n        COPY\n    __IsComplete_L27:\n        PUSH, __IsComplete___t2\n       
     PUSH, __IsComplete___t1\n        COPY\n        PUSH, __IsComplete___t1\n       
-    JUMP_IF_FALSE, __IsComplete_L31\n        PUSH, spinWidth\n        PUSH, __IsComplete___inl8__values\n       
+    JUMP_IF_FALSE, __IsComplete_L31\n        PUSH, spinMaxRpm\n        PUSH, __IsComplete___inl8__values\n       
     COPY\n        PUSH, __IsComplete___inl8__values\n        PUSH, __const_0\n       
     PUSH, __IsComplete_intnl_24\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_24\n        PUSH, __IsComplete___inl8____t0\n       
@@ -521,7 +564,7 @@ MonoBehaviour:
     COPY\n    __IsComplete_L33:\n        PUSH, __IsComplete___inl8____t0\n       
     PUSH, __IsComplete___t1\n        COPY\n    __IsComplete_L31:\n        PUSH, __IsComplete___t1\n       
     PUSH, __IsComplete___t0\n        COPY\n        PUSH, __IsComplete___t0\n       
-    JUMP_IF_FALSE, __IsComplete_L35\n        PUSH, rollWidth\n        PUSH, __IsComplete___inl9__values\n       
+    JUMP_IF_FALSE, __IsComplete_L35\n        PUSH, rollMax\n        PUSH, __IsComplete___inl9__values\n       
     COPY\n        PUSH, __IsComplete___inl9__values\n        PUSH, __const_0\n       
     PUSH, __IsComplete_intnl_27\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete_intnl_27\n        PUSH, __IsComplete___inl9____t0\n       
@@ -577,52 +620,52 @@ MonoBehaviour:
     COPY\n        JUMP_INDIRECT, __Read__SystemInt32_SystemSingleArray_retjump\n   
     __Read__SystemInt32_SystemSingleArray_L9:\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t4\n        COPY\n        PUSH,
-    speedKmh\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n        PUSH,
-    __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
+    speedMinKmh\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t4\n        PUSH, __const_2\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __Read__SystemInt32_SystemSingleArray___t5\n       
-    COPY\n        PUSH, launchAngle\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    COPY\n        PUSH, angleMin\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_8\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t5\n        PUSH, __const_5\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_8\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __Read__SystemInt32_SystemSingleArray___t6\n       
-    COPY\n        PUSH, direction\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    COPY\n        PUSH, directionMin\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_9\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t6\n        PUSH, __const_6\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_9\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __Read__SystemInt32_SystemSingleArray___t7\n       
-    COPY\n        PUSH, spinRpm\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    COPY\n        PUSH, spinMinRpm\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_10\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t7\n        PUSH, __const_7\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_10\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __Read__SystemInt32_SystemSingleArray___t8\n       
-    COPY\n        PUSH, spinRoll\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    COPY\n        PUSH, rollMin\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_11\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t8\n        PUSH, __const_8\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_11\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __Read__SystemInt32_SystemSingleArray___t9\n       
-    COPY\n        PUSH, speedWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    COPY\n        PUSH, speedMaxKmh\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_12\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t9\n        PUSH, __const_9\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_12\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __Read__SystemInt32_SystemSingleArray___t10\n       
-    COPY\n        PUSH, angleWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    COPY\n        PUSH, angleMax\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_13\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t10\n        PUSH, __const_10\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_13\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __Read__SystemInt32_SystemSingleArray___t11\n       
-    COPY\n        PUSH, directionWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    COPY\n        PUSH, directionMax\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_14\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t11\n        PUSH, __const_11\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_14\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __Read__SystemInt32_SystemSingleArray___t12\n       
-    COPY\n        PUSH, spinWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    COPY\n        PUSH, spinMaxRpm\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_15\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t12\n        PUSH, __const_12\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_15\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __Read__SystemInt32_SystemSingleArray___t13\n       
-    COPY\n        PUSH, rollWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    COPY\n        PUSH, rollMax\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_16\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray___t13\n        PUSH, __const_13\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_16\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
@@ -639,14 +682,14 @@ MonoBehaviour:
     2\n    Second: %SystemInt32, 3\n    Third: %SystemInt32, 4\n    Short: %SystemInt32,
     5\n    Left: %SystemInt32, 6\n    Center: %SystemInt32, 7\n    Right: %SystemInt32,
     8\n    Fly: %SystemInt32, 0\n    Liner: %SystemInt32, 1\n    Grounder: %SystemInt32,
-    2\n    speedKmh: %SystemSingleArray, null\n    .export speedKmh\n    launchAngle:
-    %SystemSingleArray, null\n    .export launchAngle\n    direction: %SystemSingleArray,
-    null\n    .export direction\n    spinRpm: %SystemSingleArray, null\n    .export
-    spinRpm\n    spinRoll: %SystemSingleArray, null\n    .export spinRoll\n    speedWidth:
-    %SystemSingleArray, null\n    .export speedWidth\n    angleWidth: %SystemSingleArray,
-    null\n    .export angleWidth\n    directionWidth: %SystemSingleArray, null\n   
-    .export directionWidth\n    spinWidth: %SystemSingleArray, null\n    .export
-    spinWidth\n    rollWidth: %SystemSingleArray, null\n    .export rollWidth\n   
+    2\n    speedMinKmh: %SystemSingleArray, null\n    .export speedMinKmh\n    angleMin:
+    %SystemSingleArray, null\n    .export angleMin\n    directionMin: %SystemSingleArray,
+    null\n    .export directionMin\n    spinMinRpm: %SystemSingleArray, null\n   
+    .export spinMinRpm\n    rollMin: %SystemSingleArray, null\n    .export rollMin\n   
+    speedMaxKmh: %SystemSingleArray, null\n    .export speedMaxKmh\n    angleMax:
+    %SystemSingleArray, null\n    .export angleMax\n    directionMax: %SystemSingleArray,
+    null\n    .export directionMax\n    spinMaxRpm: %SystemSingleArray, null\n   
+    .export spinMaxRpm\n    rollMax: %SystemSingleArray, null\n    .export rollMax\n   
     __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"KnockPresetTableBehaviour\"\n   
     __refl_typeids: %SystemInt64Array, null\n    __IsComplete___t0: %SystemBoolean,
     null\n    __IsComplete___t1: %SystemBoolean, null\n    __IsComplete___t2: %SystemBoolean,
@@ -693,8 +736,8 @@ MonoBehaviour:
     7\n    __const_12: %SystemInt32, 8\n    __const_13: %SystemInt32, 9\n    __const_14:
     %SystemBoolean, null\n.data_end\n.code_start\n    .export IsComplete\n    IsComplete:\n       
     PUSH, __retaddr_end\n        PUSH, __IsComplete_retjump\n        COPY\n    __IsComplete_body:\n       
-    PUSH, speedKmh\n        PUSH, __IsComplete___inl0__values\n        COPY\n       
-    PUSH, speedKmh\n        PUSH, __const_0\n        PUSH, __IsComplete___inl0____t0\n       
+    PUSH, speedMinKmh\n        PUSH, __IsComplete___inl0__values\n        COPY\n       
+    PUSH, speedMinKmh\n        PUSH, __const_0\n        PUSH, __IsComplete___inl0____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl0____t0\n        JUMP_IF_FALSE, __IsComplete_L1\n       
     PUSH, __IsComplete___inl0__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -702,8 +745,8 @@ MonoBehaviour:
     PUSH, __const_1\n        PUSH, __IsComplete___inl0____t0\n        EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n   
     __IsComplete_L1:\n        PUSH, __IsComplete___inl0____t0\n        PUSH, __IsComplete___t8\n       
     COPY\n        PUSH, __IsComplete___inl0____t0\n        JUMP_IF_FALSE, __IsComplete_L3\n       
-    PUSH, launchAngle\n        PUSH, __IsComplete___inl1__values\n        COPY\n       
-    PUSH, launchAngle\n        PUSH, __const_0\n        PUSH, __IsComplete___inl1____t0\n       
+    PUSH, angleMin\n        PUSH, __IsComplete___inl1__values\n        COPY\n       
+    PUSH, angleMin\n        PUSH, __const_0\n        PUSH, __IsComplete___inl1____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl1____t0\n        JUMP_IF_FALSE, __IsComplete_L5\n       
     PUSH, __IsComplete___inl1__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -712,8 +755,8 @@ MonoBehaviour:
     __IsComplete_L5:\n        PUSH, __IsComplete___inl1____t0\n        PUSH, __IsComplete___t8\n       
     COPY\n    __IsComplete_L3:\n        PUSH, __IsComplete___t8\n        PUSH, __IsComplete___t7\n       
     COPY\n        PUSH, __IsComplete___t8\n        JUMP_IF_FALSE, __IsComplete_L7\n       
-    PUSH, direction\n        PUSH, __IsComplete___inl2__values\n        COPY\n       
-    PUSH, direction\n        PUSH, __const_0\n        PUSH, __IsComplete___inl2____t0\n       
+    PUSH, directionMin\n        PUSH, __IsComplete___inl2__values\n        COPY\n       
+    PUSH, directionMin\n        PUSH, __const_0\n        PUSH, __IsComplete___inl2____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl2____t0\n        JUMP_IF_FALSE, __IsComplete_L9\n       
     PUSH, __IsComplete___inl2__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -722,8 +765,8 @@ MonoBehaviour:
     __IsComplete_L9:\n        PUSH, __IsComplete___inl2____t0\n        PUSH, __IsComplete___t7\n       
     COPY\n    __IsComplete_L7:\n        PUSH, __IsComplete___t7\n        PUSH, __IsComplete___t6\n       
     COPY\n        PUSH, __IsComplete___t7\n        JUMP_IF_FALSE, __IsComplete_L11\n       
-    PUSH, spinRpm\n        PUSH, __IsComplete___inl3__values\n        COPY\n       
-    PUSH, spinRpm\n        PUSH, __const_0\n        PUSH, __IsComplete___inl3____t0\n       
+    PUSH, spinMinRpm\n        PUSH, __IsComplete___inl3__values\n        COPY\n       
+    PUSH, spinMinRpm\n        PUSH, __const_0\n        PUSH, __IsComplete___inl3____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl3____t0\n        JUMP_IF_FALSE, __IsComplete_L13\n       
     PUSH, __IsComplete___inl3__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -732,8 +775,8 @@ MonoBehaviour:
     __IsComplete_L13:\n        PUSH, __IsComplete___inl3____t0\n        PUSH, __IsComplete___t6\n       
     COPY\n    __IsComplete_L11:\n        PUSH, __IsComplete___t6\n        PUSH, __IsComplete___t5\n       
     COPY\n        PUSH, __IsComplete___t6\n        JUMP_IF_FALSE, __IsComplete_L15\n       
-    PUSH, spinRoll\n        PUSH, __IsComplete___inl4__values\n        COPY\n       
-    PUSH, spinRoll\n        PUSH, __const_0\n        PUSH, __IsComplete___inl4____t0\n       
+    PUSH, rollMin\n        PUSH, __IsComplete___inl4__values\n        COPY\n       
+    PUSH, rollMin\n        PUSH, __const_0\n        PUSH, __IsComplete___inl4____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl4____t0\n        JUMP_IF_FALSE, __IsComplete_L17\n       
     PUSH, __IsComplete___inl4__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -742,8 +785,8 @@ MonoBehaviour:
     __IsComplete_L17:\n        PUSH, __IsComplete___inl4____t0\n        PUSH, __IsComplete___t5\n       
     COPY\n    __IsComplete_L15:\n        PUSH, __IsComplete___t5\n        PUSH, __IsComplete___t4\n       
     COPY\n        PUSH, __IsComplete___t5\n        JUMP_IF_FALSE, __IsComplete_L19\n       
-    PUSH, speedWidth\n        PUSH, __IsComplete___inl5__values\n        COPY\n       
-    PUSH, speedWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl5____t0\n       
+    PUSH, speedMaxKmh\n        PUSH, __IsComplete___inl5__values\n        COPY\n       
+    PUSH, speedMaxKmh\n        PUSH, __const_0\n        PUSH, __IsComplete___inl5____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl5____t0\n        JUMP_IF_FALSE, __IsComplete_L21\n       
     PUSH, __IsComplete___inl5__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -752,8 +795,8 @@ MonoBehaviour:
     __IsComplete_L21:\n        PUSH, __IsComplete___inl5____t0\n        PUSH, __IsComplete___t4\n       
     COPY\n    __IsComplete_L19:\n        PUSH, __IsComplete___t4\n        PUSH, __IsComplete___t3\n       
     COPY\n        PUSH, __IsComplete___t4\n        JUMP_IF_FALSE, __IsComplete_L23\n       
-    PUSH, angleWidth\n        PUSH, __IsComplete___inl6__values\n        COPY\n       
-    PUSH, angleWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl6____t0\n       
+    PUSH, angleMax\n        PUSH, __IsComplete___inl6__values\n        COPY\n       
+    PUSH, angleMax\n        PUSH, __const_0\n        PUSH, __IsComplete___inl6____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl6____t0\n        JUMP_IF_FALSE, __IsComplete_L25\n       
     PUSH, __IsComplete___inl6__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -762,8 +805,8 @@ MonoBehaviour:
     __IsComplete_L25:\n        PUSH, __IsComplete___inl6____t0\n        PUSH, __IsComplete___t3\n       
     COPY\n    __IsComplete_L23:\n        PUSH, __IsComplete___t3\n        PUSH, __IsComplete___t2\n       
     COPY\n        PUSH, __IsComplete___t3\n        JUMP_IF_FALSE, __IsComplete_L27\n       
-    PUSH, directionWidth\n        PUSH, __IsComplete___inl7__values\n        COPY\n       
-    PUSH, directionWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl7____t0\n       
+    PUSH, directionMax\n        PUSH, __IsComplete___inl7__values\n        COPY\n       
+    PUSH, directionMax\n        PUSH, __const_0\n        PUSH, __IsComplete___inl7____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl7____t0\n        JUMP_IF_FALSE, __IsComplete_L29\n       
     PUSH, __IsComplete___inl7__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -772,8 +815,8 @@ MonoBehaviour:
     __IsComplete_L29:\n        PUSH, __IsComplete___inl7____t0\n        PUSH, __IsComplete___t2\n       
     COPY\n    __IsComplete_L27:\n        PUSH, __IsComplete___t2\n        PUSH, __IsComplete___t1\n       
     COPY\n        PUSH, __IsComplete___t2\n        JUMP_IF_FALSE, __IsComplete_L31\n       
-    PUSH, spinWidth\n        PUSH, __IsComplete___inl8__values\n        COPY\n       
-    PUSH, spinWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl8____t0\n       
+    PUSH, spinMaxRpm\n        PUSH, __IsComplete___inl8__values\n        COPY\n       
+    PUSH, spinMaxRpm\n        PUSH, __const_0\n        PUSH, __IsComplete___inl8____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl8____t0\n        JUMP_IF_FALSE, __IsComplete_L33\n       
     PUSH, __IsComplete___inl8__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -782,8 +825,8 @@ MonoBehaviour:
     __IsComplete_L33:\n        PUSH, __IsComplete___inl8____t0\n        PUSH, __IsComplete___t1\n       
     COPY\n    __IsComplete_L31:\n        PUSH, __IsComplete___t1\n        PUSH, __IsComplete___t0\n       
     COPY\n        PUSH, __IsComplete___t1\n        JUMP_IF_FALSE, __IsComplete_L35\n       
-    PUSH, rollWidth\n        PUSH, __IsComplete___inl9__values\n        COPY\n       
-    PUSH, rollWidth\n        PUSH, __const_0\n        PUSH, __IsComplete___inl9____t0\n       
+    PUSH, rollMax\n        PUSH, __IsComplete___inl9__values\n        COPY\n       
+    PUSH, rollMax\n        PUSH, __const_0\n        PUSH, __IsComplete___inl9____t0\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, __IsComplete___inl9____t0\n        JUMP_IF_FALSE, __IsComplete_L37\n       
     PUSH, __IsComplete___inl9__values\n        PUSH, __IsComplete_intnl_1\n       
@@ -826,43 +869,43 @@ MonoBehaviour:
     PUSH, __Read__SystemInt32_SystemSingleArray_ret\n        COPY\n        PUSH,
     __const_4\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
     __Read__SystemInt32_SystemSingleArray_retjump\n    __Read__SystemInt32_SystemSingleArray_L9:\n       
-    PUSH, speedKmh\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, speedMinKmh\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_2\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, launchAngle\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, angleMin\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_5\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, direction\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, directionMin\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_6\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, spinRpm\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, spinMinRpm\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_7\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, spinRoll\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, rollMin\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_8\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, speedWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, speedMaxKmh\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_9\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, angleWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, angleMax\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_10\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, directionWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, directionMax\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_11\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, spinWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, spinMaxRpm\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_12\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
-    PUSH, rollWidth\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
+    PUSH, rollMax\n        PUSH, __Read__SystemInt32_SystemSingleArray_p_0\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_p_1\n        PUSH, __const_13\n       
     PUSH, __Read__SystemInt32_SystemSingleArray_intnl_7\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
@@ -880,16 +923,16 @@ MonoBehaviour:
     Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
   - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
     Side\x01String:=Large"
-  - "=speedKmh\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=70\x01Single:=90\x01Single:=68\x01Single:=81\x01Single:=47\x01Single:=20\x01Single:=86\x01Single:=121\x01Single:=78\x01Single:=103\x01Single:=136\x01Single:=89\x01Single:=83\x01Single:=118\x01Single:=76\x01Single:=103\x01Single:=136\x01Single:=89\x01Single:=129\x01Single:=186\x01Single:=132\x01Single:=132\x01Single:=190\x01Single:=134\x01Single:=129\x01Single:=186\x01Single:=132"
-  - "=launchAngle\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=70\x01Single:=8\x01Single:=-8\x01Single:=80\x01Single:=16\x01Single:=-10\x01Single:=62\x01Single:=8\x01Single:=-5\x01Single:=62\x01Single:=8\x01Single:=-5\x01Single:=62\x01Single:=8\x01Single:=-5\x01Single:=62\x01Single:=8\x01Single:=-5\x01Single:=30\x01Single:=9\x01Single:=-3\x01Single:=30\x01Single:=9\x01Single:=-3\x01Single:=30\x01Single:=9\x01Single:=-3"
-  - "=direction\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=0\x01Single:=0\x01Single:=0\x01Single:=161.6\x01Single:=0\x01Single:=7.1\x01Single:=38.9\x01Single:=38.9\x01Single:=38.9\x01Single:=15\x01Single:=15\x01Single:=15\x01Single:=-38.7\x01Single:=-38.7\x01Single:=-38.7\x01Single:=-15\x01Single:=-15\x01Single:=-15\x01Single:=-29.4\x01Single:=-29.4\x01Single:=-29.4\x01Single:=0\x01Single:=0\x01Single:=0\x01Single:=29.4\x01Single:=29.4\x01Single:=29.4"
-  - "=spinRpm\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2500\x01Single:=1500\x01Single:=300\x01Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2200\x01Single:=1500\x01Single:=1200\x01Single:=2200\x01Single:=1500\x01Single:=1200\x01Single:=2200\x01Single:=1500\x01Single:=1200"
-  - "=spinRoll\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180"
-  - "=speedWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=3\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=2\x01Single:=3\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4"
-  - "=angleWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=2\x01Single:=2\x01Single:=1\x01Single:=2\x01Single:=2\x01Single:=2\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1"
-  - "=directionWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=5\x01Single:=3\x01Single:=4\x01Single:=8\x01Single:=3\x01Single:=8\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3"
-  - "=spinWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=50\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150"
-  - "=rollWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10"
+  - "=speedMinKmh\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=67\x01Single:=87\x01Single:=64\x01Single:=78\x01Single:=44\x01Single:=20\x01Single:=83\x01Single:=118\x01Single:=74\x01Single:=100\x01Single:=133\x01Single:=85\x01Single:=80\x01Single:=115\x01Single:=72\x01Single:=100\x01Single:=133\x01Single:=85\x01Single:=125\x01Single:=183\x01Single:=128\x01Single:=128\x01Single:=187\x01Single:=130\x01Single:=125\x01Single:=183\x01Single:=128"
+  - "=angleMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=68\x01Single:=6\x01Single:=-9\x01Single:=78\x01Single:=14\x01Single:=-10\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=27\x01Single:=7\x01Single:=-4\x01Single:=27\x01Single:=7\x01Single:=-4\x01Single:=27\x01Single:=7\x01Single:=-4"
+  - "=directionMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=-5\x01Single:=-3\x01Single:=-4\x01Single:=153.6\x01Single:=-3\x01Single:=-0.9\x01Single:=34.9\x01Single:=35.9\x01Single:=34.9\x01Single:=11\x01Single:=12\x01Single:=11\x01Single:=-42.7\x01Single:=-41.7\x01Single:=-42.7\x01Single:=-19\x01Single:=-18\x01Single:=-19\x01Single:=-32.4\x01Single:=-32.4\x01Single:=-32.4\x01Single:=-3\x01Single:=-3\x01Single:=-3\x01Single:=26.4\x01Single:=26.4\x01Single:=26.4"
+  - "=spinMinRpm\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2300\x01Single:=1350\x01Single:=250\x01Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2000\x01Single:=1350\x01Single:=1050\x01Single:=2000\x01Single:=1350\x01Single:=1050\x01Single:=2000\x01Single:=1350\x01Single:=1050"
+  - "=rollMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170"
+  - "=speedMaxKmh\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=73\x01Single:=93\x01Single:=72\x01Single:=84\x01Single:=50\x01Single:=22\x01Single:=89\x01Single:=124\x01Single:=82\x01Single:=106\x01Single:=139\x01Single:=93\x01Single:=86\x01Single:=121\x01Single:=80\x01Single:=106\x01Single:=139\x01Single:=93\x01Single:=133\x01Single:=189\x01Single:=136\x01Single:=136\x01Single:=193\x01Single:=138\x01Single:=133\x01Single:=189\x01Single:=136"
+  - "=angleMax\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=72\x01Single:=10\x01Single:=-7\x01Single:=82\x01Single:=18\x01Single:=-8\x01Single:=65\x01Single:=10\x01Single:=-4\x01Single:=65\x01Single:=10\x01Single:=-4\x01Single:=65\x01Single:=10\x01Single:=-4\x01Single:=65\x01Single:=10\x01Single:=-4\x01Single:=33\x01Single:=11\x01Single:=-2\x01Single:=33\x01Single:=11\x01Single:=-2\x01Single:=33\x01Single:=11\x01Single:=-2"
+  - "=directionMax\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=5\x01Single:=3\x01Single:=4\x01Single:=169.6\x01Single:=3\x01Single:=15.1\x01Single:=42.9\x01Single:=41.9\x01Single:=42.9\x01Single:=19\x01Single:=18\x01Single:=19\x01Single:=-34.7\x01Single:=-35.7\x01Single:=-34.7\x01Single:=-11\x01Single:=-12\x01Single:=-11\x01Single:=-26.4\x01Single:=-26.4\x01Single:=-26.4\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=32.4\x01Single:=32.4\x01Single:=32.4"
+  - "=spinMaxRpm\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2700\x01Single:=1650\x01Single:=350\x01Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2400\x01Single:=1650\x01Single:=1350\x01Single:=2400\x01Single:=1650\x01Single:=1350\x01Single:=2400\x01Single:=1650\x01Single:=1350"
+  - "=rollMax\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=4161699979249819820\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=4161699979249819820"
   - "=__const_14\tBoolTrue\t\t0\t\t\t\t\t"
@@ -903,16 +946,16 @@ MonoBehaviour:
     Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
   - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
     Side\x01String:=Large"
-  - "=speedKmh\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=70\x01Single:=90\x01Single:=68\x01Single:=81\x01Single:=47\x01Single:=20\x01Single:=86\x01Single:=121\x01Single:=78\x01Single:=103\x01Single:=136\x01Single:=89\x01Single:=83\x01Single:=118\x01Single:=76\x01Single:=103\x01Single:=136\x01Single:=89\x01Single:=129\x01Single:=186\x01Single:=132\x01Single:=132\x01Single:=190\x01Single:=134\x01Single:=129\x01Single:=186\x01Single:=132"
-  - "=launchAngle\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=70\x01Single:=8\x01Single:=-8\x01Single:=80\x01Single:=16\x01Single:=-10\x01Single:=62\x01Single:=8\x01Single:=-5\x01Single:=62\x01Single:=8\x01Single:=-5\x01Single:=62\x01Single:=8\x01Single:=-5\x01Single:=62\x01Single:=8\x01Single:=-5\x01Single:=30\x01Single:=9\x01Single:=-3\x01Single:=30\x01Single:=9\x01Single:=-3\x01Single:=30\x01Single:=9\x01Single:=-3"
-  - "=direction\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=0\x01Single:=0\x01Single:=0\x01Single:=161.6\x01Single:=0\x01Single:=7.1\x01Single:=38.9\x01Single:=38.9\x01Single:=38.9\x01Single:=15\x01Single:=15\x01Single:=15\x01Single:=-38.7\x01Single:=-38.7\x01Single:=-38.7\x01Single:=-15\x01Single:=-15\x01Single:=-15\x01Single:=-29.4\x01Single:=-29.4\x01Single:=-29.4\x01Single:=0\x01Single:=0\x01Single:=0\x01Single:=29.4\x01Single:=29.4\x01Single:=29.4"
-  - "=spinRpm\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2500\x01Single:=1500\x01Single:=300\x01Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2500\x01Single:=1500\x01Single:=1200\x01Single:=2200\x01Single:=1500\x01Single:=1200\x01Single:=2200\x01Single:=1500\x01Single:=1200\x01Single:=2200\x01Single:=1500\x01Single:=1200"
-  - "=spinRoll\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180\x01Single:=0\x01Single:=0\x01Single:=180"
-  - "=speedWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=3\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=2\x01Single:=3\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4"
-  - "=angleWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=2\x01Single:=2\x01Single:=1\x01Single:=2\x01Single:=2\x01Single:=2\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1\x01Single:=3\x01Single:=2\x01Single:=1"
-  - "=directionWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=5\x01Single:=3\x01Single:=4\x01Single:=8\x01Single:=3\x01Single:=8\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=4\x01Single:=3\x01Single:=4\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=3"
-  - "=spinWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=50\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150\x01Single:=200\x01Single:=150\x01Single:=150"
-  - "=rollWidth\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10\x01Single:=10"
+  - "=speedMinKmh\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=67\x01Single:=87\x01Single:=64\x01Single:=78\x01Single:=44\x01Single:=20\x01Single:=83\x01Single:=118\x01Single:=74\x01Single:=100\x01Single:=133\x01Single:=85\x01Single:=80\x01Single:=115\x01Single:=72\x01Single:=100\x01Single:=133\x01Single:=85\x01Single:=125\x01Single:=183\x01Single:=128\x01Single:=128\x01Single:=187\x01Single:=130\x01Single:=125\x01Single:=183\x01Single:=128"
+  - "=angleMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=68\x01Single:=6\x01Single:=-9\x01Single:=78\x01Single:=14\x01Single:=-10\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=27\x01Single:=7\x01Single:=-4\x01Single:=27\x01Single:=7\x01Single:=-4\x01Single:=27\x01Single:=7\x01Single:=-4"
+  - "=directionMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=-5\x01Single:=-3\x01Single:=-4\x01Single:=153.6\x01Single:=-3\x01Single:=-0.9\x01Single:=34.9\x01Single:=35.9\x01Single:=34.9\x01Single:=11\x01Single:=12\x01Single:=11\x01Single:=-42.7\x01Single:=-41.7\x01Single:=-42.7\x01Single:=-19\x01Single:=-18\x01Single:=-19\x01Single:=-32.4\x01Single:=-32.4\x01Single:=-32.4\x01Single:=-3\x01Single:=-3\x01Single:=-3\x01Single:=26.4\x01Single:=26.4\x01Single:=26.4"
+  - "=spinMinRpm\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2300\x01Single:=1350\x01Single:=250\x01Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2300\x01Single:=1350\x01Single:=1050\x01Single:=2000\x01Single:=1350\x01Single:=1050\x01Single:=2000\x01Single:=1350\x01Single:=1050\x01Single:=2000\x01Single:=1350\x01Single:=1050"
+  - "=rollMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170\x01Single:=-10\x01Single:=-10\x01Single:=170"
+  - "=speedMaxKmh\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=73\x01Single:=93\x01Single:=72\x01Single:=84\x01Single:=50\x01Single:=22\x01Single:=89\x01Single:=124\x01Single:=82\x01Single:=106\x01Single:=139\x01Single:=93\x01Single:=86\x01Single:=121\x01Single:=80\x01Single:=106\x01Single:=139\x01Single:=93\x01Single:=133\x01Single:=189\x01Single:=136\x01Single:=136\x01Single:=193\x01Single:=138\x01Single:=133\x01Single:=189\x01Single:=136"
+  - "=angleMax\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=72\x01Single:=10\x01Single:=-7\x01Single:=82\x01Single:=18\x01Single:=-8\x01Single:=65\x01Single:=10\x01Single:=-4\x01Single:=65\x01Single:=10\x01Single:=-4\x01Single:=65\x01Single:=10\x01Single:=-4\x01Single:=65\x01Single:=10\x01Single:=-4\x01Single:=33\x01Single:=11\x01Single:=-2\x01Single:=33\x01Single:=11\x01Single:=-2\x01Single:=33\x01Single:=11\x01Single:=-2"
+  - "=directionMax\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=5\x01Single:=3\x01Single:=4\x01Single:=169.6\x01Single:=3\x01Single:=15.1\x01Single:=42.9\x01Single:=41.9\x01Single:=42.9\x01Single:=19\x01Single:=18\x01Single:=19\x01Single:=-34.7\x01Single:=-35.7\x01Single:=-34.7\x01Single:=-11\x01Single:=-12\x01Single:=-11\x01Single:=-26.4\x01Single:=-26.4\x01Single:=-26.4\x01Single:=3\x01Single:=3\x01Single:=3\x01Single:=32.4\x01Single:=32.4\x01Single:=32.4"
+  - "=spinMaxRpm\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2700\x01Single:=1650\x01Single:=350\x01Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2700\x01Single:=1650\x01Single:=1350\x01Single:=2400\x01Single:=1650\x01Single:=1350\x01Single:=2400\x01Single:=1650\x01Single:=1350\x01Single:=2400\x01Single:=1650\x01Single:=1350"
+  - "=rollMax\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170\x01Single:=10\x01Single:=10\x01Single:=-170"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=4161699979249819820\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=4161699979249819820"
   - "=__const_14\tBoolTrue\t\t0\t\t\t\t\t"

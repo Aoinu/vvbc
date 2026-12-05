@@ -23,7 +23,7 @@ HandPitch once per pitch ID, timed to the pitcher's avatar as it shows it; see
 
 The synced kind, hold and wake mode are bytes. One synced int carries the batter
 ID for Hit or the holder ID for Possession. One synced float carries hit strength
-for Hit or the wake coefficient for Pitch and HandPitch. The Ball decodes these
+(0-1; a Bunt as `-1 - strength`, which selects the Bunt contact sound) for Hit or the wake coefficient for Pitch and HandPitch. The Ball decodes these
 before comparing, accepting or keeping a snapshot as a candidate. All 16 synced
 fields total 91 bytes by type size.
 

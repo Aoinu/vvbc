@@ -86,22 +86,57 @@ public partial struct KnockShot
     }
 
     [TsukimiTest]
-    public void AZeroWidthKeepsTheValueAndAWidthStaysInsideIt()
+    public void ADrawStaysBetweenTheMinimumAndTheMaximum()
     {
-        Assert.AreEqual(100f, KnockMath.Jitter(100f, 0f, 0f));
-        Assert.AreEqual(100f, KnockMath.Jitter(100f, 0f, 1f));
-        Assert.AreEqual(95f, KnockMath.Jitter(100f, 5f, 0f), "unit 0 is the low end");
-        Assert.AreEqual(105f, KnockMath.Jitter(100f, 5f, 1f), "unit 1 is the high end");
-        Assert.AreEqual(100f, KnockMath.Jitter(100f, 5f, 0.5f), "unit 0.5 is the centre");
+        Assert.AreEqual(100f, KnockMath.DrawRange(KnockMath.Speed, 100f, 100f, 0f), "equal bounds: that value");
+        Assert.AreEqual(100f, KnockMath.DrawRange(KnockMath.Speed, 100f, 100f, 1f));
+        Assert.AreEqual(95f, KnockMath.DrawRange(KnockMath.Speed, 95f, 105f, 0f), "unit 0 is the minimum");
+        Assert.AreEqual(105f, KnockMath.DrawRange(KnockMath.Speed, 95f, 105f, 1f), "unit 1 is the maximum");
+        Assert.AreEqual(100f, KnockMath.DrawRange(KnockMath.Speed, 95f, 105f, 0.5f), "unit 0.5 is the middle");
+        Assert.AreEqual(95f, KnockMath.DrawRange(KnockMath.Speed, 105f, 95f, 0f), "an interval the wrong way round is read in order");
         for (int i = 0; i <= 20; i++)
         {
-            float v = KnockMath.Jitter(30f, 4f, i / 20f);
-            Assert.IsTrue(v >= 26f - 0.0001f && v <= 34f + 0.0001f, "inside the width");
+            float v = KnockMath.DrawRange(KnockMath.LaunchAngle, 26f, 34f, i / 20f);
+            Assert.IsTrue(v >= 26f - 0.0001f && v <= 34f + 0.0001f, "inside the range");
         }
         // Equal steps of the unit give equal steps of the value: the draw is uniform, not normal.
-        float step = KnockMath.Jitter(0f, 10f, 0.1f) - KnockMath.Jitter(0f, 10f, 0f);
+        float step = KnockMath.DrawRange(KnockMath.Speed, -10f, 10f, 0.1f) - KnockMath.DrawRange(KnockMath.Speed, -10f, 10f, 0f);
         for (int i = 1; i < 10; i++)
-            Assert.IsTrue(NearF(step, KnockMath.Jitter(0f, 10f, (i + 1) * 0.1f) - KnockMath.Jitter(0f, 10f, i * 0.1f)), "linear in the unit");
+            Assert.IsTrue(NearF(step, KnockMath.DrawRange(KnockMath.Speed, -10f, 10f, (i + 1) * 0.1f) -
+                KnockMath.DrawRange(KnockMath.Speed, -10f, 10f, i * 0.1f)), "linear in the unit");
+    }
+
+    [TsukimiTest]
+    public void TheRollRangeMayPassThroughOneEighty()
+    {
+        int roll = KnockMath.SpinRoll;
+        Assert.AreEqual(20f, KnockMath.RangeSpan(roll, 170f, -170f), "170 up through 180 to -170");
+        Assert.AreEqual(360f, KnockMath.RangeSpan(roll, -180f, 180f), "the whole circle");
+        Assert.AreEqual(20f, KnockMath.RangeSpan(roll, -10f, 10f));
+        Assert.AreEqual(170f, KnockMath.DrawRange(roll, 170f, -170f, 0f));
+        Assert.AreEqual(-180f, KnockMath.DrawRange(roll, 170f, -170f, 0.5f), "the middle is topspin (180 wraps to -180)");
+        Assert.AreEqual(-170f, KnockMath.DrawRange(roll, 170f, -170f, 1f));
+        for (int i = 0; i <= 20; i++)
+        {
+            float v = KnockMath.DrawRange(roll, 170f, -170f, i / 20f);
+            Assert.IsTrue(v >= 170f - 0.001f || v <= -170f + 0.001f, "never on the short side: " + v);
+        }
+        Assert.AreEqual(-180f, KnockMath.RangeCenter(roll, 170f, -170f));
+        Assert.AreEqual(0f, KnockMath.RangeCenter(roll, -10f, 10f));
+        Assert.AreEqual(5f, KnockMath.RangeCenter(KnockMath.Direction, 0f, 10f));
+        Assert.AreEqual(5f, KnockMath.RangeSpan(KnockMath.Direction, 10f, 5f), "direction does not wrap");
+        Assert.IsFalse(KnockMath.Wraps(KnockMath.Direction));
+    }
+
+    [TsukimiTest]
+    public void RangeBoundsAreMadeValid()
+    {
+        Assert.AreEqual(20f, KnockMath.LimitBound(KnockMath.Speed, 5f, 20f, 200f, -10f, 85f, 3500f));
+        Assert.AreEqual(85f, KnockMath.LimitBound(KnockMath.LaunchAngle, 90f, 20f, 200f, -10f, 85f, 3500f));
+        Assert.AreEqual(0f, KnockMath.LimitBound(KnockMath.SpinRate, -1f, 20f, 200f, -10f, 85f, 3500f));
+        Assert.AreEqual(180f, KnockMath.LimitBound(KnockMath.SpinRoll, 180f, 20f, 200f, -10f, 85f, 3500f), "180 is kept as a bound");
+        Assert.AreEqual(-180f, KnockMath.LimitBound(KnockMath.Direction, -200f, 20f, 200f, -10f, 85f, 3500f));
+        Assert.AreEqual(0f, KnockMath.LimitBound(KnockMath.Direction, float.NaN, 20f, 200f, -10f, 85f, 3500f));
     }
 
     [TsukimiTest]

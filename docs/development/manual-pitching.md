@@ -3,7 +3,7 @@
 A VR player standing on a mound pitches any of the ten pitch types with a real throwing motion.
 The right stick picks the type, the throwing controller passing the **release plate** decides
 whether a release is a pitch and where on the plate gives the control score, its speed decides
-how fast (times the type's multiplier), its forearm twist against the type's ideal twist and
+how fast (times the type's multiplier), its palm's twist about the arm slot against the type's ideal twist and
 the release timing decide the quality, and the HMD forward picks the course. Every pitch leaves
 from the mound's fixed release point `P0`, the point the solver aimed from, never from the held
 ball or the player's body. Phase 2 pitches every type with its default build: no pitch builder,
@@ -11,25 +11,24 @@ abilities or choice of 3-4 registered types yet.
 
 **VVBC Main Menu.** The Pitcher page of the [Main Menu](menu.md#unified-menu) is a
 `ManualPitchPanelBehaviour` that serves every mound in `mounds` (the one the local player pitches
-on, else the nearest; arrows to switch), becoming that mound's `statusListener` and its
-`ControlSettings`' `changeListener`. It carries the same buttons and the public timing cap. A scene
-connected with **Connect Unified Menu In Open Scene** keeps each mound's `Panel/ControlSettings`
-(the synced cap) and disables only the mound panel's Canvas.
+on, else the nearest; arrows to switch), becoming that mound's `statusListener`. It carries the
+buttons and the player's own timing cap ([player settings](#player-settings)). Mounds have no world
+panel: the menu is their only UI.
 
 T# source in `Packages/org.vvbc.core/Runtime/Ball` is authoritative.
 
 | Code | Responsibility |
 |---|---|
 | `Ball/ManualPitchMath.cs` | Pure math: pitching frame, the fixed release point `P0` (`FixedReleasePoint`), the fixed 4-Seam axis, the smoothstep, arm direction, control direction, HMD ray and smoothing, and written-out quaternion helpers (the T# test runner does not model Unity's quaternion externs). |
-| `Ball/ManualPitchQuality.cs` | Pure functions of the types: ideal flight per hand, common failure mode, arm slot (form display), forearm twist about the finger axis, pose and final quality, blend (Knuckle wake included); `PitchQuality` (one release's quality) and `ManualPitchCourse` (a solved course with its type). |
-| `Ball/ManualPitchBehaviour.PoseFeedback.cs` | The twist protractor of a release and its live diagnostic. |
+| `Ball/ManualPitchQuality.cs` | Pure functions of the types: ideal flight per hand, common failure mode, arm slot (form display) and slot axis, twist about the slot axis, pose and final quality, blend (Knuckle wake included); `PitchQuality` (one release's quality) and `ManualPitchCourse` (a solved course with its type). |
+| `Ball/ManualPitchBehaviour.PoseFeedback.cs` | The pose guide at the release plate, the last pitch's palm laid over it, and the live twist diagnostic. |
 | `Ball/ManualPitchBehaviour.PitchTypes.cs` | The mound's type selection (right stick), label above the plate, per-type builds and quality settings, courses per type. |
 | `Ball/PitchPropertiesCalculator.cs` | The physical definition of every type (shared with the batting pitcher): also `SpeedMultiplier` and `MirrorForLeftHand`. |
 | `Ball/ReleasePlateMath.cs` | Pure math of the release plate: plate frame, segment crossing, early-release prediction, position score, binary timing cap, maximum and random control error. |
 | `Ball/ManualPitchBehaviour.cs` | Mound component (local, no sync of its own; see [manual pitch sync](manual-pitch-sync.md)): mound trigger, pitcher-mode state, fixed release point and release plate, throwing-controller sampling and crossing, auto release, cursor, glove-hand lock, solver, release resolution, control, feedback, debug. |
-| `Ball/ManualPitchControlSettingsBehaviour.cs` | The mound's timing cap, Manual-synced on its own object, with its panel slider. |
+| `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap (PlayerData) and sharing a saved calibration with every mound. |
 | `Ball/ManualPitchBehaviour.Calibration.cs` | Calibration draft, commit, PlayerData persistence. |
-| `Ball/ManualPitchPanelBehaviour.cs` | World-space panel: buttons and status text only. |
+| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher page: buttons and status text only. |
 | `Ball/BallBehaviour.Fielding.cs` | Single release gate (Pickup Use / Drop / the mound's auto release, `AutoReleaseHand`), pitch-or-throw branch, launch (a pitch from the mound's `releasePosition`, `P0`), release re-assertion. |
 | `Ball/BallBehaviour.Network.cs` | `HandPitch` snapshot kind. |
 | `Ball/Fielding/FieldingMath.cs` | `SampleMotion` / `EstimateArmMotion`: the arm sampler (no speed rejection, gap restart; weighted speed and direction of the newest three segments) shared by ThrowAim (throws) and the mound (pitches), both from the throwing controller. |
@@ -87,7 +86,7 @@ ball. Every release (pitch or throw) returns to `Targeting` while the mode holds
 ## Calibration
 
 The calibration records **positions only**: where the throwing hand releases the ball. It
-gives the **arm slot** (shown as the form only; the twist needs no slot, see [Pose quality](#pose-quality-forearm-twist))
+gives the **arm slot** (with `poseFollowsArmSlot` only: shown as the form, and the axis the twist is judged about, see [Pose quality](#pose-quality-band-about-the-ideal-half-circle))
 and the **depth, height and side of the fixed release point `P0`** (and so of the release plate
 centred on it): the controller's position relative to the mound's `ReleaseAnchor`, toward the
 plate, up and toward the throwing arm's side, stored as measured and limited to the
@@ -114,11 +113,13 @@ that key; it is never read nor deleted, and the rest of the data (version 1, sam
 as it is, so no player has to calibrate again (`ARightHandedCalibrationIsSavedAndRestored`,
 `AnyFiniteStoredCalibrationIsRestored`). A calibration saved now simply has no rotation key.
 
-Flow (panel `ManualPitchPanel` beside the mound): **Start Calibration** (only in pitcher
+Flow (the menu's Pitcher page): **Start Calibration** (only in pitcher
 mode; course locking is off meanwhile) → put the ball down and hold the **empty throwing
 hand** where it releases the ball → pull and release the **throwing-hand trigger**. That one
 press records the position (taken when the trigger goes down), saves it to PlayerData and ends
-calibration; the panel then shows what was saved (release offset, arm-slot angle and form, spin
+calibration and hands it to every other mound of the scene at once
+(`ManualPitchPlayerSettingsBehaviour.ShareCalibration` → `AdoptCalibration`: the same values, no
+PlayerData write), so one calibration serves every mound; the page then shows what was saved (release offset, arm-slot angle and form, spin
 axis, break direction). **Cancel** leaves without recording. While the throwing hand holds the
 ball, its trigger is the ball's release and records nothing (the panel asks to put the ball
 down). The glove-hand trigger does nothing while calibrating.
@@ -212,41 +213,86 @@ the whole force (Magnus and SSW, Knuckle included) is the mirror image at every 
 (`ALeftHandersFlightIsTheMirrorImageForEveryType`). The 4-Seam axis gives the left-hander's
 `(-0.8660254, -0.5, 0)`, 11-5 o'clock.
 
-### Pose quality (forearm twist)
+### Pose quality (band about the ideal half circle)
 
-Only the **forearm twist** is judged: how far the palm is turned about the **finger axis**.
-Bending the wrist (about the thumb axis) and turning it sideways (about the palm normal) are not
-judged. Each type has an **ideal twist** in degrees; Inspector arrays on the mound, indexed by
-`PitchType` id (their header lists the ids): `poseEvaluation`, `idealTwistAngles`,
-`poseGoodAngles`, `poseBadAngles` (plain arrays; a missing entry evaluates nothing or reads 0).
+Only the **twist** of the throwing hand is judged: how far its palm is turned about the
+**slot axis** `s`, in the **release plate's axes** (right, up, toward the plate: `PlateFrame()`,
+the yaw of the plate's normal). The snap (bending the wrist, which tips the palm along the slot
+axis) is free up to the snap limit; turning the hand sideways (about the palm normal), where the
+fingers point and how far forward the hand is never count. Each type has an **ideal twist** in
+degrees; Inspector arrays on the mound, indexed by `PitchType` id (their header lists the ids):
+`poseEvaluation`, `idealTwistAngles`, `poseGoodAngles`, `poseBadAngles` (plain arrays; a missing
+entry evaluates nothing or reads 0). Each mound also has `poseFollowsArmSlot` (off) and
+`poseSnapLimit` (50 deg); a value not in an instance table takes the program default.
 
 ```text
-finger  = inverse(Qframe) * (Q * fingerLocal)        Q: the throwing controller's tracking rotation
-palm    = inverse(Qframe) * (Q * palmLocal), made perpendicular to the finger axis
-          fingerLocal = right/leftFingerLocal (0, 0, 1), palmLocal = right/leftPalmLocal (0, -1, 0)
-          (provisional per headset; read them with showLivePalm)
-zero    = normalize(F - (F . finger) finger),  F = (0, 0, 1) toward the plate
-          the palm as close to facing the plate as the fingers allow
-twist   = signed angle from zero to palm about the finger axis, in degrees
+s       = (0, 1, 0)                    straight up (default: poseFollowsArmSlot off), whatever
+                                       the calibrated release
+        = normalize(r.x, r.y, 0)       with poseFollowsArmSlot: the calibrated release r of the
+                                       throwing hand seen from behind (right and up from the
+                                       chest, the depth dropped); (0, 1, 0) without a calibration
+                                       of this hand or for a release straight ahead of the chest
+                                       (ManualPitchQuality.SlotAxis)
+palm    = inverse(Qplate) * (Q * palmLocal)       Q: the throwing controller's tracking rotation
+          palmLocal = rightPalmLocal (0, -1, 0), leftPalmLocal (0, 1, 0)
+          (VRChat's hand tracking axes, the same for both hands and not mirrored: X the
+          fingertips, Y the right, Z up on the thumb side with the hand held out forward;
+          read them with showLivePalm)
+zero    = (0, 0, 1)                    the palm facing the plate; always perpendicular to s
+twist   = signed angle from zero to the palm made perpendicular to s, about s, in degrees
           pronation (the palm toward the arm side) positive, supination (toward the glove side)
           negative; a left-hander's is mirrored, so the same number is the same hand shape
-error   = |twist - ideal| wrapped to 0..180
-t       = clamp01((error - good) / (bad - good));  pose = 1 - (3t^2 - 2t^3)    (1 when not evaluated)
+u       = zero turned about s by the ideal twist           the ideal palm
+n       = cross(s, u)                  the side the twist grows toward (pronation for a right-hander)
+snap    = asin(palm . s)               the palm tipped toward s, -90..90
+side    = asin(palm . n)               the palm's angle off the plane of the ideal half circle
+error   = side                         when palm . u >= 0 (on the ideal palm's side)
+        = +-180 - side                 behind it (turned away from u): never under 90
+          signed, pronation positive (a left-hander's mirrored); |error| is judged
+          (ManualPitchQuality.BandError)
+t       = clamp01((|error| - good) / (bad - good));  pose = 1 - (3t^2 - 2t^3)    (1 when not evaluated)
+pose    = 0 when |snap| > poseSnapLimit, or when the palm lies along s (no twist)
 ```
 
-**No arm-slot correction.** The zero is built from the fingers at the judged moment, so it turns
-with the arm: the same twist is the same hand shape overhand, sidearm or underhand, although the
-palm faces another way in the world (an overhand Slider's palm faces the glove side, a sidearm
-Slider's faces up; both read -45, `TheSameTwistIsJudgedTheSameAtEveryArmSlot`). The calibrated
-arm slot is shown as the form only. Difference from the first Phase 2 version (changed on
-purpose, after a real-client test): the palm normal was compared with a per-type ideal palm
-vector turned by the calibrated slot (`idealPalmDirections`, `referenceSlotAngle`, both removed);
-that judged the wrist bend too, and the ideal could not be read as a hand shape.
+**The ranges are bands of constant width.** The snap is free, so the ideal is not one palm
+direction but the half circle from `-s` through `u` to `+s`. The error is the palm's angle off
+that half circle's plane, so good and bad are bands of +-good and +-bad degrees along the half
+circle, **the same width at every snap** (`TheErrorIsTheSameWidthAtEverySnap`): a palm 60 deg of
+twist off at snap 70 is 17 deg off. Seen from the ideal palm, the band is an upright strip, the
+shape of a cylinder seen side on.
 
-A twist that cannot be measured (the fingers within about 11.5 deg of the plate direction, so no
-zero; `ManualPitchQuality.MinReferenceLength`) gives an evaluated type pose quality 0 (never
-rewarded). The rotation judged is the one recorded **at the plate crossing** (an early release:
-the rotation at the release); the follow-through before an auto release is never judged.
+**The snap limit.** Every type's half circle meets the others at `+-s`, so near the axis a band
+covers every twist: with good 35 deg, past `cos(snap) < sin(good)` (about 55 deg) every palm on
+the ideal palm's side would be good for every type. A palm tipped beyond `poseSnapLimit` (50 deg)
+is therefore BAD for every evaluated type (`APalmTippedBeyondTheSnapLimitIsBad`); 90 turns the
+limit off.
+
+**The ideal does not follow the release by default.** With `poseFollowsArmSlot` off, `s` is
+straight up, so the calibrated release height and side never turn the ideal palm
+(`TheIdealIgnoresTheArmSlotByDefault`), and the calibration preview shows no arm slot or form.
+On, `s` comes from the calibration: the same twist is the same hand shape at every arm slot
+although the palm faces another way in the world (an overhand Slider's palm faces the glove
+side, a sidearm Slider's faces up; both read -45, `TheIdealTurnsWithTheCalibratedArmSlot`).
+Either way nothing measured at the release moves the ideal: not the fingers' lean, not the depth
+of the release (`OnlyThePalmAboutTheSlotAxisIsJudged`).
+
+Differences from earlier versions (changed on purpose): the band replaces the twist error
+`|twist - ideal|` (the azimuth about `s`): that error was the same at every snap, so in angle the
+good range was a lune closing at `+-s` and left almost no margin near snap +-90. The slot axis
+followed the calibrated arm slot unconditionally until `poseFollowsArmSlot` (now off by default);
+the ideal twists need tuning again for the new axis and band. The first Phase 2 version compared the
+palm normal with a per-type ideal palm vector turned by the calibrated slot
+(`idealPalmDirections`, `referenceSlotAngle`, removed), which judged the snap too. The next one
+measured the twist about the **finger axis** at the judged moment with the zero "the palm closest
+to the plate as the fingers allow" (`right/leftFingerLocal`, `ManualPitchQuality.ReferencePalm`,
+`MinReferenceLength`, removed): the zero then moved with the fingers' lean, so the same palm read
+-45 with the fingers up and -71 with them 20 deg above the plate direction, and the judgement
+changed with where in its forward motion the hand crossed the plate.
+
+A twist that cannot be measured (the palm within a hair of the slot axis) or a palm beyond the
+snap limit gives an evaluated type pose quality 0 (never rewarded). The rotation judged is the one recorded **at the plate
+crossing** (an early release: the rotation at the release); the follow-through before an auto
+release is never judged.
 
 Provisional ideal twists (game balance, to be tuned; good 35 deg, bad 45 deg for every type: a
 narrow band, so the quality falls steeply past about 40 deg and seldom stops in between, where the
@@ -262,11 +308,12 @@ aim is only approximate, see [Aim for the quality](#aim-for-the-quality); the
 | Slider | -45 | Knuckle | 0 |
 
 **Record Pose** (panel, for tuning): after `recordPoseDelaySeconds` (3) to take the pose, the
-throwing hand's twist (rounded to a degree) becomes the selected type's ideal for this session,
-and the status and the log give `idealTwistAngles[<id>] = <value>` to copy into the Inspector.
-Nothing is saved to PlayerData or synced; refused outside pitcher mode, while calibrating, or with
-the fingers at the plate. The panel names twists 回内 +30° / 回外 -45°; the 3D labels, whose
-font has no Japanese, Pro +30° / Sup -45°.
+throwing hand's twist (rounded to a degree) becomes the selected type's ideal for this session
+(the guide follows at once), and the status and the log give `idealTwistAngles[<id>] = <value>`
+to copy into the Inspector. Nothing is saved to PlayerData or synced; refused outside pitcher
+mode, while calibrating, with the palm along the slot axis or beyond the snap limit. The
+recorded value is the twist (the azimuth about `s`), as `idealTwistAngles` is. The panel names twists
+回内 +30° / 回外 -45°; the 3D labels, whose font has no Japanese, Pro +30° / Sup -45°.
 
 ### Timing and final quality
 
@@ -551,26 +598,31 @@ arm-direction penalty, default 0, is unchanged). The five uniforms
 are drawn only on the pitcher's client, once per release; the error turns only the launch
 direction (no new solve): `P0`, speed, spin, axis and SSW are untouched. The drawn error is an
 aimed offset at the front-edge plane; the measured arrival (below) is shown separately. The
-timing cap comes from the mound's `ManualPitchControlSettingsBehaviour` (synced; see
-[Control settings](#control-settings)) and the sigma from the pitcher's own perks, both read once
-at the release, so a change never reaches a pitch in flight; without the settings object the
-mound's `timingScoreCap` is used. Another player's perks never reach a pitch: each client reads
+timing cap is the pitcher's own ([player settings](#player-settings)), read from the mound's
+`timingScoreCap` (the copy the player settings keep up to date), and the sigma comes from the
+pitcher's own perks, both read once at the release, so a change never reaches a pitch in flight. Another player's perks never reach a pitch: each client reads
 only its local player's `PlayerPerkBehaviour`.
 
-### Control settings
+### Player settings
 
-`Panel/ControlSettings` (`ManualPitchControlSettingsBehaviour`, Manual sync, its own object; the
-Ball's pitch sync is unchanged) holds one synced float, the timing cap, with its slider and
-value label:
+`ManualPitchPlayerSettingsBehaviour` (one per scene, in the menu's `Logic`; local, nothing synced)
+holds the local player's timing cap, the same on every mound:
 
-| Slider | Range, step | Default |
-|---|---|---|
-| Timing cap (every release but Ideal) | 0-100, 5 | 60 |
+| Setting | Range, step | Default | PlayerData key |
+|---|---|---|---|
+| Timing cap (every release but Ideal) | 0-100, 5 | 60 | `vvbc.pitching.timingCap` (float) |
 
-An edit takes Ownership, snaps and clamps the value and requests a serialization; others and
-late joiners receive the owner's value in `OnDeserialization` (clamped again). Shown values
-are set with `SetValueWithoutNotify`, so they never call back. Plate size, auto-release frames
-and prediction distance stay Inspector settings of the mound.
+An edit (the Pitcher page's WideSlider) snaps and clamps the value, saves it once the stored value
+has been read (`OnPlayerRestored`; an edit before that applies until the stored value replaces it)
+and tells its `changeListener`. The settings hand the value to every mound's `timingScoreCap` when
+it changes, so a release reads only its own mound. A cached copy on each mound is used instead of a
+call into the settings at the release (a cross-Behaviour call costs about ten times a field read);
+the settings are the only writer. Plate size, auto-release frames and prediction distance stay
+Inspector settings of the mound.
+
+Difference from before (changed on purpose): the cap was a public, Manual-synced value per mound
+(`ManualPitchControlSettingsBehaviour` on the mound panel); it is now each player's own and kept
+between visits.
 
 ### Launch point and direction
 
@@ -717,8 +769,9 @@ target. The mound follows a pitched ball in its loop only until that crossing; a
 a hit, a ground touch, another flight, a stopped flight, `arrivalTimeoutSeconds` (3 s) or leaving
 the mound ends it as **not measured** with that reason. The `Detail` text (analysis): `TYPE`
 (selected now; pitched type, its build and speed multiplier), `ARM`, `FORM` (arm-direction error,
-shown only; pose evaluation on/off, ideal and measured twist (回内 / 回外), error, good/bad angles,
-pose quality, finger axis and palm, timing, quality cap and final quality), `PLATE`
+shown only; pose evaluation on/off, ideal twist and signed error (回内 / 回外), snap (and the
+limit when beyond it), good/bad angles, pose quality, slot axis and palm, timing, quality cap and
+final quality), `PLATE`
 (Actual / Predicted / None or the miss reason, crossing right/up and distance from the centre in
 cm, frames from the crossing to the release with the auto frame, or the predicted path against
 its maximum, position score, cap, final score), `CONTROL` (arm-direction penalty, strength, the
@@ -728,26 +781,62 @@ distance, angle and right/up components, labelled as an aimed offset, and the la
 cone and phase), and the aim (target, solver crossing, actual crossing and its error). Nothing of
 the quality (palms, scores) is synced.
 
-**Twist protractor** (`showPoseFeedback`, on; drawn only with `showReleaseFeedback`, kept until
-the next hold like the trail), about the finger axis from where the twist was judged (the actual
-crossing point, or the hand at an early release):
-- `Feedback/IdealPalm`: the ideal palm (the zero turned by the ideal twist), a thin line in one
-  fixed colour (`idealPalmColor`, cyan; grey `unevaluatedPalmColor` when not evaluated);
-- `Feedback/ActualPalm`: the measured palm, a thick line coloured by the pose quality
-  (`goodPalmColor` at 1, `warnPalmColor` at 0.5, `badPalmColor` at 0; grey when not evaluated);
-- `Feedback/GoodAngleRing`: the arc of ideal +- good (`goodArcColor`) at the line length;
-  `BadAngleRing`: the arc of ideal +- bad (`badArcColor`) at 0.8 of it (evaluated types only);
-- `Feedback/PoseLabel` (TextMeshPro): `Ideal Sup -45° / Actual Sup -20° / Error 25° Pose 80%`,
-  or why no twist was measured.
-Lines `poseArrowLength` (0.25 m) long, the measured line `poseArrowWidth` (0.008 m) wide, the
-ideal half, the arcs 0.4 of it; label `poseLabelFontSize` (0.5). A throw draws none.
+### Pose guide and feedback
+
+**Pose guide** (`showPoseGuide`, on; local, nothing synced): at the **centre of the release
+plate**, in its axes, the selected type's ideal release palm. The snap is not judged up to the
+limit, so every palm tipped from the ideal toward the slot axis is ideal: the guide is the half
+circle of the ideal twist from `-s` through the ideal palm toward `+s`, and each range is a band
+of constant width along it, drawn as its two edges, open (not joined at the ends). Every arc is
+cut where its palms reach `poseSnapLimit`, so the guide shows only what is judged
+(`GuidePalm`, `ManualPitchQuality.BandPalm`, `BandArcLimit`,
+`TheGuideIsTheHalfCircleOfEachTwistAboutTheSlotAxis`, `ABandEdgeIsCutAtTheSnapLimit`).
+
+```text
+palm(arc, offset) = (u * cos(arc) + s * sin(arc)) * cos(offset) + n' * sin(offset)
+                    n' = the pronation side (n, mirrored for a left-hander); offset 0 is the half circle
+arc               = -A..+A,  A = asin(min(1, sin(poseSnapLimit) / cos(offset)))
+point             = plate centre + Qplate * palm * poseArrowLength
+```
+
+- `Feedback/IdealPalm`: the ideal half circle, `idealPalmColor` (grey `unevaluatedPalmColor`
+  for a type not evaluated, which draws nothing else);
+- `Feedback/GoodAngleRing` and `Feedback/GoodAngleEdge`: the supination and pronation edges of
+  the good band (ideal -+ good, `goodArcColor`); `Feedback/BadAngleRing` and
+  `Feedback/BadAngleEdge`: those of the bad band (`badArcColor`). An edge is drawn at most 90 deg
+  from the half circle;
+- `Feedback/SlotAxis`: the slot axis through the centre, +- the radius (`slotAxisColor`).
+
+Shown in pitcher mode with the plate placed, outside calibration (`PoseGuideShown`). It is drawn
+only when what it shows changes: pitcher mode starting or ending, the plate placed (a hand change
+or a saved or restored calibration), calibration starting or ending, the type selected, an ideal
+recorded, a pitch or a new hold. Nothing is drawn per frame; once hidden, nothing is done.
+
+**The last pitch's palm** (`showPoseFeedback`, on; needs `showReleaseFeedback`; kept until the
+next hold like the trail) is laid over the same guide, at the plate centre whatever the point
+where the twist was judged (the crossing, or the hand at an early release):
+- `Feedback/ActualPalm`: the measured palm as measured (its snap kept, so its place against the
+  bands reads directly), a thick line coloured by the pose quality (`goodPalmColor` at 1,
+  `warnPalmColor` at 0.5, `badPalmColor` at 0; grey when not evaluated);
+- `Feedback/PoseLabel` (TextMeshPro, 0.35 x the radius along `s`):
+  `Ideal Sup -45° / Error Pro +17° Pose 80%` (the signed error, not a measured twist: the two
+  would not subtract), `Ideal Sup -45° / Snap 62° > 50° Pose 0%` beyond the snap limit, or why
+  no twist was measured.
+It is shown only while its type is the selected one (another type's guide is not the one it was
+judged against); selecting that type again brings it back until the next hold. With
+`showPoseGuide` off, a pitch's palm brings its guide with it. A throw draws none. Lines and the
+radius `poseArrowLength` (0.25 m), the measured line `poseArrowWidth` (0.008 m) wide, the ideal
+half circle half of it, the band edges and the axis 0.4 of it; label `poseLabelFontSize` (0.5).
+Difference from the earlier version (changed on purpose): the protractor of the last pitch was
+drawn about the finger axis at the crossing point; it moved to the plate guide with the twist
+judgement.
 
 **Diagnostics** (off; local, nothing synced, nothing per frame while off):
 - `showLivePalm`: every frame in pitcher mode, from the throwing controller's tracking point, the
-  selected type's protractor live (`Feedback/LivePalm`, `LiveIdealPalm`, `LivePoseLabel` with the
+  selected type's ideal palm and the measured palm about the slot axis, live (`Feedback/LivePalm`, `LiveIdealPalm`, `LivePoseLabel` with the
   numbers) and `LiveAxisX/Y/Z` (the controller's own axes, red, green, blue, 0.4 x the line
   length), to take a pose before Record Pose or to read which controller axes are the palm and
-  the fingers (`right/leftPalmLocal`, `right/leftFingerLocal`). Off, it costs nothing per frame.
+  the fingers (`right/leftPalmLocal`). Off, it costs nothing per frame.
 - `showTrackingPoint`: `Feedback/TrackingPoint`, a 3 cm sphere on the tracking point every frame
   (the point the samples, the plate check and the trail use).
 - With `showDebug`, each release also logs the held ball's centre from the tracking point in the
@@ -821,14 +910,10 @@ ManualPitchMound (ManualPitchBehaviour, BoxCollider trigger 3 x 2.5 x 3 m; Defau
 │   ├── HandTrail (LineRenderer)
 │   ├── PredictionLine (LineRenderer)
 │   ├── PitchTypeLabel (TextMeshPro, no collider: the selected type above the plate)
-│   ├── IdealPalm, ActualPalm, GoodAngleRing, BadAngleRing (LineRenderers), PoseLabel (TextMeshPro): twist protractor
+│   ├── IdealPalm, GoodAngleRing, GoodAngleEdge, BadAngleRing, BadAngleEdge, SlotAxis (LineRenderers): pose guide at the plate
+│   ├── ActualPalm (LineRenderer), PoseLabel (TextMeshPro): the last pitch's palm over the guide
 │   ├── LivePalm, LiveIdealPalm, LiveAxisX/Y/Z (LineRenderers), LivePoseLabel (TextMeshPro): showLivePalm diagnostics
 │   └── TrackingPoint (3 cm sphere, no collider: showTrackingPoint diagnostics)
-├── Panel (world-space Canvas, VRC_UiShape, ManualPitchPanelBehaviour)
-│   ├── Title, Status (Text), Result (Text, summary), Detail (Text, analysis; detailLabel)
-│   ├── DebugLabel (Text, inactive; ManualPitchBehaviour.debugLabel)
-│   ├── Buttons: Start Calibration, Cancel, Ball → Glove, Record Pose
-│   └── ControlSettings (ManualPitchControlSettingsBehaviour; three sliders with labels)
 ├── MoundCenter (the pitcher's plate on the mound surface: extension and height origin)
 └── ReleaseAnchor (local 0, 1.8, 1.5: origin of the calibrated release and of the release range)
 ```
@@ -846,8 +931,8 @@ in the instance when the root stands below a raised mound), and assign `strikeZo
 [Batting pitcher](#batting-pitcher)). The instances override the mound's Udon variables, and a
 prefab instance stores them as one table, so references added to the prefab later do not reach
 it by themselves: `moundCenter`, `releaseAnchor`, the feedback objects (`Feedback/ReleasePlate`,
-`CrossingMarker`, `HandTrail`, `PredictionLine`) and the child `ManualPitchControlSettingsBehaviour`
-are therefore also found at `Start`. Value fields not in an instance table take the program's defaults (the release range). `armSpeedCurve` has no program default and is set in the prefab's table **and** in every
+`CrossingMarker`, `HandTrail`, `PredictionLine`) are therefore also found at `Start`.
+`playerSettings` is wired by the menu's Connect. Value fields not in an instance table take the program's defaults (the release range). `armSpeedCurve` has no program default and is set in the prefab's table **and** in every
 instance's table.
 
 The prefab's table overrides these program defaults (provisional tuning from client tests),
@@ -883,8 +968,11 @@ is shown or logged.
 Phase 2, not verified on real clients: the direction `InputLookVertical` reports for the right
 stick up and down on each controller (`invertPitchSelect`), and whether it arrives while the
 throwing hand holds the pickup; the right stick's own VRChat actions (jump, snap turn) still run;
-the palm normal in VRChat's hand tracking rotation of each hand and headset
-(`rightPalmLocal`/`leftPalmLocal`, provisional (0, -1, 0)); the provisional palms, angles,
+the palm normal in VRChat's hand tracking rotation on each headset
+(`rightPalmLocal` (0, -1, 0), `leftPalmLocal` (0, 1, 0), from the non-mirrored axes measured in
+https://note.com/hoatu86/n/n5497d08185f8; confirmed on a real client for the palm direction);
+the band about the ideal half circle, the snap limit and the plate's pose guide (readability of the bands
+from the pitcher's eye, the label's place); the provisional ideal twists, angles,
 `qualityTimingCap` and `failureSpinRatio` (game balance); the label's size and readability; a
 remote client's view of every type (Knuckle included).
 

@@ -24,6 +24,7 @@ public partial class MatchControllerBehaviour
     public const int RejectedNoBatterInRow = -18;  // the order row has no batter
     public const int RejectedBatterOnBase = -19;   // the batter up cannot be a runner
     public const int RejectedNotInOrder = -20;     // a runner must bat for the offense
+    public const int RejectedFieldMode = -21;      // not in this field mode (a match starts in match mode only)
     public const int EditUnchanged = 2;          // valid, nothing to change
 
     public const string EditAnswerEventName = "_OnMatchEditAnswered";
@@ -52,6 +53,11 @@ public partial class MatchControllerBehaviour
     // ---- Queries ----
 
     public int GetMatchSerial() { return _match[MatchRules.MatchSerial]; }
+    // The field mode of the committed state (docs/development/match-state.md#field-mode); practice
+    // before a state is known.
+    public int GetFieldMode() { return _match[MatchRules.FieldMode]; }
+    public bool IsPracticeMode() { return IsMatchReady() && _match[MatchRules.FieldMode] == MatchRules.FieldPractice; }
+    public bool IsMatchMode() { return IsMatchReady() && _match[MatchRules.FieldMode] == MatchRules.FieldMatch; }
     public int GetWalks(int team) { return RosterRules.ValidTeam(team) ? Effective()[MatchRules.Walks + team] : 0; }
     public int GetPitchCount(int playerId) { return PitchCountRules.Get(_pitchCounts, playerId); }
     public int GetPitchesCounted() { return _pitchesCounted; }
@@ -84,7 +90,17 @@ public partial class MatchControllerBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void RequestEdit(int op, int a, int b, int c, int generation, int expectedRevision, int sequence)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RequestEdit(op, a, b, c, generation, expectedRevision, sequence);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RequestEdit(int op, int a, int b, int c, int generation, int expectedRevision, int sequence)
+#else
+    public void RequestEdit(int op, int a, int b, int c, int generation, int expectedRevision, int sequence)
+#endif
     {
         int caller = CallerId();
         if (caller <= 0) return;
@@ -94,7 +110,17 @@ public partial class MatchControllerBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void EditAnswered(int requester, int sequence, int result, int revision)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_EditAnswered(requester, sequence, result, revision);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_EditAnswered(int requester, int sequence, int result, int revision)
+#else
+    public void EditAnswered(int requester, int sequence, int result, int revision)
+#endif
     {
         ReceiveEditAnswer(requester, sequence, result, revision);
     }
@@ -199,6 +225,7 @@ public partial class MatchControllerBehaviour
     private int DecideConsoleStartLive(bool acknowledge, float now)
     {
         if (_match[MatchRules.Phase] == MatchRules.PhaseEnded) return RejectedPhase;
+        if (_match[MatchRules.FieldMode] != MatchRules.FieldMatch) return RejectedFieldMode;
         bool changed = false;
         if (acknowledge && _match[MatchRules.Attention] != 0)
         {
@@ -243,7 +270,17 @@ public partial class MatchControllerBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void BallToPitcher(int pitcher, int matchRevision)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_BallToPitcher(pitcher, matchRevision);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_BallToPitcher(int pitcher, int matchRevision)
+#else
+    public void BallToPitcher(int pitcher, int matchRevision)
+#endif
     {
         VRCPlayerApi caller = NetworkCalling.CallingPlayer;
         if (!Utilities.IsValid(caller) || !Networking.IsOwner(caller, gameObject)) return;
@@ -283,21 +320,44 @@ public partial class MatchControllerBehaviour
     }
 
     // The ball released a manual pitch (every client is told; the Owner counts).
+#if VVBC_PROFILING
     public void OnBallPitchReleased()
     {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallPitchReleased();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallPitchReleased()
+#else
+    public void OnBallPitchReleased()
+#endif
+    {
         if (!CanCommit() || !IsLive() || ballQuery == null) return;
-        int count = ballQuery.HoldHistoryCount();
+        int revision = ballQuery.HoldHistoryRevision();
+        if (revision != _ballHistoryRevision)
+        {
+            _ballHistoryRevision = revision;
+            _ballHistoryCount = ballQuery.CopyHoldHistory(_ballHistory, _ballHistoryTimes, null);
+        }
         bool changed = false;
         double start = _playTimes[PlayRules.TimeStart];
-        for (int i = 0; i < count; i++)
+        int f = MatchBallQueryBehaviour.HistoryFields;
+        for (int i = 0; i < _ballHistoryCount; i++)
         {
-            if (ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryKind) != MatchBallQueryBehaviour.KindHandPitch) continue;
-            if (ballQuery.HoldHistoryTime(i) < start) break;
-            if (CountPitch(ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryPitcher),
-                ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryPitchNumber), ballQuery.HoldHistoryTime(i))) changed = true;
+            if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryKind] != MatchBallQueryBehaviour.KindHandPitch) continue;
+            if (_ballHistoryTimes[i] < start) break;
+            if (CountPitch(_ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitcher],
+                _ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitchNumber], _ballHistoryTimes[i])) changed = true;
         }
         if (changed) Publish();
     }
+
+    // The ball's history, copied again only when it changed.
+    private const int BallHistoryCapacity = 16;
+    private readonly int[] _ballHistory = new int[BallHistoryCapacity * MatchBallQueryBehaviour.HistoryFields];
+    private readonly double[] _ballHistoryTimes = new double[BallHistoryCapacity];
+    private int _ballHistoryCount;
+    private int _ballHistoryRevision = -1;
 
     // A manual pitch released at releaseTime is counted once when it was released during the live
     // play: never during Time, never twice (PitchCountRules).

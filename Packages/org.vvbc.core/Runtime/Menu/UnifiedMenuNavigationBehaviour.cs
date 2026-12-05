@@ -17,14 +17,99 @@ namespace VVBC.Menu
     // told when its page becomes visible (_OnPageShown: draw the current state once) and when it
     // stops being visible (_OnPageHidden: stop drawing). The views stay where the features need
     // them: hiding a page never stops a feature, only its drawing.
+    //
+    // A summon (_OnMenuSummoned, from MainMenuBehaviour) opens the page for where the player is
+    // and the field mode (MenuMath.SummonRoute): the routes are asked by name, since their
+    // folders are not visible from here. Every other way the menu appears keeps the page.
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public partial class UnifiedMenuNavigationBehaviour : TsukimiBehaviour
     {
-        // Category ids. Training and System are reserved: no page uses them yet, so they are not shown.
+#if VVBC_PROFILING
+        // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+        // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+        // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+        // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+        // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+        // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+        private string[] _vvbcNames = { "UnifiedMenuNavigationBehaviour", "none" };
+        private double[] _vvbcStats = new double[14];
+        private int _vvbcDepth;
+        private double _vvbcWeight;
+        // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+        private double VvbcBegin(bool sampled)
+        {
+            _vvbcDepth++;
+            if (_vvbcDepth > 1) return -1.0;
+            _vvbcStats[8] += 1.0;
+            _vvbcWeight = 1.0;
+            if (sampled)
+            {
+                double count = _vvbcStats[13] + 1.0;
+                _vvbcStats[13] = count;
+                if (((int)count & 15) != 1) return -1.0;
+                _vvbcWeight = 16.0;
+            }
+            return Time.realtimeSinceStartupAsDouble;
+        }
+        private void VvbcEnd(double start)
+        {
+            _vvbcDepth--;
+            if (start < 0.0) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            double elapsed = now - start;
+            _vvbcStats[9] += 1.0;
+            _vvbcStats[10] += elapsed;
+            _vvbcStats[11] += elapsed * _vvbcWeight;
+            if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+            if (_vvbcStats[1] == 0.0)
+            {
+                // First period: spread the flushes of Behaviours that start in the same frame.
+                _vvbcStats[0] = start;
+                _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+            }
+            else if (now >= _vvbcStats[1])
+            {
+                // Log one frame later, outside every measured interval.
+                _vvbcStats[1] = now + 10.0;
+                SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+            }
+        }
+        // Writes one CPU line for the component (and one NET line), then starts the next period.
+        public void _VvbcFlush()
+        {
+            double now = Time.realtimeSinceStartupAsDouble;
+            string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+                + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+            double calls = _vvbcStats[8];
+            if (calls > 0.0)
+            {
+                Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                    + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                    + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                    + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+                for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+            }
+            _vvbcStats[0] = now;
+            _vvbcStats[1] = now + 10.0;
+        }
+        // Culture-independent fixed-point text (a client locale may use a decimal comma).
+        private static string VvbcFixed(double value, int digits)
+        {
+            long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+            bool negative = value < 0.0;
+            long scaled = (long)((negative ? -value : value) * scale + 0.5);
+            long whole = scaled / scale;
+            string fraction = ((int)(scaled - whole * scale)).ToString();
+            while (fraction.Length < digits) fraction = "0" + fraction;
+            return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+        }
+#endif
+        // Category ids (shown Match, Practice, Player, Config). Config takes the id that was
+        // reserved as System.
         public const int CategoryMatch = 0;
         public const int CategoryPlayer = 1;
-        public const int CategoryTraining = 2;
-        public const int CategorySystem = 3;
+        public const int CategoryPractice = 2;
+        public const int CategoryConfig = 3;
         public const int CategoryCount = 4;
 
         // Page ids.
@@ -33,9 +118,13 @@ namespace VVBC.Menu
         public const int PageManualPitch = 2;
         public const int PageGlove = 3;
         public const int PageBattingInfo = 4;
-        public const int PageCount = 5;
+        public const int PagePracticeSettings = 5;
+        public const int PageBattingPitcher = 6;
+        public const int PageKnock = 7;
+        public const int PageBallVisibility = 8;
+        public const int PageCount = 9;
 
-        [Header("Pages (by page id: Umpire, Roster, Manual Pitch, Glove, Batting Info)")]
+        [Header("Pages (by page id: Umpire, Roster, Manual Pitch, Glove, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility)")]
         [Tooltip("The page objects; only the selected one is active.")]
         public GameObject[] pages = new GameObject[PageCount];
         [Tooltip("The Behaviour drawing each page (sent _OnPageShown / _OnPageHidden). Empty entries are allowed.")]
@@ -43,11 +132,17 @@ namespace VVBC.Menu
         [Tooltip("The sub tab of each page (in its category's tab bar).")]
         public Toggle[] pageToggles = new Toggle[PageCount];
 
-        [Header("Categories (by category id: Match, Player, Training, System)")]
+        [Header("Categories (by category id: Match, Player, Practice, Config)")]
         [Tooltip("The category item of each category; empty for categories not shown.")]
         public Toggle[] categoryToggles = new Toggle[CategoryCount];
         [Tooltip("The tab bar of each category; only the selected category's is active.")]
         public GameObject[] categoryTabBars = new GameObject[CategoryCount];
+
+        [Header("Summon routes (asked by name)")]
+        [Tooltip("Sent _UpdateMenuRoute, then read menuRouteKind: pitching on a mound or standing in a batter box.")]
+        public UdonBehaviour locationRoute;
+        [Tooltip("Sent _UpdateMenuRoute, then read menuRouteKind: the field mode (and the umpire).")]
+        public UdonBehaviour modeRoute;
 
         [Header("Clicks")]
         [Tooltip("Sent _OnMenuClick on every navigation press (the manual pitch page cancels the trigger press that made it).")]
@@ -62,7 +157,17 @@ namespace VVBC.Menu
         private bool _initialized;
         private bool _viewsTold;
 
+#if VVBC_PROFILING
         private void Start()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBody_Start();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBody_Start()
+#else
+        private void Start()
+#endif
         {
             Initialize();
             Apply();
@@ -94,6 +199,26 @@ namespace VVBC.Menu
                 case PageManualPitch: return CategoryPlayer;
                 case PageGlove: return CategoryPlayer;
                 case PageBattingInfo: return CategoryPlayer;
+                case PagePracticeSettings: return CategoryPractice;
+                case PageBattingPitcher: return CategoryPractice;
+                case PageKnock: return CategoryPractice;
+                case PageBallVisibility: return CategoryConfig;
+            }
+            return -1;
+        }
+
+        // The page a summon route opens (-1: keep the page). Practice opens the Practice page the
+        // category was left on (its Settings tab at first).
+        public int PageForRoute(int route)
+        {
+            Initialize();
+            switch (route)
+            {
+                case MenuMath.RoutePitcher: return PageManualPitch;
+                case MenuMath.RouteBatter: return PageBattingInfo;
+                case MenuMath.RoutePractice: return _lastPage[CategoryPractice];
+                case MenuMath.RouteUmpire: return PageUmpire;
+                case MenuMath.RouteRoster: return PageRoster;
             }
             return -1;
         }
@@ -135,7 +260,17 @@ namespace VVBC.Menu
 
         // Category items and sub tabs are toggles in a ToggleGroup; every one of them sends its
         // change here, and the one that is on is read back.
+#if VVBC_PROFILING
         public void _OnCategoryToggle()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_OnCategoryToggle();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_OnCategoryToggle()
+#else
+        public void _OnCategoryToggle()
+#endif
         {
             if (_applying) return;
             NotifyClick();
@@ -148,7 +283,17 @@ namespace VVBC.Menu
             Apply();
         }
 
+#if VVBC_PROFILING
         public void _OnPageToggle()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_OnPageToggle();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_OnPageToggle()
+#else
+        public void _OnPageToggle()
+#endif
         {
             if (_applying) return;
             NotifyClick();
@@ -163,6 +308,11 @@ namespace VVBC.Menu
         // Buttons (any press works the same as the toggles).
         public void _SelectMatch() { NotifyClick(); SelectCategory(CategoryMatch); }
         public void _SelectPlayer() { NotifyClick(); SelectCategory(CategoryPlayer); }
+        public void _SelectPractice() { NotifyClick(); SelectCategory(CategoryPractice); }
+        public void _SelectConfig() { NotifyClick(); SelectCategory(CategoryConfig); }
+        public void _SelectPracticeSettings() { NotifyClick(); SelectPage(PagePracticeSettings); }
+        public void _SelectBattingPitcher() { NotifyClick(); SelectPage(PageBattingPitcher); }
+        public void _SelectKnock() { NotifyClick(); SelectPage(PageKnock); }
         public void _SelectUmpire() { NotifyClick(); SelectPage(PageUmpire); }
         public void _SelectRoster() { NotifyClick(); SelectPage(PageRoster); }
         public void _SelectManualPitch() { NotifyClick(); SelectPage(PageManualPitch); }
@@ -174,15 +324,69 @@ namespace VVBC.Menu
             if (clickObserver != null) clickObserver.SendCustomEvent("_OnMenuClick");
         }
 
+        // ---- Summon (MainMenuBehaviour) ----
+
+        // The summon gesture: the page for where the player is, else for the field mode. The
+        // mode route is asked only when no location applies (it also picks the roster's team).
+#if VVBC_PROFILING
+        public void _OnMenuSummoned()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_OnMenuSummoned();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_OnMenuSummoned()
+#else
+        public void _OnMenuSummoned()
+#endif
+        {
+            int location = QueryRoute(locationRoute);
+            int mode = location == MenuMath.RoutePitcher || location == MenuMath.RouteBatter ? MenuMath.RouteNone : QueryRoute(modeRoute);
+            int page = PageForRoute(MenuMath.SummonRoute(location, mode));
+            if (page < 0) return;
+            bool again = page == _shownView;
+            SelectPage(page);
+            // The page was shown already: it draws again for the new situation (its mound, its team).
+            if (again) SendToView(page, "_OnPageShown");
+        }
+
+        private static int QueryRoute(UdonBehaviour route)
+        {
+            if (route == null) return MenuMath.RouteNone;
+            route.SendCustomEvent("_UpdateMenuRoute");
+            object kind = route.GetProgramVariable("menuRouteKind");
+            return kind != null ? (int)kind : MenuMath.RouteNone;
+        }
+
         // ---- Menu visibility (MainMenuBehaviour) ----
 
+#if VVBC_PROFILING
         public void _OnMenuShown()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_OnMenuShown();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_OnMenuShown()
+#else
+        public void _OnMenuShown()
+#endif
         {
             _menuShown = true;
             ApplyViews();
         }
 
+#if VVBC_PROFILING
         public void _OnMenuHidden()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_OnMenuHidden();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_OnMenuHidden()
+#else
+        public void _OnMenuHidden()
+#endif
         {
             _menuShown = false;
             ApplyViews();

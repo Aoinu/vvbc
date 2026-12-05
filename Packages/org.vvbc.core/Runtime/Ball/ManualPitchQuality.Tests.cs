@@ -126,23 +126,28 @@ public partial struct PitchQuality
         Assert.AreEqual(0f, ManualPitchQuality.SlotAngle(new Vector3(float.NaN, 0f, 0f)));
     }
 
-    // 0 deg is the palm as close to facing the plate as the fingers allow; none when the fingers
-    // point (almost) at the plate.
+    // The slot axis is the calibrated release seen from behind: its right and up, the depth
+    // dropped; straight up when there is none. Always perpendicular to the plate direction.
     [TsukimiTest]
-    public void TheZeroTwistIsThePalmClosestToThePlate()
+    public void TheSlotAxisIsTheReleaseSeenFromBehind()
     {
-        Assert.IsTrue(Vector3.Distance(ManualPitchQuality.ReferencePalm(Vector3.up), Vector3.forward) < 0.00001f, "overhand");
-        Assert.IsTrue(Vector3.Distance(ManualPitchQuality.ReferencePalm(Vector3.right), Vector3.forward) < 0.00001f, "sidearm");
-        Vector3 tilted = ManualPitchQuality.ReferencePalm(new Vector3(0f, 0.8f, 0.6f));
-        Assert.IsTrue(Vector3.Distance(tilted, new Vector3(0f, -0.6f, 0.8f)) < 0.0001f, "fingers tilted toward the plate " + tilted);
-        Assert.AreEqual(Vector3.zero, ManualPitchQuality.ReferencePalm(Vector3.forward), "fingers at the plate");
-        Assert.AreEqual(Vector3.zero, ManualPitchQuality.ReferencePalm(new Vector3(0.1f, 0f, 1f)), "within about 11.5 deg");
-        Assert.AreNotEqual(Vector3.zero, ManualPitchQuality.ReferencePalm(new Vector3(0.3f, 0f, 1f)), "beyond it");
-        Assert.AreEqual(Vector3.zero, ManualPitchQuality.ReferencePalm(Vector3.zero));
+        Vector3 overhand = ManualPitchQuality.SlotAxis(new Vector3(0.25f, 0.45f, 0.3f));
+        Assert.IsTrue(Vector3.Distance(overhand, new Vector3(0.25f, 0.45f, 0f).normalized) < 0.00001f, "overhand " + overhand);
+        Assert.IsTrue(Vector3.Distance(ManualPitchQuality.SlotAxis(new Vector3(0.6f, 0f, 0.2f)), Vector3.right) < 0.00001f, "sidearm");
+        Assert.IsTrue(Vector3.Distance(ManualPitchQuality.SlotAxis(new Vector3(-0.6f, 0f, 0.2f)), Vector3.left) < 0.00001f, "a left-hander's sidearm");
+        Assert.IsTrue(ManualPitchQuality.SlotAxis(new Vector3(0.4f, -0.4f, 0.1f)).y < 0f, "underhand: below the chest");
+        Assert.AreEqual(ManualPitchQuality.SlotAxis(new Vector3(0.3f, 0.2f, 0.4f)), ManualPitchQuality.SlotAxis(new Vector3(0.3f, 0.2f, -0.9f)),
+            "the depth does not matter");
+        Assert.IsTrue(ManualPitchQuality.SlotAxis(new Vector3(0.3f, 0.6f, 0.9f)) != ManualPitchQuality.SlotAxis(new Vector3(0.3f, 0.2f, 0.9f)),
+            "the height does");
+        Assert.AreEqual(0f, ManualPitchQuality.SlotAxis(new Vector3(0.3f, 0.2f, 0.4f)).z);
+        Assert.AreEqual(Vector3.up, ManualPitchQuality.SlotAxis(new Vector3(0f, 0f, 0.5f)), "a release straight ahead of the chest");
+        Assert.AreEqual(Vector3.up, ManualPitchQuality.SlotAxis(Vector3.zero));
+        Assert.AreEqual(Vector3.up, ManualPitchQuality.SlotAxis(new Vector3(float.NaN, 0f, 0f)));
     }
 
     // Pronation (the palm toward the arm side) is positive for both hands; the palm at a twist
-    // and the twist of a palm are each other's inverse at every finger direction.
+    // and the twist of a palm are each other's inverse about every slot axis.
     [TsukimiTest]
     public void PronationIsPositiveAndTheTwistRoundTrips()
     {
@@ -153,39 +158,38 @@ public partial struct PitchQuality
         Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(up, Vector3.forward, Vector3.left, true) - 90f) < 0.001f,
             "a left-hander's arm side is pronation too");
         Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(up, Vector3.forward, new Vector3(0.3f, 0.5f, 1f), false) - 16.7f) < 0.1f,
-            "the tilt along the fingers is removed");
-        Vector3[] fingers = { up, Vector3.right, new Vector3(0.6f, -0.6f, 0.2f), new Vector3(-0.2f, 0.9f, -0.3f) };
+            "the tilt along the axis is removed");
+        Vector3[] slots = { new Vector3(0f, 1f, 0f), new Vector3(1f, 0f, 0f), new Vector3(0.6f, -0.6f, 0.2f), new Vector3(-0.2f, 0.9f, -0.3f) };
         bool[] hands = { false, true };
-        for (int f = 0; f < fingers.Length; f++)
+        for (int f = 0; f < slots.Length; f++)
             for (int h = 0; h < hands.Length; h++)
                 for (int t = -170; t <= 170; t += 34)
                 {
-                    Vector3 finger = fingers[f].normalized;
-                    Vector3 reference = ManualPitchQuality.ReferencePalm(finger);
-                    Vector3 palm = ManualPitchQuality.PalmAtTwist(finger, reference, t, hands[h]);
-                    Assert.IsTrue(Mathf.Abs(Vector3.Dot(palm, finger)) < 0.0001f && Mathf.Abs(palm.magnitude - 1f) < 0.0001f);
-                    Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(finger, reference, palm, hands[h]) - t) < 0.01f, "fingers " + f + " twist " + t);
+                    Vector3 axis = ManualPitchQuality.SlotAxis(slots[f]);
+                    Vector3 palm = ManualPitchQuality.PalmAtTwist(axis, Vector3.forward, t, hands[h]);
+                    Assert.IsTrue(Mathf.Abs(Vector3.Dot(palm, axis)) < 0.0001f && Mathf.Abs(palm.magnitude - 1f) < 0.0001f);
+                    Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(axis, Vector3.forward, palm, hands[h]) - t) < 0.01f, "slot " + f + " twist " + t);
                 }
         Assert.IsTrue(float.IsNaN(ManualPitchQuality.Twist(up, Vector3.zero, Vector3.right, false)), "no reference");
-        Assert.IsTrue(float.IsNaN(ManualPitchQuality.Twist(up, Vector3.forward, up, false)), "a palm along the fingers");
+        Assert.IsTrue(float.IsNaN(ManualPitchQuality.Twist(up, Vector3.forward, up, false)), "a palm along the axis");
     }
 
-    // The same twist is the same hand shape at every arm slot, and a left-hander's mirror image
-    // reads the same twist.
+    // The same twist turns with the slot axis (a supinated palm faces the glove side overhand and
+    // up sidearm), and a left-hander's mirror image reads the same twist.
     [TsukimiTest]
-    public void TheTwistNeedsNoArmSlotAndMirrorsForALeftHander()
+    public void TheTwistTurnsWithTheSlotAndMirrorsForALeftHander()
     {
         // A supinated Slider palm (45 deg toward the glove side) overhand and sidearm.
         Vector3 overhand = new Vector3(-0.7071068f, 0f, 0.7071068f);
         Vector3 sidearm = new Vector3(0f, 0.7071068f, 0.7071068f);
-        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(Vector3.up, ManualPitchQuality.ReferencePalm(Vector3.up), overhand, false) + 45f) < 0.01f);
-        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(Vector3.right, ManualPitchQuality.ReferencePalm(Vector3.right), sidearm, false) + 45f) < 0.01f,
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(Vector3.up, Vector3.forward, overhand, false) + 45f) < 0.01f);
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(Vector3.right, Vector3.forward, sidearm, false) + 45f) < 0.01f,
             "sidearm: the same -45 though the palm faces up, not to the glove side");
-        Vector3 finger = new Vector3(0.5f, 0.8f, -0.2f).normalized;
-        Vector3 palm = ManualPitchQuality.PalmAtTwist(finger, ManualPitchQuality.ReferencePalm(finger), -30f, false);
-        Vector3 mirroredFinger = new Vector3(-finger.x, finger.y, finger.z);
+        Vector3 axis = ManualPitchQuality.SlotAxis(new Vector3(0.5f, 0.8f, -0.2f));
+        Vector3 palm = ManualPitchQuality.PalmAtTwist(axis, Vector3.forward, -30f, false);
+        Vector3 mirroredAxis = ManualPitchQuality.SlotAxis(new Vector3(-0.5f, 0.8f, -0.2f));
         Vector3 mirroredPalm = new Vector3(-palm.x, palm.y, palm.z);
-        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(mirroredFinger, ManualPitchQuality.ReferencePalm(mirroredFinger), mirroredPalm, true) + 30f) < 0.01f,
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Twist(mirroredAxis, Vector3.forward, mirroredPalm, true) + 30f) < 0.01f,
             "the mirror image reads the same twist");
     }
 
@@ -197,6 +201,67 @@ public partial struct PitchQuality
         Assert.IsTrue(Mathf.Abs(ManualPitchQuality.TwistError(170f, -170f) - 20f) < 0.001f, "across 180");
         Assert.AreEqual(180f, ManualPitchQuality.TwistError(0f, 180f));
         Assert.AreEqual(180f, ManualPitchQuality.TwistError(float.NaN, 0f));
+    }
+
+    // ---- Band about the ideal half circle ----
+
+    // The error is the palm's angle off the ideal half circle's plane, so a palm the same angle
+    // off reads the same at every snap (a band of constant width, not a lune closing at the
+    // poles): a palm 60 deg of twist off at snap 70 is only 17 deg off. Pronation positive for
+    // both hands; behind the ideal palm always 90 or more; the palm on the half circle reads 0.
+    [TsukimiTest]
+    public void TheErrorIsTheSameWidthAtEverySnap()
+    {
+        Vector3[] axes = { Vector3.up, ManualPitchQuality.SlotAxis(new Vector3(0.6f, 0.4f, 0f)) };
+        bool[] hands = { false, true };
+        float[] snaps = { -70f, -40f, 0f, 30f, 70f };
+        float[] offsets = { -40f, -10f, 0f, 25f, 45f };
+        for (int a = 0; a < axes.Length; a++)
+            for (int h = 0; h < hands.Length; h++)
+            {
+                Vector3 ideal = ManualPitchQuality.PalmAtTwist(axes[a], Vector3.forward, -45f, hands[h]);
+                for (int s = 0; s < snaps.Length; s++)
+                    for (int o = 0; o < offsets.Length; o++)
+                    {
+                        Vector3 palm = ManualPitchQuality.BandPalm(axes[a], -45f, offsets[o], snaps[s], hands[h]);
+                        string name = "axis " + a + " hand " + h + " arc " + snaps[s] + " offset " + offsets[o];
+                        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(axes[a], ideal, palm, hands[h]) - offsets[o]) < 0.01f, name);
+                    }
+                Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(axes[a], ideal, ideal, hands[h])) < 0.001f, "on the ideal");
+            }
+        // A palm 60 deg of twist off at snap 70: about 17 deg off the band's centre.
+        Vector3 twisted = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, 15f, false);
+        Vector3 tipped = twisted * Mathf.Cos(70f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(70f * Mathf.Deg2Rad);
+        Vector3 idealPalm = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, -45f, false);
+        float error = ManualPitchQuality.BandError(Vector3.up, idealPalm, tipped, false);
+        Assert.IsTrue(Mathf.Abs(error - 17.2f) < 0.1f, "pronation side, narrow at snap 70: " + error);
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Snap(Vector3.up, tipped) - 70f) < 0.01f);
+        // Behind the ideal palm (turned away): never within 90.
+        Vector3 behind = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, 135f, false);
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, behind, false)) >= 90f, "behind");
+        Assert.IsTrue(Mathf.Abs(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, -idealPalm, false)) - 180f) < 0.01f, "opposite");
+        // The palm turned to the arm side reads pronation (+) on either hand.
+        Vector3 armSide = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, -25f, false);
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, armSide, false) - 20f) < 0.01f, "right pronation");
+        Vector3 leftIdeal = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, -45f, true);
+        Vector3 leftArmSide = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, -25f, true);
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, leftIdeal, leftArmSide, true) - 20f) < 0.01f, "left pronation");
+        Assert.IsTrue(float.IsNaN(ManualPitchQuality.BandError(Vector3.up, idealPalm, Vector3.zero, false)));
+        Assert.IsTrue(float.IsNaN(ManualPitchQuality.Snap(Vector3.up, Vector3.zero)));
+    }
+
+    // A band edge is cut where its palms reach the snap limit: the half circle at the limit
+    // itself, an edge further out later (its palms tip less), and none when the limit is 90.
+    [TsukimiTest]
+    public void ABandEdgeIsCutAtTheSnapLimit()
+    {
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandArcLimit(0f, 50f) - 50f) < 0.001f);
+        float edge = ManualPitchQuality.BandArcLimit(35f, 50f);
+        Assert.IsTrue(edge > 50f && edge < 90f, "an edge goes further: " + edge);
+        Vector3 end = ManualPitchQuality.BandPalm(Vector3.up, -45f, 35f, edge, false);
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Snap(Vector3.up, end) - 50f) < 0.01f, "its end tips by the limit");
+        Assert.AreEqual(90f, ManualPitchQuality.BandArcLimit(45f, 90f));
+        Assert.AreEqual(90f, ManualPitchQuality.BandArcLimit(60f, 50f), "an edge whose palms never reach the limit");
     }
 
     // ---- Pose and final quality ----

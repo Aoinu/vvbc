@@ -123,7 +123,7 @@ namespace VVBC.Editor
 
         // Every object reference held by a behaviour of this lane must stay inside the lane, so
         // copies of the prefab never share a Ball, a pitcher or a UI.
-        internal static string CheckInsideRoot(Transform root)
+        internal static string CheckInsideRoot(Transform root, UdonBehaviour mainFieldSet = null)
         {
             foreach (var behaviour in root.GetComponentsInChildren<UdonBehaviour>(true))
             foreach (var symbol in behaviour.publicVariables.VariableSymbols)
@@ -138,11 +138,21 @@ namespace VVBC.Editor
                     if (target == null || EditorUtility.IsPersistent(target) != EditorUtility.IsPersistent(root) ||
                         (EditorUtility.IsPersistent(root) && AssetDatabase.GetAssetPath(target) != AssetDatabase.GetAssetPath(root)))
                         continue;
+                    // The main field's lane is wired to the field's match systems, the knock and the
+                    // menu; it must still never share another lane's objects.
+                    if (mainFieldSet != null && !target.IsChildOf(root) && !InsideOtherLane(target, root)) continue;
                     if (!target.IsChildOf(root))
                         return behaviour.name + "." + symbol + " points outside " + root.name + " (" + target.name + ").";
                 }
             }
             return null;
+        }
+
+        private static bool InsideOtherLane(Transform target, Transform root)
+        {
+            for (var t = target; t != null; t = t.parent)
+                if (t != root && t.GetComponents<UdonBehaviour>().Any(b => IsProgram(b, "HomePlateSetBehaviour"))) return true;
+            return false;
         }
 
         internal static string CheckSet(UdonBehaviour set)
@@ -158,6 +168,9 @@ namespace VVBC.Editor
             if (ReadReference(pitcher, "strikeZone") != zone) return "The shared pitcher must aim at the HomePlate of its lane.";
             if (ReadReference(page, "pitcher") != pitcher || ReadReference(page, "lane") != set)
                 return "PitchSettingsPage must edit the shared pitcher of its lane and name the lane.";
+            // The main field's lane (it has the knock) is shown from the main menu: its page is the
+            // menu's Batting Pitcher tab, and it has no world panel or SHOW / HIDE switch.
+            bool mainField = ReadReference(set, "knock") != null;
             // A nested page keeps its Udon variables as one table: fields added to the page prefab
             // must be present at every nesting level.
             foreach (var symbol in new[] { "modeBar", "endPracticeButton", "joinOverlay", "confirmDialog" })
@@ -174,7 +187,7 @@ namespace VVBC.Editor
             }
             string builderError = CheckPitchBuilder(page);
             if (builderError != null) return builderError;
-            string machineError = CheckMachineVisibility(set, page, pitcher);
+            string machineError = mainField ? CheckMenuMachine(set, pitcher) : CheckMachineVisibility(set, page, pitcher);
             if (machineError != null) return machineError;
             if (UdonFields.Read(pitcher, "localOnly", false) || UdonFields.Read(zone, "localOnly", false))
                 return "The SharedRig must not be local-only.";
@@ -191,7 +204,19 @@ namespace VVBC.Editor
             var occupantObjects = UdonFields.Read<GameObject[]>(zone, "occupantOnlyObjects");
             if (occupantObjects != null && occupantObjects.Any(o => o == null || !o.transform.IsChildOf(root)))
                 return "The bat switches must belong to the lane.";
-            return CheckPitcher(pitcher) ?? Check(zone) ?? CheckInsideRoot(root);
+            return CheckPitcher(pitcher) ?? Check(zone) ?? CheckInsideRoot(root, mainField ? set : null);
+        }
+
+        // The main field's lane: no world panel and no switch of its own (the menu shows it).
+        internal static string CheckMenuMachine(UdonBehaviour set, UdonBehaviour pitcher)
+        {
+            if (UdonFields.Read<Canvas>(set, "settingsCanvas") != null || UdonFields.Read<Collider>(set, "settingsCollider") != null ||
+                ReadReference(set, "visibilitySwitch") != null)
+                return "The main field's lane is shown from the main menu: settingsCanvas, settingsCollider and visibilitySwitch stay empty.";
+            var animator = UdonFields.Read<Animator>(pitcher, "animator");
+            if (animator == null || animator.gameObject == pitcher.gameObject || animator.gameObject.activeSelf)
+                return "The shared machine model must start inactive; the lane shows it.";
+            return null;
         }
 
         // The batting machine starts Hidden: the lane shows and hides the page's own panel and the

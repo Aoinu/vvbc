@@ -26,6 +26,12 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "com.mochie.shaders": {
+      "version": "file:com.mochie.shaders",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.tsukimicode.udon-tools": {
       "version": "file:com.tsukimicode.udon-tools",
       "depth": 0,

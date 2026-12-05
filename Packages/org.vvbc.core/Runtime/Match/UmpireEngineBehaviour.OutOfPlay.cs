@@ -61,7 +61,17 @@ public partial class UmpireEngineBehaviour
 
     // A zone's trigger saw the match ball enter (any client): the Owner samples the ball at once.
     // The sample sweeps from the previous one, so the exit point does not depend on this event.
+#if VVBC_PROFILING
     public void _OnDeadBallZoneEntered()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnDeadBallZoneEntered();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnDeadBallZoneEntered()
+#else
+    public void _OnDeadBallZoneEntered()
+#endif
     {
         if (!Networking.IsOwner(gameObject) || !TrackingWanted()) return;
         TrackNow();
@@ -256,6 +266,14 @@ public partial class UmpireEngineBehaviour
             return;
         }
         int bases = outcome == OutOfPlayRules.OutcomeHomeRun ? RunnerRules.Scored : 2;
+        if (pitcher == PlayRules.KnockPitcher)
+        {
+            // A knock shot: a home run only (no FAIR first, no runners); two bases is not ruled.
+            if (bases != RunnerRules.Scored) { HandToUmpire(ReviewOutOfPlay, pitcher, number, _exitTime); return; }
+            int homeRun = Rule(PlayRules.JudgeOutOfPlayAward, 0, bases, Later(_exitTime, hitTime));
+            if (homeRun != PlayRules.ResultEndsLive) HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            return;
+        }
         if (!fairRuled)
         {
             int fair = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);

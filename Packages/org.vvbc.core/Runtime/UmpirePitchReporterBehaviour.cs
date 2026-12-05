@@ -22,6 +22,86 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "UmpirePitchReporterBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     [Header("References (the HomePlate's own)")]
     public MatchControllerBehaviour match;
     public BallBehaviour ball;
@@ -81,7 +161,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     public float GetLastPeakSpeed() { return _lastMeasure.peakSpeed; }
     public float GetLastPeakAngularSpeed() { return _lastMeasure.peakAngularSpeed; }
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         if (crossing == null) return;
         crossing.resultListener = (UdonBehaviour)(Component)this;
@@ -90,7 +180,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     }
 
     // PitchCrossing: this pitch's outcome on this client is known.
+#if VVBC_PROFILING
     public void _OnPitchCrossingResult()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPitchCrossingResult();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPitchCrossingResult()
+#else
+    public void _OnPitchCrossingResult()
+#endif
     {
         if (match == null || ball == null || crossing == null || !match.AdjLive()) return;
         // The practice umpire is the main field's only: a reporter elsewhere reports official pitches only.
@@ -124,7 +224,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     }
 
     // PitchCrossing: the bounced pitch passed the plate, or a bat contact ended it first.
+#if VVBC_PROFILING
     public void _OnPitchPlateReached()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPitchPlateReached();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPitchPlateReached()
+#else
+    public void _OnPitchPlateReached()
+#endif
     {
         if (!_waiting || !_waitPlate || crossing == null) return;
         _waitPlate = false;
@@ -138,7 +248,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 
     // The bounced pitch never reached the plate: the swing is measured from before the bounce
     // until now, and the pitch is reported as it is (bounced).
+#if VVBC_PROFILING
     public void _PlateTimeout()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_PlateTimeout();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_PlateTimeout()
+#else
+    public void _PlateTimeout()
+#endif
     {
         if (!_waiting || !_waitPlate || Time.time < _plateDeadline - 0.01f) return;
         _waitPlate = false;
@@ -175,7 +295,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         return flags;
     }
 
+#if VVBC_PROFILING
     public void _Report()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_Report();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_Report()
+#else
+    public void _Report()
+#endif
     {
         if (!_waiting || _waitPlate) return;
         ReportWindow(_waitLocalTime - swingWindowBeforeSeconds, _waitLocalTime + swingWindowAfterSeconds);

@@ -279,7 +279,17 @@ public partial class BatMotionBehaviour
     private float _defaultBonusTop, _defaultSpeedCap, _defaultGamma, _defaultWidthOffset, _defaultEarlyYaw, _defaultLateYaw;
     private readonly float[] _defaultCapSettings = new float[14];
 
+#if VVBC_PROFILING
     public void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    public void Start()
+#endif
     {
         CaptureBattingDefaults();
         // The captured default is an independent curve and can also detect

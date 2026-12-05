@@ -54,28 +54,31 @@ open, and releases held inputs when one opens. Summoning works from every Main M
 ```text
 VVBCMainMenu             container (the effect must not move with the menu)
 ├── Menu                 layer Pickup: kinematic Rigidbody (interpolated), VRC Pickup (AutoHold),
-│   │                    handle BoxCollider under the panel, MainMenuBehaviour; origin = panel centre
+│   │                    grab BoxCollider 1.6 m x 0.9 m x 0.05 m, 3 cm behind the panel centre,
+│   │                    MainMenuBehaviour; origin = panel centre
 │   ├── FlightCollider   BoxCollider covering the panel, enabled only while flying
-│   └── Visual           hidden while resetting
-│       ├── HandleBar    the visible handle (no collider)
+│   ├── Visual           hidden while resetting
 │   │   └── Screen       World Space Canvas 2060 x 1143 units x 1.55/2060 (1.55 m x 0.86 m), layer
 │   │       │            Default, VRCUiShape, trigger BoxCollider, kinematic Rigidbody of its own
 │   │       ├── Background (VRCUI Panel)
 │   │       ├── Header   Title "VVBC", Subtitle "Main Menu", Reset Position, Close (VRCUI Buttons)
 │   │       ├── Divider  (VRCUI HorizontalLine)
-│   │       ├── CategoryNavigation   Match, Player (VRCUI CategoryItem, one ToggleGroup)
+│   │       ├── CategoryNavigation   Match, Practice, Player, Config (VRCUI CategoryItem, one ToggleGroup)
 │   │       └── ContentHost
-│   │           ├── TabNavigation    MatchTabs (Umpire, Roster), PlayerTabs (Pitcher, Glove, Batting)
-│   │           └── PageHost         UmpirePage, RosterPage, ManualPitchPage, GlovePage, BattingInfoPage
+│   │           ├── TabNavigation    MatchTabs (Umpire, Roster), PracticeTabs (Settings, Batting
+│   │           │                    Pitcher, Knock), PlayerTabs (Pitcher, Glove, Batting), ConfigTabs (Ball)
+│   │           └── PageHost         one page per page id (UmpirePage ... BallVisibilityPage)
 │   └── Logic            always active (outside Visual): Navigation, UmpireConsole, RosterPanel,
-│                        ManualPitchPanel, GloveLocker, BattingInfo
+│                        ManualPitchPanel, GloveLocker, BattingInfo, FieldModeMenu, PracticeEquipment,
+│                        KnockPanel, LocationRoute, PitcherSettings, VVBCBallVisibility
 └── DisappearEffect      VVBCMenuDisappearEffect.prefab
 ```
 
 As with the umpire console, the Screen's own kinematic Rigidbody keeps its UI collider out of the
-pickup's grab shape: pointing at the panel presses buttons, the bar under it picks the menu up, and
-the flight collider exists only during a flight. No VRC Object Sync, no synced field, no network
-event; picking it up moves only the local copy. Both menus' UdonBehaviours are set to Sync Method
+pickup's grab shape: pointing at the panel presses buttons, and grabbing the menu anywhere (the
+grab collider covers the whole back of the panel and a little beyond its edges) picks it up. There
+is no separate handle bar. The flight collider exists only during a flight. No VRC Object Sync, no
+synced field, no network event; picking it up moves only the local copy. Both menus' UdonBehaviours are set to Sync Method
 **None** by the builder (the component default, Unknown, runs as Continuous). The scene object is the same on every client and
 nothing is instantiated.
 
@@ -86,8 +89,8 @@ nothing is instantiated.
 | Placed | kinematic, no gravity | pickupable | yes | none |
 | Held | VRChat's pickup | held | yes | velocity sample |
 | Flying | dynamic, gravity, flight collider | not pickupable | yes | one frame (the launch) |
-| Resetting | kinematic, at the start pose | not pickupable, handle off | no | none |
-| Closed | kinematic, where it was | not pickupable, handle off | no | none |
+| Resetting | kinematic, at the start pose | not pickupable, grab collider off | no | none |
+| Closed | kinematic, where it was | not pickupable, grab collider off | no | none |
 
 The start pose is the menu's world pose at `Start`. **Summon** (the summon input) and **Reset
 Position** (button) work from every state: they end the hold (`Drop`, after the state is already
@@ -165,11 +168,25 @@ it with the frame.
 
 ### Navigation
 
-`UnifiedMenuNavigationBehaviour` (local, Sync None). Category ids: Match 0, Player 1, and the
-reserved Training 2 and System 3 (no pages, not shown, refused). Page ids: Umpire 0, Roster 1
-(Match), Manual Pitch 2, Glove 3, Batting Info 4 (Player).
+`UnifiedMenuNavigationBehaviour` (local, Sync None). Category ids: Match 0, Player 1, Practice 2,
+Config 3 (the id once reserved as System); they are shown in the order Match, Practice, Player,
+Config. Page ids: Umpire 0, Roster 1 (Match), Manual Pitch 2, Glove 3, Batting Info 4 (Player),
+Practice Settings 5, Batting Pitcher 6, Knock 7 (Practice), Ball Visibility 8 (Config).
 
-- The menu opens on Match / Umpire.
+- **The page it opens on** is chosen on every summon (`_OnMenuSummoned`, sent by the Main Menu
+  before it is placed), never while it stays open, in this order:
+  1. in pitcher mode on any mound → Pitcher;
+  2. standing in any lane's batter box → Batting;
+  3. practice mode, or the field mode not known yet → the Practice page last shown this session
+     (Settings at first);
+  4. match mode and the local player is the umpire → Umpire;
+  5. match mode otherwise → Roster, on the tab of the player's registered team, else Away (the
+     team that bats first).
+
+  The menu asks two route objects, since Menu/ cannot see Ball/ or Match/: `locationRoute`
+  (`MenuLocationRouteBehaviour`, the mounds and lanes) and `modeRoute`
+  (`FieldModeMenuBehaviour`), each answering `_UpdateMenuRoute` in its `menuRouteKind`
+  (`MenuMath.SummonRoute` combines them). A page already shown is drawn again.
 - A category item selects its category and shows the page it was left on (its first page before
   that); a sub tab selects its page. Category items and tabs are vrcui toggles in one
   ToggleGroup per row; each sends its change to the navigation, which reads which one is on and
@@ -194,9 +211,13 @@ mound the player is pitching on, as with the mound panel's own buttons.
 |---|---|---|
 | Umpire | `UmpireConsoleBehaviour` (+ `UmpireConsoleButtonBehaviour` per control) | [umpire console](umpire-console.md) |
 | Roster | `RosterPanelBehaviour` | [roster](roster.md) |
-| Pitcher | `ManualPitchPanelBehaviour` (+ the mound's `ManualPitchControlSettingsBehaviour`) | [manual pitching](manual-pitching.md) |
+| Pitcher | `ManualPitchPanelBehaviour` (+ `ManualPitchPlayerSettingsBehaviour`) | [manual pitching](manual-pitching.md) |
 | Glove | `GloveLockerBehaviour` | [glove](roster-glove-equipment.md) |
 | Batting | `BattingInfoPageBehaviour` (fed by `BattingFeedbackBehaviour`) | [batting feedback](batting-feedback.md) |
+| Practice / Settings | `FieldModeMenuBehaviour` | [field mode](match-state.md#field-mode) through the [umpire console](umpire-console.md) |
+| Practice / BP | `PracticeEquipmentToggleBehaviour` + the nested `PitchSettingsPage` | [batting pitcher](home-plate-set.md#main-field) |
+| Practice / Knock | `AutomaticKnockPanelBehaviour` (+ `PracticeEquipmentToggleBehaviour`) | [automatic knock](automatic-knock.md) |
+| Config / Ball | `BallVisibilitySettingsBehaviour` (`Logic/VVBCBallVisibility`) | [ball visibility](ball-visibility.md) |
 
 **Umpire.** The umpire console's controls and data in vrcui parts: left the scoreboard (team
 names, 12 innings, R, H / E / BB with ±, bases, status, RESET), then the away order, the
@@ -240,9 +261,10 @@ per-team arrays keeps its own `positionTeleportPoints` and `respawnPoint` as bef
 in pitcher mode on, else the nearest one; the arrows step through the mounds. It becomes that
 mound's status listener and shows its pitch type, state, calibration, status and the last
 release (result and analysis), with Start / Cancel Calibration, Record Pose and Recall Ball (each
-first cancels the trigger press that made the click), and the mound's public timing cap (a vrcui
-WideSlider; the value is still published by the mound's own Manual-synced settings object, which
-now also tells its `changeListener`). World objects of the mound (cursor, release plate, markers)
+first cancels the trigger press that made the click), and the player's own timing cap (a vrcui
+WideSlider, `ManualPitchPlayerSettingsBehaviour`, kept in PlayerData and the same on every mound;
+[player settings](manual-pitching.md#player-settings)). A calibration saved on one mound applies to
+every mound at once. World objects of the mound (cursor, release plate, markers)
 stay in the world. Debug output and the batting pitcher's settings are not on the page.
 
 **Glove.** The glove locker's operations: Equip / Unequip (not while the roster equips
@@ -260,13 +282,59 @@ open and hands every new or updated result (`infoPage.ShowResult`) to the page, 
 and draws it when shown. A value the result has none of shows `—`. Nothing is synced and no
 history is kept; the feedback's phantoms and contact marker stay in the world.
 
+### Practice
+
+The Practice category operates the main field's practice equipment and its field mode. Nothing
+here is synced by the menu: every switch is a request to the feature that owns it.
+
+**Settings.** PRACTICE / MATCH (the current mode highlighted), `UMPIRE: <name>`, CLAIM /
+CLAIMING… / RELEASE (the umpire console's authority press) and a reason line: why the mode cannot
+be switched now (`SYNCING...`, `UMPIRE AUTHORITY REQUIRED`, `BALL IS LIVE: CALL TIME FIRST`,
+`MATCH IN PROGRESS: PRACTICE UNAVAILABLE`) or the console's last refusal. A switch is the console's
+`SetFieldMode` with all its checks ([umpire console](umpire-console.md)); the console has no MODE
+button of its own any more. The view draws on match and authority changes, one frame later so the
+console has taken the same change first.
+
+**Overlays.** A semi-transparent panel that blocks input covers a page of the other mode: in
+practice mode the Umpire page, in match mode the BP and Knock tabs. Each shows the mode, SWITCH
+(to the mode its page belongs to), CLAIM and the reason line, as on the Settings tab.
+
+**BP.** A DISPLAY switch and the main lane's `PitchSettingsPage` nested in the page (its own
+1280 x 720 layout scaled to fit). DISPLAY ON shows the machine (lane state out of Hidden) and
+turns the knock's display OFF; OFF hides the machine and stops it. Settings stay editable while it
+is OFF.
+
+**Knock.** Owner, status (`DISPLAY OFF`, `MATCH MODE` and the knock's phases) with START / STOP,
+the DISPLAY switch, the 27 presets (nine positions x FLY / LINER / GROUNDER, `EDITED` once a value
+differs), a MIN / MAX WideSlider pair per parameter (speed 20-200 km/h step 1, angle -10-85 step 1,
+direction -180-180 step 1, spin 0-3500 rpm step 50, roll -180-180 step 5), the four timings and the
+last shot as drawn. Dragging a MIN past its MAX pushes the MAX with it (and the other way round),
+except for the roll, whose MIN above MAX is the range through +-180. Slider edits are a local draft
+sent after `commitDelaySeconds` (0.5 s) as one `RequestRange` per parameter; the page does not
+overwrite a draft that is waiting or edits the knock has not applied yet.
+
+**Display ON / OFF.** The batting pitcher and the knock are never shown together: turning one ON
+turns the other OFF ([automatic knock](automatic-knock.md#main-field-knock-and-batting-pitcher)).
+Both start OFF. In match mode both are OFF and ON is refused. After a press the switch waits
+`settleSeconds` (3 s) for the synced answer before it draws again, so a press is not undone by a
+state that has not arrived yet.
+
+### Config
+
+**Ball.** The local player's [ball visibility](ball-visibility.md) settings: FLIGHT PATH,
+DISTANCE ENLARGEMENT and MARKER, each a row with a short description and a vrcui SlideSwitch. The
+switches show the saved settings (PlayerData) whether or not the player may use the aids now; no
+reason is shown when they do not apply. The view is also the settings store: it lives on
+`Logic/VVBCBallVisibility`, the name every ball and the roster glove equipment look it up by.
+
 ### Old world UIs
 
 **VVBC > Menu > Connect Unified Menu In Open Scene** connects the menu in the open scene (match,
 authority, roster, team names, event log, presentation, roster manager and the old panels'
 points, every mound, every batting feedback) and retires the world UIs it replaces. The scene
 keeps a connected Behaviour's whole Udon variable table as one override, so Connect first reverts
-the menu's console, roster panel and pitch panel to the prefab (keeping the roster panel's
+the menu's console, roster panel, pitch panel, field-mode view, practice toggles, knock page,
+location route, pitcher settings and nested pitch settings page to the prefab (keeping the roster panel's
 per-team points once the old panels are gone) and then writes the scene references: run it again
 after **Build Menu Prefabs**, or the scene keeps the old table (missing variables, references
 into the rebuilt prefab mixed up). Connect is safe to run repeatedly.
@@ -276,7 +344,9 @@ into the rebuilt prefab mixed up). Connect is safe to run repeatedly.
 | Umpire console | removed | display and requests only |
 | Roster panels (Away, Home) | removed; their points move to the menu panel | the team respawn moved with them |
 | Glove locker | removed | display only; one listener per glove |
-| Mound panels | Canvas, raycaster and VRCUiShape disabled | `Panel/ControlSettings` is the synced timing cap |
+| Mound panels | removed from the mound prefab | the timing cap is the player's own (`ManualPitchPlayerSettingsBehaviour`) |
+| Main field knock panel | removed from the knock prefab | the Knock tab |
+| Main field batting pitcher settings panel and SHOW / HIDE switch | deactivated; the lane's `settingsCanvas`, collider and `visibilitySwitch` cleared, `settingsPage` = the menu's page | the BP tab; bullpens keep theirs |
 | Batting metrics display | hidden, `metrics` cleared | the feedback and its phantoms stay |
 
 The prefabs and Behaviours of the old UIs stay in the package for other scenes; a scene that

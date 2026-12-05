@@ -224,7 +224,9 @@ public partial class AutomaticKnockBehaviour
         Assert.AreEqual(85f, LimitSetting(1, 90f));
         Assert.AreEqual(-170f, LimitSetting(2, 190f), "direction wraps");
         Assert.AreEqual(3500f, LimitSetting(3, 9000f));
-        Assert.AreEqual(0f, LimitSetting(5, -3f), "a width is never negative");
+        Assert.AreEqual(180f, LimitSetting(KnockMath.MaxIndex(KnockMath.SpinRoll), 180f), "a roll bound of 180 is kept");
+        Assert.AreEqual(200f, LimitSetting(KnockMath.MaxIndex(KnockMath.Speed), 300f), "a maximum has the same range");
+        Assert.AreEqual(0f, LimitSetting(KnockMath.MinIndex(KnockMath.SpinRate), -3f));
         Assert.AreEqual(2f, LimitSetting(KnockMath.HoldSeconds, 2f));
         Assert.AreEqual(0.5f, LimitSetting(KnockMath.HoldSeconds, 0f));
     }
@@ -234,16 +236,19 @@ public partial class AutomaticKnockBehaviour
     {
         Mimic.Join();
         _stateKnown = true;
-        float[] values = { 120f, 60f, -10f, 2400f, 0f, 3f, 3f, 4f, 200f, 10f };
+        float[] values = { 117f, 57f, -14f, 2200f, -10f, 123f, 63f, -6f, 2600f, 10f };
         RequestPreset(KnockMath.PresetIndex(KnockPresetTableBehaviour.Short, KnockPresetTableBehaviour.Fly), values);
         Assert.AreEqual(15, PresetId());
         Assert.IsFalse(PresetModified(), "loading a preset is not an edit");
-        Assert.AreEqual(120f, speedKmh);
-        Assert.AreEqual(-10f, direction);
-        Assert.AreEqual(4f, directionWidth);
+        Assert.AreEqual(117f, speedMinKmh);
+        Assert.AreEqual(123f, speedMaxKmh);
+        Assert.AreEqual(-14f, directionMin);
+        Assert.AreEqual(-6f, directionMax);
         Assert.IsFalse(IsRunning(), "loading a preset never starts anything");
-        RequestSetting(KnockMath.CenterIndex(KnockMath.Speed), 125f);
-        Assert.AreEqual(125f, speedKmh, "still editable after the preset");
+        RequestSetting(KnockMath.MinIndex(KnockMath.Speed), 125f);
+        Assert.AreEqual(123f, speedMinKmh, "a minimum above the maximum is swapped");
+        Assert.AreEqual(125f, speedMaxKmh);
+        Assert.IsTrue(PresetModified(), "still editable after the preset");
         Assert.IsTrue(PresetModified());
         RequestSetting(KnockMath.HoldSeconds, 3f);
         Assert.AreEqual(3f, holdSeconds);
@@ -270,10 +275,26 @@ public partial class AutomaticKnockBehaviour
     // ---- Random draw ----
 
     [TsukimiTest]
-    public void AZeroWidthDrawsTheCentreExactly()
+    public void ARangeSetByOneRequestKeepsItsOrderAndTheRollMayWrap()
     {
-        speedKmh = 87f; launchAngle = 12f; direction = -33f; spinRpm = 1800f; spinRoll = 45f;
-        speedWidth = 0f; angleWidth = 0f; directionWidth = 0f; spinWidth = 0f; rollWidth = 0f;
+        Mimic.Join();
+        _stateKnown = true;
+        RequestRange(KnockMath.Direction, 20f, -20f);
+        Assert.AreEqual(-20f, directionMin, "an inverted range is put in order");
+        Assert.AreEqual(20f, directionMax);
+        RequestRange(KnockMath.SpinRoll, 170f, -170f);
+        Assert.AreEqual(170f, rollMin, "the roll range through 180 is kept");
+        Assert.AreEqual(-170f, rollMax);
+        RequestRange(KnockMath.SpinRoll, -180f, 180f);
+        Assert.AreEqual(-180f, rollMin, "the whole circle");
+        Assert.AreEqual(180f, rollMax);
+    }
+
+    [TsukimiTest]
+    public void EqualBoundsDrawThatValueExactly()
+    {
+        speedMinKmh = 87f; angleMin = 12f; directionMin = -33f; spinMinRpm = 1800f; rollMin = 45f;
+        speedMaxKmh = 87f; angleMax = 12f; directionMax = -33f; spinMaxRpm = 1800f; rollMax = 45f;
         for (int i = 0; i < 20; i++)
         {
             DrawShot();
@@ -286,10 +307,10 @@ public partial class AutomaticKnockBehaviour
     }
 
     [TsukimiTest]
-    public void EachParameterIsDrawnIndependentlyInsideItsWidth()
+    public void EachParameterIsDrawnIndependentlyInsideItsRange()
     {
-        speedKmh = 100f; launchAngle = 20f; direction = 0f; spinRpm = 2000f; spinRoll = 0f;
-        speedWidth = 5f; angleWidth = 3f; directionWidth = 10f; spinWidth = 300f; rollWidth = 20f;
+        speedMinKmh = 95f; angleMin = 17f; directionMin = -10f; spinMinRpm = 1700f; rollMin = -20f;
+        speedMaxKmh = 105f; angleMax = 23f; directionMax = 10f; spinMaxRpm = 2300f; rollMax = 20f;
         int different = 0;
         float lastSpeed = 0f;
         for (int i = 0; i < 300; i++)
@@ -310,6 +331,20 @@ public partial class AutomaticKnockBehaviour
     }
 
     [TsukimiTest]
+    public void ATopspinRangeIsDrawnThroughOneEighty()
+    {
+        rollMin = 170f; rollMax = -170f;
+        bool high = false, low = false;
+        for (int i = 0; i < 200; i++)
+        {
+            DrawShot();
+            Assert.IsTrue(_preparedRoll >= 170f - 0.001f || _preparedRoll <= -170f + 0.001f, "never the backspin side: " + _preparedRoll);
+            if (_preparedRoll > 0f) high = true; else low = true;
+        }
+        Assert.IsTrue(high && low, "both sides of 180");
+    }
+
+    [TsukimiTest]
     public void TheDrawIsUniformOverTheWidth()
     {
         int[] bins = new int[10];
@@ -327,10 +362,10 @@ public partial class AutomaticKnockBehaviour
     [TsukimiTest]
     public void DrawnValuesStayValidAtTheRangeEdges()
     {
-        speedKmh = 22f; speedWidth = 10f;
-        spinRpm = 100f; spinWidth = 500f;
-        launchAngle = 84f; angleWidth = 10f;
-        direction = 178f; directionWidth = 10f;
+        speedMinKmh = 12f; speedMaxKmh = 32f;
+        spinMinRpm = -400f; spinMaxRpm = 600f;
+        angleMin = 74f; angleMax = 94f;
+        directionMin = 168f; directionMax = 188f;
         for (int i = 0; i < 200; i++)
         {
             DrawShot();
@@ -352,6 +387,7 @@ public partial class AutomaticKnockBehaviour
         Assert.AreEqual(PhaseSyncing, PhaseAt(90.0));
         _stateKnown = true;
         Assert.AreEqual(PhaseStopped, PhaseAt(90.0));
+        _shown = true;
         _running = true;
         Assert.AreEqual(PhasePreparing, PhaseAt(90.0));
         CommitShot(100.0);
@@ -375,15 +411,18 @@ public partial class AutomaticKnockBehaviour
         VRCPlayerApi me = Mimic.Join();
         VRCPlayerApi other = Mimic.Join();
         _stateKnown = true;
-        RequestSetting(KnockMath.CenterIndex(KnockMath.Speed), 140f);
-        RequestSetting(KnockMath.WidthIndex(KnockMath.Direction), 12f);
+        RequestRange(KnockMath.Speed, 130f, 140f);
+        RequestSetting(KnockMath.MaxIndex(KnockMath.Direction), 12f);
         RequestSetting(KnockMath.BounceResetSeconds, 6f);
+        RequestShown(true);
         RequestRunning(true);
         Mimic.Deliver();
         Mimic.Become(other);
         Assert.IsTrue(StateKnown());
-        Assert.AreEqual(140f, speedKmh);
-        Assert.AreEqual(12f, directionWidth);
+        Assert.IsTrue(IsShown());
+        Assert.AreEqual(130f, speedMinKmh);
+        Assert.AreEqual(140f, speedMaxKmh);
+        Assert.AreEqual(12f, directionMax);
         Assert.AreEqual(6f, bounceResetSeconds);
         Assert.IsTrue(IsRunning());
     }
@@ -394,15 +433,16 @@ public partial class AutomaticKnockBehaviour
         VRCPlayerApi me = Mimic.Join();
         VRCPlayerApi other = Mimic.Join();
         _stateKnown = true;
+        RequestShown(true);
         RequestRunning(true);
         Mimic.Deliver();
         Mimic.Become(other);
-        RequestSetting(KnockMath.CenterIndex(KnockMath.LaunchAngle), 40f);
+        RequestSetting(KnockMath.MaxIndex(KnockMath.LaunchAngle), 40f);
         Assert.IsTrue(Networking.IsOwner(other, gameObject), "editing takes Ownership");
         RequestRunning(false);
         Mimic.Deliver();
         Mimic.Become(me);
-        Assert.AreEqual(40f, launchAngle);
+        Assert.AreEqual(40f, angleMax);
         Assert.IsFalse(IsRunning(), "STOP from the other client reaches the first one");
     }
 
@@ -412,8 +452,9 @@ public partial class AutomaticKnockBehaviour
         VRCPlayerApi me = Mimic.Join();
         _stateKnown = true;
         ball = null;
+        RequestShown(true);
         RequestRunning(true);
-        RequestSetting(KnockMath.CenterIndex(KnockMath.SpinRate), 2200f);
+        RequestSetting(KnockMath.MaxIndex(KnockMath.SpinRate), 2200f);
         _shotId = 7;
         _launchTime = 500.0;
         _launchVelocity = new Vector3(1f, 2f, 3f);
@@ -422,7 +463,8 @@ public partial class AutomaticKnockBehaviour
         Mimic.Deliver();
         VRCPlayerApi late = Mimic.Join();
         Mimic.Become(late);
-        Assert.AreEqual(2200f, spinRpm);
+        Assert.AreEqual(2200f, spinMaxRpm);
+        Assert.IsTrue(IsShown());
         Assert.IsTrue(IsRunning());
         Assert.AreEqual(7, _shotId);
         Assert.AreEqual(500.0, _launchTime);
@@ -438,8 +480,29 @@ public partial class AutomaticKnockBehaviour
         _stateKnown = true;
         Mimic.Become(other);
         _stateKnown = false;
-        RequestSetting(KnockMath.CenterIndex(KnockMath.Speed), 150f);
+        RequestSetting(KnockMath.MinIndex(KnockMath.Speed), 150f);
         Assert.IsFalse(Networking.IsOwner(other, gameObject), "no Ownership without the state");
         Assert.IsTrue(HasPendingEdits(), "the edit waits");
+    }
+
+    // ---- Display ----
+
+    [TsukimiTest]
+    public void StartIsRefusedWhileHiddenAndHidingStopsTheKnock()
+    {
+        Mimic.Join();
+        _stateKnown = true;
+        ball = null;
+        RequestRunning(true);
+        Assert.IsFalse(IsRunning(), "hidden: START is refused");
+        RequestShown(true);
+        Assert.IsTrue(IsShown());
+        RequestRunning(true);
+        Assert.IsTrue(IsRunning());
+        RequestShown(false);
+        Assert.IsFalse(IsShown());
+        Assert.IsFalse(IsRunning(), "OFF stops the knock");
+        RequestRange(KnockMath.Speed, 60f, 80f);
+        Assert.AreEqual(80f, speedMaxKmh, "settings stay editable while hidden");
     }
 }

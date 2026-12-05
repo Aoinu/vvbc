@@ -129,6 +129,8 @@ public partial class UmpireEngineBehaviour
 
     private bool SameLineage(int entry, int pitcher, int number)
     {
+        // A knock shot and what follows it carry no lineage (a later pitch's states carry their own).
+        if (pitcher == PlayRules.KnockPitcher) return HistField(entry, MatchBallQueryBehaviour.HistoryPitcher) <= 0;
         return pitcher > 0 && HistField(entry, MatchBallQueryBehaviour.HistoryPitcher) == pitcher && HistField(entry, MatchBallQueryBehaviour.HistoryPitchNumber) == number;
     }
 
@@ -222,8 +224,38 @@ public partial class UmpireEngineBehaviour
 
     private void HandToUmpire(int review, int pitcher, int number, double time)
     {
-        Review(review, pitcher, number, time);
+        // A knock shot is never reviewed: what the engine cannot call is dropped silently.
+        if (pitcher != PlayRules.KnockPitcher) Review(review, pitcher, number, time);
         Mark(pitcher, number, PlayRules.PhysStageAll);
+    }
+
+    // A new knock shot: the previous shot's flight (same key) is forgotten on this client.
+    private void ForgetKnockFlight()
+    {
+        if (_obsPitcher[ObsBatted] == PlayRules.KnockPitcher)
+        {
+            _obsPitcher[ObsBatted] = 0;
+            _obsNumber[ObsBatted] = 0;
+        }
+        if (_bbPitcher == PlayRules.KnockPitcher) ResetBatted(0, 0);
+    }
+
+    // A knock play (docs/development/practice-umpire.md#knock-shots): its knock shot's batted ball
+    // only, through the batted-ball rules; only a fly caught, a foul and a home run are ruled.
+    private void DecideKnock()
+    {
+        int pitcher = PlayRules.KnockPitcher;
+        int number = PlayRules.KnockNumber;
+        int stage = PlayRules.PhysicalStage(_p, pitcher, number);
+        if (PitchStageDone(stage, false)) return;
+        int hit = FindHit(pitcher, number, _t[PlayRules.TimeStart]);
+        if (hit < 0)
+        {
+            if (_now - _t[PlayRules.TimeStart] > battedBallTimeoutSeconds) Mark(pitcher, number, PlayRules.PhysStageAll);
+            else _open = true;
+            return;
+        }
+        DecideBattedBall(hit, pitcher, number);
     }
 
     // ---- Pitch ----
@@ -232,6 +264,11 @@ public partial class UmpireEngineBehaviour
     {
         // Official: the defense's P's manual pitch. Practice: the play's own pitch, whoever or
         // whatever (a batting pitcher's lineage) threw it.
+        if (_p[PlayRules.Knock] == 1)
+        {
+            DecideKnock();
+            return;
+        }
         bool practice = _p[PlayRules.Practice] == 1;
         int at = practice ? LatestPracticePitch() : LatestOfficialPitch(DefenseRole(RosterRules.RoleP));
         int pitcher = at >= 0 ? HistField(at, MatchBallQueryBehaviour.HistoryPitcher) : 0;
@@ -481,6 +518,12 @@ public partial class UmpireEngineBehaviour
         }
         if (_bbDecision == FairFoulRules.Fair)
         {
+            // A knock calls no FAIR; a fair ball on the ground can no longer be caught or leave in flight.
+            if (pitcher == PlayRules.KnockPitcher)
+            {
+                Mark(pitcher, number, PlayRules.PhysStageAll);
+                return;
+            }
             int applied = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);
             if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
             else HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
@@ -670,6 +713,7 @@ public partial class UmpireEngineBehaviour
     {
         if (!engineEnabled || _bbPitcher <= 0 || ballQuery == null || !ballQuery.BallBattedFlight()) return false;
         if (_bbDecision == FairFoulRules.Undecided) return true;
+        if (_bbPitcher == PlayRules.KnockPitcher) return false;
         return _bbDecision == FairFoulRules.Fair && _exitKind == OutOfPlayRules.ExitNone && !_bbAtRest && ExitWatched();
     }
 

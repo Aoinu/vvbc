@@ -24,6 +24,17 @@ public partial class FeedbackImpactAudioBehaviour
     }
 
     [TsukimiTest]
+    public void ContactKindIsBuntThenCriticalFromOneHundredFiftyKmh()
+    {
+        Assert.AreEqual(150f, criticalContactSpeedKmh);
+        Assert.AreEqual(NormalContact, ContactKind(149.9f, false));
+        Assert.AreEqual(CriticalContact, ContactKind(150f, false));
+        Assert.AreEqual(BuntContact, ContactKind(10f, true));
+        Assert.AreEqual(BuntContact, ContactKind(200f, true), "a Bunt keeps the Bunt sound at any speed");
+        Assert.IsTrue(ContactClip(200f, false) == null && ContactClip(10f, true) == null, "no clips: nothing");
+    }
+
+    [TsukimiTest]
     public void ImpactCooldownDefaultsToTwoTenthsOfASecond()
     {
         Assert.AreEqual(0.2f, cooldown);

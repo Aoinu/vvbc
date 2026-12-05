@@ -58,6 +58,17 @@ namespace VVBC.Simulation
             return value;
         }
 
+        // The ball's local history in one call (BallBehaviour.CopyPossessionHistory): entry 0 the
+        // newest, 9 fields per entry.
+        class BallHistory { public int count; public int[] fields = new int[16 * 9]; public double[] times = new double[16]; public Vector3[] positions = new Vector3[16]; }
+
+        static BallHistory History(UdonBehaviour ball)
+        {
+            var h = new BallHistory();
+            h.count = (int)Call(ball, "CopyPossessionHistory", h.fields, h.times, h.positions);
+            return h;
+        }
+
         static void Pitch(UdonBehaviour ball, params object[] args)
         {
             Assert.AreEqual(true, Call(ball, "LaunchPitchLocal", args), "pitch release");

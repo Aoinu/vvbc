@@ -6,7 +6,7 @@ namespace VVBC.Editor
     // The canonical common VVBC settings (docs/development/config-system.md). The Editor bakes them
     // into each scene's VVBCConfigRoot; nothing reads this asset at runtime.
     //
-    // Every AudioClip and float field below is baked into the VVBCConfigRoot field of the same
+    // Every AudioClip, float and Color field below is baked into the VVBCConfigRoot field of the same
     // name, so the names are part of that contract. The package default asset applies to every
     // scene that no other asset lists in `scenes`; a project asset lists the scenes it replaces the
     // default for (one asset per scene).
@@ -23,6 +23,12 @@ namespace VVBC.Editor
         [Range(0f, 1f), Tooltip("Volume of a full-strength contact.")] public float batContactMaxVolume = 1f;
         [Range(0.1f, 3f), Tooltip("Pitch of the weakest contact.")] public float batContactMinPitch = 0.8f;
         [Range(0.1f, 3f), Tooltip("Pitch of a full-strength contact.")] public float batContactMaxPitch = 1.2f;
+        [Tooltip("Played instead of the contact clip for a Bunt, at its own pitch. Empty: the contact clip.")]
+        public AudioClip batBuntContactClip;
+        [Tooltip("Played instead of the contact clip when the batted ball leaves at or above the critical speed (not a Bunt), at its own pitch. Empty: the contact clip.")]
+        public AudioClip batCriticalContactClip;
+        [Tooltip("Launch speed of the batted ball from which the critical clip plays, in km/h.")]
+        public float batCriticalContactSpeedKmh = 150f;
 
         [Header("Bat drop")]
         [Tooltip("Played where the bat hits something. Empty: no drop sound.")]
@@ -94,16 +100,77 @@ namespace VVBC.Editor
         [Range(0f, 1f)] public float umpireWalkVolume = 1f;
         [Range(0f, 1f)] public float umpireHitByPitchVolume = 1f;
 
+        [Header("Umpire call effects (OUT / SAFE over the player)")]
+        [Tooltip("Colour of the OUT text, barrier, shards and sparks.")] public Color umpireEffectOutColor = new Color(1f, 0.16f, 0.12f, 1f);
+        [Tooltip("Colour of the SAFE text, barrier and motes.")] public Color umpireEffectSafeColor = new Color(0.16f, 1f, 0.36f, 1f);
+        [Range(0f, 8f), Tooltip("Brightness multiplier of every effect (above 1 blooms with post-processing).")] public float umpireEffectEmission = 1.5f;
+        [Tooltip("Height of the text centre above the player's feet, in m.")] public float umpireEffectTextHeight = 2.3f;
+        [Tooltip("Width of the text, in m.")] public float umpireEffectTextSize = 1.2f;
+        [Tooltip("How long the text stays, in s (the pop and the fade scale with it).")] public float umpireEffectTextSeconds = 2f;
+        [Tooltip("Height of the barrier centre above the player's feet, in m.")] public float umpireEffectBarrierHeight = 1f;
+        [Tooltip("Radius of the barrier, in m.")] public float umpireEffectBarrierRadius = 1.5f;
+        [Tooltip("How long the SAFE barrier stays, in s.")] public float umpireEffectBarrierSeconds = 1.4f;
+        [Tooltip("How long the OUT barrier shows before it shatters, in s.")] public float umpireEffectShatterDelay = 0.2f;
+
         [Header("Crowd effects (umpire console)")]
         public AudioClip crowdCheerClip;
         public AudioClip crowdGroanClip;
         public AudioClip crowdApplauseClip;
+        [Tooltip("Played on every client at a home run (no umpire call), and by the console's HOMER effect. Empty = silent.")]
+        public AudioClip crowdHomeRunClip;
         [Range(0f, 1f)] public float crowdCheerVolume = 1f;
         [Range(0f, 1f)] public float crowdGroanVolume = 1f;
         [Range(0f, 1f)] public float crowdApplauseVolume = 1f;
+        [Range(0f, 1f)] public float crowdHomeRunVolume = 1f;
 
         [Header("Automatic knock")]
         [Tooltip("Launch speed that sounds as a full-strength bat contact, in km/h; slower shots are softer and lower.")]
         public float knockHitSoundFullSpeedKmh = 160f;
+
+        [Header("Throw (ThrowAim; docs/development/fielding-system.md#release)")]
+        [Tooltip("Distance of the aim markers from the thrower's eye point, in metres.")]
+        public float throwAimDistance = 1.5f;
+        [Tooltip("Largest aim marker elevation, in degrees.")]
+        public float throwMaxAimElevation = 30f;
+        [Tooltip("Multiplier on the no-drag marker elevation at the reference speed.")]
+        public float throwAimElevationGain = 1.5f;
+        [Tooltip("Reference speed for the marker elevation, in km/h.")]
+        public float throwReferenceSpeedKmh = 110f;
+        [Tooltip("Throw speed at or below the slow arm speed, in km/h.")]
+        public float throwMinSpeedKmh = 90f;
+        [Tooltip("Throw speed at or above the fast arm speed, in km/h, without the player perk system (with it, the thrower's Ball Speed perk).")]
+        public float throwMaxSpeedKmh = 120f;
+        [Tooltip("Arm speed (player movement removed) giving the minimum throw speed, in m/s.")]
+        public float throwSlowArmSpeed = 5f;
+        [Tooltip("Arm speed (player movement removed) giving the maximum throw speed, in m/s.")]
+        public float throwFastArmSpeed = 20f;
+        [Tooltip("Below this arm speed (player movement removed) a release is not a throw: the ball leaves with the arm's own velocity and no spin, in m/s.")]
+        public float throwMinArmSpeed = 5f;
+        [Tooltip("Largest launch elevation (and depression), in degrees.")]
+        public float throwMaxLaunchElevation = 30f;
+        [Tooltip("Backspin of a throw, in rpm.")]
+        public float throwSpinRpm = 1500f;
+        [Tooltip("Arm-ray miss at or below which the smallest control error applies, in metres.")]
+        public float throwPerfectAimRadius = 0.15f;
+        [Tooltip("Arm-ray miss at or above which the largest control error applies, in metres.")]
+        public float throwWildAimRadius = 1f;
+        [Tooltip("Smallest control error cone, in degrees. 0: no random error.")]
+        public float throwMinErrorDegrees = 0f;
+        [Tooltip("Largest control error cone, in degrees. 0: no random error.")]
+        public float throwMaxErrorDegrees = 0f;
+        [Tooltip("Longest gap between two throwing-controller samples still joined into one motion, in seconds.")]
+        public float throwMaxSampleGapSeconds = 0.1f;
+        [Tooltip("Below this arm speed the aim ray uses the head direction, in m/s.")]
+        public float throwMinDirectionSpeed = 1f;
+        [Tooltip("Player throw targets: height of the aimed point above the receiver's feet, in metres.")]
+        public float throwReceiverHeight = 1.5f;
+
+        [Header("Throw and catch (Ball)")]
+        [Tooltip("Speed of a throw when the scene has no ThrowAim, in km/h.")]
+        public float throwFallbackSpeedKmh = 90f;
+        [Tooltip("Time after the local player's own release during which their glove cannot catch, in seconds.")]
+        public float throwSelfCatchDelay = 0.3f;
+        [Tooltip("Multiplier on the glove's catch radius (Catch Radius perk included) when the flight is a throw.")]
+        public float throwCatchRadiusMultiplier = 2f;
     }
 }

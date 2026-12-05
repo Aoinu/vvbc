@@ -115,7 +115,7 @@ and the `harness/*.Perf.cs` seams):
 | `AnimationCurve.Evaluate/Equals/wrap modes/Clone` (radius and power curves) | piecewise-linear math (`PerfUnity.RadiusCurve`, `PowerCurve`) | **cost of the curve itself is not measured**; call counts are |
 | `Quaternion.Slerp/Dot/AngleAxis/ToAngleAxis`, `Time.time/fixedTime/fixedDeltaTime`, `Physics.gravity` | plain-math stand-ins / constants | stand-ins use more steps, fewer externs than the real call |
 | pickup proxy / grip `Transform`s | harness fields | |
-| `BallBehaviour.ApplyContactResult` (Ball hand-off, network queue, physics apply) | `PerfUnity.HandOff` returns true | **excluded** from the Contact "hit" cost |
+| `BallBehaviour.ApplyContactResult` (Ball hand-off, network queue, physics apply; the bunt flag included) | `PerfUnity.HandOff` returns true | **excluded** from the Contact "hit" cost |
 | `motion.IgnoreBallCollision` (once per pitch), `GetComponentInParent<BatBehaviour>` | removed / null | excluded |
 | `Rigidbody.velocity/angularVelocity` on drop, hand-tracking reads in `RecordContactPose` (`_owner` is null) | removed / skipped | excluded |
 | Hand-bone reads of the owner's grip-pose capture (`TryCaptureGripPose` gets no local player) | capture fails at once and is not retried until the next periodic check | excluded; it runs once after a grip change, never every frame |

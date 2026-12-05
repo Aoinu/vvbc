@@ -34,7 +34,9 @@ the fielding Behaviours live in a subfolder of `Ball`:
 | `Ball/BallBehaviour.CatchEffects.cs` | Local-only flight origin, catch-effect decision (local and remote) and duplicate suppression. |
 | `Fielding/GloveBehaviour` | Per-player glove: synced fitting, bone following, calibration, PlayerData persistence, open/closed state, catch volume, presentation of a ball held by its owner. `GloveBehaviour.CatchEffects.cs`: catch sound and haptics. |
 | `Fielding/GloveLockerBehaviour` | Locker UI that drives the local player's glove. |
-| `Fielding/ThrowAimBehaviour` | Local-only throw targets (variable count, distance culling), aim markers, release-hand sampling and release computation. |
+| `Fielding/ThrowAimBehaviour` | Local-only throw targets (variable count, distance culling), player targets (glove-hand Grip), aim markers, release-hand sampling and release computation. |
+| `Fielding/CatcherSourceBehaviour` | Abstract source of the defense's catcher, the only roster answer player targets use. |
+| `CatcherAdapterBehaviour` (Runtime root) | Implements it from MatchController and RosterManager (`Match/` is not visible from `Ball/Fielding`); on `MatchManager/CatcherAdapter`. |
 | `Fielding/FieldingMath` | Pure math: swept catch test, offsets, aim elevation, arm-speed curve, throw-flight prediction and launch-elevation solver, control error. |
 
 ## Prefabs
@@ -45,10 +47,11 @@ VVBCPlayerObjectTemplate (VRCPlayerObject)
 └── Glove (GloveBehaviour, Manual Sync)    root is never moved
     ├── Mount                              written in PostLateUpdate: hand bone x fitting
     │   ├── GloveVisual (Animator, placeholder mesh)
-    │   ├── CatchTrigger (SphereCollider trigger, kinematic Rigidbody; Default layer)
-    │   │   └── CatchVolume (debug sphere mesh, no collider, inactive)
     │   ├── BallSocket
     │   └── TagSensor (no collider; tag region, see player-event-collector.md)
+    ├── CatchTrigger                       written in PostLateUpdate on the owner: glove-hand controller
+    │   │                                  (CapsuleCollider trigger along local Z, kinematic Rigidbody; Default layer)
+    │   └── CatchVolume (debug capsule mesh, no collider, inactive)
     ├── CatchAudio1, CatchAudio2           3D AudioSources, moved only when a catch sound starts
     └── CalibrationHandle (VRCPickup, kinematic Rigidbody, collider; Pickup layer, inactive)
 
@@ -59,6 +62,8 @@ ThrowAim (scene, local only; root active and named ThrowAim)
     ├── Marker1B, Marker2B, Marker3B, MarkerHome          (Marker Roots, one per target)
     │   ├── Reticle (Quad MeshFilter + MeshRenderer, MT_ThrowAimReticle)
     │   └── Label (TextMeshPro, 3D)
+    ├── PlayerMarker (inactive template of the player-target Marker Root, same children;
+    │                 copied locally as PlayerMarker1, 2, … when needed, see Player targets)
     └── Feedback (debug, see Release feedback)
         ├── AimPoint, LaunchDirection, SelectedHighlight  (inactive until shown)
         └── Label (world-space Canvas + UI Text, inactive until shown)
@@ -78,11 +83,12 @@ places the handle on `Mount`.
 The placeholder visual is a primitive and a two-state Animator controller
 (`Runtime/Animations/GloveAnimator.controller`) with a `Closed` bool. A real
 glove model replaces `GloveVisual` children; the controller only needs the same
-parameter. `CatchTrigger` is a sphere whose `center` must stay at zero; its
-radius times the Mount scale is the catch radius. The Catch Radius
-[perk](player-perks.md) sets `SetCatchRadiusMultiplier(m)`: the trigger radius becomes the
-authored radius times `m` (local, owner only, not synced), and the Mount scale still applies, so
-calibration and the perk stay independent.
+parameter. `CatchTrigger` is not under `Mount`: it follows the glove-hand controller, so
+neither the glove scale nor the calibration changes the catch volume (see
+[Catch detection](#catch-detection)). The `Glove` root must stay unscaled. The Catch Radius
+[perk](player-perks.md) sets `SetCatchRadiusMultiplier(m)`: the capsule's radius and height both
+become the authored values times `m` (local, owner only, not synced); the base stays on the
+controller.
 
 ## Scene setup
 
@@ -92,8 +98,8 @@ calibration and the perk stay independent.
    add the missing entry without regenerating existing IDs.
 2. Place `Runtime/Prefabs/ThrowAim.prefab` with its root on the rear tip of
    home plate (+Z toward the pitcher, like HomePlate). Move `Targets/*` (each a
-   TargetBehaviour) to the receiving point of each base (default: 27.43 m base paths at 1.1 m height,
-   home plate at 1.0 m). Relay targets are added as described in
+   TargetBehaviour) to the receiving point of each base (prefab default: 27.43 m base paths, every
+   target 0.66 m above the ground; `Ballpark` raises all four to 1.5 m). Relay targets are added as described in
    [Throw targets](#throw-targets). The Ball finds it by itself: with `throwAim` left
    empty, it looks up the active scene object named `ThrowAim` with
    `GameObject.Find` and takes the `ThrowAimBehaviour` below it, including the
@@ -136,9 +142,11 @@ the holder left is checked one frame later, after the player list settles.
 
 `PostLateUpdate` returns immediately unless the glove is equipped, calibrating
 or presenting a held ball. Otherwise it reads the glove-hand bone. A zero,
-non-finite or non-normalized bone pose is invalid: `Mount` and the published
-catch volume keep their last values and catching is disabled for that frame.
-No automatic per-avatar correction is done.
+non-finite or non-normalized bone pose is invalid: `Mount` keeps its last
+value. On the owner's client, while worn or calibrating, it also reads the
+glove-hand controller's tracking data and places the catch volume; an invalid
+tracking pose leaves the published catch volume at its last values and disables
+catching for that frame. No automatic per-avatar correction is done.
 
 ### Calibration
 
@@ -166,11 +174,12 @@ they use the synced fitting.
 
 ### Tag sensor
 
-`Mount/TagSensor` (`tagSensor`, `tagSensorRadius` 0.10 m at glove scale 1) is the glove's tag
+`Mount/TagSensor` (`tagSensor`, `tagSensorRadius` 0.10 m, not scaled with the glove) is the glove's tag
 region for `TagContactDetectorBehaviour` ([player event collector](player-event-collector.md#tag-contact)).
 It is separate from `CatchTrigger`, which keeps its behaviour (off while the ball is in the glove).
 `TagSensorReady()` is true only while worn, with the ball in the socket and a valid hand pose;
-`TagSensorCenter()` / `TagSensorRadius()` follow the calibrated mount and the glove scale. A hand
+`TagSensorCenter()` follows the calibrated mount; `TagSensorRadius()` is `tagSensorRadius` whatever
+the glove scale. A hand
 hold uses a sphere around the ball instead (`MatchBallQueryAdapterBehaviour.handTagRadius`). The
 match ball query also exposes `ConfirmedHoldSequence()` and `ConfirmedHoldPublisher()`. Nothing of
 the ball's possession, sync, collider, layer or pickup changed.
@@ -225,7 +234,9 @@ pickup keeps `AutoHold = No`). A hold session starts when the ball is taken into
 the hand; the first release of a session is accepted and every later one,
 including the `OnDrop` that the release's own `pickup.Drop()` causes, is ignored.
 The Ball no longer implements `InputUse`. A thrower cannot catch its own throw for
-`selfCatchDelay` (0.3 s).
+`selfCatchDelay` (0.3 s, from the VVBC config). Whether the release is a throw
+or a drop in place is decided by the arm speed (see [Release](#release)); both
+are Throw flights.
 
 ### Presentation
 
@@ -479,14 +490,42 @@ them.
 
 The target position is read from the Target Point in one place
 (`ReadTargetPositions`); culling, markers, selection and launch use only the
-positions it produced. A future fielder-following target needs only another
-source for that position. Fielder targets, Grip mode switching and movement
-prediction are not implemented.
+positions it produced. Player targets (below) use the same selection and launch with
+positions read from the players; movement prediction is not implemented.
 
 With no target, an empty or missing (null) `targets` array, only empty entries or
 Target Points, every target disabled, not allowed in the current mode or
 culled, the release is `NoTarget` and uses the head/arm direction
 fallback as before.
+
+### Player targets
+
+While the ball is in the throwing hand, holding the **glove hand's Grip** switches the throw from
+the fixed targets above to the players who wear a glove (**player mode**); letting go switches back.
+
+| Item | Rule |
+|---|---|
+| Input | `InputGrab(value, args)` on `ThrowAimBehaviour`, for `args.handType` = the hand that does not hold the ball. The Tracker is active only during a hand hold, so nothing runs otherwise. VR only (`IsUserInVR` read at `BeginHold`); desktop players never enter player mode. |
+| Lifetime | Off at every `BeginHold` and `EndHold`. A Grip pressed before the ball was taken is not seen (the event went to an inactive object): grip again. A lost release event (for example while a menu is open) lasts until the next press, release or hold. Switching is meant to happen after the ball is in the throwing hand; a glove-hand grip near the ball can still take it into that hand (VRChat), which the existing other-hand rules handle and the minimum arm speed keeps from becoming a throw. |
+| Receivers | Every other player whose glove (`GloveBehaviour.equipped`, the synced worn state) is on, listed once each time player mode starts (`CollectReceivers`: `VRCPlayerApi.GetPlayers`, each player's glove through their PlayerObjects). No roster or team condition and no upper limit. A player who puts a glove on later is listed at the next grip. |
+| Each placement | For every listed receiver: still valid and still wearing the glove (a cross-Behaviour field read), else not offered. A receiver closer than 1 m (horizontal) has no direction and is not offered. |
+| Aimed point | The receiver's `GetPosition()` plus 1.5 m up (`throwReceiverHeight`, [config](config-system.md#fielding-settings)). The glove's pose is never used: a fielder rarely holds the glove up at the release. |
+| Catcher | In pitcher mode (the thrower on a mound, see [manual pitching](manual-pitching.md#pitcher-mode)) the defense's catcher is not offered, as HomePlate is not. The catcher is the only roster answer used: `CatcherSourceBehaviour.CatcherPlayerId()`, asked once each time player mode starts. Its implementation `CatcherAdapterBehaviour` (Runtime root, on `MatchManager/CatcherAdapter`) reads the defense team (`AdjDefenseTeam`, practice included) and its C from the play's roster snapshot while live and from the current roster while dead, as the glove's automatic equipment does; unknown (match state not received, no C) is 0 and leaves nobody out. It registers itself on ThrowAim at `Start` (assigned `throwAim`, else the active object named `ThrowAim`). |
+| No receiver | Player mode shows nothing (the base markers are hidden too); a release is the usual no-target throw (or a drop below the minimum arm speed). |
+| Selection and launch | As for fixed targets: the shown marker closest to the arm ray, the elevation solver at the aimed point, the same speed, spin, control error and minimum arm speed. A selected receiver's index is `TargetCount() + j`; `TargetName` gives the player's display name. |
+| Sync | Nothing added. The throw is the usual Throw snapshot; who it was meant for is not sent. |
+
+**Markers.** Each receiver has a Marker Root copied from `Tracker/PlayerMarker` (`receiverMarkerTemplate`,
+inactive in the prefab) with `Object.Instantiate` when more receivers are listed than copies exist;
+copies are local, kept and reused, never destroyed or synced. Each copy's reticle gets
+`receiverMarkerColor` (RGBA 0.2, 0.85, 1, 0.95, so player targets read differently from the yellow
+bases) with a `MaterialPropertyBlock`, and its Label the player's display name. They are placed like
+the base markers, on the `aimDistance` sphere toward the receiver at the game-cue elevation.
+
+**Updates.** In player mode ThrowAim's `PostLateUpdate` reads every listed receiver each frame
+(validity, glove field, `GetPosition`) and places the markers again when the eye point moved more than
+2 cm, a receiver moved more than 5 cm, left or took the glove off, or a mode changed; the release
+forces it once more. Movement is not predicted: the throw goes to where the receiver is at the release.
 
 ### Aim markers
 
@@ -536,28 +575,66 @@ All values are decided once on the releasing client:
   Difference from the earlier specification (changed on purpose): the ball's
   position was sampled, averaged over 0.08 s, and a sample faster than
   `maxTrackingSpeed` (40 m/s) was discarded, which dropped real fast arms.
-- **Speed**: arm speed ≤ 2 m/s → 90 km/h, ≥ 10 m/s → `maxThrowSpeedKmh` (120 km/h, the
-  perk standard; 145 before the perk system), smoothstep in between. With the player perk system the top is the thrower's Ball Speed perk
+- **Player movement removed**: every controller sample also stores the
+  player's `GetVelocity()` (locomotion velocity, vertical included). The
+  throw's arm motion subtracts, from each segment's velocity, the mean of the
+  player velocities stored at its two ends, so running while throwing does not
+  add to the arm speed or turn the arm ray. Turning (snap or smooth turn) and
+  room-scale walking are not removed. The corrected motion drives the minimum
+  arm speed check, the speed curve and the arm ray. The manual pitch keeps the
+  uncorrected motion (a pitch is thrown standing still).
+- **Minimum arm speed** (`minThrowArmSpeed`, 5 m/s): a release whose
+  corrected arm speed is below it is not a throw. The ball leaves with the
+  **uncorrected** arm velocity (the weighted mean segment velocity, player
+  movement included) and no spin; no target is chosen, no elevation is solved
+  and no control error applies. It is still a Throw flight in every other
+  respect (synced as a Throw, `selfCatchDelay`, the mound's launch display,
+  the throw catch margin below). A motion that was not measured (fewer than two
+  samples, for example right after the grab or after a gap restart) is a throw.
+  The check also applies in pitcher mode when the release is not recognized as
+  a pitch. Desktop players cannot swing an arm, so their releases drop the
+  ball; this is accepted.
+- **Speed**: corrected arm speed ≤ `slowArmSpeed` (5 m/s) → `minThrowSpeedKmh`
+  (90 km/h), ≥ `fastArmSpeed` (20 m/s) → `maxThrowSpeedKmh` (120 km/h, the
+  perk standard; 145 before the perk system), smoothstep in between. With the
+  minimum arm speed equal to the slow arm speed, a throw starts at 90 km/h: the
+  jump from a drop to a 90 km/h throw at 5 m/s is accepted. With the player perk system the top is the thrower's Ball Speed perk
   limit (120 km/h standard, 90-155; `perkMaxThrowSpeedKmh`, given by the Ball per throw) and the
   minimum never exceeds it ([Player perks](player-perks.md#ball-speed-pitch-and-throw-limits-one-perk)).
 - **Target**: among the shown targets, the one whose marker is closest to the
-  forward arm ray (perpendicular distance). Below `minDirectionSpeed` the ray
-  uses the head's horizontal forward.
+  forward (corrected) arm ray (perpendicular distance). Below `minDirectionSpeed`
+  (1 m/s) the ray uses the head's horizontal forward; it is kept although the
+  minimum arm speed above makes it reachable only for an unmeasured motion.
 - **Control**: error cone `lerp(minError, maxError, (miss − perfectRadius) /
   (wildRadius − perfectRadius))`, sampled once with `Random`.
-  `minErrorDegrees` and `maxErrorDegrees` default to **0** (source and
-  `ThrowAim.prefab`) for the current real-client verification: with a target
+  `minErrorDegrees` and `maxErrorDegrees` are **0** (the shared config, every
+  scene) for the current real-client verification: with a target
   selected, the launch does not depend on the random numbers. The Ball still
   draws them, in the same order. This is a provisional balance setting for
   real-client verification, not the removal of the error system: the cone code
   is kept, the ray distance (`releaseMiss`) is still measured and shown, and
-  setting for example 0.5 / 8 (the earlier tuning) on `ThrowAim/Tracker`
-  restores it, which a test covers. No scene overrides these two values.
+  setting for example 0.5 / 8 (the earlier tuning) in the config asset
+  restores it, which a test covers. With a non-zero error the miss, and so the
+  error, grows when the arm ray is estimated poorly: at a low frame rate the
+  three segments span a longer part of a fast, curved arm path, and below
+  10 fps the `maxSampleGapSeconds` restart leaves the head direction as the ray.
 - **Launch**: azimuth toward the selected target; elevation from the solver
-  below, within ±`maxLaunchElevation` (12°). Backspin `throwSpinRpm` (1500).
+  below, within ±`maxLaunchElevation` (30°). Backspin `throwSpinRpm` (1500).
 
 The Throw flight uses the existing Ball flight and catch-up model. Remote
 clients reproduce the synced release; they do not draw random numbers.
+
+**Settings.** The throw settings above (`aimDistance`, `maxAimElevation`,
+`aimElevationGain`, `referenceSpeedKmh`, `min/maxThrowSpeedKmh`,
+`slow/fastArmSpeed`, `minThrowArmSpeed`, `maxLaunchElevation`, `throwSpinRpm`,
+`perfectAimRadius`, `wildAimRadius`, `min/maxErrorDegrees`,
+`maxSampleGapSeconds`, `minDirectionSpeed`) and the Ball's
+`fallbackThrowSpeedKmh`, `selfCatchDelay` and `throwCatchRadiusMultiplier` come
+from the scene's VVBC config ([fielding settings](config-system.md#fielding-settings)):
+ThrowAim reads them at its first hold, the Ball at `Start`. They are no longer
+Inspector fields; the values in the source are the package defaults, used when a
+scene has no root. Targets, markers and the release feedback stay on the
+prefab and the scene.
 
 ### Launch elevation
 
@@ -595,15 +672,16 @@ Ball's own flight model; the flight itself is unchanged.
   short predictions sooner. Over
   84 cases (90/115/145 km/h, 6–80 m, release 1.5 m above to 0.5 m below the
   target) it needed at most 3 predictions.
-- **Reach** (`releaseReach`): `reached`; `short at max elevation` (even 12°
-  passes below the target or never gets there: the throw uses 12° and
-  bounces); `high at min elevation` (even −12° passes above, for example close
-  and far below); `not converged` (every prediction used, the best is taken;
-  not seen in testing). Unreachable throws are not forced to the target; NaN,
-  zero speed, zero distance and a zero fixed step give a finite angle within
-  the limits. The 12° limit is unchanged. With it, a release 0.7 m above the
-  target reaches catch height to about 27 m at 90 km/h, 45 m at 115 km/h and
-  63 m at 145 km/h; longer throws bounce, as before.
+- **Reach** (`releaseReach`): `reached`; `short at max elevation` (even
+  `maxLaunchElevation` passes below the target or never gets there: the throw
+  uses that limit and bounces); `high at min elevation` (even −`maxLaunchElevation`
+  passes above, for example close and far below); `not converged` (every
+  prediction used, the best is taken; not seen in testing). Unreachable throws
+  are not forced to the target; NaN, zero speed, zero distance and a zero fixed
+  step give a finite angle within the limits. The limit is 30° in the shared
+  config (12° before). The reach figures that follow were measured at 12°: a
+  release 0.7 m above the target reaches catch height to about 27 m at 90 km/h,
+  45 m at 115 km/h and 63 m at 145 km/h; 30° reaches further.
 - It runs once per release, never per frame, and allocates nothing.
 
 The Ball tests `ThePlanarThrowPredictionMatchesBallFlightModel`,
@@ -622,6 +700,8 @@ angular damping, release between fixed steps) is reported in
 
 | Value | Meaning |
 |---|---|
+| `releaseThrown` | True for a throw, false for a drop in place (corrected arm speed below `minThrowArmSpeed`). A drop records `NoTarget`, no aim point, no solver result and the uncorrected arm velocity as `releaseVelocity`; the label's first line reads `Drop` |
+| `releaseArmSpeed` | The corrected arm speed (player movement removed) |
 | `selectedTarget` | Index of the selected target (`TargetName(i)` gives its name), or `NoTarget` |
 | `releaseAimPoint`, `releaseAimValid` | Input aim: where the aim ray (release position along the arm-velocity direction, or the head fallback) leaves the marker sphere: centre = marker origin above, radius = `aimDistance`. From inside the sphere this is the only forward crossing; from outside, the far one (the side the ray travels toward, where the markers are); a tangent touches once. No crossing, or no marker origin, is recorded as invalid; no point is made up and nothing non-finite is kept. |
 | `releaseDirectionPoint`, `releaseDirectionValid` | Final launch direction: the same sphere crossing (`RaySphereExit`) for the ray from the release position along the final `releaseVelocity` (target choice, solved elevation and control error applied), with the same invalid handling. A direction only: it is not where the curved flight arrives. |
@@ -655,20 +735,47 @@ listed above and check `short at max elevation` and a bounce.
 
 ## Catch detection
 
-The catch volume is a sphere and catches from every direction: a ball entering
-from the face or the back of the glove is caught alike. There is no restriction
-by glove orientation, no normal test and no box shape; this is the intended
-rule, not a placeholder.
+The catch volume is a capsule fixed to the glove-hand controller, not to the
+glove visual. Its long axis points toward the fingertips, so a glove lowered to
+the ground reaches a grounder; it catches from every side of that capsule (face
+or back of the glove alike, no normal test). The capsule does not turn toward
+the ball: a capsule that always pointed at the ball would only be a larger
+sphere.
 
-Ball's existing `FixedUpdate` runs only while a free ball is flying. When the
-local player's glove is ready (owner, equipped, not calibrating, valid bone),
-it tests the segment from the previous recorded fixed position to the current
-one, relative to the glove-center motion since the previous check, against a
-sphere of radius `catchRadius + ballRadius`:
+| Setting | Value |
+|---|---|
+| Basis | `GetTrackingData(RightHand/LeftHand)` of the glove hand, owner's client only |
+| Tip direction | `catchTipDirection` in the hand tracking frame, default (1, 0, 1): halfway between X (the fingertips with the hand held out) and Z (up on the thumb side), like VRChat's Exact Gun. VRChat's hand tracking axes are the same for both hands (see [manual pitching](manual-pitching.md)), so one direction serves both |
+| Base | the base hemisphere's centre is the controller position plus `catchBaseOffset` (tracking frame, default zero) |
+| Size | the `CatchTrigger` CapsuleCollider (direction Z): radius 0.12 m, height 0.48 m including both hemispheres, so the tip reaches 0.36 m ahead of the controller. The Glove writes the collider's `center` (0, 0, height / 2 − radius) so that the base sits on its pivot |
+| Not applied | glove scale, calibration offset and rotation (those move only the visual) |
+| Perk | radius and height × the Catch Radius multiplier |
 
-1. Broad phase: squared distance between ball and glove centers against
-   `(R + |relative displacement|)²`. Most steps end here.
-2. Narrow phase: closest point of the relative segment to the origin.
+The Glove publishes for the local Ball `catchReady`, `catchCenter` (midpoint of
+the capsule axis), `catchHalfAxis` (from the midpoint to the tip hemisphere's
+centre) and `catchRadius`. Ball's existing `FixedUpdate` runs only while a free
+ball is flying. When the local player's glove is ready (owner, equipped, not
+calibrating, valid controller pose), it tests the segment from the previous
+recorded fixed position to the current one, relative to the capsule-midpoint
+motion since the previous check, against the capsule axis segment with radius
+`catchRadius + ballRadius` (`R`). The axis is taken at its current orientation;
+a turn of the hand between two steps is not swept.
+
+**Throws are easier to catch.** When the flight is a Throw (`_flightOrigin ==
+ThrowState`: the local player's own release, an accepted remote throw, a drop
+in place, a throw from the mound that was not recognized as a pitch, before and
+after it touches the ground), the capsule radius in this test is multiplied by
+`throwCatchRadiusMultiplier` (2, from the VVBC config):
+`R = catchRadius × multiplier + ballRadius`. `catchRadius` already carries the
+Catch Radius perk, so the margin scales with it. The capsule length, the ball
+radius, the trigger path below and every other flight (pitches, hits, knocks,
+unknown origin) are unchanged. It is one comparison and one multiplication in
+the existing test, with no extra collider, synced field or scene query.
+
+1. Broad phase: squared distance between ball and capsule midpoint against
+   `(R + |catchHalfAxis| + |relative displacement|)²`. Most steps end here.
+2. Narrow phase: closest distance between the relative ball segment and the
+   capsule axis segment (segment–segment), against `R`.
 
 At 160 km/h (44.4 m/s) a 20 ms step moves 0.89 m, far more than the catch
 radius, which is why the segment test is required. The trigger collider is a
@@ -689,16 +796,19 @@ nothing by itself; only an accepted catch queues one snapshot.
 
 `GloveBehaviour.showCatchVolume` (default off; Inspector on the PlayerObject
 template's `Glove`, or `SetCatchVolumeVisible(bool)` for a future UI) shows
-`Mount/CatchTrigger/CatchVolume`, a translucent unit sphere without collider or
-Rigidbody, to the glove's owner while the glove is worn or calibrating; other
-players never see it. As a child of `CatchTrigger` it follows the bone,
-calibration pose and glove scale through the hierarchy. Its local position is
-the trigger's `center` and its local scale makes its world size equal to the
-collider's effective radius (radius × largest absolute lossy-scale axis), so
-editing the trigger's radius or center is followed while the display is on.
-The trigger itself is not modified and catching does not read the display.
-While it is off, nothing runs for it; while on, the trigger radius and center
-are compared once per frame in the worn glove's existing update.
+`CatchTrigger/CatchVolume`, a translucent Unity capsule mesh (rotated 90° about
+X so that its length lies along the trigger's Z) without collider or Rigidbody,
+to the glove's owner while the glove is worn or calibrating; other players never
+see it. As a child of `CatchTrigger` it follows the controller pose. Its local
+position is the trigger's `center` and its local scale is
+(2 × radius, height / 2, 2 × radius). The Unity capsule mesh is exact for a
+height of four radii (the default, kept by the perk, which scales both); other
+ratios show slightly stretched ends. While the display is on, the trigger's
+radius and height are compared once per frame in the worn glove's existing
+update, so perk changes are followed. Catching does not read the display, and
+while it is off nothing runs for it. During calibration the capsule keeps
+following the controller (catching stays off), so the display shows that the
+fitting does not move it.
 
 ## Catch sound and haptics
 
@@ -824,6 +934,9 @@ the physical ball is neither flying nor held.
 | ThrowAim `PostLateUpdate` | every frame | object active only during local HandHeld (and, with release feedback on, until it ends; then returns at once) |
 | ThrowAim scene search | Start, hand pickups | only while `throwAim` is unset, at most 3 searches |
 | Target culling, marker placement and facing | ThrowAim `PostLateUpdate` | only when the eye point moved > 2 cm, and once before each release |
+| Player mode: receiver reads | ThrowAim `PostLateUpdate` | only while the glove-hand Grip is held; per listed receiver a validity check, a glove field read and `GetPosition` |
+| Player mode: receiver marker placement | same | only when the eye point moved > 2 cm or a receiver moved > 5 cm, left or took the glove off; 20 receivers: 12.2k steps, 1.9k externs with the test's setup (`PlacementCostTwentyReceivers`, `[CostLimit]`) |
+| Player mode: receiver listing and catcher | Grip press | once per press: all players, each one's PlayerObjects searched for the glove, one call to the catcher source |
 | Target names and reticle colours | first hold | once (`EnsureTargets`) |
 | Launch-elevation solver | per release | 1–3 predictions in practice; at most 6 × 512 fixed steps |
 | Aim-point and launch-direction crossings | per release | — |

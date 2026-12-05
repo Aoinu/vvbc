@@ -49,9 +49,9 @@ namespace VVBC.Simulation
                     foreach (var vm in new[] { ball, peer })
                     {
                         Assert.AreEqual(false, Call(vm, "HasConfirmedHold"));
-                        int entries = (int)Call(vm, "GetPossessionHistoryCount");
-                        Assert.Greater(entries, 0);
-                        for (int i = 0; i < entries; i++) Assert.AreEqual(0, Call(vm, "GetPossessionHistoryField", i, 2));
+                        var history = History(vm);
+                        Assert.Greater(history.count, 0);
+                        for (int i = 0; i < history.count; i++) Assert.AreEqual(0, history.fields[i * 9 + 2]);
                     }
                 }
             }

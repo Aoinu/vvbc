@@ -58,13 +58,34 @@ public partial class MatchControllerBehaviour
     public int GetSerializationFailureTotal() { return _failureTotal; }
 
     // Every send gets a new key, so a retry knows whether a newer send already got through.
+#if VVBC_PROFILING
     public override void OnPreSerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPreSerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPreSerialization()
+#else
+    public override void OnPreSerialization()
+#endif
     {
         _sendKey++;
         _serializedKey = _sendKey;
     }
 
+#if VVBC_PROFILING
     public override void OnPostSerialization(SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(SerializationResult result)
+#else
+    public override void OnPostSerialization(SerializationResult result)
+#endif
     {
         if (result.success)
         {
@@ -84,7 +105,17 @@ public partial class MatchControllerBehaviour
     }
 
     // A retry sends the current state, so changes made meanwhile go with it.
+#if VVBC_PROFILING
     public void _RetrySerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RetrySerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RetrySerialization()
+#else
+    public void _RetrySerialization()
+#endif
     {
         _retryScheduled = false;
         if (RetryNeeded()) RequestSerialization();
@@ -102,7 +133,17 @@ public partial class MatchControllerBehaviour
     // passes PlayRules.FindViolation against the MatchState that came with it (which includes
     // being based on exactly that revision and not committed); otherwise it is not shown, and a
     // committed play is never shown again.
+#if VVBC_PROFILING
     public override void OnDeserialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnDeserialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization()
+#else
+    public override void OnDeserialization()
+#endif
     {
         if (!ReceivedShapeValid())
         {
@@ -185,7 +226,17 @@ public partial class MatchControllerBehaviour
         SendCustomEventDelayedSeconds(nameof(_RecoveryCheck), window);
     }
 
+#if VVBC_PROFILING
     public void _RecoveryCheck()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RecoveryCheck();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RecoveryCheck()
+#else
+    public void _RecoveryCheck()
+#endif
     {
         if (!_recovering) return;
         float remaining = _recoveryDeadline - Time.time;
@@ -276,7 +327,17 @@ public partial class MatchControllerBehaviour
     private int _lastRecoveryRevisionSeen;
 
     [NetworkCallable(maxEventsPerSecond: 2)]
+#if VVBC_PROFILING
     public void RequestRecoveryReset()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RequestRecoveryReset();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RequestRecoveryReset()
+#else
+    public void RequestRecoveryReset()
+#endif
     {
         int caller = CallerId();
         Answer(caller, CommandInitialize, DecideRecoveryReset(IsUmpire(caller)));
@@ -285,7 +346,17 @@ public partial class MatchControllerBehaviour
     public void SubmitRecoveryReset() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRecoveryReset)); }
 
     [NetworkCallable(maxEventsPerSecond: 2)]
+#if VVBC_PROFILING
     public void OwnerNeedsState()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OwnerNeedsState();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OwnerNeedsState()
+#else
+    public void OwnerNeedsState()
+#endif
     {
         if (Networking.IsOwner(gameObject)) return;
         if (_stateKnown) SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(ProvideState), Snapshot(), SnapshotTimes());
@@ -293,14 +364,34 @@ public partial class MatchControllerBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void ProvideState(int[] snapshot, double[] times)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_ProvideState(snapshot, times);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_ProvideState(int[] snapshot, double[] times)
+#else
+    public void ProvideState(int[] snapshot, double[] times)
+#endif
     {
         if (!_recovering || !Networking.IsOwner(gameObject)) return;
         if (ConsiderSnapshot(snapshot, times) && _recoveryFailed) ConcludeRecoveryRound(VRCPlayerApi.GetPlayerCount());
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
+#if VVBC_PROFILING
     public void ReportNoState()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_ReportNoState();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_ReportNoState()
+#else
+    public void ReportNoState()
+#endif
     {
         RecordNoState(CallerId());
     }
@@ -415,7 +506,17 @@ public partial class MatchControllerBehaviour
         if (_playConsistent) MatchRules.Copy(_match, _baseMatch);
     }
 
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         if (!Networking.IsOwner(gameObject))
         {

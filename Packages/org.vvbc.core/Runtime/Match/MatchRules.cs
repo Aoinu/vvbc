@@ -66,7 +66,13 @@ public static class MatchRules
     // Increased by every match reset: what belongs to an earlier match (its event log, its
     // pitch counts) is never shown in the new one. Kept by Reset.
     public const int MatchSerial = InningRuns + 2 * MaxInnings;
-    public const int Length = MatchSerial + 1;
+    // Practice or match on the main field (docs/development/match-state.md#field-mode). Kept by
+    // Reset: only the umpire's SetFieldMode edit changes it.
+    public const int FieldMode = MatchSerial + 1;
+    public const int Length = FieldMode + 1;
+
+    public const int FieldPractice = 0;
+    public const int FieldMatch = 1;
 
     public static int[] NewState()
     {
@@ -83,8 +89,10 @@ public static class MatchRules
         int lastPlay = m[LastCommittedPlayId];
         int corrections = m[CorrectionRevision];
         int serial = m[MatchSerial];
+        int fieldMode = m[FieldMode];
         for (int i = 0; i < Length; i++) m[i] = 0;
         m[MatchSerial] = serial;
+        m[FieldMode] = fieldMode;
         m[Revision] = revision;
         m[LastCommittedPlayId] = lastPlay;
         m[CorrectionRevision] = corrections;
@@ -138,7 +146,7 @@ public static class MatchRules
     }
 
     // The first broken invariant, or 0:
-    //  1 wrong length / revision, 2 phase or result, 3 inning or half, 4 outs, 5 count,
+    //  1 wrong length / revision / field mode, 2 phase or result, 3 inning or half, 4 outs, 5 count,
     //  6 runs (negative, or in an inning not reached), 7 hits or errors, 8 cursor,
     //  9 plate appearance, 10 runners (invalid or one player on two bases; virtual runners
     //  may be on several), 11 the batter is also a runner, 12 attention bits out of range.
@@ -146,7 +154,8 @@ public static class MatchRules
     // game back to an earlier half; they are kept, never negative.
     public static int FindViolation(int[] m)
     {
-        if (m == null || m.Length != Length || m[Revision] < 0 || m[LastCommittedPlayId] < 0 || m[CorrectionRevision] < 0 || m[MatchSerial] < 0) return 1;
+        if (m == null || m.Length != Length || m[Revision] < 0 || m[LastCommittedPlayId] < 0 || m[CorrectionRevision] < 0 || m[MatchSerial] < 0 ||
+            (m[FieldMode] != FieldPractice && m[FieldMode] != FieldMatch)) return 1;
         int phase = m[Phase];
         if (phase < PhaseNotStarted || phase > PhaseEnded) return 2;
         if (m[Result] < ResultNone || m[Result] > ResultTie) return 2;

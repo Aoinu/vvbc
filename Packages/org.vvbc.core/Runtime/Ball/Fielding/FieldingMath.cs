@@ -49,25 +49,51 @@ public static class FieldingMath
         return Mathf.Clamp(minScale + steps * step, minScale, maxScale);
     }
 
-    // Broad phase of the swept catch test. relativeEnd is ball minus glove at the
-    // current step; relativeMotion is how far that vector moved during the step.
-    // The relative segment lies within |relativeMotion| of relativeEnd, so a
-    // distance beyond radius + |relativeMotion| cannot reach the sphere.
-    public static bool CatchBroadPhase(Vector3 relativeEnd, Vector3 relativeMotion, float radius)
+    // Broad phase of the swept catch test. relativeEnd is ball minus capsule midpoint
+    // at the current step; relativeMotion is how far that vector moved during the
+    // step. The relative segment lies within |relativeMotion| of relativeEnd, so a
+    // distance beyond reach (radius + half axis length) + |relativeMotion| cannot
+    // reach the capsule.
+    public static bool CatchBroadPhase(Vector3 relativeEnd, Vector3 relativeMotion, float reach)
     {
-        float reach = radius + relativeMotion.magnitude;
-        return relativeEnd.sqrMagnitude <= reach * reach;
+        float limit = reach + relativeMotion.magnitude;
+        return relativeEnd.sqrMagnitude <= limit * limit;
     }
 
-    // Narrow phase: fraction along the relative segment of the closest approach
-    // when it is inside the sphere, otherwise -1.
-    public static float CatchFraction(Vector3 relativeStart, Vector3 relativeMotion, float radius)
+    // Narrow phase: fraction along the relative ball segment (relativeStart +
+    // s relativeMotion) of its closest approach to the capsule axis (-halfAxis ..
+    // +halfAxis about the midpoint) when that distance is within radius, otherwise
+    // -1. A zero halfAxis is a sphere. Closest points of two segments (Ericson,
+    // Real-Time Collision Detection 5.1.9).
+    public static float CatchFraction(Vector3 relativeStart, Vector3 relativeMotion, Vector3 halfAxis, float radius)
     {
-        float lengthSquared = relativeMotion.sqrMagnitude;
-        float t = lengthSquared > 0.0000001f
-            ? Mathf.Clamp01(-Vector3.Dot(relativeStart, relativeMotion) / lengthSquared) : 0f;
-        Vector3 closest = relativeStart + relativeMotion * t;
-        return closest.sqrMagnitude <= radius * radius ? t : -1f;
+        Vector3 axis = halfAxis * 2f;
+        Vector3 r = relativeStart + halfAxis;
+        float a = Vector3.Dot(relativeMotion, relativeMotion);
+        float e = Vector3.Dot(axis, axis);
+        float f = Vector3.Dot(axis, r);
+        float s = 0f;
+        float t = 0f;
+        if (a <= 0.0000001f)
+        {
+            if (e > 0.0000001f) t = Mathf.Clamp01(f / e);
+        }
+        else
+        {
+            float c = Vector3.Dot(relativeMotion, r);
+            if (e <= 0.0000001f) s = Mathf.Clamp01(-c / a);
+            else
+            {
+                float b = Vector3.Dot(relativeMotion, axis);
+                float denominator = a * e - b * b;
+                if (denominator > 0.0000001f) s = Mathf.Clamp01((b * f - c * e) / denominator);
+                t = (b * s + f) / e;
+                if (t < 0f) { t = 0f; s = Mathf.Clamp01(-c / a); }
+                else if (t > 1f) { t = 1f; s = Mathf.Clamp01((b - c) / a); }
+            }
+        }
+        Vector3 gap = r + relativeMotion * s - axis * t;
+        return gap.sqrMagnitude <= radius * radius ? s : -1f;
     }
 
     // Game cue for the aim marker, not the launch angle: the no-drag elevation that
@@ -372,6 +398,14 @@ public static class FieldingMath
     // measured (fewer than two samples), which is not a measured speed of 0.
     public static ArmMotion EstimateArmMotion(float[] times, Vector3[] positions, int[] state)
     {
+        return EstimateRelativeArmMotion(times, positions, null, state);
+    }
+
+    // The same arm motion with the player's own movement removed: frameVelocities holds, at the
+    // same ring index as each position, the player's velocity when that sample was taken, and
+    // each segment's velocity loses the mean of the two at its ends. null: nothing is removed.
+    public static ArmMotion EstimateRelativeArmMotion(float[] times, Vector3[] positions, Vector3[] frameVelocities, int[] state)
+    {
         ArmMotion motion = new ArmMotion();
         motion.newestSpeed = -1f;
         motion.middleSpeed = -1f;
@@ -393,6 +427,7 @@ public static class FieldingMath
             float dt = times[newer] - times[older];
             if (!(dt > 0f)) break;
             Vector3 v = (positions[newer] - positions[older]) / dt;
+            if (frameVelocities != null) v -= (frameVelocities[newer] + frameVelocities[older]) * 0.5f;
             float speed = v.magnitude;
             if (!Finite(speed)) break;
             float weight = ArmSegments - age;

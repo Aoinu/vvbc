@@ -29,6 +29,7 @@ see both `Ball/` / `Bat/` and `Match/`).
 | `Match/DeadBallZoneBehaviour.cs`, `OutOfPlayRules.cs`, `UmpireEngineBehaviour.OutOfPlay.cs` | Adjudication | Out of play: zones (trigger boxes), the swept exit of a batted ball, foul / home run / two bases ([Out of play](#out-of-play)) |
 | `Match/PlayRules.cs`, `MatchControllerBehaviour*.cs` | State | (changed) the physical pitch handled (`PhysPitcher/Number/Stage`), `DeadThreeOuts`, engine queries, the commit flag for open adjudications |
 | `Match/UmpireCallBehaviour.cs` | Presentation | Calls (audio + text) from applied rulings |
+| `Match/UmpireCallEffectBehaviour.cs`, `UmpireCallEffect.prefab` | Presentation | OUT / SAFE over the player each call was about ([Call effects](#call-effects)) |
 | `Match/InningScoreboardBehaviour.cs`, `CountDisplayBehaviour.cs`, `BaseRunnerDisplayBehaviour.cs` | Presentation | Scoreboard, B/S/O lamps, base diamonds |
 | `Match/GameControlPanelBehaviour.cs` | Manual | (changed) the engine's review list and Clear reviews |
 
@@ -151,7 +152,8 @@ outlive a failed pass. `GetRerunCount` counts the notifications that ran as a pa
 Each pass:
 
 1. copy the live PlayState, its times and base MatchState (`CopyPlayState`, `CopyBaseMatchState`),
-   the inbox, the ball history and the field frame;
+   the inbox, the ball history (copied in one call only when the Ball's history revision changed
+   since the engine's copy, `HoldHistoryRevision` / `CopyHoldHistory`) and the field frame;
 2. decide; each ruling is applied to the copy with `PlayRules.Apply` and the engine's event id
    (`EngineSourceId()`, sequence per play from 1, above the PlayState's watermark of that source), so
    later decisions of the pass see its effect (a force removed by an out);
@@ -445,6 +447,40 @@ everything before a client's first look (late joiners), is not called. Calls pla
 contact's effect is not a call. Clips and per-call volumes come from the [common config](config-system.md); one 3D
 AudioSource (`callPosition` moves it); `callText` shows the call. Without clips everything still
 works (text only).
+
+### Call effects
+
+Every OUT and SAFE is also shown over the player it was about, so everyone sees whom it was for.
+**Whom:** each log entry carries `PlayEvents.LogPlayer` (stride 9), fixed by `PlayRules.Apply` before
+the ruling changes the play (`RulingPlayer`): the runner's playerId, or the batter's for runner id 0
+(pitches, the batter's catch, the batter's out); a stashed ruling applied later takes its runner's.
+Reading the batter later would name the next batter, since a strikeout starts the next plate
+appearance in the same ruling. 0 (none, a virtual runner) shows nothing, as does an id that is no
+player in the instance.
+
+**Which:** `UmpireCallBehaviour.EffectFor`: OUT for every OUT call (catch, force, tag, the caught third
+strike, the umpire's out) and for strike three when the strikeout itself ended the plate appearance;
+SAFE for force / tag safe. Practice plays included (as far as they are ruled automatically). The
+effect starts as soon as the ruling is read, under the same once-per-event and `maxCallAgeSeconds`
+rules as the calls, but not through their queue (never held back or dropped by it).
+
+**Look** (`UmpireCallEffectBehaviour`, `MatchManager/UmpireCallEffect`, local only, no sync):
+
+| Part | Where | What |
+|---|---|---|
+| Text | 2.3 m above the feet, billboard | `OUT` / `SAFE` (`Textures/UmpireCallOut/Safe.png`: grey luminance, mapped to the colour by `VVBC/Call Text`: dark → deep tint, mid → tint, bright → white). Pops from 0 to 1.3× and back to 1× in the first 0.15 s, hops up and settles, holds, fades (2 s) |
+| SAFE barrier | centre 1 m above the feet, radius 1.5 m (into the ground) | green icosphere (`VVBC/Barrier`: translucent, both faces, emissive rim and triangle edges): swells in, pulses, fades (1.4 s); green motes rise from its surface |
+| OUT barrier | same | red icosphere shown for 0.2 s, then 60 triangle shards thrown outward, tumbling and falling (world space, up to 1.6 s), with red sparks |
+
+All of it is Particle Systems (`Tools > VVBC > Umpire > Build Call Effect Prefab` writes the meshes,
+materials and prefab and nests it in `MatchManager.prefab`; **Place Call Effect In Open Scene** wires a
+scene's `UmpireCall` that keeps its own Udon variables). Four slots: a player still shown keeps
+their slot (a SAFE then an OUT replaces it), else a free one, else the oldest. While a slot is in
+use one delayed-frame loop (`_Follow`) moves it to its player's feet; it stops when no slot is in
+use, and a slot whose player left ends at once. Colours, heights, sizes and times come from the
+[common config](config-system.md) (`umpireEffect*`), applied once at the first effect through a
+MaterialPropertyBlock (`_Color`, `_Emission`), the anchors' position / scale and the systems'
+lifetime / start delay multipliers.
 
 ### Audio material (development project)
 

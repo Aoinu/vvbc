@@ -7,6 +7,10 @@
 - Validation runs in two tiers (see [toolchain](docs/development/tsharp-toolchain.md#required-local-gates)):
   - Every runtime task: successful Unity compilation, clean T# inspect, green relevant tests, the Performance Budget when the Bat Behaviours it covers change, toolchain check and `git diff --check`.
   - Milestones only (before merging to main, before real-device testing): full T# Program compilation/UdonProgram generation through the validator, both clean consumer scopes and the Python tooling tests. Run them only after the user approves; when a milestone is reached, report them as pending and ask.
+- Keep T# compile waits short (see [toolchain](docs/development/tsharp-toolchain.md#compile-time-discipline)):
+  - Never run Tsukimi MCP `inspect`/`test` batches, the Performance Budget or other heavy jobs while Unity is compiling T# programs; run them before or after.
+  - Converge source edits with MCP `inspect` (unsaved text can be passed in `sources`) before Unity imports them, then write the whole batch of edits at once and let Unity compile once. Do not save follow-up fixes (renames, formatting) while a Unity compile is running.
+  - Test only the programs whose sources changed, one program per `test` call (never a whole module or Runtime folder). Iterate with `fast: true`; finish with one default-path run.
 - Before implementing a subsystem, read its applicable design document and any nested `AGENTS.md`.
 - Do not invent or silently change subsystem behavior or architecture not defined by the applicable design.
 - Separate state authority, input, physics and client-local visual correction by responsibility and lifecycle; avoid duplicated authoritative state and keep cross-Behaviour APIs minimal. Do not add abstractions or defensive states without a concrete need.

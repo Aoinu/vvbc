@@ -20,21 +20,35 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryPlayer, CategoryOfPage(PageManualPitch));
             Assert.AreEqual(CategoryPlayer, CategoryOfPage(PageGlove));
             Assert.AreEqual(CategoryPlayer, CategoryOfPage(PageBattingInfo));
+            Assert.AreEqual(CategoryPractice, CategoryOfPage(PagePracticeSettings));
+            Assert.AreEqual(CategoryPractice, CategoryOfPage(PageBattingPitcher));
+            Assert.AreEqual(CategoryPractice, CategoryOfPage(PageKnock));
+            Assert.AreEqual(CategoryConfig, CategoryOfPage(PageBallVisibility));
             Assert.AreEqual(-1, CategoryOfPage(PageCount));
             Assert.AreEqual(PageUmpire, FirstPageOf(CategoryMatch));
             Assert.AreEqual(PageManualPitch, FirstPageOf(CategoryPlayer));
+            Assert.AreEqual(PagePracticeSettings, FirstPageOf(CategoryPractice));
+            Assert.AreEqual(PageBallVisibility, FirstPageOf(CategoryConfig));
         }
 
         [TsukimiTest]
-        public void ReservedCategoriesHaveNoPagesAndCannotBeSelected()
+        public void CategoriesOutsideTheRangeCannotBeSelected()
         {
-            Assert.AreEqual(-1, FirstPageOf(CategoryTraining));
-            Assert.AreEqual(-1, FirstPageOf(CategorySystem));
-            Assert.IsFalse(SelectCategory(CategoryTraining));
-            Assert.IsFalse(SelectCategory(CategorySystem));
+            Assert.AreEqual(-1, FirstPageOf(CategoryCount));
+            Assert.IsFalse(SelectCategory(CategoryCount));
             Assert.IsFalse(SelectCategory(-1));
             Assert.AreEqual(CategoryMatch, CurrentCategory(), "the selection is unchanged");
             Assert.AreEqual(PageUmpire, CurrentPage());
+        }
+
+        [TsukimiTest]
+        public void ConfigCategoryOpensTheBallPage()
+        {
+            Assert.IsTrue(SelectCategory(CategoryConfig));
+            Assert.AreEqual(PageBallVisibility, CurrentPage());
+            Assert.IsTrue(SelectCategory(CategoryMatch));
+            Assert.IsTrue(SelectPage(PageBallVisibility));
+            Assert.AreEqual(CategoryConfig, CurrentCategory());
         }
 
         [TsukimiTest]
@@ -78,6 +92,43 @@ namespace VVBC.Menu
             SelectCategory(CategoryPlayer);
             Assert.AreEqual(PageGlove, CurrentPage());
             Assert.AreEqual(PageGlove, ShownView());
+        }
+
+        [TsukimiTest]
+        public void ASummonOpensThePageForWhereThePlayerIsThenForTheFieldMode()
+        {
+            Assert.AreEqual(MenuMath.RoutePitcher, MenuMath.SummonRoute(MenuMath.RoutePitcher, MenuMath.RouteUmpire), "pitching first");
+            Assert.AreEqual(MenuMath.RouteBatter, MenuMath.SummonRoute(MenuMath.RouteBatter, MenuMath.RouteRoster), "then the batter box");
+            Assert.AreEqual(MenuMath.RouteUmpire, MenuMath.SummonRoute(MenuMath.RouteNone, MenuMath.RouteUmpire));
+            Assert.AreEqual(MenuMath.RouteRoster, MenuMath.SummonRoute(MenuMath.RouteNone, MenuMath.RouteRoster));
+            Assert.AreEqual(MenuMath.RoutePractice, MenuMath.SummonRoute(MenuMath.RouteNone, MenuMath.RoutePractice));
+            Assert.AreEqual(MenuMath.RoutePractice, MenuMath.SummonRoute(MenuMath.RouteNone, MenuMath.RouteNone), "an unknown mode is practice");
+        }
+
+        [TsukimiTest]
+        public void PracticeOpensTheLastPracticePageOfTheSession()
+        {
+            Initialize();
+            Assert.AreEqual(PagePracticeSettings, PageForRoute(MenuMath.RoutePractice), "the Settings tab at first");
+            Assert.IsTrue(SelectPage(PageKnock));
+            Assert.IsTrue(SelectPage(PageRoster));
+            Assert.AreEqual(PageKnock, PageForRoute(MenuMath.RoutePractice), "the tab it was left on");
+            Assert.AreEqual(PageManualPitch, PageForRoute(MenuMath.RoutePitcher));
+            Assert.AreEqual(PageBattingInfo, PageForRoute(MenuMath.RouteBatter));
+            Assert.AreEqual(PageUmpire, PageForRoute(MenuMath.RouteUmpire));
+            Assert.AreEqual(PageRoster, PageForRoute(MenuMath.RouteRoster));
+            Assert.AreEqual(-1, PageForRoute(MenuMath.RouteNone));
+        }
+
+        [TsukimiTest]
+        public void ASummonWithoutRoutesOpensPractice()
+        {
+            Initialize();
+            locationRoute = null;
+            modeRoute = null;
+            _OnMenuSummoned();
+            Assert.AreEqual(CategoryPractice, CurrentCategory());
+            Assert.AreEqual(PagePracticeSettings, CurrentPage());
         }
     }
 }

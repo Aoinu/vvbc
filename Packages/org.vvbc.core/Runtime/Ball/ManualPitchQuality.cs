@@ -1,27 +1,37 @@
 using UnityEngine;
 
-// The quality of one manual pitch (Phase 2): how far the forearm twist of the throwing hand
-// (its palm turned about the finger axis) was from the type's ideal twist, whether the release
-// came at the ideal timing, and the final quality the release blends the type's ideal flight
-// with the common failure mode by. A snapshot of one release: nothing here is synced or recomputed.
+// The quality of one manual pitch (Phase 2): how far the palm of the throwing hand was from the
+// type's ideal half circle (the palm at the ideal twist about the slot axis, tipped by any snap),
+// whether the release came at the ideal timing, and the final quality the release blends the
+// type's ideal flight with the common failure mode by. A snapshot of one release: nothing here is
+// synced or recomputed.
 public partial struct PitchQuality
 {
     public bool poseEvaluated;
-    // False when the fingers pointed (almost) at the plate: no 0-degree reference, no twist.
+    // False when the palm pointed (almost) along the slot axis: no twist.
     public bool twistDefined;
-    // At the judged moment, pitch-local (x right, y up, z toward the plate), unit: the finger
-    // axis, the 0-degree palm (the palm around the finger axis closest to the plate), the ideal
-    // palm (the reference turned by the ideal twist) and the measured palm (made perpendicular
-    // to the finger axis).
-    public Vector3 fingerAxis;
-    public Vector3 referencePalm;
+    // The palm's snap (tipped toward +s, degrees) is beyond the snap limit: the pose is BAD.
+    public bool snapLimited;
+    // Pitch-local (x right, y up, z toward the plate), unit: the slot axis the twist is measured
+    // about (straight up, or ManualPitchQuality.SlotAxis when the mound follows the arm slot; the
+    // 0-degree palm is +z, the palm facing the plate), the ideal palm (+z turned by the ideal
+    // twist) and the measured palm (made perpendicular to the slot axis), and the palm as
+    // measured (unit, its snap kept: what the guide shows).
+    public Vector3 slotAxis;
     public Vector3 idealPalm;
     public Vector3 actualPalm;
+    public Vector3 handPalm;
     // Twists in degrees from the reference: pronation (toward the arm side) positive, supination
-    // (toward the glove side) negative, the same for both hands.
+    // (toward the glove side) negative, the same for both hands. The measured twist is only
+    // recorded (Record Pose), never judged.
     public float idealTwist;
     public float actualTwist;
-    // |actual - ideal| wrapped to 0..180; 180 when the twist is not defined.
+    // The palm's angle out of the plane perpendicular to the slot axis, degrees (-90..90).
+    public float snapAngle;
+    // The palm's signed distance from the ideal half circle (ManualPitchQuality.BandError):
+    // pronation side positive; 0 when the palm is not measured.
+    public float poseError;
+    // |poseError|, 0..180; 180 when the palm is not measured.
     public float poseAngle;
     public float goodAngle;
     public float badAngle;
@@ -154,51 +164,105 @@ public static class ManualPitchQuality
         return Mathf.Atan2(x, relative.y) * Mathf.Rad2Deg;
     }
 
-    // ---- Forearm twist about the finger axis ----
+    // ---- Twist about the slot axis ----
 
-    // Shortest length the plate direction keeps perpendicular to the finger axis for a 0-degree
-    // reference: fingers within about 11.5 deg of the plate direction have no twist.
-    public const float MinReferenceLength = 0.2f;
-
-    // The 0-degree palm for a finger axis: the direction perpendicular to the fingers that is
-    // closest to the plate (pitch-local +z). It turns with the arm, so the same twist means the
-    // same hand shape at every arm slot and whatever the wrist's bend. Zero when undefined.
-    public static Vector3 ReferencePalm(Vector3 finger)
+    // The arm-slot axis, in the pitching frame: the calibrated release seen from behind (its right
+    // and up from the chest, the depth dropped), never how far forward the hand is or where the
+    // fingers point. Used only by a mound that follows the arm slot (poseFollowsArmSlot); the
+    // others measure about straight up. Straight up when there is no such direction (no slot, or a
+    // release at the chest). Always perpendicular to the plate direction, so the 0-degree palm
+    // (+z) is always defined.
+    public static Vector3 SlotAxis(Vector3 relative)
     {
-        Vector3 f = Unit(finger);
-        if (f == Vector3.zero) return f;
-        Vector3 r = Vector3.forward - f * f.z;
-        float length = r.magnitude;
-        return length >= MinReferenceLength ? r / length : Vector3.zero;
+        if (!ManualPitchMath.FiniteVector(relative)) return Vector3.up;
+        Vector3 s = new Vector3(relative.x, relative.y, 0f);
+        float length = s.magnitude;
+        return length > 0.0001f ? s / length : Vector3.up;
     }
 
-    // The palm made perpendicular to the finger axis (its tilt along the fingers removed).
-    public static Vector3 PalmAroundFingers(Vector3 finger, Vector3 palm)
+    // The palm made perpendicular to the axis (its tilt along the axis removed).
+    public static Vector3 PalmAroundAxis(Vector3 axis, Vector3 palm)
     {
-        Vector3 f = Unit(finger);
-        if (f == Vector3.zero) return f;
-        return Unit(palm - f * Vector3.Dot(palm, f));
+        Vector3 a = Unit(axis);
+        if (a == Vector3.zero) return a;
+        return Unit(palm - a * Vector3.Dot(palm, a));
     }
 
-    // The palm's signed twist from the reference about the finger axis, in degrees (-180..180):
+    // The palm's signed twist from the reference about the axis, in degrees (-180..180):
     // pronation (the palm turning toward the arm side) positive. A left-hander's is mirrored, so
     // the same number is the same hand shape for both hands. NaN when undefined.
-    public static float Twist(Vector3 finger, Vector3 reference, Vector3 palm, bool leftHanded)
+    public static float Twist(Vector3 axis, Vector3 reference, Vector3 palm, bool leftHanded)
     {
-        Vector3 f = Unit(finger);
-        Vector3 n = PalmAroundFingers(f, palm);
-        if (f == Vector3.zero || n == Vector3.zero || reference == Vector3.zero) return float.NaN;
-        float a = Mathf.Atan2(Vector3.Dot(Vector3.Cross(reference, n), f), Vector3.Dot(reference, n)) * Mathf.Rad2Deg;
-        return leftHanded ? -a : a;
+        Vector3 a = Unit(axis);
+        Vector3 n = PalmAroundAxis(a, palm);
+        if (a == Vector3.zero || n == Vector3.zero || reference == Vector3.zero) return float.NaN;
+        float angle = Mathf.Atan2(Vector3.Dot(Vector3.Cross(reference, n), a), Vector3.Dot(reference, n)) * Mathf.Rad2Deg;
+        return leftHanded ? -angle : angle;
     }
 
-    // The palm at a twist (degrees, pronation positive) from the reference about the finger axis.
-    public static Vector3 PalmAtTwist(Vector3 finger, Vector3 reference, float twistDegrees, bool leftHanded)
+    // The palm at a twist (degrees, pronation positive) from the reference about the axis.
+    public static Vector3 PalmAtTwist(Vector3 axis, Vector3 reference, float twistDegrees, bool leftHanded)
     {
-        Vector3 f = Unit(finger);
-        if (f == Vector3.zero || reference == Vector3.zero) return Vector3.zero;
+        Vector3 a = Unit(axis);
+        if (a == Vector3.zero || reference == Vector3.zero) return Vector3.zero;
         float t = (ManualPitchMath.Finite(twistDegrees) ? twistDegrees : 0f) * Mathf.Deg2Rad;
-        return Unit(ManualPitchMath.RotateAbout(reference, f, leftHanded ? -t : t));
+        return Unit(ManualPitchMath.RotateAbout(reference, a, leftHanded ? -t : t));
+    }
+
+    // The palm's snap: its angle out of the plane perpendicular to the axis, in degrees (-90..90),
+    // positive toward +axis. NaN when undefined.
+    public static float Snap(Vector3 axis, Vector3 palm)
+    {
+        Vector3 a = Unit(axis);
+        Vector3 p = Unit(palm);
+        if (a == Vector3.zero || p == Vector3.zero) return float.NaN;
+        return Mathf.Asin(Mathf.Clamp(Vector3.Dot(p, a), -1f, 1f)) * Mathf.Rad2Deg;
+    }
+
+    // The palm's signed distance from the ideal half circle (from -axis through the ideal palm to
+    // +axis), in degrees, pronation side positive (a left-hander's mirrored, as the twist). On the
+    // ideal palm's side it is the angle between the palm and the plane of the half circle, so the
+    // same error is the same width at every snap: the good and bad ranges are bands of constant
+    // width along the half circle, never lunes closing at the poles. Behind it (the palm turned
+    // away from the ideal palm) it is 180 minus that angle, always 90 or more: never rewarded.
+    // NaN when undefined.
+    public static float BandError(Vector3 axis, Vector3 idealPalm, Vector3 palm, bool leftHanded)
+    {
+        Vector3 a = Unit(axis);
+        Vector3 u = Unit(idealPalm);
+        Vector3 p = Unit(palm);
+        Vector3 t = Unit(Vector3.Cross(a, u));
+        if (a == Vector3.zero || p == Vector3.zero || t == Vector3.zero) return float.NaN;
+        float side = Mathf.Asin(Mathf.Clamp(Vector3.Dot(p, t), -1f, 1f)) * Mathf.Rad2Deg;
+        if (Vector3.Dot(p, u) < 0f) side = (side >= 0f ? 180f : -180f) - side;
+        return leftHanded ? -side : side;
+    }
+
+    // A palm on the edge of a band: the half circle of the ideal twist (arc -90..+90 from -axis
+    // through the ideal palm to +axis) moved offsetDegrees toward the pronation side (negative:
+    // supination). Offset 0 is the half circle itself (the guide's GuidePalm). Unit, pitch-local.
+    public static Vector3 BandPalm(Vector3 axis, float idealTwistDegrees, float offsetDegrees, float arcDegrees, bool leftHanded)
+    {
+        Vector3 a = Unit(axis);
+        Vector3 u = PalmAtTwist(a, Vector3.forward, idealTwistDegrees, leftHanded);
+        Vector3 t = Unit(Vector3.Cross(a, u));
+        if (a == Vector3.zero || u == Vector3.zero || t == Vector3.zero) return Vector3.zero;
+        if (leftHanded) t = -t;
+        float g = (ManualPitchMath.Finite(offsetDegrees) ? Mathf.Clamp(offsetDegrees, -90f, 90f) : 0f) * Mathf.Deg2Rad;
+        float arc = (ManualPitchMath.Finite(arcDegrees) ? Mathf.Clamp(arcDegrees, -90f, 90f) : 0f) * Mathf.Deg2Rad;
+        Vector3 onArc = u * Mathf.Cos(arc) + a * Mathf.Sin(arc);
+        return Unit(onArc * Mathf.Cos(g) + t * Mathf.Sin(g));
+    }
+
+    // The largest arc parameter (degrees) of a band edge offsetDegrees from the half circle whose
+    // palms keep within the snap limit: the snap of BandPalm is asin(cos(offset) sin(arc)).
+    public static float BandArcLimit(float offsetDegrees, float snapLimitDegrees)
+    {
+        float limit = ManualPitchMath.Finite(snapLimitDegrees) ? Mathf.Clamp(snapLimitDegrees, 0f, 90f) : 90f;
+        float c = Mathf.Cos((ManualPitchMath.Finite(offsetDegrees) ? Mathf.Clamp(Mathf.Abs(offsetDegrees), 0f, 90f) : 0f) * Mathf.Deg2Rad);
+        float sine = Mathf.Sin(limit * Mathf.Deg2Rad);
+        if (!(c > 0.000001f) || sine >= c) return 90f;
+        return Mathf.Asin(sine / c) * Mathf.Rad2Deg;
     }
 
     // |actual - ideal| wrapped into 0..180 degrees; 180 when either is not finite.

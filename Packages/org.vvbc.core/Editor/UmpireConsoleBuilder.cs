@@ -24,6 +24,7 @@ namespace VVBC.Editor
         private const string PrefabPath = "Packages/org.vvbc.core/Runtime/Prefabs/UmpireConsole.prefab";
         private const string MatchManagerPath = "Packages/org.vvbc.core/Runtime/Prefabs/MatchManager.prefab";
         private const string MatchFolder = "Packages/org.vvbc.core/Runtime/Match/";
+        private const string RuntimeFolder = "Packages/org.vvbc.core/Runtime/";
 
         // ---- Layout (design units) ----
         internal const float W = 1600f, H = 900f;
@@ -270,7 +271,7 @@ namespace VVBC.Editor
                 button.transform.localRotation = Quaternion.Euler(0, 0, 45f);
                 baseIcons[b] = button.GetComponent<Image>();
             }
-            var status = Label(area, "Status", 110, by, 790, 270 - by - Pad, "", FontSmall, HeaderText);
+            var status = Label(area, "Status", 110, by, 620, 270 - by - Pad, "", FontSmall, HeaderText);
             status.alignment = TextAlignmentOptions.MidlineLeft;
             status.enableWordWrapping = true;
             var reset = ButtonWithText(area, "Reset", 1040 - 120 - Pad, by + 4, 120, 40, "RESET", FontNormal,
@@ -368,9 +369,9 @@ namespace VVBC.Editor
             var umpire = Label(area, "Umpire", Pad, 364, 300, 34, "UMPIRE: -", FontNormal, TextColor);
             AutoSize(umpire);
             var authority = ButtonWithText(area, "Authority", Pad, 400, 300, 50, "CLAIM", FontNormal, UmpireConsoleBehaviour.ActAuthority, 0, out var authorityText, null);
-            string[] effects = { "CHEER", "GROAN", "APPLAUSE", "FIREWORKS" };
-            for (int e = 0; e < 4; e++)
-                ButtonWithText(area, "Effect" + (e + 1), Pad + (e % 2) * 152, 462 + (e / 2) * 80, 146, 72, effects[e], FontNormal,
+            string[] effects = { "CHEER", "GROAN", "APPLAUSE", "FIREWORKS", "HOMER" };
+            for (int e = 0; e < effects.Length; e++)
+                ButtonWithText(area, "Effect" + (e + 1), Pad + (e % 2) * 152, 462 + (e / 2) * 56, 146, 50, effects[e], FontNormal,
                     UmpireConsoleBehaviour.ActEffect, e + 1, out _, UmpireButtons);
             Set(_console, "playTimeText", playText);
             Set(_console, "playTimeImage", play.GetComponent<Image>());
@@ -558,6 +559,22 @@ namespace VVBC.Editor
                     Set(presentation, "audioSource", source);
                 }
                 Set(presentation, "operatorAuthority", authority);
+                foreach (var u in root.GetComponentsInChildren<UdonBehaviour>(true))
+                    if (u.programSource != null && u.programSource.name == "UmpireCallBehaviour") Set(u, "presentation", presentation);
+                // The field mode for the Ball-side sets (HomePlateSet, AutomaticKnock): Ball/ cannot see Match/.
+                var fieldMode = Find("FieldModeAdapterBehaviour");
+                if (fieldMode == null)
+                {
+                    var child = new GameObject("FieldModeAdapter");
+                    child.transform.SetParent(root.transform, false);
+                    var program = EnsureProgram("FieldModeAdapterBehaviour", RuntimeFolder);
+                    fieldMode = child.AddComponent<UdonBehaviour>();
+                    fieldMode.programSource = program;
+                    var so = new SerializedObject(fieldMode);
+                    so.FindProperty("serializedProgramAsset").objectReferenceValue = program.SerializedProgramAsset;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                Set(fieldMode, "match", controller);
                 foreach (var source in root.GetComponentsInChildren<AudioSource>(true))
                     if (source.gameObject.name == "UmpireCall") source.spatialBlend = 0f;
                 PrefabUtility.SaveAsPrefabAsset(root, MatchManagerPath);

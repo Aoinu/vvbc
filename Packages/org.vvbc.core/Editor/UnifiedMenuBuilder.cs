@@ -14,9 +14,10 @@ using Object = UnityEngine.Object;
 namespace VVBC.Editor
 {
     // Builds the content of the VVBC Main Menu (docs/development/menu.md, "Unified menu"): the
-    // category column, the sub tabs and the five pages (Umpire, Roster, Manual Pitch, Glove,
-    // Batting Info), all made of black.kit.vrcui parts (nested prefab instances, never copied),
-    // plus the Behaviours that draw them, on an always-active Logic object.
+    // category column (Match, Practice, Player), the sub tabs and the eight pages (Umpire, Roster;
+    // Practice Settings, Batting Pitcher, Knock; Pitcher, Glove, Batting), all made of
+    // black.kit.vrcui parts (nested prefab instances, never copied), plus the Behaviours that draw
+    // them, on an always-active Logic object, and the field-mode overlays.
     //
     // Layout in design units of the 2060 x 1143 canvas (1.55 m x 0.86 m). Every vrcui part is
     // placed at PartScale: its own proportions, paddings and borders are kept and only scaled.
@@ -67,7 +68,15 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("RosterPanelBehaviour", RosterFolder);
             UmpireConsoleBuilder.EnsureProgram("ManualPitchPanelBehaviour", BallFolder);
             UmpireConsoleBuilder.EnsureProgram("GloveLockerBehaviour", FieldingFolder);
+            UmpireConsoleBuilder.EnsureProgram("FieldModeMenuBehaviour", MatchFolder);
+            foreach (var name in BallPrograms) UmpireConsoleBuilder.EnsureProgram(name, BallFolder);
         }
+
+        private static readonly string[] BallPrograms =
+        {
+            "PracticeEquipmentToggleBehaviour", "AutomaticKnockPanelBehaviour", "MenuLocationRouteBehaviour",
+            "ManualPitchPlayerSettingsBehaviour", "BallVisibilitySettingsBehaviour",
+        };
 
         private static UdonBehaviour AddUdon(GameObject go, string className, string folder)
         {
@@ -110,6 +119,14 @@ namespace VVBC.Editor
             var pitch = Logic("ManualPitchPanel", "ManualPitchPanelBehaviour", BallFolder);
             var glove = Logic("GloveLocker", "GloveLockerBehaviour", FieldingFolder);
             var batting = Logic("BattingInfo", "BattingInfoPageBehaviour", MenuFolder);
+            var fieldMode = Logic("FieldModeMenu", "FieldModeMenuBehaviour", MatchFolder);
+            var equipment = Logic("PracticeEquipment", "PracticeEquipmentToggleBehaviour", BallFolder);
+            var knockPanel = Logic("KnockPanel", "AutomaticKnockPanelBehaviour", BallFolder);
+            var locationRoute = Logic("LocationRoute", "MenuLocationRouteBehaviour", BallFolder);
+            var pitcherSettings = Logic("PitcherSettings", "ManualPitchPlayerSettingsBehaviour", BallFolder);
+            Set(pitch, "playerSettings", pitcherSettings);
+            // Found by name (BallBehaviour.VisibilitySettingsName) by every ball and the roster glove equipment.
+            var visibility = Logic("VVBCBallVisibility", "BallVisibilitySettingsBehaviour", BallFolder);
 
             // Category column (left) and content host (right).
             var categories = Area(screen, "CategoryNavigation", 0f, HeaderH, CategoryW, H - HeaderH);
@@ -121,26 +138,31 @@ namespace VVBC.Editor
             var pageHost = Area(host, "PageHost", 0f, TabH, ContentW, PageH);
             Part("Atoms/Panels/PanelWithBorder", pageHost, "Background", 0f, 0f, ContentW, PageH).GetComponent<Image>().raycastTarget = false;
 
+            const int pageCount = 9;
             var categoryToggles = new Toggle[4];
             var tabBars = new GameObject[4];
-            var pageToggles = new Toggle[5];
-            var pages = new GameObject[5];
-            var views = new UdonBehaviour[5];
-            string[] categoryNames = { "Match", "Player" };
-            string[][] pageNames = { new[] { "Umpire", "Roster" }, new[] { "Pitcher", "Glove", "Batting" } };
-            int[][] pageIds = { new[] { 0, 1 }, new[] { 2, 3, 4 } };
-            for (int c = 0; c < 2; c++)
+            var pageToggles = new Toggle[pageCount];
+            var pages = new GameObject[pageCount];
+            var views = new UdonBehaviour[pageCount];
+            // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3).
+            int[] categoryIds = { 0, 2, 1, 3 };
+            string[] categoryNames = { "Match", "Practice", "Player", "Config" };
+            string[][] pageNames = { new[] { "Umpire", "Roster" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Pitcher", "Glove", "Batting" },
+                new[] { "Ball" } };
+            int[][] pageIds = { new[] { 0, 1 }, new[] { 5, 6, 7 }, new[] { 2, 3, 4 }, new[] { 8 } };
+            for (int slot = 0; slot < categoryIds.Length; slot++)
             {
-                categoryToggles[c] = CategoryItem(categories, "Category" + categoryNames[c], 12f, 16f + c * 104f, CategoryW - 24f, 92f,
-                    categoryNames[c], categoryGroup, navigation, c == 0);
-                var bar = Area(tabs, categoryNames[c] + "Tabs", 0f, 0f, ContentW, TabH);
+                int c = categoryIds[slot];
+                categoryToggles[c] = CategoryItem(categories, "Category" + categoryNames[slot], 12f, 16f + slot * 104f, CategoryW - 24f, 92f,
+                    categoryNames[slot], categoryGroup, navigation, c == 0);
+                var bar = Area(tabs, categoryNames[slot] + "Tabs", 0f, 0f, ContentW, TabH);
                 var group = bar.gameObject.AddComponent<ToggleGroup>();
                 group.allowSwitchOff = false;
                 tabBars[c] = bar.gameObject;
-                for (int i = 0; i < pageNames[c].Length; i++)
+                for (int i = 0; i < pageNames[slot].Length; i++)
                 {
-                    int page = pageIds[c][i];
-                    pageToggles[page] = TextTab(bar, "Tab" + pageNames[c][i], i * 248f, 0f, 236f, TabH, pageNames[c][i], group,
+                    int page = pageIds[slot][i];
+                    pageToggles[page] = TextTab(bar, "Tab" + pageNames[slot][i].Replace(" ", ""), i * 248f, 0f, 236f, TabH, pageNames[slot][i], group,
                         navigation, "_OnPageToggle", i == 0);
                 }
                 bar.gameObject.SetActive(c == 0);
@@ -151,8 +173,32 @@ namespace VVBC.Editor
             pages[2] = BuildPitchPage(pageHost, pitch);
             pages[3] = BuildGlovePage(pageHost, glove);
             pages[4] = BuildBattingPage(pageHost, batting);
-            for (int p = 1; p < 5; p++) pages[p].SetActive(false);
+            pages[5] = BuildPracticeSettingsPage(pageHost, fieldMode);
+            pages[6] = BuildBattingPitcherPage(pageHost, equipment);
+            pages[7] = BuildKnockPage(pageHost, knockPanel, equipment);
+            pages[8] = BuildBallVisibilityPage(pageHost, visibility);
+            for (int p = 1; p < pageCount; p++) pages[p].SetActive(false);
             views[0] = _console; views[1] = roster; views[2] = pitch; views[3] = glove; views[4] = batting;
+            views[5] = fieldMode; views[6] = equipment; views[7] = knockPanel; views[8] = visibility;
+
+            // Field-mode overlays: the Umpire page in practice mode, the batting pitcher and knock
+            // tabs in match mode (each the last child of its page, so it covers and blocks it).
+            var overlayRoots = new GameObject[3];
+            var switches = new Button[3];
+            var claims = new Button[3];
+            var claimTexts = new TextMeshProUGUI[3];
+            var reasons = new TextMeshProUGUI[3];
+            overlayRoots[0] = Overlay(PageContent(pages[0]), fieldMode, "PRACTICE MODE", "SWITCH TO MATCH", out switches[0], out claims[0], out claimTexts[0], out reasons[0]);
+            overlayRoots[1] = Overlay(PageContent(pages[6]), fieldMode, "MATCH MODE", "SWITCH TO PRACTICE", out switches[1], out claims[1], out claimTexts[1], out reasons[1]);
+            overlayRoots[2] = Overlay(PageContent(pages[7]), fieldMode, "MATCH MODE", "SWITCH TO PRACTICE", out switches[2], out claims[2], out claimTexts[2], out reasons[2]);
+            Set(fieldMode, "overlays", overlayRoots);
+            Set(fieldMode, "overlayModes", new[] { MatchRules.FieldPractice, MatchRules.FieldMatch, MatchRules.FieldMatch });
+            Set(fieldMode, "overlaySwitchButtons", switches);
+            Set(fieldMode, "overlayClaimButtons", claims);
+            Set(fieldMode, "overlayClaimTexts", claimTexts);
+            Set(fieldMode, "overlayReasonTexts", reasons);
+            Set(fieldMode, "console", _console);
+            Set(fieldMode, "rosterPanel", roster);
 
             Set(navigation, "pages", pages);
             Set(navigation, "pageViews", views);
@@ -160,7 +206,260 @@ namespace VVBC.Editor
             Set(navigation, "categoryToggles", categoryToggles);
             Set(navigation, "categoryTabBars", tabBars);
             Set(navigation, "clickObserver", pitch);
+            Set(navigation, "locationRoute", locationRoute);
+            Set(navigation, "modeRoute", fieldMode);
             return navigation;
+        }
+
+        // The page objects the builders return are the pages' Content areas.
+        private static RectTransform PageContent(GameObject page) { return (RectTransform)page.transform; }
+
+        // ---- Config pages ----
+
+        // The local player's ball visibility settings (docs/development/ball-visibility.md): one row
+        // per aid with a switch. The switches show the saved settings, whether or not they apply.
+        private static GameObject BuildBallVisibilityPage(RectTransform host, UdonBehaviour visibility)
+        {
+            var page = Page(host, "BallVisibilityPage");
+            Label(page, "Heading", 32f, 16f, InnerW - 64f, 48f, "BALL VISIBILITY", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var explain = Label(page, "Explain", 32f, 68f, InnerW - 64f, 60f,
+                "Your own view only. Used while fielding: in a match by the defense's fielders and players outside the roster, otherwise while wearing the glove.",
+                FontSmall, MutedText);
+            explain.alignment = TextAlignmentOptions.TopLeft;
+            explain.enableWordWrapping = true;
+            const float top = 150f, rowH = 150f, gap = 24f;
+            var path = VisibilityRow(page, "Path", top, rowH, "FLIGHT PATH", "A line along the whole flight of the ball.", visibility, "_PathToggled");
+            var enlarge = VisibilityRow(page, "Enlarge", top + (rowH + gap), rowH, "DISTANCE ENLARGEMENT",
+                "Beyond 20 m the ball is drawn larger, keeping its apparent size (up to 4x).", visibility, "_EnlargeToggled");
+            var marker = VisibilityRow(page, "Marker", top + 2f * (rowH + gap), rowH, "MARKER",
+                "A ring around the ball beyond 25 m, always facing you at the same size, shown through walls.", visibility, "_MarkerToggled");
+            Set(visibility, "pathToggle", path);
+            Set(visibility, "enlargeToggle", enlarge);
+            Set(visibility, "markerToggle", marker);
+            return page.gameObject;
+        }
+
+        private static Toggle VisibilityRow(RectTransform page, string name, float y, float h, string title, string description,
+            UdonBehaviour target, string eventName)
+        {
+            Part("Atoms/Panels/PanelWithBorder", page, name + "Panel", 0f, y, InnerW, h).GetComponent<Image>().raycastTarget = false;
+            Label(page, name + "Title", 32f, y + 18f, InnerW - 300f, 52f, title, FontLarge, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+            var text = Label(page, name + "Description", 32f, y + 76f, InnerW - 300f, h - 90f, description, FontSmall, MutedText);
+            text.alignment = TextAlignmentOptions.TopLeft;
+            text.enableWordWrapping = true;
+            var rect = Part("Atoms/Toggles/SlideSwitch", page, name + "Switch", InnerW - 220f, y + (h - 72f) / 2f, 180f, 72f);
+            var toggle = rect.GetComponent<Toggle>();
+            toggle.navigation = new Navigation { mode = Navigation.Mode.None };
+            toggle.SetIsOnWithoutNotify(false);
+            UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, target.SendCustomEvent, eventName);
+            return toggle;
+        }
+
+        // ---- Practice pages ----
+
+        private static readonly Color OverlayColor = new Color(0.04f, 0.06f, 0.08f, 0.86f);
+
+        // A semi-transparent panel over the whole page that takes every click: the mode, the
+        // switch to the other mode, CLAIM and why a switch is not possible.
+        private static GameObject Overlay(RectTransform page, UdonBehaviour fieldMode, string message, string switchLabel,
+            out Button switchButton, out Button claimButton, out TextMeshProUGUI claimText, out TextMeshProUGUI reason)
+        {
+            var root = Part("Atoms/Panels/Panel", page, "FieldModeOverlay", 0f, 0f, InnerW, InnerH);
+            var image = root.GetComponent<Image>();
+            image.color = OverlayColor;
+            image.raycastTarget = true;
+            root.SetAsLastSibling();
+            float cy = InnerH / 2f;
+            Label(root, "Message", 0f, (cy - 200f) / PartScale, InnerW / PartScale, 90f / PartScale, message, FontHuge / PartScale, AccentText);
+            switchButton = MenuButton(root, "Switch", (InnerW / 2f - 420f) / PartScale, (cy - 60f) / PartScale, 400f / PartScale, 96f / PartScale,
+                switchLabel, FontNormal / PartScale, fieldMode, "_SwitchMode", out _);
+            claimButton = MenuButton(root, "Claim", (InnerW / 2f + 20f) / PartScale, (cy - 60f) / PartScale, 400f / PartScale, 96f / PartScale,
+                "CLAIM", FontNormal / PartScale, fieldMode, "_Claim", out claimText);
+            reason = Label(root, "Reason", 0f, (cy + 70f) / PartScale, InnerW / PartScale, 50f / PartScale, "", FontNormal / PartScale, MutedText);
+            root.gameObject.SetActive(false);
+            return root.gameObject;
+        }
+
+        private static GameObject BuildPracticeSettingsPage(RectTransform host, UdonBehaviour fieldMode)
+        {
+            var page = Page(host, "PracticeSettingsPage");
+            var box = Part("Atoms/Panels/PanelWithBorder", page, "ModePanel", 0f, 0f, InnerW, 420f);
+            box.GetComponent<Image>().raycastTarget = false;
+            Label(page, "Heading", 32f, 16f, InnerW - 64f, 48f, "FIELD MODE", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var explain = Label(page, "Explain", 32f, 68f, InnerW - 64f, 60f,
+                "PRACTICE: the batting pitcher and the knock can be used. MATCH: the umpire console runs the game. Only the umpire switches.",
+                FontSmall, MutedText);
+            explain.alignment = TextAlignmentOptions.TopLeft;
+            explain.enableWordWrapping = true;
+            float bw = (InnerW - 64f - 24f) / 2f;
+            var practice = MenuButton(page, "Practice", 32f, 140f, bw, 110f, "PRACTICE", FontLarge, fieldMode, "_SetPractice", out _);
+            var match = MenuButton(page, "Match", 32f + bw + 24f, 140f, bw, 110f, "MATCH", FontLarge, fieldMode, "_SetMatch", out _);
+            var practiceImage = Indicator(practice, "Fill");
+            var matchImage = Indicator(match, "Fill");
+            var reason = Label(page, "Reason", 32f, 270f, InnerW - 64f, 50f, "", FontNormal, MutedText);
+            reason.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(reason);
+
+            var umpireBox = Part("Atoms/Panels/PanelWithBorder", page, "UmpirePanel", 0f, 444f, InnerW, 160f);
+            umpireBox.GetComponent<Image>().raycastTarget = false;
+            var umpire = Label(page, "Umpire", 32f, 444f, InnerW - 520f, 160f, "UMPIRE: -", FontLarge, TextColor);
+            umpire.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(umpire);
+            var claim = MenuButton(page, "Claim", InnerW - 452f, 474f, 420f, 100f, "CLAIM", FontLarge, fieldMode, "_Claim", out var claimText);
+
+            Set(fieldMode, "practiceButton", practice);
+            Set(fieldMode, "practiceImage", practiceImage);
+            Set(fieldMode, "matchButton", match);
+            Set(fieldMode, "matchImage", matchImage);
+            Set(fieldMode, "umpireText", umpire);
+            Set(fieldMode, "claimButton", claim);
+            Set(fieldMode, "claimText", claimText);
+            Set(fieldMode, "reasonText", reason);
+            return page.gameObject;
+        }
+
+        // The display ON / OFF switch at the top of the batting pitcher and knock tabs.
+        private static Toggle DisplaySwitch(RectTransform page, string name, float x, float y, UdonBehaviour equipment, string eventName)
+        {
+            Label(page, name + "Label", x, y, 180f, 64f, "DISPLAY", FontNormal, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
+            var rect = Part("Atoms/Toggles/SlideSwitch", page, name, x + 190f, y + 8f, 120f, 48f);
+            var toggle = rect.GetComponent<Toggle>();
+            toggle.navigation = new Navigation { mode = Navigation.Mode.None };
+            toggle.SetIsOnWithoutNotify(false);
+            UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, equipment.SendCustomEvent, eventName);
+            return toggle;
+        }
+
+        // The main field's batting pitcher: the display switch and the lane's own settings page
+        // (PitchSettingsPage.prefab, nested; Connect points it at the main lane).
+        private const string PitchSettingsPagePath = "Packages/org.vvbc.core/Runtime/Prefabs/PitchSettingsPage.prefab";
+
+        private static GameObject BuildBattingPitcherPage(RectTransform host, UdonBehaviour equipment)
+        {
+            var page = Page(host, "BattingPitcherPage");
+            var toggle = DisplaySwitch(page, "Display", 0f, 0f, equipment, "_PitcherToggled");
+            var note = Label(page, "Note", 360f, 0f, InnerW - 360f, 64f, "Main field. Turning it on hides the knock.", FontSmall, MutedText);
+            note.alignment = TextAlignmentOptions.MidlineLeft;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(PitchSettingsPagePath);
+            if (asset == null) throw new InvalidOperationException("PitchSettingsPage.prefab missing");
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, page);
+            go.name = "PitchSettingsPage";
+            SetLayerRecursively(go, page.gameObject.layer);
+            const float top = 80f;
+            float scale = Mathf.Min(InnerW / 1280f, (InnerH - top) / 720f);
+            float w = 1280f * scale, h = 720f * scale;
+            var rect = (RectTransform)go.transform;
+            Place(rect, (InnerW - w) / 2f, top, w, h, scale);
+            Set(equipment, "pitcherToggle", toggle);
+            return page.gameObject;
+        }
+
+        private static GameObject BuildKnockPage(RectTransform host, UdonBehaviour knock, UdonBehaviour equipment)
+        {
+            var page = Page(host, "KnockPage");
+            var toggle = DisplaySwitch(page, "Display", 0f, 0f, equipment, "_KnockToggled");
+            var owner = Label(page, "Owner", 360f, 0f, 760f, 64f, "", FontSmall, MutedText);
+            owner.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(owner);
+            var start = MenuButton(page, "Start", InnerW - 2f * 236f - 16f, 0f, 236f, 64f, "START", FontLarge, knock, "_Start", out _);
+            var stop = MenuButton(page, "Stop", InnerW - 236f, 0f, 236f, 64f, "STOP", FontLarge, knock, "_Stop", out _);
+            var startImage = Indicator(start, "Fill");
+            var stopImage = Indicator(stop, "Fill");
+
+            var statusBox = Part("Atoms/Panels/PanelWithBorder", page, "StatusPanel", 0f, 78f, InnerW, 70f);
+            statusBox.GetComponent<Image>().raycastTarget = false;
+            var status = Label(page, "Status", 24f, 78f, InnerW - 48f, 70f, "STOPPED", FontLarge, TextColor);
+            status.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(status);
+
+            // Presets: type, then position (the pair is loaded; nothing launches).
+            var typeImages = new Image[KnockPresetTableBehaviour.TypeCount];
+            string[] typeEvents = { "_Fly", "_Liner", "_Grounder" };
+            for (int t = 0; t < typeImages.Length; t++)
+                typeImages[t] = Indicator(MenuButton(page, "Type" + t, t * 208f, 162f, 200f, 56f, KnockMath.TypeName(t), FontNormal, knock, typeEvents[t], out _), "Fill");
+            var preset = Label(page, "Preset", 3f * 208f + 16f, 162f, InnerW - 3f * 208f - 16f, 56f, "PRESET: CUSTOM", FontNormal, AccentText);
+            preset.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(preset);
+            var positionImages = new Image[KnockPresetTableBehaviour.PositionCount];
+            float pw = (InnerW - 8f * 8f) / 9f;
+            for (int p = 0; p < positionImages.Length; p++)
+                positionImages[p] = Indicator(MenuButton(page, "Position" + p, p * (pw + 8f), 226f, pw, 56f, KnockMath.PositionName(p), FontNormal,
+                    knock, "_Position" + p, out _), "Fill");
+
+            // Parameters: minimum and maximum, each drawn uniformly between them.
+            var sliders = new Slider[KnockMath.SettingCount];
+            var values = new TextMeshProUGUI[KnockMath.SettingCount];
+            string[] names = { "SPEED", "LAUNCH ANGLE", "DIRECTION", "SPIN RATE", "SPIN AXIS ROLL" };
+            float[] lows = { 20f, -10f, -180f, 0f, -180f };
+            float[] highs = { 200f, 85f, 180f, 3500f, 180f };
+            const float nameW = 240f, sliderW = 470f, valueW = 170f, gap = 16f;
+            float maxX = nameW + sliderW + valueW + 2f * gap + 24f;
+            Label(page, "MinHeader", nameW + gap, 296f, sliderW + valueW + gap, 36f, "MIN", FontSmall, MutedText);
+            Label(page, "MaxHeader", maxX, 296f, sliderW + valueW + gap, 36f, "MAX  (ROLL: 0 BACKSPIN, + CURVES RIGHT, MIN > MAX WRAPS THROUGH 180)", FontSmall, MutedText);
+            for (int p = 0; p < KnockMath.ParameterCount; p++)
+            {
+                float y = 336f + p * 68f;
+                var name = Label(page, "Name" + p, 0f, y, nameW, 60f, names[p], FontNormal, TextColor);
+                name.alignment = TextAlignmentOptions.MidlineLeft;
+                AutoSize(name);
+                int min = KnockMath.MinIndex(p), max = KnockMath.MaxIndex(p);
+                sliders[min] = KnockSlider(page, "Min" + p, nameW + gap, y, sliderW, lows[p], highs[p], knock);
+                values[min] = ValueLabel(page, "MinValue" + p, nameW + gap + sliderW + gap, y, valueW);
+                sliders[max] = KnockSlider(page, "Max" + p, maxX, y, sliderW, lows[p], highs[p], knock);
+                values[max] = ValueLabel(page, "MaxValue" + p, maxX + sliderW + gap, y, valueW);
+            }
+
+            // Timing, two by two.
+            string[] timing = { "HOLD", "AFTER CATCH", "AFTER BOUNCE", "TIMEOUT" };
+            float[] tLow = { KnockMath.MinHoldSeconds, KnockMath.MinCatchResetSeconds, KnockMath.MinBounceResetSeconds, KnockMath.MinTimeoutSeconds };
+            float[] tHigh = { KnockMath.MaxHoldSeconds, KnockMath.MaxCatchResetSeconds, KnockMath.MaxBounceResetSeconds, KnockMath.MaxTimeoutSeconds };
+            for (int i = 0; i < 4; i++)
+            {
+                float x = (i % 2) * maxX, y = 692f + (i / 2) * 64f;
+                var name = Label(page, "TimingName" + i, x, y, nameW, 56f, timing[i], FontNormal, TextColor);
+                name.alignment = TextAlignmentOptions.MidlineLeft;
+                AutoSize(name);
+                int setting = KnockMath.HoldSeconds + i;
+                sliders[setting] = KnockSlider(page, "Timing" + i, x + nameW + gap, y - 2f, sliderW, tLow[i], tHigh[i], knock);
+                values[setting] = ValueLabel(page, "TimingValue" + i, x + nameW + gap + sliderW + gap, y - 2f, valueW);
+            }
+            var shot = Label(page, "Shot", 0f, 832f, InnerW, 56f, "LAST SHOT: -", FontNormal, MutedText);
+            shot.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(shot);
+
+            Set(knock, "statusText", status);
+            Set(knock, "ownerText", owner);
+            Set(knock, "presetText", preset);
+            Set(knock, "shotText", shot);
+            Set(knock, "sliders", sliders);
+            Set(knock, "valueTexts", values);
+            Set(knock, "positionImages", positionImages);
+            Set(knock, "typeImages", typeImages);
+            Set(knock, "startButton", start);
+            Set(knock, "stopButton", stop);
+            Set(knock, "startImage", startImage);
+            Set(knock, "stopImage", stopImage);
+            Set(equipment, "knockToggle", toggle);
+            return page.gameObject;
+        }
+
+        private static Slider KnockSlider(RectTransform page, string name, float x, float y, float w, float low, float high, UdonBehaviour knock)
+        {
+            var slider = Part("Atoms/Sliders/WideSlider", page, name, x, y + 12f, w, 36f).GetComponent<Slider>();
+            slider.minValue = low;
+            slider.maxValue = high;
+            slider.wholeNumbers = false;
+            slider.navigation = new Navigation { mode = Navigation.Mode.None };
+            UnityEventTools.AddStringPersistentListener(slider.onValueChanged, knock.SendCustomEvent, "_SliderChanged");
+            return slider;
+        }
+
+        private static TextMeshProUGUI ValueLabel(RectTransform page, string name, float x, float y, float w)
+        {
+            var value = Label(page, name, x, y, w, 60f, "-", FontNormal, TextColor);
+            value.alignment = TextAlignmentOptions.MidlineRight;
+            AutoSize(value);
+            return value;
         }
 
         // ---- Umpire page (the umpire console's controls and data, in vrcui parts) ----
@@ -283,7 +582,7 @@ namespace VVBC.Editor
                 button.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
                 baseIcons[b] = Indicator(button, "Fill");
             }
-            var status = Label(area, "Status", 130f, by, UmpireLeftW - 130f - 150f, BoardH - by - pad, "", FontSmall, MutedText);
+            var status = Label(area, "Status", 130f, by, UmpireLeftW - 130f - 150f - 8f, BoardH - by - pad, "", FontSmall, MutedText);
             status.alignment = TextAlignmentOptions.MidlineLeft;
             status.enableWordWrapping = true;
             var reset = ConsoleButton(area, "Reset", UmpireLeftW - 140f - pad, by + 6f, 140f, 52f, "RESET", FontNormal,
@@ -395,10 +694,10 @@ namespace VVBC.Editor
             var umpire = Label(area, "Umpire", pad, 380f, inner, 36f, "UMPIRE: -", FontNormal, TextColor);
             AutoSize(umpire);
             var authority = ConsoleButton(area, "Authority", pad, 420f, inner, 56f, "CLAIM", FontNormal, UmpireConsoleBehaviour.ActAuthority, 0, out var authorityText, null);
-            string[] effects = { "CHEER", "GROAN", "APPLAUSE", "FIREWORKS" };
+            string[] effects = { "CHEER", "GROAN", "APPLAUSE", "FIREWORKS", "HOMER" };
             float half = (inner - 8f) / 2f;
-            float effectH = (OrdersH - 488f - pad - 8f) / 2f;
-            for (int e = 0; e < 4; e++)
+            float effectH = (OrdersH - 488f - pad - 16f) / 3f;
+            for (int e = 0; e < effects.Length; e++)
                 ConsoleButton(area, "Effect" + (e + 1), pad + (e % 2) * (half + 8f), 488f + (e / 2) * (effectH + 8f), half, effectH, effects[e], FontSmall,
                     UmpireConsoleBehaviour.ActEffect, e + 1, out _, UmpireButtons);
             Set(_console, "playTimeText", playText);
@@ -719,11 +1018,13 @@ namespace VVBC.Editor
 
         // ---- Scene ----
 
-        // Connects the open scene's Main Menu to the scene's match, roster, mounds and batting
-        // feedback, then retires the world UIs the menu replaces: the umpire console, the two
-        // roster panels, the glove locker (removed), the mound panels (hidden: their synced timing
-        // cap stays) and the batting metrics display (hidden). Nothing those UIs held as state is
-        // lost: they held none, and the roster panels' team respawn moves to the menu's panel.
+        // Connects the open scene's Main Menu to the scene's match, roster, mounds, lanes, knock and
+        // batting feedback, then retires the world UIs the menu replaces: the umpire console, the
+        // two roster panels, the glove locker, the mound panels (removed, or hidden inside another
+        // prefab instance), the main field's batting pitcher panel and SHOW / HIDE switch (the
+        // Practice category's Batting Pitcher tab) and the batting metrics display (hidden).
+        // Nothing those UIs held as state is lost: they held none, and the roster panels' team
+        // respawn moves to the menu's panel.
         [MenuItem("VVBC/Menu/Connect Unified Menu In Open Scene")]
         internal static void ConnectInOpenScene()
         {
@@ -765,13 +1066,19 @@ namespace VVBC.Editor
             var console = InMenu("UmpireConsoleBehaviour");
             var roster = InMenu("RosterPanelBehaviour");
             var pitch = InMenu("ManualPitchPanelBehaviour");
+            var fieldMode = InMenu("FieldModeMenuBehaviour");
+            var equipment = InMenu("PracticeEquipmentToggleBehaviour");
+            var knockPanel = InMenu("AutomaticKnockPanelBehaviour");
+            var locationRoute = InMenu("MenuLocationRouteBehaviour");
+            var pitcherSettings = InMenu("ManualPitchPlayerSettingsBehaviour");
+            var pitchPage = InMenu("PitchSettingsBehaviour");
             Transform[] keptPoints = null, keptSpawns = null;
             if (roster != null)
             {
                 roster.publicVariables.TryGetVariableValue("teamTeleportPoints", out keptPoints);
                 roster.publicVariables.TryGetVariableValue("teamRespawnPoints", out keptSpawns);
             }
-            foreach (var udon in new[] { console, roster, pitch })
+            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage })
                 if (udon != null && PrefabUtility.IsPartOfPrefabInstance(udon))
                     PrefabUtility.RevertObjectOverride(udon, InteractionMode.UserAction);
 
@@ -808,9 +1115,52 @@ namespace VVBC.Editor
                 if (HasAny(keptSpawns)) SetInScene(roster, "teamRespawnPoints", keptSpawns);
             }
 
+            Link(fieldMode, "match", "MatchControllerBehaviour");
+            Link(fieldMode, "authority", "ProductionMatchOperatorAuthorityBehaviour");
+            Link(fieldMode, "roster", "RosterManagerBehaviour");
+            Link(equipment, "knockSet", "AutomaticKnockSetBehaviour");
+            Link(knockPanel, "knock", "AutomaticKnockBehaviour");
+            Link(knockPanel, "presets", "KnockPresetTableBehaviour");
+
+            // Every mound: one page, one set of the player's settings, the summon's location route.
             var mounds = Outside("ManualPitchBehaviour");
-            if (pitch != null)
-                SetInScene(pitch, "mounds", mounds.ToArray());
+            if (pitch != null) SetInScene(pitch, "mounds", mounds.ToArray());
+            if (pitcherSettings != null) SetInScene(pitcherSettings, "mounds", mounds.ToArray());
+            if (locationRoute != null) SetInScene(locationRoute, "mounds", mounds.ToArray());
+            foreach (var mound in mounds) if (pitcherSettings != null) SetInScene(mound, "playerSettings", pitcherSettings);
+            var lanes = Outside("HomePlateSetBehaviour");
+            if (locationRoute != null) SetInScene(locationRoute, "lanes", lanes.ToArray());
+
+            // The main field's lane (the knock's): the menu's Batting Pitcher tab is its page.
+            var knockSet = First("AutomaticKnockSetBehaviour");
+            var mainLane = knockSet != null && knockSet.publicVariables.TryGetVariableValue("lane", out UdonBehaviour laneValue) ? laneValue : null;
+            GameObject retiredPanel = null, retiredSwitch = null;
+            if (mainLane != null && pitchPage != null)
+            {
+                mainLane.publicVariables.TryGetVariableValue("sharedPitcher", out UdonBehaviour sharedPitcher);
+                mainLane.publicVariables.TryGetVariableValue("settingsPage", out UdonBehaviour oldPage);
+                mainLane.publicVariables.TryGetVariableValue("visibilitySwitch", out UdonBehaviour oldSwitch);
+                if (oldPage != null && oldPage != pitchPage && oldPage.transform.IsChildOf(mainLane.transform))
+                {
+                    var canvas = oldPage.GetComponentInParent<Canvas>(true);
+                    retiredPanel = canvas != null ? canvas.gameObject : oldPage.gameObject;
+                }
+                if (oldSwitch != null) retiredSwitch = oldSwitch.gameObject;
+                SetInScene(pitchPage, "pitcher", sharedPitcher);
+                SetInScene(pitchPage, "lane", mainLane);
+                SetInScene(mainLane, "settingsPage", pitchPage);
+                SetInScene(mainLane, "settingsCanvas", null);
+                SetInScene(mainLane, "settingsCollider", null);
+                SetInScene(mainLane, "visibilitySwitch", null);
+                // The lane starts Hidden (display OFF): its machine model starts inactive.
+                if (sharedPitcher != null && sharedPitcher.publicVariables.TryGetVariableValue("animator", out Animator machine) &&
+                    machine != null && machine.gameObject != sharedPitcher.gameObject && machine.gameObject.activeSelf)
+                {
+                    Undo.RecordObject(machine.gameObject, "Hide machine model");
+                    machine.gameObject.SetActive(false);
+                }
+            }
+            else Debug.LogWarning("[VVBC] menu: no main field lane (AutomaticKnockSet.lane) for the Batting Pitcher tab");
 
             var batting = InMenu("BattingInfoPageBehaviour");
             foreach (var feedback in Outside("BattingFeedbackBehaviour"))
@@ -855,24 +1205,9 @@ namespace VVBC.Editor
                 var instance = PrefabUtility.GetNearestPrefabInstanceRoot(old.gameObject);
                 Remove(instance != null ? instance : old.gameObject);
             }
-            foreach (var old in Outside("ManualPitchPanelBehaviour"))
-            {
-                // Under each mound: the Canvas goes, the ControlSettings child (synced timing cap) stays.
-                foreach (var c in old.GetComponents<Behaviour>())
-                {
-                    if (c is Canvas || c is GraphicRaycaster || c is VRC.SDK3.Components.VRCUiShape)
-                    {
-                        Undo.RecordObject(c, "Retire mound panel");
-                        c.enabled = false;
-                    }
-                }
-                foreach (var col in old.GetComponents<Collider>())
-                {
-                    Undo.RecordObject(col, "Retire mound panel");
-                    col.enabled = false;
-                }
-                hidden++;
-            }
+            if (retiredPanel != null) { Undo.RecordObject(retiredPanel, "Retire world UI"); retiredPanel.SetActive(false); hidden++; }
+            if (retiredSwitch != null) { Undo.RecordObject(retiredSwitch, "Retire world UI"); retiredSwitch.SetActive(false); hidden++; }
+            foreach (var old in Outside("ManualPitchPanelBehaviour")) Remove(old.gameObject);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log("[VVBC] menu connected in " + scene.name + ": " + mounds.Count + " mounds, " + removed + " world UIs removed, " + hidden + " hidden");
         }

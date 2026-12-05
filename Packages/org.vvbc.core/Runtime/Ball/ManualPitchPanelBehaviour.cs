@@ -12,12 +12,92 @@ using VRC.Udon;
 // Pitch page of the VVBC Main Menu, which serves every mound in `mounds`: when the page is shown
 // it takes the mound the local player is pitching on (pitcher mode), else the nearest one, and
 // the player can step through them; the selected mound notifies this panel (its
-// statusListener). The page also carries the mound's public timing cap (its
-// ManualPitchControlSettingsBehaviour; the value and its sync are unchanged). While the page is
-// hidden nothing is drawn; the mound itself never depends on the panel.
+// statusListener). The page also carries the player's own timing cap
+// (ManualPitchPlayerSettingsBehaviour, the same on every mound). While the page is hidden nothing
+// is drawn; the mound itself never depends on the panel.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "ManualPitchPanelBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public ManualPitchBehaviour pitcher;
     public Text statusLabel;
     [Tooltip("Text showing the last release's result: pitch or throw, speed and course miss.")]
@@ -33,15 +113,28 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public TextMeshProUGUI detailText;
     [Tooltip("Name of the selected mound and its position in the list.")]
     public TextMeshProUGUI moundText;
-    [Tooltip("The selected mound's timing cap (sends _CapChanged).")]
+    [Tooltip("The local player's pitching settings (timing cap).")]
+    public ManualPitchPlayerSettingsBehaviour playerSettings;
+    [Tooltip("The player's timing cap (sends _CapChanged).")]
     public Slider capSlider;
     public TextMeshProUGUI capText;
 
     private int _selected = -1;
     private bool _visible = true;
 
+#if VVBC_PROFILING
     private void Start()
     {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    private void Start()
+#endif
+    {
+        if (playerSettings != null) playerSettings.changeListener = (UdonBehaviour)(Component)this;
         if (mounds.Length > 0 && pitcher == null) Select(PreferredMound());
         Refresh();
     }
@@ -49,7 +142,17 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public int SelectedMound() { return _selected; }
     public bool IsVisible() { return _visible; }
 
+#if VVBC_PROFILING
     public void OnManualPitchChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnManualPitchChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnManualPitchChanged()
+#else
+    public void OnManualPitchChanged()
+#endif
     {
         Refresh();
     }
@@ -70,13 +173,31 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
 
     // Any press on the menu (category, tab) is also a trigger press: like this panel's own
     // buttons, it must not record a calibration or toggle the course lock.
+#if VVBC_PROFILING
     public void _OnMenuClick()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnMenuClick();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnMenuClick()
+#else
+    public void _OnMenuClick()
+#endif
     {
         if (pitcher != null) pitcher.CancelTriggerPress();
     }
 
+#if VVBC_PROFILING
+    public void _NextMound() { double vvbcStart = VvbcBegin(false); VvbcBodyU_NextMound(); VvbcEnd(vvbcStart); } private void VvbcBodyU_NextMound() { if (Clicked()) Step(1); }
+#else
     public void _NextMound() { if (Clicked()) Step(1); }
+#endif
+#if VVBC_PROFILING
+    public void _PrevMound() { double vvbcStart = VvbcBegin(false); VvbcBodyU_PrevMound(); VvbcEnd(vvbcStart); } private void VvbcBodyU_PrevMound() { if (Clicked()) Step(-1); }
+#else
     public void _PrevMound() { if (Clicked()) Step(-1); }
+#endif
 
     private void Step(int direction)
     {
@@ -111,33 +232,58 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         return best >= 0 ? best : 0;
     }
 
-    // The page follows this mound: it becomes the mound's listener (and its timing cap's).
+    // The page follows this mound: it becomes the mound's listener.
     public void Select(int index)
     {
         if (index < 0 || index >= mounds.Length || mounds[index] == null) return;
         _selected = index;
         pitcher = mounds[index];
-        UdonBehaviour self = (UdonBehaviour)(Component)this;
-        pitcher.statusListener = self;
-        if (pitcher.controlSettings != null) pitcher.controlSettings.changeListener = self;
+        pitcher.statusListener = (UdonBehaviour)(Component)this;
     }
 
-    // Timing cap slider (On Value Changed): published by the mound's own settings object.
+    // Timing cap slider (On Value Changed): the player's own, for every mound.
+#if VVBC_PROFILING
     public void _CapChanged()
     {
-        if (capSlider == null || pitcher == null || pitcher.controlSettings == null) return;
-        pitcher.controlSettings.Submit(capSlider.value);
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_CapChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_CapChanged()
+#else
+    public void _CapChanged()
+#endif
+    {
+        if (capSlider == null || playerSettings == null) return;
+        playerSettings.SetTimingCap(capSlider.value);
+        Refresh();
     }
 
     // ---- Buttons ----
 
     // Every click first cancels the trigger press that made it, so clicking a button never
     // records a calibration and undoes a course-lock toggle made by that press.
+#if VVBC_PROFILING
+    public void StartCalibration() { double vvbcStart = VvbcBegin(false); VvbcBody_StartCalibration(); VvbcEnd(vvbcStart); } private void VvbcBody_StartCalibration() { if (Clicked()) pitcher.BeginCalibration(); }
+#else
     public void StartCalibration() { if (Clicked()) pitcher.BeginCalibration(); }
+#endif
+#if VVBC_PROFILING
+    public void CancelCalibration() { double vvbcStart = VvbcBegin(false); VvbcBody_CancelCalibration(); VvbcEnd(vvbcStart); } private void VvbcBody_CancelCalibration() { if (Clicked()) pitcher.CancelCalibration(); }
+#else
     public void CancelCalibration() { if (Clicked()) pitcher.CancelCalibration(); }
+#endif
+#if VVBC_PROFILING
+    public void RecallBall() { double vvbcStart = VvbcBegin(false); VvbcBody_RecallBall(); VvbcEnd(vvbcStart); } private void VvbcBody_RecallBall() { if (Clicked()) pitcher.RecallBall(); }
+#else
     public void RecallBall() { if (Clicked()) pitcher.RecallBall(); }
+#endif
     // Records the throwing hand's twist as the selected type's ideal after a short countdown.
+#if VVBC_PROFILING
+    public void RecordPose() { double vvbcStart = VvbcBegin(false); VvbcBody_RecordPose(); VvbcEnd(vvbcStart); } private void VvbcBody_RecordPose() { if (Clicked()) pitcher.RecordIdealTwist(); }
+#else
     public void RecordPose() { if (Clicked()) pitcher.RecordIdealTwist(); }
+#endif
 
     private bool Clicked()
     {
@@ -163,11 +309,11 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         if (detailText != null) detailText.text = pitcher.releaseDetailText;
         if (moundText != null)
             moundText.text = pitcher.gameObject.name + (mounds.Length > 1 ? "  (" + (_selected + 1) + " / " + mounds.Length + ")" : "");
-        ManualPitchControlSettingsBehaviour settings = pitcher.controlSettings;
+        ManualPitchPlayerSettingsBehaviour settings = playerSettings;
         if (capSlider != null)
         {
             capSlider.interactable = settings != null;
-            if (settings != null) capSlider.SetValueWithoutNotify(settings.timingCap);
+            if (settings != null) capSlider.SetValueWithoutNotify(settings.TimingCap());
         }
         if (capText != null) capText.text = settings != null ? settings.CapLabel() : "Timing cap: —";
     }

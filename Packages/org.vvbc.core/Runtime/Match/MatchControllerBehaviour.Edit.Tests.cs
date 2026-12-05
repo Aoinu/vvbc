@@ -246,6 +246,39 @@ public partial class MatchControllerBehaviour
         _match[MatchRules.Phase] = MatchRules.PhaseEnded;
         _match[MatchRules.Result] = MatchRules.ResultTie;
         Assert.AreEqual(RejectedPhase, EditForTest(MatchEditRules.OpStartLive, 1, 0, 0), "an ended match is reset first");
+        _match[MatchRules.Phase] = MatchRules.PhaseNotStarted;
+        _match[MatchRules.Result] = MatchRules.ResultNone;
+        _match[MatchRules.FieldMode] = MatchRules.FieldPractice;
+        Assert.AreEqual(RejectedFieldMode, EditForTest(MatchEditRules.OpStartLive, 1, 0, 0), "PLAY starts no match in practice mode");
+        Assert.AreEqual(MatchRules.PhaseNotStarted, _match[MatchRules.Phase]);
+    }
+
+    [TsukimiTest]
+    public void TheFieldModeChangesOnlyByItsOwnEdit()
+    {
+        Mimic.Join();
+        ResetEditForTest();
+        Assert.AreEqual(MatchRules.FieldMatch, GetFieldMode());
+        Assert.AreEqual(RejectedInvalid, EditForTest(MatchEditRules.OpSetFieldMode, MatchRules.FieldPractice, 0), "no practice while a match is in progress");
+        Assert.AreEqual(EditUnchanged, EditForTest(MatchEditRules.OpSetFieldMode, MatchRules.FieldMatch, 0), "the mode it is in");
+        Assert.AreEqual(RejectedInvalid, EditForTest(MatchEditRules.OpSetFieldMode, 2, 0));
+        Assert.AreEqual(Applied, EditForTest(MatchEditRules.OpResetMatch, 0, 0, 0));
+        Assert.AreEqual(MatchRules.FieldMatch, GetFieldMode(), "a new match keeps the mode");
+        int corrections = _match[MatchRules.CorrectionRevision];
+        Assert.AreEqual(Applied, EditForTest(MatchEditRules.OpSetFieldMode, MatchRules.FieldPractice, 0));
+        Assert.AreEqual(MatchRules.FieldPractice, GetFieldMode());
+        Assert.AreEqual(corrections + 1, _match[MatchRules.CorrectionRevision], "one correction");
+        int[] proposed = MatchRules.NewState();
+        MatchRules.Copy(_match, proposed);
+        proposed[MatchRules.FieldMode] = MatchRules.FieldMatch;
+        Assert.AreEqual(Applied, DecideCorrection(7, true, proposed, 1, _match[MatchRules.Revision], 500.0));
+        Assert.AreEqual(MatchRules.FieldPractice, GetFieldMode(), "a whole-state correction keeps the mode");
+        MatchRules.Copy(_match, proposed);
+        proposed[MatchRules.Phase] = MatchRules.PhaseInProgress;
+        Assert.AreEqual(RejectedFieldMode, DecideCorrection(7, true, proposed, 1, _match[MatchRules.Revision], 500.0), "practice never has a match in progress");
+        Assert.AreEqual(Applied, EditForTest(MatchEditRules.OpSetFieldMode, MatchRules.FieldMatch, 0));
+        Assert.AreEqual(MatchRules.FieldMatch, GetFieldMode());
+        Assert.AreEqual(0, MatchRules.FindViolation(_match));
     }
 
     [TsukimiTest]

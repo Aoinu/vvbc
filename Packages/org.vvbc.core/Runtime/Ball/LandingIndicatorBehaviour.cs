@@ -12,6 +12,86 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class LandingIndicatorBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "LandingIndicatorBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     // Prediction never steps further than this (20 s at the default 0.02 s fixed step).
     public const int MaxPredictionSteps = 1000;
 
@@ -75,7 +155,17 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
     // The local player's perks once found (null without a perk system).
     private PlayerPerkBehaviour _perks;
 
+#if VVBC_PROFILING
     public void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    public void Start()
+#endif
     {
         HideMarker();
         ApplyMarkerStyle();
@@ -87,7 +177,17 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
     }
 
     // Shared/Local switches and LocalRig teardown: nothing stays shown while this is off.
+#if VVBC_PROFILING
     public void OnDisable()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnDisable();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnDisable()
+#else
+    public void OnDisable()
+#endif
     {
         ResetIndicator();
     }
@@ -97,7 +197,17 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
     // Indicator perk. The Inspector value holds only until it is found (at Start, else at the
     // next batted flight, before it is used) and in a world without one.
 
+#if VVBC_PROFILING
     public void _OnPerksChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPerksChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPerksChanged()
+#else
+    public void _OnPerksChanged()
+#endif
     {
         if (_perks == null) return;
         bool on = _perks.IsFlagOn(PerkCatalog.AbilityLandingIndicator);
@@ -136,7 +246,17 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
 
     // Sent by the Ball once a batted flight flies with its origin set (local contact applied,
     // or a received Hit launched).
+#if VVBC_PROFILING
     public void OnBallBattedFlightStarted()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallBattedFlightStarted();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallBattedFlightStarted()
+#else
+    public void OnBallBattedFlightStarted()
+#endif
     {
         BallBehaviour ball = Ball();
         if (ball == null) return;
@@ -151,7 +271,17 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
     }
 
     // Every ground bounce. The first one of a batted flight ends its indicator for good.
+#if VVBC_PROFILING
     public void OnBallGroundContact()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallGroundContact();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallGroundContact()
+#else
+    public void OnBallGroundContact()
+#endif
     {
         BallBehaviour ball = Ball();
         if (ball != null) NoteGroundContact(ball.BattedFlight(), ball.flightSequence);
@@ -159,17 +289,47 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
     }
 
     // Catch, hold, Stage, reset, a new pitch or throw: the tracked flight is over.
+#if VVBC_PROFILING
     public void OnBallPresentationChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallPresentationChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallPresentationChanged()
+#else
+    public void OnBallPresentationChanged()
+#endif
     {
         if (_sequence >= 0 && !TrackedFlightContinues()) ClearIndicator();
     }
 
+#if VVBC_PROFILING
     public void OnBallPitchReleased()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallPitchReleased();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallPitchReleased()
+#else
+    public void OnBallPitchReleased()
+#endif
     {
         if (_sequence >= 0) ClearIndicator();
     }
 
+#if VVBC_PROFILING
     public void Update()
+    {
+        double vvbcStart = VvbcBegin(true);
+        VvbcBody_Update();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Update()
+#else
+    public void Update()
+#endif
     {
         if (!TrackedFlightContinues())
         {

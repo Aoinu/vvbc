@@ -39,29 +39,33 @@ public partial class BallBehaviour
     private readonly Vector3[] _possessionHistoryPositions = new Vector3[PossessionHistoryCapacity];
     private int _possessionHistoryNext;
     private int _possessionHistoryCount;
+    // Counts every recorded entry: a reader copies the history again only when it changed.
+    private int _possessionHistoryRevision;
 
     // The publisher of the confirmed hold (sequences are compared only within one publisher).
     public int ConfirmedHoldPublisher() { return HasConfirmedHold() ? _acceptedPublisherId : 0; }
 
     public int GetPossessionHistoryCount() { return _possessionHistoryCount; }
+    public int GetPossessionHistoryRevision() { return _possessionHistoryRevision; }
 
-    // Entry 0 is the newest accepted state.
-    public int GetPossessionHistoryField(int entry, int field)
+    // The whole history in one call, entry 0 the newest accepted state: fields (stride
+    // PossessionHistoryStride), times and (when given) positions. As many entries as times holds
+    // are copied; returns how many.
+    public int CopyPossessionHistory(int[] fields, double[] times, Vector3[] positions)
     {
-        if (entry < 0 || entry >= _possessionHistoryCount || field < 0 || field >= PossessionHistoryStride) return 0;
-        return _possessionHistory[PossessionHistoryIndex(entry) * PossessionHistoryStride + field];
-    }
-
-    public double GetPossessionHistoryTime(int entry)
-    {
-        if (entry < 0 || entry >= _possessionHistoryCount) return 0.0;
-        return _possessionHistoryTimes[PossessionHistoryIndex(entry)];
-    }
-
-    public Vector3 GetPossessionHistoryPosition(int entry)
-    {
-        if (entry < 0 || entry >= _possessionHistoryCount) return Vector3.zero;
-        return _possessionHistoryPositions[PossessionHistoryIndex(entry)];
+        if (fields == null || times == null) return 0;
+        int count = _possessionHistoryCount;
+        if (count > times.Length) count = times.Length;
+        if (count * PossessionHistoryStride > fields.Length) count = fields.Length / PossessionHistoryStride;
+        if (positions != null && count > positions.Length) count = positions.Length;
+        for (int entry = 0; entry < count; entry++)
+        {
+            int index = PossessionHistoryIndex(entry);
+            System.Array.Copy(_possessionHistory, index * PossessionHistoryStride, fields, entry * PossessionHistoryStride, PossessionHistoryStride);
+            times[entry] = _possessionHistoryTimes[index];
+            if (positions != null) positions[entry] = _possessionHistoryPositions[index];
+        }
+        return count;
     }
 
     // The lineage of the flight this client simulates now (the batter's pitch result names it).
@@ -98,5 +102,6 @@ public partial class BallBehaviour
         _possessionHistoryPositions[_possessionHistoryNext] = _acceptedPosition;
         _possessionHistoryNext = (_possessionHistoryNext + 1) % PossessionHistoryCapacity;
         if (_possessionHistoryCount < PossessionHistoryCapacity) _possessionHistoryCount++;
+        _possessionHistoryRevision++;
     }
 }

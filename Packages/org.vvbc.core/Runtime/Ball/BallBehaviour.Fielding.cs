@@ -1,6 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 // Possession of the shared ball: Free, GloveHeld or HandHeld by one player. Local actions
 // apply immediately and are published through QueueSnapshot; accepted snapshots from the
@@ -10,12 +11,16 @@ public partial class BallBehaviour
     [Header("Fielding")]
     [Tooltip("VRCPickup on the Ball root, reused for holding the ball in the throwing hand.")]
     public VRC_Pickup pickup;
-    [Tooltip("Local aim and release helper (the Tracker of a ThrowAim instance). Optional: when empty, the Tracker under the active scene object named ThrowAim is found. Without one, throws go along the head direction at fallbackThrowSpeedKmh.")]
+    [Tooltip("Local aim and release helper (the Tracker of a ThrowAim instance). Optional: when empty, the Tracker under the active scene object named ThrowAim is found. Without one, throws go along the head direction at the fallback throw speed.")]
     public ThrowAimBehaviour throwAim;
-    [Tooltip("Time after the local player's own release during which their glove cannot catch, in seconds. Default 0.3.")]
-    public float selfCatchDelay = 0.3f;
-    [Tooltip("Speed of a throw when no ThrowAim is assigned, in km/h. Default 90.")]
-    public float fallbackThrowSpeedKmh = 90f;
+    // Fielding balance values (docs/development/config-system.md#fielding-settings), read from
+    // the scene's VVBCConfigRoot at Start; these initializers are the package defaults.
+    // Time after the local player's own release during which their glove cannot catch (s).
+    private float selfCatchDelay = 0.3f;
+    // Speed of a throw when no ThrowAim is found (km/h).
+    private float fallbackThrowSpeedKmh = 90f;
+    // Multiplier on the glove's catch capsule radius (perk included) for a Throw flight.
+    private float throwCatchRadiusMultiplier = 2f;
     // The mound whose pitcher mode is active for the local player; set and cleared by it.
     [HideInInspector] public ManualPitchBehaviour manualPitcher;
 
@@ -57,11 +62,35 @@ public partial class BallBehaviour
     private int _throwAimSearches;
 
     // Scene instances saved before the pickup field existed still find the Ball's own pickup.
+#if VVBC_PROFILING
     private void Start()
     {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    private void Start()
+#endif
+    {
         if (pickup == null) pickup = (VRC_Pickup)GetComponent(typeof(VRC_Pickup));
+        LoadFieldingConfig();
         ResolveThrowAim();
         UpdatePickupable();
+    }
+
+    // Once, at Start. The root sits outside this folder, so its values are read by name; a value
+    // the root does not hold keeps the default.
+    private void LoadFieldingConfig()
+    {
+        GameObject rootObject = GameObject.Find(ConfigRootName);
+        if (rootObject == null) return;
+        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
+        if (config == null) return;
+        selfCatchDelay = ConfigFloat(config, "throwSelfCatchDelay", selfCatchDelay);
+        fallbackThrowSpeedKmh = ConfigFloat(config, "throwFallbackSpeedKmh", fallbackThrowSpeedKmh);
+        throwCatchRadiusMultiplier = ConfigFloat(config, "throwCatchRadiusMultiplier", throwCatchRadiusMultiplier);
     }
 
     // An assigned throwAim is kept. Otherwise the single ThrowAim instance is found: the
@@ -129,8 +158,8 @@ public partial class BallBehaviour
     }
 
     // Called from FixedUpdate before the new sample is recorded, only for a free flying
-    // ball and a ready glove. The swept test covers the ball and glove motion since the
-    // previous step.
+    // ball and a ready glove. The swept test covers the ball and capsule-midpoint motion
+    // since the previous step; the capsule axis is taken at its current orientation.
     private void CheckLocalCatch(GloveBehaviour glove, Vector3 ballPosition)
     {
         Vector3 gloveCenter = glove.catchCenter;
@@ -139,23 +168,41 @@ public partial class BallBehaviour
         _hasGloveSample = true;
         if (Time.time < _catchBlockedUntil) return;
         Vector3 previousBall = _sampleCount > 0 ? _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity] : ballPosition;
-        if (SweptCatch(previousBall, ballPosition, previousGlove, gloveCenter, glove.catchRadius + BallRadius()))
+        if (SweptCatch(previousBall, ballPosition, previousGlove, gloveCenter, glove.catchHalfAxis,
+            CatchTestRadius(glove.catchRadius, BallRadius(), _flightOrigin, throwCatchRadiusMultiplier)))
             LocalCatch(glove);
     }
 
-    private bool SweptCatch(Vector3 ballFrom, Vector3 ballTo, Vector3 gloveFrom, Vector3 gloveTo, float radius)
+    // The swept test's radius: the glove capsule's (perk included), times the multiplier for a
+    // Throw flight only, plus the ball's.
+    public static float CatchTestRadius(float gloveRadius, float ballRadius, int flightOrigin, float throwMultiplier)
+    {
+        return (flightOrigin == ThrowState ? gloveRadius * throwMultiplier : gloveRadius) + ballRadius;
+    }
+
+    private bool SweptCatch(Vector3 ballFrom, Vector3 ballTo, Vector3 gloveFrom, Vector3 gloveTo, Vector3 halfAxis, float radius)
     {
         Vector3 relativeStart = ballFrom - gloveFrom;
         Vector3 relativeEnd = ballTo - gloveTo;
         Vector3 motion = relativeEnd - relativeStart;
         catchBroadPhaseTests++;
-        if (!FieldingMath.CatchBroadPhase(relativeEnd, motion, radius)) return false;
+        if (!FieldingMath.CatchBroadPhase(relativeEnd, motion, radius + halfAxis.magnitude)) return false;
         catchNarrowPhaseTests++;
-        return FieldingMath.CatchFraction(relativeStart, motion, radius) >= 0f;
+        return FieldingMath.CatchFraction(relativeStart, motion, halfAxis, radius) >= 0f;
     }
 
     // Slow balls and a glove moved onto a resting ball also arrive through the trigger.
+#if VVBC_PROFILING
     public void OnTriggerEnter(Collider other)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnTriggerEnter(other);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnTriggerEnter(Collider other)
+#else
+    public void OnTriggerEnter(Collider other)
+#endif
     {
         if (!flying || _localHold != HoldFree || body == null || body.isKinematic || other == null) return;
         if (Time.time < _catchBlockedUntil) return;
@@ -195,6 +242,14 @@ public partial class BallBehaviour
     public bool BattedFlight()
     {
         return flying && _flightOrigin == HitState;
+    }
+
+    // A pitch (manual or machine), or a hit off one, still in its first flight: not caught (a
+    // catch ends the flight) and not yet on the ground. Throws and knock shots (no lineage) are not.
+    public bool PitchFlightUnsettled()
+    {
+        if (!flying || _flightGrounded) return false;
+        return _flightOrigin == PitchState || (_flightOrigin == HitState && _lineage.pitcher > 0);
     }
 
     // Forces the ball into the local player's glove as a catch would, without catch effects,
@@ -278,7 +333,17 @@ public partial class BallBehaviour
 
     // A remote holder's glove is bound on the next frame; its PlayerObjects can also
     // appear after the possession (late join), so a missing glove is retried.
+#if VVBC_PROFILING
     public void RetryHolderGlove()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RetryHolderGlove();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RetryHolderGlove()
+#else
+    public void RetryHolderGlove()
+#endif
     {
         if (_localHold == HoldFree || _holderGlove != null || HeldLocally()) return;
         AttachHolderGlove(FindGlove(_localHolderId));
@@ -408,14 +473,34 @@ public partial class BallBehaviour
         _catchEffectFlight = flightSequence;
     }
 
+#if VVBC_PROFILING
     public override void OnPlayerLeft(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPlayerLeft(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPlayerLeft(VRCPlayerApi player)
+#else
+    public override void OnPlayerLeft(VRCPlayerApi player)
+#endif
     {
         if (_localHold != HoldFree || (_acceptedKind == PossessionState && _acceptedHold != HoldFree))
             SendCustomEventDelayedFrames(nameof(CheckHolderPresent), 1);
     }
 
     // A holder who left drops the ball where it is; the owner publishes that drop.
+#if VVBC_PROFILING
     public void CheckHolderPresent()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_CheckHolderPresent();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_CheckHolderPresent()
+#else
+    public void CheckHolderPresent()
+#endif
     {
         bool acceptedHeld = _acceptedKind == PossessionState && _acceptedHold != HoldFree;
         int holder = _localHold != HoldFree ? _localHolderId : acceptedHeld ? _acceptedHolderId : 0;
@@ -438,7 +523,17 @@ public partial class BallBehaviour
 
     // ---- Hand ----
 
+#if VVBC_PROFILING
     public override void OnPickup()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPickup();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPickup()
+#else
+    public override void OnPickup()
+#endif
     {
         if (pickup == null) return;
         if (_localHold != HoldFree && !HeldLocally())
@@ -464,7 +559,17 @@ public partial class BallBehaviour
     }
 
     // Delayed retries bridge the pickup callback and the SDK's hand assignment.
+#if VVBC_PROFILING
     public void ResolvePickupHand()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_ResolvePickupHand();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_ResolvePickupHand()
+#else
+    public void ResolvePickupHand()
+#endif
     {
         if (!_pickupResolving) return;
         VRCPlayerApi player = Networking.LocalPlayer;
@@ -532,7 +637,17 @@ public partial class BallBehaviour
             Networking.GetServerTimeInSeconds(), -1, 0f, HoldFree, 0);
     }
 
+#if VVBC_PROFILING
     public override void OnDrop()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnDrop();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnDrop()
+#else
+    public override void OnDrop()
+#endif
     {
         if (_suppressDrop) return;
         if (_pickupResolving)
@@ -546,12 +661,32 @@ public partial class BallBehaviour
 
     // Pickup Use comes only from the hand holding the ball. Use down then up releases; the
     // Drop that the release causes, or a grip let go afterwards, is the same hold session.
+#if VVBC_PROFILING
     public override void OnPickupUseDown()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPickupUseDown();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPickupUseDown()
+#else
+    public override void OnPickupUseDown()
+#endif
     {
         _useArmed = _localHold == HoldHand && HeldLocally();
     }
 
+#if VVBC_PROFILING
     public override void OnPickupUseUp()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPickupUseUp();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPickupUseUp()
+#else
+    public override void OnPickupUseUp()
+#endif
     {
         if (!_useArmed) return;
         _useArmed = false;

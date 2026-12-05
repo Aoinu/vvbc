@@ -31,6 +31,107 @@ using VRC.Udon.Common;
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class UmpireEngineBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "UmpireEngineBehaviour", "manual" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSerialized(bool success, int bytes)
+    {
+        _vvbcStats[3] += 1.0;
+        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
+        _vvbcStats[6] += bytes;
+        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=NET" + head + " sync=" + _vvbcNames[1] + " requests=" + (int)_vvbcStats[2]
+                + " serializations=" + (int)_vvbcStats[3] + " successes=" + (int)_vvbcStats[4]
+                + " failures=" + (int)_vvbcStats[5] + " bytes=" + (int)_vvbcStats[6]
+                + " avg_bytes=" + (_vvbcStats[3] > 0.0 ? VvbcFixed(_vvbcStats[6] / _vvbcStats[3], 1) : "0.0")
+                + " max_bytes=" + (int)_vvbcStats[7]);
+            for (int k = 2; k < 8; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+    private new void RequestSerialization()
+    {
+        _vvbcStats[2] += 1.0;
+        base.RequestSerialization();
+    }
+#endif
     public const string ChangedEventName = "_OnUmpireChanged";
 
     [Header("References")]
@@ -239,7 +340,17 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private int _testIndex;
     private int _testResult;
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         UdonBehaviour self = (UdonBehaviour)(Component)this;
         if (match != null)
@@ -317,35 +428,88 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 
     // ---- Triggers (every client; only the Owner adjudicates) ----
 
+#if VVBC_PROFILING
+    public void _OnMatchChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnMatchChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnMatchChanged() { Run(); }
+#else
     public void _OnMatchChanged() { Run(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnContactsChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnContactsChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnContactsChanged() { Run(); }
+#else
     public void _OnContactsChanged() { Run(); }
+#endif
+#if VVBC_PROFILING
+    public void OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPresentationChanged() { Run(); }
+#else
     public void OnBallPresentationChanged() { Run(); }
+#endif
 
     // The flight events are recorded on every client (ObserveStart / ObserveGround), so a new
     // Owner still knows what its own client saw of the flight in the air.
+#if VVBC_PROFILING
     public void OnBallPitchReleased()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallPitchReleased();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallPitchReleased()
+#else
+    public void OnBallPitchReleased()
+#endif
     {
         if (ballQuery != null)
             ObserveStart(ObsPitch, ballQuery.BallLineagePitcher(), ballQuery.BallLineageNumber(), Networking.GetServerTimeInSeconds());
         Run();
     }
 
+#if VVBC_PROFILING
     public void OnBallBattedFlightStarted()
     {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallBattedFlightStarted();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallBattedFlightStarted()
+#else
+    public void OnBallBattedFlightStarted()
+#endif
+    {
         if (ballQuery != null)
-            ObserveStart(ObsBatted, ballQuery.BallLineagePitcher(), ballQuery.BallLineageNumber(), Networking.GetServerTimeInSeconds());
+        {
+            int pitcher = ballQuery.BallLineagePitcher();
+            // A knock shot (no lineage): every shot is a new flight under the one knock key.
+            if (pitcher <= 0) ForgetKnockFlight();
+            ObserveStart(ObsBatted, pitcher > 0 ? pitcher : PlayRules.KnockPitcher,
+                pitcher > 0 ? ballQuery.BallLineageNumber() : PlayRules.KnockNumber, Networking.GetServerTimeInSeconds());
+        }
         if (!Networking.IsOwner(gameObject)) return;
         TrackNow();
         Run();
     }
 
+#if VVBC_PROFILING
     public void OnBallGroundContact()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallGroundContact();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallGroundContact()
+#else
+    public void OnBallGroundContact()
+#endif
     {
         if (ballQuery == null) return;
         double now = Networking.GetServerTimeInSeconds();
         bool batted = ballQuery.BallBattedFlight();
         int pitcher = ballQuery.BallLineagePitcher();
         int number = ballQuery.BallLineageNumber();
+        if (batted && pitcher <= 0)
+        {
+            pitcher = PlayRules.KnockPitcher;
+            number = PlayRules.KnockNumber;
+        }
         if (!Networking.IsOwner(gameObject))
         {
             ObserveGround(batted ? ObsBatted : ObsPitch, pitcher, number, now);
@@ -355,13 +519,33 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         Run();
     }
 
+#if VVBC_PROFILING
     public void _Pass()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_Pass();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_Pass()
+#else
+    public void _Pass()
+#endif
     {
         _passScheduled = false;
         Run();
     }
 
+#if VVBC_PROFILING
     public void _Track()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_Track();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_Track()
+#else
+    public void _Track()
+#endif
     {
         _trackScheduled = false;
         if (!Networking.IsOwner(gameObject)) return;
@@ -387,12 +571,24 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private void TrackNow()
     {
         if (ballQuery == null) return;
-        TrackSample(ballQuery.BallBattedFlight(), ballQuery.BallFlightGrounded(), ballQuery.BallLineagePitcher(), ballQuery.BallLineageNumber(),
+        int pitcher = ballQuery.BallLineagePitcher();
+        int number = pitcher > 0 ? ballQuery.BallLineageNumber() : PlayRules.KnockNumber;
+        TrackSample(ballQuery.BallBattedFlight(), ballQuery.BallFlightGrounded(), pitcher > 0 ? pitcher : PlayRules.KnockPitcher, number,
             ballQuery.BallPosition(), ballQuery.BallVelocity(), Networking.GetServerTimeInSeconds());
         if (TrackingWanted()) ScheduleTrack();
     }
 
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         // A new Owner starts from the synced PlayState (handled pitches are marked there), the
         // receiver's inbox and its own ball history; nothing of the previous Owner's local state.
@@ -497,19 +693,21 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         }
     }
 
+    // The ball's history, copied again only when it changed.
+    private int _histRevision = -1;
+
     private void LoadHistory()
     {
-        _histCount = 0;
-        if (ballQuery == null) return;
-        int count = Mathf.Min(ballQuery.HoldHistoryCount(), MaxHistory);
-        int f = MatchBallQueryBehaviour.HistoryFields;
-        for (int i = 0; i < count; i++)
+        if (ballQuery == null)
         {
-            for (int k = 0; k < f; k++) _hist[i * f + k] = ballQuery.HoldHistoryField(i, k);
-            _histTimes[i] = ballQuery.HoldHistoryTime(i);
-            _histPositions[i] = ballQuery.HoldHistoryPosition(i);
+            _histCount = 0;
+            _histRevision = -1;
+            return;
         }
-        _histCount = count;
+        int revision = ballQuery.HoldHistoryRevision();
+        if (revision == _histRevision) return;
+        _histRevision = revision;
+        _histCount = ballQuery.CopyHoldHistory(_hist, _histTimes, _histPositions);
     }
 
     // The current contact bits of the runners and of both teams' players of the play's roster
@@ -803,7 +1001,17 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     }
 
     [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
     public void RequestClearReviews(int playId)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RequestClearReviews(playId);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RequestClearReviews(int playId)
+#else
+    public void RequestClearReviews(int playId)
+#endif
     {
         VRCPlayerApi caller = NetworkCalling.CallingPlayer;
         if (!Networking.IsOwner(gameObject) || match == null || !Utilities.IsValid(caller) || !match.IsUmpire(caller.playerId)) return;
@@ -819,7 +1027,18 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         return true;
     }
 
+#if VVBC_PROFILING
     public override void OnPostSerialization(SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(SerializationResult result)
+#else
+    public override void OnPostSerialization(SerializationResult result)
+#endif
     {
         if (!result.success)
         {
@@ -831,12 +1050,32 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _lastBytes = result.byteCount;
     }
 
+#if VVBC_PROFILING
     public void _RetrySerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RetrySerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RetrySerialization()
+#else
+    public void _RetrySerialization()
+#endif
     {
         if (Networking.IsOwner(gameObject)) RequestSerialization();
     }
 
+#if VVBC_PROFILING
     public override void OnDeserialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnDeserialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization()
+#else
+    public override void OnDeserialization()
+#endif
     {
         if (_reviews == null || _reviews.Length != MaxReviews * ReviewStride || _reviewTimes == null || _reviewTimes.Length != MaxReviews
             || _reviewCount < 0 || _reviewCount > MaxReviews || _deferred == null || _deferred.Length != MaxDeferred)

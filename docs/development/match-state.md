@@ -43,7 +43,7 @@ Synced on `MatchControllerBehaviour`:
 
 | Field | Content |
 |---|---|
-| `_match int[85]` | MatchState (`MatchRules` layout) |
+| `_match int[86]` | MatchState (`MatchRules` layout) |
 | `_play int[264]`, `_playTimes double[27]` | PlayState (`PlayRules` layout, event table and current log included) and its server times |
 | `_issuedPlayId` | Highest play id handed out (play ids are never reused) |
 | `_corrections int[16]`, `_correctionTimes double[4]`, `_correctionNext` | The last four manual corrections |
@@ -60,7 +60,7 @@ lock (`_lockPlayId`, `_lockHighPlayId`, `_lockGeneration`).
 
 ### MatchState (`MatchRules`)
 
-Phase (not started / in progress / ended) and result; inning (1..30), half (top = Away bats); outs
+Field mode ([below](#field-mode)); phase (not started / in progress / ended) and result; inning (1..30), half (top = Away bats); outs
 0..2; balls 0..3; strikes 0..2 (3 only while `AttentionUnresolvedRuling` is set); hits, errors and walks (BB)
 per team; per-team order cursor (row 0..8 of the batter up or next up); plate appearance id and the
 batter of the plate appearance in progress (0 = none); runners on 1B/2B/3B (player ids, `VirtualRunner` -1 for a runner standing for no player, the legal
@@ -79,6 +79,38 @@ Attention bits: unresolved ruling at commit, runner conflict, no batter, inning 
 review, invalid ruling, recovery reset, batter changed, event capacity. Any bit stored in the MatchState refuses the next live start
 until the umpire clears it with a correction. Runner conflicts and a missing batter are checked
 again at every live start instead of being stored.
+
+### Field mode
+
+The main field is either in **practice mode** or in **match mode**, an explicit MatchState field
+(`MatchRules.FieldMode`: `FieldPractice` 0, `FieldMatch` 1) instead of a value derived from the
+phase. It is part of the MatchState so the controller keeps one authoritative state and a client
+always receives the mode together with the phase it belongs to.
+
+| Field mode | Phase allowed | Umpire | Batting pitcher / knock |
+|---|---|---|---|
+| practice | not started, ended | [practice umpire](practice-umpire.md) | usable |
+| match | not started, in progress, ended | official umpire on live plays only; nothing automatic while dead (Time, between plays, before the start, after the end) | hidden and stopped; showing and START refused |
+
+- **Switching**: the umpire only, from the Main Menu's Practice / Settings tab or a mode overlay
+  ([menu](menu.md#practice)), through the console edit
+  `SetFieldMode(mode)` ([umpire console](umpire-console.md#requests-and-their-checks)), with the
+  console's checks (umpire, authority generation, dead, revision) and applied as one correction
+  (revision + 1, one send). To practice only while the phase is not in progress; a request for the
+  mode already in place is answered applied without a change. Starting the match (`SubmitStartMatch`,
+  the console's PLAY on an unstarted match) is accepted only in match mode.
+- **Invariant** (`FindViolation`): `FieldMode` is 0 or 1, and practice never has the phase in progress.
+- **Kept across**: a manual correction keeps the Owner's `FieldMode` (the console cannot edit it),
+  Initialize / `ResetMatch` / `SubmitRecoveryReset` keep it, a new match state with nothing to
+  recover starts in practice. Ownership changes recover it with the rest of the MatchState.
+- **Consumers** read it, they never store it: the practice umpire (`PracticeGameStateBehaviour.IsActive`),
+  the adjudication context (`Adj*`), the umpire console (the switch's checks), the main menu (the
+  Practice / Settings tab, the overlays and the page it opens on), the game
+  control panel (display only), and through the root adapter `FieldModeAdapterBehaviour` (Ball/ cannot see Match/) the
+  main HomePlateSet and the automatic knock (`FieldModeSourceBehaviour.IsPracticeMode()` /
+  `IsMatchMode()`, `_OnFieldModeChanged` to registered listeners when the mode changes). Until the
+  controller is ready (`IsMatchReady`) both answer false: START of the machine and the knock is
+  refused until a state is known, and only a known match mode hides and stops them.
 
 ### PlayState (`PlayRules`)
 
@@ -394,7 +426,7 @@ owned. Recovering or unsynced states refuse new live starts and rulings; physics
 - Revisions: `GetMatchRevision`, `GetLastCommittedPlayId`, `GetCorrectionRevision`, `GetPlayId`,
   `GetPlayRevision`, `GetPlayBaseRevision`, `GetPitchSequence`.
 - Effective state: `CopyEffectiveState(int[])`, `CopyMatchState(int[])` (committed), `GetPhase`,
-  `GetResult`, `GetInning`, `GetHalf`, `GetOffenseTeam`, `GetDefenseTeam`, `GetOuts`, `GetBalls`,
+  `GetFieldMode`, `IsPracticeMode`, `GetResult`, `GetInning`, `GetHalf`, `GetOffenseTeam`, `GetDefenseTeam`, `GetOuts`, `GetBalls`,
   `GetStrikes`, `GetRuns(team)`, `GetInningRuns(team, inning)`, `GetHits`, `GetErrors`, `GetCursor`,
   `GetPlateAppearanceId`, `GetBatterId`, `GetRunnerOnBase(1..3)`, `GetAttention`, `GetInningsToShow`.
 - Play: `IsAcceptingPitch`, `IsHalfEndPending`, `IsStrikeoutPending`, `GetPendingRulingCount`,

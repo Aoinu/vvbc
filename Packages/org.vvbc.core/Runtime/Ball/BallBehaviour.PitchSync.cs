@@ -231,7 +231,17 @@ public partial class BallBehaviour
 
     // The displayed release has come. Only the same accepted HandPitch is launched; anything
     // accepted since (a recall, a Stage) has replaced it.
+#if VVBC_PROFILING
     public void LaunchWaitingHandPitch()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_LaunchWaitingHandPitch();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_LaunchWaitingHandPitch()
+#else
+    public void LaunchWaitingHandPitch()
+#endif
     {
         LaunchWaitingHandPitchAt(Time.realtimeSinceStartup);
     }

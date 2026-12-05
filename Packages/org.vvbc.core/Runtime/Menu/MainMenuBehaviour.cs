@@ -28,6 +28,86 @@ namespace VVBC.Menu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public partial class MainMenuBehaviour : TsukimiBehaviour
     {
+#if VVBC_PROFILING
+        // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+        // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+        // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+        // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+        // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+        // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+        private string[] _vvbcNames = { "MainMenuBehaviour", "none" };
+        private double[] _vvbcStats = new double[14];
+        private int _vvbcDepth;
+        private double _vvbcWeight;
+        // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+        private double VvbcBegin(bool sampled)
+        {
+            _vvbcDepth++;
+            if (_vvbcDepth > 1) return -1.0;
+            _vvbcStats[8] += 1.0;
+            _vvbcWeight = 1.0;
+            if (sampled)
+            {
+                double count = _vvbcStats[13] + 1.0;
+                _vvbcStats[13] = count;
+                if (((int)count & 15) != 1) return -1.0;
+                _vvbcWeight = 16.0;
+            }
+            return Time.realtimeSinceStartupAsDouble;
+        }
+        private void VvbcEnd(double start)
+        {
+            _vvbcDepth--;
+            if (start < 0.0) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            double elapsed = now - start;
+            _vvbcStats[9] += 1.0;
+            _vvbcStats[10] += elapsed;
+            _vvbcStats[11] += elapsed * _vvbcWeight;
+            if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+            if (_vvbcStats[1] == 0.0)
+            {
+                // First period: spread the flushes of Behaviours that start in the same frame.
+                _vvbcStats[0] = start;
+                _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+            }
+            else if (now >= _vvbcStats[1])
+            {
+                // Log one frame later, outside every measured interval.
+                _vvbcStats[1] = now + 10.0;
+                SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+            }
+        }
+        // Writes one CPU line for the component (and one NET line), then starts the next period.
+        public void _VvbcFlush()
+        {
+            double now = Time.realtimeSinceStartupAsDouble;
+            string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+                + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+            double calls = _vvbcStats[8];
+            if (calls > 0.0)
+            {
+                Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                    + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                    + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                    + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+                for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+            }
+            _vvbcStats[0] = now;
+            _vvbcStats[1] = now + 10.0;
+        }
+        // Culture-independent fixed-point text (a client locale may use a decimal comma).
+        private static string VvbcFixed(double value, int digits)
+        {
+            long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+            bool negative = value < 0.0;
+            long scaled = (long)((negative ? -value : value) * scale + 0.5);
+            long whole = scaled / scale;
+            string fraction = ((int)(scaled - whole * scale)).ToString();
+            while (fraction.Length < digits) fraction = "0" + fraction;
+            return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+        }
+#endif
         public const int StatePlaced = 0;
         public const int StateHeld = 1;
         public const int StateFlying = 2;
@@ -49,7 +129,7 @@ namespace VVBC.Menu
         public Transform effectAnchor;
         [Tooltip("The disappear effect: not a child of this object, so it keeps playing where the flight ended.")]
         public ParticleSystem disappearEffect;
-        [Tooltip("Told when the panel is shown (_OnMenuShown) or hidden (_OnMenuHidden): the content stops drawing while hidden.")]
+        [Tooltip("Told when the panel is shown (_OnMenuShown) or hidden (_OnMenuHidden): the content stops drawing while hidden. Also told _OnMenuSummoned on the summon gesture (it picks the page).")]
         public UdonBehaviour contentListener;
 
         [Header("Summon (from the view; height is relative to the view)")]
@@ -94,7 +174,17 @@ namespace VVBC.Menu
         private float _reappearAt;
         private bool _shown = true;
 
+#if VVBC_PROFILING
         private void Start()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBody_Start();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBody_Start()
+#else
+        private void Start()
+#endif
         {
             CaptureStart();
             ApplyPlaced();
@@ -126,6 +216,8 @@ namespace VVBC.Menu
             if (!Utilities.IsValid(player)) return;
             VRCPlayerApi.TrackingData head = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
             bool vr = player.IsUserInVR();
+            // Only the summon picks the page (where the player is, the field mode).
+            if (contentListener != null) contentListener.SendCustomEvent("_OnMenuSummoned");
             PlaceAt(SummonPosition(head.position, head.rotation, vr), MenuMath.SummonRotation(head.rotation));
         }
 
@@ -136,7 +228,17 @@ namespace VVBC.Menu
         }
 
         // Reset Position button: back to the start pose, without the disappear effect.
+#if VVBC_PROFILING
         public void _ResetPosition()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_ResetPosition();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_ResetPosition()
+#else
+        public void _ResetPosition()
+#endif
         {
             CaptureStart();
             PlaceAt(_startPosition, _startRotation);
@@ -144,7 +246,17 @@ namespace VVBC.Menu
 
         // Close button: hidden where it is until the next summon or Reset Position. Any hold,
         // flight or pending reset ends; the content keeps its selection.
+#if VVBC_PROFILING
         public void _Close()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_Close();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_Close()
+#else
+        public void _Close()
+#endif
         {
             if (CloseNow() && pickup != null) pickup.Drop();
             StopBody();
@@ -183,7 +295,17 @@ namespace VVBC.Menu
 
         // ---- Hold ----
 
+#if VVBC_PROFILING
         public override void OnPickup()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBody_OnPickup();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBody_OnPickup()
+#else
+        public override void OnPickup()
+#endif
         {
             BeginHold();
             enabled = true;
@@ -202,7 +324,17 @@ namespace VVBC.Menu
 
         // While held: one velocity sample per frame, and recovery from a missed OnDrop. After a
         // throw: the launch, one frame after VRChat finished its own drop.
+#if VVBC_PROFILING
         private void Update()
+        {
+            double vvbcStart = VvbcBegin(true);
+            VvbcBody_Update();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBody_Update()
+#else
+        private void Update()
+#endif
         {
             if (_state == StateFlying && _launchPending)
             {
@@ -257,7 +389,17 @@ namespace VVBC.Menu
 
         // ---- Drop and throw ----
 
+#if VVBC_PROFILING
         public override void OnDrop()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBody_OnDrop();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBody_OnDrop()
+#else
+        public override void OnDrop()
+#endif
         {
             if (_state != StateHeld) return;
             // A throw needs Update for its launch next frame; otherwise Update switches itself off.
@@ -303,7 +445,17 @@ namespace VVBC.Menu
             body.angularVelocity = _launchAngularVelocity;
         }
 
+#if VVBC_PROFILING
         public void _FlightEnded()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_FlightEnded();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_FlightEnded()
+#else
+        public void _FlightEnded()
+#endif
         {
             if (!BeginResetAt(Time.time)) return;
             // The effect where the flight ended, then the menu hides and goes back.
@@ -328,7 +480,17 @@ namespace VVBC.Menu
             return true;
         }
 
+#if VVBC_PROFILING
         public void _Reappear()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_Reappear();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_Reappear()
+#else
+        public void _Reappear()
+#endif
         {
             ReappearAt(Time.time);
         }
@@ -341,7 +503,17 @@ namespace VVBC.Menu
             return true;
         }
 
+#if VVBC_PROFILING
         private void PlayEffect()
+        {
+            double vvbcStart = VvbcBegin(false);
+            VvbcBody_PlayEffect();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBody_PlayEffect()
+#else
+        private void PlayEffect()
+#endif
         {
             if (disappearEffect == null) return;
             Transform anchor = effectAnchor != null ? effectAnchor : transform;

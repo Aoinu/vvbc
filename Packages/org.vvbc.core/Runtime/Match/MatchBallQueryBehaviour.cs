@@ -46,12 +46,13 @@ public abstract class MatchBallQueryBehaviour : TsukimiBehaviour
     public const int KindThrow = 4;
     public const int KindPossession = 5;
     public const int KindHandPitch = 6;
-    public abstract int HoldHistoryCount();
     public abstract int HoldHistoryCapacity();
-    public abstract int HoldHistoryField(int entry, int field);
-    public abstract double HoldHistoryTime(int entry);
-    // The ball position the state was published with (a catch: where it was caught).
-    public abstract Vector3 HoldHistoryPosition(int entry);
+    // Changes whenever an entry is recorded: a reader keeps its copy while it is the same.
+    public abstract int HoldHistoryRevision();
+    // The whole history at once, entry 0 the newest: HistoryFields ints per entry, its time and
+    // (positions optional) the ball position the state was published with (a catch: where it was
+    // caught). Returns how many entries were copied (no more than times holds).
+    public abstract int CopyHoldHistory(int[] fields, double[] times, Vector3[] positions);
 
     // The ball as this client simulates it now (the umpire engine on the MatchManager Owner tracks
     // a batted ball with it). Local only: nothing is synced for it.

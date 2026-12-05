@@ -22,6 +22,9 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public float batContactMaxVolume;
     public float batContactMinPitch;
     public float batContactMaxPitch;
+    public AudioClip batBuntContactClip;
+    public AudioClip batCriticalContactClip;
+    public float batCriticalContactSpeedKmh;
 
     [Header("Bat drop")]
     public AudioClip batDropClip;
@@ -84,14 +87,53 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public float umpireWalkVolume;
     public float umpireHitByPitchVolume;
 
+    [Header("Umpire call effects")]
+    public Color umpireEffectOutColor;
+    public Color umpireEffectSafeColor;
+    public float umpireEffectEmission;
+    public float umpireEffectTextHeight;
+    public float umpireEffectTextSize;
+    public float umpireEffectTextSeconds;
+    public float umpireEffectBarrierHeight;
+    public float umpireEffectBarrierRadius;
+    public float umpireEffectBarrierSeconds;
+    public float umpireEffectShatterDelay;
+
     [Header("Crowd effects")]
     public AudioClip crowdCheerClip;
     public AudioClip crowdGroanClip;
     public AudioClip crowdApplauseClip;
+    public AudioClip crowdHomeRunClip;
     public float crowdCheerVolume;
     public float crowdGroanVolume;
     public float crowdApplauseVolume;
+    public float crowdHomeRunVolume;
 
     [Header("Automatic knock")]
     public float knockHitSoundFullSpeedKmh;
+
+    [Header("Throw (ThrowAim)")]
+    public float throwAimDistance;
+    public float throwMaxAimElevation;
+    public float throwAimElevationGain;
+    public float throwReferenceSpeedKmh;
+    public float throwMinSpeedKmh;
+    public float throwMaxSpeedKmh;
+    public float throwSlowArmSpeed;
+    public float throwFastArmSpeed;
+    public float throwMinArmSpeed;
+    public float throwMaxLaunchElevation;
+    public float throwSpinRpm;
+    public float throwPerfectAimRadius;
+    public float throwWildAimRadius;
+    public float throwMinErrorDegrees;
+    public float throwMaxErrorDegrees;
+    public float throwMaxSampleGapSeconds;
+    public float throwMinDirectionSpeed;
+    public float throwReceiverHeight;
+
+    [Header("Throw and catch (Ball)")]
+    public float throwFallbackSpeedKmh;
+    public float throwSelfCatchDelay;
+    public float throwCatchRadiusMultiplier;
 }

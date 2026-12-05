@@ -26,6 +26,86 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class RosterPanelBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "RosterPanelBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public const int StateSyncing = 0;
     public const int StateEmpty = 1;
     public const int StateMine = 2;
@@ -101,14 +181,34 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     public bool IsVisible() { return _visible; }
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         RegisterWithManager();
         ApplyHeader();
         Refresh();
     }
 
+#if VVBC_PROFILING
     void OnEnable()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnEnable();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnEnable()
+#else
+    void OnEnable()
+#endif
     {
         if (_registered) Refresh();
     }
@@ -146,7 +246,17 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public void _ShowAway() { SetTeam(RosterRules.TeamAway); }
     public void _ShowHome() { SetTeam(RosterRules.TeamHome); }
 
+#if VVBC_PROFILING
     public void _OnTeamToggle()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnTeamToggle();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnTeamToggle()
+#else
+    public void _OnTeamToggle()
+#endif
     {
         if (_applyingTeam) return;
         for (int t = 0; t < teamToggles.Length && t < RosterRules.TeamCount; t++)
@@ -156,34 +266,112 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     // ---- Manager notification ----
 
+#if VVBC_PROFILING
     public void _OnRosterChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnRosterChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnRosterChanged()
+#else
+    public void _OnRosterChanged()
+#endif
     {
         Refresh();
     }
 
     // ---- Buttons ----
 
+#if VVBC_PROFILING
+    public void _Role0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role0() { PressRole(0); } public void _Role1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role1() { PressRole(1); } public void _Role2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role2() { PressRole(2); }
+#else
     public void _Role0() { PressRole(0); } public void _Role1() { PressRole(1); } public void _Role2() { PressRole(2); }
+#endif
+#if VVBC_PROFILING
+    public void _Role3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role3() { PressRole(3); } public void _Role4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role4() { PressRole(4); } public void _Role5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role5() { PressRole(5); }
+#else
     public void _Role3() { PressRole(3); } public void _Role4() { PressRole(4); } public void _Role5() { PressRole(5); }
+#endif
+#if VVBC_PROFILING
+    public void _Role6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role6() { PressRole(6); } public void _Role7() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role7(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role7() { PressRole(7); } public void _Role8() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role8(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role8() { PressRole(8); }
+#else
     public void _Role6() { PressRole(6); } public void _Role7() { PressRole(7); } public void _Role8() { PressRole(8); }
+#endif
+#if VVBC_PROFILING
+    public void _Role9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role9() { PressRole(9); }
+#else
     public void _Role9() { PressRole(9); }
+#endif
 
+#if VVBC_PROFILING
+    public void _Tp0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp0() { Teleport(0); } public void _Tp1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp1() { Teleport(1); } public void _Tp2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp2() { Teleport(2); }
+#else
     public void _Tp0() { Teleport(0); } public void _Tp1() { Teleport(1); } public void _Tp2() { Teleport(2); }
+#endif
+#if VVBC_PROFILING
+    public void _Tp3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp3() { Teleport(3); } public void _Tp4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp4() { Teleport(4); } public void _Tp5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp5() { Teleport(5); }
+#else
     public void _Tp3() { Teleport(3); } public void _Tp4() { Teleport(4); } public void _Tp5() { Teleport(5); }
+#endif
+#if VVBC_PROFILING
+    public void _Tp6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp6() { Teleport(6); } public void _Tp7() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp7(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp7() { Teleport(7); } public void _Tp8() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp8(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp8() { Teleport(8); }
+#else
     public void _Tp6() { Teleport(6); } public void _Tp7() { Teleport(7); } public void _Tp8() { Teleport(8); }
+#endif
+#if VVBC_PROFILING
+    public void _Tp9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp9() { Teleport(9); }
+#else
     public void _Tp9() { Teleport(9); }
+#endif
 
+#if VVBC_PROFILING
+    public void _Order0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order0() { PressOrder(0); } public void _Order1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order1() { PressOrder(1); } public void _Order2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order2() { PressOrder(2); }
+#else
     public void _Order0() { PressOrder(0); } public void _Order1() { PressOrder(1); } public void _Order2() { PressOrder(2); }
+#endif
+#if VVBC_PROFILING
+    public void _Order3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order3() { PressOrder(3); } public void _Order4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order4() { PressOrder(4); } public void _Order5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order5() { PressOrder(5); }
+#else
     public void _Order3() { PressOrder(3); } public void _Order4() { PressOrder(4); } public void _Order5() { PressOrder(5); }
+#endif
+#if VVBC_PROFILING
+    public void _Order6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order6() { PressOrder(6); } public void _Order7() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order7(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order7() { PressOrder(7); } public void _Order8() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order8(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order8() { PressOrder(8); }
+#else
     public void _Order6() { PressOrder(6); } public void _Order7() { PressOrder(7); } public void _Order8() { PressOrder(8); }
+#endif
 
+#if VVBC_PROFILING
+    public void _Up0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up0() { PressMove(0, -1); } public void _Up1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up1() { PressMove(1, -1); } public void _Up2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up2() { PressMove(2, -1); }
+#else
     public void _Up0() { PressMove(0, -1); } public void _Up1() { PressMove(1, -1); } public void _Up2() { PressMove(2, -1); }
+#endif
+#if VVBC_PROFILING
+    public void _Up3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up3() { PressMove(3, -1); } public void _Up4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up4() { PressMove(4, -1); } public void _Up5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up5() { PressMove(5, -1); }
+#else
     public void _Up3() { PressMove(3, -1); } public void _Up4() { PressMove(4, -1); } public void _Up5() { PressMove(5, -1); }
+#endif
+#if VVBC_PROFILING
+    public void _Up6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up6() { PressMove(6, -1); } public void _Up7() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up7(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up7() { PressMove(7, -1); } public void _Up8() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up8(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up8() { PressMove(8, -1); }
+#else
     public void _Up6() { PressMove(6, -1); } public void _Up7() { PressMove(7, -1); } public void _Up8() { PressMove(8, -1); }
+#endif
 
+#if VVBC_PROFILING
+    public void _Down0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down0() { PressMove(0, 1); } public void _Down1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down1() { PressMove(1, 1); } public void _Down2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down2() { PressMove(2, 1); }
+#else
     public void _Down0() { PressMove(0, 1); } public void _Down1() { PressMove(1, 1); } public void _Down2() { PressMove(2, 1); }
+#endif
+#if VVBC_PROFILING
+    public void _Down3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down3() { PressMove(3, 1); } public void _Down4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down4() { PressMove(4, 1); } public void _Down5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down5() { PressMove(5, 1); }
+#else
     public void _Down3() { PressMove(3, 1); } public void _Down4() { PressMove(4, 1); } public void _Down5() { PressMove(5, 1); }
+#endif
+#if VVBC_PROFILING
+    public void _Down6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down6() { PressMove(6, 1); } public void _Down7() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down7(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down7() { PressMove(7, 1); } public void _Down8() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down8(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down8() { PressMove(8, 1); }
+#else
     public void _Down6() { PressMove(6, 1); } public void _Down7() { PressMove(7, 1); } public void _Down8() { PressMove(8, 1); }
+#endif
 
     // The manager refuses a submission while another request of this client is outstanding,
     // and reports the change (Pending) to every panel itself.
@@ -259,14 +447,34 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     // ---- Team respawn ----
 
+#if VVBC_PROFILING
     public override void OnPlayerRespawn(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPlayerRespawn(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPlayerRespawn(VRCPlayerApi player)
+#else
+    public override void OnPlayerRespawn(VRCPlayerApi player)
+#endif
     {
         if (!Utilities.IsValid(player) || !player.isLocal || (respawnPoint == null && teamRespawnPoints.Length == 0)) return;
         // One frame later, so VRChat's own respawn placement has finished.
         SendCustomEventDelayedFrames(nameof(_RespawnToTeam), 1);
     }
 
+#if VVBC_PROFILING
     public void _RespawnToTeam()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RespawnToTeam();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RespawnToTeam()
+#else
+    public void _RespawnToTeam()
+#endif
     {
         VRCPlayerApi local = Networking.LocalPlayer;
         if (manager == null || !Utilities.IsValid(local)) return;

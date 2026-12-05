@@ -32,29 +32,29 @@ public partial class ManualPitchBehaviour
         return new Quaternion((m02 + m20) / t, (m12 + m21) / t, 0.25f * t, (m10 - m01) / t);
     }
 
-    // The world controller rotation whose finger axis (right/leftFingerLocal) and palm
-    // (right/leftPalmLocal) point along `finger` and `palm`, in the pitching frame of the test chest.
+    // The world controller rotation whose palm (right/leftPalmLocal) points exactly along `palm`
+    // and whose fingertips (VRChat's X) point along `finger` made perpendicular to it, in the
+    // pitching frame of the test chest.
     private Quaternion HandWith(Vector3 finger, Vector3 palm)
     {
         bool left = _activeHand == GloveBehaviour.HandLeft;
-        Quaternion world = ManualPitchMath.Multiply(TestFrame(TestChest), BasisRotation(finger, palm));
-        Quaternion local = BasisRotation(left ? leftFingerLocal : rightFingerLocal, left ? leftPalmLocal : rightPalmLocal);
+        Quaternion world = ManualPitchMath.Multiply(TestFrame(TestChest), BasisRotation(palm, finger));
+        Quaternion local = BasisRotation(left ? leftPalmLocal : rightPalmLocal, Vector3.right);
         return ManualPitchMath.Multiply(world, ManualPitchMath.Inverse(local));
     }
 
-    // A hand with the fingers along `finger` (pitching frame) twisted `twist` degrees
-    // (pronation positive) from the palm facing the plate.
+    // A hand with the fingers along `finger` (pitching frame) and the palm twisted `twist`
+    // degrees (pronation positive) about the current slot axis from facing the plate.
     private Quaternion TwistHandAt(Vector3 finger, float twist)
     {
-        Vector3 f = finger.normalized;
-        Vector3 palm = ManualPitchQuality.PalmAtTwist(f, ManualPitchQuality.ReferencePalm(f), twist, _activeHand == GloveBehaviour.HandLeft);
-        return HandWith(f, palm);
+        Vector3 palm = ManualPitchQuality.PalmAtTwist(SlotAxisNow(), Vector3.forward, twist, _activeHand == GloveBehaviour.HandLeft);
+        return HandWith(finger, palm);
     }
 
-    // The same with the fingers straight up (an overhand release).
+    // The same with the fingers along the slot axis.
     private Quaternion TwistHand(float twist)
     {
-        return TwistHandAt(Vector3.up, twist);
+        return TwistHandAt(SlotAxisNow(), twist);
     }
 
     private bool TypeReleaseForTest(int type, Quaternion rotation)
@@ -270,63 +270,92 @@ public partial class ManualPitchBehaviour
 
     // ---- Arm slot, wrist and hands ----
 
-    // The twist is measured about the fingers at the judged moment: the same twist is the same
-    // hand shape (and the same quality) overhand, sidearm or underhand, whatever the palm's
-    // direction in the world, and a palm facing the same world direction at another slot is not.
+    // By default the twist is measured about straight up whatever the calibrated release.
     [TsukimiTest]
-    public void TheSameTwistIsJudgedTheSameAtEveryArmSlot()
+    public void TheIdealIgnoresTheArmSlotByDefault()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
-        Assert.IsTrue(CalibrateForTest(Overhand));
+        Assert.IsFalse(poseFollowsArmSlot);
+        Assert.IsTrue(CalibrateForTest(new Vector3(0.6f, 0f, 0.2f)));
+        Assert.AreEqual(Vector3.up, SlotAxisNow(), "sidearm calibration, axis still up");
+        Assert.IsFalse(PreviewText().Contains("slot"), PreviewText());
+        Vector3 overhandPalm = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, IdealTwist(PitchType.Slider), false);
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.up, overhandPalm)));
+        Assert.IsTrue(Near(debugPoseAngle, 0f, 0.05f) && debugQuality == 1f, "the overhand palm is ideal at any slot: " + debugPoseAngle);
+    }
+
+    // With poseFollowsArmSlot the twist is measured about the calibrated arm slot axis (the
+    // calibrated release seen from behind): the ideal palm turns with the slot (the release
+    // height), so the same twist is the same quality overhand, three-quarter, sidearm or
+    // underhand, and a palm facing the same world direction at another slot is not.
+    [TsukimiTest]
+    public void TheIdealTurnsWithTheCalibratedArmSlot()
+    {
+        Mimic.Join();
+        poseFollowsArmSlot = true;
+        ActiveForTest(GloveBehaviour.HandRight);
         float slider = IdealTwist(PitchType.Slider);
-        Vector3[] fingers = { Vector3.up, new Vector3(0.7f, 0.7f, -0.1f), Vector3.right, new Vector3(0.6f, -0.6f, 0.2f) };
+        Vector3[] slots = { Overhand, new Vector3(0.45f, 0.3f, 0.2f), new Vector3(0.6f, 0f, 0.2f), new Vector3(0.5f, -0.3f, 0.3f) };
         Vector3 axis = Vector3.zero;
-        for (int i = 0; i < fingers.Length; i++)
+        for (int i = 0; i < slots.Length; i++)
         {
-            Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, TwistHandAt(fingers[i], slider)));
+            Assert.IsTrue(CalibrateForTest(slots[i]));
+            Vector3 expected = new Vector3(slots[i].x, slots[i].y, 0f).normalized;
+            Assert.IsTrue(Vector3.Distance(SlotAxisNow(), expected) < 0.0001f, "slot " + i + " axis " + SlotAxisNow());
+            Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, TwistHand(slider)));
             Assert.IsTrue(Near(debugPoseAngle, 0f, 0.05f) && debugQuality == 1f, "slot " + i + ": " + debugPoseAngle);
             Assert.IsTrue(Near(_resultQuality.actualTwist, slider, 0.05f));
             if (i == 0) axis = debugSpinAxis;
             Assert.IsTrue(Vector3.Distance(axis, debugSpinAxis) < 0.00001f, "the spin axis never follows the slot");
         }
-        // Sidearm with the overhand Slider's world palm: a 45 deg twist off.
+        Assert.IsTrue(PreviewText().Contains("slot"), PreviewText());
+        // Sidearm with the straight-overhand Slider's world palm (45 deg toward the glove side):
+        // about the sidearm axis that palm is 30 deg off the ideal half circle.
         Vector3 overhandPalm = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, slider, false);
-        Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, overhandPalm - Vector3.right * Vector3.Dot(overhandPalm, Vector3.right))));
-        Assert.IsTrue(debugPoseAngle > 40f && debugQuality < 0.7f, "the overhand world palm at sidearm " + debugPoseAngle);
+        Assert.IsTrue(CalibrateForTest(new Vector3(0.6f, 0f, 0.2f)));
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, overhandPalm)));
+        Assert.IsTrue(Near(debugPoseAngle, 30f, 0.1f), "the overhand world palm at sidearm " + debugPoseAngle);
+        // Without a calibration of the throwing hand the axis is straight up.
+        ActiveForTest(GloveBehaviour.HandLeft);
+        Assert.IsFalse(CalibrationUsable());
+        Assert.AreEqual(Vector3.up, SlotAxisNow());
     }
 
-    // Only the twist about the finger axis counts: bending the wrist (about the thumb axis) or
-    // turning it sideways (about the palm normal) leaves a palm-to-the-plate hand at 0 deg, a
-    // turn about the fingers changes the twist by exactly that, and the fingers at the plate
-    // leave no twist (no reward).
+    // Only the palm turned about the slot axis counts: where the fingers point (leaning toward
+    // the plate or back, as the hand moves forward through the release) and tipping the palm
+    // along the slot axis leave a palm-to-the-plate hand at 0 deg, a turn about the slot axis
+    // changes the twist by exactly that, and a palm along the slot axis has no twist (no reward).
     [TsukimiTest]
-    public void OnlyTheTwistAboutTheFingersIsJudged()
+    public void OnlyThePalmAboutTheSlotAxisIsJudged()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
         Assert.IsTrue(CalibrateForTest(Overhand));
-        float[] bends = { -40f, -15f, 20f, 45f };
-        for (int i = 0; i < bends.Length; i++)
+        Vector3 s = SlotAxisNow();
+        float slider = IdealTwist(PitchType.Slider);
+        float[] leans = { -40f, -15f, 20f, 50f, 75f };
+        for (int i = 0; i < leans.Length; i++)
         {
-            float b = bends[i] * Mathf.Deg2Rad;
-            // Wrist bend about the thumb axis (x): fingers and palm turn together in the y-z plane.
-            Vector3 finger = new Vector3(0f, Mathf.Cos(b), Mathf.Sin(b));
-            Vector3 palm = new Vector3(0f, -Mathf.Sin(b), Mathf.Cos(b));
-            Assert.IsTrue(TypeReleaseForTest(PitchType.Split, HandWith(finger, palm)));
-            Assert.IsTrue(Near(_resultQuality.actualTwist, 0f, 0.05f), "wrist bend " + bends[i] + ": " + _resultQuality.actualTwist);
-            // Sideways about the palm normal (z): the fingers turn in the x-y plane.
-            Vector3 side = new Vector3(Mathf.Sin(b), Mathf.Cos(b), 0f);
-            Assert.IsTrue(TypeReleaseForTest(PitchType.Split, HandWith(side, Vector3.forward)));
-            Assert.IsTrue(Near(_resultQuality.actualTwist, 0f, 0.05f), "sideways " + bends[i] + ": " + _resultQuality.actualTwist);
+            float b = leans[i] * Mathf.Deg2Rad;
+            // The fingers lean from the slot axis toward the plate (or back): the ideal stays.
+            Vector3 finger = s * Mathf.Cos(b) + Vector3.forward * Mathf.Sin(b);
+            Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, TwistHandAt(finger, slider)));
+            Assert.IsTrue(Near(_resultQuality.actualTwist, slider, 0.05f) && debugQuality == 1f, "lean " + leans[i] + ": " + _resultQuality.actualTwist);
+            Assert.IsTrue(Vector3.Distance(_resultQuality.idealPalm, ManualPitchQuality.PalmAtTwist(s, Vector3.forward, slider, false)) < 0.0001f,
+                "the ideal palm never follows the fingers");
+            // The palm tipped along the slot axis (the wrist bent): still 0.
+            Vector3 palm = Vector3.forward * Mathf.Cos(b) + s * Mathf.Sin(b);
+            Assert.IsTrue(TypeReleaseForTest(PitchType.Split, HandWith(Vector3.right, palm)));
+            Assert.IsTrue(Near(_resultQuality.actualTwist, 0f, 0.05f), "palm tipped " + leans[i] + ": " + _resultQuality.actualTwist);
         }
         for (int t = -170; t <= 170; t += 20)
         {
             Assert.IsTrue(TypeReleaseForTest(PitchType.Split, TwistHandAt(new Vector3(0.2f, 0.9f, -0.3f), t)));
             Assert.IsTrue(Near(_resultQuality.actualTwist, t, 0.05f), "twist " + t + ": " + _resultQuality.actualTwist);
         }
-        Assert.IsTrue(TypeReleaseForTest(PitchType.Split, HandWith(new Vector3(0.05f, 0f, 1f), Vector3.up)));
-        Assert.IsFalse(_resultQuality.twistDefined, "fingers at the plate");
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Split, HandWith(Vector3.forward, s)));
+        Assert.IsFalse(_resultQuality.twistDefined, "palm along the slot axis");
         Assert.AreEqual(0f, debugPoseQuality);
         Assert.IsTrue(ReleaseDetailText().Contains("twist not measured"), ReleaseDetailText());
     }
@@ -336,6 +365,7 @@ public partial class ManualPitchBehaviour
     public void ALeftHandersMirrorImageReleaseIsJudgedTheSame()
     {
         Mimic.Join();
+        poseFollowsArmSlot = true;
         int[] types = { PitchType.Slider, PitchType.Sinker, PitchType.Curve, PitchType.Knuckle };
         Vector3[] forms = { Overhand, new Vector3(0.6f, 0f, 0.2f) };
         for (int f = 0; f < forms.Length; f++)
@@ -361,9 +391,54 @@ public partial class ManualPitchBehaviour
             }
     }
 
+    // The controller rotation of a hand pose given in the pitching frame, from VRChat's own hand
+    // tracking axes rather than the Inspector fields: the same for both hands (not mirrored), X
+    // the fingertips, Y the right, Z the thumb, so the palm is -Y on the right hand, +Y on the left.
+    private Quaternion TrackedHand(bool left, Vector3 finger, Vector3 palm)
+    {
+        return ManualPitchMath.Multiply(TestFrame(TestChest), BasisRotation(finger, left ? palm : -palm));
+    }
+
+    // With VRChat's axes (no calibration: the slot axis is straight up), a palm-to-the-plate
+    // release reads 0 on either hand, the palm turned toward the arm side reads as pronation (+)
+    // and toward the glove side as supination (-) on either hand, and bending the wrist about the
+    // thumb leaves the twist alone.
+    [TsukimiTest]
+    public void TheTwistIsReadFromVRChatsHandAxesOnBothHands()
+    {
+        Mimic.Join();
+        Quaternion frame = TestFrame(TestChest);
+        for (int h = 0; h < 2; h++)
+        {
+            bool left = h == 1;
+            ActiveForTest(left ? GloveBehaviour.HandLeft : GloveBehaviour.HandRight);
+            string hand = left ? "left: " : "right: ";
+            float armSide = left ? -1f : 1f;
+            PitchQuality q = EvaluateQuality(PitchType.Slider, TrackedHand(left, Vector3.up, Vector3.forward), frame, ReleasePlateMath.TimingIdeal);
+            Assert.IsTrue(q.twistDefined && Near(q.actualTwist, 0f, 0.05f), hand + "palm to the plate " + q.actualTwist);
+            float[] twists = { 30f, -45f };
+            for (int i = 0; i < twists.Length; i++)
+            {
+                float t = twists[i] * Mathf.Deg2Rad;
+                Vector3 palm = new Vector3(armSide * Mathf.Sin(t), 0f, Mathf.Cos(t));
+                q = EvaluateQuality(PitchType.Slider, TrackedHand(left, Vector3.up, palm), frame, ReleasePlateMath.TimingIdeal);
+                Assert.IsTrue(Near(q.actualTwist, twists[i], 0.05f), hand + "twist " + twists[i] + ": " + q.actualTwist);
+            }
+            float[] bends = { -40f, 30f };
+            for (int i = 0; i < bends.Length; i++)
+            {
+                float b = bends[i] * Mathf.Deg2Rad;
+                Vector3 finger = new Vector3(0f, Mathf.Cos(b), Mathf.Sin(b));
+                Vector3 palm = new Vector3(0f, -Mathf.Sin(b), Mathf.Cos(b));
+                q = EvaluateQuality(PitchType.Slider, TrackedHand(left, finger, palm), frame, ReleasePlateMath.TimingIdeal);
+                Assert.IsTrue(Near(q.actualTwist, 0f, 0.05f), hand + "wrist bend " + bends[i] + ": " + q.actualTwist);
+            }
+        }
+    }
+
     // Record Pose: the throwing hand's twist becomes the selected type's ideal for this session
-    // (rounded to a degree) and the next release is judged against it; never with the fingers at
-    // the plate.
+    // (rounded to a degree) and the next release is judged against it; never with the palm along
+    // the slot axis.
     [TsukimiTest]
     public void RecordingAPoseSetsTheSelectedTypesIdealTwist()
     {
@@ -377,7 +452,10 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(statusText.Contains("Slider ideal twist set to 回外 -32°") && statusText.Contains("idealTwistAngles[4] = -32"), statusText);
         Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, TwistHand(-32f)));
         Assert.AreEqual(1f, debugQuality, "the recorded pose is now ideal");
-        Assert.IsFalse(RecordIdealTwistAt(HandWith(Vector3.forward, Vector3.up), TestFrame(TestChest)), "fingers at the plate");
+        Assert.IsFalse(RecordIdealTwistAt(HandWith(Vector3.forward, SlotAxisNow()), TestFrame(TestChest)), "palm along the slot axis");
+        Vector3 tipped = GuidePalm(SlotAxisNow(), -10f, 60f, false);
+        Assert.IsFalse(RecordIdealTwistAt(HandWith(Vector3.right, tipped), TestFrame(TestChest)), "palm tipped beyond the snap limit");
+        Assert.IsTrue(statusText.Contains("limit 50"), statusText);
         Assert.AreEqual(-32f, IdealTwist(PitchType.Slider));
         // An older, shorter table grows to every type before it is written.
         idealTwistAngles = new float[2];

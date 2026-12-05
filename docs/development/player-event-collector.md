@@ -136,10 +136,13 @@ source id it publishes, and the id must be a player id, else nothing of it is re
 ### Tag hold verification
 
 A tag is accepted only when the hold it was made with is verified, never because the ball has
-simply moved on since. `BallBehaviour` keeps a local, fixed history of the last 8 accepted states it
+simply moved on since. `BallBehaviour` keeps a local, fixed history of the last 16 accepted states it
 has seen (`BallBehaviour.PossessionHistory.cs`: sequence, publisher, possession or not, hold mode,
 holder, server time; recorded at each change of the accepted state, never synced, nothing sent per
-frame), exposed through `MatchBallQueryBehaviour.HoldHistory*` and copied once per batch.
+frame), exposed through `MatchBallQueryBehaviour` and copied only when it changed: the Ball counts
+every recorded entry (`GetPossessionHistoryRevision`), and a reader holding a copy of the same
+revision keeps it; otherwise one call copies the whole history, newest first
+(`CopyHoldHistory(fields, times, positions)`, returns the count). No per-entry reads.
 `ContactRules.VerifyHold`:
 
 - the tag's (sequence, publisher) is in the history: it must be a possession of the tagging player
@@ -211,13 +214,23 @@ New controller queries for this (read only): `GetSnapshotRolePlayer(roleSlot)` a
 Bases (BaseTouchDetector, BaseHighlight)
   ├─ Home / 1B / 2B / 3B
   │    ├─ Visual      (existing look, unchanged)
-  │    ├─ TouchBox    (BoxCollider, Is Trigger, BaseZoneBehaviour)
-  │    └─ Highlight   (emissive plate, shown while touched)
+  │    ├─ TouchBox    (BoxCollider, Is Trigger, BaseZoneBehaviour; Home: + convex MeshCollider)
+  │    └─ Highlight   (flat emissive outline around the base on the ground, shown while touched)
   └─ ...
 ```
 
-The TouchBox's size, centre and rotation are set in the Inspector (default 0.45 x 0.25 x 0.45 m
-standing on the ground). It is a trigger: nothing is pushed. The base meshes are not changed.
+The touch volume takes the base's own shape, 0.25 m high standing on the ground. 1B / 2B / 3B: an
+18 in (0.4572 m) square turned 45 degrees with the base. Home: the 17 in (0.4318 m) plate, a
+box whose two +Z corners are cut at 45 degrees (`cornerCut` = half the width, the pentagon with
+its point toward +Z, the catcher). For Home the BoxCollider is disabled and only carries the
+geometry; a convex trigger MeshCollider of the pentagon beside it takes the player capsule. The
+hand and foot spheres are tested against the cut box with math. It is a trigger: nothing is
+pushed. The base meshes are not changed.
+
+**Tools/VVBC/Bases/Apply Base Shapes In Open Scene** generates the outline and pentagon meshes
+(`Runtime/Meshes`) and sets every base zone of the open scene: TouchBox rotation, size and
+`cornerCut`, the Home MeshCollider, and the Highlight's mesh, rotation and height (an outline
+0.05 m wide, 0.02 m outside the base's edge, 5 mm above the ground).
 
 ### Five regions, OR per base
 
@@ -281,7 +294,7 @@ Glove
 ```
 
 `GloveBehaviour.tagSensor` (the `TagSensor` child of Mount, so it follows the calibration) and
-`tagSensorRadius` (0.10 m at glove scale 1, scaled with the glove; move the child for the offset,
+`tagSensorRadius` (0.10 m, not scaled with the glove; move the child for the offset,
 default local (0, 0, 0.06)). `TagSensorReady()` is true only while worn, with the ball in this
 glove's socket and a valid hand pose.
 

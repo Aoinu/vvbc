@@ -209,7 +209,17 @@ public partial class BattingPitcherBehaviour
     // Ownership is taken only with the synced state in hand: an Owner never receives the state,
     // so a client taking Ownership without it could never apply its queue. Until the state
     // arrives the queue waits and the Owner is asked to send it again.
+#if VVBC_PROFILING
     private void RequestEdit()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RequestEdit();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RequestEdit()
+#else
+    private void RequestEdit()
+#endif
     {
         if (IsPitchController())
         {
@@ -238,7 +248,17 @@ public partial class BattingPitcherBehaviour
         SendCustomEventDelayedSeconds(nameof(_RetryStateRequest), StateRequestSeconds);
     }
 
+#if VVBC_PROFILING
     public void _RetryStateRequest()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RetryStateRequest();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RetryStateRequest()
+#else
+    public void _RetryStateRequest()
+#endif
     {
         _stateRetryScheduled = false;
         if (!_awaitingState) return;
@@ -252,7 +272,17 @@ public partial class BattingPitcherBehaviour
     }
 
     // Owner: a client without the synced state asked for it; the whole state is sent again.
+#if VVBC_PROFILING
     public void ResendState()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_ResendState();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_ResendState()
+#else
+    public void ResendState()
+#endif
     {
         if (!localOnly && _stateKnown && IsPitchController()) RequestSerialization();
     }

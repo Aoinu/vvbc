@@ -82,13 +82,13 @@ try {
     $bootstrapArguments = @('-batchmode', '-quit', '-projectPath', ('"' + $project + '"'),
                             '-logFile', ('"' + $bootstrapLog + '"'))
     $bootstrap = Start-Process -FilePath $UnityPath -ArgumentList $bootstrapArguments -WindowStyle Hidden -PassThru
-    if (-not $bootstrap.WaitForExit(1800000)) { $bootstrap.Kill(); throw 'Unity bootstrap import timed out.' }
+    if (-not $bootstrap.WaitForExit(3600000)) { $bootstrap.Kill(); throw 'Unity bootstrap import timed out after 60 minutes.' }
     $bootstrap.Refresh()
     if ($bootstrap.ExitCode -ne 0) { throw "Unity bootstrap import failed; see $bootstrapLog" }
     $arguments = @('-batchmode', '-quit', '-projectPath', ('"' + $project + '"'), '-logFile', ('"' + $log + '"'),
                    '-executeMethod', 'VVBC.Toolchain.ToolchainValidation.Run')
     $process = Start-Process -FilePath $UnityPath -ArgumentList $arguments -WindowStyle Hidden -PassThru
-    if (-not $process.WaitForExit(1800000)) { $process.Kill(); throw 'Unity validation timed out after 30 minutes.' }
+    if (-not $process.WaitForExit(3600000)) { $process.Kill(); throw 'Unity validation timed out after 60 minutes.' }
     $process.Refresh()
     $result = Join-Path $project 'vvbc-validation-result.json'
     if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $result)) { throw "Unity validation failed (exit $($process.ExitCode)); see $log" }

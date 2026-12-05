@@ -51,7 +51,17 @@ public partial class MatchControllerBehaviour
         Publish();
     }
 
+#if VVBC_PROFILING
     public void _PrepareCheck()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_PrepareCheck();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_PrepareCheck()
+#else
+    public void _PrepareCheck()
+#endif
     {
         if (!_preparing) return;
         float remaining = _prepareDeadline - Time.time;
@@ -72,7 +82,17 @@ public partial class MatchControllerBehaviour
         NotifyChanged();
     }
 
+#if VVBC_PROFILING
     public void _OnRosterChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnRosterChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnRosterChanged()
+#else
+    public void _OnRosterChanged()
+#endif
     {
         if (!CanCommit() || roster == null || !roster.IsRosterReady()) return;
         if (_preparing && roster.GetLockPlayId() == _preparePlayId)

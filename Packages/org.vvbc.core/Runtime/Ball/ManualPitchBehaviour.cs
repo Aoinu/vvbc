@@ -15,6 +15,86 @@ using VRC.Udon.Common;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class ManualPitchBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "ManualPitchBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public const int StateInactive = 0;
     public const int StateTargeting = 1;
     public const int StateSolving = 2;
@@ -98,9 +178,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     public float maxPredictionDistance = 0.30f;
 
     [Header("Control score")]
-    [Tooltip("Synced timing cap of this mound. When empty, the child ManualPitchControlSettingsBehaviour is used, else timingScoreCap below.")]
-    public ManualPitchControlSettingsBehaviour controlSettings;
-    [Range(0f, 100f), Tooltip("Score cap of every release outside the ideal timing (early, auto, late), used when no Control Settings is found. Default 60.")]
+    [Tooltip("The local player's pitching settings, shared by every mound (wired by the menu's Connect): it sets timingScoreCap and receives calibrations saved here.")]
+    public ManualPitchPlayerSettingsBehaviour playerSettings;
+    [Range(0f, 100f), Tooltip("Score cap of every release outside the ideal timing (early, auto, late). The player's own value is set here by ManualPitchPlayerSettingsBehaviour; this is used until then. Default 60.")]
     public float timingScoreCap = 60f;
     [Tooltip("Control error sigma (1 sigma of the normal draw) at score 0, in metres at the plate's front edge, used only in a world without the player perk system (with it, the pitcher's Control perk). Default 0.90, the perk standard.")]
     public float controlSigmaMeters = 0.90f;
@@ -404,7 +484,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     [HideInInspector] public Vector2 arrivalError;
     [HideInInspector] public Vector3 arrivalCrossing;
 
+#if VVBC_PROFILING
     private void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    private void Start()
+#endif
     {
         if (strikeZone != null) _ball = strikeZone.ball;
         // Scene instances that override the mound's variables keep their own table, without
@@ -439,7 +529,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             Transform line = transform.Find("Feedback/PredictionLine");
             if (line != null) predictionLine = line.GetComponent<LineRenderer>();
         }
-        if (controlSettings == null) controlSettings = GetComponentInChildren<ManualPitchControlSettingsBehaviour>(true);
         if (trackingPointMarker == null) trackingPointMarker = transform.Find("Feedback/TrackingPoint");
         FindPoseFeedbackChildren();
     }
@@ -456,7 +545,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         renderer.SetPropertyBlock(_markerBlock);
     }
 
+#if VVBC_PROFILING
     public override void OnPlayerTriggerEnter(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPlayerTriggerEnter(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPlayerTriggerEnter(VRCPlayerApi player)
+#else
+    public override void OnPlayerTriggerEnter(VRCPlayerApi player)
+#endif
     {
         if (!Utilities.IsValid(player) || !player.isLocal) return;
         _inMound = true;
@@ -464,7 +563,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         Evaluate();
     }
 
+#if VVBC_PROFILING
     public override void OnPlayerTriggerExit(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPlayerTriggerExit(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPlayerTriggerExit(VRCPlayerApi player)
+#else
+    public override void OnPlayerTriggerExit(VRCPlayerApi player)
+#endif
     {
         if (!Utilities.IsValid(player) || !player.isLocal) return;
         _inMound = false;
@@ -475,7 +584,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // tracking data after VRChat has updated it for this frame. The Ball's release events
     // (Use up, Drop) arrive earlier in the frame; the release reads the tracking itself and
     // checks the segment from this loop's last sample, so no crossing is missed either way.
+#if VVBC_PROFILING
     public override void PostLateUpdate()
+    {
+        double vvbcStart = VvbcBegin(true);
+        VvbcBody_PostLateUpdate();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_PostLateUpdate()
+#else
+    public override void PostLateUpdate()
+#endif
     {
         if (!_inMound) return;
         UpdateInMound();
@@ -529,7 +648,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             releasePlate.SetPositionAndRotation(_plate.centre, Quaternion.LookRotation(_plate.normal, Vector3.up));
         SetActive(releasePlate, shown);
         if (!_calibrating) SetActive(idealMarker, false);
-        ShowPitchTypeLabel();
+        ShowPlateLabelAndGuide();
     }
 
     // One controller sample against the plate. session is the hold of the ball in the local
@@ -640,7 +759,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             SetActive(releasePlate, false);
             SetActive(trackingPointMarker, false);
             HideLivePalm();
-            ShowPitchTypeLabel();
+            ShowPlateLabelAndGuide();
             _markerPlaced = false;
             ClearCrossing();
             ClearReleaseFeedback();
@@ -702,7 +821,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // A changed selection never reaches a course solved before it: the default course is solved
     // again and a lock is solved again for its target, as after a type switch. A release already
     // fixed is not touched.
+#if VVBC_PROFILING
     public void _OnPerksChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPerksChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPerksChanged()
+#else
+    public void _OnPerksChanged()
+#endif
     {
         if (_perks == null) return;
         ReadPerks();
@@ -788,7 +917,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // trigger's change, in an order the client does not promise. Each hand is tracked on its
     // own, and a click cancels only the press it is matched to (CancelPressAt): a glove-hand
     // toggle is undone, a calibration record is dropped.
+#if VVBC_PROFILING
     public override void InputUse(bool value, UdonInputEventArgs args)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_InputUse(value, args);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_InputUse(bool value, UdonInputEventArgs args)
+#else
+    public override void InputUse(bool value, UdonInputEventArgs args)
+#endif
     {
         int hand = args.handType == HandType.LEFT ? GloveBehaviour.HandLeft : GloveBehaviour.HandRight;
         int frame = Time.frameCount;
@@ -900,8 +1039,16 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         Notify();
     }
 
+#if VVBC_PROFILING
+    public void ApplyLeftPress() { double vvbcStart = VvbcBegin(false); VvbcBody_ApplyLeftPress(); VvbcEnd(vvbcStart); } private void VvbcBody_ApplyLeftPress() { ApplyPress(GloveBehaviour.HandLeft); }
+#else
     public void ApplyLeftPress() { ApplyPress(GloveBehaviour.HandLeft); }
+#endif
+#if VVBC_PROFILING
+    public void ApplyRightPress() { double vvbcStart = VvbcBegin(false); VvbcBody_ApplyRightPress(); VvbcEnd(vvbcStart); } private void VvbcBody_ApplyRightPress() { ApplyPress(GloveBehaviour.HandRight); }
+#else
     public void ApplyRightPress() { ApplyPress(GloveBehaviour.HandRight); }
+#endif
 
     // The throwing hand's calibration record, after the click window of its release.
     public void ApplyPress(int hand)
@@ -1200,7 +1347,18 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     // Panel button: calls the lane's ball into the pitcher's glove. Only in pitcher mode (on
     // the mound, in VR, glove worn); there the ball is always taken, whatever its state.
+#if VVBC_PROFILING
     public bool RecallBall()
+    {
+        double vvbcStart = VvbcBegin(false);
+        bool vvbcResult = VvbcBody_RecallBall();
+        VvbcEnd(vvbcStart);
+        return vvbcResult;
+    }
+    private bool VvbcBody_RecallBall()
+#else
+    public bool RecallBall()
+#endif
     {
         return RecallBallAt(Networking.GetServerTimeInSeconds());
     }
@@ -1373,12 +1531,12 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         return ResolveTrackedReleaseAt(Time.time, hand.position, hand.rotation, ballPosition, PlanePoint(plate, forward), forward, input);
     }
 
-    // The timing cap of this release: the mound's synced one, else the Inspector value. Read
-    // once here, so a change during the flight never reaches it. The sigma at score 0 is the
-    // pitcher's own (Control perk, read locally), never a mound setting.
+    // The timing cap of this release: the player's own (handed to this mound by
+    // ManualPitchPlayerSettingsBehaviour). Read once here, so a change during the flight never
+    // reaches it. The sigma at score 0 is the pitcher's own (Control perk, read locally).
     private void ReadControlSettings()
     {
-        SetTimingCap(controlSettings != null ? controlSettings.timingCap : timingScoreCap);
+        SetTimingCap(timingScoreCap);
         ReportPerkStats();
     }
 
@@ -1593,15 +1751,14 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         _penaltyDirection = directionMiss == 0f ? Vector2.zero
             : ManualPitchMath.PlaneDirection(arm.direction == Vector3.zero ? Vector3.zero : ManualPitchMath.Rotate(toFrame, arm.direction) - idealLocal) * directionMiss;
 
-        // Quality: the forearm twist (from the rotation the release is judged by) against the
-        // type's ideal twist, capped outside the ideal timing. It blends the type's ideal flight
-        // toward the common failure mode; it never changes the speed or the control. The
-        // diagnostic setting keeps the ideal flight.
-        _resultQuality = EvaluateQuality(type, handRotation, frame, _resultTiming);
-        // Where the pose was judged: the crossing (its rotation) or, early, the release itself.
+        // Quality: the palm's distance from the type's ideal half circle about the slot axis, in
+        // the release plate's axes (from the rotation the release is judged by: the crossing's,
+        // or early, the release's own), capped outside the ideal timing. It blends the type's
+        // ideal flight toward the common failure mode; it never changes the speed or the control.
+        // The diagnostic setting keeps the ideal flight. The measured palm is laid over the
+        // plate's guide until the next hold.
+        _resultQuality = EvaluateQuality(type, handRotation, PlateFrame(), _resultTiming);
         _resultPoseValid = true;
-        _resultPoseFrame = frame;
-        _resultPoseOrigin = actual ? _crossPoint : handPosition;
         float quality = diagnosticIdealSpin ? 1f : _resultQuality.finalQuality;
 
         // The aim for this quality: the course was solved for the ideal flight (quality 1) and
@@ -1766,7 +1923,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         SetActive(crossingMarker, false);
         if (handTrail != null) handTrail.positionCount = 0;
         if (predictionLine != null) predictionLine.positionCount = 0;
-        HidePoseFeedback();
+        // The guide stays; only the last pitch's palm leaves it.
+        _resultPoseValid = false;
+        ShowPoseGuide();
     }
 
     // Shown when the release is decided and kept until the next hold: the actual or predicted
@@ -1809,7 +1968,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
                 predictionLine.SetPositions(_predictPoints);
             }
         }
-        ShowPoseFeedback();
+        ShowPoseGuide();
     }
 
     // The controller samples of the last handTrailSeconds before the release, oldest first, in
@@ -1849,7 +2008,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     {
         _markerPlaced = false;
         SetActive(releasePlate, false);
-        ShowPitchTypeLabel();
+        ShowPlateLabelAndGuide();
         bool tracked = _frameValid && ManualPitchMath.FiniteVector(_frameController);
         if (tracked && idealMarker != null) idealMarker.position = _frameController;
         SetActive(idealMarker, tracked);
@@ -2056,8 +2215,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         return (value * 100f).ToString("F0") + "%";
     }
 
-    // Form: the arm-motion direction (shown only) and, for a pitch, the forearm twist against
-    // the type's ideal twist, the angles and the quality made from it.
+    // Form: the arm-motion direction (shown only) and, for a pitch, the palm against the type's
+    // ideal half circle (its signed error and snap), the angles and the quality made from it.
     public string FormText()
     {
         string text = "\nFORM  arm direction error " + debugDirectionError.ToString("F0") + " deg";
@@ -2065,11 +2224,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         PitchQuality q = _resultQuality;
         text += "\n  pose evaluation " + (q.poseEvaluated ? "on" : "off (quality 100%)") +
             (q.twistDefined
-                ? "\n  twist ideal " + TwistName(q.idealTwist) + "   actual " + TwistName(q.actualTwist) + "   error " +
-                    q.poseAngle.ToString("F0") + " deg"
-                : "\n  twist not measured: the fingers pointed at the plate") +
+                ? "\n  twist ideal " + TwistName(q.idealTwist) + "   error " + TwistName(q.poseError) + "   snap " +
+                    q.snapAngle.ToString("F0") + " deg" + (q.snapLimited ? " (beyond the limit " + SnapLimit().ToString("F0") + ": BAD)" : "")
+                : "\n  twist not measured: the palm pointed along the slot axis") +
             " (good " + q.goodAngle.ToString("F0") + ", bad " + q.badAngle.ToString("F0") + ")   pose " + Percent(q.poseQuality) +
-            "\n  finger axis " + q.fingerAxis.ToString("F2") + "   palm " + q.actualPalm.ToString("F2") +
+            "\n  slot axis " + q.slotAxis.ToString("F2") + "   palm " + q.actualPalm.ToString("F2") +
             "\n  timing " + (q.timingIdeal ? "ideal" : "outside the ideal: cap " + Percent(q.timingCap)) +
             "   final quality " + Percent(debugQuality) + (_resultIdealSpin ? " (diagnostic: ideal flight)" : "");
         return text;
@@ -2282,7 +2441,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         SendCustomEventDelayedSeconds(nameof(HideReleaseDebug), Mathf.Max(0.1f, debugSeconds));
     }
 
+#if VVBC_PROFILING
     public void HideReleaseDebug()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_HideReleaseDebug();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_HideReleaseDebug()
+#else
+    public void HideReleaseDebug()
+#endif
     {
         if (--_debugToken > 0) return;
         _debugToken = 0;

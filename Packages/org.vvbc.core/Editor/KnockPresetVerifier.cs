@@ -245,7 +245,9 @@ namespace VVBC.Editor
             return "NG: nearest " + r.nearestDistance.ToString("F1") + " m";
         }
 
-        private static readonly string[] Arrays = { "speedKmh", "launchAngle", "direction", "spinRpm", "spinRoll" };
+        // Minimum and maximum arrays per parameter (KnockMath order): the middle of each range is verified.
+        private static readonly string[] MinArrays = { "speedMinKmh", "angleMin", "directionMin", "spinMinRpm", "rollMin" };
+        private static readonly string[] MaxArrays = { "speedMaxKmh", "angleMax", "directionMax", "spinMaxRpm", "rollMax" };
 
         // Verifies the presets of the KnockPresetTable selected (or the first in the open scenes).
         [MenuItem("Tools/VVBC/Knock/Verify Presets")]
@@ -271,8 +273,11 @@ namespace VVBC.Editor
             var values = new float[5][];
             for (int i = 0; i < 5; i++)
             {
-                values[i] = ReadTable(table, Arrays[i]);
-                if (values[i] == null || values[i].Length < KnockPresetTableBehaviour.PresetCount) return "table incomplete: " + Arrays[i];
+                float[] min = ReadTable(table, MinArrays[i]), max = ReadTable(table, MaxArrays[i]);
+                if (min == null || min.Length < KnockPresetTableBehaviour.PresetCount) return "table incomplete: " + MinArrays[i];
+                if (max == null || max.Length < KnockPresetTableBehaviour.PresetCount) return "table incomplete: " + MaxArrays[i];
+                values[i] = new float[KnockPresetTableBehaviour.PresetCount];
+                for (int p = 0; p < values[i].Length; p++) values[i][p] = KnockMath.RangeCenter(i, min[p], max[p]);
             }
             return Report(values, DefaultConfig());
         }

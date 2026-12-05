@@ -10,6 +10,107 @@ using VRC.Udon.Common;
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class BattingPitcherBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "BattingPitcherBehaviour", "manual" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSerialized(bool success, int bytes)
+    {
+        _vvbcStats[3] += 1.0;
+        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
+        _vvbcStats[6] += bytes;
+        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=NET" + head + " sync=" + _vvbcNames[1] + " requests=" + (int)_vvbcStats[2]
+                + " serializations=" + (int)_vvbcStats[3] + " successes=" + (int)_vvbcStats[4]
+                + " failures=" + (int)_vvbcStats[5] + " bytes=" + (int)_vvbcStats[6]
+                + " avg_bytes=" + (_vvbcStats[3] > 0.0 ? VvbcFixed(_vvbcStats[6] / _vvbcStats[3], 1) : "0.0")
+                + " max_bytes=" + (int)_vvbcStats[7]);
+            for (int k = 2; k < 8; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+    private new void RequestSerialization()
+    {
+        _vvbcStats[2] += 1.0;
+        base.RequestSerialization();
+    }
+#endif
     public Animator animator;
     private BallBehaviour ball;
     public BallAimSolverBehaviour solver;
@@ -127,7 +228,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // Running flag is set. Local to each client; the lane's synced state decides it.
     private bool _laneStopped;
 
+#if VVBC_PROFILING
     private void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    private void Start()
+#endif
     {
         if (strikeZone != null) ball = strikeZone.ball;
         if (animator == null || ball == null || ball.body == null || solver == null ||
@@ -147,7 +258,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // The initial Owner holds the state from the start; it stays Stopped until someone starts it.
+#if VVBC_PROFILING
     public void _StartController()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_StartController();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_StartController()
+#else
+    public void _StartController()
+#endif
     {
         if (!_initialized || _ownerReady) return;
         VRCPlayerApi owner = Networking.LocalPlayer == null ? null
@@ -361,7 +482,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         return reserving && reserveEpoch == ownerEpoch && controller;
     }
 
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         DropOwnerWork();
         if (player != null && player.isLocal && IsPitchController())
@@ -391,7 +522,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // A new Owner reserves a pitch only after it holds a synced state; until then it keeps checking.
+#if VVBC_PROFILING
     public void _OwnerSettled()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OwnerSettled();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OwnerSettled()
+#else
+    public void _OwnerSettled()
+#endif
     {
         if (!IsPitchController() || _ownerReady) return;
         if (!_stateKnown)
@@ -463,7 +604,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         SendCustomEventDelayedSeconds(nameof(_CheckCycle), seconds);
     }
 
+#if VVBC_PROFILING
     public void _CheckCycle()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_CheckCycle();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_CheckCycle()
+#else
+    public void _CheckCycle()
+#endif
     {
         if (_checkPending)
         {
@@ -479,7 +630,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Retry paths re-enter the gate; it waits for the committed pitch's reset itself.
+#if VVBC_PROFILING
     public void _BeginPreparation()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_BeginPreparation();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_BeginPreparation()
+#else
+    public void _BeginPreparation()
+#endif
     {
         TryAdvanceCycle();
     }
@@ -561,7 +722,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Does work only while the solver iterates. The Behaviour stays enabled so delayed events always run.
+#if VVBC_PROFILING
     private void Update()
+    {
+        double vvbcStart = VvbcBegin(true);
+        VvbcBody_Update();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Update()
+#else
+    private void Update()
+#endif
     {
         if (!_solving) return;
         if (!_preparing || _solvingSequence != pitchSequence) { _solving = false; return; }
@@ -571,7 +742,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         TryReserve();
     }
 
+#if VVBC_PROFILING
     public void _TryReserve()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_TryReserve();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_TryReserve()
+#else
+    public void _TryReserve()
+#endif
     {
         _retryScheduled = false;
         if (_preparing && !_reserving && !solver.solving) TryReserve();
@@ -646,13 +827,34 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         NotifyListeners();
     }
 
+#if VVBC_PROFILING
     public override void OnPreSerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPreSerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPreSerialization()
+#else
+    public override void OnPreSerialization()
+#endif
     {
         _serializedPitchId = _pitchId;
         _serializedStart = _startTime;
     }
 
+#if VVBC_PROFILING
     public override void OnPostSerialization(SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(SerializationResult result)
+#else
+    public override void OnPostSerialization(SerializationResult result)
+#endif
     {
         bool current = ReservationCurrent(_reserving, _reserveEpoch, _ownerEpoch, IsPitchController());
         if (result.success)
@@ -687,14 +889,34 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Settings and a pending schedule travel together; a schedule gets fresh times.
+#if VVBC_PROFILING
     public void _RetrySerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RetrySerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RetrySerialization()
+#else
+    public void _RetrySerialization()
+#endif
     {
         if (!IsPitchController()) return;
         if (_reserving && _reserveEpoch == _ownerEpoch) Reserve();
         else RequestSerialization();
     }
 
+#if VVBC_PROFILING
     public override void OnDeserialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnDeserialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization()
+#else
+    public override void OnDeserialization()
+#endif
     {
         _stateKnown = true;
         bool owner = IsPitchController();
@@ -766,7 +988,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Plays the shared motion, from its middle if the schedule was received late.
+#if VVBC_PROFILING
     public void _OnMotionDue()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnMotionDue();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnMotionDue()
+#else
+    public void _OnMotionDue()
+#endif
     {
         if (animator == null || _appliedId == 0 || _motionStartedId == _appliedId) return;
         float elapsed = ServerLate(_appliedStart);
@@ -799,7 +1031,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Every client launches its local flight at the shared release time; only the Owner publishes.
+#if VVBC_PROFILING
     public void _OnReleaseDue()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnReleaseDue();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnReleaseDue()
+#else
+    public void _OnReleaseDue()
+#endif
     {
         if (_appliedId == 0 || _releasedId == _appliedId) return;
         float late = ServerLate(_appliedRelease);
@@ -846,7 +1088,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Everyone returns to the idle pose; the Owner moves on once the reset rule allows it.
+#if VVBC_PROFILING
     public void _OnCycleReady()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnCycleReady();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnCycleReady()
+#else
+    public void _OnCycleReady()
+#endif
     {
         if (animator == null || _appliedId == 0 || _readyHandledId == _appliedId) return;
         float late = ServerLate(_appliedReady);
@@ -864,7 +1116,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     // Ball possession changed (catch, pickup, drop, stage, launch). A new hold after the release
     // is the catch event; a release of the ball re-enters the cycle gate without restarting the timer.
+#if VVBC_PROFILING
     public void OnBallPresentationChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallPresentationChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallPresentationChanged()
+#else
+    public void OnBallPresentationChanged()
+#endif
     {
         if (ball == null) return;
         bool held = ball.IsHeld();
@@ -875,7 +1137,17 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Ball: a ground contact during a flight. Only the first contact after the release counts.
+#if VVBC_PROFILING
     public void OnBallGroundContact()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallGroundContact();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallGroundContact()
+#else
+    public void OnBallGroundContact()
+#endif
     {
         RecordContact();
     }

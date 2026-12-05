@@ -291,14 +291,13 @@ namespace VVBC.Simulation
             var receiverBall = OnField(to, ball);
             yield return Await("receiver saw throw snapshot", () =>
             {
-                int history = (int)Call(receiverBall, "GetPossessionHistoryCount");
-                for (int i = 0; i < history; i++)
-                    if (Equals(Call(receiverBall, "GetPossessionHistoryField", i, 5), 4) &&
-                        Equals(Call(receiverBall, "GetPossessionHistoryField", i, 1), from.Player.playerId) &&
-                        (int)Call(receiverBall, "GetPossessionHistoryField", i, 0) > handSnapshot) return true;
+                var history = History(receiverBall);
+                for (int i = 0; i < history.count; i++)
+                    if (history.fields[i * 9 + 5] == 4 && history.fields[i * 9 + 1] == from.Player.playerId &&
+                        history.fields[i * 9 + 0] > handSnapshot) return true;
                 return false;
             },
-                () => $"release count {throwBall.GetProgramVariable("releaseCount")}, receiver snapshot {Call(receiverBall, "GetPossessionHistoryField", 0, 5)}", 6);
+                () => $"release count {throwBall.GetProgramVariable("releaseCount")}, receiver snapshot {History(receiverBall).fields[5]}", 6);
             yield return Await("receiver caught throw at base", () =>
             {
                 var pos = receiverBall.transform.position;

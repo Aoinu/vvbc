@@ -13,9 +13,93 @@ using VRC.Udon;
 //
 // Clips and volumes come from the scene's VVBCConfigRoot (umpire.*), read on the first call
 // (docs/development/config-system.md). A call without a clip still shows its text.
+//
+// An OUT or SAFE is also shown over the player it was about (callEffect,
+// docs/development/automatic-umpire.md#call-effects) as soon as it is read, not when its turn to be
+// heard comes: the queue below can hold it back or drop it, the effect never waits.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class UmpireCallBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "UmpireCallBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public const int CallNone = 0;
     public const int CallPlay = 1;
     public const int CallBall = 2;
@@ -41,6 +125,10 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     public Transform callPosition;
     [Tooltip("Text showing the last call (optional).")]
     public TextMeshProUGUI callText;
+    [Tooltip("Plays the home run presentation when a home run award is applied (no umpire call). Optional.")]
+    public MatchPresentationBehaviour presentation;
+    [Tooltip("Shows OUT / SAFE over the player each such call was about. Optional.")]
+    public UmpireCallEffectBehaviour callEffect;
 
     [Header("Timing")]
     [Tooltip("A ruling older than this (server time) when it arrives is not called. Default 3.")]
@@ -99,18 +187,30 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     // ---- Diagnostics ----
     private int _played;
     private int _skippedOld;
+    private int _effects;
     private int _skippedDuplicate;
     private int _dropped;
     private int _lastCall;
 
     public int GetPlayedCount() { return _played; }
     public int GetSkippedOldCount() { return _skippedOld; }
+    public int GetEffectCount() { return _effects; }
     public int GetSkippedDuplicateCount() { return _skippedDuplicate; }
     public int GetDroppedCount() { return _dropped; }
     public int GetLastCall() { return _lastCall; }
     public int GetQueuedCount() { return _queueCount; }
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         if (audioSource != null && twoDimensional) audioSource.spatialBlend = 0f;
         if (match != null && !_listening)
@@ -180,9 +280,30 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         return CallNone;
     }
 
+    // The effect of a call (UmpireCallEffectBehaviour.Kind*): OUT for an out, and for strike three
+    // when the strikeout itself ended the plate appearance (the batter is out with it); SAFE for a
+    // safe. An open third strike is no out yet: its out comes with the catch ruling.
+    public static int EffectFor(int call, int outcome)
+    {
+        if (call == CallOut) return UmpireCallEffectBehaviour.KindOut;
+        if (call == CallSafe) return UmpireCallEffectBehaviour.KindSafe;
+        if (call == CallStrikeThree && PlayEvents.OutcomePaResult(outcome) == PlayRules.PaStrikeout) return UmpireCallEffectBehaviour.KindOut;
+        return UmpireCallEffectBehaviour.KindNone;
+    }
+
     // ---- Following the controller ----
 
+#if VVBC_PROFILING
     public void _OnMatchChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnMatchChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnMatchChanged()
+#else
+    public void _OnMatchChanged()
+#endif
     {
         if (match == null || !match.IsMatchReady()) return;
         Follow(Networking.GetServerTimeInSeconds());
@@ -242,12 +363,27 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             int code = match.AdjHistoryEntry(index, e, PlayEvents.LogCode);
             int result = match.AdjHistoryEntry(index, e, PlayEvents.LogResult);
             int outcome = match.AdjHistoryEntry(index, e, PlayEvents.LogOutcome);
+            // A home run has no call: every client plays the home run presentation instead.
+            if (PlayRules.IsHomeRunAward(code, result, match.AdjHistoryEntry(index, e, PlayEvents.LogArg)))
+            {
+                if (presentation != null) presentation.PlayHomeRun();
+                continue;
+            }
             int call = CallFor(code, result, outcome);
             if (call == CallNone) continue;
+            int effect = EffectFor(call, outcome);
+            if (effect != UmpireCallEffectBehaviour.KindNone && callEffect != null) ShowEffect(effect, match.AdjHistoryEntry(index, e, PlayEvents.LogPlayer));
             Enqueue(call);
             // Practice: a third strike is the out itself: STRIKE THREE, then OUT.
             if (_practice && call == CallStrikeThree && PlayEvents.OutcomePaResult(outcome) == PlayRules.PaStrikeout) EnqueueOutAfterStrikeThree();
         }
+    }
+
+    // Kept out of FollowPlay: a call into another Behaviour saves the locals of the method it is in.
+    private void ShowEffect(int effect, int playerId)
+    {
+        _effects++;
+        callEffect.Show(effect, playerId);
     }
 
     private void RememberAll()
@@ -332,7 +468,17 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         return pitch > 0.01f ? length / pitch : length;
     }
 
+#if VVBC_PROFILING
     public void _PlayQueued()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_PlayQueued();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_PlayQueued()
+#else
+    public void _PlayQueued()
+#endif
     {
         _playing = false;
         PlayNext();
@@ -370,7 +516,17 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         }
     }
 
+#if VVBC_PROFILING
     public void _ClearText()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_ClearText();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_ClearText()
+#else
+    public void _ClearText()
+#endif
     {
         if (callText != null && Time.time - _lastCallTime >= textSeconds - 0.05f) callText.text = "";
     }

@@ -19,8 +19,9 @@ public partial class BallBehaviour
     [UdonSynced] private Vector3 _velocity;
     [UdonSynced] private Vector3 _spin;
     [UdonSynced] private double _serverTime;
-    // Hit supplies the batter ID and strength. Possession uses the ID for the holder,
-    // and Pitch or HandPitch uses the float for the wake coefficient.
+    // Hit supplies the batter ID and the hit sound code (HitSoundCode: strength 0-1, a Bunt as
+    // -1 - strength). Possession uses the ID for the holder, and Pitch or HandPitch uses the float
+    // for the wake coefficient.
     [UdonSynced] private int _batterOrHolderId;
     [UdonSynced] private float _hitStrengthOrWakeCoefficient;
     [UdonSynced] private byte _hold;
@@ -316,12 +317,24 @@ public partial class BallBehaviour
             MakeWake(PitchState, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase));
     }
 
-    public void QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength)
+    public void QueueHit(Vector3 position, Vector3 velocity, Vector3 spin, double serverTime, int batterId, float strength, bool bunt)
     {
         _pendingHitOnLocalPitch = _hasLocalPitch && _localPitchFlight == flightSequence;
         _pendingHitRelease = _localPitchTime;
-        QueueSnapshot(HitState, position, velocity, spin, serverTime, batterId, Mathf.Clamp01(strength), HoldFree, 0);
+        QueueSnapshot(HitState, position, velocity, spin, serverTime, batterId, HitSoundCode(strength, bunt), HoldFree, 0);
     }
+
+    // The Hit snapshot's float: the contact strength 0-1 for a normal hit, -1 - strength for a
+    // Bunt, so receivers can choose the Bunt sound without another synced field.
+    private float HitSoundCode(float strength, bool bunt)
+    {
+        strength = Mathf.Clamp01(strength);
+        return bunt ? -1f - strength : strength;
+    }
+
+    private bool HitSoundCodeIsBunt(float code) => code < -0.5f;
+
+    private float HitSoundCodeStrength(float code) => code < -0.5f ? Mathf.Clamp01(-1f - code) : Mathf.Clamp01(code);
 
     // A single snapshot is kept before SetOwner, which can invoke callbacks inline.
     private void QueueSnapshot(int kind, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime,
@@ -414,7 +427,17 @@ public partial class BallBehaviour
     // Delayed check of an ownership request. Recovers a missed callback; a fielding action
     // re-requests a bounded number of times while no other player is known to have taken
     // the ball, then converges on the owner's state. Local actions are never blocked meanwhile.
+#if VVBC_PROFILING
     public void CheckPendingOwnership()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_CheckPendingOwnership();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_CheckPendingOwnership()
+#else
+    public void CheckPendingOwnership()
+#endif
     {
         _ownershipCheckScheduled = false;
         if (!_pending && !_lossSuspected) return;
@@ -462,7 +485,17 @@ public partial class BallBehaviour
     // The owner as it is now decides, not the order notifications arrive in: a notification
     // that arrives late for an earlier transfer is settled against the current owner, so
     // the named player's candidate is never taken unless that player still owns the ball.
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         if (!Utilities.IsValid(player)) return;
         SettleOwnership();
@@ -491,7 +524,17 @@ public partial class BallBehaviour
         SendCustomEventDelayedSeconds(nameof(RecheckOwnership), ownershipCheckSeconds);
     }
 
+#if VVBC_PROFILING
     public void RecheckOwnership()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RecheckOwnership();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RecheckOwnership()
+#else
+    public void RecheckOwnership()
+#endif
     {
         _ownerRecheckScheduled = false;
         SettleOwnership();
@@ -832,7 +875,17 @@ public partial class BallBehaviour
         SendCustomEventDelayedSeconds(nameof(ResolveCandidates), ownershipCheckSeconds);
     }
 
+#if VVBC_PROFILING
     public void ResolveCandidates()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_ResolveCandidates();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_ResolveCandidates()
+#else
+    public void ResolveCandidates()
+#endif
     {
         _candidateCheckScheduled = false;
         int owner = OwnerId();
@@ -851,7 +904,17 @@ public partial class BallBehaviour
     }
 
     // The owner always serializes the accepted snapshot, including for late joiners.
+#if VVBC_PROFILING
     public override void OnPreSerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPreSerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPreSerialization()
+#else
+    public override void OnPreSerialization()
+#endif
     {
         if (IsLocalOwner()) CopyAccepted();
         if (networkDiagnostics)
@@ -859,7 +922,18 @@ public partial class BallBehaviour
         if (pitchSyncDiagnostics && _kind == HandPitchState) PitchDiagSerialize();
     }
 
+#if VVBC_PROFILING
     public override void OnPostSerialization(SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(SerializationResult result)
+#else
+    public override void OnPostSerialization(SerializationResult result)
+#endif
     {
         if (networkDiagnostics) Diag("sent success=" + result.success + " bytes=" + result.byteCount + " seq=" + _sequence);
         if (pitchSyncDiagnostics && _kind == HandPitchState) PitchDiagSerialized(result.success, result.byteCount);
@@ -874,13 +948,33 @@ public partial class BallBehaviour
         SendCustomEventDelayedSeconds(nameof(RetrySerialization), serializationRetrySeconds);
     }
 
+#if VVBC_PROFILING
     public void RetrySerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RetrySerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RetrySerialization()
+#else
+    public void RetrySerialization()
+#endif
     {
         if (IsLocalOwner() && _publishedSequence == _acceptedSequence && _publishedKind == _acceptedKind) Send();
     }
 
     // sendTime and receiveTime are only read for diagnostics.
+#if VVBC_PROFILING
     public override void OnDeserialization(DeserializationResult result)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnDeserialization(result);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization(DeserializationResult result)
+#else
+    public override void OnDeserialization(DeserializationResult result)
+#endif
     {
         if (networkDiagnostics)
             Diag("receive kind=" + _kind + " seq=" + _sequence + " publisher=" + _publisherId + " time=" + _serverTime +
@@ -1041,7 +1135,7 @@ public partial class BallBehaviour
         VRCPlayerApi localPlayer = Networking.LocalPlayer;
         if (_acceptedKind == HitState && localPlayer != null &&
             ShouldPlayHitAudio(_acceptedBatterId, localPlayer.playerId, elapsed < 0.0 ? 0.0 : elapsed))
-            PlayRemoteHitAudio(_acceptedBatterId, _acceptedHitStrength, _acceptedPosition);
+            PlayRemoteHitAudio(_acceptedBatterId, _acceptedHitStrength, _acceptedVelocity, _acceptedPosition);
     }
 
     // Starts the accepted flight where it is after elapsed seconds, or stops a stale pitch.
@@ -1138,7 +1232,17 @@ public partial class BallBehaviour
         SendCustomEventDelayedSeconds(nameof(ResolveOwnershipConflict), ownershipCheckSeconds);
     }
 
+#if VVBC_PROFILING
     public void ResolveOwnershipConflict()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_ResolveOwnershipConflict();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_ResolveOwnershipConflict()
+#else
+    public void ResolveOwnershipConflict()
+#endif
     {
         _conflictCheckScheduled = false;
         if (!HasCandidates() || _pending || !IsLocalOwner() || _acceptedPublisherId != LocalId()) return;
@@ -1168,16 +1272,18 @@ public partial class BallBehaviour
         return batterId > 0 && batterId != localId && elapsed >= 0.0 && elapsed <= Mathf.Max(0f, maximumHitAudioAge);
     }
 
-    private void PlayRemoteHitAudio(int batterId, float strength, Vector3 contactPosition)
+    // The Hit snapshot's velocity is the launch velocity, so its speed chooses the critical sound.
+    private void PlayRemoteHitAudio(int batterId, float code, Vector3 launchVelocity, Vector3 contactPosition)
     {
-        PlayBatContactAudio(batterId, strength, contactPosition);
+        PlayBatContactAudio(batterId, HitSoundCodeStrength(code), launchVelocity.magnitude * 3.6f,
+            HitSoundCodeIsBunt(code), contactPosition);
     }
 
-    // Plays the bat contact sound of the player's PlayerObject Bat (its contact source and clip,
-    // volume and pitch by strength 0-1) at a position. Used for a remote hit, and by the automatic
-    // knock with the local player's own Bat. False when the player has no single owned Bat with
-    // its wired effects.
-    public bool PlayBatContactAudio(int playerId, float strength, Vector3 contactPosition)
+    // Plays the bat contact sound of the player's PlayerObject Bat (its contact source; the Bunt,
+    // critical or normal clip by bunt and launch speed in km/h; volume and pitch by strength 0-1)
+    // at a position. Used for a remote hit, and by the automatic knock with the local player's own
+    // Bat. False when the player has no single owned Bat with its wired effects.
+    public bool PlayBatContactAudio(int playerId, float strength, float speedKmh, bool bunt, Vector3 contactPosition)
     {
         VRCPlayerApi player = VRCPlayerApi.GetPlayerById(playerId);
         if (!Utilities.IsValid(player)) return false;
@@ -1200,6 +1306,8 @@ public partial class BallBehaviour
         UdonBehaviour effects = (UdonBehaviour)bat.GetProgramVariable("vvbcBatContactEffects");
         if (effects == null || effects == bat || !effects.transform.IsChildOf(bat.transform)) return false;
         effects.SetProgramVariable("remoteContactStrength", strength);
+        effects.SetProgramVariable("remoteContactSpeedKmh", speedKmh);
+        effects.SetProgramVariable("remoteContactBunt", bunt);
         effects.SetProgramVariable("remoteContactPosition", contactPosition);
         effects.SendCustomEvent("PlayRemoteContact");
         return true;

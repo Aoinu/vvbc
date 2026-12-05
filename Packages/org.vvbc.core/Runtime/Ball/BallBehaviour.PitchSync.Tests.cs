@@ -30,7 +30,7 @@ public partial class BallBehaviour
         Assert.AreEqual(me.playerId, _pitchPitcher);
         Assert.AreEqual(3, _pitchNumber);
         _lineage = _acceptedLineage;
-        QueueHit(Vector3.one, Vector3.right, Vector3.up, 5.0, 17, 0.5f);
+        QueueHit(Vector3.one, Vector3.right, Vector3.up, 5.0, 17, 0.5f, false);
         Assert.AreEqual(3, _pitchNumber, "the hit keeps the pitch it was struck on");
         QueueSnapshot(PossessionState, Vector3.one, Vector3.zero, Vector3.zero, 5.5, -1, 0f, HoldGlove, me.playerId);
         Assert.AreEqual(3, _pitchNumber, "so does the catch");

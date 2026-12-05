@@ -119,7 +119,7 @@ RULES = [
     rule('Contact zone transform', 'contactZone.InverseTransformPoint(position)',
          'PerfUnity.InverseTransformPoint(perfZoneCenter, position)', 1, files=['BatContactBehaviour.cs']),
     rule('Contact Ball hand-off (ApplyContactResult)',
-         'flight.ApplyContactResult(_sequence, time, _ballPosition, _ballVelocity, _ballSpin,\n            result.linearVelocity, result.angularVelocity, batterId, strength)',
+         'flight.ApplyContactResult(_sequence, time, _ballPosition, _ballVelocity, _ballSpin,\n            result.linearVelocity, result.angularVelocity, batterId, strength, bunt)',
          'PerfUnity.HandOff(batterId, strength)', 1, files=['BatContactBehaviour.cs']),
     rule('Contact bat effects lookup', 'BatBehaviour bat = motion.GetComponentInParent<BatBehaviour>();', 'BatBehaviour bat = null;', 1,
          files=['BatContactBehaviour.cs']),

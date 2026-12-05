@@ -10,7 +10,9 @@ using VRC.Udon;
 // On the MatchManager object (the controller's Owner collects). The log is separate from the
 // rulings, the PlayEvents table, the receiver's inbox and the play history: it decides nothing.
 // The Owner reads the receiver's checked contact events (accepted only) and the ball's accepted
-// glove possessions (catches) of the live play; an event of another play is dropped. Entries are
+// glove possessions (catches) of the live play of the adjudication context (the official play in
+// match mode, the practice or knock play in practice mode: AdjLive / AdjPlayId), and a home run
+// award of that play; an event of another play is dropped. Entries are
 // kept in server time order, at most the capacity the console can show. A change only marks the
 // log dirty; one send follows at most every sendIntervalSeconds (1 s or more), never per event,
 // so the match state's own sync is never held up by it.
@@ -22,6 +24,111 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "PlayEventLogSyncBehaviour", "manual" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    private void VvbcSerialized(bool success, int bytes)
+    {
+        _vvbcStats[3] += 1.0;
+        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
+        _vvbcStats[6] += bytes;
+        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        if (_vvbcStats[2] > 0.0 || _vvbcStats[3] > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=NET" + head + " sync=" + _vvbcNames[1] + " requests=" + (int)_vvbcStats[2]
+                + " serializations=" + (int)_vvbcStats[3] + " successes=" + (int)_vvbcStats[4]
+                + " failures=" + (int)_vvbcStats[5] + " bytes=" + (int)_vvbcStats[6]
+                + " avg_bytes=" + (_vvbcStats[3] > 0.0 ? VvbcFixed(_vvbcStats[6] / _vvbcStats[3], 1) : "0.0")
+                + " max_bytes=" + (int)_vvbcStats[7]);
+            for (int k = 2; k < 8; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+    private new void RequestSerialization()
+    {
+        _vvbcStats[2] += 1.0;
+        base.RequestSerialization();
+    }
+    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+    }
+#endif
     public const string ChangedEventName = "_OnEventLogChanged";
     public const int MaxEntries = 40;
 
@@ -29,6 +136,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public const int KindRelease = 2;   // left the base: actor, base
     public const int KindTag = 3;       // a tag: actor = fielder, target = runner
     public const int KindCatch = 4;     // the ball caught (glove possession): actor = fielder
+    public const int KindHomeRun = 5;   // a home run award of the play (at the exit time)
 
     [Tooltip("The MatchController (live play, match serial).")]
     public MatchControllerBehaviour match;
@@ -72,7 +180,17 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     private readonly UdonBehaviour[] _listeners = new UdonBehaviour[MaxListeners];
     private int _listenerCount;
 
+#if VVBC_PROFILING
     void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    void Start()
+#endif
     {
         Listen();
     }
@@ -125,7 +243,17 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
             if (_listeners[i] != null) _listeners[i].SendCustomEvent(ChangedEventName);
     }
 
+#if VVBC_PROFILING
     public override void OnDeserialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnDeserialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnDeserialization()
+#else
+    public override void OnDeserialization()
+#endif
     {
         if (_kinds == null || _kinds.Length != MaxEntries || _actors == null || _actors.Length != MaxEntries || _targets == null
             || _targets.Length != MaxEntries || _bases == null || _bases.Length != MaxEntries || _times == null || _times.Length != MaxEntries)
@@ -143,20 +271,66 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
 
     // ---- Owner: collecting ----
 
+#if VVBC_PROFILING
     public void _OnMatchChanged()
     {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnMatchChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnMatchChanged()
+#else
+    public void _OnMatchChanged()
+#endif
+    {
         if (!Networking.IsOwner(gameObject) || match == null || !match.IsMatchReady()) return;
-        FollowPlay(match.GetMatchSerial(), match.IsLive() ? match.GetPlayId() : 0, Time.time);
+        FollowPlay(match.GetMatchSerial(), match.AdjLive() ? match.AdjPlayId() : 0, Time.time);
+        FollowHomeRun();
     }
 
+    // A home run award ends its play at once: it is found among the rulings of the log's play,
+    // which is then the newest committed one.
+    private int _homeRunChecked;
+
+    private void FollowHomeRun()
+    {
+        // Once per play, when it has been committed (a home run award commits its play at once).
+        if (_playId <= 0 || _homeRunChecked == _playId || match.AdjLastCommittedPlayId() != _playId) return;
+        _homeRunChecked = _playId;
+        int plays = Mathf.Min(match.AdjHistoryPlayCount(), 2);
+        for (int index = 0; index < plays; index++)
+        {
+            if (match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId) != _playId) continue;
+            int entries = match.AdjHistoryEntryCount(index);
+            for (int e = 0; e < entries; e++)
+            {
+                if (match.AdjHistoryEntry(index, e, PlayEvents.LogCode) != PlayRules.JudgeOutOfPlayAward) continue;
+                if (!PlayRules.IsHomeRunAward(PlayRules.JudgeOutOfPlayAward, match.AdjHistoryEntry(index, e, PlayEvents.LogResult),
+                    match.AdjHistoryEntry(index, e, PlayEvents.LogArg))) continue;
+                if (Add(_playId, _playId, KindHomeRun, 0, 0, -1, match.AdjHistoryEntryTime(index, e))) MarkDirty(Time.time);
+            }
+            return;
+        }
+    }
+
+#if VVBC_PROFILING
     public void _OnContactsChanged()
     {
-        if (!Networking.IsOwner(gameObject) || receiver == null || match == null || !match.IsLive()) return;
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnContactsChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnContactsChanged()
+#else
+    public void _OnContactsChanged()
+#endif
+    {
+        if (!Networking.IsOwner(gameObject) || receiver == null || match == null || !match.AdjLive()) return;
         int total = receiver.GetLogTotal();
         int fresh = Mathf.Min(total - _receiverSeen, receiver.GetLogCount());
         if (total < _receiverSeen) fresh = receiver.GetLogCount();
         _receiverSeen = total;
-        int playId = match.GetPlayId();
+        int playId = match.AdjPlayId();
         bool changed = false;
         // Newest first in the receiver; added in any order, the log sorts by time.
         for (int e = fresh - 1; e >= 0; e--)
@@ -174,23 +348,46 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     }
 
     // Catches: the ball's accepted glove possessions of the live play.
+#if VVBC_PROFILING
     public void OnBallPresentationChanged()
     {
-        if (!Networking.IsOwner(gameObject) || ballQuery == null || match == null || !match.IsLive()) return;
-        int count = ballQuery.HoldHistoryCount();
-        int playId = match.GetPlayId();
-        double start = match.GetPlayStartServerTime();
-        bool changed = false;
-        // Entries already in the log are found again and skipped (Add), so the whole history is read.
-        for (int i = count - 1; i >= 0; i--)
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallPresentationChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallPresentationChanged()
+#else
+    public void OnBallPresentationChanged()
+#endif
+    {
+        if (!Networking.IsOwner(gameObject) || ballQuery == null || match == null || !match.AdjLive()) return;
+        int revision = ballQuery.HoldHistoryRevision();
+        if (revision != _ballHistoryRevision)
         {
-            if (ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryIsPossession) != 1) continue;
-            if (ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryHold) != MatchBallQueryBehaviour.HoldGlove) continue;
-            double time = ballQuery.HoldHistoryTime(i);
-            if (Add(time >= start ? playId : 0, playId, KindCatch, ballQuery.HoldHistoryField(i, MatchBallQueryBehaviour.HistoryHolder), 0, -1, time)) changed = true;
+            _ballHistoryRevision = revision;
+            _ballHistoryCount = ballQuery.CopyHoldHistory(_ballHistory, _ballHistoryTimes, null);
+        }
+        int playId = match.AdjPlayId();
+        double start = match.AdjPlayStartServerTime();
+        bool changed = false;
+        int f = MatchBallQueryBehaviour.HistoryFields;
+        // Entries already in the log are found again and skipped (Add), so the whole history is read.
+        for (int i = _ballHistoryCount - 1; i >= 0; i--)
+        {
+            if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryIsPossession] != 1) continue;
+            if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryHold] != MatchBallQueryBehaviour.HoldGlove) continue;
+            double time = _ballHistoryTimes[i];
+            if (Add(time >= start ? playId : 0, playId, KindCatch, _ballHistory[i * f + MatchBallQueryBehaviour.HistoryHolder], 0, -1, time)) changed = true;
         }
         if (changed) MarkDirty(Time.time);
     }
+
+    // The ball's history, copied again only when it changed.
+    private const int BallHistoryCapacity = 16;
+    private readonly int[] _ballHistory = new int[BallHistoryCapacity * MatchBallQueryBehaviour.HistoryFields];
+    private readonly double[] _ballHistoryTimes = new double[BallHistoryCapacity];
+    private int _ballHistoryCount;
+    private int _ballHistoryRevision = -1;
 
     // A new play (or a new match) starts its own log; what the previous one had not sent is set
     // aside, never sent with the new play.
@@ -302,7 +499,11 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         SendCustomEventDelayedSeconds(nameof(_Flush), Mathf.Max(0.05f, wait));
     }
 
+#if VVBC_PROFILING
+    public void _Flush() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Flush(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Flush() { FlushAt(Time.time); }
+#else
     public void _Flush() { FlushAt(Time.time); }
+#endif
 
     public bool FlushAt(float now)
     {
@@ -322,7 +523,17 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         return true;
     }
 
+#if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnOwnershipTransferred(player);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player)
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+#endif
     {
         // A new Owner goes on from the log it received; the receiver's log here is its own.
         _receiverSeen = receiver != null ? receiver.GetLogTotal() : 0;

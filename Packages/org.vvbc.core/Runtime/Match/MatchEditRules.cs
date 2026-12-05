@@ -21,7 +21,8 @@ public static class MatchEditRules
     public const int OpStartLive = 11;       // PLAY (starts the match first when it has not started)
     public const int OpTime = 12;            // the umpire's Time
     public const int OpBallToPitcher = 13;   // the ball into the glove of a team's P (a = team)
-    public const int OpMax = 13;
+    public const int OpSetFieldMode = 14;    // a = MatchRules.FieldPractice / FieldMatch
+    public const int OpMax = 14;
 
     public const int StatHits = 0;
     public const int StatErrors = 1;
@@ -43,7 +44,8 @@ public static class MatchEditRules
     public static bool IsStateEdit(int op)
     {
         return op == OpAddRuns || op == OpSelectHalf || op == OpAddStat || op == OpSetCount || op == OpSetCursor
-            || op == OpSetRunner || op == OpClearPlayerBases || op == OpClearAttention || op == OpResetMatch;
+            || op == OpSetRunner || op == OpClearPlayerBases || op == OpClearAttention || op == OpResetMatch
+            || op == OpSetFieldMode;
     }
 
     public static int BatterAt(int[] batters, int team, int row)
@@ -77,8 +79,20 @@ public static class MatchEditRules
                 m[MatchRules.Attention] = 0;
                 return Applied;
             case OpResetMatch: return ResetMatch(m);
+            case OpSetFieldMode: return SetFieldMode(m, a);
         }
         return Invalid;
+    }
+
+    // Practice or match on the main field. Back to practice only while no match is in progress
+    // (practice never has a match in progress); to match at any time.
+    public static int SetFieldMode(int[] m, int mode)
+    {
+        if (mode != MatchRules.FieldPractice && mode != MatchRules.FieldMatch) return Invalid;
+        if (m[MatchRules.FieldMode] == mode) return Unchanged;
+        if (mode == MatchRules.FieldPractice && m[MatchRules.Phase] == MatchRules.PhaseInProgress) return Invalid;
+        m[MatchRules.FieldMode] = mode;
+        return Applied;
     }
 
     // The runs of one half-inning cell; the inning and the half do not change. Runs are added to

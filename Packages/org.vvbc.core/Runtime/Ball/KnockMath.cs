@@ -1,8 +1,9 @@
 using UnityEngine;
 
 // Pure rules of the automatic knock (docs/development/automatic-knock.md): the launch velocity
-// and spin of a shot from its five parameters, the uniform random width, value limits and the
-// reset gate. Everything is relative to the knock origin's basis, never to world axes.
+// and spin of a shot from its five parameters, the uniform draw between each parameter's minimum
+// and maximum, value limits and the reset gate. Everything is relative to the knock origin's
+// basis, never to world axes.
 public static class KnockMath
 {
     // The five shot parameters, in the order of every per-parameter array and setting index.
@@ -13,7 +14,7 @@ public static class KnockMath
     public const int SpinRoll = 4;
     public const int ParameterCount = 5;
 
-    // Timing settings, after the five centres and the five widths.
+    // Timing settings, after the five minimums and the five maximums.
     public const int HoldSeconds = 10;
     public const int CatchResetSeconds = 11;
     public const int BounceResetSeconds = 12;
@@ -28,9 +29,14 @@ public static class KnockMath
     public const float MaxAbsLaunchAngle = 89f;
     public const float RpmToRadians = 2f * Mathf.PI / 60f;
 
-    // Setting index of a parameter's centre and of its random width.
-    public static int CenterIndex(int parameter) { return parameter; }
-    public static int WidthIndex(int parameter) { return ParameterCount + parameter; }
+    // Setting index of a parameter's minimum and of its maximum.
+    public static int MinIndex(int parameter) { return parameter; }
+    public static int MaxIndex(int parameter) { return ParameterCount + parameter; }
+
+    // The spin axis roll is an angle around the flight: its range may pass through +/-180, so a
+    // minimum above its maximum is the arc from the minimum up through +/-180 to the maximum, and
+    // -180 to 180 is the whole circle. Every other parameter is an ordinary interval.
+    public static bool Wraps(int parameter) { return parameter == SpinRoll; }
 
     // Horizontal forward of the origin (its +Z projected on the plane normal to up); the origin's
     // own pitch or roll never tilts the shot. Falls back to the origin's up-perpendicular right.
@@ -78,12 +84,41 @@ public static class KnockMath
         return SpinAxis(d, up, rollDeg) * (Mathf.Max(0f, rpm) * RpmToRadians);
     }
 
-    // centre + Uniform(-width, +width), with unit in [0, 1] (0 gives -width, 1 gives +width).
-    // A width of 0 (or less) gives the centre unchanged.
-    public static float Jitter(float center, float width, float unit)
+    // Size of a range: max - min (either order) for an interval; for the roll the arc from the
+    // minimum up to the maximum, through +/-180 when the minimum is the larger.
+    public static float RangeSpan(int parameter, float min, float max)
     {
-        if (!(width > 0f)) return center;
-        return center + (Mathf.Clamp01(unit) * 2f - 1f) * width;
+        if (!Wraps(parameter)) return Mathf.Abs(max - min);
+        return max >= min ? max - min : max - min + 360f;
+    }
+
+    // Uniform(min, max) with unit in [0, 1] (0 gives the minimum, 1 the maximum). An interval
+    // given the wrong way round is read in order; the roll follows its arc and is wrapped.
+    public static float DrawRange(int parameter, float min, float max, float unit)
+    {
+        float u = Mathf.Clamp01(unit);
+        if (Wraps(parameter)) return WrapDegrees(min + RangeSpan(parameter, min, max) * u);
+        float lo = Mathf.Min(min, max);
+        return lo + (Mathf.Max(min, max) - lo) * u;
+    }
+
+    // The middle of a range (the roll's arc middle, wrapped).
+    public static float RangeCenter(int parameter, float min, float max)
+    {
+        if (Wraps(parameter)) return WrapDegrees(min + RangeSpan(parameter, min, max) * 0.5f);
+        return (min + max) * 0.5f;
+    }
+
+    // A range bound made valid: speed, launch angle and spin rate inside their ranges, direction
+    // and roll inside [-180, 180] (180 stays 180, so -180..180 can name the whole roll circle).
+    public static float LimitBound(int parameter, float value, float minSpeed, float maxSpeed, float minAngle, float maxAngle, float maxRpm)
+    {
+        if (float.IsNaN(value)) value = 0f;
+        if (parameter == Speed) return Mathf.Clamp(value, Mathf.Max(0f, minSpeed), Mathf.Max(0f, maxSpeed));
+        if (parameter == LaunchAngle)
+            return Mathf.Clamp(value, Mathf.Max(-MaxAbsLaunchAngle, minAngle), Mathf.Min(MaxAbsLaunchAngle, maxAngle));
+        if (parameter == SpinRate) return Mathf.Clamp(value, 0f, Mathf.Max(0f, maxRpm));
+        return Mathf.Clamp(value, -180f, 180f);
     }
 
     // An angle folded into [-180, 180).

@@ -143,7 +143,17 @@ public partial class BallBehaviour
         }
     }
 
+#if VVBC_PROFILING
     public void FixedUpdate()
+    {
+        double vvbcStart = VvbcBegin(true);
+        VvbcBody_FixedUpdate();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_FixedUpdate()
+#else
+    public void FixedUpdate()
+#endif
     {
         if (_releaseReassert) ReassertRelease();
         if (!flying || body == null || body.isKinematic) return;
@@ -173,7 +183,17 @@ public partial class BallBehaviour
         body.AddForce(acceleration, ForceMode.Acceleration);
     }
 
+#if VVBC_PROFILING
     public void OnCollisionEnter(Collision collision)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnCollisionEnter(collision);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnCollisionEnter(Collision collision)
+#else
+    public void OnCollisionEnter(Collision collision)
+#endif
     {
         // The strike observer extrapolates the pre-impact pitch, wake included.
         BallWake wake = _wake;
@@ -215,7 +235,7 @@ public partial class BallBehaviour
     // The incoming values are preserved for the strike observer; Launch is not
     // used because it would start a new pitch and overwrite the strike state.
     public bool ApplyContactResult(int sequence, float time, Vector3 position,
-        Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength)
+        Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength, bool bunt)
     {
         if (!flying || body == null || body.isKinematic || contactConsumed || sequence != flightSequence ||
             !Finite(time) || !FiniteVector(position) || !FiniteVector(incomingVelocity) ||
@@ -234,7 +254,7 @@ public partial class BallBehaviour
         if (motionObserver != null) motionObserver.NotifyContact(time, position, incomingVelocity, incomingSpin);
         if (Time.fixedTime >= time) ApplyPendingContact(Time.fixedTime);
         double eventTime = VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.time - time);
-        QueueHit(position, velocity, spin, eventTime, batterId, strength);
+        QueueHit(position, velocity, spin, eventTime, batterId, strength, bunt);
         return true;
     }
 

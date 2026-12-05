@@ -7,6 +7,86 @@ using VRC.SDKBase;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BattingFeedbackBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "BattingFeedbackBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public BatContactBehaviour contact;
     public BallBehaviour flight;
     public Transform batPhantom;
@@ -51,7 +131,17 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     private bool _ballRotationValid;
     private BatMotionBehaviour _feedbackMotion;
 
+#if VVBC_PROFILING
     public void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    public void Start()
+#endif
     {
         ClearPresentation();
         if (contact != null) contact.feedbackListener = GetComponent<VRC.Udon.UdonBehaviour>();
@@ -63,7 +153,17 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         }
     }
 
+#if VVBC_PROFILING
     public void OnBallReset()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnBallReset();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnBallReset()
+#else
+    public void OnBallReset()
+#endif
     {
         StopFeedbackSampling();
         if (flight != null) ResetForSequence(flight.flightSequence);
@@ -71,19 +171,49 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         enabled = false;
     }
 
+#if VVBC_PROFILING
     public void OnFlightStarted()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnFlightStarted();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnFlightStarted()
+#else
+    public void OnFlightStarted()
+#endif
     {
         StopFeedbackSampling();
         if (flight != null) ResetForSequence(flight.flightSequence);
     }
 
+#if VVBC_PROFILING
     public void OnContactAccessLost()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnContactAccessLost();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnContactAccessLost()
+#else
+    public void OnContactAccessLost()
+#endif
     {
         StopFeedbackSampling();
         if (contact != null) contact.feedbackTrailActive = false;
     }
 
+#if VVBC_PROFILING
     public void OnContactAccessGained()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnContactAccessGained();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnContactAccessGained()
+#else
+    public void OnContactAccessGained()
+#endif
     {
         if (flight == null || contact == null || contact.motion == null || !flight.flying ||
             flight.contactConsumed || contact.feedbackTrailActive) return;
@@ -101,9 +231,23 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     }
 
     // After a hit, only this feedback listener needs the remaining swing tail.
+#if VVBC_PROFILING
+    public void OnBatContactPose() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBatContactPose(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBatContactPose() { OnFeedbackBatPose(); }
+#else
     public void OnBatContactPose() { OnFeedbackBatPose(); }
+#endif
 
+#if VVBC_PROFILING
     public void Update()
+    {
+        double vvbcStart = VvbcBegin(true);
+        VvbcBody_Update();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Update()
+#else
+    public void Update()
+#endif
     {
         if (flight == null || contact == null) return;
         if (_sequence != flight.flightSequence) ResetForSequence(flight.flightSequence);
@@ -152,7 +296,17 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     }
 
     // Called only after the authoritative contact and all its fields are fixed.
+#if VVBC_PROFILING
     public void OnContactConfirmed()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnContactConfirmed();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnContactConfirmed()
+#else
+    public void OnContactConfirmed()
+#endif
     {
         if (contact == null || flight == null || !contact.contactValid ||
             contact.contactPitchSequence != flight.flightSequence) return;
