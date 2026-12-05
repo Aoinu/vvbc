@@ -168,7 +168,7 @@ GUIDは `Assets/Development` のローカル資産を含む。`(D)` はProgram A
 | `BallBehaviour.magnusCoefficient` | 0.00055（大半）/ 0.00045（PracticeSpace）/ 0.001（core `Bullpen.unity`、Sandbox） |
 | `BallBehaviour.battedSpinHalfLife` | 5 / 15（PracticeSpace） |
 | `GloveBehaviour.minScale / maxScale` | 0.8 / 1.2（package）と 0.5 / 2（Dev Template系） |
-| `ThrowAimBehaviour.slowArmSpeed / fastArmSpeed / maxErrorDegrees` | 2 / 10 / 0（prefab、Bullpen、PracticeSpace）と 5 / 20 / 8（Ballpark、TestStadium） |
+| `ThrowAimBehaviour.slowArmSpeed / fastArmSpeed / maxErrorDegrees` | 監査時: 2 / 10 / 0（prefab、Bullpen、PracticeSpace）と 5 / 20 / 8（Ballpark、TestStadium）。2026-12-05 に Ballpark の値（5 / 20 / 0、仰角上限 30°）で VVBC Config へ移行済み（[config-system.md](config-system.md#fielding-settings)） |
 | `StrikeZoneBehaviour.topHeightRatio / eyeToHeightOffset` | 0.58 / 0.2（HomePlate系）と 0.535 / 0.1（`StrikeZoneAndPhantom.prefab`、Sandbox） |
 | `WorldSettingsBehaviour.runSpeed / strafeSpeed / voiceDistance*` | Scene固有（Ballpark 7 / 7 / 1–300、TestStadium 7 / 7 / 1–150、他 4 / 2 / 0–25） |
 
@@ -205,7 +205,7 @@ GUIDは `Assets/Development` のローカル資産を含む。`(D)` はProgram A
 | B | 投球 `ManualPitchBehaviour.armSpeedCurve` | Udon変数 | 全箇所一致。評価時にwrap modeを書き換える（`ManualPitchBehaviour.cs:1668`） |
 | B | Perk倍率・段階値 | **コード定数**（`Ball/Perk/PerkCatalog.cs`、`PerkStats`）。シリアライズされていない | 移行にはコード変更が要る。cost・slotは未実装（`player-perks.md#future-cost-and-slots`） |
 | C | Ball物理 `magnusCoefficient`, `battedSpinHalfLife`, drag等 | Udon変数 | Sceneで値が分岐（§3.3）。意図的な練習場向けの値か要確認 |
-| B/C | 送球 `ThrowAimBehaviour.*ArmSpeed / *ErrorDegrees`、Glove `min/maxScale`、StrikeZone `topHeightRatio / eyeToHeightOffset` | Udon変数 | Ballpark系だけ調整済みの値 |
+| B/C | 送球 `ThrowAimBehaviour.*ArmSpeed / *ErrorDegrees`（**移行済み**、送球・捕球の他の値とともに [Fielding settings](config-system.md#fielding-settings)）、Glove `min/maxScale`、StrikeZone `topHeightRatio / eyeToHeightOffset` | Udon変数 | Glove・StrikeZoneはBallpark系だけ調整済みの値 |
 | D | Locomotion・WorldSettings（走速度、ボイス距離） | Udon変数 | 球場固有。共通化の対象外 |
 
 ---

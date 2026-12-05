@@ -81,3 +81,23 @@ MonoBehaviour:
   crowdApplauseVolume: 1
   crowdHomeRunVolume: 1
   knockHitSoundFullSpeedKmh: 160
+  throwAimDistance: 1.5
+  throwMaxAimElevation: 30
+  throwAimElevationGain: 1.5
+  throwReferenceSpeedKmh: 110
+  throwMinSpeedKmh: 90
+  throwMaxSpeedKmh: 120
+  throwSlowArmSpeed: 5
+  throwFastArmSpeed: 20
+  throwMinArmSpeed: 5
+  throwMaxLaunchElevation: 30
+  throwSpinRpm: 1500
+  throwPerfectAimRadius: 0.15
+  throwWildAimRadius: 1
+  throwMinErrorDegrees: 0
+  throwMaxErrorDegrees: 0
+  throwMaxSampleGapSeconds: 0.1
+  throwMinDirectionSpeed: 1
+  throwFallbackSpeedKmh: 90
+  throwSelfCatchDelay: 0.3
+  throwCatchRadiusMultiplier: 2

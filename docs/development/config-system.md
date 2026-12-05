@@ -1,7 +1,8 @@
 # Common configuration (VVBC Config)
 
 Settings that must be the same everywhere in a world (Phase 1: every audio clip and the volume,
-pitch and speed ranges that go with it) have one canonical source, a `VVBCConfigAsset`, instead of
+pitch and speed ranges that go with it; then the throw and catch balance values, see
+[Fielding settings](#fielding-settings)) have one canonical source, a `VVBCConfigAsset`, instead of
 copies on each prefab and scene instance. The Editor bakes that asset into one `VVBCConfigRoot` per
 scene; Behaviours read the root at runtime. The pre-implementation audit and the decisions behind
 this design are in [config-data-audit.md](config-data-audit.md).
@@ -89,6 +90,37 @@ call without a clip still shows its text).
 
 AudioSources and their 3D settings, cooldowns, collision layers, haptics, timing limits and the
 `playHitSound` switch stay on the prefabs (scene- or prefab-local).
+
+## Fielding settings
+
+The throw and catch balance values moved here from `ThrowAimBehaviour` and `BallBehaviour`
+([fielding system](fielding-system.md#release)). The package default and the development config
+hold the same values (the ones `Ballpark` used); no scene overrides them.
+
+| Root field | Behaviour field | Value | Reader |
+|---|---|---|---|
+| `throwAimDistance` | `aimDistance` | 1.5 m | `ThrowAimBehaviour`, at its first hold |
+| `throwMaxAimElevation` | `maxAimElevation` | 30° | same |
+| `throwAimElevationGain` | `aimElevationGain` | 1.5 | same |
+| `throwReferenceSpeedKmh` | `referenceSpeedKmh` | 110 km/h | same |
+| `throwMinSpeedKmh`, `throwMaxSpeedKmh` | `minThrowSpeedKmh`, `maxThrowSpeedKmh` | 90 / 120 km/h | same |
+| `throwSlowArmSpeed`, `throwFastArmSpeed` | `slowArmSpeed`, `fastArmSpeed` | 5 / 20 m/s | same |
+| `throwMinArmSpeed` | `minThrowArmSpeed` | 5 m/s | same |
+| `throwMaxLaunchElevation` | `maxLaunchElevation` | 30° | same |
+| `throwSpinRpm` | `throwSpinRpm` | 1500 rpm | same |
+| `throwPerfectAimRadius`, `throwWildAimRadius` | `perfectAimRadius`, `wildAimRadius` | 0.15 / 1 m | same |
+| `throwMinErrorDegrees`, `throwMaxErrorDegrees` | `minErrorDegrees`, `maxErrorDegrees` | 0 / 0° | same |
+| `throwMaxSampleGapSeconds` | `maxSampleGapSeconds` | 0.1 s | same |
+| `throwMinDirectionSpeed` | `minDirectionSpeed` | 1 m/s | same |
+| `throwFallbackSpeedKmh` | `fallbackThrowSpeedKmh` | 90 km/h | `BallBehaviour`, at `Start` |
+| `throwSelfCatchDelay` | `selfCatchDelay` | 0.3 s | same |
+| `throwCatchRadiusMultiplier` | `throwCatchRadiusMultiplier` | 2 | same |
+
+The Behaviour fields are private; their initializers hold the same values and apply when a
+scene has no root. ThrowAim reads at `BeginHold` rather than `Start` because its object is
+inactive until the first hold, and the Ball's tests never raise `Start`, so neither reader
+searches during unit tests. Targets (`TargetBehaviour`), markers, the release feedback, the
+glove's catch capsule, scale limits and haptics stay on the prefabs and scenes.
 
 ## Adding a setting
 

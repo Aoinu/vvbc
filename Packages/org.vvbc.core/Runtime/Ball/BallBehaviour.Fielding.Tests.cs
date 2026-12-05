@@ -21,6 +21,24 @@ public partial class BallBehaviour
     }
 
     [TsukimiTest]
+    public void OnlyAThrowWidensTheCatchRadius()
+    {
+        Assert.AreEqual(2f, throwCatchRadiusMultiplier, "the package default");
+        float ball = 0.037f;
+        Assert.IsTrue(Mathf.Abs(CatchTestRadius(0.12f, ball, ThrowState, 2f) - (0.24f + ball)) < 0.00001f, "a throw: glove radius x2, ball radius unchanged");
+        Assert.IsTrue(Mathf.Abs(CatchTestRadius(0.12f, ball, HitState, 2f) - (0.12f + ball)) < 0.00001f, "a hit (or knock) is unchanged");
+        Assert.IsTrue(Mathf.Abs(CatchTestRadius(0.12f, ball, PitchState, 2f) - (0.12f + ball)) < 0.00001f, "a pitch is unchanged");
+        Assert.IsTrue(Mathf.Abs(CatchTestRadius(0.12f, ball, FlightOriginUnknown, 2f) - (0.12f + ball)) < 0.00001f, "an unknown origin is unchanged");
+        Assert.IsTrue(Mathf.Abs(CatchTestRadius(0.18f, ball, ThrowState, 2f) - (0.36f + ball)) < 0.00001f, "the perk-scaled radius is doubled");
+        // A throw passing 0.25 m from the capsule is caught; the same hit is not.
+        Vector3 glove = new Vector3(0f, 1f, 0f);
+        Vector3 from = new Vector3(-1f, 1.25f, 0f);
+        Vector3 to = new Vector3(1f, 1.25f, 0f);
+        Assert.IsTrue(SweptCatch(from, to, glove, glove, Vector3.zero, CatchTestRadius(0.12f, ball, ThrowState, 2f)));
+        Assert.IsFalse(SweptCatch(from, to, glove, glove, Vector3.zero, CatchTestRadius(0.12f, ball, HitState, 2f)));
+    }
+
+    [TsukimiTest]
     public void SweptCatchIncludesTheGloveMotion()
     {
         float radius = 0.1566f;

@@ -99,4 +99,28 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
 
     [Header("Automatic knock")]
     public float knockHitSoundFullSpeedKmh;
+
+    [Header("Throw (ThrowAim)")]
+    public float throwAimDistance;
+    public float throwMaxAimElevation;
+    public float throwAimElevationGain;
+    public float throwReferenceSpeedKmh;
+    public float throwMinSpeedKmh;
+    public float throwMaxSpeedKmh;
+    public float throwSlowArmSpeed;
+    public float throwFastArmSpeed;
+    public float throwMinArmSpeed;
+    public float throwMaxLaunchElevation;
+    public float throwSpinRpm;
+    public float throwPerfectAimRadius;
+    public float throwWildAimRadius;
+    public float throwMinErrorDegrees;
+    public float throwMaxErrorDegrees;
+    public float throwMaxSampleGapSeconds;
+    public float throwMinDirectionSpeed;
+
+    [Header("Throw and catch (Ball)")]
+    public float throwFallbackSpeedKmh;
+    public float throwSelfCatchDelay;
+    public float throwCatchRadiusMultiplier;
 }

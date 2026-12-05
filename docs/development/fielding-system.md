@@ -94,8 +94,8 @@ controller.
    add the missing entry without regenerating existing IDs.
 2. Place `Runtime/Prefabs/ThrowAim.prefab` with its root on the rear tip of
    home plate (+Z toward the pitcher, like HomePlate). Move `Targets/*` (each a
-   TargetBehaviour) to the receiving point of each base (default: 27.43 m base paths at 1.1 m height,
-   home plate at 1.0 m). Relay targets are added as described in
+   TargetBehaviour) to the receiving point of each base (prefab default: 27.43 m base paths, every
+   target 0.66 m above the ground; `Ballpark` raises all four to 1.5 m). Relay targets are added as described in
    [Throw targets](#throw-targets). The Ball finds it by itself: with `throwAim` left
    empty, it looks up the active scene object named `ThrowAim` with
    `GameObject.Find` and takes the `ThrowAimBehaviour` below it, including the
@@ -230,7 +230,9 @@ pickup keeps `AutoHold = No`). A hold session starts when the ball is taken into
 the hand; the first release of a session is accepted and every later one,
 including the `OnDrop` that the release's own `pickup.Drop()` causes, is ignored.
 The Ball no longer implements `InputUse`. A thrower cannot catch its own throw for
-`selfCatchDelay` (0.3 s).
+`selfCatchDelay` (0.3 s, from the VVBC config). Whether the release is a throw
+or a drop in place is decided by the arm speed (see [Release](#release)); both
+are Throw flights.
 
 ### Presentation
 
@@ -541,28 +543,66 @@ All values are decided once on the releasing client:
   Difference from the earlier specification (changed on purpose): the ball's
   position was sampled, averaged over 0.08 s, and a sample faster than
   `maxTrackingSpeed` (40 m/s) was discarded, which dropped real fast arms.
-- **Speed**: arm speed ≤ 2 m/s → 90 km/h, ≥ 10 m/s → `maxThrowSpeedKmh` (120 km/h, the
-  perk standard; 145 before the perk system), smoothstep in between. With the player perk system the top is the thrower's Ball Speed perk
+- **Player movement removed**: every controller sample also stores the
+  player's `GetVelocity()` (locomotion velocity, vertical included). The
+  throw's arm motion subtracts, from each segment's velocity, the mean of the
+  player velocities stored at its two ends, so running while throwing does not
+  add to the arm speed or turn the arm ray. Turning (snap or smooth turn) and
+  room-scale walking are not removed. The corrected motion drives the minimum
+  arm speed check, the speed curve and the arm ray. The manual pitch keeps the
+  uncorrected motion (a pitch is thrown standing still).
+- **Minimum arm speed** (`minThrowArmSpeed`, 5 m/s): a release whose
+  corrected arm speed is below it is not a throw. The ball leaves with the
+  **uncorrected** arm velocity (the weighted mean segment velocity, player
+  movement included) and no spin; no target is chosen, no elevation is solved
+  and no control error applies. It is still a Throw flight in every other
+  respect (synced as a Throw, `selfCatchDelay`, the mound's launch display,
+  the throw catch margin below). A motion that was not measured (fewer than two
+  samples, for example right after the grab or after a gap restart) is a throw.
+  The check also applies in pitcher mode when the release is not recognized as
+  a pitch. Desktop players cannot swing an arm, so their releases drop the
+  ball; this is accepted.
+- **Speed**: corrected arm speed ≤ `slowArmSpeed` (5 m/s) → `minThrowSpeedKmh`
+  (90 km/h), ≥ `fastArmSpeed` (20 m/s) → `maxThrowSpeedKmh` (120 km/h, the
+  perk standard; 145 before the perk system), smoothstep in between. With the
+  minimum arm speed equal to the slow arm speed, a throw starts at 90 km/h: the
+  jump from a drop to a 90 km/h throw at 5 m/s is accepted. With the player perk system the top is the thrower's Ball Speed perk
   limit (120 km/h standard, 90-155; `perkMaxThrowSpeedKmh`, given by the Ball per throw) and the
   minimum never exceeds it ([Player perks](player-perks.md#ball-speed-pitch-and-throw-limits-one-perk)).
 - **Target**: among the shown targets, the one whose marker is closest to the
-  forward arm ray (perpendicular distance). Below `minDirectionSpeed` the ray
-  uses the head's horizontal forward.
+  forward (corrected) arm ray (perpendicular distance). Below `minDirectionSpeed`
+  (1 m/s) the ray uses the head's horizontal forward; it is kept although the
+  minimum arm speed above makes it reachable only for an unmeasured motion.
 - **Control**: error cone `lerp(minError, maxError, (miss − perfectRadius) /
   (wildRadius − perfectRadius))`, sampled once with `Random`.
-  `minErrorDegrees` and `maxErrorDegrees` default to **0** (source and
-  `ThrowAim.prefab`) for the current real-client verification: with a target
+  `minErrorDegrees` and `maxErrorDegrees` are **0** (the shared config, every
+  scene) for the current real-client verification: with a target
   selected, the launch does not depend on the random numbers. The Ball still
   draws them, in the same order. This is a provisional balance setting for
   real-client verification, not the removal of the error system: the cone code
   is kept, the ray distance (`releaseMiss`) is still measured and shown, and
-  setting for example 0.5 / 8 (the earlier tuning) on `ThrowAim/Tracker`
-  restores it, which a test covers. No scene overrides these two values.
+  setting for example 0.5 / 8 (the earlier tuning) in the config asset
+  restores it, which a test covers. With a non-zero error the miss, and so the
+  error, grows when the arm ray is estimated poorly: at a low frame rate the
+  three segments span a longer part of a fast, curved arm path, and below
+  10 fps the `maxSampleGapSeconds` restart leaves the head direction as the ray.
 - **Launch**: azimuth toward the selected target; elevation from the solver
-  below, within ±`maxLaunchElevation` (12°). Backspin `throwSpinRpm` (1500).
+  below, within ±`maxLaunchElevation` (30°). Backspin `throwSpinRpm` (1500).
 
 The Throw flight uses the existing Ball flight and catch-up model. Remote
 clients reproduce the synced release; they do not draw random numbers.
+
+**Settings.** The throw settings above (`aimDistance`, `maxAimElevation`,
+`aimElevationGain`, `referenceSpeedKmh`, `min/maxThrowSpeedKmh`,
+`slow/fastArmSpeed`, `minThrowArmSpeed`, `maxLaunchElevation`, `throwSpinRpm`,
+`perfectAimRadius`, `wildAimRadius`, `min/maxErrorDegrees`,
+`maxSampleGapSeconds`, `minDirectionSpeed`) and the Ball's
+`fallbackThrowSpeedKmh`, `selfCatchDelay` and `throwCatchRadiusMultiplier` come
+from the scene's VVBC config ([fielding settings](config-system.md#fielding-settings)):
+ThrowAim reads them at its first hold, the Ball at `Start`. They are no longer
+Inspector fields; the values in the source are the package defaults, used when a
+scene has no root. Targets, markers and the release feedback stay on the
+prefab and the scene.
 
 ### Launch elevation
 
@@ -600,15 +640,16 @@ Ball's own flight model; the flight itself is unchanged.
   short predictions sooner. Over
   84 cases (90/115/145 km/h, 6–80 m, release 1.5 m above to 0.5 m below the
   target) it needed at most 3 predictions.
-- **Reach** (`releaseReach`): `reached`; `short at max elevation` (even 12°
-  passes below the target or never gets there: the throw uses 12° and
-  bounces); `high at min elevation` (even −12° passes above, for example close
-  and far below); `not converged` (every prediction used, the best is taken;
-  not seen in testing). Unreachable throws are not forced to the target; NaN,
-  zero speed, zero distance and a zero fixed step give a finite angle within
-  the limits. The 12° limit is unchanged. With it, a release 0.7 m above the
-  target reaches catch height to about 27 m at 90 km/h, 45 m at 115 km/h and
-  63 m at 145 km/h; longer throws bounce, as before.
+- **Reach** (`releaseReach`): `reached`; `short at max elevation` (even
+  `maxLaunchElevation` passes below the target or never gets there: the throw
+  uses that limit and bounces); `high at min elevation` (even −`maxLaunchElevation`
+  passes above, for example close and far below); `not converged` (every
+  prediction used, the best is taken; not seen in testing). Unreachable throws
+  are not forced to the target; NaN, zero speed, zero distance and a zero fixed
+  step give a finite angle within the limits. The limit is 30° in the shared
+  config (12° before). The reach figures that follow were measured at 12°: a
+  release 0.7 m above the target reaches catch height to about 27 m at 90 km/h,
+  45 m at 115 km/h and 63 m at 145 km/h; 30° reaches further.
 - It runs once per release, never per frame, and allocates nothing.
 
 The Ball tests `ThePlanarThrowPredictionMatchesBallFlightModel`,
@@ -627,6 +668,8 @@ angular damping, release between fixed steps) is reported in
 
 | Value | Meaning |
 |---|---|
+| `releaseThrown` | True for a throw, false for a drop in place (corrected arm speed below `minThrowArmSpeed`). A drop records `NoTarget`, no aim point, no solver result and the uncorrected arm velocity as `releaseVelocity`; the label's first line reads `Drop` |
+| `releaseArmSpeed` | The corrected arm speed (player movement removed) |
 | `selectedTarget` | Index of the selected target (`TargetName(i)` gives its name), or `NoTarget` |
 | `releaseAimPoint`, `releaseAimValid` | Input aim: where the aim ray (release position along the arm-velocity direction, or the head fallback) leaves the marker sphere: centre = marker origin above, radius = `aimDistance`. From inside the sphere this is the only forward crossing; from outside, the far one (the side the ray travels toward, where the markers are); a tangent touches once. No crossing, or no marker origin, is recorded as invalid; no point is made up and nothing non-finite is kept. |
 | `releaseDirectionPoint`, `releaseDirectionValid` | Final launch direction: the same sphere crossing (`RaySphereExit`) for the ray from the release position along the final `releaseVelocity` (target choice, solved elevation and control error applied), with the same invalid handling. A direction only: it is not where the curved flight arrives. |
@@ -685,6 +728,17 @@ recorded fixed position to the current one, relative to the capsule-midpoint
 motion since the previous check, against the capsule axis segment with radius
 `catchRadius + ballRadius` (`R`). The axis is taken at its current orientation;
 a turn of the hand between two steps is not swept.
+
+**Throws are easier to catch.** When the flight is a Throw (`_flightOrigin ==
+ThrowState`: the local player's own release, an accepted remote throw, a drop
+in place, a throw from the mound that was not recognized as a pitch, before and
+after it touches the ground), the capsule radius in this test is multiplied by
+`throwCatchRadiusMultiplier` (2, from the VVBC config):
+`R = catchRadius × multiplier + ballRadius`. `catchRadius` already carries the
+Catch Radius perk, so the margin scales with it. The capsule length, the ball
+radius, the trigger path below and every other flight (pitches, hits, knocks,
+unknown origin) are unchanged. It is one comparison and one multiplication in
+the existing test, with no extra collider, synced field or scene query.
 
 1. Broad phase: squared distance between ball and capsule midpoint against
    `(R + |catchHalfAxis| + |relative displacement|)²`. Most steps end here.

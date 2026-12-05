@@ -3,6 +3,7 @@ using Tsukimi;
 using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDKBase;
+using VRC.Udon;
 
 // Local-only aim markers and release computation. Its GameObject is active only while
 // the local player holds the ball in the throwing hand, and while the optional release
@@ -95,47 +96,38 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     [Tooltip("Throw targets: one TargetBehaviour per target (on the target's own object, for example Targets/FirstBase), holding its point, marker and selection settings. Any number (bases, relay points). An empty entry is skipped. Read once, at the first hold.")]
     public TargetBehaviour[] targets = new TargetBehaviour[0];
 
-    [Header("Aim Markers")]
-    [Tooltip("Distance of the markers from the thrower's eye point, in metres. Default 1.5.")]
-    public float aimDistance = 1.5f;
-    [Tooltip("Largest marker elevation, in degrees. Default 30.")]
-    public float maxAimElevation = 30f;
-    [Tooltip("Multiplier on the no-drag elevation at the reference speed. Default 1.5.")]
-    public float aimElevationGain = 1.5f;
-    [Tooltip("Reference speed for the marker elevation, in km/h. Default 110.")]
-    public float referenceSpeedKmh = 110f;
-
-    [Header("Throw Speed")]
-    [Tooltip("Throw speed at or below the slow arm speed, in km/h. Default 90.")]
-    public float minThrowSpeedKmh = 90f;
-    [Tooltip("Throw speed at or above the fast arm speed, in km/h, in a world without the player perk system (with it, the thrower's Ball Speed perk). Default 120, the perk standard.")]
-    public float maxThrowSpeedKmh = 120f;
-    [Tooltip("Arm speed giving the minimum throw speed, in m/s. Default 2.")]
-    public float slowArmSpeed = 2f;
-    [Tooltip("Arm speed giving the maximum throw speed, in m/s. Default 10.")]
-    public float fastArmSpeed = 10f;
-
-    [Header("Trajectory")]
-    [Tooltip("Largest launch elevation (and depression), in degrees. Default 12.")]
-    public float maxLaunchElevation = 12f;
-    [Tooltip("Backspin of a throw, in rpm. Default 1500.")]
-    public float throwSpinRpm = 1500f;
-
-    [Header("Control")]
-    [Tooltip("Arm-ray miss at or below which the smallest error applies, in metres. Default 0.15.")]
-    public float perfectAimRadius = 0.15f;
-    [Tooltip("Arm-ray miss at or above which the largest error applies, in metres. Default 1.0.")]
-    public float wildAimRadius = 1f;
-    [Tooltip("Smallest error cone, in degrees. Default 0 (no random error).")]
-    public float minErrorDegrees = 0f;
-    [Tooltip("Largest error cone, in degrees. Default 0 (no random error); 8 was the earlier tuning.")]
-    public float maxErrorDegrees = 0f;
-
-    [Header("Arm Tracking (throwing controller)")]
-    [Tooltip("Longest gap between two throwing-controller samples still joined into one motion, in seconds; a longer gap starts the motion again. Samples are never discarded for their speed. Default 0.1.")]
-    public float maxSampleGapSeconds = 0.1f;
-    [Tooltip("Below this arm speed the aim ray uses the head direction, in m/s. Default 1.")]
-    public float minDirectionSpeed = 1f;
+    // Throw balance values (docs/development/config-system.md#fielding-settings): read from the
+    // scene's VVBCConfigRoot at the first hold (LoadConfig); these initializers are the package
+    // defaults, kept when the scene has no root.
+    // Aim markers: distance from the eye point (m), largest elevation (deg), gain on the no-drag
+    // elevation, and its reference speed (km/h).
+    private float aimDistance = 1.5f;
+    private float maxAimElevation = 30f;
+    private float aimElevationGain = 1.5f;
+    private float referenceSpeedKmh = 110f;
+    // Throw speed (km/h) at or below the slow arm speed and at or above the fast one (m/s); the
+    // top is replaced by the thrower's Ball Speed perk when one is given.
+    private float minThrowSpeedKmh = 90f;
+    private float maxThrowSpeedKmh = 120f;
+    private float slowArmSpeed = 5f;
+    private float fastArmSpeed = 20f;
+    // Below this corrected arm speed (m/s) a measured release is not a throw: the ball leaves
+    // with the arm's own velocity (docs/development/fielding-system.md#release).
+    private float minThrowArmSpeed = 5f;
+    // Largest launch elevation and depression (deg), and the throw's backspin (rpm).
+    private float maxLaunchElevation = 30f;
+    private float throwSpinRpm = 1500f;
+    // Control error: arm-ray miss (m) giving the smallest and the largest cone (deg).
+    private float perfectAimRadius = 0.15f;
+    private float wildAimRadius = 1f;
+    private float minErrorDegrees = 0f;
+    private float maxErrorDegrees = 0f;
+    // Arm tracking: the longest sample gap still joined into one motion (s), and the corrected
+    // arm speed below which the aim ray uses the head direction (m/s).
+    private float maxSampleGapSeconds = 0.1f;
+    private float minDirectionSpeed = 1f;
+    private bool _configLoaded;
+    private const string ConfigRootName = "VVBCConfigRoot";
 
     [Header("Release Feedback (debug, local only)")]
     [Tooltip("After each release, show the input aim point, the selected target, the final launch direction and the solver result. Local, not synced. Default off.")]
@@ -154,11 +146,14 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     public Transform feedbackLabelRoot;
 
     // Release result, read once by the Ball.
+    // True for a throw; false for a drop in place (corrected arm speed below minThrowArmSpeed).
+    [HideInInspector] public bool releaseThrown = true;
     [HideInInspector] public int selectedTarget = NoTarget;
     [HideInInspector] public Vector3 releaseVelocity;
     [HideInInspector] public Vector3 releaseSpin;
     // Perpendicular distance from the arm ray to the selected marker; drives the control error.
     [HideInInspector] public float releaseMiss;
+    // The corrected arm speed (player movement removed), m/s.
     [HideInInspector] public float releaseArmSpeed;
     // The releasing player's throw speed limit (km/h) from the Ball Speed perk, given by the Ball
     // for each throw; 0 or less: maxThrowSpeedKmh (no perk system).
@@ -185,6 +180,8 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
 
     private readonly float[] _times = new float[Capacity];
     private readonly Vector3[] _positions = new Vector3[Capacity];
+    // The player's own velocity (VRCPlayerApi.GetVelocity) at each sample, same ring index.
+    private readonly Vector3[] _frameVelocities = new Vector3[Capacity];
     // { next, count } of the ring above (FieldingMath.Motion*): throwing-controller positions.
     private readonly int[] _sampleState = new int[FieldingMath.MotionStateLength];
     private Transform _ball;
@@ -241,6 +238,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     // (VRChat tracking data), never from the ball's Transform.
     public void BeginHold(Transform ball, int hand)
     {
+        LoadConfig();
         HideReleaseFeedback();
         EnsureTargets();
         _ball = ball;
@@ -465,24 +463,43 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         FieldingMath.ResetMotion(_sampleState);
     }
 
-    // One sample of the throwing controller (the hand holding the ball) at `time`.
+    // One sample of the throwing controller (the hand holding the ball) at `time`, with the
+    // player's own velocity at that moment.
     public void SampleController(float time)
     {
         VRCPlayerApi player = Networking.LocalPlayer;
         if (!Utilities.IsValid(player)) return;
         Sample(time, player.GetTrackingData(_hand == GloveBehaviour.HandLeft
-            ? VRCPlayerApi.TrackingDataType.LeftHand : VRCPlayerApi.TrackingDataType.RightHand).position);
+            ? VRCPlayerApi.TrackingDataType.LeftHand : VRCPlayerApi.TrackingDataType.RightHand).position,
+            player.GetVelocity());
+    }
+
+    // One controller position of a player standing still.
+    public void Sample(float time, Vector3 position)
+    {
+        Sample(time, position, Vector3.zero);
     }
 
     // One controller position (FieldingMath.SampleMotion): never discarded for its speed; a gap
-    // longer than maxSampleGapSeconds starts the motion again.
-    public void Sample(float time, Vector3 position)
+    // longer than maxSampleGapSeconds starts the motion again. playerVelocity is stored at the
+    // same index (a non-finite one as zero) and removed from the arm motion.
+    public void Sample(float time, Vector3 position, Vector3 playerVelocity)
     {
-        FieldingMath.SampleMotion(_times, _positions, _sampleState, time, position, maxSampleGapSeconds);
+        int index = FieldingMath.SampleMotion(_times, _positions, _sampleState, time, position, maxSampleGapSeconds);
+        if (index < 0) return;
+        bool finite = FieldingMath.Finite(playerVelocity.x) && FieldingMath.Finite(playerVelocity.y) && FieldingMath.Finite(playerVelocity.z);
+        _frameVelocities[index] = finite ? playerVelocity : Vector3.zero;
     }
 
-    // The arm motion of the newest three segments (FieldingMath.EstimateArmMotion).
+    // The arm motion of the newest three segments with the player's own movement removed
+    // (FieldingMath.EstimateRelativeArmMotion): the throw's speed, minimum and aim ray.
     public ArmMotion ArmMotionNow()
+    {
+        return FieldingMath.EstimateRelativeArmMotion(_times, _positions, _frameVelocities, _sampleState);
+    }
+
+    // The same motion with the player's movement kept: the velocity a dropped ball leaves with.
+    public ArmMotion RawArmMotionNow()
     {
         return FieldingMath.EstimateArmMotion(_times, _positions, _sampleState);
     }
@@ -502,9 +519,17 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         float spinHalfLife, float gravity, float fixedStep, float randomAngle, float randomRadius)
     {
         EnsureTargets();
-        // Speed and direction are read separately (FieldingMath.EstimateArmMotion).
+        // Speed and direction are read separately (FieldingMath.EstimateArmMotion), with the
+        // player's own movement removed.
         ArmMotion arm = ArmMotionNow();
         releaseArmSpeed = arm.speed;
+        // An unmeasured motion (segments 0) is a throw.
+        releaseThrown = arm.segments == 0 || arm.speed >= minThrowArmSpeed;
+        if (!releaseThrown)
+        {
+            RecordDrop(releasePosition);
+            return;
+        }
         Vector3 ray = releaseArmSpeed >= minDirectionSpeed && arm.direction != Vector3.zero ? arm.direction : FlatForward(headForward);
         selectedTarget = NoTarget;
         releaseMiss = 0f;
@@ -558,6 +583,35 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         RecordDirectionPoint(releasePosition, direction);
     }
 
+    // A release below the minimum arm speed: no target, solver or control error; the ball
+    // leaves with the uncorrected arm velocity (player movement included) and no spin.
+    private void RecordDrop(Vector3 releasePosition)
+    {
+        Vector3 velocity = RawArmMotionNow().velocity;
+        selectedTarget = NoTarget;
+        releaseMiss = 0f;
+        releaseMaxSpeedKmh = ThrowMaxSpeedKmh(maxThrowSpeedKmh, perkMaxThrowSpeedKmh);
+        releaseMinSpeedKmh = Mathf.Min(minThrowSpeedKmh, releaseMaxSpeedKmh);
+        releaseReach = ReachNoTarget;
+        releaseDistance = 0f;
+        releaseElevation = 0f;
+        releasePredictedHeight = 0f;
+        releaseHeightError = 0f;
+        releaseSolverEvaluations = 0;
+        releaseVelocity = velocity;
+        releaseSpin = Vector3.zero;
+        releaseAimValid = false;
+        releaseAimPoint = Vector3.zero;
+        releaseAimError = -1f;
+        float speed = velocity.magnitude;
+        if (speed > 0.000001f) RecordDirectionPoint(releasePosition, velocity / speed);
+        else
+        {
+            releaseDirectionValid = false;
+            releaseDirectionPoint = Vector3.zero;
+        }
+    }
+
     // Solves the elevation for the Ball's flight and records the solver result.
     private float SolveElevation(float speed, float distance, float height, float drag, float magnus,
         float spinHalfLife, float gravity, float step, float ground)
@@ -609,6 +663,9 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
 
     public string ReleaseFeedbackText()
     {
+        if (!releaseThrown)
+            return "Drop\nArm speed: " + releaseArmSpeed.ToString("F1") + " m/s (min " + minThrowArmSpeed.ToString("F1") +
+                ")\nBall: " + (releaseVelocity.magnitude * 3.6f).ToString("F0") + " km/h";
         string text = "Target: " + TargetName(selectedTarget);
         text += releaseAimValid
             ? (releaseAimError >= 0f ? "\nSphere error: " + releaseAimError.ToString("F2") + " m" : "\nSphere error: -")
@@ -704,6 +761,42 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     }
 
     public bool ReleaseFeedbackVisible() { return _feedbackVisible; }
+
+    // Once, at the first hold. The root sits outside this folder, so its values are read by
+    // name; a value the root does not hold keeps the default above.
+    private void LoadConfig()
+    {
+        if (_configLoaded) return;
+        _configLoaded = true;
+        GameObject rootObject = GameObject.Find(ConfigRootName);
+        if (rootObject == null) return;
+        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
+        if (config == null) return;
+        aimDistance = ConfigFloat(config, "throwAimDistance", aimDistance);
+        maxAimElevation = ConfigFloat(config, "throwMaxAimElevation", maxAimElevation);
+        aimElevationGain = ConfigFloat(config, "throwAimElevationGain", aimElevationGain);
+        referenceSpeedKmh = ConfigFloat(config, "throwReferenceSpeedKmh", referenceSpeedKmh);
+        minThrowSpeedKmh = ConfigFloat(config, "throwMinSpeedKmh", minThrowSpeedKmh);
+        maxThrowSpeedKmh = ConfigFloat(config, "throwMaxSpeedKmh", maxThrowSpeedKmh);
+        slowArmSpeed = ConfigFloat(config, "throwSlowArmSpeed", slowArmSpeed);
+        fastArmSpeed = ConfigFloat(config, "throwFastArmSpeed", fastArmSpeed);
+        minThrowArmSpeed = ConfigFloat(config, "throwMinArmSpeed", minThrowArmSpeed);
+        maxLaunchElevation = ConfigFloat(config, "throwMaxLaunchElevation", maxLaunchElevation);
+        throwSpinRpm = ConfigFloat(config, "throwSpinRpm", throwSpinRpm);
+        perfectAimRadius = ConfigFloat(config, "throwPerfectAimRadius", perfectAimRadius);
+        wildAimRadius = ConfigFloat(config, "throwWildAimRadius", wildAimRadius);
+        minErrorDegrees = ConfigFloat(config, "throwMinErrorDegrees", minErrorDegrees);
+        maxErrorDegrees = ConfigFloat(config, "throwMaxErrorDegrees", maxErrorDegrees);
+        maxSampleGapSeconds = ConfigFloat(config, "throwMaxSampleGapSeconds", maxSampleGapSeconds);
+        minDirectionSpeed = ConfigFloat(config, "throwMinDirectionSpeed", minDirectionSpeed);
+        _markersStale = true;
+    }
+
+    private static float ConfigFloat(UdonBehaviour config, string name, float fallback)
+    {
+        object value = config.GetProgramVariable(name);
+        return value != null ? (float)value : fallback;
+    }
 
     private Vector3 FlatForward(Vector3 forward)
     {

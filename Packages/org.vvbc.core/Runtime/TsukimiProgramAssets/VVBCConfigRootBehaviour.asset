@@ -78,13 +78,32 @@ MonoBehaviour:
     .export crowdCheerVolume\n    crowdGroanVolume: %SystemSingle, 0\n    .export
     crowdGroanVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n   
     crowdHomeRunVolume: %SystemSingle, 0\n    .export crowdHomeRunVolume\n    knockHitSoundFullSpeedKmh:
-    %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n    __refl_typeid: %SystemInt64,
-    null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
+    %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n    throwAimDistance:
+    %SystemSingle, 0\n    .export throwAimDistance\n    throwMaxAimElevation: %SystemSingle,
+    0\n    .export throwMaxAimElevation\n    throwAimElevationGain: %SystemSingle,
+    0\n    .export throwAimElevationGain\n    throwReferenceSpeedKmh: %SystemSingle,
+    0\n    .export throwReferenceSpeedKmh\n    throwMinSpeedKmh: %SystemSingle, 0\n   
+    .export throwMinSpeedKmh\n    throwMaxSpeedKmh: %SystemSingle, 0\n    .export
+    throwMaxSpeedKmh\n    throwSlowArmSpeed: %SystemSingle, 0\n    .export throwSlowArmSpeed\n   
+    throwFastArmSpeed: %SystemSingle, 0\n    .export throwFastArmSpeed\n    throwMinArmSpeed:
+    %SystemSingle, 0\n    .export throwMinArmSpeed\n    throwMaxLaunchElevation:
+    %SystemSingle, 0\n    .export throwMaxLaunchElevation\n    throwSpinRpm: %SystemSingle,
+    0\n    .export throwSpinRpm\n    throwPerfectAimRadius: %SystemSingle, 0\n   
+    .export throwPerfectAimRadius\n    throwWildAimRadius: %SystemSingle, 0\n   
+    .export throwWildAimRadius\n    throwMinErrorDegrees: %SystemSingle, 0\n    .export
+    throwMinErrorDegrees\n    throwMaxErrorDegrees: %SystemSingle, 0\n    .export
+    throwMaxErrorDegrees\n    throwMaxSampleGapSeconds: %SystemSingle, 0\n    .export
+    throwMaxSampleGapSeconds\n    throwMinDirectionSpeed: %SystemSingle, 0\n    .export
+    throwMinDirectionSpeed\n    throwFallbackSpeedKmh: %SystemSingle, 0\n    .export
+    throwFallbackSpeedKmh\n    throwSelfCatchDelay: %SystemSingle, 0\n    .export
+    throwSelfCatchDelay\n    throwCatchRadiusMultiplier: %SystemSingle, 0\n    .export
+    throwCatchRadiusMultiplier\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
+    %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids: %SystemInt64Array,
+    null\n.data_end\n.code_start\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: f77432a3663ead247ad83104e7b95ea6, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: d43ae615f5922aa10f37cb2ac251a9053be6fc53df8cddc784ad17b716d2b5c6
+  sourceFingerprint: c6b05b379257b56e5daabcef13dbe85234eb31bd4ebe64ef47fc27b8ad260f34
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -163,6 +182,22 @@ MonoBehaviour:
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
+  - symbol: throwAimDistance
+    header: Throw (ThrowAim)
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
+  - symbol: throwFallbackSpeedKmh
+    header: Throw and catch (Ball)
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
   inspectorFields:
   - batContactClip
   - batContactMinVolume
@@ -230,7 +265,47 @@ MonoBehaviour:
   - crowdApplauseVolume
   - crowdHomeRunVolume
   - knockHitSoundFullSpeedKmh
+  - throwAimDistance
+  - throwMaxAimElevation
+  - throwAimElevationGain
+  - throwReferenceSpeedKmh
+  - throwMinSpeedKmh
+  - throwMaxSpeedKmh
+  - throwSlowArmSpeed
+  - throwFastArmSpeed
+  - throwMinArmSpeed
+  - throwMaxLaunchElevation
+  - throwSpinRpm
+  - throwPerfectAimRadius
+  - throwWildAimRadius
+  - throwMinErrorDegrees
+  - throwMaxErrorDegrees
+  - throwMaxSampleGapSeconds
+  - throwMinDirectionSpeed
+  - throwFallbackSpeedKmh
+  - throwSelfCatchDelay
+  - throwCatchRadiusMultiplier
   inspectorPaths:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
   - 
   - 
   - 
@@ -361,9 +436,28 @@ MonoBehaviour:
     .export crowdCheerVolume\n    crowdGroanVolume: %SystemSingle, 0\n    .export
     crowdGroanVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n   
     crowdHomeRunVolume: %SystemSingle, 0\n    .export crowdHomeRunVolume\n    knockHitSoundFullSpeedKmh:
-    %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n    __refl_typeid: %SystemInt64,
-    null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
+    %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n    throwAimDistance:
+    %SystemSingle, 0\n    .export throwAimDistance\n    throwMaxAimElevation: %SystemSingle,
+    0\n    .export throwMaxAimElevation\n    throwAimElevationGain: %SystemSingle,
+    0\n    .export throwAimElevationGain\n    throwReferenceSpeedKmh: %SystemSingle,
+    0\n    .export throwReferenceSpeedKmh\n    throwMinSpeedKmh: %SystemSingle, 0\n   
+    .export throwMinSpeedKmh\n    throwMaxSpeedKmh: %SystemSingle, 0\n    .export
+    throwMaxSpeedKmh\n    throwSlowArmSpeed: %SystemSingle, 0\n    .export throwSlowArmSpeed\n   
+    throwFastArmSpeed: %SystemSingle, 0\n    .export throwFastArmSpeed\n    throwMinArmSpeed:
+    %SystemSingle, 0\n    .export throwMinArmSpeed\n    throwMaxLaunchElevation:
+    %SystemSingle, 0\n    .export throwMaxLaunchElevation\n    throwSpinRpm: %SystemSingle,
+    0\n    .export throwSpinRpm\n    throwPerfectAimRadius: %SystemSingle, 0\n   
+    .export throwPerfectAimRadius\n    throwWildAimRadius: %SystemSingle, 0\n   
+    .export throwWildAimRadius\n    throwMinErrorDegrees: %SystemSingle, 0\n    .export
+    throwMinErrorDegrees\n    throwMaxErrorDegrees: %SystemSingle, 0\n    .export
+    throwMaxErrorDegrees\n    throwMaxSampleGapSeconds: %SystemSingle, 0\n    .export
+    throwMaxSampleGapSeconds\n    throwMinDirectionSpeed: %SystemSingle, 0\n    .export
+    throwMinDirectionSpeed\n    throwFallbackSpeedKmh: %SystemSingle, 0\n    .export
+    throwFallbackSpeedKmh\n    throwSelfCatchDelay: %SystemSingle, 0\n    .export
+    throwSelfCatchDelay\n    throwCatchRadiusMultiplier: %SystemSingle, 0\n    .export
+    throwCatchRadiusMultiplier\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
+    %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids: %SystemInt64Array,
+    null\n.data_end\n.code_start\n.code_end\n"
   optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
     null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
     %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
@@ -428,9 +522,28 @@ MonoBehaviour:
     .export crowdCheerVolume\n    crowdGroanVolume: %SystemSingle, 0\n    .export
     crowdGroanVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n   
     crowdHomeRunVolume: %SystemSingle, 0\n    .export crowdHomeRunVolume\n    knockHitSoundFullSpeedKmh:
-    %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n    __refl_typeid: %SystemInt64,
-    null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
+    %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n    throwAimDistance:
+    %SystemSingle, 0\n    .export throwAimDistance\n    throwMaxAimElevation: %SystemSingle,
+    0\n    .export throwMaxAimElevation\n    throwAimElevationGain: %SystemSingle,
+    0\n    .export throwAimElevationGain\n    throwReferenceSpeedKmh: %SystemSingle,
+    0\n    .export throwReferenceSpeedKmh\n    throwMinSpeedKmh: %SystemSingle, 0\n   
+    .export throwMinSpeedKmh\n    throwMaxSpeedKmh: %SystemSingle, 0\n    .export
+    throwMaxSpeedKmh\n    throwSlowArmSpeed: %SystemSingle, 0\n    .export throwSlowArmSpeed\n   
+    throwFastArmSpeed: %SystemSingle, 0\n    .export throwFastArmSpeed\n    throwMinArmSpeed:
+    %SystemSingle, 0\n    .export throwMinArmSpeed\n    throwMaxLaunchElevation:
+    %SystemSingle, 0\n    .export throwMaxLaunchElevation\n    throwSpinRpm: %SystemSingle,
+    0\n    .export throwSpinRpm\n    throwPerfectAimRadius: %SystemSingle, 0\n   
+    .export throwPerfectAimRadius\n    throwWildAimRadius: %SystemSingle, 0\n   
+    .export throwWildAimRadius\n    throwMinErrorDegrees: %SystemSingle, 0\n    .export
+    throwMinErrorDegrees\n    throwMaxErrorDegrees: %SystemSingle, 0\n    .export
+    throwMaxErrorDegrees\n    throwMaxSampleGapSeconds: %SystemSingle, 0\n    .export
+    throwMaxSampleGapSeconds\n    throwMinDirectionSpeed: %SystemSingle, 0\n    .export
+    throwMinDirectionSpeed\n    throwFallbackSpeedKmh: %SystemSingle, 0\n    .export
+    throwFallbackSpeedKmh\n    throwSelfCatchDelay: %SystemSingle, 0\n    .export
+    throwSelfCatchDelay\n    throwCatchRadiusMultiplier: %SystemSingle, 0\n    .export
+    throwCatchRadiusMultiplier\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
+    %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids: %SystemInt64Array,
+    null\n.data_end\n.code_start\n.code_end\n"
   optBeforeInject:
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"

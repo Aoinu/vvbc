@@ -1,6 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 // Possession of the shared ball: Free, GloveHeld or HandHeld by one player. Local actions
 // apply immediately and are published through QueueSnapshot; accepted snapshots from the
@@ -10,12 +11,16 @@ public partial class BallBehaviour
     [Header("Fielding")]
     [Tooltip("VRCPickup on the Ball root, reused for holding the ball in the throwing hand.")]
     public VRC_Pickup pickup;
-    [Tooltip("Local aim and release helper (the Tracker of a ThrowAim instance). Optional: when empty, the Tracker under the active scene object named ThrowAim is found. Without one, throws go along the head direction at fallbackThrowSpeedKmh.")]
+    [Tooltip("Local aim and release helper (the Tracker of a ThrowAim instance). Optional: when empty, the Tracker under the active scene object named ThrowAim is found. Without one, throws go along the head direction at the fallback throw speed.")]
     public ThrowAimBehaviour throwAim;
-    [Tooltip("Time after the local player's own release during which their glove cannot catch, in seconds. Default 0.3.")]
-    public float selfCatchDelay = 0.3f;
-    [Tooltip("Speed of a throw when no ThrowAim is assigned, in km/h. Default 90.")]
-    public float fallbackThrowSpeedKmh = 90f;
+    // Fielding balance values (docs/development/config-system.md#fielding-settings), read from
+    // the scene's VVBCConfigRoot at Start; these initializers are the package defaults.
+    // Time after the local player's own release during which their glove cannot catch (s).
+    private float selfCatchDelay = 0.3f;
+    // Speed of a throw when no ThrowAim is found (km/h).
+    private float fallbackThrowSpeedKmh = 90f;
+    // Multiplier on the glove's catch capsule radius (perk included) for a Throw flight.
+    private float throwCatchRadiusMultiplier = 2f;
     // The mound whose pitcher mode is active for the local player; set and cleared by it.
     [HideInInspector] public ManualPitchBehaviour manualPitcher;
 
@@ -70,8 +75,22 @@ public partial class BallBehaviour
 #endif
     {
         if (pickup == null) pickup = (VRC_Pickup)GetComponent(typeof(VRC_Pickup));
+        LoadFieldingConfig();
         ResolveThrowAim();
         UpdatePickupable();
+    }
+
+    // Once, at Start. The root sits outside this folder, so its values are read by name; a value
+    // the root does not hold keeps the default.
+    private void LoadFieldingConfig()
+    {
+        GameObject rootObject = GameObject.Find(ConfigRootName);
+        if (rootObject == null) return;
+        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
+        if (config == null) return;
+        selfCatchDelay = ConfigFloat(config, "throwSelfCatchDelay", selfCatchDelay);
+        fallbackThrowSpeedKmh = ConfigFloat(config, "throwFallbackSpeedKmh", fallbackThrowSpeedKmh);
+        throwCatchRadiusMultiplier = ConfigFloat(config, "throwCatchRadiusMultiplier", throwCatchRadiusMultiplier);
     }
 
     // An assigned throwAim is kept. Otherwise the single ThrowAim instance is found: the
@@ -192,8 +211,16 @@ public partial class BallBehaviour
         _hasGloveSample = true;
         if (Time.time < _catchBlockedUntil) return;
         Vector3 previousBall = _sampleCount > 0 ? _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity] : ballPosition;
-        if (SweptCatch(previousBall, ballPosition, previousGlove, gloveCenter, glove.catchHalfAxis, glove.catchRadius + BallRadius()))
+        if (SweptCatch(previousBall, ballPosition, previousGlove, gloveCenter, glove.catchHalfAxis,
+            CatchTestRadius(glove.catchRadius, BallRadius(), _flightOrigin, throwCatchRadiusMultiplier)))
             LocalCatch(glove);
+    }
+
+    // The swept test's radius: the glove capsule's (perk included), times the multiplier for a
+    // Throw flight only, plus the ball's.
+    public static float CatchTestRadius(float gloveRadius, float ballRadius, int flightOrigin, float throwMultiplier)
+    {
+        return (flightOrigin == ThrowState ? gloveRadius * throwMultiplier : gloveRadius) + ballRadius;
     }
 
     private bool SweptCatch(Vector3 ballFrom, Vector3 ballTo, Vector3 gloveFrom, Vector3 gloveTo, Vector3 halfAxis, float radius)

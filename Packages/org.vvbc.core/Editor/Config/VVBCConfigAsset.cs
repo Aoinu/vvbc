@@ -114,5 +114,49 @@ namespace VVBC.Editor
         [Header("Automatic knock")]
         [Tooltip("Launch speed that sounds as a full-strength bat contact, in km/h; slower shots are softer and lower.")]
         public float knockHitSoundFullSpeedKmh = 160f;
+
+        [Header("Throw (ThrowAim; docs/development/fielding-system.md#release)")]
+        [Tooltip("Distance of the aim markers from the thrower's eye point, in metres.")]
+        public float throwAimDistance = 1.5f;
+        [Tooltip("Largest aim marker elevation, in degrees.")]
+        public float throwMaxAimElevation = 30f;
+        [Tooltip("Multiplier on the no-drag marker elevation at the reference speed.")]
+        public float throwAimElevationGain = 1.5f;
+        [Tooltip("Reference speed for the marker elevation, in km/h.")]
+        public float throwReferenceSpeedKmh = 110f;
+        [Tooltip("Throw speed at or below the slow arm speed, in km/h.")]
+        public float throwMinSpeedKmh = 90f;
+        [Tooltip("Throw speed at or above the fast arm speed, in km/h, without the player perk system (with it, the thrower's Ball Speed perk).")]
+        public float throwMaxSpeedKmh = 120f;
+        [Tooltip("Arm speed (player movement removed) giving the minimum throw speed, in m/s.")]
+        public float throwSlowArmSpeed = 5f;
+        [Tooltip("Arm speed (player movement removed) giving the maximum throw speed, in m/s.")]
+        public float throwFastArmSpeed = 20f;
+        [Tooltip("Below this arm speed (player movement removed) a release is not a throw: the ball leaves with the arm's own velocity and no spin, in m/s.")]
+        public float throwMinArmSpeed = 5f;
+        [Tooltip("Largest launch elevation (and depression), in degrees.")]
+        public float throwMaxLaunchElevation = 30f;
+        [Tooltip("Backspin of a throw, in rpm.")]
+        public float throwSpinRpm = 1500f;
+        [Tooltip("Arm-ray miss at or below which the smallest control error applies, in metres.")]
+        public float throwPerfectAimRadius = 0.15f;
+        [Tooltip("Arm-ray miss at or above which the largest control error applies, in metres.")]
+        public float throwWildAimRadius = 1f;
+        [Tooltip("Smallest control error cone, in degrees. 0: no random error.")]
+        public float throwMinErrorDegrees = 0f;
+        [Tooltip("Largest control error cone, in degrees. 0: no random error.")]
+        public float throwMaxErrorDegrees = 0f;
+        [Tooltip("Longest gap between two throwing-controller samples still joined into one motion, in seconds.")]
+        public float throwMaxSampleGapSeconds = 0.1f;
+        [Tooltip("Below this arm speed the aim ray uses the head direction, in m/s.")]
+        public float throwMinDirectionSpeed = 1f;
+
+        [Header("Throw and catch (Ball)")]
+        [Tooltip("Speed of a throw when the scene has no ThrowAim, in km/h.")]
+        public float throwFallbackSpeedKmh = 90f;
+        [Tooltip("Time after the local player's own release during which their glove cannot catch, in seconds.")]
+        public float throwSelfCatchDelay = 0.3f;
+        [Tooltip("Multiplier on the glove's catch radius (Catch Radius perk included) when the flight is a throw.")]
+        public float throwCatchRadiusMultiplier = 2f;
     }
 }

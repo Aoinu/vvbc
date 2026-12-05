@@ -398,6 +398,14 @@ public static class FieldingMath
     // measured (fewer than two samples), which is not a measured speed of 0.
     public static ArmMotion EstimateArmMotion(float[] times, Vector3[] positions, int[] state)
     {
+        return EstimateRelativeArmMotion(times, positions, null, state);
+    }
+
+    // The same arm motion with the player's own movement removed: frameVelocities holds, at the
+    // same ring index as each position, the player's velocity when that sample was taken, and
+    // each segment's velocity loses the mean of the two at its ends. null: nothing is removed.
+    public static ArmMotion EstimateRelativeArmMotion(float[] times, Vector3[] positions, Vector3[] frameVelocities, int[] state)
+    {
         ArmMotion motion = new ArmMotion();
         motion.newestSpeed = -1f;
         motion.middleSpeed = -1f;
@@ -419,6 +427,7 @@ public static class FieldingMath
             float dt = times[newer] - times[older];
             if (!(dt > 0f)) break;
             Vector3 v = (positions[newer] - positions[older]) / dt;
+            if (frameVelocities != null) v -= (frameVelocities[newer] + frameVelocities[older]) * 0.5f;
             float speed = v.magnitude;
             if (!Finite(speed)) break;
             float weight = ArmSegments - age;
