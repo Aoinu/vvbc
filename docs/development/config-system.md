@@ -112,6 +112,7 @@ hold the same values (the ones `Ballpark` used); no scene overrides them.
 | `throwMinErrorDegrees`, `throwMaxErrorDegrees` | `minErrorDegrees`, `maxErrorDegrees` | 0 / 0° | same |
 | `throwMaxSampleGapSeconds` | `maxSampleGapSeconds` | 0.1 s | same |
 | `throwMinDirectionSpeed` | `minDirectionSpeed` | 1 m/s | same |
+| `throwReceiverHeight` | `receiverHeight` | 1.5 m | same ([player targets](fielding-system.md#player-targets)) |
 | `throwFallbackSpeedKmh` | `fallbackThrowSpeedKmh` | 90 km/h | `BallBehaviour`, at `Start` |
 | `throwSelfCatchDelay` | `selfCatchDelay` | 0.3 s | same |
 | `throwCatchRadiusMultiplier` | `throwCatchRadiusMultiplier` | 2 | same |

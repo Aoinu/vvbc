@@ -117,6 +117,7 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | BattingInfoPageBehaviour | None | Start |
 | BattingOrderBehaviour | None | Start, _OnRosterChanged, OnPlayerJoined, _OnMatchChanged |
 | BattingPitcherBehaviour | Manual | Start, _StartController, OnOwnershipTransferred, _OwnerSettled, _CheckCycle, _BeginPreparation, Update*, _TryReserve, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, _OnMotionDue, _OnReleaseDue, _OnCycleReady, OnBallPresentationChanged, OnBallGroundContact, RequestEdit, _RetryStateRequest, ResendState |
+| CatcherAdapterBehaviour | None | Start |
 | CountDisplayBehaviour | None | Start, _OnMatchChanged |
 | DeadBallZoneBehaviour | None | OnTriggerEnter |
 | FeedbackImpactAudioBehaviour | None | PlayRemoteImpact, PlayRemoteContact, OnCollisionEnter |
@@ -152,7 +153,7 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | RosterPanelBehaviour | None | Start, OnEnable, _OnTeamToggle, _OnRosterChanged, _Role0, _Role1, _Role2, _Role3, _Role4, _Role5, _Role6, _Role7, _Role8, _Role9, _Tp0, _Tp1, _Tp2, _Tp3, _Tp4, _Tp5, _Tp6, _Tp7, _Tp8, _Tp9, _Order0, _Order1, _Order2, _Order3, _Order4, _Order5, _Order6, _Order7, _Order8, _Up0, _Up1, _Up2, _Up3, _Up4, _Up5, _Up6, _Up7, _Up8, _Down0, _Down1, _Down2, _Down3, _Down4, _Down5, _Down6, _Down7, _Down8, OnPlayerRespawn, _RespawnToTeam |
 | StrikeZoneBehaviour | Manual | Start, OnOwnershipRequest, OnOwnershipTransferred, RepairOwnership, OnPlayerLeft, RepairDepartedOccupant, OnDeserialization, OnAvatarChanged, OnAvatarEyeHeightChanged |
 | TagContactDetectorBehaviour | None | Start, _OnMatchChanged, _Poll, PostLateUpdate* |
-| ThrowAimBehaviour | None | PostLateUpdate*, EndReleaseFeedback |
+| ThrowAimBehaviour | None | PostLateUpdate*, EndReleaseFeedback, InputGrab |
 | UmpireCallBehaviour | None | Start, _OnMatchChanged, _PlayQueued, _ClearText |
 | UmpireConsoleBehaviour | None | Start, _OnMatchChanged, _OnAuthorityChanged, _OnRosterChanged, _OnTeamNamesChanged, _OnEventLogChanged, _ClaimTimeout, _ResetDisarm, _AnswerForTest, _EditTimeout |
 | UmpireConsoleButtonBehaviour | None | _Press, _Submit |

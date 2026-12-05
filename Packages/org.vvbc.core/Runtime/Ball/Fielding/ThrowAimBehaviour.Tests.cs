@@ -1104,6 +1104,233 @@ public partial class ThrowAimBehaviour
         Release(release, 1.1f, 0.7f);
     }
 
+    // ---- 5. Player targets (the glove hand's Grip) ----
+
+    [TsukimiTest]
+    public void OnlyTheGloveHandsGripSwitchesPlayerModeDuringAVrHold()
+    {
+        _ball = transform;
+        _vr = true;
+        _hand = GloveBehaviour.HandRight;
+        ApplyGloveGrip(true, GloveBehaviour.HandRight);
+        Assert.IsFalse(PlayerMode(), "the hand holding the ball does not switch");
+        ApplyGloveGrip(true, GloveBehaviour.HandLeft);
+        Assert.IsTrue(PlayerMode(), "glove hand gripped");
+        ApplyGloveGrip(false, GloveBehaviour.HandLeft);
+        Assert.IsFalse(PlayerMode(), "glove hand let go");
+        _hand = GloveBehaviour.HandLeft;
+        ApplyGloveGrip(true, GloveBehaviour.HandRight);
+        Assert.IsTrue(PlayerMode(), "a left-handed thrower's glove is on the right");
+        ApplyGloveGrip(false, GloveBehaviour.HandRight);
+        _vr = false;
+        ApplyGloveGrip(true, GloveBehaviour.HandRight);
+        Assert.IsFalse(PlayerMode(), "desktop never enters player mode");
+        _vr = true;
+        _ball = null;
+        ApplyGloveGrip(true, GloveBehaviour.HandRight);
+        Assert.IsFalse(PlayerMode(), "not holding the ball");
+    }
+
+    [TsukimiTest]
+    public void ReleasingTheBallEndsPlayerMode()
+    {
+        EnterPlayerMode();
+        Assert.IsTrue(PlayerMode());
+        EndHold();
+        Assert.IsFalse(PlayerMode());
+        ApplyGloveGrip(true, GloveBehaviour.HandLeft);
+        Assert.IsFalse(PlayerMode(), "a grip after the release changes nothing");
+    }
+
+    [TsukimiTest]
+    public void InPlayerModeOnlyReceiversAreShownAndChosen()
+    {
+        SetBases();
+        SetReceivers(ReceiverPositions(), null);
+        Vector3 origin = new Vector3(0f, 1.5f, 10f);
+        PlaceMarkersAt(origin);
+        for (int i = 0; i < 4; i++) Assert.IsTrue(MarkerShown(i), "base " + i + " outside player mode");
+        Assert.IsFalse(ReceiverShown(0) || ReceiverShown(1), "no receiver outside player mode");
+        EnterPlayerMode();
+        PlaceMarkersAt(origin);
+        for (int i = 0; i < 4; i++) Assert.IsFalse(MarkerShown(i), "base " + i + " in player mode");
+        Assert.IsTrue(ReceiverShown(0) && ReceiverShown(1));
+        AimAtReceiver(origin, 1);
+        Assert.AreEqual(ReceiverTarget(1), selectedTarget);
+        Assert.AreEqual("Receiver1", TargetName(selectedTarget));
+        Vector3 flat = new Vector3(releaseVelocity.x, 0f, releaseVelocity.z).normalized;
+        Vector3 wanted = ReceiverPositions()[1] - origin;
+        wanted.y = 0f;
+        Assert.IsTrue(Vector3.Dot(flat, wanted.normalized) > 0.999f, "heading at the receiver");
+        AimAtPoint(origin, BasePositions()[1]);
+        Assert.IsTrue(selectedTarget >= TargetCount(), "a throw toward second base still picks a receiver");
+        ApplyGloveGrip(false, GloveBehaviour.HandLeft);
+        PlaceMarkersAt(origin);
+        Assert.IsTrue(MarkerShown(1) && !ReceiverShown(1), "the bases return when the grip is let go");
+        AimAtPoint(origin, BasePositions()[1]);
+        Assert.AreEqual(1, selectedTarget);
+    }
+
+    [TsukimiTest]
+    public void AThrowToAReceiverIsSolvedForTheReceiversPoint()
+    {
+        SetTargets(new Vector3[0]);
+        Vector3 receiver = new Vector3(4f, 1.5f, 40f);
+        SetReceivers(new Vector3[] { receiver }, null);
+        EnterPlayerMode();
+        Vector3 origin = new Vector3(0f, 1.5f, 10f);
+        PlaceMarkersAt(origin);
+        AimAtReceiver(origin, 0);
+        Assert.AreEqual(ReceiverTarget(0), selectedTarget);
+        Assert.AreEqual(ReachExact, releaseReach);
+        Assert.IsTrue(Mathf.Abs(releaseHeightError) < 0.01f, "arrives at the receiver's height: " + releaseHeightError);
+        Assert.IsTrue(releaseDistance > 29f && releaseDistance < 31f, "distance " + releaseDistance);
+    }
+
+    [TsukimiTest]
+    public void WithoutReceiversPlayerModeShowsNothingAndThrowsWithoutATarget()
+    {
+        SetBases();
+        SetReceivers(new Vector3[0], null);
+        EnterPlayerMode();
+        Vector3 origin = new Vector3(0f, 1.5f, 10f);
+        PlaceMarkersAt(origin);
+        for (int i = 0; i < 4; i++) Assert.IsFalse(MarkerShown(i), "base " + i);
+        AimAtPoint(origin, BasePositions()[1]);
+        Assert.IsTrue(releaseThrown, "a fast arm still throws");
+        Assert.AreEqual(NoTarget, selectedTarget);
+        Assert.IsTrue(releaseVelocity.sqrMagnitude > 1f);
+    }
+
+    [TsukimiTest]
+    public void InPitcherModeOnlyTheCatcherIsLeftOut()
+    {
+        SetTargets(new Vector3[0]);
+        SetReceivers(new Vector3[] { new Vector3(0f, 1.5f, 0f), new Vector3(15f, 1.5f, 25f) }, new int[] { 11, 12 });
+        _catcherId = 11;
+        EnterPlayerMode();
+        Vector3 origin = new Vector3(0f, 1.5f, 18.44f);
+        PlaceMarkersAt(origin);
+        Assert.IsTrue(ReceiverShown(0), "the catcher outside pitcher mode");
+        SetPitcherMode(true);
+        PlaceMarkersAt(origin);
+        Assert.IsFalse(ReceiverShown(0), "no catcher marker in pitcher mode");
+        Assert.IsTrue(ReceiverShown(1), "other receivers stay");
+        AimAtPoint(origin, new Vector3(0f, 1.5f, 0f));
+        Assert.AreEqual(ReceiverTarget(1), selectedTarget, "the throw home is not offered");
+        _catcherId = 0;
+        PlaceMarkersAt(origin);
+        Assert.IsTrue(ReceiverShown(0), "an unknown catcher leaves nobody out");
+    }
+
+    [TsukimiTest]
+    public void SelectionChecksThePitcherModeForReceiversToo()
+    {
+        SetTargets(new Vector3[0]);
+        SetReceivers(new Vector3[] { new Vector3(0f, 1.5f, 0f) }, new int[] { 11 });
+        _catcherId = 11;
+        EnterPlayerMode();
+        Vector3 origin = new Vector3(0f, 1.5f, 18.44f);
+        PlaceMarkersAt(origin);
+        SetPitcherMode(true);
+        AimAtPoint(origin, new Vector3(0f, 1.5f, 0f));
+        Assert.AreEqual(NoTarget, selectedTarget);
+    }
+
+    [TsukimiTest]
+    public void AReceiverWhoIsGoneOrTooCloseIsNotOffered()
+    {
+        SetTargets(new Vector3[0]);
+        Vector3 origin = new Vector3(0f, 1.5f, 10f);
+        SetReceivers(new Vector3[] { new Vector3(0.5f, 1.5f, 10.5f), new Vector3(0f, 1.5f, 30f), new Vector3(-10f, 1.5f, 30f) }, null);
+        _receiverPresent[2] = false;
+        EnterPlayerMode();
+        PlaceMarkersAt(origin);
+        Assert.IsFalse(ReceiverShown(0), "closer than 1 m");
+        Assert.IsTrue(ReceiverShown(1));
+        Assert.IsFalse(ReceiverShown(2), "left, or took the glove off");
+        AimAtPoint(origin, new Vector3(-10f, 1.5f, 30f));
+        Assert.AreEqual(ReceiverTarget(1), selectedTarget);
+    }
+
+    [TsukimiTest]
+    public void MoreThanNineReceiversAreAllOffered()
+    {
+        SetTargets(new Vector3[0]);
+        Vector3 origin = new Vector3(0f, 1.5f, 0f);
+        Vector3[] positions = RingOfReceivers(origin, 12);
+        SetReceivers(positions, null);
+        EnterPlayerMode();
+        PlaceMarkersAt(origin);
+        for (int j = 0; j < 12; j++)
+        {
+            Assert.IsTrue(ReceiverShown(j), "receiver " + j);
+            AimAtReceiver(origin, j);
+            Assert.AreEqual(ReceiverTarget(j), selectedTarget, "receiver " + j);
+        }
+    }
+
+    // Placing every marker for 20 receivers (with the test's own setup): the work of a frame in
+    // which a receiver moved more than 5 cm. Measured 12.2k steps, 1.9k externs.
+    [CostLimit(steps: 13500, externs: 2100)]
+    [TsukimiTest]
+    public void PlacementCostTwentyReceivers()
+    {
+        SetTargets(new Vector3[0]);
+        Vector3 origin = new Vector3(0f, 1.5f, 0f);
+        SetReceivers(RingOfReceivers(origin, 20), null);
+        EnterPlayerMode();
+        PlaceMarkersAt(origin);
+        Assert.IsTrue(ReceiverShown(19));
+    }
+
+    private Vector3[] ReceiverPositions()
+    {
+        return new Vector3[] { new Vector3(12f, 1.5f, 30f), new Vector3(-15f, 1.5f, 32f) };
+    }
+
+    private Vector3[] RingOfReceivers(Vector3 origin, int count)
+    {
+        Vector3[] positions = new Vector3[count];
+        for (int j = 0; j < count; j++)
+        {
+            float angle = j * 2f * Mathf.PI / count;
+            positions[j] = origin + new Vector3(Mathf.Sin(angle) * 25f, 0f, Mathf.Cos(angle) * 25f);
+        }
+        return positions;
+    }
+
+    // Receivers known by position only. A test run has no other players or PlayerObjects, so the
+    // listing (CollectReceivers) is replaced; everything after it is the real code.
+    private void SetReceivers(Vector3[] positions, int[] ids)
+    {
+        int count = positions.Length;
+        EnsureReceiverCapacity(count);
+        for (int j = 0; j < count; j++)
+        {
+            _receiverIds[j] = ids != null ? ids[j] : 100 + j;
+            _receiverNames[j] = "Receiver" + j;
+            _receiverPositions[j] = positions[j];
+            _receiverPresent[j] = true;
+        }
+        _receiverCount = count;
+    }
+
+    // A VR hold in the right hand with the left (glove) hand's Grip held; the listing is done.
+    private void EnterPlayerMode()
+    {
+        _ball = transform;
+        _vr = true;
+        _hand = GloveBehaviour.HandRight;
+        ApplyGloveGrip(true, GloveBehaviour.HandLeft);
+        _receiversStale = false;
+    }
+
+    private void AimAtReceiver(Vector3 origin, int j)
+    {
+        AimAtPoint(origin, _receiverMarkerPositions[j] + (_receiverMarkerPositions[j] - origin));
+    }
+
     private bool Near(float expected, float actual)
     {
         return Mathf.Abs(expected - actual) <= 0.0001f + Mathf.Abs(expected) * 0.000001f;

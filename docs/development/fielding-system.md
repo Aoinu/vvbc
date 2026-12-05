@@ -34,7 +34,9 @@ the fielding Behaviours live in a subfolder of `Ball`:
 | `Ball/BallBehaviour.CatchEffects.cs` | Local-only flight origin, catch-effect decision (local and remote) and duplicate suppression. |
 | `Fielding/GloveBehaviour` | Per-player glove: synced fitting, bone following, calibration, PlayerData persistence, open/closed state, catch volume, presentation of a ball held by its owner. `GloveBehaviour.CatchEffects.cs`: catch sound and haptics. |
 | `Fielding/GloveLockerBehaviour` | Locker UI that drives the local player's glove. |
-| `Fielding/ThrowAimBehaviour` | Local-only throw targets (variable count, distance culling), aim markers, release-hand sampling and release computation. |
+| `Fielding/ThrowAimBehaviour` | Local-only throw targets (variable count, distance culling), player targets (glove-hand Grip), aim markers, release-hand sampling and release computation. |
+| `Fielding/CatcherSourceBehaviour` | Abstract source of the defense's catcher, the only roster answer player targets use. |
+| `CatcherAdapterBehaviour` (Runtime root) | Implements it from MatchController and RosterManager (`Match/` is not visible from `Ball/Fielding`); on `MatchManager/CatcherAdapter`. |
 | `Fielding/FieldingMath` | Pure math: swept catch test, offsets, aim elevation, arm-speed curve, throw-flight prediction and launch-elevation solver, control error. |
 
 ## Prefabs
@@ -60,6 +62,8 @@ ThrowAim (scene, local only; root active and named ThrowAim)
     ├── Marker1B, Marker2B, Marker3B, MarkerHome          (Marker Roots, one per target)
     │   ├── Reticle (Quad MeshFilter + MeshRenderer, MT_ThrowAimReticle)
     │   └── Label (TextMeshPro, 3D)
+    ├── PlayerMarker (inactive template of the player-target Marker Root, same children;
+    │                 copied locally as PlayerMarker1, 2, … when needed, see Player targets)
     └── Feedback (debug, see Release feedback)
         ├── AimPoint, LaunchDirection, SelectedHighlight  (inactive until shown)
         └── Label (world-space Canvas + UI Text, inactive until shown)
@@ -486,14 +490,42 @@ them.
 
 The target position is read from the Target Point in one place
 (`ReadTargetPositions`); culling, markers, selection and launch use only the
-positions it produced. A future fielder-following target needs only another
-source for that position. Fielder targets, Grip mode switching and movement
-prediction are not implemented.
+positions it produced. Player targets (below) use the same selection and launch with
+positions read from the players; movement prediction is not implemented.
 
 With no target, an empty or missing (null) `targets` array, only empty entries or
 Target Points, every target disabled, not allowed in the current mode or
 culled, the release is `NoTarget` and uses the head/arm direction
 fallback as before.
+
+### Player targets
+
+While the ball is in the throwing hand, holding the **glove hand's Grip** switches the throw from
+the fixed targets above to the players who wear a glove (**player mode**); letting go switches back.
+
+| Item | Rule |
+|---|---|
+| Input | `InputGrab(value, args)` on `ThrowAimBehaviour`, for `args.handType` = the hand that does not hold the ball. The Tracker is active only during a hand hold, so nothing runs otherwise. VR only (`IsUserInVR` read at `BeginHold`); desktop players never enter player mode. |
+| Lifetime | Off at every `BeginHold` and `EndHold`. A Grip pressed before the ball was taken is not seen (the event went to an inactive object): grip again. A lost release event (for example while a menu is open) lasts until the next press, release or hold. Switching is meant to happen after the ball is in the throwing hand; a glove-hand grip near the ball can still take it into that hand (VRChat), which the existing other-hand rules handle and the minimum arm speed keeps from becoming a throw. |
+| Receivers | Every other player whose glove (`GloveBehaviour.equipped`, the synced worn state) is on, listed once each time player mode starts (`CollectReceivers`: `VRCPlayerApi.GetPlayers`, each player's glove through their PlayerObjects). No roster or team condition and no upper limit. A player who puts a glove on later is listed at the next grip. |
+| Each placement | For every listed receiver: still valid and still wearing the glove (a cross-Behaviour field read), else not offered. A receiver closer than 1 m (horizontal) has no direction and is not offered. |
+| Aimed point | The receiver's `GetPosition()` plus 1.5 m up (`throwReceiverHeight`, [config](config-system.md#fielding-settings)). The glove's pose is never used: a fielder rarely holds the glove up at the release. |
+| Catcher | In pitcher mode (the thrower on a mound, see [manual pitching](manual-pitching.md#pitcher-mode)) the defense's catcher is not offered, as HomePlate is not. The catcher is the only roster answer used: `CatcherSourceBehaviour.CatcherPlayerId()`, asked once each time player mode starts. Its implementation `CatcherAdapterBehaviour` (Runtime root, on `MatchManager/CatcherAdapter`) reads the defense team (`AdjDefenseTeam`, practice included) and its C from the play's roster snapshot while live and from the current roster while dead, as the glove's automatic equipment does; unknown (match state not received, no C) is 0 and leaves nobody out. It registers itself on ThrowAim at `Start` (assigned `throwAim`, else the active object named `ThrowAim`). |
+| No receiver | Player mode shows nothing (the base markers are hidden too); a release is the usual no-target throw (or a drop below the minimum arm speed). |
+| Selection and launch | As for fixed targets: the shown marker closest to the arm ray, the elevation solver at the aimed point, the same speed, spin, control error and minimum arm speed. A selected receiver's index is `TargetCount() + j`; `TargetName` gives the player's display name. |
+| Sync | Nothing added. The throw is the usual Throw snapshot; who it was meant for is not sent. |
+
+**Markers.** Each receiver has a Marker Root copied from `Tracker/PlayerMarker` (`receiverMarkerTemplate`,
+inactive in the prefab) with `Object.Instantiate` when more receivers are listed than copies exist;
+copies are local, kept and reused, never destroyed or synced. Each copy's reticle gets
+`receiverMarkerColor` (RGBA 0.2, 0.85, 1, 0.95, so player targets read differently from the yellow
+bases) with a `MaterialPropertyBlock`, and its Label the player's display name. They are placed like
+the base markers, on the `aimDistance` sphere toward the receiver at the game-cue elevation.
+
+**Updates.** In player mode ThrowAim's `PostLateUpdate` reads every listed receiver each frame
+(validity, glove field, `GetPosition`) and places the markers again when the eye point moved more than
+2 cm, a receiver moved more than 5 cm, left or took the glove off, or a mode changed; the release
+forces it once more. Movement is not predicted: the throw goes to where the receiver is at the release.
 
 ### Aim markers
 
@@ -902,6 +934,9 @@ the physical ball is neither flying nor held.
 | ThrowAim `PostLateUpdate` | every frame | object active only during local HandHeld (and, with release feedback on, until it ends; then returns at once) |
 | ThrowAim scene search | Start, hand pickups | only while `throwAim` is unset, at most 3 searches |
 | Target culling, marker placement and facing | ThrowAim `PostLateUpdate` | only when the eye point moved > 2 cm, and once before each release |
+| Player mode: receiver reads | ThrowAim `PostLateUpdate` | only while the glove-hand Grip is held; per listed receiver a validity check, a glove field read and `GetPosition` |
+| Player mode: receiver marker placement | same | only when the eye point moved > 2 cm or a receiver moved > 5 cm, left or took the glove off; 20 receivers: 12.2k steps, 1.9k externs with the test's setup (`PlacementCostTwentyReceivers`, `[CostLimit]`) |
+| Player mode: receiver listing and catcher | Grip press | once per press: all players, each one's PlayerObjects searched for the glove, one call to the catcher source |
 | Target names and reticle colours | first hold | once (`EnsureTargets`) |
 | Launch-elevation solver | per release | 1–3 predictions in practice; at most 6 × 512 fixed steps |
 | Aim-point and launch-direction crossings | per release | — |

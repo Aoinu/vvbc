@@ -98,6 +98,7 @@ MonoBehaviour:
   throwMaxErrorDegrees: 0
   throwMaxSampleGapSeconds: 0.1
   throwMinDirectionSpeed: 1
+  throwReceiverHeight: 1.5
   throwFallbackSpeedKmh: 90
   throwSelfCatchDelay: 0.3
   throwCatchRadiusMultiplier: 2

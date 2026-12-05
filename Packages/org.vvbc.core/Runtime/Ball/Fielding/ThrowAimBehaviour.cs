@@ -4,11 +4,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
+using VRC.Udon.Common;
 
 // Local-only aim markers and release computation. Its GameObject is active only while
 // the local player holds the ball in the throwing hand, and while the optional release
 // feedback is shown; the Ball activates it and calls BeginHold, reads the release values
-// once, and calls EndHold, after which it deactivates itself.
+// once, and calls EndHold, after which it deactivates itself. While the glove hand's Grip is held
+// (VR only) it offers the players who wear a glove instead of the fixed targets
+// (docs/development/fielding-system.md#player-targets).
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class ThrowAimBehaviour : TsukimiBehaviour
 {
@@ -18,8 +21,8 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     // _vvbcNames: component, sync mode, then the events by VvbcBegin index. _vvbcStats: [0] period start,
     // [1] next flush, [2] requests, [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes,
     // then calls, samples, summed seconds and max seconds per event.
-    private string[] _vvbcNames = { "ThrowAimBehaviour", "none", "PostLateUpdate", "EndReleaseFeedback" };
-    private double[] _vvbcStats = new double[8 + 4 * 2];
+    private string[] _vvbcNames = { "ThrowAimBehaviour", "none", "PostLateUpdate", "InputGrab", "EndReleaseFeedback" };
+    private double[] _vvbcStats = new double[8 + 4 * 3];
     // Counts the call; returns the start time when it is timed (sampled events: one call in 16), else -1.
     private double VvbcBegin(int index, bool sampled)
     {
@@ -96,6 +99,15 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     [Tooltip("Throw targets: one TargetBehaviour per target (on the target's own object, for example Targets/FirstBase), holding its point, marker and selection settings. Any number (bases, relay points). An empty entry is skipped. Read once, at the first hold.")]
     public TargetBehaviour[] targets = new TargetBehaviour[0];
 
+    [Header("Player Targets")]
+    [Tooltip("Marker Root template of a player target (Reticle and Label children), inactive, under Tracker. Copied locally when more players wear a glove than copies exist; the copies are reused and never synced. Empty: player targets are selectable but show no marker.")]
+    public Transform receiverMarkerTemplate;
+    [Tooltip("Reticle colour of the player targets.")]
+    public Color receiverMarkerColor = new Color(0.2f, 0.85f, 1f, 0.95f);
+    // Names the defense's catcher, who is not offered in pitcher mode. Set by CatcherAdapterBehaviour
+    // at its Start; unset: nobody is left out.
+    [HideInInspector] public CatcherSourceBehaviour catcherSource;
+
     // Throw balance values (docs/development/config-system.md#fielding-settings): read from the
     // scene's VVBCConfigRoot at the first hold (LoadConfig); these initializers are the package
     // defaults, kept when the scene has no root.
@@ -126,6 +138,8 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     // arm speed below which the aim ray uses the head direction (m/s).
     private float maxSampleGapSeconds = 0.1f;
     private float minDirectionSpeed = 1f;
+    // Player targets: height of the aimed point above the receiver's feet (m).
+    private float receiverHeight = 1.5f;
     private bool _configLoaded;
     private const string ConfigRootName = "VVBCConfigRoot";
 
@@ -215,6 +229,35 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     // markers stale so they are placed again even if the eye point did not move.
     private bool _pitcherMode;
     private bool _markersStale;
+    // Player mode: the glove hand's Grip is held (InputGrab, VR only, while the ball is in the
+    // throwing hand). Local, not synced; off at every hold and release.
+    private bool _vr;
+    private bool _playerMode;
+    // The receivers are listed again (CollectReceivers) at the next placement.
+    private bool _receiversStale;
+    // Receivers: other players who wore a glove when player mode started. Selection indices of
+    // receiver j are TargetCount() + j.
+    private int _receiverCount;
+    private int _catcherId;
+    private int[] _receiverIds = new int[0];
+    private VRCPlayerApi[] _receiverPlayers = new VRCPlayerApi[0];
+    private GloveBehaviour[] _receiverGloves = new GloveBehaviour[0];
+    private string[] _receiverNames = new string[0];
+    private Vector3[] _receiverPositions = new Vector3[0];
+    private Vector3[] _receiverPlacedPositions = new Vector3[0];
+    private Vector3[] _receiverMarkerPositions = new Vector3[0];
+    private Vector3[] _receiverMarkerDirections = new Vector3[0];
+    // Present: still here and still wearing the glove. Valid: present, allowed in the mode and
+    // far enough to have a direction; shown and selectable, as _markerValid for fixed targets.
+    private bool[] _receiverPresent = new bool[0];
+    private bool[] _receiverValid = new bool[0];
+    // Local copies of receiverMarkerTemplate, kept and reused.
+    private int _receiverMarkerCount;
+    private Transform[] _receiverMarkers = new Transform[0];
+    private TextMeshPro[] _receiverLabels = new TextMeshPro[0];
+    private const float MinReceiverDistance = 1f;
+    // A receiver who moved more than 5 cm since the markers were placed places them again.
+    private const float ReceiverMoveSquared = 0.0025f;
 
     // Called by the Ball before each hold, whenever its mound enters or leaves pitcher mode
     // during a hold, and before each release.
@@ -243,11 +286,15 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         EnsureTargets();
         _ball = ball;
         _hand = hand;
+        _playerMode = false;
+        _receiversStale = false;
         ResetSamples();
         _hasOrigin = false;
         VRCPlayerApi player = Networking.LocalPlayer;
+        _vr = false;
         if (Utilities.IsValid(player))
         {
+            _vr = player.IsUserInVR();
             float height = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position.y - player.GetPosition().y;
             _eyeHeight = height > 0.3f && height < 3f ? height : 1.5f;
         }
@@ -258,6 +305,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     public void EndHold()
     {
         _ball = null;
+        _playerMode = false;
         if (!_feedbackVisible) gameObject.SetActive(false);
     }
 
@@ -278,6 +326,36 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         UpdateMarkers();
     }
 
+    // The glove hand's Grip switches player mode while the ball is in the throwing hand. The
+    // object is active only then, so a press before the ball was taken is not seen: grip again.
+#if VVBC_PROFILING
+    public override void InputGrab(bool value, UdonInputEventArgs args)
+    {
+        double vvbcStart = VvbcBegin(1, false);
+        VvbcBody_InputGrab(value, args);
+        VvbcEnd(1, vvbcStart);
+    }
+    private void VvbcBody_InputGrab(bool value, UdonInputEventArgs args)
+#else
+    public override void InputGrab(bool value, UdonInputEventArgs args)
+#endif
+    {
+        ApplyGloveGrip(value, args.handType == HandType.LEFT ? GloveBehaviour.HandLeft : GloveBehaviour.HandRight);
+    }
+
+    // hand: GloveBehaviour.HandLeft / HandRight. Only the hand that does not hold the ball counts,
+    // only in VR and only during a hold. The markers change at the next placement.
+    public void ApplyGloveGrip(bool down, int hand)
+    {
+        if (_ball == null || !_vr || hand == _hand) return;
+        if (down == _playerMode) return;
+        _playerMode = down;
+        _markersStale = true;
+        if (down) _receiversStale = true;
+    }
+
+    public bool PlayerMode() { return _playerMode; }
+
     private void UpdateMarkers()
     {
         VRCPlayerApi player = Networking.LocalPlayer;
@@ -293,10 +371,17 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         PlaceMarkers(player.GetPosition() + Vector3.up * _eyeHeight, true);
     }
 
-    // Recomputed only when the eye point moved more than 2 cm or the pitcher mode changed.
+    // Recomputed only when the eye point moved more than 2 cm, a mode changed or, in player mode,
+    // a receiver moved more than 5 cm, left or took the glove off.
     public void PlaceMarkers(Vector3 origin, bool force)
     {
-        if (!force && !_markersStale && _hasOrigin && (origin - _origin).sqrMagnitude < 0.0004f) return;
+        bool receiversChanged = false;
+        if (_playerMode)
+        {
+            if (_receiversStale) CollectReceivers();
+            receiversChanged = ReadReceiverPositions();
+        }
+        if (!force && !_markersStale && !receiversChanged && _hasOrigin && (origin - _origin).sqrMagnitude < 0.0004f) return;
         EnsureTargets();
         ReadTargetPositions();
         PlaceMarkersAt(origin);
@@ -407,7 +492,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     }
 
     // Mode and distance culling, marker placement and marker visibility from the known target
-    // positions.
+    // positions. Fixed targets are offered outside player mode, receivers in it.
     public void PlaceMarkersAt(Vector3 origin)
     {
         _origin = origin;
@@ -417,7 +502,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         for (int i = 0; i < _targetCount; i++)
         {
             bool valid = false;
-            if (TargetAllowed(i))
+            if (!_playerMode && TargetAllowed(i))
             {
                 Vector3 horizontal = _targetPositions[i] - origin;
                 horizontal.y = 0f;
@@ -441,6 +526,186 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
             // material keeps back-face culling. The unit direction is never zero, whatever aimDistance.
             marker.SetPositionAndRotation(_markerPositions[i], Quaternion.LookRotation(_markerDirections[i], Vector3.up));
         }
+        PlaceReceiverMarkersAt(origin, referenceSpeed);
+    }
+
+    private void PlaceReceiverMarkersAt(Vector3 origin, float referenceSpeed)
+    {
+        for (int j = 0; j < _receiverCount; j++)
+        {
+            bool valid = false;
+            if (_playerMode && ReceiverAllowed(j))
+            {
+                Vector3 horizontal = _receiverPositions[j] - origin;
+                horizontal.y = 0f;
+                float distanceSquared = horizontal.sqrMagnitude;
+                valid = distanceSquared >= MinReceiverDistance * MinReceiverDistance;
+                if (valid)
+                {
+                    float elevation = FieldingMath.AimElevationDegrees(Mathf.Sqrt(distanceSquared), referenceSpeed, aimElevationGain, maxAimElevation);
+                    _receiverMarkerDirections[j] = FieldingMath.LaunchDirection(horizontal, elevation, 0f);
+                    _receiverMarkerPositions[j] = origin + _receiverMarkerDirections[j] * aimDistance;
+                }
+            }
+            _receiverValid[j] = valid;
+            _receiverPlacedPositions[j] = _receiverPositions[j];
+        }
+        for (int m = 0; m < _receiverMarkerCount; m++)
+        {
+            bool shown = m < _receiverCount && _receiverValid[m];
+            Transform marker = _receiverMarkers[m];
+            if (marker == null) continue;
+            if (marker.gameObject.activeSelf != shown) marker.gameObject.SetActive(shown);
+            if (shown) marker.SetPositionAndRotation(_receiverMarkerPositions[m], Quaternion.LookRotation(_receiverMarkerDirections[m], Vector3.up));
+        }
+    }
+
+    // A present receiver may be shown and chosen, except the defense's catcher in pitcher mode.
+    private bool ReceiverAllowed(int j)
+    {
+        return _receiverPresent[j] && !(_pitcherMode && _catcherId > 0 && _receiverIds[j] == _catcherId);
+    }
+
+    // Lists the other players who wear a glove now, once each time player mode starts, and asks
+    // the catcher source once. Players who put a glove on later are listed at the next grip.
+    private void CollectReceivers()
+    {
+        _receiversStale = false;
+        _catcherId = catcherSource != null ? catcherSource.CatcherPlayerId() : 0;
+        int total = VRCPlayerApi.GetPlayerCount();
+        VRCPlayerApi[] players = VRCPlayerApi.GetPlayers(new VRCPlayerApi[total > 0 ? total : 1]);
+        EnsureReceiverCapacity(players.Length);
+        int count = 0;
+        for (int i = 0; i < players.Length; i++)
+        {
+            VRCPlayerApi player = players[i];
+            if (!Utilities.IsValid(player) || player.isLocal) continue;
+            GloveBehaviour glove = GloveOf(player);
+            if (glove == null || !glove.equipped) continue;
+            _receiverIds[count] = player.playerId;
+            _receiverPlayers[count] = player;
+            _receiverGloves[count] = glove;
+            _receiverNames[count] = player.displayName;
+            _receiverPresent[count] = false;
+            count++;
+        }
+        _receiverCount = count;
+        EnsureReceiverMarkers(count);
+        for (int j = 0; j < count && j < _receiverMarkerCount; j++)
+            if (_receiverLabels[j] != null) _receiverLabels[j].text = _receiverNames[j];
+    }
+
+    // The player's glove, found through their PlayerObjects as the Ball finds it.
+    private GloveBehaviour GloveOf(VRCPlayerApi player)
+    {
+        GameObject[] objects = Networking.GetPlayerObjects(player);
+        if (objects == null) return null;
+        for (int i = 0; i < objects.Length; i++)
+        {
+            if (objects[i] == null) continue;
+            GloveBehaviour glove = objects[i].GetComponentInChildren<GloveBehaviour>(true);
+            if (glove != null) return glove;
+        }
+        return null;
+    }
+
+    // The receivers' aimed points (feet + receiverHeight), read each placement. True when one
+    // moved more than 5 cm since the markers were placed, left, or took the glove off.
+    private bool ReadReceiverPositions()
+    {
+        bool changed = false;
+        for (int j = 0; j < _receiverCount; j++)
+        {
+            VRCPlayerApi player = _receiverPlayers[j];
+            GloveBehaviour glove = _receiverGloves[j];
+            bool present = Utilities.IsValid(player) && glove != null && glove.equipped;
+            if (present)
+            {
+                Vector3 position = player.GetPosition() + Vector3.up * receiverHeight;
+                _receiverPositions[j] = position;
+                if ((position - _receiverPlacedPositions[j]).sqrMagnitude > ReceiverMoveSquared) changed = true;
+            }
+            if (present != _receiverPresent[j]) changed = true;
+            _receiverPresent[j] = present;
+        }
+        return changed;
+    }
+
+    // The receiver arrays hold at least `count` entries; they are refilled at every listing.
+    private void EnsureReceiverCapacity(int count)
+    {
+        if (_receiverIds.Length >= count) return;
+        _receiverIds = new int[count];
+        _receiverPlayers = new VRCPlayerApi[count];
+        _receiverGloves = new GloveBehaviour[count];
+        _receiverNames = new string[count];
+        _receiverPositions = new Vector3[count];
+        _receiverPlacedPositions = new Vector3[count];
+        _receiverMarkerPositions = new Vector3[count];
+        _receiverMarkerDirections = new Vector3[count];
+        _receiverPresent = new bool[count];
+        _receiverValid = new bool[count];
+    }
+
+    // Copies the template until `count` markers exist. Copies are made once and reused; the
+    // reticle colour is set on each copy (a property block is not copied).
+    private void EnsureReceiverMarkers(int count)
+    {
+        if (receiverMarkerTemplate == null || _receiverMarkerCount >= count) return;
+        if (_receiverMarkers.Length < count)
+        {
+            Transform[] markers = new Transform[count];
+            TextMeshPro[] labels = new TextMeshPro[count];
+            for (int m = 0; m < _receiverMarkerCount; m++)
+            {
+                markers[m] = _receiverMarkers[m];
+                labels[m] = _receiverLabels[m];
+            }
+            _receiverMarkers = markers;
+            _receiverLabels = labels;
+        }
+        MaterialPropertyBlock block = new MaterialPropertyBlock();
+        block.SetColor("_Color", receiverMarkerColor);
+        while (_receiverMarkerCount < count)
+        {
+            GameObject copy = Object.Instantiate(receiverMarkerTemplate.gameObject);
+            Transform marker = copy.transform;
+            marker.SetParent(receiverMarkerTemplate.parent, false);
+            copy.name = "PlayerMarker" + (_receiverMarkerCount + 1);
+            copy.SetActive(false);
+            Transform reticle = marker.Find("Reticle");
+            if (reticle != null)
+            {
+                MeshRenderer renderer = reticle.GetComponent<MeshRenderer>();
+                if (renderer != null) renderer.SetPropertyBlock(block);
+            }
+            _receiverMarkers[_receiverMarkerCount] = marker;
+            _receiverLabels[_receiverMarkerCount] = copy.GetComponentInChildren<TextMeshPro>(true);
+            _receiverMarkerCount++;
+        }
+    }
+
+    public int ReceiverCount() { return _receiverCount; }
+
+    public bool ReceiverShown(int j)
+    {
+        return j >= 0 && j < _receiverCount && _receiverValid[j];
+    }
+
+    // The selection index of receiver j.
+    public int ReceiverTarget(int j) { return TargetCount() + j; }
+
+    // The aimed point and the marker of a selection index (a fixed target or a receiver).
+    private Vector3 SelectionPosition(int index)
+    {
+        int count = TargetCount();
+        return index < count ? _targetPositions[index] : _receiverPositions[index - count];
+    }
+
+    private Vector3 SelectionMarkerPosition(int index)
+    {
+        int count = TargetCount();
+        return index < count ? _markerPositions[index] : _receiverMarkerPositions[index - count];
     }
 
     public Vector3 MarkerPosition(int index)
@@ -534,15 +799,29 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         selectedTarget = NoTarget;
         releaseMiss = 0f;
         float best = float.MaxValue;
-        for (int i = 0; i < _targetCount; i++)
+        if (_playerMode)
         {
-            // The mode is checked again here, so a target not allowed in pitcher mode is never
-            // chosen even if the markers were last placed in the other mode.
-            if (!_markerValid[i] || !TargetAllowed(i)) continue;
-            float miss = FieldingMath.RayDistance(releasePosition, ray, _markerPositions[i]);
-            if (miss >= best) continue;
-            best = miss;
-            selectedTarget = i;
+            for (int j = 0; j < _receiverCount; j++)
+            {
+                if (!_receiverValid[j] || !ReceiverAllowed(j)) continue;
+                float miss = FieldingMath.RayDistance(releasePosition, ray, _receiverMarkerPositions[j]);
+                if (miss >= best) continue;
+                best = miss;
+                selectedTarget = ReceiverTarget(j);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < _targetCount; i++)
+            {
+                // The mode is checked again here, so a target not allowed in pitcher mode is never
+                // chosen even if the markers were last placed in the other mode.
+                if (!_markerValid[i] || !TargetAllowed(i)) continue;
+                float miss = FieldingMath.RayDistance(releasePosition, ray, _markerPositions[i]);
+                if (miss >= best) continue;
+                best = miss;
+                selectedTarget = i;
+            }
         }
         releaseMaxSpeedKmh = ThrowMaxSpeedKmh(maxThrowSpeedKmh, perkMaxThrowSpeedKmh);
         releaseMinSpeedKmh = Mathf.Min(minThrowSpeedKmh, releaseMaxSpeedKmh);
@@ -554,7 +833,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         if (selectedTarget != NoTarget)
         {
             releaseMiss = best;
-            Vector3 target = _targetPositions[selectedTarget];
+            Vector3 target = SelectionPosition(selectedTarget);
             heading = target - releasePosition;
             heading.y = 0f;
             releaseDistance = heading.magnitude;
@@ -632,7 +911,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         releaseAimValid = distance >= 0f;
         releaseAimPoint = releaseAimValid ? rayOrigin + ray * distance : Vector3.zero;
         releaseAimError = releaseAimValid && selectedTarget != NoTarget
-            ? (releaseAimPoint - _markerPositions[selectedTarget]).magnitude : -1f;
+            ? (releaseAimPoint - SelectionMarkerPosition(selectedTarget)).magnitude : -1f;
     }
 
     // The final launch direction projected on the same sphere, for comparison with the aim point.
@@ -645,7 +924,9 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
 
     public string TargetName(int index)
     {
-        if (index < 0 || index >= TargetCount()) return "NoTarget";
+        int count = TargetCount();
+        if (index >= count && index < count + _receiverCount) return _receiverNames[index - count];
+        if (index < 0 || index >= count) return "NoTarget";
         return _targetNames[index];
     }
 
@@ -701,7 +982,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         if (selectedHighlight != null)
         {
             selectedHighlight.gameObject.SetActive(selected);
-            if (selected) selectedHighlight.position = _markerPositions[selectedTarget];
+            if (selected) selectedHighlight.position = SelectionMarkerPosition(selectedTarget);
         }
         if (feedbackLabel != null) feedbackLabel.text = text;
         if (feedbackLabelRoot != null)
@@ -717,7 +998,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
 
     private void PlaceLabel(bool selected)
     {
-        Vector3 anchor = releaseAimValid ? releaseAimPoint : selected ? _markerPositions[selectedTarget] : _origin;
+        Vector3 anchor = releaseAimValid ? releaseAimPoint : selected ? SelectionMarkerPosition(selectedTarget) : _origin;
         Vector3 position = anchor + Vector3.up * 0.25f;
         feedbackLabelRoot.position = position;
         VRCPlayerApi player = Networking.LocalPlayer;
@@ -730,9 +1011,9 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
 #if VVBC_PROFILING
     public void EndReleaseFeedback()
     {
-        double vvbcStart = VvbcBegin(1, false);
+        double vvbcStart = VvbcBegin(2, false);
         VvbcBody_EndReleaseFeedback();
-        VvbcEnd(1, vvbcStart);
+        VvbcEnd(2, vvbcStart);
     }
     private void VvbcBody_EndReleaseFeedback()
 #else
@@ -789,6 +1070,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         maxErrorDegrees = ConfigFloat(config, "throwMaxErrorDegrees", maxErrorDegrees);
         maxSampleGapSeconds = ConfigFloat(config, "throwMaxSampleGapSeconds", maxSampleGapSeconds);
         minDirectionSpeed = ConfigFloat(config, "throwMinDirectionSpeed", minDirectionSpeed);
+        receiverHeight = ConfigFloat(config, "throwReceiverHeight", receiverHeight);
         _markersStale = true;
     }
 

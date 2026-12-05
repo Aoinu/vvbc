@@ -118,6 +118,7 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public float throwMaxErrorDegrees;
     public float throwMaxSampleGapSeconds;
     public float throwMinDirectionSpeed;
+    public float throwReceiverHeight;
 
     [Header("Throw and catch (Ball)")]
     public float throwFallbackSpeedKmh;

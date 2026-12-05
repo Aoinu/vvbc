@@ -150,6 +150,8 @@ namespace VVBC.Editor
         public float throwMaxSampleGapSeconds = 0.1f;
         [Tooltip("Below this arm speed the aim ray uses the head direction, in m/s.")]
         public float throwMinDirectionSpeed = 1f;
+        [Tooltip("Player throw targets: height of the aimed point above the receiver's feet, in metres.")]
+        public float throwReceiverHeight = 1.5f;
 
         [Header("Throw and catch (Ball)")]
         [Tooltip("Speed of a throw when the scene has no ThrowAim, in km/h.")]
