@@ -53,7 +53,7 @@ Values are the design values; "std" is the design standard without a perk.
 | Max Speed Debuff: initial speed cap (m/s) | 2.0 | - | - | - | - | implemented |
 | Acceleration (design units, std 10 = Locomotion's 6.24 m/s²), ids 3021 / 3031-3033 | 8.0 | 10.0 | 11.0 | 12.0 | 14.0 | implemented |
 | Acceleration: initial speed (m/s), same perks | 2.0 | 3.0 | 3.2 | 3.4 | 3.6 | implemented |
-| Catch Radius (cm), ids 4001 / 4011-4013 | 8 | 12 | 14 | 16 | 18 | implemented |
+| Catch Radius (cm), ids 4001 / 4011-4013 | 12 | 18 | 21 | 24 | 27 | implemented (1.5 × the first 8 / 12 / 14 / 16 / 18, so the multipliers are unchanged) |
 | Ball Speed: pitch cap (km/h), ids 2001 / 2011-2013 | 105 | 120 | 140 | 150 | 160 | implemented (below) |
 | Ball Speed: throw cap (km/h), same perks | 90 | 120 | 135 | 145 | 155 | implemented (below) |
 
@@ -391,7 +391,7 @@ catch are never changed afterwards; the next one uses the new value.
 | Acceleration | `SetAccelerationMultiplier(base multiplier × factor)` | base multiplier |
 | Initial Speed | `SetInitialSpeed(base × factor)`, capped by the Max Speed Debuff (`PerkEffectsBehaviour.InitialSpeedFor`); base = Inspector `initialSpeed` | base |
 | Jump Height | `LocomotionBehaviour.SetJumpImpulse(base × √factor)` (height ∝ impulse²); base = `GetJumpImpulse()` before the first jump perk. Going through Locomotion keeps the jump lockout and landing cooldown | base impulse |
-| Catch Radius | `GloveBehaviour.SetCatchRadiusMultiplier(factor)`: the catch capsule's authored radius and height × factor (the base stays on the controller; glove scale and calibration do not apply, see [fielding](fielding-system.md#catch-detection)); both catch paths and the debug capsule follow. The reported stat is the radius | multiplier 1 |
+| Catch Radius | `GloveBehaviour.SetCatchRadiusMultiplier(factor)`: the catch capsule's authored radius and height × factor (the base stays on the controller and the axis follows the fitted glove; glove scale and calibration offset do not apply, see [fielding](fielding-system.md#catch-detection)); both catch paths and the debug capsule follow. The reported stat is the radius | multiplier 1 |
 | Pitch Fade | each `PitchFadeBehaviour` finds the local `PlayerPerkBehaviour` (Start, then at a release), registers for `_OnPerksChanged` and calls `SetFadeLevel` / `SetFadeEnabled` | off |
 | Landing Indicator | each `LandingIndicatorBehaviour` likewise (Start, then at a batted flight), `SetLandingIndicatorEnabled` | off |
 | Jump (fence zones) | `LocomotionBehaviour.SetFenceJumpImpulse(base × √(1.30 / 0.46))`; zones count the player | 0 (normal jump inside zones) |
@@ -570,7 +570,7 @@ same with or without the perk system:
 | Bat Motion | batted ball top / cap, gamma, width offset, early / late yaw | none (162 km/h), 1.00, 0 m, 30 / 30 deg |
 | Pitch Fade / Landing Indicator | `fadeEnabled` / `landingIndicatorEnabled` | off (were on) |
 | Locomotion | max speed, acceleration, initial speed, JumpImpulse | 8.0 m/s, 6.24, 3.0 m/s, 3.0 (unchanged; the Acceleration perk's catalogue 10.0 is a design scale, not Locomotion's 6.24) |
-| Glove | catch radius | 12 cm (unchanged; calibration and the perk multiplier stay separate) |
+| Glove | catch radius | 18 cm (1.5 × the first 12 cm; calibration and the perk multiplier stay separate) |
 
 The batting pitcher is not a player and keeps its own values (`PitchPropertiesCalculator`).
 - Not covered by `test`: the glove trigger radius (no collider in tests), `PerkLookup`

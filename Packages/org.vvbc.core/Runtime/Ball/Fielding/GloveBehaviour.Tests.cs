@@ -226,32 +226,30 @@ public partial class GloveBehaviour
         Assert.IsTrue((CatchVolumeLocalScale(0.12f, 0.1f) - new Vector3(0.24f, 0.12f, 0.24f)).sqrMagnitude < 0.00000001f, "shorter than a sphere: a sphere");
     }
 
-    // The capsule follows the controller pose only: base on the controller, axis toward the
-    // fingertips ((1, 0, 1) in the tracking frame), half axis 0.12 m for the 0.12 m x 0.48 m capsule.
+    // The capsule's base follows the controller, its axis the glove (Mount's local X); half axis
+    // 0.12 m for the 0.12 m x 0.48 m capsule.
     [TsukimiTest]
-    public void TheCatchCapsuleFollowsTheControllerNotTheFitting()
+    public void TheCatchCapsuleStartsAtTheControllerAndPointsAlongTheGlove()
     {
-        _catchAxis = new Vector3(0.70710677f, 0f, 0.70710677f);
         _catchHalfLength = 0.12f;
         catchBaseOffset = Vector3.zero;
         Vector3 controller = new Vector3(0f, 1f, 0f);
-        PlaceCatch(controller, Quaternion.identity);
-        Vector3 half = new Vector3(0.08485281f, 0f, 0.08485281f);
+        PlaceCatch(controller, Quaternion.identity, Quaternion.identity);
+        Vector3 half = new Vector3(0.12f, 0f, 0f);
         Assert.IsTrue((catchHalfAxis - half).sqrMagnitude < 0.00000001f);
         Assert.IsTrue((catchCenter - (controller + half)).sqrMagnitude < 0.00000001f);
-        // Turned 90 degrees about Y: the tracking X (fingertips) points to world -Z.
-        PlaceCatch(controller, Quaternion.Euler(0f, 90f, 0f));
-        Assert.IsTrue((catchHalfAxis - new Vector3(0.08485281f, 0f, -0.08485281f)).sqrMagnitude < 0.00000001f);
-        // The glove scale and calibration offset move only the visual.
-        _activeScale = 1.2f;
-        _activePosition = new Vector3(0.1f, 0f, 0f);
-        _activeRotation = Quaternion.Euler(0f, 0f, 45f);
-        PlaceCatch(controller, Quaternion.identity);
-        Assert.IsTrue((catchCenter - (controller + half)).sqrMagnitude < 0.00000001f);
-        // The base offset is in the tracking frame.
+        // The glove turned 90 degrees about Y: its X (fingertips) points to world -Z, and the
+        // controller rotation does not change the axis.
+        PlaceCatch(controller, Quaternion.Euler(0f, 0f, 45f), Quaternion.Euler(0f, 90f, 0f));
+        Assert.IsTrue((catchHalfAxis - new Vector3(0f, 0f, -0.12f)).sqrMagnitude < 0.00000001f);
+        Assert.IsTrue((catchCenter - (controller + new Vector3(0f, 0f, -0.12f))).sqrMagnitude < 0.00000001f);
+        // The glove pointing down (a grounder): the capsule reaches 0.36 m below the controller.
+        PlaceCatch(controller, Quaternion.identity, Quaternion.Euler(0f, 0f, -90f));
+        Assert.IsTrue((catchCenter + catchHalfAxis - (controller + new Vector3(0f, -0.24f, 0f))).sqrMagnitude < 0.00000001f);
+        // The base offset is in the tracking frame, not the glove's.
         catchBaseOffset = new Vector3(0f, 0f, 0.05f);
-        PlaceCatch(controller, Quaternion.Euler(0f, 90f, 0f));
-        Assert.IsTrue((catchCenter - (controller + new Vector3(0.05f, 0f, 0f) + new Vector3(0.08485281f, 0f, -0.08485281f))).sqrMagnitude < 0.00000001f);
+        PlaceCatch(controller, Quaternion.Euler(0f, 90f, 0f), Quaternion.identity);
+        Assert.IsTrue((catchCenter - (controller + new Vector3(0.05f, 0f, 0f) + half)).sqrMagnitude < 0.00000001f);
     }
 
     [CostLimit(steps: 49, externs: 3)]

@@ -1360,13 +1360,13 @@ MonoBehaviour:
     %SystemInt32, 3041\n    __X11zPerkCatalog__m__EffectText_intnl_35: %SystemBoolean,
     null\n    __const_315: %SystemString, \"0.55 m, fence 1.30 m (std 0.46)\"\n   
     __const_316: %SystemInt32, 4001\n    __X11zPerkCatalog__m__EffectText_intnl_36:
-    %SystemBoolean, null\n    __const_317: %SystemString, \"8 cm (std 12)\"\n   
+    %SystemBoolean, null\n    __const_317: %SystemString, \"12 cm (std 18)\"\n   
     __const_318: %SystemInt32, 4011\n    __X11zPerkCatalog__m__EffectText_intnl_37:
-    %SystemBoolean, null\n    __const_319: %SystemString, \"14 cm\"\n    __const_320:
+    %SystemBoolean, null\n    __const_319: %SystemString, \"21 cm\"\n    __const_320:
     %SystemInt32, 4012\n    __X11zPerkCatalog__m__EffectText_intnl_38: %SystemBoolean,
-    null\n    __const_321: %SystemString, \"16 cm\"\n    __const_322: %SystemInt32,
+    null\n    __const_321: %SystemString, \"24 cm\"\n    __const_322: %SystemInt32,
     4013\n    __X11zPerkCatalog__m__EffectText_intnl_39: %SystemBoolean, null\n   
-    __const_323: %SystemString, \"18 cm\"\n    __const_324: %SystemInt32, 5001\n   
+    __const_323: %SystemString, \"27 cm\"\n    __const_324: %SystemInt32, 5001\n   
     __X11zPerkCatalog__m__EffectText_intnl_40: %SystemBoolean, null\n    __const_325:
     %SystemString, \"2 rings\"\n    __const_326: %SystemInt32, 5002\n    __X11zPerkCatalog__m__EffectText_intnl_41:
     %SystemBoolean, null\n    __const_327: %SystemString, \"4 rings\"\n    __const_328:
@@ -1483,7 +1483,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_383: %SystemSingle, 3\n    __X11zPerkCatalog__m__Standard_intnl_3:
     %SystemBoolean, null\n    __X11zPerkCatalog__m__Standard_intnl_4: %SystemBoolean,
     null\n    __const_384: %SystemSingle, 0.46\n    __X11zPerkCatalog__m__Standard_intnl_5:
-    %SystemBoolean, null\n    __const_385: %SystemSingle, 12\n    __X11zPerkCatalog__m__Standard_intnl_6:
+    %SystemBoolean, null\n    __const_385: %SystemSingle, 18\n    __X11zPerkCatalog__m__Standard_intnl_6:
     %SystemBoolean, null\n    __const_386: %SystemSingle, 120\n    __X11zPerkCatalog__m__Standard_intnl_7:
     %SystemBoolean, null\n    __X11zPerkCatalog__m__Standard_intnl_8: %SystemBoolean,
     null\n    __const_387: %SystemSingle, 162\n    __X11zPerkCatalog__m__Standard_intnl_9:
@@ -26222,7 +26222,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: d72020dc363576a478ba9d71444001bf, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 2051ad2bc49910af6d33337813c420604f49e0620db9cf8abbb875d59c03cbcb
+  sourceFingerprint: a07a75699763c10c0295357abc6d4280df5e6bbee2c6a770c4d4303add654fa9
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -27674,13 +27674,13 @@ MonoBehaviour:
     %SystemInt32, 3041\n    __X11zPerkCatalog__m__EffectText_intnl_35: %SystemBoolean,
     null\n    __const_315: %SystemString, \"0.55 m, fence 1.30 m (std 0.46)\"\n   
     __const_316: %SystemInt32, 4001\n    __X11zPerkCatalog__m__EffectText_intnl_36:
-    %SystemBoolean, null\n    __const_317: %SystemString, \"8 cm (std 12)\"\n   
+    %SystemBoolean, null\n    __const_317: %SystemString, \"12 cm (std 18)\"\n   
     __const_318: %SystemInt32, 4011\n    __X11zPerkCatalog__m__EffectText_intnl_37:
-    %SystemBoolean, null\n    __const_319: %SystemString, \"14 cm\"\n    __const_320:
+    %SystemBoolean, null\n    __const_319: %SystemString, \"21 cm\"\n    __const_320:
     %SystemInt32, 4012\n    __X11zPerkCatalog__m__EffectText_intnl_38: %SystemBoolean,
-    null\n    __const_321: %SystemString, \"16 cm\"\n    __const_322: %SystemInt32,
+    null\n    __const_321: %SystemString, \"24 cm\"\n    __const_322: %SystemInt32,
     4013\n    __X11zPerkCatalog__m__EffectText_intnl_39: %SystemBoolean, null\n   
-    __const_323: %SystemString, \"18 cm\"\n    __const_324: %SystemInt32, 5001\n   
+    __const_323: %SystemString, \"27 cm\"\n    __const_324: %SystemInt32, 5001\n   
     __X11zPerkCatalog__m__EffectText_intnl_40: %SystemBoolean, null\n    __const_325:
     %SystemString, \"2 rings\"\n    __const_326: %SystemInt32, 5002\n    __X11zPerkCatalog__m__EffectText_intnl_41:
     %SystemBoolean, null\n    __const_327: %SystemString, \"4 rings\"\n    __const_328:
@@ -27797,7 +27797,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_383: %SystemSingle, 3\n    __X11zPerkCatalog__m__Standard_intnl_3:
     %SystemBoolean, null\n    __X11zPerkCatalog__m__Standard_intnl_4: %SystemBoolean,
     null\n    __const_384: %SystemSingle, 0.46\n    __X11zPerkCatalog__m__Standard_intnl_5:
-    %SystemBoolean, null\n    __const_385: %SystemSingle, 12\n    __X11zPerkCatalog__m__Standard_intnl_6:
+    %SystemBoolean, null\n    __const_385: %SystemSingle, 18\n    __X11zPerkCatalog__m__Standard_intnl_6:
     %SystemBoolean, null\n    __const_386: %SystemSingle, 120\n    __X11zPerkCatalog__m__Standard_intnl_7:
     %SystemBoolean, null\n    __X11zPerkCatalog__m__Standard_intnl_8: %SystemBoolean,
     null\n    __const_387: %SystemSingle, 162\n    __X11zPerkCatalog__m__Standard_intnl_9:
@@ -53879,13 +53879,13 @@ MonoBehaviour:
     %SystemInt32, 3041\n    __X11zPerkCatalog__m__EffectText_intnl_35: %SystemBoolean,
     null\n    __const_315: %SystemString, \"0.55 m, fence 1.30 m (std 0.46)\"\n   
     __const_316: %SystemInt32, 4001\n    __X11zPerkCatalog__m__EffectText_intnl_36:
-    %SystemBoolean, null\n    __const_317: %SystemString, \"8 cm (std 12)\"\n   
+    %SystemBoolean, null\n    __const_317: %SystemString, \"12 cm (std 18)\"\n   
     __const_318: %SystemInt32, 4011\n    __X11zPerkCatalog__m__EffectText_intnl_37:
-    %SystemBoolean, null\n    __const_319: %SystemString, \"14 cm\"\n    __const_320:
+    %SystemBoolean, null\n    __const_319: %SystemString, \"21 cm\"\n    __const_320:
     %SystemInt32, 4012\n    __X11zPerkCatalog__m__EffectText_intnl_38: %SystemBoolean,
-    null\n    __const_321: %SystemString, \"16 cm\"\n    __const_322: %SystemInt32,
+    null\n    __const_321: %SystemString, \"24 cm\"\n    __const_322: %SystemInt32,
     4013\n    __X11zPerkCatalog__m__EffectText_intnl_39: %SystemBoolean, null\n   
-    __const_323: %SystemString, \"18 cm\"\n    __const_324: %SystemInt32, 5001\n   
+    __const_323: %SystemString, \"27 cm\"\n    __const_324: %SystemInt32, 5001\n   
     __X11zPerkCatalog__m__EffectText_intnl_40: %SystemBoolean, null\n    __const_325:
     %SystemString, \"2 rings\"\n    __const_326: %SystemInt32, 5002\n    __X11zPerkCatalog__m__EffectText_intnl_41:
     %SystemBoolean, null\n    __const_327: %SystemString, \"4 rings\"\n    __const_328:
@@ -54002,7 +54002,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_383: %SystemSingle, 3\n    __X11zPerkCatalog__m__Standard_intnl_3:
     %SystemBoolean, null\n    __X11zPerkCatalog__m__Standard_intnl_4: %SystemBoolean,
     null\n    __const_384: %SystemSingle, 0.46\n    __X11zPerkCatalog__m__Standard_intnl_5:
-    %SystemBoolean, null\n    __const_385: %SystemSingle, 12\n    __X11zPerkCatalog__m__Standard_intnl_6:
+    %SystemBoolean, null\n    __const_385: %SystemSingle, 18\n    __X11zPerkCatalog__m__Standard_intnl_6:
     %SystemBoolean, null\n    __const_386: %SystemSingle, 120\n    __X11zPerkCatalog__m__Standard_intnl_7:
     %SystemBoolean, null\n    __X11zPerkCatalog__m__Standard_intnl_8: %SystemBoolean,
     null\n    __const_387: %SystemSingle, 162\n    __X11zPerkCatalog__m__Standard_intnl_9:

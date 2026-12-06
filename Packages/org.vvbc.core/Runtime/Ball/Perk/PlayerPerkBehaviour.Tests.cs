@@ -389,7 +389,7 @@ public partial class PlayerPerkBehaviour
         Assert.IsTrue(Near(3.6f, PerkStats.ApplyFactor(3f, GetFactor(PerkCatalog.AbilityInitialSpeed)), 0.0001f));
         TryRemovePerk(PerkCatalog.AccelerationIII);
         TryAddPerk(PerkCatalog.CatchRadiusII);
-        Assert.IsTrue(Near(0.16f, PerkStats.ApplyFactor(0.12f, GetFactor(PerkCatalog.AbilityCatchRadius)), 0.0001f));
+        Assert.IsTrue(Near(0.24f, PerkStats.ApplyFactor(0.18f, GetFactor(PerkCatalog.AbilityCatchRadius)), 0.0001f));
         TryAddPerk(PerkCatalog.JumpI);
         Assert.IsTrue(Near(0.55f, PerkStats.ApplyFactor(0.46f, GetFactor(PerkCatalog.AbilityJumpHeight)), 0.0001f));
     }
@@ -428,7 +428,7 @@ public partial class PlayerPerkBehaviour
         TryRemovePerk(PerkCatalog.HomingI);
         TryAddPerk(PerkCatalog.HomingIII);
         Assert.AreEqual(0.75f, GetHomingRate());
-        Assert.IsTrue(Near(14f / 12f, GetFactor(PerkCatalog.AbilityCatchRadius), 0.0001f), "the same value as the first time");
+        Assert.IsTrue(Near(21f / 18f, GetFactor(PerkCatalog.AbilityCatchRadius), 0.0001f), "the same value as the first time");
     }
 
     [TsukimiTest]

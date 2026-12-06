@@ -226,10 +226,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 2
-  m_Radius: 0.12
-  m_Height: 0.48
+  m_Radius: 0.18
+  m_Height: 0.72
   m_Direction: 2
-  m_Center: {x: 0, y: 0, z: 0.12}
+  m_Center: {x: 0, y: 0, z: 0.18}
 --- !u!1 &2213755671897871626
 GameObject:
   m_ObjectHideFlags: 0

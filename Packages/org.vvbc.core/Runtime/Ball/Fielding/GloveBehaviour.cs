@@ -130,7 +130,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
     [SerializeField] private Transform mount;
     [Tooltip("Ball position while the ball is in this glove.")]
     [SerializeField] private Transform socket;
-    [Tooltip("Catch volume: a trigger CapsuleCollider along its local Z whose base hemisphere sits on its pivot. Not under Mount: it is placed on the glove-hand controller, so the glove scale and the calibration do not change it. Enabled only on the owner's client while worn and not holding the ball.")]
+    [Tooltip("Catch volume: a trigger CapsuleCollider along its local Z whose base hemisphere sits on its pivot. Not under Mount: its base is placed on the glove-hand controller and its axis follows Mount's local X (the fitted glove's fingertips); the glove scale does not change it. Enabled only on the owner's client while worn and not holding the ball.")]
     [SerializeField] private CapsuleCollider catchTrigger;
     [Tooltip("Visual root; hidden while not worn.")]
     [SerializeField] private GameObject visual;
@@ -146,8 +146,6 @@ public partial class GloveBehaviour : TsukimiBehaviour
     public float tagSensorRadius = 0.10f;
 
     [Header("Catch Volume")]
-    [Tooltip("Capsule axis toward the fingertips in VRChat's hand tracking frame, the same for both hands (X the fingertips with the hand held out, Y right, Z up on the thumb side). Default (1, 0, 1), halfway between X and Z.")]
-    public Vector3 catchTipDirection = new Vector3(1f, 0f, 1f);
     [Tooltip("Centre of the capsule's base hemisphere relative to the controller, in the hand tracking frame, in metres. Default zero.")]
     public Vector3 catchBaseOffset = Vector3.zero;
 
@@ -233,12 +231,9 @@ public partial class GloveBehaviour : TsukimiBehaviour
     private float _authoredCatchRadius = -1f;
     private float _authoredCatchHeight = -1f;
     private float _catchRadiusMultiplier = 1f;
-    // Capsule axis in the hand tracking frame, the trigger's rotation from its Z onto it, and the
-    // distance from the capsule midpoint to either hemisphere centre. The rotation is made on
-    // the first placement.
-    private Vector3 _catchAxis = new Vector3(0.70710677f, 0f, 0.70710677f);
-    private Quaternion _catchAxisRotation = new Quaternion(0f, 0f, 0f, 1f);
-    private bool _catchAxisRotationSet;
+    // The trigger's rotation from its Z (the capsule axis) onto Mount's X (+90 degrees about Y),
+    // and the distance from the capsule midpoint to either hemisphere centre.
+    private Quaternion _catchAxisRotation = new Quaternion(0f, 0.70710677f, 0f, 0.70710677f);
     private float _catchHalfLength;
     // The last mount update had a valid hand pose (the tag sensor is usable).
     private bool _mountValid;
@@ -264,7 +259,6 @@ public partial class GloveBehaviour : TsukimiBehaviour
         _initialized = true;
         if (calibrationHandle != null) _handleTransform = calibrationHandle.transform;
         if (catchTrigger != null) _catchTransform = catchTrigger.transform;
-        SetCatchAxis(catchTipDirection);
         ApplyCatchShape();
         // A scene instance that keeps its own variable table may predate the TagSensor reference.
         if (tagSensor == null && mount != null) tagSensor = mount.Find("TagSensor");
@@ -330,17 +324,9 @@ public partial class GloveBehaviour : TsukimiBehaviour
     }
 
     // ---- Catch volume (owner only) ----
-    // A capsule on the glove-hand controller, pointing toward the fingertips; the glove scale and
-    // the calibration (which move only the visual) never change it.
-
-    // Axis in the hand tracking frame; a zero or non-finite direction keeps the default (1, 0, 1).
-    private void SetCatchAxis(Vector3 direction)
-    {
-        float length = direction.magnitude;
-        _catchAxis = length > 0.000001f && FieldingMath.Finite(length)
-            ? direction / length : new Vector3(0.70710677f, 0f, 0.70710677f);
-        _catchAxisRotationSet = false;
-    }
+    // A capsule whose base is on the glove-hand controller and whose axis is Mount's local X, the
+    // fingertips of the glove as fitted (bone x calibration rotation, the draft while
+    // calibrating). The glove scale and the calibration offset never change it.
 
     // Writes the capsule (authored size x the perk multiplier) to the trigger, with its base
     // hemisphere on the pivot, and publishes the radius. The authored size is read once.
@@ -361,31 +347,29 @@ public partial class GloveBehaviour : TsukimiBehaviour
         catchRadius = radius;
     }
 
-    // Publishes the capsule for a controller pose (position and rotation from the tracking data).
-    public void PlaceCatch(Vector3 position, Quaternion rotation)
+    // Publishes the capsule for a controller pose (position and rotation from the tracking data)
+    // and the glove's world rotation (Mount).
+    public void PlaceCatch(Vector3 position, Quaternion rotation, Quaternion gloveRotation)
     {
-        catchHalfAxis = rotation * _catchAxis * _catchHalfLength;
+        catchHalfAxis = gloveRotation * Vector3.right * _catchHalfLength;
         catchCenter = position + rotation * catchBaseOffset + catchHalfAxis;
     }
 
     // Owner only, while worn or calibrating: places the capsule on the glove-hand controller.
     // Catching is ready only while worn, not calibrating and with a valid controller pose; an
-    // invalid pose keeps the last placement.
+    // invalid pose keeps the last placement. Mount is not moved while the hand bone pose is
+    // invalid, so the axis then keeps the last valid glove direction.
     private void UpdateCatch()
     {
-        if (!_isLocalOwner || catchTrigger == null) { catchReady = false; return; }
+        if (!_isLocalOwner || catchTrigger == null || mount == null) { catchReady = false; return; }
         VRCPlayerApi.TrackingData hand = _owner.GetTrackingData(_activeHand == HandLeft
             ? VRCPlayerApi.TrackingDataType.RightHand : VRCPlayerApi.TrackingDataType.LeftHand);
         Vector3 position = hand.position;
         Quaternion rotation = hand.rotation;
         if (!FieldingMath.ValidPose(position, rotation)) { catchReady = false; return; }
-        PlaceCatch(position, rotation);
-        if (!_catchAxisRotationSet)
-        {
-            _catchAxisRotation = Quaternion.FromToRotation(Vector3.forward, _catchAxis);
-            _catchAxisRotationSet = true;
-        }
-        _catchTransform.SetPositionAndRotation(position + rotation * catchBaseOffset, rotation * _catchAxisRotation);
+        Quaternion gloveRotation = mount.rotation;
+        PlaceCatch(position, rotation, gloveRotation);
+        _catchTransform.SetPositionAndRotation(position + rotation * catchBaseOffset, gloveRotation * _catchAxisRotation);
         catchReady = equipped && !_calibrating;
     }
 

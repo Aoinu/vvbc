@@ -392,10 +392,10 @@ public static class PerkCatalog
             case AccelerationII: return "Accel x1.2, initial 3.4 m/s";
             case AccelerationIII: return "Accel x1.4, initial 3.6 m/s";
             case JumpI: return "0.55 m, fence 1.30 m (std 0.46)";
-            case CatchRadiusDebuff: return "8 cm (std 12)";
-            case CatchRadiusI: return "14 cm";
-            case CatchRadiusII: return "16 cm";
-            case CatchRadiusIII: return "18 cm";
+            case CatchRadiusDebuff: return "12 cm (std 18)";
+            case CatchRadiusI: return "21 cm";
+            case CatchRadiusII: return "24 cm";
+            case CatchRadiusIII: return "27 cm";
             case PitchFadeI: return "2 rings";
             case PitchFadeII: return "4 rings";
             case LandingIndicator: return "On";
@@ -478,10 +478,10 @@ public static class PerkCatalog
             case AccelerationII: return effect == 0 ? 12.0f : 3.4f;
             case AccelerationIII: return effect == 0 ? 14.0f : 3.6f;
             case JumpI: return 0.55f;
-            case CatchRadiusDebuff: return 8f;
-            case CatchRadiusI: return 14f;
-            case CatchRadiusII: return 16f;
-            case CatchRadiusIII: return 18f;
+            case CatchRadiusDebuff: return 12f;
+            case CatchRadiusI: return 21f;
+            case CatchRadiusII: return 24f;
+            case CatchRadiusIII: return 27f;
             case BallSpeedDebuff: return effect == 0 ? 105f : 90f;
             case BallSpeedI: return effect == 0 ? 140f : 135f;
             case BallSpeedII: return effect == 0 ? 150f : 145f;
@@ -512,7 +512,7 @@ public static class PerkCatalog
             case AbilityInitialSpeed: return 3.0f;
             case AbilityInitialSpeedCap: return 3.0f;
             case AbilityJumpHeight: return 0.46f;
-            case AbilityCatchRadius: return 12f;
+            case AbilityCatchRadius: return 18f;
             case AbilityPitchSpeedCap: return 120f;
             case AbilityThrowSpeedCap: return 120f;
             case AbilityBattedBallSpeed: return 162f;
