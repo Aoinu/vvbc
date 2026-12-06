@@ -4,7 +4,45 @@ Unity 2022.3.22f1、Worlds SDK 3.10.6 同梱 ClientSim、TsukimiSharp 0.10.2 用
 
 ## 実行
 
-Unity の VVBC → Simulation で All またはカテゴリ別メニューを選ぶ。各ケースは独立した Play Mode で実行する。ClientSim と ClientSim Net を有効にし、Play Mode 開始時にドメインとシーンをリロードする。専用シーンは Match サンプルと HomePlate プレハブから Create Simulation Scene で再生成できる。
+Unity の VVBC → Simulation で All またはカテゴリ別メニューを選ぶ。各ケースは独立した Play Mode で実行する。ClientSim と ClientSim Net を有効にし、Play Mode 開始時にドメインとシーンをリロードする。
+
+- **Ballpark**（Run All とカテゴリ別）：本番の `Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity` をそのまま Play する。ケースは読み込んだ直後のシーンから始め、前提状態はケース内で作る。操作はメニューの Logic Behaviour がボタンから受ける公開イベントを優先し、メニューに入口がない操作だけ本番 API と ScenarioPose で補う。対象はメインフィールド（`HomePlateSet/SharedRig`）で、ブルペンは今後追加する。
+- **Legacy (Simulation Scene)**：Match サンプルと HomePlate プレハブから作る専用シーンの既存ケース。Run All には含めない。専用シーンは Create Simulation Scene で再生成できる。
+
+Ballpark は未保存の変更がある間は実行を拒否する。各ケースの前後で `.unity` のハッシュを比べ、変わっていれば run ファイルの warnings に記録する。自動保存・自動復元はしない。起動待ち 120 秒とケース本体のタイムアウトは別に数える。ケース本体は既定 150 秒で、所要時間が大きく違うケースはメソッドの `[ScenarioSeconds(n)]` 属性で個別に指定する。clone で参照が切れる外部アセット（Shinano、Sounds、グローブなど）にテストは依存しない。外部アセットが出す無害な起動ログは、理由を添えて `BallparkTests.KnownLogs` に登録したものだけ失敗から除く。
+
+### Ballpark のケース
+
+ケースは機能の流れ（F）と同期の観点（S）の組み合わせで、名前は `F<流れ>_S<観点>_<内容>` とする。
+
+| 流れ | 内容 |
+|---|---|
+| F0 | ワールド起動・インベントリ |
+| F1 | マシン投手の打撃練習 |
+| F2 | 打撃・打球 |
+| F3 | オートノック |
+| F4 | 守備（グローブ、捕球、送球、触塁、タッグ） |
+| F5 | 正式試合（フィールドモード、ロースター、審判、BSO、表示） |
+| F6 | ローカル設定が他のクライアントに漏れないこと |
+
+同期の観点は優先度順に S1 クライアント間の一致、S2 遅延 100〜500 ms（300 ± 200 ms、欠落なし）、同時操作、途中参加と所有者の退出、欠落とする。当面は S1 と S2 で正常系を網羅し、基本仕様の確認から少しずつ追加する。
+
+#### F1 自動判定（Umpire、LateContact）
+
+練習打席の自動判定は、カウントのリセット（アウト、四球、フェア打球）をまたいで 1 回の Play Mode で連続して確認する。
+
+- **Umpire**（`F1_S{1,2}_PlateAppearance_{MasterBats|RemoteBats}_{OwnMachine|OtherMachine}`、8 ケース）：打者（マスター／リモート）× バッティングピッチャーの Owner（打者本人／相手）× S1/S2。20 球で、見逃しストライク・ボール・ファウル（一塁線を出るゴロ、一塁手前で止まるゴロ、外野のファウルフライ）・見逃し三振・四球・フェアゴロ・2 ストライクからのバントファウル・フライ捕球を順に行う。ストライクはメインメニュー BP タブの START/STOP で 1 球ずつ投げるマシン投球、ボールは相手プレイヤーの手投げ（その人のリネージ）。守備は相手プレイヤーがグローブロッカーのグローブで行い、打球が飛んでから捕球位置へ移る。
+- **LateContact**（`F1_S{1,2}_LateContact_{MasterBats|RemoteBats}`、4 ケース）：判定面の 50 ms 前・ちょうど・30 ms 後・60 ms 後に当てたフェアゴロ、外角球をちょうどで打ったフェアゴロ、一塁線外のライナー。打球が判定面付近で遅れて同期しても、ストライク・ボールはコールされず、FAIR／FOUL だけがコールされることを確認する。
+
+各ステップは直前に全クライアントが示すカウントから期待値を決め、失敗してもそのステップの所見として記録して次へ進む（クライアント間でカウントが食い違ったときだけ中断する）。ステップごとに全クライアントで次を検査し、run ファイルとケース JSON の `steps` に 1 行ずつ残す。
+
+- UmpireCall のコール列、練習カウント、両スクリーン（バックネット裏・外野）の CountDisplay のランプ色（毎フレーム追跡し、途中の誤表示も検出）。
+- タイミング：決定的な事象（判定面通過、一塁通過、停止、着地、捕球など）より 0.05 s 以上早くない、クライアント間の差 S1 0.5 s／S2 1.0 s 以内、事象から S1 2 s／S2 3 s 以内。
+- アウト時の UmpireCallEffect（OUT）が、アウトになったプレイヤーに 1 回だけ出ること（表示されたフレームで記録する）。
+- 打者のバットの打球音（観測者側の再生経路）：打撃 1 回につき 1 回、音源がバント・クリティカル（打球速度）・通常の選択どおりであること、打撃のないステップでは鳴らないこと。打撃は `ApplyContactResult` で直接与えるため、BatContact を通る打者本人の打球音は対象外。
+- UmpireEngine がそのステップで出したレビュー（`NoPitchResult` など）。
+
+打撃は打者のクライアントで、ボールの固定ステップ履歴を補間した判定面からの距離で当てる。リモート打者のバッターボックス進入は、パペットにコライダーがないため打者クライアントのコピーで `_onPlayerTriggerEnter` を実行して補う。
 
 Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検証が省略される場合があったため、Editor メニューが実行を管理する。バッチ実行は未検証。
 
@@ -29,9 +67,9 @@ Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検�
 
 ## 結果と追加方法
 
-Library/VVBC/Simulation/run-*.json は Editor ランナーの最終判定を記録する。各ケースが実行中に最終検証を通過した場合に pass になる。各テスト名の JSON には確認時刻、期待値・観測値、取得できたクライアントの Ball 履歴、捕球者・所有者、塁・タッグの受信ログ、練習 Play の裁定、BSO・最終コール、ネットワークログを保存する。失敗時は run ファイルの error、ケースの timeline、diagnostics の順に確認する。履歴配列の列定義は BallBehaviour.PossessionHistory、MatchEventReceiverBehaviour.Log*、PlayEvents.Log* に対応する。
+Library/VVBC/Simulation/Ballpark/run-*.json（Legacy は Legacy/）は Editor ランナーの最終判定を記録する。各ケースが実行中に最終検証を通過した場合に pass になる。各テスト名の JSON には確認時刻、期待値・観測値、クライアントごとの状態（Ballpark は BallparkTests.ClientView、Legacy は Ball 履歴、捕球者・所有者、塁・タッグの受信ログ、練習 Play の裁定、BSO・最終コール）とネットワークログを保存する。失敗時は run ファイルの error、ケースの timeline、diagnostics の順に確認する。履歴配列の列定義は BallBehaviour.PossessionHistory、MatchEventReceiverBehaviour.Log*、PlayEvents.Log* に対応する。
 
-カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。IEnumerator を返すケースメソッドに Catch、PitchCount、Fielding、Network の Category 属性を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
+カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Pitcher、Umpire、LateContact、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
 
 ## 次期計画
 

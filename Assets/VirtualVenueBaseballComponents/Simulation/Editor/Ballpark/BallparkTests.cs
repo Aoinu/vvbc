@@ -1,0 +1,205 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using ClientSimNet;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using VRC.SDKBase;
+using VRC.Udon;
+
+namespace VVBC.Simulation
+{
+    // E2E cases played in the production Ballpark scene. Every case starts from the scene as loaded
+    // and builds its own prerequisites, through the menu's Logic events where the menu has one.
+    // Case names are F<flow>_S<aspect>_<what>: S1 every client agrees, S2 the same under 100-500 ms latency.
+    public partial class BallparkTests : SimulationWorld
+    {
+        internal const string ScenePath = "Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity";
+        internal override string ResultDirectory => "Library/VVBC/Simulation/Ballpark";
+        protected override bool JoinRemoteAtStart => false;
+
+        // Start-up logs of assets outside the repository that do not affect VVBC, with the reason.
+        internal static readonly (string pattern, string reason)[] KnownLogs =
+        {
+            ("^BatBehaviour: assign body, objectSync,",
+                "ClientSim Net removes VRCObjectSync from the remote clients' world copies (NetSimWorlds), so the Bat " +
+                "in those copies fails its reference check. The startup case checks the scene's own Bats instead."),
+        };
+
+        // ---------------------------------------------------------------- network conditions
+
+        protected enum Net { Agreement, Latency }
+
+        // S2: 300 ± 200 ms uniform per message, no loss (ClientSim Net keeps Reliable order).
+        const float LatencyMs = 300, JitterMs = 200;
+
+        // Sets the condition first, so the remote player's join already runs under it.
+        protected IEnumerator Connect(Net condition)
+        {
+            if (condition == Net.Latency) NetSimApi.SetNetwork(LatencyMs, JitterMs, 0);
+            else NetSimApi.SetNetwork(0);
+            Record("network", condition.ToString(), condition == Net.Latency ? $"{LatencyMs}±{JitterMs} ms" : "0 ms");
+            yield return Join("VVBC Remote");
+        }
+
+        // Waiting long enough for several round trips under S2.
+        protected static double Settle(Net condition) => condition == Net.Latency ? 30 : 15;
+
+        protected int LocalId => Networking.LocalPlayer.playerId;
+        protected int RemoteId => remote.Player.playerId;
+        protected IEnumerable<int> PlayerIds => new[] { LocalId }.Concat(remote != null ? new[] { RemoteId } : new int[0]);
+
+        // ---------------------------------------------------------------- Ballpark objects
+
+        // The main field's rig; the bullpens carry the same programs under Bullpens/.
+        protected const string MainRig = "HomePlateSet/SharedRig";
+
+        // Every object a case may use, by scene path and program. The startup case resolves them all,
+        // so a moved or renamed object fails there with its path instead of inside a later case.
+        internal static readonly (string path, string program)[] Inventory =
+        {
+            ("HomePlateSet", "HomePlateSetBehaviour"),
+            (MainRig + "/Ball", "BallBehaviour"),
+            (MainRig + "/BattingPitcherMachine", "BattingPitcherBehaviour"),
+            (MainRig + "/HomePlate", "StrikeZoneBehaviour"),
+            (MainRig + "/HomePlate/ContactZone", "BatContactBehaviour"),
+            (MainRig + "/HomePlate/PitchCrossing", "PitchCrossingBehaviour"),
+            (MainRig + "/HomePlate/UmpirePitchReporter", "UmpirePitchReporterBehaviour"),
+            (MainRig + "/HomePlate/BatterBoxLeft", "BatterBoxBehaviour"),
+            (MainRig + "/HomePlate/BatterBoxRight", "BatterBoxBehaviour"),
+            (MainRig + "/HomePlate/LandingIndicator", "LandingIndicatorBehaviour"),
+            ("MatchManager", "MatchControllerBehaviour"),
+            ("MatchManager", "PracticeGameStateBehaviour"),
+            ("MatchManager", "ProductionMatchOperatorAuthorityBehaviour"),
+            ("MatchManager", "UmpireEngineBehaviour"),
+            ("MatchManager", "MatchEventReceiverBehaviour"),
+            ("MatchManager", "PlayEventLogSyncBehaviour"),
+            ("MatchManager/UmpireCall", "UmpireCallBehaviour"),
+            ("MatchManager/FieldModeAdapter", "FieldModeAdapterBehaviour"),
+            ("MatchManager/TagDetector", "TagContactDetectorBehaviour"),
+            ("MatchManager/BallQuery", "MatchBallQueryAdapterBehaviour"),
+            ("MatchManager/CatcherAdapter", "CatcherAdapterBehaviour"),
+            ("MatchManager/GloveEquipment", "RosterGloveEquipmentBehaviour"),
+            ("Roster/RosterManager", "RosterManagerBehaviour"),
+            ("Bases", "BaseTouchDetectorBehaviour"),
+            ("Bases/FieldGeometry", "FairFoulFieldGeometryBehaviour"),
+            ("AutomaticKnock", "AutomaticKnockSetBehaviour"),
+            ("AutomaticKnock/Knock", "AutomaticKnockBehaviour"),
+            ("VVBCMainMenu/Menu", "MainMenuBehaviour"),
+            ("VVBCMainMenu/Menu/Logic/FieldModeMenu", "FieldModeMenuBehaviour"),
+            ("VVBCMainMenu/Menu/Logic/PracticeEquipment", "PracticeEquipmentToggleBehaviour"),
+            ("VVBCMainMenu/Menu/Logic/KnockPanel", "AutomaticKnockPanelBehaviour"),
+            ("VVBCMainMenu/Menu/Logic/GloveLocker", "GloveLockerBehaviour"),
+            ("VVBCMainMenu/Menu/Logic/RosterPanel", "RosterPanelBehaviour"),
+            ("VVBCMainMenu/Menu/Logic/UmpireConsole", "UmpireConsoleBehaviour"),
+            ("VVBCPlayerObjectTemplate/Glove", "GloveBehaviour"),
+            ("VVBCPlayerObjectTemplate/Bat", "BatBehaviour"),
+        };
+
+        // The scene-placed VM (the local client's) of a program at a scene path.
+        protected static UdonBehaviour At(string path, string program)
+        {
+            var go = Object(path);
+            var matches = go.GetComponents<UdonBehaviour>()
+                .Where(u => u.programSource && u.programSource.name == program).ToArray();
+            Assert.AreEqual(1, matches.Length, $"{program} on {path}");
+            return matches[0];
+        }
+
+        protected static GameObject Object(string path)
+        {
+            int slash = path.IndexOf('/');
+            string rootName = slash < 0 ? path : path.Substring(0, slash);
+            var roots = SceneManager.GetActiveScene().GetRootGameObjects().Where(r => r.name == rootName).ToArray();
+            Assert.AreEqual(1, roots.Length, "scene root " + rootName);
+            var found = slash < 0 ? roots[0].transform : roots[0].transform.Find(path.Substring(slash + 1));
+            Assert.That(found, "missing " + path);
+            return found.gameObject;
+        }
+
+        // The same program's VM as one player's client runs it.
+        protected static UdonBehaviour At(string path, string program, int playerId) => In(At(path, program), playerId);
+
+        protected UdonBehaviour Match(int id) => At("MatchManager", "MatchControllerBehaviour", id);
+        protected UdonBehaviour Roster(int id) => At("Roster/RosterManager", "RosterManagerBehaviour", id);
+        protected UdonBehaviour MainPitcher(int id) => At(MainRig + "/BattingPitcherMachine", "BattingPitcherBehaviour", id);
+        protected UdonBehaviour MainBall(int id) => At(MainRig + "/Ball", "BallBehaviour", id);
+        protected UdonBehaviour MainSet(int id) => At("HomePlateSet", "HomePlateSetBehaviour", id);
+        protected UdonBehaviour Knock(int id) => At("AutomaticKnock/Knock", "AutomaticKnockBehaviour", id);
+
+        // ---------------------------------------------------------------- per-client readout
+
+        // What one client shows of the shared state. Cases compare these across clients, and the
+        // result file keeps one per player.
+        [Serializable] protected class ClientView
+        {
+            public int playerId;
+            public bool matchKnown, practiceMode, matchMode, rosterReady;
+            public int matchPhase, matchRevision, rosterRevision;
+            public bool pitcherRunning, knockRunning, knockShown, machineShown;
+            // The pitcher's committed schedule (synced) and the start time of the last pitch this
+            // client released (0 while none), which every client plays from the same snapshot.
+            public int pitchId;
+            public double pitchStart, releasedStart;
+            public int ballHolder;
+            public Vector3 ballPosition;
+
+            // The fields every client must agree on once the state has settled.
+            public string Shared() =>
+                $"known {matchKnown}, practice {practiceMode}, match {matchMode}, phase {matchPhase}, rev {matchRevision}, " +
+                $"roster {rosterReady}/{rosterRevision}, pitcher {pitcherRunning}, knock {knockRunning}/{knockShown}, " +
+                $"machine {machineShown}, holder {ballHolder}, pitch {pitchId}@{pitchStart:0.000}";
+        }
+
+        protected ClientView View(int id)
+        {
+            var match = Match(id);
+            var roster = Roster(id);
+            var ball = MainBall(id);
+            var pitcher = MainPitcher(id);
+            int applied = (int)pitcher.GetProgramVariable("_appliedId");
+            bool released = applied != 0 && (int)pitcher.GetProgramVariable("_releasedId") == applied;
+            return new ClientView
+            {
+                playerId = id,
+                matchKnown = (bool)Call(match, "IsStateKnown"),
+                practiceMode = (bool)Call(match, "IsPracticeMode"),
+                matchMode = (bool)Call(match, "IsMatchMode"),
+                matchPhase = (int)Call(match, "GetPhase"),
+                matchRevision = (int)Call(match, "GetMatchRevision"),
+                rosterReady = (bool)Call(roster, "IsRosterReady"),
+                rosterRevision = (int)Call(roster, "GetRevision"),
+                pitcherRunning = (bool)Call(pitcher, "IsRunning"),
+                pitchId = (int)pitcher.GetProgramVariable("_pitchId"),
+                pitchStart = (double)pitcher.GetProgramVariable("_startTime"),
+                releasedStart = released ? (double)pitcher.GetProgramVariable("_appliedStart") : 0,
+                knockRunning = (bool)Call(Knock(id), "IsRunning"),
+                knockShown = (bool)Call(Knock(id), "IsShown"),
+                machineShown = (bool)Call(MainSet(id), "IsMachineShown"),
+                ballHolder = (int)Call(ball, "ConfirmedHolderId"),
+                ballPosition = ball.transform.position,
+            };
+        }
+
+        protected override object CaptureClient(int playerId) => View(playerId);
+
+        // Waits until every client shows the same shared state and it satisfies the expectation.
+        protected IEnumerator Agree(string label, Func<ClientView, bool> expected, double timeoutSeconds)
+        {
+            string Describe() => string.Join(" | ", PlayerIds.Select(id => id + ": " + View(id).Shared()));
+            yield return Await(label, () =>
+            {
+                var views = PlayerIds.Select(View).ToArray();
+                return views.All(expected) && views.Select(v => v.Shared()).Distinct().Count() == 1;
+            }, Describe, timeoutSeconds);
+        }
+
+        protected void Pass()
+        {
+            result.status = "pass";
+            Save();
+        }
+    }
+}

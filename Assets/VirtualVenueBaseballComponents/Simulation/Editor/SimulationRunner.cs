@@ -4,27 +4,59 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace VVBC.Simulation
 {
+    // A case's own timeout, counted once its world has started (default 150 s): a case that
+    // plays a long scenario declares how long it may take.
+    [AttributeUsage(AttributeTargets.Method)]
+    internal sealed class ScenarioSecondsAttribute : Attribute
+    {
+        internal double Seconds { get; }
+        internal ScenarioSecondsAttribute(double seconds) => Seconds = seconds;
+    }
+
     [InitializeOnLoad]
     internal static class SimulationRunner
     {
         const string Key = "VVBC.Simulation.Run";
+        const double StartupSeconds = 120, ScenarioSeconds = 150;
         static readonly List<string> StartupDiagnostics = new List<string>();
         static readonly Stack<IEnumerator> Steps = new Stack<IEnumerator>();
-        static SimulationTests world;
+        static SimulationWorld world;
         static Exception failure;
         static double deadline;
         static double resumeAfter;
 
+        // A suite is one test class played in one scene.
+        class Suite
+        {
+            public string name, scene;
+            public Type type;
+            // Whether the suite plays a working scene that must come back unchanged.
+            public bool guardScene;
+            public Action prepare;
+            // Start-up logs from assets outside the repository, with the reason they are harmless.
+            public (string pattern, string reason)[] knownLogs = new (string, string)[0];
+        }
+
+        static readonly Suite[] Suites =
+        {
+            new Suite { name = "Ballpark", scene = BallparkTests.ScenePath, type = typeof(BallparkTests), guardScene = true,
+                knownLogs = BallparkTests.KnownLogs },
+            new Suite { name = "Legacy", scene = SimulationScene.Path, type = typeof(SimulationTests),
+                prepare = () => { if (!File.Exists(SimulationScene.Path)) SimulationScene.Create(); } },
+        };
+
         [Serializable] class Run
         {
-            public string id, previousScene;
+            public string id, suite, previousScene, sceneHash;
             public int index;
             public List<Outcome> scenarios = new List<Outcome>();
         }
@@ -32,6 +64,7 @@ namespace VVBC.Simulation
         [Serializable] class Outcome
         {
             public string id, status, error;
+            public List<string> warnings = new List<string>();
         }
 
         static SimulationRunner()
@@ -41,57 +74,106 @@ namespace VVBC.Simulation
             if (SessionState.GetBool(Key + ".NextPending", false)) ScheduleNext();
         }
 
-        [MenuItem("VVBC/Simulation/Run All Simulation Tests")] static void All() => Begin(null);
-        [MenuItem("VVBC/Simulation/Run Catch Tests")] static void Catch() => Begin("Catch");
-        [MenuItem("VVBC/Simulation/Run Pitch and Count Tests")] static void Pitch() => Begin("PitchCount");
-        [MenuItem("VVBC/Simulation/Run Fielding and Baserunning Tests")] static void Fielding() => Begin("Fielding");
-        [MenuItem("VVBC/Simulation/Run Network Tests")] static void Network() => Begin("Network");
+        [MenuItem("VVBC/Simulation/Run All Simulation Tests")] static void All() => Begin("Ballpark", null);
+        [MenuItem("VVBC/Simulation/Run Startup Tests")] static void Startup() => Begin("Ballpark", "Startup");
+        [MenuItem("VVBC/Simulation/Run Pitcher Tests")] static void Pitcher() => Begin("Ballpark", "Pitcher");
+        [MenuItem("VVBC/Simulation/Run Umpire Tests")] static void Umpire() => Begin("Ballpark", "Umpire");
+        [MenuItem("VVBC/Simulation/Run Late Contact Tests")] static void LateContact() => Begin("Ballpark", "LateContact");
+        [MenuItem("VVBC/Simulation/Run Diagnostics")] static void Diagnostics() => Begin("Ballpark", "Diagnostics");
+
+        [MenuItem("VVBC/Simulation/Legacy (Simulation Scene)/Run All")] static void LegacyAll() => Begin("Legacy", null);
+        [MenuItem("VVBC/Simulation/Legacy (Simulation Scene)/Run Catch Tests")] static void Catch() => Begin("Legacy", "Catch");
+        [MenuItem("VVBC/Simulation/Legacy (Simulation Scene)/Run Pitch and Count Tests")] static void Pitch() => Begin("Legacy", "PitchCount");
+        [MenuItem("VVBC/Simulation/Legacy (Simulation Scene)/Run Fielding and Baserunning Tests")] static void Fielding() => Begin("Legacy", "Fielding");
+        [MenuItem("VVBC/Simulation/Legacy (Simulation Scene)/Run Network Tests")] static void Network() => Begin("Legacy", "Network");
 
         static Run Current() => JsonUtility.FromJson<Run>(SessionState.GetString(Key, ""));
+        static Suite SuiteOf(Run run) => Suites.Single(s => s.name == run.suite);
+        static SimulationWorld NewWorld(Suite suite) => (SimulationWorld)Activator.CreateInstance(suite.type);
 
-        static void Begin(string category)
+        // Runs the cases of a suite whose Category matches, or every case when category is null;
+        // a single case can be named as "Case:<method>".
+        internal static void Begin(string suiteName, string category)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || Current() != null)
                 throw new InvalidOperationException("A simulation or Play Mode session is already active.");
-            if (!File.Exists(SimulationScene.Path)) SimulationScene.Create();
+            var suite = Suites.Single(s => s.name == suiteName);
+            suite.prepare?.Invoke();
+            if (suite.guardScene)
+            {
+                for (int i = 0; i < SceneManager.sceneCount; i++)
+                {
+                    var open = SceneManager.GetSceneAt(i);
+                    if (open.path == suite.scene && open.isDirty && !MatchesDisk(open))
+                        throw new InvalidOperationException(suite.scene + " has unsaved changes. Save or revert it before the simulation.");
+                }
+            }
             var run = new Run
             {
                 id = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"),
-                previousScene = AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene)
+                suite = suite.name,
+                previousScene = AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene),
+                sceneHash = suite.guardScene ? Hash(suite.scene) : null
             };
-            foreach (var method in typeof(SimulationTests).GetMethods().OrderBy(m => m.Name, StringComparer.Ordinal))
+            string only = category != null && category.StartsWith("Case:") ? category.Substring(5) : null;
+            foreach (var method in suite.type.GetMethods().OrderBy(m => m.Name, StringComparer.Ordinal))
             {
                 var tag = method.GetCustomAttribute<CategoryAttribute>();
-                if (tag != null && (category == null || tag.Name == category))
+                if (tag == null) continue;
+                // Run All leaves out the measurements, which check nothing.
+                bool all = category == null && tag.Name != "Diagnostics";
+                if (only != null ? method.Name == only : all || tag.Name == category)
                     run.scenarios.Add(new Outcome { id = method.Name, status = "not-run" });
             }
+            if (run.scenarios.Count == 0) throw new ArgumentException("No simulation case matches " + category);
             Save(run);
             LaunchNext();
+        }
+
+        // Unity can flag a scene dirty without a change; compare a saved copy with the file instead.
+        static bool MatchesDisk(Scene scene)
+        {
+            const string copy = "Assets/__vvbc_simulation_scene_check.unity";
+            try
+            {
+                return EditorSceneManager.SaveScene(scene, copy, true) && Hash(copy) == Hash(scene.path);
+            }
+            finally
+            {
+                AssetDatabase.DeleteAsset(copy);
+            }
+        }
+
+        static string Hash(string path)
+        {
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "");
         }
 
         static void Save(Run run)
         {
             SessionState.SetString(Key, JsonUtility.ToJson(run));
-            Directory.CreateDirectory(SimulationTests.ResultDirectory);
-            File.WriteAllText(Path.Combine(SimulationTests.ResultDirectory, "run-" + run.id + ".json"),
-                JsonUtility.ToJson(run, true));
+            string directory = NewWorld(SuiteOf(run)).ResultDirectory;
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(Path.Combine(directory, "run-" + run.id + ".json"), JsonUtility.ToJson(run, true));
         }
 
         static void LaunchNext()
         {
             var run = Current();
             if (run == null) return;
+            var suite = SuiteOf(run);
             if (run.index >= run.scenarios.Count)
             {
                 EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(run.previousScene);
                 SessionState.EraseString(Key);
-                Debug.Log("VVBC simulation finished. Report " + run.id);
+                Debug.Log("VVBC simulation finished. Report " + suite.name + "/run-" + run.id);
                 return;
             }
             StartupDiagnostics.Clear();
             failure = null;
-            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(SimulationScene.Path);
-            SimulationTests.BeginScenario(run.scenarios[run.index].id);
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(suite.scene);
+            NewWorld(suite).BeginScenario(run.scenarios[run.index].id);
             EditorApplication.isPlaying = true;
         }
 
@@ -99,27 +181,41 @@ namespace VVBC.Simulation
         {
             var run = Current();
             if (run == null || run.index >= run.scenarios.Count) return;
+            var suite = SuiteOf(run);
             if (change == PlayModeStateChange.EnteredPlayMode)
             {
-                world = new SimulationTests();
-                var method = typeof(SimulationTests).GetMethod(run.scenarios[run.index].id);
+                world = NewWorld(suite);
+                var method = suite.type.GetMethod(run.scenarios[run.index].id);
                 Steps.Push((IEnumerator)method.Invoke(world, null));
-                Steps.Push(world.StartWorld(method.Name, StartupDiagnostics));
-                deadline = EditorApplication.timeSinceStartup + 90;
+                double seconds = method.GetCustomAttribute<ScenarioSecondsAttribute>()?.Seconds ?? ScenarioSeconds;
+                Steps.Push(Started(world.StartWorld(method.Name, StartupDiagnostics), seconds));
+                deadline = EditorApplication.timeSinceStartup + StartupSeconds;
                 EditorApplication.update += Tick;
             }
             else if (change == PlayModeStateChange.EnteredEditMode)
             {
-                if (run.scenarios[run.index].status == "not-run")
+                var scenario = run.scenarios[run.index];
+                if (scenario.status == "not-run")
                 {
-                    run.scenarios[run.index].status = "fail";
-                    run.scenarios[run.index].error = "Play Mode ended before the simulation finished.";
-                    Save(run);
+                    scenario.status = "fail";
+                    scenario.error = "Play Mode ended before the simulation finished.";
+                }
+                if (suite.guardScene && Hash(suite.scene) != run.sceneHash)
+                {
+                    scenario.warnings.Add(suite.scene + " changed on disk during this case; check it before staging.");
+                    run.sceneHash = Hash(suite.scene);
                 }
                 run.index++;
                 Save(run);
                 ScheduleNext();
             }
+        }
+
+        // The case's own timeout starts once the world is up, so a slow scene load does not eat it.
+        static IEnumerator Started(IEnumerator startWorld, double seconds)
+        {
+            yield return startWorld;
+            deadline = EditorApplication.timeSinceStartup + seconds;
         }
 
         static void ScheduleNext()
@@ -141,7 +237,9 @@ namespace VVBC.Simulation
 
         static void ObserveLog(string message, string trace, LogType type)
         {
-            if (!Application.isPlaying || Current() == null) return;
+            if (!Application.isPlaying) return;
+            var run = Current();
+            if (run == null) return;
             if (world == null && type != LogType.Log)
                 StartupDiagnostics.Add(type + " " + message + "\n" + trace);
             // SDK 3.10.6 can initialise the local PlayerObject during ClientSim startup,
@@ -149,7 +247,8 @@ namespace VVBC.Simulation
             bool sdkScan = world == null && type == LogType.Exception &&
                 message == "InvalidOperationException: IsNetworkingSupported cannot be changed after the UdonBehaviour has been initialized." &&
                 trace.Contains("VRC.Udon.UdonManager.OnSceneLoaded");
-            if (!sdkScan && (type == LogType.Error || type == LogType.Assert || type == LogType.Exception))
+            bool known = SuiteOf(run).knownLogs.Any(k => System.Text.RegularExpressions.Regex.IsMatch(message, k.pattern));
+            if (!sdkScan && !known && (type == LogType.Error || type == LogType.Assert || type == LogType.Exception))
                 failure ??= new InvalidOperationException(message + "\n" + trace);
         }
 
@@ -159,7 +258,7 @@ namespace VVBC.Simulation
             {
                 if (failure != null) throw failure;
                 if (EditorApplication.timeSinceStartup >= deadline)
-                    throw new TimeoutException("Scenario exceeded its 90 second timeout.");
+                    throw new TimeoutException("Scenario exceeded its timeout.");
                 while (Steps.Count > 0)
                 {
                     var step = Steps.Peek();
