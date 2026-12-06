@@ -190,6 +190,44 @@ disabling restore the saved value only while the impulse is locked (an unlocked 
 is left alone); respawn, enabling and activation start from Ready and ignore a
 take-off until a grounded step is seen. Discontinuities do not reset the jump state.
 
+## Teleport gates and climbable fences
+
+**Teleport gates.** `TeleportGateBehaviour` (`Runtime/Locomotion`, Sync None) sits on a
+GameObject with a collider and moves the local player to `destination` (its position and
+facing, `TeleportTo`) when they walk into it (`teleportOnEnter`, a trigger collider,
+`OnPlayerTriggerEnter` for the local player only) or interact with it (`teleportOnInteract`;
+when off, `Start` turns the collider's interaction off). It is event driven and syncs nothing:
+every client moves its own player. There is no restriction by team, role or match state, and
+a ball held in a hand moves with the player. Keep every destination outside every gate's
+collider, so an arrival never sends the player straight back. Unlike `LocomotionBehaviour`,
+which never moves the player, a gate teleports once per entry or interaction.
+
+**Ballpark.** Each side pairs its dugout with its own bullpen (first base with first base):
+
+- `DugoutBullpenAccess/<Side>/DugoutCorridorGate` (`<Side>` is `FirstBase` or `ThirdBase`) covers the corridor behind the dugout's rear
+  wall (both doorways lead into it) and teleports on entry to `BullpenArrival`, behind the
+  middle of the two bullpen mounds, facing home, clear of the end net.
+- `BullpenDoorGate` covers the door model on the bullpen rear wall (a trigger, interact text
+  `To Dugout`) and teleports on interaction to `DugoutArrival`, on the dugout floor
+  in front of the outfield-side doorway, facing the field.
+
+**Climbable fences.** VRChat's player steps up onto any collider edge lower than about
+0.4 m (community measurements; 0.5 m in a row is not climbed). A stack of box colliders, each
+step at most 0.30 m higher and 0.05 m narrower than the one below, centred on a fence, lets a
+player climb over it from either side by walking into it, without jumping. The boxes are on
+the `MirrorReflection` layer, which collides with players but not with the Pickup layer, so
+balls, bats and gloves still hit only the fence itself; the collision matrix is unchanged. In
+the Ballpark (`DugoutBullpenAccess/<Side>/`):
+
+- `BullpenFenceSteps`: the bullpen's field-side fence (1.18 m with its pad) between the two
+  bullpen nets, steps at 0.295 / 0.59 / 0.885 m, 0.47 / 0.37 / 0.27 m wide.
+- `DugoutRailSteps`: the dugout's padded rail (0.75 m), steps at 0.15 / 0.45 m, 0.35 / 0.25 m
+  wide, down to the dugout floor so the inside steps meet the dugout stairs.
+
+ClientSim's player collider differs from VRChat's, so step climbing, comfort (view bobbing)
+and the interaction prompt are checked on real clients; if a step is not climbed, widen the
+0.05 m offset to 0.10 m first, then lower the steps.
+
 ## Diagnostics and logs
 
 `Samples/Scenes/Locomotion.unity` has a world-space panel (`LocomotionDiagnostics`)

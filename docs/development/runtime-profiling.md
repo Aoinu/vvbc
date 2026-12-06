@@ -76,13 +76,13 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 
 | 区分 | 判定 | 件数 |
 |---|---|---|
-| Unity / VRChat コールバック | `Start`、`Update` 系、`OnTrigger*`、`OnPlayer*`、`OnPickup*`、`Interact`、`Input*`、`OnOwnership*`、`OnPreSerialization`、`OnDeserialization`、`OnPostSerialization` など | 177 |
+| Unity / VRChat コールバック | `Start`、`Update` 系、`OnTrigger*`、`OnPlayer*`、`OnPickup*`、`Interact`、`Input*`、`OnOwnership*`、`OnPreSerialization`、`OnDeserialization`、`OnPostSerialization` など | 180 |
 | `[NetworkCallable]`（`SendCustomNetworkEvent` の受信） | 属性 | 39 |
 | UI から呼ばれるイベント | Prefab / シーンの `m_StringArgument`、Editor ビルダーの `"_…"` | 176 |
 | カスタムイベント | `SendCustomEvent*` / `SendCustomEventDelayed*` の `nameof`・文字列、`…EventName` 定数（リスナー通知） | 164 |
-| **合計** | **64 Behaviour / 556 イベント**（うち 1/16 サンプリング 20） | 556 |
+| **合計** | **65 Behaviour / 559 イベント**（うち 1/16 サンプリング 20） | 559 |
 
-- Behaviour（Program Asset）は 74。イベント入口を持たない 10 個（`BallAimSolverBehaviour`、
+- Behaviour（Program Asset）は 75。イベント入口を持たない 10 個（`BallAimSolverBehaviour`、
   `FairFoulFieldGeometryBehaviour`、`KnockPresetTableBehaviour`、`MatchBallQueryAdapterBehaviour`、
   `PitchCrossingBehaviour`、`RosterTestOperatorAuthorityBehaviour`、`StrikeZoneFrameBehaviour`、
   `TagContactFeedbackBehaviour`、`TargetBehaviour`、`VVBCConfigRootBehaviour`）は他の Behaviour から
@@ -157,6 +157,7 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | RosterPanelBehaviour | None | Start, OnEnable, _OnTeamToggle, _OnRosterChanged, _Role0, _Role1, _Role2, _Role3, _Role4, _Role5, _Role6, _Role7, _Role8, _Role9, _Tp0, _Tp1, _Tp2, _Tp3, _Tp4, _Tp5, _Tp6, _Tp7, _Tp8, _Tp9, _Order0, _Order1, _Order2, _Order3, _Order4, _Order5, _Order6, _Order7, _Order8, _Up0, _Up1, _Up2, _Up3, _Up4, _Up5, _Up6, _Up7, _Up8, _Down0, _Down1, _Down2, _Down3, _Down4, _Down5, _Down6, _Down7, _Down8, OnPlayerRespawn, _RespawnToTeam |
 | StrikeZoneBehaviour | Manual | Start, OnOwnershipRequest, OnOwnershipTransferred, RepairOwnership, OnPlayerLeft, RepairDepartedOccupant, OnDeserialization, OnAvatarChanged, OnAvatarEyeHeightChanged |
 | TagContactDetectorBehaviour | None | Start, _OnMatchChanged, _Poll, PostLateUpdate* |
+| TeleportGateBehaviour | None | Start, Interact, OnPlayerTriggerEnter |
 | ThrowAimBehaviour | None | PostLateUpdate*, EndReleaseFeedback, InputGrab |
 | UmpireCallBehaviour | None | Start, _OnMatchChanged, _PlayQueued, _ClearText |
 | UmpireCallEffectBehaviour | None | _Follow* |
