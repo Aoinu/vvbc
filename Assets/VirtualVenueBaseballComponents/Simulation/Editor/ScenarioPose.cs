@@ -41,6 +41,13 @@ namespace VVBC.Simulation
         internal void Set(VRCPlayerApi player, HumanBodyBones bone, Vector3 position, Quaternion rotation) =>
             bones[(player.playerId, bone)] = new Pose(position, rotation);
 
+        // The player's measured bones again (nothing supplied for it).
+        internal void Clear(VRCPlayerApi player)
+        {
+            foreach (var key in new List<(int, HumanBodyBones)>(bones.Keys))
+                if (key.Item1 == player.playerId) bones.Remove(key);
+        }
+
         public void Dispose() => restore();
     }
 }

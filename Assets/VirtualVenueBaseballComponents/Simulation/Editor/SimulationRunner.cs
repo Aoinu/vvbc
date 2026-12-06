@@ -80,6 +80,7 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run Umpire Tests")] static void Umpire() => Begin("Ballpark", "Umpire");
         [MenuItem("VVBC/Simulation/Run Late Contact Tests")] static void LateContact() => Begin("Ballpark", "LateContact");
         [MenuItem("VVBC/Simulation/Run Fielding Tests")] static void BallparkFielding() => Begin("Ballpark", "Fielding");
+        [MenuItem("VVBC/Simulation/Run Catcher Tests")] static void BallparkCatcher() => Begin("Ballpark", "Catcher");
         [MenuItem("VVBC/Simulation/Run Diagnostics")] static void Diagnostics() => Begin("Ballpark", "Diagnostics");
 
         [MenuItem("VVBC/Simulation/Legacy (Simulation Scene)/Run All")] static void LegacyAll() => Begin("Legacy", null);

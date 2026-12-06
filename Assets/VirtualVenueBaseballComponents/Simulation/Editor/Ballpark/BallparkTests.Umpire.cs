@@ -41,6 +41,7 @@ namespace VVBC.Simulation
             FoulGrounderOut, FoulStopsBeforeFirst, FoulFlyOutfield, FoulLinerPastFirst, BuntFoulStops,
             FairGrounder, FlyCaught,
             HomeRunCenter, HomeRunLeftPole, HomeRunRightPole,
+            BuntFair,
         }
 
         protected enum Batter { Master, Remote }
@@ -99,8 +100,10 @@ namespace VVBC.Simulation
         // come later than Late after the deciding event. The engine waits decisionDelaySeconds
         // (0.5) and the remote client gets the ruling one sync later (S2: 100-500 ms).
         const double EarlySlack = 0.05;
-        static double Spread(Net condition) => condition == Net.Latency ? 1.0 : 0.5;
-        static double Late(Net condition) => condition == Net.Latency ? 3.0 : 2.0;
+        // linkAllowance: a delay a case puts on purpose on one link (F5) reaches the calls and lamps too.
+        double linkAllowance;
+        double Spread(Net condition) => (condition == Net.Latency ? 1.0 : 0.5) + linkAllowance;
+        double Late(Net condition) => (condition == Net.Latency ? 3.0 : 2.0) + linkAllowance;
         // A step's next call (OUT after STRIKE THREE) follows within the call spacing.
         const double FollowingCallSeconds = 4.0;
 
@@ -287,6 +290,8 @@ namespace VVBC.Simulation
             if (trackingFlight && trackedBall) TrackFlight();
             if (runnerDisplays != null) TickFielding();
             if (baseLamps != null) TickBaseLamps();
+            TickCatcher();
+            ObserveStep();
         }
 
         // B-S-O as a display's lamps show it: the lamps lit in their 'on' colour.
@@ -513,22 +518,32 @@ namespace VVBC.Simulation
         // The batter's contact where the ball's centre is 'lead' seconds before (+) or after (-) the
         // judging plane on the batter's client, from the ball's fixed-step history (BatContact's
         // own inputs). Waits until the ball got there, then applies it at once.
-        IEnumerator Contact(int number, Step step, double lead, Vector3? battedVelocity = null)
+        // The batter's pitch is 'lead' seconds or less before the judging plane on the batter's client.
+        bool ReachedContactPoint(double lead) => ContactPointGap(lead) <= 0f;
+
+        float ContactPointGap(double lead)
         {
             var ball = MainBall(batterId);
             var crossing = MainCrossing(batterId);
-            float speed = 1f;
-            yield return Await($"pitch {number}: the batter's ball reaches the contact point", () =>
-            {
-                if (!(bool)crossing.GetProgramVariable("tracking") && !(bool)crossing.GetProgramVariable("hasResult")) return false;
-                var forward = (Vector3)crossing.GetProgramVariable("_forward");
-                speed = Mathf.Max(1f, -Vector3.Dot(ball.GetComponent<Rigidbody>().velocity, forward));
-                return PlaneDistance(crossing, ball.GetComponent<Rigidbody>().position) <= speed * lead;
-            }, () => $"{PlaneDistance(crossing, ball.GetComponent<Rigidbody>().position):0.00} m before the plane, {speed:0.0} m/s", 15);
+            if (!(bool)crossing.GetProgramVariable("tracking") && !(bool)crossing.GetProgramVariable("hasResult")) return float.PositiveInfinity;
+            var forward = (Vector3)crossing.GetProgramVariable("_forward");
+            float speed = Mathf.Max(1f, -Vector3.Dot(ball.GetComponent<Rigidbody>().velocity, forward));
+            return PlaneDistance(crossing, ball.GetComponent<Rigidbody>().position) - (float)(speed * lead);
+        }
+
+        // soft: a rejected contact is the step's finding (F5), not the end of the case.
+        IEnumerator Contact(int number, Step step, double lead, Vector3? battedVelocity = null, bool soft = false)
+        {
+            var ball = MainBall(batterId);
+            var crossing = MainCrossing(batterId);
+            yield return Await($"pitch {number}: the batter's ball reaches the contact point", () => ReachedContactPoint(lead),
+                () => $"{ContactPointGap(lead):0.00} m short of the contact point", 15);
+            var forward = (Vector3)crossing.GetProgramVariable("_forward");
+            float speed = Mathf.Max(1f, -Vector3.Dot(ball.GetComponent<Rigidbody>().velocity, forward));
             int sequence = (int)ball.GetProgramVariable("flightSequence");
             var (time, position, velocity, spin) = HistoryAt(ball, crossing, (float)(speed * lead));
             double contactServer = Networking.GetServerTimeInSeconds() - (Time.time - time);
-            bool bunt = step == Step.BuntFoulStops;
+            bool bunt = step == Step.BuntFoulStops || step == Step.BuntFair;
             bool crossed = (bool)crossing.GetProgramVariable("hasResult");
             var batted = battedVelocity ?? BattedVelocity(step, position);
             bool accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, position, velocity, spin,
@@ -539,7 +554,8 @@ namespace VVBC.Simulation
             contactBunt = bunt;
             Record($"pitch {number} contact on the batter's client", $"{step}, {lead * 1000:0} ms before the plane",
                 $"accepted {accepted} at {contactServer:0.000}, the batter's crossing already reported {crossed}");
-            Assert.That(accepted, $"pitch {number}: the batter's contact was rejected");
+            if (soft && !accepted) stepFindings.Add($"pitch {number}: the batter's contact was rejected on its client");
+            else Assert.That(accepted, $"pitch {number}: the batter's contact was rejected");
             // A contact at or behind the judging plane (late contacts) sits on or behind home's apex,
             // outside the fair angle: the ruling goes by where the ball goes, so only record it.
             Record($"pitch {number} contact point", "near home", $"{position}, fair angle {Fair(position)}");
@@ -600,6 +616,8 @@ namespace VVBC.Simulation
                 case Step.HomeRunCenter: return Launch(CenterField, HomeRunSpeed, 30f);
                 case Step.HomeRunLeftPole: return PoleShot(from, leftPole);
                 case Step.HomeRunRightPole: return PoleShot(from, rightPole);
+                // A bunt rolling slowly between the mound and the third-base line, stopping fair well before the bases.
+                case Step.BuntFair: return (CenterField + Flat(third - home).normalized).normalized * 2.5f + Vector3.down * 2f;
             }
             throw new ArgumentException(step.ToString());
         }
@@ -662,6 +680,7 @@ namespace VVBC.Simulation
                     if (strikes == 2) return (new[] { CallStrikeThree, CallOut }, 0, 0, true);
                     return (new[] { CallFoul }, balls, strikes + 1, false);
                 case Step.FairGrounder:
+                case Step.BuntFair:
                     return (new[] { CallFair }, 0, 0, false);
                 case Step.FlyCaught:
                     return (new[] { CallOut }, 0, 0, true);
@@ -1038,6 +1057,7 @@ namespace VVBC.Simulation
                 case Step.FoulFlyOutfield:
                 case Step.FoulLinerPastFirst: return (groundTime, groundTime);
                 case Step.FairGrounder: return (pastBaseTime, pastBaseTime);
+                case Step.BuntFair: return (stopTime, stopTime);
                 case Step.FlyCaught: return (catchTime, catchTime);
                 case Step.HomeRunCenter:
                 case Step.HomeRunLeftPole:

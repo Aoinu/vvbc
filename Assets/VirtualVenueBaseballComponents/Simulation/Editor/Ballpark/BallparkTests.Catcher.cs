@@ -1,0 +1,562 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using ClientSimNet;
+using NUnit.Framework;
+using UnityEngine;
+using VRC.SDKBase;
+using VRC.Udon;
+
+namespace VVBC.Simulation
+{
+    // F5: the catcher's catch against the batter's contact (reported on device: a contact the
+    // batter saw is overwritten by the catcher's catch that follows it, or the catch reaches the
+    // batter before the pitch even entered the contact zone there, so the batter never gets to
+    // hit it). Each race is made on purpose rather than left to a uniform network condition:
+    //
+    // - the batter's client runs its server clock BatterClockLag behind the others (its own
+    //   Udon reads Networking.GetServerTimeInSeconds that much earlier), as a client whose
+    //   estimate of the shared time lags does;
+    // - every message from the batter to the catcher takes BatterToCatcherSeconds, so the
+    //   catcher always catches the pitch on its own client before it learns of the hit;
+    // - the catcher's messages to the batter take CatchAfterContactSeconds (the catch arrives
+    //   just after the batter's contact) or nothing (it arrives before the pitch reached the
+    //   contact zone in the batter's lagging view).
+    //
+    // Roles: the batter (master or remote) in the main BatterBoxLeft; the catcher, always a
+    // puppet with a glove from the locker, behind the plate; the third player throws the hand
+    // pitch (F1's pitch API with its lineage) or owns the batting pitcher. The catcher's glove
+    // meets the pitch behind the plate on its own client; with Transfer it takes the ball in the
+    // bare hand and throws to second base at once (CatcherStepSeconds apart).
+    //
+    // Expected: a contact always wins over the catcher (no client but the catcher's own ever
+    // shows the catcher's catch, hold or throw after it showed the hit, and every client ends on
+    // the batted flight: the transfer and the throw are void as well); the batter's client
+    // applies no catch before the pitch passed its contact zone there, so the contact chance is
+    // never lost; a missed pitch is caught after it passed the zone and called a strike. The
+    // calls, the count, the lamps and the reviews are checked as in F1.
+    public partial class BallparkTests
+    {
+        protected enum PitchSource { Hand, Machine }
+        protected enum Race { CatchAfterContact, CatchBeforeZone }
+        protected enum CatcherPlay { Catch, TransferThrow }
+
+        // One Play Mode session for every combination (no reload between them): the hand pitch
+        // and the machine with the master batting, then the same with the remote batting (the
+        // batter changes once, the master leaving the box before the remote steps in).
+        [Category("Catcher"), ScenarioSeconds(4200)] public IEnumerator F5_Catcher_Races() => CatcherRaces();
+
+        static readonly (PitchSource source, Batter batter)[] CatcherSegments =
+        {
+            (PitchSource.Hand, Batter.Master), (PitchSource.Machine, Batter.Master),
+            (PitchSource.Hand, Batter.Remote), (PitchSource.Machine, Batter.Remote),
+        };
+
+        // A foul and a miss build the count to two strikes, a hit and a bunt end it (fair: 0-0),
+        // so no foul comes at two strikes (F1's open finding) and no strikeout hides a ruling.
+        static readonly Step[] CatcherSequence = { Step.FoulGrounderOut, Step.Strike, Step.FairGrounder, Step.BuntFair };
+
+        const double BatterClockLag = 0.15;
+        const double BatterToCatcherSeconds = 0.5;
+        const double CatchAfterContactSeconds = 0.3;
+        const float CatcherStepSeconds = 0.1f;
+        const double AudioAgeSlack = 0.1;
+
+        // ---------------------------------------------------------------- the scenario's state
+
+        int catcherId, thirdId;
+        PitchSource pitchSource;
+        Race race;
+        CatcherPlay catcherPlay;
+        Vector3 catcherSpot, catcherHands;
+        // The catcher's own sequence on its client: armed (waiting for the pitch), caught, in the
+        // bare hand, swinging, thrown.
+        enum CatcherPhase { Idle, Armed, Caught, InHand, Swinging, Done }
+        CatcherPhase catcherPhase;
+        float catcherPhaseTime;
+        Vector3 swingBack, swingDirection;
+        // Per client in the current step: when it first showed the hit, and when it first showed
+        // the catcher's catch, hold or throw; on the batter's client, when its pitch passed the
+        // contact zone.
+        Dictionary<int, double> hitShown, catcherShown;
+        // Per client: when it first accepted this step's pitch. Before that its ball still carries
+        // the previous step's state (the catcher's toss or throw), so no catcher's play counts.
+        Dictionary<int, double> pitchShown;
+        bool catcherFollowing;
+        // The catcher's client showed this step's pitch in the air in front of the plate. Until
+        // then its ball can still lie where the previous step's toss left it, behind the plate.
+        bool catcherSawPitch;
+        // Per client: the lineage its ball showed when the step began; only a newer pitch (and
+        // the hit, catch or throw that carries its lineage) belongs to the step.
+        Dictionary<int, (int, int)> lineageAtStart;
+        bool ShowsStepPitch(int id) { var l = Lineage(MainBall(id)); return l.Item2 > 0 && l != lineageAtStart[id]; }
+        double zonePassedOnBatter;
+        bool stepObserved;
+
+        UdonBehaviour CatcherBall => MainBall(catcherId);
+
+        // ---------------------------------------------------------------- link delays and the lagging clock
+
+        // Every message on the batter-catcher links gets its delay as it is queued (Logged "sent"
+        // runs right after NetSimTransport.Send queued it, before any delivery).
+        double catcherToBatterSeconds;
+
+        void DelayLinks(NetMessage m, string status)
+        {
+            if (status != "sent") return;
+            double delay = m.from == batterId && m.to == catcherId ? BatterToCatcherSeconds
+                : m.from == catcherId && m.to == batterId ? catcherToBatterSeconds : 0;
+            if (delay > 0) m.deliverAt = Math.Max(m.deliverAt, m.sentAt + delay);
+        }
+
+        // Networking.GetServerTimeInSeconds as each client reads it: the batter's Udon (whatever
+        // of its world is executing) BatterClockLag behind; the test's own reads are not shifted.
+        sealed class LaggingClock : IDisposable
+        {
+            readonly Func<double> seconds = Networking._GetServerTimeInSeconds;
+            readonly Func<int> milliseconds = Networking._GetServerTimeInMilliseconds;
+
+            public LaggingClock(Func<bool> batterExecuting, double lag)
+            {
+                // ClientSim leaves the hooks unset (the SDK's own clock answers): read that clock
+                // with the hook removed for the call.
+                var s = seconds ?? (() => { var hook = Networking._GetServerTimeInSeconds; Networking._GetServerTimeInSeconds = null;
+                    try { return Networking.GetServerTimeInSeconds(); } finally { Networking._GetServerTimeInSeconds = hook; } });
+                var ms = milliseconds ?? (() => { var hook = Networking._GetServerTimeInMilliseconds; Networking._GetServerTimeInMilliseconds = null;
+                    try { return Networking.GetServerTimeInMilliseconds(); } finally { Networking._GetServerTimeInMilliseconds = hook; } });
+                Networking._GetServerTimeInSeconds = () => batterExecuting() ? s() - lag : s();
+                Networking._GetServerTimeInMilliseconds = () => batterExecuting() ? ms() - (int)Math.Round(lag * 1000) : ms();
+            }
+
+            public void Dispose()
+            {
+                Networking._GetServerTimeInSeconds = seconds;
+                Networking._GetServerTimeInMilliseconds = milliseconds;
+            }
+        }
+
+        // The client whose Udon is executing now (ClientSim Net's per-client worlds; the master's
+        // own scene is the local client), 0 outside Udon.
+        int ExecutingClient()
+        {
+            var ub = UdonManager.Instance ? UdonManager.Instance.currentlyExecuting : null;
+            if (!ub) return 0;
+            var world = NetSim.Instance.WorldOf(ub.gameObject);
+            return world?.Player?.playerId ?? LocalId;
+        }
+
+        // ---------------------------------------------------------------- setting up
+
+        IEnumerator SetUpCatcher()
+        {
+            condition = Net.Agreement;
+            linkAllowance = BatterToCatcherSeconds;
+            yield return Connect(Net.Agreement);
+            yield return AddPuppet("VVBC Catcher");
+            yield return Agree("initial state agrees", v => v.matchKnown && v.practiceMode && !v.pitcherRunning && !v.knockRunning, Settle(condition));
+            ReadField();
+            displays = CountDisplays();
+            Assert.AreEqual(2, displays.Length, "the screens' CountDisplays");
+            tagFeedback = null;
+            runnerDisplays = BaseRunnerDisplays();
+            baseLamps = new Dictionary<(int, int), List<(int, double)>>();
+            var plate = (Transform)Call(MainZone(LocalId), "PlateTransform");
+            var zone = MainZone(LocalId);
+            float height = ((float)Call(zone, "EffectiveTop") + (float)Call(zone, "EffectiveBottom")) * 0.5f;
+            catcherSpot = plate.position - Flat(plate.forward).normalized * 1.3f;
+            catcherHands = plate.position - Flat(plate.forward).normalized * 0.9f + Vector3.up * height;
+            OwnThrowAims();
+            Record("races", "-", $"batter's clock {BatterClockLag * 1000:0} ms behind; batter -> catcher {BatterToCatcherSeconds * 1000:0} ms; " +
+                $"catcher -> batter {CatchAfterContactSeconds * 1000:0} ms (catch after contact) or 0 (catch before the zone)");
+        }
+
+        // One combination's roles: the master batting, the remote catches and the added player
+        // pitches (or owns the machine); the remote batting, the added player catches and the
+        // master pitches. Only the catcher wears a glove.
+        IEnumerator SetUpSegment(PitchSource source, Batter batter)
+        {
+            pitchSource = source;
+            int extra = extraPuppets[0].Player.playerId;
+            int previousBatter = batterId;
+            if (batter == Batter.Master) { batterId = LocalId; catcherId = RemoteId; thirdId = extra; }
+            else { batterId = RemoteId; catcherId = extra; thirdId = LocalId; }
+            // F1's pitch and machine helpers: the hand pitcher is otherId, the machine's owner ownerId.
+            otherId = ownerId = thirdId;
+            contactZone = null;
+            Record("segment", "-", $"{source}: batter {batterId}, catcher {catcherId}, {(source == PitchSource.Hand ? "hand pitcher" : "machine owner")} {thirdId}");
+            // The new batter's hands and head are its own again (a catcher's glove pose would put its bat behind the plate).
+            pose.Clear(Player(batterId));
+            foreach (var id in Clients) yield return SetGlove(id, id == catcherId);
+            if (previousBatter != 0 && previousBatter != batterId)
+            {
+                // Teleporting out raises no trigger exit: the box's own exit event releases the zone.
+                MovePlayer(previousBatter, FielderBench, home);
+                yield return null;
+                MainBox(previousBatter).RunEvent("_onPlayerTriggerExit", ("player", Player(previousBatter)));
+                yield return Await($"player {previousBatter} left the main box", () =>
+                    Clients.All(c => Equals(MainZone(c).GetProgramVariable("occupantPlayerId"), -1)),
+                    () => string.Join(" | ", Clients.Select(c => $"{c}: {MainZone(c).GetProgramVariable("occupantPlayerId")}")), Settle(condition));
+            }
+            MovePlayer(thirdId, source == PitchSource.Hand ? home + CenterField * 18.44f : FielderBench, home);
+            MovePlayer(catcherId, catcherSpot, catcherSpot + Flat(home - catcherSpot));
+            if (previousBatter != batterId) yield return EnterBox(batterId);
+            if (source == PitchSource.Machine)
+            {
+                yield return OpenBattingPitcherPage(ownerId);
+                if (!View(ownerId).machineShown) yield return SetToggle(PitcherDisplay, true, ownerId);
+                yield return Agree("DISPLAY ON: machine shown", v => v.machineShown && !v.pitcherRunning, Settle(condition));
+            }
+            StartObserving();
+        }
+
+        // The glove from the locker on or off (GloveLocker's ToggleEquip on the player's own client).
+        IEnumerator SetGlove(int id, bool on)
+        {
+            UdonBehaviour glove = null;
+            yield return Await($"player {id} glove VM started", () =>
+            {
+                var roots = Networking.GetPlayerObjects(Player(id));
+                if (roots == null || !roots.Any(g => g)) return false;
+                glove = In(PlayerProgram(Player(id), "GloveBehaviour"), id);
+                return glove && glove.TryGetProgramVariable("equipped", out _);
+            });
+            if (Equals(glove.GetProgramVariable("equipped"), on)) yield break;
+            Call(At("VVBCMainMenu/Menu/Logic/GloveLocker", "GloveLockerBehaviour", id), "ToggleEquip");
+            yield return Await($"player {id} {(on ? "equipped" : "took off")} the glove", () =>
+                Equals(glove.GetProgramVariable("equipped"), on) && (!on || Equals(glove.GetProgramVariable("catchReady"), true)));
+        }
+
+        // ---------------------------------------------------------------- observers (every frame)
+
+        void TickCatcher()
+        {
+            if (catcherPhase == CatcherPhase.Idle) return;
+            CarryHeldBall();
+            var ball = CatcherBall;
+            var position = ball.transform.position;
+            switch (catcherPhase)
+            {
+                case CatcherPhase.Armed:
+                    if ((int)Call(ball, "LocalHoldState") != 0) { catcherPhase = CatcherPhase.Caught; catcherPhaseTime = Time.time; Record("catcher catches on its client", "-", Networking.GetServerTimeInSeconds().ToString("0.000")); break; }
+                    // The glove meets the pitch once it is past the plate, as a catcher's does.
+                    var plate = (Transform)Call(MainZone(catcherId), "PlateTransform");
+                    bool pitchFlight = (bool)Call(ball, "PitchFlightUnsettled") && !(bool)Call(ball, "BattedFlight");
+                    float along = Vector3.Dot(position - plate.position, plate.forward);
+                    if (pitchFlight && along > 0.5f) catcherSawPitch = true;
+                    if (catcherSawPitch && pitchFlight && along < -0.2f && Flat(position - catcherSpot).magnitude < 2.5f)
+                    {
+                        if (!catcherFollowing) Record("catcher's glove meets the pitch", "-", $"{Networking.GetServerTimeInSeconds():0.000} at {position}");
+                        catcherFollowing = true;
+                        Hands(catcherId, position);
+                    }
+                    break;
+                case CatcherPhase.Caught:
+                    if (catcherPlay == CatcherPlay.Catch) { catcherPhase = CatcherPhase.Done; break; }
+                    if (Time.time - catcherPhaseTime < CatcherStepSeconds) break;
+                    PuppetOf(catcherId).Grab(MainBall(LocalId).GetComponent<VRC_Pickup>());
+                    swingDirection = Flat(second - catcherSpot).normalized;
+                    swingBack = catcherSpot + Vector3.up * 1.6f - swingDirection * 0.6f;
+                    pose.Set(Player(catcherId), HumanBodyBones.Head, catcherSpot + Vector3.up * 1.6f, Quaternion.LookRotation(swingDirection));
+                    Hands(catcherId, swingBack);
+                    catcherPhase = CatcherPhase.InHand;
+                    catcherPhaseTime = Time.time;
+                    Record("catcher takes the ball in the hand", "-", Networking.GetServerTimeInSeconds().ToString("0.000"));
+                    break;
+                case CatcherPhase.InHand:
+                    if (Time.time - catcherPhaseTime < CatcherStepSeconds) break;
+                    catcherPhase = CatcherPhase.Swinging;
+                    catcherPhaseTime = Time.time;
+                    break;
+                case CatcherPhase.Swinging:
+                    float t = Time.time - catcherPhaseTime;
+                    Hands(catcherId, swingBack + swingDirection * (ThrowArmSpeed * t));
+                    if (t < CatcherStepSeconds) break;
+                    try
+                    {
+                        Release(catcherId);
+                        RecordRelease(0, catcherId, swingDirection);
+                        Record("catcher throws to second", "-", Networking.GetServerTimeInSeconds().ToString("0.000"));
+                    }
+                    catch (Exception e) { stepFindings.Add("the catcher's throw was not released: " + e.Message); }
+                    Hands(catcherId, catcherHands);
+                    catcherPhase = CatcherPhase.Done;
+                    break;
+            }
+        }
+
+        static int AcceptedKind(UdonBehaviour ball) => (int)ball.GetProgramVariable("_acceptedKind");
+        static int AcceptedPublisher(UdonBehaviour ball) => (int)ball.GetProgramVariable("_acceptedPublisherId");
+        const int KindPitch = 2, KindHit = 3, KindThrow = 4, KindPossession = 5, KindHandPitch = 6;   // BallBehaviour.PitchState, HitState, ThrowState, PossessionState, HandPitchState
+
+        // The client shows the catcher's play: its catch or hold (confirmed, or its own local one
+        // on the catcher's client) or its throw.
+        bool ShowsCatcher(int id)
+        {
+            var ball = MainBall(id);
+            if (Equals(Call(ball, "ConfirmedHolderId"), catcherId)) return true;
+            if (id == catcherId && (int)Call(ball, "LocalHoldState") != 0) return true;
+            int kind = AcceptedKind(ball);
+            return (kind == KindThrow || kind == KindPossession) && AcceptedPublisher(ball) == catcherId;
+        }
+
+        void ObserveStep()
+        {
+            if (!stepObserved) return;
+            double now = Networking.GetServerTimeInSeconds();
+            foreach (var id in Clients)
+            {
+                var ball = MainBall(id);
+                if (!ShowsStepPitch(id)) continue;
+                if (!pitchShown.ContainsKey(id) && (AcceptedKind(ball) == KindPitch || AcceptedKind(ball) == KindHandPitch)) pitchShown[id] = now;
+                if (!pitchShown.ContainsKey(id)) continue;
+                if (!hitShown.ContainsKey(id) && (bool)Call(ball, "BattedFlight")) hitShown[id] = now;
+                if (!catcherShown.ContainsKey(id) && ShowsCatcher(id))
+                {
+                    catcherShown[id] = now;
+                    Record($"player {id} shows the catcher's play", "-", $"{now:0.000}{(hitShown.ContainsKey(id) ? $", {now - hitShown[id]:0.000} s after the hit" : "")}");
+                }
+            }
+            // The batter's own pitch, still in its pitch flight (a ball already in the catcher's glove never passed).
+            if (zonePassedOnBatter == 0 && ShowsStepPitch(batterId))
+            {
+                var ball = MainBall(batterId);
+                if ((bool)Call(ball, "PitchFlightUnsettled") && !(bool)Call(ball, "BattedFlight") && PastContactZone(ball.transform.position))
+                    zonePassedOnBatter = now;
+            }
+        }
+
+        // The main plate's contact zone on the batter's client (BatContactBehaviour.contactZone, zoneHalfSize): the
+        // pitch has passed it once its centre is beyond the zone's far side along the pitch.
+        Transform contactZone;
+        Vector3 contactZoneHalf;
+
+        bool PastContactZone(Vector3 position)
+        {
+            if (!contactZone)
+            {
+                var bat = At(MainRig + "/HomePlate/ContactZone", "BatContactBehaviour", batterId);
+                contactZone = (Transform)bat.GetProgramVariable("contactZone");
+                contactZoneHalf = (Vector3)bat.GetProgramVariable("zoneHalfSize");
+                Record("contact zone", "-", $"{contactZone.position}, half {contactZoneHalf}");
+            }
+            var plate = (Transform)Call(MainZone(batterId), "PlateTransform");
+            Vector3 back = -plate.forward;   // the pitch's direction
+            float extent = Mathf.Abs(Vector3.Dot(contactZone.right, back)) * contactZoneHalf.x * contactZone.lossyScale.x
+                + Mathf.Abs(Vector3.Dot(contactZone.up, back)) * contactZoneHalf.y * contactZone.lossyScale.y
+                + Mathf.Abs(Vector3.Dot(contactZone.forward, back)) * contactZoneHalf.z * contactZone.lossyScale.z;
+            return Vector3.Dot(position - contactZone.position, back) > extent;
+        }
+
+        // ---------------------------------------------------------------- one step
+
+        IEnumerator CatcherStep(int number, Step step)
+        {
+            // A ball the previous step left in a hand or a glove is dropped first.
+            if (!Equals(Call(MainBall(LocalId), "ConfirmedHolderId"), 0)) yield return FreeBall(number);
+            MovePlayer(catcherId, catcherSpot, catcherSpot + (home - catcherSpot));
+            Hands(catcherId, catcherHands);
+            catcherToBatterSeconds = race == Race.CatchAfterContact ? CatchAfterContactSeconds : 0;
+
+            yield return Await($"pitch {number}: every client shows the same count", () =>
+                Clients.Select(Count).Distinct().Count() == 1, () => string.Join(" | ", Clients.Select(id => id + ": " + Count(id))), Settle(condition));
+            var practice = Practice(LocalId);
+            int balls = (int)Call(practice, "GetShownBalls"), strikes = (int)Call(practice, "GetShownStrikes");
+            var expected = Expect(step, balls, strikes);
+            var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
+            var lampsBefore = lamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
+            var effectsBefore = Clients.ToDictionary(id => id, id => effectsShown[id].Count);
+            var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetReviewTotal"));
+            var soundsBefore = Clients.ToDictionary(id => id, id => contactSounds[id].Count);
+            var presentationsBefore = Clients.ToDictionary(id => id, id => presentations[id].Count);
+            var baseLampsBefore = baseLamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
+            stepFindings.Clear();
+            contactServerTime = 0;
+            hitShown = new Dictionary<int, double>();
+            catcherShown = new Dictionary<int, double>();
+            pitchShown = new Dictionary<int, double>();
+            catcherFollowing = false;
+            catcherSawPitch = false;
+            zonePassedOnBatter = 0;
+            lineageAtStart = Clients.ToDictionary(id => id, id => Lineage(MainBall(id)));
+            stepObserved = true;
+            catcherPhase = CatcherPhase.Armed;
+            ResetFlight();
+
+            if (pitchSource == PitchSource.Hand) HandPitch(number, false, 18.44f, 30f);
+            else yield return MachinePitch(number);
+
+            bool contact = step != Step.Strike;
+            double earliest = 0, deciding = 0;
+            if (!contact)
+            {
+                yield return SoftAwait(() => crossingTime > 0, 10);
+                if (crossingTime == 0) stepFindings.Add("the pitch never crossed the plate on the master");
+                earliest = deciding = crossingTime;
+            }
+            else
+            {
+                // The contact chance: the batter's pitch reaches the contact point in its own view.
+                // The batter's ball in this step's pitch flight at the contact point (a ball left
+                // behind the plate by the previous step is not the pitch).
+                var batterBall = MainBall(batterId);
+                bool Reached() => ShowsStepPitch(batterId) && (bool)Call(batterBall, "PitchFlightUnsettled") && !(bool)Call(batterBall, "BattedFlight")
+                    && ReachedContactPoint(NormalLead);
+                yield return SoftAwait(() => Reached() || (ShowsStepPitch(batterId) && !Equals(Call(batterBall, "ConfirmedHolderId"), 0)), 10);
+                if (!Reached())
+                    stepFindings.Add($"the batter's pitch never reached the contact point on its client (holder {Call(MainBall(batterId), "ConfirmedHolderId")}): the contact chance was lost");
+                else
+                {
+                    yield return Contact(number, step, NormalLead, soft: true);
+                    yield return SoftEvents(step, number);
+                    (earliest, deciding) = Deciding(step);
+                }
+                // No deciding event (the catcher's play won on the master): the contact is the reference.
+                if (deciding == 0) earliest = deciding = contactServerTime > 0 ? contactServerTime : Networking.GetServerTimeInSeconds();
+            }
+            Record($"pitch {number} deciding event", "earliest/deciding", $"{earliest:0.000}/{deciding:0.000}");
+
+            string want = $"{expected.balls}-{expected.strikes}-0";
+            string Calls(int id) => string.Join(" ", heard[id].Skip(heardBefore[id]).Select(c => CallName(c.value)));
+            string expectedCalls = string.Join(" ", expected.calls.Select(CallName));
+            yield return SoftAwait(() => Clients.All(id => Calls(id) == expectedCalls && Count(id) == want && Screens(id) == want) && catcherPhase == CatcherPhase.Done,
+                deciding - Networking.GetServerTimeInSeconds() + Late(condition) + FollowingCallSeconds * (expected.calls.Length - 1) + 5);
+            // The slow link: the hit reaches the catcher BatterToCatcherSeconds late; then anything more shows.
+            yield return AwaitSeconds(BatterToCatcherSeconds + 1.5);
+            if (catcherPhase != CatcherPhase.Done)
+                stepFindings.Add($"the catcher's own sequence stopped at {catcherPhase} (the scenario's catch behind the plate did not happen)");
+            stepObserved = false;
+            catcherPhase = CatcherPhase.Idle;
+
+            var verdicts = new List<string>();
+            foreach (var id in Clients)
+            {
+                if (Calls(id) != expectedCalls) verdicts.Add($"player {id} called [{Calls(id)}]");
+                if (Count(id) != want) verdicts.Add($"player {id} count {Count(id)}");
+                if (Screens(id) != want) verdicts.Add($"player {id} screens {Screens(id)}");
+            }
+            verdicts.AddRange(CheckCallTiming(earliest, deciding, heardBefore));
+            verdicts.AddRange(CheckLamps(want, $"{balls}-{strikes}-0", earliest, deciding, lampsBefore));
+            verdicts.AddRange(CheckEffect(expected.out_, effectsBefore));
+            // The ball drops a remote contact sound older than maximumHitAudioAge (the hit is stamped
+            // on the batter's lagging clock): the slow link makes no sound the expected outcome there.
+            var soundVerdicts = CheckContactSound(soundsBefore, out string soundLine).ToList();
+            float audioAge = (float)MainBall(LocalId).GetProgramVariable("maximumHitAudioAge");
+            foreach (var id in Clients)
+                if (contactServerTime > 0 && (!hitShown.TryGetValue(id, out double arrived) || arrived - contactServerTime + BatterClockLag > audioAge - AudioAgeSlack))
+                    soundVerdicts.Remove($"player {id} played no contact sound");
+            verdicts.AddRange(soundVerdicts);
+            verdicts.AddRange(CheckPresentation(false, earliest, deciding, presentationsBefore, out _));
+            verdicts.AddRange(CheckBaseLamps(0, 0, deciding, baseLampsBefore));
+            verdicts.AddRange(CheckCatcherRace(contact));
+            verdicts.AddRange(stepFindings);
+            foreach (var id in Clients)
+            {
+                string reviews = ReviewsSince(id, reviewsBefore[id]);
+                if (reviews.Length > 0) verdicts.Add($"player {id} engine reviews {reviews}");
+            }
+
+            string Timed(Dictionary<int, double> shown, int id) => shown.TryGetValue(id, out var t) ? (t - deciding).ToString("+0.000;-0.000") : "-";
+            string line = $"pitch {number} {pitchSource} batter {batterId} {step} {race} {catcherPlay}: from {balls}-{strikes} expect [{expectedCalls}] {want}{(expected.out_ ? " + OUT effect" : "")}; " +
+                string.Join(" | ", Clients.Select(id => $"{id}{Role(id)}: [{CallsTimed(id, heardBefore[id], deciding)}] count {Count(id)} pitch {Timed(pitchShown, id)} hit {Timed(hitShown, id)} catcher {Timed(catcherShown, id)} " +
+                    $"final {FinalState(id)}")) +
+                $"; batter's zone passed {(zonePassedOnBatter > 0 ? (zonePassedOnBatter - deciding).ToString("+0.000;-0.000") : "-")}" +
+                soundLine + $"; deciding {deciding:0.000} -> " + (verdicts.Count == 0 ? "ok" : "FAIL " + string.Join("; ", verdicts));
+            result.steps.Add(line);
+            Record($"pitch {number} verdict", "ok", verdicts.Count == 0 ? "ok" : string.Join("; ", verdicts));
+            if (verdicts.Count > 0) failures.Add(line);
+            Save();
+        }
+
+        string Role(int id) => id == batterId ? "(batter)" : id == catcherId ? "(catcher)" : "";
+
+        string FinalState(int id)
+        {
+            var ball = MainBall(id);
+            int holder = (int)Call(ball, "ConfirmedHolderId");
+            return $"kind {AcceptedKind(ball)}/{AcceptedPublisher(ball)} holder {holder}";
+        }
+
+        // A contact wins everywhere: only the catcher's own client may show its play, and only
+        // before the hit reached it; every client ends on the hit, nobody holding the ball. The
+        // batter's client applies no catch before its pitch passed the contact zone. A miss ends
+        // with the catcher's play on every client (its hold, or its throw).
+        IEnumerable<string> CheckCatcherRace(bool contact)
+        {
+            if (catcherShown.TryGetValue(batterId, out double caught) && (zonePassedOnBatter == 0 || caught < zonePassedOnBatter - EarlySlack))
+                yield return $"the batter's client applied the catcher's play {(zonePassedOnBatter == 0 ? "and its pitch never passed the contact zone" : $"{zonePassedOnBatter - caught:0.000} s before its pitch passed the contact zone")}";
+            foreach (var id in Clients)
+            {
+                var ball = MainBall(id);
+                if (contact)
+                {
+                    if (id != catcherId && hitShown.TryGetValue(id, out double hit) && catcherShown.TryGetValue(id, out double catcher) && catcher >= hit)
+                        yield return $"player {id} replaced the hit with the catcher's play {catcher - hit:0.000} s after it";
+                    if (id == catcherId && hitShown.TryGetValue(id, out double seen) && catcherShown.TryGetValue(id, out double own) && own > seen)
+                        yield return $"the catcher's client showed its own play {own - seen:0.000} s after the hit had reached it";
+                    if (AcceptedKind(ball) != KindHit || !Equals(Call(ball, "ConfirmedHolderId"), 0))
+                        yield return $"player {id} ended on {FinalState(id)}, not the batted flight";
+                }
+                else if (catcherPlay == CatcherPlay.Catch ? !Equals(Call(ball, "ConfirmedHolderId"), catcherId)
+                    : AcceptedKind(ball) != KindThrow || AcceptedPublisher(ball) != catcherId)
+                    yield return $"player {id} ended on {FinalState(id)}, not the catcher's {(catcherPlay == CatcherPlay.Catch ? "hold" : "throw")}";
+            }
+        }
+
+        // F1's deciding events without ending the case: a batted ball the catcher's play stopped
+        // on the master never passes a base or stops in foul ground, which is the step's finding.
+        IEnumerator SoftEvents(Step step, int number)
+        {
+            string Observed() => $"foul {foulTime:0.000}, ground {groundTime:0.000}, stop {stopTime:0.000}, past 1B {passFirstTime:0.000}, " +
+                $"past a base {pastBaseTime:0.000}, at {trackedBall.transform.position}";
+            Func<bool> done;
+            switch (step)
+            {
+                case Step.FoulGrounderOut: done = () => foulTime > 0 && (passFirstTime > 0 || stopTime > 0); break;
+                case Step.FairGrounder: done = () => pastBaseTime > 0; break;
+                case Step.BuntFair: done = () => stopTime > 0; break;
+                default: throw new ArgumentException(step.ToString());
+            }
+            // The master showing the catcher's play instead of the batted ball ends the wait: that is the finding.
+            yield return SoftAwait(() => done() || ShowsCatcher(LocalId), 20);
+            if (!done()) stepFindings.Add($"pitch {number}: the master's batted ball never reached its deciding event ({Observed()}{(ShowsCatcher(LocalId) ? ", the master shows the catcher's play" : "")})");
+            else if (step == Step.FairGrounder && foulTime > 0) stepFindings.Add($"pitch {number}: the grounder went foul ({Observed()})");
+            else if (step == Step.BuntFair && (foulTime > 0 || !Fair(trackedBall.transform.position))) stepFindings.Add($"pitch {number}: the bunt stopped foul ({Observed()})");
+        }
+
+        // ---------------------------------------------------------------- the cases
+
+        IEnumerator CatcherRaces()
+        {
+            yield return SetUpCatcher();
+            NetSim.Instance.Transport.Logged += DelayLinks;
+            try
+            {
+                using (pose = new ScenarioPose())
+                using (new LaggingClock(() => ExecutingClient() == batterId, BatterClockLag))
+                {
+                    int number = 0;
+                    foreach (var segment in CatcherSegments)
+                    {
+                        yield return SetUpSegment(segment.source, segment.batter);
+                        foreach (Race r in Enum.GetValues(typeof(Race)))
+                            foreach (CatcherPlay p in Enum.GetValues(typeof(CatcherPlay)))
+                            {
+                                race = r;
+                                catcherPlay = p;
+                                foreach (var step in CatcherSequence) yield return CatcherStep(++number, step);
+                            }
+                    }
+                }
+            }
+            finally
+            {
+                NetSim.Instance.Transport.Logged -= DelayLinks;
+                catcherPhase = CatcherPhase.Idle;
+                stepObserved = false;
+            }
+            Finish();
+        }
+    }
+}
