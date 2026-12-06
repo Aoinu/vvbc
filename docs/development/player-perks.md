@@ -7,7 +7,8 @@ work refers to this document for the perk definitions.
 Not implemented on purpose (do not add them ahead of the design): point costs, point balance,
 earning or spending points, slot limits, a limit on the number of perks or buffs, locking edits
 while on the roster, PlayerData persistence, the final perk builder UI, the pitch type builder,
-the ability builder, and any effect whose meaning or mapping is not defined.
+the ability builder, and any effect whose meaning or mapping is not defined. The menu's Perks pages
+are the selection UI of this balance-test stage, not that final builder.
 
 Source: `Packages/org.vvbc.core/Runtime/Ball/Perk/` and `Runtime/PerkEffectsBehaviour.cs`.
 
@@ -18,7 +19,7 @@ Source: `Packages/org.vvbc.core/Runtime/Ball/Perk/` and `Runtime/PerkEffectsBeha
 | `PerkStats.cs` | Ability values from a selection and a base (composition rules below). |
 | `PerkLookup.cs` | The local player's `PlayerPerkBehaviour` among their PlayerObjects. |
 | `PlayerPerkBehaviour.cs` | One player's selection (PlayerObject `Perks`): edit API, Manual sync, cached ability values, change event, reported applied values. |
-| `PerkPanelBehaviour.cs` | Provisional UI (`PerkPanel.prefab`). |
+| `PerkPageBehaviour.cs` | One Perks page of the VVBC Main Menu ([menu pages](#menu-pages)). |
 | `Runtime/PerkEffectsBehaviour.cs` | Applies the local player's perks to Bat Motion, Glove and Locomotion (PlayerObject `PerkEffects`). |
 
 `PerkEffectsBehaviour` sits in `Runtime/` because it is the only place that sees the Bat, Ball
@@ -329,8 +330,8 @@ the conflicting perk; the UI shows `PerkRules.ResultText` (for example
 `Cannot add Homing III: it conflicts with Homing II (same series).`). `NotEditable` is returned
 on any client but the PlayerObject owner's; `NotSelected` for removing a perk that is not there.
 
-API (all on `PlayerPerkBehaviour`): `TryAddPerk(id)`, `TryRemovePerk(id)`, `ClearPerks()` (return
-a `PerkRules` code), `HasPerk(id)`, `GetSelectedCount()`, `GetSelectedPerk(i)`,
+API (all on `PlayerPerkBehaviour`): `TryAddPerk(id)`, `TryRemovePerk(id)`,
+`TryReplacePerk(oldId, newId)`, `ClearPerks()` (return a `PerkRules` code), `HasPerk(id)`, `GetSelectedCount()`, `GetSelectedPerk(i)`,
 `GetSelectedPerks()`, `CheckAdd(id)`, `ConflictingPerk(id)`, `CanEdit()`, `GetRevision()`, and
 for abilities `GetFactor(ability)`, `GetModifier(ability)`, `GetEffectValue(ability)`,
 `HasEffect(ability)`, `IsFlagOn(ability)`, `GetHomingRate()`, `GetFadeLevel()`; applied values
@@ -338,6 +339,14 @@ for abilities `GetFactor(ability)`, `GetModifier(ability)`, `GetEffectValue(abil
 `changeListeners` and to `AddChangeListener(UdonBehaviour)`, after each commit and each accepted
 selection; `_OnPerkStatsChanged` to the same listeners when the applied values reported by
 `PerkEffectsBehaviour` changed without a selection change (Locomotion becoming ready).
+
+**Replacing** (`TryReplacePerk`, a stage change on the menu) swaps a selected perk for another
+in one commit and one sync, in the old perk's place in the selection order, so no client ever
+receives the selection without either. The new perk is checked with `CheckAdd` against the
+selection without the old one: Max Speed I → III and Max Speed I → Debuff are accepted, a perk
+that conflicts with another selected perk is not. Any rejection (`NotEditable`, `NotSelected` for
+an old perk that is not selected, `Duplicate` for the same id, or the new perk's `CheckAdd`
+result) changes nothing.
 
 ## Ability values
 
@@ -423,28 +432,37 @@ mound or plate, and nothing of another player's pitching is changed.
   new instance) starts empty with revision 0; leaving destroys it. Nothing is persisted.
 - Results of a perk (a batted ball, a catch) travel through the existing synchronization.
 
-## Provisional UI (`PerkPanel.prefab`)
+## Menu pages
 
-A World Space canvas placed in the scene (`Runtime/Prefabs/PerkPanel.prefab`). It finds the local
-player's `Perks` by itself (retrying for 60 s after Start).
+The perks are chosen in the VVBC Main Menu's **Perks** category ([menu](menu.md)); the earlier
+world panel (`PerkPanel.prefab`) is gone. One tab per perk category (Batting, Pitching, Running,
+Fielding, Visual Aids), each drawn by its own `PerkPageBehaviour` on the menu's always-active
+Logic object (`Logic/Perks<Category>`, Sync None). Each finds the local player's `Perks` by
+itself (retrying once a second for 60 s after Start) and registers for `_OnPerksChanged`.
 
-- Five category tabs: Batting, Pitching, Running, Fielding, Visual Aids.
-- 12 rows per page; a category with more perks (Batting: 15) gets `< Prev` / `Next >` and
-  `Page 1 / 2 (15 perks)` under the rows (hidden for one page). Each row: name, stage,
-  BUFF/DEBUFF, design amount and state (`SELECTED`, `CONFLICT` with the conflicting perk,
-  `NOT IMPLEMENTED` with the reason), and the description. Pressing a row adds or removes that
-  perk; unimplemented rows are not interactable.
-- Clear All, a status line with the last result or rejection reason, and the **selected
-  category's** ability block with units: Batting (Homing, Bunt, batted ball speed top or cap in
-  km/h, gamma, half width offset in cm, early / late yaw in degrees as the Bat uses them);
-  Pitching (pitch and throw limits in km/h with the mound's unused setting, the spin profile in
-  rpm and the Knuckle SSW, the control target next to the actual sigma at score 85 and 0 in cm,
-  and whether a mound used it yet); Running (Max Speed,
-  Acceleration, Initial Speed, Jump Height, fence zone height); Fielding (Catch Radius); Visual
-  Aids.
-- It rebuilds only on presses, `_OnPerksChanged` and when enabled; nothing runs per frame and a
-  hidden panel does not rebuild. All rules live in `PlayerPerkBehaviour`, so a future menu page
-  can replace it.
+- **Cards.** One card per series in catalog order (`FillCardPerks`: a series' buff stages and its
+  debuff together; Batting 6, Pitching 3, Running 3, Fielding 1, Visual Aids 2). A card shows the
+  ability's icon, its name, the selected stage's effect (`Homing II: 50%`, else `Standard (no
+  perk)` or `Off`), and the description (the debuff's own when it is selected).
+- **Stage selector.** A vrcui SelectButton per stage the series has, in fixed columns DEBUFF / STD
+  / I / II / III (missing stages leave their column empty), one ToggleGroup per card. STD is no
+  perk of the series. An on/off perk (Bunt, Landing Indicator) has a SlideSwitch instead.
+  Pressing a stage asks `PlayerPerkBehaviour` for exactly one change: from STD an add, to STD a
+  remove, between stages a `TryReplacePerk` (one commit, one sync). A rejection leaves the
+  selection as it was and the selector is drawn back from it. Only the owner can press (the
+  selectors are not interactable elsewhere).
+- **Icon colours.** White with no perk of the series, amber for a buff stage, red for the debuff;
+  a badge on the icon names the stage (I / II / III, the down mark for a debuff; none for an
+  on/off perk). Icons: [menu icons](menu.md#unified-menu).
+- **Right side.** The selected category's abilities as they are used (base -> final, with units;
+  the same lines as before: Batting's Homing, Bunt, batted ball speed, gamma, contact width and
+  yaw; Pitching's limits, spin profile and control; Running's speeds, jump and fence height;
+  Fielding's catch radius; Visual Aids'), then the last result or rejection reason.
+- **Top.** The number of selected perks in all categories, and CLEAR ALL (only with a selection),
+  which asks first in a vrcui ConfirmModal over the page (CLEAR / CANCEL; leaving the page
+  closes it).
+- A page draws only while it is shown: on `_OnPageShown`, a press, `_OnPerksChanged` and
+  `_OnPerkStatsChanged`. Nothing runs per frame. All rules stay in `PlayerPerkBehaviour`.
 
 ## Scene setup
 
@@ -454,7 +472,8 @@ player's `Perks` by itself (retrying for 60 s after Start).
 2. On the template instance in the scene, set `PerkEffects/Locomotion` to the scene's
    `Locomotion` (a prefab cannot hold the scene reference). Without it running perks are
    reported as not available.
-3. Place `PerkPanel.prefab` where players can reach it.
+3. Place the VVBC Main Menu (**VVBC > Menu > Place Menus In Open Scene**, then **Connect Unified
+   Menu In Open Scene**): its Perks category is the selection UI.
 4. Optional: place `FenceJumpZone.prefab` instances along fences, size their BoxCollider and set
    their `Locomotion`.
 
@@ -496,8 +515,12 @@ ones), and the budget shown in the panel. Selection, sync and application need n
   remote player's perks, no rewrite of unchanged abilities, glove input checks.
 - `LocomotionBehaviour.Tests.cs`: the new defaults, Speed Multiplier scaling the acceleration
   but not the initial speed, and every running perk's first base time with one frame of delay.
-- `PerkPanelBehaviour.Tests.cs`: every perk on some page, the Batting second page, row titles,
-  ability lines (batted ball speed, spin profile).
+- `PerkPageBehaviour.Tests.cs`: every perk on exactly one card slot, the cards of each category,
+  stage presses as one request (add, remove, replace) and their status lines, card texts and
+  badges, ability lines (batted ball speed, spin profile).
+- `PlayerPerkBehaviour.Tests.cs` (replace): a stage change in one commit and in place, a buff
+  swapped for its own debuff, and every rejection changing nothing (not selected, same id, a
+  conflict with the rest, unknown, not the owner).
 - `ManualPitchBehaviour.Perks.Tests.cs`: the 4-Seam limit for no perk and every stage (release
   and solver, arm curve kept), type multipliers on top, a release using its course's limit, a perk
   change dropping the default course and the lock, the spin profile for every type and stage
@@ -551,5 +574,5 @@ same with or without the perk system:
 
 The batting pitcher is not a player and keeps its own values (`PitchPropertiesCalculator`).
 - Not covered by `test`: the glove trigger radius (no collider in tests), `PerkLookup`
-  (PlayerObjects), Pitch Fade and Landing Indicator following the perks, the UI prefab, real
+  (PlayerObjects), Pitch Fade and Landing Indicator following the perks, the menu pages, real
   network delivery. These need ClientSim and VRChat clients.

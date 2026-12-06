@@ -170,6 +170,41 @@ public partial class PlayerPerkBehaviour
     }
 
     [TsukimiTest]
+    public void ReplaceChangesAStageInOneCommit()
+    {
+        Mimic.Join();
+        ResetForTest();
+        TryAddPerk(PerkCatalog.Bunt);
+        TryAddPerk(PerkCatalog.MaxSpeedI);
+        Assert.AreEqual(2, GetRevision());
+        Assert.AreEqual(PerkRules.Ok, TryReplacePerk(PerkCatalog.MaxSpeedI, PerkCatalog.MaxSpeedIII));
+        Assert.AreEqual(3, GetRevision(), "one commit for the swap");
+        Assert.AreEqual(2, GetSelectedCount());
+        Assert.AreEqual(PerkCatalog.MaxSpeedIII, GetSelectedPerk(1), "in the old perk's place");
+        Assert.AreEqual(PerkRules.Ok, TryReplacePerk(PerkCatalog.MaxSpeedIII, PerkCatalog.MaxSpeedDebuff), "a buff swaps for its own debuff");
+        Assert.IsTrue(HasPerk(PerkCatalog.MaxSpeedDebuff));
+        Assert.IsFalse(HasPerk(PerkCatalog.MaxSpeedIII));
+        Assert.AreEqual(7.5f / 8f, GetFactor(PerkCatalog.AbilityMaxSpeed), "abilities follow the swap");
+    }
+
+    [TsukimiTest]
+    public void RejectedReplaceChangesNothing()
+    {
+        Mimic.Join();
+        ResetForTest();
+        TryAddPerk(PerkCatalog.HomingI);
+        TryAddPerk(PerkCatalog.CatchRadiusII);
+        Assert.AreEqual(PerkRules.NotSelected, TryReplacePerk(PerkCatalog.HomingII, PerkCatalog.HomingIII));
+        Assert.AreEqual(PerkRules.Duplicate, TryReplacePerk(PerkCatalog.HomingI, PerkCatalog.HomingI));
+        Assert.AreEqual(PerkRules.SeriesConflict, TryReplacePerk(PerkCatalog.HomingI, PerkCatalog.CatchRadiusI),
+            "the new perk is checked against the rest of the selection");
+        Assert.AreEqual(PerkRules.UnknownPerk, TryReplacePerk(PerkCatalog.HomingI, 9999));
+        Assert.AreEqual(2, GetRevision());
+        Assert.IsTrue(HasPerk(PerkCatalog.HomingI));
+        Assert.IsTrue(HasPerk(PerkCatalog.CatchRadiusII));
+    }
+
+    [TsukimiTest]
     public void DuplicateIsRejected()
     {
         Mimic.Join();
@@ -477,6 +512,7 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(PerkRules.NotEditable, TryAddPerk(PerkCatalog.HomingI));
         Assert.AreEqual(PerkRules.NotEditable, TryRemovePerk(PerkCatalog.Bunt));
         Assert.AreEqual(PerkRules.NotEditable, ClearPerks());
+        Assert.AreEqual(PerkRules.NotEditable, TryReplacePerk(PerkCatalog.Bunt, PerkCatalog.HomingI));
         Assert.IsTrue(HasPerk(PerkCatalog.Bunt));
         Assert.AreEqual(1, GetSelectedCount());
         Mimic.Become(owner);

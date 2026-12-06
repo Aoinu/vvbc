@@ -52,6 +52,23 @@ namespace VVBC.Menu
         }
 
         [TsukimiTest]
+        public void PerksCategoryHasOnePagePerPerkCategory()
+        {
+            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksBatting));
+            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksPitching));
+            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksRunning));
+            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksFielding));
+            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksVisual));
+            Assert.AreEqual(PagePerksBatting, FirstPageOf(CategoryPerks));
+            Assert.IsTrue(SelectCategory(CategoryPerks));
+            Assert.AreEqual(PagePerksBatting, CurrentPage());
+            Assert.IsTrue(SelectPage(PagePerksVisual));
+            Assert.IsTrue(SelectCategory(CategoryMatch));
+            Assert.IsTrue(SelectCategory(CategoryPerks));
+            Assert.AreEqual(PagePerksVisual, CurrentPage(), "the Perks tab last shown");
+        }
+
+        [TsukimiTest]
         public void EachCategoryRemembersItsLastPage()
         {
             Assert.IsTrue(SelectPage(PageRoster));

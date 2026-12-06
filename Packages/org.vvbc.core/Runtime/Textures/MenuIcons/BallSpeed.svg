@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M10 46 a22 22 0 1 1 44 0"/><path fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M32 46 L46 28"/><circle fill="white" cx="32" cy="46" r="5"/><path fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M16 30 l4 3 M32 21 v5 M48 30 l-4 3"/>
+</svg>

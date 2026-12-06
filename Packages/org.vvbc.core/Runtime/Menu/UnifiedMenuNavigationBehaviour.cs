@@ -104,13 +104,14 @@ namespace VVBC.Menu
             return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
         }
 #endif
-        // Category ids (shown Match, Practice, Player, Config). Config takes the id that was
+        // Category ids (shown Match, Practice, Player, Perks, Config). Config takes the id that was
         // reserved as System.
         public const int CategoryMatch = 0;
         public const int CategoryPlayer = 1;
         public const int CategoryPractice = 2;
         public const int CategoryConfig = 3;
-        public const int CategoryCount = 4;
+        public const int CategoryPerks = 4;
+        public const int CategoryCount = 5;
 
         // Page ids.
         public const int PageUmpire = 0;
@@ -122,9 +123,15 @@ namespace VVBC.Menu
         public const int PageBattingPitcher = 6;
         public const int PageKnock = 7;
         public const int PageBallVisibility = 8;
-        public const int PageCount = 9;
+        // Perks: one page per perk category (PerkCatalog's Batting .. Visual Aids, in that order).
+        public const int PagePerksBatting = 9;
+        public const int PagePerksPitching = 10;
+        public const int PagePerksRunning = 11;
+        public const int PagePerksFielding = 12;
+        public const int PagePerksVisual = 13;
+        public const int PageCount = 14;
 
-        [Header("Pages (by page id: Umpire, Roster, Manual Pitch, Glove, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility)")]
+        [Header("Pages (by page id: Umpire, Roster, Manual Pitch, Glove, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks x5)")]
         [Tooltip("The page objects; only the selected one is active.")]
         public GameObject[] pages = new GameObject[PageCount];
         [Tooltip("The Behaviour drawing each page (sent _OnPageShown / _OnPageHidden). Empty entries are allowed.")]
@@ -132,7 +139,7 @@ namespace VVBC.Menu
         [Tooltip("The sub tab of each page (in its category's tab bar).")]
         public Toggle[] pageToggles = new Toggle[PageCount];
 
-        [Header("Categories (by category id: Match, Player, Practice, Config)")]
+        [Header("Categories (by category id: Match, Player, Practice, Config, Perks)")]
         [Tooltip("The category item of each category; empty for categories not shown.")]
         public Toggle[] categoryToggles = new Toggle[CategoryCount];
         [Tooltip("The tab bar of each category; only the selected category's is active.")]
@@ -203,6 +210,11 @@ namespace VVBC.Menu
                 case PageBattingPitcher: return CategoryPractice;
                 case PageKnock: return CategoryPractice;
                 case PageBallVisibility: return CategoryConfig;
+                case PagePerksBatting: return CategoryPerks;
+                case PagePerksPitching: return CategoryPerks;
+                case PagePerksRunning: return CategoryPerks;
+                case PagePerksFielding: return CategoryPerks;
+                case PagePerksVisual: return CategoryPerks;
             }
             return -1;
         }
@@ -310,6 +322,7 @@ namespace VVBC.Menu
         public void _SelectPlayer() { NotifyClick(); SelectCategory(CategoryPlayer); }
         public void _SelectPractice() { NotifyClick(); SelectCategory(CategoryPractice); }
         public void _SelectConfig() { NotifyClick(); SelectCategory(CategoryConfig); }
+        public void _SelectPerks() { NotifyClick(); SelectCategory(CategoryPerks); }
         public void _SelectPracticeSettings() { NotifyClick(); SelectPage(PagePracticeSettings); }
         public void _SelectBattingPitcher() { NotifyClick(); SelectPage(PageBattingPitcher); }
         public void _SelectKnock() { NotifyClick(); SelectPage(PageKnock); }

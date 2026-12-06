@@ -144,7 +144,7 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | MatchPresentationBehaviour | NoVariableSync | Start, PlayEffect |
 | MatchTeamMetadataBehaviour | Manual | Start, RequestName, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, OnOwnershipTransferred, _RecoveryCheck, OwnerNeedsState, ProvideState, ReportNoState |
 | PerkEffectsBehaviour | None | Start, _WaitForLocomotion, _OnPerksChanged |
-| PerkPanelBehaviour | None | Start, OnEnable, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _Category0, _Category1, _Category2, _Category3, _Category4, _Row0, _Row1, _Row2, _Row3, _Row4, _Row5, _Row6, _Row7, _Row8, _Row9, _Row10, _Row11, _PagePrev, _PageNext, _Clear |
+| PerkPageBehaviour | None | Start, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _OnStageToggle, _Clear, _ClearConfirmed |
 | PitchFadeBehaviour | None | Start, OnDisable, _OnPerksChanged, OnBallPitchReleased, OnBallGroundContact, OnBallPresentationChanged, Update* |
 | PitchSettingsBehaviour | None (not declared) | Start, _OnPitcherStateChanged, OnPlayerLeft, Update*, _ToggleRunning, _ShowControls, _ShowEditor, _SetRandom, _SetSequence, _SetOnEvent, _SetOnTimer, _Commit, _Row0, _Row1, _Row2, _Row3, _Row4, _Row5, _Row6, _Row7, _Row8, _Row9, _Up0, _Up1, _Up2, _Up3, _Up4, _Up5, _Up6, _Up7, _Up8, _Down0, _Down1, _Down2, _Down3, _Down4, _Down5, _Down6, _Down7, _Down8, _Zone0, _Zone1, _Zone2, _Zone3, _Zone4, _Zone5, _Zone6, _Zone7, _Zone8, _SaveEdit |
 | PlayEventLogSyncBehaviour | Manual | Start, OnDeserialization, _OnMatchChanged, _OnContactsChanged, OnBallPresentationChanged, _Flush, OnOwnershipTransferred |

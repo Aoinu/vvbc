@@ -212,6 +212,26 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         return PerkRules.Ok;
     }
 
+    // Swaps a selected perk for another (a stage change on the menu) as one change: one commit,
+    // one sync, so no client ever holds the selection without either. The new perk is checked
+    // against the selection without the old one; on any rejection nothing changes.
+    public int TryReplacePerk(int oldId, int newId)
+    {
+        if (!CanEdit()) return PerkRules.NotEditable;
+        int index = PerkRules.IndexOf(_selected, _count, oldId);
+        if (index < 0) return PerkRules.NotSelected;
+        if (oldId == newId) return PerkRules.Duplicate;
+        int[] rest = new int[_selected.Length];
+        int restCount = 0;
+        for (int i = 0; i < _count; i++)
+            if (i != index) rest[restCount++] = _selected[i];
+        int result = PerkRules.CheckAdd(rest, restCount, newId);
+        if (result != PerkRules.Ok) return result;
+        _selected[index] = newId;
+        Commit();
+        return PerkRules.Ok;
+    }
+
     public int ClearPerks()
     {
         if (!CanEdit()) return PerkRules.NotEditable;
