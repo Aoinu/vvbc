@@ -1101,5 +1101,48 @@ namespace VVBC.Locomotion
             Assert.IsFalse(_activationPending);
             Assert.IsFalse(_active);
         }
+
+        // ---- Fielding ------------------------------------------------------------------
+
+        [TsukimiTest]
+        public void AFielderReachesTheMaximumAtOnce()
+        {
+            ResetControl();
+            SetFielding(true);
+            Assert.IsTrue(IsFielding());
+            Simulate(Vector3.forward, Vector3.zero, 1, false);
+            Assert.AreEqual(8f, _applied, "no acceleration limit");
+            Simulate(Vector3.zero, Vector3.zero, 1, false);
+            Assert.AreEqual(0.1f, _applied, "release stops at once as before");
+        }
+
+        [TsukimiTest]
+        public void AFielderCutsBackWithoutBraking()
+        {
+            ResetControl();
+            SetFielding(true);
+            Simulate(Vector3.forward, Vector3.zero, SettleFrames, false);
+            Simulate(Vector3.back, Vector3.zero, 1, false);
+            Assert.IsTrue(_turnPenalty > 15f, "the turn is still measured");
+            Assert.AreEqual(8f, _inertiaLimit);
+            Assert.AreEqual(8f, _applied);
+        }
+
+        [TsukimiTest]
+        public void FieldingKeepsTheMaximumAndInertiaReturnsWhenItEnds()
+        {
+            ResetControl();
+            speedMultiplier = 1.2f;
+            SetFielding(true);
+            Simulate(Vector3.forward, Vector3.zero, 1, false);
+            Assert.IsTrue(Mathf.Abs(_applied - 9.6f) < 0.001f, "Max Speed perks still apply");
+            speedMultiplier = 1f;
+            Simulate(Vector3.forward, Vector3.zero, SettleFrames, false);
+            SetFielding(false);
+            Assert.IsFalse(IsFielding());
+            Assert.IsTrue(_inertial.z > 7.9f, "inertia was tracked while fielding, nothing is reset");
+            Simulate(Vector3.right, Vector3.zero, 1, false);
+            Assert.IsTrue(_applied < 1f, "a right-angle turn is braked again");
+        }
     }
 }

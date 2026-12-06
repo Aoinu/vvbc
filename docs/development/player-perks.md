@@ -308,7 +308,10 @@ quality, Power and caps as before → `ExitSpeed` (gamma, band, bonus, cap).
 
 Running: Max Speed (speed multiplier, scales the acceleration) and Acceleration (multiplier,
 initial speed) combine as in [Running balance](#running-balance); Jump and the fence zone are
-independent of both.
+independent of both. A fielder (glove worn) runs without inertia
+([Locomotion: Fielding](locomotion.md#fielding)), so only Max Speed and the Max Speed Debuff
+change their running; Acceleration and the initial speed matter to runners. The perk screen
+shows the same values either way.
 
 ## Selection rules
 

@@ -147,7 +147,9 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
 #endif
     {
         if (perks != null) perks.AddChangeListener(GetComponent<UdonBehaviour>());
+        if (glove != null) glove.SetEquipListener(GetComponent<UdonBehaviour>());
         Apply();
+        ApplyFielding();
         if (AppliesHere() && locomotion != null && !(locomotion.GetJumpImpulse() > 0f))
             SendCustomEventDelayedSeconds(nameof(_WaitForLocomotion), 1f);
     }
@@ -184,6 +186,34 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
 #endif
     {
         Apply();
+    }
+
+    // The glove's worn state decides whether the local player fields: a fielder runs without
+    // Locomotion's inertia (docs/development/locomotion.md#fielding). Not a perk, but this is the
+    // root program that sees both the glove and Locomotion.
+#if VVBC_PROFILING
+    public void _OnGloveEquippedChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnGloveEquippedChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnGloveEquippedChanged()
+#else
+    public void _OnGloveEquippedChanged()
+#endif
+    {
+        ApplyFielding();
+    }
+
+    public void ApplyFielding()
+    {
+        if (AppliesHere() && glove != null) ForwardFielding(glove.equipped);
+    }
+
+    private void ForwardFielding(bool gloveWorn)
+    {
+        if (locomotion != null) locomotion.SetFielding(gloveWorn);
     }
 
     public bool AppliesHere()

@@ -298,7 +298,7 @@ namespace VVBC.Locomotion
                 + " min=" + minimumAppliedSpeed.ToString("F2")
                 + " gain=" + feedbackGain.ToString("F2") + " deadzone=" + inputDeadzone.ToString("F2") + " walkRatio=" + walkSpeedRatio.ToString("F2")
                 + " dirMin=" + directionMinimumSpeed.ToString("F2") + " jumpCooldown=" + JumpCooldownTime().ToString("F2")
-                + " landingRatio=" + LandingRatio().ToString("F2") + " limit=" + speedLimitEnabled + " inertia=" + inertiaEnabled;
+                + " landingRatio=" + LandingRatio().ToString("F2") + " limit=" + speedLimitEnabled + " inertia=" + inertiaEnabled + " fielding=" + _fielding;
         }
 
         // ---- Parameters ----------------------------------------------------------------
@@ -459,6 +459,22 @@ namespace VVBC.Locomotion
         public void ToggleInertia() { inertiaEnabled = !inertiaEnabled; ModeChanged(); }
         public void SetSpeedLimitEnabled(bool value) { if (speedLimitEnabled == value) return; speedLimitEnabled = value; ModeChanged(); }
         public void SetInertiaEnabled(bool value) { if (inertiaEnabled == value) return; inertiaEnabled = value; ModeChanged(); }
+
+        // ---- Fielding ------------------------------------------------------------------
+        // A fielder (the local player's glove is worn; PerkEffectsBehaviour forwards it) runs
+        // without inertia: no acceleration limit and no inertia braking, so stopping, cutting
+        // back and reaching the maximum are immediate. The speed limit, the maximum (Max Speed
+        // perks), the jump limit and the inertia tracking itself are kept, so nothing is reset.
+        private bool _fielding;
+
+        public void SetFielding(bool value)
+        {
+            if (_fielding == value) return;
+            _fielding = value;
+            Log("fielding " + (value ? "started; inertia off" : "ended; inertia " + (inertiaEnabled ? "on" : "off")));
+        }
+
+        public bool IsFielding() { return _fielding; }
 
         private void ModeChanged()
         {
@@ -710,13 +726,14 @@ namespace VVBC.Locomotion
             _turnPenalty = TurnPenalty(_effective, _inertial);
             UpdateInertia(dt);
             _accelPenalty = Mathf.Max(0f, speed - _inertial.magnitude);
-            _inertiaLimit = inertiaEnabled
+            bool inertia = inertiaEnabled && !_fielding;
+            _inertiaLimit = inertia
                 ? Mathf.Clamp(maximum - Mathf.Max(_accelPenalty, _turnPenalty), floor, maximum)
                 : maximum;
 
             _target = Mathf.Min(_feedbackLimit, _inertiaLimit);
             float next = _target;
-            if (inertiaEnabled && _target > _applied)
+            if (inertia && _target > _applied)
                 next = Mathf.Min(_target, Accelerate(_applied, dt));
             // Released input stops at once in VRChat; restart the next push from the floor.
             if (!inputActive) next = floor;
@@ -913,7 +930,7 @@ namespace VVBC.Locomotion
                 + "Last Push: " + _initialStatus + "\n"
                 + "Acceleration a(v): " + AccelerationAt(_applied).ToString("F2") + " m/s²  (rest " + AccelerationAtRest().ToString("F2") + ", decel " + deceleration.ToString("F2") + ")\n"
                 + "Maximum Speed: " + Maximum().ToString("F2") + "  (x" + speedMultiplier.ToString("F2") + ")\n"
-                + "Input: " + _x.ToString("F2") + ", " + _y.ToString("F2") + "  Limit " + (speedLimitEnabled ? "on" : "off") + "  Inertia " + (inertiaEnabled ? "on" : "off") + "\n"
+                + "Input: " + _x.ToString("F2") + ", " + _y.ToString("F2") + "  Limit " + (speedLimitEnabled ? "on" : "off") + "  Inertia " + (inertiaEnabled ? "on" : "off") + (_fielding ? " (fielding: off)" : "") + "\n"
                 + "Grounded: " + (_grounded ? "yes" : "no") + "  Jump: " + JumpStateName()
                 + "  Cooldown Remaining: " + (_jumpState == JumpCooldown ? Mathf.Max(0f, _jumpUnlockTime - _now) : 0f).ToString("F2") + " s\n"
                 + "JumpImpulse: " + player.GetJumpImpulse().ToString("F2") + "  (saved " + _savedJumpImpulse.ToString("F2") + ")\n"

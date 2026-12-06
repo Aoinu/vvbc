@@ -134,7 +134,8 @@ rebuild the pose from the owner's observed bone and these fields every frame.
 
 `equipped` is not in the original request; it exists because an always-worn
 glove would catch pitches in the batter's hands and make the batting gimmick
-unusable. It defaults to false and is not persisted.
+unusable. It defaults to false and is not persisted. On the owner's client a worn glove also
+makes the player a fielder who runs without inertia ([Locomotion: Fielding](locomotion.md#fielding)).
 
 ### Bone following
 

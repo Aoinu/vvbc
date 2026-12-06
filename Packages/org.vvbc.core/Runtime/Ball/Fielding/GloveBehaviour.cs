@@ -211,6 +211,9 @@ public partial class GloveBehaviour : TsukimiBehaviour
     private Vector3 _ballOffset;
     private bool _closed;
     private GloveLockerBehaviour _listener;
+    // Told (_OnGloveEquippedChanged) when the owner's worn state changes; PerkEffectsBehaviour
+    // forwards it to Locomotion (a fielder runs without inertia). Ball/ cannot see Locomotion/.
+    private UdonBehaviour _equipListener;
     // Automatic equipment (the match roster, RosterGloveEquipmentBehaviour; local, owner only).
     // While active, equipping follows it and the manual paths are refused; unequipping waits while
     // the ball is in the glove or calibration is open (the existing safety rules) and is applied
@@ -400,6 +403,16 @@ public partial class GloveBehaviour : TsukimiBehaviour
     public void SetListener(GloveLockerBehaviour listener)
     {
         _listener = listener;
+    }
+
+    public void SetEquipListener(UdonBehaviour listener)
+    {
+        _equipListener = listener;
+    }
+
+    private void NotifyEquipped()
+    {
+        if (_equipListener != null) _equipListener.SendCustomEvent("_OnGloveEquippedChanged");
     }
 
 #if VVBC_PROFILING
@@ -650,6 +663,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         RequestSerialization();
         ApplyPresentation();
         NotifyListener();
+        NotifyEquipped();
         return true;
     }
 
@@ -692,6 +706,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         Initialize();
         if (!_isLocalOwner || _calibrating || _ballMode != BallNone) return false;
         if (_autoActive && !_autoCalibrationAllowed) return false;
+        bool wasEquipped = equipped;
         if (!equipped)
         {
             equipped = true;
@@ -707,6 +722,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         }
         ApplyPresentation();
         NotifyListener();
+        if (!wasEquipped) NotifyEquipped();
         return true;
     }
 

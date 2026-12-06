@@ -157,6 +157,15 @@ public partial class PerkEffectsBehaviour
     }
 
     [TsukimiTest]
+    public void TheWornGloveMakesLocomotionRunAsAFielder()
+    {
+        ForwardFielding(true);
+        Assert.IsTrue(locomotion.IsFielding());
+        ForwardFielding(false);
+        Assert.IsFalse(locomotion.IsFielding());
+    }
+
+    [TsukimiTest]
     public void GloveWithoutTriggerReportsBaseOnly()
     {
         Select(new int[] { PerkCatalog.CatchRadiusIII });

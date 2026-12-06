@@ -139,6 +139,31 @@ The toggles are validation switches (`ToggleSpeedLimit`, `ToggleInertia` custom
 events, or `SetSpeedLimitEnabled` / `SetInertiaEnabled`). With inertia off there is
 no acceleration limit either.
 
+## Fielding
+
+A fielder runs without inertia: stopping, cutting back and reaching `Vmax` are immediate. The
+local player fields while their glove is worn (`GloveBehaviour.equipped`, whether the match
+roster or the locker put it on, including calibration). `GloveBehaviour` tells the
+`PerkEffectsBehaviour` of its PlayerObject when the owner's worn state changes
+(`_OnGloveEquippedChanged`; Ball/ cannot see Locomotion/), which calls `SetFielding`; nothing
+polls. `IsFielding` reads it.
+
+While fielding, `Step` uses `u_inertia = Vmax` and no acceleration limit, exactly as with
+Inertia Enabled off, so `u = u_fb`: a push from rest is at `Vmax` after the first sample, and
+the feedback still removes measured excess. Everything else is kept:
+
+- `Vmax`, so Max Speed perks and the Max Speed Debuff apply; the Acceleration perks and the
+  initial speed have no visible effect (the initial speed only bridges the step before the first
+  sample);
+- the jump limit (cooldown and landing cut; the cut is restored by the feedback after one sample);
+- the inertia tracking and both penalties, which are still computed and logged but not applied.
+
+Changing the state resets nothing and is logged (`fielding started; inertia off` /
+`fielding ended; …`). When fielding ends, the inertia that was tracked meanwhile applies again;
+it grew at `a(v)` while fielding, so it may lag behind the speed and brake briefly (for example
+when the glove is taken off at a change of sides while running). The Inertia Enabled switch is
+independent: inertia applies only while it is on and the player is not fielding.
+
 Every parameter can also be changed at runtime by another Behaviour (abilities,
 buffs, settings): `SetMaximumSpeed`, `SetAcceleration`, `SetDeceleration`,
 `SetInitialSpeed`, `SetRestSpeedThreshold`, `SetTurnBrakingStrength`,
@@ -150,7 +175,7 @@ measurement and inertia are kept, and a `parameters changed` line is logged.
 `GetEffectiveMaximumSpeed` and `GetAppliedSpeed` read the current values, `GetJumpImpulse` the
 impulse jumps use (0 before activation). The [player perks](player-perks.md) use
 `SetSpeedMultiplier` (Max Speed) and `SetJumpImpulse` (Jump); Acceleration perks are not
-connected yet.
+connected yet. `SetFielding` is described under [Fielding](#fielding).
 
 ## Jump limit
 
@@ -254,6 +279,7 @@ or the Unity Console starts with `[VVBC Locomotion]`:
 | `turn braking started/ended; …` | `B_turn` rises above 0.25 m/s / falls to 0.1 m/s or below (hysteresis, so direction noise does not log every step) |
 | `jump started; …`, `jump landing; applied A -> B`, `jump cooldown started; Ns`, `jump cooldown ended; impulse restored N` | jump limit transitions |
 | `jump impulse set; …` | `SetJumpImpulse` was called |
+| `fielding started; inertia off`, `fielding ended; inertia on/off` | `SetFielding` changed the state (glove worn or taken off) |
 | `sample; …` | every Log Interval while input is active or the player or inertia is moving |
 | `position discontinuity; …`, `respawn; …`, `enabled; …`, `disabled; …`, `mode changed; …` | resets and restores |
 
