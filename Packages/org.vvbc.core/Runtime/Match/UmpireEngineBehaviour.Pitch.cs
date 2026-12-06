@@ -24,6 +24,8 @@ public partial class UmpireEngineBehaviour
     private readonly double[] _obsStart = new double[2];      // -1: the flight was not seen starting here
     private readonly bool[] _obsGround = new bool[2];
     private readonly double[] _obsGroundTime = new double[2];
+    // The ball centre's height at that first contact (NaN when not known).
+    private readonly float[] _obsGroundY = new float[2];
     // A ground contact this soon after the flight started here may be where a late flight's
     // catch-up stopped: the real contact can then be anywhere since the release or the hit.
     private const double CatchUpGroundSeconds = 0.1;
@@ -39,6 +41,8 @@ public partial class UmpireEngineBehaviour
     private int _bbNumber;
     private int _bbDecision;
     private double _bbDecisionTime;
+    // The batted ball is a bunt (its foul with two strikes is strike three).
+    private bool _bbBunt;
     private bool _bbGrounded;
     private double _bbGroundTime;
     private Vector3 _bbGroundPosition;
@@ -73,6 +77,7 @@ public partial class UmpireEngineBehaviour
         _bbNumber = number;
         _bbDecision = FairFoulRules.Undecided;
         _bbDecisionTime = 0.0;
+        _bbBunt = false;
         _bbGrounded = false;
         _bbGroundTime = 0.0;
         _bbGroundPosition = Vector3.zero;
@@ -404,7 +409,7 @@ public partial class UmpireEngineBehaviour
         {
             // A catch counts only when this client saw the pitch's flight not touching the
             // ground before it; not having seen the contact is not enough.
-            int relation = GroundRelation(ObsPitch, pitcher, number, release, _histTimes[c]);
+            int relation = GroundRelation(ObsPitch, pitcher, number, release, _histTimes[c], _histPositions[c].y);
             if (relation == GroundNotBefore)
             {
                 code = PlayRules.JudgeStrikeoutCaught;
@@ -462,6 +467,7 @@ public partial class UmpireEngineBehaviour
             return;
         }
         if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);
+        _bbBunt = HistField(hit, MatchBallQueryBehaviour.HistoryBunt) == 1;
         int c = FindCatch(pitcher, number, hitTime, 0);
         // A possession and an exit of the field: the first decides; too close to order (a catch
         // reaching over the fence) is the umpire's.
@@ -478,7 +484,7 @@ public partial class UmpireEngineBehaviour
             // A catch is a fly caught only when this client saw the batted flight from the hit
             // and it had not touched the ground before the catch (GroundRelation); a ground
             // contact that was simply not seen never makes an out.
-            int relation = GroundRelation(ObsBatted, pitcher, number, hitTime, caught);
+            int relation = GroundRelation(ObsBatted, pitcher, number, hitTime, caught, _histPositions[c].y);
             if (relation == GroundNotBefore)
             {
                 // Caught before it touched the ground: a fly (fair or foul) caught, or a foul tip.
@@ -531,13 +537,7 @@ public partial class UmpireEngineBehaviour
         }
         if (_bbDecision == FairFoulRules.Foul)
         {
-            int applied = Rule(PlayRules.JudgeFoul, 0, 0, hitTime);
-            if (applied == PlayRules.ResultApplied)
-            {
-                Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
-                DeadBall(PlayRules.DeadFoul, Later(_bbDecisionTime, hitTime));
-            }
-            else HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            RuleFoul(pitcher, number, hitTime, Later(_bbDecisionTime, hitTime));
             return;
         }
         if (_now - hitTime > battedBallTimeoutSeconds)
@@ -546,6 +546,19 @@ public partial class UmpireEngineBehaviour
             return;
         }
         _open = true;
+    }
+
+    // An uncaught foul (a bunt's with two strikes is strike three), then its dead ball at deadTime.
+    private void RuleFoul(int pitcher, int number, double hitTime, double deadTime)
+    {
+        int applied = Rule(PlayRules.JudgeFoul, 0, _bbBunt ? PlayRules.FoulArgBunt : 0, hitTime);
+        if (applied != PlayRules.ResultApplied && applied != PlayRules.ResultEndsLive)
+        {
+            HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            return;
+        }
+        Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
+        if (applied == PlayRules.ResultApplied) DeadBall(PlayRules.DeadFoul, deadTime);
     }
 
     // Sharp and direct from the bat to the catcher's hands (OBR Definitions: foul tip).
@@ -583,6 +596,11 @@ public partial class UmpireEngineBehaviour
     // lineage this client did not see starting is kept with an unknown start.
     public void ObserveGround(int kind, int pitcher, int number, double time)
     {
+        ObserveGround(kind, pitcher, number, time, float.NaN);
+    }
+
+    public void ObserveGround(int kind, int pitcher, int number, double time, float groundY)
+    {
         if (pitcher <= 0 || number <= 0) return;
         if (_obsPitcher[kind] != pitcher || _obsNumber[kind] != number)
         {
@@ -594,6 +612,7 @@ public partial class UmpireEngineBehaviour
         if (_obsGround[kind]) return;
         _obsGround[kind] = true;
         _obsGroundTime[kind] = time;
+        _obsGroundY[kind] = groundY;
     }
 
     private bool ObservedGround(int kind, int pitcher, int number)
@@ -606,6 +625,14 @@ public partial class UmpireEngineBehaviour
     // flown the flight from its start, within the ball's catch-up window; a contact seen right
     // after a late start may have been anywhere since `from`.
     public int GroundRelation(int kind, int pitcher, int number, double from, double time)
+    {
+        return GroundRelation(kind, pitcher, number, from, time, float.NaN);
+    }
+
+    // catchY: the ball centre's height at the catch (NaN for no catch). Within the tolerance, a
+    // catch held higher above the contact's height than a rebound could have climbed since the
+    // earliest the contact can have been (reboundSpeedLimit) was made before the ground.
+    public int GroundRelation(int kind, int pitcher, int number, double from, double time, float catchY)
     {
         if (pitcher <= 0 || _obsPitcher[kind] != pitcher || _obsNumber[kind] != number) return GroundUnknown;
         double start = _obsStart[kind];
@@ -623,14 +650,18 @@ public partial class UmpireEngineBehaviour
             earliest = from;
         if (time < earliest - tol) return GroundNotBefore;
         if (time > latest + tol) return GroundBefore;
-        return earliest < latest ? GroundUnknown : GroundTooClose;
+        if (earliest < latest) return GroundUnknown;
+        float rise = catchY - _obsGroundY[kind];
+        double since = time - (latest - tol);
+        if (rise > 0f && rise > Mathf.Max(0f, reboundSpeedLimit) * since) return GroundNotBefore;
+        return GroundTooClose;
     }
 
     // A ground contact of the flight this client simulates (the pitch, or its batted ball).
     public void GroundContact(bool batted, int pitcher, int number, Vector3 position, double time)
     {
         if (pitcher <= 0 || number <= 0) return;
-        ObserveGround(batted ? ObsBatted : ObsPitch, pitcher, number, time);
+        ObserveGround(batted ? ObsBatted : ObsPitch, pitcher, number, time, position.y);
         if (!batted) return;
         if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);
         if (_bbGrounded) return;

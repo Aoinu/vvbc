@@ -173,7 +173,9 @@ public partial class MatchControllerBehaviour
         // until the lock is back, rulings are refused rather than applied on an unlocked roster.
         if (!RosterLockHolds()) return PlayRules.RejectedNotReady;
         int revision = _play[PlayRules.Revision];
+        int logged = _play[PlayRules.LogTotal];
         int result = PlayRules.Apply(_play, _playTimes, _baseMatch, code, runnerId, arg, source, sequence, serverTime, umpire);
+        PlayEvents.StampRuled(_play, _playTimes, logged, Networking.GetServerTimeInSeconds());
         if (result == PlayRules.ResultEndsLive)
         {
             EndLive(PlayRules.EndCause(code, arg), serverTime);

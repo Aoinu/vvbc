@@ -121,7 +121,7 @@ public static class PlayRules
     public const int JudgeBall = 1;
     public const int JudgeCalledStrike = 2;
     public const int JudgeSwingingStrike = 3;
-    public const int JudgeFoul = 4;            // uncaught foul: a strike below two strikes; the dead ball is reported separately
+    public const int JudgeFoul = 4;            // uncaught foul: a strike below two strikes; the dead ball is reported separately; arg FoulArgBunt for a bunt
     public const int JudgeFoulTip = 5;         // a strike, the ball stays live
     public const int JudgeHitByPitch = 6;      // awards and ends the live period
     public const int JudgeWalk = 7;            // intentional walk (four balls award by themselves)
@@ -156,6 +156,9 @@ public static class PlayRules
     // Settled results: the event is recorded in PlayEvents and the log, and a copy of it is a
     // duplicate. Request errors (a bad argument, an unknown runner, no right, not live, outside
     // the play, no room) change nothing and are not recorded, so the sender may send it again.
+    // JudgeFoul's arg: the foul was a bunt (with two strikes it is strike three, the batter out).
+    public const int FoulArgBunt = 1;
+
     public const int ResultApplied = 1;
     public const int ResultEndsLive = 2;       // accepted; the controller ends the live period with the cause
     public const int ResultStashed = 3;        // waits until a runner ahead is ruled
@@ -506,7 +509,7 @@ public static class PlayRules
             // applied (or from before the third out, which closed the half) cannot be placed.
             if (time < t[TimeLastPitch]) return Contradiction(p);
             if (p[DHalfEnd] != 0) return time <= t[TimeThirdOut] ? Contradiction(p) : RejectedNotAccepting;
-            int pitch = Pitch(p, t, m, code, time);
+            int pitch = Pitch(p, t, m, code, arg, time);
             if (pitch == ResultApplied || pitch == ResultEndsLive) t[TimeLastPitch] = time;
             return pitch;
         }
@@ -590,7 +593,7 @@ public static class PlayRules
         return RejectedContradiction;
     }
 
-    private static int Pitch(int[] p, double[] t, int[] m, int code, double time)
+    private static int Pitch(int[] p, double[] t, int[] m, int code, int arg, double time)
     {
         switch (code)
         {
@@ -598,7 +601,7 @@ public static class PlayRules
             case JudgeCalledStrike:
             case JudgeSwingingStrike:
             case JudgeFoulTip: return Strike(p, t, m, time);
-            case JudgeFoul: return Foul(p, m);
+            case JudgeFoul: return Foul(p, t, m, arg, time);
             case JudgeHitByPitch: return AcceptingPitch(p, m) ? ResultEndsLive : RejectedNotAccepting;
             case JudgeWalk: return AcceptingPitch(p, m) ? Award(p, t, m, PaWalk, time) : RejectedNotAccepting;
             case JudgeStrikeoutCaught: return StrikeoutCaught(p, t, m, time);
@@ -648,13 +651,21 @@ public static class PlayRules
         return ResultApplied;
     }
 
-    private static int Foul(int[] p, int[] m)
+    private static int Foul(int[] p, double[] t, int[] m, int arg, double time)
     {
         if (!AcceptingPitch(p, m)) return RejectedNotAccepting;
         NewPitch(p);
         int strikes = Strikes(p, m);
-        if (strikes < 2) SetCount(p, Balls(p, m), strikes + 1);
-        return ResultApplied;
+        if (strikes < 2)
+        {
+            SetCount(p, Balls(p, m), strikes + 1);
+            return ResultApplied;
+        }
+        if (arg != FoulArgBunt) return ResultApplied;
+        // A bunt foul with two strikes is strike three and the batter is out (OBR 5.09(a)(4)):
+        // no catch to rule, no uncaught third strike.
+        SetCount(p, Balls(p, m), 3);
+        return BatterOut(p, t, m, ScoringRules.OutBatterBeforeFirst, PaStrikeout, time);
     }
 
     // Walk or hit-by-pitch: the batter to 1B, forced runners up one base.

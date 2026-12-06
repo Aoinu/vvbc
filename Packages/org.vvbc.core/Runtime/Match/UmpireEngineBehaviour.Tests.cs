@@ -312,7 +312,8 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(0, BaseOfForTest(11), "the batter is a batter-runner");
         // The batter-runner reaches first before any fielder holds the ball on it.
         EnterForTest(11, 1, 112.0);
-        PassForTest(113.0);
+        // The catcher holds the ball: safe once forceSafeWaitSeconds passed without a force.
+        PassForTest(118.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe));
         Assert.AreEqual(1, BaseOfForTest(11));
         Assert.AreEqual(0, OutsForTest());

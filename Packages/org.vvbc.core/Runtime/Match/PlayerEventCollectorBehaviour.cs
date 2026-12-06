@@ -424,8 +424,11 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     }
 
     // Waiting events are placed in the live play when it started no later than them (in the order
-    // they were detected), withdrawn when it started after them or none came in time; open events
-    // of a committed play are withdrawn. True when something changed.
+    // they were detected), withdrawn when it started after them or none came in time. An open event
+    // of a committed play detected at or after the live play's start belongs to the live play (this
+    // client had not heard of it yet: a practice play begins at the pitch's release) and moves into
+    // it, in detection order; other open events of a committed play are withdrawn. True when
+    // something changed.
     public bool ReconcileAt(int livePlayId, double playStart, int lastCommitted, double serverNow)
     {
         bool changed = false;
@@ -439,18 +442,30 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
             else break;
             changed = true;
         }
+        while (true)
+        {
+            int next = OldestStale(livePlayId, lastCommitted);
+            if (next < 0) break;
+            if (livePlayId > 0 && _eventTimes[next] >= playStart) Assign(next, livePlayId);
+            else Withdraw(next, ContactEvents.InvalidStalePlay);
+            changed = true;
+        }
+        if (changed) _revision++;
+        return changed;
+    }
+
+    // The oldest open event of a committed play other than the live one, -1 when none.
+    private int OldestStale(int livePlayId, int lastCommitted)
+    {
+        int best = -1;
         for (int i = 0; i < Capacity; i++)
         {
             if (!ContactEvents.IsOpen(_status[i])) continue;
             int playId = _events[i * ContactRules.Stride + ContactRules.RecPlay];
-            if (playId != livePlayId && playId <= lastCommitted)
-            {
-                Withdraw(i, ContactEvents.InvalidStalePlay);
-                changed = true;
-            }
+            if (playId == livePlayId || playId > lastCommitted) continue;
+            if (best < 0 || _order[i] < _order[best]) best = i;
         }
-        if (changed) _revision++;
-        return changed;
+        return best;
     }
 
     private int OldestUnassigned()

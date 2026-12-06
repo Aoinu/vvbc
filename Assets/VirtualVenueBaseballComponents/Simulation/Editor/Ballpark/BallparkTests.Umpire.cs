@@ -143,6 +143,50 @@ namespace VVBC.Simulation
                 return $"{(code > 0 && code < ReviewNames.Length ? ReviewNames[code] : code.ToString())}({Call(engine, "GetReviewField", i, 1)},{Call(engine, "GetReviewField", i, 2)})";
             }));
         }
+        // Diagnostics (information only) for a NoPitchResult review: where the batter's pitch result went.
+        string PitchEventDiag(int id, int total)
+        {
+            var engine = Engine(id);
+            int raised = (int)Call(engine, "GetReviewTotal") - total;
+            int shown = Math.Min(raised, (int)Call(engine, "GetReviewCount"));
+            var parts = new List<string>();
+            foreach (int i in Enumerable.Range(0, shown))
+            {
+                if ((int)Call(engine, "GetReviewField", i, 0) != 1) continue;
+                int pitcher = (int)Call(engine, "GetReviewField", i, 1), number = (int)Call(engine, "GetReviewField", i, 2);
+                var reporter = At(MainRig + "/HomePlate/UmpirePitchReporter", "UmpirePitchReporterBehaviour", batterId);
+                parts.Add($"diag {pitcher},{number}: reporter reports {reporter.GetProgramVariable("_reports")} unrecorded {reporter.GetProgramVariable("_unrecorded")} last {reporter.GetProgramVariable("_reportedPitcher")},{reporter.GetProgramVariable("_reportedNumber")}");
+                var collector = In(PlayerProgram(Player(batterId), "PlayerEventCollectorBehaviour"), batterId);
+                var ev = (int[])collector.GetProgramVariable("_events");
+                var times = (double[])collector.GetProgramVariable("_eventTimes");
+                var status = (int[])collector.GetProgramVariable("_status");
+                var reason = (int[])collector.GetProgramVariable("_invalidReason");
+                int stride = ev.Length / times.Length;
+                parts.Add($"collector refusedNoPlay {collector.GetProgramVariable("_refusedNoPlay")} evicted {collector.GetProgramVariable("_evictedUnassigned")}");
+                for (int k = 0; k < times.Length; k++)
+                    if (ev[k * stride + 3] == pitcher && ev[k * stride + stride - 1] == number)
+                        parts.Add($"slot {k}: play {ev[k * stride]} seq {ev[k * stride + 1]} status {status[k]} invalid {reason[k]} time {times[k]:0.000}");
+                foreach (int c in Clients)
+                {
+                    var practice = Practice(c);
+                    var play = (int[])practice.GetProgramVariable("_play");
+                    var playTimes = (double[])practice.GetProgramVariable("_playTimes");
+                    var previous = (int[])practice.GetProgramVariable("_previous");
+                    var previousTimes = (double[])practice.GetProgramVariable("_previousTimes");
+                    parts.Add($"client {c} play {play[0]} start {playTimes[0]:0.000} previous {previous[0]} at {previousTimes[0]:0.000}");
+                }
+                var receiver = At("MatchManager", "MatchEventReceiverBehaviour", LocalId);
+                var log = (int[])receiver.GetProgramVariable("_log");
+                var logTimes = (double[])receiver.GetProgramVariable("_logTimes");
+                int ls = log.Length / logTimes.Length;
+                for (int k = 0; k < logTimes.Length; k++)
+                    if (log[k * ls + 4] == pitcher)
+                        parts.Add($"receiver log {k}: [{string.Join(",", log.Skip(k * ls).Take(ls))}] at {logTimes[k]:0.000}");
+                parts.Add($"receiver results [{string.Join(",", (int[])receiver.GetProgramVariable("_resultCounts"))}] last {receiver.GetProgramVariable("_lastResult")}");
+            }
+            return string.Join("; ", parts);
+        }
+
         UdonBehaviour MainZone(int id) => At(MainRig + "/HomePlate", "StrikeZoneBehaviour", id);
         UdonBehaviour MainCrossing(int id) => At(MainRig + "/HomePlate/PitchCrossing", "PitchCrossingBehaviour", id);
         UdonBehaviour MainBox(int id) => At(MainRig + "/HomePlate/BatterBoxLeft", "BatterBoxBehaviour", id);
@@ -763,6 +807,7 @@ namespace VVBC.Simulation
             {
                 string reviews = ReviewsSince(id, reviewsBefore[id]);
                 if (reviews.Length > 0) verdicts.Add($"player {id} engine reviews {reviews}");
+                if (reviews.Contains("NoPitchResult")) verdicts.Add(PitchEventDiag(id, reviewsBefore[id]));
             }
 
             string line = $"pitch {number} {step}{(outside ? " outside" : "")}{(lead != NormalLead ? $" lead {lead * 1000:0} ms" : "")}: " +

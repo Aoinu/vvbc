@@ -270,7 +270,11 @@ The Ball keeps three kinds of state apart:
 
 Every fielding action applies locally first, then calls `QueueSnapshot`, which
 records it as the pending action and publishes it at once when this client is
-owner (including VRChat's immediate local `SetOwner`). Otherwise ownership is
+owner (including VRChat's immediate local `SetOwner`: right after the request, when this
+client already owns the ball, the pending action is published without waiting for
+`OnOwnershipTransferred`, which may come inline, later, or after the serialization
+elsewhere; the same holds for pitcher and hit requests, so a Hit struck on a ball owned
+by another player is not one notification late). Otherwise ownership is
 requested once; further actions while the request is outstanding only replace
 the pending action, so a catch, a transfer to the hand and a throw made before
 ownership arrives publish only the final Throw. The winner publishes
@@ -343,6 +347,40 @@ then republished as the new owner's own (`max(accepted, seen) + 1`), which late
 joiners receive. With no previous owner known, nothing is adopted and nothing is
 published. No synced field was added for this; the residual limit is that an
 owner seen before an unseen intermediate owner would be taken as the source.
+
+### A pitch catch against a hit of the same pitch
+
+A catcher can catch a pitch on its own client before the batter's Hit of that pitch reaches it, and
+then win ownership. Ownership alone would let that catch replace the hit everywhere. A Possession
+or Throw therefore carries whether it continues a catch (or pickup) of the pitch flight itself (the
+pitch, or a throw of a ball caught from it) in the float that Hit and Pitch use for strength and
+wake (`FromPitchFlag`); no synced field was added. With its PitchLineage:
+
+- every client notes the newest Hit of a pitch it accepted or struck (lineage and contact time); a
+  pitch catch of that lineage stamped after it is ignored on receipt and never taken from the
+  candidates;
+- a Hit received while this client shows, holds or waits to publish a pitch catch of its lineage
+  stamped after the contact wins whoever owns the ball: the local hold or unpublished throw is
+  dropped, the batted flight shown from its contact, and an owner republishes the Hit as its own,
+  so every client converges on it;
+- the client that published that Hit and receives such a catch takes the ball back and publishes
+  the Hit again (bounded like a conflict republish): the catcher may never receive the original Hit,
+  since data a player sent while owning the ball can be dropped once another player owns it;
+- an accepted Hit withdraws such catches from the ball history (they never happened);
+- a pitch catch that would be accepted while this client's own pitch of that lineage is still ahead
+  of it (its hand pitch not released here yet, or the ball here still coming toward the catch
+  position) is kept as its publisher's candidate and accepted once the ball here reaches it
+  (checked each fixed step, and only while that publisher owns the ball), so the batter keeps the
+  chance to hit the pitch as shown on its client; a hit struck in the meantime drops it.
+
+The catcher's own client may show the catch (and its effects) until the Hit arrives.
+
+### Catches during network catch-up
+
+A received Hit or Throw is launched where it is after its age (catch-up). The stretch it skips is
+still tested against this client's glove as it is now (the same swept capsule test and radius as a
+free flight); a flight that passed through it is caught there, at that point and at the snapshot's
+time plus the flight time to it, instead of flying on past the fielder.
 
 ### Settling a contest
 

@@ -124,6 +124,7 @@ public partial class BallBehaviour
         _sampleCount = 0;
         // A non-pitch caller that knows the origin (hit, throw) sets it after this.
         _flightOrigin = pitch ? PitchState : FlightOriginUnknown;
+        _flightFromPitch = pitch;
         flying = true;
         SetPresentation(true);
         BeginFlight();
@@ -156,6 +157,7 @@ public partial class BallBehaviour
 #endif
     {
         if (_releaseReassert) ReassertRelease();
+        if (_catchDeferred) ResumeDeferredCatch();
         if (!flying || body == null || body.isKinematic) return;
         if (_contactPending && _pendingSequence == flightSequence && Time.fixedTime >= _pendingTime)
             ApplyPendingContact(Time.fixedTime);
@@ -277,6 +279,7 @@ public partial class BallBehaviour
         body.velocity = state.velocity;
         body.angularVelocity = state.spin;
         _flightOrigin = HitState;
+        _flightFromPitch = false;
         OnLocalHitApplied();
         _nextSample = 0;
         _sampleCount = 0;

@@ -193,6 +193,10 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public float maxTagCorrectionSeconds = 0.5f;
     [Tooltip("A batter-runner tagged off first base within this long after leaving it may be returning from an overrun: the umpire decides. Default 4.")]
     public float overrunWindowSeconds = 4f;
+    [Tooltip("A batter-runner (or forced runner) who reaches the force base before the play there is called SAFE when the ball is held on that base, or this long after the touch without such a play, in seconds. Default 5.")]
+    public float forceSafeWaitSeconds = 5f;
+    [Tooltip("Fastest rebound from the ground assumed when a catch and the ground contact are within catchGroundToleranceSeconds, in m/s: a catch held higher above that contact than a rebound could climb since it came first. Default 20.")]
+    public float reboundSpeedLimit = 20f;
 
     // ---- Review items (synced to every client for the umpire's panel) ----
     public const int ReviewNoPitchResult = 1;
@@ -512,7 +516,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         }
         if (!Networking.IsOwner(gameObject))
         {
-            ObserveGround(batted ? ObsBatted : ObsPitch, pitcher, number, now);
+            ObserveGround(batted ? ObsBatted : ObsPitch, pitcher, number, now, ballQuery.BallPosition().y);
             return;
         }
         GroundContact(batted, pitcher, number, ballQuery.BallPosition(), now);
@@ -720,6 +724,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             if (RunnerRules.IsActive(_p, s)) AddMask(_p[RunnerRules.At(s, RunnerRules.Player)]);
         for (int i = 0; i < 2 * RosterRules.RoleCount; i++) AddMask(_p[PlayRules.SnapRoles + i]);
         for (int i = 0; i < 18; i++) AddMask(_p[PlayRules.SnapBatters + i]);
+        // Practice has no roster: every player with a collector may field.
+        if (_p[PlayRules.Practice] == 1)
+            for (int i = 0; i < receiver.GetCollectorCount(); i++) AddMask(receiver.GetCollectorSourceId(i));
         if (_snapWanted) TakeSnapshot(_now);
     }
 

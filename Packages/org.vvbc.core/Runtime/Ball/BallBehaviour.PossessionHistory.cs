@@ -15,7 +15,7 @@ using UnityEngine;
 public partial class BallBehaviour
 {
     public const int PossessionHistoryCapacity = 16;
-    public const int PossessionHistoryStride = 9;
+    public const int PossessionHistoryStride = 10;
     public const int HistorySequence = 0;
     public const int HistoryPublisher = 1;
     public const int HistoryIsPossession = 2;   // 1 when the state is a possession
@@ -25,6 +25,7 @@ public partial class BallBehaviour
     public const int HistoryPitcher = 6;        // PitchLineage of the state (0 = none)
     public const int HistoryPitchNumber = 7;
     public const int HistoryBatter = 8;         // the batter of a hit (0 otherwise)
+    public const int HistoryBunt = 9;           // 1 when the hit is a bunt (0 otherwise)
 
     // Kinds of an accepted state (the synced kind's numbers).
     public const int HistoryKindStage = 1;
@@ -37,6 +38,8 @@ public partial class BallBehaviour
     private readonly int[] _possessionHistory = new int[PossessionHistoryCapacity * PossessionHistoryStride];
     private readonly double[] _possessionHistoryTimes = new double[PossessionHistoryCapacity];
     private readonly Vector3[] _possessionHistoryPositions = new Vector3[PossessionHistoryCapacity];
+    // Whether each entry is a pitch catch (Possession or Throw of the pitch flight itself).
+    private readonly bool[] _possessionHistoryFromPitch = new bool[PossessionHistoryCapacity];
     private int _possessionHistoryNext;
     private int _possessionHistoryCount;
     // Counts every recorded entry: a reader copies the history again only when it changed.
@@ -98,10 +101,60 @@ public partial class BallBehaviour
         _possessionHistory[at + HistoryPitcher] = _acceptedLineage.pitcher;
         _possessionHistory[at + HistoryPitchNumber] = _acceptedLineage.number;
         _possessionHistory[at + HistoryBatter] = _acceptedKind == HitState ? _acceptedBatterId : 0;
+        _possessionHistory[at + HistoryBunt] = _acceptedKind == HitState && HitSoundCodeIsBunt(_acceptedHitStrength) ? 1 : 0;
         _possessionHistoryTimes[_possessionHistoryNext] = _acceptedServerTime;
         _possessionHistoryPositions[_possessionHistoryNext] = _acceptedPosition;
+        _possessionHistoryFromPitch[_possessionHistoryNext] = _acceptedFromPitch;
         _possessionHistoryNext = (_possessionHistoryNext + 1) % PossessionHistoryCapacity;
         if (_possessionHistoryCount < PossessionHistoryCapacity) _possessionHistoryCount++;
         _possessionHistoryRevision++;
+        if (_acceptedKind == HitState && _acceptedLineage.IsPitch())
+        {
+            NoteHit(_acceptedLineage, _acceptedServerTime);
+            WithdrawCaughtAfterHit();
+        }
+    }
+
+    // A Hit of a pitch withdraws the pitch catches of that pitch stamped after it (accepted here
+    // before the Hit arrived): they never happened, so no reader may take them for a catch.
+    private void WithdrawCaughtAfterHit()
+    {
+        int count = _possessionHistoryCount;
+        int removed = 0;
+        for (int entry = 0; entry < count; entry++)
+            if (CaughtAfterHitEntry(PossessionHistoryIndex(entry))) removed++;
+        if (removed == 0) return;
+        int[] fields = new int[_possessionHistory.Length];
+        double[] times = new double[PossessionHistoryCapacity];
+        Vector3[] positions = new Vector3[PossessionHistoryCapacity];
+        bool[] fromPitch = new bool[PossessionHistoryCapacity];
+        int kept = 0;
+        // Oldest first, so the kept entries stay in the order they were accepted.
+        for (int entry = count - 1; entry >= 0; entry--)
+        {
+            int index = PossessionHistoryIndex(entry);
+            if (CaughtAfterHitEntry(index)) continue;
+            System.Array.Copy(_possessionHistory, index * PossessionHistoryStride, fields, kept * PossessionHistoryStride, PossessionHistoryStride);
+            times[kept] = _possessionHistoryTimes[index];
+            positions[kept] = _possessionHistoryPositions[index];
+            fromPitch[kept] = _possessionHistoryFromPitch[index];
+            kept++;
+        }
+        System.Array.Copy(fields, _possessionHistory, fields.Length);
+        System.Array.Copy(times, _possessionHistoryTimes, PossessionHistoryCapacity);
+        System.Array.Copy(positions, _possessionHistoryPositions, PossessionHistoryCapacity);
+        System.Array.Copy(fromPitch, _possessionHistoryFromPitch, PossessionHistoryCapacity);
+        _possessionHistoryCount = kept;
+        _possessionHistoryNext = kept % PossessionHistoryCapacity;
+        _possessionHistoryRevision++;
+    }
+
+    private bool CaughtAfterHitEntry(int index)
+    {
+        int at = index * PossessionHistoryStride;
+        PitchLineage lineage = new PitchLineage();
+        lineage.pitcher = _possessionHistory[at + HistoryPitcher];
+        lineage.number = _possessionHistory[at + HistoryPitchNumber];
+        return CaughtAfterHit(_possessionHistory[at + HistoryKind], _possessionHistoryFromPitch[index], lineage, _possessionHistoryTimes[index]);
     }
 }

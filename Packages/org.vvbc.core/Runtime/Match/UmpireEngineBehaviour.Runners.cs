@@ -293,33 +293,31 @@ public partial class UmpireEngineBehaviour
     {
         _forceLo = -1.0;
         _forceHi = Unbounded;
-        int defense = MatchRules.DefenseTeam(_m);
-        for (int r = RosterRules.RoleP; r <= RosterRules.RoleRF; r++)
+        // Every possession of a fielder of the defense (PlayRules.IsDefensiveFielder: the play's
+        // roster roles in a game, anyone but the batter and the runners in practice).
+        for (int h = _histCount - 1; h >= 0; h--)
         {
-            int fielder = _p[PlayRules.SnapRoles + defense * RosterRules.RoleCount + r];
-            if (fielder <= 0) continue;
-            for (int h = _histCount - 1; h >= 0; h--)
+            if (HistField(h, MatchBallQueryBehaviour.HistoryIsPossession) != 1) continue;
+            int fielder = HistField(h, MatchBallQueryBehaviour.HistoryHolder);
+            if (!PlayRules.IsDefensiveFielder(_p, _m, fielder)) continue;
+            // Only the start of a possession (a republish of the same hold continues it).
+            if (h + 1 < _histCount && SamePossession(h + 1, fielder, HistField(h, MatchBallQueryBehaviour.HistoryHold))) continue;
+            double start = _histTimes[h];
+            // The oldest entry of a full history may continue an older, dropped one.
+            bool startKnown = h + 1 < _histCount || _histCount < MaxHistory;
+            double end = Unbounded;
+            for (int n = h - 1; n >= 0; n--)
             {
-                if (HistField(h, MatchBallQueryBehaviour.HistoryIsPossession) != 1 || HistField(h, MatchBallQueryBehaviour.HistoryHolder) != fielder) continue;
-                // Only the start of a possession (a republish of the same hold continues it).
-                if (h + 1 < _histCount && SamePossession(h + 1, fielder, HistField(h, MatchBallQueryBehaviour.HistoryHold))) continue;
-                double start = _histTimes[h];
-                // The oldest entry of a full history may continue an older, dropped one.
-                bool startKnown = h + 1 < _histCount || _histCount < MaxHistory;
-                double end = Unbounded;
-                for (int n = h - 1; n >= 0; n--)
-                {
-                    if (SamePossession(n, fielder, HistField(h, MatchBallQueryBehaviour.HistoryHold))) continue;
-                    end = _histTimes[n];
-                    break;
-                }
-                double lo = TouchOverlap(fielder, baseIndex, start > from ? start : from, end);
-                if (lo < 0.0) continue;
-                double hi = _overlapHi;
-                if (!startKnown && lo <= start) lo = from;
-                if (_forceLo < 0.0 || lo < _forceLo) _forceLo = lo;
-                if (hi < _forceHi) _forceHi = hi;
+                if (SamePossession(n, fielder, HistField(h, MatchBallQueryBehaviour.HistoryHold))) continue;
+                end = _histTimes[n];
+                break;
             }
+            double lo = TouchOverlap(fielder, baseIndex, start > from ? start : from, end);
+            if (lo < 0.0) continue;
+            double hi = _overlapHi;
+            if (!startKnown && lo <= start) lo = from;
+            if (_forceLo < 0.0 || lo < _forceLo) _forceLo = lo;
+            if (hi < _forceHi) _forceHi = hi;
         }
         return _forceLo;
     }
@@ -504,8 +502,18 @@ public partial class UmpireEngineBehaviour
         if (forceable && ForcedAt(slot, arrivalTime))
         {
             double margin = forceLo >= 0.0 ? forceLo - arrivalTime : 1e9;
-            if (margin >= 0.0 && margin < contestedMarginSeconds && margin > 0.0) SetReview(ReviewForceContested, target, arrival);
-            else SetRuling(PlayRules.JudgeForceSafe, target, arrival);
+            if (margin >= 0.0 && margin < contestedMarginSeconds && margin > 0.0) { SetReview(ReviewForceContested, target, arrival); return; }
+            // Safe is called when the play at the base comes (the hold on it after the runner's
+            // touch), or forceSafeWaitSeconds after the touch without one while a fielder of the
+            // defense has the ball; with nobody holding it no play is coming: at once.
+            double call = forceLo >= 0.0 ? forceLo : DefenseHoldsBall() ? arrivalTime + forceSafeWaitSeconds : arrivalTime;
+            if (_now < call + decisionDelaySeconds)
+            {
+                _open = true;
+                _candKind = CandNone;
+                return;
+            }
+            SetRuling(PlayRules.JudgeForceSafe, target, arrival);
             return;
         }
         int check = RunnerRules.CanAdvance(_p, slot, target);
@@ -531,6 +539,13 @@ public partial class UmpireEngineBehaviour
         if (hi > lo && _now < hi + decisionDelaySeconds) { _open = true; return; }
         _candTime = hi;
         SetRuling(PlayRules.JudgeForceOut, target, -1);
+    }
+
+    // The newest accepted state is a possession of a fielder of the defense.
+    private bool DefenseHoldsBall()
+    {
+        return _histCount > 0 && HistField(0, MatchBallQueryBehaviour.HistoryIsPossession) == 1 &&
+            PlayRules.IsDefensiveFielder(_p, _m, HistField(0, MatchBallQueryBehaviour.HistoryHolder));
     }
 
     private void SetRuling(int code, int arg, int eventIndex) { _candKind = CandRuling; _candCode = code; _candArg = arg; _candEvent = eventIndex; }
@@ -603,8 +618,12 @@ public partial class UmpireEngineBehaviour
         if (mask != 0 && !(forcedThen && (mask & (1 << start)) != 0)) { SetReview(ReviewRunnerConflict, 0, tag); return; }
         if (start == RunnerRules.HomePlate && baseIndex == 1)
         {
+            // Overrunning: off first within overrunWindowSeconds of reaching it, tagged within that
+            // of leaving it, not toward second. A runner who stood on first and then led off is not.
             int exit = LastExit(player, 1, time);
-            if (exit >= 0 && time - _evTime[exit] <= overrunWindowSeconds && FirstEnter(player, 2, _evTime[exit]) < 0)
+            int reached = FirstEnter(player, 1, _t[PlayRules.TimeLastPitch]);
+            bool overran = reached < 0 || (exit >= 0 && _evTime[exit] - _evTime[reached] <= overrunWindowSeconds);
+            if (exit >= 0 && overran && time - _evTime[exit] <= overrunWindowSeconds && FirstEnter(player, 2, _evTime[exit]) < 0)
             {
                 SetReview(ReviewOverrun, 1, tag);
                 return;

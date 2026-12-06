@@ -134,6 +134,11 @@ public partial class BallBehaviour
     public int ConfirmedHoldSequence() { return HasConfirmedHold() ? _acceptedSequence : 0; }
     public double ConfirmedHoldServerTime() { return HasConfirmedHold() ? _acceptedServerTime : 0.0; }
 
+    // The flight comes from the pitch itself (a pitch, or a throw continuing a catch of one), and
+    // the ball this client holds or threw was caught or picked up from such a flight.
+    private bool _flightFromPitch;
+    private bool _localFromPitch;
+
     private bool HeldLocally()
     {
         return _localHold != HoldFree && _localHolderId == LocalId() && _localHolderId > 0;
@@ -223,6 +228,7 @@ public partial class BallBehaviour
     {
         int flight = flightSequence;
         int origin = _flightOrigin;
+        _localFromPitch = _flightFromPitch && _lineage.IsPitch();
         EnterHold(HoldGlove, local, Vector3.zero);
         QueueSnapshot(PossessionState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldGlove, local);
         // Played at once, without waiting for ownership or serialization.
@@ -266,6 +272,7 @@ public partial class BallBehaviour
         EnterHold(HoldGlove, local, Vector3.zero);
         // A recalled ball no longer comes from any pitch.
         _lineage = new PitchLineage();
+        _localFromPitch = false;
         QueueSnapshot(PossessionState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldGlove, local);
         return true;
     }
@@ -512,6 +519,7 @@ public partial class BallBehaviour
     {
         bool acceptedHeld = _acceptedKind == PossessionState && _acceptedHold != HoldFree;
         Vector3 position = transform.position;
+        _localFromPitch = false;
         if (_localHold != HoldFree)
         {
             ExitHold();
@@ -615,6 +623,8 @@ public partial class BallBehaviour
         Vector3 offset = FieldingMath.ValidPose(bonePosition, boneRotation)
             ? Quaternion.Inverse(boneRotation) * (position - bonePosition) : Vector3.zero;
         _handSession++;
+        // A transfer from the own glove keeps where the ball came from; a pickup takes the flight's.
+        if (!(HeldLocally() && _localHold == HoldGlove)) _localFromPitch = _flightFromPitch && _lineage.IsPitch();
         EnterHold(HoldHand, local, offset);
         QueueSnapshot(PossessionState, position, offset, EncodeHandSession(_handSession),
             Networking.GetServerTimeInSeconds(), -1, 0f, HoldHand, local);
@@ -632,6 +642,7 @@ public partial class BallBehaviour
         }
         if (_localHold != HoldFree) return;
         Vector3 position = transform.position;
+        _localFromPitch = false;
         StartFlight(position, Vector3.zero, Vector3.zero, false);
         QueueSnapshot(ThrowState, position, Vector3.zero, Vector3.zero,
             Networking.GetServerTimeInSeconds(), -1, 0f, HoldFree, 0);
@@ -810,6 +821,7 @@ public partial class BallBehaviour
         {
             StartFlight(position, velocity, spin, false);
             _flightOrigin = ThrowState;
+            _flightFromPitch = _localFromPitch;
         }
         _releaseReassert = true;
         _releaseFlight = flightSequence;

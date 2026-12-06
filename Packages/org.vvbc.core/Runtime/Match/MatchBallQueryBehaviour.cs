@@ -39,7 +39,8 @@ public abstract class MatchBallQueryBehaviour : TsukimiBehaviour
     public const int HistoryPitcher = 6;
     public const int HistoryPitchNumber = 7;
     public const int HistoryBatter = 8;
-    public const int HistoryFields = 9;
+    public const int HistoryBunt = 9;   // 1 when the hit was a bunt
+    public const int HistoryFields = 10;
     public const int KindStage = 1;
     public const int KindPitch = 2;
     public const int KindHit = 3;

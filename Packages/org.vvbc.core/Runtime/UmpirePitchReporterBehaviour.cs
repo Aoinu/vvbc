@@ -128,6 +128,9 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     public float swingMinForward = 0.1f;
     [Tooltip("A pitch that bounced before the zone is reported this long after the bounce at the latest, when it never passes the plate. Default 1.")]
     public float bouncePlateTimeoutSeconds = 1f;
+    [Tooltip("Seconds after the crossing the measured event may wait for this client to know the live play and its batter (a practice play begins at the release, which reaches the batter's client later), checked every recordRetrySeconds; then it is dropped.")]
+    public float playWaitSeconds = 3f;
+    public float recordRetrySeconds = 0.2f;
 
     private BatMotionBehaviour _motion;
     private PlayerEventCollectorBehaviour _collector;
@@ -144,6 +147,15 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     // A bounced pitch waiting for the plate (or the timeout) before its swing window is known.
     private bool _waitPlate;
     private float _plateDeadline;
+    // A measured event waiting for the live play and its batter on this client.
+    private bool _recPending;
+    private int _recPitcher;
+    private int _recNumber;
+    private int _recFlags;
+    private double _recServerTime;
+    private Vector3 _recPosition;
+    private float _recDeadline;
+    private bool _recRetryScheduled;
 
     // ---- Diagnostics ----
     private int _reports;
@@ -192,15 +204,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     public void _OnPitchCrossingResult()
 #endif
     {
-        if (match == null || ball == null || crossing == null || !match.AdjLive()) return;
+        if (match == null || ball == null || crossing == null) return;
         // The practice umpire is the main field's only: a reporter elsewhere reports official pitches only.
         if (match.IsPracticeActive() && !practiceField) return;
-        VRCPlayerApi local = Networking.LocalPlayer;
-        if (!Utilities.IsValid(local) || match.AdjBatterId() != local.playerId) return;
+        // The live play and its batter are checked when the event is recorded: a practice play
+        // begins at the release, and this client may hear of it only after the crossing.
+        if (!MayBeBatter()) return;
         int pitcher = ball.CurrentLineagePitcher();
         int number = ball.CurrentLineageNumber();
         if (pitcher <= 0 || number <= 0) return;
         if (pitcher == _reportedPitcher && number == _reportedNumber) return;
+        if (_recPending && pitcher == _recPitcher && number == _recNumber) return;
         if (_waiting && pitcher == _waitPitcher && number == _waitNumber) return;
         // Crossing time on this client's fixed clock, moved onto the server clock.
         float age = crossing.hasResult ? Mathf.Max(0f, Time.fixedTime - crossing.resultTime) : 0f;
@@ -321,24 +335,96 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         // a missing measurement. A held bat that cannot be measured stays unknown (the umpire's).
         _lastSwing = SwingWithBat(_lastSwing, _waitBatHeld || BatHeldNow());
         int flags = SwingFlags(_waitFlags, _lastSwing);
+        // A contact just after the crossing (a late swing): this pitch is already a batted flight
+        // here, so the engine waits for its Hit instead of calling the pitch from the crossing.
+        if (ball != null && ball.BattedFlight() && ball.CurrentLineagePitcher() == _waitPitcher && ball.CurrentLineageNumber() == _waitNumber)
+            flags |= ContactRules.PitchFlagContact;
         if (_lastSwing == SwingRules.SwingYes)
         {
             _swings++;
             if (crossing != null) crossing.NotifySwing();
         }
         else if (_lastSwing == SwingRules.SwingUnknown) _swingUnknown++;
-        PlayerEventCollectorBehaviour collector = Collector();
-        int slot = collector != null
-            ? collector.RecordWithArg(ContactRules.TypePitchResult, _waitPitcher, ContactRules.NoBase, flags, _waitPosition, 0, 0, 0, _waitNumber, _waitServerTime)
-            : -1;
-        if (slot < 0)
+        // A newer pitch replaces an event still waiting for its play.
+        if (_recPending) _unrecorded++;
+        _recPending = true;
+        _recPitcher = _waitPitcher;
+        _recNumber = _waitNumber;
+        _recFlags = flags;
+        _recServerTime = _waitServerTime;
+        _recPosition = _waitPosition;
+        _recDeadline = _waitLocalTime + Mathf.Max(0f, playWaitSeconds);
+        TryRecord();
+    }
+
+    // The local player may be the batter of this pitch: the batter of the live play this client
+    // knows, or in practice the player in the box (the batter of the play its release begins,
+    // which may not have reached this client yet).
+    private bool MayBeBatter()
+    {
+        VRCPlayerApi local = Networking.LocalPlayer;
+        if (!Utilities.IsValid(local)) return false;
+        if (match.AdjLive() && match.AdjBatterId() == local.playerId) return true;
+        if (!match.IsPracticeActive()) return false;
+        return strikeZone == null || strikeZone.occupantPlayerId == local.playerId;
+    }
+
+    // Records the waiting event once this client knows a live play whose batter is the local
+    // player; drops it when the live play has another batter and began no later than the crossing
+    // (the play of this pitch), or when no such play came within playWaitSeconds.
+    private void TryRecord()
+    {
+        if (!_recPending) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        bool live = match != null && match.AdjLive() && Utilities.IsValid(local);
+        if (live && match.AdjBatterId() == local.playerId)
         {
+            _recPending = false;
+            PlayerEventCollectorBehaviour collector = Collector();
+            int slot = collector != null
+                ? collector.RecordWithArg(ContactRules.TypePitchResult, _recPitcher, ContactRules.NoBase, _recFlags, _recPosition, 0, 0, 0, _recNumber, _recServerTime)
+                : -1;
+            if (slot < 0)
+            {
+                _unrecorded++;
+                return;
+            }
+            _reports++;
+            _reportedPitcher = _recPitcher;
+            _reportedNumber = _recNumber;
+            return;
+        }
+        if (live && match.AdjPlayStartServerTime() <= _recServerTime + PlayRules.TimeSkew)
+        {
+            // Not this client's pitch.
+            _recPending = false;
+            return;
+        }
+        if (Time.time >= _recDeadline)
+        {
+            _recPending = false;
             _unrecorded++;
             return;
         }
-        _reports++;
-        _reportedPitcher = _waitPitcher;
-        _reportedNumber = _waitNumber;
+        if (_recRetryScheduled) return;
+        _recRetryScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_RetryRecord), Mathf.Max(0.05f, recordRetrySeconds));
+    }
+
+#if VVBC_PROFILING
+    public void _RetryRecord()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RetryRecord();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RetryRecord()
+#else
+    public void _RetryRecord()
+#endif
+    {
+        _recRetryScheduled = false;
+        TryRecord();
     }
 
     // The bat's own history (Bat Motion, recorded during the pitch) over [start, end] (Time.time).

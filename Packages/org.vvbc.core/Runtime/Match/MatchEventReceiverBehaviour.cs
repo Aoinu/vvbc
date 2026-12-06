@@ -314,6 +314,8 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     public int GetPendingAnnouncementCount() { return _announceCount; }
     public int GetInvalidReceivedCount() { return _invalidReceived; }
     public int GetCollectorCount() { return _collectorCount; }
+    // The source player of a registered collector (0 for an empty slot).
+    public int GetCollectorSourceId(int i) { return i >= 0 && i < _collectorCount && _collectors[i] != null ? _collectors[i].GetSourceId() : 0; }
 
     // The current base contact bits a player's collector publishes (the highlight state), -1 when
     // no collector of that player is registered here. The umpire engine starts a player's contact

@@ -196,7 +196,10 @@ network event to everyone, played when its sender is the umpire; one 2D AudioSou
 stops the one playing; independent of the calls' source. Fireworks send `_OnFireworks` to
 `fireworksReceivers` (empty = nothing).
 
-**Home run.** There is no umpire call for a home run. Every client, from the same applied rulings the
+**Home run.** There is no umpire call for a home run, not even FAIR: the `JudgeFairBall` an
+out-of-play home run rules first (at the hit time, just before its award) is not called when a
+home-run award follows it among the play's entries (`UmpireCallBehaviour.HomeRunAfter`; a FAIR
+called earlier, when the ball passed a base, stays called). Every client, from the same applied rulings the
 calls come from (once per event id, official and practice plays alike, the knock included), meets a
 home-run award (`JudgeOutOfPlayAward` with arg 4) with the home run presentation: the crowd effect
 `EffectHomeRun` (`crowdHomeRunClip` / `crowdHomeRunVolume` of the [common config](config-system.md);

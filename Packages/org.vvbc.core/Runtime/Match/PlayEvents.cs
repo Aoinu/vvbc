@@ -128,6 +128,22 @@ public static class PlayEvents
 
     public static int OutcomePaResult(int outcome) { return (outcome & OutcomePaEnded) != 0 ? outcome >> OutcomePaShift : PlayRules.PaNone; }
 
+    // The entries a ruling just added (totalBefore: LogTotal before it) take the time it was ruled:
+    // never before their event time, never before serverNow. A call's age is measured from it (a
+    // foul or a fair ball decided once the ball stopped is not stale for being ruled late). An
+    // out-of-play award keeps its exit time (the console shows it; it is ruled right after the exit).
+    public static void StampRuled(int[] p, double[] t, int totalBefore, double serverNow)
+    {
+        int added = p[PlayRules.LogTotal] - totalBefore;
+        if (added > MaxLog) added = MaxLog;
+        for (int k = 1; k <= added; k++)
+        {
+            int index = (p[PlayRules.LogNext] - k + MaxLog * 2) % MaxLog;
+            if (p[PlayRules.Log + index * LogStride + LogCode] == PlayRules.JudgeOutOfPlayAward) continue;
+            if (t[PlayRules.TimeLog + index] < serverNow) t[PlayRules.TimeLog + index] = serverNow;
+        }
+    }
+
     public static void Log(int[] p, double[] t, int code, int source, int seq, int runnerId, int arg, int result, double time, int outcome, int player)
     {
         int index = p[PlayRules.LogNext];

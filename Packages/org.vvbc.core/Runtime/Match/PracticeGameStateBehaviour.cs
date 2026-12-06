@@ -544,7 +544,9 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         if (!CanDecide()) return PlayRules.RejectedNotReady;
         if (!IsLive() || playId != _play[PlayRules.PlayId]) return IsLive() ? PlayRules.RejectedWrongPlay : PlayRules.RejectedNotLive;
         int revision = _play[PlayRules.Revision];
+        int logged = _play[PlayRules.LogTotal];
         int result = PlayRules.Apply(_play, _playTimes, Base(), code, runnerId, arg, source, sequence, serverTime, umpire);
+        PlayEvents.StampRuled(_play, _playTimes, logged, Networking.GetServerTimeInSeconds());
         if (result == PlayRules.ResultEndsLive)
         {
             EndPlay(PlayRules.EndCause(code, arg), serverTime);
