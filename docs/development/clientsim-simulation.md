@@ -44,6 +44,25 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 
 打撃は打者のクライアントで、ボールの固定ステップ履歴を補間した判定面からの距離で当てる。リモート打者のバッターボックス進入は、パペットにコライダーがないため打者クライアントのコピーで `_onPlayerTriggerEnter` を実行して補う。
 
+#### F4 練習モードの守備（Fielding）
+
+`F4_S{1,2}_PracticeFielding_MasterBats`（2 ケース）：マスターが打者走者、リモート 3 名が P・1B・2B を守る。ロースターはメインメニューのロースターパネルで登録する（守備 Home に P・1B・2B、攻撃 Away に打者を P として。正式試合ケースの準備で、練習モードはロースターを使わない）。グローブは各守備者がグローブロッカーから装備する。各プレーは P の手投げ（マウンドの距離から 20 m/s、P のリネージ）を打者のクライアントで直ちに打ち返して始め、次の 7 手順を 1 回の Play Mode で連続して行う。
+
+1. 二ゴロ → 2B 捕球 → 一塁ベース上の 1B へ送球、打者走者は一塁手前で停止：FAIR、OUT、打者走者に OUT エフェクト、一塁ランプは点灯しない。
+2. 投ゴロ → P がグラブで捕球し、本塁と一塁の中間で止まった打者走者をグラブでタッグ：FAIR、OUT、OUT エフェクト、タッグ接触演出。
+3. 2 と同じで、P がボールを素手に持ち替えてその手でタッグ。
+4. 非常に高い二塁フライ。打者走者は捕球前に一塁へ到達して塁上で待つ → 2B が胸の高さで捕球：OUT、OUT エフェクト。進塁裁定は捕球の判定前に出てはならないため、一塁ランプは一瞬でも点灯すれば失敗。
+5. 二ゴロ。打者走者が先に一塁へ到達してから 1B へ送球：FAIR、SAFE、SAFE エフェクト、一塁ランプ点灯（送球の保持より前の点灯は失敗）。
+6. 同じプレーのまま、塁上の走者を 1B がタッグ：タッグ接触演出だけで、コール・エフェクトはなく、一塁は点灯したまま。
+7. 走者が二塁方向へ離塁し、1B がタッグ：OUT、OUT エフェクト、タッグ接触演出、一塁ランプ消灯。
+
+全クライアントで次を検査する。UmpireCall のコール列とタイミング（決定事象ごと）、UmpireCallEffect の種類・対象・距離、TagContactFeedback の回数とタイミング、両スクリーンの BaseRunnerDisplay のランプ（毎フレーム追跡し、途中の誤点灯も失敗）、練習カウントと CountDisplay が 0-0-0 のままであること、UmpireEngine のレビュー（自動判定ではレビューの発生自体を失敗とする）。決定事象は、FAIR が守備者のクライアントでの捕球、フォース／セーフが 1B の塁上での保持、タッグが守備者のクライアントでの接触検出、フライが捕球の時刻。タイミングの許容は F1 と同じ。前提（捕球、送球、触塁）が成立しないときだけ中断し、判定の失敗はステップの所見として記録して続ける。一塁駆け抜けは仕様が確定してから別ケースで追加する。
+
+守備の操作：捕球は ScenarioPose の両手（グラブ）を、ゴロは接地後の打球の進路、フライと送球は弾道から予測した通過点に置く。持ち替えは VRCPickup の Grab、送球は送球先へ腕を振る手の動き（ThrowAim は離す直前の手の速度と向きで狙う）の後の Drop。リモートの触塁は足のボーン、マスター走者はテレポートで移動し、プレイヤーカプセルと足で触塁する。ClientSim Net には次の制約があり、テスト側で補っている。
+
+- パペットが素手で持つボールのパペット自身のコピーは手に追従しない（`NetSimPuppet` はマスター側のコピーだけを動かす）。テストが毎フレーム右手の位置へ運ぶ。
+- Ball は ThrowAim を `GameObject.Find` で探すが、ClientSim Net はリモートのワールドに振り分けないため、全リモートがマスターの ThrowAim を使ってしまう。準備時に各リモートの Ball へそのワールドの ThrowAim を設定する。
+
 Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検証が省略される場合があったため、Editor メニューが実行を管理する。バッチ実行は未検証。
 
 ## 入力と観測
@@ -69,7 +88,7 @@ Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検�
 
 Library/VVBC/Simulation/Ballpark/run-*.json（Legacy は Legacy/）は Editor ランナーの最終判定を記録する。各ケースが実行中に最終検証を通過した場合に pass になる。各テスト名の JSON には確認時刻、期待値・観測値、クライアントごとの状態（Ballpark は BallparkTests.ClientView、Legacy は Ball 履歴、捕球者・所有者、塁・タッグの受信ログ、練習 Play の裁定、BSO・最終コール）とネットワークログを保存する。失敗時は run ファイルの error、ケースの timeline、diagnostics の順に確認する。履歴配列の列定義は BallBehaviour.PossessionHistory、MatchEventReceiverBehaviour.Log*、PlayEvents.Log* に対応する。
 
-カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Pitcher、Umpire、LateContact、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
+カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Pitcher、Umpire、LateContact、Fielding、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
 
 ## 次期計画
 

@@ -261,6 +261,7 @@ namespace VVBC.Simulation
                 }
             }
             if (trackingFlight && trackedBall) TrackFlight();
+            if (runnerDisplays != null) TickFielding();
         }
 
         // B-S-O as a display's lamps show it: the lamps lit in their 'on' colour.
@@ -286,6 +287,7 @@ namespace VVBC.Simulation
                 case CallFair: return "FAIR";
                 case CallOut: return "OUT";
                 case CallWalk: return "BALL FOUR";
+                case CallSafe: return "SAFE";
             }
             return "call " + call;
         }
@@ -408,10 +410,10 @@ namespace VVBC.Simulation
             var look = Flat(lookAt - position);
             var rotation = Quaternion.LookRotation(look.sqrMagnitude > 0.01f ? look : Vector3.forward);
             if (id == LocalId) Networking.LocalPlayer.TeleportTo(position, rotation);
-            else remote.Teleport(position, rotation);
+            else PuppetOf(id).Teleport(position, rotation);
         }
 
-        Vector3 PositionOf(int id) => id == LocalId ? Networking.LocalPlayer.GetPosition() : remote.SimPosition;
+        Vector3 PositionOf(int id) => id == LocalId ? Networking.LocalPlayer.GetPosition() : PuppetOf(id).SimPosition;
 
         // The batter steps into the main BatterBoxLeft. ClientSim Net's puppets carry no collider,
         // so the remote batter's box gets the player trigger event VRChat sends for that player on
@@ -450,14 +452,18 @@ namespace VVBC.Simulation
         }
 
         // A hand pitch by the other player, from its own client: outside the zone for a ball.
-        void HandPitch(int number, bool outside)
+        // distance and speed: where in front of the plate it leaves and how fast; a longer flight
+        // is raised by the gravity drop so it still crosses at the zone's middle height.
+        void HandPitch(int number, bool outside, float distance = 4f, float speed = 30f)
         {
             var zone = MainZone(batterId);
             var plate = (Transform)Call(zone, "PlateTransform");
             float height = ((float)Call(zone, "EffectiveTop") + (float)Call(zone, "EffectiveBottom")) * 0.5f;
-            var release = plate.position + plate.forward * 4 + plate.right * (outside ? 1.2f : 0f) + Vector3.up * (height + 0.1f);
+            var release = plate.position + plate.forward * distance + plate.right * (outside ? 1.2f : 0f) + Vector3.up * (height + 0.1f);
+            float flight = distance / speed;
+            var velocity = -speed * plate.forward + (distance > 4f ? Vector3.up * (0.5f * -Physics.gravity.y * flight) : Vector3.zero);
             double releaseTime = Networking.GetServerTimeInSeconds();
-            Pitch(MainBall(otherId), release, -30f * plate.forward, Vector3.zero, releaseTime,
+            Pitch(MainBall(otherId), release, velocity, Vector3.zero, releaseTime,
                 0, 0f, Vector3.zero, 0f, 0f, otherId, ++handNumber);
             Record($"pitch {number}: hand pitch by player {otherId}", outside ? "outside" : "inside", releaseTime.ToString("0.000"));
         }
@@ -465,7 +471,7 @@ namespace VVBC.Simulation
         // The batter's contact where the ball's centre is 'lead' seconds before (+) or after (-) the
         // judging plane on the batter's client, from the ball's fixed-step history (BatContact's
         // own inputs). Waits until the ball got there, then applies it at once.
-        IEnumerator Contact(int number, Step step, double lead)
+        IEnumerator Contact(int number, Step step, double lead, Vector3? battedVelocity = null)
         {
             var ball = MainBall(batterId);
             var crossing = MainCrossing(batterId);
@@ -482,11 +488,12 @@ namespace VVBC.Simulation
             double contactServer = Networking.GetServerTimeInSeconds() - (Time.time - time);
             bool bunt = step == Step.BuntFoulStops;
             bool crossed = (bool)crossing.GetProgramVariable("hasResult");
+            var batted = battedVelocity ?? BattedVelocity(step);
             bool accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, position, velocity, spin,
-                BattedVelocity(step), Vector3.zero, batterId, bunt ? 0.2f : 0.8f, bunt);
+                batted, Vector3.zero, batterId, bunt ? 0.2f : 0.8f, bunt);
             contactServerTime = contactServer;
             contactPosition = position;
-            contactSpeedKmh = BattedVelocity(step).magnitude * 3.6f;
+            contactSpeedKmh = batted.magnitude * 3.6f;
             contactBunt = bunt;
             Record($"pitch {number} contact on the batter's client", $"{step}, {lead * 1000:0} ms before the plane",
                 $"accepted {accepted} at {contactServer:0.000}, the batter's crossing already reported {crossed}");

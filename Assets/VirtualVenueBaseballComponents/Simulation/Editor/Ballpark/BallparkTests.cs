@@ -49,7 +49,21 @@ namespace VVBC.Simulation
 
         protected int LocalId => Networking.LocalPlayer.playerId;
         protected int RemoteId => remote.Player.playerId;
-        protected IEnumerable<int> PlayerIds => new[] { LocalId }.Concat(remote != null ? new[] { RemoteId } : new int[0]);
+        // Players a case adds after the first remote one (Connect), each with its own client.
+        protected readonly List<NetSimPuppet> extraPuppets = new List<NetSimPuppet>();
+        protected IEnumerable<int> PlayerIds => new[] { LocalId }.Concat(remote != null ? new[] { RemoteId } : new int[0])
+            .Concat(extraPuppets.Select(p => p.Player.playerId));
+
+        protected NetSimPuppet PuppetOf(int id) =>
+            remote != null && id == RemoteId ? remote : extraPuppets.Single(p => p.Player.playerId == id);
+
+        // Adds one more remote player under the network condition already set.
+        protected IEnumerator AddPuppet(string name)
+        {
+            var puppet = NetSimApi.AddPlayer(name);
+            extraPuppets.Add(puppet);
+            yield return Await("remote world " + name, () => NetSim.Instance.WorldOfPlayer(puppet.Player.playerId)?.Root != null);
+        }
 
         // ---------------------------------------------------------------- Ballpark objects
 
