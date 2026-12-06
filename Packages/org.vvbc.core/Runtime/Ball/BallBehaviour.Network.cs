@@ -724,7 +724,7 @@ public partial class BallBehaviour
 
     public void OnLocalHitApplied()
     {
-        BeginFlight();
+        BeginFlight(false);
     }
 
     private void CopyAccepted()

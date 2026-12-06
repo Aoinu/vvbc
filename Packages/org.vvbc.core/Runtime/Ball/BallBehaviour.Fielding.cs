@@ -78,6 +78,8 @@ public partial class BallBehaviour
         LoadFieldingConfig();
         ResolveThrowAim();
         UpdatePickupable();
+        // Registers with the ball visibility settings (the unlit model applies before any flight).
+        if (body != null && flightPath != null) LookUpVisibilitySettings();
     }
 
     // Once, at Start. The root sits outside this folder, so its values are read by name; a value

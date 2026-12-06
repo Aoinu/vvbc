@@ -127,7 +127,7 @@ public partial class BallBehaviour
         _flightFromPitch = pitch;
         flying = true;
         SetPresentation(true);
-        BeginFlight();
+        BeginFlight(pitch);
         if (pitch && contactListener != null) contactListener.SendCustomEvent("OnBallPitchStarted");
         RecordMotion(Time.fixedTime, position, velocity, angularVelocity);
         if (pitch && motionObserver != null && ballCollider != null)

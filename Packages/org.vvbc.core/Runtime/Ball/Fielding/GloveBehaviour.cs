@@ -213,10 +213,6 @@ public partial class GloveBehaviour : TsukimiBehaviour
     private Vector3 _ballOffset;
     private bool _closed;
     private GloveLockerBehaviour _listener;
-    // Told _OnGloveEquipChanged when equipped changes on this client (the ball visibility settings,
-    // docs/development/ball-visibility.md#eligibility); the value it was last told.
-    private UdonBehaviour _equipListener;
-    private bool _equipNotified;
     // Automatic equipment (the match roster, RosterGloveEquipmentBehaviour; local, owner only).
     // While active, equipping follows it and the manual paths are refused; unequipping waits while
     // the ball is in the glove or calibration is open (the existing safety rules) and is applied
@@ -420,12 +416,6 @@ public partial class GloveBehaviour : TsukimiBehaviour
     public void SetListener(GloveLockerBehaviour listener)
     {
         _listener = listener;
-    }
-
-    public void SetEquipListener(UdonBehaviour listener)
-    {
-        _equipListener = listener;
-        _equipNotified = equipped;
     }
 
 #if VVBC_PROFILING
@@ -877,11 +867,6 @@ public partial class GloveBehaviour : TsukimiBehaviour
     private void NotifyListener()
     {
         if (_listener != null) _listener.OnGloveChanged();
-        if (_equipListener != null && _equipNotified != equipped)
-        {
-            _equipNotified = equipped;
-            _equipListener.SendCustomEvent("_OnGloveEquipChanged");
-        }
     }
 
     private bool ValidHand(int hand)

@@ -217,34 +217,71 @@ namespace VVBC.Editor
         // ---- Config pages ----
 
         // The local player's ball visibility settings (docs/development/ball-visibility.md): one row
-        // per aid with a switch. The switches show the saved settings, whether or not they apply.
+        // per setting with a switch, and a distance slider under the aids that have a distance.
         private static GameObject BuildBallVisibilityPage(RectTransform host, UdonBehaviour visibility)
         {
             var page = Page(host, "BallVisibilityPage");
-            Label(page, "Heading", 32f, 16f, InnerW - 64f, 48f, "BALL VISIBILITY", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
-            var explain = Label(page, "Explain", 32f, 68f, InnerW - 64f, 60f,
-                "Your own view only. Used while fielding: in a match by the defense's fielders and players outside the roster, otherwise while wearing the glove.",
+            Label(page, "Heading", 32f, 8f, InnerW - 64f, 44f, "BALL VISIBILITY", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var explain = Label(page, "Explain", 32f, 54f, InnerW - 64f, 40f,
+                "Your own view only. The aids are drawn on the main field's ball (not the bullpens'); a pitch shows no flight path and no enlargement.",
                 FontSmall, MutedText);
             explain.alignment = TextAlignmentOptions.TopLeft;
             explain.enableWordWrapping = true;
-            const float top = 150f, rowH = 150f, gap = 24f;
-            var path = VisibilityRow(page, "Path", top, rowH, "FLIGHT PATH", "A line along the whole flight of the ball.", visibility, "_PathToggled");
-            var enlarge = VisibilityRow(page, "Enlarge", top + (rowH + gap), rowH, "DISTANCE ENLARGEMENT",
-                "Beyond 20 m the ball is drawn larger, keeping its apparent size (up to 4x).", visibility, "_EnlargeToggled");
-            var marker = VisibilityRow(page, "Marker", top + 2f * (rowH + gap), rowH, "MARKER",
-                "A ring around the ball beyond 25 m, always facing you at the same size, shown through walls.", visibility, "_MarkerToggled");
+            // Row heights: a switch only, one slider line, two slider lines.
+            const float top = 104f, plainH = 110f, rowH = 158f, outlineH = 206f, gap = 10f;
+            float y = top;
+            var path = VisibilityRow(page, "Path", y, plainH, "FLIGHT PATH", "A line along the whole flight of the ball (not for a pitch).",
+                visibility, "_PathToggled");
+            y += plainH + gap;
+            var enlarge = VisibilityRow(page, "Enlarge", y, rowH, "DISTANCE ENLARGEMENT",
+                "Beyond the distance the ball is drawn larger, keeping its apparent size (up to 4x; not for a pitch).", visibility, "_EnlargeToggled");
+            var enlargeSlider = SettingSlider(page, "EnlargeDistance", y + rowH - 56f, "DISTANCE", BallVisibilityMinEnlargeDistance,
+                BallVisibilityMaxDistance, true, visibility, "_EnlargeDistanceChanged", out var enlargeText);
+            y += rowH + gap;
+            var marker = VisibilityRow(page, "Marker", y, rowH, "MARKER",
+                "A ring around the ball beyond the distance, always facing you at the same size, shown through walls.", visibility, "_MarkerToggled");
+            var markerSlider = SettingSlider(page, "MarkerDistance", y + rowH - 56f, "DISTANCE", 0f, BallVisibilityMaxDistance, true,
+                visibility, "_MarkerDistanceChanged", out var markerText);
+            y += rowH + gap;
+            var outline = VisibilityRow(page, "Outline", y, outlineH, "OUTLINE",
+                "A black outline of the same thickness on screen at every distance, beyond the distance.", visibility, "_OutlineToggled");
+            var outlineSlider = SettingSlider(page, "OutlineDistance", y + outlineH - 104f, "DISTANCE", 0f, BallVisibilityMaxDistance, true,
+                visibility, "_OutlineDistanceChanged", out var outlineText);
+            var outlineWidthSlider = SettingSlider(page, "OutlineWidth", y + outlineH - 56f, "WIDTH", BallVisibilityMinOutlineWidth,
+                BallVisibilityMaxOutlineWidth, false, visibility, "_OutlineWidthChanged", out var outlineWidthText);
+            y += outlineH + gap;
+            var unlit = VisibilityRow(page, "Unlit", y, plainH, "UNLIT BALL",
+                "Every ball is drawn without lighting, at the same brightness under any roof or sky.", visibility, "_UnlitToggled");
             Set(visibility, "pathToggle", path);
             Set(visibility, "enlargeToggle", enlarge);
             Set(visibility, "markerToggle", marker);
+            Set(visibility, "outlineToggle", outline);
+            Set(visibility, "unlitToggle", unlit);
+            Set(visibility, "enlargeDistanceSlider", enlargeSlider);
+            Set(visibility, "markerDistanceSlider", markerSlider);
+            Set(visibility, "outlineDistanceSlider", outlineSlider);
+            Set(visibility, "enlargeDistanceText", enlargeText);
+            Set(visibility, "markerDistanceText", markerText);
+            Set(visibility, "outlineDistanceText", outlineText);
+            Set(visibility, "outlineWidthSlider", outlineWidthSlider);
+            Set(visibility, "outlineWidthText", outlineWidthText);
+            var unlitMaterial = AssetDatabase.LoadAssetAtPath<Material>(BallUnlitMaterialPath);
+            if (unlitMaterial == null) Debug.LogWarning("[VVBC] menu: no " + BallUnlitMaterialPath + " for the unlit ball");
+            Set(visibility, "unlitBallMaterial", unlitMaterial);
             return page.gameObject;
         }
+
+        private const string BallUnlitMaterialPath = "Packages/org.vvbc.core/Runtime/Materials/MT_BallUnlit.mat";
+        // BallVisibilitySettingsBehaviour.MinEnlargeDistance / MaxDistance / Min- and MaxOutlineWidth (the slider ranges).
+        private const float BallVisibilityMinEnlargeDistance = 5f, BallVisibilityMaxDistance = 60f;
+        private const float BallVisibilityMinOutlineWidth = 0.05f, BallVisibilityMaxOutlineWidth = 0.5f;
 
         private static Toggle VisibilityRow(RectTransform page, string name, float y, float h, string title, string description,
             UdonBehaviour target, string eventName)
         {
             Part("Atoms/Panels/PanelWithBorder", page, name + "Panel", 0f, y, InnerW, h).GetComponent<Image>().raycastTarget = false;
-            Label(page, name + "Title", 32f, y + 18f, InnerW - 300f, 52f, title, FontLarge, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
-            var text = Label(page, name + "Description", 32f, y + 76f, InnerW - 300f, h - 90f, description, FontSmall, MutedText);
+            Label(page, name + "Title", 32f, y + 12f, InnerW - 300f, 44f, title, FontLarge, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+            var text = Label(page, name + "Description", 32f, y + 58f, InnerW - 300f, 40f, description, FontSmall, MutedText);
             text.alignment = TextAlignmentOptions.TopLeft;
             text.enableWordWrapping = true;
             var rect = Part("Atoms/Toggles/SlideSwitch", page, name + "Switch", InnerW - 220f, y + (h - 72f) / 2f, 180f, 72f);
@@ -253,6 +290,24 @@ namespace VVBC.Editor
             toggle.SetIsOnWithoutNotify(false);
             UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, target.SendCustomEvent, eventName);
             return toggle;
+        }
+
+        // A setting slider line inside a row (top at rowY), with its label on the left and its value on the right.
+        private static Slider SettingSlider(RectTransform page, string name, float rowY, string label, float low, float high, bool wholeNumbers,
+            UdonBehaviour target, string eventName, out TextMeshProUGUI value)
+        {
+            const float labelW = 160f, valueW = 140f, sliderX = 32f + labelW + 16f;
+            Label(page, name + "Label", 32f, rowY, labelW, 44f, label, FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
+            float sliderW = InnerW - 300f - sliderX - valueW - 16f;
+            var slider = Part("Atoms/Sliders/WideSlider", page, name + "Slider", sliderX, rowY + 4f, sliderW, 36f).GetComponent<Slider>();
+            slider.minValue = low;
+            slider.maxValue = high;
+            slider.wholeNumbers = wholeNumbers;
+            slider.navigation = new Navigation { mode = Navigation.Mode.None };
+            UnityEventTools.AddStringPersistentListener(slider.onValueChanged, target.SendCustomEvent, eventName);
+            value = Label(page, name + "Value", sliderX + sliderW + 16f, rowY, valueW, 44f, "-", FontNormal, TextColor);
+            value.alignment = TextAlignmentOptions.MidlineRight;
+            return slider;
         }
 
         // ---- Practice pages ----
@@ -1072,13 +1127,14 @@ namespace VVBC.Editor
             var locationRoute = InMenu("MenuLocationRouteBehaviour");
             var pitcherSettings = InMenu("ManualPitchPlayerSettingsBehaviour");
             var pitchPage = InMenu("PitchSettingsBehaviour");
+            var visibility = InMenu("BallVisibilitySettingsBehaviour");
             Transform[] keptPoints = null, keptSpawns = null;
             if (roster != null)
             {
                 roster.publicVariables.TryGetVariableValue("teamTeleportPoints", out keptPoints);
                 roster.publicVariables.TryGetVariableValue("teamRespawnPoints", out keptSpawns);
             }
-            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage })
+            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage, visibility })
                 if (udon != null && PrefabUtility.IsPartOfPrefabInstance(udon))
                     PrefabUtility.RevertObjectOverride(udon, InteractionMode.UserAction);
 
@@ -1133,6 +1189,7 @@ namespace VVBC.Editor
 
             // The main field's lane (the knock's): the menu's Batting Pitcher tab is its page.
             var knockSet = First("AutomaticKnockSetBehaviour");
+            ConnectBallVisibility(visibility, First("AutomaticKnockBehaviour"));
             var mainLane = knockSet != null && knockSet.publicVariables.TryGetVariableValue("lane", out UdonBehaviour laneValue) ? laneValue : null;
             GameObject retiredPanel = null, retiredSwitch = null;
             if (mainLane != null && pitchPage != null)
@@ -1219,6 +1276,24 @@ namespace VVBC.Editor
             if (items == null) return false;
             foreach (var item in items) if (item != null) return true;
             return false;
+        }
+
+        // The ball visibility aids are drawn on the main field's ball only: the knock's Ball, which is
+        // the main HomePlateSet's shared Ball. The knock's waiting ball follows the unlit setting.
+        private static void ConnectBallVisibility(UdonBehaviour visibility, UdonBehaviour knock)
+        {
+            if (visibility == null) return;
+            UdonBehaviour ball = null;
+            GameObject displayBall = null;
+            if (knock != null)
+            {
+                knock.publicVariables.TryGetVariableValue("ball", out ball);
+                knock.publicVariables.TryGetVariableValue("displayBall", out displayBall);
+            }
+            if (ball != null) SetInScene(visibility, "mainFieldBall", ball);
+            else Debug.LogWarning("[VVBC] menu: no main field Ball (AutomaticKnock.ball) for the ball visibility aids");
+            var renderers = displayBall != null ? displayBall.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            SetInScene(visibility, "extraBallRenderers", renderers);
         }
 
         private static void SetInScene(UdonBehaviour udon, string symbol, object value)

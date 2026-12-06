@@ -322,10 +322,11 @@ state that has not arrived yet.
 ### Config
 
 **Ball.** The local player's [ball visibility](ball-visibility.md) settings: FLIGHT PATH,
-DISTANCE ENLARGEMENT and MARKER, each a row with a short description and a vrcui SlideSwitch. The
-switches show the saved settings (PlayerData) whether or not the player may use the aids now; no
-reason is shown when they do not apply. The view is also the settings store: it lives on
-`Logic/VVBCBallVisibility`, the name every ball and the roster glove equipment look it up by.
+DISTANCE ENLARGEMENT, MARKER, OUTLINE and UNLIT BALL, each a row with a short description and a
+vrcui SlideSwitch; ENLARGEMENT, MARKER and OUTLINE also have a DISTANCE slider (whole metres) with
+its value, and OUTLINE a WIDTH slider (degrees). The controls show the saved settings (PlayerData). The view is also the settings store:
+it lives on `Logic/VVBCBallVisibility`, the name every ball looks it up by. Connect gives it the main
+field's Ball (the knock's) and the knock's waiting ball.
 
 ### Old world UIs
 

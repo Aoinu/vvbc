@@ -45,20 +45,37 @@ public partial class BallBehaviour
         Assert.IsTrue(ShowsPath());
         Assert.IsFalse(Enlarges());
         Assert.IsFalse(ShowsMarker());
+        Assert.IsFalse(ShowsOutline());
     }
 
     [TsukimiTest]
     public void PushedVisibilityIsKeptAndPathOffClearsThePath()
     {
         _pathCount = 12;
-        ApplyVisibility(false, true, true);
+        ApplyVisibility(false, true, true, true, 30f);
         Assert.IsFalse(ShowsPath());
         Assert.IsTrue(Enlarges());
         Assert.IsTrue(ShowsMarker());
+        Assert.IsTrue(ShowsOutline());
+        Assert.AreEqual(30f, enlargeStartDistance, "the player's enlargement distance");
         Assert.AreEqual(0, _pathCount, "turning the path off clears it");
-        ApplyVisibility(true, false, false);
+        ApplyVisibility(true, false, false, false, 20f);
         Assert.IsTrue(ShowsPath());
+        Assert.IsFalse(ShowsOutline());
         Assert.AreEqual(0, _pathCount, "not flying: the path starts with the next flight");
+    }
+
+    [TsukimiTest]
+    public void APitchDrawsNoPathAndABattedFlightDoes()
+    {
+        ApplyVisibility(true, true, true, true, 20f);
+        BeginFlight(true);
+        Assert.IsTrue(PitchFlight());
+        Assert.AreEqual(0, _pathCount, "a pitch has no flight path");
+        BeginFlight(false);
+        Assert.IsFalse(PitchFlight(), "a hit on the pitch begins a batted flight");
+        EndFlight();
+        Assert.IsFalse(PitchFlight());
     }
 
     [TsukimiTest]

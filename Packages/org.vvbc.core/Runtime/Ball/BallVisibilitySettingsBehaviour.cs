@@ -1,19 +1,20 @@
+using TMPro;
 using Tsukimi;
 using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDK3.Persistence;
 using VRC.SDKBase;
-using VRC.Udon;
 
 // The local player's ball visibility settings (docs/development/ball-visibility.md): the flight
-// path, the distance enlargement and the marker. One per scene, on the menu's Logic object named
+// path, the distance enlargement, the marker, the outline (each with its distance where it has one,
+// and the outline's width) and the unlit ball. One per scene, on the menu's Logic object named
 // BallBehaviour.VisibilitySettingsName; local only, nothing synced. It is also the view of the
 // menu's Config / Ball page.
 //
-// The settings are kept in PlayerData. Whether they apply is the eligibility: during a match the
-// local player's duty (handed in by RosterGloveEquipmentBehaviour), otherwise the local glove.
-// Every ball registers at its first flight and is pushed the effective values (setting and
-// eligibility) whenever either changes.
+// The settings are kept in PlayerData and apply to everyone. The aids are drawn on the main field's
+// ball only (mainFieldBall, set by Connect Unified Menu); every other ball gets them off. The unlit
+// setting applies to every ball and to the extra ball renderers (the knock's waiting ball). Every
+// ball registers at its Start and is pushed its values whenever a setting changes.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
 {
@@ -97,21 +98,43 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    // Duties, the same values as RosterGloveEquipmentBehaviour.Duty*.
-    public const int DutyNone = -1;          // no duty handed in yet (no match controller): the glove decides
-    public const int DutyUnknown = 0;        // the match state is not known: the previous answer is kept
-    public const int DutyManual = 1;         // no match in progress: the glove decides
-    public const int DutyDefense = 2;
-    public const int DutyOffense = 3;
-    public const int DutyDesignatedHitter = 4;
-    public const int DutyNotRegistered = 5;
-
     public const bool DefaultPath = false;
-    public const bool DefaultEnlarge = false;
+    public const bool DefaultEnlarge = true;
     public const bool DefaultMarker = true;
+    public const bool DefaultOutline = true;
+    public const bool DefaultUnlit = false;
+    public const float DefaultEnlargeDistance = 20f;
+    public const float DefaultMarkerDistance = 25f;
+    public const float DefaultOutlineDistance = 15f;
+    public const float MinEnlargeDistance = 5f;
+    public const float MinMarkerDistance = 0f;
+    public const float MinOutlineDistance = 0f;
+    public const float MaxDistance = 60f;
+    public const float DefaultOutlineWidth = 0.15f;
+    public const float MinOutlineWidth = 0.05f;
+    public const float MaxOutlineWidth = 0.5f;
+
     private const string KeyPath = "vvbc.view.ballPath";
     private const string KeyEnlarge = "vvbc.view.ballEnlarge";
     private const string KeyMarker = "vvbc.view.ballMarker";
+    private const string KeyOutline = "vvbc.view.ballOutline";
+    private const string KeyUnlit = "vvbc.view.ballUnlit";
+    private const string KeyEnlargeDistance = "vvbc.view.ballEnlargeDistance";
+    private const string KeyMarkerDistance = "vvbc.view.ballMarkerDistance";
+    private const string KeyOutlineDistance = "vvbc.view.ballOutlineDistance";
+    private const string KeyOutlineWidth = "vvbc.view.ballOutlineWidth";
+    // Shader globals read by VVBC/Ball Marker and VVBC/Ball Outline (VRChat allows _Udon names only).
+    public const string MarkerDistanceGlobal = "_UdonVVBCBallMarkerDistance";
+    public const string OutlineDistanceGlobal = "_UdonVVBCBallOutlineDistance";
+    public const string OutlineWidthGlobal = "_UdonVVBCBallOutlineWidth";
+
+    [Header("Balls")]
+    [Tooltip("The main field's ball (the main HomePlateSet's shared Ball, also the knock's). Only this ball draws the aids. Set by Connect Unified Menu.")]
+    public BallBehaviour mainFieldBall;
+    [Tooltip("Unlit ball material (VVBC/Ball Unlit) used while the unlit setting is on.")]
+    public Material unlitBallMaterial;
+    [Tooltip("Other ball models that follow the unlit setting (the knock's waiting ball). Set by Connect Unified Menu.")]
+    public Renderer[] extraBallRenderers;
 
     [Header("Page (Config / Ball)")]
     [Tooltip("Flight path switch (sends _PathToggled).")]
@@ -120,22 +143,40 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     public Toggle enlargeToggle;
     [Tooltip("Marker switch (sends _MarkerToggled).")]
     public Toggle markerToggle;
-    [Tooltip("Retries, one second apart, while the local PlayerObject's glove is not available yet. Default 30.")]
-    public int gloveSearchRetries = 30;
+    [Tooltip("Outline switch (sends _OutlineToggled).")]
+    public Toggle outlineToggle;
+    [Tooltip("Unlit ball switch (sends _UnlitToggled).")]
+    public Toggle unlitToggle;
+    [Tooltip("Enlargement start distance slider (sends _EnlargeDistanceChanged).")]
+    public Slider enlargeDistanceSlider;
+    [Tooltip("Marker distance slider (sends _MarkerDistanceChanged).")]
+    public Slider markerDistanceSlider;
+    [Tooltip("Outline distance slider (sends _OutlineDistanceChanged).")]
+    public Slider outlineDistanceSlider;
+    [Tooltip("Outline width slider, in degrees (sends _OutlineWidthChanged).")]
+    public Slider outlineWidthSlider;
+    public TextMeshProUGUI enlargeDistanceText;
+    public TextMeshProUGUI markerDistanceText;
+    public TextMeshProUGUI outlineDistanceText;
+    public TextMeshProUGUI outlineWidthText;
 
     private bool _path = DefaultPath;
     private bool _enlarge = DefaultEnlarge;
     private bool _marker = DefaultMarker;
+    private bool _outline = DefaultOutline;
+    private bool _unlit = DefaultUnlit;
+    private float _enlargeDistance = DefaultEnlargeDistance;
+    private float _markerDistance = DefaultMarkerDistance;
+    private float _outlineDistance = DefaultOutlineDistance;
+    private float _outlineWidth = DefaultOutlineWidth;
     private bool _restored;
-    private int _duty = DutyNone;
-    private bool _eligible;
-    private bool _gloveEquipped;
+    private bool _started;
     private BallBehaviour[] _balls = new BallBehaviour[8];
     private int _ballCount;
-    private GloveBehaviour _glove;
-    private int _retriesLeft;
-    private bool _retryScheduled;
     private bool _applying;
+    private int _markerDistanceId;
+    private int _outlineDistanceId;
+    private int _outlineWidthId;
 
 #if VVBC_PROFILING
     private void Start()
@@ -149,16 +190,22 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     private void Start()
 #endif
     {
-        _retriesLeft = gloveSearchRetries;
-        FindGlove();
-        Refresh();
+        _started = true;
+        _markerDistanceId = VRCShader.PropertyToID(MarkerDistanceGlobal);
+        _outlineDistanceId = VRCShader.PropertyToID(OutlineDistanceGlobal);
+        _outlineWidthId = VRCShader.PropertyToID(OutlineWidthGlobal);
+        Changed();
     }
 
     public bool PathEnabled() { return _path; }
     public bool EnlargeEnabled() { return _enlarge; }
     public bool MarkerEnabled() { return _marker; }
-    public bool IsEligible() { return _eligible; }
-    public int MatchDuty() { return _duty; }
+    public bool OutlineEnabled() { return _outline; }
+    public bool UnlitEnabled() { return _unlit; }
+    public float EnlargeDistance() { return _enlargeDistance; }
+    public float MarkerDistance() { return _markerDistance; }
+    public float OutlineDistance() { return _outlineDistance; }
+    public float OutlineWidth() { return _outlineWidth; }
 
     // ---- Settings ----
 
@@ -187,6 +234,70 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
         Changed();
     }
 
+    public void SetOutline(bool value)
+    {
+        if (value == _outline) return;
+        _outline = value;
+        if (_restored) PlayerData.SetBool(KeyOutline, value);
+        Changed();
+    }
+
+    public void SetUnlit(bool value)
+    {
+        if (value == _unlit) return;
+        _unlit = value;
+        if (_restored) PlayerData.SetBool(KeyUnlit, value);
+        Changed();
+    }
+
+    public void SetEnlargeDistance(float value)
+    {
+        value = ClampDistance(value, MinEnlargeDistance);
+        if (value == _enlargeDistance) return;
+        _enlargeDistance = value;
+        if (_restored) PlayerData.SetFloat(KeyEnlargeDistance, value);
+        Changed();
+    }
+
+    public void SetMarkerDistance(float value)
+    {
+        value = ClampDistance(value, MinMarkerDistance);
+        if (value == _markerDistance) return;
+        _markerDistance = value;
+        if (_restored) PlayerData.SetFloat(KeyMarkerDistance, value);
+        Changed();
+    }
+
+    public void SetOutlineDistance(float value)
+    {
+        value = ClampDistance(value, MinOutlineDistance);
+        if (value == _outlineDistance) return;
+        _outlineDistance = value;
+        if (_restored) PlayerData.SetFloat(KeyOutlineDistance, value);
+        Changed();
+    }
+
+    public void SetOutlineWidth(float value)
+    {
+        value = ClampWidth(value);
+        if (value == _outlineWidth) return;
+        _outlineWidth = value;
+        if (_restored) PlayerData.SetFloat(KeyOutlineWidth, value);
+        Changed();
+    }
+
+    // Hundredths of a degree within the slider's range.
+    public static float ClampWidth(float value)
+    {
+        return Mathf.Clamp(Mathf.Round(value * 100f) / 100f, MinOutlineWidth, MaxOutlineWidth);
+    }
+
+    // Whole metres within the slider's range (a stored value from another build is clamped too).
+    public static float ClampDistance(float value, float min)
+    {
+        return Mathf.Clamp(Mathf.Round(value), min, MaxDistance);
+    }
+
 #if VVBC_PROFILING
     public override void OnPlayerRestored(VRCPlayerApi player)
     {
@@ -204,116 +315,24 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
         if (PlayerData.TryGetBool(player, KeyPath, out bool path)) _path = path;
         if (PlayerData.TryGetBool(player, KeyEnlarge, out bool enlarge)) _enlarge = enlarge;
         if (PlayerData.TryGetBool(player, KeyMarker, out bool marker)) _marker = marker;
+        if (PlayerData.TryGetBool(player, KeyOutline, out bool outline)) _outline = outline;
+        if (PlayerData.TryGetBool(player, KeyUnlit, out bool unlit)) _unlit = unlit;
+        if (PlayerData.TryGetFloat(player, KeyEnlargeDistance, out float enlargeDistance))
+            _enlargeDistance = ClampDistance(enlargeDistance, MinEnlargeDistance);
+        if (PlayerData.TryGetFloat(player, KeyMarkerDistance, out float markerDistance))
+            _markerDistance = ClampDistance(markerDistance, MinMarkerDistance);
+        if (PlayerData.TryGetFloat(player, KeyOutlineDistance, out float outlineDistance))
+            _outlineDistance = ClampDistance(outlineDistance, MinOutlineDistance);
+        if (PlayerData.TryGetFloat(player, KeyOutlineWidth, out float outlineWidth)) _outlineWidth = ClampWidth(outlineWidth);
         Changed();
-    }
-
-    // ---- Eligibility ----
-
-    // The local player's match duty (RosterGloveEquipmentBehaviour, on every match or roster change).
-    public void SetMatchDuty(int duty)
-    {
-        if (duty == _duty) return;
-        _duty = duty;
-        UpdateEligibility();
-    }
-
-#if VVBC_PROFILING
-    public void _OnGloveEquipChanged()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_OnGloveEquipChanged();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_OnGloveEquipChanged()
-#else
-    public void _OnGloveEquipChanged()
-#endif
-    {
-        UpdateEligibility();
-    }
-
-    // The rule, with every answer passed in (tests call this).
-    public static bool EligibleAt(int duty, bool gloveEquipped, bool previous)
-    {
-        switch (duty)
-        {
-            case DutyUnknown: return previous;
-            case DutyDefense: return true;
-            case DutyNotRegistered: return true;
-            case DutyOffense: return false;
-            case DutyDesignatedHitter: return false;
-        }
-        return gloveEquipped;
-    }
-
-    private void UpdateEligibility()
-    {
-        _gloveEquipped = _glove != null && _glove.equipped;
-        bool next = EligibleAt(_duty, _gloveEquipped, _eligible);
-        if (next == _eligible) return;
-        _eligible = next;
-        PushAll();
-    }
-
-    // Exactly one locally owned GloveBehaviour among the local player's PlayerObjects; it tells
-    // this store when its equipped state changes.
-    private void FindGlove()
-    {
-        if (_glove == null)
-        {
-            VRCPlayerApi local = Networking.LocalPlayer;
-            if (!Utilities.IsValid(local)) return;
-            _glove = LocalGloveOf(local);
-            if (_glove != null) _glove.SetEquipListener((UdonBehaviour)(Component)this);
-            else if (!_retryScheduled && _retriesLeft-- > 0)
-            {
-                _retryScheduled = true;
-                SendCustomEventDelayedSeconds(nameof(_RetryGlove), 1f);
-            }
-        }
-        UpdateEligibility();
-    }
-
-#if VVBC_PROFILING
-    public void _RetryGlove()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_RetryGlove();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_RetryGlove()
-#else
-    public void _RetryGlove()
-#endif
-    {
-        _retryScheduled = false;
-        FindGlove();
-    }
-
-    private static GloveBehaviour LocalGloveOf(VRCPlayerApi local)
-    {
-        GameObject[] objects = Networking.GetPlayerObjects(local);
-        if (objects == null) return null;
-        GloveBehaviour found = null;
-        for (int i = 0; i < objects.Length; i++)
-        {
-            if (objects[i] == null) continue;
-            GloveBehaviour candidate = objects[i].GetComponentInChildren<GloveBehaviour>(true);
-            if (candidate == null) continue;
-            if (found != null) return null;
-            found = candidate;
-        }
-        if (found == null || !found.IsLocalOwner()) return null;
-        return found;
     }
 
     // ---- Balls ----
 
-    public bool EffectivePath() { return _eligible && _path; }
-    public bool EffectiveEnlarge() { return _eligible && _enlarge; }
-    public bool EffectiveMarker() { return _eligible && _marker; }
+    // The main field's ball draws the aids; every other ball draws none of them.
+    public bool IsMainFieldBall(BallBehaviour ball) { return ball != null && ball == mainFieldBall; }
 
-    // A ball registers once, at its first flight, and gets the current values at once. Entries of
+    // A ball registers once, at its Start, and gets the current values at once. Entries of
     // destroyed balls (an ended LocalRig) are reused.
     public void RegisterBall(BallBehaviour ball)
     {
@@ -351,11 +370,32 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     {
         for (int i = 0; i < _ballCount; i++)
             if (_balls[i] != null) Push(_balls[i]);
+        // Shader globals and the extra models are scene state: written from Start on (tests never start).
+        if (!_started) return;
+        VRCShader.SetGlobalFloat(_markerDistanceId, _markerDistance);
+        VRCShader.SetGlobalFloat(_outlineDistanceId, _outlineDistance);
+        VRCShader.SetGlobalFloat(_outlineWidthId, _outlineWidth);
+        if (extraBallRenderers == null) return;
+        for (int i = 0; i < extraBallRenderers.Length; i++) ApplyUnlitTo(extraBallRenderers[i], i);
     }
 
     private void Push(BallBehaviour ball)
     {
-        ball.ApplyVisibility(EffectivePath(), EffectiveEnlarge(), EffectiveMarker());
+        bool main = IsMainFieldBall(ball);
+        ball.ApplyVisibility(main && _path, main && _enlarge, main && _marker, main && _outline, _enlargeDistance);
+        ball.ApplyUnlit(_unlit ? unlitBallMaterial : null);
+    }
+
+    // The extra renderers' own materials, read the first time one is switched.
+    private Material[] _extraLitMaterials;
+
+    private void ApplyUnlitTo(Renderer target, int index)
+    {
+        if (target == null) return;
+        if (_extraLitMaterials == null) _extraLitMaterials = new Material[extraBallRenderers.Length];
+        if (_extraLitMaterials[index] == null) _extraLitMaterials[index] = target.sharedMaterial;
+        Material material = _unlit && unlitBallMaterial != null ? unlitBallMaterial : _extraLitMaterials[index];
+        if (target.sharedMaterial != material) target.sharedMaterial = material;
     }
 
     // ---- Page ----
@@ -408,13 +448,110 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
         if (!_applying && markerToggle != null) SetMarker(markerToggle.isOn);
     }
 
-    // The switches show the saved settings, whether or not they apply now.
+#if VVBC_PROFILING
+    public void _OutlineToggled()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OutlineToggled();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OutlineToggled()
+#else
+    public void _OutlineToggled()
+#endif
+    {
+        if (!_applying && outlineToggle != null) SetOutline(outlineToggle.isOn);
+    }
+
+#if VVBC_PROFILING
+    public void _UnlitToggled()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_UnlitToggled();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_UnlitToggled()
+#else
+    public void _UnlitToggled()
+#endif
+    {
+        if (!_applying && unlitToggle != null) SetUnlit(unlitToggle.isOn);
+    }
+
+#if VVBC_PROFILING
+    public void _EnlargeDistanceChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_EnlargeDistanceChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_EnlargeDistanceChanged()
+#else
+    public void _EnlargeDistanceChanged()
+#endif
+    {
+        if (!_applying && enlargeDistanceSlider != null) SetEnlargeDistance(enlargeDistanceSlider.value);
+    }
+
+#if VVBC_PROFILING
+    public void _MarkerDistanceChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_MarkerDistanceChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_MarkerDistanceChanged()
+#else
+    public void _MarkerDistanceChanged()
+#endif
+    {
+        if (!_applying && markerDistanceSlider != null) SetMarkerDistance(markerDistanceSlider.value);
+    }
+
+#if VVBC_PROFILING
+    public void _OutlineDistanceChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OutlineDistanceChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OutlineDistanceChanged()
+#else
+    public void _OutlineDistanceChanged()
+#endif
+    {
+        if (!_applying && outlineDistanceSlider != null) SetOutlineDistance(outlineDistanceSlider.value);
+    }
+
+#if VVBC_PROFILING
+    public void _OutlineWidthChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OutlineWidthChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OutlineWidthChanged()
+#else
+    public void _OutlineWidthChanged()
+#endif
+    {
+        if (!_applying && outlineWidthSlider != null) SetOutlineWidth(outlineWidthSlider.value);
+    }
+
+    // The controls show the saved settings.
     private void Refresh()
     {
         _applying = true;
         SetOn(pathToggle, _path);
         SetOn(enlargeToggle, _enlarge);
         SetOn(markerToggle, _marker);
+        SetOn(outlineToggle, _outline);
+        SetOn(unlitToggle, _unlit);
+        SetValue(enlargeDistanceSlider, enlargeDistanceText, _enlargeDistance);
+        SetValue(markerDistanceSlider, markerDistanceText, _markerDistance);
+        SetValue(outlineDistanceSlider, outlineDistanceText, _outlineDistance);
+        if (outlineWidthSlider != null && outlineWidthSlider.value != _outlineWidth) outlineWidthSlider.value = _outlineWidth;
+        if (outlineWidthText != null) outlineWidthText.text = WidthText(_outlineWidth);
         _applying = false;
     }
 
@@ -423,5 +560,24 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     private static void SetOn(Toggle toggle, bool on)
     {
         if (toggle != null && toggle.isOn != on) toggle.isOn = on;
+    }
+
+    private static void SetValue(Slider slider, TextMeshProUGUI text, float metres)
+    {
+        if (slider != null && slider.value != metres) slider.value = metres;
+        if (text != null) text.text = DistanceText(metres);
+    }
+
+    public static string DistanceText(float metres)
+    {
+        return ((int)metres).ToString() + " m";
+    }
+
+    // Culture-independent "0.15 deg" (a client locale may use a decimal comma).
+    public static string WidthText(float degrees)
+    {
+        int hundredths = Mathf.RoundToInt(degrees * 100f);
+        int fraction = hundredths % 100;
+        return (hundredths / 100).ToString() + "." + (fraction < 10 ? "0" : "") + fraction.ToString() + " deg";
     }
 }
