@@ -97,6 +97,15 @@ namespace VVBC.Simulation
                     tagFeedbackSeen[id] = played;
                     Record($"player {id} plays the tag contact feedback", "-", now.ToString("0.000"));
                 }
+            }
+        }
+
+        // Per client and screen, the base-runner lamps whenever they change (F1 and F4).
+        void TickBaseLamps()
+        {
+            double now = Networking.GetServerTimeInSeconds();
+            foreach (var id in Clients)
+            {
                 for (int d = 0; d < runnerDisplays.Length; d++)
                 {
                     int mask = LampMask(In(runnerDisplays[d], id));

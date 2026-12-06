@@ -40,6 +40,7 @@ namespace VVBC.Simulation
             Strike, Ball,
             FoulGrounderOut, FoulStopsBeforeFirst, FoulFlyOutfield, FoulLinerPastFirst, BuntFoulStops,
             FairGrounder, FlyCaught,
+            HomeRunCenter, HomeRunLeftPole, HomeRunRightPole,
         }
 
         protected enum Batter { Master, Remote }
@@ -59,16 +60,19 @@ namespace VVBC.Simulation
             Step.Strike, Step.Strike, Step.BuntFoulStops,                               // bunt foul at two strikes: strikeout
             Step.FairGrounder,                                                          // 0-0 whatever the bunt did
             Step.Strike, Step.FlyCaught,                                                // fly caught: OUT, 0-0
+            Step.Strike, Step.HomeRunCenter,                                            // over the centre fence: 0-0
+            Step.Ball, Step.HomeRunLeftPole,                                            // off the left-field (3B) pole: 0-0
+            Step.Strike, Step.HomeRunRightPole,                                         // off the right-field (1B) pole: 0-0
         };
 
-        [Category("Umpire"), ScenarioSeconds(600)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(600)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Other);
-        [Category("Umpire"), ScenarioSeconds(600)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(600)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Other);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Latency, Batter.Master, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Latency, Batter.Master, Owner.Other);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Latency, Batter.Master, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Latency, Batter.Master, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Other);
 
         // A contact around the judging plane whose hit reaches the umpire late (reported on device:
         // STRIKE or BALL called first, then the batted ball flies). A pitch that was hit is never
@@ -116,6 +120,7 @@ namespace VVBC.Simulation
         UdonBehaviour CallEffect(int id) => At("MatchManager/UmpireCallEffect", "UmpireCallEffectBehaviour", id);
         UdonBehaviour Practice(int id) => At("MatchManager", "PracticeGameStateBehaviour", id);
         UdonBehaviour Engine(int id) => At("MatchManager", "UmpireEngineBehaviour", id);
+        UdonBehaviour Presentation(int id) => At("MatchManager/Presentation", "MatchPresentationBehaviour", id);
 
         // UmpireEngineBehaviour.Review* codes, for the step lines.
         static readonly string[] ReviewNames = { "", "NoPitchResult", "ContactUnconfirmed", "NoCrossing", "PitchNotAccepted",
@@ -170,6 +175,10 @@ namespace VVBC.Simulation
         Dictionary<int, UdonBehaviour> contactEffects;
         Dictionary<int, List<(double serverTime, string clip)>> contactSounds;
         Dictionary<int, (bool playing, float time, Vector3 position)> contactAudioSeen;
+        // Per client: each match presentation played (MatchPresentation's played count rising):
+        // when, which effect, and the clip its audio source then plays.
+        Dictionary<int, List<(double serverTime, int effect, string clip)>> presentations;
+        Dictionary<int, int> presentedSeen;
         // The current step's contact on the batter's client, for the sound check.
         double contactServerTime;
         Vector3 contactPosition;
@@ -187,6 +196,8 @@ namespace VVBC.Simulation
             contactEffects = Clients.ToDictionary(id => id, id => BatContactEffects(id));
             contactSounds = Clients.ToDictionary(id => id, id => new List<(double, string)>());
             contactAudioSeen = Clients.ToDictionary(id => id, id => AudioState(ContactAudio(id)));
+            presentations = Clients.ToDictionary(id => id, id => new List<(double, int, string)>());
+            presentedSeen = Clients.ToDictionary(id => id, id => (int)Call(Presentation(id), "GetPlayedCount"));
         }
 
         // The batter's Bat's contact effects (the UdonBehaviour its 'vvbcBatContactEffects' names,
@@ -258,10 +269,24 @@ namespace VVBC.Simulation
                         Record($"player {id} plays the batter's contact sound", "-", $"{clip} at {now:0.000}");
                     }
                     contactAudioSeen[id] = state;
+                    var presentation = Presentation(id);
+                    int presented = (int)Call(presentation, "GetPlayedCount");
+                    if (presented != presentedSeen[id])
+                    {
+                        for (int i = presentedSeen[id]; i < presented; i++)
+                        {
+                            var source = (AudioSource)presentation.GetProgramVariable("audioSource");
+                            string clip = source && source.isPlaying && source.clip ? source.clip.name : "(silent)";
+                            presentations[id].Add((now, (int)Call(presentation, "GetLastEffect"), clip));
+                            Record($"player {id} plays a match presentation", "-", $"effect {presentations[id].Last().effect}, {clip} at {now:0.000}");
+                        }
+                        presentedSeen[id] = presented;
+                    }
                 }
             }
             if (trackingFlight && trackedBall) TrackFlight();
             if (runnerDisplays != null) TickFielding();
+            if (baseLamps != null) TickBaseLamps();
         }
 
         // B-S-O as a display's lamps show it: the lamps lit in their 'on' colour.
@@ -295,6 +320,10 @@ namespace VVBC.Simulation
         // ---------------------------------------------------------------- field geometry
 
         Vector3 home, first, third;
+        // The foul poles (left field: the third-base side) and the height a pole counts at
+        // (above the fence, below its top: UmpireEngine's pole exit).
+        Vector3 leftPole, rightPole;
+        float poleRadius, poleBottom, poleTop;
 
         void ReadField()
         {
@@ -302,6 +331,13 @@ namespace VVBC.Simulation
             home = ((Transform)geometry.GetProgramVariable("homePlate")).position;
             first = ((Transform)geometry.GetProgramVariable("firstBase")).position;
             third = ((Transform)geometry.GetProgramVariable("thirdBase")).position;
+            var poles = ((Transform[])geometry.GetProgramVariable("foulPoles")).Where(t => t).Select(t => t.position).ToArray();
+            leftPole = poles.OrderByDescending(pole => AlongThirdLine(pole) - AlongFirstLine(pole)).FirstOrDefault();
+            rightPole = poles.OrderByDescending(pole => AlongFirstLine(pole) - AlongThirdLine(pole)).FirstOrDefault();
+            poleRadius = (float)geometry.GetProgramVariable("foulPoleRadius");
+            poleBottom = (float)geometry.GetProgramVariable("foulPoleFenceHeight");
+            poleTop = (float)geometry.GetProgramVariable("foulPoleHeight");
+            Record("foul poles", "left (3B) / right (1B)", $"{leftPole} / {rightPole}, radius {poleRadius}, counted {poleBottom}-{poleTop} m");
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
@@ -394,6 +430,12 @@ namespace VVBC.Simulation
             displays = CountDisplays();
             Record("count displays", "2", displays.Length + ": " + string.Join(", ", displays.Select(d => d.transform.parent.name + "/" + d.name)));
             Assert.AreEqual(2, displays.Length, "the screens' CountDisplays");
+            // The base-runner lamps, followed every frame (a home run never lights a base).
+            tagFeedback = null;
+            runnerDisplays = BaseRunnerDisplays();
+            Record("base-runner displays", "2", runnerDisplays.Length + ": " + string.Join(", ", runnerDisplays.Select(d => d.transform.parent.name + "/" + d.name)));
+            Assert.AreEqual(2, runnerDisplays.Length, "the screens' BaseRunnerDisplays");
+            baseLamps = new Dictionary<(int, int), List<(int, double)>>();
 
             // The fielder waits off the field until the fly; then the batter steps in.
             MovePlayer(otherId, FielderBench, home);
@@ -488,7 +530,7 @@ namespace VVBC.Simulation
             double contactServer = Networking.GetServerTimeInSeconds() - (Time.time - time);
             bool bunt = step == Step.BuntFoulStops;
             bool crossed = (bool)crossing.GetProgramVariable("hasResult");
-            var batted = battedVelocity ?? BattedVelocity(step);
+            var batted = battedVelocity ?? BattedVelocity(step, position);
             bool accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, position, velocity, spin,
                 batted, Vector3.zero, batterId, bunt ? 0.2f : 0.8f, bunt);
             contactServerTime = contactServer;
@@ -536,7 +578,7 @@ namespace VVBC.Simulation
         }
 
         // The batted velocity of each contact, from the ball's contact point at the plate.
-        Vector3 BattedVelocity(Step step)
+        Vector3 BattedVelocity(Step step, Vector3 from)
         {
             switch (step)
             {
@@ -553,8 +595,51 @@ namespace VVBC.Simulation
                 // Hard up the middle: it passes the bases' distance along the lines within a few seconds.
                 case Step.FairGrounder: return CenterField * 30f + Vector3.down * 3f;
                 case Step.FlyCaught: return CenterField * 8f + Vector3.up * 5f;
+                // Ballpark's centre fence stands about 120 m out: 198 km/h at 30 degrees clears it
+                // by some 12 m, about 3.9 s after the hit (no spin, the Ball's drag).
+                case Step.HomeRunCenter: return Launch(CenterField, HomeRunSpeed, 30f);
+                case Step.HomeRunLeftPole: return PoleShot(from, leftPole);
+                case Step.HomeRunRightPole: return PoleShot(from, rightPole);
             }
             throw new ArgumentException(step.ToString());
+        }
+
+        const float HomeRunSpeed = 55f, PoleShotSpeed = 50f;
+
+        static Vector3 Launch(Vector3 flatDirection, float speed, float degrees)
+        {
+            float a = degrees * Mathf.Deg2Rad;
+            return flatDirection.normalized * (speed * Mathf.Cos(a)) + Vector3.up * (speed * Mathf.Sin(a));
+        }
+
+        // Straight at the pole's axis (a batted ball carries no spin here: no Magnus), raised so
+        // the Ball's own flight (gravity, its drag, fixed steps) meets the pole's face halfway up
+        // the part above the fence.
+        Vector3 PoleShot(Vector3 from, Vector3 pole)
+        {
+            float drag = (float)MainBall(batterId).GetProgramVariable("dragCoefficient");
+            Vector3 direction = Flat(pole - from);
+            float reach = direction.magnitude - poleRadius - 0.037f;
+            float target = pole.y + (poleBottom + poleTop) * 0.5f;
+            float HeightAt(float degrees)
+            {
+                Vector3 p = from, v = Launch(direction, PoleShotSpeed, degrees);
+                float dt = Time.fixedDeltaTime;
+                for (int i = 0; i < 2000 && Flat(p - from).magnitude < reach; i++)
+                {
+                    v += (Physics.gravity - drag * v.magnitude * v) * dt;
+                    p += v * dt;
+                }
+                return p.y;
+            }
+            float low = 5f, high = 45f;
+            for (int i = 0; i < 30; i++)
+            {
+                float mid = (low + high) * 0.5f;
+                if (HeightAt(mid) < target) low = mid; else high = mid;
+            }
+            Record("pole shot", $"{target:0.0} m up the pole {pole}", $"{(low + high) * 0.5f:0.00} degrees at {PoleShotSpeed} m/s from {from}");
+            return Launch(direction, PoleShotSpeed, (low + high) * 0.5f);
         }
 
         // ---------------------------------------------------------------- expectations
@@ -580,6 +665,11 @@ namespace VVBC.Simulation
                     return (new[] { CallFair }, 0, 0, false);
                 case Step.FlyCaught:
                     return (new[] { CallOut }, 0, 0, true);
+                case Step.HomeRunCenter:
+                case Step.HomeRunLeftPole:
+                case Step.HomeRunRightPole:
+                    // A home run has no call (not even FAIR) and ends the plate appearance.
+                    return (new int[0], 0, 0, false);
                 default:
                     return (new[] { CallFoul }, balls, Math.Min(2, strikes + 1), false);
             }
@@ -601,6 +691,12 @@ namespace VVBC.Simulation
             var effectsBefore = Clients.ToDictionary(id => id, id => effectsShown[id].Count);
             var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetReviewTotal"));
             var soundsBefore = Clients.ToDictionary(id => id, id => contactSounds[id].Count);
+            var presentationsBefore = Clients.ToDictionary(id => id, id => presentations[id].Count);
+            var baseLampsBefore = baseLamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
+            bool homeRun = IsHomeRun(step);
+            stepFindings.Clear();
+            exitKind = 0;
+            exitTime = 0;
             contactServerTime = 0;
             ResetFlight();
 
@@ -624,7 +720,8 @@ namespace VVBC.Simulation
             string want = $"{expected.balls}-{expected.strikes}-0";
             string Calls(int id) => string.Join(" ", heard[id].Skip(heardBefore[id]).Select(c => CallName(c.value)));
             string expectedCalls = string.Join(" ", expected.calls.Select(CallName));
-            yield return SoftAwait(() => Clients.All(id => Calls(id) == expectedCalls && Count(id) == want && Screens(id) == want),
+            yield return SoftAwait(() => Clients.All(id => Calls(id) == expectedCalls && Count(id) == want && Screens(id) == want
+                    && (!homeRun || presentations[id].Count > presentationsBefore[id])),
                 deciding - Networking.GetServerTimeInSeconds() + Late(condition) + FollowingCallSeconds * (expected.calls.Length - 1) + 5);
             // Anything more (a late duplicate, a second ruling) shows within the call spacing.
             yield return AwaitSeconds(1.5);
@@ -640,6 +737,9 @@ namespace VVBC.Simulation
             verdicts.AddRange(CheckLamps(want, $"{balls}-{strikes}-0", earliest, deciding, lampsBefore));
             verdicts.AddRange(CheckEffect(expected.out_, effectsBefore));
             verdicts.AddRange(CheckContactSound(soundsBefore, out string soundLine));
+            verdicts.AddRange(CheckPresentation(homeRun, earliest, deciding, presentationsBefore, out string presentationLine));
+            if (homeRun) verdicts.AddRange(CheckBaseLamps(0, 0, deciding, baseLampsBefore));
+            verdicts.AddRange(stepFindings);
             foreach (var id in Clients)
             {
                 string reviews = ReviewsSince(id, reviewsBefore[id]);
@@ -649,12 +749,43 @@ namespace VVBC.Simulation
             string line = $"pitch {number} {step}{(outside ? " outside" : "")}{(lead != NormalLead ? $" lead {lead * 1000:0} ms" : "")}: " +
                 $"from {balls}-{strikes} expect [{expectedCalls}] {want}{(expected.out_ ? " + OUT effect" : "")}; " +
                 string.Join(" | ", Clients.Select(id => $"{id}: [{CallsTimed(id, heardBefore[id], deciding)}] count {Count(id)} screens {Screens(id)}")) +
-                soundLine + $"; deciding {deciding:0.000} -> " + (verdicts.Count == 0 ? "ok" : "FAIL " + string.Join("; ", verdicts));
+                soundLine + presentationLine + (homeRun ? $"; exit {ExitName(exitKind)} at {exitPoint} (player {exitClient}'s engine)" : "") +
+                $"; deciding {deciding:0.000} -> " + (verdicts.Count == 0 ? "ok" : "FAIL " + string.Join("; ", verdicts));
             result.steps.Add(line);
             Record($"pitch {number} verdict", "ok", verdicts.Count == 0 ? "ok" : string.Join("; ", verdicts));
             if (verdicts.Count > 0) failures.Add(line);
             Save();
-            if (step == Step.FlyCaught) MovePlayer(otherId, FielderBench, home);
+            if (step == Step.FlyCaught)
+            {
+                // The machine pitches only a free ball: the fielder drops the caught ball first.
+                yield return DropCaught(number);
+                MovePlayer(otherId, FielderBench, home);
+            }
+        }
+
+        // The fielder drops the ball caught in its glove at its feet: takes it in the bare hand,
+        // then lets go with a still hand (ThrowAim: below the throw's arm speed). A puppet goes
+        // through ClientSim Net's pickup (FreeBall); the master through its ClientSim hand.
+        IEnumerator DropCaught(int number)
+        {
+            if (otherId != LocalId) { yield return FreeBall(number); yield break; }
+            var ball = MainBall(LocalId);
+            Hands(otherId, PositionOf(otherId) + Vector3.up * 1.0f);
+            yield return AwaitSeconds(0.4);
+            var hand = Resources.FindObjectsOfTypeAll<VRC.SDK3.ClientSim.ClientSimPlayerHand>().Where(h => h.gameObject.scene.IsValid())
+                .First(h => typeof(VRC.SDK3.ClientSim.ClientSimPlayerHand).GetField("handType", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .GetValue(h).ToString().IndexOf("right", StringComparison.OrdinalIgnoreCase) >= 0);
+            typeof(VRC.SDK3.ClientSim.ClientSimPlayerHand).GetMethod("Pickup", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(hand, new object[] { ball.GetComponent<VRC.SDK3.ClientSim.ClientSimPickupHelper>() });
+            yield return Await($"pitch {number}: the fielder holds the ball in the hand on every client", () =>
+                Clients.All(c => Equals(Call(MainBall(c), "ConfirmedHoldMode"), 2) && Equals(Call(MainBall(c), "ConfirmedHolderId"), otherId)),
+                () => string.Join(" | ", Clients.Select(c => $"{c}: holder {Call(MainBall(c), "ConfirmedHolderId")} mode {Call(MainBall(c), "ConfirmedHoldMode")}")), Settle(condition));
+            yield return AwaitSeconds(0.4);
+            hand.ForceDrop();
+            yield return Await($"pitch {number}: the ball is free on every client", () =>
+                Clients.All(id => Equals(Call(MainBall(id), "ConfirmedHolderId"), 0) && !(bool)Call(MainBall(id), "IsHeld")),
+                () => string.Join(" | ", Clients.Select(id => $"{id}: {Call(MainBall(id), "ConfirmedHolderId")}")), Settle(condition));
+            yield return AwaitSeconds(1.0);
         }
 
         string CallsTimed(int id, int from, double deciding) =>
@@ -774,7 +905,78 @@ namespace VVBC.Simulation
             }
         }
 
+        static bool IsHomeRun(Step step) => step == Step.HomeRunCenter || step == Step.HomeRunLeftPole || step == Step.HomeRunRightPole;
+
+        const int EffectHomeRun = 5;   // MatchPresentationBehaviour.EffectHomeRun
+
+        // The crowd's home-run clip (VVBCConfigRoot.crowdHomeRunClip), which MatchPresentation plays.
+        static string HomeRunClip()
+        {
+            var root = GameObject.Find("VVBCConfigRoot");
+            var config = root ? root.GetComponent<UdonBehaviour>() : null;
+            return config && config.GetProgramVariable("crowdHomeRunClip") is AudioClip clip && clip ? clip.name : null;
+        }
+
+        // A home run plays the home-run presentation once on every client (no umpire press: each
+        // client from the ruling it applied), its crowd clip starting, within the call timing;
+        // no other step plays any presentation.
+        IEnumerable<string> CheckPresentation(bool homeRun, double earliest, double deciding, Dictionary<int, int> before, out string line)
+        {
+            var verdicts = new List<string>();
+            var firsts = new List<double>();
+            string clip = HomeRunClip();
+            line = "; presentation " + string.Join(" | ", Clients.Select(id => $"{id}: [" + string.Join(" ", presentations[id].Skip(before[id])
+                .Select(x => $"effect {x.effect} {x.clip} {x.serverTime - deciding:+0.000;-0.000}")) + "]"));
+            foreach (var id in Clients)
+            {
+                var played = presentations[id].Skip(before[id]).ToArray();
+                if (!homeRun)
+                {
+                    if (played.Length > 0) verdicts.Add($"player {id} played {played.Length} presentation(s) without a home run");
+                    continue;
+                }
+                if (played.Length != 1) { verdicts.Add($"player {id} played the home-run presentation {played.Length} times"); if (played.Length == 0) continue; }
+                var p = played[0];
+                firsts.Add(p.serverTime);
+                if (p.effect != EffectHomeRun) verdicts.Add($"player {id} played effect {p.effect}, not the home run ({EffectHomeRun})");
+                if (clip == null) verdicts.Add("the config root has no crowd home-run clip");
+                else if (p.clip != clip) verdicts.Add($"player {id}'s presentation played {p.clip}, expected {clip}");
+                if (p.serverTime < earliest - EarlySlack) verdicts.Add($"player {id} played the home run {earliest - p.serverTime:0.000} s before its event");
+                if (p.serverTime > deciding + Late(condition)) verdicts.Add($"player {id} played the home run {p.serverTime - deciding:0.000} s after its event");
+            }
+            if (firsts.Count > 1 && firsts.Max() - firsts.Min() > Spread(condition))
+                verdicts.Add($"the clients' home-run presentations are {firsts.Max() - firsts.Min():0.000} s apart");
+            return verdicts;
+        }
+
         // ---------------------------------------------------------------- deciding events
+
+        // The step's findings that are not a call, a count or a lamp (a home run's exit).
+        readonly List<string> stepFindings = new List<string>();
+        // The batted ball's exit from the field as the umpire engine tracking it recorded it.
+        int exitKind, exitClient;
+        double exitTime;
+        Vector3 exitPoint;
+        static readonly string[] ExitNames = { "none", "HomeRunBoundary", "General", "FoulPole", "UnknownEntry", "Distance" };
+        static string ExitName(int kind) => kind >= 0 && kind < ExitNames.Length ? ExitNames[kind] : kind.ToString();
+
+        // The engine that tracks the batted ball (its Owner's) recorded an exit after this contact.
+        bool FindExit()
+        {
+            foreach (var id in Clients)
+            {
+                var engine = Engine(id);
+                int kind = (int)Call(engine, "GetExitKind");
+                double time = (double)Call(engine, "GetExitTime");
+                if (kind == 0 || time <= contactServerTime) continue;
+                exitKind = kind;
+                exitTime = time;
+                exitPoint = (Vector3)Call(engine, "GetExitPoint");
+                exitClient = id;
+                return true;
+            }
+            return false;
+        }
 
         IEnumerator Events(Step step, int number)
         {
@@ -806,6 +1008,23 @@ namespace VVBC.Simulation
                 case Step.FlyCaught:
                     yield return Catch(number);
                     break;
+                case Step.HomeRunCenter:
+                case Step.HomeRunLeftPole:
+                case Step.HomeRunRightPole:
+                    // The deciding event is the exit the engine found in its own samples: a step
+                    // without one is a finding (the timing then counts from the wait's end).
+                    yield return SoftAwait(FindExit, 15);
+                    if (exitTime == 0)
+                    {
+                        stepFindings.Add($"no umpire engine recorded the ball leaving the field ({Observed()})");
+                        exitTime = Networking.GetServerTimeInSeconds();
+                        break;
+                    }
+                    int wanted = step == Step.HomeRunCenter ? 1 : 3;
+                    if (exitKind != wanted) stepFindings.Add($"the engine's exit was {ExitName(exitKind)} at {exitPoint}, not {ExitName(wanted)}");
+                    if (groundTime > 0 && groundTime < exitTime) stepFindings.Add($"the master's ball touched the ground {exitTime - groundTime:0.000} s before its exit");
+                    Record($"pitch {number}: exit", ExitName(wanted), $"{ExitName(exitKind)} at {exitPoint}, {exitTime - contactServerTime:0.000} s after the contact");
+                    break;
             }
         }
 
@@ -820,6 +1039,9 @@ namespace VVBC.Simulation
                 case Step.FoulLinerPastFirst: return (groundTime, groundTime);
                 case Step.FairGrounder: return (pastBaseTime, pastBaseTime);
                 case Step.FlyCaught: return (catchTime, catchTime);
+                case Step.HomeRunCenter:
+                case Step.HomeRunLeftPole:
+                case Step.HomeRunRightPole: return (exitTime, exitTime);
             }
             throw new ArgumentException(step.ToString());
         }
