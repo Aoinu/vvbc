@@ -7,7 +7,7 @@ velocity, spin and wake, timed so that the ball leaves when the pitcher's avatar
 client shows it, releases it. No client infers the release from avatar bones, and no delay
 invalidates or cancels a pitch.
 
-T# source in `Packages/org.vvbc.core/Runtime/Ball` is authoritative.
+T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 
 | Code | Responsibility |
 |---|---|

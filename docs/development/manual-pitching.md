@@ -15,7 +15,7 @@ on, else the nearest; arrows to switch), becoming that mound's `statusListener`.
 buttons and the player's own timing cap ([player settings](#player-settings)). Mounds have no world
 panel: the menu is their only UI.
 
-T# source in `Packages/org.vvbc.core/Runtime/Ball` is authoritative.
+T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 
 | Code | Responsibility |
 |---|---|

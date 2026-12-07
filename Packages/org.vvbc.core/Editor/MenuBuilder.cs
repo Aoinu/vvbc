@@ -21,7 +21,7 @@ namespace VVBC.Editor
         private const string PrefabFolder = "Packages/org.vvbc.core/Runtime/Prefabs/";
         private const string MainMenuPath = PrefabFolder + "VVBCMainMenu.prefab";
         private const string EffectPath = PrefabFolder + "VVBCMenuDisappearEffect.prefab";
-        private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Menu/";
+        private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Menu/";
         private const string VrcUi = "Packages/black.kit.vrcui/Runtime/Prefabs/";
 
         private const int LayerDefault = 0;

@@ -7,7 +7,7 @@ that draw and operate existing features. The menu holds no match, pitching, fiel
 umpire logic of its own, and nothing of it is synced: each player's client summons, moves, closes
 and resets its own copy, and chooses its own page.
 
-Source: `Packages/org.vvbc.core/Runtime/Menu/`.
+Source: `Packages/org.vvbc.core/Runtime/Gameplay/Menu/`.
 
 | File | Responsibility |
 |---|---|

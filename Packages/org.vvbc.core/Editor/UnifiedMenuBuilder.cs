@@ -25,12 +25,12 @@ namespace VVBC.Editor
     internal static class UnifiedMenuBuilder
     {
         private const string VrcUi = "Packages/black.kit.vrcui/Runtime/Prefabs/";
-        private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Menu/";
+        private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Menu/";
         private const string MatchFolder = "Packages/org.vvbc.core/Runtime/Match/";
         private const string RosterFolder = "Packages/org.vvbc.core/Runtime/Match/Roster/";
-        private const string BallFolder = "Packages/org.vvbc.core/Runtime/Ball/";
-        private const string FieldingFolder = "Packages/org.vvbc.core/Runtime/Ball/Fielding/";
-        private const string PerkFolder = "Packages/org.vvbc.core/Runtime/Ball/Perk/";
+        private const string BallFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/";
+        private const string FieldingFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/Fielding/";
+        private const string PerkFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/Perk/";
         // VVBC's own icons (white line art, tinted by the views): MenuIcons/<name>.svg.
         private const string MenuIconFolder = "Packages/org.vvbc.core/Runtime/Textures/MenuIcons/";
 

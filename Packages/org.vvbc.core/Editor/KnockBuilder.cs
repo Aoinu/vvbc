@@ -22,7 +22,7 @@ namespace VVBC.Editor
         private const string PrefabFolder = "Packages/org.vvbc.core/Runtime/Prefabs/";
         private const string SetPath = PrefabFolder + "AutomaticKnock.prefab";
         private const string BallPath = PrefabFolder + "Ball.prefab";
-        private const string BallFolder = "Packages/org.vvbc.core/Runtime/Ball/";
+        private const string BallFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/";
 
         // Origin above the HomePlateSet root (rear tip of the plate, +Z toward the mound): in front
         // of the plate at a knocker's toss height.

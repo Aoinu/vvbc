@@ -13,7 +13,7 @@ base=Path(r'D:\Workspaces\VVBC\diag\work\Packages\org.vvbc.core\DiagBench')
 bench=(base/'ScanBench.cs').read_text()
 sim=(base/'ScanSim.cs').read_text()
 geometry=(base/'BatGeometry.cs').read_text()
-source=Path('Packages/org.vvbc.core/Runtime/BattingFeedbackBehaviour.Scan.cs').read_text()
+source=Path('Packages/org.vvbc.core/Runtime/Gameplay/BattingFeedbackBehaviour.Scan.cs').read_text()
 method=source[source.index('    private float SegmentDistanceSquaredScalars('):source.index('    private void ConsiderCandidate(')]
 method=method.replace('private float CandidateDistance(BatMotionBehaviour motion)', 'private float OptimizedDistance()').replace('float px = _candidateX, py = _candidateYValue;', 'distCalls++; float px = _candidateX, py = _candidateYValue;')
 for a,b in [('motion.', ''),('_candidateX','candX'),('_candidateYValue','candY'),('_candidateWidth','candWidth'),('_candidateBallRadius','candBallRadius'),('_candidateBall','candBall'),('_candidateCore','candCore'),('_candidateNormal','candNormal')]: method=method.replace(a,b)
@@ -23,7 +23,7 @@ fields='''    private float candWidth; private int _simRevision; private bool _s
     private bool _outlineReady, _outlineEndsReady, _outlineFinite;
     private float _outlineMinX, _outlineMaxX, _outlineMinWidth, _outlineMaxWidth;
 '''
-motion=Path('Packages/org.vvbc.core/Runtime/Bat/BatMotionBehaviour.Batting.cs').read_text()
+motion=Path('Packages/org.vvbc.core/Runtime/Gameplay/Bat/BatMotionBehaviour.Batting.cs').read_text()
 fast=motion[motion.index('    private bool _feedbackGeometryValid;'):motion.index('    public bool IsInsideContactRange(')]
 fast=fast.replace('contactMargin', 'margin').replace('AnimationCurve _feedbackRadiusCurve','float[] _feedbackRadiusCurve').replace('body != null ? body.transform.lossyScale : Vector3.one','bodyT != null ? LossyScale() : Vector3.one').replace('_feedbackRadiusCurve.Evaluate(normalized)','Mathf.Lerp(_feedbackRadiusCurve[0], _feedbackRadiusCurve[1], normalized)')
 # The diagnostic curve is a two-element linear stub, so equality and cloning

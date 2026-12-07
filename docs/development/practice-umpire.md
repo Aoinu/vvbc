@@ -6,7 +6,7 @@ the count and the bases follow — for practice, without innings, score or the o
 reuses the [automatic umpire](automatic-umpire.md) whole (collectors, receiver, engine, calls)
 on a practice play kept apart from the official [match state](match-state.md).
 
-Source: `Packages/org.vvbc.core/Runtime/Match/` and `Runtime/Ball/` (pitch lineage).
+Source: `Packages/org.vvbc.core/Runtime/Match/` and `Runtime/Gameplay/Ball/` (pitch lineage).
 
 | File | Responsibility |
 |---|---|

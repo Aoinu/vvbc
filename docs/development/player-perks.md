@@ -10,7 +10,7 @@ while on the roster, PlayerData persistence, the final perk builder UI, the pitc
 the ability builder, and any effect whose meaning or mapping is not defined. The menu's Perks pages
 are the selection UI of this balance-test stage, not that final builder.
 
-Source: `Packages/org.vvbc.core/Runtime/Ball/Perk/` and `Runtime/PerkEffectsBehaviour.cs`.
+Source: `Packages/org.vvbc.core/Runtime/Gameplay/Ball/Perk/` and `Runtime/Gameplay/PerkEffectsBehaviour.cs`.
 
 | File | Responsibility |
 |---|---|
@@ -20,7 +20,7 @@ Source: `Packages/org.vvbc.core/Runtime/Ball/Perk/` and `Runtime/PerkEffectsBeha
 | `PerkLookup.cs` | The local player's `PlayerPerkBehaviour` among their PlayerObjects. |
 | `PlayerPerkBehaviour.cs` | One player's selection (PlayerObject `Perks`): edit API, Manual sync, cached ability values, change event, reported applied values. |
 | `PerkPageBehaviour.cs` | One Perks page of the VVBC Main Menu ([menu pages](#menu-pages)). |
-| `Runtime/PerkEffectsBehaviour.cs` | Applies the local player's perks to Bat Motion, Glove and Locomotion (PlayerObject `PerkEffects`). |
+| `Runtime/Gameplay/PerkEffectsBehaviour.cs` | Applies the local player's perks to Bat Motion, Glove and Locomotion (PlayerObject `PerkEffects`). |
 
 `PerkEffectsBehaviour` sits in `Runtime/` because it is the only place that sees the Bat, Ball
 and Locomotion types together (T# sees the own folder and below). The perk module sits under
@@ -152,7 +152,7 @@ Notes and limits:
 | Jump I, normal area | 0.55 m |
 | Jump I, inside a fence jump zone | 1.30 m |
 
-A **fence jump zone** is `FenceJumpZoneBehaviour` (`Runtime/Locomotion`, prefab
+A **fence jump zone** is `FenceJumpZoneBehaviour` (`Runtime/Gameplay/Locomotion`, prefab
 `Runtime/Prefabs/FenceJumpZone.prefab`): a trigger BoxCollider placed and sized in the scene (any
 number, overlaps allowed) with a reference to the scene's `Locomotion`. It only counts the local
 player in and out (`OnPlayerTriggerEnter/Exit`, its own inside flag so a missed or repeated event

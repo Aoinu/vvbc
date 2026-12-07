@@ -1,7 +1,7 @@
 # Ball visibility
 
-Source: `Runtime/Ball/BallVisibilitySettingsBehaviour.cs` (settings, Config page),
-`Runtime/Ball/BallBehaviour.Visual.cs` (what a ball draws), `Runtime/Shaders/VVBCBallMarker.shader`
+Source: `Runtime/Gameplay/Ball/BallVisibilitySettingsBehaviour.cs` (settings, Config page),
+`Runtime/Gameplay/Ball/BallBehaviour.Visual.cs` (what a ball draws), `Runtime/Shaders/VVBCBallMarker.shader`
 with `Runtime/Materials/MT_BallMarker.mat`,
 `Runtime/Shaders/VVBCBallOutline.shader` with `Runtime/Materials/MT_BallOutline.mat`, and
 `Runtime/Shaders/VVBCBallUnlit.shader` with `Runtime/Materials/MT_BallUnlit.mat`.
@@ -49,7 +49,7 @@ landing indicator, Pitch Fade and the pitching machine's and pitchers' model bal
 
 ## Settings store
 
-`BallVisibilitySettingsBehaviour` (`Runtime/Ball/`, Sync None) on `VVBCMainMenu/Menu/Logic/VVBCBallVisibility`
+`BallVisibilitySettingsBehaviour` (`Runtime/Gameplay/Ball/`, Sync None) on `VVBCMainMenu/Menu/Logic/VVBCBallVisibility`
 (`Logic` is always active; the object name is `BallBehaviour.VisibilitySettingsName`). It is both the store of the
 local settings and the view of the Config page (the menu's views live on `Logic`, see
 [menu](menu.md#navigation)).

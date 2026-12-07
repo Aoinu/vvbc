@@ -125,7 +125,7 @@ that receives a schedule late can jump to the middle of the clip.
 ## Pitch playlist
 
 The playlist holds at most `PitchPlaylist.MaxItems` (10) items. Each item is one packed
-`int` (see `Runtime/Ball/PitchPlaylist.cs`): bits 0-8 course mask, 9-12 pitch type (the
+`int` (see `Runtime/Gameplay/Ball/PitchPlaylist.cs`): bits 0-8 course mask, 9-12 pitch type (the
 `PitchType` id), 13-28 a 16-bit item id, 29-31 reserved. Its build is a second packed `int`
 at the same index of the synced `_playlistBuilds`: parameters A, B and C in 10 bits each
 (0-1022, so 0.5 is exact), unused parameters stored at 0.5. Every playlist operation (append,

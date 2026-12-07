@@ -17,8 +17,11 @@ Packages/org.vvbc.core/
   Runtime/
     VVBC.Runtime.asmdef
     IsExternalInit.cs
-    <Module>/<Name>.cs
-    <Module>/<Name>.Tests.cs
+    <Name>.cs                         (adapters that join Match/ and Gameplay/ only)
+    Gameplay/<Name>.cs                (Behaviours that join Gameplay modules)
+    Gameplay/<Module>/<Name>.cs       (Ball, Bat, Locomotion, Menu)
+    Gameplay/<Module>/<Name>.Tests.cs
+    <Module>/<Name>.cs                (Match, World, Profiling)
     TsukimiProgramAssets/<Name>.asset
   Editor/
 Tools/VVBC.Toolchain/
@@ -115,8 +118,16 @@ package; Unity's derived serialized-program caches are not source of truth.
 Unity compiles T# programs one at a time on the Editor main thread, and VVBC programs are
 large (70k-135k Udon instructions for the biggest; about 1.9M across all 74). A program is
 recompiled whenever any source it can see changes: a module's programs see their whole folder
-tree, and the eight programs directly under `Runtime/` see every runtime source. Editing files
-in every module therefore recompiles every program (20-30 minutes on the development PC).
+tree, the programs directly under `Runtime/Gameplay/` (Bat Contact, Batting Feedback, Perk
+Effects, Feedback Impact Audio, Config Root) see every Gameplay module, and the five adapters
+directly under `Runtime/` see every runtime source. Editing files in every module therefore
+recompiles every program (20-30 minutes on the development PC).
+
+A program cannot see a sibling folder, only its own folder tree. Put a Behaviour in the deepest
+folder that still contains everything it reads: one that needs both `Match/` and `Gameplay/`
+goes directly under `Runtime/`, one that joins Gameplay modules without Match goes directly
+under `Runtime/Gameplay/`. Keep the `Runtime/` level to small adapters, because a `Match/` edit
+recompiles everything there.
 
 - Do not run Tsukimi MCP `inspect`/`test` batches, the Performance Budget or clean consumers
   while Unity is compiling T# programs (the Editor shows "Hold on ... TsukimiEditorLater.Drain").

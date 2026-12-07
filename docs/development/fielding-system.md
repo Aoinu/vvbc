@@ -1,8 +1,8 @@
 # Fielding system design
 
 This document defines the glove, calibration, catch, hand transfer and throw
-subsystem. T# source in `Packages/org.vvbc.core/Runtime/Ball` and
-`Runtime/Ball/Fielding` is authoritative; this file records the responsibilities,
+subsystem. T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` and
+`Runtime/Gameplay/Ball/Fielding` is authoritative; this file records the responsibilities,
 state, synchronization and validation limits that the code must keep.
 
 ## Goals and constraints

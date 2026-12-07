@@ -1,7 +1,7 @@
 # Bat system design
 
 This document records the initial Bat baseline implemented in
-`Packages/org.vvbc.core/Runtime/Bat` and the packaged prefabs. The T# source,
+`Packages/org.vvbc.core/Runtime/Gameplay/Bat` and the packaged prefabs. The T# source,
 Prefab and Inspector values are authoritative. Desktop testing with two clients
 has found no major functional problem; this is not a claim of complete VR or
 physics validation. Scene instances may override prefab settings.

@@ -217,7 +217,7 @@ take-off until a grounded step is seen. Discontinuities do not reset the jump st
 
 ## Teleport gates and climbable fences
 
-**Teleport gates.** `TeleportGateBehaviour` (`Runtime/Locomotion`, Sync None) sits on a
+**Teleport gates.** `TeleportGateBehaviour` (`Runtime/Gameplay/Locomotion`, Sync None) sits on a
 GameObject with a collider and moves the local player to `destination` (its position and
 facing, `TeleportTo`) when they walk into it (`teleportOnEnter`, a trigger collider,
 `OnPlayerTriggerEnter` for the local player only) or interact with it (`teleportOnInteract`;
