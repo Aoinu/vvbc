@@ -60,6 +60,66 @@ public partial class PitchCrossingBehaviour
         Assert.AreEqual(1, _plateNoticesForTest);
     }
 
+    // A late launch (network catch-up) 0.6 s into a pitch released at (0, 1.6, 17): its start is
+    // already past the plate. The release state is the one BeginTestPitch sets.
+    private Vector3 SkippedStartForTest(float time)
+    {
+        BeginTestPitch(time);
+        resultListener = (UdonBehaviour)(Component)this;
+        _resultNoticesForTest = 0;
+        _previousPosition = new Vector3(0f, 0.3f, -5f);
+        _previousVelocity = new Vector3(0f, -5f, -36f);
+        return new Vector3(0f, -0.5f, -38f);
+    }
+
+    [TsukimiTest]
+    public void ALateLaunchPastThePlatePredictsTheCrossingItSkipped()
+    {
+        Vector3 releaseVelocity = SkippedStartForTest(2f);
+        Vector3 release = new Vector3(0f, 1.6f, 17f);
+        PredictSkippedCrossing(release, releaseVelocity, Vector3.zero, 0.6f, 0.02f, Vector3.down * 9.81f);
+        Assert.IsTrue(hasResult && hasFrontCrossing && !tracking);
+        Vector3 expected = ExpectedCrossing(new WakeProfile(), 0f, release, releaseVelocity, Vector3.zero, _depth * 0.5f);
+        Assert.IsTrue((resultCrossing - expected).magnitude < 0.001f, "the flight model's crossing from the release");
+        float flightTime = resultTime - (2f - 0.6f);
+        Assert.IsTrue(flightTime > 0.4f && flightTime < 0.5f, "dated from the release, before the launch");
+        Assert.AreEqual(0, _resultNoticesForTest, "told with the first sample, not at the launch");
+        AcceptSample(2.02f, new Vector3(0f, 0.2f, -5.7f), new Vector3(0f, -5f, -36f));
+        Assert.AreEqual(1, _resultNoticesForTest);
+        AcceptSample(2.04f, new Vector3(0f, 0.1f, -6.4f), new Vector3(0f, -5f, -36f));
+        Assert.AreEqual(1, _resultNoticesForTest, "once");
+    }
+
+    [TsukimiTest]
+    public void ALateLaunchBeforeThePlateIsTrackedAsUsual()
+    {
+        SkippedStartForTest(2f);
+        _previousPosition = new Vector3(0f, 1.2f, 3f);
+        PredictSkippedCrossing(new Vector3(0f, 1.6f, 17f), new Vector3(0f, -0.5f, -38f), Vector3.zero, 0.37f, 0.02f, Vector3.down * 9.81f);
+        Assert.IsTrue(tracking && !hasResult, "the crossing is still ahead");
+    }
+
+    [TsukimiTest]
+    public void AStaleLaunchCancelledAtOnceShowsAndTellsNothing()
+    {
+        Vector3 releaseVelocity = SkippedStartForTest(2f);
+        PredictSkippedCrossing(new Vector3(0f, 1.6f, 17f), releaseVelocity, Vector3.zero, 0.6f, 0.02f, Vector3.down * 9.81f);
+        CancelPitch();
+        Assert.IsFalse(hasResult || hasFrontCrossing);
+        AcceptSample(2.02f, new Vector3(0f, 0.2f, -5.7f), new Vector3(0f, -5f, -36f));
+        Assert.AreEqual(0, _resultNoticesForTest);
+    }
+
+    [TsukimiTest]
+    public void AContactRightAfterALateLaunchStillTellsTheSkippedResult()
+    {
+        Vector3 releaseVelocity = SkippedStartForTest(2f);
+        PredictSkippedCrossing(new Vector3(0f, 1.6f, 17f), releaseVelocity, Vector3.zero, 0.6f, 0.02f, Vector3.down * 9.81f);
+        NotifyContact(2.01f, new Vector3(0f, 0.3f, -5.2f), new Vector3(0f, -5f, -36f), Vector3.zero);
+        Assert.AreEqual(1, _resultNoticesForTest);
+        Assert.IsTrue(hasResult && !contactEnded, "the crossing came before the contact");
+    }
+
     [TsukimiTest]
     public void WithoutAListenerABounceEndsTheTracking()
     {

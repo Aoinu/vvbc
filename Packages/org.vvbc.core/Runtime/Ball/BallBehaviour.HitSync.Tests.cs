@@ -44,6 +44,44 @@ public partial class BallBehaviour
         Assert.AreEqual(-1f, CatchUpSeconds(HitState, 1.0, 0.001f), "a too fine step is still refused");
     }
 
+    // ---- A received pitch catch waits for a hit ----
+
+    [TsukimiTest]
+    public void AReceivedPitchCatchWaitsForAHitOnlyBriefly()
+    {
+        pitchCatchHitWaitSeconds = 0.3f;
+        Assert.IsTrue(HitWaitRunning(10.1, 10.0), "a catch made 0.1 s ago is held back");
+        Assert.IsFalse(HitWaitRunning(10.35, 10.0), "a catch older than the wait is shown");
+        Assert.IsFalse(HitMayStillArrive(PossessionState, false, LineageForTest(2, 7), 10.0), "a catch not of the pitch flight never waits");
+        Assert.IsFalse(HitMayStillArrive(PossessionState, true, LineageForTest(0, 0), 10.0), "a catch without a pitch lineage never waits");
+        pitchCatchHitWaitSeconds = 0f;
+        Assert.IsFalse(HitMayStillArrive(PossessionState, true, LineageForTest(2, 7), 10.0), "no wait configured");
+    }
+
+    [TsukimiTest]
+    public void AHitBeatsAPitchCatchThatIsStillHeldBack()
+    {
+        _candidateUsed[0] = true;
+        _candidatePublisherId[0] = 5;
+        _candidateKind[0] = PossessionState;
+        _candidateFromPitch[0] = true;
+        _candidateLineage[0] = LineageForTest(2, 7);
+        _candidateServerTime[0] = 10.5;
+        _catchDeferred = true;
+        _catchDeferredPublisher = 5;
+        Assert.IsTrue(PitchCaughtAfter(LineageForTest(2, 7), 10.4), "the hit struck before the held catch wins");
+        Assert.IsFalse(PitchCaughtAfter(LineageForTest(2, 7), 10.6), "a hit after the catch does not");
+        Assert.IsFalse(PitchCaughtAfter(LineageForTest(3, 7), 10.4), "another pitch's hit does not");
+    }
+
+    private PitchLineage LineageForTest(int pitcher, int number)
+    {
+        PitchLineage lineage = new PitchLineage();
+        lineage.pitcher = pitcher;
+        lineage.number = number;
+        return lineage;
+    }
+
     // ---- The same Hit sent again ----
 
     [TsukimiTest]

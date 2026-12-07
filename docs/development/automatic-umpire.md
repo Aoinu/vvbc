@@ -72,13 +72,18 @@ pitches only). `PitchCrossingBehaviour` tells it once per pitch when the outcome
 client: the crossing of the zone snapshot the pitch was released with (dimensions, the batter's
 height adjustment, the ball radius and the plate reference unchanged), a ground contact first, or
 the bat contact. After `swingWindowAfterSeconds` it measures the swing and records one event.
+A pitch launched part-way into its flight (a network catch-up of a late snapshot) can start past
+the zone: its crossing, in the stretch the catch-up skipped, is then predicted from the release with
+the flight model (`PitchCrossingBehaviour.PredictSkippedCrossing`, dated back from the launch) and
+shown and told with the first sample; a stale pitch, cancelled at once, shows and tells nothing.
 In practice the play of a pitch begins at its release, which can reach the batter's client after
 the crossing (the previous play ended dead, or none was ever live): the player in the practice
 box (`StrikeZoneBehaviour.occupantPlayerId`) is then taken as the possible batter, the swing is
 measured as usual, and the event waits (`recordRetrySeconds` 0.2) until this client knows a live
 play whose batter is the local player (recorded with the crossing time), a live play of another
 batter that began no later than the crossing (not this client's pitch: dropped), or
-`playWaitSeconds` (3) passed (dropped, counted unrecorded). Official play keeps the check at the
+`playWaitSeconds` (3) passed (dropped, counted unrecorded). A live play with no batter up (the
+plate appearance ended in it, e.g. ball four) is the previous pitch's play: the event keeps waiting. Official play keeps the check at the
 crossing.
 
 **A pitch in the dirt.** A ground contact before the zone makes the pitch bounced (the displayed
@@ -223,9 +228,9 @@ contacts from the ball, samples every `trackIntervalSeconds` 0.05 only until dec
 | catch and ground within tolerance | review |
 | first landing past first / third base | by the landing point |
 | a first or third base bag touched | fair |
-| before the bases: passing a base (interpolated between samples) | by the point where it passes |
+| before the bases: passing a base (interpolated between samples) | by the point where it passes, once `decisionDelaySeconds` (0.5) have passed since: a fielder's touch before the bases that arrives meanwhile decides instead (the fielder's copy of a grounder runs behind the Owner's, so its touch can arrive after the Owner's copy passed the base) |
 | before the bases: settles (< `settleSpeed` 0.5 m/s for `settleSeconds` 0.6) | by where it settles |
-| first touched by a fielder after a bounce | by the touch (catch) position |
+| first touched by a fielder after a bounce | by the touch (catch) position (also over a pass still waiting, when the touch was before the bases) |
 | leaves the field (a dead-ball zone, a foul pole above the fence) | [Out of play](#out-of-play) |
 | beyond `outOfPlayDistance` (a field without zones only) | review |
 | no geometry, or undecided after `battedBallTimeoutSeconds` (15) | review |
@@ -237,7 +242,13 @@ ball started flying that flight (`OnBallPitchReleased`, `OnBallBattedFlightStart
 ground contact there (`OnBallGroundContact`); a new Owner keeps what its client saw. Not having seen
 a contact proves no contact only when this client flew the flight from its start: the ball's network
 catch-up (`maximumCatchupSeconds`, 3) stops at the first ground contact, so a flight received late is
-either in step with the real one or shows its contact right after it started. `GroundRelation` for a
+either in step with the real one or shows its contact right after it started. A received hit or
+throw whose catch-up ends at that contact applies it at once (`BallBehaviour.ApplyGroundAtStart`:
+grounded, the bounce's spin loss and rolling drag, `OnBallGroundContact`): a ball already lying or
+rolling on the ground keeps its contact, so physics reports no new collision for it (a collision
+reported in the next steps is the same contact, not counted again). A flight that starts touching
+the ground and moving down into it (a late contact on a rolling ball) has that contact at its start:
+the catch-up's sphere cast cannot see a surface it starts in. `GroundRelation` for a
 catch at time c:
 
 | Seen | Answer |

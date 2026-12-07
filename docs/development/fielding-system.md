@@ -334,7 +334,9 @@ holder (or another remote grab offset), or a motion state while the ball is
 held. A ball that diverged (for example after a dropped speculation) therefore
 converges, and a ball already showing the state is not restarted. A pitcher or
 hit request is still superseded by it. An exact duplicate of the same
-publisher's sequence is ignored as before.
+publisher's sequence is ignored as before. The same holds for a publisher's
+candidate taken when that publisher becomes the owner (a conflict republish stashed while another
+player owned the ball): it is not applied again while the ball shows it.
 
 ### Hand-over without an Accepted state
 
@@ -375,6 +377,13 @@ wake (`FromPitchFlag`); no synced field was added. With its PitchLineage:
   position) is kept as its publisher's candidate and accepted once the ball here reaches it
   (checked each fixed step, and only while that publisher owns the ball), so the batter keeps the
   chance to hit the pitch as shown on its client; a hit struck in the meantime drops it.
+- a received pitch catch is also held back until `pitchCatchHitWaitSeconds` (default 0.3 s) after
+  the time it was made: the batter's Hit of that pitch, struck just before the catch, travels from
+  another player and on that player's clock, and can reach a third client after the catch. While it
+  waits, this client's pitch that reached the catch position stops there instead of flying on past
+  the catcher. A Hit of that pitch stamped before the held catch wins it as it wins a shown catch, and
+  the catch is dropped; otherwise the catch is accepted once the wait ends (and its publisher owns
+  the ball).
 
 The catcher's own client may show the catch (and its effects) until the Hit arrives.
 

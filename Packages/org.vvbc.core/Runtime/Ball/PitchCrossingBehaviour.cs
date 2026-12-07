@@ -23,6 +23,9 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     // The contact ended this pitch's tracking on this client (NotifyContact).
     [HideInInspector] public bool contactEnded;
     private bool _resultNotified;
+    // A result predicted for the stretch a late launch skipped (PredictSkippedCrossing): shown and
+    // told on the first sample, so a launch cancelled at once (a stale pitch) shows and tells nothing.
+    private bool _skippedPending;
     // After a ground contact before the zone (bounced), the result above is final for the
     // displays, but the listener still needs when the ball passes the plate (the batter may
     // swing at it there): the flight is watched on until it crosses the plate's middle
@@ -72,6 +75,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
         _swingPending = false;
         contactEnded = false;
         _resultNotified = false;
+        _skippedPending = false;
         plateReached = false;
         _plateWatch = false;
         _plateNotified = false;
@@ -136,10 +140,47 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     {
         tracking = false;
         _plateWatch = false;
+        if (!_skippedPending) return;
+        _skippedPending = false;
+        hasResult = false;
+        hasFrontCrossing = false;
+    }
+
+    // Called by the Ball right after BeginPitch (and SetPitchWake) for a pitch launched `elapsed`
+    // seconds into its flight (a network catch-up). When that start is already past the result
+    // plane, the crossing happened in the stretch it skipped: it is predicted from the release
+    // (flight time 0, `elapsed` before BeginPitch's time) with the flight model, as the catch-up
+    // flew it (the catch-up stops at the first ground contact, so nothing touched the ground
+    // before). The result is shown and told with the first sample.
+    public void PredictSkippedCrossing(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 spin, float elapsed)
+    {
+        PredictSkippedCrossing(releasePosition, releaseVelocity, spin, elapsed, Time.fixedDeltaTime, Physics.gravity);
+    }
+
+    private void PredictSkippedCrossing(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 spin, float elapsed,
+        float dt, Vector3 gravity)
+    {
+        if (!tracking || hasResult || elapsed <= 0f) return;
+        Vector3 plane = _origin + _forward * (_depth * 0.5f);
+        if (Vector3.Dot(_previousPosition - plane, _forward) >= 0f) return;
+        if (Vector3.Dot(releasePosition - plane, _forward) < 0f) return;
+        PredictCrossingsAt(_previousTime - elapsed, 0f, releasePosition, releaseVelocity, spin, false, dt, gravity);
+        if (!hasResult) return;
+        tracking = false;
+        _skippedPending = true;
+    }
+
+    private void FlushSkipped()
+    {
+        if (!_skippedPending) return;
+        _skippedPending = false;
+        ShowResult();
+        NotifyResultListener();
     }
 
     public void AcceptSample(float time, Vector3 position, Vector3 velocity)
     {
+        FlushSkipped();
         if (_plateWatch) WatchPlate(time, position, velocity);
         if (!tracking || time <= _previousTime) return;
         float dt = time - _previousTime;
@@ -190,6 +231,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     // Input is the pre-impact state, never the post-contact Rigidbody velocity.
     public void NotifyGroundContact(float time, Vector3 position, Vector3 velocity, Vector3 spin)
     {
+        FlushSkipped();
         if (!tracking || hasResult) return;
         AcceptSample(time, position, velocity);
         if (hasResult) return;
@@ -214,6 +256,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     // Future contact callers provide the last state before the ball was hit.
     public void NotifyContact(float time, Vector3 position, Vector3 velocity, Vector3 spin)
     {
+        FlushSkipped();
         if (_plateWatch)
         {
             // A bounced pitch hit before it reached the plate.
@@ -241,10 +284,16 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     private void PredictCrossings(float time, Vector3 position, Vector3 velocity, Vector3 spin, bool frontOnly,
         float dt, Vector3 gravity)
     {
+        PredictCrossingsAt(time, _wakeStartElapsed + (time - _wakeStartTime), position, velocity, spin, frontOnly, dt, gravity);
+    }
+
+    // Steps from a state at fixed time `time` that is at flight time `flightTime` of the pitch.
+    private void PredictCrossingsAt(float time, float flightTime, Vector3 position, Vector3 velocity, Vector3 spin,
+        bool frontOnly, float dt, Vector3 gravity)
+    {
         if (flight == null) return;
         if (dt <= 0f) return;
         BallWake wake = BallAerodynamics.PrepareWake(_wakeProfile, spin);
-        float flightTime = _wakeStartElapsed + (time - _wakeStartTime);
         for (int i = 0; i < 500; i++)
         {
             BallFlightState state = new BallFlightState();

@@ -49,6 +49,9 @@ public partial class UmpireEngineBehaviour
     private Vector3 _bbPrevious;
     private bool _bbHasPrevious;
     private double _bbSettleStart = -1.0;
+    // The decision came from this client's copy passing a base: a fielder's touch before the
+    // bases, still on its way, may yet decide instead (decisionDelaySeconds).
+    private bool _bbByPass;
     // The batted ball of this pitch was caught on the fly: runners must retouch (umpire).
     private int _flyPitcher;
     private int _flyNumber;
@@ -83,6 +86,7 @@ public partial class UmpireEngineBehaviour
         _bbGroundPosition = Vector3.zero;
         _bbHasPrevious = false;
         _bbSettleStart = -1.0;
+        _bbByPass = false;
         ResetExit();
     }
 
@@ -508,9 +512,15 @@ public partial class UmpireEngineBehaviour
                 HandToUmpire(ReviewGroundUnknown, pitcher, number, caught);
                 return;
             }
-            // Fielded after the ground: where the fielder first touched it decides, if nothing has.
-            if (_bbDecision == FairFoulRules.Undecided && _frameValid)
+            // Fielded after the ground: where the fielder first touched it decides, if nothing has,
+            // or if only this client's copy passing a base has and the touch was before the bases
+            // (the fielder's copy runs behind this one: its touch arrives after the pass).
+            if (_frameValid && (_bbDecision == FairFoulRules.Undecided || (_bbByPass && !FairFoulRules.PastBase(_frame, _histPositions[c]))))
+            {
+                _bbDecision = FairFoulRules.Undecided;
+                _bbByPass = false;
                 SetBattedDecision(FairFoulRules.Territory(_frame, _histPositions[c], field != null ? field.ballRadius : 0.037f), caught);
+            }
         }
         if (!_frameValid)
         {
@@ -520,6 +530,12 @@ public partial class UmpireEngineBehaviour
         if (_exitKind != OutOfPlayRules.ExitNone)
         {
             DecideExit(pitcher, number, hitTime, false);
+            return;
+        }
+        // Passing a base decides once a fielder's touch before the bases can no longer be on its way.
+        if (_bbByPass && _now < _bbDecisionTime + decisionDelaySeconds)
+        {
+            _open = true;
             return;
         }
         if (_bbDecision == FairFoulRules.Fair)
@@ -715,7 +731,11 @@ public partial class UmpireEngineBehaviour
             else if (_bbHasPrevious)
             {
                 float fraction = FairFoulRules.PassFraction(_frame, _bbPrevious, position);
-                if (fraction >= 0f) SetBattedDecision(FairFoulRules.Territory(_frame, Vector3.Lerp(_bbPrevious, position, fraction), radius), time);
+                if (fraction >= 0f)
+                {
+                    SetBattedDecision(FairFoulRules.Territory(_frame, Vector3.Lerp(_bbPrevious, position, fraction), radius), time);
+                    _bbByPass = true;
+                }
             }
             if (_bbDecision == FairFoulRules.Undecided)
             {

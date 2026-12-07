@@ -458,6 +458,44 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
+    public void PassingABaseWaitsForAFieldersTouchBeforeTheBases()
+    {
+        // This client's copy passes first base over fair ground; the fielder touched it before
+        // the base over foul ground, and that touch arrives after the pass: the touch decides.
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        GroundContact(true, TP, 1, FieldPoint(10f, 1f), hit + 0.3);
+        TrackSample(true, true, TP, 1, FieldPoint(26f, 1f), new Vector3(10f, 0f, 10f), hit + 0.6);
+        TrackSample(true, true, TP, 1, FieldPoint(30f, 1.5f), new Vector3(10f, 0f, 10f), hit + 0.7);
+        PassForTest(hit + 0.9);
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeFairBall), "the pass waits for a touch still on its way");
+        CatchForTest(1, T1B, hit + 0.65, FieldPoint(20f, -0.5f));
+        PassForTest(hit + 1.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "touched over foul ground before the base");
+
+        // No touch arrives: the pass decides once the wait is over.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundContact(true, TP, 1, FieldPoint(10f, 1f), hit + 0.3);
+        TrackSample(true, true, TP, 1, FieldPoint(26f, 1f), new Vector3(10f, 0f, 10f), hit + 0.6);
+        TrackSample(true, true, TP, 1, FieldPoint(30f, 1.5f), new Vector3(10f, 0f, 10f), hit + 0.7);
+        PassForTest(hit + 0.9);
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeFairBall), "still waiting");
+        PassForTest(hit + 1.3);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "passed first base over fair ground");
+
+        // A touch past the base does not undo the pass.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundContact(true, TP, 1, FieldPoint(10f, 1f), hit + 0.3);
+        TrackSample(true, true, TP, 1, FieldPoint(26f, 1f), new Vector3(10f, 0f, 10f), hit + 0.6);
+        TrackSample(true, true, TP, 1, FieldPoint(30f, 1.5f), new Vector3(10f, 0f, 10f), hit + 0.7);
+        CatchForTest(1, T1B, hit + 0.8, FieldPoint(32f, -1f));
+        PassForTest(hit + 1.3);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "the pass over fair ground stands");
+    }
+
+    [TsukimiTest]
     public void CatchesBeforeTheGroundAreOutsAndAfterItAreNot()
     {
         NewGameForTest();

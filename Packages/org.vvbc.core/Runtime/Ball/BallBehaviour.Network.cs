@@ -65,6 +65,8 @@ public partial class BallBehaviour
     public float serializationRetrySeconds = 1f;
     [Tooltip("Delay before checking a pending ownership transfer or an ownership conflict, in seconds. Default 1.")]
     public float ownershipCheckSeconds = 1f;
+    [Tooltip("How long after a received catch of the pitch was made it is held back, in seconds, so that the batter's hit of that pitch can still reach this client first. Default 0.3.")]
+    public float pitchCatchHitWaitSeconds = 0.3f;
     [Tooltip("Maximum age of a remote hit sound, in seconds. Default 0.75.")]
     public float maximumHitAudioAge = 0.75f;
     [Tooltip("Logs every publication, send, reception and application of a snapshot with the prefix BallNetwork[diag]. For tracing sync problems in real clients only; leave off in normal play.")]
@@ -151,6 +153,8 @@ public partial class BallBehaviour
     private int _pendingHold, _pendingHolderId;
     private WakeProfile _pendingWake;
     private PitchLineage _pendingLineage;
+    // Whether the candidate AcceptCandidateOf last took repeated the accepted state.
+    private bool _candidateRepeated;
     private bool _pendingFromPitch;
     private int _publishedSequence, _publishedKind;
     private int _serializationRetries;
@@ -603,7 +607,7 @@ public partial class BallBehaviour
             return;
         }
         _ownershipRequested = false;
-        if (accepted) ApplyAccepted();
+        if (accepted) PresentAcceptedCandidate();
     }
 
     private void NoteOwner(int owner)
@@ -875,7 +879,8 @@ public partial class BallBehaviour
     {
         int slot = FindCandidate(publisher);
         if (slot < 0) return false;
-        if (CatchAhead(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], _candidatePosition[slot]))
+        if (CatchAhead(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], _candidatePosition[slot]) ||
+            HitMayStillArrive(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], _candidateServerTime[slot]))
         {
             DeferCatch(publisher);
             return false;
@@ -890,6 +895,7 @@ public partial class BallBehaviour
         // history (an old Hit must not undo the catch that followed it).
         if (!IsFieldingKind(_candidateKind[slot]) && _acceptedSequence > 0 &&
             _candidateSequence[slot] < _acceptedSequence) return false;
+        _candidateRepeated = CandidateSameAsAccepted(slot);
         _acceptedSequence = _candidateSequence[slot];
         _acceptedKind = _candidateKind[slot];
         _acceptedPosition = _candidatePosition[slot];
@@ -941,7 +947,7 @@ public partial class BallBehaviour
         else
         {
             NoteOwner(owner);
-            if (AcceptCandidateOf(owner)) ApplyAccepted();
+            if (AcceptCandidateOf(owner)) PresentAcceptedCandidate();
         }
     }
 
@@ -1052,7 +1058,8 @@ public partial class BallBehaviour
         }
         int decision = SnapshotDecision(_sequence, _kind, _publisherId, owner);
         if (networkDiagnostics) Diag("decision " + DecisionText(decision, owner));
-        if (decision == SnapshotAccept && CatchAhead(_kind, SyncedFromPitch(), lineage, _position))
+        if (decision == SnapshotAccept && (CatchAhead(_kind, SyncedFromPitch(), lineage, _position) ||
+            HitMayStillArrive(_kind, SyncedFromPitch(), lineage, _serverTime)))
         {
             StoreCandidate();
             DeferCatch(_publisherId);
@@ -1091,6 +1098,26 @@ public partial class BallBehaviour
             SyncedBatterId() == _acceptedBatterId && SyncedHitStrength() == _acceptedHitStrength &&
             _hold == _acceptedHold && SyncedHolderId() == _acceptedHolderId && SameWake(SyncedWake(), _acceptedWake) &&
             SameLineage(SyncedLineage(), _acceptedLineage) && SyncedFromPitch() == _acceptedFromPitch;
+    }
+
+    // The candidate in the slot describes the accepted state (the fields SameAsAccepted compares).
+    private bool CandidateSameAsAccepted(int slot)
+    {
+        return _acceptedSequence > 0 && _candidateKind[slot] == _acceptedKind && _candidateServerTime[slot] == _acceptedServerTime &&
+            _candidatePosition[slot] == _acceptedPosition && _candidateVelocity[slot] == _acceptedVelocity &&
+            _candidateSpin[slot] == _acceptedSpin && _candidateBatterId[slot] == _acceptedBatterId &&
+            _candidateHitStrength[slot] == _acceptedHitStrength && _candidateHold[slot] == _acceptedHold &&
+            _candidateHolderId[slot] == _acceptedHolderId && SameWake(_candidateWake[slot], _acceptedWake) &&
+            SameLineage(_candidateLineage[slot], _acceptedLineage) && _candidateFromPitch[slot] == _acceptedFromPitch;
+    }
+
+    // A candidate taken once its publisher owns the ball is presented like a received snapshot:
+    // the same state again (a conflict republish stashed while another player owned the ball)
+    // is not applied again while the ball already shows it.
+    private void PresentAcceptedCandidate()
+    {
+        if (!_candidateRepeated || !ShowsAccepted()) ApplyAccepted();
+        else DropSupersededPending();
     }
 
     private bool SameWake(WakeProfile a, WakeProfile b)
@@ -1237,6 +1264,7 @@ public partial class BallBehaviour
                 _hasGloveSample = false;
                 CatchLocally(catchUpGlove, local, state.position, state.velocity.magnitude, _acceptedServerTime + state.time);
             }
+            else if (state.time < duration - 0.0001f) ApplyGroundAtStart();
         }
         else LaunchPitch(_acceptedPosition, _acceptedVelocity, state.position, state.velocity, _acceptedSpin, _acceptedWake, state.time);
         if (networkDiagnostics)
@@ -1276,6 +1304,11 @@ public partial class BallBehaviour
         Vector3 gloveCenter = glove != null ? glove.catchCenter : Vector3.zero;
         Vector3 halfAxis = glove != null ? glove.catchHalfAxis : Vector3.zero;
         float catchRadius = glove != null ? CatchTestRadius(glove.catchRadius, radius, _acceptedKind, throwCatchRadiusMultiplier) : 0f;
+        // A flight that starts touching the ground and moving down into it (a late contact on a
+        // rolling ball): the sphere cast cannot see a surface it starts in, so the first ground
+        // contact is at the start.
+        if (mask != 0 && velocity.y < 0f &&
+            Physics.CheckSphere(position, radius, mask, QueryTriggerInteraction.Ignore)) return state;
         float remaining = duration;
         while (remaining > 0.000001f)
         {
@@ -1502,6 +1535,13 @@ public partial class BallBehaviour
         if (!lineage.IsPitch()) return false;
         if (_pending && _pendingFromPitch && _pendingLineage.SamePitch(lineage.pitcher, lineage.number) &&
             _pendingServerTime > hitTime) return true;
+        // A received pitch catch held back (CatchAhead, HitMayStillArrive) waits to be shown.
+        if (_catchDeferred)
+        {
+            int slot = FindCandidate(_catchDeferredPublisher);
+            if (slot >= 0 && _candidateFromPitch[slot] && _candidateLineage[slot].SamePitch(lineage.pitcher, lineage.number) &&
+                _candidateServerTime[slot] > hitTime) return true;
+        }
         return _acceptedSequence > 0 && _acceptedFromPitch && _acceptedLineage.SamePitch(lineage.pitcher, lineage.number) &&
             _acceptedServerTime > hitTime;
     }
@@ -1554,6 +1594,31 @@ public partial class BallBehaviour
         return Vector3.Dot(position - body.position, body.velocity) > 0f;
     }
 
+    // A received pitch catch made less than pitchCatchHitWaitSeconds ago: the batter's hit of that
+    // pitch, struck just before it, can still be on its way here (it travels from another player
+    // and on that player's clock), so the catch is not shown yet.
+    private bool HitMayStillArrive(int kind, bool fromPitch, PitchLineage lineage, double catchTime)
+    {
+        if (!fromPitch || !CarriesFromPitch(kind) || !lineage.IsPitch() || pitchCatchHitWaitSeconds <= 0f) return false;
+        return HitWaitRunning(Networking.GetServerTimeInSeconds(), catchTime);
+    }
+
+    private bool HitWaitRunning(double now, double catchTime)
+    {
+        return now - catchTime < pitchCatchHitWaitSeconds;
+    }
+
+    // While a pitch catch is held back, this client's pitch of that lineage that reached the catch
+    // position stops there instead of flying on past the catcher.
+    private void StopPitchAtCatch(PitchLineage lineage, Vector3 position)
+    {
+        if (!flying || body == null || body.isKinematic || _flightOrigin != PitchState) return;
+        if (!_lineage.SamePitch(lineage.pitcher, lineage.number)) return;
+        StopFlightForHold();
+        body.position = position;
+        transform.position = position;
+    }
+
     private void DeferCatch(int publisher)
     {
         _catchDeferred = true;
@@ -1575,6 +1640,11 @@ public partial class BallBehaviour
             return;
         }
         if (CatchAhead(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], _candidatePosition[slot])) return;
+        if (HitMayStillArrive(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], _candidateServerTime[slot]))
+        {
+            StopPitchAtCatch(_candidateLineage[slot], _candidatePosition[slot]);
+            return;
+        }
         _catchDeferred = false;
         if (OwnerId() == _catchDeferredPublisher && AcceptCandidateOf(_catchDeferredPublisher)) ApplyAccepted();
     }

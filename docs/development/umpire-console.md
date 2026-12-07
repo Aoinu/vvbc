@@ -199,7 +199,7 @@ stops the one playing; independent of the calls' source. Fireworks send `_OnFire
 **Home run.** There is no umpire call for a home run, not even FAIR: the `JudgeFairBall` an
 out-of-play home run rules first (at the hit time, just before its award) is not called when a
 home-run award follows it among the play's entries (`UmpireCallBehaviour.HomeRunAfter`; a FAIR
-called earlier, when the ball passed a base, stays called). Every client, from the same applied rulings the
+called earlier, when the ball passed a base, stays called). The calls read the match on the frame after a change (`_OnMatchChanged` schedules one `_FollowChanges`), so on the MatchManager Owner, where the engine applies the FAIR and the award one after the other, both are read together like the sync every other client receives. Every client, from the same applied rulings the
 calls come from (once per event id, official and practice plays alike, the knock included), meets a
 home-run award (`JudgeOutOfPlayAward` with arg 4) with the home run presentation: the crowd effect
 `EffectHomeRun` (`crowdHomeRunClip` / `crowdHomeRunVolume` of the [common config](config-system.md);

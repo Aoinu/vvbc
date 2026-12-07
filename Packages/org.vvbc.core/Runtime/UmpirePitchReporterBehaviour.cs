@@ -371,7 +371,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 
     // Records the waiting event once this client knows a live play whose batter is the local
     // player; drops it when the live play has another batter and began no later than the crossing
-    // (the play of this pitch), or when no such play came within playWaitSeconds.
+    // (the play of this pitch), or when no such play came within playWaitSeconds. A live play with
+    // no batter up (the plate appearance ended in it) is the previous pitch's: the wait goes on.
     private void TryRecord()
     {
         if (!_recPending) return;
@@ -394,7 +395,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
             _reportedNumber = _recNumber;
             return;
         }
-        if (live && match.AdjPlayStartServerTime() <= _recServerTime + PlayRules.TimeSkew)
+        if (live && match.AdjBatterId() > 0 && match.AdjPlayStartServerTime() <= _recServerTime + PlayRules.TimeSkew)
         {
             // Not this client's pitch.
             _recPending = false;

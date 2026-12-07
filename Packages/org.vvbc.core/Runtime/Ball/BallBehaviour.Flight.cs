@@ -72,6 +72,8 @@ public partial class BallBehaviour
                 motionObserver.SetPitchWake(wake.mode, wake.coefficient, wake.direction, wake.coneAngle, wake.initialPhase,
                     elapsed, Time.fixedTime + Time.fixedDeltaTime);
         }
+        // A catch-up start past the strike zone: the crossing it skipped is predicted from the release.
+        if (elapsed > 0f && motionObserver != null && ballCollider != null) motionObserver.PredictSkippedCrossing(releasePosition, releaseVelocity, angularVelocity, elapsed);
         RecordReleasedPitch(releasePosition, releaseVelocity, angularVelocity, wake);
     }
 
@@ -202,13 +204,10 @@ public partial class BallBehaviour
         if (_diagFlightStep >= 0) FlightDiagCollision(collision);
         if (flying && body != null && collision != null && !body.isKinematic && (groundLayers.value & (1 << collision.gameObject.layer)) != 0)
         {
-            // The first ground bounce ends the pitch's wake; walls and fences do not.
-            ClearWake();
-            _flightGrounded = true;
-            // Every ground bounce kills most of the spin; angularDrag then also acts as rolling resistance.
-            body.angularVelocity *= bounceSpinRetention;
-            body.angularDrag = rollingAngularDrag;
-            NotifyGroundContactListeners();
+            // The ground contact a catch-up already applied (ApplyGroundAtStart) is not counted twice.
+            bool applied = _groundAtStartFlight == flightSequence && Time.fixedTime <= _groundAtStartTime + 2f * Time.fixedDeltaTime;
+            _groundAtStartFlight = -1;
+            if (!applied) ApplyGroundBounce();
         }
         PlayImpact(collision);
         if (contactConsumed) return;
@@ -231,6 +230,32 @@ public partial class BallBehaviour
         velocity += (Physics.gravity + BallFlightModel.AerodynamicAcceleration(velocity, spin,
             dragCoefficient, magnusCoefficient, wake, _wakeSampleTime)) * elapsed;
         motionObserver.NotifyGroundContact(_times[last] + elapsed, contactCenter, velocity, spin);
+    }
+
+    // A ground bounce of the flight: it ends the pitch's wake (walls and fences do not), kills most
+    // of the spin, and angularDrag then also acts as rolling resistance.
+    private void ApplyGroundBounce()
+    {
+        ClearWake();
+        _flightGrounded = true;
+        body.angularVelocity *= bounceSpinRetention;
+        body.angularDrag = rollingAngularDrag;
+        NotifyGroundContactListeners();
+    }
+
+    // A received flight whose catch-up stopped at its first ground contact starts on the ground.
+    // A ball already resting or rolling there keeps its contact, so physics reports no new
+    // collision: the contact is applied here. A collision the next steps do report for it is
+    // the same contact (OnCollisionEnter).
+    private int _groundAtStartFlight = -1;
+    private float _groundAtStartTime;
+
+    private void ApplyGroundAtStart()
+    {
+        if (!flying || body == null || body.isKinematic) return;
+        ApplyGroundBounce();
+        _groundAtStartFlight = flightSequence;
+        _groundAtStartTime = Time.fixedTime;
     }
 
     // Called after the result has been computed from a frozen contact snapshot.

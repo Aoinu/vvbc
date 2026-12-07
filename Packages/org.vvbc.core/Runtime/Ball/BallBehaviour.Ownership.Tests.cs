@@ -344,6 +344,29 @@ public partial class BallBehaviour
     }
 
     [TsukimiTest]
+    public void ARepublishStashedUnderAnotherOwnerIsNotAppliedAgainWhenItsPublisherOwnsTheBall()
+    {
+        VRCPlayerApi a = Mimic.Join();
+        VRCPlayerApi x = Mimic.Join();
+        VRCPlayerApi observer = Mimic.Join();
+        Networking.SetOwner(a, gameObject);
+        Mimic.Become(observer);
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        Vector3 at = new Vector3(2f, 1f, 3f);
+        ArriveAt(4, PossessionState, HoldGlove, a.playerId, a.playerId, 2.0, at);
+        _holderGloveRetries = 0;
+        // Another player takes the ball; the first publisher's republish of the same state
+        // arrives meanwhile and waits as its candidate, then that publisher owns the ball again.
+        Networking.SetOwner(x, gameObject);
+        ArriveAt(5, PossessionState, HoldGlove, a.playerId, a.playerId, 2.0, at);
+        Assert.AreEqual(4, _acceptedSequence, "kept as a candidate while another player owns the ball");
+        Networking.SetOwner(a, gameObject);
+        Assert.AreEqual(5, _acceptedSequence, "the candidate is taken from the owner");
+        Assert.AreEqual(0, _holderGloveRetries, "the shown possession is not entered again");
+    }
+
+    [TsukimiTest]
     public void ALateNotificationForAFormerOwnerDoesNotAdoptItsCandidate()
     {
         VRCPlayerApi a = Mimic.Join();

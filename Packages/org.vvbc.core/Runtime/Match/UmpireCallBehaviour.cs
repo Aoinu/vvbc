@@ -306,6 +306,28 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     public void _OnMatchChanged()
 #endif
     {
+        // Read on the next frame, once: the rulings one pass applies on the Owner (a home run's
+        // FAIR and its award) each notify, and are read together like a received sync.
+        if (_followScheduled) return;
+        _followScheduled = true;
+        SendCustomEventDelayedFrames(nameof(_FollowChanges), 1);
+    }
+
+    private bool _followScheduled;
+
+#if VVBC_PROFILING
+    public void _FollowChanges()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_FollowChanges();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_FollowChanges()
+#else
+    public void _FollowChanges()
+#endif
+    {
+        _followScheduled = false;
         if (match == null || !match.IsMatchReady()) return;
         Follow(Networking.GetServerTimeInSeconds());
     }
