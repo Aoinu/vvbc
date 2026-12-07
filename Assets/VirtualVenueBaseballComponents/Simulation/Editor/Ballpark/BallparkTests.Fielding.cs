@@ -531,6 +531,11 @@ namespace VVBC.Simulation
                 {
                     time = Networking.GetServerTimeInSeconds();
                     caughtInFlight = !sawGround;
+                    // Info only: where the master's own copy is at the fielder's catch.
+                    var master = MainBall(LocalId);
+                    Record($"play {number}: master's ball at player {id}'s catch (info)", "-",
+                        $"fielder's copy {pos}, master's {master.transform.position} speed {master.GetComponent<Rigidbody>().velocity.magnitude:0.00}" +
+                        $" flying {master.GetProgramVariable("flying")}, {Flat(master.transform.position - pos).magnitude:0.00} m apart");
                 }
                 return time > 0 && Clients.All(c => Equals(Call(MainBall(c), "ConfirmedHolderId"), id));
             }, () => $"ball {ball.transform.position} grounded {Call(ball, "FlightGrounded")}, fielder {PositionOf(id)}, " +
@@ -616,7 +621,9 @@ namespace VVBC.Simulation
             {
                 if (time == 0 && HoldsOnOwnClient(to)) time = Networking.GetServerTimeInSeconds();
                 return time > 0 && Clients.All(c => Equals(Call(MainBall(c), "ConfirmedHolderId"), to));
-            }, () => $"receiver {PositionOf(to)}, ball {receiverBall.transform.position}, holder {Call(receiverBall, "ConfirmedHolderId")}", 10);
+            }, () => $"receiver {PositionOf(to)}, ball {receiverBall.transform.position}, holder {Call(receiverBall, "ConfirmedHolderId")}" +
+                // Info only: every client's view of the ball.
+                $" (info: own client holds {HoldsOnOwnClient(to)} at {time:0.000};" + string.Concat(Clients.Select(c => $" client {c} holder {Call(MainBall(c), "ConfirmedHolderId")} flying {MainBall(c).GetProgramVariable("flying")} accepted {MainBall(c).GetProgramVariable("_acceptedKind")}/{MainBall(c).GetProgramVariable("_acceptedSequence")}/{MainBall(c).GetProgramVariable("_acceptedPublisherId")} owner {Networking.GetOwner(MainBall(c).gameObject)?.playerId} pending {MainBall(c).GetProgramVariable("_pending")} at {MainBall(c).transform.position.ToString("F2")};")) + ")", 10);
             Record($"play {number}: player {to} holds the throw", "-",
                 $"{time:0.000}, the receiver's client touches bases {Call(BaseTouch(to), "GetTouchMask")} (bit 1 = 1B), the runner's {Call(BaseTouch(LocalId), "GetTouchMask")}");
             Hands(to, PositionOf(to) + Vector3.up * 1.2f);

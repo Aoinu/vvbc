@@ -162,6 +162,7 @@ namespace VVBC.Simulation
                 var status = (int[])collector.GetProgramVariable("_status");
                 var reason = (int[])collector.GetProgramVariable("_invalidReason");
                 int stride = ev.Length / times.Length;
+                parts.Add($"{flightFirstSeen}; {crossingSnap}; {crossingSnapLate}; now {CrossingState()}");
                 parts.Add($"collector refusedNoPlay {collector.GetProgramVariable("_refusedNoPlay")} evicted {collector.GetProgramVariable("_evictedUnassigned")}");
                 for (int k = 0; k < times.Length; k++)
                     if (ev[k * stride + 3] == pitcher && ev[k * stride + stride - 1] == number)
@@ -374,12 +375,17 @@ namespace VVBC.Simulation
         Vector3 leftPole, rightPole;
         float poleRadius, poleBottom, poleTop;
 
+        float firstDistance, thirdDistance;
+
         void ReadField()
         {
             var geometry = At("Bases/FieldGeometry", "FairFoulFieldGeometryBehaviour");
             home = ((Transform)geometry.GetProgramVariable("homePlate")).position;
             first = ((Transform)geometry.GetProgramVariable("firstBase")).position;
             third = ((Transform)geometry.GetProgramVariable("thirdBase")).position;
+            // Passing a base as the engine rules it (FairFoulRules.PastBase): the base points of the field geometry.
+            firstDistance = Flat(first - home).magnitude;
+            thirdDistance = Flat(third - home).magnitude;
             var poles = ((Transform[])geometry.GetProgramVariable("foulPoles")).Where(t => t).Select(t => t.position).ToArray();
             leftPole = poles.OrderByDescending(pole => AlongThirdLine(pole) - AlongFirstLine(pole)).FirstOrDefault();
             rightPole = poles.OrderByDescending(pole => AlongFirstLine(pole) - AlongThirdLine(pole)).FirstOrDefault();
@@ -429,6 +435,31 @@ namespace VVBC.Simulation
 
         (int, int) Lineage(UdonBehaviour ball) => ((int)Call(ball, "CurrentLineagePitcher"), (int)Call(ball, "CurrentLineageNumber"));
 
+        // Info only: the batter client's crossing and reporter around the master's crossing (NoPitchResult diagnostics).
+        string flightFirstSeen, crossingSnap, crossingSnapLate;
+        // Info only: each flight (re)start and the first ground contact of the master's ball during the step.
+        double settleTime, settleSince; float umpireSettleSpeed, umpireSettleSeconds;
+        string flightLog = ""; object lastFlightSeq; bool loggedGrounded; string lastHoldKey; double lastBattedSample;
+        string CrossingState()
+        {
+            string V(UdonBehaviour u, string f) => u && u.TryGetProgramVariable(f, out var v) ? $"{v}" : "?";
+            var crossingB = MainCrossing(batterId); var ballB = MainBall(batterId);
+            var reporterB = At(MainRig + "/HomePlate/UmpirePitchReporter", "UmpirePitchReporterBehaviour", batterId);
+            var zoneT = (Transform)Call(MainZone(batterId), "PlateTransform");
+            float along = Vector3.Dot(ballB.GetComponent<Rigidbody>().position - zoneT.position, zoneT.forward);
+            return $"[{Networking.GetServerTimeInSeconds():0.000} batter ball {Lineage(ballB)} along {along:0.00} crossing tracking {V(crossingB, "tracking")} hasResult {V(crossingB, "hasResult")} notified {V(crossingB, "_resultNotified")} resultTime {V(crossingB, "resultTime")} contactEnded {V(crossingB, "contactEnded")} bounced {V(crossingB, "bounced")} plateWatch {V(crossingB, "_plateWatch")} listener {V(crossingB, "resultListener")}; reporter waiting {V(reporterB, "_waiting")} {V(reporterB, "_waitPitcher")},{V(reporterB, "_waitNumber")} rec {V(reporterB, "_recPending")} {V(reporterB, "_recPitcher")},{V(reporterB, "_recNumber")} reported {V(reporterB, "_reportedPitcher")},{V(reporterB, "_reportedNumber")} plate {V(reporterB, "_waitPlate")} deadline {V(reporterB, "_plateDeadline")} time {Time.time:0.000};" + string.Concat(Clients.Select(c => $" client {c} practice play {Call(Practice(c), "GetPlayId")} live {Call(Practice(c), "IsLive")} batter {Call(Practice(c), "GetBatterId")}/{V(Practice(c), "_batter")} occupant {V(MainZone(c), "occupantPlayerId")};")) + "]";
+        }
+
+        // Info only: who holds the master's pickup (VRC_Pickup.currentPlayer, ClientSim's helper) and the ball's pickup resolution.
+        static string PickupProbe(UdonBehaviour ball)
+        {
+            var pickup = ball.GetComponent<VRC_Pickup>();
+            var helper = ball.GetComponents<Component>().FirstOrDefault(c => c && c.GetType().Name == "ClientSimPickupHelper");
+            var held = pickup ? pickup.currentPlayer : null;
+            object isHeld = helper ? helper.GetType().GetMethod("IsHeld")?.Invoke(helper, null) : "-";
+            return $"{(Utilities.IsValid(held) ? held.playerId : 0)}/{isHeld}/{(ball.TryGetProgramVariable("_pickupResolving", out var r) ? r : "?")}";
+        }
+
         void TrackFlight()
         {
             double now = Networking.GetServerTimeInSeconds();
@@ -436,19 +467,40 @@ namespace VVBC.Simulation
             Vector3 position = body.position;
             var lineage = Lineage(trackedBall);
             if (lineage.Item2 <= 0 || lineage == lineageBefore) return;
+            if (flightFirstSeen == null) flightFirstSeen = "first seen " + CrossingState();
+            {
+                object seq = trackedBall.GetProgramVariable("flightSequence");
+                bool grounded = (bool)Call(trackedBall, "FlightGrounded");
+                string holdKey = $"{trackedBall.GetProgramVariable("_acceptedKind")}/{trackedBall.GetProgramVariable("_acceptedPublisherId")}/{Call(trackedBall, "ConfirmedHolderId")}/{Call(trackedBall, "LocalHoldState")}/{body.isKinematic} pickup {PickupProbe(trackedBall)}";
+                if (!Equals(seq, lastFlightSeq) || (grounded && !loggedGrounded) || holdKey != lastHoldKey)
+                {
+                    flightLog += $" [{now:0.000} seq {seq} origin {trackedBall.GetProgramVariable("_flightOrigin")} flying {trackedBall.GetProgramVariable("flying")} accepted {trackedBall.GetProgramVariable("_acceptedKind")}/{trackedBall.GetProgramVariable("_acceptedSequence")} at {position.ToString("F2")} v {body.velocity.ToString("F2")} grounded {grounded} kind/pub/holder/hold/kin {holdKey}]";
+                    lastFlightSeq = seq; loggedGrounded = grounded; lastHoldKey = holdKey;
+                }
+            }
+            if (crossingTime > 0 && crossingSnapLate == null && now - crossingTime > 0.3) crossingSnapLate = "late " + CrossingState();
             if (crossingTime == 0)
             {
                 var plate = (Transform)Call(MainZone(LocalId), "PlateTransform");
-                if (Vector3.Dot(position - plate.position, plate.forward) <= 0f) crossingTime = now;
+                if (Vector3.Dot(position - plate.position, plate.forward) <= 0f) { crossingTime = now; crossingSnap = "at crossing " + CrossingState(); }
             }
             if (!(bool)Call(trackedBall, "BattedFlight")) return;
             // A late contact starts on or behind home's apex, outside the fair angle: only a ball a
             // metre farther from home than its contact point counts as foul.
             if (foulTime == 0 && !Fair(position) && Flat(position - home).magnitude > Flat(contactPosition - home).magnitude + 1f) foulTime = now;
             if (groundTime == 0 && (bool)Call(trackedBall, "FlightGrounded")) groundTime = now;
-            if (passFirstTime == 0 && AlongFirstLine(position) >= BaseDistance) passFirstTime = now;
+            if (passFirstTime == 0 && AlongFirstLine(position) >= firstDistance) passFirstTime = now;
             // Past first or third base along its line, as FairFoulRules.PastBase decides.
-            if (pastBaseTime == 0 && Mathf.Max(AlongFirstLine(position), AlongThirdLine(position)) >= BaseDistance) pastBaseTime = now;
+            if (pastBaseTime == 0 && (AlongFirstLine(position) >= firstDistance || AlongThirdLine(position) >= thirdDistance)) pastBaseTime = now;
+            // Info only: a sample of the batted ball every half second.
+            if (now - lastBattedSample >= 0.5 && flightLog.Length < 6000) { lastBattedSample = now; flightLog += $" ({now:0.00} {position.ToString("F2")} v {body.velocity.magnitude:0.00})"; }
+            // At rest as the umpire decides a grounded ball's fair / foul: slower than its settleSpeed
+            // for its settleSeconds (UmpireEngineBehaviour); the time is the start of that slow spell.
+            if (settleTime == 0 && (bool)Call(trackedBall, "FlightGrounded"))
+            {
+                if (body.velocity.magnitude < umpireSettleSpeed) { if (settleSince == 0) settleSince = now; else if (now - settleSince >= umpireSettleSeconds) settleTime = settleSince; }
+                else settleSince = 0;
+            }
             if (stopTime == 0)
             {
                 if (body.velocity.magnitude < 0.1f) { if (slowSince == 0) slowSince = now; else if (now - slowSince > 0.3) stopTime = slowSince; }
@@ -459,7 +511,12 @@ namespace VVBC.Simulation
         void ResetFlight()
         {
             crossingTime = foulTime = groundTime = stopTime = passFirstTime = pastBaseTime = catchTime = slowSince = 0;
+            settleTime = settleSince = 0;
+            umpireSettleSpeed = (float)Engine(LocalId).GetProgramVariable("settleSpeed");
+            umpireSettleSeconds = (float)Engine(LocalId).GetProgramVariable("settleSeconds");
             trackedBall = MainBall(LocalId);
+            flightFirstSeen = crossingSnap = crossingSnapLate = null;
+            flightLog = ""; lastFlightSeq = null; loggedGrounded = false; lastHoldKey = null; lastBattedSample = 0;
             lineageBefore = Lineage(trackedBall);
             trackingFlight = true;
         }
@@ -1045,7 +1102,8 @@ namespace VVBC.Simulation
         IEnumerator Events(Step step, int number)
         {
             string Observed() => $"foul {foulTime:0.000}, ground {groundTime:0.000}, stop {stopTime:0.000}, past 1B {passFirstTime:0.000}, " +
-                $"past a base {pastBaseTime:0.000}, at {trackedBall.transform.position}";
+                $"past a base {pastBaseTime:0.000}, at {trackedBall.transform.position}" +
+                $" (info: velocity {trackedBall.GetComponent<Rigidbody>().velocity.ToString("F3")} kinematic {trackedBall.GetComponent<Rigidbody>().isKinematic} sleeping {trackedBall.GetComponent<Rigidbody>().IsSleeping()} slowSince {slowSince:0.000} owner {Networking.GetOwner(trackedBall.gameObject)?.playerId} lineage {Lineage(trackedBall)}; flights{flightLog})";
             switch (step)
             {
                 case Step.FoulGrounderOut:
@@ -1062,7 +1120,7 @@ namespace VVBC.Simulation
                 case Step.FoulFlyOutfield:
                 case Step.FoulLinerPastFirst:
                     yield return Await($"pitch {number}: ball lands", () => groundTime > 0, Observed, 20);
-                    Assert.That(foulTime > 0 && foulTime <= groundTime && AlongFirstLine(trackedBall.transform.position) > BaseDistance,
+                    Assert.That(foulTime > 0 && foulTime <= groundTime && AlongFirstLine(trackedBall.transform.position) > firstDistance,
                         $"landed in foul ground past first base: {Observed()}");
                     break;
                 case Step.FairGrounder:
@@ -1102,7 +1160,7 @@ namespace VVBC.Simulation
                 case Step.FoulFlyOutfield:
                 case Step.FoulLinerPastFirst: return (groundTime, groundTime);
                 case Step.FairGrounder: return (pastBaseTime, pastBaseTime);
-                case Step.BuntFair: return (stopTime, stopTime);
+                case Step.BuntFair: return (settleTime, settleTime);
                 case Step.FlyCaught: return (catchTime, catchTime);
                 case Step.HomeRunCenter:
                 case Step.HomeRunLeftPole:

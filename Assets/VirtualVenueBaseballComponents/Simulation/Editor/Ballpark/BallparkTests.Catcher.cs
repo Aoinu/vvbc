@@ -93,6 +93,11 @@ namespace VVBC.Simulation
         Dictionary<int, (int, int)> lineageAtStart;
         bool ShowsStepPitch(int id) { var l = Lineage(MainBall(id)); return l.Item2 > 0 && l != lineageAtStart[id]; }
         double zonePassedOnBatter;
+        string lastBatterPitchSample;   // info only: the batter's last pitch-flight sample
+        // The batter's pitch in flight at the last frame: where, how fast and when.
+        bool batterPitchSampled;
+        Vector3 batterPitchPosition, batterPitchVelocity;
+        float batterPitchSampleTime;
         bool stepObserved;
 
         UdonBehaviour CatcherBall => MainBall(catcherId);
@@ -168,6 +173,7 @@ namespace VVBC.Simulation
             catcherSpot = plate.position - Flat(plate.forward).normalized * 1.3f;
             catcherHands = plate.position - Flat(plate.forward).normalized * 0.9f + Vector3.up * height;
             OwnThrowAims();
+            foreach (var id in Clients) MainBall(id).SetProgramVariable("networkDiagnostics", true);   // info only: BallNetwork[diag] lines in the Editor log
             Record("races", "-", $"batter's clock {BatterClockLag * 1000:0} ms behind; batter -> catcher {BatterToCatcherSeconds * 1000:0} ms; " +
                 $"catcher -> batter {CatchAfterContactSeconds * 1000:0} ms (catch after contact) or 0 (catch before the zone)");
         }
@@ -322,8 +328,19 @@ namespace VVBC.Simulation
             if (zonePassedOnBatter == 0 && ShowsStepPitch(batterId))
             {
                 var ball = MainBall(batterId);
-                if ((bool)Call(ball, "PitchFlightUnsettled") && !(bool)Call(ball, "BattedFlight") && PastContactZone(ball.transform.position))
+                var body = ball.GetComponent<Rigidbody>();
+                bool inFlight = (bool)Call(ball, "PitchFlightUnsettled") && !(bool)Call(ball, "BattedFlight");
+                if (inFlight)
+                    lastBatterPitchSample = $"{now:0.000} at {ball.transform.position.ToString("F2")} frame dt {Time.deltaTime:0.000}";   // info only
+                // The pitch passed the zone in this frame's physics steps when it is past it now, or,
+                // once stopped (caught) since the last frame, when its last flight carried on at its
+                // velocity would be past it by now: a frame spans several fixed steps of the pitch.
+                if (inFlight && PastContactZone(ball.transform.position)) zonePassedOnBatter = now;
+                else if (!inFlight && batterPitchSampled && !(bool)Call(ball, "BattedFlight") &&
+                    PastContactZone(batterPitchPosition + batterPitchVelocity * (Time.time - batterPitchSampleTime)))
                     zonePassedOnBatter = now;
+                batterPitchSampled = inFlight;
+                if (inFlight) { batterPitchPosition = ball.transform.position; batterPitchVelocity = body ? body.velocity : Vector3.zero; batterPitchSampleTime = Time.time; }
             }
         }
 
@@ -379,6 +396,8 @@ namespace VVBC.Simulation
             catcherFollowing = false;
             catcherSawPitch = false;
             zonePassedOnBatter = 0;
+            lastBatterPitchSample = null;
+            batterPitchSampled = false;
             lineageAtStart = Clients.ToDictionary(id => id, id => Lineage(MainBall(id)));
             stepObserved = true;
             catcherPhase = CatcherPhase.Armed;
@@ -416,6 +435,7 @@ namespace VVBC.Simulation
                 if (deciding == 0) earliest = deciding = contactServerTime > 0 ? contactServerTime : Networking.GetServerTimeInSeconds();
             }
             Record($"pitch {number} deciding event", "earliest/deciding", $"{earliest:0.000}/{deciding:0.000}");
+            Record($"pitch {number} master flights (info)", "-", flightLog);
 
             string want = $"{expected.balls}-{expected.strikes}-0";
             string Calls(int id) => string.Join(" ", heard[id].Skip(heardBefore[id]).Select(c => CallName(c.value)));
@@ -429,6 +449,7 @@ namespace VVBC.Simulation
             stepObserved = false;
             catcherPhase = CatcherPhase.Idle;
 
+            Record($"pitch {number} master flights at the end (info)", "-", flightLog);
             var verdicts = new List<string>();
             foreach (var id in Clients)
             {
@@ -485,7 +506,7 @@ namespace VVBC.Simulation
         IEnumerable<string> CheckCatcherRace(bool contact)
         {
             if (catcherShown.TryGetValue(batterId, out double caught) && (zonePassedOnBatter == 0 || caught < zonePassedOnBatter - EarlySlack))
-                yield return $"the batter's client applied the catcher's play {(zonePassedOnBatter == 0 ? "and its pitch never passed the contact zone" : $"{zonePassedOnBatter - caught:0.000} s before its pitch passed the contact zone")}";
+                yield return $"the batter's client applied the catcher's play {(zonePassedOnBatter == 0 ? "and its pitch never passed the contact zone" : $"{zonePassedOnBatter - caught:0.000} s before its pitch passed the contact zone")} (info: shown {caught:0.000}, last pitch sample {lastBatterPitchSample}, fixed dt {Time.fixedDeltaTime:0.000})";
             foreach (var id in Clients)
             {
                 var ball = MainBall(id);
@@ -508,14 +529,14 @@ namespace VVBC.Simulation
         // on the master never passes a base or stops in foul ground, which is the step's finding.
         IEnumerator SoftEvents(Step step, int number)
         {
-            string Observed() => $"foul {foulTime:0.000}, ground {groundTime:0.000}, stop {stopTime:0.000}, past 1B {passFirstTime:0.000}, " +
+            string Observed() => $"foul {foulTime:0.000}, ground {groundTime:0.000}, stop {stopTime:0.000}, settle {settleTime:0.000}, past 1B {passFirstTime:0.000}, " +
                 $"past a base {pastBaseTime:0.000}, at {trackedBall.transform.position}";
             Func<bool> done;
             switch (step)
             {
                 case Step.FoulGrounderOut: done = () => foulTime > 0 && (passFirstTime > 0 || stopTime > 0); break;
                 case Step.FairGrounder: done = () => pastBaseTime > 0; break;
-                case Step.BuntFair: done = () => stopTime > 0; break;
+                case Step.BuntFair: done = () => settleTime > 0; break;
                 default: throw new ArgumentException(step.ToString());
             }
             // The master showing the catcher's play instead of the batted ball ends the wait: that is the finding.
