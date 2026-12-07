@@ -1,6 +1,6 @@
 # ClientSim 自動審判シミュレーション
 
-Unity 2022.3.22f1、Worlds SDK 3.10.6 同梱 ClientSim、TsukimiSharp 0.10.2 用の Editor テスト。開発プロジェクトで [ClientSim Net の VPM リポジトリ](https://vpm.logiccuteguy.com/index.json) を登録し、ロックされた 0.1.3 を復元する。テストは Assets/VirtualVenueBaseballComponents/Simulation/Editor にあり、org.vvbc.core の利用者には導入されない。
+Unity 2022.3.22f1、Worlds SDK 3.10.6 同梱 ClientSim、TsukimiSharp 0.10.2 用の Editor テスト。ClientSim Net は VVBC のフォーク [Aoinu/ClientSimNet](https://github.com/Aoinu/ClientSimNet) の `0.1.3-vvbc.1`（本家 0.1.3 に、Null トークンの同期、所有権移譲前に届いた新所有者の状態、位置同期のないピックアップをパペットが掴むとき、パペットが持つ自分のコピーの手への追従の 4 修正を加えたもの）を、`Packages/manifest.json` の Git URL で導入する（Unity が Git から取得してロックする。VPM リポジトリの登録は不要で、本家の VPM 版と併用しない）。テストは Assets/VirtualVenueBaseballComponents/Simulation/Editor にあり、org.vvbc.core の利用者には導入されない。
 
 ## 実行
 
@@ -82,7 +82,7 @@ F1 と同じ検査（コール列とタイミング、カウント、CountDispla
 
 守備の操作：捕球は ScenarioPose の両手（グラブ）を、ゴロは接地後の打球の進路、フライと送球は弾道から予測した通過点に置く。持ち替えは VRCPickup の Grab、送球は送球先へ腕を振る手の動き（ThrowAim は離す直前の手の速度と向きで狙う）の後の Drop。リモートの触塁は足のボーン、マスター走者はテレポートで移動し、プレイヤーカプセルと足で触塁する。ClientSim Net には次の制約があり、テスト側で補っている。
 
-- パペットが素手で持つボールのパペット自身のコピーは手に追従しない（`NetSimPuppet` はマスター側のコピーだけを動かす）。テストが毎フレーム右手の位置へ運ぶ。
+- パペットが素手で持つボールのパペット自身のコピーは、`0.1.3-vvbc.1` では右手のボーンに追従する（本家 0.1.3 は体の固定位置に置く）。テストも毎フレーム右手の位置へ運ぶ。
 - Ball は ThrowAim を `GameObject.Find` で探すが、ClientSim Net はリモートのワールドに振り分けないため、全リモートがマスターの ThrowAim を使ってしまう。準備時に各リモートの Ball へそのワールドの ThrowAim を設定する。
 
 Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検証が省略される場合があったため、Editor メニューが実行を管理する。バッチ実行は未検証。
