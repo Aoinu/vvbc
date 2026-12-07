@@ -122,8 +122,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     public Transform releaseAnchor;
 
     [Header("Release point range (P0 and the release plate centred on it)")]
-    [Tooltip("Shortest extension: release distance toward the plate from MoundCenter (the pitcher's plate), in metres. Default 0.5.")]
-    public float releaseForwardMin = 0.5f;
+    [Tooltip("Shortest extension: release distance toward the plate from MoundCenter (the pitcher's plate), in metres. Default 0 (above the pitcher's plate).")]
+    public float releaseForwardMin = 0f;
     [Tooltip("Longest extension: release distance toward the plate from MoundCenter, in metres. Default 2.3.")]
     public float releaseForwardMax = 2.3f;
     [Tooltip("Lowest release, in metres above MoundCenter (the mound surface). Default 0.1.")]
@@ -2223,10 +2223,10 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (!_resultPitched) return text;
         PitchQuality q = _resultQuality;
         text += "\n  pose evaluation " + (q.poseEvaluated ? "on" : "off (quality 100%)") +
-            (q.twistDefined
+            (q.poseMeasured
                 ? "\n  twist ideal " + TwistName(q.idealTwist) + "   error " + TwistName(q.poseError) + "   snap " +
                     q.snapAngle.ToString("F0") + " deg" + (q.snapLimited ? " (beyond the limit " + SnapLimit().ToString("F0") + ": BAD)" : "")
-                : "\n  twist not measured: the palm pointed along the slot axis") +
+                : "\n  palm not measured") +
             " (good " + q.goodAngle.ToString("F0") + ", bad " + q.badAngle.ToString("F0") + ")   pose " + Percent(q.poseQuality) +
             "\n  slot axis " + q.slotAxis.ToString("F2") + "   palm " + q.actualPalm.ToString("F2") +
             "\n  timing " + (q.timingIdeal ? "ideal" : "outside the ideal: cap " + Percent(q.timingCap)) +

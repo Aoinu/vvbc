@@ -27,7 +27,7 @@ MonoBehaviour:
     1.5\n    referenceSpeedKmh: %SystemSingle, 110\n    minThrowSpeedKmh: %SystemSingle,
     90\n    maxThrowSpeedKmh: %SystemSingle, 120\n    slowArmSpeed: %SystemSingle,
     5\n    fastArmSpeed: %SystemSingle, 20\n    minThrowArmSpeed: %SystemSingle,
-    5\n    maxLaunchElevation: %SystemSingle, 30\n    throwSpinRpm: %SystemSingle,
+    2.5\n    maxLaunchElevation: %SystemSingle, 30\n    throwSpinRpm: %SystemSingle,
     1500\n    perfectAimRadius: %SystemSingle, 0.15\n    wildAimRadius: %SystemSingle,
     1\n    minErrorDegrees: %SystemSingle, 0\n    maxErrorDegrees: %SystemSingle,
     0\n    maxSampleGapSeconds: %SystemSingle, 0.1\n    minDirectionSpeed: %SystemSingle,
@@ -10178,7 +10178,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 342745ec5f0f2e04d930667bca8d1ed4, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 325027b1677b320b192755483a5554f1fb871c58f53f8dc5d74300dea349e87c
+  sourceFingerprint: 8466a319235408613a9471243f37014d7a1a94502d75e0e18e12b3080bb3f730
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -10520,7 +10520,7 @@ MonoBehaviour:
     1.5\n    referenceSpeedKmh: %SystemSingle, 110\n    minThrowSpeedKmh: %SystemSingle,
     90\n    maxThrowSpeedKmh: %SystemSingle, 120\n    slowArmSpeed: %SystemSingle,
     5\n    fastArmSpeed: %SystemSingle, 20\n    minThrowArmSpeed: %SystemSingle,
-    5\n    maxLaunchElevation: %SystemSingle, 30\n    throwSpinRpm: %SystemSingle,
+    2.5\n    maxLaunchElevation: %SystemSingle, 30\n    throwSpinRpm: %SystemSingle,
     1500\n    perfectAimRadius: %SystemSingle, 0.15\n    wildAimRadius: %SystemSingle,
     1\n    minErrorDegrees: %SystemSingle, 0\n    maxErrorDegrees: %SystemSingle,
     0\n    maxSampleGapSeconds: %SystemSingle, 0.1\n    minDirectionSpeed: %SystemSingle,
@@ -20681,7 +20681,7 @@ MonoBehaviour:
     1.5\n    referenceSpeedKmh: %SystemSingle, 110\n    minThrowSpeedKmh: %SystemSingle,
     90\n    maxThrowSpeedKmh: %SystemSingle, 120\n    slowArmSpeed: %SystemSingle,
     5\n    fastArmSpeed: %SystemSingle, 20\n    minThrowArmSpeed: %SystemSingle,
-    5\n    maxLaunchElevation: %SystemSingle, 30\n    throwSpinRpm: %SystemSingle,
+    2.5\n    maxLaunchElevation: %SystemSingle, 30\n    throwSpinRpm: %SystemSingle,
     1500\n    perfectAimRadius: %SystemSingle, 0.15\n    wildAimRadius: %SystemSingle,
     1\n    minErrorDegrees: %SystemSingle, 0\n    maxErrorDegrees: %SystemSingle,
     0\n    maxSampleGapSeconds: %SystemSingle, 0.1\n    minDirectionSpeed: %SystemSingle,

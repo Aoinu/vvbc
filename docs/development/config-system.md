@@ -106,7 +106,7 @@ hold the same values (the ones `Ballpark` used); no scene overrides them.
 | `throwReferenceSpeedKmh` | `referenceSpeedKmh` | 110 km/h | same |
 | `throwMinSpeedKmh`, `throwMaxSpeedKmh` | `minThrowSpeedKmh`, `maxThrowSpeedKmh` | 90 / 120 km/h | same |
 | `throwSlowArmSpeed`, `throwFastArmSpeed` | `slowArmSpeed`, `fastArmSpeed` | 5 / 20 m/s | same |
-| `throwMinArmSpeed` | `minThrowArmSpeed` | 5 m/s | same |
+| `throwMinArmSpeed` | `minThrowArmSpeed` | 2.5 m/s (5 until 2026-12-07) | same |
 | `throwMaxLaunchElevation` | `maxLaunchElevation` | 30° | same |
 | `throwSpinRpm` | `throwSpinRpm` | 1500 rpm | same |
 | `throwPerfectAimRadius`, `throwWildAimRadius` | `perfectAimRadius`, `wildAimRadius` | 0.15 / 1 m | same |

@@ -207,14 +207,16 @@ public partial struct PitchQuality
 
     // The error is the palm's angle off the ideal half circle's plane, so a palm the same angle
     // off reads the same at every snap (a band of constant width, not a lune closing at the
-    // poles): a palm 60 deg of twist off at snap 70 is only 17 deg off. Pronation positive for
-    // both hands; behind the ideal palm always 90 or more; the palm on the half circle reads 0.
+    // poles): a palm 60 deg of twist off at snap 70 is only 17 deg off. The arc goes on past
+    // straight down to the palm facing away from the plate (about 270 deg). Pronation positive for
+    // both hands; behind the ideal palm and tipped up always 90 or more; the palm on the arc reads 0.
     [TsukimiTest]
     public void TheErrorIsTheSameWidthAtEverySnap()
     {
         Vector3[] axes = { Vector3.up, ManualPitchQuality.SlotAxis(new Vector3(0.6f, 0.4f, 0f)) };
         bool[] hands = { false, true };
-        float[] snaps = { -70f, -40f, 0f, 30f, 70f };
+        // Arc parameters: past -90 the arc goes on below, to the palm facing away from the plate.
+        float[] snaps = { -175f, -130f, -100f, -70f, -40f, 0f, 30f, 70f };
         float[] offsets = { -40f, -10f, 0f, 25f, 45f };
         for (int a = 0; a < axes.Length; a++)
             for (int h = 0; h < hands.Length; h++)
@@ -236,10 +238,21 @@ public partial struct PitchQuality
         float error = ManualPitchQuality.BandError(Vector3.up, idealPalm, tipped, false);
         Assert.IsTrue(Mathf.Abs(error - 17.2f) < 0.1f, "pronation side, narrow at snap 70: " + error);
         Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Snap(Vector3.up, tipped) - 70f) < 0.01f);
-        // Behind the ideal palm (turned away): never within 90.
-        Vector3 behind = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, 135f, false);
-        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, behind, false)) >= 90f, "behind");
-        Assert.IsTrue(Mathf.Abs(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, -idealPalm, false)) - 180f) < 0.01f, "opposite");
+        // Behind the ideal palm (turned away) and tipped up: never within 90.
+        Vector3 behind = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, 120f, false);
+        Vector3 behindUp = behind * Mathf.Cos(30f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(30f * Mathf.Deg2Rad);
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, behindUp, false)) >= 90f, "behind, tipped up");
+        Vector3 awayUp = -idealPalm * Mathf.Cos(10f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(10f * Mathf.Deg2Rad);
+        Assert.IsTrue(Mathf.Abs(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, awayUp, false)) - 180f) < 0.01f, "opposite, tipped up");
+        // Behind and tipped down (the wrist snapped down past straight down): on the arc's plane,
+        // so the same band. The palm facing straight away from the plate is the arc's end.
+        Vector3 behindDown = behind * Mathf.Cos(30f * Mathf.Deg2Rad) - Vector3.up * Mathf.Sin(30f * Mathf.Deg2Rad);
+        // 165 deg of twist from the ideal is 15 off the arc's plane, tipped 30 down: asin(sin 15 cos 30).
+        float behindExpected = Mathf.Asin(Mathf.Sin(15f * Mathf.Deg2Rad) * Mathf.Cos(30f * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, behindDown, false) - behindExpected) < 0.01f,
+            "behind, tipped down: pronation side, " + ManualPitchQuality.BandError(Vector3.up, idealPalm, behindDown, false));
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, -idealPalm, false)) < 0.01f, "facing away: the arc's end");
+        Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, Vector3.down, false)) < 0.001f, "straight down: on the arc");
         // The palm turned to the arm side reads pronation (+) on either hand.
         Vector3 armSide = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, -25f, false);
         Assert.IsTrue(Mathf.Abs(ManualPitchQuality.BandError(Vector3.up, idealPalm, armSide, false) - 20f) < 0.01f, "right pronation");
@@ -262,6 +275,12 @@ public partial struct PitchQuality
         Assert.IsTrue(Mathf.Abs(ManualPitchQuality.Snap(Vector3.up, end) - 50f) < 0.01f, "its end tips by the limit");
         Assert.AreEqual(90f, ManualPitchQuality.BandArcLimit(45f, 90f));
         Assert.AreEqual(90f, ManualPitchQuality.BandArcLimit(60f, 50f), "an edge whose palms never reach the limit");
+        // Below there is no cut: the arc ends at the palm facing away from the plate.
+        Vector3 ideal = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, -45f, false);
+        Assert.AreEqual(-180f, ManualPitchQuality.LowerArcDegrees);
+        Assert.IsTrue(Vector3.Distance(ManualPitchQuality.BandPalm(Vector3.up, -45f, 0f, -180f, false), -ideal) < 0.0001f, "the lower end");
+        Assert.IsTrue(Vector3.Distance(ManualPitchQuality.BandPalm(Vector3.up, -45f, 0f, -250f, false), -ideal) < 0.0001f, "clamped to the lower end");
+        Assert.IsTrue(Vector3.Distance(ManualPitchQuality.BandPalm(Vector3.up, -45f, 0f, -90f, false), Vector3.down) < 0.0001f, "straight down on the way");
     }
 
     // ---- Pose and final quality ----

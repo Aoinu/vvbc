@@ -943,13 +943,13 @@ public partial class ThrowAimBehaviour
         PlaceMarkersAt(new Vector3(0f, 1.5f, 10f));
         Vector3 release = ArmReleasePosition();
         ResetSamples();
-        // 3 m/s along +X, below the 5 m/s minimum.
-        for (int i = 0; i < 5; i++) Sample(i * 0.02f, release - new Vector3(0.06f, 0f, 0f) * (4 - i));
+        // 2 m/s along +X, below the 2.5 m/s minimum.
+        for (int i = 0; i < 5; i++) Sample(i * 0.02f, release - new Vector3(0.04f, 0f, 0f) * (4 - i));
         Release(release, 1.1f, 0.7f);
-        Assert.AreEqual(5f, minThrowArmSpeed, "the package default");
+        Assert.AreEqual(2.5f, minThrowArmSpeed, "the package default");
         Assert.IsFalse(releaseThrown, "below the minimum arm speed");
         Assert.AreEqual(NoTarget, selectedTarget, "no target is chosen");
-        Assert.IsTrue((releaseVelocity - new Vector3(3f, 0f, 0f)).magnitude < 0.01f, "the arm's own velocity: " + releaseVelocity);
+        Assert.IsTrue((releaseVelocity - new Vector3(2f, 0f, 0f)).magnitude < 0.01f, "the arm's own velocity: " + releaseVelocity);
         Assert.AreEqual(Vector3.zero, releaseSpin, "no spin");
         Assert.AreEqual(ReachNoTarget, releaseReach, "no solver");
         Assert.IsFalse(releaseAimValid, "no aim point");
@@ -969,6 +969,23 @@ public partial class ThrowAimBehaviour
         Assert.IsTrue(releaseThrown, "5.02 m/s is a throw");
         Assert.AreEqual(1, selectedTarget, "second base");
         Assert.IsTrue(Mathf.Abs(releaseVelocity.magnitude * 3.6f - 90f) < 0.05f, "90 km/h at the slow arm speed: " + releaseVelocity.magnitude * 3.6f);
+    }
+
+    // The minimum arm speed (2.5 m/s) is below the slow arm speed (5 m/s): an arm between them
+    // throws, at the minimum throw speed.
+    [TsukimiTest]
+    public void AnArmBelowTheSlowArmSpeedStillThrowsAtTheMinimumSpeed()
+    {
+        SetBases();
+        PlaceMarkersAt(new Vector3(0f, 1.5f, 10f));
+        Vector3 release = ArmReleasePosition();
+        Vector3 toSecond = (_markerPositions[1] - release).normalized;
+        ResetSamples();
+        for (int i = 0; i < 5; i++) Sample(i * 0.02f, release - toSecond * (0.0504f * (4 - i)));
+        Release(release, 0f, 0f);
+        Assert.IsTrue(releaseThrown, "2.52 m/s is a throw");
+        Assert.AreEqual(1, selectedTarget, "second base");
+        Assert.IsTrue(Mathf.Abs(releaseVelocity.magnitude * 3.6f - 90f) < 0.05f, "90 km/h below the slow arm speed: " + releaseVelocity.magnitude * 3.6f);
     }
 
     [TsukimiTest]

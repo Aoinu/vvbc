@@ -14,7 +14,7 @@ using UnityEngine;
 public partial class ManualPitchBehaviour
 {
     [Header("Pose guide and feedback (local)")]
-    [Tooltip("Show the selected type's ideal release palm at the release plate in pitcher mode: the ideal half circle (the snap is free up to poseSnapLimit) with the good and bad bands about it. Default on.")]
+    [Tooltip("Show the selected type's ideal release palm at the release plate in pitcher mode: the ideal arc (about 270 degrees: free down past straight down to the palm facing away from the plate, and up to poseSnapLimit) with the good and bad bands about it. Default on.")]
     public bool showPoseGuide = true;
     [Tooltip("Lay the measured palm of the last pitch and its twist numbers over the guide until the next hold. Needs showReleaseFeedback. Default on.")]
     public bool showPoseFeedback = true;
@@ -67,8 +67,9 @@ public partial class ManualPitchBehaviour
     [Tooltip("Live twist numbers (diagnostics). When empty, the child Feedback/LivePoseLabel is used.")]
     public TextMeshPro livePoseLabel;
 
-    // Points of one arc of the guide (the half circle or a band edge, cut at the snap limit).
-    private const int GuideArcPoints = 25;
+    // Points of one arc of the guide (the ideal arc or a band edge, about 270 degrees, cut at the
+    // upward snap limit): about 7.5 degrees apart.
+    private const int GuideArcPoints = 37;
     private readonly Vector3[] _guideArc = new Vector3[GuideArcPoints];
     private readonly Vector3[] _arrowPoints = new Vector3[2];
     // The last pitch's measured palm is laid over the guide (set at the release, cleared by the
@@ -241,9 +242,10 @@ public partial class ManualPitchBehaviour
         return Mathf.Clamp(ManualPitchMath.Finite(degrees) ? degrees : 0f, 0f, 90f);
     }
 
-    // One open arc of the guide: the half circle of the ideal twist (offset 0) or a band edge
-    // offsetDegrees to the pronation side (negative: supination), from -s to +s, cut where its
-    // palms reach the snap limit (ManualPitchQuality.BandArcLimit). Not shown: cleared.
+    // One open arc of the guide: the arc of the ideal twist (offset 0) or a band edge
+    // offsetDegrees to the pronation side (negative: supination), from the palm facing away from
+    // the plate (ManualPitchQuality.LowerArcDegrees) through -s up toward +s, cut where its palms
+    // reach the upward snap limit (ManualPitchQuality.BandArcLimit). Not shown: cleared.
     private void DrawGuideArc(LineRenderer line, bool shown, float idealTwist, float offsetDegrees, Color color, float width)
     {
         if (line == null) return;
@@ -252,9 +254,10 @@ public partial class ManualPitchBehaviour
             ClearLine(line);
             return;
         }
-        float limit = ManualPitchQuality.BandArcLimit(offsetDegrees, SnapLimit());
+        float lower = ManualPitchQuality.LowerArcDegrees;
+        float span = ManualPitchQuality.BandArcLimit(offsetDegrees, SnapLimit()) - lower;
         for (int i = 0; i < GuideArcPoints; i++)
-            _guideArc[i] = BandPoint(idealTwist, offsetDegrees, -limit + 2f * limit * i / (GuideArcPoints - 1));
+            _guideArc[i] = BandPoint(idealTwist, offsetDegrees, lower + span * i / (GuideArcPoints - 1));
         line.loop = false;
         line.widthMultiplier = width;
         line.startColor = color;
@@ -268,7 +271,7 @@ public partial class ManualPitchBehaviour
     public string PoseLabelText(PitchQuality q)
     {
         if (!q.poseEvaluated) return "twist not evaluated";
-        if (!q.twistDefined) return "twist not measured\n(palm along the arm)";
+        if (!q.poseMeasured) return "palm not measured";
         if (q.snapLimited)
             return "Ideal " + TwistLabel(q.idealTwist) + "\nSnap " + Mathf.Abs(q.snapAngle).ToString("F0") + "° > " +
                 SnapLimit().ToString("F0") + "°  Pose " + Percent(q.poseQuality);

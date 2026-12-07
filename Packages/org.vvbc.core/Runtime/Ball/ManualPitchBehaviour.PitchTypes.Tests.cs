@@ -325,7 +325,8 @@ public partial class ManualPitchBehaviour
     // Only the palm turned about the slot axis counts: where the fingers point (leaning toward
     // the plate or back, as the hand moves forward through the release) and tipping the palm
     // along the slot axis leave a palm-to-the-plate hand at 0 deg, a turn about the slot axis
-    // changes the twist by exactly that, and a palm along the slot axis has no twist (no reward).
+    // changes the twist by exactly that, and a palm along the slot axis has no twist: up there is
+    // no reward (beyond the snap limit), straight down it is on every type's arc.
     [TsukimiTest]
     public void OnlyThePalmAboutTheSlotAxisIsJudged()
     {
@@ -356,8 +357,14 @@ public partial class ManualPitchBehaviour
         }
         Assert.IsTrue(TypeReleaseForTest(PitchType.Split, HandWith(Vector3.forward, s)));
         Assert.IsFalse(_resultQuality.twistDefined, "palm along the slot axis");
+        Assert.IsTrue(_resultQuality.snapLimited, "up along it: beyond the snap limit");
         Assert.AreEqual(0f, debugPoseQuality);
-        Assert.IsTrue(ReleaseDetailText().Contains("twist not measured"), ReleaseDetailText());
+        Assert.IsTrue(ReleaseDetailText().Contains("beyond the limit"), ReleaseDetailText());
+        // Down along it (the wrist snapped straight down): no twist, but on every type's arc.
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Split, HandWith(Vector3.forward, -s)));
+        Assert.IsFalse(_resultQuality.twistDefined, "palm along -s");
+        Assert.IsTrue(_resultQuality.poseMeasured && !_resultQuality.snapLimited, "measured, no limit down");
+        Assert.AreEqual(1f, debugPoseQuality);
     }
 
     // A left-hander's mirror-image release has the same quality and a mirror-image flight.

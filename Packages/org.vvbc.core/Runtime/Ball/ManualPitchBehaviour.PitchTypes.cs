@@ -37,7 +37,7 @@ public partial class ManualPitchBehaviour
     public float[] poseGoodAngles = { 35f, 35f, 35f, 35f, 35f, 35f, 35f, 35f, 35f, 35f };
     [Tooltip("Half width of the band beyond which no quality is left (the common failure mode), in degrees, by PitchType id. Provisional.")]
     public float[] poseBadAngles = { 45f, 45f, 45f, 45f, 45f, 45f, 45f, 45f, 45f, 45f };
-    [Tooltip("Largest snap (the palm tipped toward the slot axis, degrees) still judged; a palm tipped further is BAD for every evaluated type, since near the axis every type's band covers it. Default 50.")]
+    [Tooltip("Largest upward snap (the palm tipped toward +slot axis, degrees) still judged; a palm tipped further up is BAD for every evaluated type, since near the axis every type's band covers it. A downward snap has no limit: the ideal arc goes on past straight down to the palm facing away from the plate. Default 50.")]
     public float poseSnapLimit = 50f;
     // VRChat's hand tracking rotation has the same axes for both hands (not mirrored): with the
     // hand held out forward, X points to the fingertips, Y to the right and Z up (the thumb side).
@@ -291,8 +291,9 @@ public partial class ManualPitchBehaviour
     // The pose and timing quality of one release from the controller rotation it is judged by
     // (the crossing's, or the early release's own). frame is the release plate's (PlateFrame). Only the palm's
     // direction counts: the fingers and the hand's position never move the ideal. The error is the
-    // palm's distance from the ideal half circle (ManualPitchQuality.BandError), the same width at
-    // every snap; a palm tipped beyond the snap limit is BAD.
+    // palm's distance from the ideal arc (ManualPitchQuality.BandError: about 270 degrees, on past
+    // -s to the palm facing away from the plate), the same width at every snap; a palm tipped up
+    // beyond the snap limit is BAD.
     public PitchQuality EvaluateQuality(int type, Quaternion handRotation, Quaternion frame, int timing)
     {
         PitchQuality q = new PitchQuality();
@@ -309,15 +310,17 @@ public partial class ManualPitchBehaviour
         q.idealPalm = ManualPitchQuality.PalmAtTwist(q.slotAxis, Vector3.forward, q.idealTwist, left);
         float snap = ManualPitchQuality.Snap(q.slotAxis, q.handPalm);
         q.snapAngle = ManualPitchMath.Finite(snap) ? snap : 0f;
-        q.snapLimited = q.twistDefined && Mathf.Abs(q.snapAngle) > SnapLimit();
-        float error = q.twistDefined ? ManualPitchQuality.BandError(q.slotAxis, q.idealPalm, q.handPalm, left) : float.NaN;
-        q.poseError = ManualPitchMath.Finite(error) ? error : 0f;
-        q.poseAngle = ManualPitchMath.Finite(error) ? Mathf.Abs(error) : 180f;
+        float error = ManualPitchQuality.BandError(q.slotAxis, q.idealPalm, q.handPalm, left);
+        q.poseMeasured = ManualPitchMath.Finite(error);
+        q.snapLimited = q.poseMeasured && q.snapAngle > SnapLimit();
+        q.poseError = q.poseMeasured ? error : 0f;
+        q.poseAngle = q.poseMeasured ? Mathf.Abs(error) : 180f;
         q.goodAngle = PoseGoodAngle(type);
         q.badAngle = PoseBadAngle(type);
-        // A palm that cannot be measured (along the slot axis) or is tipped beyond the snap limit
-        // is never rewarded.
-        q.poseQuality = ManualPitchQuality.PoseQuality(q.poseEvaluated, q.twistDefined && !q.snapLimited ? q.poseAngle : float.NaN,
+        // A palm that cannot be measured or is tipped up beyond the snap limit is never rewarded.
+        // Down there is no limit: a palm along -s (the wrist snapped straight down) is on every
+        // type's arc, although it has no twist.
+        q.poseQuality = ManualPitchQuality.PoseQuality(q.poseEvaluated, q.poseMeasured && !q.snapLimited ? q.poseAngle : float.NaN,
             q.goodAngle, q.badAngle);
         q.timingIdeal = ReleasePlateMath.QualityTimingIdeal(timing);
         q.timingCap = ManualPitchMath.Finite(qualityTimingCap) ? Mathf.Clamp01(qualityTimingCap) : 0f;

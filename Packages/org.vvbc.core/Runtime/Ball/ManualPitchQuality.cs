@@ -8,9 +8,13 @@ using UnityEngine;
 public partial struct PitchQuality
 {
     public bool poseEvaluated;
-    // False when the palm pointed (almost) along the slot axis: no twist.
+    // False when the palm pointed (almost) along the slot axis: no twist (only recorded; the
+    // palm is still judged against the ideal arc).
     public bool twistDefined;
-    // The palm's snap (tipped toward +s, degrees) is beyond the snap limit: the pose is BAD.
+    // The palm was measured and judged against the ideal arc (ManualPitchQuality.BandError).
+    public bool poseMeasured;
+    // The palm's snap toward +s (up, degrees) is beyond the snap limit: the pose is BAD. A snap
+    // toward -s (the wrist snapped down) has no limit.
     public bool snapLimited;
     // Pitch-local (x right, y up, z toward the plate), unit: the slot axis the twist is measured
     // about (straight up, or ManualPitchQuality.SlotAxis when the mound follows the arm slot; the
@@ -219,13 +223,17 @@ public static class ManualPitchQuality
         return Mathf.Asin(Mathf.Clamp(Vector3.Dot(p, a), -1f, 1f)) * Mathf.Rad2Deg;
     }
 
-    // The palm's signed distance from the ideal half circle (from -axis through the ideal palm to
-    // +axis), in degrees, pronation side positive (a left-hander's mirrored, as the twist). On the
-    // ideal palm's side it is the angle between the palm and the plane of the half circle, so the
-    // same error is the same width at every snap: the good and bad ranges are bands of constant
-    // width along the half circle, never lunes closing at the poles. Behind it (the palm turned
-    // away from the ideal palm) it is 180 minus that angle, always 90 or more: never rewarded.
-    // NaN when undefined.
+    // The lower end of the ideal arc, in degrees of the arc parameter: past -axis (the wrist
+    // snapped down, palm straight down at -90) on to the palm facing away from the plate (-180).
+    public const float LowerArcDegrees = -180f;
+
+    // The palm's signed distance from the ideal arc (from the palm facing away from the plate,
+    // through -axis and the ideal palm, to +axis: about 270 degrees), in degrees, pronation side
+    // positive (a left-hander's mirrored, as the twist). Anywhere along the arc it is the angle
+    // between the palm and the arc's plane, so the same error is the same width at every snap: the
+    // good and bad ranges are bands of constant width along the arc, never lunes closing at the
+    // poles. Behind the upper quarter (the palm turned away from the ideal palm and tipped toward
+    // +axis) it is 180 minus that angle, always 90 or more: never rewarded. NaN when undefined.
     public static float BandError(Vector3 axis, Vector3 idealPalm, Vector3 palm, bool leftHanded)
     {
         Vector3 a = Unit(axis);
@@ -234,13 +242,14 @@ public static class ManualPitchQuality
         Vector3 t = Unit(Vector3.Cross(a, u));
         if (a == Vector3.zero || p == Vector3.zero || t == Vector3.zero) return float.NaN;
         float side = Mathf.Asin(Mathf.Clamp(Vector3.Dot(p, t), -1f, 1f)) * Mathf.Rad2Deg;
-        if (Vector3.Dot(p, u) < 0f) side = (side >= 0f ? 180f : -180f) - side;
+        if (Vector3.Dot(p, u) < 0f && Vector3.Dot(p, a) > 0f) side = (side >= 0f ? 180f : -180f) - side;
         return leftHanded ? -side : side;
     }
 
-    // A palm on the edge of a band: the half circle of the ideal twist (arc -90..+90 from -axis
-    // through the ideal palm to +axis) moved offsetDegrees toward the pronation side (negative:
-    // supination). Offset 0 is the half circle itself (the guide's GuidePalm). Unit, pitch-local.
+    // A palm on the edge of a band: the arc of the ideal twist (arc LowerArcDegrees..+90: from the
+    // palm facing away from the plate, through -axis and the ideal palm, to +axis) moved
+    // offsetDegrees toward the pronation side (negative: supination). Offset 0 is the arc itself
+    // (between -90 and +90 the guide's GuidePalm). Unit, pitch-local.
     public static Vector3 BandPalm(Vector3 axis, float idealTwistDegrees, float offsetDegrees, float arcDegrees, bool leftHanded)
     {
         Vector3 a = Unit(axis);
@@ -249,13 +258,14 @@ public static class ManualPitchQuality
         if (a == Vector3.zero || u == Vector3.zero || t == Vector3.zero) return Vector3.zero;
         if (leftHanded) t = -t;
         float g = (ManualPitchMath.Finite(offsetDegrees) ? Mathf.Clamp(offsetDegrees, -90f, 90f) : 0f) * Mathf.Deg2Rad;
-        float arc = (ManualPitchMath.Finite(arcDegrees) ? Mathf.Clamp(arcDegrees, -90f, 90f) : 0f) * Mathf.Deg2Rad;
+        float arc = (ManualPitchMath.Finite(arcDegrees) ? Mathf.Clamp(arcDegrees, LowerArcDegrees, 90f) : 0f) * Mathf.Deg2Rad;
         Vector3 onArc = u * Mathf.Cos(arc) + a * Mathf.Sin(arc);
         return Unit(onArc * Mathf.Cos(g) + t * Mathf.Sin(g));
     }
 
-    // The largest arc parameter (degrees) of a band edge offsetDegrees from the half circle whose
-    // palms keep within the snap limit: the snap of BandPalm is asin(cos(offset) sin(arc)).
+    // The largest arc parameter (degrees) of a band edge offsetDegrees from the arc whose palms
+    // keep within the snap limit toward +axis: the snap of BandPalm is asin(cos(offset) sin(arc)).
+    // The lower end has no limit (LowerArcDegrees).
     public static float BandArcLimit(float offsetDegrees, float snapLimitDegrees)
     {
         float limit = ManualPitchMath.Finite(snapLimitDegrees) ? Mathf.Clamp(snapLimitDegrees, 0f, 90f) : 90f;

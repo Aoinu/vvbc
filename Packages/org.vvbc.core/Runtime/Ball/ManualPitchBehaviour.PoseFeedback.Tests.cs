@@ -135,6 +135,32 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(!_resultQuality.snapLimited && debugQuality == 1f, "no limit");
     }
 
+    // The wrist snapped down has no limit: the ideal arc goes on past straight down to the palm
+    // facing away from the plate, so those palms are ideal (the snap limit is only upward), a palm
+    // off that arc is still judged by the same band, and one tipped up behind it never is.
+    [TsukimiTest]
+    public void APalmSnappedDownPastStraightDownIsStillJudged()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        float slider = IdealTwist(PitchType.Slider);
+        Vector3 s = SlotAxisNow();
+        float[] arcs = { -55f, -80f, -90f, -120f, -150f, -180f };
+        for (int i = 0; i < arcs.Length; i++)
+        {
+            Vector3 palm = ManualPitchQuality.BandPalm(s, slider, 0f, arcs[i], false);
+            Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, palm)));
+            Assert.IsTrue(_resultQuality.poseMeasured && !_resultQuality.snapLimited && debugQuality == 1f, "arc " + arcs[i] + ": ideal");
+        }
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, ManualPitchQuality.BandPalm(s, slider, 60f, -135f, false))));
+        Assert.IsTrue(Near(_resultQuality.poseError, 60f, 0.05f) && debugPoseQuality == 0f, "60 deg off past straight down: BAD " + _resultQuality.poseError);
+        Assert.IsTrue(PoseLabelText(_resultQuality).Contains("Error"), PoseLabelText(_resultQuality));
+        Vector3 awayUp = -ManualPitchQuality.BandPalm(s, slider, 0f, 0f, false) * Mathf.Cos(0.5f) + s * Mathf.Sin(0.5f);
+        Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, awayUp)));
+        Assert.IsTrue(debugPoseQuality == 0f && _resultQuality.poseAngle >= 90f, "behind and tipped up: never rewarded");
+    }
+
     [TsukimiTest]
     public void TheMeasuredPalmTurnsFromGoodThroughWarningToBad()
     {

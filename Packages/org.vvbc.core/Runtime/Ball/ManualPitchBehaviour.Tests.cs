@@ -1561,7 +1561,7 @@ public partial class ManualPitchBehaviour
     [TsukimiTest]
     public void TheReleaseRangeDefaultsAreExtensionHeightAndArmSide()
     {
-        Assert.AreEqual(0.5f, releaseForwardMin);
+        Assert.AreEqual(0f, releaseForwardMin);
         Assert.AreEqual(2.3f, releaseForwardMax);
         Assert.AreEqual(0.1f, releaseHeightMin);
         Assert.AreEqual(2.0f, releaseHeightMax);
@@ -1597,7 +1597,9 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandRight, new Vector3(0.2f, 0.2f, 0.3f)));
         Assert.IsTrue(Mathf.Abs(TestP0().z - 17.64f) < 0.0001f, "0.8 m extension from the mound centre: inside");
         Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandRight, new Vector3(-0.4f, 0.2f, 0.3f)));
-        Assert.IsTrue(Mathf.Abs(TestP0().z - 17.94f) < 0.0001f, "extension at least 0.5 m from the mound centre: " + TestP0());
+        Assert.IsTrue(Mathf.Abs(TestP0().z - 18.24f) < 0.0001f, "0.2 m extension from the mound centre: inside " + TestP0());
+        Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandRight, new Vector3(-0.8f, 0.2f, 0.3f)));
+        Assert.IsTrue(Mathf.Abs(TestP0().z - 18.44f) < 0.0001f, "extension at least 0 m: above the mound centre " + TestP0());
         Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandRight, new Vector3(3.0f, 0.2f, 0.3f)));
         Assert.IsTrue(Mathf.Abs(TestP0().z - 16.14f) < 0.0001f, "extension at most 2.3 m from the mound centre: " + TestP0());
         Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandRight, new Vector3(1.0f, -1.8f, 0.3f)));
@@ -1611,10 +1613,12 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandLeft, new Vector3(1.0f, 0.2f, 0.9f)));
         Assert.IsTrue(Mathf.Abs(TestP0().x - 0.9f) < 0.0001f, "a left-hander's arm side is the mirror");
         ReleaseRange range = ReleaseRange();
-        Assert.IsTrue(ManualPitchMath.InReleaseRange(new Vector3(0.5f, 2.0f, 0.1f), Vector2.zero, range), "edges included");
+        Assert.IsTrue(ManualPitchMath.InReleaseRange(new Vector3(0f, 2.0f, 0.1f), Vector2.zero, range), "edges included");
         Assert.IsTrue(ManualPitchMath.InReleaseRange(new Vector3(2.3f, 0.1f, 0.6f), Vector2.zero, range), "edges included");
         Assert.IsFalse(ManualPitchMath.InReleaseRange(new Vector3(1.71f, 0f, 0.3f), new Vector2(0.6f, 1.55f), range), "2.31 m extension");
         Assert.IsTrue(ManualPitchMath.InReleaseRange(new Vector3(-0.1f, 0f, 0.3f), new Vector2(0.6f, 1.55f), range), "0.5 m extension");
+        Assert.IsTrue(ManualPitchMath.InReleaseRange(new Vector3(-0.6f, 0f, 0.3f), new Vector2(0.6f, 1.55f), range), "0 m extension");
+        Assert.IsFalse(ManualPitchMath.InReleaseRange(new Vector3(-0.61f, 0f, 0.3f), new Vector2(0.6f, 1.55f), range), "behind the pitcher's plate");
         Assert.IsFalse(ManualPitchMath.InReleaseRange(new Vector3(1f, 0.5f, 0.3f), new Vector2(0.6f, 1.55f), range), "2.05 m high");
         Assert.IsFalse(ManualPitchMath.InReleaseRange(new Vector3(1f, 0f, 0.05f), new Vector2(0.6f, 1.55f), range));
     }
@@ -1628,7 +1632,7 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandRight, new Vector3(1.0f, 0.2f, 0.3f)));
         releaseForwardMin = 1.8f;
         Assert.IsTrue(Mathf.Abs(TestP0().z - 16.64f) < 0.0001f, "new minimum extension");
-        releaseForwardMin = 0.5f;
+        releaseForwardMin = 0f;
         releaseSideMin = 0.4f;
         releaseSideMax = 0.2f;
         Assert.IsTrue(Mathf.Abs(TestP0().x - 0f) < 0.0001f, "0.3 inside 0.2..0.4");
@@ -1717,13 +1721,13 @@ public partial class ManualPitchBehaviour
         // A calibration outside the range is recorded as it is and limited, and the preview says so.
         ActiveForTest(GloveBehaviour.HandRight);
         BeginCalibration();
-        Assert.IsTrue(RecordCalibrationWithAnchorAt(TestChest, HandAt(TestChest, Overhand) + new Vector3(0f, 0f, 1.0f),
+        Assert.IsTrue(RecordCalibrationWithAnchorAt(TestChest, HandAt(TestChest, Overhand) + new Vector3(0f, 0f, 1.2f),
             TestPlate, true, TestCentre, TestAnchor));
-        Assert.IsTrue(_draftReleaseLimited, "0.14 m extension");
+        Assert.IsTrue(_draftReleaseLimited, "-0.06 m extension: behind the pitcher's plate");
         Assert.IsTrue(PreviewText().Contains("outside the release range"), PreviewText());
         Assert.IsTrue(CommitCalibration());
-        Assert.IsTrue(Mathf.Abs(CalibratedReleaseOffset().x + 0.46f) < 0.0001f, "stored as measured (from the anchor)");
-        Assert.IsTrue(Mathf.Abs(TestP0().z - 17.94f) < 0.0001f, "placed at a 0.5 m extension");
+        Assert.IsTrue(Mathf.Abs(CalibratedReleaseOffset().x + 0.66f) < 0.0001f, "stored as measured (from the anchor)");
+        Assert.IsTrue(Mathf.Abs(TestP0().z - 18.44f) < 0.0001f, "placed at a 0 m extension");
     }
 
     // The player moving after the calibration does not move P0, and releases leave from it.

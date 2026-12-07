@@ -134,7 +134,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     private float fastArmSpeed = 20f;
     // Below this corrected arm speed (m/s) a measured release is not a throw: the ball leaves
     // with the arm's own velocity (docs/development/fielding-system.md#release).
-    private float minThrowArmSpeed = 5f;
+    private float minThrowArmSpeed = 2.5f;
     // Largest launch elevation and depression (deg), and the throw's backspin (rpm).
     private float maxLaunchElevation = 30f;
     private float throwSpinRpm = 1500f;

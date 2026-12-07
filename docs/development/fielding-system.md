@@ -633,7 +633,8 @@ All values are decided once on the releasing client:
   room-scale walking are not removed. The corrected motion drives the minimum
   arm speed check, the speed curve and the arm ray. The manual pitch keeps the
   uncorrected motion (a pitch is thrown standing still).
-- **Minimum arm speed** (`minThrowArmSpeed`, 5 m/s): a release whose
+- **Minimum arm speed** (`minThrowArmSpeed`, 2.5 m/s, below the slow arm speed: an arm
+  between them throws at `minThrowSpeedKmh`): a release whose
   corrected arm speed is below it is not a throw. The ball leaves with the
   **uncorrected** arm velocity (the weighted mean segment velocity, player
   movement included) and no spin; no target is chosen, no elevation is solved
