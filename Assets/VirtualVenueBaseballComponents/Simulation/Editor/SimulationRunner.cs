@@ -82,6 +82,11 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run Fielding Tests")] static void BallparkFielding() => Begin("Ballpark", "Fielding");
         [MenuItem("VVBC/Simulation/Run Catcher Tests")] static void BallparkCatcher() => Begin("Ballpark", "Catcher");
         [MenuItem("VVBC/Simulation/Run Diagnostics")] static void Diagnostics() => Begin("Ballpark", "Diagnostics");
+        [MenuItem("VVBC/Simulation/Grounder Sync/Run N0 and L300")] static void GrounderSyncFirst() => Begin("Ballpark", "Case:D1_GrounderSync_N0,D1_GrounderSync_L300");
+        [MenuItem("VVBC/Simulation/Grounder Sync/Run L100, J300 and L300 Remote Bats")] static void GrounderSyncRest() =>
+            Begin("Ballpark", "Case:D1_GrounderSync_L100,D1_GrounderSync_J300,D1_GrounderSync_L300_RemoteBats");
+        [MenuItem("VVBC/Simulation/Grounder Sync/Run All")] static void GrounderSyncAll() =>
+            Begin("Ballpark", "Case:D1_GrounderSync_N0,D1_GrounderSync_L100,D1_GrounderSync_L300,D1_GrounderSync_J300,D1_GrounderSync_L300_RemoteBats");
 
         [MenuItem("VVBC/Simulation/Legacy (Simulation Scene)/Run All")] static void LegacyAll() => Begin("Legacy", null);
         [MenuItem("VVBC/Simulation/Legacy (Simulation Scene)/Run Catch Tests")] static void Catch() => Begin("Legacy", "Catch");
@@ -94,7 +99,7 @@ namespace VVBC.Simulation
         static SimulationWorld NewWorld(Suite suite) => (SimulationWorld)Activator.CreateInstance(suite.type);
 
         // Runs the cases of a suite whose Category matches, or every case when category is null;
-        // a single case can be named as "Case:<method>".
+        // cases can be named as "Case:<method>[,<method>...]".
         internal static void Begin(string suiteName, string category)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || Current() != null)
@@ -117,14 +122,14 @@ namespace VVBC.Simulation
                 previousScene = AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene),
                 sceneHash = suite.guardScene ? Hash(suite.scene) : null
             };
-            string only = category != null && category.StartsWith("Case:") ? category.Substring(5) : null;
+            string[] only = category != null && category.StartsWith("Case:") ? category.Substring(5).Split(',') : null;
             foreach (var method in suite.type.GetMethods().OrderBy(m => m.Name, StringComparer.Ordinal))
             {
                 var tag = method.GetCustomAttribute<CategoryAttribute>();
                 if (tag == null) continue;
                 // Run All leaves out the measurements, which check nothing.
                 bool all = category == null && tag.Name != "Diagnostics";
-                if (only != null ? method.Name == only : all || tag.Name == category)
+                if (only != null ? only.Contains(method.Name) : all || tag.Name == category)
                     run.scenarios.Add(new Outcome { id = method.Name, status = "not-run" });
             }
             if (run.scenarios.Count == 0) throw new ArgumentException("No simulation case matches " + category);
