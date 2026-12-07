@@ -128,7 +128,8 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
     private float _baseEffectiveInitialSpeed;
     private float _appliedSpeedFactor = 1f;
     private float _appliedAccelerationFactor = 1f;
-    private float _appliedInitialSpeed = -1f;
+    private float _appliedInitialMultiplier = -1f;
+    private float _appliedInitialCap = -1f;
     private float _baseJumpImpulse = -1f;
     private float _appliedJumpFactor = 1f;
     private float _appliedFenceImpulse;
@@ -188,8 +189,8 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
         Apply();
     }
 
-    // The glove's worn state decides whether the local player fields: a fielder runs without
-    // Locomotion's inertia (docs/development/locomotion.md#fielding). Not a perk, but this is the
+    // The glove's worn state decides whether the local player fields: Locomotion then runs on
+    // its fielder profile (docs/development/locomotion.md#profiles). Not a perk, but this is the
     // root program that sees both the glove and Locomotion.
 #if VVBC_PROFILING
     public void _OnGloveEquippedChanged()
@@ -323,8 +324,10 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
     // ---- Running ----
 
     // Max Speed sets Speed Multiplier (Locomotion scales the acceleration with it, keeping the
-    // curve's shape); Acceleration sets Acceleration Multiplier and the initial speed; the Max
-    // Speed Debuff caps the initial speed. All from the bases taken before the first change.
+    // curve's shape); Acceleration sets Acceleration Multiplier and Initial Speed Multiplier; the
+    // Max Speed Debuff sets Initial Speed Cap, one absolute value for both of Locomotion's
+    // profiles. All from the runner profile's bases taken before the first change, which are
+    // also what the perk screen shows.
     private void ApplyRunning(float gravity)
     {
         if (locomotion == null)
@@ -341,9 +344,9 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
             _baseSpeedMultiplier = locomotion.speedMultiplier;
             _baseAccelerationMultiplier = locomotion.accelerationMultiplier;
             _baseInitialSpeed = locomotion.initialSpeed;
-            _baseMaximumSpeed = locomotion.GetEffectiveMaximumSpeed();
-            _baseAcceleration = locomotion.GetEffectiveAcceleration();
-            _baseEffectiveInitialSpeed = locomotion.GetEffectiveInitialSpeed();
+            _baseMaximumSpeed = locomotion.GetRunnerMaximumSpeed();
+            _baseAcceleration = locomotion.GetRunnerAcceleration();
+            _baseEffectiveInitialSpeed = locomotion.GetRunnerInitialSpeed();
         }
         float speedFactor = perks.GetFactor(PerkCatalog.AbilityMaxSpeed);
         if (speedFactor != _appliedSpeedFactor)
@@ -357,18 +360,24 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
             locomotion.SetAccelerationMultiplier(_baseAccelerationMultiplier * accelerationFactor);
             _appliedAccelerationFactor = accelerationFactor;
         }
-        float initial = InitialSpeedFor(_baseInitialSpeed, perks.GetFactor(PerkCatalog.AbilityInitialSpeed),
-            perks.HasEffect(PerkCatalog.AbilityInitialSpeedCap), perks.GetEffectValue(PerkCatalog.AbilityInitialSpeedCap));
-        if (initial != _appliedInitialSpeed)
+        float initialMultiplier = InitialSpeedMultiplierFor(perks.GetFactor(PerkCatalog.AbilityInitialSpeed));
+        if (initialMultiplier != _appliedInitialMultiplier)
         {
-            if (initial != locomotion.initialSpeed) locomotion.SetInitialSpeed(initial);
-            _appliedInitialSpeed = initial;
+            locomotion.SetInitialSpeedMultiplier(initialMultiplier);
+            _appliedInitialMultiplier = initialMultiplier;
+        }
+        float initialCap = InitialSpeedCapFor(_baseInitialSpeed,
+            perks.HasEffect(PerkCatalog.AbilityInitialSpeedCap), perks.GetEffectValue(PerkCatalog.AbilityInitialSpeedCap));
+        if (initialCap != _appliedInitialCap)
+        {
+            locomotion.SetInitialSpeedCap(initialCap);
+            _appliedInitialCap = initialCap;
         }
         // Locomotion keeps its own limits (12 m/s ceiling, initial speed under the maximum); the
-        // reported final values are what it uses.
-        perks.ReportStat(PerkCatalog.AbilityMaxSpeed, _baseMaximumSpeed, locomotion.GetEffectiveMaximumSpeed(), PlayerPerkBehaviour.StatApplied);
-        perks.ReportStat(PerkCatalog.AbilityAcceleration, _baseAcceleration, locomotion.GetEffectiveAcceleration(), PlayerPerkBehaviour.StatApplied);
-        perks.ReportStat(PerkCatalog.AbilityInitialSpeed, _baseEffectiveInitialSpeed, locomotion.GetEffectiveInitialSpeed(), PlayerPerkBehaviour.StatApplied);
+        // reported final values are the runner profile's.
+        perks.ReportStat(PerkCatalog.AbilityMaxSpeed, _baseMaximumSpeed, locomotion.GetRunnerMaximumSpeed(), PlayerPerkBehaviour.StatApplied);
+        perks.ReportStat(PerkCatalog.AbilityAcceleration, _baseAcceleration, locomotion.GetRunnerAcceleration(), PlayerPerkBehaviour.StatApplied);
+        perks.ReportStat(PerkCatalog.AbilityInitialSpeed, _baseEffectiveInitialSpeed, locomotion.GetRunnerInitialSpeed(), PlayerPerkBehaviour.StatApplied);
         ApplyJump(perks.GetFactor(PerkCatalog.AbilityJumpHeight), gravity);
     }
 
@@ -381,18 +390,24 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
         return baseImpulse * PerkStats.JumpImpulseFactor(PerkCatalog.JumpFenceHeight / standard);
     }
 
-    // base x factor, then at most the cap on the same scale (cap / standard x base) when a cap
-    // effect is selected. A non-positive or non-finite result keeps the base.
-    public static float InitialSpeedFor(float baseSpeed, float factor, bool capped, float capValue)
+    // The initial speed perk's factor as Locomotion's Initial Speed Multiplier; an invalid
+    // result keeps 1.
+    public static float InitialSpeedMultiplierFor(float factor)
     {
-        float speed = PerkStats.ApplyFactor(baseSpeed, factor);
-        if (capped)
-        {
-            float standard = PerkCatalog.Standard(PerkCatalog.AbilityInitialSpeed);
-            float cap = standard > 0f && PerkStats.Finite(capValue) ? baseSpeed * capValue / standard : speed;
-            if (cap < speed) speed = cap;
-        }
-        return PerkStats.Finite(speed) && speed >= 0f ? speed : baseSpeed;
+        float multiplier = PerkStats.ApplyFactor(1f, factor);
+        return PerkStats.Finite(multiplier) && multiplier >= 0f ? multiplier : 1f;
+    }
+
+    // The cap on the runner's scale (cap / standard x the runner's Inspector initial speed) when
+    // a cap effect is selected, as an absolute speed for both profiles; 0 = no cap, also for an
+    // invalid value.
+    public static float InitialSpeedCapFor(float baseSpeed, bool capped, float capValue)
+    {
+        if (!capped) return 0f;
+        float standard = PerkCatalog.Standard(PerkCatalog.AbilityInitialSpeed);
+        if (!(standard > 0f) || !PerkStats.Finite(capValue) || !PerkStats.Finite(baseSpeed)) return 0f;
+        float cap = baseSpeed * capValue / standard;
+        return cap > 0f ? cap : 0f;
     }
 
     private void ApplyJump(float factor, float gravity)

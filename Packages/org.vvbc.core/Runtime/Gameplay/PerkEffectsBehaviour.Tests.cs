@@ -84,7 +84,8 @@ public partial class PerkEffectsBehaviour
         Select(new int[0]);
         Assert.AreEqual(1f, locomotion.speedMultiplier);
         Assert.AreEqual(8f, locomotion.GetEffectiveMaximumSpeed());
-        Assert.AreEqual(3f, locomotion.initialSpeed, "back to the Inspector initial speed");
+        Assert.AreEqual(3f, locomotion.GetEffectiveInitialSpeed(), "back to the Inspector initial speed");
+        Assert.AreEqual(0f, locomotion.initialSpeedCap, "no cap");
         Assert.AreEqual(6.24f, locomotion.acceleration, "the Inspector acceleration is never changed");
         Assert.AreEqual(1f, locomotion.accelerationMultiplier);
         Assert.AreEqual(PlayerPerkBehaviour.StatApplied, perks.GetStatState(PerkCatalog.AbilityAcceleration));
@@ -95,13 +96,15 @@ public partial class PerkEffectsBehaviour
     {
         Select(new int[] { PerkCatalog.AccelerationI });
         Assert.IsTrue(Near(1.1f, locomotion.accelerationMultiplier, 0.0001f));
-        Assert.IsTrue(Near(3.2f, locomotion.initialSpeed, 0.0001f));
+        Assert.IsTrue(Near(3.2f / 3f, locomotion.initialSpeedMultiplier, 0.0001f));
+        Assert.AreEqual(3f, locomotion.initialSpeed, "the Inspector initial speed is never changed");
+        Assert.IsTrue(Near(3.2f, locomotion.GetEffectiveInitialSpeed(), 0.0001f));
         Assert.IsTrue(Near(6.24f * 1.1f, perks.GetStatFinal(PerkCatalog.AbilityAcceleration), 0.0001f));
         Assert.AreEqual(6.24f, perks.GetStatBase(PerkCatalog.AbilityAcceleration));
         Assert.IsTrue(Near(3.2f, perks.GetStatFinal(PerkCatalog.AbilityInitialSpeed), 0.0001f));
         Select(new int[] { PerkCatalog.AccelerationDebuff });
         Assert.IsTrue(Near(0.8f, locomotion.accelerationMultiplier, 0.0001f));
-        Assert.IsTrue(Near(2f, locomotion.initialSpeed, 0.0001f));
+        Assert.IsTrue(Near(2f, locomotion.GetEffectiveInitialSpeed(), 0.0001f));
         // Both series: Speed Multiplier also scales the acceleration; the Max Speed Debuff caps
         // the Acceleration III initial speed.
         Select(new int[] { PerkCatalog.AccelerationIII, PerkCatalog.MaxSpeedII });
@@ -111,18 +114,33 @@ public partial class PerkEffectsBehaviour
         Assert.IsTrue(Near(2f, locomotion.GetEffectiveInitialSpeed(), 0.0001f));
         Select(new int[0]);
         Assert.AreEqual(1f, locomotion.accelerationMultiplier);
-        Assert.AreEqual(3f, locomotion.initialSpeed);
+        Assert.AreEqual(1f, locomotion.initialSpeedMultiplier);
+        Assert.AreEqual(3f, locomotion.GetEffectiveInitialSpeed());
         Assert.AreEqual(6.24f, locomotion.GetEffectiveAcceleration());
     }
 
     [TsukimiTest]
-    public void InitialSpeedIsTheBaseTimesTheFactorUnderTheCap()
+    public void InitialSpeedIsAMultiplierUnderAnAbsoluteCap()
     {
-        Assert.IsTrue(Near(3.6f, InitialSpeedFor(3f, 1.2f, false, 0f), 0.0001f));
-        Assert.IsTrue(Near(2f, InitialSpeedFor(3f, 1.2f, true, 2f), 0.0001f), "cap 2.0 on the 3.0 standard");
-        Assert.IsTrue(Near(2.4f, InitialSpeedFor(3.6f, 1f, true, 2f), 0.0001f), "the cap follows a different base");
-        Assert.IsTrue(Near(1.5f, InitialSpeedFor(3f, 0.5f, true, 2f), 0.0001f), "a lower speed stays under the cap");
-        Assert.AreEqual(3f, InitialSpeedFor(3f, 1f, true, float.NaN), "an invalid cap is ignored");
+        Assert.IsTrue(Near(1.2f, InitialSpeedMultiplierFor(1.2f), 0.0001f));
+        Assert.AreEqual(1f, InitialSpeedMultiplierFor(1f));
+        Assert.IsTrue(Near(2f, InitialSpeedCapFor(3f, true, 2f), 0.0001f), "cap 2.0 on the 3.0 standard");
+        Assert.IsTrue(Near(2.4f, InitialSpeedCapFor(3.6f, true, 2f), 0.0001f), "the cap follows a different runner base");
+        Assert.AreEqual(0f, InitialSpeedCapFor(3f, false, 2f), "no cap effect: no cap");
+        Assert.AreEqual(0f, InitialSpeedCapFor(3f, true, float.NaN), "an invalid cap is ignored");
+    }
+
+    [TsukimiTest]
+    public void TheDebuffCapIsTheSameAbsoluteSpeedForTheFielder()
+    {
+        locomotion.fielderInitialSpeed = 4f;
+        Select(new int[] { PerkCatalog.AccelerationI, PerkCatalog.MaxSpeedDebuff });
+        ForwardFielding(true);
+        Assert.IsTrue(Near(2f, locomotion.GetEffectiveInitialSpeed(), 0.0001f), "2.0 m/s for both profiles");
+        Select(new int[] { PerkCatalog.AccelerationI });
+        Assert.IsTrue(Near(4f * 3.2f / 3f, locomotion.GetEffectiveInitialSpeed(), 0.0001f), "the multiplier scales the fielder's own value");
+        Assert.IsTrue(Near(3.2f, perks.GetStatFinal(PerkCatalog.AbilityInitialSpeed), 0.0001f), "the perk screen shows the runner's value");
+        ForwardFielding(false);
     }
 
     [TsukimiTest]

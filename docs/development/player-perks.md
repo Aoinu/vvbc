@@ -308,10 +308,10 @@ quality, Power and caps as before → `ExitSpeed` (gamma, band, bonus, cap).
 
 Running: Max Speed (speed multiplier, scales the acceleration) and Acceleration (multiplier,
 initial speed) combine as in [Running balance](#running-balance); Jump and the fence zone are
-independent of both. A fielder (glove worn) runs without inertia
-([Locomotion: Fielding](locomotion.md#fielding)), so only Max Speed and the Max Speed Debuff
-change their running; Acceleration and the initial speed matter to runners. The perk screen
-shows the same values either way.
+independent of both. Locomotion has a runner and a fielder (glove worn) profile
+([Locomotion: Profiles](locomotion.md#profiles)); the perks are multipliers on whichever is
+active, and the initial speed cap is the same absolute speed for both. The perk screen shows the
+runner profile's values either way.
 
 ## Selection rules
 
@@ -371,7 +371,8 @@ order of adding and removing never matters and Clear All returns to the base exa
 - **Cap** (pitch and throw speed, initial speed, batted ball speed): an absolute value, never
   turned into a percentage (pitch and throw: the standard 120 without a perk; batted ball speed:
   a buff's top or the debuff's cap). The initial speed cap (Max Speed Debuff, 2.0 on the 3.0
-  standard) is applied on the same scale as the base: `min(base × factor, base × cap / standard)`.
+  standard) is computed on the runner's scale, `runner base × cap / standard`, and Locomotion
+  applies it as one absolute speed to both profiles: `min(profile initial × factor, cap)`.
 
 Each game system keeps its own limits (Locomotion's 12 m/s ceiling, `SetHoming` accepting 0-1),
 and the displayed final value is the one the system reports back.
@@ -392,7 +393,7 @@ catch are never changed afterwards; the next one uses the new value.
 | Bunt | `BatMotionBehaviour.SetBuntEnabled(bool)` (bunt numbers unchanged) | off |
 | Max Speed | `LocomotionBehaviour.SetSpeedMultiplier(base multiplier × factor)`; Locomotion scales the maximum and the acceleration with it. Bases read once before the first change, Inspector `maximumSpeed` / `acceleration` untouched | base multiplier |
 | Acceleration | `SetAccelerationMultiplier(base multiplier × factor)` | base multiplier |
-| Initial Speed | `SetInitialSpeed(base × factor)`, capped by the Max Speed Debuff (`PerkEffectsBehaviour.InitialSpeedFor`); base = Inspector `initialSpeed` | base |
+| Initial Speed | `SetInitialSpeedMultiplier(factor)` and, with the Max Speed Debuff, `SetInitialSpeedCap(runner base × cap / standard)` (`PerkEffectsBehaviour.InitialSpeedMultiplierFor` / `InitialSpeedCapFor`); the Inspector initial speeds are untouched; the reported stat is the runner's (`GetRunnerInitialSpeed`) | multiplier 1, no cap |
 | Jump Height | `LocomotionBehaviour.SetJumpImpulse(base × √factor)` (height ∝ impulse²); base = `GetJumpImpulse()` before the first jump perk. Going through Locomotion keeps the jump lockout and landing cooldown | base impulse |
 | Catch Radius | `GloveBehaviour.SetCatchRadiusMultiplier(factor)`: the catch capsule's authored radius and height × factor (the base stays on the controller and the axis follows the fitted glove; glove scale and calibration offset do not apply, see [fielding](fielding-system.md#catch-detection)); both catch paths and the debug capsule follow. The reported stat is the radius | multiplier 1 |
 | Pitch Fade | each `PitchFadeBehaviour` finds the local `PlayerPerkBehaviour` (Start, then at a release), registers for `_OnPerksChanged` and calls `SetFadeLevel` / `SetFadeEnabled` | off |

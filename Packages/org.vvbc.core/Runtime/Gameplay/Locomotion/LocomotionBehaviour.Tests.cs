@@ -32,7 +32,13 @@ namespace VVBC.Locomotion
             Assert.AreEqual(6.24f, acceleration);
             Assert.AreEqual(10f, deceleration);
             Assert.AreEqual(3f, initialSpeed);
+            Assert.AreEqual(8f, fielderMaximumSpeed, "both profiles start from the same values");
+            Assert.AreEqual(6.24f, fielderAcceleration);
+            Assert.AreEqual(3f, fielderInitialSpeed);
+            Assert.AreEqual(1f, initialSpeedMultiplier);
+            Assert.AreEqual(0f, initialSpeedCap, "no cap");
             Assert.AreEqual(0.2f, restSpeedThreshold);
+            Assert.AreEqual(0.3f, restartDelay);
             Assert.AreEqual(1f, turnBrakingStrength);
             Assert.AreEqual(1f, speedMultiplier);
             Assert.AreEqual(1f, accelerationMultiplier);
@@ -305,6 +311,18 @@ namespace VVBC.Locomotion
         }
 
         [TsukimiTest]
+        public void InertiaGainsNoSpeedWithoutStickInput()
+        {
+            _inertial = Vector3.zero;
+            _effective = new Vector3(0f, 0f, 1.5f);
+            Step(false, 0.25f);
+            Assert.AreEqual(0f, _inertial.magnitude, "room-scale movement with the stick released");
+            _inertial = new Vector3(0f, 0f, 1f);
+            Step(false, 0.25f);
+            Assert.IsTrue(_inertial.magnitude <= 1f, "it can only keep or lose speed");
+        }
+
+        [TsukimiTest]
         public void DecelerationDoesNotDependOnTheMaximum()
         {
             _inertial = new Vector3(0f, 0f, 4f);
@@ -472,10 +490,11 @@ namespace VVBC.Locomotion
                 Control(false, SampleReady, true);
             }
             Assert.IsTrue(_inertial.magnitude > 6.9f, "release does not clear inertia");
+            _now = 1f;
             Control(true, SamplePending, true);
             Assert.AreEqual(0.1f, _applied);
             Assert.AreEqual(0, _initialCount);
-            Assert.IsTrue(_initialStatus.StartsWith("skipped: inertia"));
+            Assert.IsTrue(_initialStatus.StartsWith("skipped: inertia"), "past the restart delay, inertia still refuses it");
             // Released again and re-pushed straight back: still no initial speed.
             Control(false, SamplePending, true);
             Control(true, SamplePending, true);
@@ -496,13 +515,50 @@ namespace VVBC.Locomotion
         }
 
         [TsukimiTest]
-        public void AMovingStartGetsNoInitialSpeed()
+        public void BodyMovementBeforeThePushDoesNotBlockTheInitialSpeed()
         {
             StandStill();
-            _effective = new Vector3(0f, 0f, 0.5f);
+            Simulate(Vector3.zero, new Vector3(0f, 0f, 1f), 30, false);
+            Assert.AreEqual(0f, _inertial.magnitude, "leaning or stepping with the stick released");
+            _effective = new Vector3(0f, 0f, 1f);
             Control(true, SamplePending, true);
-            Assert.AreEqual(0.1f, _applied, "room-scale walking or sliding is not rest");
-            Assert.IsTrue(_initialStatus.StartsWith("skipped: moving"));
+            Assert.AreEqual(3f, _applied, "the measured speed is not checked");
+            Assert.AreEqual(1, _initialCount);
+        }
+
+        [TsukimiTest]
+        public void ARepushWithinTheRestartDelayGetsNoInitialSpeed()
+        {
+            StandStill();
+            Control(true, SamplePending, true);
+            Assert.AreEqual(1, _initialCount);
+            _now = 0.1f;
+            Control(false, SamplePending, true);
+            Assert.AreEqual(0f, _inertial.magnitude, "no sample: inertia never built up");
+            _now = 0.3f;
+            Control(true, SamplePending, true);
+            Assert.AreEqual(0.1f, _applied, "stop-and-go within 0.3 s");
+            Assert.IsTrue(_initialStatus.StartsWith("skipped: released"));
+            _now = 0.35f;
+            Control(false, SamplePending, true);
+            _now = 0.7f;
+            Control(true, SamplePending, true);
+            Assert.AreEqual(3f, _applied, "0.35 s after the release");
+            Assert.AreEqual(2, _initialCount);
+        }
+
+        [TsukimiTest]
+        public void ACutAfterAShortRunIsRefusedByInertia()
+        {
+            StandStill();
+            Control(true, SamplePending, true);
+            Simulate(Vector3.forward, Vector3.zero, 30, false);
+            _now = 1f;
+            Control(false, SamplePending, true);
+            _now = 1.5f;
+            Control(true, SamplePending, true);
+            Assert.IsTrue(_initialStatus.StartsWith("skipped: inertia"), "a cut is braked, not boosted");
+            Assert.AreEqual(1, _initialCount);
         }
 
         [TsukimiTest]
@@ -542,6 +598,7 @@ namespace VVBC.Locomotion
                 _effective = Vector3.zero;
                 _sampleTime = Frame;
                 Control(false, SampleReady, true);
+                _now += Frame;
             }
             Assert.IsTrue(_inertial.magnitude < 0.2f, "8 m/s decays at 10 m/s² within 0.8 s");
             Control(true, SamplePending, true);
@@ -611,6 +668,39 @@ namespace VVBC.Locomotion
             Assert.AreEqual(0f, turnBrakingStrength);
             SetInitialSpeed(3f);
             Assert.AreEqual(3f, initialSpeed);
+            SetInitialSpeedMultiplier(-1f);
+            Assert.AreEqual(0f, initialSpeedMultiplier);
+            SetInitialSpeedCap(-1f);
+            Assert.AreEqual(0f, initialSpeedCap, "no cap");
+            SetInitialSpeedCap(float.PositiveInfinity);
+            Assert.AreEqual(0f, initialSpeedCap);
+            SetInitialSpeedCap(2f);
+            Assert.AreEqual(2f, initialSpeedCap);
+            SetRestartDelay(-1f);
+            Assert.AreEqual(0f, restartDelay);
+            SetFielderMaximumSpeed(0f);
+            Assert.AreEqual(0.1f, fielderMaximumSpeed);
+            SetFielderAcceleration(-1f);
+            Assert.AreEqual(0f, fielderAcceleration);
+            SetFielderInitialSpeed(-1f);
+            Assert.AreEqual(0f, fielderInitialSpeed);
+        }
+
+        [TsukimiTest]
+        public void TheInitialSpeedMultiplierAndCapApplyToTheActiveProfile()
+        {
+            initialSpeedMultiplier = 1.5f;
+            Assert.IsTrue(Mathf.Abs(GetEffectiveInitialSpeed() - 4.5f) < 0.0001f);
+            initialSpeedCap = 4f;
+            Assert.AreEqual(4f, GetEffectiveInitialSpeed(), "a buff stops at the cap");
+            fielderInitialSpeed = 5f;
+            SetFielding(true);
+            Assert.AreEqual(4f, GetEffectiveInitialSpeed(), "the same absolute cap for the fielder");
+            Assert.AreEqual(4f, GetRunnerInitialSpeed());
+            initialSpeedMultiplier = 0.5f;
+            initialSpeedCap = 0f;
+            Assert.AreEqual(2.5f, GetEffectiveInitialSpeed(), "a debuff scales the fielder's own value");
+            Assert.AreEqual(1.5f, GetRunnerInitialSpeed());
         }
 
         // ---- Turn braking --------------------------------------------------------------
@@ -1102,47 +1192,109 @@ namespace VVBC.Locomotion
             Assert.IsFalse(_active);
         }
 
-        // ---- Fielding ------------------------------------------------------------------
+        // ---- Running model (RunningMath) -------------------------------------------------
 
         [TsukimiTest]
-        public void AFielderReachesTheMaximumAtOnce()
+        public void TheRunningModelGivesTheAnalyticHomeToFirstTime()
         {
-            ResetControl();
+            float seconds = RunningMath.TimeToCover(27.43f, 8f, 6.24f, 3f);
+            Assert.IsTrue(seconds > 4.19f && seconds < 4.21f, "4.20 s (docs/development/locomotion.md)");
+            Assert.IsTrue(Mathf.Abs(RunningMath.Distance(seconds, 8f, 6.24f, 3f) - 27.43f) < 0.001f, "the inverse of Distance");
+            Assert.IsTrue(Mathf.Abs(RunningMath.TimeToCover(1f, 8f, 6.24f, 3f) - 0.28f) < 0.01f, "1 m in 0.28 s");
+            Assert.IsTrue(Mathf.Abs(RunningMath.TimeToCover(10f, 8f, 6.24f, 3f) - 1.86f) < 0.01f, "10 m in 1.86 s");
+        }
+
+        [TsukimiTest]
+        public void TheRunningModelFollowsTheSpeedDependentAcceleration()
+        {
+            Assert.AreEqual(3f, RunningMath.Speed(0f, 8f, 6.24f, 3f), "the initial speed at once");
+            float expected = 8f - 5f * Mathf.Exp(-6.24f * 0.5f / 8f);
+            Assert.IsTrue(Mathf.Abs(RunningMath.Speed(0.5f, 8f, 6.24f, 3f) - expected) < 0.0001f);
+            Assert.IsTrue(Mathf.Abs(RunningMath.Speed(30f, 8f, 6.24f, 3f) - 8f) < 0.0001f);
+            Assert.AreEqual(1.5f, RunningMath.Speed(0f, 1.5f, 6.24f, 3f), "never above the maximum");
+            Assert.AreEqual(6f, RunningMath.Distance(2f, 8f, 0f, 3f), "no acceleration: the initial speed only");
+            Assert.AreEqual(0f, RunningMath.Distance(-1f, 8f, 6.24f, 3f));
+            Assert.AreEqual(0f, RunningMath.TimeToCover(0f, 8f, 6.24f, 3f));
+            Assert.IsTrue(RunningMath.TimeToCover(1f, 8f, 0f, 0f) > 1000000f, "a run that cannot move never arrives");
+        }
+
+        [TsukimiTest(maxSteps: 3000000)]
+        public void TheRunningModelMatchesLocomotionForBothProfiles()
+        {
+            // The simulated push has one frame of measurement delay: up to about 0.06 s later.
+            float runner = PushFromRest(27.43f) - RunningMath.TimeToCover(27.43f, 8f, 6.24f, 3f);
+            Assert.IsTrue(runner >= -0.001f && runner < 0.07f, "runner");
+            fielderMaximumSpeed = 7.5f;
+            fielderAcceleration = 8f;
+            fielderInitialSpeed = 2.5f;
+            SetFielding(true);
+            float fielder = PushFromRest(20f) - RunningMath.TimeToCover(20f, 7.5f, 8f, 2.5f);
+            Assert.IsTrue(fielder >= -0.001f && fielder < 0.07f, "fielder");
+        }
+
+        // ---- Profiles ------------------------------------------------------------------
+
+        [TsukimiTest]
+        public void TheGloveSwitchesToTheFielderProfile()
+        {
+            fielderMaximumSpeed = 7f;
+            fielderAcceleration = 10f;
+            fielderInitialSpeed = 4f;
             SetFielding(true);
             Assert.IsTrue(IsFielding());
-            Simulate(Vector3.forward, Vector3.zero, 1, false);
-            Assert.AreEqual(8f, _applied, "no acceleration limit");
-            Simulate(Vector3.zero, Vector3.zero, 1, false);
-            Assert.AreEqual(0.1f, _applied, "release stops at once as before");
-        }
-
-        [TsukimiTest]
-        public void AFielderCutsBackWithoutBraking()
-        {
-            ResetControl();
-            SetFielding(true);
-            Simulate(Vector3.forward, Vector3.zero, SettleFrames, false);
-            Simulate(Vector3.back, Vector3.zero, 1, false);
-            Assert.IsTrue(_turnPenalty > 15f, "the turn is still measured");
-            Assert.AreEqual(8f, _inertiaLimit);
-            Assert.AreEqual(8f, _applied);
-        }
-
-        [TsukimiTest]
-        public void FieldingKeepsTheMaximumAndInertiaReturnsWhenItEnds()
-        {
-            ResetControl();
-            speedMultiplier = 1.2f;
-            SetFielding(true);
-            Simulate(Vector3.forward, Vector3.zero, 1, false);
-            Assert.IsTrue(Mathf.Abs(_applied - 9.6f) < 0.001f, "Max Speed perks still apply");
-            speedMultiplier = 1f;
-            Simulate(Vector3.forward, Vector3.zero, SettleFrames, false);
+            Assert.AreEqual(7f, Maximum());
+            Assert.AreEqual(10f, AccelerationAtRest());
+            Assert.AreEqual(4f, GetEffectiveInitialSpeed());
+            Assert.AreEqual(8f, GetRunnerMaximumSpeed(), "the perk screen keeps the runner's values");
+            Assert.AreEqual(6.24f, GetRunnerAcceleration());
+            Assert.AreEqual(3f, GetRunnerInitialSpeed());
+            StandStill();
+            Control(true, SamplePending, true);
+            Assert.AreEqual(4f, _applied);
             SetFielding(false);
             Assert.IsFalse(IsFielding());
-            Assert.IsTrue(_inertial.z > 7.9f, "inertia was tracked while fielding, nothing is reset");
-            Simulate(Vector3.right, Vector3.zero, 1, false);
-            Assert.IsTrue(_applied < 1f, "a right-angle turn is braked again");
+            Assert.AreEqual(8f, Maximum());
+            Assert.AreEqual(6.24f, AccelerationAtRest());
+            Assert.AreEqual(3f, GetEffectiveInitialSpeed());
+        }
+
+        [TsukimiTest]
+        public void MultipliersScaleTheActiveProfile()
+        {
+            fielderMaximumSpeed = 7f;
+            fielderAcceleration = 10f;
+            speedMultiplier = 1.2f;
+            accelerationMultiplier = 0.5f;
+            SetFielding(true);
+            Assert.IsTrue(Mathf.Abs(Maximum() - 8.4f) < 0.001f);
+            Assert.IsTrue(Mathf.Abs(AccelerationAtRest() - 10f * 0.5f * 1.2f) < 0.0001f);
+            Assert.IsTrue(Mathf.Abs(GetRunnerMaximumSpeed() - 9.6f) < 0.001f);
+        }
+
+        [TsukimiTest]
+        public void AFielderStillHasInertia()
+        {
+            ResetControl();
+            SetFielding(true);
+            Simulate(Vector3.forward, Vector3.zero, 1, false);
+            Assert.IsTrue(_applied < 1f, "acceleration is limited again");
+            Simulate(Vector3.forward, Vector3.zero, SettleFrames, false);
+            Assert.AreEqual(8f, _applied);
+            Simulate(Vector3.back, Vector3.zero, 1, false);
+            Assert.IsTrue(_inertiaLimit < 8f, "a cut is braked");
+            Assert.IsTrue(_applied < 1f);
+        }
+
+        [TsukimiTest]
+        public void SwitchingProfilesKeepsInertia()
+        {
+            ResetControl();
+            Simulate(Vector3.forward, Vector3.zero, SettleFrames, false);
+            fielderMaximumSpeed = 6f;
+            SetFielding(true);
+            Assert.IsTrue(_inertial.z > 7.9f, "nothing is reset");
+            Simulate(Vector3.forward, Vector3.zero, 1, false);
+            Assert.AreEqual(6f, _applied, "a lower maximum applies at once");
         }
     }
 }

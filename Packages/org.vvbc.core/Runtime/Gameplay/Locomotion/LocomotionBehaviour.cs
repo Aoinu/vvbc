@@ -92,16 +92,27 @@ namespace VVBC.Locomotion
             return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
         }
 #endif
-        [Header("Speed control (m/s, m/s²)")]
+        [Header("Runner profile (no glove worn; m/s, m/s²)")]
         public float maximumSpeed = 8f;
         [Tooltip("Acceleration at rest (m/s²). It falls linearly with speed and reaches zero at the maximum: a(v) = a0 (1 - v / max). With the 3 m/s initial speed, 6.24 covers home to first base in 4.2 s (docs/development/player-perks.md).")]
         public float acceleration = 6.24f;
-        [Tooltip("Rate (m/s²) at which inertia slows down or turns. Independent of the maximum speed.")]
-        public float deceleration = 10f;
         [Tooltip("Run/Strafe speed (m/s) given at once when the stick leaves the deadzone from rest. Not scaled by Speed Multiplier; never above the maximum or the feedback limit, and never lowers the applied speed.")]
         public float initialSpeed = 3f;
-        [Tooltip("Initial Speed is given only while both the measured and the inertial speed are below this (m/s).")]
+
+        [Header("Fielder profile (glove worn; m/s, m/s²)")]
+        public float fielderMaximumSpeed = 8f;
+        [Tooltip("Acceleration at rest (m/s²) while fielding, a(v) = a0 (1 - v / max) as for the runner.")]
+        public float fielderAcceleration = 6.24f;
+        [Tooltip("Initial speed (m/s) of a push from rest while fielding.")]
+        public float fielderInitialSpeed = 3f;
+
+        [Header("Speed control, both profiles")]
+        [Tooltip("Rate (m/s²) at which inertia slows down or turns. Independent of the maximum speed.")]
+        public float deceleration = 10f;
+        [Tooltip("The initial speed is given only while the inertial speed is below this (m/s).")]
         public float restSpeedThreshold = 0.2f;
+        [Tooltip("The initial speed is given only to a push at least this long (s) after the stick was last released, so quick stop-and-go gets none.")]
+        public float restartDelay = 0.3f;
         public float minimumAppliedSpeed = 0.1f;
         public float feedbackGain = 1f;
         [Range(0f, 1f)] public float inputDeadzone = 0.15f;
@@ -116,6 +127,10 @@ namespace VVBC.Locomotion
         public float speedMultiplier = 1f;
         [Tooltip("Multiplies Acceleration (at rest). Deceleration is not affected.")]
         public float accelerationMultiplier = 1f;
+        [Tooltip("Multiplies the profile's initial speed.")]
+        public float initialSpeedMultiplier = 1f;
+        [Tooltip("Upper limit (m/s) of the initial speed in both profiles; 0 = none.")]
+        public float initialSpeedCap = 0f;
 
         [Header("Jump")]
         [Tooltip("Seconds after landing from a jump before the next jump is allowed. Jumping is also blocked while airborne.")]
@@ -205,6 +220,8 @@ namespace VVBC.Locomotion
         private float _landingFrom;
         private float _landingTo;
         private float _now;
+        // When the stick last returned to the deadzone (long ago until then).
+        private float _releaseTime = NoJumpPress;
 
         // Log bookkeeping.
         private float _nextLog;
@@ -291,14 +308,18 @@ namespace VVBC.Locomotion
 
         private string Settings()
         {
-            return "max=" + maximumSpeed.ToString("F2") + "x" + speedMultiplier.ToString("F2") + "=" + Maximum().ToString("F2")
-                + " accel=" + acceleration.ToString("F2") + "x" + accelerationMultiplier.ToString("F2") + "=" + AccelerationAtRest().ToString("F2")
-                + " decel=" + deceleration.ToString("F2") + " initial=" + initialSpeed.ToString("F2") + "=" + EffectiveInitialSpeed().ToString("F2")
-                + " rest=" + restSpeedThreshold.ToString("F2") + " turnBrake=" + turnBrakingStrength.ToString("F2")
+            return "profile=" + (_fielding ? "fielder" : "runner")
+                + " runner=" + maximumSpeed.ToString("F2") + "/" + acceleration.ToString("F2") + "/" + initialSpeed.ToString("F2")
+                + " fielder=" + fielderMaximumSpeed.ToString("F2") + "/" + fielderAcceleration.ToString("F2") + "/" + fielderInitialSpeed.ToString("F2")
+                + " x speed " + speedMultiplier.ToString("F2") + " accel " + accelerationMultiplier.ToString("F2")
+                + " initial " + initialSpeedMultiplier.ToString("F2") + " cap " + initialSpeedCap.ToString("F2")
+                + " => max=" + Maximum().ToString("F2") + " accel=" + AccelerationAtRest().ToString("F2") + " initial=" + EffectiveInitialSpeed().ToString("F2")
+                + " decel=" + deceleration.ToString("F2") + " rest=" + restSpeedThreshold.ToString("F2") + " restart=" + restartDelay.ToString("F2")
+                + " turnBrake=" + turnBrakingStrength.ToString("F2")
                 + " min=" + minimumAppliedSpeed.ToString("F2")
                 + " gain=" + feedbackGain.ToString("F2") + " deadzone=" + inputDeadzone.ToString("F2") + " walkRatio=" + walkSpeedRatio.ToString("F2")
                 + " dirMin=" + directionMinimumSpeed.ToString("F2") + " jumpCooldown=" + JumpCooldownTime().ToString("F2")
-                + " landingRatio=" + LandingRatio().ToString("F2") + " limit=" + speedLimitEnabled + " inertia=" + inertiaEnabled + " fielding=" + _fielding;
+                + " landingRatio=" + LandingRatio().ToString("F2") + " limit=" + speedLimitEnabled + " inertia=" + inertiaEnabled;
         }
 
         // ---- Parameters ----------------------------------------------------------------
@@ -309,7 +330,14 @@ namespace VVBC.Locomotion
         public void SetAcceleration(float value) { acceleration = Mathf.Max(0f, value); ParametersChanged(); }
         public void SetDeceleration(float value) { deceleration = Mathf.Max(0f, value); ParametersChanged(); }
         public void SetInitialSpeed(float value) { initialSpeed = Mathf.Max(0f, value); ParametersChanged(); }
+        public void SetFielderMaximumSpeed(float value) { fielderMaximumSpeed = Mathf.Max(0.1f, value); ParametersChanged(); }
+        public void SetFielderAcceleration(float value) { fielderAcceleration = Mathf.Max(0f, value); ParametersChanged(); }
+        public void SetFielderInitialSpeed(float value) { fielderInitialSpeed = Mathf.Max(0f, value); ParametersChanged(); }
+        public void SetInitialSpeedMultiplier(float value) { initialSpeedMultiplier = Mathf.Max(0f, value); ParametersChanged(); }
+        // 0 or less (or invalid): no cap.
+        public void SetInitialSpeedCap(float value) { initialSpeedCap = value > 0f && value < 1000f ? value : 0f; ParametersChanged(); }
         public void SetRestSpeedThreshold(float value) { restSpeedThreshold = Mathf.Max(0f, value); ParametersChanged(); }
+        public void SetRestartDelay(float value) { restartDelay = Mathf.Max(0f, value); ParametersChanged(); }
         public void SetTurnBrakingStrength(float value) { turnBrakingStrength = Mathf.Max(0f, value); ParametersChanged(); }
         public void SetSpeedMultiplier(float value) { speedMultiplier = Mathf.Max(0f, value); ParametersChanged(); }
         public void SetAccelerationMultiplier(float value) { accelerationMultiplier = Mathf.Max(0f, value); ParametersChanged(); }
@@ -383,6 +411,11 @@ namespace VVBC.Locomotion
         // gets (before the feedback limit).
         public float GetEffectiveAcceleration() { return AccelerationAtRest(); }
         public float GetEffectiveInitialSpeed() { return EffectiveInitialSpeed(); }
+        // The runner profile's values after the multipliers, whichever profile is active (the
+        // perk screen shows the runner's values).
+        public float GetRunnerMaximumSpeed() { return ProfileMaximum(false); }
+        public float GetRunnerAcceleration() { return ProfileAccelerationAtRest(false); }
+        public float GetRunnerInitialSpeed() { return ProfileInitialSpeed(false); }
         // The JumpImpulse jumps use (the saved one; the player's is 0 during the lockout).
         // 0 until the local player is activated.
         public float GetJumpImpulse() { return _active ? _savedJumpImpulse : 0f; }
@@ -462,16 +495,16 @@ namespace VVBC.Locomotion
 
         // ---- Fielding ------------------------------------------------------------------
         // A fielder (the local player's glove is worn; PerkEffectsBehaviour forwards it) runs
-        // without inertia: no acceleration limit and no inertia braking, so stopping, cutting
-        // back and reaching the maximum are immediate. The speed limit, the maximum (Max Speed
-        // perks), the jump limit and the inertia tracking itself are kept, so nothing is reset.
+        // with the fielder profile (maximum, acceleration, initial speed); everything else,
+        // inertia included, is shared. Measurement and inertia are kept across a change; a
+        // lower maximum applies at the next sample.
         private bool _fielding;
 
         public void SetFielding(bool value)
         {
             if (_fielding == value) return;
             _fielding = value;
-            Log("fielding " + (value ? "started; inertia off" : "ended; inertia " + (inertiaEnabled ? "on" : "off")));
+            Log("profile " + (value ? "fielder" : "runner") + "; " + Settings());
         }
 
         public bool IsFielding() { return _fielding; }
@@ -524,9 +557,9 @@ namespace VVBC.Locomotion
             int sample = Measure(player.GetPosition(), dt);
             if (sample == SampleDiscontinuity)
                 Log("position discontinuity; measurement and inertia reset");
+            _now = Time.time;
             bool inputChanged = Control(inputActive, sample, grounded);
             // After Control, so the landing cut is what this physics step applies.
-            _now = Time.time;
             JumpStep(grounded, _now);
             SyncJumpImpulse(player);
             Apply(player);
@@ -544,6 +577,7 @@ namespace VVBC.Locomotion
         {
             bool changed = inputActive != _inputActive;
             _inputActive = inputActive;
+            if (changed && !inputActive) _releaseTime = _now;
             if (sample == SampleReady)
                 Step(inputActive, _sampleTime);
             else if (!inputActive)
@@ -553,18 +587,20 @@ namespace VVBC.Locomotion
             return changed;
         }
 
-        // Once per push: when the stick leaves the deadzone while grounded, with the latest
-        // measured speed (held from an earlier step if no new sample came) and the inertia
-        // both below Rest Speed Threshold, the applied speed is raised to the initial speed.
-        // A moving start, a quick release and re-push, or a turn keep the inertia above the
-        // threshold, so they never get it. Unmeasured speed after a reset is not taken as rest.
+        // Once per push: when the stick leaves the deadzone while grounded, at least Restart
+        // Delay after the last release, with the inertia below Rest Speed Threshold, the applied
+        // speed is raised to the initial speed. The measured speed is not checked: room-scale
+        // movement before the push (leaning, a step) neither blocks it nor builds inertia, which
+        // grows only under stick input. Quick stop-and-go is caught by the delay, a moving start
+        // or a cut by the inertia. Unmeasured speed after a reset is not taken as rest.
         private void StartFromRest(bool grounded)
         {
             float rest = Mathf.Max(0f, restSpeedThreshold);
             float speed = Mathf.Min(EffectiveInitialSpeed(), _feedbackLimit);
+            float released = _now - _releaseTime;
             if (!_measured) _initialStatus = "skipped: no sample since reset";
             else if (!grounded) _initialStatus = "skipped: airborne";
-            else if (_effective.magnitude >= rest) _initialStatus = "skipped: moving " + _effective.magnitude.ToString("F2");
+            else if (released < Mathf.Max(0f, restartDelay)) _initialStatus = "skipped: released " + released.ToString("F2") + "s ago";
             else if (_inertial.magnitude >= rest) _initialStatus = "skipped: inertia " + _inertial.magnitude.ToString("F2");
             else if (_applied >= speed) _initialStatus = "skipped: applied " + _applied.ToString("F2") + " >= " + speed.ToString("F2");
             else
@@ -577,10 +613,16 @@ namespace VVBC.Locomotion
             }
         }
 
-        // The first step is its own setting: not scaled by Speed Multiplier, never above the maximum.
-        private float EffectiveInitialSpeed()
+        // The first step is its own setting: the active profile's initial speed times Initial
+        // Speed Multiplier, under Initial Speed Cap; not scaled by Speed Multiplier, never above
+        // the maximum.
+        private float EffectiveInitialSpeed() { return ProfileInitialSpeed(_fielding); }
+
+        private float ProfileInitialSpeed(bool fielder)
         {
-            return Mathf.Clamp(Mathf.Max(0f, initialSpeed), 0f, Maximum());
+            float speed = Mathf.Max(0f, fielder ? fielderInitialSpeed : initialSpeed) * Mathf.Max(0f, initialSpeedMultiplier);
+            if (initialSpeedCap > 0f && speed > initialSpeedCap) speed = initialSpeedCap;
+            return Mathf.Clamp(speed, 0f, ProfileMaximum(fielder));
         }
 
         // ---- Jump limit ----------------------------------------------------------------
@@ -724,16 +766,15 @@ namespace VVBC.Locomotion
             // The turn is judged against the inertia carried into this frame (before it is
             // updated); the speed penalty is what inertia could not follow within this frame.
             _turnPenalty = TurnPenalty(_effective, _inertial);
-            UpdateInertia(dt);
+            UpdateInertia(dt, inputActive);
             _accelPenalty = Mathf.Max(0f, speed - _inertial.magnitude);
-            bool inertia = inertiaEnabled && !_fielding;
-            _inertiaLimit = inertia
+            _inertiaLimit = inertiaEnabled
                 ? Mathf.Clamp(maximum - Mathf.Max(_accelPenalty, _turnPenalty), floor, maximum)
                 : maximum;
 
             _target = Mathf.Min(_feedbackLimit, _inertiaLimit);
             float next = _target;
-            if (inertia && _target > _applied)
+            if (inertiaEnabled && _target > _applied)
                 next = Mathf.Min(_target, Accelerate(_applied, dt));
             // Released input stops at once in VRChat; restart the next push from the floor.
             if (!inputActive) next = floor;
@@ -761,15 +802,17 @@ namespace VVBC.Locomotion
 
         // Inertia turns and slows down at the deceleration, which does not depend on the
         // maximum; it gains speed along the measured direction at a(v), and only once it
-        // points that way, so a sharp turn is braked before it is re-accelerated.
-        private void UpdateInertia(float dt)
+        // points that way, so a sharp turn is braked before it is re-accelerated. It gains
+        // speed only under stick input: room-scale movement with the stick released (leaning
+        // or stepping before a push) only lets it decay.
+        private void UpdateInertia(float dt, bool inputActive)
         {
             float speed = _effective.magnitude;
             float carried = _inertial.magnitude;
             Vector3 direction = speed > 0.0001f ? _effective / speed : Vector3.zero;
             Vector3 level = direction * Mathf.Min(speed, carried);
             _inertial = Vector3.MoveTowards(_inertial, level, Mathf.Max(0f, deceleration) * dt);
-            if (speed > carried && (_inertial - level).sqrMagnitude < 0.000001f)
+            if (inputActive && speed > carried && (_inertial - level).sqrMagnitude < 0.000001f)
                 _inertial = direction * Mathf.Min(speed, Accelerate(carried, dt));
             _inertial.y = 0f;
         }
@@ -790,9 +833,11 @@ namespace VVBC.Locomotion
         }
 
         // Speed Multiplier scales the acceleration with the maximum, keeping max / a0.
-        private float AccelerationAtRest()
+        private float AccelerationAtRest() { return ProfileAccelerationAtRest(_fielding); }
+
+        private float ProfileAccelerationAtRest(bool fielder)
         {
-            return Mathf.Max(0f, acceleration) * Mathf.Max(0f, accelerationMultiplier) * Mathf.Max(0f, speedMultiplier);
+            return Mathf.Max(0f, fielder ? fielderAcceleration : acceleration) * Mathf.Max(0f, accelerationMultiplier) * Mathf.Max(0f, speedMultiplier);
         }
 
         private void Apply(VRCPlayerApi player)
@@ -811,7 +856,12 @@ namespace VVBC.Locomotion
             }
         }
 
-        private float Maximum() { return Mathf.Clamp(maximumSpeed * Mathf.Max(0f, speedMultiplier), 0.1f, SpeedCeiling); }
+        private float Maximum() { return ProfileMaximum(_fielding); }
+
+        private float ProfileMaximum(bool fielder)
+        {
+            return Mathf.Clamp((fielder ? fielderMaximumSpeed : maximumSpeed) * Mathf.Max(0f, speedMultiplier), 0.1f, SpeedCeiling);
+        }
         private float Floor() { return Mathf.Clamp(minimumAppliedSpeed, 0.01f, Maximum()); }
         private static Vector3 Horizontal(Vector3 value) { return new Vector3(value.x, 0f, value.z); }
 
@@ -925,12 +975,12 @@ namespace VVBC.Locomotion
                 + "Applied Speed: " + _applied.ToString("F2") + "  (Run/Strafe/Walk " + player.GetRunSpeed().ToString("F2") + "/" + player.GetStrafeSpeed().ToString("F2") + "/" + player.GetWalkSpeed().ToString("F2") + ")\n"
                 + "Acceleration Penalty: " + _accelPenalty.ToString("F2") + "\n"
                 + "Turn Penalty: " + _turnPenalty.ToString("F2") + "  (strength " + turnBrakingStrength.ToString("F2") + (_braking ? ", braking" : "") + ")\n"
-                + "Initial Speed: " + EffectiveInitialSpeed().ToString("F2") + "  (set " + initialSpeed.ToString("F2") + ", rest < " + restSpeedThreshold.ToString("F2")
-                + ")  Applied " + _initialCount + "x\n"
+                + "Initial Speed: " + EffectiveInitialSpeed().ToString("F2") + "  (rest < " + restSpeedThreshold.ToString("F2") + ", restart " + restartDelay.ToString("F2")
+                + " s)  Applied " + _initialCount + "x\n"
                 + "Last Push: " + _initialStatus + "\n"
                 + "Acceleration a(v): " + AccelerationAt(_applied).ToString("F2") + " m/s²  (rest " + AccelerationAtRest().ToString("F2") + ", decel " + deceleration.ToString("F2") + ")\n"
-                + "Maximum Speed: " + Maximum().ToString("F2") + "  (x" + speedMultiplier.ToString("F2") + ")\n"
-                + "Input: " + _x.ToString("F2") + ", " + _y.ToString("F2") + "  Limit " + (speedLimitEnabled ? "on" : "off") + "  Inertia " + (inertiaEnabled ? "on" : "off") + (_fielding ? " (fielding: off)" : "") + "\n"
+                + "Maximum Speed: " + Maximum().ToString("F2") + "  (x" + speedMultiplier.ToString("F2") + ", " + (_fielding ? "fielder" : "runner") + " profile)\n"
+                + "Input: " + _x.ToString("F2") + ", " + _y.ToString("F2") + "  Limit " + (speedLimitEnabled ? "on" : "off") + "  Inertia " + (inertiaEnabled ? "on" : "off") + "\n"
                 + "Grounded: " + (_grounded ? "yes" : "no") + "  Jump: " + JumpStateName()
                 + "  Cooldown Remaining: " + (_jumpState == JumpCooldown ? Mathf.Max(0f, _jumpUnlockTime - _now) : 0f).ToString("F2") + " s\n"
                 + "JumpImpulse: " + player.GetJumpImpulse().ToString("F2") + "  (saved " + _savedJumpImpulse.ToString("F2") + ")\n"
