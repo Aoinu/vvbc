@@ -100,6 +100,10 @@ public partial class BallBehaviour
     // whether the flight met it there.
     private GloveBehaviour _catchUpGlove;
     private bool _catchUpCaught;
+    // Where the last catch-up stopped: it started touching the ground, or it stopped one fixed
+    // step before its first ground contact (that bounce is then resolved by physics there).
+    private bool _catchUpTouching;
+    private bool _catchUpBeforeGround;
 
     // Candidates: received snapshots that could not be accepted yet because their publisher
     // was not the owner (or the owner was unknown). One slot per publisher holds only that
@@ -257,14 +261,16 @@ public partial class BallBehaviour
         double elapsed = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), launchTime);
         float duration = CatchUpSeconds(HitState, elapsed, Time.fixedDeltaTime);
         if (duration < 0f) return false;
+        duration = WholeSteps(duration, Time.fixedDeltaTime);
         BallFlightState state = AdvanceToGround(position, velocity, spin, new BallWake(), duration,
-            Time.fixedDeltaTime, battedSpinHalfLife);
+            Time.fixedDeltaTime, battedSpinHalfLife, true);
         _localKnockTime = launchTime;
         _hasLocalKnock = true;
         _lineage = new PitchLineage();
         StartFlight(state.position, state.velocity, state.spin, false, battedSpinHalfLife);
         _flightOrigin = HitState;
         NotifyBattedFlightListeners();
+        if (_catchUpBeforeGround) ExpectGroundBounce();
         return true;
     }
 
@@ -1240,6 +1246,7 @@ public partial class BallBehaviour
         if (elapsed > duration && duration > 0f)
             Debug.LogWarning("BallNetwork: flight snapshot older than the catch-up window, shown from " + duration + " s: " + elapsed);
         bool pitch = IsPitchKind(_acceptedKind);
+        if (!pitch) duration = WholeSteps(duration, Time.fixedDeltaTime);
         float spinHalfLife = pitch ? 0f : _acceptedKind == HitState ? battedSpinHalfLife : ThrowSpinHalfLife;
         BallWake wake = !pitch ? new BallWake() : BallAerodynamics.PrepareWake(_acceptedWake, _acceptedSpin);
         // The stretch a late snapshot skips is still tested against this client's glove as it is
@@ -1248,7 +1255,7 @@ public partial class BallBehaviour
         _catchUpGlove = !pitch && _localHold == HoldFree && Time.time >= _catchBlockedUntil ? ReadyCatchGlove() : null;
         _catchUpCaught = false;
         BallFlightState state = AdvanceToGround(_acceptedPosition, _acceptedVelocity, _acceptedSpin,
-            wake, duration, Time.fixedDeltaTime, spinHalfLife);
+            wake, duration, Time.fixedDeltaTime, spinHalfLife, !pitch);
         GloveBehaviour catchUpGlove = _catchUpGlove;
         _catchUpGlove = null;
         if (!pitch)
@@ -1264,7 +1271,8 @@ public partial class BallBehaviour
                 _hasGloveSample = false;
                 CatchLocally(catchUpGlove, local, state.position, state.velocity.magnitude, _acceptedServerTime + state.time);
             }
-            else if (state.time < duration - 0.0001f) ApplyGroundAtStart();
+            else if (_catchUpTouching) ApplyGroundAtStart();
+            else if (_catchUpBeforeGround) ExpectGroundBounce();
         }
         else LaunchPitch(_acceptedPosition, _acceptedVelocity, state.position, state.velocity, _acceptedSpin, _acceptedWake, state.time);
         if (networkDiagnostics)
@@ -1285,17 +1293,31 @@ public partial class BallBehaviour
         return IsPitchKind(kind) ? -1f : Mathf.Max(0f, maximumCatchupSeconds);
     }
 
-    // Network catch-up that ends where the path first meets a groundLayers surface. The
-    // free-flight model has no collisions, so a ball advanced past its first bounce was placed
-    // under the field and fell out of sight. From that contact the physics engine bounces it;
-    // the flight time after the contact is not reproduced. state.time is the time reached.
+    // A free flight (Hit, Throw, knock) is caught up by whole fixed steps, so it continues on the
+    // publisher's step grid (contact or release + n steps) and every bounce starts from the
+    // state the publisher's starts from: whether PhysX gives a bounce friction depends on how
+    // close to the ground the ball starts that step. At most half a step early or late.
+    private float WholeSteps(float duration, float step)
+    {
+        if (duration <= 0f || step <= 0f) return duration;
+        return Mathf.Round(duration / step) * step;
+    }
+
+    // Network catch-up that ends at the path's first groundLayers contact. The free-flight model
+    // has no collisions, so a ball advanced past its first bounce was placed under the field and
+    // fell out of sight. With beforeGround the flight stops at the last step before that contact
+    // and the physics engine resolves the bounce from there, as on the publisher; otherwise it
+    // stops touching the surface. The flight time after the contact is not reproduced.
+    // state.time is the time reached.
     private BallFlightState AdvanceToGround(Vector3 position, Vector3 velocity, Vector3 spin, BallWake wake,
-        float duration, float step, float spinHalfLife)
+        float duration, float step, float spinHalfLife, bool beforeGround)
     {
         BallFlightState state = new BallFlightState();
         state.position = position;
         state.velocity = velocity;
         state.spin = spin;
+        _catchUpTouching = false;
+        _catchUpBeforeGround = false;
         if (duration <= 0f || step <= 0f) return state;
         int mask = groundLayers.value;
         float radius = BallRadius();
@@ -1308,11 +1330,16 @@ public partial class BallBehaviour
         // rolling ball): the sphere cast cannot see a surface it starts in, so the first ground
         // contact is at the start.
         if (mask != 0 && velocity.y < 0f &&
-            Physics.CheckSphere(position, radius, mask, QueryTriggerInteraction.Ignore)) return state;
+            Physics.CheckSphere(position, radius, mask, QueryTriggerInteraction.Ignore))
+        {
+            _catchUpTouching = true;
+            return state;
+        }
         float remaining = duration;
         while (remaining > 0.000001f)
         {
             float dt = Mathf.Min(remaining, step);
+            BallFlightState previous = state;
             Vector3 from = state.position;
             Vector3 stepSpin = state.spin;
             state = BallFlightModel.Step(state, stepSpin, gravity, dragCoefficient, magnusCoefficient, wake, dt);
@@ -1338,6 +1365,12 @@ public partial class BallBehaviour
             RaycastHit hit;
             if (Physics.SphereCast(from, radius, direction, out hit, distance, mask, QueryTriggerInteraction.Ignore))
             {
+                if (beforeGround)
+                {
+                    state = previous;
+                    _catchUpBeforeGround = true;
+                    break;
+                }
                 state.position = from + direction * hit.distance;
                 state.time -= dt * (1f - hit.distance / distance);
                 break;

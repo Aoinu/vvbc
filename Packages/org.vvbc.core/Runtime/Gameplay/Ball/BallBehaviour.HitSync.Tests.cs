@@ -44,6 +44,19 @@ public partial class BallBehaviour
         Assert.AreEqual(-1f, CatchUpSeconds(HitState, 1.0, 0.001f), "a too fine step is still refused");
     }
 
+    [TsukimiTest]
+    public void AFreeFlightIsCaughtUpByWholeSteps()
+    {
+        // The publisher's flight runs contact + n steps; a receiver keeps that grid, so each
+        // bounce starts from the same state (PhysX gives it friction or not by that start).
+        float step = 0.02f;
+        Assert.AreEqual(5, Mathf.RoundToInt(WholeSteps(0.104f, step) / step), "rounded down within half a step");
+        Assert.AreEqual(6, Mathf.RoundToInt(WholeSteps(0.111f, step) / step), "rounded up within half a step");
+        Assert.IsTrue(Mathf.Abs(WholeSteps(0.111f, step) - 0.12f) < 0.00001f);
+        Assert.AreEqual(0f, WholeSteps(0.009f, step), "a fresh snapshot starts at the contact");
+        Assert.AreEqual(0f, WholeSteps(0f, step));
+    }
+
     // ---- A received pitch catch waits for a hit ----
 
     [TsukimiTest]

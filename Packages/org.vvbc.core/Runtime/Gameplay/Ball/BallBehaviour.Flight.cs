@@ -161,6 +161,8 @@ public partial class BallBehaviour
         if (_releaseReassert) ReassertRelease();
         if (_catchDeferred) ResumeDeferredCatch();
         if (!flying || body == null || body.isKinematic) return;
+        if (_groundExpectedFlight == flightSequence && Time.fixedTime > _groundExpectedTime + 2.5f * Time.fixedDeltaTime)
+            ApplyExpectedGround();
         if (_contactPending && _pendingSequence == flightSequence && Time.fixedTime >= _pendingTime)
             ApplyPendingContact(Time.fixedTime);
         UpdateFlightVisual();
@@ -258,6 +260,25 @@ public partial class BallBehaviour
         _groundAtStartTime = Time.fixedTime;
     }
 
+    // A received flight whose catch-up stopped one step before its first ground contact. Physics
+    // normally reports that bounce (OnCollisionEnter). A ball that already touched the same
+    // collider before the catch-up keeps its contact pair and reports none, so once the step
+    // that meets the ground (and one more) has run, a bounce still missing is applied here.
+    private int _groundExpectedFlight = -1;
+    private float _groundExpectedTime;
+
+    private void ExpectGroundBounce()
+    {
+        _groundExpectedFlight = flightSequence;
+        _groundExpectedTime = Time.fixedTime;
+    }
+
+    private void ApplyExpectedGround()
+    {
+        _groundExpectedFlight = -1;
+        if (!_flightGrounded) ApplyGroundAtStart();
+    }
+
     // Called after the result has been computed from a frozen contact snapshot.
     // The incoming values are preserved for the strike observer; Launch is not
     // used because it would start a new pitch and overwrite the strike state.
@@ -291,9 +312,11 @@ public partial class BallBehaviour
         BallFlightState state = new BallFlightState();
         state.position = _pendingPosition;
         state.velocity = _pendingVelocity;
-        float remaining = physicsTime - _pendingTime;
         float step = Time.fixedDeltaTime;
         if (step <= 0f) return;
+        // Whole fixed steps from the contact, the grid receivers catch up on (WholeSteps): the
+        // flight is up to half a step early or late, and its bounces match theirs.
+        float remaining = WholeSteps(physicsTime - _pendingTime, step);
         // The batted ball flies on its own spin only.
         ClearWake();
         state = BallFlightModel.AdvanceDecayingSpin(state, _pendingSpin, Physics.gravity,
