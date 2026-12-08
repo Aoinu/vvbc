@@ -19,9 +19,7 @@ MonoBehaviour:
     0\n    StateSyncing: %SystemInt32, 0\n    StateEmpty: %SystemInt32, 1\n    StateMine:
     %SystemInt32, 2\n    StateOther: %SystemInt32, 3\n    StateOtherOperable: %SystemInt32,
     4\n    StatePending: %SystemInt32, 5\n    manager: %VRCUdonUdonBehaviour, null\n   
-    .export manager\n    team: %SystemInt32, 0\n    .export team\n    positionTeleportPoints:
-    %UnityEngineTransformArray, null\n    .export positionTeleportPoints\n    respawnPoint:
-    %UnityEngineTransform, null\n    .export respawnPoint\n    teamTeleportPoints:
+    .export manager\n    team: %SystemInt32, 0\n    .export team\n    teamTeleportPoints:
     %UnityEngineTransformArray, null\n    .export teamTeleportPoints\n    teamRespawnPoints:
     %UnityEngineTransformArray, null\n    .export teamRespawnPoints\n    closeAfterTeleport:
     %VRCUdonUdonBehaviour, null\n    .export closeAfterTeleport\n    teamToggles:
@@ -245,7 +243,6 @@ MonoBehaviour:
     %SystemUInt32, 0xFFFFFFFC\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_p_0:
     %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0:
     %SystemBoolean, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t1:
-    %SystemBoolean, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2:
     %SystemBoolean, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    ___RespawnToTeam_vvbcStart: %SystemDouble, 0\n   
     ___RespawnToTeam_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcBodyU_RespawnToTeam_local:
@@ -756,9 +753,7 @@ MonoBehaviour:
     %UnityEngineTransform, null\n    __TeleportPoint__SystemInt32_intnl_2: %SystemInt32,
     0\n    __retaddr_176: %SystemUInt32, 0x00026654\n    __TeleportPoint__SystemInt32_intnl_3:
     %SystemInt32, 0\n    __TeleportPoint__SystemInt32_intnl_4: %SystemBoolean, null\n   
-    __TeleportPoint__SystemInt32_intnl_5: %UnityEngineTransform, null\n    __TeleportPoint__SystemInt32_intnl_6:
-    %SystemInt32, 0\n    __TeleportPoint__SystemInt32_intnl_7: %SystemBoolean, null\n   
-    __TeleportPoint__SystemInt32_intnl_8: %UnityEngineTransform, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_0:
+    __TeleportPoint__SystemInt32_intnl_5: %UnityEngineTransform, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_0:
     %SystemBoolean, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_1:
     %SystemBoolean, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_2:
     %SystemBoolean, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_3:
@@ -769,19 +764,17 @@ MonoBehaviour:
     null\n    __RespawnPointFor__SystemInt32_intnl_1: %SystemBoolean, null\n    __RespawnPointFor__SystemInt32_intnl_2:
     %SystemInt32, 0\n    __RespawnPointFor__SystemInt32_intnl_3: %SystemBoolean,
     null\n    __RespawnPointFor__SystemInt32_intnl_4: %UnityEngineTransform, null\n   
-    __RespawnPointFor__SystemInt32_intnl_5: %SystemBoolean, null\n    __retaddr_177:
-    %SystemUInt32, 0x00026C90\n    __OnPlayerRespawn_intnl_0: %SystemDouble, 0\n   
-    __retaddr_178: %SystemUInt32, 0x00026CE8\n    __retaddr_179: %SystemUInt32, 0x00026D18\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_0: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_1: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_2: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_3: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5: %SystemInt32, 0\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_6: %SystemBoolean, null\n   
-    __const_90: %SystemString, \"_RespawnToTeam\"\n    __retaddr_180: %SystemUInt32,
-    0x00026F08\n    ___RespawnToTeam_intnl_0: %SystemDouble, 0\n    __retaddr_181:
-    %SystemUInt32, 0x00026FCC\n    __retaddr_182: %SystemUInt32, 0x0002707C\n   
+    __retaddr_177: %SystemUInt32, 0x00026B98\n    __OnPlayerRespawn_intnl_0: %SystemDouble,
+    0\n    __retaddr_178: %SystemUInt32, 0x00026BF0\n    __retaddr_179: %SystemUInt32,
+    0x00026C20\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_0: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_1: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_2: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_3: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4: %SystemInt32,
+    0\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5: %SystemBoolean,
+    null\n    __const_90: %SystemString, \"_RespawnToTeam\"\n    __retaddr_180: %SystemUInt32,
+    0x00026DB8\n    ___RespawnToTeam_intnl_0: %SystemDouble, 0\n    __retaddr_181:
+    %SystemUInt32, 0x00026E7C\n    __retaddr_182: %SystemUInt32, 0x00026F2C\n   
     __VvbcBodyU_RespawnToTeam_intnl_0: %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBodyU_RespawnToTeam_intnl_1:
     %SystemBoolean, null\n    __VvbcBodyU_RespawnToTeam_intnl_2: %SystemBoolean,
     null\n    __VvbcBodyU_RespawnToTeam_intnl_3: %SystemBoolean, null\n    __VvbcBodyU_RespawnToTeam_intnl_4:
@@ -790,7 +783,7 @@ MonoBehaviour:
     __const_92: %SystemString, \"GetTeamOfPlayer__SystemInt32\"\n    __const_93:
     %SystemString, \"__GetTeamOfPlayer__SystemInt32_ret\"\n    __VvbcBodyU_RespawnToTeam_intnl_6:
     %SystemObject, null\n    __VvbcBodyU_RespawnToTeam_intnl_7: %SystemInt32, 0\n   
-    __retaddr_183: %SystemUInt32, 0x000278D4\n    __VvbcBodyU_RespawnToTeam_intnl_8:
+    __retaddr_183: %SystemUInt32, 0x00027784\n    __VvbcBodyU_RespawnToTeam_intnl_8:
     %UnityEngineTransform, null\n    __VvbcBodyU_RespawnToTeam_intnl_9: %SystemBoolean,
     null\n    __VvbcBodyU_RespawnToTeam_intnl_10: %UnityEngineVector3, null\n   
     __VvbcBodyU_RespawnToTeam_intnl_11: %UnityEngineQuaternion, null\n    __RoleState__SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
@@ -801,7 +794,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __OrderPressAllowed__SystemInt32_SystemInt32_SystemInt32_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_1:
-    %SystemInt32, 0\n    __retaddr_184: %SystemUInt32, 0x00028724\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_2:
+    %SystemInt32, 0\n    __retaddr_184: %SystemUInt32, 0x000285D4\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_2:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_4:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_5:
@@ -819,7 +812,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __Refresh_intnl_0: %SystemBoolean, null\n    __Refresh_intnl_1:
     %SystemBoolean, null\n    __Refresh_intnl_2: %VRCUdonUdonBehaviour, null\n   
     __Refresh_intnl_3: %SystemObject, null\n    __Refresh_intnl_4: %SystemBoolean,
-    null\n    __retaddr_185: %SystemUInt32, 0x0002B4F0\n    __Refresh_intnl_5: %SystemInt32,
+    null\n    __retaddr_185: %SystemUInt32, 0x0002B3A0\n    __Refresh_intnl_5: %SystemInt32,
     0\n    __Refresh_intnl_6: %VRCUdonUdonBehaviour, null\n    __Refresh_intnl_7:
     %SystemObject, null\n    __Refresh_intnl_8: %SystemBoolean, null\n    __Refresh_intnl_9:
     %VRCUdonUdonBehaviour, null\n    __Refresh_intnl_10: %SystemObject, null\n   
@@ -836,22 +829,22 @@ MonoBehaviour:
     %SystemString, \"__GetPendingRequestIndex_ret\"\n    __Refresh_intnl_23: %SystemObject,
     null\n    __Refresh_intnl_24: %SystemInt32, 0\n    __Refresh_intnl_25: %SystemBoolean,
     null\n    __Refresh_intnl_26: %SystemBoolean, null\n    __Refresh_intnl_27: %SystemBoolean,
-    null\n    __retaddr_186: %SystemUInt32, 0x0003876C\n    __Refresh_intnl_28: %SystemInt32,
+    null\n    __retaddr_186: %SystemUInt32, 0x0003861C\n    __Refresh_intnl_28: %SystemInt32,
     0\n    __Refresh_intnl_29: %VRCUdonUdonBehaviour, null\n    __Refresh_intnl_30:
     %SystemObject, null\n    __Refresh_intnl_31: %SystemInt32, 0\n    __retaddr_187:
-    %SystemUInt32, 0x0003D5C8\n    __Refresh_intnl_32: %SystemInt32, 0\n    __Refresh_intnl_33:
+    %SystemUInt32, 0x0003D478\n    __Refresh_intnl_32: %SystemInt32, 0\n    __Refresh_intnl_33:
     %SystemBoolean, null\n    __Refresh_intnl_34: %SystemBoolean, null\n    __Refresh_intnl_35:
     %SystemBoolean, null\n    __Refresh_intnl_36: %SystemBoolean, null\n    __retaddr_188:
-    %SystemUInt32, 0x00040108\n    __Refresh_intnl_37: %SystemInt32, 0\n    __retaddr_189:
-    %SystemUInt32, 0x00042BF0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
+    %SystemUInt32, 0x0003FFB8\n    __Refresh_intnl_37: %SystemInt32, 0\n    __retaddr_189:
+    %SystemUInt32, 0x00042AA0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
     %VRCUdonUdonBehaviour, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_1:
     %SystemObject, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_2:
-    %SystemInt32, 0\n    __retaddr_190: %SystemUInt32, 0x00044FA8\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_3:
+    %SystemInt32, 0\n    __retaddr_190: %SystemUInt32, 0x00044E58\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_3:
     %SystemInt32, 0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_4:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_5:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_6:
-    %SystemBoolean, null\n    __retaddr_191: %SystemUInt32, 0x00045120\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_7:
-    %SystemString, null\n    __retaddr_192: %SystemUInt32, 0x00045178\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_8:
+    %SystemBoolean, null\n    __retaddr_191: %SystemUInt32, 0x00044FD0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_7:
+    %SystemString, null\n    __retaddr_192: %SystemUInt32, 0x00045028\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_8:
     %SystemString, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_9:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_10:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_11:
@@ -888,8 +881,8 @@ MonoBehaviour:
     __const_103: %SystemString, \"__GetPlayerAtOrder__SystemInt32_SystemInt32_ret\"\n   
     __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_8:
     %SystemObject, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_9:
-    %SystemInt32, 0\n    __retaddr_193: %SystemUInt32, 0x00049444\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_10:
-    %SystemString, null\n    __retaddr_194: %SystemUInt32, 0x0004949C\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_11:
+    %SystemInt32, 0\n    __retaddr_193: %SystemUInt32, 0x000492F4\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_10:
+    %SystemString, null\n    __retaddr_194: %SystemUInt32, 0x0004934C\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_11:
     %SystemString, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_12:
     %VRCUdonUdonBehaviour, null\n    __const_104: %SystemString, \"__GetRoleAtOrder__SystemInt32_SystemInt32_p_0\"\n   
     __const_105: %SystemString, \"__GetRoleAtOrder__SystemInt32_SystemInt32_p_1\"\n   
@@ -898,7 +891,7 @@ MonoBehaviour:
     __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_13:
     %SystemObject, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_14:
     %SystemInt32, 0\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_15:
-    %SystemBoolean, null\n    __retaddr_195: %SystemUInt32, 0x0004B714\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_16:
+    %SystemBoolean, null\n    __retaddr_195: %SystemUInt32, 0x0004B5C4\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_16:
     %SystemString, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_17:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_18:
     %SystemBoolean, null\n    __const_108: %SystemString, \"DH\"\n    __const_109:
@@ -934,21 +927,21 @@ MonoBehaviour:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_48:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_49:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_50:
-    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00051DCC\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_51:
+    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00051C7C\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_51:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_52:
     %SystemInt32, 0\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_53:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_54:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_55:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_56:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_57:
-    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x00051FE4\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_58:
+    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x00051E94\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_58:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_59:
     %SystemInt32, 0\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_60:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_61:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_62:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_63:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_64:
-    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000521FC\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_65:
+    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000520AC\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_65:
     %SystemBoolean, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_1:
     %VRCUdonUdonBehaviour, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_2:
@@ -970,7 +963,7 @@ MonoBehaviour:
     %SystemString, \"__GetRoleOfPlayer__SystemInt32_ret\"\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_12:
     %SystemObject, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_13:
     %SystemInt32, 0\n    __const_118: %SystemString, \"You: \"\n    __retaddr_199:
-    %SystemUInt32, 0x00055FEC\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_14:
+    %SystemUInt32, 0x00055E9C\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_14:
     %SystemString, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_15:
     %SystemString, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_16:
     %SystemBoolean, null\n    __const_119: %SystemString, \"  /  #\"\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_17:
@@ -9753,23 +9746,13 @@ MonoBehaviour:
     PUSH, __TeleportPoint__SystemInt32_at\n        COPY\n        PUSH, __TeleportPoint__SystemInt32_at\n       
     PUSH, __const_12\n        PUSH, __TeleportPoint__SystemInt32_intnl_4\n       
     EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_4\n        JUMP_IF_FALSE, __TeleportPoint__SystemInt32_L5\n       
+    PUSH, __TeleportPoint__SystemInt32_intnl_4\n        JUMP_IF_FALSE, __TeleportPoint__SystemInt32_L4\n       
     PUSH, teamTeleportPoints\n        PUSH, __TeleportPoint__SystemInt32_at\n       
     PUSH, __TeleportPoint__SystemInt32_intnl_5\n        EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_5\n        PUSH, __TeleportPoint__SystemInt32_ret\n       
-    COPY\n        PUSH, __TeleportPoint__SystemInt32_ret\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __TeleportPoint__SystemInt32_retjump\n    __TeleportPoint__SystemInt32_L5:\n       
-    PUSH, positionTeleportPoints\n        PUSH, __TeleportPoint__SystemInt32_intnl_6\n       
-    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __TeleportPoint__SystemInt32_p_0\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_6\n        PUSH, __TeleportPoint__SystemInt32_intnl_7\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_7\n        JUMP_IF_FALSE, __TeleportPoint__SystemInt32_L6\n       
-    PUSH, positionTeleportPoints\n        PUSH, __TeleportPoint__SystemInt32_p_0\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_8\n        EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_8\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
-    COPY\n        JUMP, __TeleportPoint__SystemInt32_L7\n    __TeleportPoint__SystemInt32_L6:\n       
+    PUSH, __TeleportPoint__SystemInt32_intnl_5\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
+    COPY\n        JUMP, __TeleportPoint__SystemInt32_L5\n    __TeleportPoint__SystemInt32_L4:\n       
     PUSH, __const_89\n        PUSH, __TeleportPoint__SystemInt32___t1\n        COPY\n   
-    __TeleportPoint__SystemInt32_L7:\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
+    __TeleportPoint__SystemInt32_L5:\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
     PUSH, __TeleportPoint__SystemInt32_ret\n        COPY\n        PUSH, __TeleportPoint__SystemInt32_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __TeleportPoint__SystemInt32_retjump\n       
     JUMP_INDIRECT, __TeleportPoint__SystemInt32_retjump\n    .export TeamPointIndex__SystemInt32_SystemInt32_SystemInt32\n   
@@ -9855,19 +9838,13 @@ MonoBehaviour:
     PUSH, __RespawnPointFor__SystemInt32_intnl_2\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
     PUSH, __RespawnPointFor__SystemInt32_intnl_2\n        PUSH, __const_36\n       
     PUSH, __RespawnPointFor__SystemInt32_intnl_3\n        EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __RespawnPointFor__SystemInt32_intnl_3\n        JUMP_IF_FALSE, __RespawnPointFor__SystemInt32_L5\n       
+    PUSH, __RespawnPointFor__SystemInt32_intnl_3\n        JUMP_IF_FALSE, __RespawnPointFor__SystemInt32_L4\n       
     PUSH, teamRespawnPoints\n        PUSH, __RespawnPointFor__SystemInt32_p_0\n       
     PUSH, __RespawnPointFor__SystemInt32_intnl_4\n        EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __RespawnPointFor__SystemInt32_intnl_4\n        PUSH, __RespawnPointFor__SystemInt32_ret\n       
-    COPY\n        PUSH, __RespawnPointFor__SystemInt32_ret\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __RespawnPointFor__SystemInt32_retjump\n    __RespawnPointFor__SystemInt32_L5:\n       
-    PUSH, __RespawnPointFor__SystemInt32_p_0\n        PUSH, team\n        PUSH, __RespawnPointFor__SystemInt32_intnl_5\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __RespawnPointFor__SystemInt32_intnl_5\n        JUMP_IF_FALSE, __RespawnPointFor__SystemInt32_L6\n       
-    PUSH, respawnPoint\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
-    COPY\n        JUMP, __RespawnPointFor__SystemInt32_L7\n    __RespawnPointFor__SystemInt32_L6:\n       
+    PUSH, __RespawnPointFor__SystemInt32_intnl_4\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
+    COPY\n        JUMP, __RespawnPointFor__SystemInt32_L5\n    __RespawnPointFor__SystemInt32_L4:\n       
     PUSH, __const_89\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
-    COPY\n    __RespawnPointFor__SystemInt32_L7:\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
+    COPY\n    __RespawnPointFor__SystemInt32_L5:\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
     PUSH, __RespawnPointFor__SystemInt32_ret\n        COPY\n        PUSH, __RespawnPointFor__SystemInt32_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __RespawnPointFor__SystemInt32_retjump\n       
     JUMP_INDIRECT, __RespawnPointFor__SystemInt32_retjump\n    .export _onPlayerRespawn\n   
@@ -9902,23 +9879,15 @@ MonoBehaviour:
     COPY\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0\n       
     JUMP_IF_FALSE, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L2\n       
     JUMP, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L3\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L2:\n       
-    PUSH, respawnPoint\n        PUSH, __const_46\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n       
-    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n        PUSH,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        COPY\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        JUMP_IF_FALSE,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5\n        PUSH, teamRespawnPoints\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n        EXTERN,
-    \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n       
-    PUSH, __const_12\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_6\n       
+    PUSH, teamRespawnPoints\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n       
+    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n       
+    PUSH, __const_12\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_6\n        PUSH,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        COPY\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5:\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        PUSH,
+    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n        PUSH,
     __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0\n        COPY\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L3:\n       
     PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0\n        JUMP_IF_FALSE,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L7\n        JUMP_INDIRECT,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L7:\n       
+    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5\n        JUMP_INDIRECT,
+    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5:\n       
     PUSH, __const_15\n        PUSH, __const_90\n        PUSH, __const_0\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n       
     JUMP_INDIRECT, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump\n   
@@ -21479,7 +21448,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 1fd7b57172accdc40ba4787338e7ba4d, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 29db99981918d5790e7c8fb3184a41b92f2232ea7ccdbd9ec2d397d54193eb69
+  sourceFingerprint: c6cfa4820a8bf6133760aec735a6dbc8ec1907860241cb93cc1c997ed524119a
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -21488,34 +21457,16 @@ MonoBehaviour:
   fieldLabels:
   - symbol: team
     header: 
-    tooltip: 0 = Away (bats first), 1 = Home.
-    hidden: 0
-    space: 0
-    hasRange: 0
-    rangeMin: 0
-    rangeMax: 0
-  - symbol: positionTeleportPoints
-    header: Teleport
-    tooltip: 'Where each position''s TP button sends the local player, by role: P,
-      C, 1B, 2B, 3B, SS, LF, CF, RF, DH.'
-    hidden: 0
-    space: 0
-    hasRange: 0
-    rangeMin: 0
-    rangeMax: 0
-  - symbol: respawnPoint
-    header: 
-    tooltip: Dugout spawn of this team. Registered players are moved here after they
-      respawn. Leave empty to keep the VRChat spawn.
+    tooltip: 'Team shown (AWAY / HOME tab): 0 = Away (bats first), 1 = Home.'
     hidden: 0
     space: 0
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
   - symbol: teamTeleportPoints
-    header: 
-    tooltip: Both teams' position points (team * 10 + role). When set, they replace
-      positionTeleportPoints for the team shown.
+    header: Teleport
+    tooltip: 'Both teams'' position points (team * 10 + role; P, C, 1B, 2B, 3B, SS,
+      LF, CF, RF, DH): where a TP button sends the local player.'
     hidden: 0
     space: 0
     hasRange: 0
@@ -21523,8 +21474,9 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: teamRespawnPoints
     header: 
-    tooltip: Both teams' dugout spawns (by team). When set, the local player is moved
-      to their own team's after a respawn, whichever team is shown.
+    tooltip: Both teams' dugout spawns (by team). Registered players are moved to
+      their own team's after a respawn, whichever team is shown. Leave empty to keep
+      the VRChat spawn.
     hidden: 0
     space: 0
     hasRange: 0
@@ -21599,8 +21551,6 @@ MonoBehaviour:
   inspectorFields:
   - manager
   - team
-  - positionTeleportPoints
-  - respawnPoint
   - teamTeleportPoints
   - teamRespawnPoints
   - closeAfterTeleport
@@ -21674,16 +21624,12 @@ MonoBehaviour:
   - 
   - 
   - 
-  - 
-  - 
   optBeforeUasm: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    StateSyncing: %SystemInt32, 0\n    StateEmpty: %SystemInt32, 1\n    StateMine:
     %SystemInt32, 2\n    StateOther: %SystemInt32, 3\n    StateOtherOperable: %SystemInt32,
     4\n    StatePending: %SystemInt32, 5\n    manager: %VRCUdonUdonBehaviour, null\n   
-    .export manager\n    team: %SystemInt32, 0\n    .export team\n    positionTeleportPoints:
-    %UnityEngineTransformArray, null\n    .export positionTeleportPoints\n    respawnPoint:
-    %UnityEngineTransform, null\n    .export respawnPoint\n    teamTeleportPoints:
+    .export manager\n    team: %SystemInt32, 0\n    .export team\n    teamTeleportPoints:
     %UnityEngineTransformArray, null\n    .export teamTeleportPoints\n    teamRespawnPoints:
     %UnityEngineTransformArray, null\n    .export teamRespawnPoints\n    closeAfterTeleport:
     %VRCUdonUdonBehaviour, null\n    .export closeAfterTeleport\n    teamToggles:
@@ -21907,7 +21853,6 @@ MonoBehaviour:
     %SystemUInt32, 0xFFFFFFFC\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_p_0:
     %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0:
     %SystemBoolean, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t1:
-    %SystemBoolean, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2:
     %SystemBoolean, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    ___RespawnToTeam_vvbcStart: %SystemDouble, 0\n   
     ___RespawnToTeam_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcBodyU_RespawnToTeam_local:
@@ -22418,9 +22363,7 @@ MonoBehaviour:
     %UnityEngineTransform, null\n    __TeleportPoint__SystemInt32_intnl_2: %SystemInt32,
     0\n    __retaddr_176: %SystemUInt32, 0x00026654\n    __TeleportPoint__SystemInt32_intnl_3:
     %SystemInt32, 0\n    __TeleportPoint__SystemInt32_intnl_4: %SystemBoolean, null\n   
-    __TeleportPoint__SystemInt32_intnl_5: %UnityEngineTransform, null\n    __TeleportPoint__SystemInt32_intnl_6:
-    %SystemInt32, 0\n    __TeleportPoint__SystemInt32_intnl_7: %SystemBoolean, null\n   
-    __TeleportPoint__SystemInt32_intnl_8: %UnityEngineTransform, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_0:
+    __TeleportPoint__SystemInt32_intnl_5: %UnityEngineTransform, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_0:
     %SystemBoolean, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_1:
     %SystemBoolean, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_2:
     %SystemBoolean, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_3:
@@ -22431,19 +22374,17 @@ MonoBehaviour:
     null\n    __RespawnPointFor__SystemInt32_intnl_1: %SystemBoolean, null\n    __RespawnPointFor__SystemInt32_intnl_2:
     %SystemInt32, 0\n    __RespawnPointFor__SystemInt32_intnl_3: %SystemBoolean,
     null\n    __RespawnPointFor__SystemInt32_intnl_4: %UnityEngineTransform, null\n   
-    __RespawnPointFor__SystemInt32_intnl_5: %SystemBoolean, null\n    __retaddr_177:
-    %SystemUInt32, 0x00026C90\n    __OnPlayerRespawn_intnl_0: %SystemDouble, 0\n   
-    __retaddr_178: %SystemUInt32, 0x00026CE8\n    __retaddr_179: %SystemUInt32, 0x00026D18\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_0: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_1: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_2: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_3: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5: %SystemInt32, 0\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_6: %SystemBoolean, null\n   
-    __const_90: %SystemString, \"_RespawnToTeam\"\n    __retaddr_180: %SystemUInt32,
-    0x00026F08\n    ___RespawnToTeam_intnl_0: %SystemDouble, 0\n    __retaddr_181:
-    %SystemUInt32, 0x00026FCC\n    __retaddr_182: %SystemUInt32, 0x0002707C\n   
+    __retaddr_177: %SystemUInt32, 0x00026B98\n    __OnPlayerRespawn_intnl_0: %SystemDouble,
+    0\n    __retaddr_178: %SystemUInt32, 0x00026BF0\n    __retaddr_179: %SystemUInt32,
+    0x00026C20\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_0: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_1: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_2: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_3: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4: %SystemInt32,
+    0\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5: %SystemBoolean,
+    null\n    __const_90: %SystemString, \"_RespawnToTeam\"\n    __retaddr_180: %SystemUInt32,
+    0x00026DB8\n    ___RespawnToTeam_intnl_0: %SystemDouble, 0\n    __retaddr_181:
+    %SystemUInt32, 0x00026E7C\n    __retaddr_182: %SystemUInt32, 0x00026F2C\n   
     __VvbcBodyU_RespawnToTeam_intnl_0: %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBodyU_RespawnToTeam_intnl_1:
     %SystemBoolean, null\n    __VvbcBodyU_RespawnToTeam_intnl_2: %SystemBoolean,
     null\n    __VvbcBodyU_RespawnToTeam_intnl_3: %SystemBoolean, null\n    __VvbcBodyU_RespawnToTeam_intnl_4:
@@ -22452,7 +22393,7 @@ MonoBehaviour:
     __const_92: %SystemString, \"GetTeamOfPlayer__SystemInt32\"\n    __const_93:
     %SystemString, \"__GetTeamOfPlayer__SystemInt32_ret\"\n    __VvbcBodyU_RespawnToTeam_intnl_6:
     %SystemObject, null\n    __VvbcBodyU_RespawnToTeam_intnl_7: %SystemInt32, 0\n   
-    __retaddr_183: %SystemUInt32, 0x000278D4\n    __VvbcBodyU_RespawnToTeam_intnl_8:
+    __retaddr_183: %SystemUInt32, 0x00027784\n    __VvbcBodyU_RespawnToTeam_intnl_8:
     %UnityEngineTransform, null\n    __VvbcBodyU_RespawnToTeam_intnl_9: %SystemBoolean,
     null\n    __VvbcBodyU_RespawnToTeam_intnl_10: %UnityEngineVector3, null\n   
     __VvbcBodyU_RespawnToTeam_intnl_11: %UnityEngineQuaternion, null\n    __RoleState__SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
@@ -22463,7 +22404,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __OrderPressAllowed__SystemInt32_SystemInt32_SystemInt32_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_1:
-    %SystemInt32, 0\n    __retaddr_184: %SystemUInt32, 0x00028724\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_2:
+    %SystemInt32, 0\n    __retaddr_184: %SystemUInt32, 0x000285D4\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_2:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_4:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_5:
@@ -22481,7 +22422,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __Refresh_intnl_0: %SystemBoolean, null\n    __Refresh_intnl_1:
     %SystemBoolean, null\n    __Refresh_intnl_2: %VRCUdonUdonBehaviour, null\n   
     __Refresh_intnl_3: %SystemObject, null\n    __Refresh_intnl_4: %SystemBoolean,
-    null\n    __retaddr_185: %SystemUInt32, 0x0002B4F0\n    __Refresh_intnl_5: %SystemInt32,
+    null\n    __retaddr_185: %SystemUInt32, 0x0002B3A0\n    __Refresh_intnl_5: %SystemInt32,
     0\n    __Refresh_intnl_6: %VRCUdonUdonBehaviour, null\n    __Refresh_intnl_7:
     %SystemObject, null\n    __Refresh_intnl_8: %SystemBoolean, null\n    __Refresh_intnl_9:
     %VRCUdonUdonBehaviour, null\n    __Refresh_intnl_10: %SystemObject, null\n   
@@ -22498,22 +22439,22 @@ MonoBehaviour:
     %SystemString, \"__GetPendingRequestIndex_ret\"\n    __Refresh_intnl_23: %SystemObject,
     null\n    __Refresh_intnl_24: %SystemInt32, 0\n    __Refresh_intnl_25: %SystemBoolean,
     null\n    __Refresh_intnl_26: %SystemBoolean, null\n    __Refresh_intnl_27: %SystemBoolean,
-    null\n    __retaddr_186: %SystemUInt32, 0x0003876C\n    __Refresh_intnl_28: %SystemInt32,
+    null\n    __retaddr_186: %SystemUInt32, 0x0003861C\n    __Refresh_intnl_28: %SystemInt32,
     0\n    __Refresh_intnl_29: %VRCUdonUdonBehaviour, null\n    __Refresh_intnl_30:
     %SystemObject, null\n    __Refresh_intnl_31: %SystemInt32, 0\n    __retaddr_187:
-    %SystemUInt32, 0x0003D5C8\n    __Refresh_intnl_32: %SystemInt32, 0\n    __Refresh_intnl_33:
+    %SystemUInt32, 0x0003D478\n    __Refresh_intnl_32: %SystemInt32, 0\n    __Refresh_intnl_33:
     %SystemBoolean, null\n    __Refresh_intnl_34: %SystemBoolean, null\n    __Refresh_intnl_35:
     %SystemBoolean, null\n    __Refresh_intnl_36: %SystemBoolean, null\n    __retaddr_188:
-    %SystemUInt32, 0x00040108\n    __Refresh_intnl_37: %SystemInt32, 0\n    __retaddr_189:
-    %SystemUInt32, 0x00042BF0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
+    %SystemUInt32, 0x0003FFB8\n    __Refresh_intnl_37: %SystemInt32, 0\n    __retaddr_189:
+    %SystemUInt32, 0x00042AA0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
     %VRCUdonUdonBehaviour, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_1:
     %SystemObject, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_2:
-    %SystemInt32, 0\n    __retaddr_190: %SystemUInt32, 0x00044FA8\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_3:
+    %SystemInt32, 0\n    __retaddr_190: %SystemUInt32, 0x00044E58\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_3:
     %SystemInt32, 0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_4:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_5:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_6:
-    %SystemBoolean, null\n    __retaddr_191: %SystemUInt32, 0x00045120\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_7:
-    %SystemString, null\n    __retaddr_192: %SystemUInt32, 0x00045178\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_8:
+    %SystemBoolean, null\n    __retaddr_191: %SystemUInt32, 0x00044FD0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_7:
+    %SystemString, null\n    __retaddr_192: %SystemUInt32, 0x00045028\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_8:
     %SystemString, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_9:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_10:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_11:
@@ -22550,8 +22491,8 @@ MonoBehaviour:
     __const_103: %SystemString, \"__GetPlayerAtOrder__SystemInt32_SystemInt32_ret\"\n   
     __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_8:
     %SystemObject, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_9:
-    %SystemInt32, 0\n    __retaddr_193: %SystemUInt32, 0x00049444\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_10:
-    %SystemString, null\n    __retaddr_194: %SystemUInt32, 0x0004949C\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_11:
+    %SystemInt32, 0\n    __retaddr_193: %SystemUInt32, 0x000492F4\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_10:
+    %SystemString, null\n    __retaddr_194: %SystemUInt32, 0x0004934C\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_11:
     %SystemString, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_12:
     %VRCUdonUdonBehaviour, null\n    __const_104: %SystemString, \"__GetRoleAtOrder__SystemInt32_SystemInt32_p_0\"\n   
     __const_105: %SystemString, \"__GetRoleAtOrder__SystemInt32_SystemInt32_p_1\"\n   
@@ -22560,7 +22501,7 @@ MonoBehaviour:
     __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_13:
     %SystemObject, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_14:
     %SystemInt32, 0\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_15:
-    %SystemBoolean, null\n    __retaddr_195: %SystemUInt32, 0x0004B714\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_16:
+    %SystemBoolean, null\n    __retaddr_195: %SystemUInt32, 0x0004B5C4\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_16:
     %SystemString, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_17:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_18:
     %SystemBoolean, null\n    __const_108: %SystemString, \"DH\"\n    __const_109:
@@ -22596,21 +22537,21 @@ MonoBehaviour:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_48:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_49:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_50:
-    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00051DCC\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_51:
+    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00051C7C\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_51:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_52:
     %SystemInt32, 0\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_53:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_54:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_55:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_56:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_57:
-    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x00051FE4\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_58:
+    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x00051E94\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_58:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_59:
     %SystemInt32, 0\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_60:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_61:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_62:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_63:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_64:
-    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000521FC\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_65:
+    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000520AC\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_65:
     %SystemBoolean, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_1:
     %VRCUdonUdonBehaviour, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_2:
@@ -22632,7 +22573,7 @@ MonoBehaviour:
     %SystemString, \"__GetRoleOfPlayer__SystemInt32_ret\"\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_12:
     %SystemObject, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_13:
     %SystemInt32, 0\n    __const_118: %SystemString, \"You: \"\n    __retaddr_199:
-    %SystemUInt32, 0x00055FEC\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_14:
+    %SystemUInt32, 0x00055E9C\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_14:
     %SystemString, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_15:
     %SystemString, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_16:
     %SystemBoolean, null\n    __const_119: %SystemString, \"  /  #\"\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_17:
@@ -31415,23 +31356,13 @@ MonoBehaviour:
     PUSH, __TeleportPoint__SystemInt32_at\n        COPY\n        PUSH, __TeleportPoint__SystemInt32_at\n       
     PUSH, __const_12\n        PUSH, __TeleportPoint__SystemInt32_intnl_4\n       
     EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_4\n        JUMP_IF_FALSE, __TeleportPoint__SystemInt32_L5\n       
+    PUSH, __TeleportPoint__SystemInt32_intnl_4\n        JUMP_IF_FALSE, __TeleportPoint__SystemInt32_L4\n       
     PUSH, teamTeleportPoints\n        PUSH, __TeleportPoint__SystemInt32_at\n       
     PUSH, __TeleportPoint__SystemInt32_intnl_5\n        EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_5\n        PUSH, __TeleportPoint__SystemInt32_ret\n       
-    COPY\n        PUSH, __TeleportPoint__SystemInt32_ret\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __TeleportPoint__SystemInt32_retjump\n    __TeleportPoint__SystemInt32_L5:\n       
-    PUSH, positionTeleportPoints\n        PUSH, __TeleportPoint__SystemInt32_intnl_6\n       
-    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __TeleportPoint__SystemInt32_p_0\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_6\n        PUSH, __TeleportPoint__SystemInt32_intnl_7\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_7\n        JUMP_IF_FALSE, __TeleportPoint__SystemInt32_L6\n       
-    PUSH, positionTeleportPoints\n        PUSH, __TeleportPoint__SystemInt32_p_0\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_8\n        EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_8\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
-    COPY\n        JUMP, __TeleportPoint__SystemInt32_L7\n    __TeleportPoint__SystemInt32_L6:\n       
+    PUSH, __TeleportPoint__SystemInt32_intnl_5\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
+    COPY\n        JUMP, __TeleportPoint__SystemInt32_L5\n    __TeleportPoint__SystemInt32_L4:\n       
     PUSH, __const_89\n        PUSH, __TeleportPoint__SystemInt32___t1\n        COPY\n   
-    __TeleportPoint__SystemInt32_L7:\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
+    __TeleportPoint__SystemInt32_L5:\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
     PUSH, __TeleportPoint__SystemInt32_ret\n        COPY\n        PUSH, __TeleportPoint__SystemInt32_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __TeleportPoint__SystemInt32_retjump\n       
     JUMP_INDIRECT, __TeleportPoint__SystemInt32_retjump\n    .export TeamPointIndex__SystemInt32_SystemInt32_SystemInt32\n   
@@ -31517,19 +31448,13 @@ MonoBehaviour:
     PUSH, __RespawnPointFor__SystemInt32_intnl_2\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
     PUSH, __RespawnPointFor__SystemInt32_intnl_2\n        PUSH, __const_36\n       
     PUSH, __RespawnPointFor__SystemInt32_intnl_3\n        EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __RespawnPointFor__SystemInt32_intnl_3\n        JUMP_IF_FALSE, __RespawnPointFor__SystemInt32_L5\n       
+    PUSH, __RespawnPointFor__SystemInt32_intnl_3\n        JUMP_IF_FALSE, __RespawnPointFor__SystemInt32_L4\n       
     PUSH, teamRespawnPoints\n        PUSH, __RespawnPointFor__SystemInt32_p_0\n       
     PUSH, __RespawnPointFor__SystemInt32_intnl_4\n        EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __RespawnPointFor__SystemInt32_intnl_4\n        PUSH, __RespawnPointFor__SystemInt32_ret\n       
-    COPY\n        PUSH, __RespawnPointFor__SystemInt32_ret\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __RespawnPointFor__SystemInt32_retjump\n    __RespawnPointFor__SystemInt32_L5:\n       
-    PUSH, __RespawnPointFor__SystemInt32_p_0\n        PUSH, team\n        PUSH, __RespawnPointFor__SystemInt32_intnl_5\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __RespawnPointFor__SystemInt32_intnl_5\n        JUMP_IF_FALSE, __RespawnPointFor__SystemInt32_L6\n       
-    PUSH, respawnPoint\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
-    COPY\n        JUMP, __RespawnPointFor__SystemInt32_L7\n    __RespawnPointFor__SystemInt32_L6:\n       
+    PUSH, __RespawnPointFor__SystemInt32_intnl_4\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
+    COPY\n        JUMP, __RespawnPointFor__SystemInt32_L5\n    __RespawnPointFor__SystemInt32_L4:\n       
     PUSH, __const_89\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
-    COPY\n    __RespawnPointFor__SystemInt32_L7:\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
+    COPY\n    __RespawnPointFor__SystemInt32_L5:\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
     PUSH, __RespawnPointFor__SystemInt32_ret\n        COPY\n        PUSH, __RespawnPointFor__SystemInt32_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __RespawnPointFor__SystemInt32_retjump\n       
     JUMP_INDIRECT, __RespawnPointFor__SystemInt32_retjump\n    .export _onPlayerRespawn\n   
@@ -31564,23 +31489,15 @@ MonoBehaviour:
     COPY\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0\n       
     JUMP_IF_FALSE, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L2\n       
     JUMP, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L3\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L2:\n       
-    PUSH, respawnPoint\n        PUSH, __const_46\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n       
-    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n        PUSH,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        COPY\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        JUMP_IF_FALSE,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5\n        PUSH, teamRespawnPoints\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n        EXTERN,
-    \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n       
-    PUSH, __const_12\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_6\n       
+    PUSH, teamRespawnPoints\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n       
+    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n       
+    PUSH, __const_12\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_6\n        PUSH,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        COPY\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5:\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        PUSH,
+    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n        PUSH,
     __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0\n        COPY\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L3:\n       
     PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0\n        JUMP_IF_FALSE,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L7\n        JUMP_INDIRECT,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L7:\n       
+    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5\n        JUMP_INDIRECT,
+    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5:\n       
     PUSH, __const_15\n        PUSH, __const_90\n        PUSH, __const_0\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n       
     JUMP_INDIRECT, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump\n   
@@ -43143,9 +43060,7 @@ MonoBehaviour:
     0\n    StateSyncing: %SystemInt32, 0\n    StateEmpty: %SystemInt32, 1\n    StateMine:
     %SystemInt32, 2\n    StateOther: %SystemInt32, 3\n    StateOtherOperable: %SystemInt32,
     4\n    StatePending: %SystemInt32, 5\n    manager: %VRCUdonUdonBehaviour, null\n   
-    .export manager\n    team: %SystemInt32, 0\n    .export team\n    positionTeleportPoints:
-    %UnityEngineTransformArray, null\n    .export positionTeleportPoints\n    respawnPoint:
-    %UnityEngineTransform, null\n    .export respawnPoint\n    teamTeleportPoints:
+    .export manager\n    team: %SystemInt32, 0\n    .export team\n    teamTeleportPoints:
     %UnityEngineTransformArray, null\n    .export teamTeleportPoints\n    teamRespawnPoints:
     %UnityEngineTransformArray, null\n    .export teamRespawnPoints\n    closeAfterTeleport:
     %VRCUdonUdonBehaviour, null\n    .export closeAfterTeleport\n    teamToggles:
@@ -43369,7 +43284,6 @@ MonoBehaviour:
     %SystemUInt32, 0xFFFFFFFC\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_p_0:
     %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0:
     %SystemBoolean, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t1:
-    %SystemBoolean, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2:
     %SystemBoolean, null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    ___RespawnToTeam_vvbcStart: %SystemDouble, 0\n   
     ___RespawnToTeam_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcBodyU_RespawnToTeam_local:
@@ -43880,9 +43794,7 @@ MonoBehaviour:
     %UnityEngineTransform, null\n    __TeleportPoint__SystemInt32_intnl_2: %SystemInt32,
     0\n    __retaddr_176: %SystemUInt32, 0x00026654\n    __TeleportPoint__SystemInt32_intnl_3:
     %SystemInt32, 0\n    __TeleportPoint__SystemInt32_intnl_4: %SystemBoolean, null\n   
-    __TeleportPoint__SystemInt32_intnl_5: %UnityEngineTransform, null\n    __TeleportPoint__SystemInt32_intnl_6:
-    %SystemInt32, 0\n    __TeleportPoint__SystemInt32_intnl_7: %SystemBoolean, null\n   
-    __TeleportPoint__SystemInt32_intnl_8: %UnityEngineTransform, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_0:
+    __TeleportPoint__SystemInt32_intnl_5: %UnityEngineTransform, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_0:
     %SystemBoolean, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_1:
     %SystemBoolean, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_2:
     %SystemBoolean, null\n    __TeamPointIndex__SystemInt32_SystemInt32_SystemInt32_intnl_3:
@@ -43893,19 +43805,17 @@ MonoBehaviour:
     null\n    __RespawnPointFor__SystemInt32_intnl_1: %SystemBoolean, null\n    __RespawnPointFor__SystemInt32_intnl_2:
     %SystemInt32, 0\n    __RespawnPointFor__SystemInt32_intnl_3: %SystemBoolean,
     null\n    __RespawnPointFor__SystemInt32_intnl_4: %UnityEngineTransform, null\n   
-    __RespawnPointFor__SystemInt32_intnl_5: %SystemBoolean, null\n    __retaddr_177:
-    %SystemUInt32, 0x00026C90\n    __OnPlayerRespawn_intnl_0: %SystemDouble, 0\n   
-    __retaddr_178: %SystemUInt32, 0x00026CE8\n    __retaddr_179: %SystemUInt32, 0x00026D18\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_0: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_1: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_2: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_3: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4: %SystemBoolean, null\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5: %SystemInt32, 0\n   
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_6: %SystemBoolean, null\n   
-    __const_90: %SystemString, \"_RespawnToTeam\"\n    __retaddr_180: %SystemUInt32,
-    0x00026F08\n    ___RespawnToTeam_intnl_0: %SystemDouble, 0\n    __retaddr_181:
-    %SystemUInt32, 0x00026FCC\n    __retaddr_182: %SystemUInt32, 0x0002707C\n   
+    __retaddr_177: %SystemUInt32, 0x00026B98\n    __OnPlayerRespawn_intnl_0: %SystemDouble,
+    0\n    __retaddr_178: %SystemUInt32, 0x00026BF0\n    __retaddr_179: %SystemUInt32,
+    0x00026C20\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_0: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_1: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_2: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_3: %SystemBoolean,
+    null\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4: %SystemInt32,
+    0\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5: %SystemBoolean,
+    null\n    __const_90: %SystemString, \"_RespawnToTeam\"\n    __retaddr_180: %SystemUInt32,
+    0x00026DB8\n    ___RespawnToTeam_intnl_0: %SystemDouble, 0\n    __retaddr_181:
+    %SystemUInt32, 0x00026E7C\n    __retaddr_182: %SystemUInt32, 0x00026F2C\n   
     __VvbcBodyU_RespawnToTeam_intnl_0: %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBodyU_RespawnToTeam_intnl_1:
     %SystemBoolean, null\n    __VvbcBodyU_RespawnToTeam_intnl_2: %SystemBoolean,
     null\n    __VvbcBodyU_RespawnToTeam_intnl_3: %SystemBoolean, null\n    __VvbcBodyU_RespawnToTeam_intnl_4:
@@ -43914,7 +43824,7 @@ MonoBehaviour:
     __const_92: %SystemString, \"GetTeamOfPlayer__SystemInt32\"\n    __const_93:
     %SystemString, \"__GetTeamOfPlayer__SystemInt32_ret\"\n    __VvbcBodyU_RespawnToTeam_intnl_6:
     %SystemObject, null\n    __VvbcBodyU_RespawnToTeam_intnl_7: %SystemInt32, 0\n   
-    __retaddr_183: %SystemUInt32, 0x000278D4\n    __VvbcBodyU_RespawnToTeam_intnl_8:
+    __retaddr_183: %SystemUInt32, 0x00027784\n    __VvbcBodyU_RespawnToTeam_intnl_8:
     %UnityEngineTransform, null\n    __VvbcBodyU_RespawnToTeam_intnl_9: %SystemBoolean,
     null\n    __VvbcBodyU_RespawnToTeam_intnl_10: %UnityEngineVector3, null\n   
     __VvbcBodyU_RespawnToTeam_intnl_11: %UnityEngineQuaternion, null\n    __RoleState__SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
@@ -43925,7 +43835,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __OrderPressAllowed__SystemInt32_SystemInt32_SystemInt32_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_1:
-    %SystemInt32, 0\n    __retaddr_184: %SystemUInt32, 0x00028724\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_2:
+    %SystemInt32, 0\n    __retaddr_184: %SystemUInt32, 0x000285D4\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_2:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_4:
     %SystemBoolean, null\n    __MoveAllowed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_intnl_5:
@@ -43943,7 +43853,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __Refresh_intnl_0: %SystemBoolean, null\n    __Refresh_intnl_1:
     %SystemBoolean, null\n    __Refresh_intnl_2: %VRCUdonUdonBehaviour, null\n   
     __Refresh_intnl_3: %SystemObject, null\n    __Refresh_intnl_4: %SystemBoolean,
-    null\n    __retaddr_185: %SystemUInt32, 0x0002B4F0\n    __Refresh_intnl_5: %SystemInt32,
+    null\n    __retaddr_185: %SystemUInt32, 0x0002B3A0\n    __Refresh_intnl_5: %SystemInt32,
     0\n    __Refresh_intnl_6: %VRCUdonUdonBehaviour, null\n    __Refresh_intnl_7:
     %SystemObject, null\n    __Refresh_intnl_8: %SystemBoolean, null\n    __Refresh_intnl_9:
     %VRCUdonUdonBehaviour, null\n    __Refresh_intnl_10: %SystemObject, null\n   
@@ -43960,22 +43870,22 @@ MonoBehaviour:
     %SystemString, \"__GetPendingRequestIndex_ret\"\n    __Refresh_intnl_23: %SystemObject,
     null\n    __Refresh_intnl_24: %SystemInt32, 0\n    __Refresh_intnl_25: %SystemBoolean,
     null\n    __Refresh_intnl_26: %SystemBoolean, null\n    __Refresh_intnl_27: %SystemBoolean,
-    null\n    __retaddr_186: %SystemUInt32, 0x0003876C\n    __Refresh_intnl_28: %SystemInt32,
+    null\n    __retaddr_186: %SystemUInt32, 0x0003861C\n    __Refresh_intnl_28: %SystemInt32,
     0\n    __Refresh_intnl_29: %VRCUdonUdonBehaviour, null\n    __Refresh_intnl_30:
     %SystemObject, null\n    __Refresh_intnl_31: %SystemInt32, 0\n    __retaddr_187:
-    %SystemUInt32, 0x0003D5C8\n    __Refresh_intnl_32: %SystemInt32, 0\n    __Refresh_intnl_33:
+    %SystemUInt32, 0x0003D478\n    __Refresh_intnl_32: %SystemInt32, 0\n    __Refresh_intnl_33:
     %SystemBoolean, null\n    __Refresh_intnl_34: %SystemBoolean, null\n    __Refresh_intnl_35:
     %SystemBoolean, null\n    __Refresh_intnl_36: %SystemBoolean, null\n    __retaddr_188:
-    %SystemUInt32, 0x00040108\n    __Refresh_intnl_37: %SystemInt32, 0\n    __retaddr_189:
-    %SystemUInt32, 0x00042BF0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
+    %SystemUInt32, 0x0003FFB8\n    __Refresh_intnl_37: %SystemInt32, 0\n    __retaddr_189:
+    %SystemUInt32, 0x00042AA0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
     %VRCUdonUdonBehaviour, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_1:
     %SystemObject, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_2:
-    %SystemInt32, 0\n    __retaddr_190: %SystemUInt32, 0x00044FA8\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_3:
+    %SystemInt32, 0\n    __retaddr_190: %SystemUInt32, 0x00044E58\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_3:
     %SystemInt32, 0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_4:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_5:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_6:
-    %SystemBoolean, null\n    __retaddr_191: %SystemUInt32, 0x00045120\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_7:
-    %SystemString, null\n    __retaddr_192: %SystemUInt32, 0x00045178\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_8:
+    %SystemBoolean, null\n    __retaddr_191: %SystemUInt32, 0x00044FD0\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_7:
+    %SystemString, null\n    __retaddr_192: %SystemUInt32, 0x00045028\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_8:
     %SystemString, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_9:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_10:
     %SystemBoolean, null\n    __ShowRole__SystemInt32_SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_11:
@@ -44012,8 +43922,8 @@ MonoBehaviour:
     __const_103: %SystemString, \"__GetPlayerAtOrder__SystemInt32_SystemInt32_ret\"\n   
     __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_8:
     %SystemObject, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_9:
-    %SystemInt32, 0\n    __retaddr_193: %SystemUInt32, 0x00049444\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_10:
-    %SystemString, null\n    __retaddr_194: %SystemUInt32, 0x0004949C\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_11:
+    %SystemInt32, 0\n    __retaddr_193: %SystemUInt32, 0x000492F4\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_10:
+    %SystemString, null\n    __retaddr_194: %SystemUInt32, 0x0004934C\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_11:
     %SystemString, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_12:
     %VRCUdonUdonBehaviour, null\n    __const_104: %SystemString, \"__GetRoleAtOrder__SystemInt32_SystemInt32_p_0\"\n   
     __const_105: %SystemString, \"__GetRoleAtOrder__SystemInt32_SystemInt32_p_1\"\n   
@@ -44022,7 +43932,7 @@ MonoBehaviour:
     __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_13:
     %SystemObject, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_14:
     %SystemInt32, 0\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_15:
-    %SystemBoolean, null\n    __retaddr_195: %SystemUInt32, 0x0004B714\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_16:
+    %SystemBoolean, null\n    __retaddr_195: %SystemUInt32, 0x0004B5C4\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_16:
     %SystemString, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_17:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_18:
     %SystemBoolean, null\n    __const_108: %SystemString, \"DH\"\n    __const_109:
@@ -44058,21 +43968,21 @@ MonoBehaviour:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_48:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_49:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_50:
-    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00051DCC\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_51:
+    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00051C7C\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_51:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_52:
     %SystemInt32, 0\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_53:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_54:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_55:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_56:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_57:
-    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x00051FE4\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_58:
+    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x00051E94\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_58:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_59:
     %SystemInt32, 0\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_60:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_61:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_62:
     %SystemBoolean, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_63:
     %UnityEngineUIButton, null\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_64:
-    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000521FC\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_65:
+    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000520AC\n    __ShowOrder__SystemInt32_SystemBoolean_SystemInt32_SystemInt32_SystemBoolean_SystemBoolean_SystemBoolean_intnl_65:
     %SystemBoolean, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_1:
     %VRCUdonUdonBehaviour, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_2:
@@ -44094,7 +44004,7 @@ MonoBehaviour:
     %SystemString, \"__GetRoleOfPlayer__SystemInt32_ret\"\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_12:
     %SystemObject, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_13:
     %SystemInt32, 0\n    __const_118: %SystemString, \"You: \"\n    __retaddr_199:
-    %SystemUInt32, 0x00055FEC\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_14:
+    %SystemUInt32, 0x00055E9C\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_14:
     %SystemString, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_15:
     %SystemString, null\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_16:
     %SystemBoolean, null\n    __const_119: %SystemString, \"  /  #\"\n    __ShowStatus__SystemBoolean_SystemInt32_SystemBoolean_SystemBoolean_intnl_17:
@@ -52877,23 +52787,13 @@ MonoBehaviour:
     PUSH, __TeleportPoint__SystemInt32_at\n        COPY\n        PUSH, __TeleportPoint__SystemInt32_at\n       
     PUSH, __const_12\n        PUSH, __TeleportPoint__SystemInt32_intnl_4\n       
     EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_4\n        JUMP_IF_FALSE, __TeleportPoint__SystemInt32_L5\n       
+    PUSH, __TeleportPoint__SystemInt32_intnl_4\n        JUMP_IF_FALSE, __TeleportPoint__SystemInt32_L4\n       
     PUSH, teamTeleportPoints\n        PUSH, __TeleportPoint__SystemInt32_at\n       
     PUSH, __TeleportPoint__SystemInt32_intnl_5\n        EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_5\n        PUSH, __TeleportPoint__SystemInt32_ret\n       
-    COPY\n        PUSH, __TeleportPoint__SystemInt32_ret\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __TeleportPoint__SystemInt32_retjump\n    __TeleportPoint__SystemInt32_L5:\n       
-    PUSH, positionTeleportPoints\n        PUSH, __TeleportPoint__SystemInt32_intnl_6\n       
-    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __TeleportPoint__SystemInt32_p_0\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_6\n        PUSH, __TeleportPoint__SystemInt32_intnl_7\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_7\n        JUMP_IF_FALSE, __TeleportPoint__SystemInt32_L6\n       
-    PUSH, positionTeleportPoints\n        PUSH, __TeleportPoint__SystemInt32_p_0\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_8\n        EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __TeleportPoint__SystemInt32_intnl_8\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
-    COPY\n        JUMP, __TeleportPoint__SystemInt32_L7\n    __TeleportPoint__SystemInt32_L6:\n       
+    PUSH, __TeleportPoint__SystemInt32_intnl_5\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
+    COPY\n        JUMP, __TeleportPoint__SystemInt32_L5\n    __TeleportPoint__SystemInt32_L4:\n       
     PUSH, __const_89\n        PUSH, __TeleportPoint__SystemInt32___t1\n        COPY\n   
-    __TeleportPoint__SystemInt32_L7:\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
+    __TeleportPoint__SystemInt32_L5:\n        PUSH, __TeleportPoint__SystemInt32___t1\n       
     PUSH, __TeleportPoint__SystemInt32_ret\n        COPY\n        PUSH, __TeleportPoint__SystemInt32_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __TeleportPoint__SystemInt32_retjump\n       
     JUMP_INDIRECT, __TeleportPoint__SystemInt32_retjump\n    .export TeamPointIndex__SystemInt32_SystemInt32_SystemInt32\n   
@@ -52979,19 +52879,13 @@ MonoBehaviour:
     PUSH, __RespawnPointFor__SystemInt32_intnl_2\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
     PUSH, __RespawnPointFor__SystemInt32_intnl_2\n        PUSH, __const_36\n       
     PUSH, __RespawnPointFor__SystemInt32_intnl_3\n        EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __RespawnPointFor__SystemInt32_intnl_3\n        JUMP_IF_FALSE, __RespawnPointFor__SystemInt32_L5\n       
+    PUSH, __RespawnPointFor__SystemInt32_intnl_3\n        JUMP_IF_FALSE, __RespawnPointFor__SystemInt32_L4\n       
     PUSH, teamRespawnPoints\n        PUSH, __RespawnPointFor__SystemInt32_p_0\n       
     PUSH, __RespawnPointFor__SystemInt32_intnl_4\n        EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __RespawnPointFor__SystemInt32_intnl_4\n        PUSH, __RespawnPointFor__SystemInt32_ret\n       
-    COPY\n        PUSH, __RespawnPointFor__SystemInt32_ret\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __RespawnPointFor__SystemInt32_retjump\n    __RespawnPointFor__SystemInt32_L5:\n       
-    PUSH, __RespawnPointFor__SystemInt32_p_0\n        PUSH, team\n        PUSH, __RespawnPointFor__SystemInt32_intnl_5\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __RespawnPointFor__SystemInt32_intnl_5\n        JUMP_IF_FALSE, __RespawnPointFor__SystemInt32_L6\n       
-    PUSH, respawnPoint\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
-    COPY\n        JUMP, __RespawnPointFor__SystemInt32_L7\n    __RespawnPointFor__SystemInt32_L6:\n       
+    PUSH, __RespawnPointFor__SystemInt32_intnl_4\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
+    COPY\n        JUMP, __RespawnPointFor__SystemInt32_L5\n    __RespawnPointFor__SystemInt32_L4:\n       
     PUSH, __const_89\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
-    COPY\n    __RespawnPointFor__SystemInt32_L7:\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
+    COPY\n    __RespawnPointFor__SystemInt32_L5:\n        PUSH, __RespawnPointFor__SystemInt32___t1\n       
     PUSH, __RespawnPointFor__SystemInt32_ret\n        COPY\n        PUSH, __RespawnPointFor__SystemInt32_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __RespawnPointFor__SystemInt32_retjump\n       
     JUMP_INDIRECT, __RespawnPointFor__SystemInt32_retjump\n    .export _onPlayerRespawn\n   
@@ -53026,23 +52920,15 @@ MonoBehaviour:
     COPY\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0\n       
     JUMP_IF_FALSE, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L2\n       
     JUMP, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L3\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L2:\n       
-    PUSH, respawnPoint\n        PUSH, __const_46\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n       
-    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n        PUSH,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        COPY\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        JUMP_IF_FALSE,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5\n        PUSH, teamRespawnPoints\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n        EXTERN,
-    \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n       
-    PUSH, __const_12\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_6\n       
+    PUSH, teamRespawnPoints\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n       
+    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_4\n       
+    PUSH, __const_12\n        PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_6\n        PUSH,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        COPY\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5:\n       
-    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t2\n        PUSH,
+    PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_intnl_5\n        PUSH,
     __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0\n        COPY\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L3:\n       
     PUSH, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi___t0\n        JUMP_IF_FALSE,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L7\n        JUMP_INDIRECT,
-    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L7:\n       
+    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5\n        JUMP_INDIRECT,
+    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump\n    __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_L5:\n       
     PUSH, __const_15\n        PUSH, __const_90\n        PUSH, __const_0\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n       
     JUMP_INDIRECT, __VvbcBody_OnPlayerRespawn__VRCSDKBaseVRCPlayerApi_retjump\n   
@@ -64603,7 +64489,6 @@ MonoBehaviour:
   optBeforeInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=RosterPanelBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
-  - "=positionTeleportPoints\tArrayAlloc\t=UnityEngineTransformArray\t10\t\t\t\t\t"
   - "=teamTeleportPoints\tArrayAlloc\t=UnityEngineTransformArray\t0\t\t\t\t\t"
   - "=teamRespawnPoints\tArrayAlloc\t=UnityEngineTransformArray\t0\t\t\t\t\t"
   - "=teamToggles\tArrayAlloc\t=UnityEngineUIToggleArray\t0\t\t\t\t\t"
@@ -64660,7 +64545,6 @@ MonoBehaviour:
   optAfterInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=RosterPanelBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
-  - "=positionTeleportPoints\tArrayAlloc\t=UnityEngineTransformArray\t10\t\t\t\t\t"
   - "=teamTeleportPoints\tArrayAlloc\t=UnityEngineTransformArray\t0\t\t\t\t\t"
   - "=teamRespawnPoints\tArrayAlloc\t=UnityEngineTransformArray\t0\t\t\t\t\t"
   - "=teamToggles\tArrayAlloc\t=UnityEngineUIToggleArray\t0\t\t\t\t\t"
@@ -64715,10 +64599,10 @@ MonoBehaviour:
   - "=__recStack_SystemString\tArrayAlloc\t=SystemStringArray\t1024\t\t\t\t\t"
   - "=__X11zRosterRules__m__ShortName_intnl_7\tPrimConst\t=SystemChar\t0\tChar:="
   networkCallableSlots: []
-  optExternBefore: 10385
-  optExternAfter: 10385
-  optInsnBefore: 45697
-  optInsnAfter: 45697
-  optBytesBefore: 360888
-  optBytesAfter: 360888
+  optExternBefore: 10380
+  optExternAfter: 10380
+  optInsnBefore: 45652
+  optInsnAfter: 45652
+  optBytesBefore: 360552
+  optBytesAfter: 360552
   optStage: ran

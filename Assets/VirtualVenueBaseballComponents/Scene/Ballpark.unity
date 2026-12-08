@@ -67180,21 +67180,6 @@ PrefabInstance:
       propertyPath: publicVariablesUnityEngineObjects.Array.data[21]
       value: 
       objectReference: {fileID: 1001107851}
-    - target: {fileID: 3898664606100749895, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_Material
-      value: 
-      objectReference: {fileID: 2100000, guid: 35630e38b4e5ffb40b44ec5348b4333f, type: 2}
-    - target: {fileID: 5097893463155597202, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_Material
-      value: 
-      objectReference: {fileID: 2100000, guid: 35630e38b4e5ffb40b44ec5348b4333f, type: 2}
-    - target: {fileID: 5375420401453145318, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 6906343618916921994, guid: 2ad023f53dec5944d822431168695ac5,
         type: 3}
       propertyPath: m_Name
@@ -67249,41 +67234,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7914052556142631756, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -0.799
-      objectReference: {fileID: 0}
-    - target: {fileID: 7914052556142631756, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.38268325
-      objectReference: {fileID: 0}
-    - target: {fileID: 7914052556142631756, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7914052556142631756, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.9238796
-      objectReference: {fileID: 0}
-    - target: {fileID: 7914052556142631756, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7914052556142631756, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -1.275
-      objectReference: {fileID: 0}
-    - target: {fileID: 7914052556142631756, guid: 2ad023f53dec5944d822431168695ac5,
-        type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 1.17
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
