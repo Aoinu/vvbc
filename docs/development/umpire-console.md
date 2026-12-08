@@ -145,7 +145,10 @@ the umpire (TIME, then the console).
 **One player, one place.** When the next batter is a runner (one player batting in every row, a
 short order), `PlayRules.FreeBatterFromBases` turns that runner into a virtual runner — same runner
 id, base, progress and force — and the batter bats (`StartNextPa`, and `Begin` for a committed
-runner). `CheckStart` therefore no longer refuses a start with `AttentionRunnerConflict`; the
+runner). When the plate appearance ended on a batted ball (the next batter is running on it), the
+runner stays the player's, ruled by the engine from their own contacts, until the batter-runner is
+ruled and they are no longer forced (`PlayRules.FreeSettledBatter`, after every ruling); meanwhile
+the composition shows them as a virtual runner, so a play ending then commits a valid state. `CheckStart` therefore no longer refuses a start with `AttentionRunnerConflict`; the
 earlier tests of that refusal were changed to the new rule.
 
 ### Setting runners

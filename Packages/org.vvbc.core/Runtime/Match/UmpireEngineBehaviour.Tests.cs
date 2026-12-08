@@ -312,9 +312,11 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(0, BaseOfForTest(11), "the batter is a batter-runner");
         // The batter-runner reaches first before any fielder holds the ball on it.
         EnterForTest(11, 1, 112.0);
-        // The catcher holds the ball: safe once forceSafeWaitSeconds passed without a force.
+        // The catcher holds the ball: safe once forceSafeWaitSeconds passed without a force. Nobody
+        // played on the runner, so it is no SAFE call.
         PassForTest(118.0);
-        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceAdvance));
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeForceSafe), "no play, no call");
         Assert.AreEqual(1, BaseOfForTest(11));
         Assert.AreEqual(0, OutsForTest());
     }
@@ -393,6 +395,8 @@ public partial class UmpireEngineBehaviour
         TrackSample(true, true, TP, 1, FieldPoint(10f, 9f), new Vector3(0.1f, 0f, 0f), hit + 1.0);
         TrackSample(true, true, TP, 1, FieldPoint(10f, 9f), new Vector3(0.1f, 0f, 0f), hit + 1.7);
         PassForTest(hit + 2.0);
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeFairBall), "a fielder's touch may still decide for decisionDelaySeconds");
+        PassForTest(hit + 2.3);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "settled fair in the infield");
         Assert.AreEqual(0, BaseOfForTest(11), "the batter-runner");
 
@@ -402,7 +406,7 @@ public partial class UmpireEngineBehaviour
         GroundContact(true, TP, 1, FieldPoint(10f, 1f), hit + 0.4);
         TrackSample(true, true, TP, 1, FieldPoint(12f, -2f), new Vector3(0.1f, 0f, 0f), hit + 1.0);
         TrackSample(true, true, TP, 1, FieldPoint(12f, -2f), Vector3.zero, hit + 1.7);
-        PassForTest(hit + 2.0);
+        PassForTest(hit + 2.3);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "settled foul before the base");
         Assert.IsTrue(_deadForTest && _deadCauseForTest == PlayRules.DeadFoul, "an uncaught foul is a dead ball");
         Assert.AreEqual(1, StrikesForTest());
@@ -541,7 +545,7 @@ public partial class UmpireEngineBehaviour
         Assert.IsFalse(RuledForTest(PlayRules.JudgeFoul), "behind home it is not decided before it settles");
         TrackSample(true, true, TP, 3, FieldPoint(-4f, -4f), Vector3.zero, hit + 2.1);
         TrackSample(true, true, TP, 3, FieldPoint(-4f, -4f), Vector3.zero, hit + 2.8);
-        PassForTest(hit + 3.0);
+        PassForTest(hit + 3.4);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul));
         Assert.AreEqual(2, StrikesForTest(), "a foul with two strikes is no strike");
 

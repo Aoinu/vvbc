@@ -95,6 +95,9 @@ public partial class FieldModeAdapterBehaviour : FieldModeSourceBehaviour
 
     private readonly UdonBehaviour[] _listeners = new UdonBehaviour[MaxListeners];
     private int _listenerCount;
+    private readonly UdonBehaviour[] _heldListeners = new UdonBehaviour[MaxListeners];
+    private int _heldListenerCount;
+    private bool _heldShown;
     private bool _listening;
     // -1 unknown, else MatchRules.FieldPractice / FieldMatch as last told.
     private int _shown = -1;
@@ -107,6 +110,15 @@ public partial class FieldModeAdapterBehaviour : FieldModeSourceBehaviour
 
     public override bool IsPracticeMode() { return match != null && match.IsPracticeMode(); }
     public override bool IsMatchMode() { return match != null && match.IsMatchMode(); }
+    public override bool IsPitchingHeld() { return match != null && match.IsBatterRunnerOpen(); }
+
+    public override void RegisterPitchingHeldListener(UdonBehaviour listener)
+    {
+        Listen();
+        if (listener == null) return;
+        for (int i = 0; i < _heldListenerCount; i++) if (_heldListeners[i] == listener) return;
+        if (_heldListenerCount < MaxListeners) _heldListeners[_heldListenerCount++] = listener;
+    }
 
     public override void RegisterFieldModeListener(UdonBehaviour listener)
     {
@@ -123,7 +135,8 @@ public partial class FieldModeAdapterBehaviour : FieldModeSourceBehaviour
         match.AddChangeListener((UdonBehaviour)(Component)this);
     }
 
-    // Every commit reaches here; only a change of the mode is passed on.
+    // Every change of the controller reaches here; only a change of the mode, or of pitching
+    // being held, is passed on.
 #if VVBC_PROFILING
     public void _OnMatchChanged()
     {
@@ -136,6 +149,13 @@ public partial class FieldModeAdapterBehaviour : FieldModeSourceBehaviour
     public void _OnMatchChanged()
 #endif
     {
+        bool held = IsPitchingHeld();
+        if (held != _heldShown)
+        {
+            _heldShown = held;
+            for (int i = 0; i < _heldListenerCount; i++)
+                if (_heldListeners[i] != null) _heldListeners[i].SendCustomEvent(PitchingHeldChangedEventName);
+        }
         int mode = CurrentMode();
         if (mode == _shown) return;
         _shown = mode;

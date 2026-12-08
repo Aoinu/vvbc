@@ -279,6 +279,8 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public int GetPlayBaseRevision() { return IsLive() ? _play[PlayRules.BaseMatchRevision] : 0; }
     public int GetPitchSequence() { return IsLive() ? _play[PlayRules.PitchSeq] : 0; }
     public bool IsAcceptingPitch() { return IsLive() && PlayRules.AcceptingPitch(_play, _baseMatch); }
+    // A batted ball's batter-runner is not ruled yet (safe or out): the mound holds pitching.
+    public bool IsBatterRunnerOpen() { return IsLive() && PlayRules.BatterRunnerOpen(_play); }
     public bool IsHalfEndPending() { return IsLive() && _play[PlayRules.DHalfEnd] != 0; }
     public bool IsStrikeoutPending() { return IsLive() && _play[PlayRules.PendingStrikeout] != 0; }
     public int GetPendingRulingCount() { return IsLive() ? _play[PlayRules.PendingCount] : 0; }

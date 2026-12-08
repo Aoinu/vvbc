@@ -52,9 +52,15 @@ public partial class UmpireEngineBehaviour
     // The decision came from this client's copy passing a base: a fielder's touch before the
     // bases, still on its way, may yet decide instead (decisionDelaySeconds).
     private bool _bbByPass;
-    // The batted ball of this pitch was caught on the fly: runners must retouch (umpire).
+    // The play's last batted ball caught on the fly, and the catch's time: runners must retouch
+    // (UmpireEngineBehaviour.Runners). _settleHeld: the touches held for runners who left early
+    // are ruled now (the controller ends the live period, or the third out's dead ball is due).
     private int _flyPitcher;
     private int _flyNumber;
+    private double _flyTime;
+    private bool _settleHeld;
+    // The last pass held a runner who left early after a caught fly.
+    private bool _liableRunners;
     // Something waits for a timer (a review deadline, the third-out dead ball), apart from _open.
     private bool _wantPass;
 
@@ -71,7 +77,8 @@ public partial class UmpireEngineBehaviour
     {
         _pcPitcher = 0; _pcNumber = 0; _pcRelease = 0.0;
         ResetBatted(0, 0);
-        _flyPitcher = 0; _flyNumber = 0;
+        _flyPitcher = 0; _flyNumber = 0; _flyTime = 0.0;
+        _settleHeld = false;
     }
 
     private void ResetBatted(int pitcher, int number)
@@ -113,6 +120,7 @@ public partial class UmpireEngineBehaviour
         _endsLive = false;
         _open = false;
         _wantPass = false;
+        _liableRunners = false;
         if (_seqPlayId != _playId)
         {
             _seqPlayId = _playId;
@@ -497,7 +505,11 @@ public partial class UmpireEngineBehaviour
                 if (applied == PlayRules.ResultApplied)
                 {
                     Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
-                    if (code == PlayRules.JudgeCatch) { _flyPitcher = pitcher; _flyNumber = number; }
+                    if (code == PlayRules.JudgeCatch)
+                    {
+                        _flyPitcher = pitcher; _flyNumber = number; _flyTime = caught;
+                        _settleHeld = false;
+                    }
                 }
                 else HandToUmpire(ReviewRulingRefused, pitcher, number, caught);
                 return;
@@ -532,8 +544,11 @@ public partial class UmpireEngineBehaviour
             DecideExit(pitcher, number, hitTime, false);
             return;
         }
-        // Passing a base decides once a fielder's touch before the bases can no longer be on its way.
-        if (_bbByPass && _now < _bbDecisionTime + decisionDelaySeconds)
+        // This client's own copy decided (a landing, a bag, passing a base, settling): a fielder's
+        // touch on its way may still decide instead, so it waits decisionDelaySeconds. The
+        // fielder's copy runs behind this one: a grounder fielded before the bases there has
+        // passed them here, and a fly caught there can still land here.
+        if (c < 0 && _bbDecision != FairFoulRules.Undecided && _now < _bbDecisionTime + decisionDelaySeconds)
         {
             _open = true;
             return;
@@ -781,14 +796,33 @@ public partial class UmpireEngineBehaviour
         return FindHit(_pcPitcher, _pcNumber, _pcRelease) >= 0;
     }
 
-    // The current pitch's batted ball was caught on the fly (engine, or the PlayState's last
-    // plate appearance result while this pitch is the one handled).
-    private bool AfterCaughtFly()
+    // The time of the play's last catch of a fly (JudgeCatch by this engine, or, for a new Owner,
+    // the PlayState's last plate appearance ended by a fly caught on the pitch handled: its last
+    // pitch ruling), -1 when none.
+    private double FlyCatchTime()
     {
-        if (_pcNumber <= 0) return false;
-        if (_flyPitcher == _pcPitcher && _flyNumber == _pcNumber) return true;
-        return _p[PlayRules.PhysPitcher] == _pcPitcher && _p[PlayRules.PhysPitchNumber] == _pcNumber
+        if (_flyNumber > 0) return _flyTime;
+        if (_pcNumber > 0 && _p[PlayRules.PhysPitcher] == _pcPitcher && _p[PlayRules.PhysPitchNumber] == _pcNumber
             && (_p[PlayRules.PhysStage] & PlayRules.PhysStageBattedBall) != 0 && _p[PlayRules.DLastPaResult] == PlayRules.PaFlyOut
-            && _p[PlayRules.BattedBall] == 0;
+            && _p[PlayRules.BattedBall] == 0)
+            return _t[PlayRules.TimeLastPitch];
+        return -1.0;
+    }
+
+    // The touches held after the caught fly are ruled now: asked for (_settleHeld), or a later
+    // pitch was released (no appeal before the next pitch).
+    private bool FlySettled(double fly)
+    {
+        if (_settleHeld) return true;
+        return _pcNumber > 0 && (_pcPitcher != _flyPitcher || _pcNumber != _flyNumber) && _pcRelease > fly;
+    }
+
+    // The controller is ending the live period: runners held after a caught fly are ruled first,
+    // so the commit never sees one (their advances stand without an appeal).
+    public void SettleHeldRunners()
+    {
+        if (!_liableRunners || _processing) return;
+        _settleHeld = true;
+        Run();
     }
 }

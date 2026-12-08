@@ -187,15 +187,10 @@ namespace VVBC.Simulation
         Dictionary<int, List<(double time, bool sound, bool particles)>> tagShown;
         Dictionary<int, int> tagShownSeen;
 
-        // The batter-runner of a hit nobody plays on: the first frame its own client touches first.
-        // With the ball loose the engine rules the force safe at that touch (automatic-umpire.md,
-        // JudgeForceSafe "at once after the touch"): SAFE, and its effect over the runner.
-        int watchFirstOf;
-        double firstTouchTime;
+        // OUT / SAFE are called for plays only: a tag, or a fielder holding the ball on a force base
+        // (automatic-umpire.md, umpire calls; decided 2026-12-08). A runner nobody played on (a clean
+        // hit, the forced runners after a force out elsewhere) is ruled safe without a call.
 
-        void WatchFirst(int id) { watchFirstOf = id; firstTouchTime = 0; }
-
-        (int, double, double) SafeAtFirst() => (CallSafe, firstTouchTime, firstTouchTime);
 
         // Expected (agreed 2026-12-08, not yet in the product): while a batted ball is in play and
         // its batter-runner is not yet ruled, P is not in pitcher mode (the mound's trigger is off),
@@ -243,7 +238,6 @@ namespace VVBC.Simulation
         {
             DriveRunners();
             WatchEngineAtCommit();
-            if (watchFirstOf != 0 && firstTouchTime == 0 && Touches(watchFirstOf, 1)) firstTouchTime = Networking.GetServerTimeInSeconds();
             CheckPitcherModeOff();
             if (displayTracks == null) return;
             double now = Networking.GetServerTimeInSeconds();
@@ -1726,13 +1720,12 @@ namespace VVBC.Simulation
             var w = OpenStep();
             var left = (CenterField + Flat(third - home).normalized).normalized;
             yield return Hit("#5 H1 pitch 1", Launch(left, 32f, 14f));
-            WatchFirst(h1);
             yield return LeaveBox(h1);
             yield return AwaitFair("#5");
             yield return RunBases("#5 H1", h1, 0, 2, RunSpeed);
             WantBases(0, h1, 0);
             WantCount(0, 0);
-            yield return CloseStep("#5 H1 liner to left, on second", w, new StepOutcome { calls = new[] { FairCall(), SafeAtFirst() }, effects = new[] { (EffectSafe, h1) } });
+            yield return CloseStep("#5 H1 liner to left, on second", w, new StepOutcome { calls = new[] { FairCall() } });
             yield return UmpireTime("#5 umpire TIME");
             yield return ReturnByUmpire("#5 Ball to P (A2)");
             yield return AddHit(TeamHome, "#5 umpire H+1");
@@ -1852,14 +1845,13 @@ namespace VVBC.Simulation
             var w = OpenStep();
             var right = Quaternion.AngleAxis(Vector3.SignedAngle(Flat(first - home), CenterField, Vector3.up) * 0.35f, Vector3.up) * Flat(first - home).normalized;
             yield return Hit("#10 A4 pitch 1", right * 24f + Vector3.down * 3f);
-            WatchFirst(a4);
             yield return LeaveBox(a4);
             Go(a4, BagAt(1), RunSpeed, bagCenter[1]);
             yield return Await("#10: the grounder passes the bases' distance", () => pastBaseTime > 0, () => $"at {trackedBall.transform.position}", 20);
             yield return Reach("#10 A4 reaches first", a4);
             WantBases(a4, 0, 0);
             WantCount(0, 0);
-            yield return CloseStep("#10 A4 single to right", w, new StepOutcome { calls = new[] { (CallFair, pastBaseTime, pastBaseTime), SafeAtFirst() }, effects = new[] { (EffectSafe, a4) } });
+            yield return CloseStep("#10 A4 single to right", w, new StepOutcome { calls = new[] { (CallFair, pastBaseTime, pastBaseTime) } });
             yield return ReturnByRecall("#10 P's Ball → Glove while live");
 
             // #11 Pickoff: the runner gets back first; the tag on the bag only shows the contact.
@@ -2111,13 +2103,12 @@ namespace VVBC.Simulation
             var w = OpenStep();
             var gap = (CenterField + Flat(first - home).normalized).normalized;
             yield return Hit("#23 H4 pitch 1", Launch(gap, 34f, 16f));
-            WatchFirst(h4);
             yield return LeaveBox(h4);
             yield return AwaitFair("#23");
             yield return RunBases("#23 H4", h4, 0, 2, RunSpeed);
             WantBases(0, h4, 0);
             WantCount(0, 0);
-            yield return CloseStep("#23 H4 double to right-center", w, new StepOutcome { calls = new[] { FairCall(), SafeAtFirst() }, effects = new[] { (EffectSafe, h4) } });
+            yield return CloseStep("#23 H4 double to right-center", w, new StepOutcome { calls = new[] { FairCall() } });
             yield return UmpireTime("#23 umpire TIME");
             yield return ReturnByUmpire("#23 Ball to P (A2)");
             yield return AddHit(TeamHome, "#23 umpire H+1");
@@ -2128,7 +2119,6 @@ namespace VVBC.Simulation
             w = OpenStep();
             var left = (CenterField + Flat(third - home).normalized).normalized;
             yield return Hit("#24 H1 pitch 1", Launch(left, 30f, 10f));
-            WatchFirst(h1);
             yield return LeaveBox(h1);
             Go(h1, BagAt(1), RunSpeed, bagCenter[1]);
             yield return AwaitFair("#24");
@@ -2137,7 +2127,7 @@ namespace VVBC.Simulation
             WantRun(TeamHome);
             WantBases(h1, 0, 0);
             WantCount(0, 0);
-            yield return CloseStep("#24 H1 single to left, H4 scores: walk-off", w, new StepOutcome { calls = new[] { FairCall(), SafeAtFirst() }, effects = new[] { (EffectSafe, h1) } });
+            yield return CloseStep("#24 H1 single to left, H4 scores: walk-off", w, new StepOutcome { calls = new[] { FairCall() } });
 
             // The walk-off ends the game at the play's commit (match-state.md, "End of the game");
             // unlike the third out no dead ball comes by itself: the umpire's TIME commits it.

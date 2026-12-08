@@ -1458,12 +1458,13 @@ MonoBehaviour:
     __const_298: %SystemInt32, 23\n    __X17zUmpireReviewNames__m__Name_intnl_22:
     %SystemBoolean, null\n    __const_299: %SystemString, \"Base contact unknown\"\n   
     __X17zUmpireReviewNames__m__Name_intnl_23: %SystemBoolean, null\n    __const_300:
-    %SystemString, \"Swing unknown\"\n    __X11zRosterRules__m__ValidTeam_intnl_0:
-    %SystemBoolean, null\n    __X11zRosterRules__m__ValidTeam_intnl_1: %SystemBoolean,
-    null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n       
-    PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
-    PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN,
-    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemString, \"Swing unknown\"\n    __const_301: %SystemInt32, 25\n    __X17zUmpireReviewNames__m__Name_intnl_24:
+    %SystemBoolean, null\n    __const_302: %SystemString, \"Retouch contested\"\n   
+    __X11zRosterRules__m__ValidTeam_intnl_0: %SystemBoolean, null\n    __X11zRosterRules__m__ValidTeam_intnl_1:
+    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
+    PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
+    __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -59270,145 +59271,151 @@ MonoBehaviour:
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_0\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L2\n   
     __X17zUmpireReviewNames__m__Name_L1:\n        PUSH, __const_275\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L2:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L2:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_36\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_1\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_1\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L4\n   
     __X17zUmpireReviewNames__m__Name_L3:\n        PUSH, __const_276\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L4:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L4:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_19\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_2\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_2\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L6\n   
     __X17zUmpireReviewNames__m__Name_L5:\n        PUSH, __const_277\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L6:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L6:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_99\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_3\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_3\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L8\n   
     __X17zUmpireReviewNames__m__Name_L7:\n        PUSH, __const_278\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L8:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L8:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_121\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_4\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L10\n   
     __X17zUmpireReviewNames__m__Name_L9:\n        PUSH, __const_279\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L10:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L10:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_97\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_5\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_5\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L12\n   
     __X17zUmpireReviewNames__m__Name_L11:\n        PUSH, __const_280\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L12:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L12:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_100\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_6\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_6\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L14\n   
     __X17zUmpireReviewNames__m__Name_L13:\n        PUSH, __const_281\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L14:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L14:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_2\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_7\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L16\n   
     __X17zUmpireReviewNames__m__Name_L15:\n        PUSH, __const_282\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L16:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L16:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_8\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_8\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_8\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L18\n   
     __X17zUmpireReviewNames__m__Name_L17:\n        PUSH, __const_283\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L18:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L18:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_9\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_9\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_9\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L20\n   
     __X17zUmpireReviewNames__m__Name_L19:\n        PUSH, __const_284\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L20:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L20:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_10\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_10\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_10\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L22\n   
     __X17zUmpireReviewNames__m__Name_L21:\n        PUSH, __const_285\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L22:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L22:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_11\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_11\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_11\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L24\n   
     __X17zUmpireReviewNames__m__Name_L23:\n        PUSH, __const_286\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L24:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L24:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_4\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_12\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_12\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L26\n   
     __X17zUmpireReviewNames__m__Name_L25:\n        PUSH, __const_287\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L26:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L26:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_101\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_13\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_13\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L28\n   
     __X17zUmpireReviewNames__m__Name_L27:\n        PUSH, __const_288\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L28:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L28:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_5\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_14\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_14\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L30\n   
     __X17zUmpireReviewNames__m__Name_L29:\n        PUSH, __const_289\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L30:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L30:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_120\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_15\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_15\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L32\n   
     __X17zUmpireReviewNames__m__Name_L31:\n        PUSH, __const_290\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L32:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L32:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_102\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_16\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_16\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L34\n   
     __X17zUmpireReviewNames__m__Name_L33:\n        PUSH, __const_291\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L34:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L34:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_103\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_17\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_17\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L36\n   
     __X17zUmpireReviewNames__m__Name_L35:\n        PUSH, __const_292\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L36:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L36:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_122\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_18\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_18\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L38\n   
     __X17zUmpireReviewNames__m__Name_L37:\n        PUSH, __const_293\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L38:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L38:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_123\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_19\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_19\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L40\n   
     __X17zUmpireReviewNames__m__Name_L39:\n        PUSH, __const_294\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L40:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L40:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_91\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_20\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_20\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L42\n   
     __X17zUmpireReviewNames__m__Name_L41:\n        PUSH, __const_295\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L42:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L42:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_296\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_21\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_21\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L44\n   
     __X17zUmpireReviewNames__m__Name_L43:\n        PUSH, __const_297\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L44:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L44:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_298\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_22\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_22\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L46\n   
     __X17zUmpireReviewNames__m__Name_L45:\n        PUSH, __const_299\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L46:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L46:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_257\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_23\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_23\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L48\n   
     __X17zUmpireReviewNames__m__Name_L47:\n        PUSH, __const_300\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L48:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L48:\n       
+    PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_301\n       
+    PUSH, __X17zUmpireReviewNames__m__Name_intnl_24\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X17zUmpireReviewNames__m__Name_intnl_24\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L50\n   
+    __X17zUmpireReviewNames__m__Name_L49:\n        PUSH, __const_302\n        PUSH,
+    __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L50:\n       
     PUSH, __const_42\n        PUSH, __X17zUmpireReviewNames__m__Name_ret\n       
     COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
     JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n    X11zRosterRules__m__ValidTeam:\n       
@@ -59426,7 +59433,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 16cfc5990420d7e48b552084aa27d792, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 87fa986e9a76cc3caa7f5fa9fc126da0010207402dfd8077d7e6e00ae6aaa1f0
+  sourceFingerprint: 85f99c3d25ebff7e0c47aec41bf737bd8bbd8b7b4c6b3d1e3c85aa40868ee807
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -61037,12 +61044,13 @@ MonoBehaviour:
     __const_298: %SystemInt32, 23\n    __X17zUmpireReviewNames__m__Name_intnl_22:
     %SystemBoolean, null\n    __const_299: %SystemString, \"Base contact unknown\"\n   
     __X17zUmpireReviewNames__m__Name_intnl_23: %SystemBoolean, null\n    __const_300:
-    %SystemString, \"Swing unknown\"\n    __X11zRosterRules__m__ValidTeam_intnl_0:
-    %SystemBoolean, null\n    __X11zRosterRules__m__ValidTeam_intnl_1: %SystemBoolean,
-    null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n       
-    PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
-    PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN,
-    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemString, \"Swing unknown\"\n    __const_301: %SystemInt32, 25\n    __X17zUmpireReviewNames__m__Name_intnl_24:
+    %SystemBoolean, null\n    __const_302: %SystemString, \"Retouch contested\"\n   
+    __X11zRosterRules__m__ValidTeam_intnl_0: %SystemBoolean, null\n    __X11zRosterRules__m__ValidTeam_intnl_1:
+    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
+    PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
+    __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -118849,145 +118857,151 @@ MonoBehaviour:
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_0\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L2\n   
     __X17zUmpireReviewNames__m__Name_L1:\n        PUSH, __const_275\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L2:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L2:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_36\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_1\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_1\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L4\n   
     __X17zUmpireReviewNames__m__Name_L3:\n        PUSH, __const_276\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L4:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L4:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_19\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_2\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_2\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L6\n   
     __X17zUmpireReviewNames__m__Name_L5:\n        PUSH, __const_277\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L6:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L6:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_99\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_3\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_3\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L8\n   
     __X17zUmpireReviewNames__m__Name_L7:\n        PUSH, __const_278\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L8:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L8:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_121\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_4\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L10\n   
     __X17zUmpireReviewNames__m__Name_L9:\n        PUSH, __const_279\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L10:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L10:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_97\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_5\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_5\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L12\n   
     __X17zUmpireReviewNames__m__Name_L11:\n        PUSH, __const_280\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L12:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L12:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_100\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_6\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_6\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L14\n   
     __X17zUmpireReviewNames__m__Name_L13:\n        PUSH, __const_281\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L14:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L14:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_2\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_7\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L16\n   
     __X17zUmpireReviewNames__m__Name_L15:\n        PUSH, __const_282\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L16:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L16:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_8\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_8\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_8\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L18\n   
     __X17zUmpireReviewNames__m__Name_L17:\n        PUSH, __const_283\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L18:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L18:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_9\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_9\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_9\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L20\n   
     __X17zUmpireReviewNames__m__Name_L19:\n        PUSH, __const_284\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L20:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L20:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_10\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_10\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_10\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L22\n   
     __X17zUmpireReviewNames__m__Name_L21:\n        PUSH, __const_285\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L22:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L22:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_11\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_11\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_11\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L24\n   
     __X17zUmpireReviewNames__m__Name_L23:\n        PUSH, __const_286\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L24:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L24:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_4\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_12\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_12\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L26\n   
     __X17zUmpireReviewNames__m__Name_L25:\n        PUSH, __const_287\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L26:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L26:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_101\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_13\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_13\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L28\n   
     __X17zUmpireReviewNames__m__Name_L27:\n        PUSH, __const_288\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L28:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L28:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_5\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_14\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_14\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L30\n   
     __X17zUmpireReviewNames__m__Name_L29:\n        PUSH, __const_289\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L30:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L30:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_120\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_15\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_15\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L32\n   
     __X17zUmpireReviewNames__m__Name_L31:\n        PUSH, __const_290\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L32:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L32:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_102\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_16\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_16\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L34\n   
     __X17zUmpireReviewNames__m__Name_L33:\n        PUSH, __const_291\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L34:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L34:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_103\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_17\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_17\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L36\n   
     __X17zUmpireReviewNames__m__Name_L35:\n        PUSH, __const_292\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L36:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L36:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_122\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_18\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_18\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L38\n   
     __X17zUmpireReviewNames__m__Name_L37:\n        PUSH, __const_293\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L38:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L38:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_123\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_19\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_19\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L40\n   
     __X17zUmpireReviewNames__m__Name_L39:\n        PUSH, __const_294\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L40:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L40:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_91\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_20\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_20\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L42\n   
     __X17zUmpireReviewNames__m__Name_L41:\n        PUSH, __const_295\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L42:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L42:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_296\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_21\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_21\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L44\n   
     __X17zUmpireReviewNames__m__Name_L43:\n        PUSH, __const_297\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L44:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L44:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_298\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_22\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_22\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L46\n   
     __X17zUmpireReviewNames__m__Name_L45:\n        PUSH, __const_299\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L46:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L46:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_257\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_23\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_23\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L48\n   
     __X17zUmpireReviewNames__m__Name_L47:\n        PUSH, __const_300\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L48:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L48:\n       
+    PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_301\n       
+    PUSH, __X17zUmpireReviewNames__m__Name_intnl_24\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X17zUmpireReviewNames__m__Name_intnl_24\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L50\n   
+    __X17zUmpireReviewNames__m__Name_L49:\n        PUSH, __const_302\n        PUSH,
+    __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L50:\n       
     PUSH, __const_42\n        PUSH, __X17zUmpireReviewNames__m__Name_ret\n       
     COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
     JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n    X11zRosterRules__m__ValidTeam:\n       
@@ -120446,12 +120460,13 @@ MonoBehaviour:
     __const_298: %SystemInt32, 23\n    __X17zUmpireReviewNames__m__Name_intnl_22:
     %SystemBoolean, null\n    __const_299: %SystemString, \"Base contact unknown\"\n   
     __X17zUmpireReviewNames__m__Name_intnl_23: %SystemBoolean, null\n    __const_300:
-    %SystemString, \"Swing unknown\"\n    __X11zRosterRules__m__ValidTeam_intnl_0:
-    %SystemBoolean, null\n    __X11zRosterRules__m__ValidTeam_intnl_1: %SystemBoolean,
-    null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n       
-    PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
-    PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN,
-    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemString, \"Swing unknown\"\n    __const_301: %SystemInt32, 25\n    __X17zUmpireReviewNames__m__Name_intnl_24:
+    %SystemBoolean, null\n    __const_302: %SystemString, \"Retouch contested\"\n   
+    __X11zRosterRules__m__ValidTeam_intnl_0: %SystemBoolean, null\n    __X11zRosterRules__m__ValidTeam_intnl_1:
+    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
+    PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
+    __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -178258,145 +178273,151 @@ MonoBehaviour:
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_0\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L2\n   
     __X17zUmpireReviewNames__m__Name_L1:\n        PUSH, __const_275\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L2:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L2:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_36\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_1\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_1\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L4\n   
     __X17zUmpireReviewNames__m__Name_L3:\n        PUSH, __const_276\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L4:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L4:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_19\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_2\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_2\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L6\n   
     __X17zUmpireReviewNames__m__Name_L5:\n        PUSH, __const_277\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L6:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L6:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_99\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_3\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_3\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L8\n   
     __X17zUmpireReviewNames__m__Name_L7:\n        PUSH, __const_278\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L8:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L8:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_121\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_4\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L10\n   
     __X17zUmpireReviewNames__m__Name_L9:\n        PUSH, __const_279\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L10:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L10:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_97\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_5\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_5\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L12\n   
     __X17zUmpireReviewNames__m__Name_L11:\n        PUSH, __const_280\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L12:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L12:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_100\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_6\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_6\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L14\n   
     __X17zUmpireReviewNames__m__Name_L13:\n        PUSH, __const_281\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L14:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L14:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_2\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_7\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L16\n   
     __X17zUmpireReviewNames__m__Name_L15:\n        PUSH, __const_282\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L16:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L16:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_8\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_8\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_8\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L18\n   
     __X17zUmpireReviewNames__m__Name_L17:\n        PUSH, __const_283\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L18:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L18:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_9\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_9\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_9\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L20\n   
     __X17zUmpireReviewNames__m__Name_L19:\n        PUSH, __const_284\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L20:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L20:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_10\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_10\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_10\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L22\n   
     __X17zUmpireReviewNames__m__Name_L21:\n        PUSH, __const_285\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L22:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L22:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_11\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_11\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_11\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L24\n   
     __X17zUmpireReviewNames__m__Name_L23:\n        PUSH, __const_286\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L24:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L24:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_4\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_12\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_12\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L26\n   
     __X17zUmpireReviewNames__m__Name_L25:\n        PUSH, __const_287\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L26:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L26:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_101\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_13\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_13\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L28\n   
     __X17zUmpireReviewNames__m__Name_L27:\n        PUSH, __const_288\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L28:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L28:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_5\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_14\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_14\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L30\n   
     __X17zUmpireReviewNames__m__Name_L29:\n        PUSH, __const_289\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L30:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L30:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_120\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_15\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_15\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L32\n   
     __X17zUmpireReviewNames__m__Name_L31:\n        PUSH, __const_290\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L32:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L32:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_102\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_16\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_16\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L34\n   
     __X17zUmpireReviewNames__m__Name_L33:\n        PUSH, __const_291\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L34:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L34:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_103\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_17\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_17\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L36\n   
     __X17zUmpireReviewNames__m__Name_L35:\n        PUSH, __const_292\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L36:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L36:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_122\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_18\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_18\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L38\n   
     __X17zUmpireReviewNames__m__Name_L37:\n        PUSH, __const_293\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L38:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L38:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_123\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_19\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_19\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L40\n   
     __X17zUmpireReviewNames__m__Name_L39:\n        PUSH, __const_294\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L40:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L40:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_91\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_20\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_20\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L42\n   
     __X17zUmpireReviewNames__m__Name_L41:\n        PUSH, __const_295\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L42:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L42:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_296\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_21\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_21\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L44\n   
     __X17zUmpireReviewNames__m__Name_L43:\n        PUSH, __const_297\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L44:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L44:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_298\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_22\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_22\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L46\n   
     __X17zUmpireReviewNames__m__Name_L45:\n        PUSH, __const_299\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L46:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L46:\n       
     PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_257\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_23\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X17zUmpireReviewNames__m__Name_intnl_23\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L48\n   
     __X17zUmpireReviewNames__m__Name_L47:\n        PUSH, __const_300\n        PUSH,
     __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
-    JUMP, __X17zUmpireReviewNames__m__Name_L48\n    __X17zUmpireReviewNames__m__Name_L48:\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L48:\n       
+    PUSH, __X17zUmpireReviewNames__m__Name_p_0\n        PUSH, __const_301\n       
+    PUSH, __X17zUmpireReviewNames__m__Name_intnl_24\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X17zUmpireReviewNames__m__Name_intnl_24\n        JUMP_IF_FALSE, __X17zUmpireReviewNames__m__Name_L50\n   
+    __X17zUmpireReviewNames__m__Name_L49:\n        PUSH, __const_302\n        PUSH,
+    __X17zUmpireReviewNames__m__Name_ret\n        COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
+    JUMP, __X17zUmpireReviewNames__m__Name_L50\n    __X17zUmpireReviewNames__m__Name_L50:\n       
     PUSH, __const_42\n        PUSH, __X17zUmpireReviewNames__m__Name_ret\n       
     COPY\n        JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n       
     JUMP_INDIRECT, __X17zUmpireReviewNames__m__Name_retjump\n    X11zRosterRules__m__ValidTeam:\n       
@@ -178488,10 +178509,10 @@ MonoBehaviour:
   - "=__recStack_SystemString\tArrayAlloc\t=SystemStringArray\t1024\t\t\t\t\t"
   - "=__X11zRosterRules__m__ShortName_intnl_7\tPrimConst\t=SystemChar\t0\tChar:="
   networkCallableSlots: []
-  optExternBefore: 31380
-  optExternAfter: 31380
-  optInsnBefore: 131410
-  optInsnAfter: 131410
-  optBytesBefore: 1044916
-  optBytesAfter: 1044916
+  optExternBefore: 31381
+  optExternAfter: 31381
+  optInsnBefore: 131421
+  optInsnAfter: 131421
+  optBytesBefore: 1045000
+  optBytesAfter: 1045000
   optStage: ran

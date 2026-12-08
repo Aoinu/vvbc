@@ -264,6 +264,19 @@ public partial class UmpireEngineBehaviour
         return best;
     }
 
+    // The nearest change of player's contact with baseIndex to time, in seconds (large when none).
+    private double NearestBaseChange(int player, int baseIndex, double time)
+    {
+        double best = 1e9;
+        for (int i = 0; i < _evCount; i++)
+        {
+            if (_evSource[i] != player || _evBase[i] != baseIndex || !ContactRules.IsBaseType(_evType[i])) continue;
+            double d = _evTime[i] > time ? _evTime[i] - time : time - _evTime[i];
+            if (d < best) best = d;
+        }
+        return best;
+    }
+
     // The latest exit of baseIndex by player at or before time, -1 when none.
     private int LastExit(int player, int baseIndex, double time)
     {
@@ -391,6 +404,9 @@ public partial class UmpireEngineBehaviour
 
     private void DecideRunners()
     {
+        // Nothing is ruled after the end of the live period (the pass's ruling or dead ball that
+        // ended it supersedes what would still wait).
+        if (_endsLive) return;
         if (BattedBallOpen())
         {
             // Nothing a runner did is ruled before fair / foul: keep every event.
@@ -448,6 +464,42 @@ public partial class UmpireEngineBehaviour
         // about them is observed, so they are ruled by hand only (no ruling, no review).
         if (player < 0 || HasPendingFor(runnerId) || IsDeferred(player)) return;
 
+        // After a caught fly a runner who held a base at the catch must retouch it
+        // (docs/development/automatic-umpire.md#retouch-after-a-caught-fly): only touches from the
+        // retouch on count; until then the runner is liable to an appeal and the other touches
+        // are held.
+        double fly = FlyCatchTime();
+        if (fly >= 0.0 && since < fly && baseIndex >= 1 && baseIndex <= 3)
+        {
+            // Once settled nothing more is appealed or reviewed: only the retouch is looked for.
+            bool settled = FlySettled(fly);
+            int atCatch = TouchAt(player, baseIndex, fly);
+            if (!settled)
+            {
+                MarkPlayerEventsNeeded(player);
+                if (_now < fly + decisionDelaySeconds) { _open = true; return; }
+                _candTime = fly;
+                if (atCatch == TouchUnknown) { SetReview(ReviewTouchUnknown, baseIndex, -1); return; }
+                if (NearestBaseChange(player, baseIndex, fly) < contestedMarginSeconds) { SetReview(ReviewRetouchContested, baseIndex, -1); return; }
+            }
+            double retouch = fly;
+            if (atCatch != TouchYes)
+            {
+                int back = FirstEnter(player, baseIndex, fly);
+                retouch = back >= 0 ? _evTime[back] : -1.0;
+                if (!settled && DecideAppeal(player, baseIndex, fly, retouch)) return;
+                if (retouch < 0.0 && !settled)
+                {
+                    // Liable, nothing to appeal yet: held until a retouch, an appeal, or the
+                    // settlement (the next pitch, the end of the live period).
+                    _liableRunners = true;
+                    return;
+                }
+            }
+            // Settled without a retouch: the held touches are ruled in order from the start.
+            if (retouch >= 0.0) since = retouch;
+        }
+
         // The earliest undecided tag of this runner.
         int tag = -1;
         double tagTime = 0.0;
@@ -498,7 +550,6 @@ public partial class UmpireEngineBehaviour
         if (what == 1) { DecideTag(slot, player, tag, tagTime, forceable); return; }
         if (what == 2) { DecideForceOut(slot, player, target, forceLo, forceHi, arrivalTime); return; }
         // Arrival at the target base.
-        if (AfterCaughtFly()) { SetReview(ReviewAfterCaughtFly, target, arrival); return; }
         if (forceable && ForcedAt(slot, arrivalTime))
         {
             double margin = forceLo >= 0.0 ? forceLo - arrivalTime : 1e9;
@@ -513,7 +564,9 @@ public partial class UmpireEngineBehaviour
                 _candKind = CandNone;
                 return;
             }
-            SetRuling(PlayRules.JudgeForceSafe, target, arrival);
+            // Only a play is called: the hold on the base after the touch (SAFE); the runner
+            // nobody played on is awarded the base without a call (JudgeForceAdvance).
+            SetRuling(forceLo >= 0.0 ? PlayRules.JudgeForceSafe : PlayRules.JudgeForceAdvance, target, arrival);
             return;
         }
         int check = RunnerRules.CanAdvance(_p, slot, target);
@@ -539,6 +592,46 @@ public partial class UmpireEngineBehaviour
         if (hi > lo && _now < hi + decisionDelaySeconds) { _open = true; return; }
         _candTime = hi;
         SetRuling(PlayRules.JudgeForceOut, target, -1);
+    }
+
+    // A runner who left the base before the catch (liable, until retouch: -1 none yet) is out on
+    // appeal: tagged anywhere, or a fielder of the defense holding the ball touches the base
+    // (as a force is made, ForceHoldTime), before the retouch. Too close to the retouch, or a
+    // contact not known, goes to the umpire. True when it filled the candidate or waits for it.
+    private bool DecideAppeal(int player, int baseIndex, double fly, double retouch)
+    {
+        double until = retouch >= 0.0 ? retouch + contestedMarginSeconds : Unbounded;
+        int tag = -1;
+        double tagTime = 0.0;
+        for (int i = 0; i < _evCount; i++)
+        {
+            if (_evType[i] != ContactRules.TypeTagContactEnter || _evTarget[i] != player || _evDecided[i]) continue;
+            double corrected = CorrectedTagTime(i);
+            if (corrected < fly || corrected >= until) continue;
+            if (tag < 0 || corrected < tagTime) { tag = i; tagTime = corrected; }
+        }
+        double lo = -1.0, hi = Unbounded;
+        if (ForceHoldTime(baseIndex, fly) >= 0.0 && _forceLo < until) { lo = _forceLo; hi = _forceHi; }
+        if (tag < 0 && lo < 0.0) return false;
+        bool byTag = tag >= 0 && (lo < 0.0 || tagTime <= lo);
+        double time = byTag ? tagTime : lo;
+        if (tag >= 0) _evNeeded[tag] = true;
+        if (_now < time + decisionDelaySeconds) { _open = true; return true; }
+        _candTime = time;
+        if (byTag)
+        {
+            if (retouch >= 0.0 && retouch - tagTime < contestedMarginSeconds) { SetReview(ReviewTagContested, 0, tag); return true; }
+            if (TouchAt(player, baseIndex, tagTime) != TouchNo) { SetReview(ReviewTouchUnknown, baseIndex, tag); return true; }
+            SetRuling(PlayRules.JudgeAppealOut, baseIndex, tag);
+            return true;
+        }
+        if (hi >= Unbounded) { SetReview(ReviewTouchUnknown, baseIndex, -1); return true; }
+        if (retouch >= 0.0 && retouch - hi < contestedMarginSeconds) { SetReview(hi > lo ? ReviewTouchUnknown : ReviewRetouchContested, baseIndex, -1); return true; }
+        if (TouchAt(player, baseIndex, hi) != TouchNo) { SetReview(ReviewTouchUnknown, baseIndex, -1); return true; }
+        if (hi > lo && _now < hi + decisionDelaySeconds) { _open = true; return true; }
+        _candTime = hi;
+        SetRuling(PlayRules.JudgeAppealOut, baseIndex, -1);
+        return true;
     }
 
     // The newest accepted state is a possession of a fielder of the defense.
@@ -591,7 +684,6 @@ public partial class UmpireEngineBehaviour
         _lastTagCorrectedTime = time;
         _lastTagCorrection = (float)(_evTime[tag] - time);
         _candEvent = tag;
-        if (AfterCaughtFly()) { SetReview(ReviewAfterCaughtFly, 0, tag); return; }
         int baseIndex = _p[RunnerRules.At(slot, RunnerRules.Base)];
         int start = _p[RunnerRules.At(slot, RunnerRules.StartBase)];
         // The runner's contacts at the (corrected) tag time, from the timeline only.
@@ -642,6 +734,13 @@ public partial class UmpireEngineBehaviour
         if (_open) return;
         if (_now - _t[PlayRules.TimeThirdOut] < thirdOutDeadBallSeconds)
         {
+            _wantPass = true;
+            return;
+        }
+        // Runners held after a caught fly are ruled before the dead ball (their runs may count).
+        if (_liableRunners && !_settleHeld)
+        {
+            _settleHeld = true;
             _wantPass = true;
             return;
         }

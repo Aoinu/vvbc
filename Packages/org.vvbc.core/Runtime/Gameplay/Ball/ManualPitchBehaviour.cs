@@ -120,6 +120,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     public Transform moundCenter;
     [Tooltip("Release anchor. The calibrated release is stored relative to it (toward the plate, up, toward the arm side) and the release range is measured from it. When empty, the child named ReleaseAnchor is used. Without one, no course can be solved.")]
     public Transform releaseAnchor;
+    [Tooltip("Main field only: the MatchManager's field-mode source. While it holds pitching (a batted ball's batter-runner not ruled yet) pitcher mode stays off. Empty on bullpens: never held.")]
+    public FieldModeSourceBehaviour fieldMode;
 
     [Header("Release point range (P0 and the release plate centred on it)")]
     [Tooltip("Shortest extension: release distance toward the plate from MoundCenter (the pitcher's plate), in metres. Default 0 (above the pitcher's plate).")]
@@ -497,6 +499,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 #endif
     {
         if (strikeZone != null) _ball = strikeZone.ball;
+        if (fieldMode != null)
+        {
+            fieldMode.RegisterPitchingHeldListener((UdonBehaviour)(Component)this);
+            _pitchingHeld = fieldMode.IsPitchingHeld();
+        }
         // Scene instances that override the mound's variables keep their own table, without
         // these fields: the mound's own children are the ones.
         if (moundCenter == null) moundCenter = transform.Find("MoundCenter");
@@ -726,7 +733,28 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     private bool CanPitch(GloveBehaviour glove)
     {
-        return _inMound && _vr && glove != null && glove.equipped && strikeZone != null && _ball != null;
+        return _inMound && _vr && !_pitchingHeld && glove != null && glove.equipped && strikeZone != null && _ball != null;
+    }
+
+    // The field-mode source's answer, as last told (FieldModeSourceBehaviour.IsPitchingHeld).
+    private bool _pitchingHeld;
+
+#if VVBC_PROFILING
+    public void _OnPitchingHeldChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPitchingHeldChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPitchingHeldChanged()
+#else
+    public void _OnPitchingHeldChanged()
+#endif
+    {
+        bool held = fieldMode != null && fieldMode.IsPitchingHeld();
+        if (held == _pitchingHeld) return;
+        _pitchingHeld = held;
+        Evaluate();
     }
 
     // Enters or leaves pitcher mode. Leaving clears the lock and the cursor; it never touches

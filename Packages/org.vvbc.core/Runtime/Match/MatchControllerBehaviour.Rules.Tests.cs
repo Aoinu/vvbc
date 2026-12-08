@@ -316,20 +316,51 @@ public partial class MatchControllerBehaviour
     }
 
     [TsukimiTest]
+    public void ANextBatterRunningOnTheBattedBallStaysTheRunnerUntilSettled()
+    {
+        // Three batters walk: 13 on 1B, 12 on 2B, 11 on 3B, and 11 is up again.
+        NewGameForTest(3, 9);
+        BeginForTest(1);
+        Walk();
+        Walk();
+        Walk();
+        Assert.AreEqual(13, RunnerRules.PlayerOnBase(_tp, 1));
+        Assert.AreEqual(12, RunnerRules.PlayerOnBase(_tp, 2));
+        Assert.AreEqual(11, PlayRules.PaBatter(_tp, _tm));
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 3), "no batted ball: 11's runner is virtual at once");
+        // 11 hits: 12 is up next and forced from 2B.
+        Rule(PlayRules.JudgeFairBall);
+        Assert.AreEqual(12, PlayRules.PaBatter(_tp, _tm));
+        int second = RunnerOn(2);
+        Assert.AreEqual(12, RunnerRules.PlayerOnBase(_tp, 2), "12 still runs on the batted ball");
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+        int[] shown = EffectiveForTest();
+        Assert.AreEqual(MatchRules.VirtualRunner, shown[MatchRules.Runners + 1], "shown as a virtual runner");
+        Assert.AreEqual(0, MatchRules.FindViolation(shown));
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceOut, second, 3), "12's own force out");
+        Assert.AreEqual(1, PlayRules.Outs(_tp, _tm));
+        Assert.AreEqual(-1, RunnerRules.FindActiveByPlayer(_tp, 12), "out: no runner left to free");
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+    }
+
+    [TsukimiTest]
     public void NextBatterWhoIsARunnerLeavesAVirtualRunner()
     {
         NewGameForTest(1, 9);
         BeginForTest(1);
         Rule(PlayRules.JudgeFairBall);
         int runnerId = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
-        Assert.AreEqual(11, PlayRules.PaBatter(_tp, _tm), "one batter: 11 bats again at once");
+        Assert.AreEqual(11, PlayRules.PaBatter(_tp, _tm), "one batter: 11 is up next");
         Assert.IsTrue((_tp[PlayRules.DAttention] & MatchRules.AttentionRunnerConflict) == 0, "no conflict");
         Assert.AreEqual(1, RunnerRules.ActiveCount(_tp), "the runner is kept");
         int slot = RunnerRules.FindById(_tp, runnerId);
-        Assert.AreEqual(MatchRules.VirtualRunner, _tp[RunnerRules.At(slot, RunnerRules.Player)], "only the player is no longer tied to the runner");
-        Assert.AreEqual(RunnerRules.HomePlate, _tp[RunnerRules.At(slot, RunnerRules.Base)], "same base, same runner id");
-        Assert.IsTrue(RunnerRules.IsForced(_tp, slot), "the force is kept");
+        Assert.AreEqual(11, _tp[RunnerRules.At(slot, RunnerRules.Player)], "still 11's runner while the batted ball can rule them");
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm), "the batter may run their own batted ball");
+        int[] shown = EffectiveForTest();
+        Assert.AreEqual(0, MatchRules.FindViolation(shown), "the composition shows no batter on base");
         Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeRunnerAdvance, runnerId, 1));
+        Assert.AreEqual(MatchRules.VirtualRunner, _tp[RunnerRules.At(slot, RunnerRules.Player)], "safe at 1B: only the player is no longer tied to the runner");
+        Assert.AreEqual(1, _tp[RunnerRules.At(slot, RunnerRules.Base)], "same base, same runner id");
         // A walk forces the virtual runner on 1B; 11 becomes a runner and, batting again, a second virtual runner.
         Walk();
         Assert.AreEqual(2, RunnerRules.ActiveCount(_tp));
@@ -845,5 +876,24 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(11, RunnerRules.PlayerOnBase(_tp, 1));
         Rule(PlayRules.JudgeWalk);
         Assert.AreEqual(1, _tp[PlayRules.DWalks], "an intentional walk is one");
+    }
+
+    // The main field's mound holds pitching while a batted ball's batter-runner is not ruled.
+    [TsukimiTest]
+    public void TheBatterRunnerIsOpenUntilRuledSafeOrOut()
+    {
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        Assert.IsFalse(PlayRules.BatterRunnerOpen(_tp), "no batted ball");
+        Rule(PlayRules.JudgeFairBall);
+        Assert.IsTrue(PlayRules.BatterRunnerOpen(_tp), "fair: the batter-runner is running");
+        int slot = RunnerRules.FindBatterRunner(_tp);
+        Rule(PlayRules.JudgeForceSafe, _tp[RunnerRules.At(slot, RunnerRules.Id)], 1);
+        Assert.IsFalse(PlayRules.BatterRunnerOpen(_tp), "safe at first");
+        Rule(PlayRules.JudgeFairBall);
+        Assert.IsTrue(PlayRules.BatterRunnerOpen(_tp));
+        slot = RunnerRules.FindBatterRunner(_tp);
+        Rule(PlayRules.JudgeCatch, _tp[RunnerRules.At(slot, RunnerRules.Id)], 0);
+        Assert.IsFalse(PlayRules.BatterRunnerOpen(_tp), "out");
     }
 }

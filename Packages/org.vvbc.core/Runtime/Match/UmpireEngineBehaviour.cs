@@ -212,7 +212,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public const int ReviewTagContested = 11;
     public const int ReviewMissedBase = 12;
     public const int ReviewPassing = 13;
-    public const int ReviewAfterCaughtFly = 14;
+    public const int ReviewAfterCaughtFly = 14;    // no longer raised (retouches are ruled); kept for old items
     public const int ReviewOverrun = 15;
     public const int ReviewRunnerConflict = 16;
     public const int ReviewPendingTimeout = 17;
@@ -223,6 +223,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public const int ReviewGroundUnknown = 22;     // whether the ball touched the ground before a catch is not known
     public const int ReviewTouchUnknown = 23;      // a runner's or fielder's base contact at that time is not known
     public const int ReviewSwingUnknown = 24;      // the batter's swing could not be measured
+    public const int ReviewRetouchContested = 25;  // a runner's contact with their base changed too close to a catch (or an appeal) to order
 
     public const int MaxReviews = 8;
     public const int ReviewStride = 3;   // code, player, arg

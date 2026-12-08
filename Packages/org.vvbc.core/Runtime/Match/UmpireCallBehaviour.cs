@@ -274,6 +274,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             case PlayRules.JudgeCatch:
             case PlayRules.JudgeForceOut:
             case PlayRules.JudgeTagOut:
+            case PlayRules.JudgeAppealOut:
             case PlayRules.RulingOut: return CallOut;
             case PlayRules.JudgeForceSafe:
             case PlayRules.JudgeTagSafe: return CallSafe;

@@ -70,7 +70,12 @@ nothing about it is synced, and the recognition itself is unchanged.
 `ManualPitchBehaviour` sits on the mound's trigger collider (Default layer, no new layer).
 Pitcher mode is on while all of these hold: the local player is inside the trigger
 (`OnPlayerTriggerEnter`/`Exit`), is in VR (read at enter), wears the glove
-(`GloveBehaviour.equipped`) and the mound has a `strikeZone` whose `ball` is set. While the
+(`GloveBehaviour.equipped`), the mound has a `strikeZone` whose `ball` is set, and pitching is not
+held. On the main field (`fieldMode`: the MatchManager's `FieldModeAdapterBehaviour`; empty on the
+bullpens) pitching is held while the live play has a batted ball whose batter-runner is not ruled
+yet, safe or out (`PlayRules.BatterRunnerOpen`): the mound then acts as if its trigger were gone, so
+a release is an ordinary throw (home included) and never a pitch. The source tells the mound when
+this changes (`RegisterPitchingHeldListener`, `_OnPitchingHeldChanged`); nothing is polled. While the
 local player is inside the trigger, `Update` compares the glove's `equipped` and `throwHand`
 each frame (field reads); outside it returns at once (29 Udon steps, 1 extern, held by
 `IdleUpdateOutsideTheMoundCost`). There is no position polling.
