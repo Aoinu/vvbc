@@ -2,7 +2,7 @@ using TMPro;
 using Tsukimi;
 using UnityEngine;
 
-// One control of the umpire console (UmpireConsole.prefab): the Button's OnClick (or the input
+// One control of the umpire console (the menu's Umpire page): the Button's OnClick (or the input
 // field's OnEndEdit) sends "_Press" (or "_Submit") here, and this forwards its action and index to
 // the console. Display and decisions are the console's; this holds nothing else.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]

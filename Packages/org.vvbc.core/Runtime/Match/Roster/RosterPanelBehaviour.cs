@@ -5,9 +5,9 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// Local UI of one team's roster (RosterPanel prefab): the field with ten position buttons and
-// their TP buttons, and the 1-9 batting order with up/down buttons on each row. It also moves
-// the local player to the team's dugout after a respawn.
+// Local UI of the roster (the Roster page of the VVBC Main Menu): for the team shown, the field
+// with ten position buttons and their TP buttons, and the 1-9 batting order with up/down buttons
+// on each row. It also moves the local player to their team's dugout after a respawn.
 //
 // Nothing here is synced. Presses become RosterManagerBehaviour submissions; the display is
 // rebuilt only from the manager's tables when it reports a change. The manager keeps the local
@@ -18,11 +18,11 @@ using VRC.Udon;
 // Batting order: a player gets a row automatically with their role. Tapping an empty row moves
 // their own row there; their own row cannot be released on its own.
 //
-// The Roster page of the VVBC Main Menu uses one panel for both teams: its AWAY / HOME tabs
-// (teamToggles) switch the team shown, the points come from the per-team arrays, the menu
-// closes after a teleport, and the team respawn follows the local player's own team. The menu
-// tells it when the page is hidden (no drawing) or shown (drawn once); the respawn does not
-// depend on that, and the panel's object stays active.
+// One panel serves both teams: its AWAY / HOME tabs (teamToggles) switch the team shown, the
+// points come from the per-team arrays, the menu closes after a teleport, and the team respawn
+// follows the local player's own team. The menu tells it when the page is hidden (no drawing)
+// or shown (drawn once); the respawn does not depend on that, and the panel's object stays
+// active.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class RosterPanelBehaviour : TsukimiBehaviour
 {
@@ -114,17 +114,13 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public const int StatePending = 5;
 
     public RosterManagerBehaviour manager;
-    [Tooltip("0 = Away (bats first), 1 = Home.")]
+    [Tooltip("Team shown (AWAY / HOME tab): 0 = Away (bats first), 1 = Home.")]
     public int team = RosterRules.TeamAway;
 
     [Header("Teleport")]
-    [Tooltip("Where each position's TP button sends the local player, by role: P, C, 1B, 2B, 3B, SS, LF, CF, RF, DH.")]
-    public Transform[] positionTeleportPoints = new Transform[RosterRules.RoleCount];
-    [Tooltip("Dugout spawn of this team. Registered players are moved here after they respawn. Leave empty to keep the VRChat spawn.")]
-    public Transform respawnPoint;
-    [Tooltip("Both teams' position points (team * 10 + role). When set, they replace positionTeleportPoints for the team shown.")]
+    [Tooltip("Both teams' position points (team * 10 + role; P, C, 1B, 2B, 3B, SS, LF, CF, RF, DH): where a TP button sends the local player.")]
     public Transform[] teamTeleportPoints = new Transform[0];
-    [Tooltip("Both teams' dugout spawns (by team). When set, the local player is moved to their own team's after a respawn, whichever team is shown.")]
+    [Tooltip("Both teams' dugout spawns (by team). Registered players are moved to their own team's after a respawn, whichever team is shown. Leave empty to keep the VRChat spawn.")]
     public Transform[] teamRespawnPoints = new Transform[0];
     [Tooltip("Sent _Close after a teleport (the VVBC Main Menu). Optional.")]
     public UdonBehaviour closeAfterTeleport;
@@ -419,13 +415,12 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         if (closeAfterTeleport != null) closeAfterTeleport.SendCustomEvent("_Close");
     }
 
-    // The team shown's point for a role: the per-team array when set, else the panel's own.
+    // The team shown's point for a role, or null when the per-team array does not cover it.
     public Transform TeleportPoint(int role)
     {
         if (role < 0 || role >= RosterRules.RoleCount) return null;
         int at = TeamPointIndex(team, role, teamTeleportPoints.Length);
-        if (at >= 0) return teamTeleportPoints[at];
-        return role < positionTeleportPoints.Length ? positionTeleportPoints[role] : null;
+        return at >= 0 ? teamTeleportPoints[at] : null;
     }
 
     // Index into a per-team array (team * RoleCount + role), or -1 when the array does not cover it.
@@ -437,12 +432,11 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     }
 
     // Where a respawned player of `playerTeam` goes: their team's point from the per-team array,
-    // else this panel's own point when it shows their team, else nowhere (the VRChat spawn).
+    // else nowhere (the VRChat spawn).
     public Transform RespawnPointFor(int playerTeam)
     {
         if (playerTeam < 0 || playerTeam >= RosterRules.TeamCount) return null;
-        if (teamRespawnPoints.Length >= RosterRules.TeamCount) return teamRespawnPoints[playerTeam];
-        return playerTeam == team ? respawnPoint : null;
+        return teamRespawnPoints.Length >= RosterRules.TeamCount ? teamRespawnPoints[playerTeam] : null;
     }
 
     // ---- Team respawn ----
@@ -459,7 +453,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public override void OnPlayerRespawn(VRCPlayerApi player)
 #endif
     {
-        if (!Utilities.IsValid(player) || !player.isLocal || (respawnPoint == null && teamRespawnPoints.Length == 0)) return;
+        if (!Utilities.IsValid(player) || !player.isLocal || teamRespawnPoints.Length == 0) return;
         // One frame later, so VRChat's own respawn placement has finished.
         SendCustomEventDelayedFrames(nameof(_RespawnToTeam), 1);
     }

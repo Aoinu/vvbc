@@ -53,7 +53,7 @@ open, and releases held inputs when one opens. Summoning works from every Main M
 
 ```text
 VVBCMainMenu             container (the effect must not move with the menu)
-├── Menu                 layer Pickup: kinematic Rigidbody (interpolated), VRC Pickup (AutoHold),
+├── Menu                 layer Pickup: kinematic Rigidbody (interpolated), VRC Pickup (AutoHold No),
 │   │                    grab BoxCollider 1.6 m x 0.9 m x 0.05 m, 3 cm behind the panel centre,
 │   │                    MainMenuBehaviour; origin = panel centre
 │   ├── FlightCollider   BoxCollider covering the panel, enabled only while flying
@@ -80,7 +80,13 @@ VVBCMainMenu             container (the effect must not move with the menu)
 As with the umpire console, the Screen's own kinematic Rigidbody keeps its UI collider out of the
 pickup's grab shape: pointing at the panel presses buttons, and grabbing the menu anywhere (the
 grab collider covers the whole back of the panel and a little beyond its edges) picks it up. There
-is no separate handle bar. The flight collider exists only during a flight. No VRC Object Sync, no
+is no separate handle bar. The pickup's `AutoHold` is **No**: the menu is held only while the grip
+is held, and letting go of the grip drops it (VVBC pickups do not use `AutoHold` Yes, whose
+toggle-style hold is poor UX with Pickup 1.1). The flight collider exists only during a flight.
+Every collider under the Screen is a trigger: `VRC_UiShape` adds a solid BoxCollider at Awake to an
+object that has none, and the vrcui CategoryItem and ConfirmModal parts carry their own
+`VRCUiShape`, so the builder gives each shape a trigger BoxCollider (otherwise the category column
+blocks players and the thrown menu's flight collider catches on its own UI). No VRC Object Sync, no
 synced field, no network event; picking it up moves only the local copy. Both menus' UdonBehaviours are set to Sync Method
 **None** by the builder (the component default, Unknown, runs as Continuous). The scene object is the same on every client and
 nothing is instantiated.
@@ -242,7 +248,7 @@ share the inning area (618 units). Only the current inning's column (the first b
 ready, the last past 12) is wide (120) and has the run ±, the others share the rest (62.25 with
 nine, 45.3 with twelve); to correct another inning, select its cell first. The console moves the
 columns (`inningColumns`, `inningCellRects`, `inningRunButtons`) only when the current column or
-the shown count changes; the world console leaves those arrays empty and keeps its fixed layout.
+the shown count changes.
 H / E / BB keep their ± at 40 units wide with thin label margins so the signs stay readable. Colours the console draws (cells, lamps,
 bases, rows, PLAY / TIME) fill a vrcui Panel inside the part. The console's requests, queue, timeouts, authority claim and rules are
 unchanged; while the page is hidden the console keeps its listeners, its queue and the answers
@@ -267,8 +273,7 @@ line at the bottom. The roster's own rules (pending request, live lock, DH / P, 
 unchanged. TP (the VRC Icons Join icon, `black.kit.launchpadicons`, in the label's colour) closes the menu after the teleport. The points come from the per-team arrays
 (`teamTeleportPoints`, team x 10 + role) and the team respawn from `teamRespawnPoints`: after a
 respawn the local player goes to their own team's dugout, whichever team the page shows and
-whether or not the menu is open (the panel's object is always active). A panel without the
-per-team arrays keeps its own `positionTeleportPoints` and `respawnPoint` as before.
+whether or not the menu is open (the panel's object is always active).
 
 **Pitcher.** One page for every mound (`mounds`): shown, it takes the mound the local player is
 in pitcher mode on, else the nearest one; the arrows step through the mounds. It becomes that
@@ -350,34 +355,38 @@ ALL with a confirmation. See [player perks](player-perks.md#menu-pages).
 ### Old world UIs
 
 **VVBC > Menu > Connect Unified Menu In Open Scene** connects the menu in the open scene (match,
-authority, roster, team names, event log, presentation, roster manager and the old panels'
-points, every mound, every batting feedback) and retires the world UIs it replaces. The scene
-keeps a connected Behaviour's whole Udon variable table as one override, so Connect first reverts
-the menu's console, roster panel, pitch panel, field-mode view, practice toggles, knock page,
-location route, pitcher settings and nested pitch settings page to the prefab (keeping the roster panel's
-per-team points once the old panels are gone) and then writes the scene references: run it again
+authority, roster, team names, event log, presentation, roster manager, every mound, every batting
+feedback) and retires the world UIs it replaces that remain in other prefabs. The scene keeps a
+connected Behaviour's whole Udon variable table as one override, so Connect first reverts the
+menu's console, roster panel, pitch panel, field-mode view, practice toggles, knock page, location
+route, pitcher settings and nested pitch settings page to the prefab (keeping the roster panel's
+per-team points, which are scene references) and then writes the scene references: run it again
 after **Build Menu Prefabs**, or the scene keeps the old table (missing variables, references
 into the rebuilt prefab mixed up). Connect is safe to run repeatedly.
 
-| Old UI | Done | Why not deleted outright |
-|---|---|---|
-| Umpire console | removed | display and requests only |
-| Roster panels (Away, Home) | removed; their points move to the menu panel | the team respawn moved with them |
-| Glove locker | removed | display only; one listener per glove |
-| Mound panels | removed from the mound prefab | the timing cap is the player's own (`ManualPitchPlayerSettingsBehaviour`) |
-| Main field knock panel | removed from the knock prefab | the Knock tab |
-| Main field batting pitcher settings panel and SHOW / HIDE switch | deactivated; the lane's `settingsCanvas`, collider and `visibilitySwitch` cleared, `settingsPage` = the menu's page | the BP tab; bullpens keep theirs |
-| Batting metrics display | hidden, `metrics` cleared | the feedback and its phantoms stay |
-| Perk panel (`PerkPanel.prefab`) | deleted from the package and the scenes | replaced by the Perks category |
+| Old UI | Done |
+|---|---|
+| Umpire console (`UmpireConsole.prefab`) | deleted from the package; `UmpireConsoleBehaviour` draws the Umpire page |
+| Roster panels (`RosterPanel.prefab`, Away and Home) | deleted from the package; `RosterPanelBehaviour` draws the Roster page with both teams' points |
+| Glove locker (`GloveLocker.prefab`) | deleted from the package; `GloveLockerBehaviour` draws the Glove page |
+| Game control panel (`GameControlPanel.prefab`, `GameControlPanelBehaviour`) | deleted from the package with its Behaviour; the Umpire page operates the match |
+| Batting metrics display (`BattingFeedback.prefab`'s `Metrics Display`) | deleted with `metrics`; the Batting Info page shows the result |
+| Perk panel (`PerkPanel.prefab`) | deleted from the package and the scenes; replaced by the Perks category |
+| Mound panels | removed from the mound prefab; Connect removes any left in a scene (the timing cap is the player's own, `ManualPitchPlayerSettingsBehaviour`) |
+| Main field knock panel | removed from the knock prefab; the Knock tab |
+| Main field batting pitcher settings panel and SHOW / HIDE switch | Connect deactivates them and clears the lane's `settingsCanvas`, collider and `visibilitySwitch`, `settingsPage` = the menu's page; bullpens keep theirs (`PitchSettingsPanel.prefab`) |
 
-The prefabs and Behaviours of the old UIs stay in the package for other scenes; a scene that
-keeps them works as before (a standalone view is never hidden).
+The samples (Match, Roster, Bullpen) place the Main Menu in front of their spawn instead of the
+deleted panels. The review list and **Clear reviews** were shown only by the game control panel;
+no page shows them (see [automatic umpire](automatic-umpire.md#review-items-manual-rulings-and-corrections)).
 
 ## Scene
 
 Ballpark and TestStadium have `VVBCMainMenu` at (2.6, 1.45, 3.4) facing the spawn, connected
 with **Connect Unified Menu In Open Scene**. The package sample `PracticeSpace.unity` has one too,
-for its perks.
+for its perks, and `Match.unity`, `Roster.unity` (0, 1.45, 1.0) and `Bullpen.unity` (-6.5, 1.45,
+-21.5) have one in front of their spawn. The Legacy simulation scene is generated from `Match.unity`
+(**VVBC > Simulation > Create Simulation Scene**), so it has one as well.
 
 ## Validation
 

@@ -701,7 +701,7 @@ namespace VVBC.Editor
         private const float LogX = UmpireLeftW + UmpireGap, LogW = InnerW - LogX;
         private const float LogHeaderH = 36f, LogPad = 8f;
         // The console's log rows are the log's capacity (PlayEventLogSyncBehaviour.SetCapacity):
-        // the same 28 rows as the world console, so the log keeps what it kept before.
+        // 28 rows (the deleted world console's), so the log keeps what it kept before.
         private const int LogRows = 28;
         private const float BoardH = 280f, OrdersY = BoardH + 12f, OrdersH = InnerH - OrdersY;
         private const float OrderW = 380f, CentreW = InnerW - LogW - UmpireGap - 2f * OrderW - 24f;
@@ -1249,12 +1249,10 @@ namespace VVBC.Editor
         // ---- Scene ----
 
         // Connects the open scene's Main Menu to the scene's match, roster, mounds, lanes, knock and
-        // batting feedback, then retires the world UIs the menu replaces: the umpire console, the
-        // two roster panels, the glove locker, the mound panels (removed, or hidden inside another
-        // prefab instance), the main field's batting pitcher panel and SHOW / HIDE switch (the
-        // Practice category's Batting Pitcher tab) and the batting metrics display (hidden).
-        // Nothing those UIs held as state is lost: they held none, and the roster panels' team
-        // respawn moves to the menu's panel.
+        // batting feedback, then retires the world UIs the menu replaces: the mound panels (removed,
+        // or hidden inside another prefab instance) and the main field's batting pitcher panel and
+        // SHOW / HIDE switch (the Practice category's Batting Pitcher tab). Nothing those UIs held
+        // as state is lost: they held none.
         [MenuItem("VVBC/Menu/Connect Unified Menu In Open Scene")]
         internal static void ConnectInOpenScene()
         {
@@ -1291,8 +1289,8 @@ namespace VVBC.Editor
 
             // The scene keeps each Behaviour's whole variable table as one override, so a table
             // written by an earlier Connect would hide what a rebuilt prefab added or moved. Start
-            // every connected Behaviour again from the prefab; the roster's per-team points come
-            // from the old panels, which an earlier Connect removed, so they are carried over.
+            // every connected Behaviour again from the prefab; the roster's per-team points are
+            // scene references, so they are carried over.
             var console = InMenu("UmpireConsoleBehaviour");
             var roster = InMenu("RosterPanelBehaviour");
             var pitch = InMenu("ManualPitchPanelBehaviour");
@@ -1321,26 +1319,7 @@ namespace VVBC.Editor
             Link(console, "presentation", "MatchPresentationBehaviour");
 
             Link(roster, "manager", "RosterManagerBehaviour");
-            var oldPanels = Outside("RosterPanelBehaviour");
-            if (roster != null && oldPanels.Count > 0)
-            {
-                // The old per-team panels' points become the menu panel's per-team points.
-                var points = new Transform[2 * RosterRules.RoleCount];
-                var spawns = new Transform[2];
-                foreach (var old in oldPanels)
-                {
-                    int team = UdonFields.Read(old, "team", 0);
-                    if (team < 0 || team > 1) continue;
-                    old.publicVariables.TryGetVariableValue("positionTeleportPoints", out Transform[] own);
-                    for (int role = 0; own != null && role < RosterRules.RoleCount && role < own.Length; role++)
-                        points[team * RosterRules.RoleCount + role] = own[role];
-                    old.publicVariables.TryGetVariableValue("respawnPoint", out Transform spawn);
-                    spawns[team] = spawn;
-                }
-                SetInScene(roster, "teamTeleportPoints", points);
-                if (spawns[0] != null || spawns[1] != null) SetInScene(roster, "teamRespawnPoints", spawns);
-            }
-            else if (roster != null)
+            if (roster != null)
             {
                 if (HasAny(keptPoints)) SetInScene(roster, "teamTeleportPoints", keptPoints);
                 if (HasAny(keptSpawns)) SetInScene(roster, "teamRespawnPoints", keptSpawns);
@@ -1395,19 +1374,8 @@ namespace VVBC.Editor
             else Debug.LogWarning("[VVBC] menu: no main field lane (AutomaticKnockSet.lane) for the Batting Pitcher tab");
 
             var batting = InMenu("BattingInfoPageBehaviour");
-            foreach (var feedback in Outside("BattingFeedbackBehaviour"))
-            {
-                if (batting != null) SetInScene(feedback, "infoPage", batting);
-                // The world metrics text is the old display: hidden and no longer written.
-                if (feedback.publicVariables.TryGetVariableValue("metrics", out Text metrics) && metrics != null)
-                {
-                    var canvas = metrics.GetComponentInParent<Canvas>(true);
-                    var hide = canvas != null ? canvas.gameObject : metrics.gameObject;
-                    Undo.RecordObject(hide, "Retire metrics display");
-                    hide.SetActive(false);
-                    SetInScene(feedback, "metrics", null);
-                }
-            }
+            if (batting != null)
+                foreach (var feedback in Outside("BattingFeedbackBehaviour")) SetInScene(feedback, "infoPage", batting);
 
             // ---- Retire the world UIs ----
             int removed = 0, hidden = 0;
@@ -1424,18 +1392,6 @@ namespace VVBC.Editor
                 }
                 Undo.DestroyObjectImmediate(go);
                 removed++;
-            }
-            foreach (var old in Outside("UmpireConsoleBehaviour"))
-            {
-                // The console's Behaviour sits on its "Console" child; the prefab root holds the screen and the handle.
-                var instance = PrefabUtility.GetNearestPrefabInstanceRoot(old.gameObject);
-                Remove(instance != null ? instance : old.transform.parent != null ? old.transform.parent.gameObject : old.gameObject);
-            }
-            foreach (var old in oldPanels) Remove(old.gameObject);
-            foreach (var old in Outside("GloveLockerBehaviour"))
-            {
-                var instance = PrefabUtility.GetNearestPrefabInstanceRoot(old.gameObject);
-                Remove(instance != null ? instance : old.gameObject);
             }
             if (retiredPanel != null) { Undo.RecordObject(retiredPanel, "Retire world UI"); retiredPanel.SetActive(false); hidden++; }
             if (retiredSwitch != null) { Undo.RecordObject(retiredSwitch, "Retire world UI"); retiredSwitch.SetActive(false); hidden++; }

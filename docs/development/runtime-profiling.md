@@ -126,7 +126,6 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | DeadBallZoneBehaviour | None | OnTriggerEnter |
 | FeedbackImpactAudioBehaviour | None | PlayRemoteImpact, PlayRemoteContact, OnCollisionEnter |
 | FenceJumpZoneBehaviour | None | OnPlayerTriggerEnter, OnPlayerTriggerExit, OnDisable |
-| GameControlPanelBehaviour | None | Start, OnEnable, _OnMatchChanged, _OnAuthorityChanged, _OnContactsChanged, _OnUmpireChanged, _ClearReviews, _Initialize, _StartMatch, _EndMatch, _StartLive, _Time, _ForceTime, _NextTransferTarget, _ClaimUmpire, _Transfer, _EditLoad, _EditPrevField, _EditNextField, _EditMinus, _EditPlus, _EditApply, _RulingBall, _RulingStrike, _RulingFoul, _RulingHitByPitch, _RulingWalk, _RulingStrikeoutCaught, _RulingThirdStrikeUncaught, _RulingFair, _RulingCatch, _RulingForceOut, _RulingForceSafe, _RulingTagOut, _RulingAdvance, _RulingRunScored, _RulingAward, _RulingOut, _RulingHit, _RulingError, _RulingClearPending, _NextRulingRunner, _NextRulingTarget |
 | GloveBehaviour | Manual | Start, OnDeserialization, OnOwnershipTransferred, PostLateUpdate*, CancelCalibration, OnPlayerRestored |
 | GloveLockerBehaviour | None | Start, ToggleEquip, ToggleCatchVolume, BeginAdjust, ToggleThrowHand, ScaleDown, ScaleUp, ConfirmAdjust, CancelAdjust |
 | HomePlateSetBehaviour | Manual | Start, OnDeserialization, OnPostSerialization, _RetrySerialization |

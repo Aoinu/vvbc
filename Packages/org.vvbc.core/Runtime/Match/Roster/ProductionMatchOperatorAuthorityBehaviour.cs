@@ -12,8 +12,8 @@ using VRC.Udon.Common.Interfaces;
 // same question; it lives in Roster/ because the roster must see its base type.
 //
 // The umpire starts as the Instance Master. The umpire hands it to someone else, and any present
-// player can claim it for themselves at any time (the game panel's Claim umpire, the umpire
-// console); it does not follow later Master changes while the umpire is present. The umpire can
+// player can claim it for themselves at any time (the umpire console's claim); it does not
+// follow later Master changes while the umpire is present. The umpire can
 // release it (the umpire console): then nobody is the umpire until someone claims it, and that
 // unassigned state is kept (also by a recovery and when players leave). When the umpire leaves it
 // goes to the current Instance Master. The revision is the authority's generation: commands of

@@ -1,6 +1,5 @@
 using Tsukimi;
 using UnityEngine;
-using UnityEngine.UI;
 using VRC.SDKBase;
 
 // One local consumer per batting lane. No state is synchronized.
@@ -99,7 +98,6 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     public Renderer ballRenderer;
     public Transform contactPoint;
     public Renderer contactPointRenderer;
-    public Text metrics;
     [Tooltip("Batting Info page of the VVBC Main Menu: receives the latest result's values. Optional.")]
     public VVBC.Menu.BattingInfoPageBehaviour infoPage;
     public float displayDelay = 1f;
@@ -441,29 +439,10 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     private void UpdateMetrics()
     {
         if (infoPage != null) UpdateInfoPage();
-        if (metrics == null) return;
-        string result = _isContact ? "Contact" : "Miss";
-        string quality = _isContact ? (_quality * 100f).ToString("F1") + "%" : "—";
-        string distance = _isContact ? "—" : (_distance * 100f).ToString("F1") + " cm";
-        string ball = _isContact
-            ? ExitKmh(_resultVelocity).ToString("F1") + " km/h\nLaunch: " +
-              LaunchAngle(_resultVelocity).ToString("F1") + "°\nSpray: " +
-              SprayAngle(_resultVelocity, contact.CenterDirection()).ToString("F1") + "°\nSpin: " +
-              SpinRpm(_resultSpin).ToString("F0") + " rpm"
-            : "—\nLaunch: —\nSpray: —\nSpin: —";
-        metrics.text = "SWING MEASUREMENTS\nBat speed: " + _speed.ToString("F1") + " m/s\nPeak speed: " +
-            _peakSpeed.ToString("F1") + " m/s\nAngular speed: " + _angular.ToString("F1") + " deg/s\nPeak angular: " +
-            _peakAngular.ToString("F1") + " deg/s\n\nPOWER EVALUATION\nRaw: " + (_rawPower * 100f).ToString("F1") +
-            "%\nCap: " + (_powerCap * 100f).ToString("F1") + "% (" + CapReason(_capReason) + ")\nFinal: " +
-            (_power * 100f).ToString("F1") + "%\n\nCONTACT\n" + result + "  Quality: " + quality + AssistText() +
-            "\nPlane X: " + (_planeX * 100f).ToString("F1") + " cm  Y: " + (_planeY * 100f).ToString("F1") +
-            " cm\nNormalized X: " + FormatNormalizedX(_normalizedX) + "  Y: " + _normalizedY.ToString("F2") +
-            "\nYaw: " + _yaw.ToString("F1") +
-            "°\nTime: " + _time.ToString("F3") + "  Closest: " + distance + "\n\nBALL RESULT\nExit: " + ball;
     }
 
-    // The same values as the metrics text, one per slot of the menu's Batting Info page; values
-    // this result has no measurement for (a miss has no contact or ball values) are left empty.
+    // The latest result's values, one per slot of the menu's Batting Info page; values this
+    // result has no measurement for (a miss has no contact or ball values) are left empty.
     private void UpdateInfoPage()
     {
         string none = "";

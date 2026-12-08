@@ -33,7 +33,7 @@ the fielding Behaviours live in a subfolder of `Ball`:
 | `Ball/BattingPitcherBehaviour.cs` | Waits for the ball to be released before staging. |
 | `Ball/BallBehaviour.CatchEffects.cs` | Local-only flight origin, catch-effect decision (local and remote) and duplicate suppression. |
 | `Fielding/GloveBehaviour` | Per-player glove: synced fitting, bone following, calibration, PlayerData persistence, open/closed state, catch volume, presentation of a ball held by its owner. `GloveBehaviour.CatchEffects.cs`: catch sound and haptics. |
-| `Fielding/GloveLockerBehaviour` | Locker UI that drives the local player's glove. |
+| `Fielding/GloveLockerBehaviour` | The Glove page of the VVBC Main Menu: drives the local player's glove. |
 | `Fielding/ThrowAimBehaviour` | Local-only throw targets (variable count, distance culling), player targets (glove-hand Grip), aim markers, release-hand sampling and release computation. |
 | `Fielding/CatcherSourceBehaviour` | Abstract source of the defense's catcher, the only roster answer player targets use. |
 | `CatcherAdapterBehaviour` (Runtime root) | Implements it from MatchController and RosterManager (`Match/` is not visible from `Ball/Fielding`); on `MatchManager/CatcherAdapter`. |
@@ -69,10 +69,8 @@ ThrowAim (scene, local only; root active and named ThrowAim)
         ├── AimPoint, LaunchDirection, SelectedHighlight  (inactive until shown)
         └── Label (world-space Canvas + UI Text, inactive until shown)
 
-GloveLocker (scene)
-├── GloveLockerBehaviour
-├── Cabinet (placeholder)
-└── Canvas (world-space UI, VRC_UiShape)
+VVBCMainMenu (scene)
+└── Menu/Logic/GloveLocker (GloveLockerBehaviour; draws the Glove page)
 ```
 
 `Mount` exists so that bone following and the calibration Pickup never write
@@ -111,8 +109,8 @@ controller.
    `Start` and again when the ball is taken into the hand, at most three times
    in all; a found reference is kept. An assigned `throwAim` always wins and is
    never searched for. Without one, throws go straight ahead at the fallback speed.
-3. Place `Runtime/Prefabs/GloveLocker.prefab` off the field. Its world-space
-   canvas has a VRC_UiShape collider that physically blocks the ball.
+3. Place the VVBC Main Menu and connect it (see [menu](menu.md)); its Glove page
+   drives the local player's glove. The world `GloveLocker.prefab` was deleted.
 4. `Ball.prefab` binds its own `pickup`; scene instances saved before this field
    existed resolve the Ball's own VRCPickup at Start.
 5. Do not add VRCObjectSync to the Ball and do not change the Collision Matrix.

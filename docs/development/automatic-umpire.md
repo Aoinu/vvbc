@@ -31,7 +31,6 @@ see both `Ball/` / `Bat/` and `Match/`).
 | `Match/UmpireCallBehaviour.cs` | Presentation | Calls (audio + text) from applied rulings |
 | `Match/UmpireCallEffectBehaviour.cs`, `UmpireCallEffect.prefab` | Presentation | OUT / SAFE over the player each call was about ([Call effects](#call-effects)) |
 | `Match/InningScoreboardBehaviour.cs`, `CountDisplayBehaviour.cs`, `BaseRunnerDisplayBehaviour.cs` | Presentation | Scoreboard, B/S/O lamps, base diamonds |
-| `Match/GameControlPanelBehaviour.cs` | Manual | (changed) the engine's review list and Clear reviews |
 
 ## Identities
 
@@ -474,12 +473,13 @@ half is over and nothing is open for `thirdOutDeadBallSeconds` (2) the engine re
 
 ### Review items, manual rulings and corrections
 
-A review item (code, player, arg, time; last 8 of the play, synced on the engine, shown on the game
-panel) is raised instead of guessing. A runner with a review is taken over by the umpire for the
+A review item (code, player, arg, time; last 8 of the play, synced on the engine; no page shows the
+list since the game control panel was deleted) is raised instead of guessing. A runner with a review is taken over by the umpire for the
 rest of the play (synced, a new Owner keeps it); a pitch handed over is marked `PhysStageReview`.
 While items exist (or anything is open), the commit is flagged `AttentionUnresolvedRuling`, which
-the next live start refuses until the umpire corrects or clears it. **Clear reviews** (umpire only)
-clears the list without ruling anything. The umpire's manual rulings and corrections work as before;
+the next live start refuses until the umpire corrects or clears it. `UmpireEngineBehaviour.SubmitClearReviews`
+(umpire only) clears the list without ruling anything; no page offers it since the game control
+panel was deleted. The umpire's manual rulings and corrections work as before;
 the engine checks the state before every ruling (a runner already out or advanced is not ruled
 again) and stands aside for a pitch ruled by hand, so automatic and manual rulings never apply twice.
 
@@ -811,7 +811,7 @@ devices: everything in the checklist below, the new items included.
 7. Runner scores before / after a third out (force and tag).
 8. Three outs: the dead ball comes by itself, sides change, gloves switch.
 9. MatchManager Owner leaves mid-play: no pitch is called twice; reviews remain.
-10. Review items appear on the panel; Clear reviews; a correction; the scoreboard follows.
+10. A review item refuses the next live start; a correction on the Umpire page; the scoreboard follows.
 11. Late joiner: scoreboard, count, bases right; no past calls played.
 12. Sizes and counts: collector, receiver, engine sends; nothing per frame.
 13. Rulings neither doubled nor stalled: a walk, a double play and a foul each give their rulings and
