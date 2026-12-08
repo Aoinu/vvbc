@@ -57,22 +57,15 @@ namespace VVBC.Simulation
             Finish();
         }
 
-        // The MatchController's runtime listeners (AddChangeListener) on one client.
-        static UdonBehaviour[] RuntimeListeners(UdonBehaviour match)
-        {
-            int count = (int)match.GetProgramVariable("_runtimeListenerCount");
-            return ListenerSlots(match).Take(count).ToArray();
-        }
-
-        // Udon keeps the typed array as an array of its own element type (Component[], object[]).
-        static UdonBehaviour[] ListenerSlots(UdonBehaviour match) =>
+        // The MatchController's runtime listeners (AddChangeListener) on one client. Udon keeps the
+        // typed array as an array of its own element type (Component[], object[]).
+        static UdonBehaviour[] RuntimeListeners(UdonBehaviour match) =>
             ((System.Array)match.GetProgramVariable("_runtimeListeners")).Cast<object>().Select(o => o as UdonBehaviour).ToArray();
 
         string Listeners(int id)
         {
-            var match = Match(id);
-            var listeners = RuntimeListeners(match);
-            return $"{listeners.Length} of {ListenerSlots(match).Length}: " + string.Join(", ", listeners.Select(u => u
+            var listeners = RuntimeListeners(Match(id));
+            return $"{listeners.Length}: " + string.Join(", ", listeners.Select(u => u
                 ? (u.transform.parent ? u.transform.parent.name + "/" : "") + u.name + " " + (u.programSource ? u.programSource.name : "?")
                 : "null"));
         }

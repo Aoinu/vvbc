@@ -442,7 +442,9 @@ owned. Recovering or unsynced states refuse new live starts and rulings; physics
   `SubmitRuling(code, runnerId, arg)`; answers arrive as `GetLastCommand` / `GetLastCommandResult`.
 - Umpire engine (on the Owner): `ApplyRuling(...)`, `ReportDeadBall(playId, cause, serverTime)`.
 - Notification: `_OnMatchChanged` to `changeListeners` and `AddChangeListener` (every commit,
-  ruling, correction, received state and answer).
+  ruling, correction, received state and answer). `AddChangeListener` keeps every Behaviour
+  that registers, with no limit on their number, whatever order their `Start` runs in (a
+  screen that registers last on a device still hears every change).
 
 ## Connecting the later phases
 

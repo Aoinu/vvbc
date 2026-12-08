@@ -89,14 +89,11 @@ public partial class FieldModeAdapterBehaviour : FieldModeSourceBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    public const int MaxListeners = 8;
-
     public MatchControllerBehaviour match;
 
-    private readonly UdonBehaviour[] _listeners = new UdonBehaviour[MaxListeners];
-    private int _listenerCount;
-    private readonly UdonBehaviour[] _heldListeners = new UdonBehaviour[MaxListeners];
-    private int _heldListenerCount;
+    // Registered at Start; each grows by one per new listener, with no limit (none is ever dropped).
+    private UdonBehaviour[] _listeners = new UdonBehaviour[0];
+    private UdonBehaviour[] _heldListeners = new UdonBehaviour[0];
     private bool _heldShown;
     private bool _listening;
     // -1 unknown, else MatchRules.FieldPractice / FieldMatch as last told.
@@ -116,16 +113,24 @@ public partial class FieldModeAdapterBehaviour : FieldModeSourceBehaviour
     {
         Listen();
         if (listener == null) return;
-        for (int i = 0; i < _heldListenerCount; i++) if (_heldListeners[i] == listener) return;
-        if (_heldListenerCount < MaxListeners) _heldListeners[_heldListenerCount++] = listener;
+        int count = _heldListeners.Length;
+        for (int i = 0; i < count; i++) if (_heldListeners[i] == listener) return;
+        UdonBehaviour[] next = new UdonBehaviour[count + 1];
+        for (int i = 0; i < count; i++) next[i] = _heldListeners[i];
+        next[count] = listener;
+        _heldListeners = next;
     }
 
     public override void RegisterFieldModeListener(UdonBehaviour listener)
     {
         Listen();
         if (listener == null) return;
-        for (int i = 0; i < _listenerCount; i++) if (_listeners[i] == listener) return;
-        if (_listenerCount < MaxListeners) _listeners[_listenerCount++] = listener;
+        int count = _listeners.Length;
+        for (int i = 0; i < count; i++) if (_listeners[i] == listener) return;
+        UdonBehaviour[] next = new UdonBehaviour[count + 1];
+        for (int i = 0; i < count; i++) next[i] = _listeners[i];
+        next[count] = listener;
+        _listeners = next;
     }
 
     private void Listen()
@@ -153,13 +158,13 @@ public partial class FieldModeAdapterBehaviour : FieldModeSourceBehaviour
         if (held != _heldShown)
         {
             _heldShown = held;
-            for (int i = 0; i < _heldListenerCount; i++)
+            for (int i = 0; i < _heldListeners.Length; i++)
                 if (_heldListeners[i] != null) _heldListeners[i].SendCustomEvent(PitchingHeldChangedEventName);
         }
         int mode = CurrentMode();
         if (mode == _shown) return;
         _shown = mode;
-        for (int i = 0; i < _listenerCount; i++)
+        for (int i = 0; i < _listeners.Length; i++)
             if (_listeners[i] != null) _listeners[i].SendCustomEvent(FieldModeChangedEventName);
     }
 

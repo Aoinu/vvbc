@@ -226,8 +226,8 @@ Constants are in `RosterRules` (`TeamAway`, `RoleP` … `RoleDH`, `NoPlayer`, `N
 
 Change event: the custom event `_OnRosterChanged` is sent to every Behaviour in
 `changeListeners` (Inspector) and to every Behaviour registered with
-`AddChangeListener(UdonBehaviour)`, after each local commit, each received state and each change
-of the local outstanding request. Components must not read the synced arrays.
+`AddChangeListener(UdonBehaviour)` (no limit on their number), after each local commit, each
+received state and each change of the local outstanding request. Components must not read the synced arrays.
 
 ## Match operator authority
 

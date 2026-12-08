@@ -176,9 +176,8 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     private int _droppedDuplicate;
     private int _droppedFull;
 
-    private const int MaxListeners = 4;
-    private readonly UdonBehaviour[] _listeners = new UdonBehaviour[MaxListeners];
-    private int _listenerCount;
+    // Registered at Start; grows by one per new listener, with no limit (none is ever dropped).
+    private UdonBehaviour[] _listeners = new UdonBehaviour[0];
 
 #if VVBC_PROFILING
     void Start()
@@ -233,13 +232,17 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public void AddChangeListener(UdonBehaviour listener)
     {
         if (listener == null) return;
-        for (int i = 0; i < _listenerCount; i++) if (_listeners[i] == listener) return;
-        if (_listenerCount < MaxListeners) _listeners[_listenerCount++] = listener;
+        int count = _listeners.Length;
+        for (int i = 0; i < count; i++) if (_listeners[i] == listener) return;
+        UdonBehaviour[] next = new UdonBehaviour[count + 1];
+        for (int i = 0; i < count; i++) next[i] = _listeners[i];
+        next[count] = listener;
+        _listeners = next;
     }
 
     private void NotifyChanged()
     {
-        for (int i = 0; i < _listenerCount; i++)
+        for (int i = 0; i < _listeners.Length; i++)
             if (_listeners[i] != null) _listeners[i].SendCustomEvent(ChangedEventName);
     }
 

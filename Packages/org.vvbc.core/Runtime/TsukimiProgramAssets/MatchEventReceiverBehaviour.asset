@@ -53,36 +53,36 @@ MonoBehaviour:
     null\n    MaxAnnouncements: %SystemInt32, 16\n    _announce: %SystemInt32Array,
     null\n    _announcePosition: %UnityEngineVector3Array, null\n    _announceTime:
     %SystemDoubleArray, null\n    _announceCount: %SystemInt32, 0\n    _runtimeListeners:
-    %UnityEngineComponentArray, null\n    _runtimeListenerCount: %SystemInt32, 0\n   
-    _ctxPlayId: %SystemInt32, 0\n    _ctxPlayStart: %SystemDouble, 0\n    _ctxDefense:
-    %SystemInt32, -1\n    _ctxBatter: %SystemInt32, 0\n    _ctxPractice: %SystemBoolean,
-    null\n    _ctxRoles: %SystemInt32Array, null\n    _ctxRunners: %SystemInt32Array,
-    null\n    _ctxHasBall: %SystemBoolean, null\n    _ctxHistory: %SystemInt32Array,
-    null\n    _ctxHistoryTimes: %SystemDoubleArray, null\n    _ctxHistoryCount: %SystemInt32,
-    0\n    _ctxHistoryCapacity: %SystemInt32, 0\n    _consumer: %VRCUdonUdonBehaviour,
-    null\n    _resultCounts: %SystemInt32Array, null\n    _scanCount: %SystemInt32,
-    0\n    _readCount: %SystemInt32, 0\n    _sendCount: %SystemInt32, 0\n    _sendFailures:
-    %SystemInt32, 0\n    _lastBytes: %SystemInt32, 0\n    _maxBytes: %SystemInt32,
-    0\n    _feedbackSent: %SystemInt32, 0\n    _invalidReceived: %SystemInt32, 0\n   
-    _lastResult: %SystemInt32, 0\n    _inboxDropped: %SystemInt32, 0\n    _inboxExpired:
-    %SystemInt32, 0\n    _ctxHistoryRevision: %SystemInt32, -1\n    __refl_typeid:
-    %SystemInt64, null\n    __refl_typename: %SystemString, \"MatchEventReceiverBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
-    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcSerialized__SystemBoolean_SystemInt32_p_0:
+    %UnityEngineComponentArray, null\n    _ctxPlayId: %SystemInt32, 0\n    _ctxPlayStart:
+    %SystemDouble, 0\n    _ctxDefense: %SystemInt32, -1\n    _ctxBatter: %SystemInt32,
+    0\n    _ctxPractice: %SystemBoolean, null\n    _ctxRoles: %SystemInt32Array,
+    null\n    _ctxRunners: %SystemInt32Array, null\n    _ctxHasBall: %SystemBoolean,
+    null\n    _ctxHistory: %SystemInt32Array, null\n    _ctxHistoryTimes: %SystemDoubleArray,
+    null\n    _ctxHistoryCount: %SystemInt32, 0\n    _ctxHistoryCapacity: %SystemInt32,
+    0\n    _consumer: %VRCUdonUdonBehaviour, null\n    _resultCounts: %SystemInt32Array,
+    null\n    _scanCount: %SystemInt32, 0\n    _readCount: %SystemInt32, 0\n    _sendCount:
+    %SystemInt32, 0\n    _sendFailures: %SystemInt32, 0\n    _lastBytes: %SystemInt32,
+    0\n    _maxBytes: %SystemInt32, 0\n    _feedbackSent: %SystemInt32, 0\n    _invalidReceived:
+    %SystemInt32, 0\n    _lastResult: %SystemInt32, 0\n    _inboxDropped: %SystemInt32,
+    0\n    _inboxExpired: %SystemInt32, 0\n    _ctxHistoryRevision: %SystemInt32,
+    -1\n    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString,
+    \"MatchEventReceiverBehaviour\"\n    __refl_typeids: %SystemInt64Array, null\n   
+    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __VvbcSerialized__SystemBoolean_SystemInt32_p_0:
     %SystemBoolean, null\n    __VvbcSerialized__SystemBoolean_SystemInt32_p_1: %SystemInt32,
     0\n    __VvbcSerialized__SystemBoolean_SystemInt32___t0: %SystemDoubleArray,
     null\n    __VvbcSerialized__SystemBoolean_SystemInt32___t1: %SystemDouble, 0\n   
@@ -271,11 +271,15 @@ MonoBehaviour:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3___t20:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __AddChangeListener__VRCUdonUdonBehaviour_p_0:
-    %VRCUdonUdonBehaviour, null\n    __AddChangeListener__VRCUdonUdonBehaviour_i:
-    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour___t0: %UnityEngineComponentArray,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour___t1: %SystemInt32, 0\n   
-    __AddChangeListener__VRCUdonUdonBehaviour___t2: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __NotifyChanged_i: %SystemInt32, 0\n    __NotifyChanged_i_1:
+    %VRCUdonUdonBehaviour, null\n    __AddChangeListener__VRCUdonUdonBehaviour_count:
+    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_i: %SystemInt32,
+    0\n    __AddChangeListener__VRCUdonUdonBehaviour_next: %UnityEngineComponentArray,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_i_1: %SystemInt32, 0\n   
+    __AddChangeListener__VRCUdonUdonBehaviour___t0: %UnityEngineComponentArray, null\n   
+    __AddChangeListener__VRCUdonUdonBehaviour___t1: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour___t2:
+    %UnityEngineComponentArray, null\n    __AddChangeListener__VRCUdonUdonBehaviour___t3:
+    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __NotifyChanged_i: %SystemInt32, 0\n    __NotifyChanged_i_1:
     %SystemInt32, 0\n    __NotifyChanged_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __RegisterCollector__PlayerEventCollectorBehaviour_p_0: %VRCUdonUdonBehaviour,
     null\n    __RegisterCollector__PlayerEventCollectorBehaviour_free: %SystemInt32,
@@ -848,18 +852,20 @@ MonoBehaviour:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_intnl_20:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_intnl_21:
     %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_0: %SystemBoolean,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_1: %SystemBoolean,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_2: %VRCUdonUdonBehaviour,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_3: %SystemBoolean,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_5: %SystemInt32, 0\n   
-    __AddChangeListener__VRCUdonUdonBehaviour_intnl_6: %SystemBoolean, null\n   
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_2: %SystemBoolean,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_3: %VRCUdonUdonBehaviour,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_4: %SystemBoolean,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_6: %SystemInt32, 0\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_intnl_8: %SystemBoolean, null\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_intnl_9: %VRCUdonUdonBehaviour, null\n   
     __NotifyChanged_intnl_0: %SystemInt32, 0\n    __NotifyChanged_intnl_1: %SystemBoolean,
     null\n    __NotifyChanged_intnl_2: %VRCUdonUdonBehaviour, null\n    __NotifyChanged_intnl_3:
     %SystemBoolean, null\n    __NotifyChanged_intnl_4: %VRCUdonUdonBehaviour, null\n   
     __const_71: %SystemString, \"_OnContactsChanged\"\n    __NotifyChanged_intnl_5:
-    %SystemInt32, 0\n    __NotifyChanged_intnl_6: %SystemBoolean, null\n    __NotifyChanged_intnl_7:
-    %VRCUdonUdonBehaviour, null\n    __NotifyChanged_intnl_8: %SystemBoolean, null\n   
-    __NotifyChanged_intnl_9: %VRCUdonUdonBehaviour, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_0:
+    %SystemInt32, 0\n    __NotifyChanged_intnl_6: %SystemInt32, 0\n    __NotifyChanged_intnl_7:
+    %SystemBoolean, null\n    __NotifyChanged_intnl_8: %VRCUdonUdonBehaviour, null\n   
+    __NotifyChanged_intnl_9: %SystemBoolean, null\n    __NotifyChanged_intnl_10:
+    %VRCUdonUdonBehaviour, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_0:
     %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_1:
     %UnityEngineGameObject, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_2:
     %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_3:
@@ -875,19 +881,19 @@ MonoBehaviour:
     %SystemBoolean, null\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_0:
     %SystemBoolean, null\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_1:
     %SystemBoolean, null\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_2:
-    %SystemBoolean, null\n    __retaddr_21: %SystemUInt32, 0x00007074\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_3:
+    %SystemBoolean, null\n    __retaddr_21: %SystemUInt32, 0x000071A0\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_3:
     %SystemBoolean, null\n    __const_74: %SystemInt32, -10\n    __retaddr_22: %SystemUInt32,
-    0x00007224\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_4: %SystemInt32,
-    0\n    __retaddr_23: %SystemUInt32, 0x00007430\n    __retaddr_24: %SystemUInt32,
-    0x000077CC\n    __ScanAll_intnl_0: %SystemBoolean, null\n    __retaddr_25: %SystemUInt32,
-    0x00007AFC\n    __ScanAll_intnl_1: %SystemBoolean, null\n    __ScanAll_intnl_2:
+    0x00007350\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_4: %SystemInt32,
+    0\n    __retaddr_23: %SystemUInt32, 0x0000755C\n    __retaddr_24: %SystemUInt32,
+    0x000078F8\n    __ScanAll_intnl_0: %SystemBoolean, null\n    __retaddr_25: %SystemUInt32,
+    0x00007C28\n    __ScanAll_intnl_1: %SystemBoolean, null\n    __ScanAll_intnl_2:
     %SystemInt32, 0\n    __ScanAll_intnl_3: %SystemBoolean, null\n    __ScanAll_intnl_4:
     %VRCUdonUdonBehaviour, null\n    __ScanAll_intnl_5: %SystemBoolean, null\n   
     __ScanAll_intnl_6: %VRCUdonUdonBehaviour, null\n    __retaddr_26: %SystemUInt32,
-    0x00008004\n    __ScanAll_intnl_7: %SystemInt32, 0\n    __retaddr_27: %SystemUInt32,
-    0x0000859C\n    __retaddr_28: %SystemUInt32, 0x000088A8\n    ___OnMatchChanged_intnl_0:
-    %SystemDouble, 0\n    __retaddr_29: %SystemUInt32, 0x00008998\n    __retaddr_30:
-    %SystemUInt32, 0x00008A88\n    __VvbcBodyU_OnMatchChanged_intnl_0: %SystemBoolean,
+    0x00008130\n    __ScanAll_intnl_7: %SystemInt32, 0\n    __retaddr_27: %SystemUInt32,
+    0x000086C8\n    __retaddr_28: %SystemUInt32, 0x000089D4\n    ___OnMatchChanged_intnl_0:
+    %SystemDouble, 0\n    __retaddr_29: %SystemUInt32, 0x00008AC4\n    __retaddr_30:
+    %SystemUInt32, 0x00008BB4\n    __VvbcBodyU_OnMatchChanged_intnl_0: %SystemBoolean,
     null\n    __VvbcBodyU_OnMatchChanged_intnl_1: %SystemBoolean, null\n    __VvbcBodyU_OnMatchChanged_intnl_2:
     %SystemBoolean, null\n    __VvbcBodyU_OnMatchChanged_intnl_3: %VRCUdonUdonBehaviour,
     null\n    __const_75: %SystemString, \"IsMatchReady\"\n    __const_76: %SystemString,
@@ -903,11 +909,11 @@ MonoBehaviour:
     null\n    __const_79: %SystemString, \"AdjPlayId\"\n    __const_80: %SystemString,
     \"__AdjPlayId_ret\"\n    __VvbcBodyU_OnMatchChanged_intnl_15: %SystemObject,
     null\n    __VvbcBodyU_OnMatchChanged_intnl_16: %SystemInt32, 0\n    __VvbcBodyU_OnMatchChanged_intnl_17:
-    %SystemBoolean, null\n    __retaddr_31: %SystemUInt32, 0x0000C198\n    __retaddr_32:
-    %SystemUInt32, 0x0000C990\n    __OnOwnershipTransferred_intnl_0: %SystemDouble,
-    0\n    __retaddr_33: %SystemUInt32, 0x0000CA94\n    __retaddr_34: %SystemUInt32,
-    0x0000CB84\n    __VvbcBody_OnOwnershipTransferred__VRCSDKBaseVRCPlayerApi_intnl_0:
-    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000CCB4\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_0:
+    %SystemBoolean, null\n    __retaddr_31: %SystemUInt32, 0x0000C2C4\n    __retaddr_32:
+    %SystemUInt32, 0x0000CABC\n    __OnOwnershipTransferred_intnl_0: %SystemDouble,
+    0\n    __retaddr_33: %SystemUInt32, 0x0000CBC0\n    __retaddr_34: %SystemUInt32,
+    0x0000CCB0\n    __VvbcBody_OnOwnershipTransferred__VRCSDKBaseVRCPlayerApi_intnl_0:
+    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000CDE0\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_0:
     %SystemInt32, 0\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_1:
     %UnityEngineGameObject, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_2:
     %VRCSDKBaseVRCPlayerApi, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_3:
@@ -929,7 +935,7 @@ MonoBehaviour:
     __const_86: %SystemString, \"__GetRecordPositions_ret\"\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_15:
     %SystemObject, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_16:
     %UnityEngineVector3Array, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_17:
-    %SystemDouble, 0\n    __retaddr_36: %SystemUInt32, 0x000114DC\n    __PrepareContext_intnl_0:
+    %SystemDouble, 0\n    __retaddr_36: %SystemUInt32, 0x00011608\n    __PrepareContext_intnl_0:
     %SystemBoolean, null\n    __PrepareContext_intnl_1: %VRCUdonUdonBehaviour, null\n   
     __PrepareContext_intnl_2: %SystemObject, null\n    __PrepareContext_intnl_3:
     %SystemBoolean, null\n    __PrepareContext_intnl_4: %SystemBoolean, null\n   
@@ -966,8 +972,8 @@ MonoBehaviour:
     %SystemString, \"AdjRunnerPlayer__SystemInt32\"\n    __const_104: %SystemString,
     \"__AdjRunnerPlayer__SystemInt32_ret\"\n    __PrepareContext_intnl_35: %SystemObject,
     null\n    __PrepareContext_intnl_36: %SystemInt32, 0\n    __PrepareContext_intnl_37:
-    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x00021F00\n    __retaddr_38:
-    %SystemUInt32, 0x00023030\n    __LoadHoldHistory_intnl_0: %SystemBoolean, null\n   
+    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x0002202C\n    __retaddr_38:
+    %SystemUInt32, 0x0002315C\n    __LoadHoldHistory_intnl_0: %SystemBoolean, null\n   
     __LoadHoldHistory_intnl_1: %VRCUdonUdonBehaviour, null\n    __const_105: %SystemString,
     \"HoldHistoryRevision\"\n    __const_106: %SystemString, \"__HoldHistoryRevision_ret\"\n   
     __LoadHoldHistory_intnl_2: %SystemObject, null\n    __LoadHoldHistory_intnl_3:
@@ -984,10 +990,10 @@ MonoBehaviour:
     __const_114: %SystemString, \"__CopyHoldHistory__SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_ret\"\n   
     __LoadHoldHistory_intnl_10: %SystemObject, null\n    __LoadHoldHistory_intnl_11:
     %SystemInt32, 0\n    __BeginPlay__SystemInt32_intnl_0: %SystemBoolean, null\n   
-    __retaddr_39: %SystemUInt32, 0x00024C08\n    __BeginPlay__SystemInt32_intnl_2:
-    %SystemBoolean, null\n    __retaddr_40: %SystemUInt32, 0x00024C94\n    __const_115:
+    __retaddr_39: %SystemUInt32, 0x00024D34\n    __BeginPlay__SystemInt32_intnl_2:
+    %SystemBoolean, null\n    __retaddr_40: %SystemUInt32, 0x00024DC0\n    __const_115:
     %SystemObject, null\n    __const_116: %SystemInt32, 1000000\n    __const_117:
-    %SystemInt32, -14\n    __retaddr_41: %SystemUInt32, 0x00024E6C\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_6:
+    %SystemInt32, -14\n    __retaddr_41: %SystemUInt32, 0x00024F98\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_6:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_7:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_9:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_11:
@@ -1001,43 +1007,43 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_26:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_28:
     %SystemInt32, 0\n    __const_118: %SystemInt32, -11\n    __retaddr_42: %SystemUInt32,
-    0x0002524C\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_30:
+    0x00025378\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_30:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_31:
     %SystemDouble, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_32:
-    %UnityEngineVector3, null\n    __retaddr_43: %SystemUInt32, 0x00025328\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_33:
+    %UnityEngineVector3, null\n    __retaddr_43: %SystemUInt32, 0x00025454\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_33:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_0:
-    %SystemInt32, 0\n    __retaddr_44: %SystemUInt32, 0x000253F0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __retaddr_44: %SystemUInt32, 0x0002551C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_2:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_3:
-    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x00025464\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_4:
+    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x00025590\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_4:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_5:
     %SystemBoolean, null\n    __const_119: %SystemInt32, -12\n    __retaddr_46: %SystemUInt32,
-    0x000254CC\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_6:
-    %SystemInt32, 0\n    __retaddr_47: %SystemUInt32, 0x00025554\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_7:
+    0x000255F8\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_6:
+    %SystemInt32, 0\n    __retaddr_47: %SystemUInt32, 0x00025680\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_7:
     %SystemInt32, 0\n    __const_120: %SystemInt32, -13\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_8:
-    %SystemBoolean, null\n    __retaddr_48: %SystemUInt32, 0x000255C8\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_9:
+    %SystemBoolean, null\n    __retaddr_48: %SystemUInt32, 0x000256F4\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_9:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_12:
     %SystemBoolean, null\n    __const_121: %SystemInt32, -15\n    __retaddr_49: %SystemUInt32,
-    0x00025690\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_13:
-    %SystemInt32, 0\n    __retaddr_50: %SystemUInt32, 0x000256C8\n    __retaddr_51:
-    %SystemUInt32, 0x00025740\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_15:
-    %SystemBoolean, null\n    __retaddr_52: %SystemUInt32, 0x000257F0\n    __retaddr_53:
-    %SystemUInt32, 0x00025884\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_17:
+    0x000257BC\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_13:
+    %SystemInt32, 0\n    __retaddr_50: %SystemUInt32, 0x000257F4\n    __retaddr_51:
+    %SystemUInt32, 0x0002586C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_15:
+    %SystemBoolean, null\n    __retaddr_52: %SystemUInt32, 0x0002591C\n    __retaddr_53:
+    %SystemUInt32, 0x000259B0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_17:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_18:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_20:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_21:
-    %SystemInt32, 0\n    __retaddr_54: %SystemUInt32, 0x00025A0C\n    __retaddr_55:
-    %SystemUInt32, 0x00025A3C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_22:
+    %SystemInt32, 0\n    __retaddr_54: %SystemUInt32, 0x00025B38\n    __retaddr_55:
+    %SystemUInt32, 0x00025B68\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_22:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_0:
-    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x00025ABC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x00025BE8\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __const_122: %SystemInt32, -6\n    __retaddr_57: %SystemUInt32,
-    0x00025B20\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_3:
+    0x00025C4C\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_3:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_5:
     %SystemDouble, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_7:
-    %SystemDouble, 0\n    __retaddr_58: %SystemUInt32, 0x00025CCC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_9:
-    %SystemInt32, 0\n    __retaddr_59: %SystemUInt32, 0x00025D18\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_10:
-    %SystemInt32, 0\n    __retaddr_60: %SystemUInt32, 0x00025D5C\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_11:
+    %SystemDouble, 0\n    __retaddr_58: %SystemUInt32, 0x00025DF8\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_9:
+    %SystemInt32, 0\n    __retaddr_59: %SystemUInt32, 0x00025E44\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_10:
+    %SystemInt32, 0\n    __retaddr_60: %SystemUInt32, 0x00025E88\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_11:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_12:
-    %SystemInt32, 0\n    __retaddr_61: %SystemUInt32, 0x00025DC8\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_14:
+    %SystemInt32, 0\n    __retaddr_61: %SystemUInt32, 0x00025EF4\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_14:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_15:
     %SystemBoolean, null\n    __const_123: %SystemInt32, -2\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_16:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_17:
@@ -1045,42 +1051,42 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_20:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_21:
     %SystemInt32, 0\n    __const_124: %SystemInt32, 63\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_25:
-    %SystemInt32, 0\n    __retaddr_62: %SystemUInt32, 0x000260A0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_27:
+    %SystemInt32, 0\n    __retaddr_62: %SystemUInt32, 0x000261CC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_27:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_28:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_29:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_31:
-    %SystemInt32, 0\n    __retaddr_63: %SystemUInt32, 0x00026174\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_33:
+    %SystemInt32, 0\n    __retaddr_63: %SystemUInt32, 0x000262A0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_33:
     %SystemBoolean, null\n    __const_125: %SystemInt32, -9\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_36:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_38:
     %SystemInt32, 0\n    __const_126: %SystemInt32, -3\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_41:
-    %SystemInt32, 0\n    __retaddr_64: %SystemUInt32, 0x00026438\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_45:
+    %SystemInt32, 0\n    __retaddr_64: %SystemUInt32, 0x00026564\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_45:
     %SystemBoolean, null\n    __const_127: %SystemInt32, -4\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_47:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_49:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_51:
-    %SystemInt32, 0\n    __retaddr_65: %SystemUInt32, 0x000265D0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_53:
+    %SystemInt32, 0\n    __retaddr_65: %SystemUInt32, 0x000266FC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_53:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_0:
-    %SystemBoolean, null\n    __retaddr_66: %SystemUInt32, 0x00026670\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_1:
+    %SystemBoolean, null\n    __retaddr_66: %SystemUInt32, 0x0002679C\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_1:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_2:
-    %SystemInt32, 0\n    __retaddr_67: %SystemUInt32, 0x000266DC\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_4:
+    %SystemInt32, 0\n    __retaddr_67: %SystemUInt32, 0x00026808\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_4:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_5:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_6:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_8:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_9:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_14:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_15:
-    %SystemInt32, 0\n    __retaddr_68: %SystemUInt32, 0x00026A0C\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_18:
+    %SystemInt32, 0\n    __retaddr_68: %SystemUInt32, 0x00026B38\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_18:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_19:
-    %SystemInt32, 0\n    __retaddr_69: %SystemUInt32, 0x00026B40\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_23:
+    %SystemInt32, 0\n    __retaddr_69: %SystemUInt32, 0x00026C6C\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_23:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_25:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_26:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_27:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_28:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_29:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_30:
-    %SystemInt32, 0\n    __retaddr_70: %SystemUInt32, 0x00026CD8\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_31:
+    %SystemInt32, 0\n    __retaddr_70: %SystemUInt32, 0x00026E04\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_31:
     %SystemInt32, 0\n    __const_128: %SystemInt32, -5\n    __const_129: %SystemInt32,
     -8\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_4:
-    %SystemDouble, 0\n    __retaddr_71: %SystemUInt32, 0x00026F54\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_5:
+    %SystemDouble, 0\n    __retaddr_71: %SystemUInt32, 0x00027080\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_5:
     %SystemInt32, 0\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_6:
     %SystemBoolean, null\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_7:
     %SystemBoolean, null\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_8:
@@ -1106,32 +1112,32 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Log__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemInt32_intnl_17:
     %SystemInt32, 0\n    __Log__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemInt32_intnl_18:
     %SystemInt32, 0\n    __Log__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemInt32_intnl_20:
-    %SystemInt32, 0\n    __retaddr_72: %SystemUInt32, 0x0002798C\n    __Flush_intnl_0:
-    %SystemInt32, 0\n    __retaddr_73: %SystemUInt32, 0x00027AA4\n    __retaddr_74:
-    %SystemUInt32, 0x00027B80\n    __AfterTableChanged_intnl_0: %SystemBoolean, null\n   
+    %SystemInt32, 0\n    __retaddr_72: %SystemUInt32, 0x00027AB8\n    __Flush_intnl_0:
+    %SystemInt32, 0\n    __retaddr_73: %SystemUInt32, 0x00027BD0\n    __retaddr_74:
+    %SystemUInt32, 0x00027CAC\n    __AfterTableChanged_intnl_0: %SystemBoolean, null\n   
     __AfterTableChanged_intnl_1: %VRCUdonUdonBehaviour, null\n    __const_131: %SystemString,
-    \"AcksChanged\"\n    __retaddr_75: %SystemUInt32, 0x00027FD4\n    __OnPostSerialization_intnl_0:
+    \"AcksChanged\"\n    __retaddr_75: %SystemUInt32, 0x00028100\n    __OnPostSerialization_intnl_0:
     %SystemBoolean, null\n    __OnPostSerialization_intnl_1: %SystemInt32, 0\n   
-    __retaddr_76: %SystemUInt32, 0x00028150\n    __retaddr_77: %SystemUInt32, 0x00028180\n   
+    __retaddr_76: %SystemUInt32, 0x0002827C\n    __retaddr_77: %SystemUInt32, 0x000282AC\n   
     __OnPostSerialization_intnl_2: %SystemDouble, 0\n    __retaddr_78: %SystemUInt32,
-    0x000281C4\n    __retaddr_79: %SystemUInt32, 0x000281F4\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_0:
+    0x000282F0\n    __retaddr_79: %SystemUInt32, 0x00028320\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_0:
     %SystemBoolean, null\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_2:
     %SystemBoolean, null\n    __const_132: %SystemString, \"_RetrySerialization\"\n   
     __const_133: %SystemSingle, 1\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_5:
     %SystemInt32, 0\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_6:
-    %SystemBoolean, null\n    __retaddr_80: %SystemUInt32, 0x00028374\n    ___RetrySerialization_intnl_0:
-    %SystemDouble, 0\n    __retaddr_81: %SystemUInt32, 0x000283A4\n    __retaddr_82:
-    %SystemUInt32, 0x000283D4\n    __VvbcBodyU_RetrySerialization_intnl_0: %SystemBoolean,
-    null\n    __retaddr_83: %SystemUInt32, 0x00028420\n    __retaddr_84: %SystemUInt32,
-    0x00028458\n    __OnDeserialization_intnl_0: %SystemDouble, 0\n    __retaddr_85:
-    %SystemUInt32, 0x00028508\n    __retaddr_86: %SystemUInt32, 0x000285B8\n    __VvbcBody_OnDeserialization_intnl_0:
+    %SystemBoolean, null\n    __retaddr_80: %SystemUInt32, 0x000284A0\n    ___RetrySerialization_intnl_0:
+    %SystemDouble, 0\n    __retaddr_81: %SystemUInt32, 0x000284D0\n    __retaddr_82:
+    %SystemUInt32, 0x00028500\n    __VvbcBodyU_RetrySerialization_intnl_0: %SystemBoolean,
+    null\n    __retaddr_83: %SystemUInt32, 0x0002854C\n    __retaddr_84: %SystemUInt32,
+    0x00028584\n    __OnDeserialization_intnl_0: %SystemDouble, 0\n    __retaddr_85:
+    %SystemUInt32, 0x00028634\n    __retaddr_86: %SystemUInt32, 0x000286E4\n    __VvbcBody_OnDeserialization_intnl_0:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_1: %SystemInt32,
     0\n    __const_134: %SystemInt32, 64\n    __VvbcBody_OnDeserialization_intnl_2:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_3: %SystemBoolean,
     null\n    __VvbcBody_OnDeserialization_intnl_4: %SystemInt32, 0\n    __VvbcBody_OnDeserialization_intnl_5:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_6: %SystemBoolean,
     null\n    __VvbcBody_OnDeserialization_intnl_7: %SystemInt32, 0\n    __VvbcBody_OnDeserialization_intnl_8:
-    %SystemBoolean, null\n    __retaddr_87: %SystemUInt32, 0x00028864\n    __VvbcBody_OnDeserialization_intnl_9:
+    %SystemBoolean, null\n    __retaddr_87: %SystemUInt32, 0x00028990\n    __VvbcBody_OnDeserialization_intnl_9:
     %SystemInt32, 0\n    __VvbcBody_OnDeserialization_intnl_10: %SystemBoolean, null\n   
     __VvbcBody_OnDeserialization_intnl_11: %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_12:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_13: %SystemBoolean,
@@ -1149,7 +1155,7 @@ MonoBehaviour:
     __VvbcBody_OnDeserialization_intnl_28: %UnityEngineVector3Array, null\n    __VvbcBody_OnDeserialization_intnl_29:
     %SystemInt32Array, null\n    __VvbcBody_OnDeserialization_intnl_30: %SystemDoubleArray,
     null\n    __VvbcBody_OnDeserialization_intnl_31: %UnityEngineVector3Array, null\n   
-    __retaddr_88: %SystemUInt32, 0x00029B34\n    __AnnounceTag__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
+    __retaddr_88: %SystemUInt32, 0x00029C60\n    __AnnounceTag__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
     %SystemBoolean, null\n    __SendAnnouncements_intnl_0: %SystemBoolean, null\n   
     __SendAnnouncements_intnl_1: %SystemInt32, 0\n    __SendAnnouncements_intnl_2:
     %SystemInt32, 0\n    __const_137: %VRCUdonCommonInterfacesNetworkEventTarget,
@@ -1159,8 +1165,8 @@ MonoBehaviour:
     %SystemInt32, 0\n    __SendAnnouncements_intnl_8: %SystemInt32, 0\n    __SendAnnouncements_intnl_9:
     %SystemInt32, 0\n    __SendAnnouncements_intnl_10: %UnityEngineVector3, null\n   
     __SendAnnouncements_intnl_11: %SystemDouble, 0\n    __retaddr_89: %SystemUInt32,
-    0x0002B3EC\n    __TagContactConfirmed_intnl_0: %SystemDouble, 0\n    __retaddr_90:
-    %SystemUInt32, 0x0002B694\n    __retaddr_91: %SystemUInt32, 0x0002B8C4\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
+    0x0002B518\n    __TagContactConfirmed_intnl_0: %SystemDouble, 0\n    __retaddr_90:
+    %SystemUInt32, 0x0002B7C0\n    __retaddr_91: %SystemUInt32, 0x0002B9F0\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
     %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_1:
     %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_3:
@@ -1211,7 +1217,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    __X12zContactRules__m__VerifyHold_intnl_48: %SystemInt32,
     0\n    __X12zContactRules__m__VerifyHold_intnl_52: %SystemDouble, 0\n    __X12zContactRules__m__VerifyHold_intnl_53:
     %SystemDouble, 0\n    __X13zContactEvents__m__Check_intnl_0: %SystemBoolean,
-    null\n    __retaddr_92: %SystemUInt32, 0x0002DBAC\n    __X13zContactEvents__m__Check_intnl_1:
+    null\n    __retaddr_92: %SystemUInt32, 0x0002DCD8\n    __X13zContactEvents__m__Check_intnl_1:
     %SystemInt32, 0\n    __X13zContactEvents__m__Check_intnl_2: %SystemBoolean, null\n   
     __X13zContactEvents__m__Check_intnl_3: %SystemInt32, 0\n    __X13zContactEvents__m__Check_intnl_4:
     %SystemBoolean, null\n    __const_149: %SystemInt32, 30\n    __X13zContactEvents__m__Check_intnl_5:
@@ -1240,8 +1246,8 @@ MonoBehaviour:
     %SystemInt32, 0\n    __X13zContactEvents__m__FindTableViolation_intnl_35: %SystemInt32,
     0\n    __X13zContactEvents__m__FindTableViolation_intnl_36: %SystemInt32, 0\n   
     __X13zContactEvents__m__FindTableViolation_intnl_37: %SystemInt32, 0\n    __X13zContactEvents__m__FindTableViolation_intnl_38:
-    %SystemBoolean, null\n    __retaddr_93: %SystemUInt32, 0x0002E7E8\n    __X13zContactEvents__m__IsSettled_intnl_0:
-    %SystemInt32, 0\n    __retaddr_94: %SystemUInt32, 0x0002E85C\n    __X13zContactEvents__m__Settle_intnl_0:
+    %SystemBoolean, null\n    __retaddr_93: %SystemUInt32, 0x0002E914\n    __X13zContactEvents__m__IsSettled_intnl_0:
+    %SystemInt32, 0\n    __retaddr_94: %SystemUInt32, 0x0002E988\n    __X13zContactEvents__m__Settle_intnl_0:
     %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_1: %SystemBoolean,
     null\n    __X13zContactEvents__m__Settle_intnl_2: %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_3:
     %SystemBoolean, null\n    __X13zContactEvents__m__Settle_intnl_5: %SystemInt32,
@@ -1250,7 +1256,7 @@ MonoBehaviour:
     __X13zContactEvents__m__Settle_intnl_18: %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_19:
     %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_20: %SystemInt32, 0\n   
     __X13zContactEvents__m__Settle_intnl_23: %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_24:
-    %SystemBoolean, null\n    __retaddr_95: %SystemUInt32, 0x0002ED2C\n    __X13zContactEvents__m__Watermark_intnl_0:
+    %SystemBoolean, null\n    __retaddr_95: %SystemUInt32, 0x0002EE58\n    __X13zContactEvents__m__Watermark_intnl_0:
     %SystemInt32, 0\n    __X13zContactEvents__m__Watermark_intnl_1: %SystemBoolean,
     null\n    __X13zContactEvents__m__Watermark_intnl_2: %SystemInt32, 0\n    __X13zContactEvents__m__Watermark_intnl_3:
     %SystemInt32, 0\n    __X13zContactEvents__m__Watermark_intnl_4: %SystemInt32,
@@ -2802,34 +2808,45 @@ MonoBehaviour:
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_0\n        JUMP_IF_FALSE,
     __AddChangeListener__VRCUdonUdonBehaviour_L1\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
-    __AddChangeListener__VRCUdonUdonBehaviour_L1:\n        PUSH, __const_12\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        COPY\n    __AddChangeListener__VRCUdonUdonBehaviour_L2:\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        PUSH, _runtimeListenerCount\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_1\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_1\n        JUMP_IF_FALSE,
+    __AddChangeListener__VRCUdonUdonBehaviour_L1:\n        PUSH, _runtimeListeners\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __const_12\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
+    COPY\n    __AddChangeListener__VRCUdonUdonBehaviour_L2:\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n       
+    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n        JUMP_IF_FALSE,
     __AddChangeListener__VRCUdonUdonBehaviour_L3\n        PUSH, _runtimeListeners\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n        JUMP_IF_FALSE,
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_4\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_4\n        JUMP_IF_FALSE,
     __AddChangeListener__VRCUdonUdonBehaviour_L5\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
     __AddChangeListener__VRCUdonUdonBehaviour_L5:\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
     PUSH, __const_0\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     JUMP, __AddChangeListener__VRCUdonUdonBehaviour_L2\n    __AddChangeListener__VRCUdonUdonBehaviour_L3:\n       
-    PUSH, _runtimeListeners\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_5\n       
-    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, _runtimeListenerCount\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_5\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        PUSH, __const_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n       
+    EXTERN, \"UnityEngineComponentArray.__ctor__SystemInt32__UnityEngineComponentArray\"\n       
+    PUSH, __const_12\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n       
+    COPY\n    __AddChangeListener__VRCUdonUdonBehaviour_L6:\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_8\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n        JUMP_IF_FALSE,
-    __AddChangeListener__VRCUdonUdonBehaviour_L7\n        PUSH, _runtimeListenerCount\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t1\n        COPY\n        PUSH,
-    _runtimeListenerCount\n        PUSH, __const_0\n        PUSH, _runtimeListenerCount\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, _runtimeListeners\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t1\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n   
-    __AddChangeListener__VRCUdonUdonBehaviour_L7:\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_8\n        JUMP_IF_FALSE,
+    __AddChangeListener__VRCUdonUdonBehaviour_L7\n        PUSH, _runtimeListeners\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_9\n       
+    EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_9\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        PUSH, __const_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    JUMP, __AddChangeListener__VRCUdonUdonBehaviour_L6\n    __AddChangeListener__VRCUdonUdonBehaviour_L7:\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, _runtimeListeners\n       
+    COPY\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
     NotifyChanged:\n        PUSH, __const_12\n        PUSH, __NotifyChanged_i\n       
     COPY\n    __NotifyChanged_L0:\n        PUSH, changeListeners\n        PUSH, __NotifyChanged_intnl_0\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __NotifyChanged_i\n       
@@ -2906,15 +2923,16 @@ MonoBehaviour:
     PUSH, __NotifyChanged_intnl_5\n        PUSH, __NotifyChanged_i\n        COPY\n       
     JUMP, __NotifyChanged_L0\n    __NotifyChanged_L1:\n        PUSH, __const_12\n       
     PUSH, __NotifyChanged_i_1\n        COPY\n    __NotifyChanged_L4:\n        PUSH,
-    __NotifyChanged_i_1\n        PUSH, _runtimeListenerCount\n        PUSH, __NotifyChanged_intnl_6\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __NotifyChanged_intnl_6\n        JUMP_IF_FALSE, __NotifyChanged_L5\n       
-    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_7\n       
+    _runtimeListeners\n        PUSH, __NotifyChanged_intnl_6\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_6\n        PUSH,
+    __NotifyChanged_intnl_7\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __NotifyChanged_intnl_7\n        JUMP_IF_FALSE, __NotifyChanged_L5\n       
+    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_8\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __NotifyChanged_intnl_7\n        PUSH, __const_60\n        PUSH, __NotifyChanged_intnl_8\n       
+    PUSH, __NotifyChanged_intnl_8\n        PUSH, __const_60\n        PUSH, __NotifyChanged_intnl_9\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __NotifyChanged_intnl_8\n        JUMP_IF_FALSE, __NotifyChanged_L7\n       
-    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_9\n       
+    PUSH, __NotifyChanged_intnl_9\n        JUMP_IF_FALSE, __NotifyChanged_L7\n       
+    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_10\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __NotifyChanged_i\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
@@ -2968,9 +2986,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __NotifyChanged_intnl_9\n        PUSH, __const_71\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __NotifyChanged_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __NotifyChanged_intnl_10\n        PUSH, __const_71\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __NotifyChanged_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __NotifyChanged_intnl_9\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -12941,7 +12966,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 5690b6fbe7a0ce74db4d2351529e6c8b, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 2cd2867fdb37edfbf23d4daec5ef66f7a6cef0e6d49632bd04c72b70afcf465f
+  sourceFingerprint: 47d7aaea0571d2f90c33d210e9fb7ecd8b0c94265718e7b51de0c79e377d81e8
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -13052,36 +13077,36 @@ MonoBehaviour:
     null\n    MaxAnnouncements: %SystemInt32, 16\n    _announce: %SystemInt32Array,
     null\n    _announcePosition: %UnityEngineVector3Array, null\n    _announceTime:
     %SystemDoubleArray, null\n    _announceCount: %SystemInt32, 0\n    _runtimeListeners:
-    %UnityEngineComponentArray, null\n    _runtimeListenerCount: %SystemInt32, 0\n   
-    _ctxPlayId: %SystemInt32, 0\n    _ctxPlayStart: %SystemDouble, 0\n    _ctxDefense:
-    %SystemInt32, -1\n    _ctxBatter: %SystemInt32, 0\n    _ctxPractice: %SystemBoolean,
-    null\n    _ctxRoles: %SystemInt32Array, null\n    _ctxRunners: %SystemInt32Array,
-    null\n    _ctxHasBall: %SystemBoolean, null\n    _ctxHistory: %SystemInt32Array,
-    null\n    _ctxHistoryTimes: %SystemDoubleArray, null\n    _ctxHistoryCount: %SystemInt32,
-    0\n    _ctxHistoryCapacity: %SystemInt32, 0\n    _consumer: %VRCUdonUdonBehaviour,
-    null\n    _resultCounts: %SystemInt32Array, null\n    _scanCount: %SystemInt32,
-    0\n    _readCount: %SystemInt32, 0\n    _sendCount: %SystemInt32, 0\n    _sendFailures:
-    %SystemInt32, 0\n    _lastBytes: %SystemInt32, 0\n    _maxBytes: %SystemInt32,
-    0\n    _feedbackSent: %SystemInt32, 0\n    _invalidReceived: %SystemInt32, 0\n   
-    _lastResult: %SystemInt32, 0\n    _inboxDropped: %SystemInt32, 0\n    _inboxExpired:
-    %SystemInt32, 0\n    _ctxHistoryRevision: %SystemInt32, -1\n    __refl_typeid:
-    %SystemInt64, null\n    __refl_typename: %SystemString, \"MatchEventReceiverBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
-    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcSerialized__SystemBoolean_SystemInt32_p_0:
+    %UnityEngineComponentArray, null\n    _ctxPlayId: %SystemInt32, 0\n    _ctxPlayStart:
+    %SystemDouble, 0\n    _ctxDefense: %SystemInt32, -1\n    _ctxBatter: %SystemInt32,
+    0\n    _ctxPractice: %SystemBoolean, null\n    _ctxRoles: %SystemInt32Array,
+    null\n    _ctxRunners: %SystemInt32Array, null\n    _ctxHasBall: %SystemBoolean,
+    null\n    _ctxHistory: %SystemInt32Array, null\n    _ctxHistoryTimes: %SystemDoubleArray,
+    null\n    _ctxHistoryCount: %SystemInt32, 0\n    _ctxHistoryCapacity: %SystemInt32,
+    0\n    _consumer: %VRCUdonUdonBehaviour, null\n    _resultCounts: %SystemInt32Array,
+    null\n    _scanCount: %SystemInt32, 0\n    _readCount: %SystemInt32, 0\n    _sendCount:
+    %SystemInt32, 0\n    _sendFailures: %SystemInt32, 0\n    _lastBytes: %SystemInt32,
+    0\n    _maxBytes: %SystemInt32, 0\n    _feedbackSent: %SystemInt32, 0\n    _invalidReceived:
+    %SystemInt32, 0\n    _lastResult: %SystemInt32, 0\n    _inboxDropped: %SystemInt32,
+    0\n    _inboxExpired: %SystemInt32, 0\n    _ctxHistoryRevision: %SystemInt32,
+    -1\n    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString,
+    \"MatchEventReceiverBehaviour\"\n    __refl_typeids: %SystemInt64Array, null\n   
+    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __VvbcSerialized__SystemBoolean_SystemInt32_p_0:
     %SystemBoolean, null\n    __VvbcSerialized__SystemBoolean_SystemInt32_p_1: %SystemInt32,
     0\n    __VvbcSerialized__SystemBoolean_SystemInt32___t0: %SystemDoubleArray,
     null\n    __VvbcSerialized__SystemBoolean_SystemInt32___t1: %SystemDouble, 0\n   
@@ -13270,11 +13295,15 @@ MonoBehaviour:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3___t20:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __AddChangeListener__VRCUdonUdonBehaviour_p_0:
-    %VRCUdonUdonBehaviour, null\n    __AddChangeListener__VRCUdonUdonBehaviour_i:
-    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour___t0: %UnityEngineComponentArray,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour___t1: %SystemInt32, 0\n   
-    __AddChangeListener__VRCUdonUdonBehaviour___t2: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __NotifyChanged_i: %SystemInt32, 0\n    __NotifyChanged_i_1:
+    %VRCUdonUdonBehaviour, null\n    __AddChangeListener__VRCUdonUdonBehaviour_count:
+    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_i: %SystemInt32,
+    0\n    __AddChangeListener__VRCUdonUdonBehaviour_next: %UnityEngineComponentArray,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_i_1: %SystemInt32, 0\n   
+    __AddChangeListener__VRCUdonUdonBehaviour___t0: %UnityEngineComponentArray, null\n   
+    __AddChangeListener__VRCUdonUdonBehaviour___t1: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour___t2:
+    %UnityEngineComponentArray, null\n    __AddChangeListener__VRCUdonUdonBehaviour___t3:
+    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __NotifyChanged_i: %SystemInt32, 0\n    __NotifyChanged_i_1:
     %SystemInt32, 0\n    __NotifyChanged_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __RegisterCollector__PlayerEventCollectorBehaviour_p_0: %VRCUdonUdonBehaviour,
     null\n    __RegisterCollector__PlayerEventCollectorBehaviour_free: %SystemInt32,
@@ -13914,31 +13943,35 @@ MonoBehaviour:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_intnl_21:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_intnl_22:
     %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_0: %SystemBoolean,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_1: %SystemBoolean,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_2: %VRCUdonUdonBehaviour,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_3: %SystemBoolean,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_4: %SystemInt32, 0\n   
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_1: %SystemInt32, 0\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_intnl_2: %SystemBoolean, null\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_intnl_3: %VRCUdonUdonBehaviour, null\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_intnl_4: %SystemBoolean, null\n   
     __AddChangeListener__VRCUdonUdonBehaviour_intnl_5: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_6:
-    %SystemBoolean, null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_7:
-    %SystemInt32, 0\n    __NotifyChanged_intnl_0: %SystemInt32, 0\n    __NotifyChanged_intnl_1:
-    %SystemBoolean, null\n    __NotifyChanged_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __NotifyChanged_intnl_3: %SystemBoolean, null\n    __NotifyChanged_intnl_4: %VRCUdonUdonBehaviour,
-    null\n    __const_71: %SystemString, \"_OnContactsChanged\"\n    __NotifyChanged_intnl_5:
-    %SystemInt32, 0\n    __NotifyChanged_intnl_6: %SystemBoolean, null\n    __NotifyChanged_intnl_7:
-    %VRCUdonUdonBehaviour, null\n    __NotifyChanged_intnl_8: %SystemBoolean, null\n   
-    __NotifyChanged_intnl_9: %VRCUdonUdonBehaviour, null\n    __NotifyChanged_intnl_10:
-    %SystemInt32, 0\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_0:
-    %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_1:
-    %UnityEngineGameObject, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_2:
-    %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_3:
-    %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_4:
-    %VRCUdonUdonBehaviour, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_5:
-    %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_6:
-    %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_7:
-    %VRCUdonUdonBehaviour, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_8:
-    %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_9:
-    %SystemInt32, 0\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_10:
-    %SystemBoolean, null\n    __const_72: %SystemInt32, 96\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_11:
+    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_7: %UnityEngineComponentArray,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_8: %SystemBoolean,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_9: %VRCUdonUdonBehaviour,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_10: %SystemInt32, 0\n   
+    __NotifyChanged_intnl_0: %SystemInt32, 0\n    __NotifyChanged_intnl_1: %SystemBoolean,
+    null\n    __NotifyChanged_intnl_2: %VRCUdonUdonBehaviour, null\n    __NotifyChanged_intnl_3:
+    %SystemBoolean, null\n    __NotifyChanged_intnl_4: %VRCUdonUdonBehaviour, null\n   
+    __const_71: %SystemString, \"_OnContactsChanged\"\n    __NotifyChanged_intnl_5:
+    %SystemInt32, 0\n    __NotifyChanged_intnl_6: %SystemInt32, 0\n    __NotifyChanged_intnl_7:
+    %SystemBoolean, null\n    __NotifyChanged_intnl_8: %VRCUdonUdonBehaviour, null\n   
+    __NotifyChanged_intnl_9: %SystemBoolean, null\n    __NotifyChanged_intnl_10:
+    %VRCUdonUdonBehaviour, null\n    __NotifyChanged_intnl_11: %SystemInt32, 0\n   
+    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_0: %SystemBoolean, null\n   
+    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_1: %UnityEngineGameObject,
+    null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_2: %SystemBoolean,
+    null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_3: %SystemBoolean,
+    null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_4: %VRCUdonUdonBehaviour,
+    null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_5: %SystemBoolean,
+    null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_6: %SystemBoolean,
+    null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_7: %VRCUdonUdonBehaviour,
+    null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_8: %SystemBoolean,
+    null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_9: %SystemInt32,
+    0\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_10: %SystemBoolean,
+    null\n    __const_72: %SystemInt32, 96\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_11:
     %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_12:
     %SystemInt32, 0\n    __RemoveCollector__PlayerEventCollectorBehaviour_intnl_0:
     %SystemBoolean, null\n    __RemoveCollector__PlayerEventCollectorBehaviour_intnl_1:
@@ -13948,19 +13981,19 @@ MonoBehaviour:
     %SystemBoolean, null\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_0:
     %SystemBoolean, null\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_1:
     %SystemBoolean, null\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_2:
-    %SystemBoolean, null\n    __retaddr_21: %SystemUInt32, 0x00007EC8\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_3:
+    %SystemBoolean, null\n    __retaddr_21: %SystemUInt32, 0x0000804C\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_3:
     %SystemBoolean, null\n    __const_74: %SystemInt32, -10\n    __retaddr_22: %SystemUInt32,
-    0x00008078\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_4: %SystemInt32,
-    0\n    __retaddr_23: %SystemUInt32, 0x00008284\n    __retaddr_24: %SystemUInt32,
-    0x00008620\n    __ScanAll_intnl_0: %SystemBoolean, null\n    __retaddr_25: %SystemUInt32,
-    0x00008958\n    __ScanAll_intnl_1: %SystemBoolean, null\n    __ScanAll_intnl_2:
+    0x000081FC\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_4: %SystemInt32,
+    0\n    __retaddr_23: %SystemUInt32, 0x00008408\n    __retaddr_24: %SystemUInt32,
+    0x000087A4\n    __ScanAll_intnl_0: %SystemBoolean, null\n    __retaddr_25: %SystemUInt32,
+    0x00008ADC\n    __ScanAll_intnl_1: %SystemBoolean, null\n    __ScanAll_intnl_2:
     %SystemInt32, 0\n    __ScanAll_intnl_3: %SystemBoolean, null\n    __ScanAll_intnl_4:
     %VRCUdonUdonBehaviour, null\n    __ScanAll_intnl_5: %SystemBoolean, null\n   
     __ScanAll_intnl_6: %VRCUdonUdonBehaviour, null\n    __retaddr_26: %SystemUInt32,
-    0x00008E68\n    __ScanAll_intnl_7: %SystemInt32, 0\n    __retaddr_27: %SystemUInt32,
-    0x00009400\n    __retaddr_28: %SystemUInt32, 0x00009714\n    ___OnMatchChanged_intnl_0:
-    %SystemDouble, 0\n    __retaddr_29: %SystemUInt32, 0x00009818\n    __retaddr_30:
-    %SystemUInt32, 0x00009908\n    __VvbcBodyU_OnMatchChanged_intnl_0: %SystemBoolean,
+    0x00008FEC\n    __ScanAll_intnl_7: %SystemInt32, 0\n    __retaddr_27: %SystemUInt32,
+    0x00009584\n    __retaddr_28: %SystemUInt32, 0x00009898\n    ___OnMatchChanged_intnl_0:
+    %SystemDouble, 0\n    __retaddr_29: %SystemUInt32, 0x0000999C\n    __retaddr_30:
+    %SystemUInt32, 0x00009A8C\n    __VvbcBodyU_OnMatchChanged_intnl_0: %SystemBoolean,
     null\n    __VvbcBodyU_OnMatchChanged_intnl_1: %SystemBoolean, null\n    __VvbcBodyU_OnMatchChanged_intnl_2:
     %SystemBoolean, null\n    __VvbcBodyU_OnMatchChanged_intnl_3: %VRCUdonUdonBehaviour,
     null\n    __const_75: %SystemString, \"IsMatchReady\"\n    __const_76: %SystemString,
@@ -13976,11 +14009,11 @@ MonoBehaviour:
     null\n    __const_79: %SystemString, \"AdjPlayId\"\n    __const_80: %SystemString,
     \"__AdjPlayId_ret\"\n    __VvbcBodyU_OnMatchChanged_intnl_15: %SystemObject,
     null\n    __VvbcBodyU_OnMatchChanged_intnl_16: %SystemInt32, 0\n    __VvbcBodyU_OnMatchChanged_intnl_17:
-    %SystemBoolean, null\n    __retaddr_31: %SystemUInt32, 0x0000D018\n    __retaddr_32:
-    %SystemUInt32, 0x0000D810\n    __OnOwnershipTransferred_intnl_0: %SystemDouble,
-    0\n    __retaddr_33: %SystemUInt32, 0x0000D928\n    __retaddr_34: %SystemUInt32,
-    0x0000DA18\n    __VvbcBody_OnOwnershipTransferred__VRCSDKBaseVRCPlayerApi_intnl_0:
-    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000DB48\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_0:
+    %SystemBoolean, null\n    __retaddr_31: %SystemUInt32, 0x0000D19C\n    __retaddr_32:
+    %SystemUInt32, 0x0000D994\n    __OnOwnershipTransferred_intnl_0: %SystemDouble,
+    0\n    __retaddr_33: %SystemUInt32, 0x0000DAAC\n    __retaddr_34: %SystemUInt32,
+    0x0000DB9C\n    __VvbcBody_OnOwnershipTransferred__VRCSDKBaseVRCPlayerApi_intnl_0:
+    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000DCCC\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_0:
     %SystemInt32, 0\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_1:
     %UnityEngineGameObject, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_2:
     %VRCSDKBaseVRCPlayerApi, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_3:
@@ -14002,7 +14035,7 @@ MonoBehaviour:
     __const_86: %SystemString, \"__GetRecordPositions_ret\"\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_15:
     %SystemObject, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_16:
     %UnityEngineVector3Array, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_17:
-    %SystemDouble, 0\n    __retaddr_36: %SystemUInt32, 0x00012398\n    __PrepareContext_intnl_0:
+    %SystemDouble, 0\n    __retaddr_36: %SystemUInt32, 0x0001251C\n    __PrepareContext_intnl_0:
     %SystemBoolean, null\n    __PrepareContext_intnl_1: %VRCUdonUdonBehaviour, null\n   
     __PrepareContext_intnl_2: %SystemObject, null\n    __PrepareContext_intnl_3:
     %SystemBoolean, null\n    __PrepareContext_intnl_4: %SystemBoolean, null\n   
@@ -14039,8 +14072,8 @@ MonoBehaviour:
     %SystemString, \"AdjRunnerPlayer__SystemInt32\"\n    __const_104: %SystemString,
     \"__AdjRunnerPlayer__SystemInt32_ret\"\n    __PrepareContext_intnl_35: %SystemObject,
     null\n    __PrepareContext_intnl_36: %SystemInt32, 0\n    __PrepareContext_intnl_37:
-    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x00022DCC\n    __retaddr_38:
-    %SystemUInt32, 0x00023EFC\n    __LoadHoldHistory_intnl_0: %SystemBoolean, null\n   
+    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x00022F50\n    __retaddr_38:
+    %SystemUInt32, 0x00024080\n    __LoadHoldHistory_intnl_0: %SystemBoolean, null\n   
     __LoadHoldHistory_intnl_1: %VRCUdonUdonBehaviour, null\n    __const_105: %SystemString,
     \"HoldHistoryRevision\"\n    __const_106: %SystemString, \"__HoldHistoryRevision_ret\"\n   
     __LoadHoldHistory_intnl_2: %SystemObject, null\n    __LoadHoldHistory_intnl_3:
@@ -14057,17 +14090,17 @@ MonoBehaviour:
     __const_114: %SystemString, \"__CopyHoldHistory__SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_ret\"\n   
     __LoadHoldHistory_intnl_10: %SystemObject, null\n    __LoadHoldHistory_intnl_11:
     %SystemInt32, 0\n    __BeginPlay__SystemInt32_intnl_0: %SystemBoolean, null\n   
-    __retaddr_39: %SystemUInt32, 0x00025AFC\n    __BeginPlay__SystemInt32_intnl_1:
+    __retaddr_39: %SystemUInt32, 0x00025C80\n    __BeginPlay__SystemInt32_intnl_1:
     %SystemInt32, 0\n    __BeginPlay__SystemInt32_intnl_2: %SystemBoolean, null\n   
     __BeginPlay__SystemInt32_intnl_3: %SystemInt32, 0\n    __retaddr_40: %SystemUInt32,
-    0x00025BCC\n    __const_115: %SystemObject, null\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_0:
+    0x00025D50\n    __const_115: %SystemObject, null\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_0:
     %SystemBoolean, null\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_1:
     %SystemBoolean, null\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_3:
     %SystemBoolean, null\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_4:
     %SystemBoolean, null\n    __const_116: %SystemInt32, 1000000\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_5:
     %SystemBoolean, null\n    __const_117: %SystemInt32, -14\n    __retaddr_41: %SystemUInt32,
-    0x00025E24\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_6:
+    0x00025FA8\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_6:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_7:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_8:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_9:
@@ -14092,54 +14125,54 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_28:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_29:
     %SystemBoolean, null\n    __const_118: %SystemInt32, -11\n    __retaddr_42: %SystemUInt32,
-    0x000262FC\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_30:
+    0x00026480\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_30:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_31:
     %SystemDouble, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_32:
-    %UnityEngineVector3, null\n    __retaddr_43: %SystemUInt32, 0x000263EC\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_33:
+    %UnityEngineVector3, null\n    __retaddr_43: %SystemUInt32, 0x00026570\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_33:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_34:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_0:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_1:
-    %SystemInt32, 0\n    __retaddr_44: %SystemUInt32, 0x000264F0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __retaddr_44: %SystemUInt32, 0x00026674\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_2:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_3:
-    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x00026578\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_4:
+    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x000266FC\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_4:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_5:
     %SystemBoolean, null\n    __const_119: %SystemInt32, -12\n    __retaddr_46: %SystemUInt32,
-    0x00026608\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_6:
-    %SystemInt32, 0\n    __retaddr_47: %SystemUInt32, 0x000266B8\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_7:
+    0x0002678C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_6:
+    %SystemInt32, 0\n    __retaddr_47: %SystemUInt32, 0x0002683C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_7:
     %SystemInt32, 0\n    __const_120: %SystemInt32, -13\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_8:
-    %SystemBoolean, null\n    __retaddr_48: %SystemUInt32, 0x00026740\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_9:
+    %SystemBoolean, null\n    __retaddr_48: %SystemUInt32, 0x000268C4\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_9:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_10:
     %SystemBoolean, null\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_11:
     %SystemBoolean, null\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_12:
     %SystemBoolean, null\n    __const_121: %SystemInt32, -15\n    __retaddr_49: %SystemUInt32,
-    0x00026858\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_13:
-    %SystemInt32, 0\n    __retaddr_50: %SystemUInt32, 0x000268B8\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_14:
-    %SystemInt32, 0\n    __retaddr_51: %SystemUInt32, 0x00026958\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_15:
-    %SystemBoolean, null\n    __retaddr_52: %SystemUInt32, 0x00026A08\n    __retaddr_53:
-    %SystemUInt32, 0x00026A9C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_16:
+    0x000269DC\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_13:
+    %SystemInt32, 0\n    __retaddr_50: %SystemUInt32, 0x00026A3C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_14:
+    %SystemInt32, 0\n    __retaddr_51: %SystemUInt32, 0x00026ADC\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_15:
+    %SystemBoolean, null\n    __retaddr_52: %SystemUInt32, 0x00026B8C\n    __retaddr_53:
+    %SystemUInt32, 0x00026C20\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_16:
     %SystemBoolean, null\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_17:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_18:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_19:
     %SystemBoolean, null\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_20:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_21:
-    %SystemInt32, 0\n    __retaddr_54: %SystemUInt32, 0x00026C4C\n    __retaddr_55:
-    %SystemUInt32, 0x00026C7C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_22:
+    %SystemInt32, 0\n    __retaddr_54: %SystemUInt32, 0x00026DD0\n    __retaddr_55:
+    %SystemUInt32, 0x00026E00\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_22:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_0:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_1:
-    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x00026D38\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x00026EBC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __const_122: %SystemInt32, -6\n    __retaddr_57: %SystemUInt32,
-    0x00026DB0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_3:
+    0x00026F34\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_3:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_4:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_5:
     %SystemDouble, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_6:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_7:
     %SystemDouble, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_8:
-    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x00026FAC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_9:
-    %SystemInt32, 0\n    __retaddr_59: %SystemUInt32, 0x0002700C\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_10:
-    %SystemInt32, 0\n    __retaddr_60: %SystemUInt32, 0x00027064\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_11:
+    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x00027130\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_9:
+    %SystemInt32, 0\n    __retaddr_59: %SystemUInt32, 0x00027190\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_10:
+    %SystemInt32, 0\n    __retaddr_60: %SystemUInt32, 0x000271E8\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_11:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_12:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_13:
-    %SystemInt32, 0\n    __retaddr_61: %SystemUInt32, 0x000270F8\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_14:
+    %SystemInt32, 0\n    __retaddr_61: %SystemUInt32, 0x0002727C\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_14:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_15:
     %SystemBoolean, null\n    __const_123: %SystemInt32, -2\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_16:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_17:
@@ -14152,13 +14185,13 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_124: %SystemInt32, 63\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_24:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_25:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_26:
-    %SystemInt32, 0\n    __retaddr_62: %SystemUInt32, 0x00027448\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_27:
+    %SystemInt32, 0\n    __retaddr_62: %SystemUInt32, 0x000275CC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_27:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_28:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_29:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_30:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_31:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_32:
-    %SystemInt32, 0\n    __retaddr_63: %SystemUInt32, 0x0002756C\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_33:
+    %SystemInt32, 0\n    __retaddr_63: %SystemUInt32, 0x000276F0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_33:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_34:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_35:
     %SystemBoolean, null\n    __const_125: %SystemInt32, -9\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_36:
@@ -14170,7 +14203,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_42:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_43:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_44:
-    %SystemBoolean, null\n    __retaddr_64: %SystemUInt32, 0x000278E4\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_45:
+    %SystemBoolean, null\n    __retaddr_64: %SystemUInt32, 0x00027A68\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_45:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_46:
     %SystemBoolean, null\n    __const_127: %SystemInt32, -4\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_47:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_48:
@@ -14178,12 +14211,12 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_50:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_51:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_52:
-    %SystemInt32, 0\n    __retaddr_65: %SystemUInt32, 0x00027AE0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_53:
+    %SystemInt32, 0\n    __retaddr_65: %SystemUInt32, 0x00027C64\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_53:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_0:
-    %SystemBoolean, null\n    __retaddr_66: %SystemUInt32, 0x00027B94\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_1:
+    %SystemBoolean, null\n    __retaddr_66: %SystemUInt32, 0x00027D18\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_1:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_2:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_3:
-    %SystemInt32, 0\n    __retaddr_67: %SystemUInt32, 0x00027C28\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_4:
+    %SystemInt32, 0\n    __retaddr_67: %SystemUInt32, 0x00027DAC\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_4:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_5:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_6:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_7:
@@ -14197,12 +14230,12 @@ MonoBehaviour:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_15:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_16:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_17:
-    %SystemBoolean, null\n    __retaddr_68: %SystemUInt32, 0x00027FF8\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_18:
+    %SystemBoolean, null\n    __retaddr_68: %SystemUInt32, 0x0002817C\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_18:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_19:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_20:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_21:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_22:
-    %SystemBoolean, null\n    __retaddr_69: %SystemUInt32, 0x0002817C\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_23:
+    %SystemBoolean, null\n    __retaddr_69: %SystemUInt32, 0x00028300\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_23:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_24:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_25:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_26:
@@ -14210,14 +14243,14 @@ MonoBehaviour:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_28:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_29:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_30:
-    %SystemInt32, 0\n    __retaddr_70: %SystemUInt32, 0x0002833C\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_31:
+    %SystemInt32, 0\n    __retaddr_70: %SystemUInt32, 0x000284C0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_31:
     %SystemInt32, 0\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_0:
     %SystemBoolean, null\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_1:
     %SystemBoolean, null\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_3:
     %SystemBoolean, null\n    __const_128: %SystemInt32, -5\n    __const_129: %SystemInt32,
     -8\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_4:
-    %SystemDouble, 0\n    __retaddr_71: %SystemUInt32, 0x0002861C\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_5:
+    %SystemDouble, 0\n    __retaddr_71: %SystemUInt32, 0x000287A0\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_5:
     %SystemInt32, 0\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_6:
     %SystemBoolean, null\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_7:
     %SystemBoolean, null\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_8:
@@ -14257,15 +14290,15 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Log__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemInt32_intnl_20:
     %SystemInt32, 0\n    __Log__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemInt32_intnl_21:
     %SystemInt32, 0\n    __Log__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemInt32_intnl_22:
-    %SystemInt32, 0\n    __retaddr_72: %SystemUInt32, 0x00029314\n    __Flush_intnl_0:
-    %SystemInt32, 0\n    __retaddr_73: %SystemUInt32, 0x0002942C\n    __retaddr_74:
-    %SystemUInt32, 0x00029508\n    __AfterTableChanged_intnl_0: %SystemBoolean, null\n   
+    %SystemInt32, 0\n    __retaddr_72: %SystemUInt32, 0x00029498\n    __Flush_intnl_0:
+    %SystemInt32, 0\n    __retaddr_73: %SystemUInt32, 0x000295B0\n    __retaddr_74:
+    %SystemUInt32, 0x0002968C\n    __AfterTableChanged_intnl_0: %SystemBoolean, null\n   
     __AfterTableChanged_intnl_1: %VRCUdonUdonBehaviour, null\n    __const_131: %SystemString,
-    \"AcksChanged\"\n    __retaddr_75: %SystemUInt32, 0x0002995C\n    __OnPostSerialization_intnl_0:
+    \"AcksChanged\"\n    __retaddr_75: %SystemUInt32, 0x00029AE0\n    __OnPostSerialization_intnl_0:
     %SystemBoolean, null\n    __OnPostSerialization_intnl_1: %SystemInt32, 0\n   
-    __retaddr_76: %SystemUInt32, 0x00029AD8\n    __retaddr_77: %SystemUInt32, 0x00029B08\n   
+    __retaddr_76: %SystemUInt32, 0x00029C5C\n    __retaddr_77: %SystemUInt32, 0x00029C8C\n   
     __OnPostSerialization_intnl_2: %SystemDouble, 0\n    __retaddr_78: %SystemUInt32,
-    0x00029B60\n    __retaddr_79: %SystemUInt32, 0x00029B90\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_0:
+    0x00029CE4\n    __retaddr_79: %SystemUInt32, 0x00029D14\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_0:
     %SystemBoolean, null\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_1:
     %SystemInt32, 0\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_2:
     %SystemBoolean, null\n    __const_132: %SystemString, \"_RetrySerialization\"\n   
@@ -14274,19 +14307,19 @@ MonoBehaviour:
     %SystemInt32, 0\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_5:
     %SystemInt32, 0\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_6:
     %SystemBoolean, null\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_7:
-    %SystemInt32, 0\n    __retaddr_80: %SystemUInt32, 0x00029D88\n    ___RetrySerialization_intnl_0:
-    %SystemDouble, 0\n    __retaddr_81: %SystemUInt32, 0x00029DCC\n    __retaddr_82:
-    %SystemUInt32, 0x00029DFC\n    __VvbcBodyU_RetrySerialization_intnl_0: %SystemBoolean,
-    null\n    __retaddr_83: %SystemUInt32, 0x00029E48\n    __retaddr_84: %SystemUInt32,
-    0x00029E80\n    __OnDeserialization_intnl_0: %SystemDouble, 0\n    __retaddr_85:
-    %SystemUInt32, 0x00029F44\n    __retaddr_86: %SystemUInt32, 0x00029FF4\n    __VvbcBody_OnDeserialization_intnl_0:
+    %SystemInt32, 0\n    __retaddr_80: %SystemUInt32, 0x00029F0C\n    ___RetrySerialization_intnl_0:
+    %SystemDouble, 0\n    __retaddr_81: %SystemUInt32, 0x00029F50\n    __retaddr_82:
+    %SystemUInt32, 0x00029F80\n    __VvbcBodyU_RetrySerialization_intnl_0: %SystemBoolean,
+    null\n    __retaddr_83: %SystemUInt32, 0x00029FCC\n    __retaddr_84: %SystemUInt32,
+    0x0002A004\n    __OnDeserialization_intnl_0: %SystemDouble, 0\n    __retaddr_85:
+    %SystemUInt32, 0x0002A0C8\n    __retaddr_86: %SystemUInt32, 0x0002A178\n    __VvbcBody_OnDeserialization_intnl_0:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_1: %SystemInt32,
     0\n    __const_134: %SystemInt32, 64\n    __VvbcBody_OnDeserialization_intnl_2:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_3: %SystemBoolean,
     null\n    __VvbcBody_OnDeserialization_intnl_4: %SystemInt32, 0\n    __VvbcBody_OnDeserialization_intnl_5:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_6: %SystemBoolean,
     null\n    __VvbcBody_OnDeserialization_intnl_7: %SystemInt32, 0\n    __VvbcBody_OnDeserialization_intnl_8:
-    %SystemBoolean, null\n    __retaddr_87: %SystemUInt32, 0x0002A2A0\n    __VvbcBody_OnDeserialization_intnl_9:
+    %SystemBoolean, null\n    __retaddr_87: %SystemUInt32, 0x0002A424\n    __VvbcBody_OnDeserialization_intnl_9:
     %SystemInt32, 0\n    __VvbcBody_OnDeserialization_intnl_10: %SystemBoolean, null\n   
     __VvbcBody_OnDeserialization_intnl_11: %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_12:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_13: %SystemBoolean,
@@ -14304,7 +14337,7 @@ MonoBehaviour:
     __VvbcBody_OnDeserialization_intnl_28: %UnityEngineVector3Array, null\n    __VvbcBody_OnDeserialization_intnl_29:
     %SystemInt32Array, null\n    __VvbcBody_OnDeserialization_intnl_30: %SystemDoubleArray,
     null\n    __VvbcBody_OnDeserialization_intnl_31: %UnityEngineVector3Array, null\n   
-    __retaddr_88: %SystemUInt32, 0x0002B570\n    __AnnounceTag__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
+    __retaddr_88: %SystemUInt32, 0x0002B6F4\n    __AnnounceTag__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
     %SystemBoolean, null\n    __AnnounceTag__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_1:
     %SystemInt32, 0\n    __AnnounceTag__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_2:
     %SystemInt32, 0\n    __AnnounceTag__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_3:
@@ -14319,9 +14352,9 @@ MonoBehaviour:
     %SystemInt32, 0\n    __SendAnnouncements_intnl_8: %SystemInt32, 0\n    __SendAnnouncements_intnl_9:
     %SystemInt32, 0\n    __SendAnnouncements_intnl_10: %UnityEngineVector3, null\n   
     __SendAnnouncements_intnl_11: %SystemDouble, 0\n    __SendAnnouncements_intnl_12:
-    %SystemInt32, 0\n    __retaddr_89: %SystemUInt32, 0x0002CF84\n    __TagContactConfirmed_intnl_0:
-    %SystemDouble, 0\n    __retaddr_90: %SystemUInt32, 0x0002D240\n    __retaddr_91:
-    %SystemUInt32, 0x0002D470\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
+    %SystemInt32, 0\n    __retaddr_89: %SystemUInt32, 0x0002D108\n    __TagContactConfirmed_intnl_0:
+    %SystemDouble, 0\n    __retaddr_90: %SystemUInt32, 0x0002D3C4\n    __retaddr_91:
+    %SystemUInt32, 0x0002D5F4\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
     %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_1:
     %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_3:
@@ -14394,7 +14427,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X12zContactRules__m__VerifyHold_intnl_52: %SystemDouble,
     0\n    __X12zContactRules__m__VerifyHold_intnl_53: %SystemDouble, 0\n    __X12zContactRules__m__VerifyHold_intnl_54:
     %SystemBoolean, null\n    __X13zContactEvents__m__Check_intnl_0: %SystemBoolean,
-    null\n    __retaddr_92: %SystemUInt32, 0x0002F9D4\n    __X13zContactEvents__m__Check_intnl_1:
+    null\n    __retaddr_92: %SystemUInt32, 0x0002FB58\n    __X13zContactEvents__m__Check_intnl_1:
     %SystemInt32, 0\n    __X13zContactEvents__m__Check_intnl_2: %SystemBoolean, null\n   
     __X13zContactEvents__m__Check_intnl_3: %SystemInt32, 0\n    __X13zContactEvents__m__Check_intnl_4:
     %SystemBoolean, null\n    __const_149: %SystemInt32, 30\n    __X13zContactEvents__m__Check_intnl_5:
@@ -14443,9 +14476,9 @@ MonoBehaviour:
     __X13zContactEvents__m__FindTableViolation_intnl_37: %SystemInt32, 0\n    __X13zContactEvents__m__FindTableViolation_intnl_38:
     %SystemBoolean, null\n    __X13zContactEvents__m__FindTableViolation_intnl_39:
     %SystemInt32, 0\n    __X13zContactEvents__m__FindTableViolation_intnl_40: %SystemInt32,
-    0\n    __retaddr_93: %SystemUInt32, 0x00030844\n    __X13zContactEvents__m__IsSettled_intnl_0:
+    0\n    __retaddr_93: %SystemUInt32, 0x000309C8\n    __X13zContactEvents__m__IsSettled_intnl_0:
     %SystemInt32, 0\n    __X13zContactEvents__m__IsSettled_intnl_1: %SystemBoolean,
-    null\n    __retaddr_94: %SystemUInt32, 0x000308E0\n    __X13zContactEvents__m__Settle_intnl_0:
+    null\n    __retaddr_94: %SystemUInt32, 0x00030A64\n    __X13zContactEvents__m__Settle_intnl_0:
     %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_1: %SystemBoolean,
     null\n    __X13zContactEvents__m__Settle_intnl_2: %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_3:
     %SystemBoolean, null\n    __X13zContactEvents__m__Settle_intnl_4: %SystemInt32,
@@ -14464,7 +14497,7 @@ MonoBehaviour:
     __X13zContactEvents__m__Settle_intnl_23: %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_24:
     %SystemBoolean, null\n    __X13zContactEvents__m__Settle_intnl_25: %SystemInt32,
     0\n    __X13zContactEvents__m__Settle_intnl_26: %SystemInt32, 0\n    __retaddr_95:
-    %SystemUInt32, 0x00030F98\n    __X13zContactEvents__m__Watermark_intnl_0: %SystemInt32,
+    %SystemUInt32, 0x0003111C\n    __X13zContactEvents__m__Watermark_intnl_0: %SystemInt32,
     0\n    __X13zContactEvents__m__Watermark_intnl_1: %SystemBoolean, null\n    __X13zContactEvents__m__Watermark_intnl_2:
     %SystemInt32, 0\n    __X13zContactEvents__m__Watermark_intnl_3: %SystemInt32,
     0\n    __X13zContactEvents__m__Watermark_intnl_4: %SystemInt32, 0\n    __X13zContactEvents__m__Watermark_intnl_5:
@@ -16235,41 +16268,56 @@ MonoBehaviour:
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_0\n        JUMP_IF_FALSE,
     __AddChangeListener__VRCUdonUdonBehaviour_L1\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
-    __AddChangeListener__VRCUdonUdonBehaviour_L1:\n        PUSH, __const_12\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        COPY\n        ANNOTATION,
-    \"@tsukimi loop trip=unknown no-computed-jump\"\n    __AddChangeListener__VRCUdonUdonBehaviour_L2:\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        PUSH, _runtimeListenerCount\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_1\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_1\n        JUMP_IF_FALSE,
+    __AddChangeListener__VRCUdonUdonBehaviour_L1:\n        PUSH, _runtimeListeners\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_1\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_1\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n       
+    COPY\n        PUSH, __const_12\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
+    COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_L2:\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n       
+    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n        JUMP_IF_FALSE,
     __AddChangeListener__VRCUdonUdonBehaviour_L3\n        PUSH, _runtimeListeners\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n        JUMP_IF_FALSE,
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_4\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_4\n        JUMP_IF_FALSE,
     __AddChangeListener__VRCUdonUdonBehaviour_L5\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
     __AddChangeListener__VRCUdonUdonBehaviour_L5:\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
-    PUSH, __const_0\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_4\n       
+    PUSH, __const_0\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_5\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_4\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_5\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
     COPY\n        JUMP, __AddChangeListener__VRCUdonUdonBehaviour_L2\n    __AddChangeListener__VRCUdonUdonBehaviour_L3:\n       
-    PUSH, _runtimeListeners\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_5\n       
-    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, _runtimeListenerCount\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_5\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        PUSH, __const_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_7\n       
+    EXTERN, \"UnityEngineComponentArray.__ctor__SystemInt32__UnityEngineComponentArray\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_7\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n       
+    COPY\n        PUSH, __const_12\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n       
+    COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_L6:\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_8\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n        JUMP_IF_FALSE,
-    __AddChangeListener__VRCUdonUdonBehaviour_L7\n        PUSH, _runtimeListeners\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_8\n        JUMP_IF_FALSE,
+    __AddChangeListener__VRCUdonUdonBehaviour_L7\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n       
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t0\n        COPY\n        PUSH,
-    _runtimeListenerCount\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t1\n       
-    COPY\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t1\n        PUSH,
-    __const_0\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_7\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_7\n        PUSH, _runtimeListenerCount\n       
-    COPY\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t1\n        PUSH,
-    __AddChangeListener__VRCUdonUdonBehaviour___t2\n        COPY\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t0\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t2\n       
-    EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n   
-    __AddChangeListener__VRCUdonUdonBehaviour_L7:\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t1\n       
+    COPY\n        PUSH, _runtimeListeners\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_9\n        EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t0\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_9\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t1\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        PUSH, __const_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_10\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_10\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n       
+    COPY\n        JUMP, __AddChangeListener__VRCUdonUdonBehaviour_L6\n    __AddChangeListener__VRCUdonUdonBehaviour_L7:\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t2\n       
+    COPY\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t3\n        COPY\n        PUSH,
+    __AddChangeListener__VRCUdonUdonBehaviour___t2\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t3\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, _runtimeListeners\n       
+    COPY\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
     NotifyChanged:\n        PUSH, __const_12\n        PUSH, __NotifyChanged_i\n       
     COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n   
     __NotifyChanged_L0:\n        PUSH, changeListeners\n        PUSH, __NotifyChanged_intnl_0\n       
@@ -16347,16 +16395,17 @@ MonoBehaviour:
     PUSH, __NotifyChanged_intnl_5\n        PUSH, __NotifyChanged_i\n        COPY\n       
     JUMP, __NotifyChanged_L0\n    __NotifyChanged_L1:\n        PUSH, __const_12\n       
     PUSH, __NotifyChanged_i_1\n        COPY\n        ANNOTATION, \"@tsukimi loop
-    trip=unknown no-computed-jump\"\n    __NotifyChanged_L4:\n        PUSH, __NotifyChanged_i_1\n       
-    PUSH, _runtimeListenerCount\n        PUSH, __NotifyChanged_intnl_6\n        EXTERN,
-    \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __NotifyChanged_intnl_6\n        JUMP_IF_FALSE, __NotifyChanged_L5\n       
-    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_7\n       
+    trip=unknown no-computed-jump\"\n    __NotifyChanged_L4:\n        PUSH, _runtimeListeners\n       
+    PUSH, __NotifyChanged_intnl_6\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_6\n        PUSH,
+    __NotifyChanged_intnl_7\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __NotifyChanged_intnl_7\n        JUMP_IF_FALSE, __NotifyChanged_L5\n       
+    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_8\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __NotifyChanged_intnl_7\n        PUSH, __const_60\n        PUSH, __NotifyChanged_intnl_8\n       
+    PUSH, __NotifyChanged_intnl_8\n        PUSH, __const_60\n        PUSH, __NotifyChanged_intnl_9\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __NotifyChanged_intnl_8\n        JUMP_IF_FALSE, __NotifyChanged_L7\n       
-    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_9\n       
+    PUSH, __NotifyChanged_intnl_9\n        JUMP_IF_FALSE, __NotifyChanged_L7\n       
+    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_10\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __NotifyChanged_i\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
@@ -16410,9 +16459,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __NotifyChanged_intnl_9\n        PUSH, __const_71\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __NotifyChanged_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __NotifyChanged_intnl_10\n        PUSH, __const_71\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __NotifyChanged_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __NotifyChanged_intnl_9\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -16451,9 +16507,9 @@ MonoBehaviour:
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __NotifyChanged_i\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n    __NotifyChanged_L7:\n       
-    PUSH, __NotifyChanged_i_1\n        PUSH, __const_0\n        PUSH, __NotifyChanged_intnl_10\n       
+    PUSH, __NotifyChanged_i_1\n        PUSH, __const_0\n        PUSH, __NotifyChanged_intnl_11\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __NotifyChanged_intnl_10\n        PUSH, __NotifyChanged_i_1\n        COPY\n       
+    PUSH, __NotifyChanged_intnl_11\n        PUSH, __NotifyChanged_i_1\n        COPY\n       
     JUMP, __NotifyChanged_L4\n    __NotifyChanged_L5:\n        JUMP_INDIRECT, __NotifyChanged_retjump\n   
     .export RegisterCollector__PlayerEventCollectorBehaviour\n    RegisterCollector__PlayerEventCollectorBehaviour:\n       
     PUSH, __RegisterCollector__PlayerEventCollectorBehaviour_p_0\n        PUSH, __const_60\n       
@@ -26912,36 +26968,36 @@ MonoBehaviour:
     null\n    MaxAnnouncements: %SystemInt32, 16\n    _announce: %SystemInt32Array,
     null\n    _announcePosition: %UnityEngineVector3Array, null\n    _announceTime:
     %SystemDoubleArray, null\n    _announceCount: %SystemInt32, 0\n    _runtimeListeners:
-    %UnityEngineComponentArray, null\n    _runtimeListenerCount: %SystemInt32, 0\n   
-    _ctxPlayId: %SystemInt32, 0\n    _ctxPlayStart: %SystemDouble, 0\n    _ctxDefense:
-    %SystemInt32, -1\n    _ctxBatter: %SystemInt32, 0\n    _ctxPractice: %SystemBoolean,
-    null\n    _ctxRoles: %SystemInt32Array, null\n    _ctxRunners: %SystemInt32Array,
-    null\n    _ctxHasBall: %SystemBoolean, null\n    _ctxHistory: %SystemInt32Array,
-    null\n    _ctxHistoryTimes: %SystemDoubleArray, null\n    _ctxHistoryCount: %SystemInt32,
-    0\n    _ctxHistoryCapacity: %SystemInt32, 0\n    _consumer: %VRCUdonUdonBehaviour,
-    null\n    _resultCounts: %SystemInt32Array, null\n    _scanCount: %SystemInt32,
-    0\n    _readCount: %SystemInt32, 0\n    _sendCount: %SystemInt32, 0\n    _sendFailures:
-    %SystemInt32, 0\n    _lastBytes: %SystemInt32, 0\n    _maxBytes: %SystemInt32,
-    0\n    _feedbackSent: %SystemInt32, 0\n    _invalidReceived: %SystemInt32, 0\n   
-    _lastResult: %SystemInt32, 0\n    _inboxDropped: %SystemInt32, 0\n    _inboxExpired:
-    %SystemInt32, 0\n    _ctxHistoryRevision: %SystemInt32, -1\n    __refl_typeid:
-    %SystemInt64, null\n    __refl_typename: %SystemString, \"MatchEventReceiverBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
-    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcSerialized__SystemBoolean_SystemInt32_p_0:
+    %UnityEngineComponentArray, null\n    _ctxPlayId: %SystemInt32, 0\n    _ctxPlayStart:
+    %SystemDouble, 0\n    _ctxDefense: %SystemInt32, -1\n    _ctxBatter: %SystemInt32,
+    0\n    _ctxPractice: %SystemBoolean, null\n    _ctxRoles: %SystemInt32Array,
+    null\n    _ctxRunners: %SystemInt32Array, null\n    _ctxHasBall: %SystemBoolean,
+    null\n    _ctxHistory: %SystemInt32Array, null\n    _ctxHistoryTimes: %SystemDoubleArray,
+    null\n    _ctxHistoryCount: %SystemInt32, 0\n    _ctxHistoryCapacity: %SystemInt32,
+    0\n    _consumer: %VRCUdonUdonBehaviour, null\n    _resultCounts: %SystemInt32Array,
+    null\n    _scanCount: %SystemInt32, 0\n    _readCount: %SystemInt32, 0\n    _sendCount:
+    %SystemInt32, 0\n    _sendFailures: %SystemInt32, 0\n    _lastBytes: %SystemInt32,
+    0\n    _maxBytes: %SystemInt32, 0\n    _feedbackSent: %SystemInt32, 0\n    _invalidReceived:
+    %SystemInt32, 0\n    _lastResult: %SystemInt32, 0\n    _inboxDropped: %SystemInt32,
+    0\n    _inboxExpired: %SystemInt32, 0\n    _ctxHistoryRevision: %SystemInt32,
+    -1\n    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString,
+    \"MatchEventReceiverBehaviour\"\n    __refl_typeids: %SystemInt64Array, null\n   
+    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __VvbcSerialized__SystemBoolean_SystemInt32_p_0:
     %SystemBoolean, null\n    __VvbcSerialized__SystemBoolean_SystemInt32_p_1: %SystemInt32,
     0\n    __VvbcSerialized__SystemBoolean_SystemInt32___t0: %SystemDoubleArray,
     null\n    __VvbcSerialized__SystemBoolean_SystemInt32___t1: %SystemDouble, 0\n   
@@ -27130,11 +27186,15 @@ MonoBehaviour:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3___t20:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __AddChangeListener__VRCUdonUdonBehaviour_p_0:
-    %VRCUdonUdonBehaviour, null\n    __AddChangeListener__VRCUdonUdonBehaviour_i:
-    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour___t0: %UnityEngineComponentArray,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour___t1: %SystemInt32, 0\n   
-    __AddChangeListener__VRCUdonUdonBehaviour___t2: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __NotifyChanged_i: %SystemInt32, 0\n    __NotifyChanged_i_1:
+    %VRCUdonUdonBehaviour, null\n    __AddChangeListener__VRCUdonUdonBehaviour_count:
+    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_i: %SystemInt32,
+    0\n    __AddChangeListener__VRCUdonUdonBehaviour_next: %UnityEngineComponentArray,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_i_1: %SystemInt32, 0\n   
+    __AddChangeListener__VRCUdonUdonBehaviour___t0: %UnityEngineComponentArray, null\n   
+    __AddChangeListener__VRCUdonUdonBehaviour___t1: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour___t2:
+    %UnityEngineComponentArray, null\n    __AddChangeListener__VRCUdonUdonBehaviour___t3:
+    %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __NotifyChanged_i: %SystemInt32, 0\n    __NotifyChanged_i_1:
     %SystemInt32, 0\n    __NotifyChanged_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __RegisterCollector__PlayerEventCollectorBehaviour_p_0: %VRCUdonUdonBehaviour,
     null\n    __RegisterCollector__PlayerEventCollectorBehaviour_free: %SystemInt32,
@@ -27707,18 +27767,20 @@ MonoBehaviour:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_intnl_20:
     %SystemInt32, 0\n    __AddInbox__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_intnl_21:
     %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_0: %SystemBoolean,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_1: %SystemBoolean,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_2: %VRCUdonUdonBehaviour,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_3: %SystemBoolean,
-    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_5: %SystemInt32, 0\n   
-    __AddChangeListener__VRCUdonUdonBehaviour_intnl_6: %SystemBoolean, null\n   
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_2: %SystemBoolean,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_3: %VRCUdonUdonBehaviour,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_4: %SystemBoolean,
+    null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_6: %SystemInt32, 0\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_intnl_8: %SystemBoolean, null\n   
+    __AddChangeListener__VRCUdonUdonBehaviour_intnl_9: %VRCUdonUdonBehaviour, null\n   
     __NotifyChanged_intnl_0: %SystemInt32, 0\n    __NotifyChanged_intnl_1: %SystemBoolean,
     null\n    __NotifyChanged_intnl_2: %VRCUdonUdonBehaviour, null\n    __NotifyChanged_intnl_3:
     %SystemBoolean, null\n    __NotifyChanged_intnl_4: %VRCUdonUdonBehaviour, null\n   
     __const_71: %SystemString, \"_OnContactsChanged\"\n    __NotifyChanged_intnl_5:
-    %SystemInt32, 0\n    __NotifyChanged_intnl_6: %SystemBoolean, null\n    __NotifyChanged_intnl_7:
-    %VRCUdonUdonBehaviour, null\n    __NotifyChanged_intnl_8: %SystemBoolean, null\n   
-    __NotifyChanged_intnl_9: %VRCUdonUdonBehaviour, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_0:
+    %SystemInt32, 0\n    __NotifyChanged_intnl_6: %SystemInt32, 0\n    __NotifyChanged_intnl_7:
+    %SystemBoolean, null\n    __NotifyChanged_intnl_8: %VRCUdonUdonBehaviour, null\n   
+    __NotifyChanged_intnl_9: %SystemBoolean, null\n    __NotifyChanged_intnl_10:
+    %VRCUdonUdonBehaviour, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_0:
     %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_1:
     %UnityEngineGameObject, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_2:
     %SystemBoolean, null\n    __RegisterCollector__PlayerEventCollectorBehaviour_intnl_3:
@@ -27734,19 +27796,19 @@ MonoBehaviour:
     %SystemBoolean, null\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_0:
     %SystemBoolean, null\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_1:
     %SystemBoolean, null\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_2:
-    %SystemBoolean, null\n    __retaddr_21: %SystemUInt32, 0x00007074\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_3:
+    %SystemBoolean, null\n    __retaddr_21: %SystemUInt32, 0x000071A0\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_3:
     %SystemBoolean, null\n    __const_74: %SystemInt32, -10\n    __retaddr_22: %SystemUInt32,
-    0x00007224\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_4: %SystemInt32,
-    0\n    __retaddr_23: %SystemUInt32, 0x00007430\n    __retaddr_24: %SystemUInt32,
-    0x000077CC\n    __ScanAll_intnl_0: %SystemBoolean, null\n    __retaddr_25: %SystemUInt32,
-    0x00007AFC\n    __ScanAll_intnl_1: %SystemBoolean, null\n    __ScanAll_intnl_2:
+    0x00007350\n    __CollectorChanged__PlayerEventCollectorBehaviour_intnl_4: %SystemInt32,
+    0\n    __retaddr_23: %SystemUInt32, 0x0000755C\n    __retaddr_24: %SystemUInt32,
+    0x000078F8\n    __ScanAll_intnl_0: %SystemBoolean, null\n    __retaddr_25: %SystemUInt32,
+    0x00007C28\n    __ScanAll_intnl_1: %SystemBoolean, null\n    __ScanAll_intnl_2:
     %SystemInt32, 0\n    __ScanAll_intnl_3: %SystemBoolean, null\n    __ScanAll_intnl_4:
     %VRCUdonUdonBehaviour, null\n    __ScanAll_intnl_5: %SystemBoolean, null\n   
     __ScanAll_intnl_6: %VRCUdonUdonBehaviour, null\n    __retaddr_26: %SystemUInt32,
-    0x00008004\n    __ScanAll_intnl_7: %SystemInt32, 0\n    __retaddr_27: %SystemUInt32,
-    0x0000859C\n    __retaddr_28: %SystemUInt32, 0x000088A8\n    ___OnMatchChanged_intnl_0:
-    %SystemDouble, 0\n    __retaddr_29: %SystemUInt32, 0x00008998\n    __retaddr_30:
-    %SystemUInt32, 0x00008A88\n    __VvbcBodyU_OnMatchChanged_intnl_0: %SystemBoolean,
+    0x00008130\n    __ScanAll_intnl_7: %SystemInt32, 0\n    __retaddr_27: %SystemUInt32,
+    0x000086C8\n    __retaddr_28: %SystemUInt32, 0x000089D4\n    ___OnMatchChanged_intnl_0:
+    %SystemDouble, 0\n    __retaddr_29: %SystemUInt32, 0x00008AC4\n    __retaddr_30:
+    %SystemUInt32, 0x00008BB4\n    __VvbcBodyU_OnMatchChanged_intnl_0: %SystemBoolean,
     null\n    __VvbcBodyU_OnMatchChanged_intnl_1: %SystemBoolean, null\n    __VvbcBodyU_OnMatchChanged_intnl_2:
     %SystemBoolean, null\n    __VvbcBodyU_OnMatchChanged_intnl_3: %VRCUdonUdonBehaviour,
     null\n    __const_75: %SystemString, \"IsMatchReady\"\n    __const_76: %SystemString,
@@ -27762,11 +27824,11 @@ MonoBehaviour:
     null\n    __const_79: %SystemString, \"AdjPlayId\"\n    __const_80: %SystemString,
     \"__AdjPlayId_ret\"\n    __VvbcBodyU_OnMatchChanged_intnl_15: %SystemObject,
     null\n    __VvbcBodyU_OnMatchChanged_intnl_16: %SystemInt32, 0\n    __VvbcBodyU_OnMatchChanged_intnl_17:
-    %SystemBoolean, null\n    __retaddr_31: %SystemUInt32, 0x0000C198\n    __retaddr_32:
-    %SystemUInt32, 0x0000C990\n    __OnOwnershipTransferred_intnl_0: %SystemDouble,
-    0\n    __retaddr_33: %SystemUInt32, 0x0000CA94\n    __retaddr_34: %SystemUInt32,
-    0x0000CB84\n    __VvbcBody_OnOwnershipTransferred__VRCSDKBaseVRCPlayerApi_intnl_0:
-    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000CCB4\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_0:
+    %SystemBoolean, null\n    __retaddr_31: %SystemUInt32, 0x0000C2C4\n    __retaddr_32:
+    %SystemUInt32, 0x0000CABC\n    __OnOwnershipTransferred_intnl_0: %SystemDouble,
+    0\n    __retaddr_33: %SystemUInt32, 0x0000CBC0\n    __retaddr_34: %SystemUInt32,
+    0x0000CCB0\n    __VvbcBody_OnOwnershipTransferred__VRCSDKBaseVRCPlayerApi_intnl_0:
+    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000CDE0\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_0:
     %SystemInt32, 0\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_1:
     %UnityEngineGameObject, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_2:
     %VRCSDKBaseVRCPlayerApi, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_3:
@@ -27788,7 +27850,7 @@ MonoBehaviour:
     __const_86: %SystemString, \"__GetRecordPositions_ret\"\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_15:
     %SystemObject, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_16:
     %UnityEngineVector3Array, null\n    __ReadCollector__PlayerEventCollectorBehaviour_intnl_17:
-    %SystemDouble, 0\n    __retaddr_36: %SystemUInt32, 0x000114DC\n    __PrepareContext_intnl_0:
+    %SystemDouble, 0\n    __retaddr_36: %SystemUInt32, 0x00011608\n    __PrepareContext_intnl_0:
     %SystemBoolean, null\n    __PrepareContext_intnl_1: %VRCUdonUdonBehaviour, null\n   
     __PrepareContext_intnl_2: %SystemObject, null\n    __PrepareContext_intnl_3:
     %SystemBoolean, null\n    __PrepareContext_intnl_4: %SystemBoolean, null\n   
@@ -27825,8 +27887,8 @@ MonoBehaviour:
     %SystemString, \"AdjRunnerPlayer__SystemInt32\"\n    __const_104: %SystemString,
     \"__AdjRunnerPlayer__SystemInt32_ret\"\n    __PrepareContext_intnl_35: %SystemObject,
     null\n    __PrepareContext_intnl_36: %SystemInt32, 0\n    __PrepareContext_intnl_37:
-    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x00021F00\n    __retaddr_38:
-    %SystemUInt32, 0x00023030\n    __LoadHoldHistory_intnl_0: %SystemBoolean, null\n   
+    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x0002202C\n    __retaddr_38:
+    %SystemUInt32, 0x0002315C\n    __LoadHoldHistory_intnl_0: %SystemBoolean, null\n   
     __LoadHoldHistory_intnl_1: %VRCUdonUdonBehaviour, null\n    __const_105: %SystemString,
     \"HoldHistoryRevision\"\n    __const_106: %SystemString, \"__HoldHistoryRevision_ret\"\n   
     __LoadHoldHistory_intnl_2: %SystemObject, null\n    __LoadHoldHistory_intnl_3:
@@ -27843,10 +27905,10 @@ MonoBehaviour:
     __const_114: %SystemString, \"__CopyHoldHistory__SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_ret\"\n   
     __LoadHoldHistory_intnl_10: %SystemObject, null\n    __LoadHoldHistory_intnl_11:
     %SystemInt32, 0\n    __BeginPlay__SystemInt32_intnl_0: %SystemBoolean, null\n   
-    __retaddr_39: %SystemUInt32, 0x00024C08\n    __BeginPlay__SystemInt32_intnl_2:
-    %SystemBoolean, null\n    __retaddr_40: %SystemUInt32, 0x00024C94\n    __const_115:
+    __retaddr_39: %SystemUInt32, 0x00024D34\n    __BeginPlay__SystemInt32_intnl_2:
+    %SystemBoolean, null\n    __retaddr_40: %SystemUInt32, 0x00024DC0\n    __const_115:
     %SystemObject, null\n    __const_116: %SystemInt32, 1000000\n    __const_117:
-    %SystemInt32, -14\n    __retaddr_41: %SystemUInt32, 0x00024E6C\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_6:
+    %SystemInt32, -14\n    __retaddr_41: %SystemUInt32, 0x00024F98\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_6:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_7:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_9:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_11:
@@ -27860,43 +27922,43 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_26:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_28:
     %SystemInt32, 0\n    __const_118: %SystemInt32, -11\n    __retaddr_42: %SystemUInt32,
-    0x0002524C\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_30:
+    0x00025378\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_30:
     %SystemInt32, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_31:
     %SystemDouble, 0\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_32:
-    %UnityEngineVector3, null\n    __retaddr_43: %SystemUInt32, 0x00025328\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_33:
+    %UnityEngineVector3, null\n    __retaddr_43: %SystemUInt32, 0x00025454\n    __ProcessRecords__SystemInt32_SystemInt32_SystemInt32Array_SystemDoubleArray_UnityEngineVector3Array_SystemDouble_intnl_33:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_0:
-    %SystemInt32, 0\n    __retaddr_44: %SystemUInt32, 0x000253F0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __retaddr_44: %SystemUInt32, 0x0002551C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_2:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_3:
-    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x00025464\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_4:
+    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x00025590\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_4:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_5:
     %SystemBoolean, null\n    __const_119: %SystemInt32, -12\n    __retaddr_46: %SystemUInt32,
-    0x000254CC\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_6:
-    %SystemInt32, 0\n    __retaddr_47: %SystemUInt32, 0x00025554\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_7:
+    0x000255F8\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_6:
+    %SystemInt32, 0\n    __retaddr_47: %SystemUInt32, 0x00025680\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_7:
     %SystemInt32, 0\n    __const_120: %SystemInt32, -13\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_8:
-    %SystemBoolean, null\n    __retaddr_48: %SystemUInt32, 0x000255C8\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_9:
+    %SystemBoolean, null\n    __retaddr_48: %SystemUInt32, 0x000256F4\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_9:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_12:
     %SystemBoolean, null\n    __const_121: %SystemInt32, -15\n    __retaddr_49: %SystemUInt32,
-    0x00025690\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_13:
-    %SystemInt32, 0\n    __retaddr_50: %SystemUInt32, 0x000256C8\n    __retaddr_51:
-    %SystemUInt32, 0x00025740\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_15:
-    %SystemBoolean, null\n    __retaddr_52: %SystemUInt32, 0x000257F0\n    __retaddr_53:
-    %SystemUInt32, 0x00025884\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_17:
+    0x000257BC\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_13:
+    %SystemInt32, 0\n    __retaddr_50: %SystemUInt32, 0x000257F4\n    __retaddr_51:
+    %SystemUInt32, 0x0002586C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_15:
+    %SystemBoolean, null\n    __retaddr_52: %SystemUInt32, 0x0002591C\n    __retaddr_53:
+    %SystemUInt32, 0x000259B0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_17:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_18:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_20:
     %SystemInt32, 0\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_21:
-    %SystemInt32, 0\n    __retaddr_54: %SystemUInt32, 0x00025A0C\n    __retaddr_55:
-    %SystemUInt32, 0x00025A3C\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_22:
+    %SystemInt32, 0\n    __retaddr_54: %SystemUInt32, 0x00025B38\n    __retaddr_55:
+    %SystemUInt32, 0x00025B68\n    __Decide__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemDouble_intnl_22:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_0:
-    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x00025ABC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x00025BE8\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __const_122: %SystemInt32, -6\n    __retaddr_57: %SystemUInt32,
-    0x00025B20\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_3:
+    0x00025C4C\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_3:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_5:
     %SystemDouble, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_7:
-    %SystemDouble, 0\n    __retaddr_58: %SystemUInt32, 0x00025CCC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_9:
-    %SystemInt32, 0\n    __retaddr_59: %SystemUInt32, 0x00025D18\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_10:
-    %SystemInt32, 0\n    __retaddr_60: %SystemUInt32, 0x00025D5C\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_11:
+    %SystemDouble, 0\n    __retaddr_58: %SystemUInt32, 0x00025DF8\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_9:
+    %SystemInt32, 0\n    __retaddr_59: %SystemUInt32, 0x00025E44\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_10:
+    %SystemInt32, 0\n    __retaddr_60: %SystemUInt32, 0x00025E88\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_11:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_12:
-    %SystemInt32, 0\n    __retaddr_61: %SystemUInt32, 0x00025DC8\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_14:
+    %SystemInt32, 0\n    __retaddr_61: %SystemUInt32, 0x00025EF4\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_14:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_15:
     %SystemBoolean, null\n    __const_123: %SystemInt32, -2\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_16:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_17:
@@ -27904,42 +27966,42 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_20:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_21:
     %SystemInt32, 0\n    __const_124: %SystemInt32, 63\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_25:
-    %SystemInt32, 0\n    __retaddr_62: %SystemUInt32, 0x000260A0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_27:
+    %SystemInt32, 0\n    __retaddr_62: %SystemUInt32, 0x000261CC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_27:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_28:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_29:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_31:
-    %SystemInt32, 0\n    __retaddr_63: %SystemUInt32, 0x00026174\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_33:
+    %SystemInt32, 0\n    __retaddr_63: %SystemUInt32, 0x000262A0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_33:
     %SystemBoolean, null\n    __const_125: %SystemInt32, -9\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_36:
     %SystemBoolean, null\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_38:
     %SystemInt32, 0\n    __const_126: %SystemInt32, -3\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_41:
-    %SystemInt32, 0\n    __retaddr_64: %SystemUInt32, 0x00026438\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_45:
+    %SystemInt32, 0\n    __retaddr_64: %SystemUInt32, 0x00026564\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_45:
     %SystemBoolean, null\n    __const_127: %SystemInt32, -4\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_47:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_49:
     %SystemInt32, 0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_51:
-    %SystemInt32, 0\n    __retaddr_65: %SystemUInt32, 0x000265D0\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_53:
+    %SystemInt32, 0\n    __retaddr_65: %SystemUInt32, 0x000266FC\n    __Validate__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_intnl_53:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_0:
-    %SystemBoolean, null\n    __retaddr_66: %SystemUInt32, 0x00026670\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_1:
+    %SystemBoolean, null\n    __retaddr_66: %SystemUInt32, 0x0002679C\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_1:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_2:
-    %SystemInt32, 0\n    __retaddr_67: %SystemUInt32, 0x000266DC\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_4:
+    %SystemInt32, 0\n    __retaddr_67: %SystemUInt32, 0x00026808\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_4:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_5:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_6:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_8:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_9:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_14:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_15:
-    %SystemInt32, 0\n    __retaddr_68: %SystemUInt32, 0x00026A0C\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_18:
+    %SystemInt32, 0\n    __retaddr_68: %SystemUInt32, 0x00026B38\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_18:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_19:
-    %SystemInt32, 0\n    __retaddr_69: %SystemUInt32, 0x00026B40\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_23:
+    %SystemInt32, 0\n    __retaddr_69: %SystemUInt32, 0x00026C6C\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_23:
     %SystemBoolean, null\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_25:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_26:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_27:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_28:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_29:
     %SystemInt32, 0\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_30:
-    %SystemInt32, 0\n    __retaddr_70: %SystemUInt32, 0x00026CD8\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_31:
+    %SystemInt32, 0\n    __retaddr_70: %SystemUInt32, 0x00026E04\n    __ValidatePractice__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_SystemDouble_SystemInt32_intnl_31:
     %SystemInt32, 0\n    __const_128: %SystemInt32, -5\n    __const_129: %SystemInt32,
     -8\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_4:
-    %SystemDouble, 0\n    __retaddr_71: %SystemUInt32, 0x00026F54\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_5:
+    %SystemDouble, 0\n    __retaddr_71: %SystemUInt32, 0x00027080\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_5:
     %SystemInt32, 0\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_6:
     %SystemBoolean, null\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_7:
     %SystemBoolean, null\n    __ValidateHold__SystemInt32_SystemInt32_SystemInt32_SystemInt32_SystemDouble_SystemDouble_intnl_8:
@@ -27965,32 +28027,32 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Log__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemInt32_intnl_17:
     %SystemInt32, 0\n    __Log__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemInt32_intnl_18:
     %SystemInt32, 0\n    __Log__SystemInt32_SystemInt32Array_SystemInt32_SystemDouble_UnityEngineVector3_SystemInt32_intnl_20:
-    %SystemInt32, 0\n    __retaddr_72: %SystemUInt32, 0x0002798C\n    __Flush_intnl_0:
-    %SystemInt32, 0\n    __retaddr_73: %SystemUInt32, 0x00027AA4\n    __retaddr_74:
-    %SystemUInt32, 0x00027B80\n    __AfterTableChanged_intnl_0: %SystemBoolean, null\n   
+    %SystemInt32, 0\n    __retaddr_72: %SystemUInt32, 0x00027AB8\n    __Flush_intnl_0:
+    %SystemInt32, 0\n    __retaddr_73: %SystemUInt32, 0x00027BD0\n    __retaddr_74:
+    %SystemUInt32, 0x00027CAC\n    __AfterTableChanged_intnl_0: %SystemBoolean, null\n   
     __AfterTableChanged_intnl_1: %VRCUdonUdonBehaviour, null\n    __const_131: %SystemString,
-    \"AcksChanged\"\n    __retaddr_75: %SystemUInt32, 0x00027FD4\n    __OnPostSerialization_intnl_0:
+    \"AcksChanged\"\n    __retaddr_75: %SystemUInt32, 0x00028100\n    __OnPostSerialization_intnl_0:
     %SystemBoolean, null\n    __OnPostSerialization_intnl_1: %SystemInt32, 0\n   
-    __retaddr_76: %SystemUInt32, 0x00028150\n    __retaddr_77: %SystemUInt32, 0x00028180\n   
+    __retaddr_76: %SystemUInt32, 0x0002827C\n    __retaddr_77: %SystemUInt32, 0x000282AC\n   
     __OnPostSerialization_intnl_2: %SystemDouble, 0\n    __retaddr_78: %SystemUInt32,
-    0x000281C4\n    __retaddr_79: %SystemUInt32, 0x000281F4\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_0:
+    0x000282F0\n    __retaddr_79: %SystemUInt32, 0x00028320\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_0:
     %SystemBoolean, null\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_2:
     %SystemBoolean, null\n    __const_132: %SystemString, \"_RetrySerialization\"\n   
     __const_133: %SystemSingle, 1\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_5:
     %SystemInt32, 0\n    __VvbcBody_OnPostSerialization__VRCUdonCommonSerializationResult_intnl_6:
-    %SystemBoolean, null\n    __retaddr_80: %SystemUInt32, 0x00028374\n    ___RetrySerialization_intnl_0:
-    %SystemDouble, 0\n    __retaddr_81: %SystemUInt32, 0x000283A4\n    __retaddr_82:
-    %SystemUInt32, 0x000283D4\n    __VvbcBodyU_RetrySerialization_intnl_0: %SystemBoolean,
-    null\n    __retaddr_83: %SystemUInt32, 0x00028420\n    __retaddr_84: %SystemUInt32,
-    0x00028458\n    __OnDeserialization_intnl_0: %SystemDouble, 0\n    __retaddr_85:
-    %SystemUInt32, 0x00028508\n    __retaddr_86: %SystemUInt32, 0x000285B8\n    __VvbcBody_OnDeserialization_intnl_0:
+    %SystemBoolean, null\n    __retaddr_80: %SystemUInt32, 0x000284A0\n    ___RetrySerialization_intnl_0:
+    %SystemDouble, 0\n    __retaddr_81: %SystemUInt32, 0x000284D0\n    __retaddr_82:
+    %SystemUInt32, 0x00028500\n    __VvbcBodyU_RetrySerialization_intnl_0: %SystemBoolean,
+    null\n    __retaddr_83: %SystemUInt32, 0x0002854C\n    __retaddr_84: %SystemUInt32,
+    0x00028584\n    __OnDeserialization_intnl_0: %SystemDouble, 0\n    __retaddr_85:
+    %SystemUInt32, 0x00028634\n    __retaddr_86: %SystemUInt32, 0x000286E4\n    __VvbcBody_OnDeserialization_intnl_0:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_1: %SystemInt32,
     0\n    __const_134: %SystemInt32, 64\n    __VvbcBody_OnDeserialization_intnl_2:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_3: %SystemBoolean,
     null\n    __VvbcBody_OnDeserialization_intnl_4: %SystemInt32, 0\n    __VvbcBody_OnDeserialization_intnl_5:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_6: %SystemBoolean,
     null\n    __VvbcBody_OnDeserialization_intnl_7: %SystemInt32, 0\n    __VvbcBody_OnDeserialization_intnl_8:
-    %SystemBoolean, null\n    __retaddr_87: %SystemUInt32, 0x00028864\n    __VvbcBody_OnDeserialization_intnl_9:
+    %SystemBoolean, null\n    __retaddr_87: %SystemUInt32, 0x00028990\n    __VvbcBody_OnDeserialization_intnl_9:
     %SystemInt32, 0\n    __VvbcBody_OnDeserialization_intnl_10: %SystemBoolean, null\n   
     __VvbcBody_OnDeserialization_intnl_11: %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_12:
     %SystemBoolean, null\n    __VvbcBody_OnDeserialization_intnl_13: %SystemBoolean,
@@ -28008,7 +28070,7 @@ MonoBehaviour:
     __VvbcBody_OnDeserialization_intnl_28: %UnityEngineVector3Array, null\n    __VvbcBody_OnDeserialization_intnl_29:
     %SystemInt32Array, null\n    __VvbcBody_OnDeserialization_intnl_30: %SystemDoubleArray,
     null\n    __VvbcBody_OnDeserialization_intnl_31: %UnityEngineVector3Array, null\n   
-    __retaddr_88: %SystemUInt32, 0x00029B34\n    __AnnounceTag__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
+    __retaddr_88: %SystemUInt32, 0x00029C60\n    __AnnounceTag__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
     %SystemBoolean, null\n    __SendAnnouncements_intnl_0: %SystemBoolean, null\n   
     __SendAnnouncements_intnl_1: %SystemInt32, 0\n    __SendAnnouncements_intnl_2:
     %SystemInt32, 0\n    __const_137: %VRCUdonCommonInterfacesNetworkEventTarget,
@@ -28018,8 +28080,8 @@ MonoBehaviour:
     %SystemInt32, 0\n    __SendAnnouncements_intnl_8: %SystemInt32, 0\n    __SendAnnouncements_intnl_9:
     %SystemInt32, 0\n    __SendAnnouncements_intnl_10: %UnityEngineVector3, null\n   
     __SendAnnouncements_intnl_11: %SystemDouble, 0\n    __retaddr_89: %SystemUInt32,
-    0x0002B3EC\n    __TagContactConfirmed_intnl_0: %SystemDouble, 0\n    __retaddr_90:
-    %SystemUInt32, 0x0002B694\n    __retaddr_91: %SystemUInt32, 0x0002B8C4\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
+    0x0002B518\n    __TagContactConfirmed_intnl_0: %SystemDouble, 0\n    __retaddr_90:
+    %SystemUInt32, 0x0002B7C0\n    __retaddr_91: %SystemUInt32, 0x0002B9F0\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_0:
     %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_1:
     %VRCSDKBaseVRCPlayerApi, null\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __VvbcBody_TagContactConfirmed__SystemInt32_SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_intnl_3:
@@ -28070,7 +28132,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    __X12zContactRules__m__VerifyHold_intnl_48: %SystemInt32,
     0\n    __X12zContactRules__m__VerifyHold_intnl_52: %SystemDouble, 0\n    __X12zContactRules__m__VerifyHold_intnl_53:
     %SystemDouble, 0\n    __X13zContactEvents__m__Check_intnl_0: %SystemBoolean,
-    null\n    __retaddr_92: %SystemUInt32, 0x0002DBAC\n    __X13zContactEvents__m__Check_intnl_1:
+    null\n    __retaddr_92: %SystemUInt32, 0x0002DCD8\n    __X13zContactEvents__m__Check_intnl_1:
     %SystemInt32, 0\n    __X13zContactEvents__m__Check_intnl_2: %SystemBoolean, null\n   
     __X13zContactEvents__m__Check_intnl_3: %SystemInt32, 0\n    __X13zContactEvents__m__Check_intnl_4:
     %SystemBoolean, null\n    __const_149: %SystemInt32, 30\n    __X13zContactEvents__m__Check_intnl_5:
@@ -28099,8 +28161,8 @@ MonoBehaviour:
     %SystemInt32, 0\n    __X13zContactEvents__m__FindTableViolation_intnl_35: %SystemInt32,
     0\n    __X13zContactEvents__m__FindTableViolation_intnl_36: %SystemInt32, 0\n   
     __X13zContactEvents__m__FindTableViolation_intnl_37: %SystemInt32, 0\n    __X13zContactEvents__m__FindTableViolation_intnl_38:
-    %SystemBoolean, null\n    __retaddr_93: %SystemUInt32, 0x0002E7E8\n    __X13zContactEvents__m__IsSettled_intnl_0:
-    %SystemInt32, 0\n    __retaddr_94: %SystemUInt32, 0x0002E85C\n    __X13zContactEvents__m__Settle_intnl_0:
+    %SystemBoolean, null\n    __retaddr_93: %SystemUInt32, 0x0002E914\n    __X13zContactEvents__m__IsSettled_intnl_0:
+    %SystemInt32, 0\n    __retaddr_94: %SystemUInt32, 0x0002E988\n    __X13zContactEvents__m__Settle_intnl_0:
     %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_1: %SystemBoolean,
     null\n    __X13zContactEvents__m__Settle_intnl_2: %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_3:
     %SystemBoolean, null\n    __X13zContactEvents__m__Settle_intnl_5: %SystemInt32,
@@ -28109,7 +28171,7 @@ MonoBehaviour:
     __X13zContactEvents__m__Settle_intnl_18: %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_19:
     %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_20: %SystemInt32, 0\n   
     __X13zContactEvents__m__Settle_intnl_23: %SystemInt32, 0\n    __X13zContactEvents__m__Settle_intnl_24:
-    %SystemBoolean, null\n    __retaddr_95: %SystemUInt32, 0x0002ED2C\n    __X13zContactEvents__m__Watermark_intnl_0:
+    %SystemBoolean, null\n    __retaddr_95: %SystemUInt32, 0x0002EE58\n    __X13zContactEvents__m__Watermark_intnl_0:
     %SystemInt32, 0\n    __X13zContactEvents__m__Watermark_intnl_1: %SystemBoolean,
     null\n    __X13zContactEvents__m__Watermark_intnl_2: %SystemInt32, 0\n    __X13zContactEvents__m__Watermark_intnl_3:
     %SystemInt32, 0\n    __X13zContactEvents__m__Watermark_intnl_4: %SystemInt32,
@@ -29661,34 +29723,45 @@ MonoBehaviour:
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_0\n        JUMP_IF_FALSE,
     __AddChangeListener__VRCUdonUdonBehaviour_L1\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
-    __AddChangeListener__VRCUdonUdonBehaviour_L1:\n        PUSH, __const_12\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        COPY\n    __AddChangeListener__VRCUdonUdonBehaviour_L2:\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        PUSH, _runtimeListenerCount\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_1\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_1\n        JUMP_IF_FALSE,
+    __AddChangeListener__VRCUdonUdonBehaviour_L1:\n        PUSH, _runtimeListeners\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __const_12\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
+    COPY\n    __AddChangeListener__VRCUdonUdonBehaviour_L2:\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n       
+    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n        JUMP_IF_FALSE,
     __AddChangeListener__VRCUdonUdonBehaviour_L3\n        PUSH, _runtimeListeners\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_2\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n        JUMP_IF_FALSE,
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_3\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_4\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_4\n        JUMP_IF_FALSE,
     __AddChangeListener__VRCUdonUdonBehaviour_L5\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
     __AddChangeListener__VRCUdonUdonBehaviour_L5:\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
     PUSH, __const_0\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     JUMP, __AddChangeListener__VRCUdonUdonBehaviour_L2\n    __AddChangeListener__VRCUdonUdonBehaviour_L3:\n       
-    PUSH, _runtimeListeners\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_5\n       
-    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, _runtimeListenerCount\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_5\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        PUSH, __const_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n       
+    EXTERN, \"UnityEngineComponentArray.__ctor__SystemInt32__UnityEngineComponentArray\"\n       
+    PUSH, __const_12\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n       
+    COPY\n    __AddChangeListener__VRCUdonUdonBehaviour_L6:\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_8\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_6\n        JUMP_IF_FALSE,
-    __AddChangeListener__VRCUdonUdonBehaviour_L7\n        PUSH, _runtimeListenerCount\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t1\n        COPY\n        PUSH,
-    _runtimeListenerCount\n        PUSH, __const_0\n        PUSH, _runtimeListenerCount\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, _runtimeListeners\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
-    PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t1\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n   
-    __AddChangeListener__VRCUdonUdonBehaviour_L7:\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_8\n        JUMP_IF_FALSE,
+    __AddChangeListener__VRCUdonUdonBehaviour_L7\n        PUSH, _runtimeListeners\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_9\n       
+    EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_intnl_9\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        PUSH, __const_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_i_1\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    JUMP, __AddChangeListener__VRCUdonUdonBehaviour_L6\n    __AddChangeListener__VRCUdonUdonBehaviour_L7:\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, __AddChangeListener__VRCUdonUdonBehaviour_p_0\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n       
+    PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, _runtimeListeners\n       
+    COPY\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
     NotifyChanged:\n        PUSH, __const_12\n        PUSH, __NotifyChanged_i\n       
     COPY\n    __NotifyChanged_L0:\n        PUSH, changeListeners\n        PUSH, __NotifyChanged_intnl_0\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __NotifyChanged_i\n       
@@ -29765,15 +29838,16 @@ MonoBehaviour:
     PUSH, __NotifyChanged_intnl_5\n        PUSH, __NotifyChanged_i\n        COPY\n       
     JUMP, __NotifyChanged_L0\n    __NotifyChanged_L1:\n        PUSH, __const_12\n       
     PUSH, __NotifyChanged_i_1\n        COPY\n    __NotifyChanged_L4:\n        PUSH,
-    __NotifyChanged_i_1\n        PUSH, _runtimeListenerCount\n        PUSH, __NotifyChanged_intnl_6\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __NotifyChanged_intnl_6\n        JUMP_IF_FALSE, __NotifyChanged_L5\n       
-    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_7\n       
+    _runtimeListeners\n        PUSH, __NotifyChanged_intnl_6\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_6\n        PUSH,
+    __NotifyChanged_intnl_7\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __NotifyChanged_intnl_7\n        JUMP_IF_FALSE, __NotifyChanged_L5\n       
+    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_8\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __NotifyChanged_intnl_7\n        PUSH, __const_60\n        PUSH, __NotifyChanged_intnl_8\n       
+    PUSH, __NotifyChanged_intnl_8\n        PUSH, __const_60\n        PUSH, __NotifyChanged_intnl_9\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __NotifyChanged_intnl_8\n        JUMP_IF_FALSE, __NotifyChanged_L7\n       
-    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_9\n       
+    PUSH, __NotifyChanged_intnl_9\n        JUMP_IF_FALSE, __NotifyChanged_L7\n       
+    PUSH, _runtimeListeners\n        PUSH, __NotifyChanged_i_1\n        PUSH, __NotifyChanged_intnl_10\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __NotifyChanged_i\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
@@ -29827,9 +29901,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __NotifyChanged_intnl_9\n        PUSH, __const_71\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __NotifyChanged_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __NotifyChanged_intnl_10\n        PUSH, __const_71\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __NotifyChanged_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __NotifyChanged_intnl_9\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -39813,7 +39894,7 @@ MonoBehaviour:
   - "=_announce\tArrayAlloc\t=SystemInt32Array\t64\t\t\t\t\t"
   - "=_announcePosition\tArrayAlloc\t=UnityEngineVector3Array\t16\t\t\t\t\t"
   - "=_announceTime\tArrayAlloc\t=SystemDoubleArray\t16\t\t\t\t\t"
-  - "=_runtimeListeners\tArrayAlloc\t=UnityEngineComponentArray\t8\t\t\t\t\t"
+  - "=_runtimeListeners\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
   - "=_ctxRoles\tArrayAlloc\t=SystemInt32Array\t20\t\t\t\t\t"
   - "=_ctxRunners\tArrayAlloc\t=SystemInt32Array\t4\t\t\t\t\t"
   - "=_ctxHistory\tArrayAlloc\t=SystemInt32Array\t160\t\t\t\t\t"
@@ -39866,7 +39947,7 @@ MonoBehaviour:
   - "=_announce\tArrayAlloc\t=SystemInt32Array\t64\t\t\t\t\t"
   - "=_announcePosition\tArrayAlloc\t=UnityEngineVector3Array\t16\t\t\t\t\t"
   - "=_announceTime\tArrayAlloc\t=SystemDoubleArray\t16\t\t\t\t\t"
-  - "=_runtimeListeners\tArrayAlloc\t=UnityEngineComponentArray\t8\t\t\t\t\t"
+  - "=_runtimeListeners\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
   - "=_ctxRoles\tArrayAlloc\t=SystemInt32Array\t20\t\t\t\t\t"
   - "=_ctxRunners\tArrayAlloc\t=SystemInt32Array\t4\t\t\t\t\t"
   - "=_ctxHistory\tArrayAlloc\t=SystemInt32Array\t160\t\t\t\t\t"
@@ -39903,10 +39984,10 @@ MonoBehaviour:
   - "=__const_152\tPrimConst\t=SystemDouble\t0\tDouble:=1000000000000\t\t\t\t"
   networkCallableSlots:
   - "TagContactConfirmed\t__TagContactConfirmed_p_0\t__TagContactConfirmed_p_1\t__TagContactConfirmed_p_2\t__TagContactConfirmed_p_3\t__TagContactConfirmed_p_4\t__TagContactConfirmed_p_5"
-  optExternBefore: 5328
-  optExternAfter: 5328
-  optInsnBefore: 25815
-  optInsnAfter: 24469
-  optBytesBefore: 201756
-  optBytesAfter: 192736
+  optExternBefore: 5337
+  optExternAfter: 5337
+  optInsnBefore: 25866
+  optInsnAfter: 24507
+  optBytesBefore: 202144
+  optBytesAfter: 193036
   optStage: ran
