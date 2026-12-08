@@ -81,6 +81,7 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run Late Contact Tests")] static void LateContact() => Begin("Ballpark", "LateContact");
         [MenuItem("VVBC/Simulation/Run Fielding Tests")] static void BallparkFielding() => Begin("Ballpark", "Fielding");
         [MenuItem("VVBC/Simulation/Run Catcher Tests")] static void BallparkCatcher() => Begin("Ballpark", "Catcher");
+        [MenuItem("VVBC/Simulation/Run Match Tests")] static void Match() => Begin("Ballpark", "Match");
         [MenuItem("VVBC/Simulation/Run Diagnostics")] static void Diagnostics() => Begin("Ballpark", "Diagnostics");
         [MenuItem("VVBC/Simulation/Grounder Sync/Run N0 and L300")] static void GrounderSyncFirst() => Begin("Ballpark", "Case:D1_GrounderSync_N0,D1_GrounderSync_L300");
         [MenuItem("VVBC/Simulation/Grounder Sync/Run L100, J300 and L300 Remote Bats")] static void GrounderSyncRest() =>
@@ -288,6 +289,7 @@ namespace VVBC.Simulation
             }
             while (Steps.Count > 0) (Steps.Pop() as IDisposable)?.Dispose();
             EditorApplication.update -= Tick;
+            FixedStepHook.Clear();
             var run = Current();
             var scenario = run.scenarios[run.index];
             scenario.status = world.StopWorld(failure);

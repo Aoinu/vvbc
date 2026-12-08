@@ -95,7 +95,10 @@ namespace VVBC.Simulation
                 {
                     for (int i = tagFeedbackSeen[id]; i < played; i++) tagFeedback[id].Add(now);
                     tagFeedbackSeen[id] = played;
-                    Record($"player {id} plays the tag contact feedback", "-", now.ToString("0.000"));
+                    var at = (Vector3)Call(TagFeedback(id), "GetLastPosition");
+                    var near = Clients.Select(c => (c, d: Vector3.Distance(Flat(PositionOf(c)), Flat(at)))).Where(p => p.d < 3f).OrderBy(p => p.d)
+                        .Select(p => $"{p.c} {p.d:0.0} m");
+                    Record($"player {id} plays the tag contact feedback", "-", $"{now:0.000} at {at.ToString("F2")}, near {string.Join(", ", near)}");
                 }
             }
         }
@@ -491,7 +494,7 @@ namespace VVBC.Simulation
                 PuppetOf(id).Grab(ball.GetComponent<VRC_Pickup>());
             yield return Await(label, () => Clients.All(c => Equals(Call(MainBall(c), "ConfirmedHoldMode"), 2) &&
                 Equals(Call(MainBall(c), "ConfirmedHolderId"), id)),
-                () => string.Join(" | ", Clients.Select(c => $"{c}: holder {Call(MainBall(c), "ConfirmedHolderId")} mode {Call(MainBall(c), "ConfirmedHoldMode")}")), Settle(condition));
+                () => string.Join(" | ", Clients.Select(c => $"{c}: holder {Call(MainBall(c), "ConfirmedHolderId")} mode {Call(MainBall(c), "ConfirmedHoldMode")}, {SyncState(c)}")), Settle(condition));
         }
 
         // Drop of the held pickup, through BallBehaviour's OnDrop on the thrower's own client.
@@ -676,7 +679,7 @@ namespace VVBC.Simulation
         // The fielder's own client holds the ball (its local hold, or the confirmed one): the
         // catch as the fielder's client logs it, a round trip before the master confirms it.
         bool HoldsOnOwnClient(int id) =>
-            (int)Call(MainBall(id), "LocalHoldState") != 0 || Equals(Call(MainBall(id), "ConfirmedHolderId"), id);
+            ((int)Call(MainBall(id), "LocalHoldState") != 0 && Equals(Call(MainBall(id), "LocalHolderId"), id)) || Equals(Call(MainBall(id), "ConfirmedHolderId"), id);
 
         bool RunnerTouches(int baseIndex) => ((int)Call(BaseTouch(LocalId), "GetTouchMask") & (1 << baseIndex)) != 0;
 

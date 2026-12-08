@@ -263,11 +263,32 @@ namespace VVBC.Simulation
         static (bool, float, Vector3) AudioState(AudioSource audio) =>
             audio ? (audio.isPlaying, audio.time, audio.transform.position) : (false, 0f, Vector3.zero);
 
+        // Where each player was over the last half second. Another client sees a running player
+        // where it was a sync delay ago, and its effect follows that copy: an effect is over its
+        // player when it is near any of these positions.
+        readonly Dictionary<int, List<(double time, Vector3 position)>> recentPositions = new Dictionary<int, List<(double, Vector3)>>();
+
+        void RememberPosition(int id, double now)
+        {
+            if (!recentPositions.TryGetValue(id, out var list)) recentPositions[id] = list = new List<(double, Vector3)>();
+            list.Add((now, PositionOf(id)));
+            list.RemoveAll(e => now - e.time > 0.5);
+        }
+
+        float RecentDistance(int id, Vector3 at, double now)
+        {
+            float best = Flat(at - PositionOf(id)).magnitude;
+            if (recentPositions.TryGetValue(id, out var list))
+                foreach (var e in list) best = Mathf.Min(best, Flat(at - e.position).magnitude);
+            return best;
+        }
+
         protected override void Tick()
         {
             if (heard != null)
             {
                 double now = Networking.GetServerTimeInSeconds();
+                foreach (var id in Clients) RememberPosition(id, now);
                 foreach (var id in Clients)
                 {
                     var calls = UmpireCall(id);
@@ -302,7 +323,7 @@ namespace VVBC.Simulation
                         {
                             int player = (int)Call(effect, "GetSlotPlayer", newest);
                             effectsShown[id].Add((player, (int)Call(effect, "GetSlotKind", newest),
-                                Flat(slots[newest].position - PositionOf(player)).magnitude));
+                                RecentDistance(player, slots[newest].position, now)));
                         }
                         Record($"player {id} shows an effect", "-", string.Join(", ", effectsShown[id].Last()));
                     }
@@ -336,6 +357,7 @@ namespace VVBC.Simulation
             if (runnerDisplays != null) TickFielding();
             if (baseLamps != null) TickBaseLamps();
             TickCatcher();
+            TickMatch();
             ObserveStep();
         }
 
@@ -363,6 +385,8 @@ namespace VVBC.Simulation
                 case CallOut: return "OUT";
                 case CallWalk: return "BALL FOUR";
                 case CallSafe: return "SAFE";
+                case CallPlay: return "PLAY";
+                case CallTime: return "TIME";
             }
             return "call " + call;
         }
@@ -632,23 +656,39 @@ namespace VVBC.Simulation
             return PlaneDistance(crossing, ball.GetComponent<Rigidbody>().position) - (float)(speed * lead);
         }
 
-        // soft: a rejected contact is the step's finding (F5), not the end of the case.
-        IEnumerator Contact(int number, Step step, double lead, Vector3? battedVelocity = null, bool soft = false)
+        // soft: a rejected contact is the step's finding (F5), not the end of the case. afterSequence:
+        // the batter's flight sequence before the pitch was released (its copy starts later).
+        IEnumerator Contact(int number, Step step, double lead, Vector3? battedVelocity = null, bool soft = false, int afterSequence = -1)
         {
             var ball = MainBall(batterId);
             var crossing = MainCrossing(batterId);
-            yield return Await($"pitch {number}: the batter's ball reaches the contact point", () => ReachedContactPoint(lead),
-                () => $"{ContactPointGap(lead):0.00} m short of the contact point", 15);
-            var forward = (Vector3)crossing.GetProgramVariable("_forward");
-            float speed = Mathf.Max(1f, -Vector3.Dot(ball.GetComponent<Rigidbody>().velocity, forward));
-            int sequence = (int)ball.GetProgramVariable("flightSequence");
-            var (time, position, velocity, spin) = HistoryAt(ball, crossing, (float)(speed * lead));
-            double contactServer = Networking.GetServerTimeInSeconds() - (Time.time - time);
             bool bunt = step == Step.BuntFoulStops || step == Step.BuntFair;
-            bool crossed = (bool)crossing.GetProgramVariable("hasResult");
-            var batted = battedVelocity ?? BattedVelocity(step, position);
-            bool accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, position, velocity, spin,
-                batted, Vector3.zero, batterId, bunt ? 0.2f : 0.8f, bunt);
+            bool applied = false, crossed = false, accepted = false;
+            double contactServer = 0;
+            Vector3 position = Vector3.zero, batted = Vector3.zero;
+            // The bat meets the ball inside the physics: on the first fixed step that reaches the
+            // contact point, before the Ball samples that step (a frame here spans metres of the
+            // pitch, and the batter's crossing would be reported first).
+            FixedStepHook.Add(() =>
+            {
+                // afterSequence: the batter's flight before this pitch, whose crossing result is not this pitch's.
+                if (afterSequence >= 0 && (int)ball.GetProgramVariable("flightSequence") == afterSequence) return false;
+                if (!ReachedContactPoint(lead)) return false;
+                var forward = (Vector3)crossing.GetProgramVariable("_forward");
+                float speed = Mathf.Max(1f, -Vector3.Dot(ball.GetComponent<Rigidbody>().velocity, forward));
+                int sequence = (int)ball.GetProgramVariable("flightSequence");
+                var (time, at, velocity, spin) = HistoryAt(ball, crossing, (float)(speed * lead));
+                position = at;
+                contactServer = Networking.GetServerTimeInSeconds() - (Time.time - time);
+                crossed = (bool)crossing.GetProgramVariable("hasResult");
+                batted = battedVelocity ?? BattedVelocity(step, position);
+                accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, position, velocity, spin,
+                    batted, Vector3.zero, batterId, bunt ? 0.2f : 0.8f, bunt);
+                applied = true;
+                return true;
+            });
+            yield return Await($"pitch {number}: the batter's ball reaches the contact point", () => applied,
+                () => $"{ContactPointGap(lead):0.00} m short of the contact point", 15);
             contactServerTime = contactServer;
             contactPosition = position;
             contactSpeedKmh = batted.magnitude * 3.6f;

@@ -56,18 +56,26 @@ namespace VVBC.Simulation
         protected static object Call(UdonBehaviour vm, string method, params object[] args)
         {
             string symbol = args.Length == 0 ? method : method + "__" +
-                string.Join("_", args.Select(a => a.GetType().FullName.Replace(".", "")));
-            if (args.Length > 0 && !vm.TryGetProgramVariable("__" + symbol + "_p_0", out _)) symbol = method;
+                string.Join("_", args.Select(a => a.GetType().FullName.Replace(".", "").Replace("[]", "Array")));
+            if (args.Length > 0 && !HasSymbol(vm, "__" + symbol + "_p_0")) symbol = method;
             for (int i = 0; i < args.Length; i++)
             {
                 string slot = "__" + symbol + "_p_" + i;
-                Assert.That(vm.TryGetProgramVariable(slot, out _), vm.name + " missing " + slot);
+                Assert.That(HasSymbol(vm, slot), vm.name + " missing " + slot);
                 vm.SetProgramVariable(slot, args[i]);
             }
             vm.SendCustomEvent(symbol);
             vm.TryGetProgramVariable("__" + symbol + "_ret", out object value);
             return value;
         }
+
+        // TryGetProgramVariable is false for a symbol whose value is null (an array parameter
+        // before its first call): ask the program's symbol table.
+        static readonly System.Reflection.FieldInfo programField =
+            typeof(UdonBehaviour).GetField("_program", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+        static bool HasSymbol(UdonBehaviour vm, string symbol) =>
+            programField.GetValue(vm) is VRC.Udon.Common.Interfaces.IUdonProgram program ? program.SymbolTable.HasAddressForSymbol(symbol) : vm.TryGetProgramVariable(symbol, out _);
 
         // The ball's local history in one call (BallBehaviour.CopyPossessionHistory): entry 0 the
         // newest, 9 fields per entry.
