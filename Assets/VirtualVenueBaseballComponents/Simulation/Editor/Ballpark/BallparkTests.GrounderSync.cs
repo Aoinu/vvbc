@@ -29,7 +29,8 @@ namespace VVBC.Simulation
     // Per hit and receiver it records: the catch-up (age, simulated, ground stop, the time it gave up),
     // the lag that best lines the receiver's path up with the batter's and what is left after it,
     // the distance at the same time, the first ground contact (time, place, spin, the bounce out),
-    // each client's ground contacts (and those on the mound), the rest position and the in-air gap.
+    // each client's ground contacts (and those on the mound), the end position (at rest or at the
+    // cap), how far the receiver's path strays from the batter's, and the in-air gap.
     // Trajectories and contacts go to Library/VVBC/Simulation/Ballpark/grounder-sync/<case>/.
     public partial class BallparkTests
     {
@@ -149,7 +150,7 @@ namespace VVBC.Simulation
             public int enterPublisher, enterReceiver, moundPublisher, moundReceiver;
             public int hopsPublisher, hopsReceiver, dropsPublisher, dropsReceiver;
             public float restDistance = float.NaN, restTimeDifference = float.NaN;
-            public float airMax = float.NaN;
+            public float airMax = float.NaN, pathMax = float.NaN;
             public int gaps;
         }
 
@@ -170,8 +171,10 @@ namespace VVBC.Simulation
 
         const float GrounderRestSpeed = 0.05f, GrounderRestSeconds = 1f;
         // Game time from the contact: a receiver that shows nothing of the hit by then missed it,
-        // and the hit is over by the cap however the balls still move.
-        const float GrounderReceiveSeconds = 3f, GrounderCapSeconds = 16f;
+        // and the hit is over by the cap however the balls still move. Whether a bounce took
+        // friction is settled within the first second; at 6 s the end positions already sort the
+        // pairs as at 16 s (137/144 before the step-grid fix), and no grounder rested by 16 s.
+        const float GrounderReceiveSeconds = 3f, GrounderCapSeconds = 6f;
 
         static readonly Regex GrounderApplyLine = new Regex(
             @"BallNetwork\[diag\] local=(\d+) .* apply kind=3 seq=\S+ age=(\S+) simulated=(\S+) groundStop=(\w+)");
@@ -556,6 +559,7 @@ namespace VVBC.Simulation
                 if (airSamples > 0) row.airMax = air;
 
                 row.restDistance = Flat(rec.Last().p - pub.Last().p).magnitude;
+                row.pathMax = PathDeviation(pub, rec);
                 row.restTimeDifference = RestTime(rec) - pubRest;
 
                 Record(title + $": receiver {track.client}", "-",
@@ -565,7 +569,7 @@ namespace VVBC.Simulation
                     $"first ground {row.firstGroundDt:0.000} s later, {row.firstGroundDistance:0.00} m apart, spin in {row.spinRatio:0.00}x, start spin {row.startSpinDrop:0.00}x, " +
                     $"bounce out {row.bounceAngle:0.0}° speed {row.bounceSpeed:+0.00;-0.00} vy {row.bounceVy:+0.00;-0.00} m/s | " +
                     $"ground contacts {Describe(recGround, contactTime)} (batter {row.enterPublisher}, mound {row.moundPublisher}/{row.moundReceiver}), hops {row.hopsPublisher}/{row.hopsReceiver}, spin drops {row.dropsPublisher}/{row.dropsReceiver} | " +
-                    $"rest {row.restDistance:0.00} m apart, {row.restTimeDifference:+0.00;-0.00} s | air max {row.airMax:0.000} m | gaps {row.gaps}" +
+                    $"end {row.restDistance:0.00} m apart, {row.restTimeDifference:+0.00;-0.00} s | path apart max {row.pathMax:0.00} m | air max {row.airMax:0.000} m | gaps {row.gaps}" +
                     (track.rested ? "" : $" ({(track.ended ? track.endReason : "still moving at the cap")})"));
             }
         }
@@ -634,6 +638,26 @@ namespace VVBC.Simulation
             return true;
         }
 
+        // The farthest any receiver sample lies from the batter's path (its polyline): free of the
+        // time lag, so a late but faithful copy reads near zero and a different bounce does not.
+        static float PathDeviation(List<GrounderSample> pub, List<GrounderSample> rec)
+        {
+            if (pub.Count < 2 || rec.Count == 0) return float.NaN;
+            float worst = 0f;
+            foreach (var s in rec)
+            {
+                float best = float.MaxValue;
+                for (int i = 1; i < pub.Count; i++)
+                {
+                    Vector3 a = pub[i - 1].p, ab = pub[i].p - a;
+                    float u = ab.sqrMagnitude > 1e-12f ? Mathf.Clamp01(Vector3.Dot(s.p - a, ab) / ab.sqrMagnitude) : 0f;
+                    best = Mathf.Min(best, (s.p - (a + ab * u)).sqrMagnitude);
+                }
+                worst = Mathf.Max(worst, best);
+            }
+            return Mathf.Sqrt(worst);
+        }
+
         static float SameTime(List<GrounderSample> pub, List<GrounderSample> rec, float t) =>
             Interpolate(pub, t, out var p) && Interpolate(rec, t, out var r) ? (p.p - r.p).magnitude : float.NaN;
 
@@ -696,13 +720,13 @@ namespace VVBC.Simulation
             var csv = new StringBuilder("hit,variant,lead,receiver,received,age,simulated,groundStop,lost,tau,residualMean,residualMax," +
                 "same05,same1,same2,sameMax,firstGroundDt,firstGroundDistance,spinRatio,startSpinDrop,bounceAngle,bounceSpeed,bounceVy," +
                 "enterPublisher,enterReceiver,moundPublisher,moundReceiver,hopsPublisher,hopsReceiver,dropsPublisher,dropsReceiver," +
-                "restDistance,restTimeDifference,airMax,gaps\n");
+                "restDistance,restTimeDifference,airMax,pathMax,gaps\n");
             foreach (var r in gRows)
                 csv.Append($"{r.number},{r.variant},{N(r.lead)},{r.receiver},{r.received},{N(r.age)},{N(r.simulated)},{r.groundStop},{N(r.lost)}," +
                     $"{N(r.tau)},{N(r.residualMean)},{N(r.residualMax)},{N(r.same05)},{N(r.same1)},{N(r.same2)},{N(r.sameMax)}," +
                     $"{N(r.firstGroundDt)},{N(r.firstGroundDistance)},{N(r.spinRatio)},{N(r.startSpinDrop)},{N(r.bounceAngle)},{N(r.bounceSpeed)},{N(r.bounceVy)}," +
                     $"{r.enterPublisher},{r.enterReceiver},{r.moundPublisher},{r.moundReceiver},{r.hopsPublisher},{r.hopsReceiver},{r.dropsPublisher},{r.dropsReceiver}," +
-                    $"{N(r.restDistance)},{N(r.restTimeDifference)},{N(r.airMax)},{r.gaps}\n");
+                    $"{N(r.restDistance)},{N(r.restTimeDifference)},{N(r.airMax)},{N(r.pathMax)},{r.gaps}\n");
             File.WriteAllText(Path.Combine(gDirectory, "summary.csv"), csv.ToString());
 
             float Mean(IEnumerable<float> values) { var v = values.Where(x => !float.IsNaN(x)).ToArray(); return v.Length > 0 ? v.Average() : float.NaN; }
@@ -711,7 +735,8 @@ namespace VVBC.Simulation
             {
                 var rows = group.Where(r => r.received).ToArray();
                 Record($"summary {group.Key}", "-",
-                    $"{rows.Length}/{group.Count()} shown | rest apart mean {Mean(rows.Select(r => r.restDistance)):0.00} max {Max(rows.Select(r => r.restDistance)):0.00} m | " +
+                    $"{rows.Length}/{group.Count()} shown | end apart mean {Mean(rows.Select(r => r.restDistance)):0.00} max {Max(rows.Select(r => r.restDistance)):0.00} m | " +
+                    $"path apart max mean {Mean(rows.Select(r => r.pathMax)):0.00} max {Max(rows.Select(r => r.pathMax)):0.00} m | " +
                     $"left after the lag mean {Mean(rows.Select(r => r.residualMean)):0.00} max {Max(rows.Select(r => r.residualMax)):0.00} m | " +
                     $"lag - lost mean {Mean(rows.Select(r => r.tau - r.lost)):0.000} s | lost mean {Mean(rows.Select(r => r.lost)):0.000} s | " +
                     $"same time max mean {Mean(rows.Select(r => r.sameMax)):0.00} m | first ground apart mean {Mean(rows.Select(r => r.firstGroundDistance)):0.00} m | " +
