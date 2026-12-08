@@ -101,6 +101,25 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(0, countDisplay.GetShownOuts());
     }
 
+    // No listener is dropped: one that registers after many others (a screen whose Start runs
+    // last) still hears every change. A 16-slot limit left a device's count lamps unchanged.
+    [TsukimiTest]
+    public void ListenerRegisteredAfterManyOthersStillHearsChanges()
+    {
+        Mimic.Join();
+        ResetControllerForTest();
+        _runtimeListeners = new VRC.Udon.UdonBehaviour[24];
+        AddChangeListener((VRC.Udon.UdonBehaviour)(Component)countDisplay);
+        AddChangeListener((VRC.Udon.UdonBehaviour)(Component)countDisplay);
+        Assert.AreEqual(25, _runtimeListeners.Length, "registered once, after the earlier 24");
+
+        _match[MatchRules.Balls] = 2;
+        _match[MatchRules.Strikes] = 1;
+        NotifyChanged();
+        Assert.AreEqual(2, countDisplay.GetShownBalls(), "the last listener hears the change");
+        Assert.AreEqual(1, countDisplay.GetShownStrikes());
+    }
+
     // ---- Live start ----
 
     [TsukimiTest]

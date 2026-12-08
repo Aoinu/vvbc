@@ -28,10 +28,8 @@ try {
   var record=typeof(BallBehaviour).GetMethod("RecordMotion",flags);var v=UnityEngine.Vector3.forward;for(int i=0;i<3;i++)record.Invoke(flight,new object[]{1f+i,new UnityEngine.Vector3(0,.5f,-1f+i),v,UnityEngine.Vector3.zero});
   var contact=lane.AddComponent<BatContactBehaviour>();contact.contactZone=lane.transform;contact.zoneHalfSize=(scenario==2||scenario==3||scenario==5)?new UnityEngine.Vector3(1f,1f,.01f):new UnityEngine.Vector3(1f,1f,.5f); if(scenario==2||scenario==3||scenario==5)lane.transform.position=UnityEngine.Vector3.forward*100f;
   var feedback=lane.AddComponent<BattingFeedbackBehaviour>();feedback.contact=contact;feedback.flight=flight;
-  var displayA=new UnityEngine.GameObject("feedback-display");displayA.transform.SetParent(lane.transform); feedback.metrics=displayA.AddComponent<UnityEngine.UI.Text>();
   typeof(BattingFeedbackBehaviour).GetMethod("Scan",flags).Invoke(feedback,new object[]{motion});
   var old=lane.AddComponent(baselineType); baselineType.GetField("contact").SetValue(old,contact); baselineType.GetField("flight").SetValue(old,flight);var displayB=new UnityEngine.GameObject("baseline-display");displayB.transform.SetParent(lane.transform);var textB=displayB.AddComponent<UnityEngine.UI.Text>();baselineType.GetField("metrics").SetValue(old,textB); baselineType.GetMethod("Scan",flags).Invoke(old,new object[]{motion});
-  typeof(BattingFeedbackBehaviour).GetMethod("UpdateMetrics",flags).Invoke(feedback,null);baselineType.GetMethod("UpdateMetrics",flags).Invoke(old,null);if(feedback.metrics.text!=textB.text){abMismatches++;outputs.Add($"scenario={scenario} metrics differ");}
   var namesToCompare=new[]{"_entered","_exited","_hasClosest","_hasResult","_isContact","_shown","_ballRotationValid","_hasPreviousCandidateY","_scanTime","_entryTime","_exitTime","_time","_distance","_speed","_angular","_rawPower","_powerCap","_power","_yaw","_planeX","_planeY","_normalizedY","_peakSpeed","_peakAngular","_quality","_capReason","_batPosition","_ballPosition","_ballRotation","_batRotation","_previousCandidateY","_resultVelocity","_resultSpin"};
   foreach(var fieldName in namesToCompare) {
    object a=typeof(BattingFeedbackBehaviour).GetField(fieldName,flags).GetValue(feedback),b=baselineType.GetField(fieldName,flags).GetValue(old); bool same=true;
@@ -67,7 +65,7 @@ try {
     int currentRevision=motion.FeedbackGeometryRevision();bool expectedChange=stage!=0&&stage!=10&&stage!=11;
     if((currentRevision!=revision)!=expectedChange){abMismatches++;outputs.Add($"lifecycle stage={stage} unexpected revision {revision}->{currentRevision}");}revision=currentRevision;
     foreach(var fieldName in namesToCompare){object a=typeof(BattingFeedbackBehaviour).GetField(fieldName,flags).GetValue(feedback),b=baselineType.GetField(fieldName,flags).GetValue(old);bool same=object.Equals(a,b);if(a is float) same=UnityEngine.Mathf.Abs((float)a-(float)b)<=(fieldName=="_time"?.000001f:.0001f);else if(a is UnityEngine.Vector3) same=((UnityEngine.Vector3)a-(UnityEngine.Vector3)b).magnitude<=.0001f;if(!same){abMismatches++;outputs.Add($"lifecycle stage={stage} field={fieldName} actual={a} baseline={b}");}}
-    typeof(BattingFeedbackBehaviour).GetMethod("UpdateMetrics",flags).Invoke(feedback,null);baselineType.GetMethod("UpdateMetrics",flags).Invoke(old,null);if(feedback.metrics.text!=textB.text){abMismatches++;outputs.Add($"lifecycle stage={stage} metrics differ");}lifecycleChecks++;
+    lifecycleChecks++;
    }
   }
   if(scenario==0 || scenario==4 || scenario==6) {
@@ -77,7 +75,6 @@ try {
    contact.snapshotPlaneX=.55f;contact.snapshotPlaneY=.02f;contact.snapshotNormalizedY=.4f;contact.snapshotX=UnityEngine.Vector3.right;contact.resultVelocity=new UnityEngine.Vector3(10f,5f,20f);contact.resultSpin=new UnityEngine.Vector3(0f,8f,0f);
    typeof(BattingFeedbackBehaviour).GetMethod("OnContactConfirmed").Invoke(feedback,null);baselineType.GetMethod("OnContactConfirmed").Invoke(old,null);
    foreach(var fieldName in namesToCompare) { object a=typeof(BattingFeedbackBehaviour).GetField(fieldName,flags).GetValue(feedback),b=baselineType.GetField(fieldName,flags).GetValue(old); if(!object.Equals(a,b)){abMismatches++;outputs.Add($"contact scenario={scenario} field={fieldName} actual={a} baseline={b}");} }
-   typeof(BattingFeedbackBehaviour).GetMethod("UpdateMetrics",flags).Invoke(feedback,null);baselineType.GetMethod("UpdateMetrics",flags).Invoke(old,null);if(feedback.metrics.text!=textB.text){abMismatches++;outputs.Add($"contact scenario={scenario} metrics differ");}
   }
  }
  return $"checks={checks} failures={failures} abMismatches={abMismatches} contactChecks={contactChecks} lifecycleChecks={lifecycleChecks} maxTimeDiff={maxTimeDiff:R} maxFloatDiff={maxFloatDiff:R} maxPositionDiff={maxPositionDiff:R} " + string.Join("; ",outputs);

@@ -127,8 +127,6 @@ public partial class RosterGloveEquipmentBehaviour : TsukimiBehaviour
     private int _retriesLeft;
     private bool _retryScheduled;
     private int _lastDuty = -1;
-    private BallVisibilitySettingsBehaviour _visibility;
-    private bool _visibilityLookedUp;
     private int _evaluations;
 
 #if VVBC_PROFILING
@@ -196,7 +194,6 @@ public partial class RosterGloveEquipmentBehaviour : TsukimiBehaviour
         int localId = Utilities.IsValid(local) ? local.playerId : 0;
         int duty = Decide(localId);
         _lastDuty = duty;
-        HandDutyToBallVisibility(duty);
         GloveBehaviour glove = LocalGlove();
         if (glove == null)
         {
@@ -208,19 +205,6 @@ public partial class RosterGloveEquipmentBehaviour : TsukimiBehaviour
             return;
         }
         Apply(glove, duty, match != null && match.IsLive());
-    }
-
-    // The ball visibility aids follow the same duty (docs/development/ball-visibility.md#eligibility).
-    // The settings store is looked up once, found or not; a scene without the menu has none.
-    private void HandDutyToBallVisibility(int duty)
-    {
-        if (!_visibilityLookedUp)
-        {
-            _visibilityLookedUp = true;
-            GameObject settingsObject = GameObject.Find(BallBehaviour.VisibilitySettingsName);
-            if (settingsObject != null) _visibility = settingsObject.GetComponent<BallVisibilitySettingsBehaviour>();
-        }
-        if (_visibility != null) _visibility.SetMatchDuty(duty);
     }
 
     private int Decide(int localId)

@@ -70,7 +70,10 @@ live play (it is only detected in one). A base event detected while no live play
 without an id (`SlotUnassigned`); once a live play is known it is placed in it only when the play
 started no later than the event, and is otherwise withdrawn (`InvalidNoPlay`), as it is when no
 play comes within `unassignedTimeoutSeconds` (3 s). No play id is ever guessed. Open events of a
-play that has been committed are withdrawn (`InvalidStalePlay`). The receiver checks the time again.
+play that has been committed are handled oldest first: one detected at or after the start of the
+live play this client now knows (a practice play begins at each release, so a crossing can be tagged
+with the play before it) is moved to that play; any other is withdrawn (`InvalidStalePlay`). The
+receiver checks the time again.
 
 ## PlayerEventCollector (`VVBCPlayerObjectTemplate/EventCollector`)
 
@@ -362,8 +365,8 @@ VRChat clients.
   query, tag feedback) and the `TagDetector` child (TagContactDetectorBehaviour) and a
   `TagContactFeedback` instance.
 - `Glove.prefab` gets `Mount/TagSensor` and the `tagSensor` reference.
-- The sample `Match.unity` adds the PlayerObject template, a glove locker, the four bases with
-  TouchBox / Highlight and the contact log line on the game panel.
+- The sample `Match.unity` adds the PlayerObject template, the VVBC Main Menu (Glove page) and the
+  four bases with TouchBox / Highlight.
 - No new User Layer, no change to CatchTrigger, the ball's collider, its layer or its pickup.
 
 ## The UmpireEngine (implemented)

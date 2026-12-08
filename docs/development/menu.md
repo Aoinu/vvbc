@@ -2,12 +2,12 @@
 
 The **VVBC Main Menu** is a local, portable panel placed in the world and summoned in front of the
 player by an input gesture: the place VVBC's features are reached through. The frame summons,
-places, carries, closes and resets it; the content (the **unified menu**, below) shows five pages
-that draw and operate existing features. The menu holds no match, pitching, fielding, roster or
+places, carries, closes and resets it; the content (the **unified menu**, below) shows the pages
+that draw and operate existing features. The menu holds no match, pitching, fielding, roster, perk or
 umpire logic of its own, and nothing of it is synced: each player's client summons, moves, closes
 and resets its own copy, and chooses its own page.
 
-Source: `Packages/org.vvbc.core/Runtime/Menu/`.
+Source: `Packages/org.vvbc.core/Runtime/Gameplay/Menu/`.
 
 | File | Responsibility |
 |---|---|
@@ -17,7 +17,7 @@ Source: `Packages/org.vvbc.core/Runtime/Menu/`.
 | `UnifiedMenuNavigationBehaviour.cs` | Categories and pages: selection, the last page per category, showing / hiding the page views |
 | `BattingInfoPageBehaviour.cs` | Batting Info page: keeps and draws the latest batting result |
 | `Editor/MenuBuilder.cs` | Builds the two prefabs from `black.kit.vrcui` parts and places the menu in the open scene |
-| `Editor/UnifiedMenuBuilder.cs` | Builds the menu's categories, tabs and five pages; connects them in the open scene and retires the old world UIs |
+| `Editor/UnifiedMenuBuilder.cs` | Builds the menu's categories, tabs and pages; connects them in the open scene and retires the old world UIs |
 
 Prefabs (`Runtime/Prefabs/`): `VVBCMainMenu.prefab`, `VVBCMenuDisappearEffect.prefab`.
 **VVBC > Menu > Build Menu Prefabs** rebuilds both (it creates the Program Assets first);
@@ -53,7 +53,7 @@ open, and releases held inputs when one opens. Summoning works from every Main M
 
 ```text
 VVBCMainMenu             container (the effect must not move with the menu)
-├── Menu                 layer Pickup: kinematic Rigidbody (interpolated), VRC Pickup (AutoHold),
+├── Menu                 layer Pickup: kinematic Rigidbody (interpolated), VRC Pickup (AutoHold No),
 │   │                    grab BoxCollider 1.6 m x 0.9 m x 0.05 m, 3 cm behind the panel centre,
 │   │                    MainMenuBehaviour; origin = panel centre
 │   ├── FlightCollider   BoxCollider covering the panel, enabled only while flying
@@ -63,21 +63,30 @@ VVBCMainMenu             container (the effect must not move with the menu)
 │   │       ├── Background (VRCUI Panel)
 │   │       ├── Header   Title "VVBC", Subtitle "Main Menu", Reset Position, Close (VRCUI Buttons)
 │   │       ├── Divider  (VRCUI HorizontalLine)
-│   │       ├── CategoryNavigation   Match, Practice, Player, Config (VRCUI CategoryItem, one ToggleGroup)
+│   │       ├── CategoryNavigation   Match, Practice, Player, Perks, Config (VRCUI CategoryItem with
+│   │       │                        its icon, one ToggleGroup)
 │   │       └── ContentHost
 │   │           ├── TabNavigation    MatchTabs (Umpire, Roster), PracticeTabs (Settings, Batting
-│   │           │                    Pitcher, Knock), PlayerTabs (Pitcher, Glove, Batting), ConfigTabs (Ball)
-│   │           └── PageHost         one page per page id (UmpirePage ... BallVisibilityPage)
+│   │           │                    Pitcher, Knock), PlayerTabs (Pitcher, Glove, Batting), PerksTabs
+│   │           │                    (Batting, Pitching, Running, Fielding, Visual Aids), ConfigTabs (Ball)
+│   │           └── PageHost         one page per page id (UmpirePage ... PerksVisualAidsPage)
 │   └── Logic            always active (outside Visual): Navigation, UmpireConsole, RosterPanel,
 │                        ManualPitchPanel, GloveLocker, BattingInfo, FieldModeMenu, PracticeEquipment,
-│                        KnockPanel, LocationRoute, PitcherSettings, VVBCBallVisibility
+│                        KnockPanel, LocationRoute, PitcherSettings, VVBCBallVisibility,
+│                        PerksBatting ... PerksVisualAids
 └── DisappearEffect      VVBCMenuDisappearEffect.prefab
 ```
 
 As with the umpire console, the Screen's own kinematic Rigidbody keeps its UI collider out of the
 pickup's grab shape: pointing at the panel presses buttons, and grabbing the menu anywhere (the
 grab collider covers the whole back of the panel and a little beyond its edges) picks it up. There
-is no separate handle bar. The flight collider exists only during a flight. No VRC Object Sync, no
+is no separate handle bar. The pickup's `AutoHold` is **No**: the menu is held only while the grip
+is held, and letting go of the grip drops it (VVBC pickups do not use `AutoHold` Yes, whose
+toggle-style hold is poor UX with Pickup 1.1). The flight collider exists only during a flight.
+Every collider under the Screen is a trigger: `VRC_UiShape` adds a solid BoxCollider at Awake to an
+object that has none, and the vrcui CategoryItem and ConfirmModal parts carry their own
+`VRCUiShape`, so the builder gives each shape a trigger BoxCollider (otherwise the category column
+blocks players and the thrown menu's flight collider catches on its own UI). No VRC Object Sync, no
 synced field, no network event; picking it up moves only the local copy. Both menus' UdonBehaviours are set to Sync Method
 **None** by the builder (the component default, Unknown, runs as Continuous). The scene object is the same on every client and
 nothing is instantiated.
@@ -149,13 +158,20 @@ Particle System assigned to `disappearEffect` is moved to `effectAnchor` and pla
 
 The content of the Main Menu: one fixed wide layout for every page, built from `black.kit.vrcui`
 0.14.2 parts (Panel, PanelWithBorder, HorizontalLine, Button, CategoryItem, TextTabItem,
-WideSlider, TmpInputText), nested and never copied. Each part is laid out at 1 / 2.5 of its size
+WideSlider, TmpInputText, SlideSwitch, SelectButton, ConfirmModal), nested and never copied. Each part is laid out at 1 / 2.5 of its size
 and scaled by 2.5, so its own paddings, borders and animations stay as vrcui made them. Small
 parts keep a rounded rectangle: a sliced sprite's corner radius is held to at most 0.3 of the
 part's shorter side (`FitCorners`), and a filled Button's indicator sits inside the frame line
 with the frame's radius less that line, so fills match their frames instead of turning oval. Labels
 outside the parts are TextMeshPro in vrcui's font. **VVBC > Menu > Build Menu Prefabs** rebuilds
 it with the frame.
+
+**Icons.** Each category item shows its icon in vrcui's IconContainer, and each perk card its
+ability's icon. VVBC's own icons are white line art on a 64 x 64 grid in the VRC Icons style
+(`Runtime/Textures/MenuIcons/*.svg`: `Category<Name>` for the categories, the perk series name
+without spaces for the perks), imported as textured sprites that keep the
+square viewport (`com.unity.vectorgraphics`, which core gets through its VPM dependency
+`black.kit.launchpadicons`) and tinted by the views.
 
 | Region | Design units |
 |---|---|
@@ -169,9 +185,11 @@ it with the frame.
 ### Navigation
 
 `UnifiedMenuNavigationBehaviour` (local, Sync None). Category ids: Match 0, Player 1, Practice 2,
-Config 3 (the id once reserved as System); they are shown in the order Match, Practice, Player,
-Config. Page ids: Umpire 0, Roster 1 (Match), Manual Pitch 2, Glove 3, Batting Info 4 (Player),
-Practice Settings 5, Batting Pitcher 6, Knock 7 (Practice), Ball Visibility 8 (Config).
+Config 3 (the id once reserved as System), Perks 4; they are shown in the order Match, Practice,
+Player, Perks, Config. Page ids: Umpire 0, Roster 1 (Match), Manual Pitch 2, Glove 3, Batting Info
+4 (Player), Practice Settings 5, Batting Pitcher 6, Knock 7 (Practice), Ball Visibility 8 (Config),
+Perks Batting 9, Pitching 10, Running 11, Fielding 12, Visual Aids 13 (Perks). No summon route
+opens a Perks page.
 
 - **The page it opens on** is chosen on every summon (`_OnMenuSummoned`, sent by the Main Menu
   before it is placed), never while it stays open, in this order:
@@ -218,6 +236,7 @@ mound the player is pitching on, as with the mound panel's own buttons.
 | Practice / BP | `PracticeEquipmentToggleBehaviour` + the nested `PitchSettingsPage` | [batting pitcher](home-plate-set.md#main-field) |
 | Practice / Knock | `AutomaticKnockPanelBehaviour` (+ `PracticeEquipmentToggleBehaviour`) | [automatic knock](automatic-knock.md) |
 | Config / Ball | `BallVisibilitySettingsBehaviour` (`Logic/VVBCBallVisibility`) | [ball visibility](ball-visibility.md) |
+| Perks / each category | `PerkPageBehaviour` (one per category, `Logic/Perks<Category>`) | [player perks](player-perks.md#menu-pages) |
 
 **Umpire.** The umpire console's controls and data in vrcui parts: left the scoreboard (team
 names, 12 innings, R, H / E / BB with ±, bases, status, RESET), then the away order, the
@@ -229,7 +248,7 @@ share the inning area (618 units). Only the current inning's column (the first b
 ready, the last past 12) is wide (120) and has the run ±, the others share the rest (62.25 with
 nine, 45.3 with twelve); to correct another inning, select its cell first. The console moves the
 columns (`inningColumns`, `inningCellRects`, `inningRunButtons`) only when the current column or
-the shown count changes; the world console leaves those arrays empty and keeps its fixed layout.
+the shown count changes.
 H / E / BB keep their ± at 40 units wide with thin label margins so the signs stay readable. Colours the console draws (cells, lamps,
 bases, rows, PLAY / TIME) fill a vrcui Panel inside the part. The console's requests, queue, timeouts, authority claim and rules are
 unchanged; while the page is hidden the console keeps its listeners, its queue and the answers
@@ -254,8 +273,7 @@ line at the bottom. The roster's own rules (pending request, live lock, DH / P, 
 unchanged. TP (the VRC Icons Join icon, `black.kit.launchpadicons`, in the label's colour) closes the menu after the teleport. The points come from the per-team arrays
 (`teamTeleportPoints`, team x 10 + role) and the team respawn from `teamRespawnPoints`: after a
 respawn the local player goes to their own team's dugout, whichever team the page shows and
-whether or not the menu is open (the panel's object is always active). A panel without the
-per-team arrays keeps its own `positionTeleportPoints` and `respawnPoint` as before.
+whether or not the menu is open (the panel's object is always active).
 
 **Pitcher.** One page for every mound (`mounds`): shown, it takes the mound the local player is
 in pitcher mode on, else the nearest one; the arrows step through the mounds. It becomes that
@@ -322,40 +340,53 @@ state that has not arrived yet.
 ### Config
 
 **Ball.** The local player's [ball visibility](ball-visibility.md) settings: FLIGHT PATH,
-DISTANCE ENLARGEMENT and MARKER, each a row with a short description and a vrcui SlideSwitch. The
-switches show the saved settings (PlayerData) whether or not the player may use the aids now; no
-reason is shown when they do not apply. The view is also the settings store: it lives on
-`Logic/VVBCBallVisibility`, the name every ball and the roster glove equipment look it up by.
+DISTANCE ENLARGEMENT, MARKER, OUTLINE and UNLIT BALL, each a row with a short description and a
+vrcui SlideSwitch; ENLARGEMENT, MARKER and OUTLINE also have a DISTANCE slider (whole metres) with
+its value, and OUTLINE a WIDTH slider (degrees). The controls show the saved settings (PlayerData). The view is also the settings store:
+it lives on `Logic/VVBCBallVisibility`, the name every ball looks it up by. Connect gives it the main
+field's Ball (the knock's) and the knock's waiting ball.
+
+### Perks
+
+One tab per perk category (Batting, Pitching, Running, Fielding, Visual Aids), each drawn by its
+own `PerkPageBehaviour`: ability cards with a stage selector, the category's abilities and CLEAR
+ALL with a confirmation. See [player perks](player-perks.md#menu-pages).
 
 ### Old world UIs
 
 **VVBC > Menu > Connect Unified Menu In Open Scene** connects the menu in the open scene (match,
-authority, roster, team names, event log, presentation, roster manager and the old panels'
-points, every mound, every batting feedback) and retires the world UIs it replaces. The scene
-keeps a connected Behaviour's whole Udon variable table as one override, so Connect first reverts
-the menu's console, roster panel, pitch panel, field-mode view, practice toggles, knock page,
-location route, pitcher settings and nested pitch settings page to the prefab (keeping the roster panel's
-per-team points once the old panels are gone) and then writes the scene references: run it again
+authority, roster, team names, event log, presentation, roster manager, every mound, every batting
+feedback) and retires the world UIs it replaces that remain in other prefabs. The scene keeps a
+connected Behaviour's whole Udon variable table as one override, so Connect first reverts the
+menu's console, roster panel, pitch panel, field-mode view, practice toggles, knock page, location
+route, pitcher settings and nested pitch settings page to the prefab (keeping the roster panel's
+per-team points, which are scene references) and then writes the scene references: run it again
 after **Build Menu Prefabs**, or the scene keeps the old table (missing variables, references
 into the rebuilt prefab mixed up). Connect is safe to run repeatedly.
 
-| Old UI | Done | Why not deleted outright |
-|---|---|---|
-| Umpire console | removed | display and requests only |
-| Roster panels (Away, Home) | removed; their points move to the menu panel | the team respawn moved with them |
-| Glove locker | removed | display only; one listener per glove |
-| Mound panels | removed from the mound prefab | the timing cap is the player's own (`ManualPitchPlayerSettingsBehaviour`) |
-| Main field knock panel | removed from the knock prefab | the Knock tab |
-| Main field batting pitcher settings panel and SHOW / HIDE switch | deactivated; the lane's `settingsCanvas`, collider and `visibilitySwitch` cleared, `settingsPage` = the menu's page | the BP tab; bullpens keep theirs |
-| Batting metrics display | hidden, `metrics` cleared | the feedback and its phantoms stay |
+| Old UI | Done |
+|---|---|
+| Umpire console (`UmpireConsole.prefab`) | deleted from the package; `UmpireConsoleBehaviour` draws the Umpire page |
+| Roster panels (`RosterPanel.prefab`, Away and Home) | deleted from the package; `RosterPanelBehaviour` draws the Roster page with both teams' points |
+| Glove locker (`GloveLocker.prefab`) | deleted from the package; `GloveLockerBehaviour` draws the Glove page |
+| Game control panel (`GameControlPanel.prefab`, `GameControlPanelBehaviour`) | deleted from the package with its Behaviour; the Umpire page operates the match |
+| Batting metrics display (`BattingFeedback.prefab`'s `Metrics Display`) | deleted with `metrics`; the Batting Info page shows the result |
+| Perk panel (`PerkPanel.prefab`) | deleted from the package and the scenes; replaced by the Perks category |
+| Mound panels | removed from the mound prefab; Connect removes any left in a scene (the timing cap is the player's own, `ManualPitchPlayerSettingsBehaviour`) |
+| Main field knock panel | removed from the knock prefab; the Knock tab |
+| Main field batting pitcher settings panel and SHOW / HIDE switch | Connect deactivates them and clears the lane's `settingsCanvas`, collider and `visibilitySwitch`, `settingsPage` = the menu's page; bullpens keep theirs (`PitchSettingsPanel.prefab`) |
 
-The prefabs and Behaviours of the old UIs stay in the package for other scenes; a scene that
-keeps them works as before (a standalone view is never hidden).
+The samples (Match, Roster, Bullpen) place the Main Menu in front of their spawn instead of the
+deleted panels. The review list and **Clear reviews** were shown only by the game control panel;
+no page shows them (see [automatic umpire](automatic-umpire.md#review-items-manual-rulings-and-corrections)).
 
 ## Scene
 
-Ballpark and TestStadium (local, untracked scenes) have `VVBCMainMenu` at (2.6, 1.45, 3.4)
-facing the spawn, connected with **Connect Unified Menu In Open Scene**.
+Ballpark and TestStadium have `VVBCMainMenu` at (2.6, 1.45, 3.4) facing the spawn, connected
+with **Connect Unified Menu In Open Scene**. The package sample `PracticeSpace.unity` has one too,
+for its perks, and `Match.unity`, `Roster.unity` (0, 1.45, 1.0) and `Bullpen.unity` (-6.5, 1.45,
+-21.5) have one in front of their spawn. The Legacy simulation scene is generated from `Match.unity`
+(**VVBC > Simulation > Create Simulation Scene**), so it has one as well.
 
 ## Validation
 

@@ -402,7 +402,8 @@ class HarnessStubRuleTests(unittest.TestCase):
 
     def test_harness_compiles_current_production_not_a_copy(self):
         sources, _ = harness.build(ROOT, [])
-        production = (ROOT / harness.RUNTIME / 'BattingFeedbackBehaviour.Scan.cs').read_text(encoding='utf-8-sig')
+        scan = next(p for p in harness.production_sources(ROOT) if p.name == 'BattingFeedbackBehaviour.Scan.cs')
+        production = scan.read_text(encoding='utf-8-sig')
         text = next(s['text'] for s in sources if s['name'] == 'BattingFeedbackBehaviour.Scan.cs')
         # Untouched production lines are present verbatim; only reviewed stub sites differ.
         self.assertIn('private float CandidateDistance(BatMotionBehaviour motion)', text)

@@ -5,7 +5,7 @@ shrink as the ball approaches each one and vanish when the ball reaches it. All 
 colour, the predicted strike/ball call. It is a local visual only: it never changes the ball's
 flight, the strike judgment, contact or any synchronised state.
 
-`PitchFadeBehaviour` (`Runtime/Ball/PitchFadeBehaviour.cs`) sits on the `PitchFade` child of
+`PitchFadeBehaviour` (`Runtime/Gameplay/Ball/PitchFadeBehaviour.cs`) sits on the `PitchFade` child of
 `HomePlate.prefab`, so every HomePlate (SharedRig and LocalRig of each HomePlateSet) has its own,
 bound to that HomePlate's `StrikeZoneBehaviour` and, through it, to its Ball.
 

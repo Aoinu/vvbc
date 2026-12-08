@@ -193,6 +193,10 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public float maxTagCorrectionSeconds = 0.5f;
     [Tooltip("A batter-runner tagged off first base within this long after leaving it may be returning from an overrun: the umpire decides. Default 4.")]
     public float overrunWindowSeconds = 4f;
+    [Tooltip("A batter-runner (or forced runner) who reaches the force base before the play there is called SAFE when the ball is held on that base, or this long after the touch without such a play, in seconds. Default 5.")]
+    public float forceSafeWaitSeconds = 5f;
+    [Tooltip("Fastest rebound from the ground assumed when a catch and the ground contact are within catchGroundToleranceSeconds, in m/s: a catch held higher above that contact than a rebound could climb since it came first. Default 20.")]
+    public float reboundSpeedLimit = 20f;
 
     // ---- Review items (synced to every client for the umpire's panel) ----
     public const int ReviewNoPitchResult = 1;
@@ -208,7 +212,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public const int ReviewTagContested = 11;
     public const int ReviewMissedBase = 12;
     public const int ReviewPassing = 13;
-    public const int ReviewAfterCaughtFly = 14;
+    public const int ReviewAfterCaughtFly = 14;    // no longer raised (retouches are ruled); kept for old items
     public const int ReviewOverrun = 15;
     public const int ReviewRunnerConflict = 16;
     public const int ReviewPendingTimeout = 17;
@@ -219,6 +223,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public const int ReviewGroundUnknown = 22;     // whether the ball touched the ground before a catch is not known
     public const int ReviewTouchUnknown = 23;      // a runner's or fielder's base contact at that time is not known
     public const int ReviewSwingUnknown = 24;      // the batter's swing could not be measured
+    public const int ReviewRetouchContested = 25;  // a runner's contact with their base changed too close to a catch (or an appeal) to order
 
     public const int MaxReviews = 8;
     public const int ReviewStride = 3;   // code, player, arg
@@ -311,8 +316,8 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private bool _trackScheduled;
     private bool _open;
     private bool _listening;
-    private readonly UdonBehaviour[] _runtimeListeners = new UdonBehaviour[8];
-    private int _runtimeListenerCount;
+    // Registered at Start; grows by one per new listener, with no limit (none is ever dropped).
+    private UdonBehaviour[] _runtimeListeners = new UdonBehaviour[0];
 
     // ---- Diagnostics (Owner) ----
     private int _passCount;
@@ -414,15 +419,19 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public void AddChangeListener(UdonBehaviour listener)
     {
         if (listener == null) return;
-        for (int i = 0; i < _runtimeListenerCount; i++) if (_runtimeListeners[i] == listener) return;
-        if (_runtimeListenerCount < _runtimeListeners.Length) _runtimeListeners[_runtimeListenerCount++] = listener;
+        int count = _runtimeListeners.Length;
+        for (int i = 0; i < count; i++) if (_runtimeListeners[i] == listener) return;
+        UdonBehaviour[] next = new UdonBehaviour[count + 1];
+        for (int i = 0; i < count; i++) next[i] = _runtimeListeners[i];
+        next[count] = listener;
+        _runtimeListeners = next;
     }
 
     private void NotifyChanged()
     {
         for (int i = 0; i < changeListeners.Length; i++)
             if (changeListeners[i] != null) changeListeners[i].SendCustomEvent(ChangedEventName);
-        for (int i = 0; i < _runtimeListenerCount; i++)
+        for (int i = 0; i < _runtimeListeners.Length; i++)
             if (_runtimeListeners[i] != null) _runtimeListeners[i].SendCustomEvent(ChangedEventName);
     }
 
@@ -512,7 +521,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         }
         if (!Networking.IsOwner(gameObject))
         {
-            ObserveGround(batted ? ObsBatted : ObsPitch, pitcher, number, now);
+            ObserveGround(batted ? ObsBatted : ObsPitch, pitcher, number, now, ballQuery.BallPosition().y);
             return;
         }
         GroundContact(batted, pitcher, number, ballQuery.BallPosition(), now);
@@ -720,6 +729,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             if (RunnerRules.IsActive(_p, s)) AddMask(_p[RunnerRules.At(s, RunnerRules.Player)]);
         for (int i = 0; i < 2 * RosterRules.RoleCount; i++) AddMask(_p[PlayRules.SnapRoles + i]);
         for (int i = 0; i < 18; i++) AddMask(_p[PlayRules.SnapBatters + i]);
+        // Practice has no roster: every player with a collector may field.
+        if (_p[PlayRules.Practice] == 1)
+            for (int i = 0; i < receiver.GetCollectorCount(); i++) AddMask(receiver.GetCollectorSourceId(i));
         if (_snapWanted) TakeSnapshot(_now);
     }
 

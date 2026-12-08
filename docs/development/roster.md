@@ -9,10 +9,9 @@ roster types; see [match state](match-state.md)).
 
 **VVBC Main Menu.** The Roster page of the [Main Menu](menu.md#unified-menu) is one
 `RosterPanelBehaviour` for both teams: its AWAY / HOME tabs (`teamToggles`, `_OnTeamToggle`) set
-the team shown, `teamTeleportPoints` (team x 10 + role) and `teamRespawnPoints` (by team) replace
-the per-panel points, a teleport sends `_Close` to `closeAfterTeleport`, and the team respawn
-uses the local player's own team. It stops drawing while its page is hidden. Panels without
-those arrays (the RosterPanel prefab) behave as before.
+the team shown, `teamTeleportPoints` (team x 10 + role) and `teamRespawnPoints` (by team) give
+the points, a teleport sends `_Close` to `closeAfterTeleport`, and the team respawn
+uses the local player's own team. It stops drawing while its page is hidden.
 
 | File | Responsibility |
 |---|---|
@@ -227,8 +226,8 @@ Constants are in `RosterRules` (`TeamAway`, `RoleP` … `RoleDH`, `NoPlayer`, `N
 
 Change event: the custom event `_OnRosterChanged` is sent to every Behaviour in
 `changeListeners` (Inspector) and to every Behaviour registered with
-`AddChangeListener(UdonBehaviour)`, after each local commit, each received state and each change
-of the local outstanding request. Components must not read the synced arrays.
+`AddChangeListener(UdonBehaviour)` (no limit on their number), after each local commit, each
+received state and each change of the local outstanding request. Components must not read the synced arrays.
 
 ## Match operator authority
 
@@ -268,17 +267,16 @@ While the match is live the roster is fixed (see [match state](match-state.md#ro
   the absent sweep. Recovery does not sweep while locked either.
 - Queries: `IsLiveLocked()`, `GetLockPlayId()`, `GetLockHighPlayId()`, `GetLockGeneration()`.
 
-## UI (`RosterPanel.prefab`)
+## UI (`RosterPanelBehaviour`, the Roster page)
 
-One World Space Canvas per team, the same prefab placed twice with `team` = 0 / 1. A landscape
-board: header (team name and Away/Home indicator colour), the field (about 70 %) and the batting
-order (about 30 %), and a one-line status footer.
+`RosterPanelBehaviour` draws the Roster page of the [VVBC Main Menu](menu.md#unified-menu): one
+panel, switched between the teams by its AWAY / HOME tabs (local), with the field and the batting
+order and a one-line status footer. The world `RosterPanel.prefab` (one canvas per team) was
+deleted.
 
-- The field background is a top-down diamond (green outfield, brown infield, white bases, foul
-  lines and fence), home plate at the bottom. Each role has a large registration button (role
-  label + `Entry` / player name) and a separate small `TP` button, placed at its standard
-  position; DH sits right of home, in a different colour. Positions are ordinary RectTransforms
-  and can be moved in the prefab.
+- The field is the menu's field image; each role has a registration button (role label + `Entry` /
+  player name) and a separate small `TP` button at its standard position; DH sits right of home,
+  in a different colour (layout: [menu](menu.md#unified-menu)).
 - The order panel has nine rows packed with no gaps; each row is the number, the name button
   (with the role tag) and `↑` `↓` on the right of the same row. An empty row reads `Entry` and is
   operable only for a player of this team who bats (it moves their row there).
@@ -290,16 +288,17 @@ order (about 30 %), and a one-line status footer.
   the Editor's LiberationSans shows them as missing glyphs. No large font asset is bundled.
 - Updates happen only on `_OnRosterChanged` and presses; nothing runs per frame.
 
-Inspector of the panel: `manager`, `team`, `positionTeleportPoints[10]` (P, C, 1B, 2B, 3B, SS, LF,
-CF, RF, DH, position and rotation are used), `respawnPoint`, colours and texts. `RosterManager`
-must exist once in the scene (`RosterManager.prefab`), shared by both panels.
+Inspector of the page's panel: `manager`, `teamTeleportPoints[20]` (Away then Home; P, C, 1B, 2B,
+3B, SS, LF, CF, RF, DH each, position and rotation are used), `teamRespawnPoints[2]`, colours and
+texts; Connect keeps the points the scene set. `team` is the team shown. `RosterManager` must exist once in the scene
+(`RosterManager.prefab`).
 
 ## Teleport and respawn
 
 - `TP` teleports only the local player with `VRCPlayerApi.TeleportTo(position, rotation)` and
   changes neither team nor role. Each team has its own ten points.
-- `OnPlayerRespawn` (local player): one frame later the panel of the player's team teleports them
-  to its `respawnPoint`. Unregistered players and an empty `respawnPoint` keep VRChat's spawn.
+- `OnPlayerRespawn` (local player): one frame later the panel teleports them to their team's
+  `teamRespawnPoints` entry. Unregistered players and missing points keep VRChat's spawn.
   The team is read at respawn time, so a transfer takes effect immediately; registering or
   transferring never teleports by itself. The panel GameObject must stay active for this.
 

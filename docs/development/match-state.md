@@ -24,7 +24,6 @@ Source: `Packages/org.vvbc.core/Runtime/Match/` (the roster moved to `Match/Rost
 | `MatchControllerBehaviour.Sync.cs` | Send retries, receiving (validated), Owner recovery (validated candidates, failed-recovery stop) |
 | `MatchControllerBehaviour.History.cs` | History of the live and the last four plays, event contract for the engine and the EventCollector |
 | `MatchBallQueryBehaviour.cs` / `Runtime/MatchBallQueryAdapterBehaviour.cs` | Confirmed ball possession for the controller (adapter across folders) |
-| `GameControlPanelBehaviour.cs` | Operation and display UI (`GameControlPanel.prefab`) |
 | `Roster/ProductionMatchOperatorAuthorityBehaviour.cs` | The umpire (production `MatchOperatorAuthorityBehaviour`) |
 
 ## Components and sync
@@ -388,8 +387,8 @@ the roster's `operatorAuthority`): the first umpire is the Instance Master; the 
 a present player (`SubmitTransfer`, checked against the caller and the revision they saw); **any
 present player can claim it for themselves at any time, live play included** (`SubmitClaim` →
 `RequestClaim` on the Owner: the caller from `NetworkCalling.CallingPlayer`, the revision they saw,
-so of two claims sent at once the first wins and the other is refused as stale; the game panel's
-**Claim umpire** button, enabled for everyone but the umpire once the authority is decided); a
+so of two claims sent at once the first wins and the other is refused as stale; the Umpire page's
+**CLAIM** button); a
 Master change does not move it while the umpire is here; when the umpire leaves, the current Master
 gets it. Owning the MatchManager or the roster grants nothing. A new Owner recovers it like the roster
 (newest revision, kept only if that umpire is present). `RosterTestOperatorAuthorityBehaviour`
@@ -443,7 +442,9 @@ owned. Recovering or unsynced states refuse new live starts and rulings; physics
   `SubmitRuling(code, runnerId, arg)`; answers arrive as `GetLastCommand` / `GetLastCommandResult`.
 - Umpire engine (on the Owner): `ApplyRuling(...)`, `ReportDeadBall(playId, cause, serverTime)`.
 - Notification: `_OnMatchChanged` to `changeListeners` and `AddChangeListener` (every commit,
-  ruling, correction, received state and answer).
+  ruling, correction, received state and answer). `AddChangeListener` keeps every Behaviour
+  that registers, with no limit on their number, whatever order their `Start` runs in (a
+  screen that registers last on a device still hears every change).
 
 ## Connecting the later phases
 
@@ -505,7 +506,7 @@ runs, half-innings and game end, walk-off, inning capacity, Time conditions),
 ids, accumulation, Time once, commit without waiting, late rulings, hit by pitch, change of sides,
 player Time, corrections, match commands, delivery, committed play not shown again, late join,
 nothing before a state, inconsistent pairs, recovery choice and resume, safe stop, Owner leaving
-while live, send retry), `GameControlPanelBehaviour.Tests.cs`, `ProductionMatchOperatorAuthorityBehaviour.Tests.cs`,
+while live, send retry), `ProductionMatchOperatorAuthorityBehaviour.Tests.cs`,
 the roster lock tests in `RosterManagerBehaviour.Tests.cs` and the confirmed-possession tests in
 `BallBehaviour.Fielding.Tests.cs`.
 

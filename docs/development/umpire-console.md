@@ -1,6 +1,6 @@
 # Umpire console
 
-One screen for the umpire (`UmpireConsole.prefab`): the inning score with per-cell corrections,
+One screen for the umpire (the Umpire page of the [VVBC Main Menu](menu.md)): the inning score with per-cell corrections,
 H / E / BB, both batting orders with the pitchers' counts and the runners, PLAY / TIME, the ball
 to the pitcher, the count lamps, the umpire authority, crowd effects and the event log of the
 current play. It builds on the [match state](match-state.md), the [automatic umpire](automatic-umpire.md)
@@ -9,12 +9,12 @@ data**; every press is a request the MatchManager Owner decides.
 
 Source: `Packages/org.vvbc.core/Runtime/Match/`.
 
-**VVBC Main Menu.** The same `UmpireConsoleBehaviour` also draws the Umpire page of the
-[Main Menu](menu.md#unified-menu), built from vrcui parts by `Editor/UnifiedMenuBuilder.cs`; that
-page replaces the world console in a scene connected with **VVBC > Menu > Connect Unified Menu In
-Open Scene**. The menu tells the console when its page is hidden (`_OnPageHidden`: no drawing;
-requests, answers and timeouts go on) or shown (`_OnPageShown`: drawn once). A standalone console
-is never hidden. A scene has one console, so a press is sent once.
+**VVBC Main Menu.** `UmpireConsoleBehaviour` draws the Umpire page of the
+[Main Menu](menu.md#unified-menu), built from vrcui parts by `Editor/UnifiedMenuBuilder.cs` and
+connected with **VVBC > Menu > Connect Unified Menu In Open Scene**. The world console prefab
+(`UmpireConsole.prefab`) was deleted. The menu tells the console when its page is hidden
+(`_OnPageHidden`: no drawing; requests, answers and timeouts go on) or shown (`_OnPageShown`:
+drawn once). A scene has one console, so a press is sent once.
 
 | File | Responsibility |
 |---|---|
@@ -26,42 +26,30 @@ is never hidden. A scene has one console, so a press is sent once.
 | `MatchTeamMetadataBehaviour.cs` | Synced team names (Manual, MatchManager root, recovery like the authority) |
 | `PlayEventLogSyncBehaviour.cs` | Synced event log of the play (Manual, low-rate dirty sends) |
 | `MatchPresentationBehaviour.cs` | Cheer / groan / applause (2D, one channel) and the fireworks interface |
-| `Editor/UmpireConsoleBuilder.cs` | Builds the prefab, adds the components to `MatchManager.prefab`, connects a scene instance |
+| `Editor/UmpireConsoleBuilder.cs` | Creates the Program Assets and adds the components to `MatchManager.prefab` |
 
 ## Components
 
 ```text
-UmpireConsole.prefab (root: kinematic Rigidbody, VRCPickup AutoHold, handle bar collider; Pickup layer)
-├── HandleBar (visual)
-├── Screen (World Space Canvas 1600 x 900 design units, VRCUiShape, kinematic Rigidbody of its own)
-│   ├── Scoreboard / AwayOrder / Centre / HomeOrder / EventLog
-│   └── every control: Button + UmpireConsoleButtonBehaviour (action, index)
-└── Console (UmpireConsoleBehaviour)
+VVBCMainMenu.prefab
+├── Menu/Logic/UmpireConsole (UmpireConsoleBehaviour)
+└── Menu/Visual/Screen/.../UmpirePage: Scoreboard / AwayOrder / Centre / HomeOrder / EventLog;
+    every control: vrcui Button + UmpireConsoleButtonBehaviour (action, index)
 MatchManager.prefab (added)
 ├── MatchTeamMetadataBehaviour, PlayEventLogSyncBehaviour (root: same Owner as the controller)
 └── Presentation (MatchPresentationBehaviour, 2D AudioSource)
 ```
 
-The Screen's own kinematic Rigidbody keeps its UI collider out of the pickup's grab shape: pointing
-at a button presses it, the bar under the screen picks the console up. `AutoHold` keeps it in the
-hand while the other hand (or the desktop pointer) presses buttons; dropped, it stays where it was
-(kinematic, no gravity). Nothing of its position is synced (no VRCObjectSync).
+The page's layout is `UnifiedMenuBuilder`'s (see [menu](menu.md#unified-menu)).
 
-Size: `widthMeters` 1.2 and `heightMeters` 0.675 on the console; at Start the canvas keeps its design
-width and is scaled to them (`ApplySize`). No runtime zoom. The regions follow the design ratios:
-left 65 % (scoreboard 30 % on top, then orders 35 % / centre 30 % / orders 35 %) and the log 35 % at
-full height. Margins, font sizes and the log row height are the constants of `UmpireConsoleBuilder`
-(**VVBC > Match > Build Umpire Console Prefab** rebuilds the prefab); the log row count follows from
-its height (26 rows of 30 units) and is the log's capacity.
-
-Scene setup: place `UmpireConsole.prefab`, select it and run **VVBC > Match > Connect Selected
-Umpire Console** (match, authority, roster, team names, event log, presentation). For the back
-screen, set `InningScoreboardBehaviour.teamNames` to the MatchManager's `MatchTeamMetadataBehaviour`.
-Labels are ASCII (the bundled TMP font has no Japanese glyphs; change them in the prefab if wanted).
+Scene setup: **VVBC > Menu > Connect Unified Menu In Open Scene** links the console (match,
+authority, roster, team names, event log, presentation). For the back screen, set
+`InningScoreboardBehaviour.teamNames` to the MatchManager's `MatchTeamMetadataBehaviour`. Labels
+are ASCII (the bundled TMP font has no Japanese glyphs).
 
 ## Requests and their checks
 
-Every press sends one request at once; there is no edit buffer as in the game panel.
+Every press sends one request at once; there is no edit buffer.
 `MatchControllerBehaviour.SubmitEdit(op, a, b, c, revision)` → `RequestEdit(op, a, b, c, generation,
 revision, sequence)` on the Owner, which checks in this order: ready and Owner; the caller
 (`NetworkCalling.CallingPlayer`) is the umpire; the **authority generation** the sender saw equals
@@ -145,7 +133,10 @@ the umpire (TIME, then the console).
 **One player, one place.** When the next batter is a runner (one player batting in every row, a
 short order), `PlayRules.FreeBatterFromBases` turns that runner into a virtual runner — same runner
 id, base, progress and force — and the batter bats (`StartNextPa`, and `Begin` for a committed
-runner). `CheckStart` therefore no longer refuses a start with `AttentionRunnerConflict`; the
+runner). When the plate appearance ended on a batted ball (the next batter is running on it), the
+runner stays the player's, ruled by the engine from their own contacts, until the batter-runner is
+ruled and they are no longer forced (`PlayRules.FreeSettledBatter`, after every ruling); meanwhile
+the composition shows them as a virtual runner, so a play ending then commits a valid state. `CheckStart` therefore no longer refuses a start with `AttentionRunnerConflict`; the
 earlier tests of that refusal were changed to the new rule.
 
 ### Setting runners
@@ -196,7 +187,10 @@ network event to everyone, played when its sender is the umpire; one 2D AudioSou
 stops the one playing; independent of the calls' source. Fireworks send `_OnFireworks` to
 `fireworksReceivers` (empty = nothing).
 
-**Home run.** There is no umpire call for a home run. Every client, from the same applied rulings the
+**Home run.** There is no umpire call for a home run, not even FAIR: the `JudgeFairBall` an
+out-of-play home run rules first (at the hit time, just before its award) is not called when a
+home-run award follows it among the play's entries (`UmpireCallBehaviour.HomeRunAfter`; a FAIR
+called earlier, when the ball passed a base, stays called). The calls read the match on the frame after a change (`_OnMatchChanged` schedules one `_FollowChanges`), so on the MatchManager Owner, where the engine applies the FAIR and the award one after the other, both are read together like the sync every other client receives. Every client, from the same applied rulings the
 calls come from (once per event id, official and practice plays alike, the knock included), meets a
 home-run award (`JudgeOutOfPlayAward` with arg 4) with the home run presentation: the crowd effect
 `EffectHomeRun` (`crowdHomeRunClip` / `crowdHomeRunVolume` of the [common config](config-system.md);

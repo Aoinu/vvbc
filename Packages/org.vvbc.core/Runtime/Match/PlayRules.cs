@@ -121,7 +121,7 @@ public static class PlayRules
     public const int JudgeBall = 1;
     public const int JudgeCalledStrike = 2;
     public const int JudgeSwingingStrike = 3;
-    public const int JudgeFoul = 4;            // uncaught foul: a strike below two strikes; the dead ball is reported separately
+    public const int JudgeFoul = 4;            // uncaught foul: a strike below two strikes; the dead ball is reported separately; arg FoulArgBunt for a bunt
     public const int JudgeFoulTip = 5;         // a strike, the ball stays live
     public const int JudgeHitByPitch = 6;      // awards and ends the live period
     public const int JudgeWalk = 7;            // intentional walk (four balls award by themselves)
@@ -143,6 +143,15 @@ public static class PlayRules
     // batted ball (4 = home run, 2 = two bases), all runs and the hit at once; ends the live
     // period (DeadHomeRun / DeadOutOfPlay). docs/development/automatic-umpire.md#out-of-play
     public const int JudgeOutOfPlayAward = 21;
+    // A runner who left their base before a fly was caught and did not retouch it is out on
+    // appeal (OBR 5.09(c)(1)); arg = that base. Not a force: runs before it count (OutOther).
+    // docs/development/automatic-umpire.md#retouch-after-a-caught-fly
+    public const int JudgeAppealOut = 22;
+    // A forced runner reached the force base and no play was made on them (no hold on that base
+    // after their touch, no tag): awarded as JudgeForceSafe, but it is no SAFE call (the umpire
+    // calls only plays: a tag, or a fielder holding the ball on a force base). arg = base.
+    // docs/development/automatic-umpire.md#umpire-calls-umpirecallbehaviour
+    public const int JudgeForceAdvance = 23;
     // Umpire rulings (require the umpire).
     public const int RulingAwardBase = 30;     // arg = base 0..4
     public const int RulingOut = 31;           // runner 0 = the batter
@@ -156,6 +165,9 @@ public static class PlayRules
     // Settled results: the event is recorded in PlayEvents and the log, and a copy of it is a
     // duplicate. Request errors (a bad argument, an unknown runner, no right, not live, outside
     // the play, no room) change nothing and are not recorded, so the sender may send it again.
+    // JudgeFoul's arg: the foul was a bunt (with two strikes it is strike three, the batter out).
+    public const int FoulArgBunt = 1;
+
     public const int ResultApplied = 1;
     public const int ResultEndsLive = 2;       // accepted; the controller ends the live period with the cause
     public const int ResultStashed = 3;        // waits until a runner ahead is ruled
@@ -235,6 +247,21 @@ public static class PlayRules
         if (slot < 0) return false;
         p[RunnerRules.At(slot, RunnerRules.Player)] = MatchRules.VirtualRunner;
         return true;
+    }
+
+    // A next batter who is still a runner of the batted ball that ended the last plate appearance
+    // (a short order: the batter-runner's plate appearance ends at the fair ball) stays that
+    // runner, ruled from their own contacts, while the batted ball can still rule them: until the
+    // batter-runner is ruled and they are no longer forced. Then they bat and leave the runner on
+    // base as a virtual runner (FreeBatterFromBases). Without a batted ball that happens at once.
+    private static void FreeSettledBatter(int[] p, int[] m)
+    {
+        int batter = PaBatter(p, m);
+        if (batter <= 0) return;
+        int slot = RunnerRules.FindActiveByPlayer(p, batter);
+        if (slot < 0) return;
+        if (p[BattedBall] == 1 && (RunnerRules.FindBatterRunner(p) >= 0 || RunnerRules.IsForced(p, slot))) return;
+        p[RunnerRules.At(slot, RunnerRules.Player)] = MatchRules.VirtualRunner;
     }
 
     // Copies the roster snapshot into a cleared play (CheckStart reads it).
@@ -361,8 +388,22 @@ public static class PlayRules
         e[MatchRules.PaId] = PaId(p, m);
         e[MatchRules.PaBatter] = PaBatter(p, m);
         e[MatchRules.Cursor + off] = Cursor(p, m);
-        for (int b = 1; b <= 3; b++) e[MatchRules.Runners + b - 1] = RunnerRules.PlayerOnBase(p, b);
+        int batter = e[MatchRules.PaBatter];
+        for (int b = 1; b <= 3; b++)
+        {
+            // The batter still running on the batted ball that ended the last plate appearance
+            // (FreeSettledBatter) stays on that base as a virtual runner.
+            int runner = RunnerRules.PlayerOnBase(p, b);
+            e[MatchRules.Runners + b - 1] = runner > 0 && runner == batter ? MatchRules.VirtualRunner : runner;
+        }
         e[MatchRules.Attention] |= p[DAttention] & StickyAttention;
+    }
+
+    // A batted ball's batter-runner is not ruled yet (safe or out): the main field's mound holds
+    // pitching (docs/development/manual-pitching.md#pitcher-mode).
+    public static bool BatterRunnerOpen(int[] p)
+    {
+        return p[Live] == 1 && p[BattedBall] == 1 && RunnerRules.FindBatterRunner(p) >= 0;
     }
 
     // Something of the play is still open: a third strike not ruled, a ruling waiting for a
@@ -434,6 +475,7 @@ public static class PlayRules
             PlayEvents.Settle(p, source, seq);
             PlayEvents.Log(p, t, code, source, seq, runnerId, arg, result, serverTime, PlayEvents.Outcome(p, paEnded), player);
             if (result == ResultApplied) RetryPending(p, t, m);
+            FreeSettledBatter(p, m);
             p[Revision]++;
         }
         else if (p[DAttention] != attention) p[Revision]++;
@@ -506,7 +548,7 @@ public static class PlayRules
             // applied (or from before the third out, which closed the half) cannot be placed.
             if (time < t[TimeLastPitch]) return Contradiction(p);
             if (p[DHalfEnd] != 0) return time <= t[TimeThirdOut] ? Contradiction(p) : RejectedNotAccepting;
-            int pitch = Pitch(p, t, m, code, time);
+            int pitch = Pitch(p, t, m, code, arg, time);
             if (pitch == ResultApplied || pitch == ResultEndsLive) t[TimeLastPitch] = time;
             return pitch;
         }
@@ -529,14 +571,14 @@ public static class PlayRules
     private static int RunnerTarget(int code, int arg)
     {
         if (code == JudgeRunScored) return RunnerRules.Scored;
-        if (code == JudgeTagOut || code == JudgeCatch) return 0;
+        if (code == JudgeTagOut || code == JudgeCatch || code == JudgeAppealOut) return 0;
         if (code == JudgeForceOut) return arg >= 1 && arg <= RunnerRules.Scored ? arg : -1;
-        if (code == JudgeForceSafe || code == JudgeTagSafe) return arg >= 0 && arg <= RunnerRules.Scored ? arg : -1;
+        if (code == JudgeForceSafe || code == JudgeForceAdvance || code == JudgeTagSafe) return arg >= 0 && arg <= RunnerRules.Scored ? arg : -1;
         if (code == JudgeRunnerAdvance) return arg >= 1 && arg <= 3 ? arg : -1;
         return -1;
     }
 
-    private static bool IsOutCode(int code) { return code == JudgeForceOut || code == JudgeTagOut || code == JudgeCatch; }
+    private static bool IsOutCode(int code) { return code == JudgeForceOut || code == JudgeTagOut || code == JudgeCatch || code == JudgeAppealOut; }
 
     // A runner ruling, in time order with what this runner has already been ruled with.
     private static int RunnerEvent(int[] p, double[] t, int[] m, int slot, int code, int target, int source, int seq, double time)
@@ -551,11 +593,15 @@ public static class PlayRules
                 return RunnerOut(p, t, m, slot, p[RunnerRules.At(slot, RunnerRules.StartBase)] == RunnerRules.HomePlate ? ScoringRules.OutBatterBeforeFirst : ScoringRules.OutForce, time);
             case JudgeTagOut:
                 return RunnerOut(p, t, m, slot, baseIndex == RunnerRules.HomePlate ? ScoringRules.OutBatterBeforeFirst : ScoringRules.OutTag, time);
+            case JudgeAppealOut:
+                if (baseIndex == RunnerRules.HomePlate) return Contradiction(p);
+                return RunnerOut(p, t, m, slot, ScoringRules.OutOther, time);
             case JudgeCatch:
                 if (baseIndex != RunnerRules.HomePlate) return Contradiction(p);
                 p[DLastPaResult] = PaFlyOut;
                 return RunnerOut(p, t, m, slot, ScoringRules.OutBatterBeforeFirst, time);
             case JudgeForceSafe:
+            case JudgeForceAdvance:
                 if (!RunnerRules.IsForced(p, slot) || target != RunnerRules.ForceTarget(p, slot)) return Contradiction(p);
                 return Advance(p, t, m, slot, target, code, source, seq, time);
             case JudgeTagSafe:
@@ -590,7 +636,7 @@ public static class PlayRules
         return RejectedContradiction;
     }
 
-    private static int Pitch(int[] p, double[] t, int[] m, int code, double time)
+    private static int Pitch(int[] p, double[] t, int[] m, int code, int arg, double time)
     {
         switch (code)
         {
@@ -598,7 +644,7 @@ public static class PlayRules
             case JudgeCalledStrike:
             case JudgeSwingingStrike:
             case JudgeFoulTip: return Strike(p, t, m, time);
-            case JudgeFoul: return Foul(p, m);
+            case JudgeFoul: return Foul(p, t, m, arg, time);
             case JudgeHitByPitch: return AcceptingPitch(p, m) ? ResultEndsLive : RejectedNotAccepting;
             case JudgeWalk: return AcceptingPitch(p, m) ? Award(p, t, m, PaWalk, time) : RejectedNotAccepting;
             case JudgeStrikeoutCaught: return StrikeoutCaught(p, t, m, time);
@@ -648,13 +694,21 @@ public static class PlayRules
         return ResultApplied;
     }
 
-    private static int Foul(int[] p, int[] m)
+    private static int Foul(int[] p, double[] t, int[] m, int arg, double time)
     {
         if (!AcceptingPitch(p, m)) return RejectedNotAccepting;
         NewPitch(p);
         int strikes = Strikes(p, m);
-        if (strikes < 2) SetCount(p, Balls(p, m), strikes + 1);
-        return ResultApplied;
+        if (strikes < 2)
+        {
+            SetCount(p, Balls(p, m), strikes + 1);
+            return ResultApplied;
+        }
+        if (arg != FoulArgBunt) return ResultApplied;
+        // A bunt foul with two strikes is strike three and the batter is out (OBR 5.09(a)(4)):
+        // no catch to rule, no uncaught third strike.
+        SetCount(p, Balls(p, m), 3);
+        return BatterOut(p, t, m, ScoringRules.OutBatterBeforeFirst, PaStrikeout, time);
     }
 
     // Walk or hit-by-pitch: the batter to 1B, forced runners up one base.
@@ -908,7 +962,8 @@ public static class PlayRules
     }
 
     // The next batter in order, skipping empty rows. A batter who is still a runner stays on the
-    // bases as a virtual runner (FreeBatterFromBases): nobody else is picked and nothing moves.
+    // bases as a virtual runner (FreeBatterFromBases; after a batted ball once it is settled,
+    // FreeSettledBatter): nobody else is picked and nothing moves.
     private static void StartNextPa(int[] p, int[] m)
     {
         int off = MatchRules.OffenseTeam(m);
@@ -921,7 +976,8 @@ public static class PlayRules
         int batter = GameFlowRules.BatterAt(p, off, row);
         p[DCursorSet] = 1;
         p[DCursor] = row;
-        FreeBatterFromBases(p, batter);
+        // During a batted ball the runner is freed once it is settled (FreeSettledBatter).
+        if (p[BattedBall] == 0) FreeBatterFromBases(p, batter);
         int paId = PaId(p, m) + 1;
         p[DPaSet] = 1;
         p[DPaId] = paId;
@@ -1109,7 +1165,8 @@ public static class PlayRules
                 bool virtualPair = p[Practice] == 1 && (player < 0 || p[RunnerRules.At(o, RunnerRules.Player)] < 0);
                 if (!virtualPair && p[RunnerRules.At(o, RunnerRules.Base)] == baseIndex) return 10;
             }
-            if (status == RunnerRules.StatusActive && batter > 0 && p[RunnerRules.At(s, RunnerRules.Player)] == batter) return 10;
+            // The batter is a runner only while their batted ball can still rule them (FreeSettledBatter).
+            if (status == RunnerRules.StatusActive && batter > 0 && p[RunnerRules.At(s, RunnerRules.Player)] == batter && p[BattedBall] == 0) return 10;
         }
 
         int pending = p[PendingCount];
@@ -1122,7 +1179,7 @@ public static class PlayRules
                 continue;
             }
             int code = p[at];
-            if (code != JudgeForceSafe && code != JudgeTagSafe && code != JudgeRunnerAdvance && code != JudgeRunScored) return 11;
+            if (code != JudgeForceSafe && code != JudgeForceAdvance && code != JudgeTagSafe && code != JudgeRunnerAdvance && code != JudgeRunScored) return 11;
             if (RunnerRules.FindById(p, p[at + 1]) < 0 || p[at + 2] < 1 || p[at + 2] > RunnerRules.Scored) return 11;
             if (!PlayEvents.ValidSource(p[at + 3]) || p[at + 4] <= 0 || !PlayEvents.IsSettled(p, p[at + 3], p[at + 4])) return 11;
         }

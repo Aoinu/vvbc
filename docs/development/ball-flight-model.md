@@ -1,7 +1,7 @@
 # Ball flight model and seam-shifted wake
 
 Pitches, batted balls and throws share one aerodynamic model
-(`Runtime/Ball/Model`). The Ball's `FixedUpdate`, the aim solver, network catch-up,
+(`Runtime/Gameplay/Ball/Model`). The Ball's `FixedUpdate`, the aim solver, network catch-up,
 contact reconstruction and the strike observer's prediction all evaluate it.
 
 ```text

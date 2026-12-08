@@ -49,7 +49,7 @@ public partial class RosterPanelBehaviour
         Assert.AreEqual(RosterRules.RoleDH, TeamPointIndex(RosterRules.TeamAway, RosterRules.RoleDH, length));
         Assert.AreEqual(RosterRules.RoleCount + RosterRules.RoleP, TeamPointIndex(RosterRules.TeamHome, RosterRules.RoleP, length));
         Assert.AreEqual(-1, TeamPointIndex(RosterRules.TeamHome, RosterRules.RoleP, RosterRules.RoleCount), "an array for one team only");
-        Assert.AreEqual(-1, TeamPointIndex(RosterRules.TeamAway, RosterRules.RoleP, 0), "no per-team array: the panel's own points");
+        Assert.AreEqual(-1, TeamPointIndex(RosterRules.TeamAway, RosterRules.RoleP, 0), "no per-team array: no point");
         Assert.AreEqual(-1, TeamPointIndex(2, 0, length));
         Assert.AreEqual(-1, TeamPointIndex(0, RosterRules.RoleCount, length));
     }

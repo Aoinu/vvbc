@@ -219,8 +219,8 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     private readonly Vector3[] _announcePosition = new Vector3[MaxAnnouncements];
     private readonly double[] _announceTime = new double[MaxAnnouncements];
     private int _announceCount;
-    private readonly UdonBehaviour[] _runtimeListeners = new UdonBehaviour[8];
-    private int _runtimeListenerCount;
+    // Registered at Start; grows by one per new listener, with no limit (none is ever dropped).
+    private UdonBehaviour[] _runtimeListeners = new UdonBehaviour[0];
 
     // Context of the live play, read from the controller before a batch (Owner).
     private int _ctxPlayId;
@@ -314,6 +314,8 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     public int GetPendingAnnouncementCount() { return _announceCount; }
     public int GetInvalidReceivedCount() { return _invalidReceived; }
     public int GetCollectorCount() { return _collectorCount; }
+    // The source player of a registered collector (0 for an empty slot).
+    public int GetCollectorSourceId(int i) { return i >= 0 && i < _collectorCount && _collectors[i] != null ? _collectors[i].GetSourceId() : 0; }
 
     // The current base contact bits a player's collector publishes (the highlight state), -1 when
     // no collector of that player is registered here. The umpire engine starts a player's contact
@@ -408,15 +410,19 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     public void AddChangeListener(UdonBehaviour listener)
     {
         if (listener == null) return;
-        for (int i = 0; i < _runtimeListenerCount; i++) if (_runtimeListeners[i] == listener) return;
-        if (_runtimeListenerCount < _runtimeListeners.Length) _runtimeListeners[_runtimeListenerCount++] = listener;
+        int count = _runtimeListeners.Length;
+        for (int i = 0; i < count; i++) if (_runtimeListeners[i] == listener) return;
+        UdonBehaviour[] next = new UdonBehaviour[count + 1];
+        for (int i = 0; i < count; i++) next[i] = _runtimeListeners[i];
+        next[count] = listener;
+        _runtimeListeners = next;
     }
 
     private void NotifyChanged()
     {
         for (int i = 0; i < changeListeners.Length; i++)
             if (changeListeners[i] != null) changeListeners[i].SendCustomEvent(ChangedEventName);
-        for (int i = 0; i < _runtimeListenerCount; i++)
+        for (int i = 0; i < _runtimeListeners.Length; i++)
             if (_runtimeListeners[i] != null) _runtimeListeners[i].SendCustomEvent(ChangedEventName);
     }
 

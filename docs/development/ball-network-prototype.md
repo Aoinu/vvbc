@@ -95,7 +95,7 @@ default delay), B bats, C stands at an infield position, D in the outfield. Turn
 1. B hits ground balls, line drives and fly balls (at least ten of each). On every
    client note whether the ball is seen leaving the bat, where it first bounces and
    where it stops. Every client must see every hit; first bounce points must match
-   within a few metres, later bounces may differ.
+   within a few metres, and so should later bounces and the rest point.
 2. For each hit, compare the logs: on B `pending kind=3 … onLocalPitch=True`, then
    `publish kind=3`, `send` (with `requestedAgo`) and `sent success=True`; on A, C and
    D `receive kind=3` with its `age`, the `decision`, and `apply kind=3 …
@@ -122,13 +122,26 @@ everyone. Step 4 checks for this.
 
 Catch-up defaults to a maximum of three seconds and a fixed time step of at least
 5 ms; both limits are configurable on BallBehaviour. Catch-up models free
-flight and stops where the path first meets a `groundLayers` surface: the ball is
-placed touching it with the velocity it arrives with, and the physics engine
-bounces it from there. The flight time after that contact is not reproduced, so
-a ball received after its first bounce bounces later than on the publisher (the
-first bounce point matches; later bounces and walls are not reproduced). Without
-this a ball advanced past its first bounce was placed under the field and fell out
-of sight. A negative age (server clock estimates of two clients differ, or the
+flight and stops before the path first meets a `groundLayers` surface. The flight
+time after that contact is not reproduced, so a ball received after its first
+bounce bounces later than on the publisher. Without this a ball advanced past its
+first bounce was placed under the field and fell out of sight.
+
+A free flight (Hit, Throw, automatic knock) runs on one fixed-step grid on every
+client: the batter advances its flight from the contact by whole fixed steps (up to
+half a step early or late), and a receiver catches up by the snapshot's age rounded
+to whole steps and stops at the last step before the ground contact. The physics
+engine then resolves that bounce from the state the publisher's bounce started
+from. This matters because PhysX gives a bounce friction (and spin) only when the
+step starts with the ball already within its contact offset of the ground; a step
+that starts higher is resolved by continuous collision detection without friction,
+and grounders that took different branches came to rest about 9 m apart. The ground
+bounce (spin retention, rolling drag, ground notification) is applied when physics
+reports the contact; a ball that already touched the same collider before the
+catch-up reports none, so a bounce still missing two steps later is applied then.
+A catch-up that starts touching the ground and moving into it applies the bounce at
+once. Pitches keep their own timing and stop touching the ground. The grid holds
+only while clients run the same fixed time step. A negative age (server clock estimates of two clients differ, or the
 contact was stamped slightly ahead of the frame) starts at the snapshot. A Hit or
 Throw older than the window is shown from the window and logs a warning: it is
 never hidden, so it can still be seen and fielded, and the next state corrects

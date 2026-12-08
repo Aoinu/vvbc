@@ -173,7 +173,9 @@ public partial class MatchControllerBehaviour
         // until the lock is back, rulings are refused rather than applied on an unlocked roster.
         if (!RosterLockHolds()) return PlayRules.RejectedNotReady;
         int revision = _play[PlayRules.Revision];
+        int logged = _play[PlayRules.LogTotal];
         int result = PlayRules.Apply(_play, _playTimes, _baseMatch, code, runnerId, arg, source, sequence, serverTime, umpire);
+        PlayEvents.StampRuled(_play, _playTimes, logged, Networking.GetServerTimeInSeconds());
         if (result == PlayRules.ResultEndsLive)
         {
             EndLive(PlayRules.EndCause(code, arg), serverTime);
@@ -280,6 +282,13 @@ public partial class MatchControllerBehaviour
     private bool EndLive(int cause, double serverTime)
     {
         if (!IsLive()) return false;
+        // Runners the engine holds after a caught fly (no appeal came) are ruled before the
+        // commit; a dead ball that engine pass reports commits on its own.
+        if (_engine != null)
+        {
+            _engine.SettleHeldRunners();
+            if (!IsLive()) return true;
+        }
         int playId = _play[PlayRules.PlayId];
         if (PlayRules.ApplyDeadBallCause(_play, _playTimes, _baseMatch, cause, serverTime) != PlayRules.ResultApplied)
         {

@@ -5,7 +5,7 @@ on the ground where the ball is predicted to touch the ground first. The circle'
 the prediction, its radius follows the ball's height. It is a local visual only: it never changes
 the ball's flight, the strike judgment, contact, fielding or any synchronised state.
 
-`LandingIndicatorBehaviour` (`Runtime/Ball/LandingIndicatorBehaviour.cs`) sits on the
+`LandingIndicatorBehaviour` (`Runtime/Gameplay/Ball/LandingIndicatorBehaviour.cs`) sits on the
 `LandingIndicator` child of `HomePlate.prefab`, so every HomePlate (SharedRig and LocalRig of each
 HomePlateSet) has its own, bound to that HomePlate's `StrikeZoneBehaviour` and, through it, to
 its Ball. A lane's indicator therefore only ever follows its own Ball.

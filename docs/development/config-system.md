@@ -14,7 +14,7 @@ this design are in [config-data-audit.md](config-data-audit.md).
 | `VVBCConfigAsset` (ScriptableObject) | `Packages/org.vvbc.core/Editor/Config/VVBCConfigAsset.cs` | Canonical values. Editor only; never referenced at runtime |
 | Package default | `Packages/org.vvbc.core/Editor/Config/VVBC Default Config.asset` | Applies to every scene that no other asset lists. Clips are the `org.vvbc.assets` sounds (`Runtime/Sounds/`) |
 | Project assets | anywhere in `Assets/` | List the scenes they replace the default for (`scenes`). A scene may be listed by one asset only |
-| `VVBCConfigRootBehaviour` (T#) | `Packages/org.vvbc.core/Runtime/VVBCConfigRootBehaviour.cs` | The scene's baked copy. Fields have the same names as the asset's fields |
+| `VVBCConfigRootBehaviour` (T#) | `Packages/org.vvbc.core/Runtime/Gameplay/VVBCConfigRootBehaviour.cs` | The scene's baked copy. Fields have the same names as the asset's fields |
 | Bake, validation, build check | `Packages/org.vvbc.core/Editor/Config/VVBCConfigBake.cs` | Below |
 
 The development project's `Assets/Development/Config/VVBC Development Config.asset` lists
@@ -62,8 +62,9 @@ assign no sources) never search.
 
 TsukimiSharp shows a Behaviour only the types of its own folder and the folders below it, so:
 
-- Behaviours in `Runtime/` (`FeedbackImpactAudioBehaviour`) read the root by type;
-- Behaviours in subfolders (`Ball/`, `Ball/Fielding/`, `Match/`) read it with
+- Behaviours in `Runtime/Gameplay/`, the folder of `VVBCConfigRootBehaviour`
+  (`FeedbackImpactAudioBehaviour`), read the root by type;
+- Behaviours in other folders (`Gameplay/Ball/`, `Gameplay/Ball/Fielding/`, `Match/`) read it with
   `UdonBehaviour.GetProgramVariable("<field name>")`. A float is taken only when the value is not
   null; the bake and the build check make sure every name exists.
 
@@ -106,7 +107,7 @@ hold the same values (the ones `Ballpark` used); no scene overrides them.
 | `throwReferenceSpeedKmh` | `referenceSpeedKmh` | 110 km/h | same |
 | `throwMinSpeedKmh`, `throwMaxSpeedKmh` | `minThrowSpeedKmh`, `maxThrowSpeedKmh` | 90 / 120 km/h | same |
 | `throwSlowArmSpeed`, `throwFastArmSpeed` | `slowArmSpeed`, `fastArmSpeed` | 5 / 20 m/s | same |
-| `throwMinArmSpeed` | `minThrowArmSpeed` | 5 m/s | same |
+| `throwMinArmSpeed` | `minThrowArmSpeed` | 2.5 m/s (5 until 2026-12-07) | same |
 | `throwMaxLaunchElevation` | `maxLaunchElevation` | 30° | same |
 | `throwSpinRpm` | `throwSpinRpm` | 1500 rpm | same |
 | `throwPerfectAimRadius`, `throwWildAimRadius` | `perfectAimRadius`, `wildAimRadius` | 0.15 / 1 m | same |

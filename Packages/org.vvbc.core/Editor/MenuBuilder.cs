@@ -21,7 +21,7 @@ namespace VVBC.Editor
         private const string PrefabFolder = "Packages/org.vvbc.core/Runtime/Prefabs/";
         private const string MainMenuPath = PrefabFolder + "VVBCMainMenu.prefab";
         private const string EffectPath = PrefabFolder + "VVBCMenuDisappearEffect.prefab";
-        private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Menu/";
+        private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Menu/";
         private const string VrcUi = "Packages/black.kit.vrcui/Runtime/Prefabs/";
 
         private const int LayerDefault = 0;
@@ -158,7 +158,7 @@ namespace VVBC.Editor
                 handle.center = GrabCenter;
                 handle.size = GrabSize;
                 var pickup = menu.AddComponent<VRCPickup>();
-                pickup.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
+                pickup.AutoHold = VRC_Pickup.AutoHoldMode.No;
                 pickup.orientation = VRC_Pickup.PickupOrientation.Any;
                 pickup.allowManipulationWhenEquipped = true;
                 pickup.pickupable = true;
@@ -216,6 +216,7 @@ namespace VVBC.Editor
                 var summon = AddUdon(root, "MainMenuSummonBehaviour");
                 UmpireConsoleBuilder.Set(summon, "mainMenu", logic);
 
+                TriggerUiShapeColliders(root);
                 PrefabUtility.SaveAsPrefabAsset(root, MainMenuPath);
             }
             finally { Object.DestroyImmediate(root); }
@@ -271,6 +272,25 @@ namespace VVBC.Editor
             box.size = new Vector3(w, h, 1f);
             go.AddComponent<VRCUiShape>();
             return rect;
+        }
+
+        // VRC_UiShape (Awake) adds a BoxCollider when its object has none and leaves it solid. The
+        // vrcui parts (CategoryItem, ConfirmModal) carry their own VRCUiShape: their solid colliders
+        // would block players and catch the thrown menu's flight collider. Each shape gets a trigger
+        // collider here, which SetupCollision keeps (it only sizes it).
+        internal static void TriggerUiShapeColliders(GameObject root)
+        {
+            foreach (var shape in root.GetComponentsInChildren<VRCUiShape>(true))
+            {
+                var box = shape.GetComponent<BoxCollider>();
+                if (box == null)
+                {
+                    box = shape.gameObject.AddComponent<BoxCollider>();
+                    var size = ((RectTransform)shape.transform).rect.size;
+                    box.size = new Vector3(size.x, size.y, 0f);
+                }
+                box.isTrigger = true;
+            }
         }
 
         private static RectTransform VrcUiPart(string part, Transform parent, string name)

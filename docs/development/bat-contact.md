@@ -328,7 +328,7 @@ After a contact, Bat Contact exposes `contactIsBunt`, `contactBuntPattern`
 `snapshotCorrectedPlaneX/Y`, next to the existing raw Power, cap, final Power,
 quality and result. `snapshotPlaneX/Y` stay the physical coordinates;
 `snapshotNormalizedX/Y` are those used for the result. Feedback adds the contact
-type, Homing rate or Bunt cap and pull to its metrics text. `debugLogging` logs
+type, Homing rate or Bunt cap and pull to the menu's Batting Info page. `debugLogging` logs
 one line per confirmed contact and is off by default.
 
 ## Client validation and tuning

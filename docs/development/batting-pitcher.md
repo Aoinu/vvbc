@@ -31,12 +31,34 @@ children of `HomePlate.prefab` can drop references held by instances (`frame` wa
 once). After such a change, compare the instance references with their source and run the
 HomePlate validation below.
 
-The older Sandbox integration uses `Assets/Development/Prefabs/VVBC Batting Pitcher.prefab`;
-this development asset references the existing local Shinano avatar, copied pitching
-animation and controller, and the assets package ball model. It is ignored by Git and is not
-a dependency of `org.vvbc.core`.
+## Visual (model and motion)
 
-On `HumanoidVisual`, configure the `BattingPitcherBehaviour` Udon component. Players
+The model is optional presentation. `BattingPitcherBehaviour` needs `strikeZone` (its Ball),
+`AimSolver` and `ReleasePoint`; without `animator` it runs the same schedule unseen: the motion
+start, the release from `ReleasePoint`, the ready and the next preparation all follow the
+synced server times, and only the playback and the idle pose are skipped. No message is
+logged for a missing model. The machine prefab is the standard visual; a Humanoid pitcher is
+the same gimmick with another model, and the code has no branch for either.
+
+To use another model, change only the following, all on the instance:
+
+| Item | Machine (`BattingPitcherMachine`) | Humanoid (example: the Ballpark main pitcher) |
+|---|---|---|
+| Model under `Visual` | `PitchingMachine.fbx` | A Humanoid avatar |
+| Animator controller | `Pitch Idle` and `Pitching` states, no automatic transitions | The same two states |
+| Apply Root Motion | Off | On |
+| `animator`, `animationBall` | The model's Animator and its inner `Ball` | The avatar's Animator and a ball under its hand |
+| `releaseOffsetSeconds`, `motionSeconds` | 4.0, 5.0 | From the clip (2.27, 4.1 for the Ballpark clip) |
+| `ReleasePoint` | Where the inner ball is at the release frame | Where the hand ball is at the release frame |
+| Bake Root Motion | Not needed (clear the baked arrays when switching from a Humanoid) | Run after every clip change |
+
+The Ballpark main pitcher (`Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity`,
+`HomePlateSet/SharedRig/BattingPitcherMachine`) uses a local Humanoid
+(`Assets/Development/Prefabs/Shinano pitching.prefab`, a licensed avatar that is not in Git)
+with the assets package `VVBCBattingPitcher.controller` and its pitching clips. In a clone
+without that avatar the reference is missing and the pitcher runs without a model.
+
+Configure the `BattingPitcherBehaviour` Udon component on the prefab root. Players
 change the shared settings through the pitch UI (see [Pitch UI](#pitch-ui)); the Inspector
 values are only the initial state:
 
@@ -103,7 +125,7 @@ that receives a schedule late can jump to the middle of the clip.
 ## Pitch playlist
 
 The playlist holds at most `PitchPlaylist.MaxItems` (10) items. Each item is one packed
-`int` (see `Runtime/Ball/PitchPlaylist.cs`): bits 0-8 course mask, 9-12 pitch type (the
+`int` (see `Runtime/Gameplay/Ball/PitchPlaylist.cs`): bits 0-8 course mask, 9-12 pitch type (the
 `PitchType` id), 13-28 a 16-bit item id, 29-31 reserved. Its build is a second packed `int`
 at the same index of the synced `_playlistBuilds`: parameters A, B and C in 10 bits each
 (0-1022, so 0.5 is exact), unused parameters stored at 0.5. Every playlist operation (append,

@@ -99,7 +99,7 @@ MonoBehaviour:
   throwMaxSpeedKmh: 120
   throwSlowArmSpeed: 5
   throwFastArmSpeed: 20
-  throwMinArmSpeed: 5
+  throwMinArmSpeed: 2.5
   throwMaxLaunchElevation: 30
   throwSpinRpm: 1500
   throwPerfectAimRadius: 0.15

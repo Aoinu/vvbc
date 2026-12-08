@@ -7,7 +7,7 @@ velocity, spin and wake, timed so that the ball leaves when the pitcher's avatar
 client shows it, releases it. No client infers the release from avatar bones, and no delay
 invalidates or cancels a pitch.
 
-T# source in `Packages/org.vvbc.core/Runtime/Ball` is authoritative.
+T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 
 | Code | Responsibility |
 |---|---|
@@ -32,7 +32,7 @@ R     = normalize(cross(up, F))           pitcher's right = batter's left
 S     = R for a right-hander, -R for a left-hander          the throwing arm's side
 (d, h, s) = calibrated release relative to ReleaseAnchor: d along F, h up, s along S
             (0, 0, 0) without one
-e'    = clamp(dot(ReleaseAnchor - MoundCenter, F) + d, releaseForwardMin 0.5, releaseForwardMax 2.3)
+e'    = clamp(dot(ReleaseAnchor - MoundCenter, F) + d, releaseForwardMin 0, releaseForwardMax 2.3)
                                                          extension from MoundCenter (the pitcher's plate)
 y'    = clamp(ReleaseAnchor.y + h - MoundCenter.y, releaseHeightMin 0.1, releaseHeightMax 2.0)
                                                          height above MoundCenter (the mound surface)

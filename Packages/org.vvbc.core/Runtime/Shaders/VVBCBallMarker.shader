@@ -1,16 +1,18 @@
-// Ball marker (docs/development/ball-visibility.md#marker): a textured ring around the ball drawn on
-// one Quad (1 x 1, centred on the ball). The vertex shader turns it to face the viewer's centre eye
-// and sizes it so that it covers the same angle at every distance (_AngularSize, full width, in
-// degrees). Nearer than _ShowDistance it is not drawn; it fades in over _FadeDistance. Drawn over
+// Ball marker (docs/development/ball-visibility.md#marker): a ring around the ball drawn by the
+// shader on one Quad (1 x 1, centred on the ball), so it stays a solid line at every size on screen.
+// The vertex shader turns the quad to face the viewer's centre eye and sizes it to the ring's outer
+// edge; the fragment shader keeps the band whose angle from the ball is within _RingWidth / 2 of
+// _RingRadius (degrees), with a one-pixel smoothed edge. It covers the same angle at every distance.
+// Nearer than the player's marker distance (the global _UdonVVBCBallMarkerDistance, set by
+// BallVisibilitySettingsBehaviour) it is not drawn; it fades in over _FadeDistance. Drawn over
 // everything (no depth test), unlit, alpha-blended, no shadows, and not in VRChat mirrors.
 Shader "VVBC/Ball Marker"
 {
     Properties
     {
-        [MainTexture] _MainTex ("Texture", 2D) = "white" {}
-        [MainColor] _Color ("Tint", Color) = (1, 1, 1, 1)
-        _AngularSize ("Angular Size (deg)", Float) = 2.5
-        _ShowDistance ("Show Distance (m)", Float) = 25
+        [MainColor] _Color ("Color", Color) = (0.898, 0.004, 0, 1)
+        _RingRadius ("Ring Radius (deg, line centre)", Float) = 1.19
+        _RingWidth ("Ring Width (deg)", Float) = 0.1
         _FadeDistance ("Fade Distance (m)", Float) = 5
     }
 
@@ -43,24 +45,25 @@ Shader "VVBC/Ball Marker"
             struct appdata
             {
                 float4 vertex : POSITION;
-                float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct v2f
             {
                 float4 pos : SV_POSITION;
-                float2 uv : TEXCOORD0;
-                half fade : TEXCOORD1;
+                // Position on the quad's plane (metres from the ball's axis) and the plane's distance.
+                float3 plane : TEXCOORD0;
+                // Inner and outer angle of the ring (radians) and fade.
+                float3 ring : TEXCOORD1;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
-            sampler2D _MainTex;
-            float4 _MainTex_ST;
             half4 _Color;
-            float _AngularSize;
-            float _ShowDistance;
+            float _RingRadius;
+            float _RingWidth;
             float _FadeDistance;
+            // The player's marker distance (BallVisibilitySettingsBehaviour.MarkerDistanceGlobal).
+            float _UdonVVBCBallMarkerDistance;
             // Set by VRChat: 0 for the normal view, 1 / 2 while a mirror renders (VR / desktop).
             float _VRChatMirrorMode;
 
@@ -83,7 +86,7 @@ Shader "VVBC/Ball Marker"
                 float3 centre = mul(unity_ObjectToWorld, float4(0, 0, 0, 1)).xyz;
                 float3 toEye = CentreEye() - centre;
                 float distance = length(toEye);
-                half fade = (half)saturate((distance - _ShowDistance) / max(_FadeDistance, 0.0001));
+                float fade = saturate((distance - _UdonVVBCBallMarkerDistance) / max(_FadeDistance, 0.0001));
                 if (fade <= 0 || _VRChatMirrorMode > 0 || distance < 0.0001)
                 {
                     // Not drawn: every vertex on one point outside the view.
@@ -91,24 +94,34 @@ Shader "VVBC/Ball Marker"
                     return o;
                 }
                 float3 forward = toEye / distance;
-                // The view's up, so the ring stays upright on screen.
+                // The view's up, so the quad stays upright on screen.
                 float3 viewUp = normalize(mul((float3x3)UNITY_MATRIX_I_V, float3(0, 1, 0)));
                 float3 right = cross(viewUp, forward);
                 float rightLength = length(right);
                 right = rightLength > 0.0001 ? right / rightLength : float3(1, 0, 0);
                 float3 up = cross(forward, right);
-                float size = 2.0 * distance * tan(radians(_AngularSize) * 0.5);
-                float3 world = centre + (right * v.vertex.x + up * v.vertex.y) * size;
+
+                float halfWidth = radians(max(_RingWidth, 0.0)) * 0.5;
+                float inner = max(radians(_RingRadius) - halfWidth, 0.0);
+                float outer = radians(_RingRadius) + halfWidth;
+                // Half-size of the quad: the outer edge plus a margin for the edge's smoothing.
+                float halfSize = distance * tan(min(outer * 1.1, 1.5));
+                float2 offset = v.vertex.xy * 2.0 * halfSize;
+                float3 world = centre + right * offset.x + up * offset.y;
                 o.pos = mul(UNITY_MATRIX_VP, float4(world, 1));
-                o.uv = TRANSFORM_TEX(v.uv, _MainTex);
-                o.fade = fade;
+                o.plane = float3(offset, distance);
+                o.ring = float3(inner, outer, fade);
                 return o;
             }
 
             half4 frag(v2f i) : SV_Target
             {
-                half4 c = tex2D(_MainTex, i.uv) * _Color;
-                c.a *= i.fade;
+                float angle = atan(length(i.plane.xy) / i.plane.z);
+                float edge = max(fwidth(angle), 1e-6);
+                float coverage = saturate((angle - i.ring.x) / edge + 0.5) * saturate((i.ring.y - angle) / edge + 0.5);
+                half4 c = _Color;
+                c.a *= (half)(coverage * i.ring.z);
+                clip(c.a - 0.001);
                 return c;
             }
             ENDCG

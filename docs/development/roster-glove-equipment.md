@@ -38,10 +38,6 @@ glove stays on until that commit. The batting order plays no part, only the role
 
 No roster state is synced a second time; the component only reads the controller and the roster.
 
-The same duty decides the [ball visibility](ball-visibility.md#eligibility) aids: every evaluation
-hands it to the scene's `BallVisibilitySettingsBehaviour` (`SetMatchDuty`, looked up once by name),
-before and whether or not the local glove has been found.
-
 ## Owner and events
 
 Every client runs it for its own player and changes only its own PlayerObject's glove, through

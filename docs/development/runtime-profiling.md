@@ -76,13 +76,13 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 
 | 区分 | 判定 | 件数 |
 |---|---|---|
-| Unity / VRChat コールバック | `Start`、`Update` 系、`OnTrigger*`、`OnPlayer*`、`OnPickup*`、`Interact`、`Input*`、`OnOwnership*`、`OnPreSerialization`、`OnDeserialization`、`OnPostSerialization` など | 177 |
+| Unity / VRChat コールバック | `Start`、`Update` 系、`OnTrigger*`、`OnPlayer*`、`OnPickup*`、`Interact`、`Input*`、`OnOwnership*`、`OnPreSerialization`、`OnDeserialization`、`OnPostSerialization` など | 180 |
 | `[NetworkCallable]`（`SendCustomNetworkEvent` の受信） | 属性 | 39 |
 | UI から呼ばれるイベント | Prefab / シーンの `m_StringArgument`、Editor ビルダーの `"_…"` | 176 |
 | カスタムイベント | `SendCustomEvent*` / `SendCustomEventDelayed*` の `nameof`・文字列、`…EventName` 定数（リスナー通知） | 164 |
-| **合計** | **64 Behaviour / 556 イベント**（うち 1/16 サンプリング 20） | 556 |
+| **合計** | **65 Behaviour / 559 イベント**（うち 1/16 サンプリング 20） | 559 |
 
-- Behaviour（Program Asset）は 74。イベント入口を持たない 10 個（`BallAimSolverBehaviour`、
+- Behaviour（Program Asset）は 75。イベント入口を持たない 10 個（`BallAimSolverBehaviour`、
   `FairFoulFieldGeometryBehaviour`、`KnockPresetTableBehaviour`、`MatchBallQueryAdapterBehaviour`、
   `PitchCrossingBehaviour`、`RosterTestOperatorAuthorityBehaviour`、`StrikeZoneFrameBehaviour`、
   `TagContactFeedbackBehaviour`、`TargetBehaviour`、`VVBCConfigRootBehaviour`）は他の Behaviour から
@@ -126,7 +126,6 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | DeadBallZoneBehaviour | None | OnTriggerEnter |
 | FeedbackImpactAudioBehaviour | None | PlayRemoteImpact, PlayRemoteContact, OnCollisionEnter |
 | FenceJumpZoneBehaviour | None | OnPlayerTriggerEnter, OnPlayerTriggerExit, OnDisable |
-| GameControlPanelBehaviour | None | Start, OnEnable, _OnMatchChanged, _OnAuthorityChanged, _OnContactsChanged, _OnUmpireChanged, _ClearReviews, _Initialize, _StartMatch, _EndMatch, _StartLive, _Time, _ForceTime, _NextTransferTarget, _ClaimUmpire, _Transfer, _EditLoad, _EditPrevField, _EditNextField, _EditMinus, _EditPlus, _EditApply, _RulingBall, _RulingStrike, _RulingFoul, _RulingHitByPitch, _RulingWalk, _RulingStrikeoutCaught, _RulingThirdStrikeUncaught, _RulingFair, _RulingCatch, _RulingForceOut, _RulingForceSafe, _RulingTagOut, _RulingAdvance, _RulingRunScored, _RulingAward, _RulingOut, _RulingHit, _RulingError, _RulingClearPending, _NextRulingRunner, _NextRulingTarget |
 | GloveBehaviour | Manual | Start, OnDeserialization, OnOwnershipTransferred, PostLateUpdate*, CancelCalibration, OnPlayerRestored |
 | GloveLockerBehaviour | None | Start, ToggleEquip, ToggleCatchVolume, BeginAdjust, ToggleThrowHand, ScaleDown, ScaleUp, ConfirmAdjust, CancelAdjust |
 | HomePlateSetBehaviour | Manual | Start, OnDeserialization, OnPostSerialization, _RetrySerialization |
@@ -144,7 +143,7 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | MatchPresentationBehaviour | NoVariableSync | Start, PlayEffect |
 | MatchTeamMetadataBehaviour | Manual | Start, RequestName, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, OnOwnershipTransferred, _RecoveryCheck, OwnerNeedsState, ProvideState, ReportNoState |
 | PerkEffectsBehaviour | None | Start, _WaitForLocomotion, _OnPerksChanged |
-| PerkPanelBehaviour | None | Start, OnEnable, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _Category0, _Category1, _Category2, _Category3, _Category4, _Row0, _Row1, _Row2, _Row3, _Row4, _Row5, _Row6, _Row7, _Row8, _Row9, _Row10, _Row11, _PagePrev, _PageNext, _Clear |
+| PerkPageBehaviour | None | Start, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _OnStageToggle, _Clear, _ClearConfirmed |
 | PitchFadeBehaviour | None | Start, OnDisable, _OnPerksChanged, OnBallPitchReleased, OnBallGroundContact, OnBallPresentationChanged, Update* |
 | PitchSettingsBehaviour | None (not declared) | Start, _OnPitcherStateChanged, OnPlayerLeft, Update*, _ToggleRunning, _ShowControls, _ShowEditor, _SetRandom, _SetSequence, _SetOnEvent, _SetOnTimer, _Commit, _Row0, _Row1, _Row2, _Row3, _Row4, _Row5, _Row6, _Row7, _Row8, _Row9, _Up0, _Up1, _Up2, _Up3, _Up4, _Up5, _Up6, _Up7, _Up8, _Down0, _Down1, _Down2, _Down3, _Down4, _Down5, _Down6, _Down7, _Down8, _Zone0, _Zone1, _Zone2, _Zone3, _Zone4, _Zone5, _Zone6, _Zone7, _Zone8, _SaveEdit |
 | PlayEventLogSyncBehaviour | Manual | Start, OnDeserialization, _OnMatchChanged, _OnContactsChanged, OnBallPresentationChanged, _Flush, OnOwnershipTransferred |
@@ -157,6 +156,7 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | RosterPanelBehaviour | None | Start, OnEnable, _OnTeamToggle, _OnRosterChanged, _Role0, _Role1, _Role2, _Role3, _Role4, _Role5, _Role6, _Role7, _Role8, _Role9, _Tp0, _Tp1, _Tp2, _Tp3, _Tp4, _Tp5, _Tp6, _Tp7, _Tp8, _Tp9, _Order0, _Order1, _Order2, _Order3, _Order4, _Order5, _Order6, _Order7, _Order8, _Up0, _Up1, _Up2, _Up3, _Up4, _Up5, _Up6, _Up7, _Up8, _Down0, _Down1, _Down2, _Down3, _Down4, _Down5, _Down6, _Down7, _Down8, OnPlayerRespawn, _RespawnToTeam |
 | StrikeZoneBehaviour | Manual | Start, OnOwnershipRequest, OnOwnershipTransferred, RepairOwnership, OnPlayerLeft, RepairDepartedOccupant, OnDeserialization, OnAvatarChanged, OnAvatarEyeHeightChanged |
 | TagContactDetectorBehaviour | None | Start, _OnMatchChanged, _Poll, PostLateUpdate* |
+| TeleportGateBehaviour | None | Start, Interact, OnPlayerTriggerEnter |
 | ThrowAimBehaviour | None | PostLateUpdate*, EndReleaseFeedback, InputGrab |
 | UmpireCallBehaviour | None | Start, _OnMatchChanged, _PlayQueued, _ClearText |
 | UmpireCallEffectBehaviour | None | _Follow* |
@@ -267,7 +267,7 @@ C = 導入後・定義あり。
 
 ## 実機（PCVR）での計測手順
 
-1. 開発用シーン（例: `Assets/Development/Scenes/Ballpark.unity`）に `FrameRateProfilerBehaviour` を
+1. 開発用シーン（例: `Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity`）に `FrameRateProfilerBehaviour` を
    置いた GameObject を 1 つ用意し、`buildLabel` に `git rev-parse --short HEAD` の値と
    `on` などの識別を入れる。本番用シーン・`org.vvbc.core` の Prefab / Samples には置かない。
 2. `VVBC_PROFILING` が定義されていること（現在の既定）と、T# の再コンパイルが完了していることを確認する。

@@ -21,10 +21,11 @@
       "dependencies": {}
     },
     "com.logiccuteguy.clientnetsim": {
-      "version": "file:com.logiccuteguy.clientnetsim",
+      "version": "https://github.com/Aoinu/ClientSimNet.git#0.1.3-vvbc.1",
       "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
+      "source": "git",
+      "dependencies": {},
+      "hash": "a1d0bb10548867c45765dcaf1ff5fb5e1a444c6a"
     },
     "com.mochie.shaders": {
       "version": "file:com.mochie.shaders",

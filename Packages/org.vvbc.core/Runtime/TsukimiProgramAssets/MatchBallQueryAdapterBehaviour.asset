@@ -26,21 +26,21 @@ MonoBehaviour:
     %SystemInt32, 1\n    HistoryIsPossession: %SystemInt32, 2\n    HistoryHold: %SystemInt32,
     3\n    HistoryHolder: %SystemInt32, 4\n    HistoryKind: %SystemInt32, 5\n   
     HistoryPitcher: %SystemInt32, 6\n    HistoryPitchNumber: %SystemInt32, 7\n   
-    HistoryBatter: %SystemInt32, 8\n    HistoryFields: %SystemInt32, 9\n    KindStage:
-    %SystemInt32, 1\n    KindPitch: %SystemInt32, 2\n    KindHit: %SystemInt32, 3\n   
-    KindThrow: %SystemInt32, 4\n    KindPossession: %SystemInt32, 5\n    KindHandPitch:
-    %SystemInt32, 6\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"MatchBallQueryAdapterBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __HasConfirmedHold___t0: %SystemBoolean, null\n    __HasConfirmedHold___t1:
-    %VRCUdonUdonBehaviour, null\n    __HasConfirmedHold___t2: %SystemBoolean, null\n   
-    __HasConfirmedHold_ret: %SystemBoolean, null\n    .export __HasConfirmedHold_ret\n   
-    __HasConfirmedHold_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ConfirmedHoldMode___t0:
-    %SystemInt32, 0\n    __ConfirmedHoldMode___t1: %VRCUdonUdonBehaviour, null\n   
-    __ConfirmedHoldMode___t2: %SystemInt32, 0\n    __ConfirmedHoldMode_ret: %SystemInt32,
-    0\n    .export __ConfirmedHoldMode_ret\n    __ConfirmedHoldMode_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __ConfirmedHolderId___t0: %SystemInt32, 0\n    __ConfirmedHolderId___t1:
-    %VRCUdonUdonBehaviour, null\n    __ConfirmedHolderId___t2: %SystemInt32, 0\n   
-    __ConfirmedHolderId_ret: %SystemInt32, 0\n    .export __ConfirmedHolderId_ret\n   
+    HistoryBatter: %SystemInt32, 8\n    HistoryBunt: %SystemInt32, 9\n    HistoryFields:
+    %SystemInt32, 10\n    KindStage: %SystemInt32, 1\n    KindPitch: %SystemInt32,
+    2\n    KindHit: %SystemInt32, 3\n    KindThrow: %SystemInt32, 4\n    KindPossession:
+    %SystemInt32, 5\n    KindHandPitch: %SystemInt32, 6\n    __refl_typeid: %SystemInt64,
+    null\n    __refl_typename: %SystemString, \"MatchBallQueryAdapterBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __HasConfirmedHold___t0: %SystemBoolean,
+    null\n    __HasConfirmedHold___t1: %VRCUdonUdonBehaviour, null\n    __HasConfirmedHold___t2:
+    %SystemBoolean, null\n    __HasConfirmedHold_ret: %SystemBoolean, null\n    .export
+    __HasConfirmedHold_ret\n    __HasConfirmedHold_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __ConfirmedHoldMode___t0: %SystemInt32, 0\n    __ConfirmedHoldMode___t1: %VRCUdonUdonBehaviour,
+    null\n    __ConfirmedHoldMode___t2: %SystemInt32, 0\n    __ConfirmedHoldMode_ret:
+    %SystemInt32, 0\n    .export __ConfirmedHoldMode_ret\n    __ConfirmedHoldMode_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __ConfirmedHolderId___t0: %SystemInt32, 0\n   
+    __ConfirmedHolderId___t1: %VRCUdonUdonBehaviour, null\n    __ConfirmedHolderId___t2:
+    %SystemInt32, 0\n    __ConfirmedHolderId_ret: %SystemInt32, 0\n    .export __ConfirmedHolderId_ret\n   
     __ConfirmedHolderId_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ConfirmedHoldSequence___t0:
     %SystemInt32, 0\n    __ConfirmedHoldSequence___t1: %VRCUdonUdonBehaviour, null\n   
     __ConfirmedHoldSequence___t2: %SystemInt32, 0\n    __ConfirmedHoldSequence_ret:
@@ -2356,7 +2356,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 308a5d9fa7945b44096f8ef9b2b9927c, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 79a342c5d4534e40e4a605988f6cff431621c3621867d196823b9d906f1f4192
+  sourceFingerprint: 2e02affae07ddf743e50fc123eb2db4525c5d7cfbc804d9682aab390a98e4d60
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -2410,21 +2410,21 @@ MonoBehaviour:
     %SystemInt32, 1\n    HistoryIsPossession: %SystemInt32, 2\n    HistoryHold: %SystemInt32,
     3\n    HistoryHolder: %SystemInt32, 4\n    HistoryKind: %SystemInt32, 5\n   
     HistoryPitcher: %SystemInt32, 6\n    HistoryPitchNumber: %SystemInt32, 7\n   
-    HistoryBatter: %SystemInt32, 8\n    HistoryFields: %SystemInt32, 9\n    KindStage:
-    %SystemInt32, 1\n    KindPitch: %SystemInt32, 2\n    KindHit: %SystemInt32, 3\n   
-    KindThrow: %SystemInt32, 4\n    KindPossession: %SystemInt32, 5\n    KindHandPitch:
-    %SystemInt32, 6\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"MatchBallQueryAdapterBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __HasConfirmedHold___t0: %SystemBoolean, null\n    __HasConfirmedHold___t1:
-    %VRCUdonUdonBehaviour, null\n    __HasConfirmedHold___t2: %SystemBoolean, null\n   
-    __HasConfirmedHold_ret: %SystemBoolean, null\n    .export __HasConfirmedHold_ret\n   
-    __HasConfirmedHold_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ConfirmedHoldMode___t0:
-    %SystemInt32, 0\n    __ConfirmedHoldMode___t1: %VRCUdonUdonBehaviour, null\n   
-    __ConfirmedHoldMode___t2: %SystemInt32, 0\n    __ConfirmedHoldMode_ret: %SystemInt32,
-    0\n    .export __ConfirmedHoldMode_ret\n    __ConfirmedHoldMode_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __ConfirmedHolderId___t0: %SystemInt32, 0\n    __ConfirmedHolderId___t1:
-    %VRCUdonUdonBehaviour, null\n    __ConfirmedHolderId___t2: %SystemInt32, 0\n   
-    __ConfirmedHolderId_ret: %SystemInt32, 0\n    .export __ConfirmedHolderId_ret\n   
+    HistoryBatter: %SystemInt32, 8\n    HistoryBunt: %SystemInt32, 9\n    HistoryFields:
+    %SystemInt32, 10\n    KindStage: %SystemInt32, 1\n    KindPitch: %SystemInt32,
+    2\n    KindHit: %SystemInt32, 3\n    KindThrow: %SystemInt32, 4\n    KindPossession:
+    %SystemInt32, 5\n    KindHandPitch: %SystemInt32, 6\n    __refl_typeid: %SystemInt64,
+    null\n    __refl_typename: %SystemString, \"MatchBallQueryAdapterBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __HasConfirmedHold___t0: %SystemBoolean,
+    null\n    __HasConfirmedHold___t1: %VRCUdonUdonBehaviour, null\n    __HasConfirmedHold___t2:
+    %SystemBoolean, null\n    __HasConfirmedHold_ret: %SystemBoolean, null\n    .export
+    __HasConfirmedHold_ret\n    __HasConfirmedHold_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __ConfirmedHoldMode___t0: %SystemInt32, 0\n    __ConfirmedHoldMode___t1: %VRCUdonUdonBehaviour,
+    null\n    __ConfirmedHoldMode___t2: %SystemInt32, 0\n    __ConfirmedHoldMode_ret:
+    %SystemInt32, 0\n    .export __ConfirmedHoldMode_ret\n    __ConfirmedHoldMode_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __ConfirmedHolderId___t0: %SystemInt32, 0\n   
+    __ConfirmedHolderId___t1: %VRCUdonUdonBehaviour, null\n    __ConfirmedHolderId___t2:
+    %SystemInt32, 0\n    __ConfirmedHolderId_ret: %SystemInt32, 0\n    .export __ConfirmedHolderId_ret\n   
     __ConfirmedHolderId_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ConfirmedHoldSequence___t0:
     %SystemInt32, 0\n    __ConfirmedHoldSequence___t1: %VRCUdonUdonBehaviour, null\n   
     __ConfirmedHoldSequence___t2: %SystemInt32, 0\n    __ConfirmedHoldSequence_ret:
@@ -4862,21 +4862,21 @@ MonoBehaviour:
     %SystemInt32, 1\n    HistoryIsPossession: %SystemInt32, 2\n    HistoryHold: %SystemInt32,
     3\n    HistoryHolder: %SystemInt32, 4\n    HistoryKind: %SystemInt32, 5\n   
     HistoryPitcher: %SystemInt32, 6\n    HistoryPitchNumber: %SystemInt32, 7\n   
-    HistoryBatter: %SystemInt32, 8\n    HistoryFields: %SystemInt32, 9\n    KindStage:
-    %SystemInt32, 1\n    KindPitch: %SystemInt32, 2\n    KindHit: %SystemInt32, 3\n   
-    KindThrow: %SystemInt32, 4\n    KindPossession: %SystemInt32, 5\n    KindHandPitch:
-    %SystemInt32, 6\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"MatchBallQueryAdapterBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __HasConfirmedHold___t0: %SystemBoolean, null\n    __HasConfirmedHold___t1:
-    %VRCUdonUdonBehaviour, null\n    __HasConfirmedHold___t2: %SystemBoolean, null\n   
-    __HasConfirmedHold_ret: %SystemBoolean, null\n    .export __HasConfirmedHold_ret\n   
-    __HasConfirmedHold_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ConfirmedHoldMode___t0:
-    %SystemInt32, 0\n    __ConfirmedHoldMode___t1: %VRCUdonUdonBehaviour, null\n   
-    __ConfirmedHoldMode___t2: %SystemInt32, 0\n    __ConfirmedHoldMode_ret: %SystemInt32,
-    0\n    .export __ConfirmedHoldMode_ret\n    __ConfirmedHoldMode_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __ConfirmedHolderId___t0: %SystemInt32, 0\n    __ConfirmedHolderId___t1:
-    %VRCUdonUdonBehaviour, null\n    __ConfirmedHolderId___t2: %SystemInt32, 0\n   
-    __ConfirmedHolderId_ret: %SystemInt32, 0\n    .export __ConfirmedHolderId_ret\n   
+    HistoryBatter: %SystemInt32, 8\n    HistoryBunt: %SystemInt32, 9\n    HistoryFields:
+    %SystemInt32, 10\n    KindStage: %SystemInt32, 1\n    KindPitch: %SystemInt32,
+    2\n    KindHit: %SystemInt32, 3\n    KindThrow: %SystemInt32, 4\n    KindPossession:
+    %SystemInt32, 5\n    KindHandPitch: %SystemInt32, 6\n    __refl_typeid: %SystemInt64,
+    null\n    __refl_typename: %SystemString, \"MatchBallQueryAdapterBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __HasConfirmedHold___t0: %SystemBoolean,
+    null\n    __HasConfirmedHold___t1: %VRCUdonUdonBehaviour, null\n    __HasConfirmedHold___t2:
+    %SystemBoolean, null\n    __HasConfirmedHold_ret: %SystemBoolean, null\n    .export
+    __HasConfirmedHold_ret\n    __HasConfirmedHold_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __ConfirmedHoldMode___t0: %SystemInt32, 0\n    __ConfirmedHoldMode___t1: %VRCUdonUdonBehaviour,
+    null\n    __ConfirmedHoldMode___t2: %SystemInt32, 0\n    __ConfirmedHoldMode_ret:
+    %SystemInt32, 0\n    .export __ConfirmedHoldMode_ret\n    __ConfirmedHoldMode_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __ConfirmedHolderId___t0: %SystemInt32, 0\n   
+    __ConfirmedHolderId___t1: %VRCUdonUdonBehaviour, null\n    __ConfirmedHolderId___t2:
+    %SystemInt32, 0\n    __ConfirmedHolderId_ret: %SystemInt32, 0\n    .export __ConfirmedHolderId_ret\n   
     __ConfirmedHolderId_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ConfirmedHoldSequence___t0:
     %SystemInt32, 0\n    __ConfirmedHoldSequence___t1: %VRCUdonUdonBehaviour, null\n   
     __ConfirmedHoldSequence___t2: %SystemInt32, 0\n    __ConfirmedHoldSequence_ret:

@@ -145,7 +145,7 @@ namespace VVBC.Editor
         [Tooltip("Arm speed (player movement removed) giving the maximum throw speed, in m/s.")]
         public float throwFastArmSpeed = 20f;
         [Tooltip("Below this arm speed (player movement removed) a release is not a throw: the ball leaves with the arm's own velocity and no spin, in m/s.")]
-        public float throwMinArmSpeed = 5f;
+        public float throwMinArmSpeed = 2.5f;
         [Tooltip("Largest launch elevation (and depression), in degrees.")]
         public float throwMaxLaunchElevation = 30f;
         [Tooltip("Backspin of a throw, in rpm.")]

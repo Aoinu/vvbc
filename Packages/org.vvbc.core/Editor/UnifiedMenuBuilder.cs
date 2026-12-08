@@ -14,8 +14,9 @@ using Object = UnityEngine.Object;
 namespace VVBC.Editor
 {
     // Builds the content of the VVBC Main Menu (docs/development/menu.md, "Unified menu"): the
-    // category column (Match, Practice, Player), the sub tabs and the eight pages (Umpire, Roster;
-    // Practice Settings, Batting Pitcher, Knock; Pitcher, Glove, Batting), all made of
+    // category column (Match, Practice, Player, Perks, Config), the sub tabs and the pages (Umpire,
+    // Roster; Practice Settings, Batting Pitcher, Knock; Pitcher, Glove, Batting; the five perk
+    // categories; Ball), all made of
     // black.kit.vrcui parts (nested prefab instances, never copied), plus the Behaviours that draw
     // them, on an always-active Logic object, and the field-mode overlays.
     //
@@ -24,11 +25,14 @@ namespace VVBC.Editor
     internal static class UnifiedMenuBuilder
     {
         private const string VrcUi = "Packages/black.kit.vrcui/Runtime/Prefabs/";
-        private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Menu/";
+        private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Menu/";
         private const string MatchFolder = "Packages/org.vvbc.core/Runtime/Match/";
         private const string RosterFolder = "Packages/org.vvbc.core/Runtime/Match/Roster/";
-        private const string BallFolder = "Packages/org.vvbc.core/Runtime/Ball/";
-        private const string FieldingFolder = "Packages/org.vvbc.core/Runtime/Ball/Fielding/";
+        private const string BallFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/";
+        private const string FieldingFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/Fielding/";
+        private const string PerkFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/Perk/";
+        // VVBC's own icons (white line art, tinted by the views): MenuIcons/<name>.svg.
+        private const string MenuIconFolder = "Packages/org.vvbc.core/Runtime/Textures/MenuIcons/";
 
         // ---- Layout (design units) ----
         internal const float W = 2060f, H = 1143f;
@@ -69,6 +73,7 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("ManualPitchPanelBehaviour", BallFolder);
             UmpireConsoleBuilder.EnsureProgram("GloveLockerBehaviour", FieldingFolder);
             UmpireConsoleBuilder.EnsureProgram("FieldModeMenuBehaviour", MatchFolder);
+            UmpireConsoleBuilder.EnsureProgram("PerkPageBehaviour", PerkFolder);
             foreach (var name in BallPrograms) UmpireConsoleBuilder.EnsureProgram(name, BallFolder);
         }
 
@@ -127,6 +132,13 @@ namespace VVBC.Editor
             Set(pitch, "playerSettings", pitcherSettings);
             // Found by name (BallBehaviour.VisibilitySettingsName) by every ball and the roster glove equipment.
             var visibility = Logic("VVBCBallVisibility", "BallVisibilitySettingsBehaviour", BallFolder);
+            // One view per perk category (PerkCatalog's order: Batting .. Visual Aids).
+            var perkViews = new UdonBehaviour[PerkCatalog.CategoryCount];
+            for (int k = 0; k < perkViews.Length; k++)
+            {
+                perkViews[k] = Logic("Perks" + PerkCatalog.CategoryName(k).Replace(" ", ""), "PerkPageBehaviour", PerkFolder);
+                Set(perkViews[k], "category", k);
+            }
 
             // Category column (left) and content host (right).
             var categories = Area(screen, "CategoryNavigation", 0f, HeaderH, CategoryW, H - HeaderH);
@@ -138,23 +150,23 @@ namespace VVBC.Editor
             var pageHost = Area(host, "PageHost", 0f, TabH, ContentW, PageH);
             Part("Atoms/Panels/PanelWithBorder", pageHost, "Background", 0f, 0f, ContentW, PageH).GetComponent<Image>().raycastTarget = false;
 
-            const int pageCount = 9;
-            var categoryToggles = new Toggle[4];
-            var tabBars = new GameObject[4];
+            const int pageCount = 14;
+            var categoryToggles = new Toggle[5];
+            var tabBars = new GameObject[5];
             var pageToggles = new Toggle[pageCount];
             var pages = new GameObject[pageCount];
             var views = new UdonBehaviour[pageCount];
-            // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3).
-            int[] categoryIds = { 0, 2, 1, 3 };
-            string[] categoryNames = { "Match", "Practice", "Player", "Config" };
+            // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3, Perks 4).
+            int[] categoryIds = { 0, 2, 1, 4, 3 };
+            string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Config" };
             string[][] pageNames = { new[] { "Umpire", "Roster" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Pitcher", "Glove", "Batting" },
-                new[] { "Ball" } };
-            int[][] pageIds = { new[] { 0, 1 }, new[] { 5, 6, 7 }, new[] { 2, 3, 4 }, new[] { 8 } };
+                new[] { "Batting", "Pitching", "Running", "Fielding", "Visual Aids" }, new[] { "Ball" } };
+            int[][] pageIds = { new[] { 0, 1 }, new[] { 5, 6, 7 }, new[] { 2, 3, 4 }, new[] { 9, 10, 11, 12, 13 }, new[] { 8 } };
             for (int slot = 0; slot < categoryIds.Length; slot++)
             {
                 int c = categoryIds[slot];
                 categoryToggles[c] = CategoryItem(categories, "Category" + categoryNames[slot], 12f, 16f + slot * 104f, CategoryW - 24f, 92f,
-                    categoryNames[slot], categoryGroup, navigation, c == 0);
+                    categoryNames[slot], MenuIconFolder + "Category" + categoryNames[slot] + ".svg", categoryGroup, navigation, c == 0);
                 var bar = Area(tabs, categoryNames[slot] + "Tabs", 0f, 0f, ContentW, TabH);
                 var group = bar.gameObject.AddComponent<ToggleGroup>();
                 group.allowSwitchOff = false;
@@ -177,6 +189,11 @@ namespace VVBC.Editor
             pages[6] = BuildBattingPitcherPage(pageHost, equipment);
             pages[7] = BuildKnockPage(pageHost, knockPanel, equipment);
             pages[8] = BuildBallVisibilityPage(pageHost, visibility);
+            for (int k = 0; k < perkViews.Length; k++)
+            {
+                pages[9 + k] = BuildPerkPage(pageHost, perkViews[k], k);
+                views[9 + k] = perkViews[k];
+            }
             for (int p = 1; p < pageCount; p++) pages[p].SetActive(false);
             views[0] = _console; views[1] = roster; views[2] = pitch; views[3] = glove; views[4] = batting;
             views[5] = fieldMode; views[6] = equipment; views[7] = knockPanel; views[8] = visibility;
@@ -217,34 +234,71 @@ namespace VVBC.Editor
         // ---- Config pages ----
 
         // The local player's ball visibility settings (docs/development/ball-visibility.md): one row
-        // per aid with a switch. The switches show the saved settings, whether or not they apply.
+        // per setting with a switch, and a distance slider under the aids that have a distance.
         private static GameObject BuildBallVisibilityPage(RectTransform host, UdonBehaviour visibility)
         {
             var page = Page(host, "BallVisibilityPage");
-            Label(page, "Heading", 32f, 16f, InnerW - 64f, 48f, "BALL VISIBILITY", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
-            var explain = Label(page, "Explain", 32f, 68f, InnerW - 64f, 60f,
-                "Your own view only. Used while fielding: in a match by the defense's fielders and players outside the roster, otherwise while wearing the glove.",
+            Label(page, "Heading", 32f, 8f, InnerW - 64f, 44f, "BALL VISIBILITY", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var explain = Label(page, "Explain", 32f, 54f, InnerW - 64f, 40f,
+                "Your own view only. The aids are drawn on the main field's ball (not the bullpens'); a pitch shows no flight path and no enlargement.",
                 FontSmall, MutedText);
             explain.alignment = TextAlignmentOptions.TopLeft;
             explain.enableWordWrapping = true;
-            const float top = 150f, rowH = 150f, gap = 24f;
-            var path = VisibilityRow(page, "Path", top, rowH, "FLIGHT PATH", "A line along the whole flight of the ball.", visibility, "_PathToggled");
-            var enlarge = VisibilityRow(page, "Enlarge", top + (rowH + gap), rowH, "DISTANCE ENLARGEMENT",
-                "Beyond 20 m the ball is drawn larger, keeping its apparent size (up to 4x).", visibility, "_EnlargeToggled");
-            var marker = VisibilityRow(page, "Marker", top + 2f * (rowH + gap), rowH, "MARKER",
-                "A ring around the ball beyond 25 m, always facing you at the same size, shown through walls.", visibility, "_MarkerToggled");
+            // Row heights: a switch only, one slider line, two slider lines.
+            const float top = 104f, plainH = 110f, rowH = 158f, outlineH = 206f, gap = 10f;
+            float y = top;
+            var path = VisibilityRow(page, "Path", y, plainH, "FLIGHT PATH", "A line along the whole flight of the ball (not for a pitch).",
+                visibility, "_PathToggled");
+            y += plainH + gap;
+            var enlarge = VisibilityRow(page, "Enlarge", y, rowH, "DISTANCE ENLARGEMENT",
+                "Beyond the distance the ball is drawn larger, keeping its apparent size (up to 4x; not for a pitch).", visibility, "_EnlargeToggled");
+            var enlargeSlider = SettingSlider(page, "EnlargeDistance", y + rowH - 56f, "DISTANCE", BallVisibilityMinEnlargeDistance,
+                BallVisibilityMaxDistance, true, visibility, "_EnlargeDistanceChanged", out var enlargeText);
+            y += rowH + gap;
+            var marker = VisibilityRow(page, "Marker", y, rowH, "MARKER",
+                "A ring around the ball beyond the distance, always facing you at the same size, shown through walls.", visibility, "_MarkerToggled");
+            var markerSlider = SettingSlider(page, "MarkerDistance", y + rowH - 56f, "DISTANCE", 0f, BallVisibilityMaxDistance, true,
+                visibility, "_MarkerDistanceChanged", out var markerText);
+            y += rowH + gap;
+            var outline = VisibilityRow(page, "Outline", y, outlineH, "OUTLINE",
+                "A black outline of the same thickness on screen at every distance, beyond the distance.", visibility, "_OutlineToggled");
+            var outlineSlider = SettingSlider(page, "OutlineDistance", y + outlineH - 104f, "DISTANCE", 0f, BallVisibilityMaxDistance, true,
+                visibility, "_OutlineDistanceChanged", out var outlineText);
+            var outlineWidthSlider = SettingSlider(page, "OutlineWidth", y + outlineH - 56f, "WIDTH", BallVisibilityMinOutlineWidth,
+                BallVisibilityMaxOutlineWidth, false, visibility, "_OutlineWidthChanged", out var outlineWidthText);
+            y += outlineH + gap;
+            var unlit = VisibilityRow(page, "Unlit", y, plainH, "UNLIT BALL",
+                "Every ball is drawn without lighting, at the same brightness under any roof or sky.", visibility, "_UnlitToggled");
             Set(visibility, "pathToggle", path);
             Set(visibility, "enlargeToggle", enlarge);
             Set(visibility, "markerToggle", marker);
+            Set(visibility, "outlineToggle", outline);
+            Set(visibility, "unlitToggle", unlit);
+            Set(visibility, "enlargeDistanceSlider", enlargeSlider);
+            Set(visibility, "markerDistanceSlider", markerSlider);
+            Set(visibility, "outlineDistanceSlider", outlineSlider);
+            Set(visibility, "enlargeDistanceText", enlargeText);
+            Set(visibility, "markerDistanceText", markerText);
+            Set(visibility, "outlineDistanceText", outlineText);
+            Set(visibility, "outlineWidthSlider", outlineWidthSlider);
+            Set(visibility, "outlineWidthText", outlineWidthText);
+            var unlitMaterial = AssetDatabase.LoadAssetAtPath<Material>(BallUnlitMaterialPath);
+            if (unlitMaterial == null) Debug.LogWarning("[VVBC] menu: no " + BallUnlitMaterialPath + " for the unlit ball");
+            Set(visibility, "unlitBallMaterial", unlitMaterial);
             return page.gameObject;
         }
+
+        private const string BallUnlitMaterialPath = "Packages/org.vvbc.core/Runtime/Materials/MT_BallUnlit.mat";
+        // BallVisibilitySettingsBehaviour.MinEnlargeDistance / MaxDistance / Min- and MaxOutlineWidth (the slider ranges).
+        private const float BallVisibilityMinEnlargeDistance = 5f, BallVisibilityMaxDistance = 60f;
+        private const float BallVisibilityMinOutlineWidth = 0.05f, BallVisibilityMaxOutlineWidth = 0.5f;
 
         private static Toggle VisibilityRow(RectTransform page, string name, float y, float h, string title, string description,
             UdonBehaviour target, string eventName)
         {
             Part("Atoms/Panels/PanelWithBorder", page, name + "Panel", 0f, y, InnerW, h).GetComponent<Image>().raycastTarget = false;
-            Label(page, name + "Title", 32f, y + 18f, InnerW - 300f, 52f, title, FontLarge, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
-            var text = Label(page, name + "Description", 32f, y + 76f, InnerW - 300f, h - 90f, description, FontSmall, MutedText);
+            Label(page, name + "Title", 32f, y + 12f, InnerW - 300f, 44f, title, FontLarge, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+            var text = Label(page, name + "Description", 32f, y + 58f, InnerW - 300f, 40f, description, FontSmall, MutedText);
             text.alignment = TextAlignmentOptions.TopLeft;
             text.enableWordWrapping = true;
             var rect = Part("Atoms/Toggles/SlideSwitch", page, name + "Switch", InnerW - 220f, y + (h - 72f) / 2f, 180f, 72f);
@@ -253,6 +307,182 @@ namespace VVBC.Editor
             toggle.SetIsOnWithoutNotify(false);
             UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, target.SendCustomEvent, eventName);
             return toggle;
+        }
+
+        // A setting slider line inside a row (top at rowY), with its label on the left and its value on the right.
+        private static Slider SettingSlider(RectTransform page, string name, float rowY, string label, float low, float high, bool wholeNumbers,
+            UdonBehaviour target, string eventName, out TextMeshProUGUI value)
+        {
+            const float labelW = 160f, valueW = 140f, sliderX = 32f + labelW + 16f;
+            Label(page, name + "Label", 32f, rowY, labelW, 44f, label, FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
+            float sliderW = InnerW - 300f - sliderX - valueW - 16f;
+            var slider = Part("Atoms/Sliders/WideSlider", page, name + "Slider", sliderX, rowY + 4f, sliderW, 36f).GetComponent<Slider>();
+            slider.minValue = low;
+            slider.maxValue = high;
+            slider.wholeNumbers = wholeNumbers;
+            slider.navigation = new Navigation { mode = Navigation.Mode.None };
+            UnityEventTools.AddStringPersistentListener(slider.onValueChanged, target.SendCustomEvent, eventName);
+            value = Label(page, name + "Value", sliderX + sliderW + 16f, rowY, valueW, 44f, "-", FontNormal, TextColor);
+            value.alignment = TextAlignmentOptions.MidlineRight;
+            return slider;
+        }
+
+        // ---- Perk pages ----
+
+        // One perk category (docs/development/player-perks.md, "Menu pages"): the selected count and
+        // CLEAR ALL on top, one card per series on the left (icon, name, the selected stage's
+        // effect, description, and a stage selector or an on/off switch), the category's
+        // abilities and the last result on the right, and the Clear All confirmation over it.
+        private const string StageTogglePart = "Molecules/ButtonTab/SelectButton";
+        private const float PerkCardsW = 1100f, PerkTop = 80f, PerkCardH = 134f, PerkCardGap = 10f;
+        private const float StageW = 92f, StageGap = 8f, StageH = 64f;
+
+        private static GameObject BuildPerkPage(RectTransform host, UdonBehaviour view, int category)
+        {
+            var page = Page(host, "Perks" + PerkCatalog.CategoryName(category).Replace(" ", "") + "Page");
+            var header = Label(page, "Header", 0f, 0f, InnerW - 300f, 64f, "", FontNormal, MutedText);
+            header.alignment = TextAlignmentOptions.MidlineLeft;
+            var clear = MenuButton(page, "ClearAll", InnerW - 260f, 0f, 260f, 64f, "CLEAR ALL", FontNormal, view, "_Clear", out _);
+
+            int[] table = new int[PerkPageBehaviour.CardMax * PerkPageBehaviour.SlotCount];
+            int cards = PerkPageBehaviour.FillCardPerks(category, table);
+            var icons = new Image[cards];
+            var badges = new TextMeshProUGUI[cards];
+            var effects = new TextMeshProUGUI[cards];
+            var descriptions = new TextMeshProUGUI[cards];
+            var switches = new Toggle[cards];
+            var stages = new Toggle[cards * PerkPageBehaviour.SlotCount];
+            float stagesW = PerkPageBehaviour.SlotCount * StageW + (PerkPageBehaviour.SlotCount - 1) * StageGap;
+            float stagesX = PerkCardsW - 24f - stagesW;
+            float textX = 136f, textW = stagesX - textX - 24f;
+            for (int card = 0; card < cards; card++)
+            {
+                float y = PerkTop + card * (PerkCardH + PerkCardGap);
+                int first = table[card * PerkPageBehaviour.SlotCount + PerkPageBehaviour.SlotI];
+                if (first == 0) first = table[card * PerkPageBehaviour.SlotCount + PerkPageBehaviour.SlotDebuff];
+                string key = PerkPageBehaviour.IconName(first);
+                Part("Atoms/Panels/PanelWithBorder", page, key + "Card", 0f, y, PerkCardsW, PerkCardH).GetComponent<Image>().raycastTarget = false;
+                Part("Atoms/Panels/Panel", page, key + "IconBox", 18f, y + 17f, 100f, 100f).GetComponent<Image>().raycastTarget = false;
+                icons[card] = IconImage(page, key + "Icon", 28f, y + 27f, 80f, MenuIconFolder + key + ".svg");
+                badges[card] = Label(page, key + "Badge", 70f, y + 84f, 46f, 30f, "", FontSmall, AccentText);
+                badges[card].alignment = TextAlignmentOptions.MidlineRight;
+                badges[card].fontStyle = FontStyles.Bold;
+                Label(page, key + "Title", textX, y + 10f, textW, 42f, PerkCatalog.SeriesName(first).ToUpperInvariant(), FontLarge, TextColor)
+                    .alignment = TextAlignmentOptions.MidlineLeft;
+                effects[card] = Label(page, key + "Effect", textX, y + 52f, textW, 32f, "", FontNormal, TextColor);
+                effects[card].alignment = TextAlignmentOptions.MidlineLeft;
+                AutoSize(effects[card]);
+                descriptions[card] = Label(page, key + "Description", textX, y + 84f, textW, 44f, PerkCatalog.Description(first), FontSmall, MutedText);
+                descriptions[card].alignment = TextAlignmentOptions.TopLeft;
+                descriptions[card].enableWordWrapping = true;
+                descriptions[card].overflowMode = TextOverflowModes.Ellipsis;
+
+                if (PerkPageBehaviour.CardIsFlag(category, card))
+                {
+                    var rect = Part("Atoms/Toggles/SlideSwitch", page, key + "Switch", PerkCardsW - 24f - 180f, y + (PerkCardH - 72f) / 2f, 180f, 72f);
+                    var toggle = rect.GetComponent<Toggle>();
+                    toggle.navigation = new Navigation { mode = Navigation.Mode.None };
+                    toggle.SetIsOnWithoutNotify(false);
+                    UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, view.SendCustomEvent, "_OnStageToggle");
+                    switches[card] = toggle;
+                    continue;
+                }
+                var row = Area(page, key + "Stages", stagesX, y + (PerkCardH - StageH) / 2f, stagesW, StageH);
+                var group = row.gameObject.AddComponent<ToggleGroup>();
+                group.allowSwitchOff = false;
+                for (int slot = 0; slot < PerkPageBehaviour.SlotCount; slot++)
+                {
+                    if (slot != PerkPageBehaviour.SlotStandard && table[card * PerkPageBehaviour.SlotCount + slot] == 0) continue;
+                    stages[card * PerkPageBehaviour.SlotCount + slot] = StageToggle(row, key + PerkPageBehaviour.StageLabel(slot), slot * (StageW + StageGap), 0f,
+                        StageW, StageH, PerkPageBehaviour.StageLabel(slot), group, view, slot == PerkPageBehaviour.SlotStandard);
+                }
+            }
+
+            float sideX = PerkCardsW + 24f, sideW = InnerW - sideX;
+            float sideH = cards > 0 ? Mathf.Max(6 * (PerkCardH + PerkCardGap) - PerkCardGap, 300f) : 300f;
+            Part("Atoms/Panels/PanelWithBorder", page, "AbilitiesPanel", sideX, PerkTop, sideW, sideH).GetComponent<Image>().raycastTarget = false;
+            var stats = Label(page, "Abilities", sideX + 24f, PerkTop + 20f, sideW - 48f, sideH - 180f, "", FontSmall, TextColor);
+            stats.alignment = TextAlignmentOptions.TopLeft;
+            stats.enableWordWrapping = true;
+            stats.lineSpacing = 12f;
+            Part("Atoms/Panels/HorizontalLine", page, "StatusDivider", sideX + 24f, PerkTop + sideH - 150f, sideW - 48f, 4f);
+            var status = Label(page, "Status", sideX + 24f, PerkTop + sideH - 136f, sideW - 48f, 116f, "", FontSmall, AccentText);
+            status.alignment = TextAlignmentOptions.TopLeft;
+            status.enableWordWrapping = true;
+
+            var modal = ConfirmModal(page, view, "CLEAR ALL PERKS", "Remove every selected perk (all categories)?", "CLEAR", "CANCEL",
+                "_ClearConfirmed", "_ClearCancelled");
+
+            Set(view, "cardIcons", icons);
+            Set(view, "cardBadges", badges);
+            Set(view, "cardEffects", effects);
+            Set(view, "cardDescriptions", descriptions);
+            Set(view, "cardSwitches", switches);
+            Set(view, "stageToggles", stages);
+            Set(view, "headerText", header);
+            Set(view, "statusText", status);
+            Set(view, "statsText", stats);
+            Set(view, "clearButton", clear);
+            Set(view, "confirmModal", modal);
+            Set(view, "debuffMark", _down);
+            return page.gameObject;
+        }
+
+        // A stage of a perk card: a vrcui select toggle in the card's ToggleGroup.
+        private static Toggle StageToggle(Transform parent, string name, float x, float y, float w, float h, string label,
+            ToggleGroup group, UdonBehaviour view, bool on)
+        {
+            var rect = Part(StageTogglePart, parent, name, x, y, w, h);
+            var toggle = rect.GetComponent<Toggle>();
+            var text = rect.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (text != null)
+            {
+                text.text = label;
+                // Auto sizing does not shrink inside the button's layout: DEBUFF gets a fixed
+                // smaller size that fits the 92-unit button.
+                text.enableAutoSizing = false;
+                text.fontSize = (label.Length > 3 ? FontSmall * 0.9f : FontNormal) / PartScale;
+                text.enableWordWrapping = false;
+            }
+            return SetUpToggle(toggle, group, view, "_OnStageToggle", on);
+        }
+
+        // A white icon (tinted by its view), square, preserving its aspect.
+        private static Image IconImage(Transform parent, string name, float x, float y, float side, string iconPath)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.layer = parent.gameObject.layer;
+            go.transform.SetParent(parent, false);
+            Place((RectTransform)go.transform, x, y, side, side, 1f);
+            var image = go.GetComponent<Image>();
+            image.sprite = LoadIcon(iconPath);
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            image.color = TextColor;
+            return image;
+        }
+
+        // vrcui's ConfirmModal over the whole page, hidden; OK, NO, the close button and a press
+        // outside the pane send the two events.
+        private static GameObject ConfirmModal(RectTransform page, UdonBehaviour view, string heading, string details, string ok, string cancel,
+            string okEvent, string cancelEvent)
+        {
+            var rect = Part("Organisms/Modal/ConfirmModal", page, "ClearConfirm", 0f, 0f, InnerW, InnerH);
+            rect.SetAsLastSibling();
+            foreach (var label in rect.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (label.name == "Label" && label.transform.parent.name == "TitlePane") label.text = heading;
+                else if (label.name == "Details") label.text = details;
+                else if (label.name == "Label" && label.transform.parent.parent.name == "OK") label.text = ok;
+                else if (label.name == "Label" && label.transform.parent.parent.name == "Cancel") label.text = cancel;
+            }
+            foreach (var button in rect.GetComponentsInChildren<Button>(true))
+            {
+                button.navigation = new Navigation { mode = Navigation.Mode.None };
+                OnClick(button, view, button.name == "OK" ? okEvent : cancelEvent);
+            }
+            rect.gameObject.SetActive(false);
+            return rect.gameObject;
         }
 
         // ---- Practice pages ----
@@ -471,7 +701,7 @@ namespace VVBC.Editor
         private const float LogX = UmpireLeftW + UmpireGap, LogW = InnerW - LogX;
         private const float LogHeaderH = 36f, LogPad = 8f;
         // The console's log rows are the log's capacity (PlayEventLogSyncBehaviour.SetCapacity):
-        // the same 28 rows as the world console, so the log keeps what it kept before.
+        // 28 rows (the deleted world console's), so the log keeps what it kept before.
         private const int LogRows = 28;
         private const float BoardH = 280f, OrdersY = BoardH + 12f, OrdersH = InnerH - OrdersY;
         private const float OrderW = 380f, CentreW = InnerW - LogW - UmpireGap - 2f * OrderW - 24f;
@@ -1019,12 +1249,10 @@ namespace VVBC.Editor
         // ---- Scene ----
 
         // Connects the open scene's Main Menu to the scene's match, roster, mounds, lanes, knock and
-        // batting feedback, then retires the world UIs the menu replaces: the umpire console, the
-        // two roster panels, the glove locker, the mound panels (removed, or hidden inside another
-        // prefab instance), the main field's batting pitcher panel and SHOW / HIDE switch (the
-        // Practice category's Batting Pitcher tab) and the batting metrics display (hidden).
-        // Nothing those UIs held as state is lost: they held none, and the roster panels' team
-        // respawn moves to the menu's panel.
+        // batting feedback, then retires the world UIs the menu replaces: the mound panels (removed,
+        // or hidden inside another prefab instance) and the main field's batting pitcher panel and
+        // SHOW / HIDE switch (the Practice category's Batting Pitcher tab). Nothing those UIs held
+        // as state is lost: they held none.
         [MenuItem("VVBC/Menu/Connect Unified Menu In Open Scene")]
         internal static void ConnectInOpenScene()
         {
@@ -1061,8 +1289,8 @@ namespace VVBC.Editor
 
             // The scene keeps each Behaviour's whole variable table as one override, so a table
             // written by an earlier Connect would hide what a rebuilt prefab added or moved. Start
-            // every connected Behaviour again from the prefab; the roster's per-team points come
-            // from the old panels, which an earlier Connect removed, so they are carried over.
+            // every connected Behaviour again from the prefab; the roster's per-team points are
+            // scene references, so they are carried over.
             var console = InMenu("UmpireConsoleBehaviour");
             var roster = InMenu("RosterPanelBehaviour");
             var pitch = InMenu("ManualPitchPanelBehaviour");
@@ -1072,13 +1300,14 @@ namespace VVBC.Editor
             var locationRoute = InMenu("MenuLocationRouteBehaviour");
             var pitcherSettings = InMenu("ManualPitchPlayerSettingsBehaviour");
             var pitchPage = InMenu("PitchSettingsBehaviour");
+            var visibility = InMenu("BallVisibilitySettingsBehaviour");
             Transform[] keptPoints = null, keptSpawns = null;
             if (roster != null)
             {
                 roster.publicVariables.TryGetVariableValue("teamTeleportPoints", out keptPoints);
                 roster.publicVariables.TryGetVariableValue("teamRespawnPoints", out keptSpawns);
             }
-            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage })
+            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage, visibility })
                 if (udon != null && PrefabUtility.IsPartOfPrefabInstance(udon))
                     PrefabUtility.RevertObjectOverride(udon, InteractionMode.UserAction);
 
@@ -1090,26 +1319,7 @@ namespace VVBC.Editor
             Link(console, "presentation", "MatchPresentationBehaviour");
 
             Link(roster, "manager", "RosterManagerBehaviour");
-            var oldPanels = Outside("RosterPanelBehaviour");
-            if (roster != null && oldPanels.Count > 0)
-            {
-                // The old per-team panels' points become the menu panel's per-team points.
-                var points = new Transform[2 * RosterRules.RoleCount];
-                var spawns = new Transform[2];
-                foreach (var old in oldPanels)
-                {
-                    int team = UdonFields.Read(old, "team", 0);
-                    if (team < 0 || team > 1) continue;
-                    old.publicVariables.TryGetVariableValue("positionTeleportPoints", out Transform[] own);
-                    for (int role = 0; own != null && role < RosterRules.RoleCount && role < own.Length; role++)
-                        points[team * RosterRules.RoleCount + role] = own[role];
-                    old.publicVariables.TryGetVariableValue("respawnPoint", out Transform spawn);
-                    spawns[team] = spawn;
-                }
-                SetInScene(roster, "teamTeleportPoints", points);
-                if (spawns[0] != null || spawns[1] != null) SetInScene(roster, "teamRespawnPoints", spawns);
-            }
-            else if (roster != null)
+            if (roster != null)
             {
                 if (HasAny(keptPoints)) SetInScene(roster, "teamTeleportPoints", keptPoints);
                 if (HasAny(keptSpawns)) SetInScene(roster, "teamRespawnPoints", keptSpawns);
@@ -1133,6 +1343,7 @@ namespace VVBC.Editor
 
             // The main field's lane (the knock's): the menu's Batting Pitcher tab is its page.
             var knockSet = First("AutomaticKnockSetBehaviour");
+            ConnectBallVisibility(visibility, First("AutomaticKnockBehaviour"));
             var mainLane = knockSet != null && knockSet.publicVariables.TryGetVariableValue("lane", out UdonBehaviour laneValue) ? laneValue : null;
             GameObject retiredPanel = null, retiredSwitch = null;
             if (mainLane != null && pitchPage != null)
@@ -1163,19 +1374,8 @@ namespace VVBC.Editor
             else Debug.LogWarning("[VVBC] menu: no main field lane (AutomaticKnockSet.lane) for the Batting Pitcher tab");
 
             var batting = InMenu("BattingInfoPageBehaviour");
-            foreach (var feedback in Outside("BattingFeedbackBehaviour"))
-            {
-                if (batting != null) SetInScene(feedback, "infoPage", batting);
-                // The world metrics text is the old display: hidden and no longer written.
-                if (feedback.publicVariables.TryGetVariableValue("metrics", out Text metrics) && metrics != null)
-                {
-                    var canvas = metrics.GetComponentInParent<Canvas>(true);
-                    var hide = canvas != null ? canvas.gameObject : metrics.gameObject;
-                    Undo.RecordObject(hide, "Retire metrics display");
-                    hide.SetActive(false);
-                    SetInScene(feedback, "metrics", null);
-                }
-            }
+            if (batting != null)
+                foreach (var feedback in Outside("BattingFeedbackBehaviour")) SetInScene(feedback, "infoPage", batting);
 
             // ---- Retire the world UIs ----
             int removed = 0, hidden = 0;
@@ -1193,18 +1393,6 @@ namespace VVBC.Editor
                 Undo.DestroyObjectImmediate(go);
                 removed++;
             }
-            foreach (var old in Outside("UmpireConsoleBehaviour"))
-            {
-                // The console's Behaviour sits on its "Console" child; the prefab root holds the screen and the handle.
-                var instance = PrefabUtility.GetNearestPrefabInstanceRoot(old.gameObject);
-                Remove(instance != null ? instance : old.transform.parent != null ? old.transform.parent.gameObject : old.gameObject);
-            }
-            foreach (var old in oldPanels) Remove(old.gameObject);
-            foreach (var old in Outside("GloveLockerBehaviour"))
-            {
-                var instance = PrefabUtility.GetNearestPrefabInstanceRoot(old.gameObject);
-                Remove(instance != null ? instance : old.gameObject);
-            }
             if (retiredPanel != null) { Undo.RecordObject(retiredPanel, "Retire world UI"); retiredPanel.SetActive(false); hidden++; }
             if (retiredSwitch != null) { Undo.RecordObject(retiredSwitch, "Retire world UI"); retiredSwitch.SetActive(false); hidden++; }
             foreach (var old in Outside("ManualPitchPanelBehaviour")) Remove(old.gameObject);
@@ -1219,6 +1407,24 @@ namespace VVBC.Editor
             if (items == null) return false;
             foreach (var item in items) if (item != null) return true;
             return false;
+        }
+
+        // The ball visibility aids are drawn on the main field's ball only: the knock's Ball, which is
+        // the main HomePlateSet's shared Ball. The knock's waiting ball follows the unlit setting.
+        private static void ConnectBallVisibility(UdonBehaviour visibility, UdonBehaviour knock)
+        {
+            if (visibility == null) return;
+            UdonBehaviour ball = null;
+            GameObject displayBall = null;
+            if (knock != null)
+            {
+                knock.publicVariables.TryGetVariableValue("ball", out ball);
+                knock.publicVariables.TryGetVariableValue("displayBall", out displayBall);
+            }
+            if (ball != null) SetInScene(visibility, "mainFieldBall", ball);
+            else Debug.LogWarning("[VVBC] menu: no main field Ball (AutomaticKnock.ball) for the ball visibility aids");
+            var renderers = displayBall != null ? displayBall.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            SetInScene(visibility, "extraBallRenderers", renderers);
         }
 
         private static void SetInScene(UdonBehaviour udon, string symbol, object value)
@@ -1469,8 +1675,9 @@ namespace VVBC.Editor
             return input;
         }
 
+        // A category item with its icon (MenuIcons/Category<Name>.svg) in vrcui's IconContainer.
         private static Toggle CategoryItem(Transform parent, string name, float x, float y, float w, float h, string label,
-            ToggleGroup group, UdonBehaviour navigation, bool on)
+            string iconPath, ToggleGroup group, UdonBehaviour navigation, bool on)
         {
             var rect = Part("Atoms/Nav/CategoryItem", parent, name, x, y, w, h);
             var toggle = rect.GetComponent<Toggle>();
@@ -1478,11 +1685,30 @@ namespace VVBC.Editor
             text.text = label;
             text.fontSize = FontLarge / PartScale;
             text.enableAutoSizing = false;
-            var icon = rect.Find("Container/IconContainer");
-            if (icon != null) icon.gameObject.SetActive(false);
-            // Without the icon the label would start on the item's edge.
-            text.margin = new Vector4(28f / PartScale, 0f, 0f, 0f);
+            var container = rect.Find("Container/IconContainer");
+            var icon = container != null ? container.Find("Icon") : null;
+            var image = icon != null ? icon.GetComponent<Image>() : null;
+            if (image != null)
+            {
+                container.gameObject.SetActive(true);
+                image.sprite = LoadIcon(iconPath);
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+            }
+            else
+            {
+                if (container != null) container.gameObject.SetActive(false);
+                // Without the icon the label would start on the item's edge.
+                text.margin = new Vector4(28f / PartScale, 0f, 0f, 0f);
+            }
             return SetUpToggle(toggle, group, navigation, "_OnCategoryToggle", on);
+        }
+
+        private static Sprite LoadIcon(string iconPath)
+        {
+            var sprite = AssetDatabase.LoadAllAssetsAtPath(iconPath).OfType<Sprite>().FirstOrDefault();
+            if (sprite == null) throw new InvalidOperationException("No icon sprite at " + iconPath);
+            return sprite;
         }
 
         private static Toggle TextTab(RectTransform parent, string name, float x, float y, float w, float h, string label,

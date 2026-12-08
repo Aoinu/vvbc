@@ -251,13 +251,7 @@ public partial class UmpireEngineBehaviour
         int outcome = OutOfPlayRules.Outcome(_exitKind, grounded, prior, fairAt, FairFoulRules.PastBase(_frame, _exitPoint));
         if (outcome == OutOfPlayRules.OutcomeFoul)
         {
-            int applied = Rule(PlayRules.JudgeFoul, 0, 0, hitTime);
-            if (applied == PlayRules.ResultApplied)
-            {
-                Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
-                DeadBall(PlayRules.DeadFoul, Later(_exitTime, hitTime));
-            }
-            else HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            RuleFoul(pitcher, number, hitTime, Later(_exitTime, hitTime));
             return;
         }
         if (outcome == OutOfPlayRules.OutcomeReview)

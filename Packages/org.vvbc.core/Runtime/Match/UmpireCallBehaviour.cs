@@ -265,7 +265,8 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             case PlayRules.JudgeFoulTip:
                 return (outcome & PlayEvents.OutcomeStrikeoutPending) != 0 || PlayEvents.OutcomePaResult(outcome) == PlayRules.PaStrikeout
                     ? CallStrikeThree : CallStrike;
-            case PlayRules.JudgeFoul: return CallFoul;
+            // A bunt foul with two strikes ended the plate appearance as a strikeout.
+            case PlayRules.JudgeFoul: return PlayEvents.OutcomePaResult(outcome) == PlayRules.PaStrikeout ? CallStrikeThree : CallFoul;
             case PlayRules.JudgeFairBall: return CallFair;
             case PlayRules.JudgeWalk: return CallWalk;
             case PlayRules.JudgeHitByPitch: return CallHitByPitch;
@@ -273,6 +274,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             case PlayRules.JudgeCatch:
             case PlayRules.JudgeForceOut:
             case PlayRules.JudgeTagOut:
+            case PlayRules.JudgeAppealOut:
             case PlayRules.RulingOut: return CallOut;
             case PlayRules.JudgeForceSafe:
             case PlayRules.JudgeTagSafe: return CallSafe;
@@ -305,6 +307,28 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     public void _OnMatchChanged()
 #endif
     {
+        // Read on the next frame, once: the rulings one pass applies on the Owner (a home run's
+        // FAIR and its award) each notify, and are read together like a received sync.
+        if (_followScheduled) return;
+        _followScheduled = true;
+        SendCustomEventDelayedFrames(nameof(_FollowChanges), 1);
+    }
+
+    private bool _followScheduled;
+
+#if VVBC_PROFILING
+    public void _FollowChanges()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_FollowChanges();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_FollowChanges()
+#else
+    public void _FollowChanges()
+#endif
+    {
+        _followScheduled = false;
         if (match == null || !match.IsMatchReady()) return;
         Follow(Networking.GetServerTimeInSeconds());
     }
@@ -371,12 +395,26 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             }
             int call = CallFor(code, result, outcome);
             if (call == CallNone) continue;
+            // The FAIR an out-of-play home run rules first (at the hit time) comes with its award: a
+            // home run has no call, not even FAIR.
+            if (call == CallFair && HomeRunAfter(index, e)) continue;
             int effect = EffectFor(call, outcome);
             if (effect != UmpireCallEffectBehaviour.KindNone && callEffect != null) ShowEffect(effect, match.AdjHistoryEntry(index, e, PlayEvents.LogPlayer));
             Enqueue(call);
             // Practice: a third strike is the out itself: STRIKE THREE, then OUT.
             if (_practice && call == CallStrikeThree && PlayEvents.OutcomePaResult(outcome) == PlayRules.PaStrikeout) EnqueueOutAfterStrikeThree();
         }
+    }
+
+    // A home-run award among the entries of the play after entry e (newer entries have lower indices).
+    private bool HomeRunAfter(int index, int e)
+    {
+        for (int later = e - 1; later >= 0; later--)
+        {
+            if (PlayRules.IsHomeRunAward(match.AdjHistoryEntry(index, later, PlayEvents.LogCode), match.AdjHistoryEntry(index, later, PlayEvents.LogResult),
+                    match.AdjHistoryEntry(index, later, PlayEvents.LogArg))) return true;
+        }
+        return false;
     }
 
     // Kept out of FollowPlay: a call into another Behaviour saves the locals of the method it is in.

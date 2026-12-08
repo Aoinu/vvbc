@@ -22,6 +22,7 @@ public partial class UmpireCallBehaviour
         Assert.AreEqual(CallNone, CallFor(PlayRules.JudgeTagOut, PlayRules.ResultSuperseded, 0));
         Assert.AreEqual(CallNone, CallFor(PlayRules.JudgeBaseTouch, PlayRules.ResultApplied, 0), "a contact is never a call");
         Assert.AreEqual(CallNone, CallFor(PlayRules.JudgeRunnerAdvance, PlayRules.ResultApplied, 0));
+        Assert.AreEqual(CallNone, CallFor(PlayRules.JudgeForceAdvance, PlayRules.ResultAppliedFromPending, 0), "no play on the forced runner: no call");
     }
 
     // ---- Rulings received together: each is called as it happened ----

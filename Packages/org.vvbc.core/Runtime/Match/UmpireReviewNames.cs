@@ -30,6 +30,7 @@ public static class UmpireReviewNames
             case UmpireEngineBehaviour.ReviewGroundUnknown: return "Ground contact unknown";
             case UmpireEngineBehaviour.ReviewTouchUnknown: return "Base contact unknown";
             case UmpireEngineBehaviour.ReviewSwingUnknown: return "Swing unknown";
+            case UmpireEngineBehaviour.ReviewRetouchContested: return "Retouch contested";
         }
         return "-";
     }

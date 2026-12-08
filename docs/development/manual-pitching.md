@@ -15,7 +15,7 @@ on, else the nearest; arrows to switch), becoming that mound's `statusListener`.
 buttons and the player's own timing cap ([player settings](#player-settings)). Mounds have no world
 panel: the menu is their only UI.
 
-T# source in `Packages/org.vvbc.core/Runtime/Ball` is authoritative.
+T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 
 | Code | Responsibility |
 |---|---|
@@ -70,7 +70,12 @@ nothing about it is synced, and the recognition itself is unchanged.
 `ManualPitchBehaviour` sits on the mound's trigger collider (Default layer, no new layer).
 Pitcher mode is on while all of these hold: the local player is inside the trigger
 (`OnPlayerTriggerEnter`/`Exit`), is in VR (read at enter), wears the glove
-(`GloveBehaviour.equipped`) and the mound has a `strikeZone` whose `ball` is set. While the
+(`GloveBehaviour.equipped`), the mound has a `strikeZone` whose `ball` is set, and pitching is not
+held. On the main field (`fieldMode`: the MatchManager's `FieldModeAdapterBehaviour`; empty on the
+bullpens) pitching is held while the live play has a batted ball whose batter-runner is not ruled
+yet, safe or out (`PlayRules.BatterRunnerOpen`): the mound then acts as if its trigger were gone, so
+a release is an ordinary throw (home included) and never a pitch. The source tells the mound when
+this changes (`RegisterPitchingHeldListener`, `_OnPitchingHeldChanged`); nothing is polled. While the
 local player is inside the trigger, `Update` compares the glove's `equipped` and `throwHand`
 each frame (field reads); outside it returns at once (29 Udon steps, 1 extern, held by
 `IdleUpdateOutsideTheMoundCost`). There is no position polling.
@@ -213,12 +218,13 @@ the whole force (Magnus and SSW, Knuckle included) is the mirror image at every 
 (`ALeftHandersFlightIsTheMirrorImageForEveryType`). The 4-Seam axis gives the left-hander's
 `(-0.8660254, -0.5, 0)`, 11-5 o'clock.
 
-### Pose quality (band about the ideal half circle)
+### Pose quality (band about the ideal arc)
 
 Only the **twist** of the throwing hand is judged: how far its palm is turned about the
 **slot axis** `s`, in the **release plate's axes** (right, up, toward the plate: `PlateFrame()`,
 the yaw of the plate's normal). The snap (bending the wrist, which tips the palm along the slot
-axis) is free up to the snap limit; turning the hand sideways (about the palm normal), where the
+axis) is free: down without a limit, on past straight down to the palm facing away from the
+plate, and up to the snap limit; turning the hand sideways (about the palm normal), where the
 fingers point and how far forward the hand is never count. Each type has an **ideal twist** in
 degrees; Inspector arrays on the mound, indexed by `PitchType` id (their header lists the ids):
 `poseEvaluation`, `idealTwistAngles`, `poseGoodAngles`, `poseBadAngles` (plain arrays; a missing
@@ -245,27 +251,34 @@ twist   = signed angle from zero to the palm made perpendicular to s, about s, i
 u       = zero turned about s by the ideal twist           the ideal palm
 n       = cross(s, u)                  the side the twist grows toward (pronation for a right-hander)
 snap    = asin(palm . s)               the palm tipped toward s, -90..90
-side    = asin(palm . n)               the palm's angle off the plane of the ideal half circle
-error   = side                         when palm . u >= 0 (on the ideal palm's side)
-        = +-180 - side                 behind it (turned away from u): never under 90
+side    = asin(palm . n)               the palm's angle off the plane of the ideal arc
+error   = side                         unless palm . u < 0 and palm . s > 0 (on the ideal palm's
+                                       side, or snapped down, past -s too)
+        = +-180 - side                 behind it and tipped up (turned away from u): never under 90
           signed, pronation positive (a left-hander's mirrored); |error| is judged
           (ManualPitchQuality.BandError)
 t       = clamp01((|error| - good) / (bad - good));  pose = 1 - (3t^2 - 2t^3)    (1 when not evaluated)
-pose    = 0 when |snap| > poseSnapLimit, or when the palm lies along s (no twist)
+pose    = 0 when snap > poseSnapLimit (up only; a downward snap has no limit)
 ```
 
 **The ranges are bands of constant width.** The snap is free, so the ideal is not one palm
-direction but the half circle from `-s` through `u` to `+s`. The error is the palm's angle off
-that half circle's plane, so good and bad are bands of +-good and +-bad degrees along the half
-circle, **the same width at every snap** (`TheErrorIsTheSameWidthAtEverySnap`): a palm 60 deg of
+direction but the **arc of about 270 deg** in the plane of `u` and `s`: from `-u` (the palm facing
+away from the plate, the wrist snapped down and through) through `-s` (straight down) and `u` up
+to `+s` (`ManualPitchQuality.LowerArcDegrees` -180 to +90). The error is the palm's angle off that
+arc's plane, so good and bad are bands of +-good and +-bad degrees along the arc, **the same width
+at every snap** (`TheErrorIsTheSameWidthAtEverySnap`): a palm 60 deg of
 twist off at snap 70 is 17 deg off. Seen from the ideal palm, the band is an upright strip, the
 shape of a cylinder seen side on.
 
-**The snap limit.** Every type's half circle meets the others at `+-s`, so near the axis a band
-covers every twist: with good 35 deg, past `cos(snap) < sin(good)` (about 55 deg) every palm on
-the ideal palm's side would be good for every type. A palm tipped beyond `poseSnapLimit` (50 deg)
-is therefore BAD for every evaluated type (`APalmTippedBeyondTheSnapLimitIsBad`); 90 turns the
-limit off.
+**The snap limit (upward only).** Every type's arc meets the others at `+-s`, so near the axis
+a band covers every twist: with good 35 deg, past `cos(snap) < sin(good)` (about 55 deg) every palm
+on the ideal palm's side would be good for every type. A palm tipped **up** beyond
+`poseSnapLimit` (50 deg) is therefore BAD for every evaluated type
+(`APalmTippedBeyondTheSnapLimitIsBad`); 90 turns the limit off. **Down there is no limit**
+(`APalmSnappedDownPastStraightDownIsStillJudged`): a release with the wrist snapped down is meant
+to be judged, so the arc goes on through `-s` to `-u`, and near `-s` every type's band covers the
+palm (the types cannot be told apart there, accepted on purpose). A palm exactly along `-s` has no
+twist but lies on every type's arc (error 0).
 
 **The ideal does not follow the release by default.** With `poseFollowsArmSlot` off, `s` is
 straight up, so the calibrated release height and side never turn the ideal palm
@@ -276,7 +289,10 @@ side, a sidearm Slider's faces up; both read -45, `TheIdealTurnsWithTheCalibrate
 Either way nothing measured at the release moves the ideal: not the fingers' lean, not the depth
 of the release (`OnlyThePalmAboutTheSlotAxisIsJudged`).
 
-Differences from earlier versions (changed on purpose): the band replaces the twist error
+Differences from earlier versions (changed on purpose): until 2026-12-07 the ideal was the half
+circle from `-s` to `+s` (about 180 deg) and the snap limit applied both ways, so a release with
+the wrist snapped down beyond 50 deg, or past straight down, was BAD; a palm along `-s` was not
+measured. The band replaces the twist error
 `|twist - ideal|` (the azimuth about `s`): that error was the same at every snap, so in angle the
 good range was a lune closing at `+-s` and left almost no margin near snap +-90. The slot axis
 followed the calibrated arm slot unconditionally until `poseFollowsArmSlot` (now off by default);
@@ -289,8 +305,8 @@ to the plate as the fingers allow" (`right/leftFingerLocal`, `ManualPitchQuality
 -45 with the fingers up and -71 with them 20 deg above the plate direction, and the judgement
 changed with where in its forward motion the hand crossed the plate.
 
-A twist that cannot be measured (the palm within a hair of the slot axis) or a palm beyond the
-snap limit gives an evaluated type pose quality 0 (never rewarded). The rotation judged is the one recorded **at the plate
+A palm that cannot be measured (no tracking rotation) or a palm tipped up beyond the snap limit
+(a palm along `+s` included) gives an evaluated type pose quality 0 (never rewarded). The rotation judged is the one recorded **at the plate
 crossing** (an early release: the rotation at the release); the follow-through before an auto
 release is never judged.
 
@@ -643,7 +659,7 @@ P0, and so the release plate, is limited to a box, each axis on its own, edges i
 
 | Axis | Fields | Default |
 |---|---|---|
-| Extension: toward the plate from `MoundCenter` (the pitcher's plate), along `F` | `releaseForwardMin` / `Max` | 0.5 / 2.3 |
+| Extension: toward the plate from `MoundCenter` (the pitcher's plate), along `F` | `releaseForwardMin` / `Max` | 0 / 2.3 (the minimum was 0.5 until 2026-12-07) |
 | Height above `MoundCenter` (the mound surface) | `releaseHeightMin` / `Max` | 0.1 / 2.0 |
 | Toward the throwing arm's side from `ReleaseAnchor` (pitcher's right for a right-hander, left for a left-hander) | `releaseSideMin` / `Max` | 0.1 / 0.6 |
 
@@ -784,27 +800,28 @@ the quality (palms, scores) is synced.
 ### Pose guide and feedback
 
 **Pose guide** (`showPoseGuide`, on; local, nothing synced): at the **centre of the release
-plate**, in its axes, the selected type's ideal release palm. The snap is not judged up to the
-limit, so every palm tipped from the ideal toward the slot axis is ideal: the guide is the half
-circle of the ideal twist from `-s` through the ideal palm toward `+s`, and each range is a band
-of constant width along it, drawn as its two edges, open (not joined at the ends). Every arc is
-cut where its palms reach `poseSnapLimit`, so the guide shows only what is judged
+plate**, in its axes, the selected type's ideal release palm. The snap is not judged (up to the
+limit upward), so every palm tipped from the ideal along the slot axis is ideal: the guide is the
+arc of the ideal twist from `-u` (the palm facing away from the plate) through `-s` and the ideal
+palm toward `+s`, about 270 deg, and each range is a band of constant width along it, drawn as its
+two edges, open (not joined at the ends). Every arc is cut at its upper end where its palms reach
+`poseSnapLimit`, so the guide shows only what is judged
 (`GuidePalm`, `ManualPitchQuality.BandPalm`, `BandArcLimit`,
 `TheGuideIsTheHalfCircleOfEachTwistAboutTheSlotAxis`, `ABandEdgeIsCutAtTheSnapLimit`).
 
 ```text
 palm(arc, offset) = (u * cos(arc) + s * sin(arc)) * cos(offset) + n' * sin(offset)
-                    n' = the pronation side (n, mirrored for a left-hander); offset 0 is the half circle
-arc               = -A..+A,  A = asin(min(1, sin(poseSnapLimit) / cos(offset)))
+                    n' = the pronation side (n, mirrored for a left-hander); offset 0 is the ideal arc
+arc               = -180..+A,  A = asin(min(1, sin(poseSnapLimit) / cos(offset)))   37 points
 point             = plate centre + Qplate * palm * poseArrowLength
 ```
 
-- `Feedback/IdealPalm`: the ideal half circle, `idealPalmColor` (grey `unevaluatedPalmColor`
+- `Feedback/IdealPalm`: the ideal arc, `idealPalmColor` (grey `unevaluatedPalmColor`
   for a type not evaluated, which draws nothing else);
 - `Feedback/GoodAngleRing` and `Feedback/GoodAngleEdge`: the supination and pronation edges of
   the good band (ideal -+ good, `goodArcColor`); `Feedback/BadAngleRing` and
   `Feedback/BadAngleEdge`: those of the bad band (`badArcColor`). An edge is drawn at most 90 deg
-  from the half circle;
+  from the ideal arc;
 - `Feedback/SlotAxis`: the slot axis through the centre, +- the radius (`slotAxisColor`).
 
 Shown in pitcher mode with the plate placed, outside calibration (`PoseGuideShown`). It is drawn
@@ -820,13 +837,13 @@ where the twist was judged (the crossing, or the hand at an early release):
   `warnPalmColor` at 0.5, `badPalmColor` at 0; grey when not evaluated);
 - `Feedback/PoseLabel` (TextMeshPro, 0.35 x the radius along `s`):
   `Ideal Sup -45° / Error Pro +17° Pose 80%` (the signed error, not a measured twist: the two
-  would not subtract), `Ideal Sup -45° / Snap 62° > 50° Pose 0%` beyond the snap limit, or why
-  no twist was measured.
+  would not subtract), `Ideal Sup -45° / Snap 62° > 50° Pose 0%` beyond the (upward) snap limit, or
+  `palm not measured`.
 It is shown only while its type is the selected one (another type's guide is not the one it was
 judged against); selecting that type again brings it back until the next hold. With
 `showPoseGuide` off, a pitch's palm brings its guide with it. A throw draws none. Lines and the
 radius `poseArrowLength` (0.25 m), the measured line `poseArrowWidth` (0.008 m) wide, the ideal
-half circle half of it, the band edges and the axis 0.4 of it; label `poseLabelFontSize` (0.5).
+arc half of it, the band edges and the axis 0.4 of it; label `poseLabelFontSize` (0.5).
 Difference from the earlier version (changed on purpose): the protractor of the last pitch was
 drawn about the finger axis at the crossing point; it moved to the plate guide with the twist
 judgement.
@@ -971,7 +988,7 @@ throwing hand holds the pickup; the right stick's own VRChat actions (jump, snap
 the palm normal in VRChat's hand tracking rotation on each headset
 (`rightPalmLocal` (0, -1, 0), `leftPalmLocal` (0, 1, 0), from the non-mirrored axes measured in
 https://note.com/hoatu86/n/n5497d08185f8; confirmed on a real client for the palm direction);
-the band about the ideal half circle, the snap limit and the plate's pose guide (readability of the bands
+the band about the ideal arc (270 deg, the downward snap unlimited), the snap limit and the plate's pose guide (readability of the bands
 from the pitcher's eye, the label's place); the provisional ideal twists, angles,
 `qualityTimingCap` and `failureSpinRatio` (game balance); the label's size and readability; a
 remote client's view of every type (Knuckle included).

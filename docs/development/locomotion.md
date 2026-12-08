@@ -39,6 +39,8 @@ join, respawn, enabling the Behaviour and the validation toggles.
 
 `u` is the speed actually applied to Run/Strafe in the previous step; `K` is
 Feedback Gain. `Vmax = Maximum Speed × Speed Multiplier` (clamped to 0.1–12 m/s).
+Maximum Speed, Acceleration and Initial Speed are those of the active
+[profile](#profiles) (runner or fielder); everything else is shared.
 
 **Speed-dependent acceleration.** Speeding up uses `a(v) = a0 (1 − v / Vmax)` with
 `a0 = Acceleration × Acceleration Multiplier × Speed Multiplier`. Speed Multiplier scales
@@ -49,25 +51,33 @@ length; within 0.01 m/s the maximum counts as reached. Slowing down and turning 
 Deceleration `a_dec`, which does not depend on `Vmax` or the acceleration multiplier.
 
 **Initial speed.** When the stick leaves the deadzone, the applied speed is raised at
-once to `u_init = min(Initial Speed, Vmax, u_fb)` (default 3 m/s; not scaled by Speed
-Multiplier, the first step is its own setting),
-never lowering it, if all of these hold:
+once to `u_init = min(u_first, Vmax, u_fb)`, never lowering it, where
+`u_first = Initial Speed × Initial Speed Multiplier`, at most Initial Speed Cap when the cap
+is set (default 3 m/s, multiplier 1, no cap; not scaled by Speed Multiplier, the first step is
+its own setting), if all of these hold:
 
 - the player is grounded;
 - a position sample was taken since the last reset (join, respawn, enable, toggles,
   discontinuity), so an unknown speed is not taken as rest;
-- the latest measured speed `|v_t|` and the inertia `|v_i|` are both below Rest Speed
-  Threshold (default 0.2 m/s);
+- at least Restart Delay (default 0.3 s) has passed since the stick last returned to the
+  deadzone;
+- the inertia `|v_i|` is below Rest Speed Threshold (default 0.2 m/s);
 - the applied speed is below `u_init`.
+
+The measured speed is not checked. In VR the body usually moves before the stick (leaning, a
+room-scale step), and a measured-speed condition refused the initial speed for most real
+starts. Such movement cannot build inertia either, because inertia gains speed only under
+stick input (see Inertia below), so it neither blocks the initial speed nor earns it. What the
+rule has to exclude is caught by the other two conditions: quick stop-and-go by Restart Delay,
+a cut or a moving start by the inertia (a run of even 0.5 s leaves more than 2 m/s of it).
 
 It is evaluated in the physics step in which the stick crosses the deadzone, after
 `Step` when a sample came in that step, so it neither waits for a new sample nor is
-undone by that step's control. The latest sample is used as is (at rest a sample is
-taken at least every 0.1 s, see Measurement). It happens at most once per push:
+undone by that step's control. It happens at most once per push:
 holding the stick, changing its direction, turning, or landing from a jump is no new
 push. Releasing does not clear the inertia, which decays at `a_dec` (8 m/s is gone in
 0.8 s), so a quick release and re-push, or a release during a turn, gets no initial
-speed; a push from real rest after the inertia has decayed does. From `u_init` the
+speed; a push from rest after the delay and the inertia have run out does. From `u_init` the
 speed follows the same `a(v)`, so no separate start curve exists.
 
 The defaults (`Vmax` 8 m/s, `a0` 6.24 m/s², initial speed 3 m/s, time constant
@@ -91,10 +101,11 @@ check the effective speeds on real clients.
    `u_fb = clamp(u + K (Vmax - V), u_min, Vmax)`.
 2. **Inertia**: `v_i` (horizontal, Y = 0) follows the measured velocity in two parts.
    First it moves toward `dir(v_t) × min(|v_t|, |v_i|)` at `a_dec dt` (turning and
-   slowing down); only once it is there and `|v_t| > |v_i|` does its speed grow along
-   `v_t` at `a(|v_i|)`. Using `a(v)` for turning would leave inertia unable to turn
-   at top speed, where `a(v)` is zero. It is not cleared when input is released,
-   only on the resets above.
+   slowing down); only once it is there, `|v_t| > |v_i|` and the stick is out of the
+   deadzone does its speed grow along `v_t` at `a(|v_i|)`. Using `a(v)` for turning
+   would leave inertia unable to turn at top speed, where `a(v)` is zero. With the stick
+   released, room-scale movement can only turn or slow it. It is not cleared when input
+   is released, only on the resets above.
 3. **Inertia penalties**, the larger one is used, never the sum:
    - `B_accel = max(0, |v_t| - |v_i|)` (what inertia could not follow this step);
    - `B_turn = k_turn |v_i_prev| (1 - cos θ)`, where `v_i_prev` is the inertia
@@ -118,13 +129,14 @@ acceleration step of the target; lower the gain if real clients show oscillation
 
 | Inspector | Default |
 |---|---:|
-| Maximum Speed | 8.0 m/s |
-| Acceleration (at rest) | 6.24 m/s² |
+| Runner: Maximum Speed / Acceleration (at rest) / Initial Speed | 8.0 m/s / 6.24 m/s² / 3.0 m/s |
+| Fielder: Maximum Speed / Acceleration (at rest) / Initial Speed | 8.0 m/s / 6.24 m/s² / 3.0 m/s |
 | Deceleration | 10.0 m/s² |
-| Initial Speed | 3.0 m/s |
 | Rest Speed Threshold | 0.2 m/s |
+| Restart Delay | 0.3 s |
 | Turn Braking Strength | 1.0 |
-| Speed Multiplier / Acceleration Multiplier | 1.0 / 1.0 |
+| Speed Multiplier / Acceleration Multiplier / Initial Speed Multiplier | 1.0 / 1.0 / 1.0 |
+| Initial Speed Cap | 0 (none) |
 | Minimum Applied Speed | 0.1 m/s |
 | Feedback Gain | 1.0 |
 | Input Deadzone | 0.15 |
@@ -139,9 +151,32 @@ The toggles are validation switches (`ToggleSpeedLimit`, `ToggleInertia` custom
 events, or `SetSpeedLimitEnabled` / `SetInertiaEnabled`). With inertia off there is
 no acceleration limit either.
 
+## Profiles
+
+Maximum Speed, Acceleration and Initial Speed are defined twice, for a **runner** (no glove
+worn: batter, runner, anyone off the field) and a **fielder** (glove worn), so the two sides can
+be tuned apart. Both start at the same values; the fielder's are tuned against the
+[fielding balance report](fielding-balance.md). Deceleration, Turn Braking Strength, the rest
+and restart conditions, the feedback and the jump limit are shared, and inertia applies to both.
+
+The local player fields while their glove is worn (`GloveBehaviour.equipped`, whether the match
+roster or the locker put it on, including calibration). `GloveBehaviour` tells the
+`PerkEffectsBehaviour` of its PlayerObject when the owner's worn state changes
+(`_OnGloveEquippedChanged`; Ball/ cannot see Locomotion/), which calls `SetFielding`; nothing
+polls. `IsFielding` reads it.
+
+The multipliers (Speed, Acceleration, Initial Speed) and Initial Speed Cap apply to whichever
+profile is active, so a perk scales the fielder's own values; the cap is one absolute speed for
+both. Switching resets nothing (inertia and measurement are kept; a lower maximum applies at
+once, as with a debuff) and is logged (`profile fielder; …` / `profile runner; …`).
+`GetRunnerMaximumSpeed`, `GetRunnerAcceleration` and `GetRunnerInitialSpeed` return the runner
+profile's values after the multipliers whichever profile is active; the perk screen shows those.
+
 Every parameter can also be changed at runtime by another Behaviour (abilities,
 buffs, settings): `SetMaximumSpeed`, `SetAcceleration`, `SetDeceleration`,
-`SetInitialSpeed`, `SetRestSpeedThreshold`, `SetTurnBrakingStrength`,
+`SetInitialSpeed`, `SetFielderMaximumSpeed`, `SetFielderAcceleration`,
+`SetFielderInitialSpeed`, `SetInitialSpeedMultiplier`, `SetInitialSpeedCap` (0 = none),
+`SetRestSpeedThreshold`, `SetRestartDelay`, `SetTurnBrakingStrength`,
 `SetSpeedMultiplier`, `SetAccelerationMultiplier`, `SetMinimumAppliedSpeed`,
 `SetFeedbackGain`, `SetInputDeadzone`, `SetWalkSpeedRatio`,
 `SetDirectionMinimumSpeed`, `SetJumpCooldown`, `SetLandingSpeedRatio`,
@@ -149,8 +184,9 @@ buffs, settings): `SetMaximumSpeed`, `SetAcceleration`, `SetDeceleration`,
 measurement and inertia are kept, and a `parameters changed` line is logged.
 `GetEffectiveMaximumSpeed` and `GetAppliedSpeed` read the current values, `GetJumpImpulse` the
 impulse jumps use (0 before activation). The [player perks](player-perks.md) use
-`SetSpeedMultiplier` (Max Speed) and `SetJumpImpulse` (Jump); Acceleration perks are not
-connected yet.
+`SetSpeedMultiplier` (Max Speed), `SetAccelerationMultiplier` and `SetInitialSpeedMultiplier`
+(Acceleration), `SetInitialSpeedCap` (Max Speed Debuff) and `SetJumpImpulse` (Jump).
+`SetFielding` is described under [Profiles](#profiles).
 
 ## Jump limit
 
@@ -190,12 +226,50 @@ disabling restore the saved value only while the impulse is locked (an unlocked 
 is left alone); respawn, enabling and activation start from Ready and ignore a
 take-off until a grounded step is seen. Discontinuities do not reset the jump state.
 
+## Teleport gates and climbable fences
+
+**Teleport gates.** `TeleportGateBehaviour` (`Runtime/Gameplay/Locomotion`, Sync None) sits on a
+GameObject with a collider and moves the local player to `destination` (its position and
+facing, `TeleportTo`) when they walk into it (`teleportOnEnter`, a trigger collider,
+`OnPlayerTriggerEnter` for the local player only) or interact with it (`teleportOnInteract`;
+when off, `Start` turns the collider's interaction off). It is event driven and syncs nothing:
+every client moves its own player. There is no restriction by team, role or match state, and
+a ball held in a hand moves with the player. Keep every destination outside every gate's
+collider, so an arrival never sends the player straight back. Unlike `LocomotionBehaviour`,
+which never moves the player, a gate teleports once per entry or interaction.
+
+**Ballpark.** Each side pairs its dugout with its own bullpen (first base with first base):
+
+- `DugoutBullpenAccess/<Side>/DugoutCorridorGate` (`<Side>` is `FirstBase` or `ThirdBase`) covers the corridor behind the dugout's rear
+  wall (both doorways lead into it) and teleports on entry to `BullpenArrival`, behind the
+  middle of the two bullpen mounds, facing home, clear of the end net.
+- `BullpenDoorGate` covers the door model on the bullpen rear wall (a trigger, interact text
+  `To Dugout`) and teleports on interaction to `DugoutArrival`, on the dugout floor
+  in front of the outfield-side doorway, facing the field.
+
+**Climbable fences.** VRChat's player steps up onto any collider edge lower than about
+0.4 m (community measurements; 0.5 m in a row is not climbed). A stack of box colliders, each
+step at most 0.30 m higher and 0.05 m narrower than the one below, centred on a fence, lets a
+player climb over it from either side by walking into it, without jumping. The boxes are on
+the `MirrorReflection` layer, which collides with players but not with the Pickup layer, so
+balls, bats and gloves still hit only the fence itself; the collision matrix is unchanged. In
+the Ballpark (`DugoutBullpenAccess/<Side>/`):
+
+- `BullpenFenceSteps`: the bullpen's field-side fence (1.18 m with its pad) between the two
+  bullpen nets, steps at 0.295 / 0.59 / 0.885 m, 0.47 / 0.37 / 0.27 m wide.
+- `DugoutRailSteps`: the dugout's padded rail (0.75 m), steps at 0.15 / 0.45 m, 0.35 / 0.25 m
+  wide, down to the dugout floor so the inside steps meet the dugout stairs.
+
+ClientSim's player collider differs from VRChat's, so step climbing, comfort (view bobbing)
+and the interaction prompt are checked on real clients; if a step is not climbed, widen the
+0.05 m offset to 0.10 m first, then lower the steps.
+
 ## Diagnostics and logs
 
 `Samples/Scenes/Locomotion.unity` has a world-space panel (`LocomotionDiagnostics`)
 updated at 10 Hz with Position Speed, GetVelocity, inertial speed and direction,
 direction difference, both limits, the applied speed, both penalties (with Turn
-Braking Strength), the effective and set initial speed, its rest threshold, how often it
+Braking Strength), the effective and set initial speed, its rest threshold and restart delay, how often it
 was given and the outcome of the last push (applied, or why it was skipped), the maximum,
 and for the jump limit: grounded, jump state (Ready / Airborne / Cooldown), cooldown
 remaining, current and saved JumpImpulse, landing ratio and cap, and the last landing
@@ -207,7 +281,7 @@ or the Unity Console starts with `[VVBC Locomotion]`:
 | Line | When |
 |---|---|
 | `activated; saved walk/run/strafe=…; max=… accel=… …` | after join, with every setting |
-| `input started; initial=… grounded=…; …` | stick leaves the deadzone; `initial` is `applied N` or `skipped: <reason>` (no sample since reset, airborne, moving, inertia, applied already higher) |
+| `input started; initial=… grounded=…; …` | stick leaves the deadzone; `initial` is `applied N` or `skipped: <reason>` (no sample since reset, airborne, released N s ago, inertia, applied already higher) |
 | `initial speed applied; A -> B count=N` | the initial speed was given |
 | `input released; segment Ns dist peakPos meanPos overMax braking; …` | stick returns; summary of the push: duration, measured distance, peak and mean position speed, time above `Vmax + 0.05`, time with turn braking |
 | `maximum reached; elapsed dist; …` | the applied speed first reaches `Vmax` in a push |
@@ -216,6 +290,7 @@ or the Unity Console starts with `[VVBC Locomotion]`:
 | `turn braking started/ended; …` | `B_turn` rises above 0.25 m/s / falls to 0.1 m/s or below (hysteresis, so direction noise does not log every step) |
 | `jump started; …`, `jump landing; applied A -> B`, `jump cooldown started; Ns`, `jump cooldown ended; impulse restored N` | jump limit transitions |
 | `jump impulse set; …` | `SetJumpImpulse` was called |
+| `profile fielder; …`, `profile runner; …` | `SetFielding` switched the profile (glove worn or taken off), with every setting |
 | `sample; …` | every Log Interval while input is active or the player or inertia is moving |
 | `position discontinuity; …`, `respawn; …`, `enabled; …`, `disabled; …`, `mode changed; …` | resets and restores |
 

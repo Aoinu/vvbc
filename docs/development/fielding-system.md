@@ -1,8 +1,8 @@
 # Fielding system design
 
 This document defines the glove, calibration, catch, hand transfer and throw
-subsystem. T# source in `Packages/org.vvbc.core/Runtime/Ball` and
-`Runtime/Ball/Fielding` is authoritative; this file records the responsibilities,
+subsystem. T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` and
+`Runtime/Gameplay/Ball/Fielding` is authoritative; this file records the responsibilities,
 state, synchronization and validation limits that the code must keep.
 
 ## Goals and constraints
@@ -33,7 +33,7 @@ the fielding Behaviours live in a subfolder of `Ball`:
 | `Ball/BattingPitcherBehaviour.cs` | Waits for the ball to be released before staging. |
 | `Ball/BallBehaviour.CatchEffects.cs` | Local-only flight origin, catch-effect decision (local and remote) and duplicate suppression. |
 | `Fielding/GloveBehaviour` | Per-player glove: synced fitting, bone following, calibration, PlayerData persistence, open/closed state, catch volume, presentation of a ball held by its owner. `GloveBehaviour.CatchEffects.cs`: catch sound and haptics. |
-| `Fielding/GloveLockerBehaviour` | Locker UI that drives the local player's glove. |
+| `Fielding/GloveLockerBehaviour` | The Glove page of the VVBC Main Menu: drives the local player's glove. |
 | `Fielding/ThrowAimBehaviour` | Local-only throw targets (variable count, distance culling), player targets (glove-hand Grip), aim markers, release-hand sampling and release computation. |
 | `Fielding/CatcherSourceBehaviour` | Abstract source of the defense's catcher, the only roster answer player targets use. |
 | `CatcherAdapterBehaviour` (Runtime root) | Implements it from MatchController and RosterManager (`Match/` is not visible from `Ball/Fielding`); on `MatchManager/CatcherAdapter`. |
@@ -49,7 +49,8 @@ VVBCPlayerObjectTemplate (VRCPlayerObject)
     │   ├── GloveVisual (Animator, placeholder mesh)
     │   ├── BallSocket
     │   └── TagSensor (no collider; tag region, see player-event-collector.md)
-    ├── CatchTrigger                       written in PostLateUpdate on the owner: glove-hand controller
+    ├── CatchTrigger                       written in PostLateUpdate on the owner: base on the glove-hand
+    │   │                                  controller, axis along Mount's local X
     │   │                                  (CapsuleCollider trigger along local Z, kinematic Rigidbody; Default layer)
     │   └── CatchVolume (debug capsule mesh, no collider, inactive)
     ├── CatchAudio1, CatchAudio2           3D AudioSources, moved only when a catch sound starts
@@ -68,10 +69,8 @@ ThrowAim (scene, local only; root active and named ThrowAim)
         ├── AimPoint, LaunchDirection, SelectedHighlight  (inactive until shown)
         └── Label (world-space Canvas + UI Text, inactive until shown)
 
-GloveLocker (scene)
-├── GloveLockerBehaviour
-├── Cabinet (placeholder)
-└── Canvas (world-space UI, VRC_UiShape)
+VVBCMainMenu (scene)
+└── Menu/Logic/GloveLocker (GloveLockerBehaviour; draws the Glove page)
 ```
 
 `Mount` exists so that bone following and the calibration Pickup never write
@@ -83,9 +82,10 @@ places the handle on `Mount`.
 The placeholder visual is a primitive and a two-state Animator controller
 (`Runtime/Animations/GloveAnimator.controller`) with a `Closed` bool. A real
 glove model replaces `GloveVisual` children; the controller only needs the same
-parameter. `CatchTrigger` is not under `Mount`: it follows the glove-hand controller, so
-neither the glove scale nor the calibration changes the catch volume (see
-[Catch detection](#catch-detection)). The `Glove` root must stay unscaled. The Catch Radius
+parameter. A replacement model is oriented so that its fingertips point along `Mount`'s local
++X, which is the catch capsule's axis. `CatchTrigger` is not under `Mount`: its base follows the
+glove-hand controller and only its direction follows `Mount`, so neither the glove scale nor the
+calibration offset changes the catch volume's size or base (see [Catch detection](#catch-detection)). The `Glove` root must stay unscaled. The Catch Radius
 [perk](player-perks.md) sets `SetCatchRadiusMultiplier(m)`: the capsule's radius and height both
 become the authored values times `m` (local, owner only, not synced); the base stays on the
 controller.
@@ -109,8 +109,8 @@ controller.
    `Start` and again when the ball is taken into the hand, at most three times
    in all; a found reference is kept. An assigned `throwAim` always wins and is
    never searched for. Without one, throws go straight ahead at the fallback speed.
-3. Place `Runtime/Prefabs/GloveLocker.prefab` off the field. Its world-space
-   canvas has a VRC_UiShape collider that physically blocks the ball.
+3. Place the VVBC Main Menu and connect it (see [menu](menu.md)); its Glove page
+   drives the local player's glove. The world `GloveLocker.prefab` was deleted.
 4. `Ball.prefab` binds its own `pickup`; scene instances saved before this field
    existed resolve the Ball's own VRCPickup at Start.
 5. Do not add VRCObjectSync to the Ball and do not change the Collision Matrix.
@@ -132,7 +132,8 @@ rebuild the pose from the owner's observed bone and these fields every frame.
 
 `equipped` is not in the original request; it exists because an always-worn
 glove would catch pitches in the batter's hands and make the batting gimmick
-unusable. It defaults to false and is not persisted.
+unusable. It defaults to false and is not persisted. On the owner's client a worn glove also
+switches Locomotion to its fielder profile ([Locomotion: Profiles](locomotion.md#profiles)).
 
 ### Bone following
 
@@ -270,7 +271,11 @@ The Ball keeps three kinds of state apart:
 
 Every fielding action applies locally first, then calls `QueueSnapshot`, which
 records it as the pending action and publishes it at once when this client is
-owner (including VRChat's immediate local `SetOwner`). Otherwise ownership is
+owner (including VRChat's immediate local `SetOwner`: right after the request, when this
+client already owns the ball, the pending action is published without waiting for
+`OnOwnershipTransferred`, which may come inline, later, or after the serialization
+elsewhere; the same holds for pitcher and hit requests, so a Hit struck on a ball owned
+by another player is not one notification late). Otherwise ownership is
 requested once; further actions while the request is outstanding only replace
 the pending action, so a catch, a transfer to the hand and a throw made before
 ownership arrives publish only the final Throw. The winner publishes
@@ -327,7 +332,9 @@ holder (or another remote grab offset), or a motion state while the ball is
 held. A ball that diverged (for example after a dropped speculation) therefore
 converges, and a ball already showing the state is not restarted. A pitcher or
 hit request is still superseded by it. An exact duplicate of the same
-publisher's sequence is ignored as before.
+publisher's sequence is ignored as before. The same holds for a publisher's
+candidate taken when that publisher becomes the owner (a conflict republish stashed while another
+player owned the ball): it is not applied again while the ball shows it.
 
 ### Hand-over without an Accepted state
 
@@ -343,6 +350,49 @@ then republished as the new owner's own (`max(accepted, seen) + 1`), which late
 joiners receive. With no previous owner known, nothing is adopted and nothing is
 published. No synced field was added for this; the residual limit is that an
 owner seen before an unseen intermediate owner would be taken as the source.
+
+### A pitch catch against a hit of the same pitch
+
+A catcher can catch a pitch on its own client before the batter's Hit of that pitch reaches it, and
+then win ownership. Ownership alone would let that catch replace the hit everywhere. A Possession
+or Throw therefore carries whether it continues a catch (or pickup) of the pitch flight itself (the
+pitch, or a throw of a ball caught from it) in the float that Hit and Pitch use for strength and
+wake (`FromPitchFlag`); no synced field was added. With its PitchLineage:
+
+- every client notes the newest Hit of a pitch it accepted or struck (lineage and contact time); a
+  pitch catch of that lineage stamped after it is ignored on receipt and never taken from the
+  candidates;
+- a Hit received while this client shows, holds or waits to publish a pitch catch of its lineage
+  stamped after the contact wins whoever owns the ball: the local hold or unpublished throw is
+  dropped, the batted flight shown from its contact, and an owner republishes the Hit as its own,
+  so every client converges on it;
+- the client that published that Hit and receives such a catch takes the ball back and publishes
+  the Hit again (bounded like a conflict republish): the catcher may never receive the original Hit,
+  since data a player sent while owning the ball can be dropped once another player owns it;
+- an accepted Hit withdraws such catches from the ball history (they never happened);
+- a pitch catch that would be accepted while this client's own pitch of that lineage is still ahead
+  of it (its hand pitch not released here yet, or the ball here still short of the catch position
+  along the pitch's release direction and moving along it faster than 0.5 m/s: a bounced pitch on
+  its way still counts, a pitch that went past the catcher and rolls back, or creeps to rest, does
+  not) is kept as its publisher's candidate and accepted once the ball here reaches it
+  (checked each fixed step, and only while that publisher owns the ball), so the batter keeps the
+  chance to hit the pitch as shown on its client; a hit struck in the meantime drops it.
+- a received pitch catch is also held back until `pitchCatchHitWaitSeconds` (default 0.3 s) after
+  the time it was made: the batter's Hit of that pitch, struck just before the catch, travels from
+  another player and on that player's clock, and can reach a third client after the catch. While it
+  waits, this client's pitch that reached the catch position stops there instead of flying on past
+  the catcher. A Hit of that pitch stamped before the held catch wins it as it wins a shown catch, and
+  the catch is dropped; otherwise the catch is accepted once the wait ends (and its publisher owns
+  the ball).
+
+The catcher's own client may show the catch (and its effects) until the Hit arrives.
+
+### Catches during network catch-up
+
+A received Hit or Throw is launched where it is after its age (catch-up). The stretch it skips is
+still tested against this client's glove as it is now (the same swept capsule test and radius as a
+free flight); a flight that passed through it is caught there, at that point and at the snapshot's
+time plus the flight time to it, instead of flying on past the fielder.
 
 ### Settling a contest
 
@@ -583,7 +633,8 @@ All values are decided once on the releasing client:
   room-scale walking are not removed. The corrected motion drives the minimum
   arm speed check, the speed curve and the arm ray. The manual pitch keeps the
   uncorrected motion (a pitch is thrown standing still).
-- **Minimum arm speed** (`minThrowArmSpeed`, 5 m/s): a release whose
+- **Minimum arm speed** (`minThrowArmSpeed`, 2.5 m/s, below the slow arm speed: an arm
+  between them throws at `minThrowSpeedKmh`): a release whose
   corrected arm speed is below it is not a throw. The ball leaves with the
   **uncorrected** arm velocity (the weighted mean segment velocity, player
   movement included) and no spin; no target is chosen, no elevation is solved
@@ -735,20 +786,21 @@ listed above and check `short at max elevation` and a bounce.
 
 ## Catch detection
 
-The catch volume is a capsule fixed to the glove-hand controller, not to the
-glove visual. Its long axis points toward the fingertips, so a glove lowered to
-the ground reaches a grounder; it catches from every side of that capsule (face
-or back of the glove alike, no normal test). The capsule does not turn toward
-the ball: a capsule that always pointed at the ball would only be a larger
-sphere.
+The catch volume is a capsule whose base is on the glove-hand controller and
+whose long axis points where the fitted glove's fingertips point (`Mount`'s
+local +X, i.e. the hand bone rotation × the Adjust rotation), so a glove lowered
+to the ground reaches a grounder and turning the glove in Adjust turns the
+capsule with it. It catches from every side of that capsule (face or back of the
+glove alike, no normal test). The capsule does not turn toward the ball: a
+capsule that always pointed at the ball would only be a larger sphere.
 
 | Setting | Value |
 |---|---|
-| Basis | `GetTrackingData(RightHand/LeftHand)` of the glove hand, owner's client only |
-| Tip direction | `catchTipDirection` in the hand tracking frame, default (1, 0, 1): halfway between X (the fingertips with the hand held out) and Z (up on the thumb side), like VRChat's Exact Gun. VRChat's hand tracking axes are the same for both hands (see [manual pitching](manual-pitching.md)), so one direction serves both |
-| Base | the base hemisphere's centre is the controller position plus `catchBaseOffset` (tracking frame, default zero) |
-| Size | the `CatchTrigger` CapsuleCollider (direction Z): radius 0.12 m, height 0.48 m including both hemispheres, so the tip reaches 0.36 m ahead of the controller. The Glove writes the collider's `center` (0, 0, height / 2 − radius) so that the base sits on its pivot |
-| Not applied | glove scale, calibration offset and rotation (those move only the visual) |
+| Basis | base: `GetTrackingData(RightHand/LeftHand)` of the glove hand; direction: `Mount`'s world rotation as written this frame. Owner's client only |
+| Tip direction | `Mount`'s local +X (the glove model's fingertips). It follows the saved fitting, the defaults (`defaultOffsetEuler`) before any Adjust, and the draft live during Adjust. The hand bone comes from the avatar's IK, so the direction can differ slightly from the controller's; it matches what the player sees. While the bone pose is invalid `Mount` is not moved and the last valid direction is kept |
+| Base | the base hemisphere's centre is the controller position plus `catchBaseOffset` (tracking frame, default zero; unchanged by the glove direction) |
+| Size | the `CatchTrigger` CapsuleCollider (direction Z): radius 0.18 m, height 0.72 m including both hemispheres, so the tip reaches 0.54 m ahead of the controller (1.5 × the first 0.12 m / 0.48 m, 2026-12-06). The Glove writes the collider's `center` (0, 0, height / 2 − radius) so that the base sits on its pivot |
+| Not applied | glove scale and calibration offset (position); the calibration rotation turns the axis only |
 | Perk | radius and height × the Catch Radius multiplier |
 
 The Glove publishes for the local Ball `catchReady`, `catchCenter` (midpoint of
@@ -806,9 +858,9 @@ height of four radii (the default, kept by the perk, which scales both); other
 ratios show slightly stretched ends. While the display is on, the trigger's
 radius and height are compared once per frame in the worn glove's existing
 update, so perk changes are followed. Catching does not read the display, and
-while it is off nothing runs for it. During calibration the capsule keeps
-following the controller (catching stays off), so the display shows that the
-fitting does not move it.
+while it is off nothing runs for it. During calibration the capsule keeps its
+base on the controller and turns with the glove being adjusted (catching stays
+off), so the display shows the direction the fitting will give.
 
 ## Catch sound and haptics
 

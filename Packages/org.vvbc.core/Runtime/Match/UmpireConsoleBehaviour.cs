@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// The umpire console (UmpireConsole.prefab, docs/development/umpire-console.md): one screen for
+// The umpire console (docs/development/umpire-console.md): the Umpire page of the VVBC Main Menu, one screen for
 // the umpire — the inning score with per-cell corrections, H / E / BB, both batting orders with
 // the pitchers' counts, PLAY / TIME, the ball to the pitcher, the count lamps, the umpire
 // authority, crowd effects, and the event log of the current play.
@@ -16,13 +16,11 @@ using VRC.Udon;
 // go one at a time, each based on the revision the previous answer produced, so fast presses
 // are never lost to a stale revision; while one is on its way the status shows it, and a refused
 // one shows the confirmed value again. Everything is redrawn from the components' events,
-// never per frame. The console can be carried (its pickup handle) and works while held; nothing
-// of its position is synced.
+// never per frame.
 //
-// The same Behaviour draws the Umpire page of the VVBC Main Menu. There the menu tells it when
-// the page is shown or hidden (_OnPageShown / _OnPageHidden): while hidden it draws nothing,
-// but requests, answers, timeouts and the claim go on exactly as while shown; showing the page
-// draws the current state once. A standalone console is never hidden.
+// The menu tells it when the page is shown or hidden (_OnPageShown / _OnPageHidden): while
+// hidden it draws nothing, but requests, answers, timeouts and the claim go on exactly as while
+// shown; showing the page draws the current state once.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 {
@@ -139,16 +137,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public MatchTeamMetadataBehaviour teamNames;
     public PlayEventLogSyncBehaviour eventLog;
     public MatchPresentationBehaviour presentation;
-
-    [Header("Size (fixed; applied at Start)")]
-    [Tooltip("Width of the console in metres. Default 1.2.")]
-    public float widthMeters = 1.2f;
-    [Tooltip("Height of the console in metres. Default 0.675 (16:9).")]
-    public float heightMeters = 0.675f;
-    [Tooltip("Design width of the canvas in UI units; the layout is built for it.")]
-    public float designWidth = 1600f;
-    [Tooltip("The World Space Canvas (sized and scaled from the metres above).")]
-    public RectTransform canvasRoot;
 
     [Header("Behaviour")]
     public int nameLimit = 16;
@@ -269,7 +257,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public bool IsVisible() { return _visible; }
     public int GetDrawCount() { return _drawCount; }
 
-    // Drawn only while visible (the menu page shown); the standalone console always is.
+    // Drawn only while visible (the menu page shown).
     private bool _visible = true;
     private int _drawCount;
 
@@ -296,19 +284,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
-        ApplySize();
         Register();
         if (eventLog != null) eventLog.SetCapacity(Mathf.Max(1, logTimes.Length));
         Refresh();
-    }
-
-    // Fixed size from the Inspector: the canvas keeps its design width and is scaled to metres.
-    public void ApplySize()
-    {
-        if (canvasRoot == null || designWidth <= 0f || widthMeters <= 0f || heightMeters <= 0f) return;
-        canvasRoot.sizeDelta = new Vector2(designWidth, designWidth * heightMeters / widthMeters);
-        float scale = widthMeters / designWidth;
-        canvasRoot.localScale = new Vector3(scale, scale, scale);
     }
 
     private void Register()

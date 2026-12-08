@@ -216,9 +216,8 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     // The received play is live and belongs to the received MatchState.
     private bool _playConsistent;
 
-    private const int MaxRuntimeListeners = 16;
-    private readonly UdonBehaviour[] _runtimeListeners = new UdonBehaviour[MaxRuntimeListeners];
-    private int _runtimeListenerCount;
+    // Registered at Start; grows by one per new listener, with no limit (none is ever dropped).
+    private UdonBehaviour[] _runtimeListeners = new UdonBehaviour[0];
     private bool _rosterListening;
 
     // The local player's last answered command (panels).
@@ -279,6 +278,8 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public int GetPlayBaseRevision() { return IsLive() ? _play[PlayRules.BaseMatchRevision] : 0; }
     public int GetPitchSequence() { return IsLive() ? _play[PlayRules.PitchSeq] : 0; }
     public bool IsAcceptingPitch() { return IsLive() && PlayRules.AcceptingPitch(_play, _baseMatch); }
+    // A batted ball's batter-runner is not ruled yet (safe or out): the mound holds pitching.
+    public bool IsBatterRunnerOpen() { return IsLive() && PlayRules.BatterRunnerOpen(_play); }
     public bool IsHalfEndPending() { return IsLive() && _play[PlayRules.DHalfEnd] != 0; }
     public bool IsStrikeoutPending() { return IsLive() && _play[PlayRules.PendingStrikeout] != 0; }
     public int GetPendingRulingCount() { return IsLive() ? _play[PlayRules.PendingCount] : 0; }
@@ -453,15 +454,19 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public void AddChangeListener(UdonBehaviour listener)
     {
         if (listener == null) return;
-        for (int i = 0; i < _runtimeListenerCount; i++) if (_runtimeListeners[i] == listener) return;
-        if (_runtimeListenerCount < MaxRuntimeListeners) _runtimeListeners[_runtimeListenerCount++] = listener;
+        int count = _runtimeListeners.Length;
+        for (int i = 0; i < count; i++) if (_runtimeListeners[i] == listener) return;
+        UdonBehaviour[] next = new UdonBehaviour[count + 1];
+        for (int i = 0; i < count; i++) next[i] = _runtimeListeners[i];
+        next[count] = listener;
+        _runtimeListeners = next;
     }
 
     private void NotifyChanged()
     {
         for (int i = 0; i < changeListeners.Length; i++)
             if (changeListeners[i] != null) changeListeners[i].SendCustomEvent(ChangedEventName);
-        for (int i = 0; i < _runtimeListenerCount; i++)
+        for (int i = 0; i < _runtimeListeners.Length; i++)
             if (_runtimeListeners[i] != null) _runtimeListeners[i].SendCustomEvent(ChangedEventName);
     }
 

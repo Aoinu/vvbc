@@ -27,7 +27,7 @@ namespace VVBC.Simulation
             public List<Event> rulings = new List<Event>();
         }
 
-        ClientState Capture(int id)
+        protected override object CaptureClient(int id)
         {
             UdonBehaviour View(string name)
             {

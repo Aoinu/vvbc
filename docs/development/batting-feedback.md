@@ -7,7 +7,8 @@ physics. The existing strike-zone Ball Phantom remains a separate component.
 **VVBC Main Menu.** With `infoPage` set, every new or updated result is also handed to the
 Batting page of the [Main Menu](menu.md#unified-menu) (`BattingInfoPageBehaviour.ShowResult`,
 one value per slot; values a result does not have stay empty and show `—`). Measuring does not
-depend on the menu. A connected scene hides the world `Metrics Display` and clears `metrics`.
+depend on the menu. The world `Metrics Display` and its `metrics` text were deleted; the page is
+the only display of the values.
 
 ## Development setup
 
@@ -18,9 +19,8 @@ depend on the menu. A connected scene hides the world `Metrics Display` and clea
    BallBehaviour UdonBehaviour used by that contact. The feedback registers its
    local listeners at Start; use one feedback instance per contact evaluator
    and BallBehaviour. It sleeps between pitches and wakes on launch.
-3. Position and orient the World Space `Metrics Display` for the batting lane.
-   Its root uses a 0.001 scale so the 500-by-750 UI rect renders at roughly
-   0.5-by-0.75 m; do not set its Transform scale to zero.
+3. Connect the scene's Main Menu (**VVBC > Menu > Connect Unified Menu In Open Scene**)
+   so `infoPage` is set.
    The packaged Bat phantoms use simple cylinders; their roots follow the recorded
    Bat model origin and rotation. Replace the seven meshes in the scene with a
    matching Bat model as needed. Set the Ball phantom scale to the actual Ball diameter.
@@ -122,7 +122,7 @@ to compare settings changes and reset. The accompanying
 `scan_state_comparison.cs` checks zone entry, exit and direction history with
 valid and invalid shapes. `scan_ab_unity.cs` loads the 58b5c0a source from the
 existing diagnostic worktree, compiles a separate baseline Behaviour in memory,
-and compares the real Unity Scan state and display text on identical histories.
+and compares the real Unity Scan state on identical histories.
 These checks do not replace ClientSim, VRChat or CPU profiling.
 
 For the diagnostic's 90 fps inputs, the 58b5c0a replica and current code
