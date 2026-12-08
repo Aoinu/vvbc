@@ -22,6 +22,15 @@ namespace VVBC.Simulation
         internal ScenarioSecondsAttribute(double seconds) => Seconds = seconds;
     }
 
+    // A static method of the suite, (Scene) -> void, run on each scene the case loads in Play Mode
+    // after Awake and before Start: a case that changes what the scene starts with.
+    [AttributeUsage(AttributeTargets.Method)]
+    internal sealed class BeforeStartAttribute : Attribute
+    {
+        internal string Method { get; }
+        internal BeforeStartAttribute(string method) => Method = method;
+    }
+
     [InitializeOnLoad]
     internal static class SimulationRunner
     {
@@ -71,6 +80,7 @@ namespace VVBC.Simulation
         {
             EditorApplication.playModeStateChanged += OnPlayMode;
             Application.logMessageReceived += ObserveLog;
+            SceneManager.sceneLoaded += BeforeStart;
             if (SessionState.GetBool(Key + ".NextPending", false)) ScheduleNext();
         }
 
@@ -82,6 +92,7 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run Fielding Tests")] static void BallparkFielding() => Begin("Ballpark", "Fielding");
         [MenuItem("VVBC/Simulation/Run Catcher Tests")] static void BallparkCatcher() => Begin("Ballpark", "Catcher");
         [MenuItem("VVBC/Simulation/Run Match Tests")] static void Match() => Begin("Ballpark", "Match");
+        [MenuItem("VVBC/Simulation/Run Display Tests")] static void Displays() => Begin("Ballpark", "Displays");
         [MenuItem("VVBC/Simulation/Run Diagnostics")] static void Diagnostics() => Begin("Ballpark", "Diagnostics");
         [MenuItem("VVBC/Simulation/Grounder Sync/Run N0 and L300")] static void GrounderSyncFirst() => Begin("Ballpark", "Case:D1_GrounderSync_N0,D1_GrounderSync_L300");
         [MenuItem("VVBC/Simulation/Grounder Sync/Run L100, J300 and L300 Remote Bats")] static void GrounderSyncRest() =>
@@ -217,6 +228,18 @@ namespace VVBC.Simulation
                 Save(run);
                 ScheduleNext();
             }
+        }
+
+        static void BeforeStart(Scene scene, LoadSceneMode mode)
+        {
+            if (!Application.isPlaying) return;
+            var run = Current();
+            if (run == null || run.index >= run.scenarios.Count) return;
+            var suite = SuiteOf(run);
+            var hook = suite.type.GetMethod(run.scenarios[run.index].id)?.GetCustomAttribute<BeforeStartAttribute>();
+            if (hook == null) return;
+            suite.type.GetMethod(hook.Method, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { scene });
         }
 
         // The case's own timeout starts once the world is up, so a slow scene load does not eat it.
