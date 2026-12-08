@@ -74,6 +74,19 @@ public partial class BallBehaviour
         Assert.IsFalse(PitchCaughtAfter(LineageForTest(3, 7), 10.4), "another pitch's hit does not");
     }
 
+    [TsukimiTest]
+    public void APitchThatWentPastTheCatchNoLongerHoldsItBack()
+    {
+        Vector3 pitch = new Vector3(0f, -2f, 33f);
+        Vector3 catchAt = new Vector3(-0.6f, 0.6f, 1.2f);
+        Assert.IsTrue(PitchStillComing(catchAt, new Vector3(0f, 1f, -5f), pitch, pitch), "a pitch in the air before the catch");
+        Assert.IsTrue(PitchStillComing(catchAt, new Vector3(0f, 0.04f, -3f), new Vector3(0f, 0.5f, 20f), pitch), "a bounced pitch still on its way can still be hit");
+        Assert.IsFalse(PitchStillComing(catchAt, new Vector3(-2.3f, 0.04f, 3.9f), new Vector3(-0.01f, 0f, -0.11f), pitch), "a pitch rolling back from behind the catch");
+        Assert.IsFalse(PitchStillComing(catchAt, new Vector3(-2.3f, 0.04f, 3.9f), new Vector3(0f, 0f, 5f), pitch), "a pitch past the catch");
+        Assert.IsFalse(PitchStillComing(catchAt, new Vector3(0f, 0.04f, -1f), new Vector3(0f, 0f, 0.1f), pitch), "a pitch creeping to rest short of the catch");
+        Assert.IsFalse(PitchStillComing(catchAt, new Vector3(0f, 0.04f, -1f), Vector3.zero, Vector3.zero), "no direction");
+    }
+
     private PitchLineage LineageForTest(int pitcher, int number)
     {
         PitchLineage lineage = new PitchLineage();

@@ -1591,7 +1591,25 @@ public partial class BallBehaviour
         if (_handPitchWaiting && _waitingLineage.SamePitch(lineage.pitcher, lineage.number)) return true;
         if (!flying || body == null || body.isKinematic || _flightOrigin != PitchState) return false;
         if (!_lineage.SamePitch(lineage.pitcher, lineage.number)) return false;
-        return Vector3.Dot(position - body.position, body.velocity) > 0f;
+        // The pitch's own direction is its accepted release velocity: a pitch that went past the
+        // catcher and rolls back (off the backstop), or came to rest short of the catch, is no
+        // longer coming toward it.
+        bool released = (_acceptedKind == PitchState || _acceptedKind == HandPitchState) &&
+            _acceptedLineage.SamePitch(lineage.pitcher, lineage.number);
+        return PitchStillComing(position, body.position, body.velocity, released ? _acceptedVelocity : body.velocity);
+    }
+
+    // Below this speed along the pitch's direction the ball here no longer approaches the catch
+    // (a ball at rest or creeping on the ground).
+    private const float CatchApproachSpeed = 0.5f;
+
+    // The ball here is short of the catch position along the pitch's direction and still moving
+    // along it. A bounced pitch still on its way keeps the catch held back (it can still be hit).
+    private bool PitchStillComing(Vector3 catchPosition, Vector3 ballPosition, Vector3 ballVelocity, Vector3 pitchVelocity)
+    {
+        Vector3 direction = pitchVelocity.normalized;
+        if (direction == Vector3.zero) return false;
+        return Vector3.Dot(catchPosition - ballPosition, direction) > 0f && Vector3.Dot(ballVelocity, direction) > CatchApproachSpeed;
     }
 
     // A received pitch catch made less than pitchCatchHitWaitSeconds ago: the batter's hit of that

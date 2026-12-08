@@ -373,8 +373,10 @@ wake (`FromPitchFlag`); no synced field was added. With its PitchLineage:
   since data a player sent while owning the ball can be dropped once another player owns it;
 - an accepted Hit withdraws such catches from the ball history (they never happened);
 - a pitch catch that would be accepted while this client's own pitch of that lineage is still ahead
-  of it (its hand pitch not released here yet, or the ball here still coming toward the catch
-  position) is kept as its publisher's candidate and accepted once the ball here reaches it
+  of it (its hand pitch not released here yet, or the ball here still short of the catch position
+  along the pitch's release direction and moving along it faster than 0.5 m/s: a bounced pitch on
+  its way still counts, a pitch that went past the catcher and rolls back, or creeps to rest, does
+  not) is kept as its publisher's candidate and accepted once the ball here reaches it
   (checked each fixed step, and only while that publisher owns the ball), so the batter keeps the
   chance to hit the pitch as shown on its client; a hit struck in the meantime drops it.
 - a received pitch catch is also held back until `pitchCatchHitWaitSeconds` (default 0.3 s) after
