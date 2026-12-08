@@ -635,10 +635,16 @@ public partial class UmpireEngineBehaviour
     }
 
     // The newest accepted state is a possession of a fielder of the defense.
+    // The defense has the ball: a defensive fielder holds it, or it is in flight from one's throw
+    // (a play at a base may still come: a throw is no loose ball).
     private bool DefenseHoldsBall()
     {
-        return _histCount > 0 && HistField(0, MatchBallQueryBehaviour.HistoryIsPossession) == 1 &&
-            PlayRules.IsDefensiveFielder(_p, _m, HistField(0, MatchBallQueryBehaviour.HistoryHolder));
+        if (_histCount == 0) return false;
+        if (HistField(0, MatchBallQueryBehaviour.HistoryIsPossession) == 1)
+            return PlayRules.IsDefensiveFielder(_p, _m, HistField(0, MatchBallQueryBehaviour.HistoryHolder));
+        return HistField(0, MatchBallQueryBehaviour.HistoryKind) == MatchBallQueryBehaviour.KindThrow && _histCount > 1
+            && HistField(1, MatchBallQueryBehaviour.HistoryIsPossession) == 1
+            && PlayRules.IsDefensiveFielder(_p, _m, HistField(1, MatchBallQueryBehaviour.HistoryHolder));
     }
 
     private void SetRuling(int code, int arg, int eventIndex) { _candKind = CandRuling; _candCode = code; _candArg = arg; _candEvent = eventIndex; }

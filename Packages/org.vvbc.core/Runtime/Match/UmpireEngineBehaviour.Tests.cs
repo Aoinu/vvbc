@@ -322,6 +322,32 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
+    public void ALateThrowToTheForceBaseIsAPlayCalledSafe()
+    {
+        NewGameForTest();
+        CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
+        CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
+        PitchForTest(3, 109.0);
+        ResultForTest(11, 3, ContactRules.PitchFlagSwing, 109.5);
+        PassForTest(110.0);
+        GroundContact(false, TP, 3, Vector3.zero, 109.6);
+        CatchForTest(3, TC, 110.2, Vector3.zero);
+        PassForTest(111.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught));
+        // The batter-runner reaches first; C throws there and 1B, on the bag, holds it later.
+        EnterForTest(11, 1, 112.0);
+        EnterForTest(T1B, 1, 112.1);
+        ThrowForTest(3, TC, 112.3);
+        PassForTest(113.0);
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeForceAdvance), "a throw in flight is no loose ball: the play may come");
+        CatchForTest(3, T1B, 113.4, FieldPoint(27f, 0.5f));
+        PassForTest(114.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe), "the late throw is a play at the base: SAFE is called");
+        Assert.AreEqual(1, BaseOfForTest(11));
+        Assert.AreEqual(0, OutsForTest());
+    }
+
+    [TsukimiTest]
     public void UnknownOrUnorderedThirdStrikesGoToTheUmpire()
     {
         NewGameForTest();

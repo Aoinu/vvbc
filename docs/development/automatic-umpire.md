@@ -387,7 +387,7 @@ known, the force lies somewhere in [lo, hi] (hi unbounded without a known touch)
 
 | Facts | Ruling |
 |---|---|
-| runner's touch first (≤ lo), or the same time | awards the base (no second advance), ruled at the touch's time but only once the play at the base comes: the hold on it after the touch, `JudgeForceSafe` (SAFE is called then, and the base lights then); without such a play `JudgeForceAdvance` (the same award, no call), `forceSafeWaitSeconds` (5) after the touch while a defensive fielder holds the ball (`DefenseHoldsBall`: the newest possession history entry is a defensive fielder's), with the ball not held by the defense (still in play, loose) at once after the touch |
+| runner's touch first (≤ lo), or the same time | awards the base (no second advance), ruled at the touch's time but only once the play at the base comes: the hold on it after the touch, `JudgeForceSafe` (SAFE is called then, and the base lights then); without such a play `JudgeForceAdvance` (the same award, no call), `forceSafeWaitSeconds` (5) after the touch while a defensive fielder holds the ball (`DefenseHoldsBall`: the newest possession history entry is a defensive fielder's, or a throw in flight from one: a throw is no loose ball, its catch on the base is a play), with the ball not held by the defense (still in play, loose) at once after the touch |
 | force known at f, runner's touch ≥ f + `contestedMarginSeconds` (0.05), runner known off the base at f | `JudgeForceOut` at f |
 | within the margin | review "Force play contested" |
 | force time not bounded, runner's touch inside [lo, hi], or the runner's contact at f unknown | review "Base contact unknown" |
