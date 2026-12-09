@@ -73,6 +73,8 @@ namespace VVBC.Simulation
         [Serializable] class Outcome
         {
             public string id, status, error;
+            // The case's bandwidth verdict (BandwidthMeter), when the suite measures it.
+            public string bandwidth;
             public List<string> warnings = new List<string>();
         }
 
@@ -317,6 +319,7 @@ namespace VVBC.Simulation
             var scenario = run.scenarios[run.index];
             scenario.status = world.StopWorld(failure);
             scenario.error = failure?.Message;
+            scenario.bandwidth = world.Summary;
             world = null;
             Save(run);
             EditorApplication.isPlaying = false;

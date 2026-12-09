@@ -29,6 +29,8 @@ namespace VVBC.Simulation
             // One line per step of a scenario that checks many steps (its own verdict included).
             public List<string> steps = new List<string>();
             public NetSimApi.Report network;
+            // Udon outbound traffic per sending client against VRChat's limit (suites that measure it).
+            public BandwidthMeter.Report bandwidth;
         }
 
         protected Result result;
@@ -116,8 +118,18 @@ namespace VVBC.Simulation
             NetSimApi.Preset("Perfect");
             InstallGravityAdapter();
             InstallPlayerObjectAdapter();
+            WorldStarted();
             if (JoinRemoteAtStart) yield return Join("VVBC Fielder");
         }
+
+        // Runs once ClientSim Net is ready, before any remote player joins.
+        protected virtual void WorldStarted() { }
+
+        // Runs when the case stops, before its verdict: a finding that fails the case, or null.
+        protected virtual string WorldStopping() => null;
+
+        // One line for the run file, or null.
+        internal virtual string Summary => null;
 
         protected IEnumerator Join(string name)
         {
@@ -182,6 +194,9 @@ namespace VVBC.Simulation
             if (result != null)
             {
                 Application.logMessageReceived -= Log;
+                string finding = null;
+                try { finding = WorldStopping(); }
+                catch (Exception e) { finding = "closing the case: " + e.Message; }
                 if (NetSimApi.IsReady)
                 {
                     result.network = NetSimApi.GetReport(200);
@@ -195,6 +210,11 @@ namespace VVBC.Simulation
                 {
                     result.status = "fail";
                     result.error = failure.ToString();
+                }
+                if (finding != null)
+                {
+                    result.status = "fail";
+                    result.error = string.IsNullOrEmpty(result.error) ? finding : result.error + "\n" + finding;
                 }
                 if (result.status != "pass")
                 {
