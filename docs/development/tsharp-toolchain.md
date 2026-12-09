@@ -74,12 +74,13 @@ the clean consumers start fresh Unity projects, so they are not run after every 
 **Milestones only** (before merging to main, and before real-device testing), and only
 after the user approves running them; until then report them as pending:
 
-6. Compile each Program Asset and verify its actual serialized UdonProgram by running the
-   development validator once with scope `package` (snippet below). It compiles every
-   Program Asset through the public API itself, so do not run **TsukimiCode > Compile All
-   Tsukimi Programs** before it: that only compiles every program a second time. Do not
-   run other heavy jobs (Performance Budget, clean consumers) at the same time.
-7. Run the Python tooling tests and both clean consumer scopes below.
+6. Verify each Program Asset and its actual serialized UdonProgram by running the
+   development validator once with scope `package` (snippet below). A program whose asset
+   already holds the program of its current sources is only verified; any other is compiled
+   through the public API first, so do not run **TsukimiCode > Compile All Tsukimi Programs**
+   before it. The report counts both (`reused`, `compiled`). Do not run other heavy jobs
+   (Performance Budget, clean consumer) at the same time.
+7. Run the Python tooling tests and the clean consumer below (one run validates both scopes).
 
 ```powershell
 python Tools/VVBC.Toolchain/toolchain.py check                     # every task
@@ -108,10 +109,24 @@ Create Program Assets with Tsukimi's supported UI or public Editor API:
 save at the canonical package path, then `CompileFromSource()`. The validator
 references `TsukimiCode.UdonTools.Editor`, `TsukimiCode.UdonTools.Runtime`,
 `VRC.Udon.Editor`, and `VRC.Udon`. It discovers concrete T# classes via MonoScript,
-requires exactly one corresponding Program Asset, compiles through the public
-API and checks `SerializedProgramAssetNoCreate.RetrieveProgram()` is non-null.
+requires exactly one corresponding Program Asset and checks
+`SerializedProgramAssetNoCreate.RetrieveProgram()` is non-null.
 It rejects unbound/outside-source Program Assets. Program Assets belong to the
 package; Unity's derived serialized-program caches are not source of truth.
+
+Unity compiles a program whenever the sources it sees are imported, so at a milestone almost
+every program is already compiled. The validator therefore compiles only the programs that are
+not current. A program is current when all of these hold; anything else, or a check that
+cannot be made, compiles it through the public API:
+
+- `TsukimiProgramAsset.UnchangedSinceLastCompile()`: the last compile succeeded with the
+  installed compiler and the sources it sees have not changed since (comments and whitespace
+  aside).
+- A serialized UdonProgram is stored, and its bytecode has the size that compile recorded
+  (`optBytesAfter`), so a stored program left over from an earlier compile is not accepted.
+
+Add `\"recompile\":true` to the request to compile every program again regardless (over 20
+minutes): use it only when a stored program is suspected to be wrong although it looks current.
 
 ## Compile-time discipline
 
@@ -141,6 +156,13 @@ recompiles everything there.
   whole `Runtime/` folder: each call compiles everything the program sees, and a large module
   program can take 10-15 minutes on the default path. Iterate with `fast: true`, then finish
   with one default-path run.
+- Write tests as methods of a Behaviour, not of a struct. A test on a `partial struct` runs once
+  for every program that sees the struct, in every `test` call of any of them: the four struct
+  test files of `Gameplay/Ball/` made up 1653 of the 1839 cases (96% of the Udon steps) of one
+  `BallBehaviour.cs` run. Tests of a plain static helper go in a test file of the Behaviour that
+  owns the rule (`<Behaviour>.<Topic>.Tests.cs`, for example
+  `ManualPitchBehaviour.Quality.Tests.cs` for `ManualPitchQuality`), so they run once, with that
+  program.
 
 ## Regression fixture
 
@@ -185,14 +207,21 @@ Empty temporary directories and their metas are removed; other contents remain.
 No transaction journal, source/output fingerprints or Export receipts are needed.
 Static checks intentionally reject fixture code left in the distributable package.
 
-## Clean consumers
+## Clean consumer
 
 ```powershell
-./Tools/VVBC.Toolchain/Validate-Consumer.ps1 -Scope package
-./Tools/VVBC.Toolchain/Validate-Consumer.ps1 -Scope fixture
+./Tools/VVBC.Toolchain/Validate-Consumer.ps1
 # Optional: -UnityPath <Unity.exe> -VpmPath <vpm.exe>
 # -TsukimiPackagePath <installed-package-directory> -KeepOnSuccess
 ```
+
+One run validates both scopes in one fresh project: `package` (the package as distributed),
+then `fixture` (the same project with the toolchain fixture added). Every production program
+is compiled once, by Unity's import of the package; the validator verifies those programs (see
+[Required local gates](#required-local-gates)) and compiles only what is not current, which in
+the fixture stage is the fixture and the programs that see its folder. Until 2026-12 the two
+scopes were two projects that each compiled every program twice (about 105 minutes together,
+four full passes).
 
 Requires Windows PowerShell, Python 3.11+, .NET 8+, official VPM/network access,
 a licensed Unity install and a separately acquired, licensed Tsukimi 0.10.2 install.
@@ -214,17 +243,18 @@ Static validation separately checks the exact VPM dependency declarations.
 Validate repository resolution through VCC with the official Tsukimi feed when
 publishing; do not report a local file reference as successful VPM resolution.
 
-Unity runs twice: initial SDK import creates utility scripts, then a second
-batch process invokes `VVBC.Toolchain.ToolchainValidation.Run`. Both must exit
-successfully. The validator checks registered package versions and forbids
-UnityMCP/development Assets. `package` validates actual core Behaviours;
-`fixture` adds the canonical T#
-fixture **inside the consumer's core snapshot** and must generate at least one
-real UdonProgram. Both scopes are required; fixture success does not substitute
-for production source validation. Production entries are discovered
-automatically, without an Export manifest.
+Unity runs three times: the initial import creates the SDK's utility scripts and compiles
+every program, then one batch process per scope invokes
+`VVBC.Toolchain.ToolchainValidation.Run`. All must exit successfully. The validator checks
+registered package versions and forbids UnityMCP/development Assets. `package` validates
+actual core Behaviours; `fixture` adds the canonical T# fixture **inside the consumer's core
+snapshot** and must find at least one program beyond the package scope with a real
+UdonProgram. Both scopes are required and both are reported; fixture success does not
+substitute for production source validation. Production entries are discovered automatically,
+without an Export manifest.
 
-Reports, VPM logs and both Unity logs are retained in ignored `.state/consumer/`.
+Reports (`package-` and `fixture-validation-result.json`, each with its `compiled` and `reused`
+counts), VPM logs and the Unity logs are retained in ignored `.state/consumer/`.
 Failed consumer projects/logs remain at the printed OS temp path. A successful
 consumer is removed unless `-KeepOnSuccess` is set. Failure never changes the
 development project. Missing tools, licensing, network or compile errors are

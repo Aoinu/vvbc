@@ -179,6 +179,17 @@ class DirectPackageTests(unittest.TestCase):
         self.assertTrue(request['requireClean'])
         self.assertEqual(request['scope'], 'fixture')
 
+    def test_fixture_is_added_to_a_validated_package_consumer_once(self):
+        self.make_assets_package()
+        with self.assertRaises(ValueError): self.tool.consumer_add_fixture(self.project)
+        self.tool.consumer_prepare(self.project, 'package', self.compiler)
+        self.tool.consumer_add_fixture(self.project)
+        for source, relative in self.tool.fixture_files():
+            self.assertEqual(source.read_bytes(), (self.project / relative).read_bytes())
+        request = MODULE.read_json(self.project / 'Assets/__VVBCValidation/request.json')
+        self.assertEqual(request, {'requireClean': True, 'scope': 'fixture'})
+        with self.assertRaises(ValueError): self.tool.consumer_add_fixture(self.project)
+
     def test_wrong_installed_compiler_is_rejected_before_copy(self):
         MODULE.write_json(self.compiler / 'package.json', {'name': MODULE.TSUKIMI, 'version': '0.9.0'})
         with self.assertRaises(ValueError): self.tool.consumer_prepare(self.project, 'package', self.compiler)

@@ -1,6 +1,8 @@
 [CmdletBinding()]
+# One clean consumer validates both scopes: the package as distributed, then the same project
+# with the toolchain fixture added. The first Unity start imports the package, which compiles
+# every program once; the validator verifies those programs instead of compiling them again.
 param(
-    [ValidateSet('package', 'fixture')][string]$Scope = 'package',
     [string]$UnityPath = 'C:\Program Files\Unity\Hub\Editor\2022.3.22f1\Editor\Unity.exe',
     [string]$VpmPath,
     [string]$TsukimiPackagePath,
@@ -9,23 +11,44 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$runRoot = Join-Path ([IO.Path]::GetTempPath()) ('VVBC-Consumer-' + $Scope + '-' + [guid]::NewGuid().ToString('N'))
+$runRoot = Join-Path ([IO.Path]::GetTempPath()) ('VVBC-Consumer-' + [guid]::NewGuid().ToString('N'))
 $runRoot = [IO.Path]::GetFullPath($runRoot)
 if ($runRoot.StartsWith($repoRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Consumer must be outside the development repository.'
 }
 if (-not (Test-Path -LiteralPath $UnityPath -PathType Leaf)) { throw "Unity executable missing: $UnityPath" }
-& $Python (Join-Path $PSScriptRoot 'toolchain.py') check --scope $Scope
+& $Python (Join-Path $PSScriptRoot 'toolchain.py') check
 if ($LASTEXITCODE -ne 0) { throw 'Package static validation failed before creating consumer.' }
 if (-not $TsukimiPackagePath) { $TsukimiPackagePath = Join-Path $repoRoot 'Packages/com.tsukimicode.udon-tools' }
 New-Item -ItemType Directory -Path $runRoot | Out-Null
-Set-Content -LiteralPath (Join-Path $runRoot '.vvbc-consumer-run') -Value $Scope
+Set-Content -LiteralPath (Join-Path $runRoot '.vvbc-consumer-run') -Value 'package+fixture'
 $vpmLog = Join-Path $runRoot 'vpm.log'
 $reportRoot = Join-Path $PSScriptRoot ('.state/consumer/' + [IO.Path]::GetFileName($runRoot))
 
 function Invoke-Vpm([string[]]$VpmArguments) {
     & $script:vpmExecutable @VpmArguments 2>&1 | Tee-Object -FilePath $script:vpmLog -Append | Write-Host
     if ($LASTEXITCODE -ne 0) { throw "VPM failed: $($VpmArguments -join ' ')" }
+}
+
+# Runs the validator in a batch Editor for the scope the project's request names, and returns its report.
+function Invoke-Validation([string]$Scope) {
+    $log = Join-Path $script:runRoot ($Scope + '-Editor.log')
+    if ($log.Contains('"')) { throw 'Quote in path is unsupported.' }
+    $result = Join-Path $script:project 'vvbc-validation-result.json'
+    Remove-Item -LiteralPath $result -ErrorAction SilentlyContinue
+    $arguments = @('-batchmode', '-quit', '-projectPath', ('"' + $script:project + '"'), '-logFile', ('"' + $log + '"'),
+                   '-executeMethod', 'VVBC.Toolchain.ToolchainValidation.Run')
+    $process = Start-Process -FilePath $script:UnityPath -ArgumentList $arguments -WindowStyle Hidden -PassThru
+    if (-not $process.WaitForExit(3600000)) { $process.Kill(); throw "Unity $Scope validation timed out after 60 minutes." }
+    $process.Refresh()
+    if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $result)) { throw "Unity $Scope validation failed (exit $($process.ExitCode)); see $log" }
+    $report = Get-Content -LiteralPath $result -Raw | ConvertFrom-Json
+    if (-not $report.success) { throw "Consumer $Scope validation failed: $($report.errors -join '; ')" }
+    if ($report.scope -ne $Scope) { throw "Consumer validated scope '$($report.scope)', expected '$Scope'." }
+    New-Item -ItemType Directory -Path $script:reportRoot -Force | Out-Null
+    Copy-Item -LiteralPath $result -Destination (Join-Path $script:reportRoot ($Scope + '-validation-result.json'))
+    Copy-Item -LiteralPath $log -Destination $script:reportRoot
+    return $report
 }
 
 try {
@@ -71,12 +94,11 @@ try {
     if ($vrcui.version -ne '0.14.2') { throw 'VPM did not install the pinned black.kit.vrcui.' }
     $icons = Get-Content -LiteralPath (Join-Path $project 'Packages/black.kit.launchpadicons/package.json') -Raw | ConvertFrom-Json
     if ($icons.version -ne '0.14.1') { throw 'VPM did not install the pinned black.kit.launchpadicons.' }
-    & $Python (Join-Path $PSScriptRoot 'toolchain.py') consumer-prepare --project $project --scope $Scope --tsukimi-package $TsukimiPackagePath
+    & $Python (Join-Path $PSScriptRoot 'toolchain.py') consumer-prepare --project $project --scope package --tsukimi-package $TsukimiPackagePath
     if ($LASTEXITCODE -ne 0) { throw 'Consumer validation setup failed.' }
-    $log = Join-Path $runRoot 'Editor.log'
     $bootstrapLog = Join-Path $runRoot 'Bootstrap-Editor.log'
     # Start-Process joins arguments on Windows: quote path arguments explicitly.
-    foreach ($path in @($project, $log, $bootstrapLog)) { if ($path.Contains('"')) { throw 'Quote in path is unsupported.' } }
+    foreach ($path in @($project, $bootstrapLog)) { if ($path.Contains('"')) { throw 'Quote in path is unsupported.' } }
     # SDK initialization creates utility scripts after initial compilation. Finish
     # that import in a separate Editor process before validating T# programs.
     $bootstrapArguments = @('-batchmode', '-quit', '-projectPath', ('"' + $project + '"'),
@@ -85,21 +107,17 @@ try {
     if (-not $bootstrap.WaitForExit(3600000)) { $bootstrap.Kill(); throw 'Unity bootstrap import timed out after 60 minutes.' }
     $bootstrap.Refresh()
     if ($bootstrap.ExitCode -ne 0) { throw "Unity bootstrap import failed; see $bootstrapLog" }
-    $arguments = @('-batchmode', '-quit', '-projectPath', ('"' + $project + '"'), '-logFile', ('"' + $log + '"'),
-                   '-executeMethod', 'VVBC.Toolchain.ToolchainValidation.Run')
-    $process = Start-Process -FilePath $UnityPath -ArgumentList $arguments -WindowStyle Hidden -PassThru
-    if (-not $process.WaitForExit(3600000)) { $process.Kill(); throw 'Unity validation timed out after 60 minutes.' }
-    $process.Refresh()
-    $result = Join-Path $project 'vvbc-validation-result.json'
-    if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $result)) { throw "Unity validation failed (exit $($process.ExitCode)); see $log" }
-    $report = Get-Content -LiteralPath $result -Raw | ConvertFrom-Json
-    if (-not $report.success) { throw "Consumer validation failed: $($report.errors -join '; ')" }
-    New-Item -ItemType Directory -Path $reportRoot -Force | Out-Null
-    Copy-Item -LiteralPath $result -Destination $reportRoot
-    Copy-Item -LiteralPath $log -Destination $reportRoot
+    $package = Invoke-Validation 'package'
+    # The fixture joins the validated project, so only it and the programs that see it compile now.
+    & $Python (Join-Path $PSScriptRoot 'toolchain.py') consumer-fixture --project $project
+    if ($LASTEXITCODE -ne 0) { throw 'Consumer fixture setup failed.' }
+    $fixture = Invoke-Validation 'fixture'
+    if ($fixture.programEntries -le $package.programEntries) { throw 'Fixture validation found no program beyond the package scope.' }
     Copy-Item -LiteralPath $vpmLog -Destination $reportRoot
     Copy-Item -LiteralPath $bootstrapLog -Destination $reportRoot
-    Write-Host "PASS $Scope clean consumer: $($report.udonPrograms) / $($report.programEntries) Udon programs. Reports: $reportRoot"
+    foreach ($report in @($package, $fixture)) {
+        Write-Host "PASS $($report.scope) clean consumer: $($report.udonPrograms) / $($report.programEntries) Udon programs ($($report.compiled) compiled by the validator, $($report.reused) verified from the import). Reports: $reportRoot"
+    }
     if (-not $KeepOnSuccess) {
         # Only delete the unique directory created by this invocation, after the Editor exited.
         $resolvedRun = (Resolve-Path -LiteralPath $runRoot).Path

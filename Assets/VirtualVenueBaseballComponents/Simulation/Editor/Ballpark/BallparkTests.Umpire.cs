@@ -66,14 +66,17 @@ namespace VVBC.Simulation
             Step.Strike, Step.HomeRunRightPole,                                         // off the right-field (1B) pole: 0-0
         };
 
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Other);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Other);
-        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Latency, Batter.Master, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Latency, Batter.Master, Owner.Other);
-        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Other);
+        // Run All plays four of the eight combinations: every pair of the three factors (network,
+        // batter, machine Owner) appears in one of them. The other four are MilestoneOnly. Each case
+        // first checks the machine's START and STOP with nobody in the box (MachineStartStop).
+        [Category("Umpire"), ScenarioSeconds(840)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(840), MilestoneOnly] public IEnumerator F1_S1_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(840), MilestoneOnly] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(840)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(1090), MilestoneOnly] public IEnumerator F1_S2_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Latency, Batter.Master, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(1090)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Latency, Batter.Master, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(1090)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(1090), MilestoneOnly] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Other);
 
         // A contact around the judging plane whose hit reaches the umpire late (reported on device:
         // STRIKE or BALL called first, then the batted ball flies). A pitch that was hit is never
@@ -547,7 +550,9 @@ namespace VVBC.Simulation
 
         // ---------------------------------------------------------------- setting up the roles
 
-        IEnumerator SetUpRoles(Net net, Batter batter, Owner owner)
+        // machineChecks: before the batter steps in, the machine's Owner runs it through START and
+        // STOP (MachineStartStop); with nobody in the box those pitches are no plate appearance.
+        IEnumerator SetUpRoles(Net net, Batter batter, Owner owner, bool machineChecks = false)
         {
             condition = net;
             yield return Connect(net);
@@ -569,11 +574,16 @@ namespace VVBC.Simulation
 
             // The fielder waits off the field until the fly; then the batter steps in.
             MovePlayer(otherId, FielderBench, home);
-            yield return EnterBox(batterId);
+            if (!machineChecks) yield return EnterBox(batterId);
 
             yield return OpenBattingPitcherPage(ownerId);
             yield return SetToggle(PitcherDisplay, true, ownerId);
-            yield return Agree("DISPLAY ON: machine shown", v => v.machineShown && !v.pitcherRunning, Settle(net));
+            yield return Agree("DISPLAY ON: machine shown, knock off", v => v.machineShown && !v.knockShown && !v.pitcherRunning, Settle(net));
+            if (machineChecks)
+            {
+                yield return MachineStartStop(ownerId, net);
+                yield return EnterBox(batterId);
+            }
             StartObserving();
         }
 
@@ -1281,11 +1291,18 @@ namespace VVBC.Simulation
 
         IEnumerator Umpire(Net net, Batter batter, Owner owner)
         {
-            yield return SetUpRoles(net, batter, owner);
+            yield return SetUpRoles(net, batter, owner, machineChecks: true);
             using (pose = new ScenarioPose())
             {
                 for (int i = 0; i < PlateAppearance.Length; i++)
                     yield return PlayStep(i + 1, PlateAppearance[i], false, NormalLead);
+            }
+            // The steps' findings come first: the display check runs only when they all passed.
+            if (failures.Count == 0)
+            {
+                trackingFlight = false;
+                yield return SetToggle(PitcherDisplay, false, ownerId);
+                yield return Agree("DISPLAY OFF: machine hidden", v => !v.machineShown && !v.pitcherRunning, Settle(net));
             }
             Finish();
         }

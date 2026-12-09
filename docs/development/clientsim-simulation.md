@@ -6,7 +6,8 @@ Unity 2022.3.22f1、Worlds SDK 3.10.6 同梱 ClientSim、TsukimiSharp 0.10.2 用
 
 Unity の VVBC → Simulation で All またはカテゴリ別メニューを選ぶ。各ケースは独立した Play Mode で実行する。ClientSim と ClientSim Net を有効にし、Play Mode 開始時にドメインとシーンをリロードする。
 
-- **Ballpark**（Run All とカテゴリ別）：本番の `Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity` をそのまま Play する。ケースは読み込んだ直後のシーンから始め、前提状態はケース内で作る。操作はメニューの Logic Behaviour がボタンから受ける公開イベントを優先し、メニューに入口がない操作だけ本番 API と ScenarioPose で補う。対象はメインフィールド（`HomePlateSet/SharedRig`）で、ブルペンは今後追加する。
+- **Ballpark**（Run All、Run All (Milestone) とカテゴリ別）：本番の `Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity` をそのまま Play する。ケースは読み込んだ直後のシーンから始め、前提状態はケース内で作る。操作はメニューの Logic Behaviour がボタンから受ける公開イベントを優先し、メニューに入口がない操作だけ本番 API と ScenarioPose で補う。対象はメインフィールド（`HomePlateSet/SharedRig`）で、ブルペンは今後追加する。
+- **Run All と Run All (Milestone)**：Run All は日常の確認用で、`[MilestoneOnly]` を付けたケース（日常のケースが因子の組み合わせを対で網羅している残り）と Diagnostics を除く。Run All (Milestone) はマイルストーン（main へのマージ前、実機テスト前）用で、`[MilestoneOnly]` のケースも含める。カテゴリ別メニューとケース名の指定は、`[MilestoneOnly]` のケースも実行する。
 - **Legacy (Simulation Scene)**：Match サンプルと HomePlate プレハブから作る専用シーンの既存ケース。Run All には含めない。専用シーンは Create Simulation Scene で再生成できる。
 
 Ballpark は未保存の変更がある間は実行を拒否する。各ケースの前後で `.unity` のハッシュを比べ、変わっていれば run ファイルの warnings に記録する。自動保存・自動復元はしない。起動待ち 120 秒とケース本体のタイムアウトは別に数える。ケース本体は既定 150 秒で、所要時間が大きく違うケースはメソッドの `[ScenarioSeconds(n)]` 属性で個別に指定する。clone で参照が切れる外部アセット（Shinano、Sounds、グローブなど）にテストは依存しない。外部アセットが出す無害な起動ログは、理由を添えて `BallparkTests.KnownLogs` に登録したものだけ失敗から除く。
@@ -31,7 +32,9 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 
 練習打席の自動判定は、カウントのリセット（アウト、四球、フェア打球）をまたいで 1 回の Play Mode で連続して確認する。
 
-- **Umpire**（`F1_S{1,2}_PlateAppearance_{MasterBats|RemoteBats}_{OwnMachine|OtherMachine}`、8 ケース）：打者（マスター／リモート）× バッティングピッチャーの Owner（打者本人／相手）× S1/S2。26 球で、見逃しストライク・ボール・ファウル（一塁線を出るゴロ、一塁手前で止まるゴロ、外野のファウルフライ）・見逃し三振・四球・フェアゴロ・2 ストライクからのバントファウル・フライ捕球を順に行い、最後にカウントを 1 つ進めてからの本塁打 3 本（センターへノーバウンドで柵越え、左翼（3B 側）ポール直撃、右翼（1B 側）ポール直撃）で終える。ストライクはメインメニュー BP タブの START/STOP で 1 球ずつ投げるマシン投球、ボールは相手プレイヤーの手投げ（その人のリネージ、マウンドの距離 18.44 m から 20 m/s で外角）。守備は相手プレイヤーがグローブロッカーのグローブで行い、打球が飛んでから捕球位置へ移る。
+- **Umpire**（`F1_S{1,2}_PlateAppearance_{MasterBats|RemoteBats}_{OwnMachine|OtherMachine}`、8 ケース）：打者（マスター／リモート）× バッティングピッチャーの Owner（打者本人／相手）× S1/S2。Run All は、3 因子のどの 2 つの組み合わせも 1 回は現れる 4 ケース（S1 マスター・本人、S1 リモート・相手、S2 マスター・相手、S2 リモート・本人）だけを実行し、残りの 4 ケースは `[MilestoneOnly]` とする（1 ケース約 3.6 分、8 ケースで Run All の約半分を占めていた）。この 4 ケースでは、マシンの Owner になるプレイヤーが S1 はマスター、S2 はリモートに固定される（4 ケースでは分離できない）ので、Owner と通信条件の組み合わせはマイルストーンの 8 ケースで確認する。
+  各ケースは最初に、打者がボックスに入る前のマシンの操作を確認する（以前の Pitcher カテゴリ 4 ケースを統合した）：マシンの Owner が BP タブで DISPLAY を ON（マシンが表示され、ノックは非表示）→ START（全クライアントが同じスケジュールの投球を 2 球続けて放つ）→ STOP（その後 15 秒、新しい投球が出ない）。打者がいないので、この投球は打席にならない。全ステップが通ったケースは、最後に DISPLAY を OFF にしてマシンが隠れることを確認する。
+  続く 26 球で、見逃しストライク・ボール・ファウル（一塁線を出るゴロ、一塁手前で止まるゴロ、外野のファウルフライ）・見逃し三振・四球・フェアゴロ・2 ストライクからのバントファウル・フライ捕球を順に行い、最後にカウントを 1 つ進めてからの本塁打 3 本（センターへノーバウンドで柵越え、左翼（3B 側）ポール直撃、右翼（1B 側）ポール直撃）で終える。ストライクはメインメニュー BP タブの START/STOP で 1 球ずつ投げるマシン投球、ボールは相手プレイヤーの手投げ（その人のリネージ、マウンドの距離 18.44 m から 20 m/s で外角）。守備は相手プレイヤーがグローブロッカーのグローブで行い、打球が飛んでから捕球位置へ移る。
 - **LateContact**（`F1_S{1,2}_LateContact_{MasterBats|RemoteBats}`、4 ケース）：判定面の 50 ms 前・ちょうど・30 ms 後・60 ms 後に当てたフェアゴロ、外角球をちょうどで打ったフェアゴロ、一塁線外のライナー。打球が判定面付近で遅れて同期しても、ストライク・ボールはコールされず、FAIR／FOUL だけがコールされることを確認する。
 
 各ステップは直前に全クライアントが示すカウントから期待値を決め、失敗してもそのステップの所見として記録して次へ進む（クライアント間でカウントが食い違ったときだけ中断する）。ステップごとに全クライアントで次を検査し、run ファイルとケース JSON の `steps` に 1 行ずつ残す。
@@ -238,7 +241,7 @@ VRChat の Udon 送信の帯域上限（送信側 1 クライアントあたり�
 
 Library/VVBC/Simulation/Ballpark/run-*.json（Legacy は Legacy/）は Editor ランナーの最終判定を記録する。各ケースが実行中に最終検証を通過した場合に pass になる。各テスト名の JSON には確認時刻、期待値・観測値、通信量（`bandwidth`、[通信量](#通信量全-ballpark-ケース共通)）、クライアントごとの状態（Ballpark は BallparkTests.ClientView、Legacy は Ball 履歴、捕球者・所有者、塁・タッグの受信ログ、練習 Play の裁定、BSO・最終コール）とネットワークログを保存する。失敗時は run ファイルの error、ケースの timeline、diagnostics の順に確認する。履歴配列の列定義は BallBehaviour.PossessionHistory、MatchEventReceiverBehaviour.Log*、PlayEvents.Log* に対応する。
 
-カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Pitcher、Umpire、LateContact、Fielding、Catcher、Match、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
+カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。指定する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Umpire、LateContact、Fielding、Catcher、Match、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
 
 ## 次期計画
 

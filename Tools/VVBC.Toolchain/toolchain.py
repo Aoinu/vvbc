@@ -153,10 +153,28 @@ class Toolchain:
             shutil.copyfile(self.root / 'Assets/VirtualVenueBaseballComponents/Editor' / name, editor / name)
         write_json(validation / 'request.json', {'requireClean': True, 'scope': scope})
 
+    def consumer_add_fixture(self, project):
+        # The second stage of one consumer run: the package scope has been validated in this
+        # project, so only the fixture and the programs that see it are left to compile.
+        project = Path(project).resolve()
+        if project.is_relative_to(self.root):
+            raise ValueError('Consumer must be outside the development repository')
+        request_path = project / 'Assets/__VVBCValidation/request.json'
+        if not request_path.is_file() or read_json(request_path) != {'requireClean': True, 'scope': 'package'}:
+            raise ValueError('Consumer is not a prepared package-scope validation')
+        files = [(source, project / relative) for source, relative in self.fixture_files()]
+        if any(target.exists() for _, target in files):
+            raise ValueError('Consumer already contains the fixture')
+        for source, target in files:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+        write_json(request_path, {'requireClean': True, 'scope': 'fixture'})
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('check', 'fixture-stage', 'fixture-clean', 'consumer-prepare'))
+    parser.add_argument('command', choices=('check', 'fixture-stage', 'fixture-clean', 'consumer-prepare',
+                                            'consumer-fixture'))
     parser.add_argument('--scope', choices=('package', 'fixture'), default='package')
     parser.add_argument('--project', type=Path)
     parser.add_argument('--tsukimi-package', type=Path)
@@ -167,6 +185,10 @@ def main():
             tool.check()
         elif args.command.startswith('fixture-'):
             tool.fixture(args.command == 'fixture-stage')
+        elif args.command == 'consumer-fixture':
+            if not args.project:
+                parser.error('--project is required')
+            tool.consumer_add_fixture(args.project)
         else:
             if not args.project or not args.tsukimi_package:
                 parser.error('--project and --tsukimi-package are required')
