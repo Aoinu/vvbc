@@ -1,0 +1,163 @@
+using Tsukimi;
+using UnityEngine;
+using VRC.SDKBase;
+
+// The mound's lock on a lead (ManualPitchBehaviour.LockToLead) is covered by the mound's tests;
+// the catcher's ray and the display read tracking data and transforms and are checked in Unity.
+public partial class CatcherLeadBehaviour
+{
+    // The tests act as the lead alone: no mound, no catcher source, no plate.
+    private void Alone()
+    {
+        manualPitch = null;
+        catcherSource = null;
+        // As if registered on a mound at Start.
+        _attached = true;
+    }
+
+    [TsukimiTest]
+    public void TheStatePacksTypeCourseAndLeadNumber()
+    {
+        int state = Pack(OccupiedBit | LockedBit, PitchType.Count - 1, HToIndex(-0.31f), VToIndex(0.87f), 45);
+        Assert.IsTrue(Occupied(state));
+        Assert.IsTrue(Locked(state));
+        Assert.AreEqual(PitchType.Count - 1, TypeOf(state));
+        Assert.AreEqual(45, LeadOf(state));
+        Assert.IsTrue(Mathf.Abs(HOf(state) + 0.31f) < 0.001f, "h to 1 cm");
+        Assert.IsTrue(Mathf.Abs(VOf(state) - 0.87f) < 0.001f, "v to 1 cm");
+        Assert.IsTrue(state > 0, "bit 31 is never used");
+        // The whole course rectangle of the mound fits.
+        Assert.IsTrue(Mathf.Abs(HOf(Pack(0, 0, HToIndex(1.70f), 0, 0)) - 1.70f) < 0.001f);
+        Assert.IsTrue(Mathf.Abs(HOf(Pack(0, 0, HToIndex(-1.70f), 0, 0)) + 1.70f) < 0.001f);
+        Assert.IsTrue(Mathf.Abs(VOf(Pack(0, 0, 0, VToIndex(2.50f), 0)) - 2.50f) < 0.001f);
+    }
+
+    [TsukimiTest]
+    public void ALockIsTheCatchersOnlyWhileItIsExactlyTheLead()
+    {
+        int lead = Pack(0, PitchType.Curve, HToIndex(0.2f), VToIndex(0.6f), 7);
+        int key = LeadKey(lead);
+        int same = StateOf(true, PitchType.Curve, 0.2f, 0.6f, true, key, 7, false);
+        Assert.IsTrue((same & FromCatcherBit) != 0, "the lead's own lock");
+        Assert.AreEqual(7, LeadOf(same));
+        Assert.IsTrue((StateOf(true, PitchType.Slider, 0.2f, 0.6f, true, key, 7, false) & FromCatcherBit) == 0, "another type");
+        Assert.IsTrue((StateOf(true, PitchType.Curve, 0.5f, 0.6f, true, key, 7, false) & FromCatcherBit) == 0, "another course");
+        Assert.IsTrue((StateOf(true, PitchType.Curve, 0.2f, 0.6f, false, key, 7, false) & FromCatcherBit) == 0, "the pitcher's own lock");
+        int free = StateOf(false, PitchType.Curve, 0.2f, 0.6f, true, key, 7, true);
+        Assert.IsTrue(Occupied(free) && !Locked(free));
+        Assert.IsTrue((free & FreedBit) != 0, "a release is published");
+        Assert.AreEqual(PitchType.Curve, TypeOf(free), "FREE keeps the selected type");
+    }
+
+    [TsukimiTest]
+    public void OnlyTheCatcherLeadsAFreePitcherWithTheAuthority()
+    {
+        int free = Pack(OccupiedBit, 0, 0, 0, 0);
+        Assert.IsTrue(LeadAcceptable(5, 5, free, true));
+        Assert.IsFalse(LeadAcceptable(6, 5, free, true), "not the catcher");
+        Assert.IsFalse(LeadAcceptable(0, 0, free, true), "no catcher registered");
+        Assert.IsFalse(LeadAcceptable(5, 5, free | LockedBit, true), "LOCKED: no new lead");
+        Assert.IsFalse(LeadAcceptable(5, 5, 0, true), "no pitcher");
+        Assert.IsFalse(LeadAcceptable(5, 5, free, false), "not the authority");
+    }
+
+    [TsukimiTest]
+    public void ThePitcherRejectsALeadByChangingOrUnlockingItNotByReleasing()
+    {
+        int held = Pack(OccupiedBit | LockedBit | FromCatcherBit, PitchType.Curve, 100, 60, 3);
+        Assert.IsTrue(LeadRejected(held, Pack(OccupiedBit, PitchType.Curve, 0, 0, 3), 3), "unlocked");
+        Assert.IsTrue(LeadRejected(held, Pack(OccupiedBit | LockedBit, PitchType.Slider, 100, 60, 3), 3), "type changed");
+        Assert.IsFalse(LeadRejected(held, Pack(OccupiedBit | FreedBit, PitchType.Curve, 0, 0, 3), 3), "released");
+        Assert.IsFalse(LeadRejected(held, 0, 3), "the pitcher left");
+        Assert.IsFalse(LeadRejected(held, held, 3), "unchanged");
+        Assert.IsFalse(LeadRejected(held, Pack(OccupiedBit, 0, 0, 0, 3), 4), "another lead");
+        Assert.IsFalse(LeadRejected(Pack(OccupiedBit, 0, 0, 0, 3), Pack(OccupiedBit, 1, 0, 0, 3), 3), "never locked");
+    }
+
+    [TsukimiTest]
+    public void TheCatcherAreaIsBehindThePlate()
+    {
+        Vector3 forward = new Vector3(0f, 0f, -1f);
+        Assert.IsTrue(InCatcherArea(new Vector3(0f, 0f, 1f), forward, 3f, 0.5f, 1.5f), "1 m behind");
+        Assert.IsTrue(InCatcherArea(new Vector3(1.4f, 0f, 2.9f), forward, 3f, 0.5f, 1.5f));
+        Assert.IsFalse(InCatcherArea(new Vector3(0f, 0f, 3.2f), forward, 3f, 0.5f, 1.5f), "too far behind");
+        Assert.IsFalse(InCatcherArea(new Vector3(0f, 0f, -1f), forward, 3f, 0.5f, 1.5f), "in front, the batter's way");
+        Assert.IsFalse(InCatcherArea(new Vector3(1.6f, 0f, 1f), forward, 3f, 0.5f, 1.5f), "to the side");
+    }
+
+    [TsukimiTest]
+    public void TheStickSwitchesTheCatchersTypeOncePerDeflection()
+    {
+        Alone();
+        Assert.AreEqual(PitchType.FourSeam, CatcherType());
+        Assert.IsTrue(TypeSelectInput(-0.8f));
+        Assert.AreEqual(1, CatcherType(), "down: the next type");
+        Assert.IsFalse(TypeSelectInput(-0.9f), "held: no second switch");
+        TypeSelectInput(0f);
+        Assert.IsTrue(TypeSelectInput(0.8f));
+        Assert.IsTrue(TypeSelectInput(0.1f) == false);
+        Assert.IsTrue(TypeSelectInput(0.8f));
+        Assert.AreEqual(PitchType.Count - 1, CatcherType(), "up wraps to the last type");
+    }
+
+    [TsukimiTest]
+    public void ALeadNeedsAFreePitcherAndARayAndWaitsForTheAnswer()
+    {
+        Alone();
+        Assert.AreEqual(-1, NextLead(), "no pitcher");
+        _state = Pack(OccupiedBit, 0, 0, 0, 0);
+        Assert.AreEqual(-1, NextLead(), "no ray yet");
+        Vector3 planePoint = new Vector3(0f, 0f, -0.43f);
+        Vector3 normal = new Vector3(0f, 0f, -1f);
+        // From behind the plate (the catcher), pointing through the plane.
+        Assert.IsTrue(UpdateCursor(new Vector3(0f, 0.8f, 1f), new Vector3(0f, 0f, -1f), planePoint, normal, 0.02f));
+        int lead = NextLead();
+        Assert.IsTrue(lead >= 0);
+        Assert.AreEqual(1, LeadOf(lead));
+        Assert.AreEqual(PitchType.FourSeam, TypeOf(lead));
+        Assert.IsTrue(Mathf.Abs(VOf(lead) - 0.8f) < 0.011f);
+        Assert.IsTrue(Mathf.Abs(HOf(lead)) < 0.011f);
+        Assert.AreEqual(-1, NextLead(), "one lead until the pitcher's state answers it");
+        OnDeserialization();
+        Assert.AreEqual(2, LeadOf(NextLead()), "the next lead has the next number");
+        OnDeserialization();
+        _state = Pack(OccupiedBit | LockedBit, 0, 0, 0, 2);
+        Assert.AreEqual(-1, NextLead(), "LOCKED: the catcher cannot change it");
+    }
+
+    [TsukimiTest]
+    public void TheFirstPitcherKeepsTheAuthorityUntilLeaving()
+    {
+        Alone();
+        VRCPlayerApi first = Mimic.Join();
+        VRCPlayerApi second = Mimic.Join();
+        Mimic.Become(first);
+        Alone();
+        Mimic.Become(second);
+        Alone();
+        PitcherChanged(true, false, PitchType.Slider, 0f, 0f);
+        Assert.IsTrue(Networking.IsOwner(second, gameObject));
+        Mimic.Deliver();
+        Mimic.Become(first);
+        Assert.IsTrue(Occupied(State()));
+        Assert.AreEqual(PitchType.Slider, TypeOf(State()), "FREE with the pitcher's type");
+        PitcherChanged(true, false, PitchType.FourSeam, 0f, 0f);
+        Assert.IsTrue(Networking.IsOwner(second, gameObject), "a second pitcher does not take it");
+        Mimic.Become(second);
+        PitcherChanged(true, true, PitchType.Slider, 0.1f, 0.7f);
+        Mimic.Deliver();
+        Mimic.Become(first);
+        Assert.IsTrue(Locked(State()), "the authority's lock is published");
+        Mimic.Become(second);
+        PitcherChanged(false, false, PitchType.Slider, 0f, 0f);
+        Mimic.Deliver();
+        Mimic.Become(first);
+        // The waiting pitcher takes it as soon as it is free, and starts FREE.
+        Assert.IsTrue(Networking.IsOwner(first, gameObject));
+        Assert.IsTrue(Occupied(State()) && !Locked(State()));
+        Assert.AreEqual(PitchType.FourSeam, TypeOf(State()));
+        Mimic.Deliver();
+        Mimic.Become(second);
+        Assert.AreEqual(PitchType.FourSeam, TypeOf(State()));
+    }
+}

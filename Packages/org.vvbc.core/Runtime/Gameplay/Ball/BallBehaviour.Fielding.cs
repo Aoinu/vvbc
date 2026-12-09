@@ -175,9 +175,38 @@ public partial class BallBehaviour
         _hasGloveSample = true;
         if (Time.time < _catchBlockedUntil) return;
         Vector3 previousBall = _sampleCount > 0 ? _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity] : ballPosition;
+        // A pitch met inside the contact zone is caught on a later step, once it has left the
+        // zone still inside the capsule (the swept test from inside the capsule meets it at once).
         if (SweptCatch(previousBall, ballPosition, previousGlove, gloveCenter, glove.catchHalfAxis,
-            CatchTestRadius(glove.catchRadius, BallRadius(), _flightOrigin, throwCatchRadiusMultiplier)))
+            CatchTestRadius(glove.catchRadius, BallRadius(), _flightOrigin, throwCatchRadiusMultiplier)) &&
+            !PitchInContactZone(ballPosition))
             LocalCatch(glove);
+    }
+
+    // ---- Contact zone ----
+
+    // The contact zone of this lane's home plate, handed over by its BatContact: the only place a
+    // pitch can be hit. A pitch flight is never caught while its centre is inside it, so the
+    // batter keeps every chance to hit it and every catch of a pitch lies past every contact.
+    private Transform _contactZone;
+    private Vector3 _contactZoneHalfSize;
+
+    public void SetContactZone(Transform zone, Vector3 halfSize)
+    {
+        _contactZone = zone;
+        _contactZoneHalfSize = halfSize;
+    }
+
+    private bool PitchInContactZone(Vector3 position)
+    {
+        if (_flightOrigin != PitchState || _contactZone == null) return false;
+        return InsideBox(_contactZone.InverseTransformPoint(position), _contactZoneHalfSize);
+    }
+
+    // The same box test as BatContactBehaviour's zone (local point against half extents).
+    public static bool InsideBox(Vector3 local, Vector3 halfSize)
+    {
+        return Mathf.Abs(local.x) <= halfSize.x && Mathf.Abs(local.y) <= halfSize.y && Mathf.Abs(local.z) <= halfSize.z;
     }
 
     // The swept test's radius: the glove capsule's (perk included), times the multiplier for a
@@ -215,6 +244,7 @@ public partial class BallBehaviour
         if (Time.time < _catchBlockedUntil) return;
         GloveBehaviour glove = LocalGlove();
         if (glove == null || !glove.catchReady || !glove.IsCatchCollider(other)) return;
+        if (PitchInContactZone(body.position)) return;
         LocalCatch(glove);
     }
 

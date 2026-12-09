@@ -433,6 +433,9 @@ calibration.
 
 ## Lock and solver
 
+On the main mound the defense's catcher may also lock a FREE mound on their course and type
+([catcher lead](catcher-lead.md), `LockToLead`); that lock is the mound's own in every other way.
+
 The glove-hand trigger (`InputUse` on the mound, filtered to the hand that is not
 `throwHand`; ignored outside pitcher mode) toggles the lock when it goes down (see above). Locking in `Targeting` with a
 valid ray and a usable calibration snapshots the smoothed cursor `T`, the fixed release point

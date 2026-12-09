@@ -390,6 +390,13 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     // Snapshot taken when the course is locked; _lockRelease is the fixed release point P0.
     private Vector3 _lockTarget, _lockRelease, _lockDirection, _lockPlaneNormal;
+    // The lock's course on the plane (right of the plate's centre line, up from the plate).
+    private float _lockH, _lockV;
+    // The main mound's catcher lead (registered by it at Start; none on bullpens). Reported to on
+    // every Notify.
+    private CatcherLeadBehaviour _lead;
+    // True in pitcher mode, where the right stick selects the type: the Main Menu summon ignores it.
+    [HideInInspector] public bool rightStickInUse;
     // The type the lock was solved for, its build, speed multiplier and ideal flight (pitch-local).
     private int _lockType;
     private PitchBuild _lockBuild;
@@ -1120,9 +1127,22 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // a release point.
     public bool BeginLockAt(Vector3 release, Vector3 planePoint, Vector3 planeNormal, Vector3 gravity, float fixedStep)
     {
-        if (state != StateTargeting || _calibrating || !_rayValid || !_hasCursor || !CalibrationUsable()) return false;
-        if (!ManualPitchMath.ValidPoint(release) || aimSolver == null) return false;
-        _lockTarget = CursorWorld(planePoint, planeNormal);
+        if (!_rayValid || !_hasCursor) return false;
+        return BeginLockOn(_cursorH, _cursorV, release, planePoint, planeNormal, gravity, fixedStep);
+    }
+
+    private bool LockAllowed(Vector3 release)
+    {
+        return state == StateTargeting && !_calibrating && CalibrationUsable() && ManualPitchMath.ValidPoint(release) && aimSolver != null;
+    }
+
+    // Locks on the course (h right of the plate's centre line, v up from the plate, on the plane).
+    private bool BeginLockOn(float h, float v, Vector3 release, Vector3 planePoint, Vector3 planeNormal, Vector3 gravity, float fixedStep)
+    {
+        if (!LockAllowed(release)) return false;
+        _lockH = h;
+        _lockV = v;
+        _lockTarget = planePoint + StrikeZoneGeometry.Right(planeNormal) * h + Vector3.up * v;
         _lockRelease = release;
         _lockPlaneNormal = planeNormal;
         state = StateSolving;
@@ -1402,6 +1422,35 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     }
 
     public Vector3 LockedTarget() { return _lockTarget; }
+    public Vector2 LockedCoordinates() { return new Vector2(_lockH, _lockV); }
+
+    // ---- Catcher lead (docs/development/catcher-lead.md) ----
+
+    public void AttachLead(CatcherLeadBehaviour lead) { _lead = lead; }
+
+    // The catcher's lead, on the pitcher's client: selects its type and locks on its course as the
+    // pitcher's own lock would, only while targeting (FREE) with a usable calibration. The course
+    // is clamped to the course rectangle. Nothing changes when it is refused.
+    public bool LockToLead(float h, float v, int type)
+    {
+        if (_ball == null || strikeZone == null) return false;
+        Vector3 release = FixedRelease();
+        if (!LockAllowed(release)) return false;
+        Transform plate = strikeZone.PlateTransform();
+        Vector3 forward = StrikeZoneGeometry.Forward(plate.forward);
+        bool locked = LockToLeadAt(h, v, type, release, PlanePoint(plate, forward), forward, Physics.gravity, Time.fixedDeltaTime);
+        Notify();
+        return locked;
+    }
+
+    // The same with the release, the plane, the gravity and the step given (tests).
+    public bool LockToLeadAt(float h, float v, int type, Vector3 release, Vector3 planePoint, Vector3 planeNormal, Vector3 gravity, float fixedStep)
+    {
+        if (!LockAllowed(release)) return false;
+        SelectPitchTypeAt(type, Vector3.zero, 0f);
+        return BeginLockOn(Mathf.Clamp(h, horizontalMin, horizontalMax), Mathf.Clamp(v, verticalMin, verticalMax),
+            release, planePoint, planeNormal, gravity, fixedStep);
+    }
     public Vector3 LockedDirection() { return _lockDirection; }
 
     // ---- Cursor ----
@@ -1646,6 +1695,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     private bool EndRelease(bool pitched, Vector3 ballPosition, float now)
     {
+        // Any release frees the lock; for the catcher's lead that is no rejection.
+        if (_lead != null) _lead.PitcherReleased();
         if (state != StateInactive) Unlock();
         ShowReleaseFeedback(pitched, pitched ? releasePosition : ballPosition, now);
         ShowReleaseDebug();
@@ -2496,6 +2547,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     private void Notify()
     {
+        rightStickInUse = state != StateInactive;
+        if (_lead != null) _lead.PitcherChanged(state != StateInactive, state == StateSolving || state == StateLockedReady, _selectedType, _lockH, _lockV);
         if (statusListener != null) statusListener.SendCustomEvent("OnManualPitchChanged");
     }
 }

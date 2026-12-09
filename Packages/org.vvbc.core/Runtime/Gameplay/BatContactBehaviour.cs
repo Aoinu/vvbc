@@ -196,7 +196,11 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #endif
     {
         if (flight != null)
+        {
             flight.contactListener = GetComponent<UdonBehaviour>();
+            // Every client: no fielder catches the pitch where the batter can still hit it.
+            flight.SetContactZone(contactZone, zoneHalfSize);
+        }
         // Never trust an authored Bat reference: resolve this client's PlayerObject.
         if (motion != null)
         {

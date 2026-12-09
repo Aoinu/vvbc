@@ -1301,13 +1301,14 @@ namespace VVBC.Editor
             var pitcherSettings = InMenu("ManualPitchPlayerSettingsBehaviour");
             var pitchPage = InMenu("PitchSettingsBehaviour");
             var visibility = InMenu("BallVisibilitySettingsBehaviour");
+            var summon = InMenu("MainMenuSummonBehaviour");
             Transform[] keptPoints = null, keptSpawns = null;
             if (roster != null)
             {
                 roster.publicVariables.TryGetVariableValue("teamTeleportPoints", out keptPoints);
                 roster.publicVariables.TryGetVariableValue("teamRespawnPoints", out keptSpawns);
             }
-            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage, visibility })
+            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage, visibility, summon })
                 if (udon != null && PrefabUtility.IsPartOfPrefabInstance(udon))
                     PrefabUtility.RevertObjectOverride(udon, InteractionMode.UserAction);
 
@@ -1338,6 +1339,10 @@ namespace VVBC.Editor
             if (pitcherSettings != null) SetInScene(pitcherSettings, "mounds", mounds.ToArray());
             if (locationRoute != null) SetInScene(locationRoute, "mounds", mounds.ToArray());
             foreach (var mound in mounds) if (pitcherSettings != null) SetInScene(mound, "playerSettings", pitcherSettings);
+            // The right stick selects the pitch type in pitcher mode (every mound) and in catcher mode.
+            var stickUsers = new List<UdonBehaviour>(mounds);
+            stickUsers.AddRange(Outside("CatcherLeadBehaviour"));
+            if (summon != null) SetInScene(summon, "stickUsers", stickUsers.ToArray());
             var lanes = Outside("HomePlateSetBehaviour");
             if (locationRoute != null) SetInScene(locationRoute, "lanes", lanes.ToArray());
 

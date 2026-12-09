@@ -82,9 +82,21 @@ public partial class BallBehaviour
         _candidateServerTime[0] = 10.5;
         _catchDeferred = true;
         _catchDeferredPublisher = 5;
-        Assert.IsTrue(PitchCaughtAfter(LineageForTest(2, 7), 10.4), "the hit struck before the held catch wins");
-        Assert.IsFalse(PitchCaughtAfter(LineageForTest(2, 7), 10.6), "a hit after the catch does not");
-        Assert.IsFalse(PitchCaughtAfter(LineageForTest(3, 7), 10.4), "another pitch's hit does not");
+        Assert.IsTrue(HoldsPitchCatchOf(LineageForTest(2, 7)), "a hit of the pitch beats its held catch");
+        Assert.IsFalse(HoldsPitchCatchOf(LineageForTest(3, 7)), "another pitch's hit does not");
+    }
+
+    // The order of a Hit and a catch of the same pitch is not their stamps: a catch stamped
+    // before the Hit (another client's view of the pitcher's avatar) still never happened.
+    [TsukimiTest]
+    public void AHitOfThePitchVoidsItsCatchWhateverTheStamps()
+    {
+        NoteHit(LineageForTest(2, 7));
+        Assert.IsTrue(CatchOfAHitPitch(PossessionState, true, LineageForTest(2, 7)), "a catch of the hit pitch");
+        Assert.IsTrue(CatchOfAHitPitch(ThrowState, true, LineageForTest(2, 7)), "a throw of that catch");
+        Assert.IsFalse(CatchOfAHitPitch(PossessionState, false, LineageForTest(2, 7)), "a catch of the batted ball");
+        Assert.IsFalse(CatchOfAHitPitch(PossessionState, true, LineageForTest(2, 8)), "a catch of the next pitch");
+        Assert.IsFalse(CatchOfAHitPitch(HitState, true, LineageForTest(2, 7)), "the Hit itself");
     }
 
     [TsukimiTest]

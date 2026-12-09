@@ -85,13 +85,12 @@ public partial class BallBehaviour
     private WakeProfile _acceptedWake;
     private PitchLineage _acceptedLineage;
     // The accepted Possession or Throw continues a catch (or pickup) of the pitch flight itself,
-    // not of a batted ball or a throw of one: a Hit of that pitch stamped before it means the
-    // catch never happened (the batter struck the pitch first).
+    // not of a batted ball or a throw of one: a Hit of that pitch means the catch never happened
+    // (the batter struck the pitch first).
     private bool _acceptedFromPitch;
-    // The pitch lineage and contact time of the newest Hit of a pitch this client accepted or
-    // struck: a later pitch catch of that lineage is rejected.
+    // The pitch lineage of the newest Hit of a pitch this client accepted or struck: a pitch catch
+    // of that lineage is rejected, whenever it was made or arrives (CatchOfAHitPitch).
     private PitchLineage _hitLineage;
-    private double _hitLineageTime;
     // A pitch catch kept as its publisher's candidate until this client's own pitch of that lineage
     // reaches the catch: the batter keeps the chance to hit the pitch as shown here.
     private bool _catchDeferred;
@@ -461,7 +460,7 @@ public partial class BallBehaviour
         _pendingLineage = LineageFor(kind);
         _pendingFromPitch = CarriesFromPitch(kind) && _localFromPitch;
         // The batter's own contact rejects a catch of that pitch even before it is published.
-        if (kind == HitState) NoteHit(_pendingLineage, serverTime);
+        if (kind == HitState) NoteHit(_pendingLineage);
     }
 
     // Delayed check of an ownership request. Recovers a missed callback; a fielding action
@@ -895,7 +894,7 @@ public partial class BallBehaviour
         if (!NewerThanAccepted(_candidateSequence[slot], _candidateKind[slot], publisher)) return false;
         if (RejectPitchSnapshot(_candidateKind[slot], _candidateLineage[slot], _candidateHold[slot],
             _candidateHolderId[slot], _candidateSpin[slot], _candidateServerTime[slot])) return false;
-        if (CaughtAfterHit(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], _candidateServerTime[slot])) return false;
+        if (CatchOfAHitPitch(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot])) return false;
         // A Stage, Pitch or Hit request never wins by a lower sequence the way a contested
         // fielding action can: one published before the accepted state was is that state's
         // history (an old Hit must not undo the catch that followed it).
@@ -1047,7 +1046,7 @@ public partial class BallBehaviour
             if (pitchSyncDiagnostics && lineage.IsPitch()) PitchDiag(lineage, "rejected kind=" + _kind + " seq=" + _sequence + " (applied or older)");
             return;
         }
-        if (CaughtAfterHit(_kind, SyncedFromPitch(), lineage, _serverTime))
+        if (CatchOfAHitPitch(_kind, SyncedFromPitch(), lineage))
         {
             if (networkDiagnostics) Diag("ignore: catch of a pitch the batter hit first seq=" + _sequence + "/" + _publisherId);
             ReassertHit();
@@ -1055,9 +1054,9 @@ public partial class BallBehaviour
         }
         int owner = OwnerId();
         NoteOwner(owner);
-        // A Hit struck before the pitch catch this client shows or holds: the catch never
-        // happened. The Hit wins whoever owns the ball; an owner republishes it as its own.
-        if (_kind == HitState && PitchCaughtAfter(lineage, _serverTime))
+        // A Hit of the pitch whose catch this client shows or holds: the catch never happened.
+        // The Hit wins whoever owns the ball; an owner republishes it as its own.
+        if (_kind == HitState && HoldsPitchCatchOf(lineage))
         {
             YieldToHit();
             return;
@@ -1547,36 +1546,38 @@ public partial class BallBehaviour
         return kind == PossessionState || kind == ThrowState;
     }
 
-    private void NoteHit(PitchLineage lineage, double time)
+    // The order of a Hit and a catch of the same pitch is where they happened along the pitch's
+    // path, not when they were stamped: a hand pitch is shown on each client later by that
+    // client's view of the pitcher's avatar, so stamps of two clients do not compare. A pitch can
+    // be hit only inside the plate's contact zone and caught only outside it
+    // (PitchInContactZone), so every catch of the pitch flight lies past every point where it can
+    // be struck: a Hit of that pitch always came first.
+    private void NoteHit(PitchLineage lineage)
     {
         if (!lineage.IsPitch()) return;
         _hitLineage = lineage;
-        _hitLineageTime = time;
     }
 
-    // A catch (or its throw) of the pitch flight, stamped after a Hit of the same pitch this
-    // client knows: the pitch never reached the catcher.
-    private bool CaughtAfterHit(int kind, bool fromPitch, PitchLineage lineage, double time)
+    // A catch (or its throw) of the pitch flight of a pitch this client knows was hit: the pitch
+    // never reached the fielder.
+    private bool CatchOfAHitPitch(int kind, bool fromPitch, PitchLineage lineage)
     {
         return fromPitch && CarriesFromPitch(kind) && lineage.IsPitch() &&
-            _hitLineage.SamePitch(lineage.pitcher, lineage.number) && _hitLineageTime < time;
+            _hitLineage.SamePitch(lineage.pitcher, lineage.number);
     }
 
-    // This client shows, holds or waits to publish a pitch catch of lineage stamped after hitTime.
-    private bool PitchCaughtAfter(PitchLineage lineage, double hitTime)
+    // This client shows, holds or waits to publish a catch of the pitch flight of lineage.
+    private bool HoldsPitchCatchOf(PitchLineage lineage)
     {
         if (!lineage.IsPitch()) return false;
-        if (_pending && _pendingFromPitch && _pendingLineage.SamePitch(lineage.pitcher, lineage.number) &&
-            _pendingServerTime > hitTime) return true;
+        if (_pending && _pendingFromPitch && _pendingLineage.SamePitch(lineage.pitcher, lineage.number)) return true;
         // A received pitch catch held back (CatchAhead, HitMayStillArrive) waits to be shown.
         if (_catchDeferred)
         {
             int slot = FindCandidate(_catchDeferredPublisher);
-            if (slot >= 0 && _candidateFromPitch[slot] && _candidateLineage[slot].SamePitch(lineage.pitcher, lineage.number) &&
-                _candidateServerTime[slot] > hitTime) return true;
+            if (slot >= 0 && _candidateFromPitch[slot] && _candidateLineage[slot].SamePitch(lineage.pitcher, lineage.number)) return true;
         }
-        return _acceptedSequence > 0 && _acceptedFromPitch && _acceptedLineage.SamePitch(lineage.pitcher, lineage.number) &&
-            _acceptedServerTime > hitTime;
+        return _acceptedSequence > 0 && _acceptedFromPitch && _acceptedLineage.SamePitch(lineage.pitcher, lineage.number);
     }
 
     // The received Hit replaces a pitch catch that never happened: the local catch, hold or
@@ -1678,13 +1679,12 @@ public partial class BallBehaviour
     }
 
     // Each fixed step while a pitch catch is held back: accepted once the pitch here reaches it (if
-    // its publisher still owns the ball), or dropped when this client knows a Hit of that pitch
-    // stamped before it.
+    // its publisher still owns the ball), or dropped when this client knows a Hit of that pitch.
     private void ResumeDeferredCatch()
     {
         int slot = FindCandidate(_catchDeferredPublisher);
         if (slot < 0) { _catchDeferred = false; return; }
-        if (CaughtAfterHit(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], _candidateServerTime[slot]))
+        if (CatchOfAHitPitch(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot]))
         {
             _catchDeferred = false;
             _candidateUsed[slot] = false;

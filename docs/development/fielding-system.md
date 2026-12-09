@@ -357,15 +357,21 @@ A catcher can catch a pitch on its own client before the batter's Hit of that pi
 then win ownership. Ownership alone would let that catch replace the hit everywhere. A Possession
 or Throw therefore carries whether it continues a catch (or pickup) of the pitch flight itself (the
 pitch, or a throw of a ball caught from it) in the float that Hit and Pitch use for strength and
-wake (`FromPitchFlag`); no synced field was added. With its PitchLineage:
+wake (`FromPitchFlag`); no synced field was added.
 
-- every client notes the newest Hit of a pitch it accepted or struck (lineage and contact time); a
-  pitch catch of that lineage stamped after it is ignored on receipt and never taken from the
-  candidates;
+The order of a Hit and a catch of the same pitch is where they happened along the pitch's path, not
+their server-time stamps: a hand pitch is shown on each client later by that client's view of the
+pitcher's avatar (manual-pitch-sync.md), so stamps made on two clients do not compare. A pitch can be
+hit only inside the plate's contact zone (BatContactBehaviour `contactZone`, `zoneHalfSize`), and a
+pitch flight is never caught while its centre is inside that zone (below): every catch of the pitch
+lies past every point where it can be struck, so **a Hit of a pitch always comes before every catch
+of that pitch's flight**. With its PitchLineage:
+
+- every client notes the newest Hit of a pitch it accepted or struck; a pitch catch (or its throw)
+  of that lineage is ignored on receipt and never taken from the candidates;
 - a Hit received while this client shows, holds or waits to publish a pitch catch of its lineage
-  stamped after the contact wins whoever owns the ball: the local hold or unpublished throw is
-  dropped, the batted flight shown from its contact, and an owner republishes the Hit as its own,
-  so every client converges on it;
+  wins whoever owns the ball: the local hold or unpublished throw is dropped, the batted flight shown
+  from its contact, and an owner republishes the Hit as its own, so every client converges on it;
 - the client that published that Hit and receives such a catch takes the ball back and publishes
   the Hit again (bounded like a conflict republish): the catcher may never receive the original Hit,
   since data a player sent while owning the ball can be dropped once another player owns it;
@@ -378,14 +384,25 @@ wake (`FromPitchFlag`); no synced field was added. With its PitchLineage:
   (checked each fixed step, and only while that publisher owns the ball), so the batter keeps the
   chance to hit the pitch as shown on its client; a hit struck in the meantime drops it.
 - a received pitch catch is also held back until `pitchCatchHitWaitSeconds` (default 0.3 s) after
-  the time it was made: the batter's Hit of that pitch, struck just before the catch, travels from
-  another player and on that player's clock, and can reach a third client after the catch. While it
-  waits, this client's pitch that reached the catch position stops there instead of flying on past
-  the catcher. A Hit of that pitch stamped before the held catch wins it as it wins a shown catch, and
-  the catch is dropped; otherwise the catch is accepted once the wait ends (and its publisher owns
-  the ball).
+  the time it was made, so that a third client rarely shows the catch before the batter's Hit (which
+  travels from another player) replaces it. While it waits, this client's pitch that reached the
+  catch position stops there instead of flying on past the catcher. A Hit of that pitch drops the
+  held catch; otherwise the catch is accepted once the wait ends (and its publisher owns the ball).
+  The wait is presentation only: convergence comes from the rules above.
 
 The catcher's own client may show the catch (and its effects) until the Hit arrives.
+
+### No pitch catch inside the contact zone
+
+Each lane's BatContactBehaviour hands its `contactZone` and `zoneHalfSize` to the lane's Ball at
+Start, on every client. A flight launched as a pitch (machine or hand pitch, `_flightOrigin` Pitch)
+is not caught, by the swept test or the trigger, while the ball's centre is inside that box (the
+same box test as the contact scan). A ball met by the glove inside the zone is caught on the first
+fixed step after it leaves the zone while still in the capsule (the swept test from inside the
+capsule meets at once). Throws, batted balls and any other flight are caught inside the zone as
+anywhere else. A pitch below, above or wide of the box (in the dirt, for example) cannot be hit and
+is caught as usual. The rule holds on every lane, bullpens included. The main plate's zone ends
+0.70 m behind the plate's rear tip, so the catcher receives the pitch behind that.
 
 ### Catches during network catch-up
 
