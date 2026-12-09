@@ -626,7 +626,10 @@ namespace VVBC.Simulation
         // A hand pitch by the other player, from its own client: outside the zone for a ball.
         // distance and speed: where in front of the plate it leaves and how fast; a longer flight
         // is raised by the gravity drop so it still crosses at the zone's middle height.
-        void HandPitch(int number, bool outside, float distance = 4f, float speed = 30f)
+        // Hand pitches leave from the mound: at 20 m/s (0.92 s) the pitch reaches the batter's
+        // client before the judging plane even under S2's 500 ms worst case, so a contact at the
+        // plane can be made there (from 4 m it always arrived past the plate).
+        void HandPitch(int number, bool outside, float distance = 18.44f, float speed = 20f)
         {
             var zone = MainZone(batterId);
             var plate = (Transform)Call(zone, "PlateTransform");
