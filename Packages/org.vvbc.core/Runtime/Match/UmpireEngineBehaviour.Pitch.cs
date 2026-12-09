@@ -339,10 +339,11 @@ public partial class UmpireEngineBehaviour
         if ((stage & PlayRules.PhysStageCall) == 0)
         {
             // A pitch ruling at or after the release that the engine did not make: the umpire
-            // ruled this pitch by hand, and the engine stands aside for all of it.
+            // ruled this pitch by hand, and the engine stands aside for all of it (no review).
             if (_t[PlayRules.TimeLastPitch] >= release && _p[PlayRules.PitchSeq] > 0)
             {
-                HandToUmpire(ReviewManualPitchRuling, pitcher, number, _now);
+                Mark(pitcher, number, PlayRules.PhysStageAll);
+                Evt("umpire", "pitch", "\"action\":\"byHand\",\"pitcher\":" + pitcher + ",\"pitch\":" + number + ",\"play\":" + _playId);
                 return;
             }
             if (hit >= 0)

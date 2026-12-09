@@ -270,7 +270,6 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public bool IsStateKnown() { return _stateKnown; }
     public bool IsRecovering() { return _recovering; }
     public bool IsLive() { return _stateKnown && _playConsistent; }
-    public bool IsPreparingLive() { return _preparing; }
     public int GetMatchRevision() { return _match[MatchRules.Revision]; }
     public int GetLastCommittedPlayId() { return _match[MatchRules.LastCommittedPlayId]; }
     public int GetCorrectionRevision() { return _match[MatchRules.CorrectionRevision]; }
@@ -706,7 +705,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     {
         if (!CanCommit()) return RejectedNotReady;
         if (!umpire) return RejectedDenied;
-        if (IsLive() || _preparing) return RejectedLive;
+        if (IsLive()) return RejectedLive;
         if (expectedRevision != _match[MatchRules.Revision]) return RejectedStale;
         return Applied;
     }

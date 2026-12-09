@@ -130,7 +130,6 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(1, _ctlRulings, "one ball");
         Assert.AreEqual(1, CtlBalls());
         Assert.IsTrue((PlayRules.PhysicalStage(_ctlP, TP, 1) & PlayRules.PhysStageCall) != 0, "the call's mark reached the controller");
-        Assert.IsFalse(ReviewedForTest(ReviewManualPitchRuling), "the engine's own call is not a manual ruling");
         Assert.AreEqual(0, _reviewCount, "no review at all");
         Assert.IsTrue(_ctlMatchNotices >= 2, "the controller notified during the sends");
         Assert.IsTrue(GetRerunCount() >= 1, "and the notifications ran as a pass afterwards");

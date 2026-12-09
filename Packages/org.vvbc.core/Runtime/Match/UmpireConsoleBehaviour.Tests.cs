@@ -95,8 +95,8 @@ public partial class UmpireConsoleBehaviour
     [TsukimiTest]
     public void LabelsSayWhatAPressDoes()
     {
-        Assert.AreEqual("PLAY", PlayTimeLabel(false, false), "dead: the press starts play");
-        Assert.AreEqual("TIME", PlayTimeLabel(true, false), "live: the press calls time");
+        Assert.AreEqual("PLAY", PlayTimeLabel(false), "dead: the press starts play");
+        Assert.AreEqual("TIME", PlayTimeLabel(true), "live: the press calls time");
         Assert.AreEqual("CLAIM", AuthorityLabel(true, false, false, false, false));
         Assert.AreEqual("CONFIRM CLAIM", AuthorityLabel(true, false, false, true, false));
         Assert.AreEqual("CLAIMING…", AuthorityLabel(true, false, false, false, true));
@@ -148,5 +148,38 @@ public partial class UmpireConsoleBehaviour
         Assert.IsFalse(CanSetFieldMode(7), "an unknown mode");
         Assert.AreEqual(0, GetQueuedCount(), "nothing is queued");
         Assert.AreEqual(0, GetSentCount(), "nothing is sent");
+    }
+
+    // The event log merges its sources by server time; a row of the same time keeps the order it
+    // was added in (a touch before the ruling it made).
+    [TsukimiTest]
+    public void EventLogRowsMergeByTime()
+    {
+        _rowCount = 0;
+        AddRow(10.0, "PLAY", playColor, "", "");
+        AddRow(12.0, "TOUCH", touchColor, "A", "1B");
+        AddRow(11.0, "CATCH", catchColor, "B", "BALL");
+        AddRow(12.0, "SAFE", rulingColor, "A", "1B");
+        Assert.AreEqual(4, _rowCount);
+        Assert.AreEqual("PLAY", _rowLabels[0]);
+        Assert.AreEqual("CATCH", _rowLabels[1], "an older row moves up");
+        Assert.AreEqual("TOUCH", _rowLabels[2]);
+        Assert.AreEqual("SAFE", _rowLabels[3], "the same time keeps its order");
+        Assert.AreEqual("1B", _rowTargets[3]);
+    }
+
+    [TsukimiTest]
+    public void RulingsAreLabelledAndOnlyAppliedOnesShown()
+    {
+        Assert.AreEqual("OUT", RulingLabel(PlayRules.JudgeTagOut));
+        Assert.AreEqual("RUN", RulingLabel(PlayRules.JudgeRunScored));
+        Assert.AreEqual("HOME", RulingTarget(PlayRules.JudgeRunScored, 0));
+        Assert.AreEqual("2B", RulingTarget(PlayRules.JudgeRunnerAdvance, 2));
+        Assert.AreEqual("", RulingLabel(PlayRules.JudgeBaseTouch), "touches are the TOUCH rows");
+        Assert.IsTrue(RulingShown(PlayRules.ResultApplied));
+        Assert.IsTrue(RulingShown(PlayRules.ResultAppliedFromPending));
+        Assert.IsFalse(RulingShown(PlayRules.ResultStashed), "shown when it is applied");
+        Assert.IsFalse(RulingShown(PlayRules.ResultDuplicate));
+        Assert.AreEqual("THREE OUTS", EndLabel(PlayRules.DeadThreeOuts));
     }
 }

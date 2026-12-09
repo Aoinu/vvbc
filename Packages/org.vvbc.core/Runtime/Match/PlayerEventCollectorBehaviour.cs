@@ -12,7 +12,7 @@ using VRC.Udon.Common;
 // time of the detection, type, target, base, parts, position and, for a tag, the ball hold it was
 // made with. One sequence space per play for every type (touches and tags together); a resend
 // carries the same id. The play is the live play this client knows at the detection; an event
-// detected while no live play is known waits (Unassigned, no id) and is placed only in a play that
+// (or pitch result) detected while no live play is known waits (Unassigned, no id) and is placed only in a play that
 // started no later than the event, never guessed: otherwise it is withdrawn.
 //
 // Synced (Manual): the source id, a fixed ring of Capacity events (times and positions apart),
@@ -282,7 +282,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     // ---- Owner: recording ----
 
     // A contact detected on this client now. Returns the slot, -1 when it was not recorded.
-    // A tag needs a live play (it is only detected in one); a base event without one waits.
+    // A tag needs a live play (it is only detected in one); a base event or pitch result without one waits.
     public int Record(int type, int target, int baseIndex, int parts, Vector3 position, int holdMode, int holdSequence, int holdPublisher)
     {
         return RecordWithArg(type, target, baseIndex, parts, position, holdMode, holdSequence, holdPublisher, 0, Networking.GetServerTimeInSeconds());
@@ -309,7 +309,9 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     public int RecordAtWithArg(int type, int target, int baseIndex, int parts, Vector3 position, int holdMode, int holdSequence, int holdPublisher, int arg, double serverTime, int livePlayId, double playStart)
     {
         if (!ContactRules.ValidType(type)) return -1;
-        if (livePlayId <= 0 && !ContactRules.IsBaseType(type))
+        // Only a tag needs a live play (it is only detected in one): a base event or a pitch result
+        // detected before this client knows the live play waits for it (Unassigned).
+        if (livePlayId <= 0 && type == ContactRules.TypeTagContactEnter)
         {
             _refusedNoPlay++;
             return -1;

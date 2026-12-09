@@ -148,6 +148,5 @@ public partial class UmpireEngineBehaviour
         PassForTest(caught + 4.0);
         Assert.IsTrue(ReviewedForTest(ReviewRetouchContested));
         Assert.AreEqual(0, _p[PlayRules.DRuns]);
-        Assert.IsFalse(ReviewedForTest(ReviewAfterCaughtFly), "no longer raised");
     }
 }

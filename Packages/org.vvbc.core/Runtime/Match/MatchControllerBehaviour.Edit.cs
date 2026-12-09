@@ -183,7 +183,7 @@ public partial class MatchControllerBehaviour
             int time = DecideForceTime(true, GetPlayId(), serverNow);
             return time == TimeRules.Accepted ? Applied : time == TimeRules.RejectedNotLive ? RejectedNotLive : RejectedInvalid;
         }
-        if (IsLive() || _preparing) return RejectedLive;
+        if (IsLive()) return RejectedLive;
         if (expectedRevision != _match[MatchRules.Revision]) return RejectedStale;
         if (op == MatchEditRules.OpStartLive) return DecideConsoleStartLive(a == 1, now);
         if (op == MatchEditRules.OpPitchCount) return DecidePitchCountEdit(a, b);

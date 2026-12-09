@@ -24,7 +24,7 @@ public partial class MatchControllerBehaviour
         _playTimes = PlayRules.NewTimes();
         _stateKnown = true;
         _recovering = false;
-        _preparing = false;
+        _lockPlayId = 0;
         _playConsistent = false;
         _issuedPlayId = 0;
         _rseq = 0;
@@ -39,11 +39,10 @@ public partial class MatchControllerBehaviour
         }
     }
 
-    // Steps 1-8 of the live start with the roster lock confirmed.
+    // The live start with the roster snapshot in _snapRoles / _snapBatters (the lock follows).
     private int StartLiveForTest()
     {
-        BeginPreparing(_issuedPlayId + 1, 0f);
-        return FinishStartLive(1, 1, 100.0);
+        return BeginLive(_issuedPlayId + 1, 1, 1, 100.0);
     }
 
     private int RulingForTest(int code, int runnerId, int arg)
@@ -176,11 +175,12 @@ public partial class MatchControllerBehaviour
     {
         VRCPlayerApi owner = Mimic.Join();
         ResetControllerForTest();
-        BeginPreparing(1, 0f);
-        CancelPreparing(RejectedLockTimeout);
-        Assert.AreEqual(RejectedLockTimeout, GetLastStartRejection());
+        for (int r = 0; r < 9; r++) _snapBatters[RosterRules.OrderSlot(0, r)] = 0;
+        Assert.AreEqual(RejectedNoBatter, StartLiveForTest());
+        Assert.AreEqual(RejectedNoBatter, GetLastStartRejection());
+        for (int r = 0; r < 9; r++) _snapBatters[RosterRules.OrderSlot(0, r)] = 11 + r;
         StartLiveForTest();
-        Assert.AreEqual(2, GetPlayId(), "a cancelled start used play id 1");
+        Assert.AreEqual(2, GetPlayId(), "a refused start used play id 1");
     }
 
     // ---- Rulings and commit ----
@@ -253,6 +253,26 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(0, GetBalls());
         Assert.AreEqual(TimeRules.Accepted, DecideForceTime(true, GetPlayId(), 150.0), "the umpire's Time still ends the play");
         Assert.IsTrue(RosterLockHolds(), "dead: nothing to hold");
+    }
+
+    // PLAY starts live at once; a lock that has not held is asked for again, never ended by Time.
+    [TsukimiTest]
+    public void ALockNotHeldIsAskedAgainAndThePlayGoesOn()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        RosterManagerBehaviour placed = roster;
+        ResetControllerForTest();
+        StartLiveForTest();
+        Assert.IsTrue(IsLive(), "live before any lock");
+        roster = placed;
+        _lockPlayId = GetPlayId();
+        _lockRequests = 1;
+        _LockCheck();
+        Assert.IsTrue(IsLive(), "the play goes on");
+        Assert.IsTrue(RosterLockHolds() || GetPendingLockRequests() == 2, "asked again unless it holds now");
+        EndLive(PlayRules.DeadForcedTime, 150.0);
+        _LockCheck();
+        Assert.AreEqual(0, GetPendingLockRequests(), "nothing to lock once dead");
     }
 
     [TsukimiTest]

@@ -251,13 +251,15 @@ public partial class UmpireEngineBehaviour
         return best;
     }
 
-    // The nearest change of any base contact of player to time, in seconds (large when none).
-    private double NearestContactChange(int player, double time)
+    // The nearest change of player's contact with a base outside ignoredBases (bits by base
+    // index) to time, in seconds (large when none).
+    private double NearestContactChange(int player, double time, int ignoredBases)
     {
         double best = 1e9;
         for (int i = 0; i < _evCount; i++)
         {
             if (_evSource[i] != player || !ContactRules.IsBaseType(_evType[i])) continue;
+            if (_evBase[i] >= 0 && (ignoredBases & (1 << _evBase[i])) != 0) continue;
             double d = _evTime[i] > time ? _evTime[i] - time : time - _evTime[i];
             if (d < best) best = d;
         }
@@ -518,6 +520,15 @@ public partial class UmpireEngineBehaviour
         if (!forceable && baseIndex >= 3) target = RunnerRules.Scored;
         if (target > RunnerRules.Scored) target = RunnerRules.Scored;
         int arrival = FirstOpenEnter(player, TouchBase(target), since);
+        // A base beyond the target touched first: the bases skipped count as passed (a missed
+        // base is an appeal, ruled by hand; without one the advance stands, OBR 5.09(c)(2)).
+        int reach = target;
+        int skip = FirstSkippedEnter(player, baseIndex, target, since);
+        if (skip >= 0 && (arrival < 0 || _evTime[skip] < _evTime[arrival]))
+        {
+            arrival = skip;
+            reach = _skipBase;
+        }
         double arrivalTime = arrival >= 0 ? _evTime[arrival] : -1.0;
         double forceLo = -1.0, forceHi = Unbounded;
         if (forceable && ForceHoldTime(TouchBase(target), _t[PlayRules.TimeLastPitch]) >= 0.0)
@@ -533,11 +544,7 @@ public partial class UmpireEngineBehaviour
         if (tag >= 0) { next = tagTime; what = 1; }
         if (forceLo >= 0.0 && forceLo < next && (arrival < 0 || forceLo < arrivalTime)) { next = forceLo; what = 2; }
         if (arrival >= 0 && arrivalTime < next) { next = arrivalTime; what = 3; }
-        if (what == 0)
-        {
-            MarkMissedBase(slot, player, baseIndex, since);
-            return;
-        }
+        if (what == 0) return;
         if (tag >= 0) _evNeeded[tag] = true;
         if (arrival >= 0) _evNeeded[arrival] = true;
         MarkPlayerEventsNeeded(player);
@@ -565,14 +572,40 @@ public partial class UmpireEngineBehaviour
                 return;
             }
             // Only a play is called: the hold on the base after the touch (SAFE); the runner
-            // nobody played on is awarded the base without a call (JudgeForceAdvance).
-            SetRuling(forceLo >= 0.0 ? PlayRules.JudgeForceSafe : PlayRules.JudgeForceAdvance, target, arrival);
+            // nobody played on is awarded the base without a call (JudgeForceAdvance). A touch
+            // beyond the force base reaches it in passing and stays open for the rest of the way.
+            SetRuling(forceLo >= 0.0 ? PlayRules.JudgeForceSafe : PlayRules.JudgeForceAdvance, target, reach == target ? arrival : -1);
             return;
         }
-        int check = RunnerRules.CanAdvance(_p, slot, target);
-        if (check == RunnerRules.AdvancePassing) { SetReview(ReviewPassing, target, arrival); return; }
+        int check = RunnerRules.CanAdvance(_p, slot, reach);
+        if (check == RunnerRules.AdvancePassing) { SetReview(ReviewPassing, reach, arrival); return; }
         if (check == RunnerRules.AdvanceInvalid) { SetNoRuling(arrival); return; }
-        SetRuling(target == RunnerRules.Scored ? PlayRules.JudgeRunScored : PlayRules.JudgeRunnerAdvance, target, arrival);
+        SetRuling(reach == RunnerRules.Scored ? PlayRules.JudgeRunScored : PlayRules.JudgeRunnerAdvance, reach, arrival);
+    }
+
+    // The earliest open touch of target or a base beyond it (up to home) at or after since: the
+    // base in _skipBase. The batter-runner's own plate is never a base ahead of them (they have
+    // not left it: stepping on it before first means nothing). A touch at since itself counts: a
+    // runner awarded the force base in passing goes on from the same touch.
+    private int _skipBase;
+
+    private int FirstSkippedEnter(int player, int baseIndex, int target, double since)
+    {
+        int best = -1;
+        _skipBase = 0;
+        int last = baseIndex == RunnerRules.HomePlate ? 3 : RunnerRules.Scored;
+        for (int b = target; b <= last; b++)
+        {
+            int touched = TouchBase(b);
+            for (int i = 0; i < _evCount; i++)
+            {
+                if (_evDecided[i] || _evSource[i] != player || _evType[i] != ContactRules.TypeBaseTouchEnter || _evBase[i] != touched || _evTime[i] < since) continue;
+                if (best >= 0 && _evTime[i] >= _evTime[best]) continue;
+                best = i;
+                _skipBase = b;
+            }
+        }
+        return best;
     }
 
     // The force made (by a hold on the base) before the runner reached it: out at the time the
@@ -656,20 +689,6 @@ public partial class UmpireEngineBehaviour
         for (int i = 0; i < _evCount; i++) if (_evSource[i] == player || _evTarget[i] == player) _evNeeded[i] = true;
     }
 
-    // A touch of a base beyond the next one without the next one: a missed base (appeal) is the
-    // umpire's, never an award.
-    private void MarkMissedBase(int slot, int player, int baseIndex, double since)
-    {
-        for (int b = baseIndex + 2; b <= RunnerRules.Scored; b++)
-        {
-            int e = FirstEnter(player, TouchBase(b), since);
-            if (e < 0 || _evDecided[e] || _now < _evTime[e] + decisionDelaySeconds) continue;
-            _evDecided[e] = true;
-            Review(ReviewMissedBase, player, b, _evTime[e]);
-            return;
-        }
-    }
-
     // A tag's server time, moved back by how late the fielder's client showed the runner (when
     // enabled and measured). Only the time is corrected; the contact itself is never moved.
     private double CorrectedTagTime(int index)
@@ -681,9 +700,10 @@ public partial class UmpireEngineBehaviour
     }
 
     // A tag at time: out when the runner touched no base they are entitled to (OBR 5.09(b)(4)),
-    // nothing when they were on their base or had reached the next one, the umpire when the touch
-    // and the tag are too close to order, when a batter-runner may be returning from an overrun of
-    // first base, or when the runner stood on a base they do not hold.
+    // nothing when they were on their base or had reached the next one, or when a batter-runner was
+    // returning from an overrun of first base (5.09(b)(4) exception); the umpire when the touch and
+    // the tag are too close to order, or when the runner stood on a base they do not hold. A
+    // batter-runner's own plate protects nothing: their contact with it is not read.
     private void DecideTag(int slot, int player, int tag, double time, bool forced)
     {
         _lastTagRawTime = _evTime[tag];
@@ -700,6 +720,9 @@ public partial class UmpireEngineBehaviour
             if (state == TouchYes) mask |= 1 << b;
             else if (state == TouchUnknown) unknown |= 1 << b;
         }
+        int ignored = baseIndex == RunnerRules.HomePlate ? 1 << RunnerRules.HomePlate : 0;
+        mask &= ~ignored;
+        unknown &= ~ignored;
         bool forcedThen = forced && ForcedAt(slot, time);
         int own = baseIndex == RunnerRules.Scored ? 0 : (1 << baseIndex);
         // A batter-runner at home has no base yet; a forced runner has lost the start base.
@@ -712,18 +735,19 @@ public partial class UmpireEngineBehaviour
         }
         // On or off a base not known (never read as off): the umpire.
         if (unknown != 0) { SetReview(ReviewTouchUnknown, 0, tag); return; }
-        if (NearestContactChange(player, time) < contestedMarginSeconds) { SetReview(ReviewTagContested, 0, tag); return; }
+        if (NearestContactChange(player, time, ignored) < contestedMarginSeconds) { SetReview(ReviewTagContested, 0, tag); return; }
         if (mask != 0 && !(forcedThen && (mask & (1 << start)) != 0)) { SetReview(ReviewRunnerConflict, 0, tag); return; }
         if (start == RunnerRules.HomePlate && baseIndex == 1)
         {
             // Overrunning: off first within overrunWindowSeconds of reaching it, tagged within that
-            // of leaving it, not toward second. A runner who stood on first and then led off is not.
+            // of leaving it, not toward second: safe (no ruling; a doubtful one is corrected by hand
+            // from the event log). A runner who stood on first and then led off is not.
             int exit = LastExit(player, 1, time);
             int reached = FirstEnter(player, 1, _t[PlayRules.TimeLastPitch]);
             bool overran = reached < 0 || (exit >= 0 && _evTime[exit] - _evTime[reached] <= overrunWindowSeconds);
             if (exit >= 0 && overran && time - _evTime[exit] <= overrunWindowSeconds && FirstEnter(player, 2, _evTime[exit]) < 0)
             {
-                SetReview(ReviewOverrun, 1, tag);
+                SetNoRuling(tag);
                 return;
             }
         }

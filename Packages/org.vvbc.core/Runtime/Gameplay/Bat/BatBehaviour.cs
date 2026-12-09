@@ -609,7 +609,7 @@ public partial class BatBehaviour : TsukimiBehaviour
                     if (motion != null && motion.gameObject.activeSelf) motion.ReleaseVelocity();
                 }
                 // Only the last release starts the timer; changing hands or Lock does not.
-                ScheduleStow(releasedStowSeconds);
+                ScheduleStow(_stowOnRelease ? 0f : releasedStowSeconds);
             }
         }
         if (willBeHeld) _stowPending = false;
@@ -777,6 +777,7 @@ public partial class BatBehaviour : TsukimiBehaviour
 
     private void MarkSpawned()
     {
+        _stowOnRelease = false;
         if (!IsLocalOwner() || isSpawned) return;
         isSpawned = true;
         RequestSerialization();
@@ -882,8 +883,20 @@ public partial class BatBehaviour : TsukimiBehaviour
         UpdateMotion(false, false, false);
     }
 
+    // The match took the bat away from this player (not on the offense): stowed now, or as soon
+    // as it is let go. Spawning it again is the spawn switches' to allow.
+    private bool _stowOnRelease;
+
+    public void StowNow()
+    {
+        if (!IsLocalOwner() || !isSpawned) return;
+        _stowOnRelease = true;
+        ScheduleStow(0f);
+    }
+
     private void MarkStowed()
     {
+        _stowOnRelease = false;
         if (!IsLocalOwner() || !isSpawned) return;
         isSpawned = false;
         RequestSerialization();

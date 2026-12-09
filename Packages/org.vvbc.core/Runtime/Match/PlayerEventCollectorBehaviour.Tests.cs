@@ -77,6 +77,20 @@ public partial class PlayerEventCollectorBehaviour
         Assert.AreEqual(0, GetCurrentSequence(), "nothing refused used a sequence");
     }
 
+    // The batter's client sends its pitch result even before it knows the live play (a practice
+    // play begins at the release; PLAY may arrive late): it waits like a base event.
+    [TsukimiTest]
+    public void APitchResultWaitsForItsPlay()
+    {
+        ResetCollectorForTest(21);
+        int result = RecordAtWithArg(ContactRules.TypePitchResult, 21, ContactRules.NoBase, 0, Here, 0, 0, 0, 3, 101.0, 0, 0.0);
+        Assert.AreEqual(ContactEvents.SlotUnassigned, GetSlotStatus(result), "kept, not refused");
+        Assert.AreEqual(0, GetRefusedNoPlayCount());
+        Assert.IsTrue(ReconcileAt(5, 100.5, 4, 102.0));
+        Assert.AreEqual(5, PlayOf(result), "placed in the play that started before it");
+        Assert.AreEqual(3, GetRecordField(result, ContactRules.RecArg), "the pitch number stays");
+    }
+
     [TsukimiTest]
     public void AWaitingEventIsPlacedOnlyInAPlayThatStartedBeforeIt()
     {

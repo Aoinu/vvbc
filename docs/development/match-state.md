@@ -244,27 +244,34 @@ recovery candidate.
 
 ### Start of live play (umpire, dead, phase in progress, no attention)
 
-1. The Owner prepares and hands out play id `max(issued, roster lock high, last committed) + 1`
-   (published, so a new Owner never reuses it).
-2. It sends `RequestLiveLock(playId)` to the Roster Owner.
-3. The Roster Owner checks that the caller owns the MatchManager object and that the play id is
-   above every play id locked before; it stops taking changes.
-4. It publishes the lock with a new roster revision and lock generation.
-5. On `_OnRosterChanged` the Owner sees its play id locked and the roster ready.
-6. It reads the roster snapshot (roles and resolved batters).
-7. `PlayRules.Begin`: committed runners become runners of the play; a plate appearance in
+Live starts at once, from the roster as it is; the lock follows (2026-12-09: one sync instead of
+three hops between PLAY and live).
+
+1. The Owner hands out play id `max(issued, roster lock high, last committed) + 1` (published, so
+   a new Owner never reuses it).
+2. It reads the roster snapshot (roles and resolved batters) from the current registration.
+3. `PlayRules.Begin`: committed runners become runners of the play; a plate appearance in
    progress continues only with its own batter in its own order row, otherwise the next batter's
    starts. A next batter who is a runner leaves that runner on base as a virtual runner
    ([umpire console](umpire-console.md#virtual-runners)); this replaced the former
    `RejectedRunnerConflict` refusal. A changed batter of the plate appearance in progress (another player registered in the
    row, the order moved, the P/DH shared row now bats someone else) refuses the start with
    `RejectedBatterChanged`; the batter who left refuses it with `RejectedNoBatter`. Nothing is removed, replaced or handed over (the count is
-   never given to another player); the lock is released and the umpire corrects the state (for
-   example sets the new batter, or ends the plate appearance). Position changes that keep the same
-   batter in the same row change nothing.
-8. Live is published.
+   never given to another player); the umpire corrects the state (for example sets the new
+   batter, or ends the plate appearance). Position changes that keep the same batter in the same
+   row change nothing. A refused start still uses up its play id.
+4. Live is published (`match.live`).
+5. It sends `RequestLiveLock(playId)` to the Roster Owner, who checks that the caller owns the
+   MatchManager object and that the play id is above every play id locked before, stops taking
+   changes and publishes the lock with a new roster revision and lock generation.
+6. On `_OnRosterChanged` the Owner sees its play id locked (`match.lock confirmed`).
 
-No lock within `lockTimeoutSeconds` (3 s) cancels the start (`GetLastStartRejection`).
+Until the lock holds, rulings wait (`RosterLockHolds`; the engine sends a refused ruling again)
+and every client shows the play as waiting (the strike zone's STANDBY, the console's ROSTER LOCK
+PENDING). A roster change accepted between the start and the lock counts from the next play: the
+play runs on its snapshot. A lock not held within `lockTimeoutSeconds` (3 s) is asked for again,
+every `lockTimeoutSeconds`, with a warning (`match.lock retry`, `GetPendingLockRequests`); the
+play is never ended for it (no Time). Time, a dead ball or a commit releases the lock as before.
 
 ### Rulings
 
@@ -419,7 +426,7 @@ owned. Recovering or unsynced states refuse new live starts and rulings; physics
 
 `MatchControllerBehaviour`:
 
-- Readiness: `IsMatchReady`, `IsStateKnown`, `IsRecovering`, `IsLive`, `IsPreparingLive`, `RosterLockHolds`,
+- Readiness: `IsMatchReady`, `IsStateKnown`, `IsRecovering`, `IsLive`, `RosterLockHolds`, `GetPendingLockRequests`,
   `GetLastStartRejection`, `GetSerializationFailureStreak`, `GetLateEventCount`.
 - Revisions: `GetMatchRevision`, `GetLastCommittedPlayId`, `GetCorrectionRevision`, `GetPlayId`,
   `GetPlayRevision`, `GetPlayBaseRevision`, `GetPitchSequence`.

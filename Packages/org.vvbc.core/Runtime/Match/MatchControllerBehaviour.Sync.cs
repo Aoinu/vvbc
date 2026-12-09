@@ -206,7 +206,7 @@ public partial class MatchControllerBehaviour
         _bestIssued = _issuedPlayId;
         _noStateCount = 0;
         _inconsistentSnapshots = 0;
-        _preparing = false;
+        _lockPlayId = 0;
         if (_stateKnown) ConsiderSnapshot(Snapshot(), SnapshotTimes());
         NotifyChanged();
         if (VRCPlayerApi.GetPlayerCount() <= 1)
@@ -521,10 +521,10 @@ public partial class MatchControllerBehaviour
     {
         if (!Networking.IsOwner(gameObject))
         {
-            // The previous Owner stops deciding: no retries, no recovery, no pending start.
+            // The previous Owner stops deciding: no retries, no recovery, no lock requests.
             _recovering = false;
             _recoveryFailed = false;
-            _preparing = false;
+            _lockPlayId = 0;
             return;
         }
         BeginRecovery();

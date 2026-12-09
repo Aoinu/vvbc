@@ -75,15 +75,19 @@ A pitch launched part-way into its flight (a network catch-up of a late snapshot
 the zone: its crossing, in the stretch the catch-up skipped, is then predicted from the release with
 the flight model (`PitchCrossingBehaviour.PredictSkippedCrossing`, dated back from the launch) and
 shown and told with the first sample; a stale pitch, cancelled at once, shows and tells nothing.
-In practice the play of a pitch begins at its release, which can reach the batter's client after
-the crossing (the previous play ended dead, or none was ever live): the player in the practice
-box (`StrikeZoneBehaviour.occupantPlayerId`) is then taken as the possible batter, the swing is
-measured as usual, and the event waits (`recordRetrySeconds` 0.2) until this client knows a live
-play whose batter is the local player (recorded with the crossing time), a live play of another
-batter that began no later than the crossing (not this client's pitch: dropped), or
-`playWaitSeconds` (3) passed (dropped, counted unrecorded). A live play with no batter up (the
-plate appearance ended in it, e.g. ball four) is the previous pitch's play: the event keeps waiting. Official play keeps the check at the
-crossing.
+The batter's client always reports (2026-12-09); whether the sender is the batter is decided by
+the receiver on the MatchManager Owner (`RejectedNotBatter`, logged as `events.reject` with the
+batter up, and shown on the umpire console's event log as `NOT BATTER`). A client reports when it
+is the batter of the live play it knows, or, on the main field (`practiceField`), when its player is
+in the box (`StrikeZoneBehaviour.occupantPlayerId`): official or practice, the live play or its
+batter may not have reached this client by the crossing (live starts before the roster lock, see
+[match state](match-state.md#start-of-live-play-umpire-dead-phase-in-progress-no-attention)). The
+event is recorded at once with the crossing time; a play not known yet is the collector's to place
+(the play that started no later than the event). Only a live play with no batter up (the plate
+appearance ended in it, e.g. ball four) is the previous pitch's play: the event then waits
+(`recordRetrySeconds` 0.2) up to `playWaitSeconds` (3) for the next play and is recorded either
+way. `pitch.report` carries the live flag and the batter up this client saw; `pitch.drop` remains
+only for `NoCollector` / `CollectorRefused` and the reasons before the swing is measured.
 
 **A pitch in the dirt.** A ground contact before the zone makes the pitch bounced (the displayed
 result, the phantom and the batting pitcher's zone display are unchanged), but it does not end the
@@ -410,14 +414,21 @@ time used for the decision moves; positions are never moved. The raw and correct
 | a base contact change within `contestedMarginSeconds` | review |
 | forced and on the start base (lost its right to it) | `JudgeTagOut` |
 | on another base it does not hold | review |
-| batter-runner off first within `overrunWindowSeconds` (4) of leaving it, having left it within that of reaching it (an overrun, not a lead-off from the bag), not toward second | review (overrun rule) |
+| batter-runner before first, standing on home plate | `JudgeTagOut` (the plate protects nothing: the batter-runner's contact with it is not read) |
+| batter-runner off first within `overrunWindowSeconds` (4) of leaving it, having left it within that of reaching it (an overrun, not a lead-off from the bag), not toward second | none (safe, OBR 5.09(b)(4) exception); otherwise `JudgeTagOut`. Never reviewed: a doubtful one is corrected by hand from the event log |
 | after a caught fly | see [Retouch after a caught fly](#retouch-after-a-caught-fly) |
 | already out | nothing |
 
 **Advance and runs.** The touch of the next base (`JudgeRunnerAdvance`), of home from third
 (`JudgeRunScored`); a base still held by a runner ahead waits in `PlayRules`' pending list; passing
-→ review (never sent as a contradiction); a touch beyond the next base without the next → review
-(missed base). After a caught fly runner advances follow [Retouch after a caught fly](#retouch-after-a-caught-fly).
+→ review (never sent as a contradiction). A touch beyond the next base reached first advances the
+runner to that base (home scores) at its time: the bases skipped count as passed. A missed base is
+an appeal play (OBR 5.09(c)(2)); without one the advance stands, so the engine never looks for it
+and the umpire rules an appeal out by hand from the touch history (TOUCH / LEAVE in the console's
+event log). A forced runner who skips the force base is awarded it in passing (`JudgeForceAdvance`,
+or the force out when the base was held first) and goes on from the same touch. The batter-runner's
+contact with home plate before first means nothing (no run, no review). After a caught fly runner
+advances follow [Retouch after a caught fly](#retouch-after-a-caught-fly).
 
 #### Retouch after a caught fly
 
@@ -456,8 +467,8 @@ appeals put a runner out.
 - **Runs:** an appeal out is not a force: as for any other out, runs scored before it count, also
   when it is the third out (a time play); the appealed runner's own run never counted (held).
 - **Codes:** `PlayRules.JudgeAppealOut` (arg = the base; out kind `ScoringRules.OutOther`, so runs
-  before it count), review "Retouch contested" (`ReviewRetouchContested`); "Runner after caught
-  fly" (`ReviewAfterCaughtFly`) is no longer raised. Practice plays follow the same rules.
+  before it count), review "Retouch contested" (`ReviewRetouchContested`). Practice plays follow
+  the same rules.
 - **Implementation:** `UmpireEngineBehaviour.Runners` (`NextRunnerDecision`, `DecideAppeal`). A
   runner is subject while their last ruling is older than the catch and they hold base 1-3 (the
   base at the catch; `StartBase` is only set by a fair ball). A held runner keeps nothing open (no
@@ -481,13 +492,15 @@ the next live start refuses until the umpire corrects or clears it. `UmpireEngin
 (umpire only) clears the list without ruling anything; no page offers it since the game control
 panel was deleted. The umpire's manual rulings and corrections work as before;
 the engine checks the state before every ruling (a runner already out or advanced is not ruled
-again) and stands aside for a pitch ruled by hand, so automatic and manual rulings never apply twice.
+again) and stands aside for a pitch ruled by hand (no review; a diagnostic line `pitch byHand`), so
+automatic and manual rulings never apply twice.
 
 Codes: no pitch result, contact not confirmed, no plate crossing, pitch not accepted, third strike
-unknown, catch / ground order, fair / foul unknown, out of play, hold unverifiable, force contested,
-tag contested, missed base, passing, retouch contested, overrun, runner on another's base,
-ruling refused, pitch ruled by hand, pitch not resolved, hit by another batter, ground contact
-unknown, base contact unknown, swing unknown.
+unknown, catch / ground order, fair / foul unknown, out of play, force contested, tag contested,
+passing, retouch contested, runner on another's base, ruling refused, pitch not resolved, hit by
+another batter, ground contact unknown, base contact unknown, swing unknown. Retired codes stay
+unused so an old synced item is never read as another: 9 hold unverifiable, 12 missed base, 14
+runner after caught fly, 15 first base overrun, 17 decision timed out, 18 pitch ruled by hand.
 
 What the engine could not observe always becomes one of these, never an out, a safe, a ball or a
 strike: an unknown ground contact, base contact or swing is the umpire's.
@@ -738,16 +751,18 @@ Tsukimi tests (default path):
   catch before the exit, overlapping zones in either order and at the same point, one exit ruled
   once, throws and an older pitch's flight, a new Owner (award once; first seen inside: review), a
   walk-off home run (every run, no game-end review) and refused awards.
-- `UmpireEngineBehaviour.Tests.cs` (24): calls from the batter's result (inside / outside, swing /
+- `UmpireEngineBehaviour.Tests.cs` (32): calls from the batter's result (inside / outside, swing /
   no swing, bounced), a pitch never called twice (resend, new Owner), walk, caught strikeout,
   uncaught third strike and the batter-runner safe at first, unknown / unordered third strikes,
-  missing / unconfirmed results, a pitch ruled by hand, infield fair / foul by settling and passing
+  missing / unconfirmed results, a pitch ruled by hand (no review), infield fair / foul by settling and passing
   first, landing past the bases (line included), first touch, catches before / after the ground and
   too close to order, foul tip for strike three, foul with two strikes, undecidable batted balls,
   force at first (on the base then the catch; runner first; tie; contested), double play, force at
   home, bases-loaded force safe with the run, a force removed by an out behind, steal / tags on and
   off the base, out-of-order arrival, contested tag, tag time correction on / off, a runner already
-  out, advances and runs, a missed base, force third out with a run before it, tag third out after a
+  out, advances and runs, a skipped base advancing (also the force base in passing), the batter-runner's
+  plate (touched again: nothing; tagged on it: out), an overrun of first (safe or out, never
+  reviewed), force third out with a run before it, tag third out after a
   run, the three-out dead ball, deferral to the umpire across an Owner change, runners waiting for
   fair / foul. Reverting three of the rules (force timing, tag correction, catch / ground order)
   turned their tests red.

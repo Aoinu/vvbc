@@ -165,6 +165,19 @@ public partial class MatchControllerBehaviour
         Evt("roster", "snapshot", "\"play\":" + playId + ",\"roleCount\":" + RosterRules.RoleCount + ",\"roles\":[" + roles + "],\"order\":[" + order + "]");
     }
 
+    // Owner: the live play's roster lock (requested after the start, asked again, held), with the
+    // seconds since the play started and the roster revisions of the snapshot and now (a change
+    // accepted before the lock counts from the next play).
+    private void LogLock(string action)
+    {
+        if (!_evtOn) return;
+        double now = Networking.GetServerTimeInSeconds();
+        int revision = roster != null ? roster.GetRevision() : 0;
+        Evt("match", "lock", "\"action\":\"" + action + "\",\"play\":" + _lockPlayId + ",\"requests\":" + _lockRequests
+            + ",\"sinceStart\":" + EvtFixed(now - _playTimes[PlayRules.TimeStart]) + ",\"snapRev\":" + _lockSnapRevision
+            + ",\"rosterRev\":" + revision);
+    }
+
     // Owner: a ruling that was not applied (the automatic umpire's or the umpire's).
     private void LogRulingRefused(int playId, int code, int source, int result)
     {
@@ -191,7 +204,7 @@ public partial class MatchControllerBehaviour
             if (playId == _evtLivePlay) return;
             _evtLivePlay = playId;
             Evt("match", "live", "\"action\":\"" + (valid ? "adopted" : "rejected") + "\",\"play\":" + playId
-                + ",\"rev\":" + _match[MatchRules.Revision] + ",\"violation\":" + (valid ? 0 : PlayRules.FindViolation(_play, _playTimes, _match)));
+                + ",\"rev\":" + _match[MatchRules.Revision] + ",\"sinceStart\":" + EvtFixed(Networking.GetServerTimeInSeconds() - _playTimes[PlayRules.TimeStart]) + ",\"violation\":" + (valid ? 0 : PlayRules.FindViolation(_play, _playTimes, _match)));
             return;
         }
         if (_evtLivePlay == 0) return;

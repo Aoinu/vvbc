@@ -6,12 +6,16 @@ using VRC.SDKBase;
 // commit into MatchState. Everything here runs on the Owner, inside one event at a time.
 public partial class MatchControllerBehaviour
 {
-    // Live play being prepared: waiting for the roster lock of _preparePlayId.
-    private bool _preparing;
-    private int _preparePlayId;
-    private float _prepareDeadline;
+    // The roster snapshot of the live start (also kept for the diagnostic log).
     private readonly int[] _snapRoles = new int[RosterRules.RoleTableLength];
     private readonly int[] _snapBatters = new int[RosterRules.OrderTableLength];
+    // The roster lock of the live play (Owner, local): asked for after the start, asked again
+    // every lockTimeoutSeconds until it holds.
+    private int _lockPlayId;
+    private int _lockRequests;
+    private double _lockAskedAt;
+    private bool _lockCheckScheduled;
+    private int _lockSnapRevision;
     // Per runner slot, for the Time conditions.
     private readonly Vector3[] _runnerPositions = new Vector3[RunnerRules.SlotCount];
     private readonly bool[] _runnerKnown = new bool[RunnerRules.SlotCount];
@@ -20,12 +24,14 @@ public partial class MatchControllerBehaviour
 
     // ---- Start of live play ----
     //
-    // 1. The Owner moves to preparing and hands out a new play id.
-    // 2. It asks the Roster Owner to lock the roster for that play id.
-    // 3-4. The Roster Owner stops taking changes and publishes the lock with its revision.
-    // 5. On _OnRosterChanged the Owner sees its play id locked and the roster ready.
-    // 6. It takes the roster snapshot, 7. begins the PlayState, 8. publishes live play.
-    // A lock that does not arrive within lockTimeoutSeconds cancels the start.
+    // 1. The Owner hands out a new play id, takes the roster snapshot as it is now, begins the
+    //    PlayState and publishes live play at once (one sync instead of three hops).
+    // 2. Then it asks the Roster Owner to lock the roster for that play id. The lock need not
+    //    follow PLAY at once: the play runs on its snapshot, rulings wait for the lock
+    //    (RosterLockHolds; the engine sends a refused one again), and a roster change accepted
+    //    before the lock counts from the next play.
+    // 3. A lock that does not hold within lockTimeoutSeconds is asked for again, with a warning;
+    //    the play is never ended for it (no Time).
     private int DecideStartLive(bool umpire, int expectedRevision, float now)
     {
         int check = CheckDeadCommand(umpire, expectedRevision);
@@ -34,75 +40,11 @@ public partial class MatchControllerBehaviour
         if (_match[MatchRules.Attention] != 0) return RejectedAttention;
         if (roster == null || !roster.IsRosterReady()) return RejectedRoster;
         int next = Mathf.Max(Mathf.Max(_issuedPlayId, roster.GetLockHighPlayId()), _match[MatchRules.LastCommittedPlayId]) + 1;
-        BeginPreparing(next, now);
-        roster.SubmitLiveLock(next);
+        ReadRosterSnapshot();
+        int result = BeginLive(next, roster.GetRevision(), roster.GetLockGeneration(), Networking.GetServerTimeInSeconds());
+        if (result != Applied) return result;
+        RequestLiveLock(next);
         return Applied;
-    }
-
-    private void BeginPreparing(int playId, float now)
-    {
-        _issuedPlayId = playId;
-        _preparing = true;
-        _preparePlayId = playId;
-        _prepareDeadline = now + Mathf.Max(0.5f, lockTimeoutSeconds);
-        _lastStartRejection = 0;
-        SendCustomEventDelayedSeconds(nameof(_PrepareCheck), Mathf.Max(0.5f, lockTimeoutSeconds));
-        // The handed-out play id is kept by everyone, so a new Owner never hands it out again.
-        Publish();
-    }
-
-#if VVBC_PROFILING
-    public void _PrepareCheck()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_PrepareCheck();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_PrepareCheck()
-#else
-    public void _PrepareCheck()
-#endif
-    {
-        if (!_preparing) return;
-        float remaining = _prepareDeadline - Time.time;
-        if (remaining > 0.05f)
-        {
-            SendCustomEventDelayedSeconds(nameof(_PrepareCheck), remaining);
-            return;
-        }
-        CancelPreparing(RejectedLockTimeout);
-    }
-
-    private void CancelPreparing(int reason)
-    {
-        if (!_preparing) return;
-        _preparing = false;
-        _lastStartRejection = reason;
-        LogStartCancelled(_preparePlayId, reason);
-        if (roster != null) roster.SubmitLiveUnlock(_preparePlayId);
-        NotifyChanged();
-    }
-
-#if VVBC_PROFILING
-    public void _OnRosterChanged()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_OnRosterChanged();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_OnRosterChanged()
-#else
-    public void _OnRosterChanged()
-#endif
-    {
-        if (!CanCommit() || roster == null || !roster.IsRosterReady()) return;
-        if (_preparing && roster.GetLockPlayId() == _preparePlayId)
-        {
-            ReadRosterSnapshot();
-            FinishStartLive(roster.GetRevision(), roster.GetLockGeneration(), Networking.GetServerTimeInSeconds());
-            return;
-        }
-        ReconcileRosterLock(roster.GetLockPlayId());
     }
 
     // Kept small: every call into the roster saves this method's locals.
@@ -117,36 +59,108 @@ public partial class MatchControllerBehaviour
         }
     }
 
-    // Steps 6-8 with the roster snapshot in _snapRoles / _snapBatters.
-    private int FinishStartLive(int rosterRevision, int lockGeneration, double serverNow)
+    // Begins and publishes play playId with the roster snapshot in _snapRoles / _snapBatters.
+    // The play id is used up either way (published, so a new Owner never hands it out again).
+    private int BeginLive(int playId, int rosterRevision, int lockGeneration, double serverNow)
     {
-        if (!_preparing) return RejectedNotLive;
-        _preparing = false;
+        _issuedPlayId = playId;
+        _lastStartRejection = 0;
         int[] next = PlayRules.NewPlay();
         double[] times = PlayRules.NewTimes();
         PlayRules.TakeRoster(next, _snapRoles, _snapBatters);
-        int blocked = PlayRules.Begin(next, times, _match, _preparePlayId, serverNow, rosterRevision, lockGeneration, regulationInnings);
+        int blocked = PlayRules.Begin(next, times, _match, playId, serverNow, rosterRevision, lockGeneration, regulationInnings);
         if (blocked != 0)
         {
             _lastStartRejection = blocked == MatchRules.AttentionNoBatter ? RejectedNoBatter
                 : blocked == MatchRules.AttentionBatterChanged ? RejectedBatterChanged : RejectedRunnerConflict;
-            if (roster != null) roster.SubmitLiveUnlock(_preparePlayId);
-            LogStartCancelled(_preparePlayId, _lastStartRejection);
-            NotifyChanged();
+            LogStartCancelled(playId, _lastStartRejection);
+            Publish();
             return _lastStartRejection;
         }
         _play = next;
         _playTimes = times;
         MatchRules.Copy(_match, _baseMatch);
         _playConsistent = true;
+        _lockSnapRevision = rosterRevision;
         Publish();
         LogStartLive();
         return Applied;
     }
 
+    private void RequestLiveLock(int playId)
+    {
+        _lockPlayId = playId;
+        _lockRequests = 1;
+        _lockAskedAt = Networking.GetServerTimeInSeconds();
+        if (roster != null) roster.SubmitLiveLock(playId);
+        LogLock("requested");
+        ScheduleLockCheck();
+    }
+
+    private void ScheduleLockCheck()
+    {
+        if (_lockCheckScheduled || _lockPlayId <= 0) return;
+        _lockCheckScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_LockCheck), Mathf.Max(0.5f, lockTimeoutSeconds));
+    }
+
+#if VVBC_PROFILING
+    public void _LockCheck()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_LockCheck();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_LockCheck()
+#else
+    public void _LockCheck()
+#endif
+    {
+        _lockCheckScheduled = false;
+        if (!CanCommit() || !IsLive() || _lockPlayId != _play[PlayRules.PlayId]) { _lockPlayId = 0; return; }
+        if (RosterLockHolds()) { LockConfirmed(); return; }
+        // Not locked yet: ask again and warn (the play goes on; its rulings wait for the lock).
+        _lockRequests++;
+        if (roster != null) roster.SubmitLiveLock(_lockPlayId);
+        LogLock("retry");
+        NotifyChanged();
+        ScheduleLockCheck();
+    }
+
+    // The live play's lock held for the first time.
+    private void LockConfirmed()
+    {
+        if (_lockPlayId <= 0) return;
+        LogLock("confirmed");
+        _lockPlayId = 0;
+        _lockRequests = 0;
+        NotifyChanged();
+    }
+
+    // How many times the live play's roster lock has been asked for and not held yet (0: held,
+    // or no live play). The console warns from 2 on (asked again).
+    public int GetPendingLockRequests() { return _lockPlayId > 0 ? _lockRequests : 0; }
+
+#if VVBC_PROFILING
+    public void _OnRosterChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnRosterChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnRosterChanged()
+#else
+    public void _OnRosterChanged()
+#endif
+    {
+        if (!CanCommit() || roster == null || !roster.IsRosterReady()) return;
+        if (_lockPlayId > 0 && IsLive() && RosterLockHolds()) LockConfirmed();
+        ReconcileRosterLock(roster.GetLockPlayId());
+    }
+
     // The roster lock follows the play: locked for the live play id, otherwise open. A lock left
-    // by a cancelled start or a lost unlock is released; a live play whose lock was lost (for
-    // example the Roster Owner recovered an older roster) asks for it again.
+    // by a lost unlock is released; a live play whose lock was lost (for example the Roster Owner
+    // recovered an older roster) asks for it again.
     private void ReconcileRosterLock(int lockPlayId)
     {
         if (roster == null) return;
@@ -155,7 +169,7 @@ public partial class MatchControllerBehaviour
             if (lockPlayId != _play[PlayRules.PlayId]) roster.SubmitLiveLock(_play[PlayRules.PlayId]);
             return;
         }
-        if (lockPlayId != 0 && !(_preparing && lockPlayId == _preparePlayId)) roster.SubmitLiveUnlock(lockPlayId);
+        if (lockPlayId != 0) roster.SubmitLiveUnlock(lockPlayId);
     }
 
     // ---- Rulings ----

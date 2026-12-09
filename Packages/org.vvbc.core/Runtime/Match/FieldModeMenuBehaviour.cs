@@ -310,7 +310,7 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
 
         bool toPractice = console != null && console.CanSetFieldMode(MatchRules.FieldPractice);
         bool toMatch = console != null && console.CanSetFieldMode(MatchRules.FieldMatch);
-        bool live = known && (match.IsLive() || match.IsPreparingLive());
+        bool live = known && match.IsLive();
         bool inProgress = known && match.GetPhase() == MatchRules.PhaseInProgress;
         bool umpire = known && match.IsLocalUmpire();
 

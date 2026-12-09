@@ -106,6 +106,13 @@ public partial class BatSpawnSwitchBehaviour : TsukimiBehaviour
         bat.Respawn(position, rotation);
     }
 
+    // A match on the main field takes the switch away from players not on the offense
+    // (MatchBatterBoxBehaviour); this client only.
+    public void SetBlocked(bool blocked)
+    {
+        DisableInteractive = blocked;
+    }
+
     private BatBehaviour ResolveBat()
     {
         VRCPlayerApi player = Networking.LocalPlayer;

@@ -128,7 +128,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     public float swingMinForward = 0.1f;
     [Tooltip("A pitch that bounced before the zone is reported this long after the bounce at the latest, when it never passes the plate. Default 1.")]
     public float bouncePlateTimeoutSeconds = 1f;
-    [Tooltip("Seconds after the crossing the measured event may wait for this client to know the live play and its batter (a practice play begins at the release, which reaches the batter's client later), checked every recordRetrySeconds; then it is dropped.")]
+    [Tooltip("Seconds after the crossing the measured event may wait while the live play this client knows has no batter up (the previous pitch's play), checked every recordRetrySeconds; then it is recorded anyway.")]
     public float playWaitSeconds = 3f;
     public float recordRetrySeconds = 0.2f;
 
@@ -367,27 +367,29 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     }
 
     // The local player may be the batter of this pitch: the batter of the live play this client
-    // knows, or in practice the player in the box (the batter of the play its release begins,
-    // which may not have reached this client yet).
+    // knows, or the player in the main field's box (official or practice: the live play, or its
+    // batter, may not have reached this client yet). Whether they are the batter is decided by the
+    // receiver, never here (docs/development/automatic-umpire.md#pitch-result-batters-client).
     private bool MayBeBatter()
     {
         VRCPlayerApi local = Networking.LocalPlayer;
         if (!Utilities.IsValid(local)) return false;
         if (match.AdjLive() && match.AdjBatterId() == local.playerId) return true;
-        if (!match.IsPracticeActive()) return false;
-        return strikeZone == null || strikeZone.occupantPlayerId == local.playerId;
+        if (!practiceField) return false;
+        if (strikeZone == null) return match.IsPracticeActive();
+        return strikeZone.occupantPlayerId == local.playerId;
     }
 
-    // Records the waiting event once this client knows a live play whose batter is the local
-    // player; drops it when the live play has another batter and began no later than the crossing
-    // (the play of this pitch), or when no such play came within playWaitSeconds. A live play with
-    // no batter up (the plate appearance ended in it) is the previous pitch's: the wait goes on.
+    // Records the event at once: a play not known yet is the collector's to wait for (the event
+    // is placed in the play that started no later than it), and a batter other than the one this
+    // client knows is the receiver's to refuse (logged there, shown on the console). Only a live
+    // play with no batter up (the plate appearance ended in it, e.g. ball four in practice) is the
+    // previous pitch's: the event waits up to playWaitSeconds for the next play, then is recorded.
     private void TryRecord()
     {
         if (!_recPending) return;
-        VRCPlayerApi local = Networking.LocalPlayer;
-        bool live = match != null && match.AdjLive() && Utilities.IsValid(local);
-        if (live && match.AdjBatterId() == local.playerId)
+        bool previousPlay = match != null && match.AdjLive() && match.AdjBatterId() <= 0;
+        if (!previousPlay || Time.time >= _recDeadline)
         {
             _recPending = false;
             PlayerEventCollectorBehaviour collector = Collector();
@@ -397,28 +399,15 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
             if (slot < 0)
             {
                 _unrecorded++;
-                LogDrop(collector == null ? "NoCollector" : "CollectorFull");
+                LogDrop(collector == null ? "NoCollector" : "CollectorRefused");
                 return;
             }
             _reports++;
             Evt("pitch", "report", "\"pitcher\":" + _recPitcher + ",\"pitch\":" + _recNumber + ",\"play\":" + match.AdjPlayId()
+                + ",\"live\":" + (match.AdjLive() ? "true" : "false") + ",\"batterUp\":" + (match.AdjLive() ? match.AdjBatterId() : 0)
                 + ",\"flags\":" + _recFlags + ",\"flagNames\":\"" + FlagNames(_recFlags) + "\",\"swing\":\"" + SwingName(_lastSwing) + "\"");
             _reportedPitcher = _recPitcher;
             _reportedNumber = _recNumber;
-            return;
-        }
-        if (live && match.AdjBatterId() > 0 && match.AdjPlayStartServerTime() <= _recServerTime + PlayRules.TimeSkew)
-        {
-            // Not this client's pitch.
-            _recPending = false;
-            LogDrop("OtherBattersPlay");
-            return;
-        }
-        if (Time.time >= _recDeadline)
-        {
-            _recPending = false;
-            _unrecorded++;
-            LogDrop(live ? "NotBatterUp" : "PlayWaitTimeout");
             return;
         }
         if (_recRetryScheduled) return;
@@ -521,8 +510,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 
-    // The local player stands in this plate's box but is not the batter this client knows: the
-    // pitch is not reported (the live play not shown here, or another batter up).
+    // A pitch this client does not report: the local player is neither the batter it knows nor in
+    // the main field's box (logged only for a player in this plate's box).
     private void LogNotBatter()
     {
         if (!_evtOn || strikeZone == null) return;

@@ -28,6 +28,7 @@ MonoBehaviour:
     null\n    .export zoneCenterOffset\n    useBatterOccupancy: %SystemBoolean, null\n   
     .export useBatterOccupancy\n    localOnly: %SystemBoolean, null\n    .export
     localOnly\n    contactListener: %VRCUdonUdonBehaviour, null\n    .export contactListener\n   
+    occupantListener: %VRCUdonUdonBehaviour, null\n    .export occupantListener\n   
     occupantOnlyObjects: %UnityEngineGameObjectArray, null\n    .export occupantOnlyObjects\n   
     eyeToHeightOffset: %SystemSingle, 0.1\n    .export eyeToHeightOffset\n    bottomHeightRatio:
     %SystemSingle, 0.27\n    .export bottomHeightRatio\n    topHeightRatio: %SystemSingle,
@@ -44,41 +45,42 @@ MonoBehaviour:
     %SystemSingle, 0\n    .export snapshotTop\n    _insideLeft: %SystemBoolean, null\n   
     _insideRight: %SystemBoolean, null\n    _claimPending: %SystemBoolean, null\n   
     _ownershipLost: %SystemBoolean, null\n    _confirmedLocal: %SystemBoolean, null\n   
-    _occupantObjectsForced: %SystemBoolean, null\n    __refl_typeid: %SystemInt64,
-    null\n    __refl_typename: %SystemString, \"StrikeZoneBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean,
-    null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
-    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
-    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
-    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemBoolean, null\n    ___VvbcFlush___t3:
-    %SystemString, null\n    ___VvbcFlush___t4: %SystemString, null\n    ___VvbcFlush_k_1:
-    %SystemInt32, 0\n    ___VvbcFlush___t5: %SystemDoubleArray, null\n    ___VvbcFlush___t6:
-    %SystemInt32, 0\n    ___VvbcFlush___t7: %SystemDoubleArray, null\n    ___VvbcFlush___t8:
-    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
-    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
-    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    onPostSerializationResult: %VRCUdonCommonSerializationResult,
+    _occupantObjectsForced: %SystemBoolean, null\n    _occupantTold: %SystemInt32,
+    -1\n    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString,
+    \"StrikeZoneBehaviour\"\n    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
+    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now:
+    %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n    ___VvbcFlush_calls:
+    %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n    ___VvbcFlush___t0:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32, 0\n    ___VvbcFlush___t2:
+    %SystemBoolean, null\n    ___VvbcFlush___t3: %SystemString, null\n    ___VvbcFlush___t4:
+    %SystemString, null\n    ___VvbcFlush_k_1: %SystemInt32, 0\n    ___VvbcFlush___t5:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t6: %SystemInt32, 0\n    ___VvbcFlush___t7:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t8: %SystemDoubleArray, null\n   
+    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
+    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
+    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    onPostSerializationResult: %VRCUdonCommonSerializationResult,
     null\n    __OnPostSerialization___inl0__success: %SystemBoolean, null\n    __OnPostSerialization___inl0__bytes:
     %SystemInt32, 0\n    __OnPostSerialization___inl0____t0: %SystemDoubleArray,
     null\n    __OnPostSerialization___inl0____t1: %SystemDouble, 0\n    __OnPostSerialization___inl0____t2:
@@ -247,9 +249,9 @@ MonoBehaviour:
     __EffectiveTop_ret: %SystemSingle, 0\n    .export __EffectiveTop_ret\n    __EffectiveTop_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __UpdateLocalAccess_active: %SystemBoolean, null\n   
     __UpdateLocalAccess___t0: %SystemBoolean, null\n    __UpdateLocalAccess_i: %SystemInt32,
-    0\n    __UpdateLocalAccess___t1: %VRCUdonUdonBehaviour, null\n    __UpdateLocalAccess_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __SetOccupantObjectsForced__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __SetOccupantObjectsForced__SystemBoolean_retjump:
+    0\n    __UpdateLocalAccess___t1: %VRCUdonUdonBehaviour, null\n    __UpdateLocalAccess___t2:
+    %SystemBoolean, null\n    __UpdateLocalAccess_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __SetOccupantObjectsForced__SystemBoolean_p_0: %SystemBoolean, null\n    __SetOccupantObjectsForced__SystemBoolean_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __Snapshot_plate: %UnityEngineTransform, null\n   
     __Snapshot___inl26__forward: %UnityEngineVector3, null\n    __Snapshot___inl27__forward:
     %UnityEngineVector3, null\n    __Snapshot___inl_t11: %UnityEngineVector3, null\n   
@@ -554,36 +556,38 @@ MonoBehaviour:
     null\n    __UpdateLocalAccess_intnl_6: %UnityEngineGameObject, null\n    __UpdateLocalAccess_intnl_7:
     %SystemInt32, 0\n    __UpdateLocalAccess_intnl_8: %SystemBoolean, null\n    __const_71:
     %SystemString, \"OnOccupancyChanged\"\n    __UpdateLocalAccess_intnl_9: %SystemBoolean,
-    null\n    __UpdateLocalAccess_intnl_10: %VRCUdonUdonBehaviour, null\n    __SetOccupantObjectsForced__SystemBoolean_intnl_0:
-    %SystemBoolean, null\n    __retaddr_51: %SystemUInt32, 0x0001AD58\n    __retaddr_52:
-    %SystemUInt32, 0x0001ADFC\n    __Snapshot_intnl_0: %UnityEngineTransform, null\n   
+    null\n    __UpdateLocalAccess_intnl_10: %VRCUdonUdonBehaviour, null\n    __UpdateLocalAccess_intnl_11:
+    %SystemBoolean, null\n    __UpdateLocalAccess_intnl_12: %SystemBoolean, null\n   
+    __const_72: %SystemString, \"_OnBoxOccupantChanged\"\n    __SetOccupantObjectsForced__SystemBoolean_intnl_0:
+    %SystemBoolean, null\n    __retaddr_51: %SystemUInt32, 0x0001B90C\n    __retaddr_52:
+    %SystemUInt32, 0x0001B9B0\n    __Snapshot_intnl_0: %UnityEngineTransform, null\n   
     __Snapshot_intnl_6: %UnityEngineVector3, null\n    __Snapshot_intnl_7: %SystemSingle,
     0\n    __Snapshot_intnl_8: %UnityEngineVector3, null\n    __retaddr_53: %SystemUInt32,
-    0x0001AF6C\n    __Snapshot_intnl_10: %SystemSingle, 0\n    __Snapshot_intnl_11:
-    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0001AFC0\n    __Snapshot_intnl_13:
+    0x0001BB20\n    __Snapshot_intnl_10: %SystemSingle, 0\n    __Snapshot_intnl_11:
+    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0001BB74\n    __Snapshot_intnl_13:
     %SystemSingle, 0\n    __Snapshot_intnl_14: %SystemSingle, 0\n    __retaddr_55:
-    %SystemUInt32, 0x0001B01C\n    __AimPoint__SystemInt32_SystemInt32_intnl_0: %UnityEngineTransform,
+    %SystemUInt32, 0x0001BBD0\n    __AimPoint__SystemInt32_SystemInt32_intnl_0: %UnityEngineTransform,
     null\n    __AimPoint__SystemInt32_SystemInt32_intnl_1: %UnityEngineVector3, null\n   
     __AimPoint__SystemInt32_SystemInt32_intnl_2: %UnityEngineVector3, null\n    __AimPoint__SystemInt32_SystemInt32_intnl_3:
     %SystemSingle, 0\n    __AimPoint__SystemInt32_SystemInt32_intnl_4: %SystemSingle,
-    0\n    __retaddr_56: %SystemUInt32, 0x0001B090\n    __AimPoint__SystemInt32_SystemInt32_intnl_5:
-    %SystemSingle, 0\n    __retaddr_57: %SystemUInt32, 0x0001B0C0\n    __AimPoint__SystemInt32_SystemInt32_intnl_6:
-    %SystemSingle, 0\n    __retaddr_58: %SystemUInt32, 0x0001B190\n    __AimPoint__SystemInt32_SystemInt32_intnl_7:
+    0\n    __retaddr_56: %SystemUInt32, 0x0001BC44\n    __AimPoint__SystemInt32_SystemInt32_intnl_5:
+    %SystemSingle, 0\n    __retaddr_57: %SystemUInt32, 0x0001BC74\n    __AimPoint__SystemInt32_SystemInt32_intnl_6:
+    %SystemSingle, 0\n    __retaddr_58: %SystemUInt32, 0x0001BD44\n    __AimPoint__SystemInt32_SystemInt32_intnl_7:
     %UnityEngineVector3, null\n    __PlateTransform_intnl_0: %SystemBoolean, null\n   
-    __const_72: %UnityEngineTransform, this\n    __retaddr_59: %SystemUInt32, 0x0001B31C\n   
+    __const_73: %UnityEngineTransform, this\n    __retaddr_59: %SystemUInt32, 0x0001BED0\n   
     __ContainsBall__UnityEngineVector3_SystemSingle_intnl_0: %SystemBoolean, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_4: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_5: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_6: %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_7:
     %SystemInt32, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_8: %SystemSingle,
-    0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_9: %SystemSingle, 0\n    __const_73:
+    0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_9: %SystemSingle, 0\n    __const_74:
     %SystemSingle, 3\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_10: %SystemSingle,
     0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_11: %SystemSingle, 0\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_12: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_13: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_14: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_15: %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_16:
-    %SystemSingle, 0\n    __const_74: %SystemSingle, 0.5\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_17:
+    %SystemSingle, 0\n    __const_75: %SystemSingle, 0.5\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_17:
     %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_18: %SystemSingle,
     0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_19: %SystemInt32, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_20:
     %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_21: %SystemSingle,
@@ -6636,6 +6640,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -6696,6 +6704,9 @@ MonoBehaviour:
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -6728,6 +6739,10 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
@@ -6803,6 +6818,9 @@ MonoBehaviour:
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -6834,6 +6852,10 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, frame\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -6921,6 +6943,9 @@ MonoBehaviour:
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -6932,6 +6957,150 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_active\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __UpdateLocalAccess_L11:\n       
+    PUSH, occupantListener\n        PUSH, __const_66\n        PUSH, __UpdateLocalAccess_intnl_11\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __UpdateLocalAccess_intnl_11\n        PUSH, __UpdateLocalAccess___t2\n       
+    COPY\n        PUSH, __UpdateLocalAccess_intnl_11\n        JUMP_IF_FALSE, __UpdateLocalAccess_L13\n       
+    PUSH, occupantPlayerId\n        PUSH, _occupantTold\n        PUSH, __UpdateLocalAccess_intnl_12\n       
+    EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __UpdateLocalAccess_intnl_12\n        PUSH, __UpdateLocalAccess___t2\n       
+    COPY\n    __UpdateLocalAccess_L13:\n        PUSH, __UpdateLocalAccess___t2\n       
+    JUMP_IF_FALSE, __UpdateLocalAccess_L15\n        PUSH, occupantPlayerId\n       
+    PUSH, _occupantTold\n        COPY\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, __UpdateLocalAccess_active\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_i\n       
+    EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_8\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_9\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_11\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_12\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, occupantListener\n        PUSH, __const_72\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_12\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_11\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_9\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_8\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_i\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
+    PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_active\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __UpdateLocalAccess_L15:\n       
     JUMP_INDIRECT, __UpdateLocalAccess_retjump\n    .export SetOccupantObjectsForced__SystemBoolean\n   
     SetOccupantObjectsForced__SystemBoolean:\n        PUSH, _occupantObjectsForced\n       
     PUSH, __SetOccupantObjectsForced__SystemBoolean_p_0\n        PUSH, __SetOccupantObjectsForced__SystemBoolean_intnl_0\n       
@@ -7021,7 +7190,7 @@ MonoBehaviour:
     PUSH, __PlateTransform_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __PlateTransform_intnl_0\n        JUMP_IF_FALSE, __PlateTransform_L0\n       
     PUSH, plateOrigin\n        PUSH, __PlateTransform___t0\n        COPY\n       
-    JUMP, __PlateTransform_L1\n    __PlateTransform_L0:\n        PUSH, __const_72\n       
+    JUMP, __PlateTransform_L1\n    __PlateTransform_L0:\n        PUSH, __const_73\n       
     PUSH, __PlateTransform___t0\n        COPY\n    __PlateTransform_L1:\n       
     PUSH, __PlateTransform___t0\n        PUSH, __PlateTransform_ret\n        COPY\n       
     PUSH, __PlateTransform___t0\n        PUSH, __returnValue\n        COPY\n       
@@ -7066,7 +7235,7 @@ MonoBehaviour:
     EXTERN, \"SystemConvert.__ToSingle__SystemInt32__SystemSingle\"\n        PUSH,
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_8\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_p_3\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_9\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_9\n        PUSH, __const_73\n       
+    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_9\n        PUSH, __const_74\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_10\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_6\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_10\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_11\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -7079,7 +7248,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineVector2.__get_y__SystemSingle\"\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_p_4\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_p_5\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_16\n       
     EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_16\n        PUSH, __const_74\n       
+    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_16\n        PUSH, __const_75\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_17\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_15\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_17\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_18\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -7091,7 +7260,7 @@ MonoBehaviour:
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_21\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_20\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_21\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_22\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_22\n        PUSH, __const_73\n       
+    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_22\n        PUSH, __const_74\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_23\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_18\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_23\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_24\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -7108,7 +7277,7 @@ MonoBehaviour:
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_offset\n        PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_y\n       
     EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_x\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_3\n        EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_p_4\n        PUSH, __const_74\n       
+    PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_p_4\n        PUSH, __const_75\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_4\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_3\n        PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_4\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_5\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -7137,7 +7306,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: ccf58e03faa0da345a448b1518348420, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 3ce9536c609118aa50aacd2a7f645793fd3f5efaab0f87fbeee03c4fa4c6568f
+  sourceFingerprint: eaaa172fee882147408d3a8af3a4f833d56b5fa126a30615e7b718149d0bf77b
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -7225,6 +7394,15 @@ MonoBehaviour:
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
+  - symbol: occupantListener
+    header: 
+    tooltip: Told (_OnBoxOccupantChanged) when the synced occupant changes on this
+      client (the main field's batter box status).
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
   - symbol: occupantOnlyObjects
     header: Occupant Only Objects
     tooltip: 
@@ -7253,6 +7431,7 @@ MonoBehaviour:
   - useBatterOccupancy
   - localOnly
   - contactListener
+  - occupantListener
   - occupantOnlyObjects
   - eyeToHeightOffset
   - bottomHeightRatio
@@ -7295,6 +7474,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  - 
   optBeforeUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
     null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
     %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
@@ -7309,6 +7489,7 @@ MonoBehaviour:
     null\n    .export zoneCenterOffset\n    useBatterOccupancy: %SystemBoolean, null\n   
     .export useBatterOccupancy\n    localOnly: %SystemBoolean, null\n    .export
     localOnly\n    contactListener: %VRCUdonUdonBehaviour, null\n    .export contactListener\n   
+    occupantListener: %VRCUdonUdonBehaviour, null\n    .export occupantListener\n   
     occupantOnlyObjects: %UnityEngineGameObjectArray, null\n    .export occupantOnlyObjects\n   
     eyeToHeightOffset: %SystemSingle, 0.1\n    .export eyeToHeightOffset\n    bottomHeightRatio:
     %SystemSingle, 0.27\n    .export bottomHeightRatio\n    topHeightRatio: %SystemSingle,
@@ -7325,41 +7506,42 @@ MonoBehaviour:
     %SystemSingle, 0\n    .export snapshotTop\n    _insideLeft: %SystemBoolean, null\n   
     _insideRight: %SystemBoolean, null\n    _claimPending: %SystemBoolean, null\n   
     _ownershipLost: %SystemBoolean, null\n    _confirmedLocal: %SystemBoolean, null\n   
-    _occupantObjectsForced: %SystemBoolean, null\n    __refl_typeid: %SystemInt64,
-    null\n    __refl_typename: %SystemString, \"StrikeZoneBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean,
-    null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
-    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
-    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
-    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemBoolean, null\n    ___VvbcFlush___t3:
-    %SystemString, null\n    ___VvbcFlush___t4: %SystemString, null\n    ___VvbcFlush_k_1:
-    %SystemInt32, 0\n    ___VvbcFlush___t5: %SystemDoubleArray, null\n    ___VvbcFlush___t6:
-    %SystemInt32, 0\n    ___VvbcFlush___t7: %SystemDoubleArray, null\n    ___VvbcFlush___t8:
-    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
-    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
-    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    onPostSerializationResult: %VRCUdonCommonSerializationResult,
+    _occupantObjectsForced: %SystemBoolean, null\n    _occupantTold: %SystemInt32,
+    -1\n    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString,
+    \"StrikeZoneBehaviour\"\n    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
+    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now:
+    %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n    ___VvbcFlush_calls:
+    %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n    ___VvbcFlush___t0:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32, 0\n    ___VvbcFlush___t2:
+    %SystemBoolean, null\n    ___VvbcFlush___t3: %SystemString, null\n    ___VvbcFlush___t4:
+    %SystemString, null\n    ___VvbcFlush_k_1: %SystemInt32, 0\n    ___VvbcFlush___t5:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t6: %SystemInt32, 0\n    ___VvbcFlush___t7:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t8: %SystemDoubleArray, null\n   
+    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
+    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
+    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    onPostSerializationResult: %VRCUdonCommonSerializationResult,
     null\n    __OnPostSerialization___inl0__success: %SystemBoolean, null\n    __OnPostSerialization___inl0__bytes:
     %SystemInt32, 0\n    __OnPostSerialization___inl0____t0: %SystemDoubleArray,
     null\n    __OnPostSerialization___inl0____t1: %SystemDouble, 0\n    __OnPostSerialization___inl0____t2:
@@ -7528,9 +7710,9 @@ MonoBehaviour:
     __EffectiveTop_ret: %SystemSingle, 0\n    .export __EffectiveTop_ret\n    __EffectiveTop_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __UpdateLocalAccess_active: %SystemBoolean, null\n   
     __UpdateLocalAccess___t0: %SystemBoolean, null\n    __UpdateLocalAccess_i: %SystemInt32,
-    0\n    __UpdateLocalAccess___t1: %VRCUdonUdonBehaviour, null\n    __UpdateLocalAccess_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __SetOccupantObjectsForced__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __SetOccupantObjectsForced__SystemBoolean_retjump:
+    0\n    __UpdateLocalAccess___t1: %VRCUdonUdonBehaviour, null\n    __UpdateLocalAccess___t2:
+    %SystemBoolean, null\n    __UpdateLocalAccess_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __SetOccupantObjectsForced__SystemBoolean_p_0: %SystemBoolean, null\n    __SetOccupantObjectsForced__SystemBoolean_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __Snapshot_plate: %UnityEngineTransform, null\n   
     __Snapshot___inl26__forward: %UnityEngineVector3, null\n    __Snapshot___inl27__forward:
     %UnityEngineVector3, null\n    __Snapshot___inl_t11: %UnityEngineVector3, null\n   
@@ -7885,28 +8067,30 @@ MonoBehaviour:
     null\n    __UpdateLocalAccess_intnl_6: %UnityEngineGameObject, null\n    __UpdateLocalAccess_intnl_7:
     %SystemInt32, 0\n    __UpdateLocalAccess_intnl_8: %SystemBoolean, null\n    __const_71:
     %SystemString, \"OnOccupancyChanged\"\n    __UpdateLocalAccess_intnl_9: %SystemBoolean,
-    null\n    __UpdateLocalAccess_intnl_10: %VRCUdonUdonBehaviour, null\n    __SetOccupantObjectsForced__SystemBoolean_intnl_0:
-    %SystemBoolean, null\n    __retaddr_51: %SystemUInt32, 0x0001B744\n    __retaddr_52:
-    %SystemUInt32, 0x0001B7E8\n    __Snapshot_intnl_0: %UnityEngineTransform, null\n   
+    null\n    __UpdateLocalAccess_intnl_10: %VRCUdonUdonBehaviour, null\n    __UpdateLocalAccess_intnl_11:
+    %SystemBoolean, null\n    __UpdateLocalAccess_intnl_12: %SystemBoolean, null\n   
+    __const_72: %SystemString, \"_OnBoxOccupantChanged\"\n    __SetOccupantObjectsForced__SystemBoolean_intnl_0:
+    %SystemBoolean, null\n    __retaddr_51: %SystemUInt32, 0x0001C2F8\n    __retaddr_52:
+    %SystemUInt32, 0x0001C39C\n    __Snapshot_intnl_0: %UnityEngineTransform, null\n   
     __Snapshot_intnl_1: %UnityEngineVector3, null\n    __Snapshot_intnl_2: %UnityEngineVector3,
     null\n    __Snapshot_intnl_3: %UnityEngineVector3, null\n    __Snapshot_intnl_4:
     %UnityEngineVector3, null\n    __Snapshot_intnl_5: %UnityEngineVector3, null\n   
     __Snapshot_intnl_6: %UnityEngineVector3, null\n    __Snapshot_intnl_7: %SystemSingle,
     0\n    __Snapshot_intnl_8: %UnityEngineVector3, null\n    __Snapshot_intnl_9:
-    %UnityEngineVector3, null\n    __retaddr_53: %SystemUInt32, 0x0001BA0C\n    __Snapshot_intnl_10:
+    %UnityEngineVector3, null\n    __retaddr_53: %SystemUInt32, 0x0001C5C0\n    __Snapshot_intnl_10:
     %SystemSingle, 0\n    __Snapshot_intnl_11: %SystemSingle, 0\n    __Snapshot_intnl_12:
-    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0001BA88\n    __Snapshot_intnl_13:
+    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0001C63C\n    __Snapshot_intnl_13:
     %SystemSingle, 0\n    __Snapshot_intnl_14: %SystemSingle, 0\n    __Snapshot_intnl_15:
-    %SystemSingle, 0\n    __retaddr_55: %SystemUInt32, 0x0001BB0C\n    __AimPoint__SystemInt32_SystemInt32_intnl_0:
+    %SystemSingle, 0\n    __retaddr_55: %SystemUInt32, 0x0001C6C0\n    __AimPoint__SystemInt32_SystemInt32_intnl_0:
     %UnityEngineTransform, null\n    __AimPoint__SystemInt32_SystemInt32_intnl_1:
     %UnityEngineVector3, null\n    __AimPoint__SystemInt32_SystemInt32_intnl_2: %UnityEngineVector3,
     null\n    __AimPoint__SystemInt32_SystemInt32_intnl_3: %SystemSingle, 0\n   
     __AimPoint__SystemInt32_SystemInt32_intnl_4: %SystemSingle, 0\n    __retaddr_56:
-    %SystemUInt32, 0x0001BBA8\n    __AimPoint__SystemInt32_SystemInt32_intnl_5: %SystemSingle,
-    0\n    __retaddr_57: %SystemUInt32, 0x0001BBD8\n    __AimPoint__SystemInt32_SystemInt32_intnl_6:
-    %SystemSingle, 0\n    __retaddr_58: %SystemUInt32, 0x0001BCBC\n    __AimPoint__SystemInt32_SystemInt32_intnl_7:
+    %SystemUInt32, 0x0001C75C\n    __AimPoint__SystemInt32_SystemInt32_intnl_5: %SystemSingle,
+    0\n    __retaddr_57: %SystemUInt32, 0x0001C78C\n    __AimPoint__SystemInt32_SystemInt32_intnl_6:
+    %SystemSingle, 0\n    __retaddr_58: %SystemUInt32, 0x0001C870\n    __AimPoint__SystemInt32_SystemInt32_intnl_7:
     %UnityEngineVector3, null\n    __PlateTransform_intnl_0: %SystemBoolean, null\n   
-    __const_72: %UnityEngineTransform, this\n    __retaddr_59: %SystemUInt32, 0x0001BE64\n   
+    __const_73: %UnityEngineTransform, this\n    __retaddr_59: %SystemUInt32, 0x0001CA18\n   
     __ContainsBall__UnityEngineVector3_SystemSingle_intnl_0: %SystemBoolean, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_0: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_1: %UnityEngineVector3, null\n   
@@ -7916,14 +8100,14 @@ MonoBehaviour:
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_5: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_6: %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_7:
     %SystemInt32, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_8: %SystemSingle,
-    0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_9: %SystemSingle, 0\n    __const_73:
+    0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_9: %SystemSingle, 0\n    __const_74:
     %SystemSingle, 3\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_10: %SystemSingle,
     0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_11: %SystemSingle, 0\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_12: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_13: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_14: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_15: %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_16:
-    %SystemSingle, 0\n    __const_74: %SystemSingle, 0.5\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_17:
+    %SystemSingle, 0\n    __const_75: %SystemSingle, 0.5\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_17:
     %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_18: %SystemSingle,
     0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_19: %SystemInt32, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_20:
     %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_21: %SystemSingle,
@@ -14132,6 +14316,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -14192,6 +14380,9 @@ MonoBehaviour:
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -14224,6 +14415,10 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
@@ -14299,6 +14494,9 @@ MonoBehaviour:
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -14329,6 +14527,10 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
@@ -14419,6 +14621,9 @@ MonoBehaviour:
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -14430,6 +14635,150 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_active\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __UpdateLocalAccess_L11:\n       
+    PUSH, occupantListener\n        PUSH, __const_66\n        PUSH, __UpdateLocalAccess_intnl_11\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __UpdateLocalAccess_intnl_11\n        PUSH, __UpdateLocalAccess___t2\n       
+    COPY\n        PUSH, __UpdateLocalAccess___t2\n        JUMP_IF_FALSE, __UpdateLocalAccess_L13\n       
+    PUSH, occupantPlayerId\n        PUSH, _occupantTold\n        PUSH, __UpdateLocalAccess_intnl_12\n       
+    EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __UpdateLocalAccess_intnl_12\n        PUSH, __UpdateLocalAccess___t2\n       
+    COPY\n    __UpdateLocalAccess_L13:\n        PUSH, __UpdateLocalAccess___t2\n       
+    JUMP_IF_FALSE, __UpdateLocalAccess_L15\n        PUSH, occupantPlayerId\n       
+    PUSH, _occupantTold\n        COPY\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, __UpdateLocalAccess_active\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_i\n       
+    EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_8\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_9\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_11\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_12\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, occupantListener\n        PUSH, __const_72\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_12\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_11\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_9\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_8\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_i\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
+    PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_active\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __UpdateLocalAccess_L15:\n       
     JUMP_INDIRECT, __UpdateLocalAccess_retjump\n    .export SetOccupantObjectsForced__SystemBoolean\n   
     SetOccupantObjectsForced__SystemBoolean:\n        PUSH, _occupantObjectsForced\n       
     PUSH, __SetOccupantObjectsForced__SystemBoolean_p_0\n        PUSH, __SetOccupantObjectsForced__SystemBoolean_intnl_0\n       
@@ -14538,7 +14887,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __PlateTransform_intnl_0\n        JUMP_IF_FALSE, __PlateTransform_L0\n       
     PUSH, plateOrigin\n        PUSH, __PlateTransform___t0\n        COPY\n       
-    JUMP, __PlateTransform_L1\n    __PlateTransform_L0:\n        PUSH, __const_72\n       
+    JUMP, __PlateTransform_L1\n    __PlateTransform_L0:\n        PUSH, __const_73\n       
     PUSH, __PlateTransform___t0\n        COPY\n    __PlateTransform_L1:\n       
     PUSH, __PlateTransform___t0\n        PUSH, __PlateTransform_ret\n        COPY\n       
     PUSH, __PlateTransform_ret\n        PUSH, __returnValue\n        COPY\n       
@@ -14593,7 +14942,7 @@ MonoBehaviour:
     EXTERN, \"SystemConvert.__ToSingle__SystemInt32__SystemSingle\"\n        PUSH,
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_8\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_p_3\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_9\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_9\n        PUSH, __const_73\n       
+    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_9\n        PUSH, __const_74\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_10\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_6\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_10\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_11\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -14606,7 +14955,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineVector2.__get_y__SystemSingle\"\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_p_4\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_p_5\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_16\n       
     EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_16\n        PUSH, __const_74\n       
+    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_16\n        PUSH, __const_75\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_17\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_15\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_17\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_18\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -14618,7 +14967,7 @@ MonoBehaviour:
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_21\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_20\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_21\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_22\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_22\n        PUSH, __const_73\n       
+    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_22\n        PUSH, __const_74\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_23\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_18\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_23\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_24\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -14641,7 +14990,7 @@ MonoBehaviour:
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_2\n        PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_y\n       
     COPY\n        PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_x\n        PUSH,
     __X18zStrikeZoneGeometry__m__ContainsBall_intnl_3\n        EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_p_4\n        PUSH, __const_74\n       
+    PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_p_4\n        PUSH, __const_75\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_4\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_3\n        PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_4\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_5\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -14686,6 +15035,7 @@ MonoBehaviour:
     null\n    .export zoneCenterOffset\n    useBatterOccupancy: %SystemBoolean, null\n   
     .export useBatterOccupancy\n    localOnly: %SystemBoolean, null\n    .export
     localOnly\n    contactListener: %VRCUdonUdonBehaviour, null\n    .export contactListener\n   
+    occupantListener: %VRCUdonUdonBehaviour, null\n    .export occupantListener\n   
     occupantOnlyObjects: %UnityEngineGameObjectArray, null\n    .export occupantOnlyObjects\n   
     eyeToHeightOffset: %SystemSingle, 0.1\n    .export eyeToHeightOffset\n    bottomHeightRatio:
     %SystemSingle, 0.27\n    .export bottomHeightRatio\n    topHeightRatio: %SystemSingle,
@@ -14702,41 +15052,42 @@ MonoBehaviour:
     %SystemSingle, 0\n    .export snapshotTop\n    _insideLeft: %SystemBoolean, null\n   
     _insideRight: %SystemBoolean, null\n    _claimPending: %SystemBoolean, null\n   
     _ownershipLost: %SystemBoolean, null\n    _confirmedLocal: %SystemBoolean, null\n   
-    _occupantObjectsForced: %SystemBoolean, null\n    __refl_typeid: %SystemInt64,
-    null\n    __refl_typename: %SystemString, \"StrikeZoneBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean,
-    null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
-    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
-    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
-    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemBoolean, null\n    ___VvbcFlush___t3:
-    %SystemString, null\n    ___VvbcFlush___t4: %SystemString, null\n    ___VvbcFlush_k_1:
-    %SystemInt32, 0\n    ___VvbcFlush___t5: %SystemDoubleArray, null\n    ___VvbcFlush___t6:
-    %SystemInt32, 0\n    ___VvbcFlush___t7: %SystemDoubleArray, null\n    ___VvbcFlush___t8:
-    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
-    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
-    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    onPostSerializationResult: %VRCUdonCommonSerializationResult,
+    _occupantObjectsForced: %SystemBoolean, null\n    _occupantTold: %SystemInt32,
+    -1\n    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString,
+    \"StrikeZoneBehaviour\"\n    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
+    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now:
+    %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n    ___VvbcFlush_calls:
+    %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n    ___VvbcFlush___t0:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32, 0\n    ___VvbcFlush___t2:
+    %SystemBoolean, null\n    ___VvbcFlush___t3: %SystemString, null\n    ___VvbcFlush___t4:
+    %SystemString, null\n    ___VvbcFlush_k_1: %SystemInt32, 0\n    ___VvbcFlush___t5:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t6: %SystemInt32, 0\n    ___VvbcFlush___t7:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t8: %SystemDoubleArray, null\n   
+    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
+    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
+    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    onPostSerializationResult: %VRCUdonCommonSerializationResult,
     null\n    __OnPostSerialization___inl0__success: %SystemBoolean, null\n    __OnPostSerialization___inl0__bytes:
     %SystemInt32, 0\n    __OnPostSerialization___inl0____t0: %SystemDoubleArray,
     null\n    __OnPostSerialization___inl0____t1: %SystemDouble, 0\n    __OnPostSerialization___inl0____t2:
@@ -14905,9 +15256,9 @@ MonoBehaviour:
     __EffectiveTop_ret: %SystemSingle, 0\n    .export __EffectiveTop_ret\n    __EffectiveTop_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __UpdateLocalAccess_active: %SystemBoolean, null\n   
     __UpdateLocalAccess___t0: %SystemBoolean, null\n    __UpdateLocalAccess_i: %SystemInt32,
-    0\n    __UpdateLocalAccess___t1: %VRCUdonUdonBehaviour, null\n    __UpdateLocalAccess_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __SetOccupantObjectsForced__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __SetOccupantObjectsForced__SystemBoolean_retjump:
+    0\n    __UpdateLocalAccess___t1: %VRCUdonUdonBehaviour, null\n    __UpdateLocalAccess___t2:
+    %SystemBoolean, null\n    __UpdateLocalAccess_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __SetOccupantObjectsForced__SystemBoolean_p_0: %SystemBoolean, null\n    __SetOccupantObjectsForced__SystemBoolean_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __Snapshot_plate: %UnityEngineTransform, null\n   
     __Snapshot___inl26__forward: %UnityEngineVector3, null\n    __Snapshot___inl27__forward:
     %UnityEngineVector3, null\n    __Snapshot___inl_t11: %UnityEngineVector3, null\n   
@@ -15212,36 +15563,38 @@ MonoBehaviour:
     null\n    __UpdateLocalAccess_intnl_6: %UnityEngineGameObject, null\n    __UpdateLocalAccess_intnl_7:
     %SystemInt32, 0\n    __UpdateLocalAccess_intnl_8: %SystemBoolean, null\n    __const_71:
     %SystemString, \"OnOccupancyChanged\"\n    __UpdateLocalAccess_intnl_9: %SystemBoolean,
-    null\n    __UpdateLocalAccess_intnl_10: %VRCUdonUdonBehaviour, null\n    __SetOccupantObjectsForced__SystemBoolean_intnl_0:
-    %SystemBoolean, null\n    __retaddr_51: %SystemUInt32, 0x0001AD58\n    __retaddr_52:
-    %SystemUInt32, 0x0001ADFC\n    __Snapshot_intnl_0: %UnityEngineTransform, null\n   
+    null\n    __UpdateLocalAccess_intnl_10: %VRCUdonUdonBehaviour, null\n    __UpdateLocalAccess_intnl_11:
+    %SystemBoolean, null\n    __UpdateLocalAccess_intnl_12: %SystemBoolean, null\n   
+    __const_72: %SystemString, \"_OnBoxOccupantChanged\"\n    __SetOccupantObjectsForced__SystemBoolean_intnl_0:
+    %SystemBoolean, null\n    __retaddr_51: %SystemUInt32, 0x0001B90C\n    __retaddr_52:
+    %SystemUInt32, 0x0001B9B0\n    __Snapshot_intnl_0: %UnityEngineTransform, null\n   
     __Snapshot_intnl_6: %UnityEngineVector3, null\n    __Snapshot_intnl_7: %SystemSingle,
     0\n    __Snapshot_intnl_8: %UnityEngineVector3, null\n    __retaddr_53: %SystemUInt32,
-    0x0001AF6C\n    __Snapshot_intnl_10: %SystemSingle, 0\n    __Snapshot_intnl_11:
-    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0001AFC0\n    __Snapshot_intnl_13:
+    0x0001BB20\n    __Snapshot_intnl_10: %SystemSingle, 0\n    __Snapshot_intnl_11:
+    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0001BB74\n    __Snapshot_intnl_13:
     %SystemSingle, 0\n    __Snapshot_intnl_14: %SystemSingle, 0\n    __retaddr_55:
-    %SystemUInt32, 0x0001B01C\n    __AimPoint__SystemInt32_SystemInt32_intnl_0: %UnityEngineTransform,
+    %SystemUInt32, 0x0001BBD0\n    __AimPoint__SystemInt32_SystemInt32_intnl_0: %UnityEngineTransform,
     null\n    __AimPoint__SystemInt32_SystemInt32_intnl_1: %UnityEngineVector3, null\n   
     __AimPoint__SystemInt32_SystemInt32_intnl_2: %UnityEngineVector3, null\n    __AimPoint__SystemInt32_SystemInt32_intnl_3:
     %SystemSingle, 0\n    __AimPoint__SystemInt32_SystemInt32_intnl_4: %SystemSingle,
-    0\n    __retaddr_56: %SystemUInt32, 0x0001B090\n    __AimPoint__SystemInt32_SystemInt32_intnl_5:
-    %SystemSingle, 0\n    __retaddr_57: %SystemUInt32, 0x0001B0C0\n    __AimPoint__SystemInt32_SystemInt32_intnl_6:
-    %SystemSingle, 0\n    __retaddr_58: %SystemUInt32, 0x0001B190\n    __AimPoint__SystemInt32_SystemInt32_intnl_7:
+    0\n    __retaddr_56: %SystemUInt32, 0x0001BC44\n    __AimPoint__SystemInt32_SystemInt32_intnl_5:
+    %SystemSingle, 0\n    __retaddr_57: %SystemUInt32, 0x0001BC74\n    __AimPoint__SystemInt32_SystemInt32_intnl_6:
+    %SystemSingle, 0\n    __retaddr_58: %SystemUInt32, 0x0001BD44\n    __AimPoint__SystemInt32_SystemInt32_intnl_7:
     %UnityEngineVector3, null\n    __PlateTransform_intnl_0: %SystemBoolean, null\n   
-    __const_72: %UnityEngineTransform, this\n    __retaddr_59: %SystemUInt32, 0x0001B31C\n   
+    __const_73: %UnityEngineTransform, this\n    __retaddr_59: %SystemUInt32, 0x0001BED0\n   
     __ContainsBall__UnityEngineVector3_SystemSingle_intnl_0: %SystemBoolean, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_4: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_5: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_6: %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_7:
     %SystemInt32, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_8: %SystemSingle,
-    0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_9: %SystemSingle, 0\n    __const_73:
+    0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_9: %SystemSingle, 0\n    __const_74:
     %SystemSingle, 3\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_10: %SystemSingle,
     0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_11: %SystemSingle, 0\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_12: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_13: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_14: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_15: %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_16:
-    %SystemSingle, 0\n    __const_74: %SystemSingle, 0.5\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_17:
+    %SystemSingle, 0\n    __const_75: %SystemSingle, 0.5\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_17:
     %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_18: %SystemSingle,
     0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_19: %SystemInt32, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_20:
     %SystemSingle, 0\n    __X18zStrikeZoneGeometry__m__AimPoint_intnl_21: %SystemSingle,
@@ -21294,6 +21647,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -21354,6 +21711,9 @@ MonoBehaviour:
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -21386,6 +21746,10 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
@@ -21461,6 +21825,9 @@ MonoBehaviour:
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -21492,6 +21859,10 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, frame\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -21579,6 +21950,9 @@ MonoBehaviour:
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -21590,6 +21964,150 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_active\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __UpdateLocalAccess_L11:\n       
+    PUSH, occupantListener\n        PUSH, __const_66\n        PUSH, __UpdateLocalAccess_intnl_11\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __UpdateLocalAccess_intnl_11\n        PUSH, __UpdateLocalAccess___t2\n       
+    COPY\n        PUSH, __UpdateLocalAccess_intnl_11\n        JUMP_IF_FALSE, __UpdateLocalAccess_L13\n       
+    PUSH, occupantPlayerId\n        PUSH, _occupantTold\n        PUSH, __UpdateLocalAccess_intnl_12\n       
+    EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __UpdateLocalAccess_intnl_12\n        PUSH, __UpdateLocalAccess___t2\n       
+    COPY\n    __UpdateLocalAccess_L13:\n        PUSH, __UpdateLocalAccess___t2\n       
+    JUMP_IF_FALSE, __UpdateLocalAccess_L15\n        PUSH, occupantPlayerId\n       
+    PUSH, _occupantTold\n        COPY\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, __UpdateLocalAccess_active\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_i\n       
+    EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_8\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_9\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_11\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_12\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, occupantListener\n        PUSH, __const_72\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_12\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_11\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_10\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_9\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_8\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t2\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_i\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
+    PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess___t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateLocalAccess_active\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __UpdateLocalAccess_L15:\n       
     JUMP_INDIRECT, __UpdateLocalAccess_retjump\n    .export SetOccupantObjectsForced__SystemBoolean\n   
     SetOccupantObjectsForced__SystemBoolean:\n        PUSH, _occupantObjectsForced\n       
     PUSH, __SetOccupantObjectsForced__SystemBoolean_p_0\n        PUSH, __SetOccupantObjectsForced__SystemBoolean_intnl_0\n       
@@ -21679,7 +22197,7 @@ MonoBehaviour:
     PUSH, __PlateTransform_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __PlateTransform_intnl_0\n        JUMP_IF_FALSE, __PlateTransform_L0\n       
     PUSH, plateOrigin\n        PUSH, __PlateTransform___t0\n        COPY\n       
-    JUMP, __PlateTransform_L1\n    __PlateTransform_L0:\n        PUSH, __const_72\n       
+    JUMP, __PlateTransform_L1\n    __PlateTransform_L0:\n        PUSH, __const_73\n       
     PUSH, __PlateTransform___t0\n        COPY\n    __PlateTransform_L1:\n       
     PUSH, __PlateTransform___t0\n        PUSH, __PlateTransform_ret\n        COPY\n       
     PUSH, __PlateTransform___t0\n        PUSH, __returnValue\n        COPY\n       
@@ -21724,7 +22242,7 @@ MonoBehaviour:
     EXTERN, \"SystemConvert.__ToSingle__SystemInt32__SystemSingle\"\n        PUSH,
     __X18zStrikeZoneGeometry__m__AimPoint_intnl_8\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_p_3\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_9\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_9\n        PUSH, __const_73\n       
+    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_9\n        PUSH, __const_74\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_10\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_6\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_10\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_11\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -21737,7 +22255,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineVector2.__get_y__SystemSingle\"\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_p_4\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_p_5\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_16\n       
     EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_16\n        PUSH, __const_74\n       
+    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_16\n        PUSH, __const_75\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_17\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_15\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_17\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_18\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -21749,7 +22267,7 @@ MonoBehaviour:
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_21\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_20\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_21\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_22\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_22\n        PUSH, __const_73\n       
+    PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_22\n        PUSH, __const_74\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_23\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_18\n        PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_23\n       
     PUSH, __X18zStrikeZoneGeometry__m__AimPoint_intnl_24\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -21766,7 +22284,7 @@ MonoBehaviour:
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_offset\n        PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_y\n       
     EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_x\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_3\n        EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_p_4\n        PUSH, __const_74\n       
+    PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_p_4\n        PUSH, __const_75\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_4\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_3\n        PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_4\n       
     PUSH, __X18zStrikeZoneGeometry__m__ContainsBall_intnl_5\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -21877,10 +22395,10 @@ MonoBehaviour:
   - "=__recStack_SystemSingle\tArrayAlloc\t=SystemSingleArray\t1024\t\t\t\t\t"
   - "=__recStack_SystemDouble\tArrayAlloc\t=SystemDoubleArray\t1024\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 3151
-  optExternAfter: 3151
-  optInsnBefore: 14802
-  optInsnAfter: 14332
-  optBytesBefore: 115992
-  optBytesAfter: 112844
+  optExternBefore: 3242
+  optExternAfter: 3242
+  optInsnBefore: 15178
+  optInsnAfter: 14708
+  optBytesBefore: 118988
+  optBytesAfter: 115840
   optStage: ran

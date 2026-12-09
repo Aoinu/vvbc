@@ -1318,6 +1318,7 @@ namespace VVBC.Editor
             Link(console, "teamNames", "MatchTeamMetadataBehaviour");
             Link(console, "eventLog", "PlayEventLogSyncBehaviour");
             Link(console, "presentation", "MatchPresentationBehaviour");
+            Link(console, "engine", "UmpireEngineBehaviour");
 
             Link(roster, "manager", "RosterManagerBehaviour");
             if (roster != null)

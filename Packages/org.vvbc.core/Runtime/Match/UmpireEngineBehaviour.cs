@@ -199,6 +199,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public float reboundSpeedLimit = 20f;
 
     // ---- Review items (synced to every client for the umpire's panel) ----
+    // Retired codes stay unused so an old synced item is never read as another: 9 hold
+    // unverifiable, 12 missed base, 14 runner after caught fly, 15 first base overrun, 17 decision
+    // timed out, 18 pitch ruled by hand.
     public const int ReviewNoPitchResult = 1;
     public const int ReviewContactUnconfirmed = 2;
     public const int ReviewNoCrossing = 3;
@@ -207,16 +210,10 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public const int ReviewCatchGroundOrder = 6;
     public const int ReviewFairFoulUnknown = 7;
     public const int ReviewOutOfPlay = 8;
-    public const int ReviewHoldUnverifiable = 9;
     public const int ReviewForceContested = 10;
     public const int ReviewTagContested = 11;
-    public const int ReviewMissedBase = 12;
     public const int ReviewPassing = 13;
-    public const int ReviewAfterCaughtFly = 14;    // no longer raised (retouches are ruled); kept for old items
-    public const int ReviewOverrun = 15;
     public const int ReviewRunnerConflict = 16;
-    public const int ReviewPendingTimeout = 17;
-    public const int ReviewManualPitchRuling = 18;
     public const int ReviewRulingRefused = 19;
     public const int ReviewPitchOverlap = 20;
     public const int ReviewHitMismatch = 21;
@@ -1132,8 +1129,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     {
         switch (code)
         {
-            case ReviewMissedBase:
-                return "\"runner\":" + player + ",\"touched\":\"" + BaseName(arg) + "\"";
             case ReviewHitMismatch:
                 return "\"batter\":" + player + ",\"pitch\":" + arg;
             case ReviewNoPitchResult:
@@ -1144,7 +1139,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             case ReviewCatchGroundOrder:
             case ReviewFairFoulUnknown:
             case ReviewOutOfPlay:
-            case ReviewManualPitchRuling:
             case ReviewPitchOverlap:
             case ReviewGroundUnknown:
             case ReviewSwingUnknown:

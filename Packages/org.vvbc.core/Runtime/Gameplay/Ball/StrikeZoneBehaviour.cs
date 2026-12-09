@@ -135,6 +135,8 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
     [Tooltip("Local practice copy (LocalRig): standing in a box is enough; nothing is claimed or serialized.")]
     public bool localOnly;
     public UdonBehaviour contactListener;
+    [Tooltip("Told (_OnBoxOccupantChanged) when the synced occupant changes on this client (the main field's batter box status).")]
+    public UdonBehaviour occupantListener;
     [Header("Occupant Only Objects")]
     public GameObject[] occupantOnlyObjects;
     [Header("Batter Height")]
@@ -437,7 +439,15 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
                 if (occupantOnlyObjects[i] != null) occupantOnlyObjects[i].SetActive(active);
         if (contactListener != null) contactListener.SendCustomEvent("OnOccupancyChanged");
         if (frame != null) frame.Refresh();
+        if (occupantListener != null && occupantPlayerId != _occupantTold)
+        {
+            _occupantTold = occupantPlayerId;
+            occupantListener.SendCustomEvent("_OnBoxOccupantChanged");
+        }
     }
+
+    // The occupant occupantListener was last told about.
+    private int _occupantTold = -1;
 
     public void SetOccupantObjectsForced(bool forced)
     {

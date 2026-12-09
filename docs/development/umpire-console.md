@@ -204,7 +204,9 @@ home run effect by hand like the other effects.
 `PlayEventLogSyncBehaviour` on the MatchManager root. The Owner adds, for the live play of the
 adjudication context only (the official play in match mode, the practice or knock play in practice
 mode, `AdjLive` / `AdjPlayId`): accepted base touch enter / exit and tag events of the receiver's
-checked log (`LogResult` accepted, `LogPlay` = the play), the ball's accepted glove possessions
+checked log (`LogResult` accepted, `LogPlay` = the play), a pitch result the receiver refused
+because its sender is not the batter (`RejectedNotBatter`: `NOT BATTER`, by the sender, target
+PITCH, in `warningColor`), the ball's accepted glove possessions
 (catches) at or after the play's start, and a home-run award of the play (`HOMER`, target BALL, at
 the exit time), each with its own server time. Entries are sorted by server time (oldest first), copies are
 dropped, at most the console's row count. A change marks the log dirty; one send follows when
@@ -215,8 +217,34 @@ match serial) clears it. The console shows the log only when its play is the liv
 TIME, the play committed last) and its serial is the match's. The match state's sync is untouched by
 it. A new Owner continues from the log it received.
 
+The console shows more than the synced log: each client merges, for the play shown and with no sync
+of its own (`UmpireConsoleBehaviour.CollectRows`), these rows, sorted by server time (a row of the
+same time keeps this order, so a touch comes before the ruling it made):
+
+- `PLAY` at the live play's start (live only);
+- the synced log's TOUCH / LEAVE / TAG / CATCH / HOMER;
+- the play's applied rulings from the match's play log (`GetHistoryEntry`: index 0 while live, else
+  the committed play; results applied, ends live or applied from pending): BALL, STRIKE, SWING,
+  FOUL, TIP, HBP, WALK, K OUT, K DROP, FAIR, CAUGHT, NO CATCH, OUT, SAFE, ADV, RUN, DEAD, AWARD and
+  the umpire's ADV / OUT / H / E, by the player ruled, target the base named. Base-touch rulings
+  are the TOUCH rows already and are not repeated;
+- the engine's reviews of the play (`REVIEW`, by the player, target the review's name; the console
+  listens to the engine's changes);
+- once committed, `END` with the reason (TIME, THREE OUTS, FOUL, …) after everything else.
+
+When there are more rows than fit, the newest that fit are shown.
+
+The status line carries two warnings, also derived on every client without sync of its own:
+`ROSTER LOCK PENDING (rulings wait)` while the live play's roster lock is not held yet (the roster's
+lock play id is not the live play's; [match state](match-state.md#start-of-live-play-umpire-dead-phase-in-progress-no-attention)),
+and the main field's wrong batter (`BOX: <name> NOT THE BATTER (UP: <name>)` or `NOT REGISTERED`),
+pushed by `MatchBatterBoxBehaviour` through `SetBatterWarning` ([batter box](batter-box-match.md)).
+Neither refuses anything: PLAY always queues the live start while dead.
+
 Columns: ServerTime (25 %, seconds, two decimals), Event (15 %, colour per kind: TOUCH, LEAVE, TAG,
-CATCH, HOMER), By (30 %), Target (30 %: base, tagged runner, BALL). Names auto-size to the column.
+CATCH, HOMER; rulings `rulingColor`, reviews `reviewColor`, PLAY `playColor`, END `timeColor`), By
+(30 %), Target (30 %: base, tagged runner, BALL, review name). Names auto-size to the column. The
+console's `engine` field is linked by the menu's Connect (`UnifiedMenuBuilder`).
 
 ## Reset
 

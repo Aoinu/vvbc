@@ -4,7 +4,8 @@ using VRC.SDKBase;
 using VRC.Udon;
 
 // The event log of the umpire console (docs/development/umpire-console.md#event-log): the facts
-// the umpire needs to rule by hand — base touches and releases, tags and catches — of the current
+// the umpire needs to rule by hand — base touches and releases, tags, catches and pitch results
+// refused as not the batter's — of the current
 // PlayState, with their own server times, synced to everyone at a low rate.
 //
 // On the MatchManager object (the controller's Owner collects). The log is separate from the
@@ -137,6 +138,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public const int KindTag = 3;       // a tag: actor = fielder, target = runner
     public const int KindCatch = 4;     // the ball caught (glove possession): actor = fielder
     public const int KindHomeRun = 5;   // a home run award of the play (at the exit time)
+    public const int KindNotBatter = 6; // a pitch result the receiver refused: actor = its sender, not the batter up
 
     [Tooltip("The MatchController (live play, match serial).")]
     public MatchControllerBehaviour match;
@@ -338,10 +340,13 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         // Newest first in the receiver; added in any order, the log sorts by time.
         for (int e = fresh - 1; e >= 0; e--)
         {
-            if (receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogResult) != MatchEventReceiverBehaviour.ResultAccepted) continue;
+            int result = receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogResult);
             int type = receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogType);
-            int kind = type == ContactRules.TypeBaseTouchEnter ? KindTouch : type == ContactRules.TypeBaseTouchExit ? KindRelease
-                : type == ContactRules.TypeTagContactEnter ? KindTag : 0;
+            int kind = 0;
+            if (result == MatchEventReceiverBehaviour.ResultAccepted)
+                kind = type == ContactRules.TypeBaseTouchEnter ? KindTouch : type == ContactRules.TypeBaseTouchExit ? KindRelease
+                    : type == ContactRules.TypeTagContactEnter ? KindTag : 0;
+            else if (result == MatchEventReceiverBehaviour.RejectedNotBatter && type == ContactRules.TypePitchResult) kind = KindNotBatter;
             if (kind == 0) continue;
             if (Add(receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogPlay), playId, kind,
                 receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogSource), receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogTarget),

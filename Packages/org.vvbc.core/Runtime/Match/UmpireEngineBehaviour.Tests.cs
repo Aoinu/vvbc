@@ -406,7 +406,7 @@ public partial class UmpireEngineBehaviour
         PassForTest(103.0);
         Assert.AreEqual(1, BallsForTest(), "the umpire's ball stands");
         Assert.AreEqual(0, StrikesForTest(), "the engine does not call the same pitch again");
-        Assert.IsTrue(ReviewedForTest(ReviewManualPitchRuling));
+        Assert.AreEqual(0, _reviewCount, "the engine stands aside without a review");
     }
 
     // ---- Fair / foul ----
@@ -806,14 +806,88 @@ public partial class UmpireEngineBehaviour
         PassForTest(106.0);
         Assert.AreEqual(1, _p[PlayRules.DRuns], "third, then home");
 
-        // Skipping third base: never awarded; the umpire is asked.
+        // Skipping third base: third counts as passed and the run scores (a missed base is an
+        // appeal, ruled by hand).
         NewGameWithRunnersForTest(0, 12, 0);
         ExitForTest(12, 2, 101.0);
         EnterForTest(12, 0, 105.0);
         PassForTest(106.0);
-        Assert.AreEqual(0, _p[PlayRules.DRuns]);
-        Assert.AreEqual(2, BaseOfForTest(12));
-        Assert.IsTrue(ReviewedForTest(ReviewMissedBase));
+        Assert.AreEqual(1, _p[PlayRules.DRuns], "scored past third");
+        Assert.AreEqual(0, _reviewCount, "no review");
+    }
+
+    [TsukimiTest]
+    public void AForcedRunnerSkippingTheForceBaseGoesOn()
+    {
+        // Runner on first, a deep ground ball nobody plays: the runner cuts past second to third.
+        NewGameWithRunnersForTest(11, 0, 0);
+        double hit = HitPitchForTest(1, 101.0);
+        GroundContact(true, TP, 1, FieldPoint(40f, 40f), hit + 2.0);
+        ExitForTest(11, 1, hit + 0.2);
+        EnterForTest(14, 1, hit + 3.0);
+        EnterForTest(11, 3, hit + 5.0);
+        PassForTest(hit + 7.0);
+        PassForTest(hit + 8.0);
+        Assert.AreEqual(3, BaseOfForTest(11), "second awarded in passing, then third");
+        Assert.AreEqual(14, OnBaseForTest(1));
+        Assert.AreEqual(0, _reviewCount, "no review");
+    }
+
+    [TsukimiTest]
+    public void TheBatterRunnersHomePlateIsNotABase()
+    {
+        // Stepping on the plate again after the hit changes nothing: first is ruled as usual.
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        GroundContact(true, TP, 1, FieldPoint(40f, 40f), hit + 2.0);
+        EnterForTest(11, 0, hit + 0.5);
+        ExitForTest(11, 0, hit + 0.8);
+        EnterForTest(11, 1, hit + 4.0);
+        PassForTest(hit + 6.0);
+        Assert.AreEqual(1, BaseOfForTest(11), "safe at first");
+        Assert.AreEqual(0, _p[PlayRules.DRuns], "the plate is no run");
+        Assert.AreEqual(0, _reviewCount, "no review");
+
+        // Tagged while standing on the plate: out.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundContact(true, TP, 1, FieldPoint(3f, 3f), hit + 0.3);
+        EnterForTest(11, 0, hit + 0.2);
+        CatchForTest(1, TC, hit + 0.8, FieldPoint(1f, 1f));
+        TagForTest(TC, 11, hit + 1.0, -1);
+        PassForTest(hit + 3.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeTagOut), "the plate does not protect the batter-runner");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _reviewCount, "no review");
+    }
+
+    [TsukimiTest]
+    public void AnOverrunOfFirstIsSafeOrOutNeverReviewed()
+    {
+        // Running through first and tagged on the way back: safe (no ruling).
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        GroundContact(true, TP, 1, FieldPoint(20f, 2f), hit + 0.3);
+        CatchForTest(1, T1B, hit + 3.2, FieldPoint(28f, 0f));
+        EnterForTest(11, 1, hit + 3.0);
+        ExitForTest(11, 1, hit + 3.3);
+        TagForTest(T1B, 11, hit + 3.8, -1);
+        PassForTest(hit + 10.0);
+        Assert.AreEqual(0, OutsForTest(), "returning from an overrun");
+        Assert.AreEqual(1, BaseOfForTest(11));
+        Assert.AreEqual(0, _reviewCount, "no review");
+
+        // Off first long after reaching it (a lead, not an overrun): tagged out.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundContact(true, TP, 1, FieldPoint(20f, 2f), hit + 0.3);
+        CatchForTest(1, T1B, hit + 3.2, FieldPoint(28f, 0f));
+        EnterForTest(11, 1, hit + 3.0);
+        ExitForTest(11, 1, hit + 9.0);
+        TagForTest(T1B, 11, hit + 9.5, -1);
+        PassForTest(hit + 11.0);
+        Assert.AreEqual(1, OutsForTest(), "tagged off the base");
+        Assert.AreEqual(0, _reviewCount, "no review");
     }
 
     [TsukimiTest]

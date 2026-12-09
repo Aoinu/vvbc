@@ -80,7 +80,8 @@
 |---|---|---|
 | `match.request` | 要求側（モード切替、ライブ開始、TIME、判定入力、補正、初期化） | 要求番号、種類、引数 |
 | `match.result` | 決めた側（MatchManager の所有者） | 要求番号、送り手、`Applied` か拒否理由（`RejectedRoster`、`RejectedAttention` など）、残っている注意フラグ |
-| `match.live` | 全クライアント（ライブ状態を受け取り、表示するか決めたとき） | プレー ID、採用 / 不採用、不採用なら `FindViolation` の理由 |
+| `match.live` | 全クライアント（ライブ状態を受け取り、表示するか決めたとき） | プレー ID、採用 / 不採用、不採用なら `FindViolation` の理由。採用時は開始からの経過 `sinceStart`（PLAY 遅延の段階時間） |
+| `match.lock` | 決めた側（ライブ開始後のロスターロック） | `requested` / `retry`（保持されないまま `lockTimeoutSeconds` 経過、再要求と警告。TIME はかけない）/ `confirmed`。プレー ID、要求回数、開始からの経過、スナップショットと現在のロスター版 |
 | `match.commit` | 決めた側と受け取った各クライアント | プレー ID、終了理由（TIME、スリーアウト、デッドボール…）、カウントと得点 |
 | `match.recovery` | 復旧の開始と終了 | 結果、採用した版、候補ごとの不採用理由 |
 
@@ -116,7 +117,7 @@
 | ev | いつ | 内容 |
 |---|---|---|
 | `pitch.report` | 投球結果を記録したとき | 投手、投球番号、フラグ名（ストライクゾーン、バウンド、スイング、コンタクト）、スイング測定値の要約 |
-| `pitch.drop` | 記録しなかったとき | 理由（`NotBatter`、`NotLive`、`OtherBattersPlay`、`PlayWaitTimeout`、`NoCollector`、`NoLineage`） |
+| `pitch.drop` | 記録しなかったとき | 理由（`NotBatter`、`NoCollector`、`CollectorRefused`、`NoLineage` など）。2026-12-09 から打者側は常に送り、打者かどうかは受け手が決める（`OtherBattersPlay` / `PlayWaitTimeout` / `NotLive` は廃止）。`pitch.report` には自分が見たライブ状態と打者（`live`、`batterUp`）を載せる |
 
 今回、打者が送らなかったのか、受け手が拒否したのかを区別できなかった問題は、`pitch.drop` と
 `events.reject` で解消する。
@@ -130,6 +131,13 @@
 | `ball.hit` | 打者が打球を出したとき、受け取ったとき | 投球、打者、接触位置 |
 | `ball.catch` | 投球を捕った、受け取ったとき | 投球、捕手、捕球位置（本塁からの距離） |
 | `ball.conflict` | 打球と捕球が競合したとき（打球に譲る / 捕球を無視 / 打球を拒否） | どちらを採用し、なぜか |
+
+### 3.9 打席（`batterbox`、全クライアント）
+
+| ev | いつ | 内容 |
+|---|---|---|
+| `batterbox.occupant` | 本球場の打席の占有者、または誤打者の判定が変わったとき | 占有者、そのチーム（未登録は負）、期待する打者、誤打者か、試合中か、ゾーン表示（0 なし / 1 TIME / 2 STANDBY） |
+| `batterbox.block` | 自分のバット使用の制限が変わったとき | `blocked`（試合中で攻撃側でない） |
 
 ## 4. 出力量の見積もり
 
@@ -198,8 +206,9 @@ T# テストでは時計を読まない。`Time.time` などテストで扱え�
 
 ログの調査で見つかったが、ログ出力とは別に直す必要がある問題。
 
-- `Missed base` の誤検出の可能性: 打者走者が 1 塁到達前に本塁の判定範囲に入ると、得点の踏み忘れとして
-  review される（`UmpireEngineBehaviour.Runners.cs` の `MarkMissedBase`、`TouchBase(Scored)` = 本塁）。
+- 解消済み（2026-12-09）: `Missed base` の誤検出（打者走者が 1 塁到達前に本塁の判定範囲に入ると、得点の
+  踏み忘れとして review されていた）。Missed base の review 自体を廃止し、打者走者の本塁接触は読まない
+  （automatic-umpire.md の Advance and runs）。
 - MatchManager の同期量: 7 個の Manual 同期 Behaviour が 1 回 10,168 バイトでまとめて送られ、ピーク 17 KB/s
   （設計書の見積もりは約 3.5〜3.7 KB）。
 - 黙って拒否・無視される操作を、ログだけでなく画面でも知らせること（審判コンソールの結果表示など）。
