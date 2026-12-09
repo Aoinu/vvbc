@@ -185,6 +185,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _evtOn = true;
         if (crossing == null) return;
         crossing.resultListener = (UdonBehaviour)(Component)this;
         // The lane's ball: the one its crossing observes, unless set.
@@ -209,10 +210,18 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         if (match.IsPracticeActive() && !practiceField) return;
         // The live play and its batter are checked when the event is recorded: a practice play
         // begins at the release, and this client may hear of it only after the crossing.
-        if (!MayBeBatter()) return;
+        if (!MayBeBatter())
+        {
+            LogNotBatter();
+            return;
+        }
         int pitcher = ball.CurrentLineagePitcher();
         int number = ball.CurrentLineageNumber();
-        if (pitcher <= 0 || number <= 0) return;
+        if (pitcher <= 0 || number <= 0)
+        {
+            Evt("pitch", "drop", "\"reason\":\"NoLineage\",\"pitcher\":" + pitcher + ",\"pitch\":" + number);
+            return;
+        }
         if (pitcher == _reportedPitcher && number == _reportedNumber) return;
         if (_recPending && pitcher == _recPitcher && number == _recNumber) return;
         if (_waiting && pitcher == _waitPitcher && number == _waitNumber) return;
@@ -388,9 +397,12 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
             if (slot < 0)
             {
                 _unrecorded++;
+                LogDrop(collector == null ? "NoCollector" : "CollectorFull");
                 return;
             }
             _reports++;
+            Evt("pitch", "report", "\"pitcher\":" + _recPitcher + ",\"pitch\":" + _recNumber + ",\"play\":" + match.AdjPlayId()
+                + ",\"flags\":" + _recFlags + ",\"flagNames\":\"" + FlagNames(_recFlags) + "\",\"swing\":\"" + SwingName(_lastSwing) + "\"");
             _reportedPitcher = _recPitcher;
             _reportedNumber = _recNumber;
             return;
@@ -399,12 +411,14 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         {
             // Not this client's pitch.
             _recPending = false;
+            LogDrop("OtherBattersPlay");
             return;
         }
         if (Time.time >= _recDeadline)
         {
             _recPending = false;
             _unrecorded++;
+            LogDrop(live ? "NotBatterUp" : "PlayWaitTimeout");
             return;
         }
         if (_recRetryScheduled) return;
@@ -479,5 +493,69 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         _nextLookup = Time.time + 2f;
         _collector = ContactLookup.LocalCollector();
         return _collector;
+    }
+
+    // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
+    // Written only after Start (Udon runs Start before any other event), so a test that never runs
+    // Start reads no clock. The same block is in each logging Behaviour (no shared helper types).
+
+    private bool _evtOn;
+
+    private void Evt(string component, string ev, string fields)
+    {
+        if (!_evtOn) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        Debug.Log("[VVBC-EVT] {\"fmt\":1,\"comp\":\"" + component + "\",\"ev\":\"" + component + "." + ev
+            + "\",\"sv\":1,\"rt\":" + EvtFixed(Time.realtimeSinceStartupAsDouble) + ",\"st\":" + EvtFixed(Networking.GetServerTimeInSeconds())
+            + ",\"obs\":" + (Utilities.IsValid(local) ? local.playerId : 0) + (fields.Length > 0 ? "," + fields : "") + "}");
+    }
+
+    // Culture-independent fixed point with three decimals.
+    private static string EvtFixed(double value)
+    {
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * 1000.0 + 0.5);
+        long whole = scaled / 1000L;
+        string fraction = ((int)(scaled - whole * 1000L)).ToString();
+        while (fraction.Length < 3) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+
+    // The local player stands in this plate's box but is not the batter this client knows: the
+    // pitch is not reported (the live play not shown here, or another batter up).
+    private void LogNotBatter()
+    {
+        if (!_evtOn || strikeZone == null) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        if (!Utilities.IsValid(local) || strikeZone.occupantPlayerId != local.playerId) return;
+        bool live = match.AdjLive();
+        Evt("pitch", "drop", "\"reason\":\"" + (live ? "NotBatterUp" : "NotLive") + "\",\"batterUp\":" + (live ? match.AdjBatterId() : 0)
+            + ",\"play\":" + match.AdjPlayId() + ",\"practice\":" + (match.IsPracticeActive() ? "true" : "false"));
+    }
+
+    private void LogDrop(string reason)
+    {
+        if (!_evtOn) return;
+        Evt("pitch", "drop", "\"reason\":\"" + reason + "\",\"pitcher\":" + _recPitcher + ",\"pitch\":" + _recNumber
+            + ",\"play\":" + match.AdjPlayId() + ",\"batterUp\":" + (match.AdjLive() ? match.AdjBatterId() : 0));
+    }
+
+    public static string FlagNames(int flags)
+    {
+        string names = "";
+        if ((flags & ContactRules.PitchFlagZoneStrike) != 0) names += "zone ";
+        if ((flags & ContactRules.PitchFlagBounced) != 0) names += "bounced ";
+        if ((flags & ContactRules.PitchFlagSwing) != 0) names += "swing ";
+        if ((flags & ContactRules.PitchFlagContact) != 0) names += "contact ";
+        if ((flags & ContactRules.PitchFlagNoCrossing) != 0) names += "noCrossing ";
+        if ((flags & ContactRules.PitchFlagSwingUnknown) != 0) names += "swingUnknown ";
+        return names.Trim();
+    }
+
+    public static string SwingName(int swing)
+    {
+        if (swing == SwingRules.SwingYes) return "yes";
+        if (swing == SwingRules.SwingNo) return "no";
+        return "unknown";
     }
 }

@@ -1,0 +1,408 @@
+# AI fielders (design draft)
+
+**Status: draft for review. Nothing here is implemented.** Decisions of 2026-12-08 are folded in;
+the design is not approved yet.
+
+AI fielders take defensive positions that no player takes (or that a player hands over), so a
+match or a practice can be played with few players. They catch flies and grounders, cover bases,
+choose a throw target from the count, the runners and the other fielders, and (phase 2) chase
+runners to tag them. They make no errors.
+
+Fielding is the first use of a general **AI actor** framework. AI pitchers, batters and runners
+are not part of this design, but a game run entirely by AI actors (one player or none) is a stated
+future goal, so identities, settings, the snapshot, the synced plans and the facts are laid out
+for every role and duty from the start ([Toward full AI play](#toward-full-ai-play)). Only fielding
+is implemented; nothing else is built ahead as a placeholder.
+
+## Decisions (2026-12-08)
+
+| Topic | Decision |
+|---|---|
+| Positions | C, 1B, 2B, 3B, SS, LF, CF, RF. **P is always a player** (the official game counts manual pitches only). The DH never fields. |
+| Offense | Out of scope: no AI batter or runner. Empty batting rows are skipped as today (`GameFlowRules`). |
+| Modes | Match mode and practice mode. |
+| Setting per position | Per team and position: `Always` (an AI fields even when a player is registered there: a beginner can leave the fielding to the AI and only bat), `IfEmpty`, `Off`. Only a player with umpire authority changes it, in match and practice mode alike. |
+| Empty | No player registered at that role of the team in the roster (in practice: the Home team). |
+| Who fields a ball | Each AI decides by itself, from the predicted ball and every fielder's position (players included), whether it goes for the ball or covers / backs up. |
+| Throw targets | An AI is never offered as a player throw target (ThrowAim player mode). Throws to bases reach it as usual. |
+| Ability | AI-specific settings, initially equal to a player without perks (fielder Locomotion profile, the reaction time of the [fielding balance report](fielding-balance.md#fielders)). |
+| Errors | None: a reachable ball is always caught, a throw is always accurate. |
+| Throw speed | 140 km/h at most, slower for shorter throws, 80 km/h at least: 80 km/h at 10 m or less, 140 km/h at 40 m or more, linear between. |
+| Catcher | Catches manual pitches and batting-pitcher pitches. After every caught pitch it returns the ball (see [Catcher](#catcher)). A pitch it cannot catch (a wild pitch) is left to a player or to the batting pitcher's reset; it never chases it. It never holds up the next pitch. |
+| End of a practice play | Throw to the pitcher when a player is on the mound; otherwise release the ball and wait, so the batting pitcher or the knock can reset it. |
+| Tags | Not in P1 (P2). Until then a play without a force can only end safe. |
+| Host change | The new host continues from the synced state. A short stall is accepted; a long stop or any manual intervention (a review caused by the hand-over) is not. |
+| Sync | Declarative: only decisions (who moves where from when, what is thrown where) are synced. Every client reproduces the motion from them. Nothing is sent per frame. |
+| Avatar | The core prefab has no model at all. A scene places an avatar (Animator) directly below each AI body (prefab variant). Animations are not designed now; only the hooks to drive an Animator exist. |
+| Ground | An AI must never sink into the ground, in particular on the mound. |
+| Phases | P1: fly and grounder catches, throw target choice (forces first, lead runner), base cover. P2: tags and rundowns, relays (cut-offs), back-ups. P3: situational positioning (shifts). |
+| Future | AI pitcher, batter and runner, and a game with one player or none, are planned later; the framework below is generic over actors (A–F, 2026-12-08). |
+
+## What the existing systems assume
+
+Every match subsystem identifies a fielder by a VRChat `playerId` and a PlayerObject. An AI has
+neither. The design keeps those subsystems and gives each AI actor a stable non-player identity:
+
+| Subsystem | Assumption today | Change |
+|---|---|---|
+| Ball possession (`_batterOrHolderId`, [fielding](fielding-system.md#ball-possession)) | holder = playerId; presentation at the holder's `Glove/BallSocket`; a holder who left drops the ball (`CheckHolderPresent`) | holder may be an **AI actor id**; presentation at the AI's socket; an AI holder never "leaves" |
+| Catching | only the local player's glove, on the owner's client | the host tests AI reach envelopes in the Ball's existing fixed step |
+| Roster snapshot / `PlayRules.IsDefensiveFielder` | the play's role slots hold playerIds | the role slots hold the **effective actor** (a playerId or an AI actor id), see [Effective lineup](#effective-lineup) |
+| Glove equipment ([roster glove equipment](roster-glove-equipment.md)) | a defense player at a fielding role wears the glove | follows from the effective lineup: a player replaced by an AI holds no role slot of the play, so the glove comes off |
+| Event participation (`RejectedNotParticipant`) | the source is in the play's role slots | the source is in a role slot **or an order row** of the play (a player replaced by an AI still bats and runs) |
+| Base contact facts ([event collector](player-event-collector.md#base-contact)) | the player's own client detects and sends events | an AI actor's contact timeline is **derived from its synced plan** (deterministic), no event needed |
+| Tag facts | `TagContactDetector` on the fielder's client, sent by the PlayerObject collector | the host detects AI tags and publishes them in the director's fact stream (P2, [Facts](#facts-for-the-umpire-engine)) |
+
+### AI actor ids
+
+One id per role slot, shared by every duty that slot may later have (fielding, batting, running,
+pitching):
+
+`AiActorId(slot) = AiActorBase + slot`, `slot = team × 10 + role` (0 … 19, P and DH included),
+`AiActorBase = 3 000 000`.
+
+**Positive, in a reserved range**, because the existing code reads every non-positive id as
+"nobody": `PitchLineage.IsPitch` (`pitcher > 0`), `RunnerRules` (`runnerId <= 0` invalid), the
+MatchState runner check (an id below `VirtualRunner` −1 is invalid), the roster's batting keys
+(−1 = the P/DH shared row) and the possession and history checks (`holder > 0`). The range does not
+collide with:
+
+| Range | Meaning |
+|---|---|
+| 1 … 999 999 | VRChat playerIds (the bound `PlayEvents` already assumes) |
+| 1 000 000 + playerId | manual ruling sources (`SourceManualBase`) |
+| 2 000 000 + playerId | engine ruling sources (`SourceEngineBase`) |
+| **3 000 000 … 3 000 019** | **AI actors** |
+| 1 000 000 000 + … | batting-pitcher (machine) lineage pitchers (`PitchLineage.MachineBase`) |
+
+Since a positive id no longer means "a player", the distinction is made in one predicate per
+module, `IsPlayerId(id)` (1 … 999 999) and `IsAiActorId(id)`. T# cannot share a helper across
+module folders, so the constants are repeated in `Ball/Ai/` and `Match/` (as the profiling block
+is) and a root-adapter check compares them at Start. Every path that turns an id into a VRChat
+player must test `IsPlayerId` first and treat an AI actor as present: `VRCPlayerApi.GetPlayerById`,
+the PlayerObject and glove lookups, display names (an AI shows its role name, for example
+`AI SS`), the holder-left check, the receiver's collector owner check, `TimeRules` and the
+roster's absent sweep (AI actors are never stored in the roster, so the sweep never sees them).
+
+## Module layout
+
+T# compiles a program with its own folder and the folders below it; siblings are invisible. The AI
+must see Ball (flight, possession, throw), Match (roster, runners, outs, play) and the field.
+Names are generic (actor, director), not fielding-specific, so later duties extend the same
+components.
+
+| Code | Folder | Responsibility |
+|---|---|---|
+| `AiDirectorBehaviour` | `Gameplay/Ball/Ai/` | Host decisions, the synced plan table (and the fact stream from P2), owner hand-over |
+| `AiActorBehaviour` | same | One AI body: reproduces its plan, grounds itself, presents a held ball, drives the Animator hooks. No sync |
+| `AiPlanRules` | same (plain static) | Plan layout, motion from a plan, ground contact with bases from a plan |
+| `AiFieldingRules` | same (plain static) | Interception search, cover table, throw choice, throw speed. Pure and unit-tested |
+| `AiGameSourceBehaviour` | same (abstract) | Everything the director needs from Match and from Ball math |
+| `AiAdapterBehaviour` | `Runtime/` (root) | Implements the source: match queries, actor kinematics of players, ball path prediction (`BallFlightModel`), launch solve (`FieldingMath.SolveLaunchElevation`), ball commands. Stateless |
+| AI duty settings, effective lineup | `Match/` (`MatchRules`, `PlayRules`) | The per-slot duty modes in the MatchState and their resolution into the play snapshot |
+
+The Ball sees `Ball/Ai/` (a subfolder), so it calls the director directly for AI holder
+presentation and the catch test. The running motion closed form is the same as
+`Locomotion/RunningMath` (a sibling folder, not visible); it is repeated in `AiPlanRules` with the
+same tests, as profiling helpers are repeated today.
+
+### Scene
+
+```text
+MatchManager (existing Manual-sync object)
+└── + AiDirectorBehaviour              same GameObject: always the MatchManager Owner (the host)
+
+AiActors (scene root, no sync)
+├── Stations/C, 1B, 2B, 3B, SS, LF, CF, RF     standard positions (world author moves them)
+├── Bases/Home, 1B, 2B, 3B                     bag points on the ground (references, not new zones)
+├── Away/P, C, 1B, 2B, 3B, SS, LF, CF, RF, DH  AiActorBehaviour each (prefab, inactive when unused)
+│   └── <avatar placed by the scene>           any child with an Animator (prefab variant)
+└── Home/P … DH                                the same for Home
+```
+
+One body per role slot (20), so a team's look (uniform) is a prefab variant per team and a body
+keeps its identity across duties later. In P1 only the defense's C … RF bodies that the play's
+effective lineup names are active.
+
+The director on the MatchManager object shares the controller's Owner, so the host is the client
+that runs the umpire engine: AI facts never wait for the network there, and one hand-over moves
+both. With no player in the game the host is still any client in the instance. **Tools > VVBC > AI
+> Place In Open Scene** puts the stations at the [fielding balance
+positions](fielding-balance.md#positions) relative to the main field's home plate and wires the
+references.
+
+## Settings
+
+MatchState gains one int per role slot (20), the AI **duty modes** of that slot, 2 bits per duty:
+
+| Bits | Duty | P1 |
+|---|---|---|
+| 0–1 | Field | `Off` 0, `IfEmpty` 1, `Always` 2; default `IfEmpty` for C … RF; fixed `Off` for P and DH |
+| 2–3 | Bat | reserved, `Off` |
+| 4–5 | Run | reserved, `Off` |
+| 6–7 | Pitch | reserved, `Off` |
+
+The layout is fixed now so later duties do not change the MatchState layout again. It is match
+configuration: synced and recovered with the MatchState (whose field mode it does not depend on),
+changed only while dead through a console edit (`SetAiDutyMode(team, role, duty, mode)`) with the
+console's checks: the requester has umpire authority
+(`ProductionMatchOperatorAuthorityBehaviour`), in match and practice mode alike; one correction per
+change. `FindViolation` refuses reserved duties other than `Off` and a Field mode for P or DH. The
+Main Menu's umpire pages show the 2 × 8 Field table.
+
+AI ability settings (VVBC config, `AiFielding` section): maximum speed, acceleration, initial speed
+(fielder profile values), reaction time 0.217 s, reach envelope (radius 1 m up to 1.5 m, a
+hemisphere to 2.5 m, as the balance report), transfer time (catch to release, 0.8 s), throw speed
+80–140 km/h by distance (below), tag reach (P2).
+
+### Effective lineup
+
+At each live start `PlayRules.Begin` resolves the play's **effective lineup** into the BaseSnapshot
+instead of copying the roster as it is:
+
+- **role slots**: the registered player, or the slot's AI actor id when its Field mode is `Always`,
+  or `IfEmpty` with nobody registered (defense only in P1);
+- **order rows**: the actual batters as today (a player replaced by an AI in the field still bats).
+
+Everything that reads the snapshot then works unchanged by id: `IsDefensiveFielder` (an AI actor
+in a defensive role slot is a fielder; a replaced player is in no role slot and is not), the tag
+detector's arming, the catcher adapter (an AI catcher is no player target, nobody is left out),
+the glove equipment (the replaced player's glove comes off while live; while dead the same
+resolution is made from the current roster and modes). Event participation reads role slots and
+order rows. The snapshot is fixed for the play, so every client and every later Owner agree on who
+fields.
+
+Practice has no live start of the same kind; its play begins at each release
+(`MatchControllerBehaviour.Practice`). The practice defense is Home (`AdjDefenseTeam`) and the
+lineup is resolved the same way at the practice play's start: a role is empty when nobody is
+registered at it on the Home team in the roster. Practice's rule that anyone who is neither the
+batter nor a runner fields stays; the Home team's AI actors of the lineup are added to it.
+
+## Synced state (director, Manual)
+
+Sent only when a decision changes. A **plan table of 16 rows**, each owned by one actor (9 fielders
+of the defense now; a batter, three runners and spare rows later):
+
+| Field | Meaning |
+|---|---|
+| `actor` | AI actor id of the row (0 = free row) |
+| `kind` | the action, from an open list: P1 uses Idle at station, Move, Field (intercept a flight), Cover base, Hold, Throw, Return; P2 adds Back-up, Relay, Chase; later duties take new values (run a base, bat, pitch) without changing the layout |
+| `arg` | target base, flight lineage / sequence it intercepts, runner id (P2), or throw target |
+| `from`, `to` (XZ) | segment start and end |
+| `startTime` (server) | segment start |
+| `startSpeed` | speed along the segment at its start (keeps a re-plan continuous) |
+| `actionTime` (server) | scheduled catch / release time, used for presentation and by a new host |
+
+Header: play id, plan revision, the flight the plan refers to (lineage, ball sequence). About
+600 bytes. A plan is a value, not a command: applying the same plan twice changes nothing, and a
+late joiner sees every AI where it is at once.
+
+## Motion (every client)
+
+`AiActorBehaviour` computes its horizontal position from its plan row alone:
+`RunningMath`-style acceleration from `startSpeed` toward `to`, stop at arrival, facing the motion
+or the ball. A re-plan starts a new segment at the current computed position and speed. No
+physics, no collider, no NavMesh agent.
+
+**Ground.** The height is a downward `Physics.Raycast` from 3 m above the field reference at the
+AI's XZ, against the field's ground colliders (the same surfaces the ball bounces on, mound
+included), only when the XZ moved more than 1 cm. A miss keeps the last height. The avatar root
+sits on the hit point, so an AI can never stand inside the mound.
+
+**Why no NavMesh.** A NavMeshAgent is a local simulation stepped on each client (speed,
+avoidance, repath), so two clients would not reproduce the same motion from the same decision,
+which defeats the declarative sync. The field is open: the only obstacles are fences and stands,
+and the director clamps every destination inside the playing area (outside the dead-ball zones of
+`FairFoulFieldGeometryBehaviour`). Straight segments plus the ground raycast cover the mound.
+`NavMesh.CalculatePath` could later make routing deterministic if obstacles appear; it is not needed
+now.
+
+**Cost.** A body whose plan is finished and that holds no ball disables its update. Moving bodies
+cost one plan evaluation per frame and a raycast only when they moved.
+
+## Actor kinematics
+
+Every decision reads other actors through one query, `ActorKinematics(id, time)` → position and
+velocity: a player's current position and velocity extrapolated to `time` (the adapter; the
+player's Locomotion profile bounds what they can reach), an AI actor's from its plan row, exactly.
+Intercepts, covers and the throw choice use only this query, so they need no change when AI runners
+(exact) replace player runners (extrapolated).
+
+## Decisions (host only)
+
+The director runs on events: a pitch release, `OnBallBattedFlightStarted`, `OnBallGroundContact`, a
+possession change, a flight leaving the predicted path (a deflection), a runner state change, the
+play's start and end. Between them a timer runs only while an AI is fielding or a runner is
+moving (every 0.2 s, to check the prediction and the runners). Every decision stamps the server
+time and the AI's reaction time. No decision waits for the umpire.
+
+### Fielding a batted ball
+
+1. **Prediction.** The adapter predicts the ball path from the Ball's current state with
+   `BallFlightModel` (as the landing indicator does) and, for a ball on the ground, bounces and
+   rolling drag on the field plane, into fixed samples (0.05 s, up to 12 s). It is predicted again
+   at each ground contact and deflection, never per frame.
+2. **Intercepts.** For every fielder of the defense, players included (actor kinematics, the
+   fielder profile), the earliest sample where the fielder, after its reaction, can be inside the
+   reach envelope (air) or on the path before the ball (ground). A grounder is taken at the
+   earliest reachable point that the fielder can still approach while the ball comes toward it; a
+   fly at the earliest reachable point of the descent.
+3. **Who goes.** The fielder with the earliest intercept is the primary. An AI that is the primary
+   goes for the ball (Field); otherwise it covers (below). A player who is the primary is trusted
+   until a later check shows them not converging (their intercept slipping behind another's); then
+   the next earliest AI goes. Two AIs never go for the same ball.
+4. **Catch.** On the host, the Ball's existing fixed step tests each AI in Field or Cover state
+   against its envelope at its computed position (broad phase on the midpoint, then the swept
+   segment, as the glove test). A catch queues a Possession snapshot with the AI actor id as holder
+   (the Ball takes ownership as for any fielding action).
+
+### Covers (P1)
+
+A fixed table by where the ball is fielded (infield left / middle / right, outfield) and the runner
+situation, from standard baseball coverage: the base each position covers. An AI covers its entry
+unless a player of its team already stands within 3 m of that base or is closer to reaching it.
+Back-ups and cut-offs are P2.
+
+### Throw choice
+
+After a catch, during the transfer time:
+
+1. Candidates: every base where an out can be made now: a force base of a forced runner, and
+   (P2) a tag play on a runner off a base.
+2. For each: the ball's arrival (transfer + throw flight at the distance's speed, solved with the
+   production launch solver toward the base's receiving point) against the runner's arrival (actor
+   kinematics, runner profile maximum). The base needs a receiver who gets there before the ball (a
+   player standing or running to it, an AI covering it), or the fielder itself when stepping on the
+   base is quicker (it runs there instead of throwing).
+3. Preference: the lead runner's out when its margin is at least the safety margin; otherwise the
+   surest out (largest margin); with two outs, the surest out.
+4. No out possible: throw to the base ahead of the lead runner (stops advances), else to the
+   pitcher.
+
+The throw is a normal Throw snapshot published by the host at the release time from the AI's
+throwing hand point. Speed: `80 + (140 − 80) × clamp01((d − dMin) / (dMax − dMin))` km/h with the
+throw distance `d` (`dMin` 10 m, `dMax` 40 m). Spin and the flight model are those of a player's
+throw. No random error.
+
+### Catcher
+
+The AI catcher stands behind the plate. It catches every pitch that passes within its envelope:
+manual pitches and batting-pitcher pitches (pitch catches keep the existing "pitch catch against a
+hit" rules). It never chases a pitch it could not catch (a wild pitch, a pitch past the envelope):
+that ball is left to a player or to the batting pitcher's reset. A batted ball is fielded as by any
+fielder.
+
+After every caught pitch, once no runner moves (immediately with nobody on base), it returns the
+ball with the [return rule](#returning-the-ball). The batting pitcher's and the knock's reset never
+take a held ball ([batting pitcher](batting-pitcher.md#reset-rules),
+[knock](automatic-knock.md#reset-rule)), so the catcher must not hold it: the release comes within
+`returnDelaySeconds` (0.5 s) of the catch, well inside the shortest reset delay (2 s for a knock
+catch, 3 s for the batting pitcher).
+
+### Returning the ball
+
+One rule for the catcher after a pitch and for any AI at the end of a play (the ball dead, or no
+runner moving for 2 s while an AI holds the ball):
+
+- **A player is on the mound** (match mode: always, the P is a player; practice: a player within
+  `moundRadius`, 3 m, of the P station as the host sees them): throw to that player (their
+  position + 1.5 m, the player-target aim point of ThrowAim) at the distance's speed.
+- **Nobody on the mound** (practice only): release the ball in place, a drop at the AI's hand point
+  (a Throw flight with no speed, as a player's drop below the minimum arm speed). The ball is then
+  free, so the batting pitcher or the knock resets it under its own rules; the AI only waits.
+
+Then every AI returns to its station.
+
+## Facts for the umpire engine
+
+- **Possession:** the ball's accepted states, as for players. The history keeps the AI actor id.
+- **Base contact:** the engine computes any AI actor's contact with a base at any time from the
+  synced plan (position at time t against the base box grown by a foot radius 0.1 m), through one
+  provider beside the players' contact timelines; it is not fielder-specific, so AI runners use it
+  unchanged. The director shares the engine's Owner, so the engine always has the plans it decides
+  with; a plan is never changed backwards in time (a re-plan starts at its own time), so a past
+  contact never changes. This is exact, so it never raises "Base contact unknown".
+- **Other facts (fact stream, from P2):** a fact an AI produces that is not derivable from a plan
+  (a tag in P2; later a pitch result of an AI batter) is published in the director's synced **fact
+  stream**, records in the PlayerEventCollector layout (`ContactRules` record, server time,
+  position; the source per record is the AI actor id, so one stream carries every AI actor). The
+  receiver reads it as one more collector: its owner must be the MatchManager Owner and every
+  source an AI actor id, and the existing checks (participation, fielder, target, hold, time)
+  apply. P1 produces no such fact, so the stream is added with P2 tags.
+
+## Host change
+
+The director is synced state; a new MatchManager Owner continues from it:
+
+- plans keep running on every client (they are time-based), so nobody sees the hand-over;
+- a scheduled catch or release whose time has passed is executed at once (the short stall);
+- a ball held by an AI (accepted possession, the previous host as publisher) is taken over by the
+  new host through the Ball's existing adoption, then thrown as planned;
+- the next event or the 0.2 s timer re-plans from the current state.
+
+Nothing waits for the umpire. The engine's own hand-over rules are unchanged; AI base contacts are
+derived from plans, so a new Owner's engine knows them even mid-play.
+
+## Animator hooks
+
+`AiActorBehaviour` finds the first `Animator` below it at Start (none: nothing is driven) and
+writes, only when they change and only for names that are not empty in its Inspector:
+
+| Parameter | Type | Value |
+|---|---|---|
+| `speedParameter` | float | horizontal speed (m/s) |
+| `actionParameter` | int | current plan kind |
+| `hasBallParameter` | bool | the AI holds the ball |
+
+`OnAiAction(kind, startTime, actionTime)` is a single method that a future presentation extends
+(triggers, timing to `actionTime`); later duties (swing, pitch, slide) arrive through the same
+method as new kinds. The ball socket is the Animator's humanoid hand bone (`GetBoneTransform`,
+glove hand for a catch, throwing hand for a throw) when there is one, else the body's own
+`BallSocket` child at chest height. Animations never move the body: `applyRootMotion` is turned
+off, and the timing of catches and throws comes from the plan, never from an animation.
+
+## Performance
+
+| Work | When |
+|---|---|
+| Director decisions | events; 0.2 s timer only while an AI fields or a runner moves; host only |
+| Ball path prediction | at a batted flight start, each ground contact, each deflection |
+| Intercept search | at those events: 9 fielders × up to 240 samples |
+| AI catch test | Ball fixed step, host only, only for AIs in Field or Cover state |
+| Body update | every frame only while its plan moves or it holds the ball |
+| Ground raycast | when a body moved more than 1 cm |
+| Network | per decision change; nothing per frame |
+
+Instruction and extern counts are held by `[CostLimit]` tests; the intercept search and the
+prediction get a budget like the launch solver's.
+
+## Validation (planned)
+
+- `AiPlanRules.Tests.cs`: motion from a plan and re-plan continuity, ground clamp, base contact
+  from a plan.
+- `AiFieldingRules.Tests.cs`: intercepts (flies, grounders, liners at a fielder), who goes with
+  players present, the cover table, throw choice (forces, lead runner, two outs, no out), throw
+  speed by distance.
+- Director tests with `Mimic`: plan sync, late joiner, host leaving mid-fielding (no review, short
+  stall), a held ball after a host change.
+- Match tests: the AI actor id range against every other id range, the effective lineup (`IfEmpty`,
+  `Always`, `Off`, practice Home), `IsDefensiveFielder` with AI actors and replaced players, event
+  participation of a replaced player who bats, the duty settings' `FindViolation` and console edit
+  (umpire only, dead only, match and practice), force outs by an AI.
+- Catcher: a batting-pitcher pitch caught and released before the reset delay (the next pitch
+  starts on time), a wild pitch left alone, the return throw to the P after every caught pitch.
+- Practice end of play: a throw to a player on the mound, a drop in place with nobody there and the
+  knock / batting pitcher resetting it.
+- ClientSim ([simulation](clientsim-simulation.md)): flows with AI fielders on the Ballpark.
+
+## Toward full AI play
+
+Not designed or built now; recorded so P1 does not block it.
+
+| Future item | What P1 already provides | Still to design |
+|---|---|---|
+| AI pitcher | actor id usable as a `PitchLineage` pitcher and in pitch counts; Pitch duty bits | the host publishing a HandPitch for an AI; the official game's rule that only the defense P's manual pitches count |
+| AI batter | actor id; Bat duty bits; order rows of the effective lineup; fact stream for a pitch result | swing decision and contact on the host (Hit published by the host, no Bat object); which rows an AI batter takes (the roster's rules assume players) |
+| AI runner | Run duty bits; plan rows; base contact from plans; actor kinematics | running decisions (advance, tag-up, hold) |
+| A game with one player or none | host = MatchManager Owner (any client, spectators included); no AI decision waits for the umpire | an automatic operator for match start, live start (PLAY), Time and commits; resolving or avoiding review items without a human umpire |
+| Up to 20 animated bodies | one body per role slot | rendering and Animator cost on Quest (culling, LOD) |

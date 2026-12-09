@@ -357,6 +357,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _evtOn = true;
         UdonBehaviour self = (UdonBehaviour)(Component)this;
         if (match != null)
         {
@@ -986,7 +987,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _reviewCount++;
         _reviewTotal++;
         _reviewRaised++;
-        Debug.Log("[VVBC Umpire] review: " + ReviewName(code) + " player " + player + " arg " + arg + " (play " + _playId + ")");
+        if (_evtOn) Evt("umpire", "review", "\"review\":\"" + ReviewName(code) + "\",\"code\":" + code + ",\"play\":" + _playId + "," + ReviewFields(code, player, arg));
         return true;
     }
 
@@ -1098,5 +1099,71 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             _deferred = new int[MaxDeferred];
         }
         NotifyChanged();
+    }
+
+    // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
+    // Written only after Start (Udon runs Start before any other event), so a test that never runs
+    // Start reads no clock. The same block is in each logging Behaviour (no shared helper types).
+
+    private bool _evtOn;
+
+    private void Evt(string component, string ev, string fields)
+    {
+        if (!_evtOn) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        Debug.Log("[VVBC-EVT] {\"fmt\":1,\"comp\":\"" + component + "\",\"ev\":\"" + component + "." + ev
+            + "\",\"sv\":1,\"rt\":" + EvtFixed(Time.realtimeSinceStartupAsDouble) + ",\"st\":" + EvtFixed(Networking.GetServerTimeInSeconds())
+            + ",\"obs\":" + (Utilities.IsValid(local) ? local.playerId : 0) + (fields.Length > 0 ? "," + fields : "") + "}");
+    }
+
+    // Culture-independent fixed point with three decimals.
+    private static string EvtFixed(double value)
+    {
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * 1000.0 + 0.5);
+        long whole = scaled / 1000L;
+        string fraction = ((int)(scaled - whole * 1000L)).ToString();
+        while (fraction.Length < 3) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+
+    // A review's player and argument under their meaning.
+    public static string ReviewFields(int code, int player, int arg)
+    {
+        switch (code)
+        {
+            case ReviewMissedBase:
+                return "\"runner\":" + player + ",\"touched\":\"" + BaseName(arg) + "\"";
+            case ReviewHitMismatch:
+                return "\"batter\":" + player + ",\"pitch\":" + arg;
+            case ReviewNoPitchResult:
+            case ReviewContactUnconfirmed:
+            case ReviewNoCrossing:
+            case ReviewPitchNotAccepted:
+            case ReviewThirdStrikeUnknown:
+            case ReviewCatchGroundOrder:
+            case ReviewFairFoulUnknown:
+            case ReviewOutOfPlay:
+            case ReviewManualPitchRuling:
+            case ReviewPitchOverlap:
+            case ReviewGroundUnknown:
+            case ReviewSwingUnknown:
+                return "\"pitcher\":" + player + ",\"pitch\":" + arg;
+        }
+        return "\"player\":" + player + ",\"arg\":" + arg;
+    }
+
+    // Base indices as the runners' rules count them (RunnerRules.Scored = 4 = home).
+    public static string BaseName(int baseIndex)
+    {
+        switch (baseIndex)
+        {
+            case 0: return "batter";
+            case 1: return "first";
+            case 2: return "second";
+            case 3: return "third";
+            case RunnerRules.Scored: return "home";
+        }
+        return "base" + baseIndex;
     }
 }

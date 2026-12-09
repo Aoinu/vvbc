@@ -169,10 +169,27 @@ namespace VVBC.Editor
                     so.ApplyModifiedPropertiesWithoutUndo();
                 }
                 Set(fieldMode, "match", controller);
+                // The umpire authority's token: the umpire is its Owner (docs/development/umpire-authority.md).
+                // Its own child, so a claim moves nothing of the MatchManager.
+                var token = Find("UmpireAuthorityTokenBehaviour");
+                if (token == null)
+                {
+                    var child = new GameObject("UmpireAuthority");
+                    child.transform.SetParent(root.transform, false);
+                    var program = EnsureProgram("UmpireAuthorityTokenBehaviour", MatchFolder + "Roster/");
+                    token = child.AddComponent<UdonBehaviour>();
+                    token.programSource = program;
+                    var so = new SerializedObject(token);
+                    so.FindProperty("serializedProgramAsset").objectReferenceValue = program.SerializedProgramAsset;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                token.SyncMethod = VRC.SDKBase.Networking.SyncType.Manual;
+                Set(token, "authority", authority);
+                Set(authority, "token", token);
                 foreach (var source in root.GetComponentsInChildren<AudioSource>(true))
                     if (source.gameObject.name == "UmpireCall") source.spatialBlend = 0f;
                 PrefabUtility.SaveAsPrefabAsset(root, MatchManagerPath);
-                Debug.Log("[VVBC] MatchManager.prefab: team names, event log and presentation added");
+                Debug.Log("[VVBC] MatchManager.prefab: team names, event log, presentation and umpire authority token added");
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }

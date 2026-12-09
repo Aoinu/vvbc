@@ -160,6 +160,7 @@ public partial class MatchControllerBehaviour
         bool valid = PlayRules.FindViolation(_play, _playTimes, _match) == 0;
         if (live && !valid) _invalidReceived++;
         _playConsistent = live && valid;
+        LogLiveSeen(live, valid);
         if (_playConsistent) MatchRules.Copy(_match, _baseMatch);
         if (_recovering) ConsiderSnapshot(Snapshot(), SnapshotTimes());
         NotifyChanged();

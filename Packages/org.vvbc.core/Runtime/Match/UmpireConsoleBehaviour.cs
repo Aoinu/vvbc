@@ -142,8 +142,10 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public int nameLimit = 16;
     [Tooltip("Seconds before a request without an answer is given up and the next one goes. Default 3.")]
     public float editTimeoutSeconds = 3f;
-    [Tooltip("Seconds the authority button shows CLAIMING… without a change. Default 5.")]
+    [Tooltip("Seconds CONFIRM CLAIM waits for the second press, and CLAIMING… for the Ownership. Default 5.")]
     public float claimTimeoutSeconds = 5f;
+    [Tooltip("Seconds the umpire line shows a change (UMPIRE: new ← old). Default 5.")]
+    public float umpireNoticeSeconds = 5f;
     [Tooltip("Seconds the reset button stays armed for the confirming second press. Default 3.")]
     public float resetConfirmSeconds = 3f;
 
@@ -241,9 +243,13 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     private int _answeredRevision;
     private int _lastRejection;
     private int _sendSerial;
+    private bool _claimArmed;
+    private float _claimArmedAt;
     private bool _claimPending;
     private float _claimSince;
-    private int _claimRevision;
+    private int _noticeCount;
+    // Notices still showing: each change adds one, its _NoticeEnd removes it (no clock read to draw).
+    private int _noticesShown;
     private bool _resetArmed;
     private float _resetArmedAt;
     private int _pressCount;
@@ -253,7 +259,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public int GetOutstandingSequence() { return _outstanding; }
     public int GetLastRejection() { return _lastRejection; }
     public int GetSentCount() { return _sentCount; }
-    public bool IsClaimPending() { return _claimPending; }
+    // Armed for the confirming press, or claimed and waiting for the Ownership.
+    public bool IsClaimPending() { return _claimArmed || _claimPending; }
+    public bool IsClaimArmed() { return _claimArmed; }
     public bool IsVisible() { return _visible; }
     public int GetDrawCount() { return _drawCount; }
 
@@ -329,7 +337,22 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public void _OnAuthorityChanged()
 #endif
     {
-        if (_claimPending && authority != null && authority.GetRevision() != _claimRevision) _claimPending = false;
+        if (authority != null)
+        {
+            if (_claimPending && authority.IsLocalUmpire()) _claimPending = false;
+            int changes = authority.GetChangeCount();
+            if (changes != _noticeCount)
+            {
+                // The first umpire seen is no change for the people here.
+                bool notice = _noticeCount > 0 || authority.GetPreviousUmpireName().Length > 0;
+                _noticeCount = changes;
+                if (notice)
+                {
+                    _noticesShown++;
+                    SendCustomEventDelayedSeconds(nameof(_NoticeEnd), Mathf.Max(0.5f, umpireNoticeSeconds) + 0.05f);
+                }
+            }
+        }
         Refresh();
     }
 
@@ -404,13 +427,30 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     public string LastRejectionText() { return RejectionText(_lastRejection); }
 
-    // The authority button's label as the console shows it (CLAIM / CLAIMING… / RELEASE).
+    // The authority button's label as the console shows it (CLAIM / CONFIRM CLAIM / CLAIMING… /
+    // TAKING OVER… / UMPIRE (YOU)).
     public string ClaimLabel()
     {
         bool ready = authority != null && authority.IsReady();
-        return AuthorityLabel(ready, ready && authority.IsLocalUmpire(), _claimPending);
+        bool local = ready && authority.IsLocalUmpire();
+        return AuthorityLabel(ready, local, local && authority.IsHandoverPending(), _claimArmed, _claimPending);
+    }
+
+    // The authority button can be pressed: anyone but the umpire, unless a claim is on its way.
+    public bool IsClaimable()
+    {
+        return authority != null && authority.IsReady() && !authority.IsLocalUmpire() && !_claimPending;
+    }
+
+    // The umpire line as the console shows it, with the change for a few seconds after it.
+    public string UmpireText()
+    {
+        bool ready = authority != null && authority.IsReady();
+        bool notice = _noticesShown > 0 && authority != null;
+        return UmpireLabel(ready, ready ? Name(authority.GetUmpireId()) : "", notice ? authority.GetPreviousUmpireName() : "");
     }
     public float ClaimTimeoutSeconds() { return Mathf.Max(0.5f, claimTimeoutSeconds); }
+    public float UmpireNoticeSeconds() { return Mathf.Max(0.5f, umpireNoticeSeconds); }
 
     public void SubmitText(int action, int index, string text)
     {
@@ -425,18 +465,23 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     private void PressAuthority()
     {
-        if (authority == null || !authority.IsReady()) return;
-        if (authority.IsLocalUmpire())
+        // Two presses: CLAIM arms, CONFIRM CLAIM within claimTimeoutSeconds takes the Ownership.
+        // There is no release: someone always holds the authority.
+        if (!IsClaimable()) return;
+        float timeout = Mathf.Max(0.5f, claimTimeoutSeconds);
+        if (!_claimArmed || Time.time - _claimArmedAt > timeout)
         {
-            authority.SubmitRelease();
+            _claimArmed = true;
+            _claimArmedAt = Time.time;
+            SendCustomEventDelayedSeconds(nameof(_ClaimTimeout), timeout);
+            Refresh();
             return;
         }
-        if (_claimPending) return;
-        if (!authority.SubmitClaim()) return;
-        _claimPending = true;
-        _claimRevision = authority.GetRevision();
+        _claimArmed = false;
+        if (!authority.SubmitClaim()) { Refresh(); return; }
+        _claimPending = !authority.IsLocalUmpire();
         _claimSince = Time.time;
-        SendCustomEventDelayedSeconds(nameof(_ClaimTimeout), Mathf.Max(0.5f, claimTimeoutSeconds));
+        if (_claimPending) SendCustomEventDelayedSeconds(nameof(_ClaimTimeout), timeout);
         Refresh();
     }
 
@@ -452,7 +497,25 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public void _ClaimTimeout()
 #endif
     {
-        if (_claimPending && Time.time - _claimSince >= claimTimeoutSeconds - 0.05f) _claimPending = false;
+        float timeout = Mathf.Max(0.5f, claimTimeoutSeconds) - 0.05f;
+        if (_claimArmed && Time.time - _claimArmedAt >= timeout) _claimArmed = false;
+        if (_claimPending && Time.time - _claimSince >= timeout) _claimPending = false;
+        Refresh();
+    }
+
+#if VVBC_PROFILING
+    public void _NoticeEnd()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_NoticeEnd();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_NoticeEnd()
+#else
+    public void _NoticeEnd()
+#endif
+    {
+        if (_noticesShown > 0) _noticesShown--;
         Refresh();
     }
 
@@ -728,12 +791,21 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     // The PLAY / TIME button says what a press does: PLAY while dead, TIME while live.
     public static string PlayTimeLabel(bool live, bool preparing) { return preparing ? "…" : live ? "TIME" : "PLAY"; }
 
-    // The authority button: claim, claiming, or release (the umpire).
-    public static string AuthorityLabel(bool ready, bool localUmpire, bool claiming)
+    // The authority button. The umpire sees their own state; nobody can give the authority away.
+    public static string AuthorityLabel(bool ready, bool localUmpire, bool handover, bool armed, bool claiming)
     {
         if (!ready) return "SYNCING…";
-        if (localUmpire) return "RELEASE";
-        return claiming ? "CLAIMING…" : "CLAIM";
+        if (localUmpire) return handover ? "TAKING OVER…" : "UMPIRE (YOU)";
+        if (claiming) return "CLAIMING…";
+        return armed ? "CONFIRM CLAIM" : "CLAIM";
+    }
+
+    // The umpire line: the name, "…" while the Owner is checked, and the previous umpire after a change.
+    public static string UmpireLabel(bool ready, string name, string previous)
+    {
+        if (!ready) return "UMPIRE: …";
+        if (previous != null && previous.Length > 0) return "UMPIRE: " + name + " ← " + previous;
+        return "UMPIRE: " + name;
     }
 
     // Lamp i of a row is lit while the count reaches it.
@@ -951,11 +1023,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             else { lit = ready && LampLit(_view[MatchRules.Outs], i - 5); on = lampOutColor; }
             lampImages[i].color = lit ? on : lampOffColor;
         }
-        bool authorityReady = authority != null && authority.IsReady();
-        int umpireId = authorityReady ? authority.GetUmpireId() : 0;
-        SetText(umpireNameText, "UMPIRE: " + (umpireId > 0 ? Name(umpireId) : "(none)"));
-        SetText(authorityText, AuthorityLabel(authorityReady, authorityReady && authority.IsLocalUmpire(), _claimPending));
-        SetInteractable(authorityButton, authorityReady && !_claimPending);
+        SetText(umpireNameText, UmpireText());
+        SetText(authorityText, ClaimLabel());
+        SetInteractable(authorityButton, IsClaimable());
     }
 
     private void DrawStatus(bool ready, bool live)

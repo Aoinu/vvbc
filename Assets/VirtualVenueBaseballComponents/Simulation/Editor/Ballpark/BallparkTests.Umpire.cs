@@ -679,6 +679,9 @@ namespace VVBC.Simulation
                 int sequence = (int)ball.GetProgramVariable("flightSequence");
                 var (time, at, velocity, spin) = HistoryAt(ball, crossing, (float)(speed * lead));
                 position = at;
+                // Set before the batted flight is observed (Tick can run before this coroutine resumes):
+                // the foul check measures from this contact, not the previous pitch's.
+                contactPosition = at;
                 contactServer = Networking.GetServerTimeInSeconds() - (Time.time - time);
                 crossed = (bool)crossing.GetProgramVariable("hasResult");
                 batted = battedVelocity ?? BattedVelocity(step, position);

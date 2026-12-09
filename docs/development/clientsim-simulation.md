@@ -186,6 +186,33 @@ F1 と同じ検査（コール列とタイミング、カウント、CountDispla
 
 Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検証が省略される場合があったため、Editor メニューが実行を管理する。バッチ実行は未検証。
 
+### 通信量（全 Ballpark ケース共通）
+
+VRChat の Udon 送信の帯域上限（送信側 1 クライアントあたり約 11 KB/s。超えると `Networking.IsClogged` になり同期が遅れる）を超える状況を、実機テストの前に検出する。2026-12-08 の実機テストでは MatchManager の 1 回の送信が 10,168 B になり、練習中のピークが約 1.7 回/s（約 17 KB/s）に達した。この検査は導入時点のコードで失敗する状態で作り、MatchManager の同期を直してから通ることを確認する。
+
+**判定**：Diagnostics を除く全 Ballpark ケースで、ケースの開始から終了まで、送信者（クライアント）ごとに、そのクライアントが送るシーン全体の通信量（共有オブジェクト、自分の PlayerObject、ネットワークイベントの合計）を 1 秒窓をずらしながら集計する。1 人でもピークが **11 KB/s（11,264 B/s）** を超えたら、そのケースの所見として失敗にする。ケース本体の検査とは別の項目で、本体が通っても通信量が超えればケースは失敗になる。上限は送信側にかかるため、全クライアントの合計は判定に使わず参考として記録する。
+
+**1 回の送信の大きさ**：ClientSim Net の `NetSim.EstimateBytes` と同じ式（同期変数ごとに型の幅で合計、配列は 2 B と要素、文字列は 2 B と 1 文字 2 B、Behaviour ごとに 4 B）で求めた値に **1.1** を掛ける。係数は 2026-12-08 の実機ログ（`[VVBC-PROF] type=NET` の `bytes`）との比較で決めた。実機の値と見積もりの比は、小さいオブジェクトで最大 1.88 倍、大きいオブジェクトで 1.07〜1.10 倍（MatchManager 10,168 B／9,470 B、EventCollector 1,152 B／1,046 B）で、帯域を占める大きいオブジェクトに合わせた。値は送信の時点の送信者のコピーから求める（文字列など長さが変わるものはその時点の長さ）。
+
+**ClientSim Net の数え方との違い**：ClientSim Net の送信記録（`Transport.Logged` の sent）は VRChat と数え方が違うため、そのままは使わず、次の補正をしてから集計する。ClientSim Net 自身の帯域警告（`LocalOutBytesPerSecond`）は判定に使わない。
+
+- 単位：ClientSim Net は `RequestSerialization` を出した UdonBehaviour だけを送るが、VRChat は同じ GameObject の同期 Behaviour をまとめて送る。同じ送信者が同じ送信タイミング（ClientSim Net の 0.1 s ごとの送信、同じ `sentAt`）に同じ GameObject を送った記録は、その GameObject の全同期 Behaviour の合計を 1 回送ったものとして数える。
+- 受信者：ClientSim Net は受信者ごとに 1 通ずつ記録する。送信者の量は受信者の数によらないので、同じ送信の受信者ごとの記録は 1 回として数える。途中参加者への送信（late-join）も送信者の 1 回として数える。
+- 対象：同期（Sync）とネットワークイベント（Event、ClientSim Net の見積もり `8 + 名前の長さ × 2 + 引数`、1.1 を掛ける）を数える。プレイヤーの姿勢（Pose）と所有権の移動（Owner）は Udon の同期の帯域ではないので数えない。
+
+**記録**：run ファイルとケース JSON の `network` に次を残す。
+
+- 送信者ごとのピーク 1 秒窓の B/s とその窓の時刻、ケース全体の平均 B/s、送信回数。
+- ピーク窓の内訳：GameObject ごとの送信回数と B、その窓で送信を要求した Behaviour。失敗したとき、どこを直すかがわかるようにする。
+- 1 プレー（ステップ）あたりの送信者ごとの B。テストは人より短い間隔で操作を進めるため平均はテストの進め方に左右されるが、1 球の直後に集中する送信は試合のイベントが起こすので、判定にはピークを使い、プレーあたりの量は比較に使う。
+- ケース開始時の同期オブジェクトごとの 1 回の送信の大きさ（× 1.1）と、Behaviour・変数ごとの内訳。判定には使わない。
+
+**制約**：
+
+- 帯域、送信の間引き、`IsClogged` の挙動は ClientSim Net では再現されない。この検査は見積もった送信量を上限と比べるだけで、超えたときの遅れは検査しない。
+- VRChat が送信要求をまとめる間隔は ClientSim Net の 0.1 s を仮定する。
+- 1.1 の係数は、帯域が問題になる大きいオブジェクトを前提にしている。小さいオブジェクト（数十 B）は少なめに見積もられるが、量が小さく判定への影響は小さい。係数は、同期の変更の後の実機ログで見直す。
+
 ## 入力と観測
 
 - 投球は BallBehaviour.LaunchPitchLocal と QueuePitch に共通のリリース時刻・位置・速度・回転・機械投手の識別子を渡す。打撃は ApplyContactResult が飛翔履歴を検査してから、接触と Hit Snapshot を発行する。
@@ -207,7 +234,7 @@ Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検�
 
 ## 結果と追加方法
 
-Library/VVBC/Simulation/Ballpark/run-*.json（Legacy は Legacy/）は Editor ランナーの最終判定を記録する。各ケースが実行中に最終検証を通過した場合に pass になる。各テスト名の JSON には確認時刻、期待値・観測値、クライアントごとの状態（Ballpark は BallparkTests.ClientView、Legacy は Ball 履歴、捕球者・所有者、塁・タッグの受信ログ、練習 Play の裁定、BSO・最終コール）とネットワークログを保存する。失敗時は run ファイルの error、ケースの timeline、diagnostics の順に確認する。履歴配列の列定義は BallBehaviour.PossessionHistory、MatchEventReceiverBehaviour.Log*、PlayEvents.Log* に対応する。
+Library/VVBC/Simulation/Ballpark/run-*.json（Legacy は Legacy/）は Editor ランナーの最終判定を記録する。各ケースが実行中に最終検証を通過した場合に pass になる。各テスト名の JSON には確認時刻、期待値・観測値、通信量（`network`、[通信量](#通信量全-ballpark-ケース共通)）、クライアントごとの状態（Ballpark は BallparkTests.ClientView、Legacy は Ball 履歴、捕球者・所有者、塁・タッグの受信ログ、練習 Play の裁定、BSO・最終コール）とネットワークログを保存する。失敗時は run ファイルの error、ケースの timeline、diagnostics の順に確認する。履歴配列の列定義は BallBehaviour.PossessionHistory、MatchEventReceiverBehaviour.Log*、PlayEvents.Log* に対応する。
 
 カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Pitcher、Umpire、LateContact、Fielding、Catcher、Match、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
 

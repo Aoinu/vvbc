@@ -267,6 +267,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _evtOn = true;
         if (match != null && !_listening)
         {
             _listening = true;
@@ -733,6 +734,13 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         _logPositions[index] = position;
         _logNext = (index + 1) % MaxLog;
         _logTotal++;
+        int type = r[at + ContactRules.RecType];
+        if (_evtOn && (result < 0 || type == ContactRules.TypePitchResult))
+            Evt("events", result < 0 ? "reject" : "accept", "\"type\":\"" + TypeName(type) + "\",\"source\":" + source
+                + ",\"play\":" + r[at + ContactRules.RecPlay] + ",\"seq\":" + r[at + ContactRules.RecSeq]
+                + ",\"target\":" + r[at + ContactRules.RecTarget] + ",\"base\":" + r[at + ContactRules.RecBase]
+                + ",\"arg\":" + r[at + ContactRules.RecArg] + ",\"result\":\"" + ResultName(result) + "\""
+                + ",\"batterUp\":" + _ctxBatter);
     }
 
     // One send for the batch, then the senders here and the listeners are told.
@@ -872,5 +880,63 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         if (tagFeedback == null) return;
         VRCPlayerApi local = Networking.LocalPlayer;
         tagFeedback.PlayConfirmed(playId, source, seq, position, time, Utilities.IsValid(local) ? local.playerId : 0, Networking.GetServerTimeInSeconds());
+    }
+
+    // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
+    // Written only after Start (Udon runs Start before any other event), so a test that never runs
+    // Start reads no clock. The same block is in each logging Behaviour (no shared helper types).
+
+    private bool _evtOn;
+
+    private void Evt(string component, string ev, string fields)
+    {
+        if (!_evtOn) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        Debug.Log("[VVBC-EVT] {\"fmt\":1,\"comp\":\"" + component + "\",\"ev\":\"" + component + "." + ev
+            + "\",\"sv\":1,\"rt\":" + EvtFixed(Time.realtimeSinceStartupAsDouble) + ",\"st\":" + EvtFixed(Networking.GetServerTimeInSeconds())
+            + ",\"obs\":" + (Utilities.IsValid(local) ? local.playerId : 0) + (fields.Length > 0 ? "," + fields : "") + "}");
+    }
+
+    // Culture-independent fixed point with three decimals.
+    private static string EvtFixed(double value)
+    {
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * 1000.0 + 0.5);
+        long whole = scaled / 1000L;
+        string fraction = ((int)(scaled - whole * 1000L)).ToString();
+        while (fraction.Length < 3) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+
+    public static string TypeName(int type)
+    {
+        switch (type)
+        {
+            case ContactRules.TypeBaseTouchEnter: return "BaseEnter";
+            case ContactRules.TypeBaseTouchExit: return "BaseExit";
+            case ContactRules.TypeTagContactEnter: return "Tag";
+            case ContactRules.TypePitchResult: return "PitchResult";
+        }
+        return "Type" + type;
+    }
+
+    public static string ResultName(int result)
+    {
+        switch (result)
+        {
+            case ResultAccepted: return "Accepted";
+            case ResultDuplicate: return "Duplicate";
+            case RejectedTime: return "Time";
+            case RejectedNotParticipant: return "NotParticipant";
+            case RejectedNotFielder: return "NotFielder";
+            case RejectedTarget: return "Target";
+            case RejectedHold: return "Hold";
+            case RejectedInvalid: return "Invalid";
+            case RejectedHoldTime: return "HoldTime";
+            case RejectedHoldUnverifiable: return "HoldUnverifiable";
+            case RejectedNotBatter: return "NotBatter";
+            case RejectedSource: return "Source";
+        }
+        return "Result" + result;
     }
 }

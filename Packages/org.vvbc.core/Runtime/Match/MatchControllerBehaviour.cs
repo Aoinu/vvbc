@@ -249,6 +249,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _evtOn = true;
         ListenToRoster();
         ListenToBall();
         if (Networking.IsOwner(gameObject)) BeginRecovery();
@@ -472,19 +473,20 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
 
     // ---- Client commands (the Owner decides) ----
 
-    public void SubmitInitializeMatch() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestInitializeMatch), GetMatchRevision()); }
-    public void SubmitStartMatch() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartMatch), GetMatchRevision()); }
-    public void SubmitEndMatch(int result) { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestEndMatch), result, GetMatchRevision()); }
-    public void SubmitStartLive() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartLive), GetMatchRevision()); }
+    public void SubmitInitializeMatch() { LogRequest(CommandInitialize, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestInitializeMatch), GetMatchRevision()); }
+    public void SubmitStartMatch() { LogRequest(CommandStartMatch, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartMatch), GetMatchRevision()); }
+    public void SubmitEndMatch(int result) { LogRequest(CommandEndMatch, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestEndMatch), result, GetMatchRevision()); }
+    public void SubmitStartLive() { LogRequest(CommandStartLive, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartLive), GetMatchRevision()); }
     // Anyone may ask for Time; the Owner accepts it on its conditions.
-    public void SubmitTime() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestTime), GetPlayId()); }
-    public void SubmitForceTime() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestForceTime), GetPlayId()); }
+    public void SubmitTime() { LogRequest(CommandTime, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestTime), GetPlayId()); }
+    public void SubmitForceTime() { LogRequest(CommandForceTime, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestForceTime), GetPlayId()); }
 
     // A whole proposed MatchState (MatchRules layout), checked and applied at once. reason is a
     // number the panel chooses (kept in the correction history).
     public bool SubmitCorrection(int[] proposed, int reason)
     {
         if (proposed == null || proposed.Length != MatchRules.Length) return false;
+        LogRequest(CommandCorrection, "\"reason\":" + reason);
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestCorrection), proposed, reason, GetMatchRevision());
         return true;
     }
@@ -500,6 +502,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
             _rulingSequence = 0;
         }
         _rulingSequence++;
+        LogRequest(CommandRuling, "\"code\":" + code + ",\"runner\":" + runnerId + ",\"arg\":" + arg + ",\"seq\":" + _rulingSequence);
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRuling), GetPlayId(), _rulingSequence, Networking.GetServerTimeInSeconds(), code, runnerId, arg);
     }
 
@@ -642,6 +645,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         if (!umpire) result = PlayRules.RejectedDenied;
         else if (code < PlayRules.RulingAwardBase && !allowDevelopmentRulings) result = PlayRules.RejectedDenied;
         else result = ApplyRuling(playId, ManualSourceId(caller), sequence, serverTime, code, runnerId, arg, true);
+        if (result <= 0 && !umpire) LogRulingRefused(playId, code, caller, result);
         Answer(caller, CommandRuling, result);
     }
 
@@ -673,6 +677,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     private void Answer(int requester, int command, int result)
     {
         _lastResult = result;
+        LogResult(requester, command, result, "");
         if (requester <= 0) return;
         if (requester == LocalId()) ReceiveAnswer(requester, command, result);
         else SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(CommandAnswer), requester * 64 + command, result);

@@ -97,9 +97,14 @@ public partial class UmpireConsoleBehaviour
     {
         Assert.AreEqual("PLAY", PlayTimeLabel(false, false), "dead: the press starts play");
         Assert.AreEqual("TIME", PlayTimeLabel(true, false), "live: the press calls time");
-        Assert.AreEqual("CLAIM", AuthorityLabel(true, false, false));
-        Assert.AreEqual("CLAIMING…", AuthorityLabel(true, false, true));
-        Assert.AreEqual("RELEASE", AuthorityLabel(true, true, false));
+        Assert.AreEqual("CLAIM", AuthorityLabel(true, false, false, false, false));
+        Assert.AreEqual("CONFIRM CLAIM", AuthorityLabel(true, false, false, true, false));
+        Assert.AreEqual("CLAIMING…", AuthorityLabel(true, false, false, false, true));
+        Assert.AreEqual("TAKING OVER…", AuthorityLabel(true, true, true, false, false));
+        Assert.AreEqual("UMPIRE (YOU)", AuthorityLabel(true, true, false, false, false), "the umpire cannot release it");
+        Assert.AreEqual("UMPIRE: …", UmpireLabel(false, "", ""));
+        Assert.AreEqual("UMPIRE: Aoi", UmpireLabel(true, "Aoi", ""));
+        Assert.AreEqual("UMPIRE: Aoi ← Ben", UmpireLabel(true, "Aoi", "Ben"));
         Assert.IsTrue(LampLit(2, 1));
         Assert.IsFalse(LampLit(2, 2));
         Assert.AreEqual("TAG", KindLabel(PlayEventLogSyncBehaviour.KindTag));

@@ -90,7 +90,7 @@ Settings tab and the menu's overlays ([menu](menu.md#practice)), which ask the c
 (`RequestFieldMode(mode)`, queued as `SetFieldMode` with the same checks; `CanSetFieldMode(mode)`
 says whether the umpire may ask now: disabled for everyone but the umpire, while live and, for
 PRACTICE, while the match is in progress). The menu also uses the console's authority press for its
-CLAIM / RELEASE buttons (`ClaimLabel`, `IsClaimPending`, `ClaimTimeoutSeconds`) and shows the last
+CLAIM button (`ClaimLabel`, `IsClaimPending`, `IsClaimArmed`, `ClaimTimeoutSeconds`) and shows the last
 refusal (`LastRejectionText`). PLAY on an unstarted match is disabled in practice mode.
 
 The roster's order moves (▲ ▼) use `RosterManagerBehaviour.SubmitOrderMove` (the umpire is the
@@ -161,11 +161,12 @@ counted (the play is no longer live).
 
 ## Umpire authority
 
-`ProductionMatchOperatorAuthorityBehaviour` gained `SubmitRelease` (the umpire gives it up: nobody
-holds it until someone claims it; a recovery and players leaving keep it unassigned) and
-`GetAuthorityGeneration` (its revision). The console's single button: `CLAIM` (anyone, at any time),
-`CLAIMING…` until the authority changes or `claimTimeoutSeconds` passes, `RELEASE` for the umpire.
-Nothing is enabled before the claim is confirmed (`IsLocalUmpire`).
+The umpire is the Owner of `UmpireAuthority` ([umpire authority](umpire-authority.md)); there is no
+release. The console's single button: `CLAIM` (anyone else, at any time), `CONFIRM CLAIM` after the
+first press (cancelled after `claimTimeoutSeconds`, 5 s), `CLAIMING…` until the Ownership arrives,
+`TAKING OVER…` until the new generation is synced, then `UMPIRE (YOU)` (disabled). Nothing is enabled
+before the claim is confirmed (`IsLocalUmpire`). Every client shows the change
+(`UMPIRE: new ← old`) for a few seconds.
 
 ## Ball to the pitcher
 
@@ -236,7 +237,7 @@ only while live, P-only correction, counts to late joiners and in the snapshot, 
 and outs; Time skipping virtual runners; HBP no BB; one-batter loop; runs kept past the reached
 half), `MatchControllerBehaviour.Tests.cs` (1 changed: a batter on base starts with a virtual runner),
 `UmpireEngineBehaviour.Tests.cs` (+1: a virtual runner is never ruled or reviewed),
-`ProductionMatchOperatorAuthorityBehaviour.Tests.cs` (+2: release, unassigned after recovery),
+`ProductionMatchOperatorAuthorityBehaviour.Tests.cs` (Ownership: initial, claim, generation),
 `MatchTeamMetadataBehaviour.Tests.cs` (2), `PlayEventLogSyncBehaviour.Tests.cs` (5: order, other
 plays, capacity, ≥ 1 s dirty sends and delivery, the new play's stash), `MatchPresentationBehaviour.Tests.cs`
 (1), `UmpireCallBehaviour.Tests.cs` (+1: no overlap), `UmpireConsoleBehaviour.Tests.cs` (3: one request
@@ -256,7 +257,7 @@ AudioSource playback, rendering and fonts.
    come from the client's fallback), the log rows.
 3. Team name: type and confirm on desktop and with the VR keyboard; the back screen follows on
    every client; a non-umpire cannot edit.
-4. Authority: CLAIM on two clients at once (one wins), CLAIMING… then RELEASE, RELEASE leaves nobody;
+4. Authority: CLAIM on two clients at once (one wins), CONFIRM CLAIM → CLAIMING… → UMPIRE (YOU), the umpire leaving hands it to someone;
    a request sent by the old umpire just before a claim is refused.
 5. Fast presses (+ five times, lamps) with lag: every press applied once, the status shows sending.
 6. PLAY / TIME: calls PLAY and TIME once each, also when a player's Time or the engine ends the play;

@@ -169,10 +169,17 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     public void _OnMatchChanged() { ScheduleRefresh(); }
 #endif
 #if VVBC_PROFILING
-    public void _OnAuthorityChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnAuthorityChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnAuthorityChanged() { ScheduleRefresh(); }
+    public void _OnAuthorityChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnAuthorityChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnAuthorityChanged() { OnAuthorityChange(); }
 #else
-    public void _OnAuthorityChanged() { ScheduleRefresh(); }
+    public void _OnAuthorityChanged() { OnAuthorityChange(); }
 #endif
+
+    // Draw now, and again when the console's change notice (UMPIRE: new ← old) ends.
+    private void OnAuthorityChange()
+    {
+        ScheduleRefresh();
+        if (console != null) SendCustomEventDelayedSeconds(nameof(_Refresh), console.UmpireNoticeSeconds() + 0.1f);
+    }
 
     // The Settings tab became visible: draw at once.
     public void _OnPageShown() { Refresh(); }
@@ -237,7 +244,7 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
         Refresh();
     }
 
-    // CLAIM / RELEASE, as the console's own authority button.
+    // CLAIM (two presses), as the console's own authority button.
 #if VVBC_PROFILING
     public void _Claim()
     {
@@ -252,7 +259,7 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     {
         if (console == null) return;
         console.Press(UmpireConsoleBehaviour.ActAuthority, 0);
-        // The console clears a claim nobody answered after its timeout: draw that too.
+        // The console disarms or clears a claim after its timeout: draw that too.
         if (console.IsClaimPending()) SendCustomEventDelayedSeconds(nameof(_Refresh), console.ClaimTimeoutSeconds() + 0.1f);
         Refresh();
     }
@@ -297,10 +304,8 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     {
         bool known = match != null && match.IsMatchReady();
         int mode = known ? match.GetFieldMode() : -1;
-        bool authorityReady = authority != null && authority.IsReady();
-        bool claiming = console != null && console.IsClaimPending();
         string claim = console != null ? console.ClaimLabel() : "-";
-        bool claimable = console != null && authorityReady && !claiming;
+        bool claimable = console != null && console.IsClaimable();
         string rejection = console != null ? console.LastRejectionText() : "";
 
         bool toPractice = console != null && console.CanSetFieldMode(MatchRules.FieldPractice);
@@ -313,7 +318,7 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
         SetInteractable(matchButton, toMatch);
         SetColor(practiceImage, mode == MatchRules.FieldPractice ? selectedColor : normalColor);
         SetColor(matchImage, mode == MatchRules.FieldMatch ? selectedColor : normalColor);
-        SetText(umpireText, "UMPIRE: " + UmpireName(authorityReady));
+        SetText(umpireText, console != null ? console.UmpireText() : "UMPIRE: -");
         SetInteractable(claimButton, claimable);
         SetText(claimText, claim);
         string reason = ReasonText(known, umpire, live, inProgress && mode == MatchRules.FieldMatch, rejection);
@@ -341,15 +346,6 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
         if (live) return "BALL IS LIVE: CALL TIME FIRST";
         if (matchInProgress) return "MATCH IN PROGRESS: PRACTICE UNAVAILABLE";
         return rejection;
-    }
-
-    private string UmpireName(bool ready)
-    {
-        if (!ready) return "-";
-        int id = authority.GetUmpireId();
-        if (id <= 0) return "NONE";
-        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(id);
-        return Utilities.IsValid(player) ? player.displayName : "#" + id;
     }
 
     private static void SetInteractable(Button button, bool on)

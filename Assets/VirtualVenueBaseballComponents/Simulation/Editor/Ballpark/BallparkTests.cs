@@ -87,6 +87,7 @@ namespace VVBC.Simulation
             ("MatchManager", "MatchControllerBehaviour"),
             ("MatchManager", "PracticeGameStateBehaviour"),
             ("MatchManager", "ProductionMatchOperatorAuthorityBehaviour"),
+            ("MatchManager/UmpireAuthority", "UmpireAuthorityTokenBehaviour"),
             ("MatchManager", "UmpireEngineBehaviour"),
             ("MatchManager", "MatchEventReceiverBehaviour"),
             ("MatchManager", "PlayEventLogSyncBehaviour"),

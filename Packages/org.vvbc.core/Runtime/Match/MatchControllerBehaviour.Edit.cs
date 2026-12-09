@@ -85,6 +85,7 @@ public partial class MatchControllerBehaviour
     public int SubmitEdit(int op, int a, int b, int c, int expectedRevision)
     {
         _editSequence++;
+        LogRequest(CommandEdit, "\"op\":" + op + ",\"a\":" + a + ",\"b\":" + b + ",\"c\":" + c + ",\"gen\":" + GetAuthorityGeneration() + ",\"seq\":" + _editSequence);
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestEdit), op, a, b, c, GetAuthorityGeneration(), expectedRevision, _editSequence);
         return _editSequence;
     }
@@ -137,6 +138,7 @@ public partial class MatchControllerBehaviour
     private void AnswerEdit(int requester, int sequence, int result)
     {
         _lastResult = result;
+        LogResult(requester, CommandEdit, result, "\"seq\":" + sequence + ",\"gen\":" + GetAuthorityGeneration());
         int revision = _match[MatchRules.Revision];
         if (requester == LocalId()) ReceiveEditAnswer(requester, sequence, result, revision);
         else SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(EditAnswered), requester, sequence, result, revision);

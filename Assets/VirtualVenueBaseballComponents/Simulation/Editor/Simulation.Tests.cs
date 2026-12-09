@@ -32,16 +32,19 @@ namespace VVBC.Simulation
             var local = Find("ProductionMatchOperatorAuthorityBehaviour");
             var peer = Other(local);
             yield return Await("both authority VMs ready", () => Equals(Call(local, "IsReady"), true) && Equals(Call(peer, "IsReady"), true));
-            int revision = (int)Call(local, "GetRevision");
+            int generation = (int)Call(local, "GetAuthorityGeneration");
             int id = remote.Player.playerId;
             Assert.AreNotEqual(id, Call(local, "GetUmpireId"));
             Assert.AreEqual(true, Call(peer, "SubmitClaim"));
-            yield return Await("RequestClaim on owner and confirmed remote revision", () =>
+            yield return Await("token Ownership and its new generation on both VMs", () =>
                 Equals(Call(local, "GetUmpireId"), id) && Equals(Call(peer, "GetUmpireId"), id) &&
-                Equals(Call(local, "GetRevision"), revision + 1) && Equals(Call(peer, "GetRevision"), revision + 1));
+                (int)Call(local, "GetAuthorityGeneration") > generation &&
+                Equals(Call(local, "GetAuthorityGeneration"), Call(peer, "GetAuthorityGeneration")) &&
+                Equals(Call(peer, "IsHandoverPending"), false));
+            // The MatchManager's Owner grants nothing: moving it leaves the umpire as it is.
             NetSimApi.TakeOwnership(remote.Player.displayName, local.gameObject.name);
-            yield return Await("owner transfer and recovery", () => Networking.GetOwner(local.gameObject)?.playerId == id &&
-                Equals(Call(peer, "IsReady"), true) && Equals(Call(peer, "GetUmpireId"), id));
+            yield return Await("MatchManager owner moved, umpire unchanged", () => Networking.GetOwner(local.gameObject)?.playerId == id &&
+                Equals(Call(peer, "IsReady"), true) && Equals(Call(peer, "GetUmpireId"), id) && Equals(Call(local, "GetUmpireId"), id));
             result.status = "pass";
         }
 

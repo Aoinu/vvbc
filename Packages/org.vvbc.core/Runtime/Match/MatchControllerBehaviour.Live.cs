@@ -78,6 +78,7 @@ public partial class MatchControllerBehaviour
         if (!_preparing) return;
         _preparing = false;
         _lastStartRejection = reason;
+        LogStartCancelled(_preparePlayId, reason);
         if (roster != null) roster.SubmitLiveUnlock(_preparePlayId);
         NotifyChanged();
     }
@@ -130,6 +131,7 @@ public partial class MatchControllerBehaviour
             _lastStartRejection = blocked == MatchRules.AttentionNoBatter ? RejectedNoBatter
                 : blocked == MatchRules.AttentionBatterChanged ? RejectedBatterChanged : RejectedRunnerConflict;
             if (roster != null) roster.SubmitLiveUnlock(_preparePlayId);
+            LogStartCancelled(_preparePlayId, _lastStartRejection);
             NotifyChanged();
             return _lastStartRejection;
         }
@@ -138,6 +140,7 @@ public partial class MatchControllerBehaviour
         MatchRules.Copy(_match, _baseMatch);
         _playConsistent = true;
         Publish();
+        LogStartLive();
         return Applied;
     }
 
@@ -167,14 +170,17 @@ public partial class MatchControllerBehaviour
         if (!IsLive() || playId != _play[PlayRules.PlayId])
         {
             if (playId > 0 && playId <= _match[MatchRules.LastCommittedPlayId]) RecordLateEvent(playId);
-            return IsLive() ? PlayRules.RejectedWrongPlay : PlayRules.RejectedNotLive;
+            int notLive = IsLive() ? PlayRules.RejectedWrongPlay : PlayRules.RejectedNotLive;
+            LogRulingRefused(playId, code, source, notLive);
+            return notLive;
         }
         // The roster must still be locked for this play (it can be lost to a roster recovery);
         // until the lock is back, rulings are refused rather than applied on an unlocked roster.
-        if (!RosterLockHolds()) return PlayRules.RejectedNotReady;
+        if (!RosterLockHolds()) { LogRulingRefused(playId, code, source, PlayRules.RejectedNotReady); return PlayRules.RejectedNotReady; }
         int revision = _play[PlayRules.Revision];
         int logged = _play[PlayRules.LogTotal];
         int result = PlayRules.Apply(_play, _playTimes, _baseMatch, code, runnerId, arg, source, sequence, serverTime, umpire);
+        LogRulingRefused(playId, code, source, result);
         PlayEvents.StampRuled(_play, _playTimes, logged, Networking.GetServerTimeInSeconds());
         if (result == PlayRules.ResultEndsLive)
         {
@@ -305,6 +311,7 @@ public partial class MatchControllerBehaviour
         _match = next;
         _playConsistent = false;
         Publish();
+        LogCommit(playId, cause);
         if (roster != null) roster.SubmitLiveUnlock(playId);
         return true;
     }

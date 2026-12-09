@@ -32929,7 +32929,7 @@ PrefabInstance:
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.size
-      value: 772
+      value: 773
       objectReference: {fileID: 0}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
@@ -36804,7 +36804,7 @@ PrefabInstance:
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[772].ID
-      value: 857
+      value: 1735
       objectReference: {fileID: 0}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
@@ -41595,7 +41595,7 @@ PrefabInstance:
         type: 3}
       propertyPath: NetworkIDs.Array.data[772].gameObject
       value: 
-      objectReference: {fileID: 1295228788}
+      objectReference: {fileID: 2088371220}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[773].gameObject
@@ -68439,6 +68439,12 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 6341429552126293455, guid: 15307fe425d09294aa62f4ea424ce902, type: 3}
+--- !u!1 &2088371220 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7623048314432302185, guid: abdeb172892cbf04697b9e0aae323498,
+    type: 3}
+  m_PrefabInstance: {fileID: 2132659395}
+  m_PrefabAsset: {fileID: 0}
 --- !u!64 &2093695269
 MeshCollider:
   m_ObjectHideFlags: 0

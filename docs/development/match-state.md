@@ -383,16 +383,15 @@ after the unlock. The Owner of the controller keeps the lock in line on every `_
 ## Umpire authority
 
 `ProductionMatchOperatorAuthorityBehaviour` (production `MatchOperatorAuthorityBehaviour`, also
-the roster's `operatorAuthority`): the first umpire is the Instance Master; the umpire hands it to
-a present player (`SubmitTransfer`, checked against the caller and the revision they saw); **any
-present player can claim it for themselves at any time, live play included** (`SubmitClaim` →
-`RequestClaim` on the Owner: the caller from `NetworkCalling.CallingPlayer`, the revision they saw,
-so of two claims sent at once the first wins and the other is refused as stale; the Umpire page's
-**CLAIM** button); a
-Master change does not move it while the umpire is here; when the umpire leaves, the current Master
-gets it. Owning the MatchManager or the roster grants nothing. A new Owner recovers it like the roster
-(newest revision, kept only if that umpire is present). `RosterTestOperatorAuthorityBehaviour`
-stays development-only.
+the roster's `operatorAuthority`) answers from the VRChat Ownership of the MatchManager's child
+`UmpireAuthority` (`UmpireAuthorityTokenBehaviour`): **the umpire is that object's Owner, so someone
+in the instance always holds it** ([umpire authority](umpire-authority.md)). The first umpire is the
+Instance Master; **any player can claim it for themselves at any time, live play included**
+(`SubmitClaim` = `Networking.SetOwner(LocalPlayer)`; the Umpire page's two-step **CLAIM**); when the
+umpire leaves, VRChat gives it to someone who stays. There is no hand-over to another player and no
+release. The token's synced generation goes up on each new Owner (`GetAuthorityGeneration`); commands
+carry the generation their sender saw and are refused when it differs. Owning the MatchManager or the
+roster grants nothing. `RosterTestOperatorAuthorityBehaviour` stays development-only.
 
 ## Owner change, late join, send failures
 

@@ -171,15 +171,31 @@ public partial class UmpireEngineBehaviour
     private int LatestOfficialPitch(int pitcherP)
     {
         double earliest = _t[PlayRules.TimeStart];
+        bool skipSaid = false;
         for (int i = 0; i < _histCount; i++)
         {
             int kind = HistField(i, MatchBallQueryBehaviour.HistoryKind);
             int pitcher = HistField(i, MatchBallQueryBehaviour.HistoryPitcher);
             bool hand = kind == MatchBallQueryBehaviour.KindHandPitch && pitcherP > 0 && pitcher == pitcherP;
             bool machine = kind == MatchBallQueryBehaviour.KindPitch && ContactRules.IsMachinePitcher(pitcher);
-            if (!hand && !machine) continue;
+            if (!hand && !machine)
+            {
+                // Someone else's hand pitch in the play: never ruled here. Only the newest one is
+                // said, once (the pass runs again on every change).
+                if (!skipSaid && kind == MatchBallQueryBehaviour.KindHandPitch && _histTimes[i] >= earliest)
+                {
+                    skipSaid = true;
+                    LogPitchSkipped("NotDefenseP", pitcher, HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber), pitcherP);
+                }
+                continue;
+            }
             if (HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber) <= 0) continue;
-            return _histTimes[i] < earliest ? -1 : i;
+            if (_histTimes[i] < earliest)
+            {
+                LogPitchSkipped("BeforePlay", pitcher, HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber), pitcherP);
+                return -1;
+            }
+            return i;
         }
         return -1;
     }
@@ -303,6 +319,9 @@ public partial class UmpireEngineBehaviour
             // The previous pitch's batted ball only: the new one's may already be tracked.
             if (_bbPitcher == _pcPitcher && _bbNumber == _pcNumber) ResetBatted(0, 0);
         }
+        if (_evtOn && (_pcPitcher != pitcher || _pcNumber != number))
+            Evt("umpire", "pitch", "\"action\":\"handle\",\"pitcher\":" + pitcher + ",\"pitch\":" + number + ",\"play\":" + _playId
+                + ",\"practice\":" + (practice ? "true" : "false"));
         _pcPitcher = pitcher;
         _pcNumber = number;
         _pcRelease = release;
@@ -824,5 +843,30 @@ public partial class UmpireEngineBehaviour
         if (!_liableRunners || _processing) return;
         _settleHeld = true;
         Run();
+    }
+
+    // Each skipped pitch once per reason (the pass runs again on every change).
+    private int _evtSkipPitcher;
+    private int _evtSkipNumber;
+    private int _evtBeforePitcher;
+    private int _evtBeforeNumber;
+
+    private void LogPitchSkipped(string reason, int pitcher, int number, int pitcherP)
+    {
+        if (!_evtOn) return;
+        if (reason == "BeforePlay")
+        {
+            if (pitcher == _evtBeforePitcher && number == _evtBeforeNumber) return;
+            _evtBeforePitcher = pitcher;
+            _evtBeforeNumber = number;
+        }
+        else
+        {
+            if (pitcher == _evtSkipPitcher && number == _evtSkipNumber) return;
+            _evtSkipPitcher = pitcher;
+            _evtSkipNumber = number;
+        }
+        Evt("umpire", "pitch", "\"action\":\"skip\",\"reason\":\"" + reason + "\",\"pitcher\":" + pitcher + ",\"pitch\":" + number
+            + ",\"defenseP\":" + pitcherP + ",\"play\":" + _playId);
     }
 }
