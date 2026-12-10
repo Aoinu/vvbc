@@ -112,7 +112,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __Fire__SystemBoolean_SystemInt32___t1: %SystemBoolean,
     null\n    __Fire__SystemBoolean_SystemInt32___t2: %SystemInt32, 0\n    __Fire__SystemBoolean_SystemInt32_ret:
     %SystemBoolean, null\n    .export __Fire__SystemBoolean_SystemInt32_ret\n   
-    __Fire__SystemBoolean_SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    __PlayHomeRun_retjump:
+    __Fire__SystemBoolean_SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___PlayHomeRun_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __Present__SystemInt32_p_0: %SystemInt32, 0\n   
     __Present__SystemInt32___t0: %SystemInt32, 0\n    __Present__SystemInt32_i: %SystemInt32,
     0\n    __Present__SystemInt32_i_1: %SystemInt32, 0\n    __Present__SystemInt32_clip:
@@ -2076,10 +2076,10 @@ MonoBehaviour:
     __const_68\n        PUSH, __Fire__SystemBoolean_SystemInt32_ret\n        COPY\n       
     PUSH, __Fire__SystemBoolean_SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __Fire__SystemBoolean_SystemInt32_retjump\n       
-    JUMP_INDIRECT, __Fire__SystemBoolean_SystemInt32_retjump\n    .export PlayHomeRun\n   
-    PlayHomeRun:\n        PUSH, __const_69\n        PUSH, __Present__SystemInt32_p_0\n       
+    JUMP_INDIRECT, __Fire__SystemBoolean_SystemInt32_retjump\n    .export _PlayHomeRun\n   
+    _PlayHomeRun:\n        PUSH, __const_69\n        PUSH, __Present__SystemInt32_p_0\n       
     COPY\n        PUSH, __retaddr_17\n        PUSH, __Present__SystemInt32_retjump\n       
-    COPY\n        JUMP, Present__SystemInt32\n        JUMP_INDIRECT, __PlayHomeRun_retjump\n   
+    COPY\n        JUMP, Present__SystemInt32\n        JUMP_INDIRECT, ___PlayHomeRun_retjump\n   
     Present__SystemInt32:\n        PUSH, __Present__SystemInt32_p_0\n        PUSH,
     _lastEffect\n        COPY\n        PUSH, _played\n        PUSH, __Present__SystemInt32___t0\n       
     COPY\n        PUSH, __Present__SystemInt32___t0\n        PUSH, __const_0\n       
@@ -2679,7 +2679,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 4c181996851e99f4d8355f76b6983a51, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 9e8d57cc65bfbe730508a8cbe5ba3432c280791b0c15b852bda7b657cd955201
+  sourceFingerprint: 3b90db1385ddb611213685072e9ee99765dceaf37003e47802b15d086dd553c0
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -2840,7 +2840,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __Fire__SystemBoolean_SystemInt32___t1: %SystemBoolean,
     null\n    __Fire__SystemBoolean_SystemInt32___t2: %SystemInt32, 0\n    __Fire__SystemBoolean_SystemInt32_ret:
     %SystemBoolean, null\n    .export __Fire__SystemBoolean_SystemInt32_ret\n   
-    __Fire__SystemBoolean_SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    __PlayHomeRun_retjump:
+    __Fire__SystemBoolean_SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___PlayHomeRun_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __Present__SystemInt32_p_0: %SystemInt32, 0\n   
     __Present__SystemInt32___t0: %SystemInt32, 0\n    __Present__SystemInt32_i: %SystemInt32,
     0\n    __Present__SystemInt32_i_1: %SystemInt32, 0\n    __Present__SystemInt32_clip:
@@ -4804,10 +4804,10 @@ MonoBehaviour:
     __const_68\n        PUSH, __Fire__SystemBoolean_SystemInt32_ret\n        COPY\n       
     PUSH, __Fire__SystemBoolean_SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __Fire__SystemBoolean_SystemInt32_retjump\n       
-    JUMP_INDIRECT, __Fire__SystemBoolean_SystemInt32_retjump\n    .export PlayHomeRun\n   
-    PlayHomeRun:\n        PUSH, __const_69\n        PUSH, __Present__SystemInt32_p_0\n       
+    JUMP_INDIRECT, __Fire__SystemBoolean_SystemInt32_retjump\n    .export _PlayHomeRun\n   
+    _PlayHomeRun:\n        PUSH, __const_69\n        PUSH, __Present__SystemInt32_p_0\n       
     COPY\n        PUSH, __retaddr_17\n        PUSH, __Present__SystemInt32_retjump\n       
-    COPY\n        JUMP, Present__SystemInt32\n        JUMP_INDIRECT, __PlayHomeRun_retjump\n   
+    COPY\n        JUMP, Present__SystemInt32\n        JUMP_INDIRECT, ___PlayHomeRun_retjump\n   
     Present__SystemInt32:\n        PUSH, __Present__SystemInt32_p_0\n        PUSH,
     _lastEffect\n        COPY\n        PUSH, _played\n        PUSH, __Present__SystemInt32___t0\n       
     COPY\n        PUSH, __Present__SystemInt32___t0\n        PUSH, __const_0\n       
@@ -5502,7 +5502,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __Fire__SystemBoolean_SystemInt32___t1: %SystemBoolean,
     null\n    __Fire__SystemBoolean_SystemInt32___t2: %SystemInt32, 0\n    __Fire__SystemBoolean_SystemInt32_ret:
     %SystemBoolean, null\n    .export __Fire__SystemBoolean_SystemInt32_ret\n   
-    __Fire__SystemBoolean_SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    __PlayHomeRun_retjump:
+    __Fire__SystemBoolean_SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___PlayHomeRun_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __Present__SystemInt32_p_0: %SystemInt32, 0\n   
     __Present__SystemInt32___t0: %SystemInt32, 0\n    __Present__SystemInt32_i: %SystemInt32,
     0\n    __Present__SystemInt32_i_1: %SystemInt32, 0\n    __Present__SystemInt32_clip:
@@ -7466,10 +7466,10 @@ MonoBehaviour:
     __const_68\n        PUSH, __Fire__SystemBoolean_SystemInt32_ret\n        COPY\n       
     PUSH, __Fire__SystemBoolean_SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __Fire__SystemBoolean_SystemInt32_retjump\n       
-    JUMP_INDIRECT, __Fire__SystemBoolean_SystemInt32_retjump\n    .export PlayHomeRun\n   
-    PlayHomeRun:\n        PUSH, __const_69\n        PUSH, __Present__SystemInt32_p_0\n       
+    JUMP_INDIRECT, __Fire__SystemBoolean_SystemInt32_retjump\n    .export _PlayHomeRun\n   
+    _PlayHomeRun:\n        PUSH, __const_69\n        PUSH, __Present__SystemInt32_p_0\n       
     COPY\n        PUSH, __retaddr_17\n        PUSH, __Present__SystemInt32_retjump\n       
-    COPY\n        JUMP, Present__SystemInt32\n        JUMP_INDIRECT, __PlayHomeRun_retjump\n   
+    COPY\n        JUMP, Present__SystemInt32\n        JUMP_INDIRECT, ___PlayHomeRun_retjump\n   
     Present__SystemInt32:\n        PUSH, __Present__SystemInt32_p_0\n        PUSH,
     _lastEffect\n        COPY\n        PUSH, _played\n        PUSH, __Present__SystemInt32___t0\n       
     COPY\n        PUSH, __Present__SystemInt32___t0\n        PUSH, __const_0\n       

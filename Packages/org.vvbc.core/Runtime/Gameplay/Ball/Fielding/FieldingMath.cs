@@ -359,14 +359,14 @@ public static class FieldingMath
 
     // Index the sample was stored at, or -1 when it was ignored. After a restart (a long gap)
     // the ring holds only this sample (state[MotionCount] == 1).
-    public static int SampleMotion(float[] times, Vector3[] positions, int[] state, float time, Vector3 position, float maxGap)
+    public static int SampleMotion(double[] times, Vector3[] positions, int[] state, double time, Vector3 position, float maxGap)
     {
-        if (!Finite(time) || !Finite(position.x) || !Finite(position.y) || !Finite(position.z)) return -1;
+        if (!(time >= -double.MaxValue && time <= double.MaxValue) || !Finite(position.x) || !Finite(position.y) || !Finite(position.z)) return -1;
         int capacity = times.Length;
         if (state[MotionCount] > 0)
         {
             int last = (state[MotionNext] - 1 + capacity) % capacity;
-            float dt = time - times[last];
+            float dt = (float)(time - times[last]);
             if (dt < 0f) return -1;
             if (dt == 0f)
             {
@@ -396,7 +396,7 @@ public static class FieldingMath
     // from the oldest segment to the newest. The two are separate on purpose: averaging the
     // vectors first would read a turning arm as slower than it is. segments == 0 means not
     // measured (fewer than two samples), which is not a measured speed of 0.
-    public static ArmMotion EstimateArmMotion(float[] times, Vector3[] positions, int[] state)
+    public static ArmMotion EstimateArmMotion(double[] times, Vector3[] positions, int[] state)
     {
         return EstimateRelativeArmMotion(times, positions, null, state);
     }
@@ -404,7 +404,7 @@ public static class FieldingMath
     // The same arm motion with the player's own movement removed: frameVelocities holds, at the
     // same ring index as each position, the player's velocity when that sample was taken, and
     // each segment's velocity loses the mean of the two at its ends. null: nothing is removed.
-    public static ArmMotion EstimateRelativeArmMotion(float[] times, Vector3[] positions, Vector3[] frameVelocities, int[] state)
+    public static ArmMotion EstimateRelativeArmMotion(double[] times, Vector3[] positions, Vector3[] frameVelocities, int[] state)
     {
         ArmMotion motion = new ArmMotion();
         motion.newestSpeed = -1f;
@@ -418,13 +418,13 @@ public static class FieldingMath
         float speedSum = 0f;
         Vector3 velocitySum = Vector3.zero;
         int used = 0;
-        float newestTime = times[MotionIndex(state, capacity, 0)];
-        float oldestTime = newestTime;
+        double newestTime = times[MotionIndex(state, capacity, 0)];
+        double oldestTime = newestTime;
         for (int age = 0; age < segments; age++)
         {
             int newer = MotionIndex(state, capacity, age);
             int older = MotionIndex(state, capacity, age + 1);
-            float dt = times[newer] - times[older];
+            float dt = (float)(times[newer] - times[older]);
             if (!(dt > 0f)) break;
             Vector3 v = (positions[newer] - positions[older]) / dt;
             if (frameVelocities != null) v -= (frameVelocities[newer] + frameVelocities[older]) * 0.5f;
@@ -442,7 +442,7 @@ public static class FieldingMath
         }
         if (used == 0) return motion;
         motion.segments = used;
-        motion.span = newestTime - oldestTime;
+        motion.span = (float)(newestTime - oldestTime);
         motion.speed = speedSum / weightSum;
         motion.velocity = velocitySum / weightSum;
         float length = motion.velocity.magnitude;

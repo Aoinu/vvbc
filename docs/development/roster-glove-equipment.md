@@ -55,7 +55,7 @@ While automatic control is active:
 - `SetEquipped` (the locker's Equip / Unequip) is refused; the locker shows
   `Equipment: Automatic (Defense / Offense / DH / Not registered)` and its button reads Automatic.
 - Unequipping keeps the existing safety rules: it is not done while the ball is in the glove or
-  calibration is open. It waits (`IsAutomaticPending`) and is applied by `ReleaseBall` or the end of
+  calibration is open. It waits (`IsAutomaticPending`) and is applied by `_ReleaseBall` or the end of
   calibration. The ball is never dropped and its Ownership is never touched. A hand hold leaves the
   glove empty, so the existing rule already allows unequipping then.
 - Calibration (`BeginCalibration`) is allowed only for a fielder of the defense while the ball is

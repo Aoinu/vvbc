@@ -138,11 +138,11 @@ always receives the mode together with the phase it belongs to.
   `SetFieldMode(mode)` ([umpire console](umpire-console.md#requests-and-their-checks)), with the
   console's checks (umpire, authority generation, dead, revision) and applied as one correction
   (revision + 1, one send). To practice only while the phase is not in progress; a request for the
-  mode already in place is answered applied without a change. Starting the match (`SubmitStartMatch`,
+  mode already in place is answered applied without a change. Starting the match (`_SubmitStartMatch`,
   the console's PLAY on an unstarted match) is accepted only in match mode.
 - **Invariant** (`FindViolation`): `FieldMode` is 0 or 1, and practice never has the phase in progress.
 - **Kept across**: a manual correction keeps the Owner's `FieldMode` (the console cannot edit it),
-  Initialize / `ResetMatch` / `SubmitRecoveryReset` keep it, a new match state with nothing to
+  Initialize / `ResetMatch` / `_SubmitRecoveryReset` keep it, a new match state with nothing to
   recover starts in practice. Ownership changes recover it with the rest of the MatchState.
 - **Consumers** read it, they never store it: the practice umpire (`PracticeGameStateBehaviour.IsActive`),
   the adjudication context (`Adj*`), the umpire console (the switch's checks), the main menu (the
@@ -389,12 +389,12 @@ Called (cold) games are not implemented.
 
 ### Time
 
-Anyone may press Time (`SubmitTime`); it is a request. The Owner accepts it only when the confirmed
+Anyone may press Time (`_SubmitTime`); it is a request. The Owner accepts it only when the confirmed
 holder of the ball (`BallBehaviour.HasConfirmedHold`, glove or hand) is a fielder of the defense in
 the play's snapshot (P..RF, not the DH, not the offense, not a spectator) and every active runner
 (the batter-runner included) is within `timeRunnerBaseDistance` (3.0 m, XZ plane) of 1B, 2B or 3B
 (`basePoints`). No runners satisfies the position condition. An unconfirmed hold, an unknown runner
-position or a runner who left refuse it; the umpire's Time (`SubmitForceTime`) skips both conditions
+position or a runner who left refuse it; the umpire's Time (`_SubmitForceTime`) skips both conditions
 and is the recovery path. Both need a live play; a repeated request for the same play commits once.
 
 `BallBehaviour.IsHeld()` is not used: it includes a local catch or pickup still waiting for
@@ -439,7 +439,7 @@ the roster's `operatorAuthority`) answers from the VRChat Ownership of the Match
 `UmpireAuthority` (`UmpireAuthorityTokenBehaviour`): **the umpire is that object's Owner, so someone
 in the instance always holds it** ([umpire authority](umpire-authority.md)). The first umpire is the
 Instance Master; **any player can claim it for themselves at any time, live play included**
-(`SubmitClaim` = `Networking.SetOwner(LocalPlayer)`; the Umpire page's two-step **CLAIM**); when the
+(`_SubmitClaim` = `Networking.SetOwner(LocalPlayer)`; the Umpire page's two-step **CLAIM**); when the
 umpire leaves, VRChat gives it to someone who stays. There is no hand-over to another player and no
 release. The token's synced generation goes up on each new Owner (`GetAuthorityGeneration`); commands
 carry the generation their sender saw and are refused when it differs. Owning the MatchManager or the
@@ -459,7 +459,7 @@ resumes automatically**, with its event table, so earlier rulings stay duplicate
 brought in line. With no state anywhere it starts a new match only when every other player said it
 has none. If states were offered but none was valid it does **not** start over: it stays not ready
 (`IsRecoveryFailed`), keeps asking, and takes a valid state that arrives later; the umpire can start
-a new match flagged `AttentionRecovery` (`SubmitRecoveryReset`, the panel's Initialize). A change the
+a new match flagged `AttentionRecovery` (`_SubmitRecoveryReset`, the panel's Initialize). A change the
 previous Owner never sent is lost.
 
 Late joiners get the last serialization. Until a MatchState of revision ≥ 1 arrives
@@ -487,9 +487,9 @@ owned. Recovering or unsynced states refuse new live starts and rulings; physics
 - Contact context: `GetSnapshotRolePlayer(roleSlot)`, `GetPlayStartServerTime()`.
 - Events: `EngineSourceId()`, `ManualSourceId(playerId)`, `GetEventWatermark(source)`,
   `IsEventSettled(source, seq)`, `DeclareEventMissing(playId, source, seq, serverTime)`.
-- Recovery: `IsRecoveryFailed`, `GetLastSnapshotViolation`, `GetInvalidReceivedCount`, `SubmitRecoveryReset`.
-- Commands: `SubmitInitializeMatch`, `SubmitStartMatch`, `SubmitEndMatch(result)`,
-  `SubmitStartLive`, `SubmitTime`, `SubmitForceTime`, `SubmitCorrection(int[], reason)`,
+- Recovery: `IsRecoveryFailed`, `GetLastSnapshotViolation`, `GetInvalidReceivedCount`, `_SubmitRecoveryReset`.
+- Commands: `_SubmitInitializeMatch`, `_SubmitStartMatch`, `SubmitEndMatch(result)`,
+  `_SubmitStartLive`, `_SubmitTime`, `_SubmitForceTime`, `SubmitCorrection(int[], reason)`,
   `SubmitRuling(code, runnerId, arg)`; answers arrive as `GetLastCommand` / `GetLastCommandResult`.
 - Umpire engine (on the Owner): `ApplyRuling(...)`, `ReportDeadBall(playId, cause, serverTime)`.
 - Notification: `_OnMatchChanged` to `changeListeners` and `AddChangeListener` (every commit,

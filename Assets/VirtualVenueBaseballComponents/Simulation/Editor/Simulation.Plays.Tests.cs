@@ -226,7 +226,7 @@ namespace VVBC.Simulation
                 receiving && Equals(Call(receiving, "IsRosterReady"), true) &&
                 Equals(Call(shortstop, "IsRosterReady"), true) && Equals(Call(roster, "IsRosterReady"), true) &&
                 Equals(Call(authority, "IsReady"), true) && Equals(Call(peerMatch, "IsMatchReady"), true));
-            Assert.AreEqual(true, Call(authority, "SubmitClaim"));
+            Assert.AreEqual(true, Call(authority, "_SubmitClaim"));
             Assert.AreEqual(true, Call(roster, "SubmitRole", 0, 9));
             Assert.AreEqual(true, Call(shortstop, "SubmitRole", 1, 5));
             Assert.AreEqual(true, Call(receiving, "SubmitRole", 1, baseRole));
@@ -255,7 +255,7 @@ namespace VVBC.Simulation
                     Equals(Call(roster, "GetPlayerAtOrder", 0, 3), runner.Player.playerId) &&
                     Equals(Call(shortstop, "GetPlayerAtOrder", 0, 3), runner.Player.playerId));
             }
-            Call(peerMatch, "SubmitStartMatch");
+            Call(peerMatch, "_SubmitStartMatch");
             yield return Await("official fielding match started", () =>
                 Equals(Call(match, "GetPhase"), 1) && Equals(Call(peerMatch, "GetPhase"), 1));
             if (runner)

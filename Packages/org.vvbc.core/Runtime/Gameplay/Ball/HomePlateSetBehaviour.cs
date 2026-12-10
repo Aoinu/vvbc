@@ -224,7 +224,7 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     // ---- Requests (any player) ----
 
     // The visibility switch: Hidden -> Off (shown, Shared, stopped); Off / On / Local -> Hidden.
-    public void ToggleMachineVisibility()
+    public void _ToggleMachineVisibility()
     {
         RequestMachineShown(!IsMachineShown());
     }
@@ -261,7 +261,7 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     }
 
     // Shared -> Local without confirmation; the requester joins at once. The shared machine is Off.
-    public void RequestLocalMode()
+    public void _RequestLocalMode()
     {
         if (!allowModeSwitching || !IsMachineShown()) return;
         if (!_localMode)
@@ -270,11 +270,11 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
             // The shared pitcher waits Stopped for the lane's return; its playlist is kept.
             if (sharedPitcher != null) sharedPitcher.RequestRunning(false);
         }
-        JoinPractice();
+        _JoinPractice();
     }
 
     // Local -> Shared. The UI asks for confirmation first; every LocalRig ends on its own client.
-    public void RequestSharedMode()
+    public void _RequestSharedMode()
     {
         if (!IsLocalMode()) return;
         SetState(MachineState(), false);
@@ -418,15 +418,15 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
             _appliedLocal = local;
             if (local)
             {
-                if (sharedPitcher != null) sharedPitcher.Suspend();
+                if (sharedPitcher != null) sharedPitcher._Suspend();
             }
-            else EndPractice();
+            else _EndPractice();
         }
         if (!local && sharedPitcher != null)
         {
             // Hidden never stages the shared Ball; a flight in progress continues.
-            if (state == MachineHidden) sharedPitcher.Halt();
-            else sharedPitcher.Resume();
+            if (state == MachineHidden) sharedPitcher._Halt();
+            else sharedPitcher._Resume();
         }
         RefreshVisuals();
         RefreshPage();
@@ -445,7 +445,7 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
 
     // ---- LocalRig lifecycle (this client only) ----
 
-    public void JoinPractice()
+    public void _JoinPractice()
     {
         if (!IsLocalMode() || _localRig != null || _changing || localRigPrefab == null) return;
         _changing = true;
@@ -479,14 +479,14 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     }
 
     // Ends only this client's LocalRig; the lane mode is unchanged.
-    public void EndPractice()
+    public void _EndPractice()
     {
         if (_localRig == null || _changing) return;
         _changing = true;
         GameObject rig = _localRig;
         BattingPitcherBehaviour pitcher = _localPitcher;
         // 1. No new pitch or contact; the motion, flight and events stop.
-        if (pitcher != null) pitcher.Suspend();
+        if (pitcher != null) pitcher._Suspend();
         // 2. The PlayerObject Bat forgets this rig's contact listeners (BatContactBehaviour.Shutdown).
         StrikeZoneBehaviour[] zones = rig.GetComponentsInChildren<StrikeZoneBehaviour>(true);
         for (int i = 0; i < zones.Length; i++)

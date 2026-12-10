@@ -306,7 +306,7 @@ public partial class MatchControllerBehaviour
         // commit; a dead ball that engine pass reports commits on its own.
         if (_engine != null)
         {
-            _engine.SettleHeldRunners();
+            _engine._SettleHeldRunners();
             if (!IsLive()) return true;
         }
         int playId = _play[PlayRules.PlayId];

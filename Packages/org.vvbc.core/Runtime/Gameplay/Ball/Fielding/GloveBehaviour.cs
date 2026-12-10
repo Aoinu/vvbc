@@ -471,7 +471,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
     // The trigger is also off while the ball sits in this glove: the ball is then inside
     // it, and the throwing hand's pickup must not compete with it. It follows the glove's
     // ball mode, which every possession change (catch, transfer to the hand, release,
-    // reset, abandoned speculation) sets through HoldBall or ReleaseBall, so no exit event
+    // reset, abandoned speculation) sets through HoldBall or _ReleaseBall, so no exit event
     // is needed. Turning it back on over a held or resting ball does not catch it again:
     // the Ball accepts a trigger catch only for its own free flight.
     public bool CatchTriggerEnabled()
@@ -635,7 +635,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         NotifyListener();
     }
 
-    public void ReleaseBall()
+    public void _ReleaseBall()
     {
         _ball = null;
         _ballMode = BallNone;
@@ -700,7 +700,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         NotifyListener();
     }
 
-    // Applies the automatic state if it can be now; otherwise it waits for ReleaseBall or the end
+    // Applies the automatic state if it can be now; otherwise it waits for _ReleaseBall or the end
     // of calibration, which call this again.
     private void ReapplyAutomatic()
     {
@@ -708,7 +708,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         ApplyEquipped(_autoEquip);
     }
 
-    public bool BeginCalibration()
+    public bool _BeginCalibration()
     {
         Initialize();
         if (!_isLocalOwner || _calibrating || _ballMode != BallNone) return false;
@@ -753,7 +753,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         NotifyListener();
     }
 
-    public bool ConfirmCalibration()
+    public bool _ConfirmCalibration()
     {
         if (!CommitDraft()) return false;
         SaveFitting();
@@ -774,15 +774,15 @@ public partial class GloveBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void CancelCalibration()
+    public void _CancelCalibration()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_CancelCalibration();
+        VvbcBodyU_CancelCalibration();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_CancelCalibration()
+    private void VvbcBodyU_CancelCalibration()
 #else
-    public void CancelCalibration()
+    public void _CancelCalibration()
 #endif
     {
         if (!_calibrating) return;

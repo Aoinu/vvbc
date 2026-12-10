@@ -48,10 +48,11 @@ MonoBehaviour:
   interactText: Use
   interactTextGO: {fileID: 0}
   proximity: 2
+  OutlineRenderers: []
   SynchronizePosition: 0
   AllowCollisionOwnershipTransfer: 1
   Reliable: 0
-  _syncMethod: 2
+  _syncMethod: 3
   serializedProgramAsset: {fileID: 11400000, guid: 35efbd923e1d79441bab7d946d55f75c,
     type: 2}
   programSource: {fileID: 11400000, guid: 207e7a6e952f871428e11835d0a500fb, type: 2}

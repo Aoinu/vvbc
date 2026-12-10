@@ -179,7 +179,7 @@ The next pitch can be prepared once all of these hold:
   timer: if it has already run out, the next pitch is prepared at once.
 
 Every client detects the contact itself: a new hold after the release arrives through
-`OnBallPresentationChanged`, and a ground bounce through `OnBallGroundContact`, which
+`_OnBallPresentationChanged`, and a ground bounce through `_OnBallGroundContact`, which
 `BallBehaviour.OnCollisionEnter` sends to its presentation listeners for every bounce on
 `groundLayers` during a flight. The Owner also syncs the first contact time together with the
 start time of its pitch (`_eventTime`, `_eventPitchStart`) so a late joiner or a new Owner

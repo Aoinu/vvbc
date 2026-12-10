@@ -10,7 +10,7 @@ using VRC.Udon;
 //
 // The umpire is the VRChat Owner of the token (UmpireAuthorityTokenBehaviour on the MatchManager's
 // child UmpireAuthority), so someone in the instance always holds it: the Instance Master first,
-// then whoever claims it for themselves (SubmitClaim, at any time), and when the umpire leaves,
+// then whoever claims it for themselves (_SubmitClaim, at any time), and when the umpire leaves,
 // whoever VRChat gives the token to. There is no hand-over to someone else and no release. The
 // generation is the token's: commands of the match carry the one their sender saw.
 //
@@ -213,12 +213,12 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     // ---- Claim (the local player takes the authority, at any time) ----
 
     // Returns false when nothing changed (no token, or the local player already owns it).
-    public bool SubmitClaim()
+    public bool _SubmitClaim()
     {
         if (token == null) return false;
         int seenUmpire = GetUmpireId();
         int seenGeneration = GetAuthorityGeneration();
-        if (!token.Claim()) return false;
+        if (!token._Claim()) return false;
         _claims++;
         Evt("authority", "claim", "\"req\":" + _claims + ",\"seenUmpire\":" + seenUmpire + ",\"seenGen\":" + seenGeneration);
         return true;

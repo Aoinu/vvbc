@@ -19,6 +19,23 @@ public partial class StrikeZoneBehaviour
     }
 
     [TsukimiTest]
+    public void OccupantHeightIsHeldToTheHumanRange()
+    {
+        useBatterOccupancy = true;
+        occupantPlayerId = 1;
+        // A 0.3 m avatar bats with the zone of a 1.2 m eye height, a 5 m one with 1.9 m.
+        Assert.IsTrue(SetEyeHeight(0.3f));
+        Assert.IsTrue(Mathf.Abs(EffectiveBottom() - 1.3f * 0.270f) < 0.00001f);
+        Assert.IsTrue(Mathf.Abs(EffectiveTop() - 1.3f * 0.535f) < 0.00001f);
+        Assert.IsTrue(SetEyeHeight(5f));
+        Assert.IsTrue(Mathf.Abs(EffectiveTop() - 2.0f * 0.535f) < 0.00001f);
+        Assert.AreEqual(1.7f, PlayEyeHeight(1.7f, 1.2f, 1.9f));
+        // No range configured: the height is used as it is.
+        Assert.AreEqual(0.3f, PlayEyeHeight(0.3f, 0f, 0f));
+        Assert.AreEqual(5f, PlayEyeHeight(5f, 1.9f, 1.2f));
+    }
+
+    [TsukimiTest]
     public void ZoneUsesDefaultWhenUnoccupiedOrSyncIsInvalid()
     {
         useBatterOccupancy = true;

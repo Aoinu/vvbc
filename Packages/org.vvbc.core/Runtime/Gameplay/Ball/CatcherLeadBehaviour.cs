@@ -286,7 +286,7 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     }
 
     // The mound released the ball (a pitch or any other throw): the lock it ends is no rejection.
-    public void PitcherReleased() { _releaseFreed = true; }
+    public void _PitcherReleased() { _releaseFreed = true; }
 
     // The first pitcher keeps the authority: a second one waits until it is free (OnDeserialization).
     private void TakeAuthority()
@@ -671,7 +671,7 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
 
     // The lead the glove-hand trigger sends now (-1: none): only to a FREE pitcher, with a valid
     // ray this frame and no lead of this client still unanswered. The catcher sees it LOCKED at once.
-    public int NextLead()
+    private int NextLead()
     {
         if (!Occupied(_state) || Locked(_state) || _optimistic || !_rayValid || !_hasCursor) return -1;
         int number = ((_sentLead < 0 ? 0 : _sentLead) + 1) & LeadMask;

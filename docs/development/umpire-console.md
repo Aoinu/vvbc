@@ -151,7 +151,7 @@ base), their own base again takes them off.
 
 ## Pitch counts
 
-On the Owner the controller listens to the ball (`OnBallPitchReleased`) and counts each manual pitch
+On the Owner the controller listens to the ball (`_OnBallPitchReleased`) and counts each manual pitch
 (`KindHandPitch` of the ball history, PitchLineage pitcher and number) whose release server time is
 in the live play (`CountPitch`): never during TIME, never twice (a number at or below the highest
 counted for that pitcher is a copy), per actual pitcher id. Throws, pickoffs (`ThrowState`) and

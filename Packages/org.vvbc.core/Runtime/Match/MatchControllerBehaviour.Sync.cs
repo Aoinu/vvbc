@@ -344,7 +344,7 @@ public partial class MatchControllerBehaviour
         Answer(caller, CommandInitialize, DecideRecoveryReset(IsUmpire(caller)));
     }
 
-    public void SubmitRecoveryReset() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRecoveryReset)); }
+    public void _SubmitRecoveryReset() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRecoveryReset)); }
 
     [NetworkCallable(maxEventsPerSecond: 2)]
 #if VVBC_PROFILING

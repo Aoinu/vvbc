@@ -470,7 +470,7 @@ MonoBehaviour:
     __ApplyAt__SystemSingle_intnl_9: %SystemObject, null\n    __ApplyAt__SystemSingle_intnl_10:
     %SystemSingle, 0\n    __retaddr_25: %SystemUInt32, 0x00009584\n    __retaddr_26:
     %SystemUInt32, 0x0000A0B4\n    __ApplyAt__SystemSingle_intnl_11: %VRCUdonUdonBehaviour,
-    null\n    __const_70: %SystemString, \"NotifyStatsChanged\"\n    __ApplyBatting__SystemSingle_SystemBoolean_intnl_0:
+    null\n    __const_70: %SystemString, \"_NotifyStatsChanged\"\n    __ApplyBatting__SystemSingle_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __ApplyBatting__SystemSingle_SystemBoolean_intnl_1:
     %VRCUdonUdonBehaviour, null\n    __recStack_SystemBoolean: %SystemBooleanArray,
     null\n    __recStack_SystemSingle: %SystemSingleArray, null\n    __const_71:
@@ -50036,7 +50036,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: b5332b7ee7d63b245bb4c50b66054496, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 32b2efe5d9e6d688508314f6035f93e1daa75c3641d79af995186760b65b5d06
+  sourceFingerprint: 341dd5943b2aec3b4cd2f54b5d0b75c357a75a6580f3350cd7495b91473756b2
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -50543,7 +50543,7 @@ MonoBehaviour:
     \"__GetFactor__SystemInt32_ret\"\n    __ApplyAt__SystemSingle_intnl_9: %SystemObject,
     null\n    __ApplyAt__SystemSingle_intnl_10: %SystemSingle, 0\n    __retaddr_25:
     %SystemUInt32, 0x000099C4\n    __retaddr_26: %SystemUInt32, 0x0000A4F4\n    __ApplyAt__SystemSingle_intnl_11:
-    %VRCUdonUdonBehaviour, null\n    __const_70: %SystemString, \"NotifyStatsChanged\"\n   
+    %VRCUdonUdonBehaviour, null\n    __const_70: %SystemString, \"_NotifyStatsChanged\"\n   
     __ApplyBatting__SystemSingle_SystemBoolean_intnl_0: %SystemBoolean, null\n   
     __ApplyBatting__SystemSingle_SystemBoolean_intnl_1: %VRCUdonUdonBehaviour, null\n   
     __recStack_SystemBoolean: %SystemBooleanArray, null\n    __recStack_SystemSingle:
@@ -100923,7 +100923,7 @@ MonoBehaviour:
     __ApplyAt__SystemSingle_intnl_9: %SystemObject, null\n    __ApplyAt__SystemSingle_intnl_10:
     %SystemSingle, 0\n    __retaddr_25: %SystemUInt32, 0x00009584\n    __retaddr_26:
     %SystemUInt32, 0x0000A0B4\n    __ApplyAt__SystemSingle_intnl_11: %VRCUdonUdonBehaviour,
-    null\n    __const_70: %SystemString, \"NotifyStatsChanged\"\n    __ApplyBatting__SystemSingle_SystemBoolean_intnl_0:
+    null\n    __const_70: %SystemString, \"_NotifyStatsChanged\"\n    __ApplyBatting__SystemSingle_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __ApplyBatting__SystemSingle_SystemBoolean_intnl_1:
     %VRCUdonUdonBehaviour, null\n    __recStack_SystemBoolean: %SystemBooleanArray,
     null\n    __recStack_SystemSingle: %SystemSingleArray, null\n    __const_71:

@@ -350,7 +350,7 @@ public partial class BallBehaviour
         Mimic.Become(other);
         Assert.AreEqual(other.playerId, LocalHolderId(), "the notification alone does not release a local hold");
         // The delayed ownership check (ownershipCheckSeconds) settles the lost hold.
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.AreEqual(me.playerId, LocalHolderId(), "the former holder sees it in my glove");
         Assert.AreEqual(HoldGlove, LocalHoldState());
     }

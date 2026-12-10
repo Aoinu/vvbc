@@ -125,10 +125,6 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         _vvbcStats[2] += 1.0;
         base.RequestSerialization();
     }
-    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
-    {
-        VvbcSerialized(result.success, result.byteCount);
-    }
 #endif
     public const string ChangedEventName = "_OnEventLogChanged";
     public const int MaxEntries = 40;
@@ -363,15 +359,15 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
 
     // Catches: the ball's accepted glove possessions of the live play.
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPresentationChanged();
+        VvbcBodyU_OnBallPresentationChanged();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPresentationChanged()
+    private void VvbcBodyU_OnBallPresentationChanged()
 #else
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
 #endif
     {
         if (!IsAuthority() || ballQuery == null || match == null || !match.AdjLive()) return;
@@ -507,7 +503,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     // A server time or a difference of two, folded (docs/development/server-time.md); one copy
     // instead of one per inlined caller.
     private double _since;
-    public void FoldSince()
+    private void FoldSince()
     {
         if (_since >= ServerTimeRules.HalfPeriod) _since -= ServerTimeRules.Period;
         else if (_since < -ServerTimeRules.HalfPeriod) _since += ServerTimeRules.Period;
@@ -581,6 +577,27 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         _sendCount++;
         RequestSerialization();
         return true;
+    }
+
+    // A failed send: the log is still to be sent, so it is marked again and takes the next flush.
+#if VVBC_PROFILING
+    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+#else
+    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+#endif
+    {
+        if (result.success || !IsAuthority()) return;
+        _dirty = true;
+        if (_flushScheduled) return;
+        _flushScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_Flush), 1f);
     }
 
 #if VVBC_PROFILING

@@ -101,7 +101,7 @@ resends, last / largest serialization bytes, received copies, current sequence.
    ring. Arrival order does not matter: the ring is state, read whole each time.
 3. The receiver settles events in its own synced table (per play: per source a watermark and a
    30-bit window, `ContactEvents`); every client receives it, and on the collector owner's client
-   `AcksChanged` marks the matching open events Accepted.
+   `_AcksChanged` marks the matching open events Accepted.
 4. While an event of the live play stays open, the owner sends the ring again after `resendSeconds`
    (2 s), doubling up to `maxResendSeconds` (16 s), and stops when everything is settled or the
    play ended. A failed serialization schedules a resend. Nothing runs while everything is settled.

@@ -299,7 +299,8 @@ namespace VVBC.Simulation
             var forward = (Vector3)crossing.GetProgramVariable("_forward");
             float speed = Mathf.Max(1f, -Vector3.Dot(ball.GetComponent<Rigidbody>().velocity, forward));
             int sequence = (int)ball.GetProgramVariable("flightSequence");
-            var (time, position, velocity, spinIn) = HistoryAt(ball, crossing, (float)(speed * lead));
+            var (historyTime, position, velocity, spinIn) = HistoryAt(ball, crossing, (float)(speed * lead));
+            float time = (float)historyTime;
             // The mound is aimed 0.1 m to the side of its centre: the contact and the mound both lie
             // on x = 0, and a sphere cast along exactly x = 0 misses the 45°-rotated Field Collider
             // box about one time in nine, which drops the receivers' catch-up through the field.
@@ -310,7 +311,7 @@ namespace VVBC.Simulation
             Vector3 batted = direction * variant.speed + Vector3.up * variant.vertical;
             Vector3 spin = GrounderSpinFor(variant.spin, direction);
             gRecording = true;
-            bool accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, position, velocity, spinIn,
+            bool accepted = (bool)Call(ball, "ApplyContactResult", sequence, historyTime, position, velocity, spinIn,
                 batted, spin, batterId, 0.8f, false);
             if (!accepted)
             {
@@ -381,7 +382,7 @@ namespace VVBC.Simulation
                 track.endReason = sequence != track.sequence ? "another flight" : "no longer a batted flight";
                 return;
             }
-            var times = (float[])ball.GetProgramVariable("_times");
+            var times = (double[])ball.GetProgramVariable("_times");
             var positions = (Vector3[])ball.GetProgramVariable("_positions");
             var velocities = (Vector3[])ball.GetProgramVariable("_velocities");
             var spins = (Vector3[])ball.GetProgramVariable("_angularVelocities");
@@ -394,8 +395,8 @@ namespace VVBC.Simulation
                 if (times[i] <= track.last + 0.00001f) continue;
                 if (first && track.samples.Count > 0 && times[i] > track.last + Time.fixedDeltaTime * 1.5f) track.gaps++;
                 first = false;
-                track.samples.Add(new GrounderSample { t = times[i], p = positions[i], v = velocities[i], w = spins[i] });
-                track.last = times[i];
+                track.samples.Add(new GrounderSample { t = (float)times[i], p = positions[i], v = velocities[i], w = spins[i] });
+                track.last = (float)times[i];
             }
             var body = gBodies[track.client];
             if (body && body.velocity.magnitude < GrounderRestSpeed)

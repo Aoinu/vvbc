@@ -133,7 +133,7 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(0.80f, GetValueOrStandard(PerkCatalog.AbilitySweetSpot));
         Assert.AreEqual(60f, GetValueOrStandard(PerkCatalog.AbilityTimingEarly));
         Assert.AreEqual(45f, GetValueOrStandard(PerkCatalog.AbilityTimingLate));
-        ClearPerks();
+        _ClearPerks();
         Assert.AreEqual(120f, GetValueOrStandard(PerkCatalog.AbilityPitchSpeedCap), "clear returns to the standard");
         Assert.AreEqual(0, GetStage(PerkCatalog.AbilityControl));
     }
@@ -337,10 +337,10 @@ public partial class PlayerPerkBehaviour
         ResetForTest();
         TryAddPerk(PerkCatalog.HomingI);
         TryAddPerk(PerkCatalog.MaxSpeedII);
-        Assert.AreEqual(PerkRules.Ok, ClearPerks());
+        Assert.AreEqual(PerkRules.Ok, _ClearPerks());
         Assert.AreEqual(0, GetSelectedCount());
         Assert.AreEqual(3, GetRevision());
-        Assert.AreEqual(PerkRules.Ok, ClearPerks());
+        Assert.AreEqual(PerkRules.Ok, _ClearPerks());
         Assert.AreEqual(3, GetRevision(), "clearing an empty selection changes nothing");
         Assert.AreEqual(1f, GetFactor(PerkCatalog.AbilityMaxSpeed));
         Assert.AreEqual(0f, GetHomingRate());
@@ -451,7 +451,7 @@ public partial class PlayerPerkBehaviour
         Assert.IsTrue(IsFlagOn(PerkCatalog.AbilityBunt));
         Assert.IsTrue(IsFlagOn(PerkCatalog.AbilityLandingIndicator));
         Assert.IsFalse(IsFlagOn(PerkCatalog.AbilityHoming), "a level is not a flag");
-        ClearPerks();
+        _ClearPerks();
         Assert.IsFalse(IsFlagOn(PerkCatalog.AbilityBunt));
         Assert.AreEqual(0, GetFadeLevel());
     }
@@ -511,7 +511,7 @@ public partial class PlayerPerkBehaviour
         Assert.IsFalse(CanEdit());
         Assert.AreEqual(PerkRules.NotEditable, TryAddPerk(PerkCatalog.HomingI));
         Assert.AreEqual(PerkRules.NotEditable, TryRemovePerk(PerkCatalog.Bunt));
-        Assert.AreEqual(PerkRules.NotEditable, ClearPerks());
+        Assert.AreEqual(PerkRules.NotEditable, _ClearPerks());
         Assert.AreEqual(PerkRules.NotEditable, TryReplacePerk(PerkCatalog.Bunt, PerkCatalog.HomingI));
         Assert.IsTrue(HasPerk(PerkCatalog.Bunt));
         Assert.AreEqual(1, GetSelectedCount());
@@ -550,7 +550,7 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(1, GetSelectedCount());
         Assert.IsTrue(HasPerk(PerkCatalog.JumpI));
         Mimic.Become(owner);
-        ClearPerks();
+        _ClearPerks();
         Mimic.Deliver();
         Mimic.Become(other);
         Assert.AreEqual(0, GetSelectedCount());
@@ -621,7 +621,7 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(StatNotReported, GetStatState(PerkCatalog.AbilityJumpHeight));
         Assert.AreEqual(StatNotReported, GetStatState(99));
         Assert.IsTrue(_statsDirty, "a new value is pending notification");
-        NotifyStatsChanged();
+        _NotifyStatsChanged();
         Assert.IsFalse(_statsDirty);
         ReportStat(PerkCatalog.AbilityMaxSpeed, 8f, 8.4f, StatApplied);
         Assert.IsFalse(_statsDirty, "the same value again is not a change");

@@ -25,7 +25,7 @@ public partial class BattingFeedbackBehaviour
         _speed = 5f;
         FinalizeMiss(10f);
         Assert.IsTrue(_hasResult && !_isContact && !_shown);
-        Assert.IsTrue(Mathf.Abs(_showAt - 11f) < 0.0001f);
+        Assert.IsTrue(Mathf.Abs((float)(_showAt - 11f)) < 0.0001f);
         ResetForSequence(17);
         Assert.IsTrue(_sequence == 17 && !_hasResult && !_hasClosest && !_shown);
     }
@@ -91,8 +91,8 @@ public partial class BattingFeedbackBehaviour
     [TsukimiTest]
     public void TrailTimesFollowZoneDurationAndSingleUsesReference()
     {
-        Assert.IsTrue(Mathf.Abs(TrailTime(1f, 1.6f, 1.2f, 1, 7) - 1.1f) < 0.00001f);
-        Assert.IsTrue(Mathf.Abs(TrailTime(1f, 2.2f, 1.2f, 1, 7) - 1.2f) < 0.00001f);
+        Assert.IsTrue(Mathf.Abs((float)(TrailTime(1f, 1.6f, 1.2f, 1, 7) - 1.1f)) < 0.00001f);
+        Assert.IsTrue(Mathf.Abs((float)(TrailTime(1f, 2.2f, 1.2f, 1, 7) - 1.2f)) < 0.00001f);
         Assert.IsTrue(TrailTime(1f, 2f, 1.3f, 0, 1) == 1.3f);
     }
 

@@ -30,7 +30,7 @@ public partial class PitchCrossingBehaviour
         Assert.IsTrue(bounced && hasResult && !isStrike, "the displayed result is the bounce, as before");
         Assert.AreEqual(1, _resultNoticesForTest);
         Assert.IsTrue(PlateWatching(), "the batter may still swing at it");
-        float resultBefore = resultTime;
+        double resultBefore = resultTime;
         // After the bounce, toward the catcher.
         AcceptSample(1.02f, new Vector3(0.1f, 0.3f, 0.9f), new Vector3(0f, 3f, -28f));
         Assert.AreEqual(0, _plateNoticesForTest, "the first sample after the bounce starts the watch");
@@ -81,7 +81,7 @@ public partial class PitchCrossingBehaviour
         Assert.IsTrue(hasResult && hasFrontCrossing && !tracking);
         Vector3 expected = ExpectedCrossing(new WakeProfile(), 0f, release, releaseVelocity, Vector3.zero, _depth * 0.5f);
         Assert.IsTrue((resultCrossing - expected).magnitude < 0.001f, "the flight model's crossing from the release");
-        float flightTime = resultTime - (2f - 0.6f);
+        float flightTime = (float)(resultTime - (2f - 0.6f));
         Assert.IsTrue(flightTime > 0.4f && flightTime < 0.5f, "dated from the release, before the launch");
         Assert.AreEqual(0, _resultNoticesForTest, "told with the first sample, not at the launch");
         AcceptSample(2.02f, new Vector3(0f, 0.2f, -5.7f), new Vector3(0f, -5f, -36f));
@@ -143,7 +143,7 @@ public partial class PitchCrossingBehaviour
         resultCrossing = new Vector3(0.1f, 1f, 0.2f);
         NotifyContact(2f, Vector3.zero, Vector3.forward * 10f, Vector3.up * 100f);
         Assert.IsTrue(hasResult && isStrike);
-        Assert.AreEqual(3f, resultTime);
+        Assert.AreEqual(3.0, resultTime);
         Assert.AreEqual(new Vector3(0.1f, 1f, 0.2f), resultCrossing);
     }
 

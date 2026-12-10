@@ -19,21 +19,21 @@ public partial class BattingFeedbackBehaviour
     private int _scanPoints;
     private bool _scanPending, _bestPending;
     private int _outlineBuilt, _warmStage;
-    private float _bestTime;
-    private float _scanPendingTime;
-    private float _scanLeftTime, _scanLeftDistance, _scanMiddleTime, _scanMiddleDistance;
+    private double _bestTime;
+    private double _scanPendingTime;
+    private double _scanLeftTime, _scanMiddleTime; private float _scanLeftDistance, _scanMiddleDistance;
 
     private void Scan(BatMotionBehaviour motion)
     {
         if (contact.contactZone == null || motion.contactLatestTime <= 0f) return;
-        float start = Mathf.Max(motion.contactOldestTime, flight.oldestMotionTime);
+        double start = System.Math.Max(motion.contactOldestTime, flight.oldestMotionTime);
         if (_scanTime > start) start = _scanTime;
-        float end = Mathf.Min(motion.contactLatestTime, flight.latestMotionTime + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f));
+        double end = System.Math.Min(motion.contactLatestTime, flight.latestMotionTime + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f));
         bool prepared = false;
         int processed = 0;
         while (end > start && !_exited && !flight.contactConsumed)
         {
-            float boundary = motion.NextContactSampleTime(start, end);
+            double boundary = motion.NextContactSampleTime(start, end);
             boundary = flight.NextMotionSampleTime(start, boundary);
             if (boundary <= start) return;
             // Broad phase: a ball path provably outside the zone cannot enter it
@@ -50,7 +50,7 @@ public partial class BattingFeedbackBehaviour
             // frame cost flat. The rest waits in the history; it is not deferred when
             // the backlog is long or the oldest samples are close to leaving the rings.
             if (processed >= 1 && end - start <= 0.1f &&
-                start - Mathf.Max(motion.contactOldestTime, flight.oldestMotionTime) > 0.1f) break;
+                start - System.Math.Max(motion.contactOldestTime, flight.oldestMotionTime) > 0.1) break;
             processed++;
             if (!prepared)
             {
@@ -65,7 +65,7 @@ public partial class BattingFeedbackBehaviour
             }
             for (int i = 0; i <= 8; i++)
             {
-                float time = Mathf.Lerp(start, boundary, i / 8f);
+                double time = start + (boundary - start) * (i / 8f);
                 if (!SampleCandidate(motion, time)) continue;
                 bool inside = InZone(_candidateBall);
                 // Before entry an outside sample cannot update Scan state. Its
@@ -82,7 +82,7 @@ public partial class BattingFeedbackBehaviour
                 {
                     _exited = true; _exitTime = time;
                     FlushBest(motion);
-                    FinalizeMiss(Time.time);
+                    FinalizeMiss(Time.timeAsDouble);
                     break;
                 }
                 if (inside) ConsiderScannedPoint(motion, time);
@@ -154,7 +154,7 @@ public partial class BattingFeedbackBehaviour
         }
     }
 
-    private void ConsiderScannedPoint(BatMotionBehaviour motion, float time)
+    private void ConsiderScannedPoint(BatMotionBehaviour motion, double time)
     {
         float distance = CandidateDistance(motion);
         ConsiderCandidate(motion, time, distance);
@@ -166,12 +166,12 @@ public partial class BattingFeedbackBehaviour
         if (_scanPoints < 2) _scanPoints++;
     }
 
-    private void RefineClosest(BatMotionBehaviour motion, float left, float right)
+    private void RefineClosest(BatMotionBehaviour motion, double left, double right)
     {
         for (int i = 0; i < 10; i++)
         {
-            float a = (2f * left + right) / 3f;
-            float b = (left + 2f * right) / 3f;
+            double a = (2f * left + right) / 3f;
+            double b = (left + 2f * right) / 3f;
             if (!SampleCandidate(motion, a) || !InZone(_candidateBall) || !CandidateWidthValid(motion)) return;
             float da = CandidateDistance(motion);
             ConsiderCandidate(motion, a, da);
@@ -189,7 +189,7 @@ public partial class BattingFeedbackBehaviour
         return Mathf.Abs(p.x) <= half.x && Mathf.Abs(p.y) <= half.y && Mathf.Abs(p.z) <= half.z;
     }
 
-    private bool SampleCandidate(BatMotionBehaviour motion, float time)
+    private bool SampleCandidate(BatMotionBehaviour motion, double time)
     {
         if (!flight.TrySampleContactMotion(time, contact.maxExtrapolation) ||
             !motion.TrySampleContactPose(time, contact.maxExtrapolation)) return false;
@@ -337,7 +337,7 @@ public partial class BattingFeedbackBehaviour
 
     // Search only tracks the best (time, distance). The heavy metrics are
     // rebuilt once per interval by FlushBest from the same deterministic samples.
-    private void ConsiderCandidate(BatMotionBehaviour motion, float time, float distance)
+    private void ConsiderCandidate(BatMotionBehaviour motion, double time, float distance)
     {
         if (_hasClosest && distance >= _distance) return;
         _hasClosest = true; _distance = distance; _bestTime = time; _bestPending = true;
@@ -347,7 +347,7 @@ public partial class BattingFeedbackBehaviour
     {
         if (!_bestPending) return;
         _bestPending = false;
-        float time = _bestTime;
+        double time = _bestTime;
         if (!SampleCandidate(motion, time) || !CandidateWidthValid(motion)) return;
         _time = time;
         _batPosition = motion.contactSampleRootPosition; _batRotation = _candidateBatRotation; _ballPosition = _candidateBall;
@@ -365,7 +365,7 @@ public partial class BattingFeedbackBehaviour
         _yaw = TimingYaw(_candidateAxis, contact.CenterDirection());
     }
 
-    private void FinalizeMiss(float now)
+    private void FinalizeMiss(double now)
     {
         if (_hasResult || !_hasClosest || _speed < missSwingSpeed) return;
         _isContact = false; _hasResult = true; _shown = false;

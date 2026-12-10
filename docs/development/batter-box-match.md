@@ -22,7 +22,7 @@ decides, and the receiver of the batter's pitch result still checks the sender
 | `Runtime/Match/BatterBoxRules.cs` (+ `.Tests.cs`) | The rules as static functions, tested on their own. |
 | `StrikeZoneBehaviour.occupantListener` | Told `_OnBoxOccupantChanged` when the synced occupant changes on this client. |
 | `BatSpawnSwitchBehaviour.SetBlocked` | Disables the switch's interaction on this client. |
-| `BatBehaviour.StowNow` | Stows the own bat now, or at its release while held. |
+| `BatBehaviour._StowNow` | Stows the own bat now, or at its release while held. |
 | `UmpireConsoleBehaviour.SetBatterWarning` | The warning on the console's status line. |
 | `Editor/MatchBatterBoxBuilder.cs` | `VVBC/Match/Place Batter Box Displays In Open Scene`: places and wires the objects (again: rebuilds them). |
 

@@ -524,15 +524,15 @@ public partial class AutomaticKnockBehaviour
     // The Ball is the main field's: while the knock is idle (stopped, no shot before its reset) its
     // events change nothing here and the panel is not refreshed.
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPresentationChanged();
+        VvbcBodyU_OnBallPresentationChanged();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPresentationChanged()
+    private void VvbcBodyU_OnBallPresentationChanged()
 #else
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
 #endif
     {
         if (ball == null) return;
@@ -545,15 +545,15 @@ public partial class AutomaticKnockBehaviour
     }
 
 #if VVBC_PROFILING
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallGroundContact();
+        VvbcBodyU_OnBallGroundContact();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallGroundContact()
+    private void VvbcBodyU_OnBallGroundContact()
 #else
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
 #endif
     {
         if (ball == null || !ball.flying) return;
@@ -565,15 +565,15 @@ public partial class AutomaticKnockBehaviour
 
     // A manual pitch started: the panel shows that the loop waits for it.
 #if VVBC_PROFILING
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPitchReleased();
+        VvbcBodyU_OnBallPitchReleased();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPitchReleased()
+    private void VvbcBodyU_OnBallPitchReleased()
 #else
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
 #endif
     {
         if (ball == null || Idle(ServerNow())) return;

@@ -59,12 +59,12 @@ MonoBehaviour:
     null\n    __Start_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ShownKmh_ret: %SystemInt32,
     0\n    .export __ShownKmh_ret\n    __ShownKmh_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __PendingKmh_ret: %SystemInt32, 0\n    .export __PendingKmh_ret\n    __PendingKmh_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __OnBallPitchReleased_vvbcStart: %SystemDouble,
-    0\n    __OnBallPitchReleased___inl1__pitcher: %SystemInt32, 0\n    __OnBallPitchReleased___inl1____t0:
-    %VRCUdonUdonBehaviour, null\n    __OnBallPitchReleased___inl1____t1: %SystemInt32,
-    0\n    __OnBallPitchReleased___inl1__velocity: %UnityEngineVector3, null\n   
-    __OnBallPitchReleased___inl1____t2: %VRCUdonUdonBehaviour, null\n    __OnBallPitchReleased___inl1____t3:
-    %UnityEngineVector3, null\n    __OnBallPitchReleased_retjump: %SystemUInt32,
+    %SystemUInt32, 0xFFFFFFFC\n    ___OnBallPitchReleased_vvbcStart: %SystemDouble,
+    0\n    ___OnBallPitchReleased___inl1__pitcher: %SystemInt32, 0\n    ___OnBallPitchReleased___inl1____t0:
+    %VRCUdonUdonBehaviour, null\n    ___OnBallPitchReleased___inl1____t1: %SystemInt32,
+    0\n    ___OnBallPitchReleased___inl1__velocity: %UnityEngineVector3, null\n   
+    ___OnBallPitchReleased___inl1____t2: %VRCUdonUdonBehaviour, null\n    ___OnBallPitchReleased___inl1____t3:
+    %UnityEngineVector3, null\n    ___OnBallPitchReleased_retjump: %SystemUInt32,
     0xFFFFFFFC\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0: %SystemInt32,
     0\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_1: %UnityEngineVector3,
     null\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_2: %SystemSingle,
@@ -165,17 +165,17 @@ MonoBehaviour:
     null\n    __Start_intnl_3: %VRCUdonUdonBehaviour, null\n    __const_47: %SystemString,
     \"__RegisterPresentationListener__VRCUdonUdonBehaviour_p_0\"\n    __const_48:
     %SystemString, \"RegisterPresentationListener__VRCUdonUdonBehaviour\"\n    __retaddr_6:
-    %SystemUInt32, 0x00001610\n    __retaddr_7: %SystemUInt32, 0x000016B8\n    __OnBallPitchReleased_intnl_0:
-    %SystemDouble, 0\n    __OnBallPitchReleased_intnl_1: %SystemBoolean, null\n   
-    __const_49: %SystemString, \"releasedPitchPitcher\"\n    __OnBallPitchReleased_intnl_2:
-    %SystemObject, null\n    __OnBallPitchReleased_intnl_3: %SystemInt32, 0\n   
-    __const_50: %SystemString, \"releasedPitchVelocity\"\n    __OnBallPitchReleased_intnl_4:
-    %SystemObject, null\n    __OnBallPitchReleased_intnl_5: %UnityEngineVector3,
-    null\n    __OnBallPitchReleased_intnl_6: %SystemSingle, 0\n    __retaddr_8: %SystemUInt32,
-    0x000017E8\n    __OnBallPitchReleased_intnl_7: %SystemBoolean, null\n    __const_51:
-    %SystemString, \"_ShowDue\"\n    __const_52: %SystemSingle, 0\n    __OnBallPitchReleased_intnl_8:
-    %SystemSingle, 0\n    __retaddr_9: %SystemUInt32, 0x00001870\n    __retaddr_10:
-    %SystemUInt32, 0x000018BC\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_0:
+    %SystemUInt32, 0x00001610\n    __retaddr_7: %SystemUInt32, 0x000016B8\n    ___OnBallPitchReleased_intnl_0:
+    %SystemDouble, 0\n    ___OnBallPitchReleased_intnl_1: %SystemBoolean, null\n   
+    __const_49: %SystemString, \"releasedPitchPitcher\"\n    ___OnBallPitchReleased_intnl_2:
+    %SystemObject, null\n    ___OnBallPitchReleased_intnl_3: %SystemInt32, 0\n   
+    __const_50: %SystemString, \"releasedPitchVelocity\"\n    ___OnBallPitchReleased_intnl_4:
+    %SystemObject, null\n    ___OnBallPitchReleased_intnl_5: %UnityEngineVector3,
+    null\n    ___OnBallPitchReleased_intnl_6: %SystemSingle, 0\n    __retaddr_8:
+    %SystemUInt32, 0x000017E8\n    ___OnBallPitchReleased_intnl_7: %SystemBoolean,
+    null\n    __const_51: %SystemString, \"_ShowDue\"\n    __const_52: %SystemSingle,
+    0\n    ___OnBallPitchReleased_intnl_8: %SystemSingle, 0\n    __retaddr_9: %SystemUInt32,
+    0x00001870\n    __retaddr_10: %SystemUInt32, 0x000018BC\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __retaddr_11: %SystemUInt32, 0x00001934\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_1:
     %SystemInt32, 0\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_2:
     %SystemSingle, 0\n    __const_53: %SystemBoolean, null\n    __retaddr_12: %SystemUInt32,
@@ -547,36 +547,36 @@ MonoBehaviour:
     .export PendingKmh\n    PendingKmh:\n        PUSH, _pendingKmh\n        PUSH,
     __PendingKmh_ret\n        COPY\n        PUSH, _pendingKmh\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __PendingKmh_retjump\n        JUMP_INDIRECT, __PendingKmh_retjump\n   
-    .export OnBallPitchReleased\n    OnBallPitchReleased:\n        PUSH, __const_45\n       
+    .export _OnBallPitchReleased\n    _OnBallPitchReleased:\n        PUSH, __const_45\n       
     PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_7\n       
     PUSH, __VvbcBegin__SystemBoolean_retjump\n        COPY\n        JUMP, VvbcBegin__SystemBoolean\n       
-    PUSH, __VvbcBegin__SystemBoolean_ret\n        PUSH, __OnBallPitchReleased_vvbcStart\n       
-    COPY\n        PUSH, ball\n        PUSH, __const_46\n        PUSH, __OnBallPitchReleased_intnl_1\n       
+    PUSH, __VvbcBegin__SystemBoolean_ret\n        PUSH, ___OnBallPitchReleased_vvbcStart\n       
+    COPY\n        PUSH, ball\n        PUSH, __const_46\n        PUSH, ___OnBallPitchReleased_intnl_1\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnBallPitchReleased_intnl_1\n        JUMP_IF_FALSE, __OnBallPitchReleased_L0\n       
-    JUMP, __OnBallPitchReleased_L2\n    __OnBallPitchReleased_L0:\n        PUSH,
-    ball\n        PUSH, __OnBallPitchReleased___inl1____t0\n        COPY\n       
-    PUSH, __OnBallPitchReleased___inl1____t0\n        PUSH, __const_49\n        PUSH,
-    __OnBallPitchReleased_intnl_2\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __OnBallPitchReleased_intnl_2\n        PUSH, __OnBallPitchReleased___inl1__pitcher\n       
-    COPY\n        PUSH, ball\n        PUSH, __OnBallPitchReleased___inl1____t2\n       
-    COPY\n        PUSH, __OnBallPitchReleased___inl1____t2\n        PUSH, __const_50\n       
-    PUSH, __OnBallPitchReleased_intnl_4\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __OnBallPitchReleased_intnl_6\n        EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n       
-    PUSH, __OnBallPitchReleased___inl1__pitcher\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0\n       
-    COPY\n        PUSH, __OnBallPitchReleased_intnl_4\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_1\n       
-    COPY\n        PUSH, __OnBallPitchReleased_intnl_6\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_2\n       
+    PUSH, ___OnBallPitchReleased_intnl_1\n        JUMP_IF_FALSE, ___OnBallPitchReleased_L0\n       
+    JUMP, ___OnBallPitchReleased_L2\n    ___OnBallPitchReleased_L0:\n        PUSH,
+    ball\n        PUSH, ___OnBallPitchReleased___inl1____t0\n        COPY\n       
+    PUSH, ___OnBallPitchReleased___inl1____t0\n        PUSH, __const_49\n       
+    PUSH, ___OnBallPitchReleased_intnl_2\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, ___OnBallPitchReleased_intnl_2\n        PUSH, ___OnBallPitchReleased___inl1__pitcher\n       
+    COPY\n        PUSH, ball\n        PUSH, ___OnBallPitchReleased___inl1____t2\n       
+    COPY\n        PUSH, ___OnBallPitchReleased___inl1____t2\n        PUSH, __const_50\n       
+    PUSH, ___OnBallPitchReleased_intnl_4\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, ___OnBallPitchReleased_intnl_6\n        EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n       
+    PUSH, ___OnBallPitchReleased___inl1__pitcher\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0\n       
+    COPY\n        PUSH, ___OnBallPitchReleased_intnl_4\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_1\n       
+    COPY\n        PUSH, ___OnBallPitchReleased_intnl_6\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_2\n       
     COPY\n        PUSH, __retaddr_8\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_retjump\n       
     COPY\n        JUMP, __Take__SystemInt32_UnityEngineVector3_SystemSingle_body\n       
     PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_ret\n        JUMP_IF_FALSE,
-    __OnBallPitchReleased_L2\n        PUSH, __const_52\n        PUSH, showDelaySeconds\n       
-    PUSH, __OnBallPitchReleased_intnl_8\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __const_15\n        PUSH, __const_51\n        PUSH, __OnBallPitchReleased_intnl_8\n       
+    ___OnBallPitchReleased_L2\n        PUSH, __const_52\n        PUSH, showDelaySeconds\n       
+    PUSH, ___OnBallPitchReleased_intnl_8\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __const_15\n        PUSH, __const_51\n        PUSH, ___OnBallPitchReleased_intnl_8\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __OnBallPitchReleased_L2:\n        PUSH, __OnBallPitchReleased_vvbcStart\n       
+    ___OnBallPitchReleased_L2:\n        PUSH, ___OnBallPitchReleased_vvbcStart\n       
     PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_9\n       
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
-    JUMP_INDIRECT, __OnBallPitchReleased_retjump\n    .export Take__SystemInt32_UnityEngineVector3_SystemSingle\n   
+    JUMP_INDIRECT, ___OnBallPitchReleased_retjump\n    .export Take__SystemInt32_UnityEngineVector3_SystemSingle\n   
     Take__SystemInt32_UnityEngineVector3_SystemSingle:\n        PUSH, __retaddr_end\n       
     PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_retjump\n        COPY\n   
     __Take__SystemInt32_UnityEngineVector3_SystemSingle_body:\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0\n       
@@ -669,7 +669,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: ea91a43365c7817468404baddcf5e28d, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 39a427f7aa9ead8a6f8e390f73e05ee09652fabe8c32ddbe4db65d52079a9fe2
+  sourceFingerprint: 7f1150d8825c4e8242464f0c2607c80637802fb59e570feab29958e981c7979b
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -754,12 +754,12 @@ MonoBehaviour:
     null\n    __Start_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ShownKmh_ret: %SystemInt32,
     0\n    .export __ShownKmh_ret\n    __ShownKmh_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __PendingKmh_ret: %SystemInt32, 0\n    .export __PendingKmh_ret\n    __PendingKmh_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __OnBallPitchReleased_vvbcStart: %SystemDouble,
-    0\n    __OnBallPitchReleased___inl1__pitcher: %SystemInt32, 0\n    __OnBallPitchReleased___inl1____t0:
-    %VRCUdonUdonBehaviour, null\n    __OnBallPitchReleased___inl1____t1: %SystemInt32,
-    0\n    __OnBallPitchReleased___inl1__velocity: %UnityEngineVector3, null\n   
-    __OnBallPitchReleased___inl1____t2: %VRCUdonUdonBehaviour, null\n    __OnBallPitchReleased___inl1____t3:
-    %UnityEngineVector3, null\n    __OnBallPitchReleased_retjump: %SystemUInt32,
+    %SystemUInt32, 0xFFFFFFFC\n    ___OnBallPitchReleased_vvbcStart: %SystemDouble,
+    0\n    ___OnBallPitchReleased___inl1__pitcher: %SystemInt32, 0\n    ___OnBallPitchReleased___inl1____t0:
+    %VRCUdonUdonBehaviour, null\n    ___OnBallPitchReleased___inl1____t1: %SystemInt32,
+    0\n    ___OnBallPitchReleased___inl1__velocity: %UnityEngineVector3, null\n   
+    ___OnBallPitchReleased___inl1____t2: %VRCUdonUdonBehaviour, null\n    ___OnBallPitchReleased___inl1____t3:
+    %UnityEngineVector3, null\n    ___OnBallPitchReleased_retjump: %SystemUInt32,
     0xFFFFFFFC\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0: %SystemInt32,
     0\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_1: %UnityEngineVector3,
     null\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_2: %SystemSingle,
@@ -876,17 +876,17 @@ MonoBehaviour:
     __Start_intnl_3: %VRCUdonUdonBehaviour, null\n    __const_47: %SystemString,
     \"__RegisterPresentationListener__VRCUdonUdonBehaviour_p_0\"\n    __const_48:
     %SystemString, \"RegisterPresentationListener__VRCUdonUdonBehaviour\"\n    __retaddr_6:
-    %SystemUInt32, 0x000019B8\n    __retaddr_7: %SystemUInt32, 0x00001A60\n    __OnBallPitchReleased_intnl_0:
-    %SystemDouble, 0\n    __OnBallPitchReleased_intnl_1: %SystemBoolean, null\n   
-    __const_49: %SystemString, \"releasedPitchPitcher\"\n    __OnBallPitchReleased_intnl_2:
-    %SystemObject, null\n    __OnBallPitchReleased_intnl_3: %SystemInt32, 0\n   
-    __const_50: %SystemString, \"releasedPitchVelocity\"\n    __OnBallPitchReleased_intnl_4:
-    %SystemObject, null\n    __OnBallPitchReleased_intnl_5: %UnityEngineVector3,
-    null\n    __OnBallPitchReleased_intnl_6: %SystemSingle, 0\n    __retaddr_8: %SystemUInt32,
-    0x00001C08\n    __OnBallPitchReleased_intnl_7: %SystemBoolean, null\n    __const_51:
-    %SystemString, \"_ShowDue\"\n    __const_52: %SystemSingle, 0\n    __OnBallPitchReleased_intnl_8:
-    %SystemSingle, 0\n    __retaddr_9: %SystemUInt32, 0x00001CAC\n    __retaddr_10:
-    %SystemUInt32, 0x00001D00\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_0:
+    %SystemUInt32, 0x000019B8\n    __retaddr_7: %SystemUInt32, 0x00001A60\n    ___OnBallPitchReleased_intnl_0:
+    %SystemDouble, 0\n    ___OnBallPitchReleased_intnl_1: %SystemBoolean, null\n   
+    __const_49: %SystemString, \"releasedPitchPitcher\"\n    ___OnBallPitchReleased_intnl_2:
+    %SystemObject, null\n    ___OnBallPitchReleased_intnl_3: %SystemInt32, 0\n   
+    __const_50: %SystemString, \"releasedPitchVelocity\"\n    ___OnBallPitchReleased_intnl_4:
+    %SystemObject, null\n    ___OnBallPitchReleased_intnl_5: %UnityEngineVector3,
+    null\n    ___OnBallPitchReleased_intnl_6: %SystemSingle, 0\n    __retaddr_8:
+    %SystemUInt32, 0x00001C08\n    ___OnBallPitchReleased_intnl_7: %SystemBoolean,
+    null\n    __const_51: %SystemString, \"_ShowDue\"\n    __const_52: %SystemSingle,
+    0\n    ___OnBallPitchReleased_intnl_8: %SystemSingle, 0\n    __retaddr_9: %SystemUInt32,
+    0x00001CAC\n    __retaddr_10: %SystemUInt32, 0x00001D00\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __retaddr_11: %SystemUInt32, 0x00001D8C\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_1:
     %SystemInt32, 0\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_2:
     %SystemSingle, 0\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_3:
@@ -1316,45 +1316,45 @@ MonoBehaviour:
     .export PendingKmh\n    PendingKmh:\n        PUSH, _pendingKmh\n        PUSH,
     __PendingKmh_ret\n        COPY\n        PUSH, __PendingKmh_ret\n        PUSH,
     __returnValue\n        COPY\n        JUMP_INDIRECT, __PendingKmh_retjump\n       
-    JUMP_INDIRECT, __PendingKmh_retjump\n    .export OnBallPitchReleased\n    OnBallPitchReleased:\n       
+    JUMP_INDIRECT, __PendingKmh_retjump\n    .export _OnBallPitchReleased\n    _OnBallPitchReleased:\n       
     PUSH, __const_45\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
     PUSH, __retaddr_7\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
-    PUSH, __OnBallPitchReleased_intnl_0\n        COPY\n        PUSH, __OnBallPitchReleased_intnl_0\n       
-    PUSH, __OnBallPitchReleased_vvbcStart\n        COPY\n        PUSH, ball\n       
-    PUSH, __const_46\n        PUSH, __OnBallPitchReleased_intnl_1\n        EXTERN,
+    PUSH, ___OnBallPitchReleased_intnl_0\n        COPY\n        PUSH, ___OnBallPitchReleased_intnl_0\n       
+    PUSH, ___OnBallPitchReleased_vvbcStart\n        COPY\n        PUSH, ball\n       
+    PUSH, __const_46\n        PUSH, ___OnBallPitchReleased_intnl_1\n        EXTERN,
     \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnBallPitchReleased_intnl_1\n        JUMP_IF_FALSE, __OnBallPitchReleased_L0\n       
-    JUMP, __OnBallPitchReleased_L2\n    __OnBallPitchReleased_L0:\n        PUSH,
-    ball\n        PUSH, __OnBallPitchReleased___inl1____t0\n        COPY\n       
-    PUSH, __OnBallPitchReleased___inl1____t0\n        PUSH, __const_49\n        PUSH,
-    __OnBallPitchReleased_intnl_2\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __OnBallPitchReleased_intnl_2\n        PUSH, __OnBallPitchReleased_intnl_3\n       
-    COPY\n        PUSH, __OnBallPitchReleased_intnl_3\n        PUSH, __OnBallPitchReleased___inl1____t1\n       
-    COPY\n        PUSH, __OnBallPitchReleased___inl1____t1\n        PUSH, __OnBallPitchReleased___inl1__pitcher\n       
-    COPY\n        PUSH, ball\n        PUSH, __OnBallPitchReleased___inl1____t2\n       
-    COPY\n        PUSH, __OnBallPitchReleased___inl1____t2\n        PUSH, __const_50\n       
-    PUSH, __OnBallPitchReleased_intnl_4\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __OnBallPitchReleased_intnl_4\n        PUSH, __OnBallPitchReleased_intnl_5\n       
-    COPY\n        PUSH, __OnBallPitchReleased_intnl_5\n        PUSH, __OnBallPitchReleased___inl1____t3\n       
-    COPY\n        PUSH, __OnBallPitchReleased___inl1____t3\n        PUSH, __OnBallPitchReleased___inl1__velocity\n       
-    COPY\n        PUSH, __OnBallPitchReleased_intnl_6\n        EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n       
-    PUSH, __OnBallPitchReleased___inl1__pitcher\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0\n       
-    COPY\n        PUSH, __OnBallPitchReleased___inl1__velocity\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_1\n       
-    COPY\n        PUSH, __OnBallPitchReleased_intnl_6\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_2\n       
+    PUSH, ___OnBallPitchReleased_intnl_1\n        JUMP_IF_FALSE, ___OnBallPitchReleased_L0\n       
+    JUMP, ___OnBallPitchReleased_L2\n    ___OnBallPitchReleased_L0:\n        PUSH,
+    ball\n        PUSH, ___OnBallPitchReleased___inl1____t0\n        COPY\n       
+    PUSH, ___OnBallPitchReleased___inl1____t0\n        PUSH, __const_49\n       
+    PUSH, ___OnBallPitchReleased_intnl_2\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, ___OnBallPitchReleased_intnl_2\n        PUSH, ___OnBallPitchReleased_intnl_3\n       
+    COPY\n        PUSH, ___OnBallPitchReleased_intnl_3\n        PUSH, ___OnBallPitchReleased___inl1____t1\n       
+    COPY\n        PUSH, ___OnBallPitchReleased___inl1____t1\n        PUSH, ___OnBallPitchReleased___inl1__pitcher\n       
+    COPY\n        PUSH, ball\n        PUSH, ___OnBallPitchReleased___inl1____t2\n       
+    COPY\n        PUSH, ___OnBallPitchReleased___inl1____t2\n        PUSH, __const_50\n       
+    PUSH, ___OnBallPitchReleased_intnl_4\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, ___OnBallPitchReleased_intnl_4\n        PUSH, ___OnBallPitchReleased_intnl_5\n       
+    COPY\n        PUSH, ___OnBallPitchReleased_intnl_5\n        PUSH, ___OnBallPitchReleased___inl1____t3\n       
+    COPY\n        PUSH, ___OnBallPitchReleased___inl1____t3\n        PUSH, ___OnBallPitchReleased___inl1__velocity\n       
+    COPY\n        PUSH, ___OnBallPitchReleased_intnl_6\n        EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n       
+    PUSH, ___OnBallPitchReleased___inl1__pitcher\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0\n       
+    COPY\n        PUSH, ___OnBallPitchReleased___inl1__velocity\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_1\n       
+    COPY\n        PUSH, ___OnBallPitchReleased_intnl_6\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_2\n       
     COPY\n        PUSH, __retaddr_8\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_retjump\n       
     COPY\n        JUMP, __Take__SystemInt32_UnityEngineVector3_SystemSingle_body\n       
     PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_ret\n        PUSH,
-    __OnBallPitchReleased_intnl_7\n        COPY\n        PUSH, __OnBallPitchReleased_intnl_7\n       
-    JUMP_IF_FALSE, __OnBallPitchReleased_L2\n        PUSH, __const_52\n        PUSH,
-    showDelaySeconds\n        PUSH, __OnBallPitchReleased_intnl_8\n        EXTERN,
+    ___OnBallPitchReleased_intnl_7\n        COPY\n        PUSH, ___OnBallPitchReleased_intnl_7\n       
+    JUMP_IF_FALSE, ___OnBallPitchReleased_L2\n        PUSH, __const_52\n        PUSH,
+    showDelaySeconds\n        PUSH, ___OnBallPitchReleased_intnl_8\n        EXTERN,
     \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __const_15\n        PUSH, __const_51\n        PUSH, __OnBallPitchReleased_intnl_8\n       
+    PUSH, __const_15\n        PUSH, __const_51\n        PUSH, ___OnBallPitchReleased_intnl_8\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n       
-    JUMP, __OnBallPitchReleased_L2\n    __OnBallPitchReleased_L2:\n        PUSH,
-    __OnBallPitchReleased_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
+    JUMP, ___OnBallPitchReleased_L2\n    ___OnBallPitchReleased_L2:\n        PUSH,
+    ___OnBallPitchReleased_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
     COPY\n        PUSH, __retaddr_9\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
-    COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnBallPitchReleased_retjump\n   
+    COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, ___OnBallPitchReleased_retjump\n   
     .export Take__SystemInt32_UnityEngineVector3_SystemSingle\n    Take__SystemInt32_UnityEngineVector3_SystemSingle:\n       
     PUSH, __retaddr_end\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_retjump\n       
     COPY\n        JUMP, __Take__SystemInt32_UnityEngineVector3_SystemSingle_body\n   
@@ -1510,12 +1510,12 @@ MonoBehaviour:
     null\n    __Start_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ShownKmh_ret: %SystemInt32,
     0\n    .export __ShownKmh_ret\n    __ShownKmh_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __PendingKmh_ret: %SystemInt32, 0\n    .export __PendingKmh_ret\n    __PendingKmh_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __OnBallPitchReleased_vvbcStart: %SystemDouble,
-    0\n    __OnBallPitchReleased___inl1__pitcher: %SystemInt32, 0\n    __OnBallPitchReleased___inl1____t0:
-    %VRCUdonUdonBehaviour, null\n    __OnBallPitchReleased___inl1____t1: %SystemInt32,
-    0\n    __OnBallPitchReleased___inl1__velocity: %UnityEngineVector3, null\n   
-    __OnBallPitchReleased___inl1____t2: %VRCUdonUdonBehaviour, null\n    __OnBallPitchReleased___inl1____t3:
-    %UnityEngineVector3, null\n    __OnBallPitchReleased_retjump: %SystemUInt32,
+    %SystemUInt32, 0xFFFFFFFC\n    ___OnBallPitchReleased_vvbcStart: %SystemDouble,
+    0\n    ___OnBallPitchReleased___inl1__pitcher: %SystemInt32, 0\n    ___OnBallPitchReleased___inl1____t0:
+    %VRCUdonUdonBehaviour, null\n    ___OnBallPitchReleased___inl1____t1: %SystemInt32,
+    0\n    ___OnBallPitchReleased___inl1__velocity: %UnityEngineVector3, null\n   
+    ___OnBallPitchReleased___inl1____t2: %VRCUdonUdonBehaviour, null\n    ___OnBallPitchReleased___inl1____t3:
+    %UnityEngineVector3, null\n    ___OnBallPitchReleased_retjump: %SystemUInt32,
     0xFFFFFFFC\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0: %SystemInt32,
     0\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_1: %UnityEngineVector3,
     null\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_2: %SystemSingle,
@@ -1616,17 +1616,17 @@ MonoBehaviour:
     null\n    __Start_intnl_3: %VRCUdonUdonBehaviour, null\n    __const_47: %SystemString,
     \"__RegisterPresentationListener__VRCUdonUdonBehaviour_p_0\"\n    __const_48:
     %SystemString, \"RegisterPresentationListener__VRCUdonUdonBehaviour\"\n    __retaddr_6:
-    %SystemUInt32, 0x00001610\n    __retaddr_7: %SystemUInt32, 0x000016B8\n    __OnBallPitchReleased_intnl_0:
-    %SystemDouble, 0\n    __OnBallPitchReleased_intnl_1: %SystemBoolean, null\n   
-    __const_49: %SystemString, \"releasedPitchPitcher\"\n    __OnBallPitchReleased_intnl_2:
-    %SystemObject, null\n    __OnBallPitchReleased_intnl_3: %SystemInt32, 0\n   
-    __const_50: %SystemString, \"releasedPitchVelocity\"\n    __OnBallPitchReleased_intnl_4:
-    %SystemObject, null\n    __OnBallPitchReleased_intnl_5: %UnityEngineVector3,
-    null\n    __OnBallPitchReleased_intnl_6: %SystemSingle, 0\n    __retaddr_8: %SystemUInt32,
-    0x000017E8\n    __OnBallPitchReleased_intnl_7: %SystemBoolean, null\n    __const_51:
-    %SystemString, \"_ShowDue\"\n    __const_52: %SystemSingle, 0\n    __OnBallPitchReleased_intnl_8:
-    %SystemSingle, 0\n    __retaddr_9: %SystemUInt32, 0x00001870\n    __retaddr_10:
-    %SystemUInt32, 0x000018BC\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_0:
+    %SystemUInt32, 0x00001610\n    __retaddr_7: %SystemUInt32, 0x000016B8\n    ___OnBallPitchReleased_intnl_0:
+    %SystemDouble, 0\n    ___OnBallPitchReleased_intnl_1: %SystemBoolean, null\n   
+    __const_49: %SystemString, \"releasedPitchPitcher\"\n    ___OnBallPitchReleased_intnl_2:
+    %SystemObject, null\n    ___OnBallPitchReleased_intnl_3: %SystemInt32, 0\n   
+    __const_50: %SystemString, \"releasedPitchVelocity\"\n    ___OnBallPitchReleased_intnl_4:
+    %SystemObject, null\n    ___OnBallPitchReleased_intnl_5: %UnityEngineVector3,
+    null\n    ___OnBallPitchReleased_intnl_6: %SystemSingle, 0\n    __retaddr_8:
+    %SystemUInt32, 0x000017E8\n    ___OnBallPitchReleased_intnl_7: %SystemBoolean,
+    null\n    __const_51: %SystemString, \"_ShowDue\"\n    __const_52: %SystemSingle,
+    0\n    ___OnBallPitchReleased_intnl_8: %SystemSingle, 0\n    __retaddr_9: %SystemUInt32,
+    0x00001870\n    __retaddr_10: %SystemUInt32, 0x000018BC\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __retaddr_11: %SystemUInt32, 0x00001934\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_1:
     %SystemInt32, 0\n    __Take__SystemInt32_UnityEngineVector3_SystemSingle_intnl_2:
     %SystemSingle, 0\n    __const_53: %SystemBoolean, null\n    __retaddr_12: %SystemUInt32,
@@ -1998,36 +1998,36 @@ MonoBehaviour:
     .export PendingKmh\n    PendingKmh:\n        PUSH, _pendingKmh\n        PUSH,
     __PendingKmh_ret\n        COPY\n        PUSH, _pendingKmh\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __PendingKmh_retjump\n        JUMP_INDIRECT, __PendingKmh_retjump\n   
-    .export OnBallPitchReleased\n    OnBallPitchReleased:\n        PUSH, __const_45\n       
+    .export _OnBallPitchReleased\n    _OnBallPitchReleased:\n        PUSH, __const_45\n       
     PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_7\n       
     PUSH, __VvbcBegin__SystemBoolean_retjump\n        COPY\n        JUMP, VvbcBegin__SystemBoolean\n       
-    PUSH, __VvbcBegin__SystemBoolean_ret\n        PUSH, __OnBallPitchReleased_vvbcStart\n       
-    COPY\n        PUSH, ball\n        PUSH, __const_46\n        PUSH, __OnBallPitchReleased_intnl_1\n       
+    PUSH, __VvbcBegin__SystemBoolean_ret\n        PUSH, ___OnBallPitchReleased_vvbcStart\n       
+    COPY\n        PUSH, ball\n        PUSH, __const_46\n        PUSH, ___OnBallPitchReleased_intnl_1\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnBallPitchReleased_intnl_1\n        JUMP_IF_FALSE, __OnBallPitchReleased_L0\n       
-    JUMP, __OnBallPitchReleased_L2\n    __OnBallPitchReleased_L0:\n        PUSH,
-    ball\n        PUSH, __OnBallPitchReleased___inl1____t0\n        COPY\n       
-    PUSH, __OnBallPitchReleased___inl1____t0\n        PUSH, __const_49\n        PUSH,
-    __OnBallPitchReleased_intnl_2\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __OnBallPitchReleased_intnl_2\n        PUSH, __OnBallPitchReleased___inl1__pitcher\n       
-    COPY\n        PUSH, ball\n        PUSH, __OnBallPitchReleased___inl1____t2\n       
-    COPY\n        PUSH, __OnBallPitchReleased___inl1____t2\n        PUSH, __const_50\n       
-    PUSH, __OnBallPitchReleased_intnl_4\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __OnBallPitchReleased_intnl_6\n        EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n       
-    PUSH, __OnBallPitchReleased___inl1__pitcher\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0\n       
-    COPY\n        PUSH, __OnBallPitchReleased_intnl_4\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_1\n       
-    COPY\n        PUSH, __OnBallPitchReleased_intnl_6\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_2\n       
+    PUSH, ___OnBallPitchReleased_intnl_1\n        JUMP_IF_FALSE, ___OnBallPitchReleased_L0\n       
+    JUMP, ___OnBallPitchReleased_L2\n    ___OnBallPitchReleased_L0:\n        PUSH,
+    ball\n        PUSH, ___OnBallPitchReleased___inl1____t0\n        COPY\n       
+    PUSH, ___OnBallPitchReleased___inl1____t0\n        PUSH, __const_49\n       
+    PUSH, ___OnBallPitchReleased_intnl_2\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, ___OnBallPitchReleased_intnl_2\n        PUSH, ___OnBallPitchReleased___inl1__pitcher\n       
+    COPY\n        PUSH, ball\n        PUSH, ___OnBallPitchReleased___inl1____t2\n       
+    COPY\n        PUSH, ___OnBallPitchReleased___inl1____t2\n        PUSH, __const_50\n       
+    PUSH, ___OnBallPitchReleased_intnl_4\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, ___OnBallPitchReleased_intnl_6\n        EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n       
+    PUSH, ___OnBallPitchReleased___inl1__pitcher\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0\n       
+    COPY\n        PUSH, ___OnBallPitchReleased_intnl_4\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_1\n       
+    COPY\n        PUSH, ___OnBallPitchReleased_intnl_6\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_2\n       
     COPY\n        PUSH, __retaddr_8\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_retjump\n       
     COPY\n        JUMP, __Take__SystemInt32_UnityEngineVector3_SystemSingle_body\n       
     PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_ret\n        JUMP_IF_FALSE,
-    __OnBallPitchReleased_L2\n        PUSH, __const_52\n        PUSH, showDelaySeconds\n       
-    PUSH, __OnBallPitchReleased_intnl_8\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __const_15\n        PUSH, __const_51\n        PUSH, __OnBallPitchReleased_intnl_8\n       
+    ___OnBallPitchReleased_L2\n        PUSH, __const_52\n        PUSH, showDelaySeconds\n       
+    PUSH, ___OnBallPitchReleased_intnl_8\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __const_15\n        PUSH, __const_51\n        PUSH, ___OnBallPitchReleased_intnl_8\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __OnBallPitchReleased_L2:\n        PUSH, __OnBallPitchReleased_vvbcStart\n       
+    ___OnBallPitchReleased_L2:\n        PUSH, ___OnBallPitchReleased_vvbcStart\n       
     PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_9\n       
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
-    JUMP_INDIRECT, __OnBallPitchReleased_retjump\n    .export Take__SystemInt32_UnityEngineVector3_SystemSingle\n   
+    JUMP_INDIRECT, ___OnBallPitchReleased_retjump\n    .export Take__SystemInt32_UnityEngineVector3_SystemSingle\n   
     Take__SystemInt32_UnityEngineVector3_SystemSingle:\n        PUSH, __retaddr_end\n       
     PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_retjump\n        COPY\n   
     __Take__SystemInt32_UnityEngineVector3_SystemSingle_body:\n        PUSH, __Take__SystemInt32_UnityEngineVector3_SystemSingle_p_0\n       

@@ -105,7 +105,7 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeRunScored), "unappealed: the run stands");
         Assert.AreEqual(1, _p[PlayRules.DRuns]);
 
-        // The end of the live period (SettleHeldRunners) rules them the same way.
+        // The end of the live period (_SettleHeldRunners) rules them the same way.
         NewGameWithRunnersForTest(0, 0, 13);
         caught = CaughtFlyForTest();
         ExitForTest(13, 3, caught - 1.5);

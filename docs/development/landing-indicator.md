@@ -24,7 +24,7 @@ The Ball keeps what started the flight it shows in `_flightOrigin` (local only).
 is `flying && _flightOrigin == HitState`; `contactConsumed` is not used, since a consumed pitch
 is not a batted flight. `StartFlight` notifies presentation listeners before the origin of a
 received flight is set, so the Ball sends a separate event once it is known:
-`OnBallBattedFlightStarted`, from
+`_OnBallBattedFlightStarted`, from
 
 - `ApplyPendingContact`, after the local contact result is applied (`_flightOrigin = HitState`);
 - `LaunchAccepted`, after a received Hit snapshot is launched from its caught-up state.
@@ -63,7 +63,7 @@ Magnus coefficients, `battedSpinHalfLife`, `Physics.gravity` and `Time.fixedDelt
 - Every frame the radius is `minRadius + (maxRadius - minRadius) * Sqrt(Clamp01(h / maxHeight))`
   with `h = max(0, ball.y - ground)` from the displayed ball (0.30 m on the ground, 10 m at 10 m
   and above). The Quad's scale is the diameter.
-- Everything clears on: the first ground contact of the batted flight (`OnBallGroundContact`;
+- Everything clears on: the first ground contact of the batted flight (`_OnBallGroundContact`;
   that flight sequence is never shown again, a bounce of the pitch before the hit does not
   count), a catch or hold, Stage/reset/Suspend, a new pitch or any other new flight sequence,
   the indicator turned off, and `OnDisable` (Shared/Local switch, LocalRig destroyed). With no

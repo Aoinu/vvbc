@@ -35,7 +35,7 @@ namespace VVBC.Simulation
             int generation = (int)Call(local, "GetAuthorityGeneration");
             int id = remote.Player.playerId;
             Assert.AreNotEqual(id, Call(local, "GetUmpireId"));
-            Assert.AreEqual(true, Call(peer, "SubmitClaim"));
+            Assert.AreEqual(true, Call(peer, "_SubmitClaim"));
             yield return Await("token Ownership and its new generation on both VMs", () =>
                 Equals(Call(local, "GetUmpireId"), id) && Equals(Call(peer, "GetUmpireId"), id) &&
                 (int)Call(local, "GetAuthorityGeneration") > generation &&
@@ -64,13 +64,13 @@ namespace VVBC.Simulation
                 Equals(Call(roster, "IsRosterReady"), true) && Equals(Call(Other(roster), "IsRosterReady"), true));
             int batter = Networking.LocalPlayer.playerId;
             int umpire = remote.Player.playerId;
-            Assert.AreEqual(true, Call(peerAuthority, "SubmitClaim"));
+            Assert.AreEqual(true, Call(peerAuthority, "_SubmitClaim"));
             Assert.AreEqual(true, Call(roster, "SubmitRole", 0, 9));
             yield return Await("away batter and umpire synced", () =>
                 Equals(Call(roster, "GetPlayerAtOrder", 0, 1), batter) &&
                 Equals(Call(Other(roster), "GetPlayerAtOrder", 0, 1), batter) &&
                 Equals(Call(peerAuthority, "GetUmpireId"), umpire));
-            Call(peerMatch, "SubmitStartMatch");
+            Call(peerMatch, "_SubmitStartMatch");
             yield return Await("official match started on both VMs", () =>
                 Equals(Call(match, "GetPhase"), 1) && Equals(Call(peerMatch, "GetPhase"), 1));
             yield return StartOfficialPlay(match, peerMatch);
@@ -110,7 +110,7 @@ namespace VVBC.Simulation
                 Equals(Call(match, "GetStrikes"), 1) && Equals(Call(peerMatch, "GetStrikes"), 1) &&
                 Equals(Call(match, "GetOuts"), 0) && Equals(Call(peerMatch, "GetOuts"), 0));
 
-            Call(peerMatch, "SubmitForceTime");
+            Call(peerMatch, "_SubmitForceTime");
             yield return Await("first official play committed on both VMs", () =>
                 Equals(Call(match, "GetLastCommittedPlayId"), oldPlay) &&
                 Equals(Call(peerMatch, "GetLastCommittedPlayId"), oldPlay) &&
@@ -135,7 +135,7 @@ namespace VVBC.Simulation
 
         IEnumerator StartOfficialPlay(UdonBehaviour match, UdonBehaviour peer)
         {
-            Call(peer, "SubmitStartLive");
+            Call(peer, "_SubmitStartLive");
             yield return Await("official play and roster lock synchronized", () =>
                 Equals(Call(match, "IsLive"), true) && Equals(Call(peer, "IsLive"), true) &&
                 Equals(Call(peer, "GetPlayId"), Call(match, "GetPlayId")) &&

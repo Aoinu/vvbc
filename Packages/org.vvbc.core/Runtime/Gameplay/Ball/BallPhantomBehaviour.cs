@@ -2,6 +2,7 @@ using Tsukimi;
 using UnityEngine;
 
 // The renderer and mesh are supplied by the consumer, independently of the live ball.
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BallPhantomBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING

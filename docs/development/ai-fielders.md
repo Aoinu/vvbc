@@ -45,7 +45,7 @@ neither. The design keeps those subsystems and gives each AI actor a stable non-
 
 | Subsystem | Assumption today | Change |
 |---|---|---|
-| Ball possession (`_batterOrHolderId`, [fielding](fielding-system.md#ball-possession)) | holder = playerId; presentation at the holder's `Glove/BallSocket`; a holder who left drops the ball (`CheckHolderPresent`) | holder may be an **AI actor id**; presentation at the AI's socket; an AI holder never "leaves" |
+| Ball possession (`_batterOrHolderId`, [fielding](fielding-system.md#ball-possession)) | holder = playerId; presentation at the holder's `Glove/BallSocket`; a holder who left drops the ball (`_CheckHolderPresent`) | holder may be an **AI actor id**; presentation at the AI's socket; an AI holder never "leaves" |
 | Catching | only the local player's glove, on the owner's client | the host tests AI reach envelopes in the Ball's existing fixed step |
 | Roster snapshot / `PlayRules.IsDefensiveFielder` | the play's role slots hold playerIds | the role slots hold the **effective actor** (a playerId or an AI actor id), see [Effective lineup](#effective-lineup) |
 | Glove equipment ([roster glove equipment](roster-glove-equipment.md)) | a defense player at a fielding role wears the glove | follows from the effective lineup: a player replaced by an AI holds no role slot of the play, so the glove comes off |
@@ -230,7 +230,7 @@ Intercepts, covers and the throw choice use only this query, so they need no cha
 
 ## Decisions (host only)
 
-The director runs on events: a pitch release, `OnBallBattedFlightStarted`, `OnBallGroundContact`, a
+The director runs on events: a pitch release, `_OnBallBattedFlightStarted`, `_OnBallGroundContact`, a
 possession change, a flight leaving the predicted path (a deflection), a runner state change, the
 play's start and end. Between them a timer runs only while an AI is fielding or a runner is
 moving (every 0.2 s, to check the prediction and the runners). Every decision stamps the server

@@ -86,8 +86,8 @@ zone. A held bat whose motion cannot be measured stays *swing unknown* (the umpi
 
 ## The practice play
 
-The Owner of the MatchManager keeps it. When the main ball releases a pitch (`OnBallPitchReleased`, and
-`OnBallPresentationChanged` for the batting pitcher's Pitch state accepted after the local launch)
+The Owner of the MatchManager keeps it. When the main ball releases a pitch (`_OnBallPitchReleased`, and
+`_OnBallPresentationChanged` for the batting pitcher's Pitch state accepted after the local launch)
 with a lineage not yet taken, the practice play so far is **committed as it stands** and a new one
 begins at the release time, with the player in the batter's box (`StrikeZoneBehaviour.occupantPlayerId`
 of the practice field) as batter. So an open play — a ball in flight, a throw on its way, a force or

@@ -31,6 +31,6 @@ public partial class ProductionMatchOperatorAuthorityBehaviour
         Assert.IsFalse(IsMatchOperator(master.playerId));
         Assert.AreEqual(0, GetUmpireId());
         Assert.AreEqual(0, GetAuthorityGeneration());
-        Assert.IsFalse(SubmitClaim());
+        Assert.IsFalse(_SubmitClaim());
     }
 }

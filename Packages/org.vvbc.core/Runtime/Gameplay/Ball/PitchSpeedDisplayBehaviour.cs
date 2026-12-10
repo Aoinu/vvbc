@@ -9,7 +9,7 @@ using VRC.Udon;
 // kept until the next one replaces it. Local only, nothing synced: every client reads the pitch its
 // own Ball launched (the HandPitch already carries the velocity).
 //
-// It listens to its ball's presentation events and takes OnBallPitchReleased only for a pitch whose
+// It listens to its ball's presentation events and takes _OnBallPitchReleased only for a pitch whose
 // pitcher is a player (releasedPitchPitcher between 1 and PitchLineage.MachineBase): batting
 // pitcher and knock flights are never shown.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
@@ -127,15 +127,15 @@ public partial class PitchSpeedDisplayBehaviour : TsukimiBehaviour
     public int PendingKmh() { return _pendingKmh; }
 
 #if VVBC_PROFILING
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPitchReleased();
+        VvbcBodyU_OnBallPitchReleased();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPitchReleased()
+    private void VvbcBodyU_OnBallPitchReleased()
 #else
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
 #endif
     {
         if (ball == null) return;

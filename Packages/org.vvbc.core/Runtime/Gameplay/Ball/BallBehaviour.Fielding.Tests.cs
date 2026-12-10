@@ -323,7 +323,7 @@ public partial class BallBehaviour
         _publisherId = winner.playerId;
         ReceiveSnapshot();
         Assert.AreEqual(me.playerId, LocalHolderId());
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.AreEqual(winner.playerId, LocalHolderId(), "the owner's catch is shown");
         Assert.AreEqual(HoldGlove, LocalHoldState());
     }
@@ -339,7 +339,7 @@ public partial class BallBehaviour
         Mimic.Become(winner);
         Networking.SetOwner(winner, gameObject);
         Mimic.Become(me);
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.AreEqual(HoldFree, LocalHoldState(), "released locally until the owner's state arrives");
         _sequence = 1;
         _kind = PossessionState;
@@ -399,7 +399,7 @@ public partial class BallBehaviour
         ReceiveSnapshot();
         Assert.IsTrue(HasCandidates(), "the rival's catch is held back");
         Assert.AreEqual(1, _acceptedSequence);
-        ResolveOwnershipConflict();
+        _ResolveOwnershipConflict();
         Assert.AreEqual(4, _acceptedSequence, "republished above every sequence seen");
         Assert.AreEqual(4, _sequence);
         Assert.AreEqual(me.playerId, _publisherId);
@@ -463,7 +463,7 @@ public partial class BallBehaviour
         Mimic.Deliver();
         Mimic.Become(me);
         Assert.AreEqual(holderId, LocalHolderId());
-        // The holder leaves and ownership passes here. CheckHolderPresent confirms the departure
+        // The holder leaves and ownership passes here. _CheckHolderPresent confirms the departure
         // with GetPlayerById, which this runner does not model, so the release is called directly.
         Networking.SetOwner(me, gameObject);
         ReleaseDepartedHolder(5.0);

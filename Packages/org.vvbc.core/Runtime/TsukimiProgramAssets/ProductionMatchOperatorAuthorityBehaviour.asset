@@ -112,33 +112,33 @@ MonoBehaviour:
     __AddChangeListener__VRCUdonUdonBehaviour___t1: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour___t2:
     %UnityEngineComponentArray, null\n    __AddChangeListener__VRCUdonUdonBehaviour___t3:
     %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __SubmitClaim_seenUmpire: %SystemInt32, 0\n    __SubmitClaim_seenGeneration:
-    %SystemInt32, 0\n    __SubmitClaim___t0: %VRCUdonUdonBehaviour, null\n    __SubmitClaim___t1:
-    %SystemBoolean, null\n    __SubmitClaim___t2: %SystemInt32, 0\n    __SubmitClaim___inl5__component:
-    %SystemString, null\n    __SubmitClaim___inl5__ev: %SystemString, null\n    __SubmitClaim___inl5__fields:
-    %SystemString, null\n    __SubmitClaim___inl_t10: %SystemDouble, 0\n    __SubmitClaim___inl_t11:
-    %SystemDouble, 0\n    __SubmitClaim___inl_t12: %SystemInt32, 0\n    __SubmitClaim___inl20__local:
-    %VRCSDKBaseVRCPlayerApi, null\n    __SubmitClaim___inl20____t0: %SystemInt32,
-    0\n    __SubmitClaim_ret: %SystemBoolean, null\n    .export __SubmitClaim_ret\n   
-    __SubmitClaim_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___OnAuthorityTokenChanged_vvbcStart:
-    %SystemDouble, 0\n    ___OnAuthorityTokenChanged_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __Observe_owner: %VRCSDKBaseVRCPlayerApi, null\n    __Observe_ownerId: %SystemInt32,
-    0\n    __Observe___t0: %SystemInt32, 0\n    __Observe_generation: %SystemInt32,
-    0\n    __Observe___t1: %VRCUdonUdonBehaviour, null\n    __Observe___t2: %SystemInt32,
-    0\n    __Observe_changed: %SystemBoolean, null\n    __Observe___t3: %SystemBoolean,
-    null\n    __Observe_reason: %SystemString, null\n    __Observe___t4: %SystemBoolean,
-    null\n    __Observe___t5: %SystemBoolean, null\n    __Observe___t6: %SystemInt32,
-    0\n    __Observe___t7: %SystemInt32, 0\n    __Observe___inl7__component: %SystemString,
-    null\n    __Observe___inl7__ev: %SystemString, null\n    __Observe___inl7__fields:
-    %SystemString, null\n    __Observe___inl8__component: %SystemString, null\n   
-    __Observe___inl8__ev: %SystemString, null\n    __Observe___inl8__fields: %SystemString,
-    null\n    __Observe___inl9__i: %SystemInt32, 0\n    __Observe___inl_t13: %SystemDouble,
-    0\n    __Observe___inl_t14: %SystemDouble, 0\n    __Observe___inl_t15: %SystemInt32,
-    0\n    __Observe___inl21__local: %VRCSDKBaseVRCPlayerApi, null\n    __Observe___inl21____t0:
-    %SystemInt32, 0\n    __Observe___inl_t16: %SystemDouble, 0\n    __Observe___inl_t17:
-    %SystemDouble, 0\n    __Observe___inl_t18: %SystemInt32, 0\n    __Observe___inl22__local:
-    %VRCSDKBaseVRCPlayerApi, null\n    __Observe___inl22____t0: %SystemInt32, 0\n   
-    __Observe_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ChangeReason__SystemInt32_SystemBoolean_p_0:
+    0xFFFFFFFC\n    ___SubmitClaim_seenUmpire: %SystemInt32, 0\n    ___SubmitClaim_seenGeneration:
+    %SystemInt32, 0\n    ___SubmitClaim___t0: %VRCUdonUdonBehaviour, null\n    ___SubmitClaim___t1:
+    %SystemBoolean, null\n    ___SubmitClaim___t2: %SystemInt32, 0\n    ___SubmitClaim___inl5__component:
+    %SystemString, null\n    ___SubmitClaim___inl5__ev: %SystemString, null\n   
+    ___SubmitClaim___inl5__fields: %SystemString, null\n    ___SubmitClaim___inl_t10:
+    %SystemDouble, 0\n    ___SubmitClaim___inl_t11: %SystemDouble, 0\n    ___SubmitClaim___inl_t12:
+    %SystemInt32, 0\n    ___SubmitClaim___inl20__local: %VRCSDKBaseVRCPlayerApi,
+    null\n    ___SubmitClaim___inl20____t0: %SystemInt32, 0\n    ___SubmitClaim_ret:
+    %SystemBoolean, null\n    .export ___SubmitClaim_ret\n    ___SubmitClaim_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___OnAuthorityTokenChanged_vvbcStart: %SystemDouble,
+    0\n    ___OnAuthorityTokenChanged_retjump: %SystemUInt32, 0xFFFFFFFC\n    __Observe_owner:
+    %VRCSDKBaseVRCPlayerApi, null\n    __Observe_ownerId: %SystemInt32, 0\n    __Observe___t0:
+    %SystemInt32, 0\n    __Observe_generation: %SystemInt32, 0\n    __Observe___t1:
+    %VRCUdonUdonBehaviour, null\n    __Observe___t2: %SystemInt32, 0\n    __Observe_changed:
+    %SystemBoolean, null\n    __Observe___t3: %SystemBoolean, null\n    __Observe_reason:
+    %SystemString, null\n    __Observe___t4: %SystemBoolean, null\n    __Observe___t5:
+    %SystemBoolean, null\n    __Observe___t6: %SystemInt32, 0\n    __Observe___t7:
+    %SystemInt32, 0\n    __Observe___inl7__component: %SystemString, null\n    __Observe___inl7__ev:
+    %SystemString, null\n    __Observe___inl7__fields: %SystemString, null\n    __Observe___inl8__component:
+    %SystemString, null\n    __Observe___inl8__ev: %SystemString, null\n    __Observe___inl8__fields:
+    %SystemString, null\n    __Observe___inl9__i: %SystemInt32, 0\n    __Observe___inl_t13:
+    %SystemDouble, 0\n    __Observe___inl_t14: %SystemDouble, 0\n    __Observe___inl_t15:
+    %SystemInt32, 0\n    __Observe___inl21__local: %VRCSDKBaseVRCPlayerApi, null\n   
+    __Observe___inl21____t0: %SystemInt32, 0\n    __Observe___inl_t16: %SystemDouble,
+    0\n    __Observe___inl_t17: %SystemDouble, 0\n    __Observe___inl_t18: %SystemInt32,
+    0\n    __Observe___inl22__local: %VRCSDKBaseVRCPlayerApi, null\n    __Observe___inl22____t0:
+    %SystemInt32, 0\n    __Observe_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ChangeReason__SystemInt32_SystemBoolean_p_0:
     %SystemInt32, 0\n    __ChangeReason__SystemInt32_SystemBoolean_p_1: %SystemBoolean,
     null\n    __ChangeReason__SystemInt32_SystemBoolean___t0: %SystemString, null\n   
     __ChangeReason__SystemInt32_SystemBoolean_ret: %SystemString, null\n    .export
@@ -354,18 +354,18 @@ MonoBehaviour:
     __AddChangeListener__VRCUdonUdonBehaviour_intnl_4: %SystemBoolean, null\n   
     __AddChangeListener__VRCUdonUdonBehaviour_intnl_6: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_8:
     %SystemBoolean, null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_9:
-    %VRCUdonUdonBehaviour, null\n    __SubmitClaim_intnl_0: %SystemBoolean, null\n   
-    __retaddr_16: %SystemUInt32, 0x00005BC0\n    __SubmitClaim_intnl_1: %SystemInt32,
-    0\n    __retaddr_17: %SystemUInt32, 0x00006344\n    __SubmitClaim_intnl_2: %SystemInt32,
-    0\n    __SubmitClaim_intnl_3: %VRCUdonUdonBehaviour, null\n    __const_76: %SystemString,
-    \"Claim\"\n    __const_77: %SystemString, \"__Claim_ret\"\n    __SubmitClaim_intnl_4:
-    %SystemObject, null\n    __SubmitClaim_intnl_5: %SystemBoolean, null\n    __const_78:
+    %VRCUdonUdonBehaviour, null\n    ___SubmitClaim_intnl_0: %SystemBoolean, null\n   
+    __retaddr_16: %SystemUInt32, 0x00005BC0\n    ___SubmitClaim_intnl_1: %SystemInt32,
+    0\n    __retaddr_17: %SystemUInt32, 0x00006344\n    ___SubmitClaim_intnl_2: %SystemInt32,
+    0\n    ___SubmitClaim_intnl_3: %VRCUdonUdonBehaviour, null\n    __const_76: %SystemString,
+    \"_Claim\"\n    __const_77: %SystemString, \"___Claim_ret\"\n    ___SubmitClaim_intnl_4:
+    %SystemObject, null\n    ___SubmitClaim_intnl_5: %SystemBoolean, null\n    __const_78:
     %SystemString, \"authority\"\n    __const_79: %SystemString, \"claim\"\n    __const_80:
-    %SystemString, null\n    __SubmitClaim_intnl_7: %SystemString, null\n    __const_81:
-    %SystemString, null\n    __SubmitClaim_intnl_8: %SystemString, null\n    __SubmitClaim_intnl_9:
-    %SystemString, null\n    __const_82: %SystemString, null\n    __SubmitClaim_intnl_10:
-    %SystemString, null\n    __SubmitClaim_intnl_15: %SystemBoolean, null\n    __retaddr_18:
-    %SystemUInt32, 0x00007294\n    __SubmitClaim_intnl_17: %SystemString, null\n   
+    %SystemString, null\n    ___SubmitClaim_intnl_7: %SystemString, null\n    __const_81:
+    %SystemString, null\n    ___SubmitClaim_intnl_8: %SystemString, null\n    ___SubmitClaim_intnl_9:
+    %SystemString, null\n    __const_82: %SystemString, null\n    ___SubmitClaim_intnl_10:
+    %SystemString, null\n    ___SubmitClaim_intnl_15: %SystemBoolean, null\n    __retaddr_18:
+    %SystemUInt32, 0x00007294\n    ___SubmitClaim_intnl_17: %SystemString, null\n   
     __retaddr_19: %SystemUInt32, 0x0000730C\n    ___OnAuthorityTokenChanged_intnl_0:
     %SystemDouble, 0\n    __retaddr_20: %SystemUInt32, 0x000073BC\n    __retaddr_21:
     %SystemUInt32, 0x0000746C\n    __Observe_intnl_0: %SystemBoolean, null\n    __Observe_intnl_1:
@@ -1788,167 +1788,167 @@ MonoBehaviour:
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n       
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, _listeners\n       
     COPY\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
-    .export SubmitClaim\n    SubmitClaim:\n        PUSH, token\n        PUSH, __const_71\n       
-    PUSH, __SubmitClaim_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __SubmitClaim_intnl_0\n        JUMP_IF_FALSE, __SubmitClaim_L1\n       
-    PUSH, __const_59\n        PUSH, __SubmitClaim_ret\n        COPY\n        PUSH,
+    .export _SubmitClaim\n    _SubmitClaim:\n        PUSH, token\n        PUSH, __const_71\n       
+    PUSH, ___SubmitClaim_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, ___SubmitClaim_intnl_0\n        JUMP_IF_FALSE, ___SubmitClaim_L1\n       
+    PUSH, __const_59\n        PUSH, ___SubmitClaim_ret\n        COPY\n        PUSH,
     __const_59\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
-    __SubmitClaim_retjump\n    __SubmitClaim_L1:\n        PUSH, __recStack\n       
-    PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    ___SubmitClaim_retjump\n    ___SubmitClaim_L1:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __retaddr_16\n        PUSH, __GetUmpireId_retjump\n        COPY\n       
     JUMP, __GetUmpireId_body\n        PUSH, __recSp\n        PUSH, __const_0\n       
     PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __GetUmpireId_ret\n        PUSH, __SubmitClaim_intnl_1\n        COPY\n       
-    PUSH, __GetUmpireId_ret\n        PUSH, __SubmitClaim_seenUmpire\n        COPY\n       
+    __GetUmpireId_ret\n        PUSH, ___SubmitClaim_intnl_1\n        COPY\n       
+    PUSH, __GetUmpireId_ret\n        PUSH, ___SubmitClaim_seenUmpire\n        COPY\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __GetUmpireId_ret\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1959,55 +1959,55 @@ MonoBehaviour:
     PUSH, __retaddr_17\n        PUSH, __GetAuthorityGeneration_retjump\n        COPY\n       
     JUMP, __GetAuthorityGeneration_body\n        PUSH, __recSp\n        PUSH, __const_0\n       
     PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __GetAuthorityGeneration_ret\n        PUSH, __SubmitClaim_seenGeneration\n       
-    COPY\n        PUSH, token\n        PUSH, __SubmitClaim___t0\n        COPY\n       
-    PUSH, token\n        PUSH, __SubmitClaim_intnl_3\n        COPY\n        PUSH,
-    __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    __GetAuthorityGeneration_ret\n        PUSH, ___SubmitClaim_seenGeneration\n       
+    COPY\n        PUSH, token\n        PUSH, ___SubmitClaim___t0\n        COPY\n       
+    PUSH, token\n        PUSH, ___SubmitClaim_intnl_3\n        COPY\n        PUSH,
+    __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2018,51 +2018,51 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, token\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2073,107 +2073,107 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, token\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __SubmitClaim_intnl_3\n        PUSH, __const_76\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SubmitClaim_intnl_3\n        PUSH, __const_76\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_3\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __SubmitClaim___t0\n        PUSH, __const_77\n        PUSH, __SubmitClaim_intnl_4\n       
+    ___SubmitClaim___t0\n        PUSH, __const_77\n        PUSH, ___SubmitClaim_intnl_4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __SubmitClaim_intnl_4\n        PUSH, __SubmitClaim___t1\n        COPY\n       
-    PUSH, __SubmitClaim_intnl_4\n        JUMP_IF_FALSE, __SubmitClaim_L2\n       
-    JUMP, __SubmitClaim_L3\n    __SubmitClaim_L2:\n        PUSH, __const_59\n       
-    PUSH, __SubmitClaim_ret\n        COPY\n        PUSH, __const_59\n        PUSH,
-    __returnValue\n        COPY\n        JUMP_INDIRECT, __SubmitClaim_retjump\n   
-    __SubmitClaim_L3:\n        PUSH, _claims\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, ___SubmitClaim_intnl_4\n        PUSH, ___SubmitClaim___t1\n        COPY\n       
+    PUSH, ___SubmitClaim_intnl_4\n        JUMP_IF_FALSE, ___SubmitClaim_L2\n       
+    JUMP, ___SubmitClaim_L3\n    ___SubmitClaim_L2:\n        PUSH, __const_59\n       
+    PUSH, ___SubmitClaim_ret\n        COPY\n        PUSH, __const_59\n        PUSH,
+    __returnValue\n        COPY\n        JUMP_INDIRECT, ___SubmitClaim_retjump\n   
+    ___SubmitClaim_L3:\n        PUSH, _claims\n        PUSH, ___SubmitClaim___t2\n       
     COPY\n        PUSH, _claims\n        PUSH, __const_0\n        PUSH, _claims\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __const_78\n        PUSH, __SubmitClaim___inl5__component\n        COPY\n       
-    PUSH, __const_79\n        PUSH, __SubmitClaim___inl5__ev\n        COPY\n       
-    PUSH, __const_80\n        PUSH, _claims\n        PUSH, __SubmitClaim_intnl_7\n       
+    PUSH, __const_78\n        PUSH, ___SubmitClaim___inl5__component\n        COPY\n       
+    PUSH, __const_79\n        PUSH, ___SubmitClaim___inl5__ev\n        COPY\n       
+    PUSH, __const_80\n        PUSH, _claims\n        PUSH, ___SubmitClaim_intnl_7\n       
     EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_7\n        PUSH, __const_81\n        PUSH, __SubmitClaim_intnl_8\n       
+    PUSH, ___SubmitClaim_intnl_7\n        PUSH, __const_81\n        PUSH, ___SubmitClaim_intnl_8\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_8\n        PUSH, __SubmitClaim_seenUmpire\n       
-    PUSH, __SubmitClaim_intnl_9\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_9\n        PUSH, __const_82\n        PUSH, __SubmitClaim_intnl_10\n       
+    PUSH, ___SubmitClaim_intnl_8\n        PUSH, ___SubmitClaim_seenUmpire\n       
+    PUSH, ___SubmitClaim_intnl_9\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
+    PUSH, ___SubmitClaim_intnl_9\n        PUSH, __const_82\n        PUSH, ___SubmitClaim_intnl_10\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_10\n        PUSH, __SubmitClaim_seenGeneration\n       
-    PUSH, __SubmitClaim___inl5__fields\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, _log\n        JUMP_IF_FALSE, __SubmitClaim_L4\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, ___SubmitClaim_intnl_10\n        PUSH, ___SubmitClaim_seenGeneration\n       
+    PUSH, ___SubmitClaim___inl5__fields\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
+    PUSH, _log\n        JUMP_IF_FALSE, ___SubmitClaim_L4\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
-    PUSH, __SubmitClaim___inl_t11\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
-    PUSH, __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __SubmitClaim___inl20__local\n        PUSH, __SubmitClaim_intnl_15\n       
+    PUSH, ___SubmitClaim___inl_t11\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
+    PUSH, ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, ___SubmitClaim___inl20__local\n        PUSH, ___SubmitClaim_intnl_15\n       
     EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __SubmitClaim_intnl_15\n        JUMP_IF_FALSE, __SubmitClaim_L6\n       
-    PUSH, __SubmitClaim___inl20__local\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, ___SubmitClaim_intnl_15\n        JUMP_IF_FALSE, ___SubmitClaim_L6\n       
+    PUSH, ___SubmitClaim___inl20__local\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        JUMP,
-    __SubmitClaim_L7\n    __SubmitClaim_L6:\n        PUSH, __const_12\n        PUSH,
-    __SubmitClaim___inl20____t0\n        COPY\n    __SubmitClaim_L7:\n        PUSH,
-    __SubmitClaim___inl20____t0\n        PUSH, __SubmitClaim___inl_t12\n        COPY\n       
-    PUSH, __SubmitClaim___inl5__component\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
-    COPY\n        PUSH, __SubmitClaim___inl5__ev\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1\n       
-    COPY\n        PUSH, __SubmitClaim___inl_t10\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_2\n       
-    COPY\n        PUSH, __SubmitClaim___inl_t11\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_3\n       
-    COPY\n        PUSH, __SubmitClaim___inl20____t0\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_4\n       
-    COPY\n        PUSH, __SubmitClaim___inl5__fields\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
+    ___SubmitClaim_L7\n    ___SubmitClaim_L6:\n        PUSH, __const_12\n       
+    PUSH, ___SubmitClaim___inl20____t0\n        COPY\n    ___SubmitClaim_L7:\n       
+    PUSH, ___SubmitClaim___inl20____t0\n        PUSH, ___SubmitClaim___inl_t12\n       
+    COPY\n        PUSH, ___SubmitClaim___inl5__component\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
+    COPY\n        PUSH, ___SubmitClaim___inl5__ev\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1\n       
+    COPY\n        PUSH, ___SubmitClaim___inl_t10\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_2\n       
+    COPY\n        PUSH, ___SubmitClaim___inl_t11\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_3\n       
+    COPY\n        PUSH, ___SubmitClaim___inl20____t0\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_4\n       
+    COPY\n        PUSH, ___SubmitClaim___inl5__fields\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
     COPY\n        PUSH, __retaddr_18\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
     COPY\n        JUMP, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
-    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n    __SubmitClaim_L4:\n       
-    PUSH, __const_60\n        PUSH, __SubmitClaim_ret\n        COPY\n        PUSH,
+    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n    ___SubmitClaim_L4:\n       
+    PUSH, __const_60\n        PUSH, ___SubmitClaim_ret\n        COPY\n        PUSH,
     __const_60\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
-    __SubmitClaim_retjump\n        JUMP_INDIRECT, __SubmitClaim_retjump\n    .export
+    ___SubmitClaim_retjump\n        JUMP_INDIRECT, ___SubmitClaim_retjump\n    .export
     _OnAuthorityTokenChanged\n    _OnAuthorityTokenChanged:\n        PUSH, __const_59\n       
     PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_19\n       
     PUSH, __VvbcBegin__SystemBoolean_retjump\n        COPY\n        JUMP, VvbcBegin__SystemBoolean\n       
@@ -3799,7 +3799,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 6f2002e450601e1468aeada33028ae3a, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: b81fc9f2792a2eeb38abbeaac355aa8939986c7cd1b0b08c840d535ec56fb9b5
+  sourceFingerprint: 48d357eeabec442012f3a6384afaca022bd8cd01a3ce0fc2f7ceb1d96a3c0ead
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -3917,33 +3917,33 @@ MonoBehaviour:
     __AddChangeListener__VRCUdonUdonBehaviour___t1: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour___t2:
     %UnityEngineComponentArray, null\n    __AddChangeListener__VRCUdonUdonBehaviour___t3:
     %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __SubmitClaim_seenUmpire: %SystemInt32, 0\n    __SubmitClaim_seenGeneration:
-    %SystemInt32, 0\n    __SubmitClaim___t0: %VRCUdonUdonBehaviour, null\n    __SubmitClaim___t1:
-    %SystemBoolean, null\n    __SubmitClaim___t2: %SystemInt32, 0\n    __SubmitClaim___inl5__component:
-    %SystemString, null\n    __SubmitClaim___inl5__ev: %SystemString, null\n    __SubmitClaim___inl5__fields:
-    %SystemString, null\n    __SubmitClaim___inl_t10: %SystemDouble, 0\n    __SubmitClaim___inl_t11:
-    %SystemDouble, 0\n    __SubmitClaim___inl_t12: %SystemInt32, 0\n    __SubmitClaim___inl20__local:
-    %VRCSDKBaseVRCPlayerApi, null\n    __SubmitClaim___inl20____t0: %SystemInt32,
-    0\n    __SubmitClaim_ret: %SystemBoolean, null\n    .export __SubmitClaim_ret\n   
-    __SubmitClaim_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___OnAuthorityTokenChanged_vvbcStart:
-    %SystemDouble, 0\n    ___OnAuthorityTokenChanged_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __Observe_owner: %VRCSDKBaseVRCPlayerApi, null\n    __Observe_ownerId: %SystemInt32,
-    0\n    __Observe___t0: %SystemInt32, 0\n    __Observe_generation: %SystemInt32,
-    0\n    __Observe___t1: %VRCUdonUdonBehaviour, null\n    __Observe___t2: %SystemInt32,
-    0\n    __Observe_changed: %SystemBoolean, null\n    __Observe___t3: %SystemBoolean,
-    null\n    __Observe_reason: %SystemString, null\n    __Observe___t4: %SystemBoolean,
-    null\n    __Observe___t5: %SystemBoolean, null\n    __Observe___t6: %SystemInt32,
-    0\n    __Observe___t7: %SystemInt32, 0\n    __Observe___inl7__component: %SystemString,
-    null\n    __Observe___inl7__ev: %SystemString, null\n    __Observe___inl7__fields:
-    %SystemString, null\n    __Observe___inl8__component: %SystemString, null\n   
-    __Observe___inl8__ev: %SystemString, null\n    __Observe___inl8__fields: %SystemString,
-    null\n    __Observe___inl9__i: %SystemInt32, 0\n    __Observe___inl_t13: %SystemDouble,
-    0\n    __Observe___inl_t14: %SystemDouble, 0\n    __Observe___inl_t15: %SystemInt32,
-    0\n    __Observe___inl21__local: %VRCSDKBaseVRCPlayerApi, null\n    __Observe___inl21____t0:
-    %SystemInt32, 0\n    __Observe___inl_t16: %SystemDouble, 0\n    __Observe___inl_t17:
-    %SystemDouble, 0\n    __Observe___inl_t18: %SystemInt32, 0\n    __Observe___inl22__local:
-    %VRCSDKBaseVRCPlayerApi, null\n    __Observe___inl22____t0: %SystemInt32, 0\n   
-    __Observe_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ChangeReason__SystemInt32_SystemBoolean_p_0:
+    0xFFFFFFFC\n    ___SubmitClaim_seenUmpire: %SystemInt32, 0\n    ___SubmitClaim_seenGeneration:
+    %SystemInt32, 0\n    ___SubmitClaim___t0: %VRCUdonUdonBehaviour, null\n    ___SubmitClaim___t1:
+    %SystemBoolean, null\n    ___SubmitClaim___t2: %SystemInt32, 0\n    ___SubmitClaim___inl5__component:
+    %SystemString, null\n    ___SubmitClaim___inl5__ev: %SystemString, null\n   
+    ___SubmitClaim___inl5__fields: %SystemString, null\n    ___SubmitClaim___inl_t10:
+    %SystemDouble, 0\n    ___SubmitClaim___inl_t11: %SystemDouble, 0\n    ___SubmitClaim___inl_t12:
+    %SystemInt32, 0\n    ___SubmitClaim___inl20__local: %VRCSDKBaseVRCPlayerApi,
+    null\n    ___SubmitClaim___inl20____t0: %SystemInt32, 0\n    ___SubmitClaim_ret:
+    %SystemBoolean, null\n    .export ___SubmitClaim_ret\n    ___SubmitClaim_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___OnAuthorityTokenChanged_vvbcStart: %SystemDouble,
+    0\n    ___OnAuthorityTokenChanged_retjump: %SystemUInt32, 0xFFFFFFFC\n    __Observe_owner:
+    %VRCSDKBaseVRCPlayerApi, null\n    __Observe_ownerId: %SystemInt32, 0\n    __Observe___t0:
+    %SystemInt32, 0\n    __Observe_generation: %SystemInt32, 0\n    __Observe___t1:
+    %VRCUdonUdonBehaviour, null\n    __Observe___t2: %SystemInt32, 0\n    __Observe_changed:
+    %SystemBoolean, null\n    __Observe___t3: %SystemBoolean, null\n    __Observe_reason:
+    %SystemString, null\n    __Observe___t4: %SystemBoolean, null\n    __Observe___t5:
+    %SystemBoolean, null\n    __Observe___t6: %SystemInt32, 0\n    __Observe___t7:
+    %SystemInt32, 0\n    __Observe___inl7__component: %SystemString, null\n    __Observe___inl7__ev:
+    %SystemString, null\n    __Observe___inl7__fields: %SystemString, null\n    __Observe___inl8__component:
+    %SystemString, null\n    __Observe___inl8__ev: %SystemString, null\n    __Observe___inl8__fields:
+    %SystemString, null\n    __Observe___inl9__i: %SystemInt32, 0\n    __Observe___inl_t13:
+    %SystemDouble, 0\n    __Observe___inl_t14: %SystemDouble, 0\n    __Observe___inl_t15:
+    %SystemInt32, 0\n    __Observe___inl21__local: %VRCSDKBaseVRCPlayerApi, null\n   
+    __Observe___inl21____t0: %SystemInt32, 0\n    __Observe___inl_t16: %SystemDouble,
+    0\n    __Observe___inl_t17: %SystemDouble, 0\n    __Observe___inl_t18: %SystemInt32,
+    0\n    __Observe___inl22__local: %VRCSDKBaseVRCPlayerApi, null\n    __Observe___inl22____t0:
+    %SystemInt32, 0\n    __Observe_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ChangeReason__SystemInt32_SystemBoolean_p_0:
     %SystemInt32, 0\n    __ChangeReason__SystemInt32_SystemBoolean_p_1: %SystemBoolean,
     null\n    __ChangeReason__SystemInt32_SystemBoolean___t0: %SystemString, null\n   
     __ChangeReason__SystemInt32_SystemBoolean_ret: %SystemString, null\n    .export
@@ -4190,22 +4190,22 @@ MonoBehaviour:
     %UnityEngineComponentArray, null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_8:
     %SystemBoolean, null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_9:
     %VRCUdonUdonBehaviour, null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_10:
-    %SystemInt32, 0\n    __SubmitClaim_intnl_0: %SystemBoolean, null\n    __retaddr_16:
-    %SystemUInt32, 0x00006258\n    __SubmitClaim_intnl_1: %SystemInt32, 0\n    __retaddr_17:
-    %SystemUInt32, 0x000069DC\n    __SubmitClaim_intnl_2: %SystemInt32, 0\n    __SubmitClaim_intnl_3:
-    %VRCUdonUdonBehaviour, null\n    __const_76: %SystemString, \"Claim\"\n    __const_77:
-    %SystemString, \"__Claim_ret\"\n    __SubmitClaim_intnl_4: %SystemObject, null\n   
-    __SubmitClaim_intnl_5: %SystemBoolean, null\n    __SubmitClaim_intnl_6: %SystemInt32,
+    %SystemInt32, 0\n    ___SubmitClaim_intnl_0: %SystemBoolean, null\n    __retaddr_16:
+    %SystemUInt32, 0x00006258\n    ___SubmitClaim_intnl_1: %SystemInt32, 0\n    __retaddr_17:
+    %SystemUInt32, 0x000069DC\n    ___SubmitClaim_intnl_2: %SystemInt32, 0\n    ___SubmitClaim_intnl_3:
+    %VRCUdonUdonBehaviour, null\n    __const_76: %SystemString, \"_Claim\"\n    __const_77:
+    %SystemString, \"___Claim_ret\"\n    ___SubmitClaim_intnl_4: %SystemObject, null\n   
+    ___SubmitClaim_intnl_5: %SystemBoolean, null\n    ___SubmitClaim_intnl_6: %SystemInt32,
     0\n    __const_78: %SystemString, \"authority\"\n    __const_79: %SystemString,
-    \"claim\"\n    __const_80: %SystemString, null\n    __SubmitClaim_intnl_7: %SystemString,
-    null\n    __const_81: %SystemString, null\n    __SubmitClaim_intnl_8: %SystemString,
-    null\n    __SubmitClaim_intnl_9: %SystemString, null\n    __const_82: %SystemString,
-    null\n    __SubmitClaim_intnl_10: %SystemString, null\n    __SubmitClaim_intnl_11:
-    %SystemString, null\n    __SubmitClaim_intnl_12: %SystemDouble, 0\n    __SubmitClaim_intnl_13:
-    %SystemDouble, 0\n    __SubmitClaim_intnl_14: %VRCSDKBaseVRCPlayerApi, null\n   
-    __SubmitClaim_intnl_15: %SystemBoolean, null\n    __SubmitClaim_intnl_16: %SystemInt32,
-    0\n    __retaddr_18: %SystemUInt32, 0x000079CC\n    __SubmitClaim_intnl_17: %SystemString,
-    null\n    __retaddr_19: %SystemUInt32, 0x00007A60\n    ___OnAuthorityTokenChanged_intnl_0:
+    \"claim\"\n    __const_80: %SystemString, null\n    ___SubmitClaim_intnl_7: %SystemString,
+    null\n    __const_81: %SystemString, null\n    ___SubmitClaim_intnl_8: %SystemString,
+    null\n    ___SubmitClaim_intnl_9: %SystemString, null\n    __const_82: %SystemString,
+    null\n    ___SubmitClaim_intnl_10: %SystemString, null\n    ___SubmitClaim_intnl_11:
+    %SystemString, null\n    ___SubmitClaim_intnl_12: %SystemDouble, 0\n    ___SubmitClaim_intnl_13:
+    %SystemDouble, 0\n    ___SubmitClaim_intnl_14: %VRCSDKBaseVRCPlayerApi, null\n   
+    ___SubmitClaim_intnl_15: %SystemBoolean, null\n    ___SubmitClaim_intnl_16: %SystemInt32,
+    0\n    __retaddr_18: %SystemUInt32, 0x000079CC\n    ___SubmitClaim_intnl_17:
+    %SystemString, null\n    __retaddr_19: %SystemUInt32, 0x00007A60\n    ___OnAuthorityTokenChanged_intnl_0:
     %SystemDouble, 0\n    __retaddr_20: %SystemUInt32, 0x00007B24\n    __retaddr_21:
     %SystemUInt32, 0x00007BD4\n    __Observe_intnl_0: %SystemBoolean, null\n    __Observe_intnl_1:
     %UnityEngineGameObject, null\n    __Observe_intnl_2: %VRCSDKBaseVRCPlayerApi,
@@ -5745,403 +5745,403 @@ MonoBehaviour:
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour___t3\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n       
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, _listeners\n       
     COPY\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
-    .export SubmitClaim\n    SubmitClaim:\n        PUSH, token\n        PUSH, __const_71\n       
-    PUSH, __SubmitClaim_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __SubmitClaim_intnl_0\n        JUMP_IF_FALSE, __SubmitClaim_L1\n       
-    PUSH, __const_59\n        PUSH, __SubmitClaim_ret\n        COPY\n        PUSH,
-    __SubmitClaim_ret\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
-    __SubmitClaim_retjump\n    __SubmitClaim_L1:\n        PUSH, __recStack\n       
-    PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    .export _SubmitClaim\n    _SubmitClaim:\n        PUSH, token\n        PUSH, __const_71\n       
+    PUSH, ___SubmitClaim_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, ___SubmitClaim_intnl_0\n        JUMP_IF_FALSE, ___SubmitClaim_L1\n       
+    PUSH, __const_59\n        PUSH, ___SubmitClaim_ret\n        COPY\n        PUSH,
+    ___SubmitClaim_ret\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
+    ___SubmitClaim_retjump\n    ___SubmitClaim_L1:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __retaddr_16\n        PUSH, __GetUmpireId_retjump\n        COPY\n       
     JUMP, __GetUmpireId_body\n        PUSH, __recSp\n        PUSH, __const_0\n       
     PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __GetUmpireId_ret\n        PUSH, __SubmitClaim_intnl_1\n        COPY\n       
-    PUSH, __SubmitClaim_intnl_1\n        PUSH, __SubmitClaim_seenUmpire\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    __GetUmpireId_ret\n        PUSH, ___SubmitClaim_intnl_1\n        COPY\n       
+    PUSH, ___SubmitClaim_intnl_1\n        PUSH, ___SubmitClaim_seenUmpire\n       
+    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __retaddr_17\n        PUSH, __GetAuthorityGeneration_retjump\n        COPY\n       
     JUMP, __GetAuthorityGeneration_body\n        PUSH, __recSp\n        PUSH, __const_0\n       
     PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __GetAuthorityGeneration_ret\n        PUSH, __SubmitClaim_intnl_2\n        COPY\n       
-    PUSH, __SubmitClaim_intnl_2\n        PUSH, __SubmitClaim_seenGeneration\n       
-    COPY\n        PUSH, token\n        PUSH, __SubmitClaim___t0\n        COPY\n       
-    PUSH, __SubmitClaim___t0\n        PUSH, __SubmitClaim_intnl_3\n        COPY\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    __GetAuthorityGeneration_ret\n        PUSH, ___SubmitClaim_intnl_2\n        COPY\n       
+    PUSH, ___SubmitClaim_intnl_2\n        PUSH, ___SubmitClaim_seenGeneration\n       
+    COPY\n        PUSH, token\n        PUSH, ___SubmitClaim___t0\n        COPY\n       
+    PUSH, ___SubmitClaim___t0\n        PUSH, ___SubmitClaim_intnl_3\n        COPY\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_3\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __SubmitClaim_intnl_3\n        PUSH, __const_76\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SubmitClaim_intnl_3\n        PUSH, __const_76\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_3\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __SubmitClaim___t0\n        PUSH, __const_77\n        PUSH, __SubmitClaim_intnl_4\n       
+    ___SubmitClaim___t0\n        PUSH, __const_77\n        PUSH, ___SubmitClaim_intnl_4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __SubmitClaim_intnl_4\n        PUSH, __SubmitClaim_intnl_5\n        COPY\n       
-    PUSH, __SubmitClaim_intnl_5\n        PUSH, __SubmitClaim___t1\n        COPY\n       
-    PUSH, __SubmitClaim___t1\n        JUMP_IF_FALSE, __SubmitClaim_L2\n        JUMP,
-    __SubmitClaim_L3\n    __SubmitClaim_L2:\n        PUSH, __const_59\n        PUSH,
-    __SubmitClaim_ret\n        COPY\n        PUSH, __SubmitClaim_ret\n        PUSH,
-    __returnValue\n        COPY\n        JUMP_INDIRECT, __SubmitClaim_retjump\n   
-    __SubmitClaim_L3:\n        PUSH, _claims\n        PUSH, __SubmitClaim___t2\n       
-    COPY\n        PUSH, __SubmitClaim___t2\n        PUSH, __const_0\n        PUSH,
-    __SubmitClaim_intnl_6\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __SubmitClaim_intnl_6\n        PUSH, _claims\n        COPY\n        PUSH,
-    __const_78\n        PUSH, __SubmitClaim___inl5__component\n        COPY\n       
-    PUSH, __const_79\n        PUSH, __SubmitClaim___inl5__ev\n        COPY\n       
-    PUSH, __const_80\n        PUSH, _claims\n        PUSH, __SubmitClaim_intnl_7\n       
+    PUSH, ___SubmitClaim_intnl_4\n        PUSH, ___SubmitClaim_intnl_5\n        COPY\n       
+    PUSH, ___SubmitClaim_intnl_5\n        PUSH, ___SubmitClaim___t1\n        COPY\n       
+    PUSH, ___SubmitClaim___t1\n        JUMP_IF_FALSE, ___SubmitClaim_L2\n       
+    JUMP, ___SubmitClaim_L3\n    ___SubmitClaim_L2:\n        PUSH, __const_59\n       
+    PUSH, ___SubmitClaim_ret\n        COPY\n        PUSH, ___SubmitClaim_ret\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, ___SubmitClaim_retjump\n   
+    ___SubmitClaim_L3:\n        PUSH, _claims\n        PUSH, ___SubmitClaim___t2\n       
+    COPY\n        PUSH, ___SubmitClaim___t2\n        PUSH, __const_0\n        PUSH,
+    ___SubmitClaim_intnl_6\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, ___SubmitClaim_intnl_6\n        PUSH, _claims\n        COPY\n        PUSH,
+    __const_78\n        PUSH, ___SubmitClaim___inl5__component\n        COPY\n       
+    PUSH, __const_79\n        PUSH, ___SubmitClaim___inl5__ev\n        COPY\n       
+    PUSH, __const_80\n        PUSH, _claims\n        PUSH, ___SubmitClaim_intnl_7\n       
     EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_7\n        PUSH, __const_81\n        PUSH, __SubmitClaim_intnl_8\n       
+    PUSH, ___SubmitClaim_intnl_7\n        PUSH, __const_81\n        PUSH, ___SubmitClaim_intnl_8\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_8\n        PUSH, __SubmitClaim_seenUmpire\n       
-    PUSH, __SubmitClaim_intnl_9\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_9\n        PUSH, __const_82\n        PUSH, __SubmitClaim_intnl_10\n       
+    PUSH, ___SubmitClaim_intnl_8\n        PUSH, ___SubmitClaim_seenUmpire\n       
+    PUSH, ___SubmitClaim_intnl_9\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
+    PUSH, ___SubmitClaim_intnl_9\n        PUSH, __const_82\n        PUSH, ___SubmitClaim_intnl_10\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_10\n        PUSH, __SubmitClaim_seenGeneration\n       
-    PUSH, __SubmitClaim_intnl_11\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_11\n        PUSH, __SubmitClaim___inl5__fields\n       
-    COPY\n        PUSH, _log\n        JUMP_IF_FALSE, __SubmitClaim_L4\n        PUSH,
-    __SubmitClaim_intnl_12\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
-    PUSH, __SubmitClaim_intnl_12\n        PUSH, __SubmitClaim___inl_t10\n       
-    COPY\n        PUSH, __SubmitClaim_intnl_13\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
-    PUSH, __SubmitClaim_intnl_13\n        PUSH, __SubmitClaim___inl_t11\n       
-    COPY\n        PUSH, __SubmitClaim_intnl_14\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __SubmitClaim_intnl_14\n        PUSH, __SubmitClaim___inl20__local\n       
-    COPY\n        PUSH, __SubmitClaim___inl20__local\n        PUSH, __SubmitClaim_intnl_15\n       
+    PUSH, ___SubmitClaim_intnl_10\n        PUSH, ___SubmitClaim_seenGeneration\n       
+    PUSH, ___SubmitClaim_intnl_11\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
+    PUSH, ___SubmitClaim_intnl_11\n        PUSH, ___SubmitClaim___inl5__fields\n       
+    COPY\n        PUSH, _log\n        JUMP_IF_FALSE, ___SubmitClaim_L4\n        PUSH,
+    ___SubmitClaim_intnl_12\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
+    PUSH, ___SubmitClaim_intnl_12\n        PUSH, ___SubmitClaim___inl_t10\n       
+    COPY\n        PUSH, ___SubmitClaim_intnl_13\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
+    PUSH, ___SubmitClaim_intnl_13\n        PUSH, ___SubmitClaim___inl_t11\n       
+    COPY\n        PUSH, ___SubmitClaim_intnl_14\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, ___SubmitClaim_intnl_14\n        PUSH, ___SubmitClaim___inl20__local\n       
+    COPY\n        PUSH, ___SubmitClaim___inl20__local\n        PUSH, ___SubmitClaim_intnl_15\n       
     EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __SubmitClaim_intnl_15\n        JUMP_IF_FALSE, __SubmitClaim_L6\n       
-    PUSH, __SubmitClaim___inl20__local\n        PUSH, __SubmitClaim_intnl_16\n       
+    PUSH, ___SubmitClaim_intnl_15\n        JUMP_IF_FALSE, ___SubmitClaim_L6\n       
+    PUSH, ___SubmitClaim___inl20__local\n        PUSH, ___SubmitClaim_intnl_16\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        PUSH,
-    __SubmitClaim_intnl_16\n        PUSH, __SubmitClaim___inl20____t0\n        COPY\n       
-    JUMP, __SubmitClaim_L7\n    __SubmitClaim_L6:\n        PUSH, __const_12\n       
-    PUSH, __SubmitClaim___inl20____t0\n        COPY\n    __SubmitClaim_L7:\n       
-    PUSH, __SubmitClaim___inl20____t0\n        PUSH, __SubmitClaim___inl_t12\n       
-    COPY\n        PUSH, __SubmitClaim___inl5__component\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
-    COPY\n        PUSH, __SubmitClaim___inl5__ev\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1\n       
-    COPY\n        PUSH, __SubmitClaim___inl_t10\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_2\n       
-    COPY\n        PUSH, __SubmitClaim___inl_t11\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_3\n       
-    COPY\n        PUSH, __SubmitClaim___inl_t12\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_4\n       
-    COPY\n        PUSH, __SubmitClaim___inl5__fields\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
+    ___SubmitClaim_intnl_16\n        PUSH, ___SubmitClaim___inl20____t0\n       
+    COPY\n        JUMP, ___SubmitClaim_L7\n    ___SubmitClaim_L6:\n        PUSH,
+    __const_12\n        PUSH, ___SubmitClaim___inl20____t0\n        COPY\n    ___SubmitClaim_L7:\n       
+    PUSH, ___SubmitClaim___inl20____t0\n        PUSH, ___SubmitClaim___inl_t12\n       
+    COPY\n        PUSH, ___SubmitClaim___inl5__component\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
+    COPY\n        PUSH, ___SubmitClaim___inl5__ev\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1\n       
+    COPY\n        PUSH, ___SubmitClaim___inl_t10\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_2\n       
+    COPY\n        PUSH, ___SubmitClaim___inl_t11\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_3\n       
+    COPY\n        PUSH, ___SubmitClaim___inl_t12\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_4\n       
+    COPY\n        PUSH, ___SubmitClaim___inl5__fields\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
     COPY\n        PUSH, __retaddr_18\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
     COPY\n        JUMP, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
-    PUSH, __SubmitClaim_intnl_17\n        COPY\n        PUSH, __SubmitClaim_intnl_17\n       
-    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n        JUMP, __SubmitClaim_L4\n   
-    __SubmitClaim_L4:\n        PUSH, __const_60\n        PUSH, __SubmitClaim_ret\n       
-    COPY\n        PUSH, __SubmitClaim_ret\n        PUSH, __returnValue\n        COPY\n       
-    JUMP_INDIRECT, __SubmitClaim_retjump\n        JUMP_INDIRECT, __SubmitClaim_retjump\n   
+    PUSH, ___SubmitClaim_intnl_17\n        COPY\n        PUSH, ___SubmitClaim_intnl_17\n       
+    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n        JUMP, ___SubmitClaim_L4\n   
+    ___SubmitClaim_L4:\n        PUSH, __const_60\n        PUSH, ___SubmitClaim_ret\n       
+    COPY\n        PUSH, ___SubmitClaim_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, ___SubmitClaim_retjump\n        JUMP_INDIRECT, ___SubmitClaim_retjump\n   
     .export _OnAuthorityTokenChanged\n    _OnAuthorityTokenChanged:\n        PUSH,
     __const_59\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
     PUSH, __retaddr_19\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
@@ -7924,33 +7924,33 @@ MonoBehaviour:
     __AddChangeListener__VRCUdonUdonBehaviour___t1: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour___t2:
     %UnityEngineComponentArray, null\n    __AddChangeListener__VRCUdonUdonBehaviour___t3:
     %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __SubmitClaim_seenUmpire: %SystemInt32, 0\n    __SubmitClaim_seenGeneration:
-    %SystemInt32, 0\n    __SubmitClaim___t0: %VRCUdonUdonBehaviour, null\n    __SubmitClaim___t1:
-    %SystemBoolean, null\n    __SubmitClaim___t2: %SystemInt32, 0\n    __SubmitClaim___inl5__component:
-    %SystemString, null\n    __SubmitClaim___inl5__ev: %SystemString, null\n    __SubmitClaim___inl5__fields:
-    %SystemString, null\n    __SubmitClaim___inl_t10: %SystemDouble, 0\n    __SubmitClaim___inl_t11:
-    %SystemDouble, 0\n    __SubmitClaim___inl_t12: %SystemInt32, 0\n    __SubmitClaim___inl20__local:
-    %VRCSDKBaseVRCPlayerApi, null\n    __SubmitClaim___inl20____t0: %SystemInt32,
-    0\n    __SubmitClaim_ret: %SystemBoolean, null\n    .export __SubmitClaim_ret\n   
-    __SubmitClaim_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___OnAuthorityTokenChanged_vvbcStart:
-    %SystemDouble, 0\n    ___OnAuthorityTokenChanged_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __Observe_owner: %VRCSDKBaseVRCPlayerApi, null\n    __Observe_ownerId: %SystemInt32,
-    0\n    __Observe___t0: %SystemInt32, 0\n    __Observe_generation: %SystemInt32,
-    0\n    __Observe___t1: %VRCUdonUdonBehaviour, null\n    __Observe___t2: %SystemInt32,
-    0\n    __Observe_changed: %SystemBoolean, null\n    __Observe___t3: %SystemBoolean,
-    null\n    __Observe_reason: %SystemString, null\n    __Observe___t4: %SystemBoolean,
-    null\n    __Observe___t5: %SystemBoolean, null\n    __Observe___t6: %SystemInt32,
-    0\n    __Observe___t7: %SystemInt32, 0\n    __Observe___inl7__component: %SystemString,
-    null\n    __Observe___inl7__ev: %SystemString, null\n    __Observe___inl7__fields:
-    %SystemString, null\n    __Observe___inl8__component: %SystemString, null\n   
-    __Observe___inl8__ev: %SystemString, null\n    __Observe___inl8__fields: %SystemString,
-    null\n    __Observe___inl9__i: %SystemInt32, 0\n    __Observe___inl_t13: %SystemDouble,
-    0\n    __Observe___inl_t14: %SystemDouble, 0\n    __Observe___inl_t15: %SystemInt32,
-    0\n    __Observe___inl21__local: %VRCSDKBaseVRCPlayerApi, null\n    __Observe___inl21____t0:
-    %SystemInt32, 0\n    __Observe___inl_t16: %SystemDouble, 0\n    __Observe___inl_t17:
-    %SystemDouble, 0\n    __Observe___inl_t18: %SystemInt32, 0\n    __Observe___inl22__local:
-    %VRCSDKBaseVRCPlayerApi, null\n    __Observe___inl22____t0: %SystemInt32, 0\n   
-    __Observe_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ChangeReason__SystemInt32_SystemBoolean_p_0:
+    0xFFFFFFFC\n    ___SubmitClaim_seenUmpire: %SystemInt32, 0\n    ___SubmitClaim_seenGeneration:
+    %SystemInt32, 0\n    ___SubmitClaim___t0: %VRCUdonUdonBehaviour, null\n    ___SubmitClaim___t1:
+    %SystemBoolean, null\n    ___SubmitClaim___t2: %SystemInt32, 0\n    ___SubmitClaim___inl5__component:
+    %SystemString, null\n    ___SubmitClaim___inl5__ev: %SystemString, null\n   
+    ___SubmitClaim___inl5__fields: %SystemString, null\n    ___SubmitClaim___inl_t10:
+    %SystemDouble, 0\n    ___SubmitClaim___inl_t11: %SystemDouble, 0\n    ___SubmitClaim___inl_t12:
+    %SystemInt32, 0\n    ___SubmitClaim___inl20__local: %VRCSDKBaseVRCPlayerApi,
+    null\n    ___SubmitClaim___inl20____t0: %SystemInt32, 0\n    ___SubmitClaim_ret:
+    %SystemBoolean, null\n    .export ___SubmitClaim_ret\n    ___SubmitClaim_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___OnAuthorityTokenChanged_vvbcStart: %SystemDouble,
+    0\n    ___OnAuthorityTokenChanged_retjump: %SystemUInt32, 0xFFFFFFFC\n    __Observe_owner:
+    %VRCSDKBaseVRCPlayerApi, null\n    __Observe_ownerId: %SystemInt32, 0\n    __Observe___t0:
+    %SystemInt32, 0\n    __Observe_generation: %SystemInt32, 0\n    __Observe___t1:
+    %VRCUdonUdonBehaviour, null\n    __Observe___t2: %SystemInt32, 0\n    __Observe_changed:
+    %SystemBoolean, null\n    __Observe___t3: %SystemBoolean, null\n    __Observe_reason:
+    %SystemString, null\n    __Observe___t4: %SystemBoolean, null\n    __Observe___t5:
+    %SystemBoolean, null\n    __Observe___t6: %SystemInt32, 0\n    __Observe___t7:
+    %SystemInt32, 0\n    __Observe___inl7__component: %SystemString, null\n    __Observe___inl7__ev:
+    %SystemString, null\n    __Observe___inl7__fields: %SystemString, null\n    __Observe___inl8__component:
+    %SystemString, null\n    __Observe___inl8__ev: %SystemString, null\n    __Observe___inl8__fields:
+    %SystemString, null\n    __Observe___inl9__i: %SystemInt32, 0\n    __Observe___inl_t13:
+    %SystemDouble, 0\n    __Observe___inl_t14: %SystemDouble, 0\n    __Observe___inl_t15:
+    %SystemInt32, 0\n    __Observe___inl21__local: %VRCSDKBaseVRCPlayerApi, null\n   
+    __Observe___inl21____t0: %SystemInt32, 0\n    __Observe___inl_t16: %SystemDouble,
+    0\n    __Observe___inl_t17: %SystemDouble, 0\n    __Observe___inl_t18: %SystemInt32,
+    0\n    __Observe___inl22__local: %VRCSDKBaseVRCPlayerApi, null\n    __Observe___inl22____t0:
+    %SystemInt32, 0\n    __Observe_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ChangeReason__SystemInt32_SystemBoolean_p_0:
     %SystemInt32, 0\n    __ChangeReason__SystemInt32_SystemBoolean_p_1: %SystemBoolean,
     null\n    __ChangeReason__SystemInt32_SystemBoolean___t0: %SystemString, null\n   
     __ChangeReason__SystemInt32_SystemBoolean_ret: %SystemString, null\n    .export
@@ -8166,18 +8166,18 @@ MonoBehaviour:
     __AddChangeListener__VRCUdonUdonBehaviour_intnl_4: %SystemBoolean, null\n   
     __AddChangeListener__VRCUdonUdonBehaviour_intnl_6: %SystemInt32, 0\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_8:
     %SystemBoolean, null\n    __AddChangeListener__VRCUdonUdonBehaviour_intnl_9:
-    %VRCUdonUdonBehaviour, null\n    __SubmitClaim_intnl_0: %SystemBoolean, null\n   
-    __retaddr_16: %SystemUInt32, 0x00005BC0\n    __SubmitClaim_intnl_1: %SystemInt32,
-    0\n    __retaddr_17: %SystemUInt32, 0x00006344\n    __SubmitClaim_intnl_2: %SystemInt32,
-    0\n    __SubmitClaim_intnl_3: %VRCUdonUdonBehaviour, null\n    __const_76: %SystemString,
-    \"Claim\"\n    __const_77: %SystemString, \"__Claim_ret\"\n    __SubmitClaim_intnl_4:
-    %SystemObject, null\n    __SubmitClaim_intnl_5: %SystemBoolean, null\n    __const_78:
+    %VRCUdonUdonBehaviour, null\n    ___SubmitClaim_intnl_0: %SystemBoolean, null\n   
+    __retaddr_16: %SystemUInt32, 0x00005BC0\n    ___SubmitClaim_intnl_1: %SystemInt32,
+    0\n    __retaddr_17: %SystemUInt32, 0x00006344\n    ___SubmitClaim_intnl_2: %SystemInt32,
+    0\n    ___SubmitClaim_intnl_3: %VRCUdonUdonBehaviour, null\n    __const_76: %SystemString,
+    \"_Claim\"\n    __const_77: %SystemString, \"___Claim_ret\"\n    ___SubmitClaim_intnl_4:
+    %SystemObject, null\n    ___SubmitClaim_intnl_5: %SystemBoolean, null\n    __const_78:
     %SystemString, \"authority\"\n    __const_79: %SystemString, \"claim\"\n    __const_80:
-    %SystemString, null\n    __SubmitClaim_intnl_7: %SystemString, null\n    __const_81:
-    %SystemString, null\n    __SubmitClaim_intnl_8: %SystemString, null\n    __SubmitClaim_intnl_9:
-    %SystemString, null\n    __const_82: %SystemString, null\n    __SubmitClaim_intnl_10:
-    %SystemString, null\n    __SubmitClaim_intnl_15: %SystemBoolean, null\n    __retaddr_18:
-    %SystemUInt32, 0x00007294\n    __SubmitClaim_intnl_17: %SystemString, null\n   
+    %SystemString, null\n    ___SubmitClaim_intnl_7: %SystemString, null\n    __const_81:
+    %SystemString, null\n    ___SubmitClaim_intnl_8: %SystemString, null\n    ___SubmitClaim_intnl_9:
+    %SystemString, null\n    __const_82: %SystemString, null\n    ___SubmitClaim_intnl_10:
+    %SystemString, null\n    ___SubmitClaim_intnl_15: %SystemBoolean, null\n    __retaddr_18:
+    %SystemUInt32, 0x00007294\n    ___SubmitClaim_intnl_17: %SystemString, null\n   
     __retaddr_19: %SystemUInt32, 0x0000730C\n    ___OnAuthorityTokenChanged_intnl_0:
     %SystemDouble, 0\n    __retaddr_20: %SystemUInt32, 0x000073BC\n    __retaddr_21:
     %SystemUInt32, 0x0000746C\n    __Observe_intnl_0: %SystemBoolean, null\n    __Observe_intnl_1:
@@ -9600,167 +9600,167 @@ MonoBehaviour:
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour_count\n        EXTERN, \"UnityEngineComponentArray.__SetValue__SystemObject_SystemInt32__SystemVoid\"\n       
     PUSH, __AddChangeListener__VRCUdonUdonBehaviour_next\n        PUSH, _listeners\n       
     COPY\n        JUMP_INDIRECT, __AddChangeListener__VRCUdonUdonBehaviour_retjump\n   
-    .export SubmitClaim\n    SubmitClaim:\n        PUSH, token\n        PUSH, __const_71\n       
-    PUSH, __SubmitClaim_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __SubmitClaim_intnl_0\n        JUMP_IF_FALSE, __SubmitClaim_L1\n       
-    PUSH, __const_59\n        PUSH, __SubmitClaim_ret\n        COPY\n        PUSH,
+    .export _SubmitClaim\n    _SubmitClaim:\n        PUSH, token\n        PUSH, __const_71\n       
+    PUSH, ___SubmitClaim_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, ___SubmitClaim_intnl_0\n        JUMP_IF_FALSE, ___SubmitClaim_L1\n       
+    PUSH, __const_59\n        PUSH, ___SubmitClaim_ret\n        COPY\n        PUSH,
     __const_59\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
-    __SubmitClaim_retjump\n    __SubmitClaim_L1:\n        PUSH, __recStack\n       
-    PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    ___SubmitClaim_retjump\n    ___SubmitClaim_L1:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __retaddr_16\n        PUSH, __GetUmpireId_retjump\n        COPY\n       
     JUMP, __GetUmpireId_body\n        PUSH, __recSp\n        PUSH, __const_0\n       
     PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __GetUmpireId_ret\n        PUSH, __SubmitClaim_intnl_1\n        COPY\n       
-    PUSH, __GetUmpireId_ret\n        PUSH, __SubmitClaim_seenUmpire\n        COPY\n       
+    __GetUmpireId_ret\n        PUSH, ___SubmitClaim_intnl_1\n        COPY\n       
+    PUSH, __GetUmpireId_ret\n        PUSH, ___SubmitClaim_seenUmpire\n        COPY\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __GetUmpireId_ret\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -9771,55 +9771,55 @@ MonoBehaviour:
     PUSH, __retaddr_17\n        PUSH, __GetAuthorityGeneration_retjump\n        COPY\n       
     JUMP, __GetAuthorityGeneration_body\n        PUSH, __recSp\n        PUSH, __const_0\n       
     PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __GetAuthorityGeneration_ret\n        PUSH, __SubmitClaim_seenGeneration\n       
-    COPY\n        PUSH, token\n        PUSH, __SubmitClaim___t0\n        COPY\n       
-    PUSH, token\n        PUSH, __SubmitClaim_intnl_3\n        COPY\n        PUSH,
-    __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    __GetAuthorityGeneration_ret\n        PUSH, ___SubmitClaim_seenGeneration\n       
+    COPY\n        PUSH, token\n        PUSH, ___SubmitClaim___t0\n        COPY\n       
+    PUSH, token\n        PUSH, ___SubmitClaim_intnl_3\n        COPY\n        PUSH,
+    __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -9830,51 +9830,51 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, token\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -9885,107 +9885,107 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, token\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __SubmitClaim_intnl_3\n        PUSH, __const_76\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SubmitClaim_intnl_3\n        PUSH, __const_76\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_3\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
-    __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t12\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t12\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t11\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t11\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, __recStack_SystemDouble\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__fields\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__fields\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__ev\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__ev\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __SubmitClaim___inl5__component\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___inl5__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t2\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim___t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenGeneration\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenGeneration\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __SubmitClaim_seenUmpire\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SubmitClaim_seenUmpire\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __SubmitClaim___t0\n        PUSH, __const_77\n        PUSH, __SubmitClaim_intnl_4\n       
+    ___SubmitClaim___t0\n        PUSH, __const_77\n        PUSH, ___SubmitClaim_intnl_4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __SubmitClaim_intnl_4\n        PUSH, __SubmitClaim___t1\n        COPY\n       
-    PUSH, __SubmitClaim_intnl_4\n        JUMP_IF_FALSE, __SubmitClaim_L2\n       
-    JUMP, __SubmitClaim_L3\n    __SubmitClaim_L2:\n        PUSH, __const_59\n       
-    PUSH, __SubmitClaim_ret\n        COPY\n        PUSH, __const_59\n        PUSH,
-    __returnValue\n        COPY\n        JUMP_INDIRECT, __SubmitClaim_retjump\n   
-    __SubmitClaim_L3:\n        PUSH, _claims\n        PUSH, __SubmitClaim___t2\n       
+    PUSH, ___SubmitClaim_intnl_4\n        PUSH, ___SubmitClaim___t1\n        COPY\n       
+    PUSH, ___SubmitClaim_intnl_4\n        JUMP_IF_FALSE, ___SubmitClaim_L2\n       
+    JUMP, ___SubmitClaim_L3\n    ___SubmitClaim_L2:\n        PUSH, __const_59\n       
+    PUSH, ___SubmitClaim_ret\n        COPY\n        PUSH, __const_59\n        PUSH,
+    __returnValue\n        COPY\n        JUMP_INDIRECT, ___SubmitClaim_retjump\n   
+    ___SubmitClaim_L3:\n        PUSH, _claims\n        PUSH, ___SubmitClaim___t2\n       
     COPY\n        PUSH, _claims\n        PUSH, __const_0\n        PUSH, _claims\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __const_78\n        PUSH, __SubmitClaim___inl5__component\n        COPY\n       
-    PUSH, __const_79\n        PUSH, __SubmitClaim___inl5__ev\n        COPY\n       
-    PUSH, __const_80\n        PUSH, _claims\n        PUSH, __SubmitClaim_intnl_7\n       
+    PUSH, __const_78\n        PUSH, ___SubmitClaim___inl5__component\n        COPY\n       
+    PUSH, __const_79\n        PUSH, ___SubmitClaim___inl5__ev\n        COPY\n       
+    PUSH, __const_80\n        PUSH, _claims\n        PUSH, ___SubmitClaim_intnl_7\n       
     EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_7\n        PUSH, __const_81\n        PUSH, __SubmitClaim_intnl_8\n       
+    PUSH, ___SubmitClaim_intnl_7\n        PUSH, __const_81\n        PUSH, ___SubmitClaim_intnl_8\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_8\n        PUSH, __SubmitClaim_seenUmpire\n       
-    PUSH, __SubmitClaim_intnl_9\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_9\n        PUSH, __const_82\n        PUSH, __SubmitClaim_intnl_10\n       
+    PUSH, ___SubmitClaim_intnl_8\n        PUSH, ___SubmitClaim_seenUmpire\n       
+    PUSH, ___SubmitClaim_intnl_9\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
+    PUSH, ___SubmitClaim_intnl_9\n        PUSH, __const_82\n        PUSH, ___SubmitClaim_intnl_10\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __SubmitClaim_intnl_10\n        PUSH, __SubmitClaim_seenGeneration\n       
-    PUSH, __SubmitClaim___inl5__fields\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, _log\n        JUMP_IF_FALSE, __SubmitClaim_L4\n        PUSH, __SubmitClaim___inl_t10\n       
+    PUSH, ___SubmitClaim_intnl_10\n        PUSH, ___SubmitClaim_seenGeneration\n       
+    PUSH, ___SubmitClaim___inl5__fields\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
+    PUSH, _log\n        JUMP_IF_FALSE, ___SubmitClaim_L4\n        PUSH, ___SubmitClaim___inl_t10\n       
     EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
-    PUSH, __SubmitClaim___inl_t11\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
-    PUSH, __SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __SubmitClaim___inl20__local\n        PUSH, __SubmitClaim_intnl_15\n       
+    PUSH, ___SubmitClaim___inl_t11\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
+    PUSH, ___SubmitClaim___inl20__local\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, ___SubmitClaim___inl20__local\n        PUSH, ___SubmitClaim_intnl_15\n       
     EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __SubmitClaim_intnl_15\n        JUMP_IF_FALSE, __SubmitClaim_L6\n       
-    PUSH, __SubmitClaim___inl20__local\n        PUSH, __SubmitClaim___inl20____t0\n       
+    PUSH, ___SubmitClaim_intnl_15\n        JUMP_IF_FALSE, ___SubmitClaim_L6\n       
+    PUSH, ___SubmitClaim___inl20__local\n        PUSH, ___SubmitClaim___inl20____t0\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        JUMP,
-    __SubmitClaim_L7\n    __SubmitClaim_L6:\n        PUSH, __const_12\n        PUSH,
-    __SubmitClaim___inl20____t0\n        COPY\n    __SubmitClaim_L7:\n        PUSH,
-    __SubmitClaim___inl20____t0\n        PUSH, __SubmitClaim___inl_t12\n        COPY\n       
-    PUSH, __SubmitClaim___inl5__component\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
-    COPY\n        PUSH, __SubmitClaim___inl5__ev\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1\n       
-    COPY\n        PUSH, __SubmitClaim___inl_t10\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_2\n       
-    COPY\n        PUSH, __SubmitClaim___inl_t11\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_3\n       
-    COPY\n        PUSH, __SubmitClaim___inl20____t0\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_4\n       
-    COPY\n        PUSH, __SubmitClaim___inl5__fields\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
+    ___SubmitClaim_L7\n    ___SubmitClaim_L6:\n        PUSH, __const_12\n       
+    PUSH, ___SubmitClaim___inl20____t0\n        COPY\n    ___SubmitClaim_L7:\n       
+    PUSH, ___SubmitClaim___inl20____t0\n        PUSH, ___SubmitClaim___inl_t12\n       
+    COPY\n        PUSH, ___SubmitClaim___inl5__component\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
+    COPY\n        PUSH, ___SubmitClaim___inl5__ev\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1\n       
+    COPY\n        PUSH, ___SubmitClaim___inl_t10\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_2\n       
+    COPY\n        PUSH, ___SubmitClaim___inl_t11\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_3\n       
+    COPY\n        PUSH, ___SubmitClaim___inl20____t0\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_4\n       
+    COPY\n        PUSH, ___SubmitClaim___inl5__fields\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
     COPY\n        PUSH, __retaddr_18\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
     COPY\n        JUMP, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
-    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n    __SubmitClaim_L4:\n       
-    PUSH, __const_60\n        PUSH, __SubmitClaim_ret\n        COPY\n        PUSH,
+    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n    ___SubmitClaim_L4:\n       
+    PUSH, __const_60\n        PUSH, ___SubmitClaim_ret\n        COPY\n        PUSH,
     __const_60\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
-    __SubmitClaim_retjump\n        JUMP_INDIRECT, __SubmitClaim_retjump\n    .export
+    ___SubmitClaim_retjump\n        JUMP_INDIRECT, ___SubmitClaim_retjump\n    .export
     _OnAuthorityTokenChanged\n    _OnAuthorityTokenChanged:\n        PUSH, __const_59\n       
     PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_19\n       
     PUSH, __VvbcBegin__SystemBoolean_retjump\n        COPY\n        JUMP, VvbcBegin__SystemBoolean\n       

@@ -113,17 +113,17 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     private int _collisionSequence = -1;
     private int _collisionRevision = -1;
     private int _historyRevision = -1;
-    private float _scannedUntil;
+    private double _scannedUntil;
     private bool _enteredZone;
     private bool _opportunityEnded;
-    private float _activationTime = -float.MaxValue;
+    private double _activationTime = -double.MaxValue;
     private bool _bindRetryPending;
     private bool _shutdown;
     private Vector3 _previousY;
     private Vector3 _centerDirectionSnapshot;
     private bool _hasPreviousY;
     private bool _pendingY;
-    private float _pendingYTime;
+    private double _pendingYTime;
     private Vector3 _ballPosition, _ballVelocity, _ballSpin;
     private Vector3 _core, _coreVelocity, _batOmega, _axis, _y, _normal, _referenceVelocity;
     private Quaternion _rotation;
@@ -132,7 +132,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // Ball was outside the zone, and the sweet-spot state just before entry.
     private int _buntEntryState;
     private bool _hasLastOutside;
-    private float _lastOutsideTime, _buntEntryTime;
+    private double _lastOutsideTime, _buntEntryTime;
     // Written by ClassifyCandidate / BuntPower for the candidate being accepted.
     private int _candidatePattern;
     private float _candidateUpperGrip, _candidateX, _candidateY, _candidateLocalY;
@@ -142,11 +142,11 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // Batting perks of the candidate: its signed timing sine (positive early) and where it lies
     // in a Contact Range band (0 inside the normal width).
     private float _candidateTimingSine, _candidateExtension;
-    [HideInInspector] public float feedbackCandidateTime;
+    [HideInInspector] public double feedbackCandidateTime;
     [HideInInspector] public bool feedbackTrailActive;
     // Set by Feedback: bat poses are only worth forwarding while its trail is entered.
     [HideInInspector] public bool feedbackPoseWanted;
-    public float contactTime;
+    public double contactTime;
     public Vector3 contactPosition;
     public Vector3 resultVelocity;
     public Vector3 resultSpin;
@@ -174,7 +174,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     public bool contactIsBunt;
     public int contactBuntPattern;
     public int snapshotBuntEntryState;
-    public float snapshotBuntEntryTime, snapshotUpperGripFraction;
+    public double snapshotBuntEntryTime; public float snapshotUpperGripFraction;
     public float snapshotBuntPowerCap, snapshotContactForwardSpeed;
     public bool snapshotPulled;
     public float snapshotNormalWidth, snapshotEffectiveWidth, snapshotHomingRate;
@@ -348,7 +348,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         {
             if (motion == null)
             {
-                _activationTime = Time.time;
+                _activationTime = Time.timeAsDouble;
                 _sequence = -1;
                 if (!_bindRetryPending) BindMotion();
             }
@@ -378,7 +378,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 #endif
     {
         if (!CanUseContact() || flight == null || !flight.flying || flight.contactConsumed) return;
-        _activationTime = Time.time;
+        _activationTime = Time.timeAsDouble;
         _sequence = -1;
         if (motion != null) motion.SetContactListenerActive(GetComponent<UdonBehaviour>(), true);
         else if (!_bindRetryPending) BindMotion();
@@ -435,7 +435,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         {
             _sequence = flight.flightSequence;
             contactValid = false;
-            _scannedUntil = Mathf.Max(motion.contactPreviousTime, _activationTime);
+            _scannedUntil = System.Math.Max(motion.contactPreviousTime, _activationTime);
             _enteredZone = false;
             _opportunityEnded = false;
             _hasPreviousY = false; _pendingY = false;
@@ -446,15 +446,15 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         if (_historyRevision != motion.contactHistoryRevision)
         {
             _historyRevision = motion.contactHistoryRevision;
-            _scannedUntil = Mathf.Max(motion.contactOldestTime, _activationTime);
+            _scannedUntil = System.Math.Max(motion.contactOldestTime, _activationTime);
             _hasPreviousY = false; _pendingY = false;
             OnBuntHistoryReset();
         }
-        float start = Mathf.Max(_scannedUntil, Mathf.Max(motion.contactOldestTime, flight.oldestMotionTime));
-        float end = Mathf.Min(motion.contactLatestTime, flight.latestMotionTime + Mathf.Clamp(maxExtrapolation, 0f, 0.03f));
+        double start = System.Math.Max(_scannedUntil, System.Math.Max(motion.contactOldestTime, flight.oldestMotionTime));
+        double end = System.Math.Min(motion.contactLatestTime, flight.latestMotionTime + Mathf.Clamp(maxExtrapolation, 0f, 0.03f));
         while (end > start)
         {
-            float boundary = motion.NextContactSampleTime(start, end);
+            double boundary = motion.NextContactSampleTime(start, end);
             boundary = flight.NextMotionSampleTime(start, boundary);
             if (boundary <= start) return;
             // Broad phase: before the first zone entry, a path provably outside
@@ -481,9 +481,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 
     // Each interval lies within one Bat and one Ball history segment, or the
     // permitted extrapolated tail. Evaluate roots in chronological order.
-    private bool ScanInterval(float start, float end)
+    private bool ScanInterval(double start, double end)
     {
-        float left = start;
+        double left = start;
         if (!Evaluate(left)) return false;
         bool startsInside = InsideZone(_ballPosition);
         if (startsInside) _enteredZone = true;
@@ -492,23 +492,23 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         float leftValue = _planeValue;
         for (int i = 1; i <= 4; i++)
         {
-            float right = Mathf.Lerp(start, end, i / 4f);
+            double right = start + (end - start) * (i / 4f);
             if (!Evaluate(right)) return false;
             float rightValue = _planeValue;
             bool rightInside = InsideZone(_ballPosition);
             if ((leftValue < 0f && rightValue >= 0f) || (leftValue > 0f && rightValue <= 0f) ||
                 (leftValue == 0f && rightValue != 0f))
             {
-                float a = left; float b = right; float fa = leftValue;
+                double a = left; double b = right; float fa = leftValue;
                 for (int j = 0; j < 8; j++)
                 {
-                    float mid = (a + b) * 0.5f;
+                    double mid = (a + b) * 0.5;
                     if (!Evaluate(mid)) return false;
                     if ((fa < 0f && _planeValue < 0f) || (fa > 0f && _planeValue > 0f))
                     { a = mid; fa = _planeValue; }
                     else b = mid;
                 }
-                float candidateTime = (a + b) * 0.5f;
+                double candidateTime = (a + b) * 0.5;
                 if (Evaluate(candidateTime) && AcceptCandidate(candidateTime)) return true;
             }
             if (rightInside) _enteredZone = true;
@@ -525,7 +525,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         return false;
     }
 
-    private bool Evaluate(float time)
+    private bool Evaluate(double time)
     {
         if (!flight.TrySampleContactMotion(time, maxExtrapolation) || !motion.TrySampleContactPose(time, maxExtrapolation)) return false;
         _ballPosition = flight.sampledPosition;
@@ -580,7 +580,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // contact width and limits Power; Homing only moves the virtual contact
     // coordinates of a normal swing. Both are decided before any width test,
     // so the standard width never rejects a candidate they would accept.
-    private bool AcceptCandidate(float time)
+    private bool AcceptCandidate(double time)
     {
         if (!InsideZone(_ballPosition)) return false;
         Vector3 center = _centerDirectionSnapshot;
@@ -711,7 +711,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // Decides Bunt or normal swing for a candidate that already passed the zone
     // and timing gates, applies Homing to a normal swing, then tests the Bat
     // length range (never widened) and the possibly widened contact width.
-    private bool ClassifyCandidate(float time, float px, float py, float rawPower, float ballRadius)
+    private bool ClassifyCandidate(double time, float px, float py, float rawPower, float ballRadius)
     {
         _candidatePattern = BattingAssist.BuntNone;
         _candidateUpperGrip = float.NaN;
@@ -800,14 +800,14 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // Bisects the Ball history for the zone boundary between the last scanned
     // outside time and insideTime, then checks the sweet spot of the Bat pose
     // interpolated at the outside side of that boundary (just before entry).
-    private void ResolveZoneEntry(float insideTime)
+    private void ResolveZoneEntry(double insideTime)
     {
         _buntEntryState = BattingAssist.EntryHistoryMissing;
         if (!_hasLastOutside || !(_lastOutsideTime < insideTime)) return;
-        float a = _lastOutsideTime, b = insideTime;
+        double a = _lastOutsideTime, b = insideTime;
         for (int i = 0; i < 8; i++)
         {
-            float mid = (a + b) * 0.5f;
+            double mid = (a + b) * 0.5;
             if (!flight.TrySampleContactMotion(mid, maxExtrapolation)) return;
             if (InsideZone(flight.sampledPosition)) b = mid; else a = mid;
         }

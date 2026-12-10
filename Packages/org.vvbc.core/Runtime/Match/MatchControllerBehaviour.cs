@@ -472,13 +472,13 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
 
     // ---- Client commands (the Owner decides) ----
 
-    public void SubmitInitializeMatch() { LogRequest(CommandInitialize, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestInitializeMatch), GetMatchRevision()); }
-    public void SubmitStartMatch() { LogRequest(CommandStartMatch, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartMatch), GetMatchRevision()); }
+    public void _SubmitInitializeMatch() { LogRequest(CommandInitialize, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestInitializeMatch), GetMatchRevision()); }
+    public void _SubmitStartMatch() { LogRequest(CommandStartMatch, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartMatch), GetMatchRevision()); }
     public void SubmitEndMatch(int result) { LogRequest(CommandEndMatch, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestEndMatch), result, GetMatchRevision()); }
-    public void SubmitStartLive() { LogRequest(CommandStartLive, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartLive), GetMatchRevision()); }
+    public void _SubmitStartLive() { LogRequest(CommandStartLive, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartLive), GetMatchRevision()); }
     // Anyone may ask for Time; the Owner accepts it on its conditions.
-    public void SubmitTime() { LogRequest(CommandTime, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestTime), GetPlayId()); }
-    public void SubmitForceTime() { LogRequest(CommandForceTime, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestForceTime), GetPlayId()); }
+    public void _SubmitTime() { LogRequest(CommandTime, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestTime), GetPlayId()); }
+    public void _SubmitForceTime() { LogRequest(CommandForceTime, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestForceTime), GetPlayId()); }
 
     // A whole proposed MatchState (MatchRules layout), checked and applied at once. reason is a
     // number the panel chooses (kept in the correction history).
@@ -662,6 +662,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public void CommandAnswer(int requesterAndCommand, int result)
 #endif
     {
+        if (!CallerIsOwner()) return;
         ReceiveAnswer(requesterAndCommand / 64, requesterAndCommand % 64, result);
     }
 
@@ -680,6 +681,15 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         if (requester <= 0) return;
         if (requester == LocalId()) ReceiveAnswer(requester, command, result);
         else SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(CommandAnswer), requester * 64 + command, result);
+    }
+
+    // An answer is the Owner's: anyone else's event with this name is ignored (a forged answer
+    // would otherwise be taken as the Owner's word).
+    private bool CallerIsOwner()
+    {
+        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
+        VRCPlayerApi owner = Networking.GetOwner(gameObject);
+        return Utilities.IsValid(caller) && Utilities.IsValid(owner) && caller.playerId == owner.playerId;
     }
 
     private int CallerId()

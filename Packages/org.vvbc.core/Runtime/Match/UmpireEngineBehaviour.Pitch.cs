@@ -852,7 +852,7 @@ public partial class UmpireEngineBehaviour
 
     // The controller is ending the live period: runners held after a caught fly are ruled first,
     // so the commit never sees one (their advances stand without an appeal).
-    public void SettleHeldRunners()
+    public void _SettleHeldRunners()
     {
         if (!_liableRunners || _processing) return;
         _settleHeld = true;

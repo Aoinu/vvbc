@@ -56,7 +56,7 @@ the batter's result or a new Owner's engine therefore never calls the same pitch
 | PitchReleased | the ball's HandPitch (pitcher's client publishes) | ball history entry `KindHandPitch` with lineage and release time |
 | StrikeZoneCrossed / bounced / SwingStarted / SwingMissed | batter's client | `TypePitchResult` (flags, crossing time and point, pitcher, pitch number) |
 | BatContactConfirmed | the ball's accepted Hit (batter's client publishes) | ball history entry `KindHit` with the batter and lineage |
-| BallGroundContact | this client's flight of the ball (every client records it; the Owner decides) | `OnBallGroundContact` → engine (pitch or batted ball of that lineage) |
+| BallGroundContact | this client's flight of the ball (every client records it; the Owner decides) | `_OnBallGroundContact` → engine (pitch or batted ball of that lineage) |
 | BallFirstTouchedByFielder / BallCaught | the ball's accepted possession | ball history entry `KindPossession` (holder, hold, lineage, position) |
 | BaseTouchEnter / Exit, TagContactEnter | the player's own client | collector events (Phase 2A), tag with `RecArg` = display delay |
 
@@ -246,13 +246,13 @@ and a fly caught there can land here first (the Ballpark match simulation, #8).
 ### Ground contact of a flight
 
 Every client records, per flight kind (the pitch, its batted ball) and PitchLineage, when its own
-ball started flying that flight (`OnBallPitchReleased`, `OnBallBattedFlightStarted`) and its first
-ground contact there (`OnBallGroundContact`); a new Owner keeps what its client saw. Not having seen
+ball started flying that flight (`_OnBallPitchReleased`, `_OnBallBattedFlightStarted`) and its first
+ground contact there (`_OnBallGroundContact`); a new Owner keeps what its client saw. Not having seen
 a contact proves no contact only when this client flew the flight from its start: the ball's network
 catch-up (`maximumCatchupSeconds`, 3) stops at the first ground contact, so a flight received late is
 either in step with the real one or shows its contact right after it started. A received hit or
 throw whose catch-up ends at that contact applies it at once (`BallBehaviour.ApplyGroundAtStart`:
-grounded, the bounce's spin loss and rolling drag, `OnBallGroundContact`): a ball already lying or
+grounded, the bounce's spin loss and rolling drag, `_OnBallGroundContact`): a ball already lying or
 rolling on the ground keeps its contact, so physics reports no new collision for it (a collision
 reported in the next steps is the same contact, not counted again). A flight that starts touching
 the ground and moving down into it (a late contact on a rolling ball) has that contact at its start:
@@ -473,7 +473,7 @@ appeals put a runner out.
   runner is subject while their last ruling is older than the catch and they hold base 1-3 (the
   base at the catch; `StartBase` is only set by a fair ball). A held runner keeps nothing open (no
   `AttentionUnresolvedRuling`); `MatchControllerBehaviour.EndLive` calls
-  `UmpireEngineBehaviour.SettleHeldRunners` first, and the third out's `DeadThreeOuts` waits one
+  `UmpireEngineBehaviour._SettleHeldRunners` first, and the third out's `DeadThreeOuts` waits one
   pass for the same settlement. After the settlement only the retouch is still looked for (no more
   appeals or reviews).
 
@@ -488,7 +488,7 @@ A review item (code, player, arg, time; last 8 of the play, synced on the engine
 list since the game control panel was deleted) is raised instead of guessing. A runner with a review is taken over by the umpire for the
 rest of the play (synced, a new Owner keeps it); a pitch handed over is marked `PhysStageReview`.
 While items exist (or anything is open), the commit is flagged `AttentionUnresolvedRuling`, which
-the next live start refuses until the umpire corrects or clears it. `UmpireEngineBehaviour.SubmitClearReviews`
+the next live start refuses until the umpire corrects or clears it. `UmpireEngineBehaviour._SubmitClearReviews`
 (umpire only) clears the list without ruling anything; no page offers it since the game control
 panel was deleted. The umpire's manual rulings and corrections work as before;
 the engine checks the state before every ruling (a runner already out or advanced is not ruled
@@ -628,7 +628,7 @@ state; corrections redraw. No Render Texture or camera is needed (world-space Ca
   local, Sync None): the speed of the main field's last hand pitch, `148 km/h` (release speed,
   rounded to a whole km/h), shown 1 s after the pitch is launched on this client and kept until the
   next one replaces it (empty before the first). It registers on its `ball` (the main
-  HomePlateSet's shared Ball) as a presentation listener and takes `OnBallPitchReleased` only for a
+  HomePlateSet's shared Ball) as a presentation listener and takes `_OnBallPitchReleased` only for a
   pitch whose pitcher is a player (`releasedPitchPitcher` between 1 and `PitchLineage.MachineBase`):
   batting pitcher and knock flights never show. The Ballpark places one on each screen: under the
   CountDisplay on BackScreenCanvas, and in the inning scoreboard's empty header cell above the team

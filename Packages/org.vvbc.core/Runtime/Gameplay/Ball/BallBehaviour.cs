@@ -138,7 +138,7 @@ public partial class BallBehaviour : TsukimiBehaviour
     [HideInInspector] public bool contactConsumed;
     private bool _contactPending;
     private int _pendingSequence;
-    private float _pendingTime;
+    private double _pendingTime;
     private Vector3 _pendingPosition, _pendingVelocity, _pendingSpin;
     // Wake of the pitch in flight, prepared at the release; None for every other flight.
     // _wakeTime is the flight time of the next FixedUpdate step, _wakeSampleTime that of the
@@ -148,7 +148,7 @@ public partial class BallBehaviour : TsukimiBehaviour
     // The flight shown here has touched a groundLayers collider; a new flight, hold or Stage clears it.
     private bool _flightGrounded;
     // The pitch most recently launched on this client, as released (flight time 0): position,
-    // velocity, spin and its world-space WakeProfile. Set before OnBallPitchReleased; local only.
+    // velocity, spin and its world-space WakeProfile. Set before _OnBallPitchReleased; local only.
     [HideInInspector] public Vector3 releasedPitchPosition, releasedPitchVelocity, releasedPitchSpin;
     [HideInInspector] public int releasedPitchWakeMode;
     [HideInInspector] public float releasedPitchWakeCoefficient, releasedPitchWakeConeAngle, releasedPitchWakePhase;

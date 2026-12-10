@@ -446,23 +446,23 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public void _OnContactsChanged() { Run(); }
 #endif
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPresentationChanged() { Run(); }
+    public void _OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBallPresentationChanged() { Run(); }
 #else
-    public void OnBallPresentationChanged() { Run(); }
+    public void _OnBallPresentationChanged() { Run(); }
 #endif
 
     // The flight events are recorded on every client (ObserveStart / ObserveGround), so a new
     // Owner still knows what its own client saw of the flight in the air.
 #if VVBC_PROFILING
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPitchReleased();
+        VvbcBodyU_OnBallPitchReleased();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPitchReleased()
+    private void VvbcBodyU_OnBallPitchReleased()
 #else
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
 #endif
     {
         if (ballQuery != null)
@@ -471,15 +471,15 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void OnBallBattedFlightStarted()
+    public void _OnBallBattedFlightStarted()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallBattedFlightStarted();
+        VvbcBodyU_OnBallBattedFlightStarted();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallBattedFlightStarted()
+    private void VvbcBodyU_OnBallBattedFlightStarted()
 #else
-    public void OnBallBattedFlightStarted()
+    public void _OnBallBattedFlightStarted()
 #endif
     {
         if (ballQuery != null)
@@ -496,15 +496,15 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallGroundContact();
+        VvbcBodyU_OnBallGroundContact();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallGroundContact()
+    private void VvbcBodyU_OnBallGroundContact()
 #else
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
 #endif
     {
         if (ballQuery == null) return;
@@ -1005,7 +1005,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 
     // The umpire has looked at the review items of the play (panel): they are cleared, so the
     // commit is not flagged for them. Nothing is ruled by it.
-    public void SubmitClearReviews()
+    public void _SubmitClearReviews()
     {
         SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, nameof(RequestClearReviews), _reviewPlayId);
     }

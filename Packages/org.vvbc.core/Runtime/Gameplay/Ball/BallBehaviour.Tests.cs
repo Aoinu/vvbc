@@ -62,14 +62,43 @@ public partial class BallBehaviour
     }
 
     [TsukimiTest]
+    public void ContactHistoryKeepsItsResolutionLateInALongSession()
+    {
+        // 100,000 s is past the point where a float clock steps by 8 ms (udon-pitfall-hardening A1).
+        double t = 100000.0;
+        RecordMotion(t, Vector3.zero, Vector3.forward, Vector3.zero);
+        RecordMotion(t + 0.02, Vector3.forward * 0.02f, Vector3.forward, Vector3.zero);
+        RecordMotion(t + 0.04, Vector3.forward * 0.04f, Vector3.forward, Vector3.zero);
+        Assert.IsTrue(System.Math.Abs(NextMotionSampleTime(t + 0.01, t + 1.0) - (t + 0.02)) < 0.000001);
+        Assert.IsTrue(System.Math.Abs(NextMotionSampleTime(t + 0.02, t + 1.0) - (t + 0.04)) < 0.000001);
+        Assert.IsTrue(TrySampleMotion(t + 0.025));
+        Assert.IsTrue(Mathf.Abs(sampledPosition.z - 0.025f) < 0.0001f, "a quarter of the way through the second step");
+        Assert.IsTrue(TrySampleMotion(t + 0.031));
+        Assert.IsTrue(Mathf.Abs(sampledPosition.z - 0.031f) < 0.0001f, "1 ms steps are still told apart");
+    }
+
+    [TsukimiTest]
+    public void AReceivedSnapshotWithNonFiniteOrAbsurdValuesIsNotSane()
+    {
+        Vector3 p = new Vector3(1f, 2f, 3f);
+        Assert.IsTrue(SnapshotSane(p, p, p, Vector3.forward, 0.5f, -2000000.0), "a negative server time is an ordinary time");
+        Assert.IsFalse(SnapshotSane(new Vector3(float.NaN, 0f, 0f), p, p, Vector3.forward, 0.5f, 10.0));
+        Assert.IsFalse(SnapshotSane(p, new Vector3(0f, float.PositiveInfinity, 0f), p, Vector3.forward, 0.5f, 10.0));
+        Assert.IsFalse(SnapshotSane(p, p, new Vector3(0f, 0f, 1e20f), Vector3.forward, 0.5f, 10.0));
+        Assert.IsFalse(SnapshotSane(p, p, p, Vector3.forward, float.NaN, 10.0));
+        Assert.IsFalse(SnapshotSane(p, p, p, Vector3.forward, 0.5f, double.NaN));
+        Assert.IsFalse(SnapshotSane(p, p, p, Vector3.forward, 0.5f, double.PositiveInfinity));
+    }
+
+    [TsukimiTest]
     public void ContactHistoryFindsFixedSampleBoundaries()
     {
         RecordMotion(1f, Vector3.zero, Vector3.forward, Vector3.zero);
         RecordMotion(1.02f, Vector3.forward, Vector3.forward, Vector3.zero);
         RecordMotion(1.04f, Vector3.forward * 2f, Vector3.forward, Vector3.zero);
-        Assert.IsTrue(Mathf.Abs(NextMotionSampleTime(1.01f, 2f) - 1.02f) < 0.00001f);
-        Assert.IsTrue(Mathf.Abs(NextMotionSampleTime(1.02f, 2f) - 1.04f) < 0.00001f);
-        Assert.IsTrue(Mathf.Abs(NextMotionSampleTime(1.04f, 1.05f) - 1.05f) < 0.00001f);
+        Assert.IsTrue(Mathf.Abs((float)(NextMotionSampleTime(1.01f, 2f) - 1.02f)) < 0.00001f);
+        Assert.IsTrue(Mathf.Abs((float)(NextMotionSampleTime(1.02f, 2f) - 1.04f)) < 0.00001f);
+        Assert.IsTrue(Mathf.Abs((float)(NextMotionSampleTime(1.04f, 1.05f) - 1.05f)) < 0.00001f);
     }
 
     [TsukimiTest]

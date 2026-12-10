@@ -103,7 +103,7 @@ namespace VVBC.Simulation
         {
             var body = ball.GetComponent<Rigidbody>();
             Assert.AreEqual(true, Call(ball, "ApplyContactResult", (int)ball.GetProgramVariable("flightSequence"),
-                Time.fixedTime, body.position, body.velocity, body.angularVelocity, velocity, Vector3.zero, batter, strength, bunt),
+                Time.fixedTimeAsDouble, body.position, body.velocity, body.angularVelocity, velocity, Vector3.zero, batter, strength, bunt),
                 "bat contact rejected");
         }
 

@@ -215,7 +215,7 @@ changes nothing of possession, ownership or the network protocol.
 During a match `RosterGloveEquipmentBehaviour` decides who wears the glove
 ([roster glove equipment](roster-glove-equipment.md)) through `SetAutomaticEquipment`. While it is
 active `SetEquipped` (the locker) is refused, unequipping waits while the ball is in the glove or
-calibration is open and is applied by `ReleaseBall` / the end of calibration, and `BeginCalibration`
+calibration is open and is applied by `_ReleaseBall` / the end of calibration, and `BeginCalibration`
 is allowed only when the automatic control allows it (a fielder of the defense with the ball dead).
 Saved fittings are untouched. The locker shows `Equipment: Automatic (...)` or `Manual`.
 
@@ -894,7 +894,7 @@ glove is worn and not calibrating. It is also disabled (`Collider.enabled`, the
 GameObject and layer unchanged) while the ball is in that glove, because the
 ball then sits inside it while the throwing hand picks it up. The glove derives
 this from its ball mode, which every possession change sets through
-`HoldBall`/`ReleaseBall` (catch, recall, transfer to the hand, release, reset,
+`HoldBall`/`_ReleaseBall` (catch, recall, transfer to the hand, release, reset,
 abandoned speculation), so it does not rely on `OnTriggerExit` and needs no
 synced field or event. Re-enabling it over the held or resting ball does not
 catch it again: the trigger path accepts only a free, flying, non-kinematic
@@ -1026,7 +1026,7 @@ contact haptics, 0..320). Strength does not follow speed.
 `BallBehaviour.IsHeld()` is true for an accepted or local possession and for a
 pending one. The pitcher's preparation and reservation stop while it is true.
 Ball notifies its presentation listeners on every possession change (a new hold
-after the release is the pitcher's catch event) and sends `OnBallGroundContact`
+after the release is the pitcher's catch event) and sends `_OnBallGroundContact`
 for every ground bounce of a flight. When the ball becomes free the pitcher
 re-enters its cycle gate without restarting the reset timer; see the reset rules
 in [batting pitcher](batting-pitcher.md). `LaunchPitchLocal` refuses while held and when the accepted

@@ -232,7 +232,7 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         return PerkRules.Ok;
     }
 
-    public int ClearPerks()
+    public int _ClearPerks()
     {
         if (!CanEdit()) return PerkRules.NotEditable;
         if (_count == 0) return PerkRules.Ok;
@@ -389,7 +389,7 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
     }
 
     // Tells the listeners once that reported values changed since the last call.
-    public void NotifyStatsChanged()
+    public void _NotifyStatsChanged()
     {
         if (!_statsDirty) return;
         _statsDirty = false;

@@ -8,7 +8,7 @@ public partial class HomePlateSetBehaviour
     {
         allowModeSwitching = false;
         Mimic.Join();
-        RequestLocalMode();
+        _RequestLocalMode();
         Assert.IsFalse(IsLocalMode());
         Assert.IsFalse(_localMode, "the request is refused, nothing changes");
         // a stale synced value is ignored while switching is not allowed
@@ -26,15 +26,15 @@ public partial class HomePlateSetBehaviour
         allowModeSwitching = true;
         Mimic.Become(second);
         allowModeSwitching = true;
-        ToggleMachineVisibility();
-        RequestLocalMode();
+        _ToggleMachineVisibility();
+        _RequestLocalMode();
         Assert.IsTrue(IsLocalMode());
         Mimic.Deliver();
         Assert.IsTrue(Networking.IsOwner(second, gameObject), "the mode is taken by whoever switches");
         Mimic.Become(first);
         Assert.IsTrue(IsLocalMode(), "the other client receives Local Mode");
         Assert.IsFalse(HasLocalRig(), "only the player who switched gets a LocalRig");
-        RequestSharedMode();
+        _RequestSharedMode();
         Mimic.Deliver();
         Mimic.Become(second);
         Assert.IsFalse(IsLocalMode(), "Shared Mode reaches every client");
@@ -45,8 +45,8 @@ public partial class HomePlateSetBehaviour
     {
         allowModeSwitching = true;
         Mimic.Join();
-        ToggleMachineVisibility();
-        RequestLocalMode();
+        _ToggleMachineVisibility();
+        _RequestLocalMode();
         Mimic.Deliver();
         VRCPlayerApi late = Mimic.Join();
         Mimic.Become(late);
@@ -59,11 +59,11 @@ public partial class HomePlateSetBehaviour
     {
         allowModeSwitching = true;
         Mimic.Join();
-        ToggleMachineVisibility();
-        RequestLocalMode();
+        _ToggleMachineVisibility();
+        _RequestLocalMode();
         Assert.IsTrue(IsLocalMode());
         Assert.IsFalse(HasLocalRig(), "without a LocalRig prefab nothing is created");
-        EndPractice();
+        _EndPractice();
         Assert.IsFalse(HasLocalRig(), "ending without a LocalRig is harmless");
         Assert.AreEqual(0, localRigsDestroyed);
     }
@@ -96,16 +96,16 @@ public partial class HomePlateSetBehaviour
     public void TheSwitchShowsStoppedThenStartStopAndHide()
     {
         Mimic.Join();
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Assert.AreEqual(MachineOff, MachineState(), "showing never starts pitching");
         RequestMachineRunning(true);
         Assert.AreEqual(MachineOn, MachineState());
         RequestMachineRunning(false);
         Assert.AreEqual(MachineOff, MachineState());
         RequestMachineRunning(true);
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Assert.AreEqual(MachineHidden, MachineState(), "On -> Hidden directly");
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Assert.AreEqual(MachineOff, MachineState(), "shown again: stopped, never running");
     }
 
@@ -116,7 +116,7 @@ public partial class HomePlateSetBehaviour
         RequestMachineRunning(true);
         Assert.AreEqual(MachineHidden, MachineState(), "Hidden never goes to On");
         allowModeSwitching = true;
-        RequestLocalMode();
+        _RequestLocalMode();
         Assert.IsFalse(_localMode, "Local Mode is refused while hidden");
         Assert.AreEqual(MachineHidden, MachineState());
     }
@@ -125,7 +125,7 @@ public partial class HomePlateSetBehaviour
     public void RepeatingTheSameStateChangesNothing()
     {
         Mimic.Join();
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         RequestMachineRunning(false);
         RequestMachineRunning(false);
         Assert.AreEqual(MachineOff, MachineState());
@@ -143,22 +143,22 @@ public partial class HomePlateSetBehaviour
         allowModeSwitching = true;
         Mimic.Become(second);
         allowModeSwitching = true;
-        ToggleMachineVisibility();
-        RequestLocalMode();
+        _ToggleMachineVisibility();
+        _RequestLocalMode();
         Assert.IsTrue(IsLocalMode());
         Assert.AreEqual(MachineOff, MachineState(), "Local Mode leaves the shared machine Off");
         Mimic.Deliver();
         Mimic.Become(first);
         Assert.IsTrue(IsLocalMode());
         // Anyone hides the machine during Local practice.
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Assert.AreEqual(MachineHidden, MachineState());
         Assert.IsFalse(_localMode, "the same send ends Local Mode");
         Mimic.Deliver();
         Mimic.Become(second);
         Assert.IsFalse(IsLocalMode(), "every client leaves Local Mode");
         Assert.AreEqual(MachineHidden, MachineState());
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Assert.AreEqual(MachineOff, MachineState(), "shown again in Shared Mode, stopped");
         Assert.IsFalse(IsLocalMode());
     }
@@ -168,11 +168,11 @@ public partial class HomePlateSetBehaviour
     {
         allowModeSwitching = true;
         Mimic.Join();
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         RequestMachineRunning(true);
-        RequestLocalMode();
+        _RequestLocalMode();
         Assert.AreEqual(MachineOff, MachineState(), "entering Local Mode stops the shared machine");
-        RequestSharedMode();
+        _RequestSharedMode();
         Assert.IsFalse(IsLocalMode());
         Assert.AreEqual(MachineOff, MachineState());
     }
@@ -183,7 +183,7 @@ public partial class HomePlateSetBehaviour
         VRCPlayerApi first = Mimic.Join();
         VRCPlayerApi second = Mimic.Join();
         Mimic.Become(first);
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Mimic.Deliver();
         Mimic.Become(second);
         Assert.AreEqual(MachineOff, MachineState(), "A shows, B sees it");
@@ -195,7 +195,7 @@ public partial class HomePlateSetBehaviour
         VRCPlayerApi late = Mimic.Join();
         Mimic.Become(late);
         Assert.AreEqual(MachineOn, MachineState(), "a late joiner starts On");
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Mimic.Deliver();
         Mimic.Become(first);
         Assert.AreEqual(MachineHidden, MachineState(), "the late joiner hides it for everyone");
@@ -207,8 +207,8 @@ public partial class HomePlateSetBehaviour
     public void AHiddenLaneReachesALateJoinerHidden()
     {
         VRCPlayerApi first = Mimic.Join();
-        ToggleMachineVisibility();
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Mimic.Deliver();
         VRCPlayerApi late = Mimic.Join();
         Mimic.Become(late);
@@ -223,11 +223,11 @@ public partial class HomePlateSetBehaviour
         VRCPlayerApi first = Mimic.Join();
         VRCPlayerApi second = Mimic.Join();
         Mimic.Become(first);
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         RequestMachineRunning(true);
         // Before A's send arrives, B shows the machine from Hidden: B takes the lane.
         Mimic.Become(second);
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Mimic.Deliver();
         Mimic.Become(second);
         int seenBySecond = MachineState();
@@ -240,7 +240,7 @@ public partial class HomePlateSetBehaviour
     {
         Mimic.Join();
         _started = true;
-        ToggleMachineVisibility();
+        _ToggleMachineVisibility();
         Assert.AreEqual("Hide Batting Machine", visibilitySwitch.InteractionText, "the switch follows the applied state");
         RequestMachineRunning(true);
         RequestMachineRunning(false);

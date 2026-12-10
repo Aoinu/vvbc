@@ -126,10 +126,6 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         _vvbcStats[2] += 1.0;
         base.RequestSerialization();
     }
-    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
-    {
-        VvbcSerialized(result.success, result.byteCount);
-    }
 #endif
     public const string ChangedEventName = "_OnPracticeChanged";
     public const int PlayIdBase = 1000000;      // practice play ids never meet official ones
@@ -216,7 +212,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     {
         for (int i = 0; i < _listeners.Length; i++)
             if (_listeners[i] != null) _listeners[i].SendCustomEvent(ChangedEventName);
-        if (match != null) match.PracticeChanged();
+        if (match != null) match._PracticeChanged();
     }
 
     // ---- Mode ----
@@ -408,6 +404,58 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         return Networking.IsOwner(gameObject) && (match == null || Networking.IsOwner(match.gameObject));
     }
 
+    // ---- Owner: a failed send is sent again ----
+    // Without it a failed send leaves the other clients without the practice play, and its pitch
+    // gets no call. A retry sends the current state, so changes made meanwhile go with it; a later
+    // send that got through ends the retries.
+    private const float RetrySeconds = 1f;
+    private const int FastRetries = 3;
+    private int _failureStreak;
+    private bool _retryScheduled;
+
+#if VVBC_PROFILING
+    public override void OnPostSerialization(SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(SerializationResult result)
+#else
+    public override void OnPostSerialization(SerializationResult result)
+#endif
+    {
+        if (result.success)
+        {
+            _failureStreak = 0;
+            return;
+        }
+        _failureStreak++;
+        if (_retryScheduled || !IsAuthority()) return;
+        _retryScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_RetrySerialization), _failureStreak > FastRetries ? RetrySeconds * 5f : RetrySeconds);
+    }
+
+#if VVBC_PROFILING
+    public void _RetrySerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RetrySerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RetrySerialization()
+#else
+    public void _RetrySerialization()
+#endif
+    {
+        _retryScheduled = false;
+        if (_failureStreak > 0 && IsAuthority()) RequestSerialization();
+    }
+
+    public int GetSerializationFailureStreak() { return _failureStreak; }
+    public bool IsRetryScheduled() { return _retryScheduled; }
+
 #if VVBC_PROFILING
     public void _OnMatchChanged()
     {
@@ -438,14 +486,14 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     // pitch is taken once): the practice play so far is committed and the pitch's own play begins
     // at its release, with the batter in the box.
 #if VVBC_PROFILING
-    public void OnBallPitchReleased() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPitchReleased(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPitchReleased() { FollowBall(); }
+    public void _OnBallPitchReleased() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPitchReleased(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBallPitchReleased() { FollowBall(); }
 #else
-    public void OnBallPitchReleased() { FollowBall(); }
+    public void _OnBallPitchReleased() { FollowBall(); }
 #endif
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPresentationChanged() { FollowBall(); }
+    public void _OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBallPresentationChanged() { FollowBall(); }
 #else
-    public void OnBallPresentationChanged() { FollowBall(); }
+    public void _OnBallPresentationChanged() { FollowBall(); }
 #endif
 
     // The newest pitch or knock shot of the ball's history begins its play. A knock shot is a Hit

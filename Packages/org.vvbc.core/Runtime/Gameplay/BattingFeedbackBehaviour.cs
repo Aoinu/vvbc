@@ -115,9 +115,9 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
 
     private int _sequence = -1;
     private bool _entered, _exited, _hasClosest, _hasResult, _isContact, _shown, _metricsDirty;
-    private float _scanTime, _entryTime, _exitTime, _showAt;
+    private double _scanTime, _entryTime, _exitTime, _showAt;
     private float _distance = float.MaxValue;
-    private float _time, _speed, _angular, _rawPower, _powerCap, _power, _yaw, _planeX, _planeY, _normalizedX, _normalizedY;
+    private double _time; private float _speed, _angular, _rawPower, _powerCap, _power, _yaw, _planeX, _planeY, _normalizedX, _normalizedY;
     private float _peakSpeed, _peakAngular, _quality;
     private int _capReason;
     // Bunt / Homing evaluation of the confirmed contact.
@@ -217,8 +217,8 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
             flight.contactConsumed || contact.feedbackTrailActive) return;
         ResetForSequence(flight.flightSequence);
         contact.feedbackTrailActive = true;
-        _scanTime = Time.time;
-        _trailNotBefore = Time.time;
+        _scanTime = Time.timeAsDouble;
+        _trailNotBefore = Time.timeAsDouble;
     }
 
     private void StopFeedbackSampling()
@@ -255,13 +255,13 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         {
             if (!flight.contactConsumed && !_exited) Scan(motion);
             if (_isContact && _entered && !_exited && flight.body != null && contact.contactZone != null &&
-                !InZone(flight.body.position)) { _exited = true; _exitTime = Time.time; }
-            if (_entered && (!_exited || Time.time <= _exitTime + peakAfterExit)) UpdatePeaks(motion);
+                !InZone(flight.body.position)) { _exited = true; _exitTime = Time.timeAsDouble; }
+            if (_entered && (!_exited || Time.timeAsDouble <= _exitTime + peakAfterExit)) UpdatePeaks(motion);
         }
         if (_feedbackMotion != null && (!flight.flying ||
-            (!contact.feedbackTrailActive && (!_entered || (_exited && Time.time > _exitTime + Mathf.Max(0f, peakAfterExit))))))
+            (!contact.feedbackTrailActive && (!_entered || (_exited && Time.timeAsDouble > _exitTime + Mathf.Max(0f, peakAfterExit))))))
             StopFeedbackSampling();
-        if (_hasResult && !_shown && _trailReady && Time.time >= _showAt)
+        if (_hasResult && !_shown && _trailReady && Time.timeAsDouble >= _showAt)
         {
             ShowSnapshot();
             _shown = true;
@@ -313,7 +313,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         _hasResult = true; _isContact = true; _shown = false;
         _metricsDirty = true;
         _time = contact.contactTime;
-        _showAt = Time.time + Mathf.Max(0f, displayDelay);
+        _showAt = Time.timeAsDouble + Mathf.Max(0f, displayDelay);
         _batPosition = contact.snapshotBatRootPosition;
         _batRotation = contact.snapshotBatRotation;
         _ballPosition = contact.contactPosition;
@@ -383,7 +383,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
 
     private void UpdatePeaks(BatMotionBehaviour motion)
     {
-        float end = _exited ? Mathf.Min(Time.time, _exitTime + Mathf.Max(0f, peakAfterExit)) : Time.time;
+        double end = _exited ? System.Math.Min(Time.timeAsDouble, _exitTime + Mathf.Max(0f, peakAfterExit)) : Time.timeAsDouble;
         if (motion.TryGetMeasuredPeaks(_entryTime - Mathf.Max(0f, peakBeforeEntry), end))
         {
             if (motion.measuredPeakReferenceSpeed > _peakSpeed || motion.measuredPeakAngularSpeed > _peakAngular)

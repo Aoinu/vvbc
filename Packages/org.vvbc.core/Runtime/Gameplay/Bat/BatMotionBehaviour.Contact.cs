@@ -9,7 +9,9 @@ public partial class BatMotionBehaviour
     [SerializeField] private float contactMaxLinearSpeed = 100f;
     [SerializeField] private float contactMaxAngularSpeed = 125f;
     [SerializeField] private float contactMaxSampleGap = 0.15f;
-    private readonly float[] _contactTimes = new float[ContactHistoryCapacity];
+    // Local times are doubles (Time.timeAsDouble); durations are float differences of them
+    // (docs/development/udon-pitfall-hardening.md, A1).
+    private readonly double[] _contactTimes = new double[ContactHistoryCapacity];
     private readonly Vector3[] _contactPositions = new Vector3[ContactHistoryCapacity];
     private readonly Quaternion[] _contactRotations = new Quaternion[ContactHistoryCapacity];
     private readonly Vector3[] _contactVelocities = new Vector3[ContactHistoryCapacity];
@@ -29,19 +31,19 @@ public partial class BatMotionBehaviour
     private int _contactNext, _contactCount;
     // Keep frame differences separate from the velocities used for Hermite
     // reconstruction: that history backfills its first velocity.
-    private readonly float[] _measuredTimes = new float[MeasuredHistoryCapacity];
+    private readonly double[] _measuredTimes = new double[MeasuredHistoryCapacity];
     private readonly float[] _measuredReferenceSpeeds = new float[MeasuredHistoryCapacity];
     private readonly float[] _measuredAngularSpeeds = new float[MeasuredHistoryCapacity];
     private int _measuredNext, _measuredCount;
-    public float measuredOldestTime;
-    public float measuredLatestTime;
+    public double measuredOldestTime;
+    public double measuredLatestTime;
     public float measuredPeakReferenceSpeed;
     public float measuredPeakAngularSpeed;
     private UdonBehaviour[] _contactListeners = new UdonBehaviour[0];
     private bool[] _contactListenerActive = new bool[0];
-    public float contactLatestTime;
-    public float contactPreviousTime;
-    public float contactOldestTime;
+    public double contactLatestTime;
+    public double contactPreviousTime;
+    public double contactOldestTime;
     public int contactRevision;
     public int contactHistoryRevision;
     // Contact origin (Body root) and its velocity. The root field remains for
@@ -166,7 +168,7 @@ public partial class BatMotionBehaviour
         contactOldestTime = 0f;
     }
 
-    private void RecordContactPose(float time)
+    private void RecordContactPose(double time)
     {
         if (body == null) return;
         // The driven Transform has just moved in PostLateUpdate. Contact uses the
@@ -176,7 +178,7 @@ public partial class BatMotionBehaviour
         Vector3 core = body.transform.position;
         Quaternion rotation = body.transform.rotation;
         Vector3 reference = body.transform.TransformPoint(new Vector3(0f, SweetSpotLocalY(), 0f));
-        if (!ContactFinite(time) || !ContactFiniteVector(core) || !ContactFiniteVector(reference) ||
+        if (!ContactFiniteTime(time) || !ContactFiniteVector(core) || !ContactFiniteVector(reference) ||
             !ContactFinite(rotation.x) || !ContactFinite(rotation.y) ||
             !ContactFinite(rotation.z) || !ContactFinite(rotation.w) || Quaternion.Dot(rotation, rotation) < 0.0001f)
         {
@@ -190,7 +192,7 @@ public partial class BatMotionBehaviour
         if (_contactCount > 0)
         {
             int last = (_contactNext - 1 + ContactHistoryCapacity) % ContactHistoryCapacity;
-            float dt = time - _contactTimes[last];
+            float dt = (float)(time - _contactTimes[last]);
             if (dt <= 0f || dt > contactMaxSampleGap)
             {
                 ResetContactHistory();
@@ -255,7 +257,7 @@ public partial class BatMotionBehaviour
                     _contactListeners[i].SendCustomEvent("OnBatContactPose");
     }
 
-    private void RecordMeasuredSpeed(float time, float referenceSpeed, float angularSpeedDegrees)
+    private void RecordMeasuredSpeed(double time, float referenceSpeed, float angularSpeedDegrees)
     {
         _measuredTimes[_measuredNext] = time;
         _measuredReferenceSpeeds[_measuredNext] = referenceSpeed;
@@ -268,17 +270,17 @@ public partial class BatMotionBehaviour
 
     // Samples are timestamped at the end of each measured frame interval.
     // Callers must accumulate before old samples leave this bounded history.
-    public bool TryGetMeasuredPeaks(float start, float end)
+    public bool TryGetMeasuredPeaks(double start, double end)
     {
         measuredPeakReferenceSpeed = 0f;
         measuredPeakAngularSpeed = 0f;
-        if (!ContactFinite(start) || !ContactFinite(end) || end < start) return false;
+        if (!ContactFiniteTime(start) || !ContactFiniteTime(end) || end < start) return false;
         bool found = false;
         int first = (_measuredNext - _measuredCount + MeasuredHistoryCapacity) % MeasuredHistoryCapacity;
         for (int i = 0; i < _measuredCount; i++)
         {
             int index = (first + i) % MeasuredHistoryCapacity;
-            float time = _measuredTimes[index];
+            double time = _measuredTimes[index];
             if (time < start || time > end) continue;
             found = true;
             measuredPeakReferenceSpeed = Mathf.Max(measuredPeakReferenceSpeed, _measuredReferenceSpeeds[index]);
@@ -287,22 +289,22 @@ public partial class BatMotionBehaviour
         return found;
     }
 
-    public float NextContactSampleTime(float time, float limit)
+    public double NextContactSampleTime(double time, double limit)
     {
         int first = (_contactNext - _contactCount + ContactHistoryCapacity) % ContactHistoryCapacity;
-        float next = limit;
+        double next = limit;
         for (int i = _contactCount - 1; i >= 0; i--)
         {
-            float candidate = _contactTimes[(first + i) % ContactHistoryCapacity];
+            double candidate = _contactTimes[(first + i) % ContactHistoryCapacity];
             if (candidate <= time) break;
-            next = Mathf.Min(candidate, next);
+            if (candidate < next) next = candidate;
         }
         return next;
     }
 
-    public bool TrySampleContactPose(float time, float maxExtrapolation)
+    public bool TrySampleContactPose(double time, float maxExtrapolation)
     {
-        if (_contactCount < 2 || !ContactFinite(time) || !ContactFinite(maxExtrapolation)) return false;
+        if (_contactCount < 2 || !ContactFiniteTime(time) || !ContactFinite(maxExtrapolation)) return false;
         int first = (_contactNext - _contactCount + ContactHistoryCapacity) % ContactHistoryCapacity;
         if (time < _contactTimes[first]) return false;
         for (int i = _contactCount - 1; i >= 0; i--)
@@ -311,7 +313,7 @@ public partial class BatMotionBehaviour
             if (time > _contactTimes[current]) continue;
             int previous = i == 0 ? current : (current - 1 + ContactHistoryCapacity) % ContactHistoryCapacity;
             if (time < _contactTimes[previous]) continue;
-            float dt = _contactTimes[current] - _contactTimes[previous];
+            float dt = (float)(_contactTimes[current] - _contactTimes[previous]);
             if (dt <= 0f)
             {
                 contactSamplePosition = _contactPositions[current];
@@ -322,7 +324,7 @@ public partial class BatMotionBehaviour
                 contactSampleReferenceVelocity = _contactReferenceVelocities[current];
                 return true;
             }
-            float u = (time - _contactTimes[previous]) / dt;
+            float u = (float)(time - _contactTimes[previous]) / dt;
             float u2 = u * u; float u3 = u2 * u;
             contactSamplePosition = (2f * u3 - 3f * u2 + 1f) * _contactPositions[previous] +
                 (u3 - 2f * u2 + u) * dt * _contactVelocities[previous] +
@@ -338,7 +340,7 @@ public partial class BatMotionBehaviour
             return true;
         }
         int lastIndex = (_contactNext - 1 + ContactHistoryCapacity) % ContactHistoryCapacity;
-        float elapsed = time - _contactTimes[lastIndex];
+        float elapsed = (float)(time - _contactTimes[lastIndex]);
         if (elapsed < 0f || elapsed > Mathf.Min(Mathf.Max(0f, maxExtrapolation), 0.03f)) return false;
         contactSampleVelocity = _contactVelocities[lastIndex];
         contactSampleAngularVelocity = _contactAngularVelocities[lastIndex];
@@ -355,9 +357,9 @@ public partial class BatMotionBehaviour
     // Bunt Pattern B: upper hand position as a fraction of Bat length at the
     // given contact time, from the recorded grip of the bracketing samples.
     // NaN when either sample was not a two-hand free (non-Lock) pose.
-    public float ContactUpperGripFraction(float time)
+    public float ContactUpperGripFraction(double time)
     {
-        if (_contactCount < 1 || !ContactFinite(time)) return float.NaN;
+        if (_contactCount < 1 || !ContactFiniteTime(time)) return float.NaN;
         int first = (_contactNext - _contactCount + ContactHistoryCapacity) % ContactHistoryCapacity;
         int last = (_contactNext - 1 + ContactHistoryCapacity) % ContactHistoryCapacity;
         if (time < _contactTimes[first]) return float.NaN;
@@ -373,8 +375,8 @@ public partial class BatMotionBehaviour
                 float a = _contactHandDistances[previous];
                 float b = _contactHandDistances[current];
                 if (a < 0f || b < 0f) return float.NaN;
-                float span = _contactTimes[current] - _contactTimes[previous];
-                distance = span > 0f ? Mathf.Lerp(a, b, (time - _contactTimes[previous]) / span) : b;
+                float span = (float)(_contactTimes[current] - _contactTimes[previous]);
+                distance = span > 0f ? Mathf.Lerp(a, b, (float)(time - _contactTimes[previous]) / span) : b;
                 break;
             }
         }
@@ -383,11 +385,12 @@ public partial class BatMotionBehaviour
     }
 
     private bool ContactFinite(float x) { return !float.IsNaN(x) && x <= float.MaxValue && x >= -float.MaxValue; }
+    private bool ContactFiniteTime(double x) { return !double.IsNaN(x) && x <= double.MaxValue && x >= -double.MaxValue; }
     private bool ContactFiniteVector(Vector3 v) { return ContactFinite(v.x) && ContactFinite(v.y) && ContactFinite(v.z); }
 
     // A short hand-history window only caps clear cases. Missing history does
     // not classify a normal swing as invalid.
-    public float ContactPowerCap(float time, Vector3 centerDirection, float rawPower)
+    public float ContactPowerCap(double time, Vector3 centerDirection, float rawPower)
     {
         contactPowerCapReason = 0;
         if (_contactCount < 2 || invalidWindowSeconds <= 0f) return 1f;
@@ -407,7 +410,7 @@ public partial class BatMotionBehaviour
             check = (check + 1) % ContactHistoryCapacity;
             if (!_contactHandsValid[check]) return 1f;
         }
-        float dt = time - _contactTimes[start];
+        float dt = (float)(time - _contactTimes[start]);
         if (dt <= 0f) return 1f;
         Vector3 leftPosition = _contactLeftPositions[end];
         Vector3 rightPosition = _contactRightPositions[end];
@@ -419,9 +422,9 @@ public partial class BatMotionBehaviour
         if (next >= 0)
         {
             if (!_contactHandsValid[next]) return 1f;
-            float span = _contactTimes[next] - _contactTimes[end];
+            float span = (float)(_contactTimes[next] - _contactTimes[end]);
             if (span <= 0f) return 1f;
-            float fraction = Mathf.Clamp01((time - _contactTimes[end]) / span);
+            float fraction = Mathf.Clamp01((float)(time - _contactTimes[end]) / span);
             leftPosition = Vector3.Lerp(leftPosition, _contactLeftPositions[next], fraction);
             rightPosition = Vector3.Lerp(rightPosition, _contactRightPositions[next], fraction);
             leftRotation = Quaternion.Slerp(leftRotation, _contactLeftRotations[next], fraction);
@@ -450,7 +453,7 @@ public partial class BatMotionBehaviour
         { if (cap > pushPowerCap) contactPowerCapReason = 3; cap = Mathf.Min(cap, pushPowerCap); }
         if (spikeEnd != first && _contactHandsValid[spikeStart] && _contactHandsValid[spikeEnd])
         {
-            float spikeDt = _contactTimes[spikeEnd] - _contactTimes[spikeStart];
+            float spikeDt = (float)(_contactTimes[spikeEnd] - _contactTimes[spikeStart]);
             if (spikeDt > 0f && (Vector3.Distance(_contactLeftPositions[spikeEnd], _contactLeftPositions[spikeStart]) / spikeDt > handSpikeSpeed ||
                 Vector3.Distance(_contactRightPositions[spikeEnd], _contactRightPositions[spikeStart]) / spikeDt > handSpikeSpeed))
             { if (cap > spikePowerCap) contactPowerCapReason = 4; cap = Mathf.Min(cap, spikePowerCap); }

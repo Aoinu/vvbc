@@ -40,7 +40,7 @@ HOT = {'BallBehaviour.History.cs', 'BatMotionBehaviour.Contact.cs', 'BatMotionBe
 RULES = [
     # Bat Motion pose solving: proxies, grips and the Body Rigidbody become harness fields. These
     # specific rewrites must precede the global Time rewrites below.
-    rule('Motion record time', 'RecordContactPose(Time.time)', 'RecordContactPose(_perfTime)', 1, files=['BatMotionBehaviour.cs']),
+    rule('Motion record time', 'RecordContactPose(Time.timeAsDouble)', 'RecordContactPose(_perfTime)', 1, files=['BatMotionBehaviour.cs']),
     rule('Motion drop-velocity delta', 'UpdateDropVelocity(Time.deltaTime)', 'UpdateDropVelocity(_perfDelta)', 1,
          files=['BatMotionBehaviour.cs']),
     rule('Motion lower proxy position', 'lowerProxyTransform.position', '_perfHandPos', 2, files=['BatMotionBehaviour.cs']),
@@ -64,9 +64,16 @@ RULES = [
          {'BallBehaviour.History.cs': 3, 'BatMotionBehaviour.Contact.cs': 3, M: 1}, others=UNEXECUTED),
     rule('Quaternion.AngleAxis', 'Quaternion.AngleAxis(', 'PerfUnity.AngleAxis(',
          {'BallBehaviour.History.cs': 1, 'BatMotionBehaviour.Contact.cs': 1}, others=UNEXECUTED),
-    rule('Time.time', r'\bTime\.time\b', 'PerfUnity.Now()',
-         {M: 6, 'BatContactBehaviour.cs': 2, 'BattingFeedbackBehaviour.Scan.cs': 1}, regex=True,
+    # The contact pipeline reads the clock as a double (udon-pitfall-hardening A1); timers with a
+    # coarse tolerance keep Time.time.
+    rule('Time.timeAsDouble', r'\bTime\.timeAsDouble\b', 'PerfUnity.Now()',
+         {M: 3, 'BatContactBehaviour.cs': 2, 'BattingFeedbackBehaviour.Scan.cs': 1}, regex=True,
          others='Update/launch/audio/trail code outside the measured entry points'),
+    rule('Time.time', r'\bTime\.time\b', 'PerfUnity.Now()',
+         {M: 3, 'BatContactBehaviour.cs': 0, 'BattingFeedbackBehaviour.Scan.cs': 0}, regex=True,
+         others='Update/launch/audio/trail code outside the measured entry points'),
+    rule('Time.fixedTimeAsDouble', r'\bTime\.fixedTimeAsDouble\b', 'PerfUnity.Now()', {}, regex=True,
+         others='Ball launch/flight code is not measured; no measured file may use fixedTime'),
     rule('Time.fixedTime', r'\bTime\.fixedTime\b', 'PerfUnity.Now()', {}, regex=True,
          others='Ball launch/flight code is not measured; no measured file may use fixedTime'),
     rule('Time.fixedDeltaTime', r'\bTime\.fixedDeltaTime\b', 'PerfUnity.FixedStep()',

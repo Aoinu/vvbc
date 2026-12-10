@@ -64,8 +64,8 @@ public abstract class MatchBallQueryBehaviour : TsukimiBehaviour
     public abstract bool BallFlightGrounded();
     public abstract int BallLineagePitcher();
     public abstract int BallLineageNumber();
-    // listener receives the ball's presentation events (OnBallPitchReleased, OnBallGroundContact,
-    // OnBallBattedFlightStarted, OnBallPresentationChanged) on this client.
+    // listener receives the ball's presentation events (_OnBallPitchReleased, _OnBallGroundContact,
+    // _OnBallBattedFlightStarted, _OnBallPresentationChanged) on this client.
     public abstract void RegisterBallListener(UdonBehaviour listener);
     // The ball's Rigidbody (dead-ball zones tell it from other colliders entering them), null when none.
     public virtual Rigidbody BallBody() { return null; }

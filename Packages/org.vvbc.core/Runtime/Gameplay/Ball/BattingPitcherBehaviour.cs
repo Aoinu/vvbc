@@ -255,7 +255,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
             _visualStartRotation = animator.transform.localRotation;
         }
         ball.RegisterPresentationListener(GetComponent<UdonBehaviour>());
-        OnBallPresentationChanged();
+        _OnBallPresentationChanged();
         _initialized = true;
         _StartController();
     }
@@ -316,7 +316,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // Lane switched to Local Mode, or this LocalRig is ending. A forced stop, unlike Stop: the
     // committed motion, an unsent reservation and the flight end now, and leftover delayed events
     // find their pitch already handled. Settings and the playlist are kept.
-    public void Suspend()
+    public void _Suspend()
     {
         SuspendAt(ServerNow(), true);
     }
@@ -324,7 +324,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // The lane hid the machine. The same forced stop as Suspend, but the Ball is left exactly as
     // it is: a released pitch keeps flying, and a manual pitch, a batted ball, a throw or a held
     // ball are not touched. An unreleased schedule never releases. Repeating it does nothing.
-    public void Halt()
+    public void _Halt()
     {
         if (_suspended) return;
         SuspendAt(ServerNow(), false);
@@ -360,7 +360,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     }
 
     // Back to Shared Mode: an old schedule is never replayed; the cycle gate starts from now.
-    public void Resume()
+    public void _Resume()
     {
         if (_suspended) ResumeAt(ServerNow());
     }
@@ -1135,15 +1135,15 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // Ball possession changed (catch, pickup, drop, stage, launch). A new hold after the release
     // is the catch event; a release of the ball re-enters the cycle gate without restarting the timer.
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPresentationChanged();
+        VvbcBodyU_OnBallPresentationChanged();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPresentationChanged()
+    private void VvbcBodyU_OnBallPresentationChanged()
 #else
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
 #endif
     {
         if (ball == null) return;
@@ -1156,15 +1156,15 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     // Ball: a ground contact during a flight. Only the first contact after the release counts.
 #if VVBC_PROFILING
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallGroundContact();
+        VvbcBodyU_OnBallGroundContact();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallGroundContact()
+    private void VvbcBodyU_OnBallGroundContact()
 #else
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
 #endif
     {
         RecordContact();

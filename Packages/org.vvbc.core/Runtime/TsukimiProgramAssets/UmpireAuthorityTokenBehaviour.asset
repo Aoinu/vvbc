@@ -65,8 +65,8 @@ MonoBehaviour:
     __IsHandoverPending___t0: %SystemBoolean, null\n    __IsHandoverPending___t1:
     %SystemBoolean, null\n    __IsHandoverPending_ret: %SystemBoolean, null\n   
     .export __IsHandoverPending_ret\n    __IsHandoverPending_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __Claim_ret: %SystemBoolean, null\n    .export __Claim_ret\n   
-    __Claim_retjump: %SystemUInt32, 0xFFFFFFFC\n    __NextGeneration__SystemInt32_SystemInt32_p_0:
+    0xFFFFFFFC\n    ___Claim_ret: %SystemBoolean, null\n    .export ___Claim_ret\n   
+    ___Claim_retjump: %SystemUInt32, 0xFFFFFFFC\n    __NextGeneration__SystemInt32_SystemInt32_p_0:
     %SystemInt32, 0\n    __NextGeneration__SystemInt32_SystemInt32_p_1: %SystemInt32,
     0\n    __NextGeneration__SystemInt32_SystemInt32___t0: %SystemInt32, 0\n    __NextGeneration__SystemInt32_SystemInt32_ret:
     %SystemInt32, 0\n    .export __NextGeneration__SystemInt32_SystemInt32_ret\n   
@@ -206,7 +206,7 @@ MonoBehaviour:
     null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n    __recStack_SystemDouble:
     %SystemDoubleArray, null\n    __const_61: %SystemString, \"_OnAuthorityTokenChanged\"\n   
     __retaddr_8: %SystemUInt32, 0x000020A0\n    __GetOwnerId_intnl_1: %SystemBoolean,
-    null\n    __Claim_intnl_0: %SystemBoolean, null\n    __Claim_intnl_1: %VRCSDKBaseVRCPlayerApi,
+    null\n    ___Claim_intnl_0: %SystemBoolean, null\n    ___Claim_intnl_1: %VRCSDKBaseVRCPlayerApi,
     null\n    __const_62: %SystemBoolean, null\n    __NextGeneration__SystemInt32_SystemInt32_intnl_0:
     %SystemBoolean, null\n    __retaddr_9: %SystemUInt32, 0x00002538\n    __OnOwnershipTransferred_intnl_0:
     %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_1: %SystemBoolean, null\n   
@@ -774,31 +774,31 @@ MonoBehaviour:
     PUSH, __IsHandoverPending___t0\n        PUSH, __IsHandoverPending_ret\n       
     COPY\n        PUSH, __IsHandoverPending___t0\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __IsHandoverPending_retjump\n        JUMP_INDIRECT,
-    __IsHandoverPending_retjump\n    .export Claim\n    Claim:\n        PUSH, __const_23\n       
-    PUSH, __Claim_intnl_0\n        EXTERN, \"VRCSDKBaseNetworking.__IsOwner__UnityEngineGameObject__SystemBoolean\"\n       
-    PUSH, __Claim_intnl_0\n        JUMP_IF_FALSE, __Claim_L1\n        PUSH, __const_59\n       
-    PUSH, __Claim_ret\n        COPY\n        PUSH, __const_59\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __Claim_retjump\n    __Claim_L1:\n        PUSH,
-    __Claim_intnl_1\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_0\n       
+    __IsHandoverPending_retjump\n    .export _Claim\n    _Claim:\n        PUSH, __const_23\n       
+    PUSH, ___Claim_intnl_0\n        EXTERN, \"VRCSDKBaseNetworking.__IsOwner__UnityEngineGameObject__SystemBoolean\"\n       
+    PUSH, ___Claim_intnl_0\n        JUMP_IF_FALSE, ___Claim_L1\n        PUSH, __const_59\n       
+    PUSH, ___Claim_ret\n        COPY\n        PUSH, __const_59\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, ___Claim_retjump\n    ___Claim_L1:\n        PUSH,
+    ___Claim_intnl_1\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Claim_intnl_1\n        PUSH, __const_23\n        EXTERN, \"VRCSDKBaseNetworking.__SetOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_1\n        PUSH, __const_23\n        EXTERN, \"VRCSDKBaseNetworking.__SetOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __const_62\n        PUSH, __Claim_ret\n        COPY\n        PUSH, __const_62\n       
-    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __Claim_retjump\n       
-    JUMP_INDIRECT, __Claim_retjump\n    .export NextGeneration__SystemInt32_SystemInt32\n   
+    __const_62\n        PUSH, ___Claim_ret\n        COPY\n        PUSH, __const_62\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, ___Claim_retjump\n       
+    JUMP_INDIRECT, ___Claim_retjump\n    .export NextGeneration__SystemInt32_SystemInt32\n   
     NextGeneration__SystemInt32_SystemInt32:\n        PUSH, __retaddr_end\n       
     PUSH, __NextGeneration__SystemInt32_SystemInt32_retjump\n        COPY\n    __NextGeneration__SystemInt32_SystemInt32_body:\n       
     PUSH, __NextGeneration__SystemInt32_SystemInt32_p_0\n        PUSH, __NextGeneration__SystemInt32_SystemInt32_p_1\n       
@@ -1354,7 +1354,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 34cdf3116119e1c469c8e7a78e2ed9d0, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 5e42eb996a50dfa1df3c7821afbc0944d64f7f47f9fdf2f6910f664902049af6
+  sourceFingerprint: 0c2f8351663fa43abfd5f21364674fb39e779ee2eb01371cfe6afc9db407f391
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -1436,8 +1436,8 @@ MonoBehaviour:
     __IsHandoverPending___t0: %SystemBoolean, null\n    __IsHandoverPending___t1:
     %SystemBoolean, null\n    __IsHandoverPending_ret: %SystemBoolean, null\n   
     .export __IsHandoverPending_ret\n    __IsHandoverPending_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __Claim_ret: %SystemBoolean, null\n    .export __Claim_ret\n   
-    __Claim_retjump: %SystemUInt32, 0xFFFFFFFC\n    __NextGeneration__SystemInt32_SystemInt32_p_0:
+    0xFFFFFFFC\n    ___Claim_ret: %SystemBoolean, null\n    .export ___Claim_ret\n   
+    ___Claim_retjump: %SystemUInt32, 0xFFFFFFFC\n    __NextGeneration__SystemInt32_SystemInt32_p_0:
     %SystemInt32, 0\n    __NextGeneration__SystemInt32_SystemInt32_p_1: %SystemInt32,
     0\n    __NextGeneration__SystemInt32_SystemInt32___t0: %SystemInt32, 0\n    __NextGeneration__SystemInt32_SystemInt32_ret:
     %SystemInt32, 0\n    .export __NextGeneration__SystemInt32_SystemInt32_ret\n   
@@ -1601,7 +1601,7 @@ MonoBehaviour:
     null\n    __GetOwnerId_intnl_1: %SystemBoolean, null\n    __GetOwnerId_intnl_2:
     %SystemInt32, 0\n    __IsHandoverPending_intnl_0: %SystemBoolean, null\n    __IsHandoverPending_intnl_1:
     %SystemBoolean, null\n    __IsHandoverPending_intnl_2: %SystemBoolean, null\n   
-    __Claim_intnl_0: %SystemBoolean, null\n    __Claim_intnl_1: %VRCSDKBaseVRCPlayerApi,
+    ___Claim_intnl_0: %SystemBoolean, null\n    ___Claim_intnl_1: %VRCSDKBaseVRCPlayerApi,
     null\n    __const_62: %SystemBoolean, null\n    __NextGeneration__SystemInt32_SystemInt32_intnl_0:
     %SystemBoolean, null\n    __NextGeneration__SystemInt32_SystemInt32_intnl_1:
     %SystemInt32, 0\n    __retaddr_9: %SystemUInt32, 0x00002A08\n    __OnOwnershipTransferred_intnl_0:
@@ -2238,31 +2238,31 @@ MonoBehaviour:
     PUSH, __IsHandoverPending___t0\n        PUSH, __IsHandoverPending_ret\n       
     COPY\n        PUSH, __IsHandoverPending_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __IsHandoverPending_retjump\n        JUMP_INDIRECT,
-    __IsHandoverPending_retjump\n    .export Claim\n    Claim:\n        PUSH, __const_23\n       
-    PUSH, __Claim_intnl_0\n        EXTERN, \"VRCSDKBaseNetworking.__IsOwner__UnityEngineGameObject__SystemBoolean\"\n       
-    PUSH, __Claim_intnl_0\n        JUMP_IF_FALSE, __Claim_L1\n        PUSH, __const_59\n       
-    PUSH, __Claim_ret\n        COPY\n        PUSH, __Claim_ret\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __Claim_retjump\n    __Claim_L1:\n        PUSH,
-    __Claim_intnl_1\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_0\n       
+    __IsHandoverPending_retjump\n    .export _Claim\n    _Claim:\n        PUSH, __const_23\n       
+    PUSH, ___Claim_intnl_0\n        EXTERN, \"VRCSDKBaseNetworking.__IsOwner__UnityEngineGameObject__SystemBoolean\"\n       
+    PUSH, ___Claim_intnl_0\n        JUMP_IF_FALSE, ___Claim_L1\n        PUSH, __const_59\n       
+    PUSH, ___Claim_ret\n        COPY\n        PUSH, ___Claim_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, ___Claim_retjump\n    ___Claim_L1:\n        PUSH,
+    ___Claim_intnl_1\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Claim_intnl_1\n        PUSH, __const_23\n        EXTERN, \"VRCSDKBaseNetworking.__SetOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_1\n        PUSH, __const_23\n        EXTERN, \"VRCSDKBaseNetworking.__SetOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __const_62\n        PUSH, __Claim_ret\n        COPY\n        PUSH, __Claim_ret\n       
-    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __Claim_retjump\n       
-    JUMP_INDIRECT, __Claim_retjump\n    .export NextGeneration__SystemInt32_SystemInt32\n   
+    __const_62\n        PUSH, ___Claim_ret\n        COPY\n        PUSH, ___Claim_ret\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, ___Claim_retjump\n       
+    JUMP_INDIRECT, ___Claim_retjump\n    .export NextGeneration__SystemInt32_SystemInt32\n   
     NextGeneration__SystemInt32_SystemInt32:\n        PUSH, __retaddr_end\n       
     PUSH, __NextGeneration__SystemInt32_SystemInt32_retjump\n        COPY\n       
     JUMP, __NextGeneration__SystemInt32_SystemInt32_body\n    __NextGeneration__SystemInt32_SystemInt32_body:\n       
@@ -2880,8 +2880,8 @@ MonoBehaviour:
     __IsHandoverPending___t0: %SystemBoolean, null\n    __IsHandoverPending___t1:
     %SystemBoolean, null\n    __IsHandoverPending_ret: %SystemBoolean, null\n   
     .export __IsHandoverPending_ret\n    __IsHandoverPending_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __Claim_ret: %SystemBoolean, null\n    .export __Claim_ret\n   
-    __Claim_retjump: %SystemUInt32, 0xFFFFFFFC\n    __NextGeneration__SystemInt32_SystemInt32_p_0:
+    0xFFFFFFFC\n    ___Claim_ret: %SystemBoolean, null\n    .export ___Claim_ret\n   
+    ___Claim_retjump: %SystemUInt32, 0xFFFFFFFC\n    __NextGeneration__SystemInt32_SystemInt32_p_0:
     %SystemInt32, 0\n    __NextGeneration__SystemInt32_SystemInt32_p_1: %SystemInt32,
     0\n    __NextGeneration__SystemInt32_SystemInt32___t0: %SystemInt32, 0\n    __NextGeneration__SystemInt32_SystemInt32_ret:
     %SystemInt32, 0\n    .export __NextGeneration__SystemInt32_SystemInt32_ret\n   
@@ -3021,7 +3021,7 @@ MonoBehaviour:
     null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n    __recStack_SystemDouble:
     %SystemDoubleArray, null\n    __const_61: %SystemString, \"_OnAuthorityTokenChanged\"\n   
     __retaddr_8: %SystemUInt32, 0x000020A0\n    __GetOwnerId_intnl_1: %SystemBoolean,
-    null\n    __Claim_intnl_0: %SystemBoolean, null\n    __Claim_intnl_1: %VRCSDKBaseVRCPlayerApi,
+    null\n    ___Claim_intnl_0: %SystemBoolean, null\n    ___Claim_intnl_1: %VRCSDKBaseVRCPlayerApi,
     null\n    __const_62: %SystemBoolean, null\n    __NextGeneration__SystemInt32_SystemInt32_intnl_0:
     %SystemBoolean, null\n    __retaddr_9: %SystemUInt32, 0x00002538\n    __OnOwnershipTransferred_intnl_0:
     %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_1: %SystemBoolean, null\n   
@@ -3589,31 +3589,31 @@ MonoBehaviour:
     PUSH, __IsHandoverPending___t0\n        PUSH, __IsHandoverPending_ret\n       
     COPY\n        PUSH, __IsHandoverPending___t0\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __IsHandoverPending_retjump\n        JUMP_INDIRECT,
-    __IsHandoverPending_retjump\n    .export Claim\n    Claim:\n        PUSH, __const_23\n       
-    PUSH, __Claim_intnl_0\n        EXTERN, \"VRCSDKBaseNetworking.__IsOwner__UnityEngineGameObject__SystemBoolean\"\n       
-    PUSH, __Claim_intnl_0\n        JUMP_IF_FALSE, __Claim_L1\n        PUSH, __const_59\n       
-    PUSH, __Claim_ret\n        COPY\n        PUSH, __const_59\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __Claim_retjump\n    __Claim_L1:\n        PUSH,
-    __Claim_intnl_1\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_0\n       
+    __IsHandoverPending_retjump\n    .export _Claim\n    _Claim:\n        PUSH, __const_23\n       
+    PUSH, ___Claim_intnl_0\n        EXTERN, \"VRCSDKBaseNetworking.__IsOwner__UnityEngineGameObject__SystemBoolean\"\n       
+    PUSH, ___Claim_intnl_0\n        JUMP_IF_FALSE, ___Claim_L1\n        PUSH, __const_59\n       
+    PUSH, ___Claim_ret\n        COPY\n        PUSH, __const_59\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, ___Claim_retjump\n    ___Claim_L1:\n        PUSH,
+    ___Claim_intnl_1\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Claim_intnl_1\n        PUSH, __const_23\n        EXTERN, \"VRCSDKBaseNetworking.__SetOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_1\n        PUSH, __const_23\n        EXTERN, \"VRCSDKBaseNetworking.__SetOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_1\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Claim_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __const_62\n        PUSH, __Claim_ret\n        COPY\n        PUSH, __const_62\n       
-    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __Claim_retjump\n       
-    JUMP_INDIRECT, __Claim_retjump\n    .export NextGeneration__SystemInt32_SystemInt32\n   
+    __const_62\n        PUSH, ___Claim_ret\n        COPY\n        PUSH, __const_62\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, ___Claim_retjump\n       
+    JUMP_INDIRECT, ___Claim_retjump\n    .export NextGeneration__SystemInt32_SystemInt32\n   
     NextGeneration__SystemInt32_SystemInt32:\n        PUSH, __retaddr_end\n       
     PUSH, __NextGeneration__SystemInt32_SystemInt32_retjump\n        COPY\n    __NextGeneration__SystemInt32_SystemInt32_body:\n       
     PUSH, __NextGeneration__SystemInt32_SystemInt32_p_0\n        PUSH, __NextGeneration__SystemInt32_SystemInt32_p_1\n       

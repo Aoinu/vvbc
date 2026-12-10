@@ -144,7 +144,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle___inl2__v:
     %SystemSingle, 0\n    __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle___inl2____t0:
     %SystemBoolean, null\n    __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __PitcherReleased_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    %SystemUInt32, 0xFFFFFFFC\n    ___PitcherReleased_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __TakeAuthority___t0: %SystemBoolean, null\n    __TakeAuthority_player: %VRCSDKBaseVRCPlayerApi,
     null\n    __TakeAuthority___inl7____t0: %SystemDoubleArray, null\n    __TakeAuthority___inl7____t1:
     %SystemDouble, 0\n    __TakeAuthority_retjump: %SystemUInt32, 0xFFFFFFFC\n   
@@ -337,9 +337,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __NextLead___t2: %SystemBoolean, null\n    __NextLead___t3:
     %SystemBoolean, null\n    __NextLead_number: %SystemInt32, 0\n    __NextLead___t4:
     %SystemInt32, 0\n    __NextLead_lead: %SystemInt32, 0\n    __NextLead_ret: %SystemInt32,
-    0\n    .export __NextLead_ret\n    __NextLead_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __HoldsBall_player: %VRCSDKBaseVRCPlayerApi, null\n    __HoldsBall___t0: %SystemBoolean,
-    null\n    __HoldsBall___t1: %SystemBoolean, null\n    __HoldsBall___t2: %SystemBoolean,
+    0\n    __NextLead_retjump: %SystemUInt32, 0xFFFFFFFC\n    __HoldsBall_player:
+    %VRCSDKBaseVRCPlayerApi, null\n    __HoldsBall___t0: %SystemBoolean, null\n   
+    __HoldsBall___t1: %SystemBoolean, null\n    __HoldsBall___t2: %SystemBoolean,
     null\n    __HoldsBall___t3: %VRCUdonUdonBehaviour, null\n    __HoldsBall___t4:
     %SystemInt32, 0\n    __HoldsBall___t5: %VRCUdonUdonBehaviour, null\n    __HoldsBall___t6:
     %SystemInt32, 0\n    __HoldsBall_ret: %SystemBoolean, null\n    __HoldsBall_retjump:
@@ -840,15 +840,15 @@ MonoBehaviour:
     %SystemInt32, 0\n    __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_8:
     %SystemBoolean, null\n    __const_107: %VRCUdonCommonInterfacesNetworkEventTarget,
     null\n    __const_108: %SystemString, \"Lead\"\n    __retaddr_114: %SystemUInt32,
-    0x00016930\n    __retaddr_115: %SystemUInt32, 0x00016DC4\n    __NextLead_intnl_0:
+    0x00016930\n    __retaddr_115: %SystemUInt32, 0x00016DA8\n    __NextLead_intnl_0:
     %SystemBoolean, null\n    __NextLead_intnl_1: %SystemBoolean, null\n    __retaddr_116:
-    %SystemUInt32, 0x00016E4C\n    __NextLead_intnl_2: %SystemBoolean, null\n   
+    %SystemUInt32, 0x00016E30\n    __NextLead_intnl_2: %SystemBoolean, null\n   
     __NextLead_intnl_3: %SystemBoolean, null\n    __NextLead_intnl_4: %SystemBoolean,
     null\n    __NextLead_intnl_5: %SystemBoolean, null\n    __NextLead_intnl_6: %SystemInt32,
     0\n    __NextLead_intnl_7: %SystemInt32, 0\n    __NextLead_intnl_8: %SystemInt32,
-    0\n    __retaddr_117: %SystemUInt32, 0x0001709C\n    __NextLead_intnl_9: %SystemInt32,
-    0\n    __retaddr_118: %SystemUInt32, 0x000170E0\n    __NextLead_intnl_10: %SystemInt32,
-    0\n    __retaddr_119: %SystemUInt32, 0x00017174\n    __NextLead_intnl_11: %SystemInt32,
+    0\n    __retaddr_117: %SystemUInt32, 0x0001706C\n    __NextLead_intnl_9: %SystemInt32,
+    0\n    __retaddr_118: %SystemUInt32, 0x000170B0\n    __NextLead_intnl_10: %SystemInt32,
+    0\n    __retaddr_119: %SystemUInt32, 0x00017144\n    __NextLead_intnl_11: %SystemInt32,
     0\n    __HoldsBall_intnl_0: %VRCSDKBaseVRCPlayerApi, null\n    __HoldsBall_intnl_1:
     %SystemBoolean, null\n    __HoldsBall_intnl_2: %SystemBoolean, null\n    __HoldsBall_intnl_3:
     %VRCUdonUdonBehaviour, null\n    __const_109: %SystemString, \"LocalHoldState\"\n   
@@ -858,35 +858,35 @@ MonoBehaviour:
     __const_111: %SystemString, \"LocalHolderId\"\n    __const_112: %SystemString,
     \"__LocalHolderId_ret\"\n    __HoldsBall_intnl_8: %SystemObject, null\n    __HoldsBall_intnl_9:
     %SystemInt32, 0\n    __HoldsBall_intnl_10: %SystemInt32, 0\n    __HoldsBall_intnl_11:
-    %SystemBoolean, null\n    __retaddr_120: %SystemUInt32, 0x000183E4\n    ___Redraw_intnl_0:
-    %SystemDouble, 0\n    __retaddr_121: %SystemUInt32, 0x000184A8\n    __retaddr_122:
-    %SystemUInt32, 0x00018558\n    __retaddr_123: %SystemUInt32, 0x000185A0\n   
+    %SystemBoolean, null\n    __retaddr_120: %SystemUInt32, 0x000183A0\n    ___Redraw_intnl_0:
+    %SystemDouble, 0\n    __retaddr_121: %SystemUInt32, 0x00018464\n    __retaddr_122:
+    %SystemUInt32, 0x00018514\n    __retaddr_123: %SystemUInt32, 0x0001855C\n   
     __Show_intnl_0: %SystemBoolean, null\n    __Show_intnl_1: %SystemInt32, 0\n   
-    __Show_intnl_2: %SystemInt32, 0\n    __retaddr_124: %SystemUInt32, 0x000186A0\n   
-    __Show_intnl_3: %SystemBoolean, null\n    __retaddr_125: %SystemUInt32, 0x00018708\n   
+    __Show_intnl_2: %SystemInt32, 0\n    __retaddr_124: %SystemUInt32, 0x0001865C\n   
+    __Show_intnl_3: %SystemBoolean, null\n    __retaddr_125: %SystemUInt32, 0x000186C4\n   
     __Show_intnl_4: %SystemBoolean, null\n    __Show_intnl_5: %SystemBoolean, null\n   
-    __retaddr_126: %SystemUInt32, 0x00019014\n    __Show_intnl_6: %SystemBoolean,
+    __retaddr_126: %SystemUInt32, 0x00018FD0\n    __Show_intnl_6: %SystemBoolean,
     null\n    __Show_intnl_7: %SystemBoolean, null\n    __retaddr_127: %SystemUInt32,
-    0x0001A028\n    __Show_intnl_8: %SystemBoolean, null\n    __Show_intnl_9: %UnityEngineTransform,
-    null\n    __retaddr_128: %SystemUInt32, 0x0001B134\n    __Show_intnl_10: %UnityEngineVector3,
-    null\n    __retaddr_129: %SystemUInt32, 0x0001BA04\n    __Show_intnl_11: %UnityEngineVector3,
-    null\n    __retaddr_130: %SystemUInt32, 0x0001BA6C\n    __Show_intnl_12: %SystemSingle,
-    0\n    __retaddr_131: %SystemUInt32, 0x0001BB04\n    __Show_intnl_13: %SystemSingle,
-    0\n    __retaddr_132: %SystemUInt32, 0x0001BB8C\n    __Show_intnl_14: %UnityEngineVector3,
-    null\n    __retaddr_133: %SystemUInt32, 0x0001BBD0\n    __Show_intnl_15: %UnityEngineVector3,
+    0x00019FE4\n    __Show_intnl_8: %SystemBoolean, null\n    __Show_intnl_9: %UnityEngineTransform,
+    null\n    __retaddr_128: %SystemUInt32, 0x0001B0F0\n    __Show_intnl_10: %UnityEngineVector3,
+    null\n    __retaddr_129: %SystemUInt32, 0x0001B9C0\n    __Show_intnl_11: %UnityEngineVector3,
+    null\n    __retaddr_130: %SystemUInt32, 0x0001BA28\n    __Show_intnl_12: %SystemSingle,
+    0\n    __retaddr_131: %SystemUInt32, 0x0001BAC0\n    __Show_intnl_13: %SystemSingle,
+    0\n    __retaddr_132: %SystemUInt32, 0x0001BB48\n    __Show_intnl_14: %UnityEngineVector3,
+    null\n    __retaddr_133: %SystemUInt32, 0x0001BB8C\n    __Show_intnl_15: %UnityEngineVector3,
     null\n    __Show_intnl_16: %UnityEngineVector3, null\n    __Show_intnl_17: %UnityEngineVector3,
     null\n    __Show_intnl_18: %UnityEngineVector3, null\n    __Show_intnl_19: %UnityEngineVector3,
     null\n    __Show_intnl_20: %UnityEngineVector3, null\n    __Show_intnl_21: %UnityEngineVector3,
-    null\n    __retaddr_134: %SystemUInt32, 0x0001C8C8\n    __retaddr_135: %SystemUInt32,
-    0x0001E028\n    __Show_intnl_22: %SystemBoolean, null\n    __Show_intnl_23: %SystemSingle,
+    null\n    __retaddr_134: %SystemUInt32, 0x0001C884\n    __retaddr_135: %SystemUInt32,
+    0x0001DFE4\n    __Show_intnl_22: %SystemBoolean, null\n    __Show_intnl_23: %SystemSingle,
     0\n    __Show_intnl_24: %SystemBoolean, null\n    __const_113: %SystemString,
-    \"REJECTED\"\n    __retaddr_136: %SystemUInt32, 0x0001EC94\n    __Show_intnl_25:
-    %SystemInt32, 0\n    __retaddr_137: %SystemUInt32, 0x0001ED08\n    __Show_intnl_26:
+    \"REJECTED\"\n    __retaddr_136: %SystemUInt32, 0x0001EC50\n    __Show_intnl_25:
+    %SystemInt32, 0\n    __retaddr_137: %SystemUInt32, 0x0001ECC4\n    __Show_intnl_26:
     %SystemString, null\n    __Show_intnl_27: %UnityEngineVector3, null\n    __Show_intnl_28:
     %SystemSingle, 0\n    __Show_intnl_29: %UnityEngineVector3, null\n    __Show_intnl_30:
-    %UnityEngineVector3, null\n    __retaddr_138: %SystemUInt32, 0x0001FBCC\n   
+    %UnityEngineVector3, null\n    __retaddr_138: %SystemUInt32, 0x0001FB88\n   
     __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_0: %SystemBoolean,
-    null\n    __retaddr_139: %SystemUInt32, 0x00020C10\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_1:
+    null\n    __retaddr_139: %SystemUInt32, 0x00020BCC\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_1:
     %UnityEngineVector3, null\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_2:
     %UnityEngineVector3, null\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_3:
     %UnityEngineVector3, null\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_4:
@@ -909,10 +909,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __PlaceLabel__UnityEngineVector3_UnityEngineVector3_SystemString_intnl_8:
     %SystemString, null\n    __PlaceLabel__UnityEngineVector3_UnityEngineVector3_SystemString_intnl_9:
     %SystemBoolean, null\n    __PlaceLabel__UnityEngineVector3_UnityEngineVector3_SystemString_intnl_10:
-    %UnityEngineTransform, null\n    __retaddr_140: %SystemUInt32, 0x000216A8\n   
-    __retaddr_141: %SystemUInt32, 0x00021B74\n    __Hide_intnl_0: %SystemBoolean,
+    %UnityEngineTransform, null\n    __retaddr_140: %SystemUInt32, 0x00021664\n   
+    __retaddr_141: %SystemUInt32, 0x00021B30\n    __Hide_intnl_0: %SystemBoolean,
     null\n    __Hide_intnl_1: %UnityEngineTransform, null\n    __retaddr_142: %SystemUInt32,
-    0x00021D00\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_0: %SystemBoolean,
+    0x00021CBC\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_0: %SystemBoolean,
     null\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_1: %UnityEngineGameObject,
     null\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_2: %SystemBoolean,
     null\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_3: %SystemBoolean,
@@ -921,16 +921,16 @@ MonoBehaviour:
     __X15zManualPitchMath__m__Finite_intnl_1: %SystemBoolean, null\n    __const_116:
     %SystemSingle, null\n    __X15zManualPitchMath__m__Finite_intnl_2: %SystemBoolean,
     null\n    __const_117: %SystemSingle, null\n    __X15zManualPitchMath__m__Finite_intnl_3:
-    %SystemBoolean, null\n    __retaddr_143: %SystemUInt32, 0x000224A4\n    __X15zManualPitchMath__m__RayPlane_intnl_0:
+    %SystemBoolean, null\n    __retaddr_143: %SystemUInt32, 0x00022460\n    __X15zManualPitchMath__m__RayPlane_intnl_0:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__RayPlane_intnl_1: %SystemBoolean,
-    null\n    __retaddr_144: %SystemUInt32, 0x0002252C\n    __X15zManualPitchMath__m__RayPlane_intnl_2:
+    null\n    __retaddr_144: %SystemUInt32, 0x000224E8\n    __X15zManualPitchMath__m__RayPlane_intnl_2:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__RayPlane_intnl_3: %SystemBoolean,
     null\n    __const_118: %SystemSingle, -1\n    __X15zManualPitchMath__m__RayPlane_intnl_4:
     %SystemSingle, 0\n    __X15zManualPitchMath__m__RayPlane_intnl_5: %SystemSingle,
     0\n    __X15zManualPitchMath__m__RayPlane_intnl_6: %SystemBoolean, null\n   
     __X15zManualPitchMath__m__RayPlane_intnl_7: %UnityEngineVector3, null\n    __X15zManualPitchMath__m__RayPlane_intnl_8:
     %SystemSingle, 0\n    __X15zManualPitchMath__m__RayPlane_intnl_9: %SystemSingle,
-    0\n    __retaddr_145: %SystemUInt32, 0x000226D4\n    __X15zManualPitchMath__m__RayPlane_intnl_10:
+    0\n    __retaddr_145: %SystemUInt32, 0x00022690\n    __X15zManualPitchMath__m__RayPlane_intnl_10:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__RayPlane_intnl_11: %SystemBoolean,
     null\n    __X15zManualPitchMath__m__SmoothingFactor_intnl_0: %SystemBoolean,
     null\n    __X15zManualPitchMath__m__SmoothingFactor_intnl_1: %SystemBoolean,
@@ -939,18 +939,18 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X15zManualPitchMath__m__SmoothingFactor_intnl_5: %SystemSingle,
     0\n    __X18zStrikeZoneGeometry__m__Forward_intnl_0: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__Right_intnl_0: %UnityEngineVector3, null\n    __retaddr_146:
-    %SystemUInt32, 0x00022974\n    __X18zStrikeZoneGeometry__m__Right_intnl_1: %UnityEngineVector3,
+    %SystemUInt32, 0x00022930\n    __X18zStrikeZoneGeometry__m__Right_intnl_1: %UnityEngineVector3,
     null\n    __X18zStrikeZoneGeometry__m__Right_intnl_2: %UnityEngineVector3, null\n   
     __X9zPitchType__m__Name_intnl_0: %SystemStringArray, null\n    __retaddr_147:
-    %SystemUInt32, 0x00022A10\n    __X9zPitchType__m__Name_intnl_1: %SystemInt32,
+    %SystemUInt32, 0x000229CC\n    __X9zPitchType__m__Name_intnl_1: %SystemInt32,
     0\n    __X9zPitchType__m__Name_intnl_2: %SystemString, null\n    __retaddr_148:
-    %SystemUInt32, 0x00022A98\n    __X9zPitchType__m__Safe_intnl_0: %SystemBoolean,
+    %SystemUInt32, 0x00022A54\n    __X9zPitchType__m__Safe_intnl_0: %SystemBoolean,
     null\n    __X15zManualPitchMath__m__FiniteVector_intnl_0: %SystemSingle, 0\n   
-    __retaddr_149: %SystemUInt32, 0x00022B58\n    __X15zManualPitchMath__m__FiniteVector_intnl_1:
+    __retaddr_149: %SystemUInt32, 0x00022B14\n    __X15zManualPitchMath__m__FiniteVector_intnl_1:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__FiniteVector_intnl_2: %SystemSingle,
-    0\n    __retaddr_150: %SystemUInt32, 0x00022BD8\n    __X15zManualPitchMath__m__FiniteVector_intnl_3:
+    0\n    __retaddr_150: %SystemUInt32, 0x00022B94\n    __X15zManualPitchMath__m__FiniteVector_intnl_3:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__FiniteVector_intnl_4: %SystemSingle,
-    0\n    __retaddr_151: %SystemUInt32, 0x00022C6C\n    __X15zManualPitchMath__m__FiniteVector_intnl_5:
+    0\n    __retaddr_151: %SystemUInt32, 0x00022C28\n    __X15zManualPitchMath__m__FiniteVector_intnl_5:
     %SystemBoolean, null\n    __X9zPitchType__m__IsValid_intnl_0: %SystemBoolean,
     null\n    __X9zPitchType__m__IsValid_intnl_1: %SystemBoolean, null\n    __const_119:
     %SystemString, \"__refl_typeid\"\n    ____typeid__has_intnl_0: %SystemType, null\n   
@@ -963,7 +963,7 @@ MonoBehaviour:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__has_intnl_13: %SystemBoolean, null\n    ____typeid__first_intnl_0:
     %SystemInt32, 0\n    ____typeid__first_intnl_1: %SystemBoolean, null\n    ____typeid__first_intnl_2:
-    %UnityEngineComponent, null\n    __retaddr_152: %SystemUInt32, 0x00023190\n   
+    %UnityEngineComponent, null\n    __retaddr_152: %SystemUInt32, 0x0002314C\n   
     ____typeid__first_intnl_3: %SystemBoolean, null\n    ____typeid__first_intnl_4:
     %SystemInt32, 0\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
@@ -2134,8 +2134,8 @@ MonoBehaviour:
     PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_18\n       
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
     JUMP_INDIRECT, __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle_retjump\n   
-    .export PitcherReleased\n    PitcherReleased:\n        PUSH, __const_63\n       
-    PUSH, _releaseFreed\n        COPY\n        JUMP_INDIRECT, __PitcherReleased_retjump\n   
+    .export _PitcherReleased\n    _PitcherReleased:\n        PUSH, __const_63\n       
+    PUSH, _releaseFreed\n        COPY\n        JUMP_INDIRECT, ___PitcherReleased_retjump\n   
     TakeAuthority:\n        PUSH, _state\n        PUSH, __Occupied__SystemInt32_p_0\n       
     COPY\n        PUSH, __retaddr_19\n        PUSH, __Occupied__SystemInt32_retjump\n       
     COPY\n        JUMP, __Occupied__SystemInt32_body\n        PUSH, __Occupied__SystemInt32_ret\n       
@@ -6250,7 +6250,7 @@ MonoBehaviour:
     JUMP_INDIRECT, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_retjump\n   
     __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_L9:\n       
     PUSH, __retaddr_113\n        PUSH, __NextLead_retjump\n        COPY\n       
-    JUMP, __NextLead_body\n        PUSH, __NextLead_ret\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_7\n       
+    JUMP, NextLead\n        PUSH, __NextLead_ret\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_7\n       
     COPY\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_7\n       
     PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_lead\n       
     COPY\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_lead\n       
@@ -6505,13 +6505,11 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        JUMP_INDIRECT,
     __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_retjump\n   
-    .export NextLead\n    NextLead:\n        PUSH, __retaddr_end\n        PUSH, __NextLead_retjump\n       
-    COPY\n        JUMP, __NextLead_body\n    __NextLead_body:\n        PUSH, _state\n       
-    PUSH, __Occupied__SystemInt32_p_0\n        COPY\n        PUSH, __retaddr_115\n       
-    PUSH, __Occupied__SystemInt32_retjump\n        COPY\n        JUMP, __Occupied__SystemInt32_body\n       
-    PUSH, __Occupied__SystemInt32_ret\n        PUSH, __NextLead_intnl_0\n       
-    COPY\n        PUSH, __NextLead_intnl_0\n        PUSH, __NextLead_intnl_1\n       
-    EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    NextLead:\n        PUSH, _state\n        PUSH, __Occupied__SystemInt32_p_0\n       
+    COPY\n        PUSH, __retaddr_115\n        PUSH, __Occupied__SystemInt32_retjump\n       
+    COPY\n        JUMP, __Occupied__SystemInt32_body\n        PUSH, __Occupied__SystemInt32_ret\n       
+    PUSH, __NextLead_intnl_0\n        COPY\n        PUSH, __NextLead_intnl_0\n       
+    PUSH, __NextLead_intnl_1\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, __NextLead_intnl_1\n        PUSH, __NextLead___t3\n        COPY\n       
     PUSH, __NextLead___t3\n        JUMP_IF_FALSE, __NextLead_L0\n        JUMP, __NextLead_L1\n   
     __NextLead_L0:\n        PUSH, _state\n        PUSH, __Locked__SystemInt32_p_0\n       
@@ -6533,10 +6531,9 @@ MonoBehaviour:
     EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, __NextLead_intnl_4\n        PUSH, __NextLead___t0\n        COPY\n    __NextLead_L7:\n       
     PUSH, __NextLead___t0\n        JUMP_IF_FALSE, __NextLead_L9\n        PUSH, __const_106\n       
-    PUSH, __NextLead_ret\n        COPY\n        PUSH, __NextLead_ret\n        PUSH,
-    __returnValue\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n    __NextLead_L9:\n       
-    PUSH, _sentLead\n        PUSH, __const_12\n        PUSH, __NextLead_intnl_5\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __NextLead_ret\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n   
+    __NextLead_L9:\n        PUSH, _sentLead\n        PUSH, __const_12\n        PUSH,
+    __NextLead_intnl_5\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __NextLead_intnl_5\n        JUMP_IF_FALSE, __NextLead_L10\n        PUSH,
     __const_12\n        PUSH, __NextLead___t4\n        COPY\n        JUMP, __NextLead_L11\n   
     __NextLead_L10:\n        PUSH, _sentLead\n        PUSH, __NextLead___t4\n       
@@ -6566,8 +6563,7 @@ MonoBehaviour:
     PUSH, _sentLead\n        COPY\n        PUSH, __const_63\n        PUSH, _optimistic\n       
     COPY\n        PUSH, __NextLead_lead\n        PUSH, _optimisticLead\n        COPY\n       
     PUSH, __const_79\n        PUSH, _rejectedUntil\n        COPY\n        PUSH, __NextLead_lead\n       
-    PUSH, __NextLead_ret\n        COPY\n        PUSH, __NextLead_ret\n        PUSH,
-    __returnValue\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n       
+    PUSH, __NextLead_ret\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n       
     JUMP_INDIRECT, __NextLead_retjump\n    HoldsBall:\n        PUSH, __HoldsBall_intnl_0\n       
     EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __HoldsBall_intnl_0\n        PUSH, __HoldsBall_player\n        COPY\n       
@@ -9286,7 +9282,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: a0f535edcc8e66541858a2d3157ec7ca, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 3fa3e2bce1b402b6be9df7fd2f69758bef76c24819ec60e42ee292d26341835d
+  sourceFingerprint: d472eb9bb75fcc9a964f38eae5ad038153d47c9397e45a14ad6a7dade83986ef
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -9619,7 +9615,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle___inl2__v:
     %SystemSingle, 0\n    __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle___inl2____t0:
     %SystemBoolean, null\n    __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __PitcherReleased_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    %SystemUInt32, 0xFFFFFFFC\n    ___PitcherReleased_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __TakeAuthority___t0: %SystemBoolean, null\n    __TakeAuthority_player: %VRCSDKBaseVRCPlayerApi,
     null\n    __TakeAuthority___inl7____t0: %SystemDoubleArray, null\n    __TakeAuthority___inl7____t1:
     %SystemDouble, 0\n    __TakeAuthority_retjump: %SystemUInt32, 0xFFFFFFFC\n   
@@ -9812,9 +9808,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __NextLead___t2: %SystemBoolean, null\n    __NextLead___t3:
     %SystemBoolean, null\n    __NextLead_number: %SystemInt32, 0\n    __NextLead___t4:
     %SystemInt32, 0\n    __NextLead_lead: %SystemInt32, 0\n    __NextLead_ret: %SystemInt32,
-    0\n    .export __NextLead_ret\n    __NextLead_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __HoldsBall_player: %VRCSDKBaseVRCPlayerApi, null\n    __HoldsBall___t0: %SystemBoolean,
-    null\n    __HoldsBall___t1: %SystemBoolean, null\n    __HoldsBall___t2: %SystemBoolean,
+    0\n    __NextLead_retjump: %SystemUInt32, 0xFFFFFFFC\n    __HoldsBall_player:
+    %VRCSDKBaseVRCPlayerApi, null\n    __HoldsBall___t0: %SystemBoolean, null\n   
+    __HoldsBall___t1: %SystemBoolean, null\n    __HoldsBall___t2: %SystemBoolean,
     null\n    __HoldsBall___t3: %VRCUdonUdonBehaviour, null\n    __HoldsBall___t4:
     %SystemInt32, 0\n    __HoldsBall___t5: %VRCUdonUdonBehaviour, null\n    __HoldsBall___t6:
     %SystemInt32, 0\n    __HoldsBall_ret: %SystemBoolean, null\n    __HoldsBall_retjump:
@@ -10315,15 +10311,15 @@ MonoBehaviour:
     %SystemInt32, 0\n    __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_8:
     %SystemBoolean, null\n    __const_107: %VRCUdonCommonInterfacesNetworkEventTarget,
     null\n    __const_108: %SystemString, \"Lead\"\n    __retaddr_114: %SystemUInt32,
-    0x00016930\n    __retaddr_115: %SystemUInt32, 0x00016DC4\n    __NextLead_intnl_0:
+    0x00016930\n    __retaddr_115: %SystemUInt32, 0x00016DA8\n    __NextLead_intnl_0:
     %SystemBoolean, null\n    __NextLead_intnl_1: %SystemBoolean, null\n    __retaddr_116:
-    %SystemUInt32, 0x00016E4C\n    __NextLead_intnl_2: %SystemBoolean, null\n   
+    %SystemUInt32, 0x00016E30\n    __NextLead_intnl_2: %SystemBoolean, null\n   
     __NextLead_intnl_3: %SystemBoolean, null\n    __NextLead_intnl_4: %SystemBoolean,
     null\n    __NextLead_intnl_5: %SystemBoolean, null\n    __NextLead_intnl_6: %SystemInt32,
     0\n    __NextLead_intnl_7: %SystemInt32, 0\n    __NextLead_intnl_8: %SystemInt32,
-    0\n    __retaddr_117: %SystemUInt32, 0x0001709C\n    __NextLead_intnl_9: %SystemInt32,
-    0\n    __retaddr_118: %SystemUInt32, 0x000170E0\n    __NextLead_intnl_10: %SystemInt32,
-    0\n    __retaddr_119: %SystemUInt32, 0x00017174\n    __NextLead_intnl_11: %SystemInt32,
+    0\n    __retaddr_117: %SystemUInt32, 0x0001706C\n    __NextLead_intnl_9: %SystemInt32,
+    0\n    __retaddr_118: %SystemUInt32, 0x000170B0\n    __NextLead_intnl_10: %SystemInt32,
+    0\n    __retaddr_119: %SystemUInt32, 0x00017144\n    __NextLead_intnl_11: %SystemInt32,
     0\n    __HoldsBall_intnl_0: %VRCSDKBaseVRCPlayerApi, null\n    __HoldsBall_intnl_1:
     %SystemBoolean, null\n    __HoldsBall_intnl_2: %SystemBoolean, null\n    __HoldsBall_intnl_3:
     %VRCUdonUdonBehaviour, null\n    __const_109: %SystemString, \"LocalHoldState\"\n   
@@ -10333,35 +10329,35 @@ MonoBehaviour:
     __const_111: %SystemString, \"LocalHolderId\"\n    __const_112: %SystemString,
     \"__LocalHolderId_ret\"\n    __HoldsBall_intnl_8: %SystemObject, null\n    __HoldsBall_intnl_9:
     %SystemInt32, 0\n    __HoldsBall_intnl_10: %SystemInt32, 0\n    __HoldsBall_intnl_11:
-    %SystemBoolean, null\n    __retaddr_120: %SystemUInt32, 0x000183E4\n    ___Redraw_intnl_0:
-    %SystemDouble, 0\n    __retaddr_121: %SystemUInt32, 0x000184A8\n    __retaddr_122:
-    %SystemUInt32, 0x00018558\n    __retaddr_123: %SystemUInt32, 0x000185A0\n   
+    %SystemBoolean, null\n    __retaddr_120: %SystemUInt32, 0x000183A0\n    ___Redraw_intnl_0:
+    %SystemDouble, 0\n    __retaddr_121: %SystemUInt32, 0x00018464\n    __retaddr_122:
+    %SystemUInt32, 0x00018514\n    __retaddr_123: %SystemUInt32, 0x0001855C\n   
     __Show_intnl_0: %SystemBoolean, null\n    __Show_intnl_1: %SystemInt32, 0\n   
-    __Show_intnl_2: %SystemInt32, 0\n    __retaddr_124: %SystemUInt32, 0x000186A0\n   
-    __Show_intnl_3: %SystemBoolean, null\n    __retaddr_125: %SystemUInt32, 0x00018708\n   
+    __Show_intnl_2: %SystemInt32, 0\n    __retaddr_124: %SystemUInt32, 0x0001865C\n   
+    __Show_intnl_3: %SystemBoolean, null\n    __retaddr_125: %SystemUInt32, 0x000186C4\n   
     __Show_intnl_4: %SystemBoolean, null\n    __Show_intnl_5: %SystemBoolean, null\n   
-    __retaddr_126: %SystemUInt32, 0x00019014\n    __Show_intnl_6: %SystemBoolean,
+    __retaddr_126: %SystemUInt32, 0x00018FD0\n    __Show_intnl_6: %SystemBoolean,
     null\n    __Show_intnl_7: %SystemBoolean, null\n    __retaddr_127: %SystemUInt32,
-    0x0001A028\n    __Show_intnl_8: %SystemBoolean, null\n    __Show_intnl_9: %UnityEngineTransform,
-    null\n    __retaddr_128: %SystemUInt32, 0x0001B134\n    __Show_intnl_10: %UnityEngineVector3,
-    null\n    __retaddr_129: %SystemUInt32, 0x0001BA04\n    __Show_intnl_11: %UnityEngineVector3,
-    null\n    __retaddr_130: %SystemUInt32, 0x0001BA6C\n    __Show_intnl_12: %SystemSingle,
-    0\n    __retaddr_131: %SystemUInt32, 0x0001BB04\n    __Show_intnl_13: %SystemSingle,
-    0\n    __retaddr_132: %SystemUInt32, 0x0001BB8C\n    __Show_intnl_14: %UnityEngineVector3,
-    null\n    __retaddr_133: %SystemUInt32, 0x0001BBD0\n    __Show_intnl_15: %UnityEngineVector3,
+    0x00019FE4\n    __Show_intnl_8: %SystemBoolean, null\n    __Show_intnl_9: %UnityEngineTransform,
+    null\n    __retaddr_128: %SystemUInt32, 0x0001B0F0\n    __Show_intnl_10: %UnityEngineVector3,
+    null\n    __retaddr_129: %SystemUInt32, 0x0001B9C0\n    __Show_intnl_11: %UnityEngineVector3,
+    null\n    __retaddr_130: %SystemUInt32, 0x0001BA28\n    __Show_intnl_12: %SystemSingle,
+    0\n    __retaddr_131: %SystemUInt32, 0x0001BAC0\n    __Show_intnl_13: %SystemSingle,
+    0\n    __retaddr_132: %SystemUInt32, 0x0001BB48\n    __Show_intnl_14: %UnityEngineVector3,
+    null\n    __retaddr_133: %SystemUInt32, 0x0001BB8C\n    __Show_intnl_15: %UnityEngineVector3,
     null\n    __Show_intnl_16: %UnityEngineVector3, null\n    __Show_intnl_17: %UnityEngineVector3,
     null\n    __Show_intnl_18: %UnityEngineVector3, null\n    __Show_intnl_19: %UnityEngineVector3,
     null\n    __Show_intnl_20: %UnityEngineVector3, null\n    __Show_intnl_21: %UnityEngineVector3,
-    null\n    __retaddr_134: %SystemUInt32, 0x0001C8C8\n    __retaddr_135: %SystemUInt32,
-    0x0001E028\n    __Show_intnl_22: %SystemBoolean, null\n    __Show_intnl_23: %SystemSingle,
+    null\n    __retaddr_134: %SystemUInt32, 0x0001C884\n    __retaddr_135: %SystemUInt32,
+    0x0001DFE4\n    __Show_intnl_22: %SystemBoolean, null\n    __Show_intnl_23: %SystemSingle,
     0\n    __Show_intnl_24: %SystemBoolean, null\n    __const_113: %SystemString,
-    \"REJECTED\"\n    __retaddr_136: %SystemUInt32, 0x0001EC94\n    __Show_intnl_25:
-    %SystemInt32, 0\n    __retaddr_137: %SystemUInt32, 0x0001ED08\n    __Show_intnl_26:
+    \"REJECTED\"\n    __retaddr_136: %SystemUInt32, 0x0001EC50\n    __Show_intnl_25:
+    %SystemInt32, 0\n    __retaddr_137: %SystemUInt32, 0x0001ECC4\n    __Show_intnl_26:
     %SystemString, null\n    __Show_intnl_27: %UnityEngineVector3, null\n    __Show_intnl_28:
     %SystemSingle, 0\n    __Show_intnl_29: %UnityEngineVector3, null\n    __Show_intnl_30:
-    %UnityEngineVector3, null\n    __retaddr_138: %SystemUInt32, 0x0001FBCC\n   
+    %UnityEngineVector3, null\n    __retaddr_138: %SystemUInt32, 0x0001FB88\n   
     __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_0: %SystemBoolean,
-    null\n    __retaddr_139: %SystemUInt32, 0x00020C10\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_1:
+    null\n    __retaddr_139: %SystemUInt32, 0x00020BCC\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_1:
     %UnityEngineVector3, null\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_2:
     %UnityEngineVector3, null\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_3:
     %UnityEngineVector3, null\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_4:
@@ -10384,10 +10380,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __PlaceLabel__UnityEngineVector3_UnityEngineVector3_SystemString_intnl_8:
     %SystemString, null\n    __PlaceLabel__UnityEngineVector3_UnityEngineVector3_SystemString_intnl_9:
     %SystemBoolean, null\n    __PlaceLabel__UnityEngineVector3_UnityEngineVector3_SystemString_intnl_10:
-    %UnityEngineTransform, null\n    __retaddr_140: %SystemUInt32, 0x000216A8\n   
-    __retaddr_141: %SystemUInt32, 0x00021B74\n    __Hide_intnl_0: %SystemBoolean,
+    %UnityEngineTransform, null\n    __retaddr_140: %SystemUInt32, 0x00021664\n   
+    __retaddr_141: %SystemUInt32, 0x00021B30\n    __Hide_intnl_0: %SystemBoolean,
     null\n    __Hide_intnl_1: %UnityEngineTransform, null\n    __retaddr_142: %SystemUInt32,
-    0x00021D00\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_0: %SystemBoolean,
+    0x00021CBC\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_0: %SystemBoolean,
     null\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_1: %UnityEngineGameObject,
     null\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_2: %SystemBoolean,
     null\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_3: %SystemBoolean,
@@ -10396,16 +10392,16 @@ MonoBehaviour:
     __X15zManualPitchMath__m__Finite_intnl_1: %SystemBoolean, null\n    __const_116:
     %SystemSingle, null\n    __X15zManualPitchMath__m__Finite_intnl_2: %SystemBoolean,
     null\n    __const_117: %SystemSingle, null\n    __X15zManualPitchMath__m__Finite_intnl_3:
-    %SystemBoolean, null\n    __retaddr_143: %SystemUInt32, 0x000224A4\n    __X15zManualPitchMath__m__RayPlane_intnl_0:
+    %SystemBoolean, null\n    __retaddr_143: %SystemUInt32, 0x00022460\n    __X15zManualPitchMath__m__RayPlane_intnl_0:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__RayPlane_intnl_1: %SystemBoolean,
-    null\n    __retaddr_144: %SystemUInt32, 0x0002252C\n    __X15zManualPitchMath__m__RayPlane_intnl_2:
+    null\n    __retaddr_144: %SystemUInt32, 0x000224E8\n    __X15zManualPitchMath__m__RayPlane_intnl_2:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__RayPlane_intnl_3: %SystemBoolean,
     null\n    __const_118: %SystemSingle, -1\n    __X15zManualPitchMath__m__RayPlane_intnl_4:
     %SystemSingle, 0\n    __X15zManualPitchMath__m__RayPlane_intnl_5: %SystemSingle,
     0\n    __X15zManualPitchMath__m__RayPlane_intnl_6: %SystemBoolean, null\n   
     __X15zManualPitchMath__m__RayPlane_intnl_7: %UnityEngineVector3, null\n    __X15zManualPitchMath__m__RayPlane_intnl_8:
     %SystemSingle, 0\n    __X15zManualPitchMath__m__RayPlane_intnl_9: %SystemSingle,
-    0\n    __retaddr_145: %SystemUInt32, 0x000226D4\n    __X15zManualPitchMath__m__RayPlane_intnl_10:
+    0\n    __retaddr_145: %SystemUInt32, 0x00022690\n    __X15zManualPitchMath__m__RayPlane_intnl_10:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__RayPlane_intnl_11: %SystemBoolean,
     null\n    __X15zManualPitchMath__m__SmoothingFactor_intnl_0: %SystemBoolean,
     null\n    __X15zManualPitchMath__m__SmoothingFactor_intnl_1: %SystemBoolean,
@@ -10414,18 +10410,18 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X15zManualPitchMath__m__SmoothingFactor_intnl_5: %SystemSingle,
     0\n    __X18zStrikeZoneGeometry__m__Forward_intnl_0: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__Right_intnl_0: %UnityEngineVector3, null\n    __retaddr_146:
-    %SystemUInt32, 0x00022974\n    __X18zStrikeZoneGeometry__m__Right_intnl_1: %UnityEngineVector3,
+    %SystemUInt32, 0x00022930\n    __X18zStrikeZoneGeometry__m__Right_intnl_1: %UnityEngineVector3,
     null\n    __X18zStrikeZoneGeometry__m__Right_intnl_2: %UnityEngineVector3, null\n   
     __X9zPitchType__m__Name_intnl_0: %SystemStringArray, null\n    __retaddr_147:
-    %SystemUInt32, 0x00022A10\n    __X9zPitchType__m__Name_intnl_1: %SystemInt32,
+    %SystemUInt32, 0x000229CC\n    __X9zPitchType__m__Name_intnl_1: %SystemInt32,
     0\n    __X9zPitchType__m__Name_intnl_2: %SystemString, null\n    __retaddr_148:
-    %SystemUInt32, 0x00022A98\n    __X9zPitchType__m__Safe_intnl_0: %SystemBoolean,
+    %SystemUInt32, 0x00022A54\n    __X9zPitchType__m__Safe_intnl_0: %SystemBoolean,
     null\n    __X15zManualPitchMath__m__FiniteVector_intnl_0: %SystemSingle, 0\n   
-    __retaddr_149: %SystemUInt32, 0x00022B58\n    __X15zManualPitchMath__m__FiniteVector_intnl_1:
+    __retaddr_149: %SystemUInt32, 0x00022B14\n    __X15zManualPitchMath__m__FiniteVector_intnl_1:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__FiniteVector_intnl_2: %SystemSingle,
-    0\n    __retaddr_150: %SystemUInt32, 0x00022BD8\n    __X15zManualPitchMath__m__FiniteVector_intnl_3:
+    0\n    __retaddr_150: %SystemUInt32, 0x00022B94\n    __X15zManualPitchMath__m__FiniteVector_intnl_3:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__FiniteVector_intnl_4: %SystemSingle,
-    0\n    __retaddr_151: %SystemUInt32, 0x00022C6C\n    __X15zManualPitchMath__m__FiniteVector_intnl_5:
+    0\n    __retaddr_151: %SystemUInt32, 0x00022C28\n    __X15zManualPitchMath__m__FiniteVector_intnl_5:
     %SystemBoolean, null\n    __X9zPitchType__m__IsValid_intnl_0: %SystemBoolean,
     null\n    __X9zPitchType__m__IsValid_intnl_1: %SystemBoolean, null\n    __const_119:
     %SystemString, \"__refl_typeid\"\n    ____typeid__has_intnl_0: %SystemType, null\n   
@@ -10438,7 +10434,7 @@ MonoBehaviour:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__has_intnl_13: %SystemBoolean, null\n    ____typeid__first_intnl_0:
     %SystemInt32, 0\n    ____typeid__first_intnl_1: %SystemBoolean, null\n    ____typeid__first_intnl_2:
-    %UnityEngineComponent, null\n    __retaddr_152: %SystemUInt32, 0x00023190\n   
+    %UnityEngineComponent, null\n    __retaddr_152: %SystemUInt32, 0x0002314C\n   
     ____typeid__first_intnl_3: %SystemBoolean, null\n    ____typeid__first_intnl_4:
     %SystemInt32, 0\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
@@ -11609,8 +11605,8 @@ MonoBehaviour:
     PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_18\n       
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
     JUMP_INDIRECT, __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle_retjump\n   
-    .export PitcherReleased\n    PitcherReleased:\n        PUSH, __const_63\n       
-    PUSH, _releaseFreed\n        COPY\n        JUMP_INDIRECT, __PitcherReleased_retjump\n   
+    .export _PitcherReleased\n    _PitcherReleased:\n        PUSH, __const_63\n       
+    PUSH, _releaseFreed\n        COPY\n        JUMP_INDIRECT, ___PitcherReleased_retjump\n   
     TakeAuthority:\n        PUSH, _state\n        PUSH, __Occupied__SystemInt32_p_0\n       
     COPY\n        PUSH, __retaddr_19\n        PUSH, __Occupied__SystemInt32_retjump\n       
     COPY\n        JUMP, __Occupied__SystemInt32_body\n        PUSH, __Occupied__SystemInt32_ret\n       
@@ -15725,7 +15721,7 @@ MonoBehaviour:
     JUMP_INDIRECT, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_retjump\n   
     __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_L9:\n       
     PUSH, __retaddr_113\n        PUSH, __NextLead_retjump\n        COPY\n       
-    JUMP, __NextLead_body\n        PUSH, __NextLead_ret\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_7\n       
+    JUMP, NextLead\n        PUSH, __NextLead_ret\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_7\n       
     COPY\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_7\n       
     PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_lead\n       
     COPY\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_lead\n       
@@ -15980,13 +15976,11 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        JUMP_INDIRECT,
     __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_retjump\n   
-    .export NextLead\n    NextLead:\n        PUSH, __retaddr_end\n        PUSH, __NextLead_retjump\n       
-    COPY\n        JUMP, __NextLead_body\n    __NextLead_body:\n        PUSH, _state\n       
-    PUSH, __Occupied__SystemInt32_p_0\n        COPY\n        PUSH, __retaddr_115\n       
-    PUSH, __Occupied__SystemInt32_retjump\n        COPY\n        JUMP, __Occupied__SystemInt32_body\n       
-    PUSH, __Occupied__SystemInt32_ret\n        PUSH, __NextLead_intnl_0\n       
-    COPY\n        PUSH, __NextLead_intnl_0\n        PUSH, __NextLead_intnl_1\n       
-    EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    NextLead:\n        PUSH, _state\n        PUSH, __Occupied__SystemInt32_p_0\n       
+    COPY\n        PUSH, __retaddr_115\n        PUSH, __Occupied__SystemInt32_retjump\n       
+    COPY\n        JUMP, __Occupied__SystemInt32_body\n        PUSH, __Occupied__SystemInt32_ret\n       
+    PUSH, __NextLead_intnl_0\n        COPY\n        PUSH, __NextLead_intnl_0\n       
+    PUSH, __NextLead_intnl_1\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, __NextLead_intnl_1\n        PUSH, __NextLead___t3\n        COPY\n       
     PUSH, __NextLead___t3\n        JUMP_IF_FALSE, __NextLead_L0\n        JUMP, __NextLead_L1\n   
     __NextLead_L0:\n        PUSH, _state\n        PUSH, __Locked__SystemInt32_p_0\n       
@@ -16008,10 +16002,9 @@ MonoBehaviour:
     EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, __NextLead_intnl_4\n        PUSH, __NextLead___t0\n        COPY\n    __NextLead_L7:\n       
     PUSH, __NextLead___t0\n        JUMP_IF_FALSE, __NextLead_L9\n        PUSH, __const_106\n       
-    PUSH, __NextLead_ret\n        COPY\n        PUSH, __NextLead_ret\n        PUSH,
-    __returnValue\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n    __NextLead_L9:\n       
-    PUSH, _sentLead\n        PUSH, __const_12\n        PUSH, __NextLead_intnl_5\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __NextLead_ret\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n   
+    __NextLead_L9:\n        PUSH, _sentLead\n        PUSH, __const_12\n        PUSH,
+    __NextLead_intnl_5\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __NextLead_intnl_5\n        JUMP_IF_FALSE, __NextLead_L10\n        PUSH,
     __const_12\n        PUSH, __NextLead___t4\n        COPY\n        JUMP, __NextLead_L11\n   
     __NextLead_L10:\n        PUSH, _sentLead\n        PUSH, __NextLead___t4\n       
@@ -16041,8 +16034,7 @@ MonoBehaviour:
     PUSH, _sentLead\n        COPY\n        PUSH, __const_63\n        PUSH, _optimistic\n       
     COPY\n        PUSH, __NextLead_lead\n        PUSH, _optimisticLead\n        COPY\n       
     PUSH, __const_79\n        PUSH, _rejectedUntil\n        COPY\n        PUSH, __NextLead_lead\n       
-    PUSH, __NextLead_ret\n        COPY\n        PUSH, __NextLead_ret\n        PUSH,
-    __returnValue\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n       
+    PUSH, __NextLead_ret\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n       
     JUMP_INDIRECT, __NextLead_retjump\n    HoldsBall:\n        PUSH, __HoldsBall_intnl_0\n       
     EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __HoldsBall_intnl_0\n        PUSH, __HoldsBall_player\n        COPY\n       
@@ -18888,7 +18880,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle___inl2__v:
     %SystemSingle, 0\n    __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle___inl2____t0:
     %SystemBoolean, null\n    __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __PitcherReleased_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    %SystemUInt32, 0xFFFFFFFC\n    ___PitcherReleased_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __TakeAuthority___t0: %SystemBoolean, null\n    __TakeAuthority_player: %VRCSDKBaseVRCPlayerApi,
     null\n    __TakeAuthority___inl7____t0: %SystemDoubleArray, null\n    __TakeAuthority___inl7____t1:
     %SystemDouble, 0\n    __TakeAuthority_retjump: %SystemUInt32, 0xFFFFFFFC\n   
@@ -19081,9 +19073,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __NextLead___t2: %SystemBoolean, null\n    __NextLead___t3:
     %SystemBoolean, null\n    __NextLead_number: %SystemInt32, 0\n    __NextLead___t4:
     %SystemInt32, 0\n    __NextLead_lead: %SystemInt32, 0\n    __NextLead_ret: %SystemInt32,
-    0\n    .export __NextLead_ret\n    __NextLead_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __HoldsBall_player: %VRCSDKBaseVRCPlayerApi, null\n    __HoldsBall___t0: %SystemBoolean,
-    null\n    __HoldsBall___t1: %SystemBoolean, null\n    __HoldsBall___t2: %SystemBoolean,
+    0\n    __NextLead_retjump: %SystemUInt32, 0xFFFFFFFC\n    __HoldsBall_player:
+    %VRCSDKBaseVRCPlayerApi, null\n    __HoldsBall___t0: %SystemBoolean, null\n   
+    __HoldsBall___t1: %SystemBoolean, null\n    __HoldsBall___t2: %SystemBoolean,
     null\n    __HoldsBall___t3: %VRCUdonUdonBehaviour, null\n    __HoldsBall___t4:
     %SystemInt32, 0\n    __HoldsBall___t5: %VRCUdonUdonBehaviour, null\n    __HoldsBall___t6:
     %SystemInt32, 0\n    __HoldsBall_ret: %SystemBoolean, null\n    __HoldsBall_retjump:
@@ -19584,15 +19576,15 @@ MonoBehaviour:
     %SystemInt32, 0\n    __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_8:
     %SystemBoolean, null\n    __const_107: %VRCUdonCommonInterfacesNetworkEventTarget,
     null\n    __const_108: %SystemString, \"Lead\"\n    __retaddr_114: %SystemUInt32,
-    0x00016930\n    __retaddr_115: %SystemUInt32, 0x00016DC4\n    __NextLead_intnl_0:
+    0x00016930\n    __retaddr_115: %SystemUInt32, 0x00016DA8\n    __NextLead_intnl_0:
     %SystemBoolean, null\n    __NextLead_intnl_1: %SystemBoolean, null\n    __retaddr_116:
-    %SystemUInt32, 0x00016E4C\n    __NextLead_intnl_2: %SystemBoolean, null\n   
+    %SystemUInt32, 0x00016E30\n    __NextLead_intnl_2: %SystemBoolean, null\n   
     __NextLead_intnl_3: %SystemBoolean, null\n    __NextLead_intnl_4: %SystemBoolean,
     null\n    __NextLead_intnl_5: %SystemBoolean, null\n    __NextLead_intnl_6: %SystemInt32,
     0\n    __NextLead_intnl_7: %SystemInt32, 0\n    __NextLead_intnl_8: %SystemInt32,
-    0\n    __retaddr_117: %SystemUInt32, 0x0001709C\n    __NextLead_intnl_9: %SystemInt32,
-    0\n    __retaddr_118: %SystemUInt32, 0x000170E0\n    __NextLead_intnl_10: %SystemInt32,
-    0\n    __retaddr_119: %SystemUInt32, 0x00017174\n    __NextLead_intnl_11: %SystemInt32,
+    0\n    __retaddr_117: %SystemUInt32, 0x0001706C\n    __NextLead_intnl_9: %SystemInt32,
+    0\n    __retaddr_118: %SystemUInt32, 0x000170B0\n    __NextLead_intnl_10: %SystemInt32,
+    0\n    __retaddr_119: %SystemUInt32, 0x00017144\n    __NextLead_intnl_11: %SystemInt32,
     0\n    __HoldsBall_intnl_0: %VRCSDKBaseVRCPlayerApi, null\n    __HoldsBall_intnl_1:
     %SystemBoolean, null\n    __HoldsBall_intnl_2: %SystemBoolean, null\n    __HoldsBall_intnl_3:
     %VRCUdonUdonBehaviour, null\n    __const_109: %SystemString, \"LocalHoldState\"\n   
@@ -19602,35 +19594,35 @@ MonoBehaviour:
     __const_111: %SystemString, \"LocalHolderId\"\n    __const_112: %SystemString,
     \"__LocalHolderId_ret\"\n    __HoldsBall_intnl_8: %SystemObject, null\n    __HoldsBall_intnl_9:
     %SystemInt32, 0\n    __HoldsBall_intnl_10: %SystemInt32, 0\n    __HoldsBall_intnl_11:
-    %SystemBoolean, null\n    __retaddr_120: %SystemUInt32, 0x000183E4\n    ___Redraw_intnl_0:
-    %SystemDouble, 0\n    __retaddr_121: %SystemUInt32, 0x000184A8\n    __retaddr_122:
-    %SystemUInt32, 0x00018558\n    __retaddr_123: %SystemUInt32, 0x000185A0\n   
+    %SystemBoolean, null\n    __retaddr_120: %SystemUInt32, 0x000183A0\n    ___Redraw_intnl_0:
+    %SystemDouble, 0\n    __retaddr_121: %SystemUInt32, 0x00018464\n    __retaddr_122:
+    %SystemUInt32, 0x00018514\n    __retaddr_123: %SystemUInt32, 0x0001855C\n   
     __Show_intnl_0: %SystemBoolean, null\n    __Show_intnl_1: %SystemInt32, 0\n   
-    __Show_intnl_2: %SystemInt32, 0\n    __retaddr_124: %SystemUInt32, 0x000186A0\n   
-    __Show_intnl_3: %SystemBoolean, null\n    __retaddr_125: %SystemUInt32, 0x00018708\n   
+    __Show_intnl_2: %SystemInt32, 0\n    __retaddr_124: %SystemUInt32, 0x0001865C\n   
+    __Show_intnl_3: %SystemBoolean, null\n    __retaddr_125: %SystemUInt32, 0x000186C4\n   
     __Show_intnl_4: %SystemBoolean, null\n    __Show_intnl_5: %SystemBoolean, null\n   
-    __retaddr_126: %SystemUInt32, 0x00019014\n    __Show_intnl_6: %SystemBoolean,
+    __retaddr_126: %SystemUInt32, 0x00018FD0\n    __Show_intnl_6: %SystemBoolean,
     null\n    __Show_intnl_7: %SystemBoolean, null\n    __retaddr_127: %SystemUInt32,
-    0x0001A028\n    __Show_intnl_8: %SystemBoolean, null\n    __Show_intnl_9: %UnityEngineTransform,
-    null\n    __retaddr_128: %SystemUInt32, 0x0001B134\n    __Show_intnl_10: %UnityEngineVector3,
-    null\n    __retaddr_129: %SystemUInt32, 0x0001BA04\n    __Show_intnl_11: %UnityEngineVector3,
-    null\n    __retaddr_130: %SystemUInt32, 0x0001BA6C\n    __Show_intnl_12: %SystemSingle,
-    0\n    __retaddr_131: %SystemUInt32, 0x0001BB04\n    __Show_intnl_13: %SystemSingle,
-    0\n    __retaddr_132: %SystemUInt32, 0x0001BB8C\n    __Show_intnl_14: %UnityEngineVector3,
-    null\n    __retaddr_133: %SystemUInt32, 0x0001BBD0\n    __Show_intnl_15: %UnityEngineVector3,
+    0x00019FE4\n    __Show_intnl_8: %SystemBoolean, null\n    __Show_intnl_9: %UnityEngineTransform,
+    null\n    __retaddr_128: %SystemUInt32, 0x0001B0F0\n    __Show_intnl_10: %UnityEngineVector3,
+    null\n    __retaddr_129: %SystemUInt32, 0x0001B9C0\n    __Show_intnl_11: %UnityEngineVector3,
+    null\n    __retaddr_130: %SystemUInt32, 0x0001BA28\n    __Show_intnl_12: %SystemSingle,
+    0\n    __retaddr_131: %SystemUInt32, 0x0001BAC0\n    __Show_intnl_13: %SystemSingle,
+    0\n    __retaddr_132: %SystemUInt32, 0x0001BB48\n    __Show_intnl_14: %UnityEngineVector3,
+    null\n    __retaddr_133: %SystemUInt32, 0x0001BB8C\n    __Show_intnl_15: %UnityEngineVector3,
     null\n    __Show_intnl_16: %UnityEngineVector3, null\n    __Show_intnl_17: %UnityEngineVector3,
     null\n    __Show_intnl_18: %UnityEngineVector3, null\n    __Show_intnl_19: %UnityEngineVector3,
     null\n    __Show_intnl_20: %UnityEngineVector3, null\n    __Show_intnl_21: %UnityEngineVector3,
-    null\n    __retaddr_134: %SystemUInt32, 0x0001C8C8\n    __retaddr_135: %SystemUInt32,
-    0x0001E028\n    __Show_intnl_22: %SystemBoolean, null\n    __Show_intnl_23: %SystemSingle,
+    null\n    __retaddr_134: %SystemUInt32, 0x0001C884\n    __retaddr_135: %SystemUInt32,
+    0x0001DFE4\n    __Show_intnl_22: %SystemBoolean, null\n    __Show_intnl_23: %SystemSingle,
     0\n    __Show_intnl_24: %SystemBoolean, null\n    __const_113: %SystemString,
-    \"REJECTED\"\n    __retaddr_136: %SystemUInt32, 0x0001EC94\n    __Show_intnl_25:
-    %SystemInt32, 0\n    __retaddr_137: %SystemUInt32, 0x0001ED08\n    __Show_intnl_26:
+    \"REJECTED\"\n    __retaddr_136: %SystemUInt32, 0x0001EC50\n    __Show_intnl_25:
+    %SystemInt32, 0\n    __retaddr_137: %SystemUInt32, 0x0001ECC4\n    __Show_intnl_26:
     %SystemString, null\n    __Show_intnl_27: %UnityEngineVector3, null\n    __Show_intnl_28:
     %SystemSingle, 0\n    __Show_intnl_29: %UnityEngineVector3, null\n    __Show_intnl_30:
-    %UnityEngineVector3, null\n    __retaddr_138: %SystemUInt32, 0x0001FBCC\n   
+    %UnityEngineVector3, null\n    __retaddr_138: %SystemUInt32, 0x0001FB88\n   
     __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_0: %SystemBoolean,
-    null\n    __retaddr_139: %SystemUInt32, 0x00020C10\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_1:
+    null\n    __retaddr_139: %SystemUInt32, 0x00020BCC\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_1:
     %UnityEngineVector3, null\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_2:
     %UnityEngineVector3, null\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_3:
     %UnityEngineVector3, null\n    __PlaceCursor__UnityEngineVector3_UnityEngineVector3_SystemBoolean_intnl_4:
@@ -19653,10 +19645,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __PlaceLabel__UnityEngineVector3_UnityEngineVector3_SystemString_intnl_8:
     %SystemString, null\n    __PlaceLabel__UnityEngineVector3_UnityEngineVector3_SystemString_intnl_9:
     %SystemBoolean, null\n    __PlaceLabel__UnityEngineVector3_UnityEngineVector3_SystemString_intnl_10:
-    %UnityEngineTransform, null\n    __retaddr_140: %SystemUInt32, 0x000216A8\n   
-    __retaddr_141: %SystemUInt32, 0x00021B74\n    __Hide_intnl_0: %SystemBoolean,
+    %UnityEngineTransform, null\n    __retaddr_140: %SystemUInt32, 0x00021664\n   
+    __retaddr_141: %SystemUInt32, 0x00021B30\n    __Hide_intnl_0: %SystemBoolean,
     null\n    __Hide_intnl_1: %UnityEngineTransform, null\n    __retaddr_142: %SystemUInt32,
-    0x00021D00\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_0: %SystemBoolean,
+    0x00021CBC\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_0: %SystemBoolean,
     null\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_1: %UnityEngineGameObject,
     null\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_2: %SystemBoolean,
     null\n    __SetActive__UnityEngineTransform_SystemBoolean_intnl_3: %SystemBoolean,
@@ -19665,16 +19657,16 @@ MonoBehaviour:
     __X15zManualPitchMath__m__Finite_intnl_1: %SystemBoolean, null\n    __const_116:
     %SystemSingle, null\n    __X15zManualPitchMath__m__Finite_intnl_2: %SystemBoolean,
     null\n    __const_117: %SystemSingle, null\n    __X15zManualPitchMath__m__Finite_intnl_3:
-    %SystemBoolean, null\n    __retaddr_143: %SystemUInt32, 0x000224A4\n    __X15zManualPitchMath__m__RayPlane_intnl_0:
+    %SystemBoolean, null\n    __retaddr_143: %SystemUInt32, 0x00022460\n    __X15zManualPitchMath__m__RayPlane_intnl_0:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__RayPlane_intnl_1: %SystemBoolean,
-    null\n    __retaddr_144: %SystemUInt32, 0x0002252C\n    __X15zManualPitchMath__m__RayPlane_intnl_2:
+    null\n    __retaddr_144: %SystemUInt32, 0x000224E8\n    __X15zManualPitchMath__m__RayPlane_intnl_2:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__RayPlane_intnl_3: %SystemBoolean,
     null\n    __const_118: %SystemSingle, -1\n    __X15zManualPitchMath__m__RayPlane_intnl_4:
     %SystemSingle, 0\n    __X15zManualPitchMath__m__RayPlane_intnl_5: %SystemSingle,
     0\n    __X15zManualPitchMath__m__RayPlane_intnl_6: %SystemBoolean, null\n   
     __X15zManualPitchMath__m__RayPlane_intnl_7: %UnityEngineVector3, null\n    __X15zManualPitchMath__m__RayPlane_intnl_8:
     %SystemSingle, 0\n    __X15zManualPitchMath__m__RayPlane_intnl_9: %SystemSingle,
-    0\n    __retaddr_145: %SystemUInt32, 0x000226D4\n    __X15zManualPitchMath__m__RayPlane_intnl_10:
+    0\n    __retaddr_145: %SystemUInt32, 0x00022690\n    __X15zManualPitchMath__m__RayPlane_intnl_10:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__RayPlane_intnl_11: %SystemBoolean,
     null\n    __X15zManualPitchMath__m__SmoothingFactor_intnl_0: %SystemBoolean,
     null\n    __X15zManualPitchMath__m__SmoothingFactor_intnl_1: %SystemBoolean,
@@ -19683,18 +19675,18 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X15zManualPitchMath__m__SmoothingFactor_intnl_5: %SystemSingle,
     0\n    __X18zStrikeZoneGeometry__m__Forward_intnl_0: %UnityEngineVector3, null\n   
     __X18zStrikeZoneGeometry__m__Right_intnl_0: %UnityEngineVector3, null\n    __retaddr_146:
-    %SystemUInt32, 0x00022974\n    __X18zStrikeZoneGeometry__m__Right_intnl_1: %UnityEngineVector3,
+    %SystemUInt32, 0x00022930\n    __X18zStrikeZoneGeometry__m__Right_intnl_1: %UnityEngineVector3,
     null\n    __X18zStrikeZoneGeometry__m__Right_intnl_2: %UnityEngineVector3, null\n   
     __X9zPitchType__m__Name_intnl_0: %SystemStringArray, null\n    __retaddr_147:
-    %SystemUInt32, 0x00022A10\n    __X9zPitchType__m__Name_intnl_1: %SystemInt32,
+    %SystemUInt32, 0x000229CC\n    __X9zPitchType__m__Name_intnl_1: %SystemInt32,
     0\n    __X9zPitchType__m__Name_intnl_2: %SystemString, null\n    __retaddr_148:
-    %SystemUInt32, 0x00022A98\n    __X9zPitchType__m__Safe_intnl_0: %SystemBoolean,
+    %SystemUInt32, 0x00022A54\n    __X9zPitchType__m__Safe_intnl_0: %SystemBoolean,
     null\n    __X15zManualPitchMath__m__FiniteVector_intnl_0: %SystemSingle, 0\n   
-    __retaddr_149: %SystemUInt32, 0x00022B58\n    __X15zManualPitchMath__m__FiniteVector_intnl_1:
+    __retaddr_149: %SystemUInt32, 0x00022B14\n    __X15zManualPitchMath__m__FiniteVector_intnl_1:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__FiniteVector_intnl_2: %SystemSingle,
-    0\n    __retaddr_150: %SystemUInt32, 0x00022BD8\n    __X15zManualPitchMath__m__FiniteVector_intnl_3:
+    0\n    __retaddr_150: %SystemUInt32, 0x00022B94\n    __X15zManualPitchMath__m__FiniteVector_intnl_3:
     %SystemBoolean, null\n    __X15zManualPitchMath__m__FiniteVector_intnl_4: %SystemSingle,
-    0\n    __retaddr_151: %SystemUInt32, 0x00022C6C\n    __X15zManualPitchMath__m__FiniteVector_intnl_5:
+    0\n    __retaddr_151: %SystemUInt32, 0x00022C28\n    __X15zManualPitchMath__m__FiniteVector_intnl_5:
     %SystemBoolean, null\n    __X9zPitchType__m__IsValid_intnl_0: %SystemBoolean,
     null\n    __X9zPitchType__m__IsValid_intnl_1: %SystemBoolean, null\n    __const_119:
     %SystemString, \"__refl_typeid\"\n    ____typeid__has_intnl_0: %SystemType, null\n   
@@ -19707,7 +19699,7 @@ MonoBehaviour:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__has_intnl_13: %SystemBoolean, null\n    ____typeid__first_intnl_0:
     %SystemInt32, 0\n    ____typeid__first_intnl_1: %SystemBoolean, null\n    ____typeid__first_intnl_2:
-    %UnityEngineComponent, null\n    __retaddr_152: %SystemUInt32, 0x00023190\n   
+    %UnityEngineComponent, null\n    __retaddr_152: %SystemUInt32, 0x0002314C\n   
     ____typeid__first_intnl_3: %SystemBoolean, null\n    ____typeid__first_intnl_4:
     %SystemInt32, 0\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
@@ -20878,8 +20870,8 @@ MonoBehaviour:
     PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_18\n       
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
     JUMP_INDIRECT, __PitcherChanged__SystemBoolean_SystemBoolean_SystemInt32_SystemSingle_SystemSingle_retjump\n   
-    .export PitcherReleased\n    PitcherReleased:\n        PUSH, __const_63\n       
-    PUSH, _releaseFreed\n        COPY\n        JUMP_INDIRECT, __PitcherReleased_retjump\n   
+    .export _PitcherReleased\n    _PitcherReleased:\n        PUSH, __const_63\n       
+    PUSH, _releaseFreed\n        COPY\n        JUMP_INDIRECT, ___PitcherReleased_retjump\n   
     TakeAuthority:\n        PUSH, _state\n        PUSH, __Occupied__SystemInt32_p_0\n       
     COPY\n        PUSH, __retaddr_19\n        PUSH, __Occupied__SystemInt32_retjump\n       
     COPY\n        JUMP, __Occupied__SystemInt32_body\n        PUSH, __Occupied__SystemInt32_ret\n       
@@ -24994,7 +24986,7 @@ MonoBehaviour:
     JUMP_INDIRECT, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_retjump\n   
     __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_L9:\n       
     PUSH, __retaddr_113\n        PUSH, __NextLead_retjump\n        COPY\n       
-    JUMP, __NextLead_body\n        PUSH, __NextLead_ret\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_7\n       
+    JUMP, NextLead\n        PUSH, __NextLead_ret\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_7\n       
     COPY\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_intnl_7\n       
     PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_lead\n       
     COPY\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_lead\n       
@@ -25249,13 +25241,11 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        JUMP_INDIRECT,
     __VvbcBody_InputUse__SystemBoolean_VRCUdonCommonUdonInputEventArgs_retjump\n   
-    .export NextLead\n    NextLead:\n        PUSH, __retaddr_end\n        PUSH, __NextLead_retjump\n       
-    COPY\n        JUMP, __NextLead_body\n    __NextLead_body:\n        PUSH, _state\n       
-    PUSH, __Occupied__SystemInt32_p_0\n        COPY\n        PUSH, __retaddr_115\n       
-    PUSH, __Occupied__SystemInt32_retjump\n        COPY\n        JUMP, __Occupied__SystemInt32_body\n       
-    PUSH, __Occupied__SystemInt32_ret\n        PUSH, __NextLead_intnl_0\n       
-    COPY\n        PUSH, __NextLead_intnl_0\n        PUSH, __NextLead_intnl_1\n       
-    EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    NextLead:\n        PUSH, _state\n        PUSH, __Occupied__SystemInt32_p_0\n       
+    COPY\n        PUSH, __retaddr_115\n        PUSH, __Occupied__SystemInt32_retjump\n       
+    COPY\n        JUMP, __Occupied__SystemInt32_body\n        PUSH, __Occupied__SystemInt32_ret\n       
+    PUSH, __NextLead_intnl_0\n        COPY\n        PUSH, __NextLead_intnl_0\n       
+    PUSH, __NextLead_intnl_1\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, __NextLead_intnl_1\n        PUSH, __NextLead___t3\n        COPY\n       
     PUSH, __NextLead___t3\n        JUMP_IF_FALSE, __NextLead_L0\n        JUMP, __NextLead_L1\n   
     __NextLead_L0:\n        PUSH, _state\n        PUSH, __Locked__SystemInt32_p_0\n       
@@ -25277,10 +25267,9 @@ MonoBehaviour:
     EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, __NextLead_intnl_4\n        PUSH, __NextLead___t0\n        COPY\n    __NextLead_L7:\n       
     PUSH, __NextLead___t0\n        JUMP_IF_FALSE, __NextLead_L9\n        PUSH, __const_106\n       
-    PUSH, __NextLead_ret\n        COPY\n        PUSH, __NextLead_ret\n        PUSH,
-    __returnValue\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n    __NextLead_L9:\n       
-    PUSH, _sentLead\n        PUSH, __const_12\n        PUSH, __NextLead_intnl_5\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __NextLead_ret\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n   
+    __NextLead_L9:\n        PUSH, _sentLead\n        PUSH, __const_12\n        PUSH,
+    __NextLead_intnl_5\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __NextLead_intnl_5\n        JUMP_IF_FALSE, __NextLead_L10\n        PUSH,
     __const_12\n        PUSH, __NextLead___t4\n        COPY\n        JUMP, __NextLead_L11\n   
     __NextLead_L10:\n        PUSH, _sentLead\n        PUSH, __NextLead___t4\n       
@@ -25310,8 +25299,7 @@ MonoBehaviour:
     PUSH, _sentLead\n        COPY\n        PUSH, __const_63\n        PUSH, _optimistic\n       
     COPY\n        PUSH, __NextLead_lead\n        PUSH, _optimisticLead\n        COPY\n       
     PUSH, __const_79\n        PUSH, _rejectedUntil\n        COPY\n        PUSH, __NextLead_lead\n       
-    PUSH, __NextLead_ret\n        COPY\n        PUSH, __NextLead_ret\n        PUSH,
-    __returnValue\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n       
+    PUSH, __NextLead_ret\n        COPY\n        JUMP_INDIRECT, __NextLead_retjump\n       
     JUMP_INDIRECT, __NextLead_retjump\n    HoldsBall:\n        PUSH, __HoldsBall_intnl_0\n       
     EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __HoldsBall_intnl_0\n        PUSH, __HoldsBall_player\n        COPY\n       
@@ -28137,8 +28125,8 @@ MonoBehaviour:
   - "Lead\t__Lead_p_0"
   optExternBefore: 3705
   optExternAfter: 3705
-  optInsnBefore: 18505
-  optInsnAfter: 18505
-  optBytesBefore: 143920
-  optBytesAfter: 143920
+  optInsnBefore: 18495
+  optInsnAfter: 18495
+  optBytesBefore: 143852
+  optBytesAfter: 143852
   optStage: ran

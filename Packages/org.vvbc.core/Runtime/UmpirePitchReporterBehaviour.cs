@@ -142,11 +142,11 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     private int _waitNumber;
     private int _waitFlags;
     private double _waitServerTime;
-    private float _waitLocalTime;
+    private double _waitLocalTime;
     private Vector3 _waitPosition;
     // A bounced pitch waiting for the plate (or the timeout) before its swing window is known.
     private bool _waitPlate;
-    private float _plateDeadline;
+    private double _plateDeadline;
     // A measured event waiting for the live play and its batter on this client.
     private bool _recPending;
     private int _recPitcher;
@@ -154,7 +154,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     private int _recFlags;
     private double _recServerTime;
     private Vector3 _recPosition;
-    private float _recDeadline;
+    private double _recDeadline;
     private bool _recRetryScheduled;
 
     // ---- Diagnostics ----
@@ -226,20 +226,20 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         if (_recPending && pitcher == _recPitcher && number == _recNumber) return;
         if (_waiting && pitcher == _waitPitcher && number == _waitNumber) return;
         // Crossing time on this client's fixed clock, moved onto the server clock.
-        float age = crossing.hasResult ? Mathf.Max(0f, Time.fixedTime - crossing.resultTime) : 0f;
+        float age = crossing.hasResult ? Mathf.Max(0f, (float)(Time.fixedTimeAsDouble - crossing.resultTime)) : 0f;
         _waiting = true;
         _waitPitcher = pitcher;
         _waitNumber = number;
         _waitFlags = OutcomeFlags(crossing.hasResult, crossing.isStrike, crossing.bounced, crossing.contactEnded);
         _waitBatHeld = BatHeldNow();
         _waitServerTime = ServerTimeRules.Add(Networking.GetServerTimeInSeconds(), -age);
-        _waitLocalTime = Time.time - age;
+        _waitLocalTime = Time.timeAsDouble - age;
         _waitPosition = crossing.hasResult ? crossing.resultCrossing : ball.transform.position;
         _waitPlate = crossing.bounced && crossing.PlateWatching();
         if (_waitPlate)
         {
             // The bounce is not the end of the pitch for the batter: wait for the plate.
-            _plateDeadline = Time.time + Mathf.Max(0.1f, bouncePlateTimeoutSeconds);
+            _plateDeadline = Time.timeAsDouble + Mathf.Max(0.1f, bouncePlateTimeoutSeconds);
             SendCustomEventDelayedSeconds(nameof(_PlateTimeout), Mathf.Max(0.1f, bouncePlateTimeoutSeconds));
             return;
         }
@@ -262,9 +262,9 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         if (!_waiting || !_waitPlate || crossing == null) return;
         _waitPlate = false;
         if (crossing.contactEnded) _waitFlags |= ContactRules.PitchFlagContact;
-        float age = crossing.plateReached ? Mathf.Max(0f, Time.fixedTime - crossing.plateTime) : 0f;
+        float age = crossing.plateReached ? Mathf.Max(0f, (float)(Time.fixedTimeAsDouble - crossing.plateTime)) : 0f;
         _waitServerTime = ServerTimeRules.Add(Networking.GetServerTimeInSeconds(), -age);
-        _waitLocalTime = Time.time - age;
+        _waitLocalTime = Time.timeAsDouble - age;
         if (crossing.plateReached) _waitPosition = crossing.platePoint;
         SendCustomEventDelayedSeconds(nameof(_Report), Mathf.Max(0.02f, swingWindowAfterSeconds));
     }
@@ -283,9 +283,17 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     public void _PlateTimeout()
 #endif
     {
-        if (!_waiting || !_waitPlate || Time.time < _plateDeadline - 0.01f) return;
+        if (!_waiting || !_waitPlate) return;
+        // Fired early (or left over from an earlier pitch): wait out the rest, or the pitch would
+        // never be reported.
+        float remaining = (float)(_plateDeadline - Time.timeAsDouble);
+        if (remaining > 0.01f)
+        {
+            SendCustomEventDelayedSeconds(nameof(_PlateTimeout), remaining);
+            return;
+        }
         _waitPlate = false;
-        ReportWindow(_waitLocalTime - swingWindowBeforeSeconds, Time.time);
+        ReportWindow(_waitLocalTime - swingWindowBeforeSeconds, Time.timeAsDouble);
     }
 
     private bool _waitBatHeld;
@@ -334,8 +342,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         ReportWindow(_waitLocalTime - swingWindowBeforeSeconds, _waitLocalTime + swingWindowAfterSeconds);
     }
 
-    // Measures the swing over [start, end] (Time.time) and records the pitch's one event.
-    private void ReportWindow(float start, float end)
+    // Measures the swing over [start, end] (Time.timeAsDouble) and records the pitch's one event.
+    private void ReportWindow(double start, double end)
     {
         _waiting = false;
         _lastMeasure = Measure(start, end);
@@ -389,7 +397,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     {
         if (!_recPending) return;
         bool previousPlay = match != null && match.AdjLive() && match.AdjBatterId() <= 0;
-        if (!previousPlay || Time.time >= _recDeadline)
+        if (!previousPlay || Time.timeAsDouble >= _recDeadline)
         {
             _recPending = false;
             PlayerEventCollectorBehaviour collector = Collector();
@@ -431,8 +439,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         TryRecord();
     }
 
-    // The bat's own history (Bat Motion, recorded during the pitch) over [start, end] (Time.time).
-    private SwingMeasure Measure(float start, float end)
+    // The bat's own history (Bat Motion, recorded during the pitch) over [start, end] (Time.timeAsDouble).
+    private SwingMeasure Measure(double start, double end)
     {
         SwingMeasure m = new SwingMeasure();
         BatMotionBehaviour motion = Motion();
@@ -441,8 +449,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         m.speedCovers = m.measured && SwingRules.Covers(motion.measuredOldestTime, motion.measuredLatestTime, start, end);
         m.peakSpeed = motion.measuredPeakReferenceSpeed;
         m.peakAngularSpeed = motion.measuredPeakAngularSpeed;
-        float first = Mathf.Max(start, motion.contactOldestTime);
-        float last = Mathf.Min(end, motion.contactLatestTime);
+        double first = System.Math.Max(start, motion.contactOldestTime);
+        double last = System.Math.Min(end, motion.contactLatestTime);
         if (last > first && motion.TrySampleContactPose(first, 0f))
         {
             m.axisStart = motion.contactSampleRotation * Vector3.up;
@@ -478,7 +486,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     private PlayerEventCollectorBehaviour Collector()
     {
         if (_collector != null) return _collector;
-        if (Time.time < _nextLookup) return null;
+        if (Time.timeAsDouble < _nextLookup) return null;
         _nextLookup = Time.time + 2f;
         _collector = ContactLookup.LocalCollector();
         return _collector;

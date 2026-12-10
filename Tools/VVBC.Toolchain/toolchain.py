@@ -16,6 +16,10 @@ ASSETS = 'Packages/org.vvbc.assets'
 VRCUI = 'black.kit.vrcui'
 LAUNCHPAD_ICONS = 'black.kit.launchpadicons'
 REQUIRED_RUNTIME_REFERENCES = {'TsukimiCode.UdonTools.Runtime', 'UdonSharp.Runtime', 'VRC.Udon', 'Unity.TextMeshPro'}
+# Exported by the compiler under their event names (_start, _update, ...), not under these.
+# Networking.SyncType as UdonBehaviour._syncMethod stores it, by the declared BehaviourSyncMode.
+SYNC_METHODS = {'None': 1, 'Continuous': 2, 'Manual': 3}
+UNITY_EVENTS = {'Start', 'Update', 'LateUpdate', 'FixedUpdate', 'OnEnable', 'OnDisable', 'OnDestroy'}
 
 
 def read_json(path):
@@ -70,7 +74,92 @@ class Toolchain:
         guid = re.search(r'^guid: ([a-f0-9]{32})$', Path(str(source) + '.meta').read_text(), re.M).group(1)
         if f'guid: {guid}' not in self.source_reference(asset):
             raise ValueError('Fixture Program Asset/source GUID mismatch')
+        self.check_local_entries()
+        self.check_sync_modes()
         return metadata
+
+    def check_local_entries(self):
+        """A synced Behaviour exports no local action under a network-callable name.
+
+        VRChat runs any exported entry whose name does not start with an underscore when another
+        client sends that name, [NetworkCallable] or not (docs/development/udon-pitfall-hardening.md,
+        A3). A public parameterless void method on a Behaviour whose sync mode is not None is
+        therefore either a network entry ([NetworkCallable], which checks its caller) or starts
+        with an underscore. Methods that return a value are getters by convention and not checked.
+        """
+        classes = {}
+        for path in sorted((self.root / RUNTIME).rglob('*.cs')):
+            if path.name.endswith('.Tests.cs'):
+                continue
+            text = path.read_text(encoding='utf-8-sig')
+            for match in re.finditer(r'^(?:\[[^\n]*\]\s*)*public\s+(abstract\s+)?partial\s+class\s+(\w+)(\s*:\s*\w+)?',
+                                     text, re.M):
+                entry = classes.setdefault(match.group(2), {'texts': [], 'behaviour': False, 'abstract': False,
+                                                            'mode': None})
+                entry['texts'].append((path, text))
+                entry['abstract'] |= bool(match.group(1))
+                entry['behaviour'] |= bool(match.group(3)) and match.group(3).strip(' :').endswith('Behaviour')
+                mode = re.search(r'\[UdonBehaviourSyncMode\(BehaviourSyncMode\.(\w+)\)\]', text)
+                if mode:
+                    entry['mode'] = mode.group(1)
+        problems = []
+        for name, entry in sorted(classes.items()):
+            if not entry['behaviour'] or entry['abstract'] or entry['mode'] == 'None':
+                continue
+            for path, text in entry['texts']:
+                network = set(re.findall(
+                    r'\[NetworkCallable[^\]]*\]\s*(?:#if\s+\w+\s*)?public\s+void\s+(\w+)\s*\(', text))
+                for method in re.findall(r'^\s*public\s+(?:new\s+)?void\s+([A-Za-z]\w*)\s*\(\s*\)', text, re.M):
+                    if method not in network and method not in UNITY_EVENTS:
+                        problems.append(f'{name}.{method} ({path.name})')
+        if problems:
+            raise ValueError('Local entry points callable over the network (prefix with _ or make private): '
+                             + ', '.join(sorted(set(problems))))
+
+    def sync_mode_mismatches(self):
+        """(file, program, serialized, declared) for each UdonBehaviour stored with another mode.
+
+        The component, not the program, holds the sync mode, and Unity writes the declared one only
+        when the object is drawn, compiled against or built (udon-pitfall-hardening.md, B-P1). Reads
+        the UdonBehaviours stored in the package prefabs and sample scenes themselves; a mode that a
+        scene or a variant overrides on a nested prefab is not read.
+        """
+        runtime = self.root / RUNTIME
+        declared = {}
+        for path in runtime.rglob('*.cs'):
+            if path.name.endswith('.Tests.cs'):
+                continue
+            mode = re.search(r'\[UdonBehaviourSyncMode\(BehaviourSyncMode\.(\w+)\)\]\s*public\s+(?:abstract\s+)?'
+                             r'partial\s+class\s+(\w+)', path.read_text(encoding='utf-8-sig'))
+            if mode and mode.group(1) in SYNC_METHODS:
+                declared[mode.group(2)] = mode.group(1)
+        programs = {}
+        for meta in (runtime / 'TsukimiProgramAssets').glob('*.asset.meta'):
+            guid = re.search(r'^guid: (\w+)', meta.read_text(encoding='utf-8'), re.M)
+            if guid:
+                programs[guid.group(1)] = meta.name[:-len('.asset.meta')]
+        mismatches = []
+        for path in sorted(list((self.root / CORE).rglob('*.prefab')) + list((self.root / CORE).rglob('*.unity'))):
+            for block in path.read_text(encoding='utf-8-sig').split('\n--- ')[1:]:
+                source = re.search(r'^  programSource: \{fileID: \d+, guid: (\w+)', block, re.M)
+                method = re.search(r'^  _syncMethod: (\d+)', block, re.M)
+                if not source or not method:
+                    continue
+                name = programs.get(source.group(1))
+                if name in declared and SYNC_METHODS[declared[name]] != int(method.group(1)):
+                    mismatches.append((path.relative_to(self.root).as_posix(), name, int(method.group(1)),
+                                       declared[name]))
+        return mismatches
+
+    def check_sync_modes(self):
+        mismatches = self.sync_mode_mismatches()
+        if mismatches:
+            names = {value: key for key, value in SYNC_METHODS.items()}
+            raise ValueError(
+                'UdonBehaviours stored with another sync mode than their source declares (run Tools/VVBC/'
+                'Udon/Apply Declared Sync Modes To Package Prefabs; open and save a sample scene): ' + ', '.join(
+                    f'{file}: {name} is {names.get(stored, "Unknown")}, declared {mode}'
+                    for file, name, stored, mode in mismatches))
 
     def fixture_files(self):
         for source in sorted((self.root / FIXTURE / 'Source/Toolchain').glob('*')):

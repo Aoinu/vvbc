@@ -242,7 +242,7 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
         ApplyBatting(perks.GetHomingRate(), perks.IsFlagOn(PerkCatalog.AbilityBunt));
         ApplyCatch(perks.GetFactor(PerkCatalog.AbilityCatchRadius));
         ApplyRunning(gravity);
-        perks.NotifyStatsChanged();
+        perks._NotifyStatsChanged();
     }
 
     // ---- Batting ----

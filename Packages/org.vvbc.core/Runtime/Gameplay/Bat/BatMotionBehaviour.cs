@@ -297,7 +297,7 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
             {
                 _mode = Inactive;
                 if (_bat != null)
-                    _bat.SendCustomEventDelayedFrames(nameof(BatBehaviour.MotionReleaseFinished), 1);
+                    _bat.SendCustomEventDelayedFrames(nameof(BatBehaviour._MotionReleaseFinished), 1);
             }
             return;
         }
@@ -307,7 +307,7 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
             if (SolveOwnerPose())
             {
                 UpdateDropVelocity(Time.deltaTime);
-                if (HasActiveContactListener()) RecordContactPose(Time.time);
+                if (HasActiveContactListener()) RecordContactPose(Time.timeAsDouble);
                 if (_gripPoseRequest != GripPoseNone) UpdatePublishedGripPose();
             }
             else if (HasActiveContactListener()) ResetContactHistory();
@@ -336,7 +336,7 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         _poseHandDistance = -1f;
         if (lowerHand == BatGripConstants.HandNone)
         {
-            if (debugGripTransitions && gripState == BatGripConstants.GripLocked && Time.time >= _nextLockedPoseLogTime)
+            if (debugGripTransitions && gripState == BatGripConstants.GripLocked && Time.timeAsDouble >= _nextLockedPoseLogTime)
             {
                 Debug.Log("Bat Locked pose skipped: references, ownership or lower hand unavailable");
                 _nextLockedPoseLogTime = Time.time + 1f;
@@ -346,7 +346,7 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         Transform lowerProxyTransform = GetProxyTransform(_lowerProxy);
         if (lowerProxyTransform == null || (gripState == BatGripConstants.GripLocked && !_hasLockOffset))
         {
-            if (debugGripTransitions && gripState == BatGripConstants.GripLocked && Time.time >= _nextLockedPoseLogTime)
+            if (debugGripTransitions && gripState == BatGripConstants.GripLocked && Time.timeAsDouble >= _nextLockedPoseLogTime)
             {
                 Debug.Log("Bat Locked pose skipped: lower proxy or lock offset unavailable");
                 _nextLockedPoseLogTime = Time.time + 1f;
@@ -388,7 +388,7 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
 
         body.transform.position = rootPosition;
         body.transform.rotation = rootRotation;
-        if (debugGripTransitions && gripState == BatGripConstants.GripLocked && Time.time >= _nextLockedPoseLogTime)
+        if (debugGripTransitions && gripState == BatGripConstants.GripLocked && Time.timeAsDouble >= _nextLockedPoseLogTime)
         {
             Debug.Log("Bat Locked pose applied: lowerProxy=" + ProxyName(_lowerProxy) +
                 " position=" + rootPosition + " rotation=" + rootRotation);

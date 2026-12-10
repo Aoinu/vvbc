@@ -695,7 +695,7 @@ namespace VVBC.Simulation
                 // Set before the batted flight is observed (Tick can run before this coroutine resumes):
                 // the foul check measures from this contact, not the previous pitch's.
                 contactPosition = at;
-                contactServer = Networking.GetServerTimeInSeconds() - (Time.time - time);
+                contactServer = Networking.GetServerTimeInSeconds() - (Time.timeAsDouble - time);
                 crossed = (bool)crossing.GetProgramVariable("hasResult");
                 batted = battedVelocity ?? BattedVelocity(step, position);
                 accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, position, velocity, spin,
@@ -727,9 +727,9 @@ namespace VVBC.Simulation
         }
 
         // The interpolated history sample where the ball's centre was 'ahead' metres before the plane.
-        static (float, Vector3, Vector3, Vector3) HistoryAt(UdonBehaviour ball, UdonBehaviour crossing, float ahead)
+        static (double, Vector3, Vector3, Vector3) HistoryAt(UdonBehaviour ball, UdonBehaviour crossing, float ahead)
         {
-            var times = (float[])ball.GetProgramVariable("_times");
+            var times = (double[])ball.GetProgramVariable("_times");
             var positions = (Vector3[])ball.GetProgramVariable("_positions");
             var velocities = (Vector3[])ball.GetProgramVariable("_velocities");
             var spins = (Vector3[])ball.GetProgramVariable("_angularVelocities");
@@ -742,7 +742,7 @@ namespace VVBC.Simulation
                 if (D(a) >= ahead && D(b) <= ahead)
                 {
                     float u = Mathf.Approximately(D(a), D(b)) ? 0f : (D(a) - ahead) / (D(a) - D(b));
-                    return (Mathf.Lerp(times[a], times[b], u), Vector3.Lerp(positions[a], positions[b], u),
+                    return (times[a] + (times[b] - times[a]) * u, Vector3.Lerp(positions[a], positions[b], u),
                         Vector3.Lerp(velocities[a], velocities[b], u), spins[b]);
                 }
             }

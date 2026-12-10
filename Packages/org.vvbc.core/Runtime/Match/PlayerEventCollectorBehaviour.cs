@@ -22,7 +22,7 @@ using VRC.Udon.Common;
 //
 // The MatchManager Owner (MatchEventReceiverBehaviour) reads the ring when it arrives
 // (OnDeserialization here calls it) and settles events in its own synced table; this owner sees
-// them settled through that table (AcksChanged) and resends unsettled ones of the live play with a
+// them settled through that table (_AcksChanged) and resends unsettled ones of the live play with a
 // growing delay. Settled means received and checked, never ruled.
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
@@ -483,7 +483,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     // ---- Owner: settled events ----
 
     // The receiver's table changed (it calls this on the client of this collector's owner).
-    public void AcksChanged()
+    public void _AcksChanged()
     {
         if (!Networking.IsOwner(gameObject) || receiver == null) return;
         ApplyAcks(receiver.GetAckPlayId(), receiver.GetAckTable());
@@ -561,7 +561,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     {
         _resendScheduled = false;
         if (!Networking.IsOwner(gameObject)) return;
-        AcksChanged();
+        _AcksChanged();
         int playId = match != null ? match.AdjPlayId() : 0;
         if (playId <= 0 || CountOpen(playId) == 0) return;
         _resendCount++;

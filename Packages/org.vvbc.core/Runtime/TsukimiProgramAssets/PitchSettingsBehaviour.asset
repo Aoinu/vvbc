@@ -685,15 +685,15 @@ MonoBehaviour:
     %SystemBoolean, null\n    ___ToggleMode_intnl_3: %SystemBoolean, null\n    ___ToggleMode_intnl_4:
     %VRCUdonUdonBehaviour, null\n    ___ToggleMode_intnl_5: %SystemObject, null\n   
     ___ToggleMode_intnl_6: %SystemBoolean, null\n    ___ToggleMode_intnl_7: %VRCUdonUdonBehaviour,
-    null\n    __const_72: %SystemString, \"RequestLocalMode\"\n    ___ToggleMode_intnl_8:
+    null\n    __const_72: %SystemString, \"_RequestLocalMode\"\n    ___ToggleMode_intnl_8:
     %SystemBoolean, null\n    ___ToggleMode_intnl_9: %VRCUdonUdonBehaviour, null\n   
-    __const_73: %SystemString, \"RequestSharedMode\"\n    __retaddr_19: %SystemUInt32,
+    __const_73: %SystemString, \"_RequestSharedMode\"\n    __retaddr_19: %SystemUInt32,
     0x00017F1C\n    ___ConfirmShared_intnl_0: %SystemBoolean, null\n    ___ConfirmShared_intnl_1:
     %VRCUdonUdonBehaviour, null\n    __retaddr_20: %SystemUInt32, 0x00018170\n   
     ___JoinPractice_intnl_0: %SystemBoolean, null\n    ___JoinPractice_intnl_1: %VRCUdonUdonBehaviour,
-    null\n    __const_74: %SystemString, \"JoinPractice\"\n    ___EndPractice_intnl_0:
+    null\n    __const_74: %SystemString, \"_JoinPractice\"\n    ___EndPractice_intnl_0:
     %SystemBoolean, null\n    ___EndPractice_intnl_1: %VRCUdonUdonBehaviour, null\n   
-    __const_75: %SystemString, \"EndPractice\"\n    __retaddr_21: %SystemUInt32,
+    __const_75: %SystemString, \"_EndPractice\"\n    __retaddr_21: %SystemUInt32,
     0x000185B4\n    ___OnPitcherStateChanged_intnl_0: %SystemDouble, 0\n    __retaddr_22:
     %SystemUInt32, 0x000186B8\n    __retaddr_23: %SystemUInt32, 0x000187A8\n    __VvbcBodyU_OnPitcherStateChanged_intnl_0:
     %SystemBoolean, null\n    __VvbcBodyU_OnPitcherStateChanged_intnl_1: %SystemBoolean,
@@ -24462,12 +24462,12 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 30d877fdaaea33a4293570af72546fac, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 8b496b4641753657f48d261f1747501d7294a3833a887cfdbca9dde192f12ff4
+  sourceFingerprint: cd0c76db1787f3245abf435504c5cb37dcd2ae20be2d314b52a28b8f7b3dc9a0
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
   generatedGpuMaterials: []
-  declaredBehaviourSyncMode: 0
+  declaredBehaviourSyncMode: 1
   fieldLabels:
   - symbol: lane
     header: 
@@ -25388,15 +25388,15 @@ MonoBehaviour:
     %SystemBoolean, null\n    ___ToggleMode_intnl_3: %SystemBoolean, null\n    ___ToggleMode_intnl_4:
     %VRCUdonUdonBehaviour, null\n    ___ToggleMode_intnl_5: %SystemObject, null\n   
     ___ToggleMode_intnl_6: %SystemBoolean, null\n    ___ToggleMode_intnl_7: %VRCUdonUdonBehaviour,
-    null\n    __const_72: %SystemString, \"RequestLocalMode\"\n    ___ToggleMode_intnl_8:
+    null\n    __const_72: %SystemString, \"_RequestLocalMode\"\n    ___ToggleMode_intnl_8:
     %SystemBoolean, null\n    ___ToggleMode_intnl_9: %VRCUdonUdonBehaviour, null\n   
-    __const_73: %SystemString, \"RequestSharedMode\"\n    __retaddr_19: %SystemUInt32,
+    __const_73: %SystemString, \"_RequestSharedMode\"\n    __retaddr_19: %SystemUInt32,
     0x00017F1C\n    ___ConfirmShared_intnl_0: %SystemBoolean, null\n    ___ConfirmShared_intnl_1:
     %VRCUdonUdonBehaviour, null\n    __retaddr_20: %SystemUInt32, 0x00018170\n   
     ___JoinPractice_intnl_0: %SystemBoolean, null\n    ___JoinPractice_intnl_1: %VRCUdonUdonBehaviour,
-    null\n    __const_74: %SystemString, \"JoinPractice\"\n    ___EndPractice_intnl_0:
+    null\n    __const_74: %SystemString, \"_JoinPractice\"\n    ___EndPractice_intnl_0:
     %SystemBoolean, null\n    ___EndPractice_intnl_1: %VRCUdonUdonBehaviour, null\n   
-    __const_75: %SystemString, \"EndPractice\"\n    __retaddr_21: %SystemUInt32,
+    __const_75: %SystemString, \"_EndPractice\"\n    __retaddr_21: %SystemUInt32,
     0x000185B4\n    ___OnPitcherStateChanged_intnl_0: %SystemDouble, 0\n    __retaddr_22:
     %SystemUInt32, 0x000186B8\n    __retaddr_23: %SystemUInt32, 0x000187A8\n    __VvbcBodyU_OnPitcherStateChanged_intnl_0:
     %SystemBoolean, null\n    __VvbcBodyU_OnPitcherStateChanged_intnl_1: %SystemBoolean,
@@ -49833,15 +49833,15 @@ MonoBehaviour:
     %SystemBoolean, null\n    ___ToggleMode_intnl_3: %SystemBoolean, null\n    ___ToggleMode_intnl_4:
     %VRCUdonUdonBehaviour, null\n    ___ToggleMode_intnl_5: %SystemObject, null\n   
     ___ToggleMode_intnl_6: %SystemBoolean, null\n    ___ToggleMode_intnl_7: %VRCUdonUdonBehaviour,
-    null\n    __const_72: %SystemString, \"RequestLocalMode\"\n    ___ToggleMode_intnl_8:
+    null\n    __const_72: %SystemString, \"_RequestLocalMode\"\n    ___ToggleMode_intnl_8:
     %SystemBoolean, null\n    ___ToggleMode_intnl_9: %VRCUdonUdonBehaviour, null\n   
-    __const_73: %SystemString, \"RequestSharedMode\"\n    __retaddr_19: %SystemUInt32,
+    __const_73: %SystemString, \"_RequestSharedMode\"\n    __retaddr_19: %SystemUInt32,
     0x00017F1C\n    ___ConfirmShared_intnl_0: %SystemBoolean, null\n    ___ConfirmShared_intnl_1:
     %VRCUdonUdonBehaviour, null\n    __retaddr_20: %SystemUInt32, 0x00018170\n   
     ___JoinPractice_intnl_0: %SystemBoolean, null\n    ___JoinPractice_intnl_1: %VRCUdonUdonBehaviour,
-    null\n    __const_74: %SystemString, \"JoinPractice\"\n    ___EndPractice_intnl_0:
+    null\n    __const_74: %SystemString, \"_JoinPractice\"\n    ___EndPractice_intnl_0:
     %SystemBoolean, null\n    ___EndPractice_intnl_1: %VRCUdonUdonBehaviour, null\n   
-    __const_75: %SystemString, \"EndPractice\"\n    __retaddr_21: %SystemUInt32,
+    __const_75: %SystemString, \"_EndPractice\"\n    __retaddr_21: %SystemUInt32,
     0x000185B4\n    ___OnPitcherStateChanged_intnl_0: %SystemDouble, 0\n    __retaddr_22:
     %SystemUInt32, 0x000186B8\n    __retaddr_23: %SystemUInt32, 0x000187A8\n    __VvbcBodyU_OnPitcherStateChanged_intnl_0:
     %SystemBoolean, null\n    __VvbcBodyU_OnPitcherStateChanged_intnl_1: %SystemBoolean,

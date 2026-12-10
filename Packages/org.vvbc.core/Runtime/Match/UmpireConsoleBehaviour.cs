@@ -501,7 +501,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             return;
         }
         _claimArmed = false;
-        if (!authority.SubmitClaim()) { Refresh(); return; }
+        if (!authority._SubmitClaim()) { Refresh(); return; }
         _claimPending = !authority.IsLocalUmpire();
         _claimSince = Time.time;
         if (_claimPending) SendCustomEventDelayedSeconds(nameof(_ClaimTimeout), timeout);
@@ -637,7 +637,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public void _ResetDisarm()
 #endif
     {
-        if (_resetArmed && Time.time - _resetArmedAt >= resetConfirmSeconds - 0.05f) _resetArmed = false;
+        if (_resetArmed)
+        {
+            // Fired early (or left over from an earlier arming): the armed state must still end.
+            float remaining = resetConfirmSeconds - (Time.time - _resetArmedAt);
+            if (remaining > 0.05f)
+            {
+                SendCustomEventDelayedSeconds(nameof(_ResetDisarm), remaining);
+                return;
+            }
+            _resetArmed = false;
+        }
         Refresh();
     }
 

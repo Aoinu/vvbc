@@ -362,7 +362,7 @@ public partial class ManualPitchBehaviour
     public void _RecordIdealTwistNow()
 #endif
     {
-        if (Time.time + 0.05f < _recordDue) return;
+        if (Time.timeAsDouble + 0.05f < _recordDue) return;
         VRCPlayerApi player = Networking.LocalPlayer;
         if (!Utilities.IsValid(player) || state == StateInactive || !_plate.valid) return;
         RecordIdealTwistAt(player.GetTrackingData(HandTracking()).rotation, PlateFrame());

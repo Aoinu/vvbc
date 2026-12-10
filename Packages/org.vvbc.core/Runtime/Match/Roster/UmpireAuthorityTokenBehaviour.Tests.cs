@@ -24,18 +24,18 @@ public partial class UmpireAuthorityTokenBehaviour
         Assert.AreEqual(master.playerId, GetOwnerId(), "the Instance Master holds it first");
         Assert.IsFalse(IsHandoverPending());
 
-        Assert.IsTrue(Claim());
+        Assert.IsTrue(_Claim());
         Assert.AreEqual(other.playerId, GetOwnerId());
         Assert.AreEqual(2, GetGeneration());
         Assert.IsTrue(IsHandoverPending(), "the new generation is not sent yet");
-        Assert.IsFalse(Claim(), "the owner claiming again changes nothing");
+        Assert.IsFalse(_Claim(), "the owner claiming again changes nothing");
         Mimic.Deliver();
         Assert.IsFalse(IsHandoverPending());
 
         Mimic.Become(master);
         Assert.AreEqual(2, GetGeneration());
         Assert.AreEqual(other.playerId, GetOwnerId());
-        Assert.IsTrue(Claim(), "the previous umpire can claim it back");
+        Assert.IsTrue(_Claim(), "the previous umpire can claim it back");
         Assert.AreEqual(3, GetGeneration());
     }
 }

@@ -299,7 +299,7 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
             if (found != null) return;
             found = candidate;
         }
-        if (found != null) found.StowNow();
+        if (found != null) found._StowNow();
     }
 
     private static string PlayerName(int playerId)

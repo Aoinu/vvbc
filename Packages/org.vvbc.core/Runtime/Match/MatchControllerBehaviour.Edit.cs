@@ -123,6 +123,7 @@ public partial class MatchControllerBehaviour
     public void EditAnswered(int requester, int sequence, int result, int revision)
 #endif
     {
+        if (!CallerIsOwner()) return;
         ReceiveEditAnswer(requester, sequence, result, revision);
     }
 
@@ -323,15 +324,15 @@ public partial class MatchControllerBehaviour
 
     // The ball released a manual pitch (every client is told; the Owner counts).
 #if VVBC_PROFILING
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPitchReleased();
+        VvbcBodyU_OnBallPitchReleased();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPitchReleased()
+    private void VvbcBodyU_OnBallPitchReleased()
 #else
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
 #endif
     {
         if (!CanCommit() || !IsLive() || ballQuery == null) return;

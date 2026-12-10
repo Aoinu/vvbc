@@ -409,7 +409,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             // A home run has no call: every client plays the home run presentation instead.
             if (PlayRules.IsHomeRunAward(code, result, match.AdjHistoryEntry(index, e, PlayEvents.LogArg)))
             {
-                if (presentation != null) presentation.PlayHomeRun();
+                if (presentation != null) presentation._PlayHomeRun();
                 continue;
             }
             int call = CallFor(code, result, outcome);

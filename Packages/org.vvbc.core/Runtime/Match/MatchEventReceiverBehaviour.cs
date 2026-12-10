@@ -476,7 +476,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
 
     // Recovery: everything every collector holds is read again (Owner change, end of the
     // controller's recovery, a new play). A copy already settled is a duplicate.
-    public void ScanAll()
+    private void ScanAll()
     {
         if (!IsAuthority()) return;
         if (!PrepareContext())
@@ -846,7 +846,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
 
     private void AfterTableChanged()
     {
-        if (_localCollector != null) _localCollector.AcksChanged();
+        if (_localCollector != null) _localCollector._AcksChanged();
         NotifyChanged();
     }
 

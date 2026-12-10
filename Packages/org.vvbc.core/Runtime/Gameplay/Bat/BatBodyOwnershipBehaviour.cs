@@ -100,6 +100,6 @@ public class BatBodyOwnershipBehaviour : TsukimiBehaviour
     public override void OnOwnershipTransferred(VRCPlayerApi player)
 #endif
     {
-        if (bat != null) bat.BodyOwnershipChanged();
+        if (bat != null) bat._BodyOwnershipChanged();
     }
 }

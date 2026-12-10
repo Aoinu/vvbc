@@ -135,38 +135,38 @@ MonoBehaviour:
     %SystemBoolean, null\n    __OnCollisionEnter___inl8____t3: %SystemBoolean, null\n   
     __OnCollisionEnter___inl8____t4: %SystemBoolean, null\n    __OnCollisionEnter___inl8____t5:
     %SystemBoolean, null\n    __OnCollisionEnter___inl8____t6: %SystemBoolean, null\n   
-    __OnCollisionEnter___inl8____t7: %SystemBoolean, null\n    __OnCollisionEnter___inl8__point:
-    %UnityEngineContactPoint, null\n    __OnCollisionEnter___inl8__speed: %SystemSingle,
-    0\n    __OnCollisionEnter___inl8__volume: %SystemSingle, 0\n    __OnCollisionEnter___inl8____t8:
-    %VRCUdonUdonBehaviour, null\n    __OnCollisionEnter___inl8____t9: %UnityEngineVector3,
-    null\n    __OnCollisionEnter___inl14__speed: %SystemSingle, 0\n    __OnCollisionEnter___inl14__minimum:
-    %SystemSingle, 0\n    __OnCollisionEnter___inl14__maximum: %SystemSingle, 0\n   
-    __OnCollisionEnter___inl14__lowVolume: %SystemSingle, 0\n    __OnCollisionEnter___inl14__highVolume:
-    %SystemSingle, 0\n    __OnCollisionEnter___inl15__position: %UnityEngineVector3,
-    null\n    __OnCollisionEnter___inl15__volume: %SystemSingle, 0\n    __OnCollisionEnter___inl15____t0:
-    %UnityEngineTransform, null\n    __OnCollisionEnter___inl15____t1: %UnityEngineAudioSource,
-    null\n    __OnCollisionEnter___inl15____t2: %UnityEngineAudioSource, null\n   
-    __OnCollisionEnter___inl15____t3: %UnityEngineAudioSource, null\n    __OnCollisionEnter_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ____typeid__has_p_0: %VRCUdonUdonBehaviour, null\n   
-    ____typeid__has_p_1: %SystemInt64, null\n    ____typeid__has_p_2: %SystemBoolean,
-    null\n    ____typeid__has_ty: %SystemType, null\n    ____typeid__has_raw: %SystemObject,
-    null\n    ____typeid__has_ids: %SystemInt64Array, null\n    ____typeid__has_boxed:
-    %SystemObject, null\n    ____typeid__has_scalar: %SystemInt64, null\n    ____typeid__has_ret:
-    %SystemBoolean, null\n    ____typeid__has_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    ____typeid__first_p_0: %UnityEngineComponentArray, null\n    ____typeid__first_p_1:
-    %SystemInt64, null\n    ____typeid__first_p_2: %SystemBoolean, null\n    ____typeid__first_n:
-    %SystemInt32, 0\n    ____typeid__first_i: %SystemInt32, 0\n    ____typeid__first_recv:
-    %VRCUdonUdonBehaviour, null\n    ____typeid__first_ret: %VRCUdonUdonBehaviour,
-    null\n    ____typeid__first_retjump: %SystemUInt32, 0xFFFFFFFC\n    __recStack:
-    %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __const_0: %SystemInt32,
-    1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1:
-    %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3: %SystemDouble,
-    1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n    __const_4: %SystemInt32,
-    13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
-    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
-    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
-    %SystemDouble, 16\n    __const_7: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1:
+    __OnCollisionEnter___inl8____t7: %SystemBoolean, null\n    __OnCollisionEnter___inl8____t8:
+    %SystemBoolean, null\n    __OnCollisionEnter___inl8__point: %UnityEngineContactPoint,
+    null\n    __OnCollisionEnter___inl8__speed: %SystemSingle, 0\n    __OnCollisionEnter___inl8__volume:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl8____t9: %VRCUdonUdonBehaviour,
+    null\n    __OnCollisionEnter___inl8____t10: %UnityEngineVector3, null\n    __OnCollisionEnter___inl14__speed:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl14__minimum: %SystemSingle, 0\n   
+    __OnCollisionEnter___inl14__maximum: %SystemSingle, 0\n    __OnCollisionEnter___inl14__lowVolume:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl14__highVolume: %SystemSingle,
+    0\n    __OnCollisionEnter___inl15__position: %UnityEngineVector3, null\n    __OnCollisionEnter___inl15__volume:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl15____t0: %UnityEngineTransform,
+    null\n    __OnCollisionEnter___inl15____t1: %UnityEngineAudioSource, null\n   
+    __OnCollisionEnter___inl15____t2: %UnityEngineAudioSource, null\n    __OnCollisionEnter___inl15____t3:
+    %UnityEngineAudioSource, null\n    __OnCollisionEnter_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    ____typeid__has_p_0: %VRCUdonUdonBehaviour, null\n    ____typeid__has_p_1:
+    %SystemInt64, null\n    ____typeid__has_p_2: %SystemBoolean, null\n    ____typeid__has_ty:
+    %SystemType, null\n    ____typeid__has_raw: %SystemObject, null\n    ____typeid__has_ids:
+    %SystemInt64Array, null\n    ____typeid__has_boxed: %SystemObject, null\n   
+    ____typeid__has_scalar: %SystemInt64, null\n    ____typeid__has_ret: %SystemBoolean,
+    null\n    ____typeid__has_retjump: %SystemUInt32, 0xFFFFFFFC\n    ____typeid__first_p_0:
+    %UnityEngineComponentArray, null\n    ____typeid__first_p_1: %SystemInt64, null\n   
+    ____typeid__first_p_2: %SystemBoolean, null\n    ____typeid__first_n: %SystemInt32,
+    0\n    ____typeid__first_i: %SystemInt32, 0\n    ____typeid__first_recv: %VRCUdonUdonBehaviour,
+    null\n    ____typeid__first_ret: %VRCUdonUdonBehaviour, null\n    ____typeid__first_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
+    %SystemInt32, 0\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
+    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
+    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
+    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
+    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
+    __const_6: %SystemDouble, 16\n    __const_7: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1:
     %SystemBoolean, null\n    __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_5:
     %SystemDouble, 0\n    __const_9: %SystemInt32, 10\n    __VvbcEnd__SystemDouble_intnl_7:
     %SystemDouble, 0\n    __const_10: %SystemInt32, 11\n    __VvbcEnd__SystemDouble_intnl_9:
@@ -282,38 +282,40 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_68: %SystemSingle, 1\n    __retaddr_14: %SystemUInt32,
     0x00001F38\n    __OnCollisionEnter_intnl_0: %SystemDouble, 0\n    __OnCollisionEnter_intnl_1:
     %SystemBoolean, null\n    __retaddr_15: %SystemUInt32, 0x00001FC8\n    __OnCollisionEnter_intnl_2:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_3: %SystemInt32, 0\n    __OnCollisionEnter_intnl_4:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_5: %SystemBoolean, null\n   
-    __OnCollisionEnter_intnl_6: %SystemSingle, 0\n    __OnCollisionEnter_intnl_7:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_8: %SystemInt32, 0\n    __OnCollisionEnter_intnl_9:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_10: %SystemInt32, 0\n    __OnCollisionEnter_intnl_11:
-    %UnityEngineGameObject, null\n    __OnCollisionEnter_intnl_12: %SystemInt32,
-    0\n    __OnCollisionEnter_intnl_13: %SystemInt32, 0\n    __OnCollisionEnter_intnl_14:
-    %SystemInt32, 0\n    __OnCollisionEnter_intnl_15: %SystemBoolean, null\n    __OnCollisionEnter_intnl_16:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_17: %VRCSDKBaseVRCPlayerApi,
-    null\n    __OnCollisionEnter_intnl_18: %SystemBoolean, null\n    __OnCollisionEnter_intnl_19:
-    %VRCSDKBaseVRCPlayerApi, null\n    __OnCollisionEnter_intnl_20: %SystemBoolean,
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_3: %UnityEngineGameObject,
+    null\n    __OnCollisionEnter_intnl_4: %SystemBoolean, null\n    __OnCollisionEnter_intnl_5:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_6: %SystemInt32, 0\n    __OnCollisionEnter_intnl_7:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_8: %SystemBoolean, null\n   
+    __OnCollisionEnter_intnl_9: %SystemSingle, 0\n    __OnCollisionEnter_intnl_10:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_11: %SystemInt32, 0\n    __OnCollisionEnter_intnl_12:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_13: %SystemInt32, 0\n    __OnCollisionEnter_intnl_14:
+    %UnityEngineGameObject, null\n    __OnCollisionEnter_intnl_15: %SystemInt32,
+    0\n    __OnCollisionEnter_intnl_16: %SystemInt32, 0\n    __OnCollisionEnter_intnl_17:
+    %SystemInt32, 0\n    __OnCollisionEnter_intnl_18: %SystemBoolean, null\n    __OnCollisionEnter_intnl_19:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_20: %VRCSDKBaseVRCPlayerApi,
     null\n    __OnCollisionEnter_intnl_21: %SystemBoolean, null\n    __OnCollisionEnter_intnl_22:
-    %UnityEngineContactPoint, null\n    __OnCollisionEnter_intnl_23: %UnityEngineVector3,
-    null\n    __OnCollisionEnter_intnl_24: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_25:
-    %SystemSingle, 0\n    __OnCollisionEnter_intnl_26: %SystemSingle, 0\n    __OnCollisionEnter_intnl_27:
-    %SystemBoolean, null\n    __const_69: %SystemSingle, 0\n    __OnCollisionEnter_intnl_28:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_29: %SystemSingle, 0\n   
-    __OnCollisionEnter_intnl_30: %SystemSingle, 0\n    __OnCollisionEnter_intnl_31:
-    %SystemSingle, 0\n    __OnCollisionEnter_intnl_32: %SystemSingle, 0\n    __OnCollisionEnter_intnl_33:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_34: %SystemSingle, 0\n   
-    __OnCollisionEnter_intnl_35: %SystemSingle, 0\n    __OnCollisionEnter_intnl_36:
-    %SystemSingle, 0\n    __OnCollisionEnter_intnl_37: %UnityEngineVector3, null\n   
-    __OnCollisionEnter_intnl_38: %SystemBoolean, null\n    __retaddr_16: %SystemUInt32,
-    0x00002780\n    __OnCollisionEnter_intnl_39: %SystemBoolean, null\n    __OnCollisionEnter_intnl_40:
-    %UnityEngineTransform, null\n    __OnCollisionEnter_intnl_41: %SystemBoolean,
-    null\n    __OnCollisionEnter_intnl_42: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_43:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnCollisionEnter_intnl_23: %SystemBoolean,
+    null\n    __OnCollisionEnter_intnl_24: %SystemBoolean, null\n    __OnCollisionEnter_intnl_25:
+    %UnityEngineContactPoint, null\n    __OnCollisionEnter_intnl_26: %UnityEngineVector3,
+    null\n    __OnCollisionEnter_intnl_27: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_28:
+    %SystemSingle, 0\n    __OnCollisionEnter_intnl_29: %SystemSingle, 0\n    __OnCollisionEnter_intnl_30:
+    %SystemBoolean, null\n    __const_69: %SystemSingle, 0\n    __OnCollisionEnter_intnl_31:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_32: %SystemSingle, 0\n   
+    __OnCollisionEnter_intnl_33: %SystemSingle, 0\n    __OnCollisionEnter_intnl_34:
+    %SystemSingle, 0\n    __OnCollisionEnter_intnl_35: %SystemSingle, 0\n    __OnCollisionEnter_intnl_36:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_37: %SystemSingle, 0\n   
+    __OnCollisionEnter_intnl_38: %SystemSingle, 0\n    __OnCollisionEnter_intnl_39:
+    %SystemSingle, 0\n    __OnCollisionEnter_intnl_40: %UnityEngineVector3, null\n   
+    __OnCollisionEnter_intnl_41: %SystemBoolean, null\n    __retaddr_16: %SystemUInt32,
+    0x00002808\n    __OnCollisionEnter_intnl_42: %SystemBoolean, null\n    __OnCollisionEnter_intnl_43:
+    %UnityEngineTransform, null\n    __OnCollisionEnter_intnl_44: %SystemBoolean,
+    null\n    __OnCollisionEnter_intnl_45: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_46:
     %VRCUdonUdonBehaviour, null\n    __recStack_SystemBoolean: %SystemBooleanArray,
     null\n    __recStack_SystemSingle: %SystemSingleArray, null\n    __const_70:
     %SystemString, \"__SendImpact__UnityEngineVector3_SystemSingle_p_0\"\n    __const_71:
     %SystemString, \"__SendImpact__UnityEngineVector3_SystemSingle_p_1\"\n    __const_72:
     %SystemString, \"SendImpact__UnityEngineVector3_SystemSingle\"\n    __retaddr_17:
-    %SystemUInt32, 0x00004D08\n    __const_73: %SystemString, \"__refl_typeid\"\n   
+    %SystemUInt32, 0x00004F90\n    __const_73: %SystemString, \"__refl_typeid\"\n   
     ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1: %SystemBoolean,
     null\n    __const_74: %SystemString, \"__refl_typeids\"\n    ____typeid__has_intnl_3:
     %SystemType, null\n    ____typeid__has_intnl_4: %SystemBoolean, null\n    ____typeid__has_intnl_5:
@@ -322,7 +324,7 @@ MonoBehaviour:
     %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_18: %SystemUInt32,
-    0x00005070\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_76:
+    0x000052F8\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_76:
     %VRCUdonUdonBehaviour, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -889,142 +891,153 @@ MonoBehaviour:
     PUSH, __OnCollisionEnter___inl8__collision\n        COPY\n        PUSH, impactAudio\n       
     PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_1\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __OnCollisionEnter_intnl_1\n        JUMP_IF_FALSE, __OnCollisionEnter_L0\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L0:\n        PUSH, __retaddr_15\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L0:\n        PUSH, __retaddr_15\n       
     PUSH, __LoadConfig_retjump\n        COPY\n        JUMP, LoadConfig\n        PUSH,
     __OnCollisionEnter___inl8__collision\n        PUSH, __const_65\n        PUSH,
     __OnCollisionEnter_intnl_2\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_2\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    PUSH, __OnCollisionEnter_intnl_2\n        PUSH, __OnCollisionEnter___inl8____t4\n       
     COPY\n        PUSH, __OnCollisionEnter_intnl_2\n        JUMP_IF_FALSE, __OnCollisionEnter_L2\n       
     JUMP, __OnCollisionEnter_L3\n    __OnCollisionEnter_L2:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
-    PUSH, __OnCollisionEnter_intnl_3\n        EXTERN, \"UnityEngineCollision.__get_contactCount__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_3\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_4\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_4\n        PUSH, __OnCollisionEnter___inl8____t3\n       
-    COPY\n    __OnCollisionEnter_L3:\n        PUSH, __OnCollisionEnter___inl8____t3\n       
-    PUSH, __OnCollisionEnter___inl8____t2\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t3\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L4\n        JUMP, __OnCollisionEnter_L5\n   
-    __OnCollisionEnter_L4:\n        PUSH, impactClip\n        PUSH, __const_47\n       
-    PUSH, __OnCollisionEnter_intnl_5\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_5\n        PUSH, __OnCollisionEnter___inl8____t2\n       
-    COPY\n    __OnCollisionEnter_L5:\n        PUSH, __OnCollisionEnter___inl8____t2\n       
-    PUSH, __OnCollisionEnter___inl8____t1\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t2\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L6\n        JUMP, __OnCollisionEnter_L7\n   
-    __OnCollisionEnter_L6:\n        PUSH, __OnCollisionEnter_intnl_6\n        EXTERN,
-    \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __OnCollisionEnter_intnl_6\n       
-    PUSH, _nextImpactTime\n        PUSH, __OnCollisionEnter_intnl_7\n        EXTERN,
-    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_7\n        PUSH, __OnCollisionEnter___inl8____t1\n       
-    COPY\n    __OnCollisionEnter_L7:\n        PUSH, __OnCollisionEnter___inl8____t1\n       
-    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t1\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L8\n        JUMP, __OnCollisionEnter_L9\n   
-    __OnCollisionEnter_L8:\n        PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_8\n       
-    EXTERN, \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter_intnl_8\n       
-    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_9\n        EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_9\n        PUSH, __OnCollisionEnter___inl8____t4\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_9\n        JUMP_IF_FALSE, __OnCollisionEnter_L11\n       
-    PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_10\n        EXTERN,
-    \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter___inl8__collision\n       
-    PUSH, __OnCollisionEnter_intnl_11\n        EXTERN, \"UnityEngineCollision.__get_gameObject__UnityEngineGameObject\"\n       
-    PUSH, __OnCollisionEnter_intnl_11\n        PUSH, __OnCollisionEnter_intnl_12\n       
-    EXTERN, \"UnityEngineGameObject.__get_layer__SystemInt32\"\n        PUSH, __const_0\n       
-    PUSH, __OnCollisionEnter_intnl_12\n        PUSH, __OnCollisionEnter_intnl_13\n       
-    EXTERN, \"SystemInt32.__op_LeftShift__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_10\n        PUSH, __OnCollisionEnter_intnl_13\n       
-    PUSH, __OnCollisionEnter_intnl_14\n        EXTERN, \"SystemInt32.__op_LogicalAnd__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_14\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_15\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_15\n        PUSH, __OnCollisionEnter___inl8____t4\n       
-    COPY\n    __OnCollisionEnter_L11:\n        PUSH, __OnCollisionEnter___inl8____t4\n       
-    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n    __OnCollisionEnter_L9:\n       
-    PUSH, __OnCollisionEnter___inl8____t0\n        JUMP_IF_FALSE, __OnCollisionEnter_L12\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L12:\n        PUSH, requireLocalOwner\n       
-    PUSH, __OnCollisionEnter___inl8____t6\n        COPY\n        PUSH, requireLocalOwner\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L14\n        JUMP, __OnCollisionEnter_L15\n   
-    __OnCollisionEnter_L14:\n        PUSH, bat\n        PUSH, __const_47\n       
-    PUSH, __OnCollisionEnter_intnl_16\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_16\n        PUSH, __OnCollisionEnter___inl8____t6\n       
-    COPY\n    __OnCollisionEnter_L15:\n        PUSH, __OnCollisionEnter___inl8____t6\n       
-    PUSH, __OnCollisionEnter___inl8____t5\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t6\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L17\n        PUSH, __OnCollisionEnter_intnl_17\n       
-    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnCollisionEnter_intnl_17\n        PUSH, __const_65\n        PUSH, __OnCollisionEnter_intnl_18\n       
-    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_18\n        PUSH, __OnCollisionEnter___inl8____t7\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_18\n        JUMP_IF_FALSE, __OnCollisionEnter_L18\n       
-    JUMP, __OnCollisionEnter_L19\n    __OnCollisionEnter_L18:\n        PUSH, __OnCollisionEnter_intnl_19\n       
-    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnCollisionEnter_intnl_19\n        PUSH, __const_23\n        PUSH, __OnCollisionEnter_intnl_20\n       
-    EXTERN, \"VRCSDKBaseNetworking.__IsOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_20\n        PUSH, __OnCollisionEnter_intnl_21\n       
+    PUSH, __OnCollisionEnter_intnl_3\n        EXTERN, \"UnityEngineCollision.__get_gameObject__UnityEngineGameObject\"\n       
+    PUSH, __OnCollisionEnter_intnl_3\n        PUSH, __OnCollisionEnter_intnl_4\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_4\n        PUSH, __OnCollisionEnter_intnl_5\n       
     EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_21\n        PUSH, __OnCollisionEnter___inl8____t7\n       
-    COPY\n    __OnCollisionEnter_L19:\n        PUSH, __OnCollisionEnter___inl8____t7\n       
-    PUSH, __OnCollisionEnter___inl8____t5\n        COPY\n    __OnCollisionEnter_L17:\n       
-    PUSH, __OnCollisionEnter___inl8____t5\n        JUMP_IF_FALSE, __OnCollisionEnter_L20\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L20:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
-    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_22\n        EXTERN,
-    \"UnityEngineCollision.__GetContact__SystemInt32__UnityEngineContactPoint\"\n       
-    PUSH, __OnCollisionEnter_intnl_22\n        PUSH, __OnCollisionEnter___inl8__point\n       
-    COPY\n        PUSH, __OnCollisionEnter___inl8__collision\n        PUSH, __OnCollisionEnter_intnl_23\n       
-    EXTERN, \"UnityEngineCollision.__get_relativeVelocity__UnityEngineVector3\"\n       
-    PUSH, __OnCollisionEnter_intnl_22\n        PUSH, __OnCollisionEnter_intnl_24\n       
-    EXTERN, \"UnityEngineContactPoint.__get_normal__UnityEngineVector3\"\n       
+    PUSH, __OnCollisionEnter_intnl_5\n        PUSH, __OnCollisionEnter___inl8____t4\n       
+    COPY\n    __OnCollisionEnter_L3:\n        PUSH, __OnCollisionEnter___inl8____t4\n       
+    PUSH, __OnCollisionEnter___inl8____t3\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t4\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L4\n        JUMP, __OnCollisionEnter_L5\n   
+    __OnCollisionEnter_L4:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
+    PUSH, __OnCollisionEnter_intnl_6\n        EXTERN, \"UnityEngineCollision.__get_contactCount__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_6\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_7\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_7\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    COPY\n    __OnCollisionEnter_L5:\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    PUSH, __OnCollisionEnter___inl8____t2\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L6\n        JUMP, __OnCollisionEnter_L7\n   
+    __OnCollisionEnter_L6:\n        PUSH, impactClip\n        PUSH, __const_47\n       
+    PUSH, __OnCollisionEnter_intnl_8\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_8\n        PUSH, __OnCollisionEnter___inl8____t2\n       
+    COPY\n    __OnCollisionEnter_L7:\n        PUSH, __OnCollisionEnter___inl8____t2\n       
+    PUSH, __OnCollisionEnter___inl8____t1\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t2\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L8\n        JUMP, __OnCollisionEnter_L9\n   
+    __OnCollisionEnter_L8:\n        PUSH, __OnCollisionEnter_intnl_9\n        EXTERN,
+    \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __OnCollisionEnter_intnl_9\n       
+    PUSH, _nextImpactTime\n        PUSH, __OnCollisionEnter_intnl_10\n        EXTERN,
+    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_10\n        PUSH, __OnCollisionEnter___inl8____t1\n       
+    COPY\n    __OnCollisionEnter_L9:\n        PUSH, __OnCollisionEnter___inl8____t1\n       
+    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t1\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L10\n        JUMP, __OnCollisionEnter_L11\n   
+    __OnCollisionEnter_L10:\n        PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_11\n       
+    EXTERN, \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter_intnl_11\n       
+    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_12\n        EXTERN,
+    \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_12\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_12\n        JUMP_IF_FALSE, __OnCollisionEnter_L13\n       
+    PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_13\n        EXTERN,
+    \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter___inl8__collision\n       
+    PUSH, __OnCollisionEnter_intnl_14\n        EXTERN, \"UnityEngineCollision.__get_gameObject__UnityEngineGameObject\"\n       
+    PUSH, __OnCollisionEnter_intnl_14\n        PUSH, __OnCollisionEnter_intnl_15\n       
+    EXTERN, \"UnityEngineGameObject.__get_layer__SystemInt32\"\n        PUSH, __const_0\n       
+    PUSH, __OnCollisionEnter_intnl_15\n        PUSH, __OnCollisionEnter_intnl_16\n       
+    EXTERN, \"SystemInt32.__op_LeftShift__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_13\n        PUSH, __OnCollisionEnter_intnl_16\n       
+    PUSH, __OnCollisionEnter_intnl_17\n        EXTERN, \"SystemInt32.__op_LogicalAnd__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_17\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_18\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_18\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    COPY\n    __OnCollisionEnter_L13:\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n    __OnCollisionEnter_L11:\n       
+    PUSH, __OnCollisionEnter___inl8____t0\n        JUMP_IF_FALSE, __OnCollisionEnter_L14\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L14:\n        PUSH, requireLocalOwner\n       
+    PUSH, __OnCollisionEnter___inl8____t7\n        COPY\n        PUSH, requireLocalOwner\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L16\n        JUMP, __OnCollisionEnter_L17\n   
+    __OnCollisionEnter_L16:\n        PUSH, bat\n        PUSH, __const_47\n       
+    PUSH, __OnCollisionEnter_intnl_19\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_19\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    COPY\n    __OnCollisionEnter_L17:\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    PUSH, __OnCollisionEnter___inl8____t6\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L19\n        PUSH, __OnCollisionEnter_intnl_20\n       
+    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnCollisionEnter_intnl_20\n        PUSH, __const_65\n        PUSH, __OnCollisionEnter_intnl_21\n       
+    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_21\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_21\n        JUMP_IF_FALSE, __OnCollisionEnter_L20\n       
+    JUMP, __OnCollisionEnter_L21\n    __OnCollisionEnter_L20:\n        PUSH, __OnCollisionEnter_intnl_22\n       
+    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnCollisionEnter_intnl_22\n        PUSH, __const_23\n        PUSH, __OnCollisionEnter_intnl_23\n       
+    EXTERN, \"VRCSDKBaseNetworking.__IsOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemBoolean\"\n       
     PUSH, __OnCollisionEnter_intnl_23\n        PUSH, __OnCollisionEnter_intnl_24\n       
-    PUSH, __OnCollisionEnter_intnl_25\n        EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_25\n        PUSH, __OnCollisionEnter_intnl_26\n       
+    EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_24\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    COPY\n    __OnCollisionEnter_L21:\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    PUSH, __OnCollisionEnter___inl8____t6\n        COPY\n    __OnCollisionEnter_L19:\n       
+    PUSH, __OnCollisionEnter___inl8____t6\n        JUMP_IF_FALSE, __OnCollisionEnter_L22\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L22:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
+    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_25\n        EXTERN,
+    \"UnityEngineCollision.__GetContact__SystemInt32__UnityEngineContactPoint\"\n       
+    PUSH, __OnCollisionEnter_intnl_25\n        PUSH, __OnCollisionEnter___inl8__point\n       
+    COPY\n        PUSH, __OnCollisionEnter___inl8__collision\n        PUSH, __OnCollisionEnter_intnl_26\n       
+    EXTERN, \"UnityEngineCollision.__get_relativeVelocity__UnityEngineVector3\"\n       
+    PUSH, __OnCollisionEnter_intnl_25\n        PUSH, __OnCollisionEnter_intnl_27\n       
+    EXTERN, \"UnityEngineContactPoint.__get_normal__UnityEngineVector3\"\n       
+    PUSH, __OnCollisionEnter_intnl_26\n        PUSH, __OnCollisionEnter_intnl_27\n       
+    PUSH, __OnCollisionEnter_intnl_28\n        EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_28\n        PUSH, __OnCollisionEnter_intnl_29\n       
     EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
-    __OnCollisionEnter_intnl_26\n        PUSH, __OnCollisionEnter___inl8__speed\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_26\n        PUSH, __OnCollisionEnter___inl14__speed\n       
+    __OnCollisionEnter_intnl_29\n        PUSH, __OnCollisionEnter___inl8__speed\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_29\n        PUSH, __OnCollisionEnter___inl14__speed\n       
     COPY\n        PUSH, minimumSpeed\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
     COPY\n        PUSH, maximumSpeed\n        PUSH, __OnCollisionEnter___inl14__maximum\n       
     COPY\n        PUSH, minimumVolume\n        PUSH, __OnCollisionEnter___inl14__lowVolume\n       
     COPY\n        PUSH, maximumVolume\n        PUSH, __OnCollisionEnter___inl14__highVolume\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_26\n        PUSH, minimumSpeed\n       
-    PUSH, __OnCollisionEnter_intnl_27\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_27\n        JUMP_IF_FALSE, __OnCollisionEnter_L22\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_29\n        PUSH, minimumSpeed\n       
+    PUSH, __OnCollisionEnter_intnl_30\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_30\n        JUMP_IF_FALSE, __OnCollisionEnter_L24\n       
     PUSH, __const_69\n        PUSH, __OnCollisionEnter___inl8__volume\n        COPY\n       
-    JUMP, __OnCollisionEnter_L25\n    __OnCollisionEnter_L22:\n        PUSH, __OnCollisionEnter___inl14__maximum\n       
-    PUSH, __OnCollisionEnter___inl14__minimum\n        PUSH, __OnCollisionEnter_intnl_28\n       
+    JUMP, __OnCollisionEnter_L27\n    __OnCollisionEnter_L24:\n        PUSH, __OnCollisionEnter___inl14__maximum\n       
+    PUSH, __OnCollisionEnter___inl14__minimum\n        PUSH, __OnCollisionEnter_intnl_31\n       
     EXTERN, \"SystemSingle.__op_LessThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_28\n        JUMP_IF_FALSE, __OnCollisionEnter_L24\n       
+    PUSH, __OnCollisionEnter_intnl_31\n        JUMP_IF_FALSE, __OnCollisionEnter_L26\n       
     PUSH, __OnCollisionEnter___inl14__highVolume\n        PUSH, __OnCollisionEnter___inl8__volume\n       
-    COPY\n        JUMP, __OnCollisionEnter_L25\n    __OnCollisionEnter_L24:\n       
+    COPY\n        JUMP, __OnCollisionEnter_L27\n    __OnCollisionEnter_L26:\n       
     PUSH, __OnCollisionEnter___inl14__speed\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
-    PUSH, __OnCollisionEnter_intnl_29\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_32\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __OnCollisionEnter___inl14__maximum\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
-    PUSH, __OnCollisionEnter_intnl_30\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_29\n        PUSH, __OnCollisionEnter_intnl_30\n       
-    PUSH, __OnCollisionEnter_intnl_31\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_33\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_32\n        PUSH, __OnCollisionEnter_intnl_33\n       
+    PUSH, __OnCollisionEnter_intnl_34\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __OnCollisionEnter___inl14__lowVolume\n        PUSH, __OnCollisionEnter___inl14__highVolume\n       
-    PUSH, __OnCollisionEnter_intnl_31\n        PUSH, __OnCollisionEnter_intnl_32\n       
-    EXTERN, \"UnityEngineMathf.__Lerp__SystemSingle_SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_32\n        PUSH, __OnCollisionEnter___inl8__volume\n       
-    COPY\n    __OnCollisionEnter_L25:\n        PUSH, __OnCollisionEnter___inl8__speed\n       
-    PUSH, minimumSpeed\n        PUSH, __OnCollisionEnter_intnl_33\n        EXTERN,
-    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_33\n        JUMP_IF_FALSE, __OnCollisionEnter_L26\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L26:\n        PUSH, __OnCollisionEnter_intnl_34\n       
-    EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __const_69\n       
-    PUSH, cooldown\n        PUSH, __OnCollisionEnter_intnl_35\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __OnCollisionEnter_intnl_34\n        PUSH, __OnCollisionEnter_intnl_35\n       
-    PUSH, __OnCollisionEnter_intnl_36\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_36\n        PUSH, _nextImpactTime\n        COPY\n       
-    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_37\n       
+    EXTERN, \"UnityEngineMathf.__Lerp__SystemSingle_SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_35\n        PUSH, __OnCollisionEnter___inl8__volume\n       
+    COPY\n    __OnCollisionEnter_L27:\n        PUSH, __OnCollisionEnter___inl8__speed\n       
+    PUSH, minimumSpeed\n        PUSH, __OnCollisionEnter_intnl_36\n        EXTERN,
+    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_36\n        JUMP_IF_FALSE, __OnCollisionEnter_L28\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L28:\n        PUSH, __OnCollisionEnter_intnl_37\n       
+    EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __const_69\n       
+    PUSH, cooldown\n        PUSH, __OnCollisionEnter_intnl_38\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_37\n        PUSH, __OnCollisionEnter_intnl_38\n       
+    PUSH, __OnCollisionEnter_intnl_39\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_39\n        PUSH, _nextImpactTime\n        COPY\n       
+    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_40\n       
     EXTERN, \"UnityEngineContactPoint.__get_point__UnityEngineVector3\"\n       
-    PUSH, __OnCollisionEnter_intnl_37\n        PUSH, __OnCollisionEnter___inl15__position\n       
+    PUSH, __OnCollisionEnter_intnl_40\n        PUSH, __OnCollisionEnter___inl15__position\n       
     COPY\n        PUSH, __OnCollisionEnter___inl8__volume\n        PUSH, __OnCollisionEnter___inl15__volume\n       
-    COPY\n        PUSH, impactAudio\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_38\n       
+    COPY\n        PUSH, impactAudio\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_41\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_38\n        JUMP_IF_FALSE, __OnCollisionEnter_L28\n       
-    JUMP, __OnCollisionEnter_L31\n    __OnCollisionEnter_L28:\n        PUSH, __retaddr_16\n       
+    PUSH, __OnCollisionEnter_intnl_41\n        JUMP_IF_FALSE, __OnCollisionEnter_L30\n       
+    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L30:\n        PUSH, __retaddr_16\n       
     PUSH, __LoadConfig_retjump\n        COPY\n        JUMP, LoadConfig\n        PUSH,
-    impactClip\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_39\n       
+    impactClip\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_42\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_39\n        JUMP_IF_FALSE, __OnCollisionEnter_L30\n       
-    JUMP, __OnCollisionEnter_L31\n    __OnCollisionEnter_L30:\n        PUSH, impactAudio\n       
-    PUSH, __OnCollisionEnter_intnl_40\n        EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __OnCollisionEnter_intnl_40\n        PUSH, __OnCollisionEnter___inl15____t0\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_40\n        PUSH, __OnCollisionEnter___inl15__position\n       
+    PUSH, __OnCollisionEnter_intnl_42\n        JUMP_IF_FALSE, __OnCollisionEnter_L32\n       
+    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L32:\n        PUSH, impactAudio\n       
+    PUSH, __OnCollisionEnter_intnl_43\n        EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
+    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __OnCollisionEnter___inl15____t0\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __OnCollisionEnter___inl15__position\n       
     EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
     PUSH, impactAudio\n        PUSH, __OnCollisionEnter___inl15____t1\n        COPY\n       
     PUSH, impactAudio\n        PUSH, impactClip\n        EXTERN, \"UnityEngineAudioSource.__set_clip__UnityEngineAudioClip__SystemVoid\"\n       
@@ -1034,13 +1047,13 @@ MonoBehaviour:
     PUSH, impactAudio\n        PUSH, __OnCollisionEnter___inl15__volume\n       
     EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
     PUSH, impactAudio\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
-    __OnCollisionEnter_L31:\n        PUSH, bat\n        PUSH, __const_47\n       
-    PUSH, __OnCollisionEnter_intnl_41\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_41\n        JUMP_IF_FALSE, __OnCollisionEnter_L33\n       
-    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_42\n       
+    __OnCollisionEnter_L33:\n        PUSH, bat\n        PUSH, __const_47\n       
+    PUSH, __OnCollisionEnter_intnl_44\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_44\n        JUMP_IF_FALSE, __OnCollisionEnter_L35\n       
+    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_45\n       
     EXTERN, \"UnityEngineContactPoint.__get_point__UnityEngineVector3\"\n       
-    PUSH, __OnCollisionEnter_intnl_42\n        PUSH, __OnCollisionEnter___inl8____t9\n       
-    COPY\n        PUSH, bat\n        PUSH, __OnCollisionEnter_intnl_43\n        COPY\n       
+    PUSH, __OnCollisionEnter_intnl_45\n        PUSH, __OnCollisionEnter___inl8____t10\n       
+    COPY\n        PUSH, bat\n        PUSH, __OnCollisionEnter_intnl_46\n        COPY\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onCollisionEnterOther\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -1073,15 +1086,19 @@ MonoBehaviour:
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t6\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1100,7 +1117,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, bat\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_42\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_45\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1320,17 +1337,38 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_43\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_44\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_45\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, bat\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __const_70\n        PUSH, __OnCollisionEnter___inl8____t9\n       
+    PUSH, __OnCollisionEnter_intnl_46\n        PUSH, __const_70\n        PUSH, __OnCollisionEnter___inl8____t10\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __const_71\n        PUSH, __OnCollisionEnter___inl8__volume\n       
+    PUSH, __OnCollisionEnter_intnl_46\n        PUSH, __const_71\n        PUSH, __OnCollisionEnter___inl8__volume\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __const_72\n        EXTERN,
+    PUSH, __OnCollisionEnter_intnl_46\n        PUSH, __const_72\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_46\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_45\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_44\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_43\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1496,10 +1534,10 @@ MonoBehaviour:
     PUSH, __recStack_SystemSingle\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl14__speed\n       
     EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t9\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t10\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t9\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8__volume\n       
@@ -1511,14 +1549,17 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8__point\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t4\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
@@ -1542,7 +1583,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onCollisionEnterOther\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnCollisionEnter_L33:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnCollisionEnter_L35:\n       
     PUSH, __OnCollisionEnter_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
     COPY\n        PUSH, __retaddr_17\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnCollisionEnter_retjump\n   
@@ -1610,7 +1651,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 01561310a372b624e8c68e2c895a06e7, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 342e125727ab7531a9bc1b34fd26edd82e7f9f03b7db78ca4c374b2d284e5643
+  sourceFingerprint: 3c56a1a0593c3af314c6d072f6910b345305c9452d4d54640a64a51c1ce79f1c
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -1826,53 +1867,54 @@ MonoBehaviour:
     %SystemBoolean, null\n    __OnCollisionEnter___inl8____t3: %SystemBoolean, null\n   
     __OnCollisionEnter___inl8____t4: %SystemBoolean, null\n    __OnCollisionEnter___inl8____t5:
     %SystemBoolean, null\n    __OnCollisionEnter___inl8____t6: %SystemBoolean, null\n   
-    __OnCollisionEnter___inl8____t7: %SystemBoolean, null\n    __OnCollisionEnter___inl8__point:
-    %UnityEngineContactPoint, null\n    __OnCollisionEnter___inl8__speed: %SystemSingle,
-    0\n    __OnCollisionEnter___inl8__volume: %SystemSingle, 0\n    __OnCollisionEnter___inl8____t8:
-    %VRCUdonUdonBehaviour, null\n    __OnCollisionEnter___inl8____t9: %UnityEngineVector3,
-    null\n    __OnCollisionEnter___inl14__speed: %SystemSingle, 0\n    __OnCollisionEnter___inl14__minimum:
-    %SystemSingle, 0\n    __OnCollisionEnter___inl14__maximum: %SystemSingle, 0\n   
-    __OnCollisionEnter___inl14__lowVolume: %SystemSingle, 0\n    __OnCollisionEnter___inl14__highVolume:
-    %SystemSingle, 0\n    __OnCollisionEnter___inl15__position: %UnityEngineVector3,
-    null\n    __OnCollisionEnter___inl15__volume: %SystemSingle, 0\n    __OnCollisionEnter___inl15____t0:
-    %UnityEngineTransform, null\n    __OnCollisionEnter___inl15____t1: %UnityEngineAudioSource,
-    null\n    __OnCollisionEnter___inl15____t2: %UnityEngineAudioSource, null\n   
-    __OnCollisionEnter___inl15____t3: %UnityEngineAudioSource, null\n    __OnCollisionEnter_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ____typeid__has_p_0: %VRCUdonUdonBehaviour, null\n   
-    ____typeid__has_p_1: %SystemInt64, null\n    ____typeid__has_p_2: %SystemBoolean,
-    null\n    ____typeid__has_ty: %SystemType, null\n    ____typeid__has_raw: %SystemObject,
-    null\n    ____typeid__has_ids: %SystemInt64Array, null\n    ____typeid__has_boxed:
-    %SystemObject, null\n    ____typeid__has_scalar: %SystemInt64, null\n    ____typeid__has_ret:
-    %SystemBoolean, null\n    ____typeid__has_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    ____typeid__first_p_0: %UnityEngineComponentArray, null\n    ____typeid__first_p_1:
-    %SystemInt64, null\n    ____typeid__first_p_2: %SystemBoolean, null\n    ____typeid__first_n:
-    %SystemInt32, 0\n    ____typeid__first_i: %SystemInt32, 0\n    ____typeid__first_recv:
-    %VRCUdonUdonBehaviour, null\n    ____typeid__first_ret: %VRCUdonUdonBehaviour,
-    null\n    ____typeid__first_retjump: %SystemUInt32, 0xFFFFFFFC\n    __recStack:
-    %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __const_0: %SystemInt32,
-    1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1:
-    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
-    8\n    __VvbcBegin__SystemBoolean_intnl_2: %SystemDouble, 0\n    __const_3: %SystemDouble,
-    1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n    __const_4: %SystemInt32,
-    13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n    __const_5: %SystemInt32,
-    15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9:
-    %SystemBoolean, null\n    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_0: %SystemInt32, 0\n    __const_7:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1: %SystemBoolean, null\n   
-    __VvbcEnd__SystemDouble_intnl_2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_3:
-    %SystemDouble, 0\n    __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_4:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_5: %SystemDouble, 0\n   
-    __const_9: %SystemInt32, 10\n    __VvbcEnd__SystemDouble_intnl_6: %SystemDouble,
-    0\n    __VvbcEnd__SystemDouble_intnl_7: %SystemDouble, 0\n    __const_10: %SystemInt32,
-    11\n    __VvbcEnd__SystemDouble_intnl_8: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_9:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_10: %SystemDouble, 0\n   
-    __const_11: %SystemInt32, 12\n    __VvbcEnd__SystemDouble_intnl_11: %SystemDouble,
-    0\n    __VvbcEnd__SystemDouble_intnl_12: %SystemBoolean, null\n    __VvbcEnd__SystemDouble_intnl_13:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_14: %SystemBoolean, null\n   
-    __const_12: %SystemInt32, 0\n    __const_13: %SystemDouble, 10\n    __VvbcEnd__SystemDouble_intnl_15:
-    %SystemDouble, 0\n    __const_14: %SystemDouble, 100000\n    __VvbcEnd__SystemDouble_intnl_16:
+    __OnCollisionEnter___inl8____t7: %SystemBoolean, null\n    __OnCollisionEnter___inl8____t8:
+    %SystemBoolean, null\n    __OnCollisionEnter___inl8__point: %UnityEngineContactPoint,
+    null\n    __OnCollisionEnter___inl8__speed: %SystemSingle, 0\n    __OnCollisionEnter___inl8__volume:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl8____t9: %VRCUdonUdonBehaviour,
+    null\n    __OnCollisionEnter___inl8____t10: %UnityEngineVector3, null\n    __OnCollisionEnter___inl14__speed:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl14__minimum: %SystemSingle, 0\n   
+    __OnCollisionEnter___inl14__maximum: %SystemSingle, 0\n    __OnCollisionEnter___inl14__lowVolume:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl14__highVolume: %SystemSingle,
+    0\n    __OnCollisionEnter___inl15__position: %UnityEngineVector3, null\n    __OnCollisionEnter___inl15__volume:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl15____t0: %UnityEngineTransform,
+    null\n    __OnCollisionEnter___inl15____t1: %UnityEngineAudioSource, null\n   
+    __OnCollisionEnter___inl15____t2: %UnityEngineAudioSource, null\n    __OnCollisionEnter___inl15____t3:
+    %UnityEngineAudioSource, null\n    __OnCollisionEnter_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    ____typeid__has_p_0: %VRCUdonUdonBehaviour, null\n    ____typeid__has_p_1:
+    %SystemInt64, null\n    ____typeid__has_p_2: %SystemBoolean, null\n    ____typeid__has_ty:
+    %SystemType, null\n    ____typeid__has_raw: %SystemObject, null\n    ____typeid__has_ids:
+    %SystemInt64Array, null\n    ____typeid__has_boxed: %SystemObject, null\n   
+    ____typeid__has_scalar: %SystemInt64, null\n    ____typeid__has_ret: %SystemBoolean,
+    null\n    ____typeid__has_retjump: %SystemUInt32, 0xFFFFFFFC\n    ____typeid__first_p_0:
+    %UnityEngineComponentArray, null\n    ____typeid__first_p_1: %SystemInt64, null\n   
+    ____typeid__first_p_2: %SystemBoolean, null\n    ____typeid__first_n: %SystemInt32,
+    0\n    ____typeid__first_i: %SystemInt32, 0\n    ____typeid__first_recv: %VRCUdonUdonBehaviour,
+    null\n    ____typeid__first_ret: %VRCUdonUdonBehaviour, null\n    ____typeid__first_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
+    %SystemInt32, 0\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
+    %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
+    %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
+    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
+    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble,
+    0\n    __VvbcEnd__SystemDouble_intnl_0: %SystemInt32, 0\n    __const_7: %SystemDouble,
+    0\n    __VvbcEnd__SystemDouble_intnl_1: %SystemBoolean, null\n    __VvbcEnd__SystemDouble_intnl_2:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_3: %SystemDouble, 0\n   
+    __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_4: %SystemDouble,
+    0\n    __VvbcEnd__SystemDouble_intnl_5: %SystemDouble, 0\n    __const_9: %SystemInt32,
+    10\n    __VvbcEnd__SystemDouble_intnl_6: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_7:
+    %SystemDouble, 0\n    __const_10: %SystemInt32, 11\n    __VvbcEnd__SystemDouble_intnl_8:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_9: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble_intnl_10: %SystemDouble, 0\n    __const_11: %SystemInt32,
+    12\n    __VvbcEnd__SystemDouble_intnl_11: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_12:
+    %SystemBoolean, null\n    __VvbcEnd__SystemDouble_intnl_13: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble_intnl_14: %SystemBoolean, null\n    __const_12: %SystemInt32,
+    0\n    __const_13: %SystemDouble, 10\n    __VvbcEnd__SystemDouble_intnl_15: %SystemDouble,
+    0\n    __const_14: %SystemDouble, 100000\n    __VvbcEnd__SystemDouble_intnl_16:
     %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_17: %SystemDouble, 0\n   
     __VvbcEnd__SystemDouble_intnl_18: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_19:
     %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_20: %SystemBoolean, null\n   
@@ -2002,38 +2044,40 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_68: %SystemSingle, 1\n    __retaddr_14: %SystemUInt32,
     0x00002740\n    __OnCollisionEnter_intnl_0: %SystemDouble, 0\n    __OnCollisionEnter_intnl_1:
     %SystemBoolean, null\n    __retaddr_15: %SystemUInt32, 0x000027D0\n    __OnCollisionEnter_intnl_2:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_3: %SystemInt32, 0\n    __OnCollisionEnter_intnl_4:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_5: %SystemBoolean, null\n   
-    __OnCollisionEnter_intnl_6: %SystemSingle, 0\n    __OnCollisionEnter_intnl_7:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_8: %SystemInt32, 0\n    __OnCollisionEnter_intnl_9:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_10: %SystemInt32, 0\n    __OnCollisionEnter_intnl_11:
-    %UnityEngineGameObject, null\n    __OnCollisionEnter_intnl_12: %SystemInt32,
-    0\n    __OnCollisionEnter_intnl_13: %SystemInt32, 0\n    __OnCollisionEnter_intnl_14:
-    %SystemInt32, 0\n    __OnCollisionEnter_intnl_15: %SystemBoolean, null\n    __OnCollisionEnter_intnl_16:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_17: %VRCSDKBaseVRCPlayerApi,
-    null\n    __OnCollisionEnter_intnl_18: %SystemBoolean, null\n    __OnCollisionEnter_intnl_19:
-    %VRCSDKBaseVRCPlayerApi, null\n    __OnCollisionEnter_intnl_20: %SystemBoolean,
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_3: %UnityEngineGameObject,
+    null\n    __OnCollisionEnter_intnl_4: %SystemBoolean, null\n    __OnCollisionEnter_intnl_5:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_6: %SystemInt32, 0\n    __OnCollisionEnter_intnl_7:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_8: %SystemBoolean, null\n   
+    __OnCollisionEnter_intnl_9: %SystemSingle, 0\n    __OnCollisionEnter_intnl_10:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_11: %SystemInt32, 0\n    __OnCollisionEnter_intnl_12:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_13: %SystemInt32, 0\n    __OnCollisionEnter_intnl_14:
+    %UnityEngineGameObject, null\n    __OnCollisionEnter_intnl_15: %SystemInt32,
+    0\n    __OnCollisionEnter_intnl_16: %SystemInt32, 0\n    __OnCollisionEnter_intnl_17:
+    %SystemInt32, 0\n    __OnCollisionEnter_intnl_18: %SystemBoolean, null\n    __OnCollisionEnter_intnl_19:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_20: %VRCSDKBaseVRCPlayerApi,
     null\n    __OnCollisionEnter_intnl_21: %SystemBoolean, null\n    __OnCollisionEnter_intnl_22:
-    %UnityEngineContactPoint, null\n    __OnCollisionEnter_intnl_23: %UnityEngineVector3,
-    null\n    __OnCollisionEnter_intnl_24: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_25:
-    %SystemSingle, 0\n    __OnCollisionEnter_intnl_26: %SystemSingle, 0\n    __OnCollisionEnter_intnl_27:
-    %SystemBoolean, null\n    __const_69: %SystemSingle, 0\n    __OnCollisionEnter_intnl_28:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_29: %SystemSingle, 0\n   
-    __OnCollisionEnter_intnl_30: %SystemSingle, 0\n    __OnCollisionEnter_intnl_31:
-    %SystemSingle, 0\n    __OnCollisionEnter_intnl_32: %SystemSingle, 0\n    __OnCollisionEnter_intnl_33:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_34: %SystemSingle, 0\n   
-    __OnCollisionEnter_intnl_35: %SystemSingle, 0\n    __OnCollisionEnter_intnl_36:
-    %SystemSingle, 0\n    __OnCollisionEnter_intnl_37: %UnityEngineVector3, null\n   
-    __OnCollisionEnter_intnl_38: %SystemBoolean, null\n    __retaddr_16: %SystemUInt32,
-    0x00002F88\n    __OnCollisionEnter_intnl_39: %SystemBoolean, null\n    __OnCollisionEnter_intnl_40:
-    %UnityEngineTransform, null\n    __OnCollisionEnter_intnl_41: %SystemBoolean,
-    null\n    __OnCollisionEnter_intnl_42: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_43:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnCollisionEnter_intnl_23: %SystemBoolean,
+    null\n    __OnCollisionEnter_intnl_24: %SystemBoolean, null\n    __OnCollisionEnter_intnl_25:
+    %UnityEngineContactPoint, null\n    __OnCollisionEnter_intnl_26: %UnityEngineVector3,
+    null\n    __OnCollisionEnter_intnl_27: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_28:
+    %SystemSingle, 0\n    __OnCollisionEnter_intnl_29: %SystemSingle, 0\n    __OnCollisionEnter_intnl_30:
+    %SystemBoolean, null\n    __const_69: %SystemSingle, 0\n    __OnCollisionEnter_intnl_31:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_32: %SystemSingle, 0\n   
+    __OnCollisionEnter_intnl_33: %SystemSingle, 0\n    __OnCollisionEnter_intnl_34:
+    %SystemSingle, 0\n    __OnCollisionEnter_intnl_35: %SystemSingle, 0\n    __OnCollisionEnter_intnl_36:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_37: %SystemSingle, 0\n   
+    __OnCollisionEnter_intnl_38: %SystemSingle, 0\n    __OnCollisionEnter_intnl_39:
+    %SystemSingle, 0\n    __OnCollisionEnter_intnl_40: %UnityEngineVector3, null\n   
+    __OnCollisionEnter_intnl_41: %SystemBoolean, null\n    __retaddr_16: %SystemUInt32,
+    0x00003010\n    __OnCollisionEnter_intnl_42: %SystemBoolean, null\n    __OnCollisionEnter_intnl_43:
+    %UnityEngineTransform, null\n    __OnCollisionEnter_intnl_44: %SystemBoolean,
+    null\n    __OnCollisionEnter_intnl_45: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_46:
     %VRCUdonUdonBehaviour, null\n    __recStack_SystemBoolean: %SystemBooleanArray,
     null\n    __recStack_SystemSingle: %SystemSingleArray, null\n    __const_70:
     %SystemString, \"__SendImpact__UnityEngineVector3_SystemSingle_p_0\"\n    __const_71:
     %SystemString, \"__SendImpact__UnityEngineVector3_SystemSingle_p_1\"\n    __const_72:
     %SystemString, \"SendImpact__UnityEngineVector3_SystemSingle\"\n    __retaddr_17:
-    %SystemUInt32, 0x00005524\n    __const_73: %SystemString, \"__refl_typeid\"\n   
+    %SystemUInt32, 0x000057AC\n    __const_73: %SystemString, \"__refl_typeid\"\n   
     ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1: %SystemBoolean,
     null\n    ____typeid__has_intnl_2: %SystemBoolean, null\n    __const_74: %SystemString,
     \"__refl_typeids\"\n    ____typeid__has_intnl_3: %SystemType, null\n    ____typeid__has_intnl_4:
@@ -2044,7 +2088,7 @@ MonoBehaviour:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__has_intnl_13: %SystemBoolean, null\n    ____typeid__first_intnl_0:
     %SystemInt32, 0\n    ____typeid__first_intnl_1: %SystemBoolean, null\n    ____typeid__first_intnl_2:
-    %UnityEngineComponent, null\n    __retaddr_18: %SystemUInt32, 0x00005968\n   
+    %UnityEngineComponent, null\n    __retaddr_18: %SystemUInt32, 0x00005BF0\n   
     ____typeid__first_intnl_3: %SystemBoolean, null\n    ____typeid__first_intnl_4:
     %SystemInt32, 0\n    __const_76: %VRCUdonUdonBehaviour, null\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
@@ -2739,141 +2783,152 @@ MonoBehaviour:
     PUSH, __OnCollisionEnter___inl8__collision\n        COPY\n        PUSH, impactAudio\n       
     PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_1\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __OnCollisionEnter_intnl_1\n        JUMP_IF_FALSE, __OnCollisionEnter_L0\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L0:\n        PUSH, __retaddr_15\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L0:\n        PUSH, __retaddr_15\n       
     PUSH, __LoadConfig_retjump\n        COPY\n        JUMP, LoadConfig\n        PUSH,
     __OnCollisionEnter___inl8__collision\n        PUSH, __const_65\n        PUSH,
     __OnCollisionEnter_intnl_2\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_2\n        PUSH, __OnCollisionEnter___inl8____t3\n       
-    COPY\n        PUSH, __OnCollisionEnter___inl8____t3\n        JUMP_IF_FALSE, __OnCollisionEnter_L2\n       
+    PUSH, __OnCollisionEnter_intnl_2\n        PUSH, __OnCollisionEnter___inl8____t4\n       
+    COPY\n        PUSH, __OnCollisionEnter___inl8____t4\n        JUMP_IF_FALSE, __OnCollisionEnter_L2\n       
     JUMP, __OnCollisionEnter_L3\n    __OnCollisionEnter_L2:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
-    PUSH, __OnCollisionEnter_intnl_3\n        EXTERN, \"UnityEngineCollision.__get_contactCount__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_3\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_4\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_4\n        PUSH, __OnCollisionEnter___inl8____t3\n       
-    COPY\n    __OnCollisionEnter_L3:\n        PUSH, __OnCollisionEnter___inl8____t3\n       
-    PUSH, __OnCollisionEnter___inl8____t2\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t2\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L4\n        JUMP, __OnCollisionEnter_L5\n   
-    __OnCollisionEnter_L4:\n        PUSH, impactClip\n        PUSH, __const_47\n       
-    PUSH, __OnCollisionEnter_intnl_5\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_5\n        PUSH, __OnCollisionEnter___inl8____t2\n       
-    COPY\n    __OnCollisionEnter_L5:\n        PUSH, __OnCollisionEnter___inl8____t2\n       
-    PUSH, __OnCollisionEnter___inl8____t1\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t1\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L6\n        JUMP, __OnCollisionEnter_L7\n   
-    __OnCollisionEnter_L6:\n        PUSH, __OnCollisionEnter_intnl_6\n        EXTERN,
-    \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __OnCollisionEnter_intnl_6\n       
-    PUSH, _nextImpactTime\n        PUSH, __OnCollisionEnter_intnl_7\n        EXTERN,
-    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_7\n        PUSH, __OnCollisionEnter___inl8____t1\n       
-    COPY\n    __OnCollisionEnter_L7:\n        PUSH, __OnCollisionEnter___inl8____t1\n       
-    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t0\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L8\n        JUMP, __OnCollisionEnter_L9\n   
-    __OnCollisionEnter_L8:\n        PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_8\n       
-    EXTERN, \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter_intnl_8\n       
-    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_9\n        EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_9\n        PUSH, __OnCollisionEnter___inl8____t4\n       
-    COPY\n        PUSH, __OnCollisionEnter___inl8____t4\n        JUMP_IF_FALSE, __OnCollisionEnter_L11\n       
-    PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_10\n        EXTERN,
-    \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter___inl8__collision\n       
-    PUSH, __OnCollisionEnter_intnl_11\n        EXTERN, \"UnityEngineCollision.__get_gameObject__UnityEngineGameObject\"\n       
-    PUSH, __OnCollisionEnter_intnl_11\n        PUSH, __OnCollisionEnter_intnl_12\n       
-    EXTERN, \"UnityEngineGameObject.__get_layer__SystemInt32\"\n        PUSH, __const_0\n       
-    PUSH, __OnCollisionEnter_intnl_12\n        PUSH, __OnCollisionEnter_intnl_13\n       
-    EXTERN, \"SystemInt32.__op_LeftShift__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_10\n        PUSH, __OnCollisionEnter_intnl_13\n       
-    PUSH, __OnCollisionEnter_intnl_14\n        EXTERN, \"SystemInt32.__op_LogicalAnd__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_14\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_15\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_15\n        PUSH, __OnCollisionEnter___inl8____t4\n       
-    COPY\n    __OnCollisionEnter_L11:\n        PUSH, __OnCollisionEnter___inl8____t4\n       
-    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n    __OnCollisionEnter_L9:\n       
-    PUSH, __OnCollisionEnter___inl8____t0\n        JUMP_IF_FALSE, __OnCollisionEnter_L12\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L12:\n        PUSH, requireLocalOwner\n       
-    PUSH, __OnCollisionEnter___inl8____t6\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t6\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L14\n        JUMP, __OnCollisionEnter_L15\n   
-    __OnCollisionEnter_L14:\n        PUSH, bat\n        PUSH, __const_47\n       
-    PUSH, __OnCollisionEnter_intnl_16\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_16\n        PUSH, __OnCollisionEnter___inl8____t6\n       
-    COPY\n    __OnCollisionEnter_L15:\n        PUSH, __OnCollisionEnter___inl8____t6\n       
-    PUSH, __OnCollisionEnter___inl8____t5\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t5\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L17\n        PUSH, __OnCollisionEnter_intnl_17\n       
-    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnCollisionEnter_intnl_17\n        PUSH, __const_65\n        PUSH, __OnCollisionEnter_intnl_18\n       
-    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_18\n        PUSH, __OnCollisionEnter___inl8____t7\n       
-    COPY\n        PUSH, __OnCollisionEnter___inl8____t7\n        JUMP_IF_FALSE, __OnCollisionEnter_L18\n       
-    JUMP, __OnCollisionEnter_L19\n    __OnCollisionEnter_L18:\n        PUSH, __OnCollisionEnter_intnl_19\n       
-    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnCollisionEnter_intnl_19\n        PUSH, __const_23\n        PUSH, __OnCollisionEnter_intnl_20\n       
-    EXTERN, \"VRCSDKBaseNetworking.__IsOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_20\n        PUSH, __OnCollisionEnter_intnl_21\n       
+    PUSH, __OnCollisionEnter_intnl_3\n        EXTERN, \"UnityEngineCollision.__get_gameObject__UnityEngineGameObject\"\n       
+    PUSH, __OnCollisionEnter_intnl_3\n        PUSH, __OnCollisionEnter_intnl_4\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_4\n        PUSH, __OnCollisionEnter_intnl_5\n       
     EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_21\n        PUSH, __OnCollisionEnter___inl8____t7\n       
-    COPY\n    __OnCollisionEnter_L19:\n        PUSH, __OnCollisionEnter___inl8____t7\n       
-    PUSH, __OnCollisionEnter___inl8____t5\n        COPY\n    __OnCollisionEnter_L17:\n       
-    PUSH, __OnCollisionEnter___inl8____t5\n        JUMP_IF_FALSE, __OnCollisionEnter_L20\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L20:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
-    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_22\n        EXTERN,
-    \"UnityEngineCollision.__GetContact__SystemInt32__UnityEngineContactPoint\"\n       
-    PUSH, __OnCollisionEnter_intnl_22\n        PUSH, __OnCollisionEnter___inl8__point\n       
-    COPY\n        PUSH, __OnCollisionEnter___inl8__collision\n        PUSH, __OnCollisionEnter_intnl_23\n       
-    EXTERN, \"UnityEngineCollision.__get_relativeVelocity__UnityEngineVector3\"\n       
-    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_24\n       
-    EXTERN, \"UnityEngineContactPoint.__get_normal__UnityEngineVector3\"\n       
+    PUSH, __OnCollisionEnter_intnl_5\n        PUSH, __OnCollisionEnter___inl8____t4\n       
+    COPY\n    __OnCollisionEnter_L3:\n        PUSH, __OnCollisionEnter___inl8____t4\n       
+    PUSH, __OnCollisionEnter___inl8____t3\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L4\n        JUMP, __OnCollisionEnter_L5\n   
+    __OnCollisionEnter_L4:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
+    PUSH, __OnCollisionEnter_intnl_6\n        EXTERN, \"UnityEngineCollision.__get_contactCount__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_6\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_7\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_7\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    COPY\n    __OnCollisionEnter_L5:\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    PUSH, __OnCollisionEnter___inl8____t2\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t2\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L6\n        JUMP, __OnCollisionEnter_L7\n   
+    __OnCollisionEnter_L6:\n        PUSH, impactClip\n        PUSH, __const_47\n       
+    PUSH, __OnCollisionEnter_intnl_8\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_8\n        PUSH, __OnCollisionEnter___inl8____t2\n       
+    COPY\n    __OnCollisionEnter_L7:\n        PUSH, __OnCollisionEnter___inl8____t2\n       
+    PUSH, __OnCollisionEnter___inl8____t1\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t1\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L8\n        JUMP, __OnCollisionEnter_L9\n   
+    __OnCollisionEnter_L8:\n        PUSH, __OnCollisionEnter_intnl_9\n        EXTERN,
+    \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __OnCollisionEnter_intnl_9\n       
+    PUSH, _nextImpactTime\n        PUSH, __OnCollisionEnter_intnl_10\n        EXTERN,
+    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_10\n        PUSH, __OnCollisionEnter___inl8____t1\n       
+    COPY\n    __OnCollisionEnter_L9:\n        PUSH, __OnCollisionEnter___inl8____t1\n       
+    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t0\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L10\n        JUMP, __OnCollisionEnter_L11\n   
+    __OnCollisionEnter_L10:\n        PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_11\n       
+    EXTERN, \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter_intnl_11\n       
+    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_12\n        EXTERN,
+    \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_12\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    COPY\n        PUSH, __OnCollisionEnter___inl8____t5\n        JUMP_IF_FALSE, __OnCollisionEnter_L13\n       
+    PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_13\n        EXTERN,
+    \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter___inl8__collision\n       
+    PUSH, __OnCollisionEnter_intnl_14\n        EXTERN, \"UnityEngineCollision.__get_gameObject__UnityEngineGameObject\"\n       
+    PUSH, __OnCollisionEnter_intnl_14\n        PUSH, __OnCollisionEnter_intnl_15\n       
+    EXTERN, \"UnityEngineGameObject.__get_layer__SystemInt32\"\n        PUSH, __const_0\n       
+    PUSH, __OnCollisionEnter_intnl_15\n        PUSH, __OnCollisionEnter_intnl_16\n       
+    EXTERN, \"SystemInt32.__op_LeftShift__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_13\n        PUSH, __OnCollisionEnter_intnl_16\n       
+    PUSH, __OnCollisionEnter_intnl_17\n        EXTERN, \"SystemInt32.__op_LogicalAnd__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_17\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_18\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_18\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    COPY\n    __OnCollisionEnter_L13:\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n    __OnCollisionEnter_L11:\n       
+    PUSH, __OnCollisionEnter___inl8____t0\n        JUMP_IF_FALSE, __OnCollisionEnter_L14\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L14:\n        PUSH, requireLocalOwner\n       
+    PUSH, __OnCollisionEnter___inl8____t7\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L16\n        JUMP, __OnCollisionEnter_L17\n   
+    __OnCollisionEnter_L16:\n        PUSH, bat\n        PUSH, __const_47\n       
+    PUSH, __OnCollisionEnter_intnl_19\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_19\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    COPY\n    __OnCollisionEnter_L17:\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    PUSH, __OnCollisionEnter___inl8____t6\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t6\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L19\n        PUSH, __OnCollisionEnter_intnl_20\n       
+    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnCollisionEnter_intnl_20\n        PUSH, __const_65\n        PUSH, __OnCollisionEnter_intnl_21\n       
+    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_21\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    COPY\n        PUSH, __OnCollisionEnter___inl8____t8\n        JUMP_IF_FALSE, __OnCollisionEnter_L20\n       
+    JUMP, __OnCollisionEnter_L21\n    __OnCollisionEnter_L20:\n        PUSH, __OnCollisionEnter_intnl_22\n       
+    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnCollisionEnter_intnl_22\n        PUSH, __const_23\n        PUSH, __OnCollisionEnter_intnl_23\n       
+    EXTERN, \"VRCSDKBaseNetworking.__IsOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemBoolean\"\n       
     PUSH, __OnCollisionEnter_intnl_23\n        PUSH, __OnCollisionEnter_intnl_24\n       
-    PUSH, __OnCollisionEnter_intnl_25\n        EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_25\n        PUSH, __OnCollisionEnter_intnl_26\n       
+    EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_24\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    COPY\n    __OnCollisionEnter_L21:\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    PUSH, __OnCollisionEnter___inl8____t6\n        COPY\n    __OnCollisionEnter_L19:\n       
+    PUSH, __OnCollisionEnter___inl8____t6\n        JUMP_IF_FALSE, __OnCollisionEnter_L22\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L22:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
+    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_25\n        EXTERN,
+    \"UnityEngineCollision.__GetContact__SystemInt32__UnityEngineContactPoint\"\n       
+    PUSH, __OnCollisionEnter_intnl_25\n        PUSH, __OnCollisionEnter___inl8__point\n       
+    COPY\n        PUSH, __OnCollisionEnter___inl8__collision\n        PUSH, __OnCollisionEnter_intnl_26\n       
+    EXTERN, \"UnityEngineCollision.__get_relativeVelocity__UnityEngineVector3\"\n       
+    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_27\n       
+    EXTERN, \"UnityEngineContactPoint.__get_normal__UnityEngineVector3\"\n       
+    PUSH, __OnCollisionEnter_intnl_26\n        PUSH, __OnCollisionEnter_intnl_27\n       
+    PUSH, __OnCollisionEnter_intnl_28\n        EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_28\n        PUSH, __OnCollisionEnter_intnl_29\n       
     EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
-    __OnCollisionEnter_intnl_26\n        PUSH, __OnCollisionEnter___inl8__speed\n       
+    __OnCollisionEnter_intnl_29\n        PUSH, __OnCollisionEnter___inl8__speed\n       
     COPY\n        PUSH, __OnCollisionEnter___inl8__speed\n        PUSH, __OnCollisionEnter___inl14__speed\n       
     COPY\n        PUSH, minimumSpeed\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
     COPY\n        PUSH, maximumSpeed\n        PUSH, __OnCollisionEnter___inl14__maximum\n       
     COPY\n        PUSH, minimumVolume\n        PUSH, __OnCollisionEnter___inl14__lowVolume\n       
     COPY\n        PUSH, maximumVolume\n        PUSH, __OnCollisionEnter___inl14__highVolume\n       
     COPY\n        PUSH, __OnCollisionEnter___inl14__speed\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
-    PUSH, __OnCollisionEnter_intnl_27\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_27\n        JUMP_IF_FALSE, __OnCollisionEnter_L22\n       
+    PUSH, __OnCollisionEnter_intnl_30\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_30\n        JUMP_IF_FALSE, __OnCollisionEnter_L24\n       
     PUSH, __const_69\n        PUSH, __OnCollisionEnter___inl8__volume\n        COPY\n       
-    JUMP, __OnCollisionEnter_L25\n    __OnCollisionEnter_L22:\n        PUSH, __OnCollisionEnter___inl14__maximum\n       
-    PUSH, __OnCollisionEnter___inl14__minimum\n        PUSH, __OnCollisionEnter_intnl_28\n       
+    JUMP, __OnCollisionEnter_L27\n    __OnCollisionEnter_L24:\n        PUSH, __OnCollisionEnter___inl14__maximum\n       
+    PUSH, __OnCollisionEnter___inl14__minimum\n        PUSH, __OnCollisionEnter_intnl_31\n       
     EXTERN, \"SystemSingle.__op_LessThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_28\n        JUMP_IF_FALSE, __OnCollisionEnter_L24\n       
+    PUSH, __OnCollisionEnter_intnl_31\n        JUMP_IF_FALSE, __OnCollisionEnter_L26\n       
     PUSH, __OnCollisionEnter___inl14__highVolume\n        PUSH, __OnCollisionEnter___inl8__volume\n       
-    COPY\n        JUMP, __OnCollisionEnter_L25\n    __OnCollisionEnter_L24:\n       
+    COPY\n        JUMP, __OnCollisionEnter_L27\n    __OnCollisionEnter_L26:\n       
     PUSH, __OnCollisionEnter___inl14__speed\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
-    PUSH, __OnCollisionEnter_intnl_29\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_32\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __OnCollisionEnter___inl14__maximum\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
-    PUSH, __OnCollisionEnter_intnl_30\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_29\n        PUSH, __OnCollisionEnter_intnl_30\n       
-    PUSH, __OnCollisionEnter_intnl_31\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_33\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_32\n        PUSH, __OnCollisionEnter_intnl_33\n       
+    PUSH, __OnCollisionEnter_intnl_34\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __OnCollisionEnter___inl14__lowVolume\n        PUSH, __OnCollisionEnter___inl14__highVolume\n       
-    PUSH, __OnCollisionEnter_intnl_31\n        PUSH, __OnCollisionEnter_intnl_32\n       
-    EXTERN, \"UnityEngineMathf.__Lerp__SystemSingle_SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_32\n        PUSH, __OnCollisionEnter___inl8__volume\n       
-    COPY\n    __OnCollisionEnter_L25:\n        PUSH, __OnCollisionEnter___inl8__speed\n       
-    PUSH, minimumSpeed\n        PUSH, __OnCollisionEnter_intnl_33\n        EXTERN,
-    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_33\n        JUMP_IF_FALSE, __OnCollisionEnter_L26\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L26:\n        PUSH, __OnCollisionEnter_intnl_34\n       
-    EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __const_69\n       
-    PUSH, cooldown\n        PUSH, __OnCollisionEnter_intnl_35\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __OnCollisionEnter_intnl_34\n        PUSH, __OnCollisionEnter_intnl_35\n       
-    PUSH, __OnCollisionEnter_intnl_36\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_36\n        PUSH, _nextImpactTime\n        COPY\n       
-    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_37\n       
+    EXTERN, \"UnityEngineMathf.__Lerp__SystemSingle_SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_35\n        PUSH, __OnCollisionEnter___inl8__volume\n       
+    COPY\n    __OnCollisionEnter_L27:\n        PUSH, __OnCollisionEnter___inl8__speed\n       
+    PUSH, minimumSpeed\n        PUSH, __OnCollisionEnter_intnl_36\n        EXTERN,
+    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_36\n        JUMP_IF_FALSE, __OnCollisionEnter_L28\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L28:\n        PUSH, __OnCollisionEnter_intnl_37\n       
+    EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __const_69\n       
+    PUSH, cooldown\n        PUSH, __OnCollisionEnter_intnl_38\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_37\n        PUSH, __OnCollisionEnter_intnl_38\n       
+    PUSH, __OnCollisionEnter_intnl_39\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_39\n        PUSH, _nextImpactTime\n        COPY\n       
+    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_40\n       
     EXTERN, \"UnityEngineContactPoint.__get_point__UnityEngineVector3\"\n       
-    PUSH, __OnCollisionEnter_intnl_37\n        PUSH, __OnCollisionEnter___inl15__position\n       
+    PUSH, __OnCollisionEnter_intnl_40\n        PUSH, __OnCollisionEnter___inl15__position\n       
     COPY\n        PUSH, __OnCollisionEnter___inl8__volume\n        PUSH, __OnCollisionEnter___inl15__volume\n       
-    COPY\n        PUSH, impactAudio\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_38\n       
+    COPY\n        PUSH, impactAudio\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_41\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_38\n        JUMP_IF_FALSE, __OnCollisionEnter_L28\n       
-    JUMP, __OnCollisionEnter_L31\n    __OnCollisionEnter_L28:\n        PUSH, __retaddr_16\n       
+    PUSH, __OnCollisionEnter_intnl_41\n        JUMP_IF_FALSE, __OnCollisionEnter_L30\n       
+    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L30:\n        PUSH, __retaddr_16\n       
     PUSH, __LoadConfig_retjump\n        COPY\n        JUMP, LoadConfig\n        PUSH,
-    impactClip\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_39\n       
+    impactClip\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_42\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_39\n        JUMP_IF_FALSE, __OnCollisionEnter_L30\n       
-    JUMP, __OnCollisionEnter_L31\n    __OnCollisionEnter_L30:\n        PUSH, impactAudio\n       
-    PUSH, __OnCollisionEnter_intnl_40\n        EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __OnCollisionEnter_intnl_40\n        PUSH, __OnCollisionEnter___inl15____t0\n       
+    PUSH, __OnCollisionEnter_intnl_42\n        JUMP_IF_FALSE, __OnCollisionEnter_L32\n       
+    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L32:\n        PUSH, impactAudio\n       
+    PUSH, __OnCollisionEnter_intnl_43\n        EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
+    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __OnCollisionEnter___inl15____t0\n       
     COPY\n        PUSH, __OnCollisionEnter___inl15____t0\n        PUSH, __OnCollisionEnter___inl15__position\n       
     EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
     PUSH, impactAudio\n        PUSH, __OnCollisionEnter___inl15____t1\n        COPY\n       
@@ -2886,14 +2941,14 @@ MonoBehaviour:
     PUSH, __OnCollisionEnter___inl15____t3\n        PUSH, __OnCollisionEnter___inl15__volume\n       
     EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
     PUSH, impactAudio\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
-    __OnCollisionEnter_L31:\n        PUSH, bat\n        PUSH, __const_47\n       
-    PUSH, __OnCollisionEnter_intnl_41\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_41\n        JUMP_IF_FALSE, __OnCollisionEnter_L33\n       
-    PUSH, bat\n        PUSH, __OnCollisionEnter___inl8____t8\n        COPY\n       
-    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_42\n       
+    __OnCollisionEnter_L33:\n        PUSH, bat\n        PUSH, __const_47\n       
+    PUSH, __OnCollisionEnter_intnl_44\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_44\n        JUMP_IF_FALSE, __OnCollisionEnter_L35\n       
+    PUSH, bat\n        PUSH, __OnCollisionEnter___inl8____t9\n        COPY\n       
+    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_45\n       
     EXTERN, \"UnityEngineContactPoint.__get_point__UnityEngineVector3\"\n       
-    PUSH, __OnCollisionEnter_intnl_42\n        PUSH, __OnCollisionEnter___inl8____t9\n       
-    COPY\n        PUSH, __OnCollisionEnter___inl8____t8\n        PUSH, __OnCollisionEnter_intnl_43\n       
+    PUSH, __OnCollisionEnter_intnl_45\n        PUSH, __OnCollisionEnter___inl8____t10\n       
+    COPY\n        PUSH, __OnCollisionEnter___inl8____t9\n        PUSH, __OnCollisionEnter_intnl_46\n       
     COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onCollisionEnterOther\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -2926,15 +2981,19 @@ MonoBehaviour:
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t6\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2950,11 +3009,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t9\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t9\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t10\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3178,14 +3237,35 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __const_70\n        PUSH, __OnCollisionEnter___inl8____t9\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_44\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_45\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_46\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_46\n        PUSH, __const_70\n        PUSH, __OnCollisionEnter___inl8____t10\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __const_71\n        PUSH, __OnCollisionEnter___inl8__volume\n       
+    PUSH, __OnCollisionEnter_intnl_46\n        PUSH, __const_71\n        PUSH, __OnCollisionEnter___inl8__volume\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __const_72\n        EXTERN,
+    PUSH, __OnCollisionEnter_intnl_46\n        PUSH, __const_72\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_46\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_45\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_44\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_43\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3351,10 +3431,10 @@ MonoBehaviour:
     PUSH, __recStack_SystemSingle\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl14__speed\n       
     EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t9\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t10\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t9\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8__volume\n       
@@ -3366,14 +3446,17 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8__point\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t4\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
@@ -3397,7 +3480,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onCollisionEnterOther\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnCollisionEnter_L33:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnCollisionEnter_L35:\n       
     PUSH, __OnCollisionEnter_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
     COPY\n        PUSH, __retaddr_17\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnCollisionEnter_retjump\n   
@@ -3597,38 +3680,38 @@ MonoBehaviour:
     %SystemBoolean, null\n    __OnCollisionEnter___inl8____t3: %SystemBoolean, null\n   
     __OnCollisionEnter___inl8____t4: %SystemBoolean, null\n    __OnCollisionEnter___inl8____t5:
     %SystemBoolean, null\n    __OnCollisionEnter___inl8____t6: %SystemBoolean, null\n   
-    __OnCollisionEnter___inl8____t7: %SystemBoolean, null\n    __OnCollisionEnter___inl8__point:
-    %UnityEngineContactPoint, null\n    __OnCollisionEnter___inl8__speed: %SystemSingle,
-    0\n    __OnCollisionEnter___inl8__volume: %SystemSingle, 0\n    __OnCollisionEnter___inl8____t8:
-    %VRCUdonUdonBehaviour, null\n    __OnCollisionEnter___inl8____t9: %UnityEngineVector3,
-    null\n    __OnCollisionEnter___inl14__speed: %SystemSingle, 0\n    __OnCollisionEnter___inl14__minimum:
-    %SystemSingle, 0\n    __OnCollisionEnter___inl14__maximum: %SystemSingle, 0\n   
-    __OnCollisionEnter___inl14__lowVolume: %SystemSingle, 0\n    __OnCollisionEnter___inl14__highVolume:
-    %SystemSingle, 0\n    __OnCollisionEnter___inl15__position: %UnityEngineVector3,
-    null\n    __OnCollisionEnter___inl15__volume: %SystemSingle, 0\n    __OnCollisionEnter___inl15____t0:
-    %UnityEngineTransform, null\n    __OnCollisionEnter___inl15____t1: %UnityEngineAudioSource,
-    null\n    __OnCollisionEnter___inl15____t2: %UnityEngineAudioSource, null\n   
-    __OnCollisionEnter___inl15____t3: %UnityEngineAudioSource, null\n    __OnCollisionEnter_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ____typeid__has_p_0: %VRCUdonUdonBehaviour, null\n   
-    ____typeid__has_p_1: %SystemInt64, null\n    ____typeid__has_p_2: %SystemBoolean,
-    null\n    ____typeid__has_ty: %SystemType, null\n    ____typeid__has_raw: %SystemObject,
-    null\n    ____typeid__has_ids: %SystemInt64Array, null\n    ____typeid__has_boxed:
-    %SystemObject, null\n    ____typeid__has_scalar: %SystemInt64, null\n    ____typeid__has_ret:
-    %SystemBoolean, null\n    ____typeid__has_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    ____typeid__first_p_0: %UnityEngineComponentArray, null\n    ____typeid__first_p_1:
-    %SystemInt64, null\n    ____typeid__first_p_2: %SystemBoolean, null\n    ____typeid__first_n:
-    %SystemInt32, 0\n    ____typeid__first_i: %SystemInt32, 0\n    ____typeid__first_recv:
-    %VRCUdonUdonBehaviour, null\n    ____typeid__first_ret: %VRCUdonUdonBehaviour,
-    null\n    ____typeid__first_retjump: %SystemUInt32, 0xFFFFFFFC\n    __recStack:
-    %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __const_0: %SystemInt32,
-    1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1:
-    %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3: %SystemDouble,
-    1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n    __const_4: %SystemInt32,
-    13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
-    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
-    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
-    %SystemDouble, 16\n    __const_7: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1:
+    __OnCollisionEnter___inl8____t7: %SystemBoolean, null\n    __OnCollisionEnter___inl8____t8:
+    %SystemBoolean, null\n    __OnCollisionEnter___inl8__point: %UnityEngineContactPoint,
+    null\n    __OnCollisionEnter___inl8__speed: %SystemSingle, 0\n    __OnCollisionEnter___inl8__volume:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl8____t9: %VRCUdonUdonBehaviour,
+    null\n    __OnCollisionEnter___inl8____t10: %UnityEngineVector3, null\n    __OnCollisionEnter___inl14__speed:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl14__minimum: %SystemSingle, 0\n   
+    __OnCollisionEnter___inl14__maximum: %SystemSingle, 0\n    __OnCollisionEnter___inl14__lowVolume:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl14__highVolume: %SystemSingle,
+    0\n    __OnCollisionEnter___inl15__position: %UnityEngineVector3, null\n    __OnCollisionEnter___inl15__volume:
+    %SystemSingle, 0\n    __OnCollisionEnter___inl15____t0: %UnityEngineTransform,
+    null\n    __OnCollisionEnter___inl15____t1: %UnityEngineAudioSource, null\n   
+    __OnCollisionEnter___inl15____t2: %UnityEngineAudioSource, null\n    __OnCollisionEnter___inl15____t3:
+    %UnityEngineAudioSource, null\n    __OnCollisionEnter_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    ____typeid__has_p_0: %VRCUdonUdonBehaviour, null\n    ____typeid__has_p_1:
+    %SystemInt64, null\n    ____typeid__has_p_2: %SystemBoolean, null\n    ____typeid__has_ty:
+    %SystemType, null\n    ____typeid__has_raw: %SystemObject, null\n    ____typeid__has_ids:
+    %SystemInt64Array, null\n    ____typeid__has_boxed: %SystemObject, null\n   
+    ____typeid__has_scalar: %SystemInt64, null\n    ____typeid__has_ret: %SystemBoolean,
+    null\n    ____typeid__has_retjump: %SystemUInt32, 0xFFFFFFFC\n    ____typeid__first_p_0:
+    %UnityEngineComponentArray, null\n    ____typeid__first_p_1: %SystemInt64, null\n   
+    ____typeid__first_p_2: %SystemBoolean, null\n    ____typeid__first_n: %SystemInt32,
+    0\n    ____typeid__first_i: %SystemInt32, 0\n    ____typeid__first_recv: %VRCUdonUdonBehaviour,
+    null\n    ____typeid__first_ret: %VRCUdonUdonBehaviour, null\n    ____typeid__first_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
+    %SystemInt32, 0\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
+    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
+    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
+    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
+    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
+    __const_6: %SystemDouble, 16\n    __const_7: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1:
     %SystemBoolean, null\n    __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_5:
     %SystemDouble, 0\n    __const_9: %SystemInt32, 10\n    __VvbcEnd__SystemDouble_intnl_7:
     %SystemDouble, 0\n    __const_10: %SystemInt32, 11\n    __VvbcEnd__SystemDouble_intnl_9:
@@ -3744,38 +3827,40 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_68: %SystemSingle, 1\n    __retaddr_14: %SystemUInt32,
     0x00001F38\n    __OnCollisionEnter_intnl_0: %SystemDouble, 0\n    __OnCollisionEnter_intnl_1:
     %SystemBoolean, null\n    __retaddr_15: %SystemUInt32, 0x00001FC8\n    __OnCollisionEnter_intnl_2:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_3: %SystemInt32, 0\n    __OnCollisionEnter_intnl_4:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_5: %SystemBoolean, null\n   
-    __OnCollisionEnter_intnl_6: %SystemSingle, 0\n    __OnCollisionEnter_intnl_7:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_8: %SystemInt32, 0\n    __OnCollisionEnter_intnl_9:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_10: %SystemInt32, 0\n    __OnCollisionEnter_intnl_11:
-    %UnityEngineGameObject, null\n    __OnCollisionEnter_intnl_12: %SystemInt32,
-    0\n    __OnCollisionEnter_intnl_13: %SystemInt32, 0\n    __OnCollisionEnter_intnl_14:
-    %SystemInt32, 0\n    __OnCollisionEnter_intnl_15: %SystemBoolean, null\n    __OnCollisionEnter_intnl_16:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_17: %VRCSDKBaseVRCPlayerApi,
-    null\n    __OnCollisionEnter_intnl_18: %SystemBoolean, null\n    __OnCollisionEnter_intnl_19:
-    %VRCSDKBaseVRCPlayerApi, null\n    __OnCollisionEnter_intnl_20: %SystemBoolean,
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_3: %UnityEngineGameObject,
+    null\n    __OnCollisionEnter_intnl_4: %SystemBoolean, null\n    __OnCollisionEnter_intnl_5:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_6: %SystemInt32, 0\n    __OnCollisionEnter_intnl_7:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_8: %SystemBoolean, null\n   
+    __OnCollisionEnter_intnl_9: %SystemSingle, 0\n    __OnCollisionEnter_intnl_10:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_11: %SystemInt32, 0\n    __OnCollisionEnter_intnl_12:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_13: %SystemInt32, 0\n    __OnCollisionEnter_intnl_14:
+    %UnityEngineGameObject, null\n    __OnCollisionEnter_intnl_15: %SystemInt32,
+    0\n    __OnCollisionEnter_intnl_16: %SystemInt32, 0\n    __OnCollisionEnter_intnl_17:
+    %SystemInt32, 0\n    __OnCollisionEnter_intnl_18: %SystemBoolean, null\n    __OnCollisionEnter_intnl_19:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_20: %VRCSDKBaseVRCPlayerApi,
     null\n    __OnCollisionEnter_intnl_21: %SystemBoolean, null\n    __OnCollisionEnter_intnl_22:
-    %UnityEngineContactPoint, null\n    __OnCollisionEnter_intnl_23: %UnityEngineVector3,
-    null\n    __OnCollisionEnter_intnl_24: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_25:
-    %SystemSingle, 0\n    __OnCollisionEnter_intnl_26: %SystemSingle, 0\n    __OnCollisionEnter_intnl_27:
-    %SystemBoolean, null\n    __const_69: %SystemSingle, 0\n    __OnCollisionEnter_intnl_28:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_29: %SystemSingle, 0\n   
-    __OnCollisionEnter_intnl_30: %SystemSingle, 0\n    __OnCollisionEnter_intnl_31:
-    %SystemSingle, 0\n    __OnCollisionEnter_intnl_32: %SystemSingle, 0\n    __OnCollisionEnter_intnl_33:
-    %SystemBoolean, null\n    __OnCollisionEnter_intnl_34: %SystemSingle, 0\n   
-    __OnCollisionEnter_intnl_35: %SystemSingle, 0\n    __OnCollisionEnter_intnl_36:
-    %SystemSingle, 0\n    __OnCollisionEnter_intnl_37: %UnityEngineVector3, null\n   
-    __OnCollisionEnter_intnl_38: %SystemBoolean, null\n    __retaddr_16: %SystemUInt32,
-    0x00002780\n    __OnCollisionEnter_intnl_39: %SystemBoolean, null\n    __OnCollisionEnter_intnl_40:
-    %UnityEngineTransform, null\n    __OnCollisionEnter_intnl_41: %SystemBoolean,
-    null\n    __OnCollisionEnter_intnl_42: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_43:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnCollisionEnter_intnl_23: %SystemBoolean,
+    null\n    __OnCollisionEnter_intnl_24: %SystemBoolean, null\n    __OnCollisionEnter_intnl_25:
+    %UnityEngineContactPoint, null\n    __OnCollisionEnter_intnl_26: %UnityEngineVector3,
+    null\n    __OnCollisionEnter_intnl_27: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_28:
+    %SystemSingle, 0\n    __OnCollisionEnter_intnl_29: %SystemSingle, 0\n    __OnCollisionEnter_intnl_30:
+    %SystemBoolean, null\n    __const_69: %SystemSingle, 0\n    __OnCollisionEnter_intnl_31:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_32: %SystemSingle, 0\n   
+    __OnCollisionEnter_intnl_33: %SystemSingle, 0\n    __OnCollisionEnter_intnl_34:
+    %SystemSingle, 0\n    __OnCollisionEnter_intnl_35: %SystemSingle, 0\n    __OnCollisionEnter_intnl_36:
+    %SystemBoolean, null\n    __OnCollisionEnter_intnl_37: %SystemSingle, 0\n   
+    __OnCollisionEnter_intnl_38: %SystemSingle, 0\n    __OnCollisionEnter_intnl_39:
+    %SystemSingle, 0\n    __OnCollisionEnter_intnl_40: %UnityEngineVector3, null\n   
+    __OnCollisionEnter_intnl_41: %SystemBoolean, null\n    __retaddr_16: %SystemUInt32,
+    0x00002808\n    __OnCollisionEnter_intnl_42: %SystemBoolean, null\n    __OnCollisionEnter_intnl_43:
+    %UnityEngineTransform, null\n    __OnCollisionEnter_intnl_44: %SystemBoolean,
+    null\n    __OnCollisionEnter_intnl_45: %UnityEngineVector3, null\n    __OnCollisionEnter_intnl_46:
     %VRCUdonUdonBehaviour, null\n    __recStack_SystemBoolean: %SystemBooleanArray,
     null\n    __recStack_SystemSingle: %SystemSingleArray, null\n    __const_70:
     %SystemString, \"__SendImpact__UnityEngineVector3_SystemSingle_p_0\"\n    __const_71:
     %SystemString, \"__SendImpact__UnityEngineVector3_SystemSingle_p_1\"\n    __const_72:
     %SystemString, \"SendImpact__UnityEngineVector3_SystemSingle\"\n    __retaddr_17:
-    %SystemUInt32, 0x00004D08\n    __const_73: %SystemString, \"__refl_typeid\"\n   
+    %SystemUInt32, 0x00004F90\n    __const_73: %SystemString, \"__refl_typeid\"\n   
     ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1: %SystemBoolean,
     null\n    __const_74: %SystemString, \"__refl_typeids\"\n    ____typeid__has_intnl_3:
     %SystemType, null\n    ____typeid__has_intnl_4: %SystemBoolean, null\n    ____typeid__has_intnl_5:
@@ -3784,7 +3869,7 @@ MonoBehaviour:
     %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_18: %SystemUInt32,
-    0x00005070\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_76:
+    0x000052F8\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_76:
     %VRCUdonUdonBehaviour, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -4351,142 +4436,153 @@ MonoBehaviour:
     PUSH, __OnCollisionEnter___inl8__collision\n        COPY\n        PUSH, impactAudio\n       
     PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_1\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __OnCollisionEnter_intnl_1\n        JUMP_IF_FALSE, __OnCollisionEnter_L0\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L0:\n        PUSH, __retaddr_15\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L0:\n        PUSH, __retaddr_15\n       
     PUSH, __LoadConfig_retjump\n        COPY\n        JUMP, LoadConfig\n        PUSH,
     __OnCollisionEnter___inl8__collision\n        PUSH, __const_65\n        PUSH,
     __OnCollisionEnter_intnl_2\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_2\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    PUSH, __OnCollisionEnter_intnl_2\n        PUSH, __OnCollisionEnter___inl8____t4\n       
     COPY\n        PUSH, __OnCollisionEnter_intnl_2\n        JUMP_IF_FALSE, __OnCollisionEnter_L2\n       
     JUMP, __OnCollisionEnter_L3\n    __OnCollisionEnter_L2:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
-    PUSH, __OnCollisionEnter_intnl_3\n        EXTERN, \"UnityEngineCollision.__get_contactCount__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_3\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_4\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_4\n        PUSH, __OnCollisionEnter___inl8____t3\n       
-    COPY\n    __OnCollisionEnter_L3:\n        PUSH, __OnCollisionEnter___inl8____t3\n       
-    PUSH, __OnCollisionEnter___inl8____t2\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t3\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L4\n        JUMP, __OnCollisionEnter_L5\n   
-    __OnCollisionEnter_L4:\n        PUSH, impactClip\n        PUSH, __const_47\n       
-    PUSH, __OnCollisionEnter_intnl_5\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_5\n        PUSH, __OnCollisionEnter___inl8____t2\n       
-    COPY\n    __OnCollisionEnter_L5:\n        PUSH, __OnCollisionEnter___inl8____t2\n       
-    PUSH, __OnCollisionEnter___inl8____t1\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t2\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L6\n        JUMP, __OnCollisionEnter_L7\n   
-    __OnCollisionEnter_L6:\n        PUSH, __OnCollisionEnter_intnl_6\n        EXTERN,
-    \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __OnCollisionEnter_intnl_6\n       
-    PUSH, _nextImpactTime\n        PUSH, __OnCollisionEnter_intnl_7\n        EXTERN,
-    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_7\n        PUSH, __OnCollisionEnter___inl8____t1\n       
-    COPY\n    __OnCollisionEnter_L7:\n        PUSH, __OnCollisionEnter___inl8____t1\n       
-    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t1\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L8\n        JUMP, __OnCollisionEnter_L9\n   
-    __OnCollisionEnter_L8:\n        PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_8\n       
-    EXTERN, \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter_intnl_8\n       
-    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_9\n        EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_9\n        PUSH, __OnCollisionEnter___inl8____t4\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_9\n        JUMP_IF_FALSE, __OnCollisionEnter_L11\n       
-    PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_10\n        EXTERN,
-    \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter___inl8__collision\n       
-    PUSH, __OnCollisionEnter_intnl_11\n        EXTERN, \"UnityEngineCollision.__get_gameObject__UnityEngineGameObject\"\n       
-    PUSH, __OnCollisionEnter_intnl_11\n        PUSH, __OnCollisionEnter_intnl_12\n       
-    EXTERN, \"UnityEngineGameObject.__get_layer__SystemInt32\"\n        PUSH, __const_0\n       
-    PUSH, __OnCollisionEnter_intnl_12\n        PUSH, __OnCollisionEnter_intnl_13\n       
-    EXTERN, \"SystemInt32.__op_LeftShift__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_10\n        PUSH, __OnCollisionEnter_intnl_13\n       
-    PUSH, __OnCollisionEnter_intnl_14\n        EXTERN, \"SystemInt32.__op_LogicalAnd__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_14\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_15\n       
-    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_15\n        PUSH, __OnCollisionEnter___inl8____t4\n       
-    COPY\n    __OnCollisionEnter_L11:\n        PUSH, __OnCollisionEnter___inl8____t4\n       
-    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n    __OnCollisionEnter_L9:\n       
-    PUSH, __OnCollisionEnter___inl8____t0\n        JUMP_IF_FALSE, __OnCollisionEnter_L12\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L12:\n        PUSH, requireLocalOwner\n       
-    PUSH, __OnCollisionEnter___inl8____t6\n        COPY\n        PUSH, requireLocalOwner\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L14\n        JUMP, __OnCollisionEnter_L15\n   
-    __OnCollisionEnter_L14:\n        PUSH, bat\n        PUSH, __const_47\n       
-    PUSH, __OnCollisionEnter_intnl_16\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_16\n        PUSH, __OnCollisionEnter___inl8____t6\n       
-    COPY\n    __OnCollisionEnter_L15:\n        PUSH, __OnCollisionEnter___inl8____t6\n       
-    PUSH, __OnCollisionEnter___inl8____t5\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t6\n       
-    JUMP_IF_FALSE, __OnCollisionEnter_L17\n        PUSH, __OnCollisionEnter_intnl_17\n       
-    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnCollisionEnter_intnl_17\n        PUSH, __const_65\n        PUSH, __OnCollisionEnter_intnl_18\n       
-    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_18\n        PUSH, __OnCollisionEnter___inl8____t7\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_18\n        JUMP_IF_FALSE, __OnCollisionEnter_L18\n       
-    JUMP, __OnCollisionEnter_L19\n    __OnCollisionEnter_L18:\n        PUSH, __OnCollisionEnter_intnl_19\n       
-    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnCollisionEnter_intnl_19\n        PUSH, __const_23\n        PUSH, __OnCollisionEnter_intnl_20\n       
-    EXTERN, \"VRCSDKBaseNetworking.__IsOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_20\n        PUSH, __OnCollisionEnter_intnl_21\n       
+    PUSH, __OnCollisionEnter_intnl_3\n        EXTERN, \"UnityEngineCollision.__get_gameObject__UnityEngineGameObject\"\n       
+    PUSH, __OnCollisionEnter_intnl_3\n        PUSH, __OnCollisionEnter_intnl_4\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_4\n        PUSH, __OnCollisionEnter_intnl_5\n       
     EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_21\n        PUSH, __OnCollisionEnter___inl8____t7\n       
-    COPY\n    __OnCollisionEnter_L19:\n        PUSH, __OnCollisionEnter___inl8____t7\n       
-    PUSH, __OnCollisionEnter___inl8____t5\n        COPY\n    __OnCollisionEnter_L17:\n       
-    PUSH, __OnCollisionEnter___inl8____t5\n        JUMP_IF_FALSE, __OnCollisionEnter_L20\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L20:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
-    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_22\n        EXTERN,
-    \"UnityEngineCollision.__GetContact__SystemInt32__UnityEngineContactPoint\"\n       
-    PUSH, __OnCollisionEnter_intnl_22\n        PUSH, __OnCollisionEnter___inl8__point\n       
-    COPY\n        PUSH, __OnCollisionEnter___inl8__collision\n        PUSH, __OnCollisionEnter_intnl_23\n       
-    EXTERN, \"UnityEngineCollision.__get_relativeVelocity__UnityEngineVector3\"\n       
-    PUSH, __OnCollisionEnter_intnl_22\n        PUSH, __OnCollisionEnter_intnl_24\n       
-    EXTERN, \"UnityEngineContactPoint.__get_normal__UnityEngineVector3\"\n       
+    PUSH, __OnCollisionEnter_intnl_5\n        PUSH, __OnCollisionEnter___inl8____t4\n       
+    COPY\n    __OnCollisionEnter_L3:\n        PUSH, __OnCollisionEnter___inl8____t4\n       
+    PUSH, __OnCollisionEnter___inl8____t3\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t4\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L4\n        JUMP, __OnCollisionEnter_L5\n   
+    __OnCollisionEnter_L4:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
+    PUSH, __OnCollisionEnter_intnl_6\n        EXTERN, \"UnityEngineCollision.__get_contactCount__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_6\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_7\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_7\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    COPY\n    __OnCollisionEnter_L5:\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    PUSH, __OnCollisionEnter___inl8____t2\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t3\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L6\n        JUMP, __OnCollisionEnter_L7\n   
+    __OnCollisionEnter_L6:\n        PUSH, impactClip\n        PUSH, __const_47\n       
+    PUSH, __OnCollisionEnter_intnl_8\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_8\n        PUSH, __OnCollisionEnter___inl8____t2\n       
+    COPY\n    __OnCollisionEnter_L7:\n        PUSH, __OnCollisionEnter___inl8____t2\n       
+    PUSH, __OnCollisionEnter___inl8____t1\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t2\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L8\n        JUMP, __OnCollisionEnter_L9\n   
+    __OnCollisionEnter_L8:\n        PUSH, __OnCollisionEnter_intnl_9\n        EXTERN,
+    \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __OnCollisionEnter_intnl_9\n       
+    PUSH, _nextImpactTime\n        PUSH, __OnCollisionEnter_intnl_10\n        EXTERN,
+    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_10\n        PUSH, __OnCollisionEnter___inl8____t1\n       
+    COPY\n    __OnCollisionEnter_L9:\n        PUSH, __OnCollisionEnter___inl8____t1\n       
+    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t1\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L10\n        JUMP, __OnCollisionEnter_L11\n   
+    __OnCollisionEnter_L10:\n        PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_11\n       
+    EXTERN, \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter_intnl_11\n       
+    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_12\n        EXTERN,
+    \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_12\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_12\n        JUMP_IF_FALSE, __OnCollisionEnter_L13\n       
+    PUSH, impactLayers\n        PUSH, __OnCollisionEnter_intnl_13\n        EXTERN,
+    \"UnityEngineLayerMask.__get_value__SystemInt32\"\n        PUSH, __OnCollisionEnter___inl8__collision\n       
+    PUSH, __OnCollisionEnter_intnl_14\n        EXTERN, \"UnityEngineCollision.__get_gameObject__UnityEngineGameObject\"\n       
+    PUSH, __OnCollisionEnter_intnl_14\n        PUSH, __OnCollisionEnter_intnl_15\n       
+    EXTERN, \"UnityEngineGameObject.__get_layer__SystemInt32\"\n        PUSH, __const_0\n       
+    PUSH, __OnCollisionEnter_intnl_15\n        PUSH, __OnCollisionEnter_intnl_16\n       
+    EXTERN, \"SystemInt32.__op_LeftShift__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_13\n        PUSH, __OnCollisionEnter_intnl_16\n       
+    PUSH, __OnCollisionEnter_intnl_17\n        EXTERN, \"SystemInt32.__op_LogicalAnd__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnCollisionEnter_intnl_17\n        PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_18\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_18\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    COPY\n    __OnCollisionEnter_L13:\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    PUSH, __OnCollisionEnter___inl8____t0\n        COPY\n    __OnCollisionEnter_L11:\n       
+    PUSH, __OnCollisionEnter___inl8____t0\n        JUMP_IF_FALSE, __OnCollisionEnter_L14\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L14:\n        PUSH, requireLocalOwner\n       
+    PUSH, __OnCollisionEnter___inl8____t7\n        COPY\n        PUSH, requireLocalOwner\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L16\n        JUMP, __OnCollisionEnter_L17\n   
+    __OnCollisionEnter_L16:\n        PUSH, bat\n        PUSH, __const_47\n       
+    PUSH, __OnCollisionEnter_intnl_19\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_19\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    COPY\n    __OnCollisionEnter_L17:\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    PUSH, __OnCollisionEnter___inl8____t6\n        COPY\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    JUMP_IF_FALSE, __OnCollisionEnter_L19\n        PUSH, __OnCollisionEnter_intnl_20\n       
+    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnCollisionEnter_intnl_20\n        PUSH, __const_65\n        PUSH, __OnCollisionEnter_intnl_21\n       
+    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_21\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_21\n        JUMP_IF_FALSE, __OnCollisionEnter_L20\n       
+    JUMP, __OnCollisionEnter_L21\n    __OnCollisionEnter_L20:\n        PUSH, __OnCollisionEnter_intnl_22\n       
+    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnCollisionEnter_intnl_22\n        PUSH, __const_23\n        PUSH, __OnCollisionEnter_intnl_23\n       
+    EXTERN, \"VRCSDKBaseNetworking.__IsOwner__VRCSDKBaseVRCPlayerApi_UnityEngineGameObject__SystemBoolean\"\n       
     PUSH, __OnCollisionEnter_intnl_23\n        PUSH, __OnCollisionEnter_intnl_24\n       
-    PUSH, __OnCollisionEnter_intnl_25\n        EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_25\n        PUSH, __OnCollisionEnter_intnl_26\n       
+    EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_24\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    COPY\n    __OnCollisionEnter_L21:\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    PUSH, __OnCollisionEnter___inl8____t6\n        COPY\n    __OnCollisionEnter_L19:\n       
+    PUSH, __OnCollisionEnter___inl8____t6\n        JUMP_IF_FALSE, __OnCollisionEnter_L22\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L22:\n        PUSH, __OnCollisionEnter___inl8__collision\n       
+    PUSH, __const_12\n        PUSH, __OnCollisionEnter_intnl_25\n        EXTERN,
+    \"UnityEngineCollision.__GetContact__SystemInt32__UnityEngineContactPoint\"\n       
+    PUSH, __OnCollisionEnter_intnl_25\n        PUSH, __OnCollisionEnter___inl8__point\n       
+    COPY\n        PUSH, __OnCollisionEnter___inl8__collision\n        PUSH, __OnCollisionEnter_intnl_26\n       
+    EXTERN, \"UnityEngineCollision.__get_relativeVelocity__UnityEngineVector3\"\n       
+    PUSH, __OnCollisionEnter_intnl_25\n        PUSH, __OnCollisionEnter_intnl_27\n       
+    EXTERN, \"UnityEngineContactPoint.__get_normal__UnityEngineVector3\"\n       
+    PUSH, __OnCollisionEnter_intnl_26\n        PUSH, __OnCollisionEnter_intnl_27\n       
+    PUSH, __OnCollisionEnter_intnl_28\n        EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_28\n        PUSH, __OnCollisionEnter_intnl_29\n       
     EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
-    __OnCollisionEnter_intnl_26\n        PUSH, __OnCollisionEnter___inl8__speed\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_26\n        PUSH, __OnCollisionEnter___inl14__speed\n       
+    __OnCollisionEnter_intnl_29\n        PUSH, __OnCollisionEnter___inl8__speed\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_29\n        PUSH, __OnCollisionEnter___inl14__speed\n       
     COPY\n        PUSH, minimumSpeed\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
     COPY\n        PUSH, maximumSpeed\n        PUSH, __OnCollisionEnter___inl14__maximum\n       
     COPY\n        PUSH, minimumVolume\n        PUSH, __OnCollisionEnter___inl14__lowVolume\n       
     COPY\n        PUSH, maximumVolume\n        PUSH, __OnCollisionEnter___inl14__highVolume\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_26\n        PUSH, minimumSpeed\n       
-    PUSH, __OnCollisionEnter_intnl_27\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_27\n        JUMP_IF_FALSE, __OnCollisionEnter_L22\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_29\n        PUSH, minimumSpeed\n       
+    PUSH, __OnCollisionEnter_intnl_30\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_30\n        JUMP_IF_FALSE, __OnCollisionEnter_L24\n       
     PUSH, __const_69\n        PUSH, __OnCollisionEnter___inl8__volume\n        COPY\n       
-    JUMP, __OnCollisionEnter_L25\n    __OnCollisionEnter_L22:\n        PUSH, __OnCollisionEnter___inl14__maximum\n       
-    PUSH, __OnCollisionEnter___inl14__minimum\n        PUSH, __OnCollisionEnter_intnl_28\n       
+    JUMP, __OnCollisionEnter_L27\n    __OnCollisionEnter_L24:\n        PUSH, __OnCollisionEnter___inl14__maximum\n       
+    PUSH, __OnCollisionEnter___inl14__minimum\n        PUSH, __OnCollisionEnter_intnl_31\n       
     EXTERN, \"SystemSingle.__op_LessThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_28\n        JUMP_IF_FALSE, __OnCollisionEnter_L24\n       
+    PUSH, __OnCollisionEnter_intnl_31\n        JUMP_IF_FALSE, __OnCollisionEnter_L26\n       
     PUSH, __OnCollisionEnter___inl14__highVolume\n        PUSH, __OnCollisionEnter___inl8__volume\n       
-    COPY\n        JUMP, __OnCollisionEnter_L25\n    __OnCollisionEnter_L24:\n       
+    COPY\n        JUMP, __OnCollisionEnter_L27\n    __OnCollisionEnter_L26:\n       
     PUSH, __OnCollisionEnter___inl14__speed\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
-    PUSH, __OnCollisionEnter_intnl_29\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_32\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __OnCollisionEnter___inl14__maximum\n        PUSH, __OnCollisionEnter___inl14__minimum\n       
-    PUSH, __OnCollisionEnter_intnl_30\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_29\n        PUSH, __OnCollisionEnter_intnl_30\n       
-    PUSH, __OnCollisionEnter_intnl_31\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_33\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_32\n        PUSH, __OnCollisionEnter_intnl_33\n       
+    PUSH, __OnCollisionEnter_intnl_34\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __OnCollisionEnter___inl14__lowVolume\n        PUSH, __OnCollisionEnter___inl14__highVolume\n       
-    PUSH, __OnCollisionEnter_intnl_31\n        PUSH, __OnCollisionEnter_intnl_32\n       
-    EXTERN, \"UnityEngineMathf.__Lerp__SystemSingle_SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_32\n        PUSH, __OnCollisionEnter___inl8__volume\n       
-    COPY\n    __OnCollisionEnter_L25:\n        PUSH, __OnCollisionEnter___inl8__speed\n       
-    PUSH, minimumSpeed\n        PUSH, __OnCollisionEnter_intnl_33\n        EXTERN,
-    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_33\n        JUMP_IF_FALSE, __OnCollisionEnter_L26\n       
-    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L26:\n        PUSH, __OnCollisionEnter_intnl_34\n       
-    EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __const_69\n       
-    PUSH, cooldown\n        PUSH, __OnCollisionEnter_intnl_35\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __OnCollisionEnter_intnl_34\n        PUSH, __OnCollisionEnter_intnl_35\n       
-    PUSH, __OnCollisionEnter_intnl_36\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __OnCollisionEnter_intnl_36\n        PUSH, _nextImpactTime\n        COPY\n       
-    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_37\n       
+    EXTERN, \"UnityEngineMathf.__Lerp__SystemSingle_SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_35\n        PUSH, __OnCollisionEnter___inl8__volume\n       
+    COPY\n    __OnCollisionEnter_L27:\n        PUSH, __OnCollisionEnter___inl8__speed\n       
+    PUSH, minimumSpeed\n        PUSH, __OnCollisionEnter_intnl_36\n        EXTERN,
+    \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_36\n        JUMP_IF_FALSE, __OnCollisionEnter_L28\n       
+    JUMP, __OnCollisionEnter_L35\n    __OnCollisionEnter_L28:\n        PUSH, __OnCollisionEnter_intnl_37\n       
+    EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __const_69\n       
+    PUSH, cooldown\n        PUSH, __OnCollisionEnter_intnl_38\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_37\n        PUSH, __OnCollisionEnter_intnl_38\n       
+    PUSH, __OnCollisionEnter_intnl_39\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __OnCollisionEnter_intnl_39\n        PUSH, _nextImpactTime\n        COPY\n       
+    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_40\n       
     EXTERN, \"UnityEngineContactPoint.__get_point__UnityEngineVector3\"\n       
-    PUSH, __OnCollisionEnter_intnl_37\n        PUSH, __OnCollisionEnter___inl15__position\n       
+    PUSH, __OnCollisionEnter_intnl_40\n        PUSH, __OnCollisionEnter___inl15__position\n       
     COPY\n        PUSH, __OnCollisionEnter___inl8__volume\n        PUSH, __OnCollisionEnter___inl15__volume\n       
-    COPY\n        PUSH, impactAudio\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_38\n       
+    COPY\n        PUSH, impactAudio\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_41\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_38\n        JUMP_IF_FALSE, __OnCollisionEnter_L28\n       
-    JUMP, __OnCollisionEnter_L31\n    __OnCollisionEnter_L28:\n        PUSH, __retaddr_16\n       
+    PUSH, __OnCollisionEnter_intnl_41\n        JUMP_IF_FALSE, __OnCollisionEnter_L30\n       
+    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L30:\n        PUSH, __retaddr_16\n       
     PUSH, __LoadConfig_retjump\n        COPY\n        JUMP, LoadConfig\n        PUSH,
-    impactClip\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_39\n       
+    impactClip\n        PUSH, __const_47\n        PUSH, __OnCollisionEnter_intnl_42\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_39\n        JUMP_IF_FALSE, __OnCollisionEnter_L30\n       
-    JUMP, __OnCollisionEnter_L31\n    __OnCollisionEnter_L30:\n        PUSH, impactAudio\n       
-    PUSH, __OnCollisionEnter_intnl_40\n        EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __OnCollisionEnter_intnl_40\n        PUSH, __OnCollisionEnter___inl15____t0\n       
-    COPY\n        PUSH, __OnCollisionEnter_intnl_40\n        PUSH, __OnCollisionEnter___inl15__position\n       
+    PUSH, __OnCollisionEnter_intnl_42\n        JUMP_IF_FALSE, __OnCollisionEnter_L32\n       
+    JUMP, __OnCollisionEnter_L33\n    __OnCollisionEnter_L32:\n        PUSH, impactAudio\n       
+    PUSH, __OnCollisionEnter_intnl_43\n        EXTERN, \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n       
+    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __OnCollisionEnter___inl15____t0\n       
+    COPY\n        PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __OnCollisionEnter___inl15__position\n       
     EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
     PUSH, impactAudio\n        PUSH, __OnCollisionEnter___inl15____t1\n        COPY\n       
     PUSH, impactAudio\n        PUSH, impactClip\n        EXTERN, \"UnityEngineAudioSource.__set_clip__UnityEngineAudioClip__SystemVoid\"\n       
@@ -4496,13 +4592,13 @@ MonoBehaviour:
     PUSH, impactAudio\n        PUSH, __OnCollisionEnter___inl15__volume\n       
     EXTERN, \"UnityEngineAudioSource.__set_volume__SystemSingle__SystemVoid\"\n       
     PUSH, impactAudio\n        EXTERN, \"UnityEngineAudioSource.__Play__SystemVoid\"\n   
-    __OnCollisionEnter_L31:\n        PUSH, bat\n        PUSH, __const_47\n       
-    PUSH, __OnCollisionEnter_intnl_41\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnCollisionEnter_intnl_41\n        JUMP_IF_FALSE, __OnCollisionEnter_L33\n       
-    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_42\n       
+    __OnCollisionEnter_L33:\n        PUSH, bat\n        PUSH, __const_47\n       
+    PUSH, __OnCollisionEnter_intnl_44\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnCollisionEnter_intnl_44\n        JUMP_IF_FALSE, __OnCollisionEnter_L35\n       
+    PUSH, __OnCollisionEnter___inl8__point\n        PUSH, __OnCollisionEnter_intnl_45\n       
     EXTERN, \"UnityEngineContactPoint.__get_point__UnityEngineVector3\"\n       
-    PUSH, __OnCollisionEnter_intnl_42\n        PUSH, __OnCollisionEnter___inl8____t9\n       
-    COPY\n        PUSH, bat\n        PUSH, __OnCollisionEnter_intnl_43\n        COPY\n       
+    PUSH, __OnCollisionEnter_intnl_45\n        PUSH, __OnCollisionEnter___inl8____t10\n       
+    COPY\n        PUSH, bat\n        PUSH, __OnCollisionEnter_intnl_46\n        COPY\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onCollisionEnterOther\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -4535,15 +4631,19 @@ MonoBehaviour:
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t6\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -4562,7 +4662,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, bat\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_42\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_45\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -4782,17 +4882,38 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_43\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_44\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_45\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, bat\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __const_70\n        PUSH, __OnCollisionEnter___inl8____t9\n       
+    PUSH, __OnCollisionEnter_intnl_46\n        PUSH, __const_70\n        PUSH, __OnCollisionEnter___inl8____t10\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __const_71\n        PUSH, __OnCollisionEnter___inl8__volume\n       
+    PUSH, __OnCollisionEnter_intnl_46\n        PUSH, __const_71\n        PUSH, __OnCollisionEnter___inl8__volume\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __OnCollisionEnter_intnl_43\n        PUSH, __const_72\n        EXTERN,
+    PUSH, __OnCollisionEnter_intnl_46\n        PUSH, __const_72\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_46\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_45\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_44\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter_intnl_43\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -4958,10 +5079,10 @@ MonoBehaviour:
     PUSH, __recStack_SystemSingle\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl14__speed\n       
     EXTERN, \"SystemSingleArray.__Get__SystemInt32__SystemSingle\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t9\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t10\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t9\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8__volume\n       
@@ -4973,14 +5094,17 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8__point\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t8\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t7\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t5\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnCollisionEnter___inl8____t4\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
@@ -5004,7 +5128,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onCollisionEnterOther\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnCollisionEnter_L33:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnCollisionEnter_L35:\n       
     PUSH, __OnCollisionEnter_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
     COPY\n        PUSH, __retaddr_17\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnCollisionEnter_retjump\n   
@@ -5156,10 +5280,10 @@ MonoBehaviour:
   - "=__recStack_SystemBoolean\tArrayAlloc\t=SystemBooleanArray\t1024\t\t\t\t\t"
   - "=__recStack_SystemSingle\tArrayAlloc\t=SystemSingleArray\t1024\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 524
-  optExternAfter: 524
-  optInsnBefore: 3012
-  optInsnAfter: 2662
-  optBytesBefore: 23048
-  optBytesAfter: 20712
+  optExternBefore: 543
+  optExternAfter: 543
+  optInsnBefore: 3094
+  optInsnAfter: 2744
+  optBytesBefore: 23696
+  optBytesAfter: 21360
   optStage: ran

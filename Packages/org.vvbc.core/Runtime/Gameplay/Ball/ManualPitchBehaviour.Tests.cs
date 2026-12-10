@@ -1451,7 +1451,7 @@ public partial class ManualPitchBehaviour
 
     // ---- Arm motion: controller samples, speed and direction ----
 
-    private readonly float[] _testTimes = new float[8];
+    private readonly double[] _testTimes = new double[8];
     private readonly Vector3[] _testPositions = new Vector3[8];
     private readonly int[] _testState = new int[FieldingMath.MotionStateLength];
 

@@ -221,7 +221,7 @@ public partial class BallBehaviour
         Assert.AreEqual(b.playerId, LocalHolderId(), "still the local catch while ownership is requested");
         // The bounded re-requests are used up and the ownership never came.
         _ownershipAttempts = maximumSerializationRetries;
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.IsFalse(_pending);
         Assert.AreEqual(a.playerId, LocalHolderId(), "the owner's catch is shown");
         Assert.AreEqual(4, _acceptedSequence);
@@ -242,7 +242,7 @@ public partial class BallBehaviour
         Arrive(6, PossessionState, HoldGlove, c.playerId, c.playerId, 10.1);
         Assert.AreEqual(6, _acceptedSequence, "c's state is the network truth");
         Assert.AreEqual(b.playerId, LocalHolderId(), "but the contest is not settled yet");
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.IsFalse(_pending);
         Assert.AreEqual(c.playerId, LocalHolderId(), "converged on the confirmed owner");
     }
@@ -263,7 +263,7 @@ public partial class BallBehaviour
         Networking.SetOwner(c, gameObject);
         Assert.AreEqual(6, _acceptedSequence, "taken when c becomes the owner");
         Assert.AreEqual(b.playerId, LocalHolderId());
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.AreEqual(c.playerId, LocalHolderId());
     }
 
@@ -514,7 +514,7 @@ public partial class BallBehaviour
         // c wins the ball; its state has not arrived.
         Networking.SetOwner(c, gameObject);
         Assert.IsTrue(_pending, "the contest is settled by the delayed check, not the notification");
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.IsFalse(_pending);
         Assert.IsFalse(_releaseReassert, "the local throw is stopped where it is");
         Assert.AreEqual(a.playerId, _acceptedPublisherId, "the throw was never accepted");
@@ -544,7 +544,7 @@ public partial class BallBehaviour
         Networking.SetOwner(c, gameObject);
         Assert.AreEqual(c.playerId, _acceptedPublisherId, "taken when c is confirmed");
         Assert.AreEqual(HoldFree, LocalHoldState(), "the local throw is still shown while unsettled");
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.IsFalse(_releaseReassert);
         Assert.AreEqual(c.playerId, LocalHolderId(), "converged on the owner");
         Assert.AreEqual(HoldGlove, LocalHoldState());

@@ -195,7 +195,7 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
     public void _OnLaneStateChanged()
     {
         if (!_started) return;
-        if (knock != null) knock.EnforceFieldGate();
+        if (knock != null) knock._EnforceFieldGate();
         bool shown = PitcherShown();
         if (shown == _pitcherShown) return;
         _pitcherShown = shown;
@@ -214,7 +214,7 @@ public partial class AutomaticKnockSetBehaviour : TsukimiBehaviour
     public void _OnFieldModeChanged()
 #endif
     {
-        if (knock != null) knock.EnforceFieldGate();
+        if (knock != null) knock._EnforceFieldGate();
         NotifyListeners();
     }
 }

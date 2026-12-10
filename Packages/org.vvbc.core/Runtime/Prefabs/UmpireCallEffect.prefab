@@ -44407,7 +44407,7 @@ MonoBehaviour:
   SynchronizePosition: 0
   AllowCollisionOwnershipTransfer: 1
   Reliable: 0
-  _syncMethod: 0
+  _syncMethod: 1
   serializedProgramAsset: {fileID: 11400000, guid: a19f612160478494dae017a7e0020b1f,
     type: 2}
   programSource: {fileID: 11400000, guid: 3057064ea8e32664894a5ce937add1f2, type: 2}

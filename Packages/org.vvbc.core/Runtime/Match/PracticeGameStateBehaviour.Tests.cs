@@ -45,6 +45,21 @@ public partial class PracticeGameStateBehaviour
     // ---- Mode ----
 
     [TsukimiTest]
+    public void AFailedSendIsRetriedByTheAuthorityOneAtATime()
+    {
+        Mimic.Join();
+        VRC.Udon.Common.SerializationResult failed = new VRC.Udon.Common.SerializationResult();
+        // The test runner cannot build a successful result (success is read-only there).
+        OnPostSerialization(failed);
+        Assert.AreEqual(1, GetSerializationFailureStreak());
+        Assert.IsTrue(IsRetryScheduled(), "the authority sends again");
+        OnPostSerialization(failed);
+        Assert.AreEqual(2, GetSerializationFailureStreak(), "one retry at a time");
+        _RetrySerialization();
+        Assert.IsFalse(IsRetryScheduled(), "the retry sent; the next result decides whether another follows");
+    }
+
+    [TsukimiTest]
     public void PracticeRunsOnlyOutsideAMatchInProgress()
     {
         Assert.IsTrue(PracticePhase(true, MatchRules.FieldPractice), "practice mode: practice umpire");

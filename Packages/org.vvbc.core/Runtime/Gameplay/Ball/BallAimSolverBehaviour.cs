@@ -3,6 +3,7 @@ using UnityEngine;
 
 // Each Advance call has a bounded integration budget. The caller snapshots all inputs
 // before BeginSolve and starts its animation only once solving has finished.
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BallAimSolverBehaviour : TsukimiBehaviour
 {
     public int stepsPerFrame = 64;

@@ -226,21 +226,21 @@ public partial class BallBehaviour
         _handPitchWaiting = true;
         _waitingLineage = _acceptedLineage;
         _waitingDue = now + wait;
-        SendCustomEventDelayedSeconds(nameof(LaunchWaitingHandPitch), wait);
+        SendCustomEventDelayedSeconds(nameof(_LaunchWaitingHandPitch), wait);
     }
 
     // The displayed release has come. Only the same accepted HandPitch is launched; anything
     // accepted since (a recall, a Stage) has replaced it.
 #if VVBC_PROFILING
-    public void LaunchWaitingHandPitch()
+    public void _LaunchWaitingHandPitch()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_LaunchWaitingHandPitch();
+        VvbcBodyU_LaunchWaitingHandPitch();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_LaunchWaitingHandPitch()
+    private void VvbcBodyU_LaunchWaitingHandPitch()
 #else
-    public void LaunchWaitingHandPitch()
+    public void _LaunchWaitingHandPitch()
 #endif
     {
         LaunchWaitingHandPitchAt(Time.realtimeSinceStartup);
@@ -255,8 +255,8 @@ public partial class BallBehaviour
         float remaining = _waitingDue - now;
         if (remaining > 0.002f)
         {
-            if (remaining > 0.05f) SendCustomEventDelayedSeconds(nameof(LaunchWaitingHandPitch), remaining);
-            else SendCustomEventDelayedFrames(nameof(LaunchWaitingHandPitch), 1);
+            if (remaining > 0.05f) SendCustomEventDelayedSeconds(nameof(_LaunchWaitingHandPitch), remaining);
+            else SendCustomEventDelayedFrames(nameof(_LaunchWaitingHandPitch), 1);
             return;
         }
         _handPitchWaiting = false;

@@ -166,7 +166,7 @@ public partial class UmpireAuthorityTokenBehaviour : TsukimiBehaviour
 
     // Takes the token for the local player (the only way the authority moves besides a leave).
     // Returns false when the local player already owns it.
-    public bool Claim()
+    public bool _Claim()
     {
         if (Networking.IsOwner(gameObject)) return false;
         Networking.SetOwner(Networking.LocalPlayer, gameObject);

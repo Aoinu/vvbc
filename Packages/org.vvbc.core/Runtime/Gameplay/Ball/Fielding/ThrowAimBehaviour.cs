@@ -201,7 +201,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     [HideInInspector] public float releaseHeightError;
     [HideInInspector] public int releaseSolverEvaluations;
 
-    private readonly float[] _times = new float[Capacity];
+    private readonly double[] _times = new double[Capacity];
     private readonly Vector3[] _positions = new Vector3[Capacity];
     // The player's own velocity (VRCPlayerApi.GetVelocity) at each sample, same ring index.
     private readonly Vector3[] _frameVelocities = new Vector3[Capacity];
@@ -343,7 +343,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
 #endif
     {
         if (_ball == null) return;
-        SampleController(Time.time);
+        SampleController(Time.timeAsDouble);
         UpdateMarkers();
     }
 
@@ -753,7 +753,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
 
     // One sample of the throwing controller (the hand holding the ball) at `time`, with the
     // player's own velocity at that moment.
-    public void SampleController(float time)
+    public void SampleController(double time)
     {
         VRCPlayerApi player = Networking.LocalPlayer;
         if (!Utilities.IsValid(player)) return;
@@ -763,7 +763,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     }
 
     // One controller position of a player standing still.
-    public void Sample(float time, Vector3 position)
+    public void Sample(double time, Vector3 position)
     {
         Sample(time, position, Vector3.zero);
     }
@@ -771,7 +771,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     // One controller position (FieldingMath.SampleMotion): never discarded for its speed; a gap
     // longer than maxSampleGapSeconds starts the motion again. playerVelocity is stored at the
     // same index (a non-finite one as zero) and removed from the arm motion.
-    public void Sample(float time, Vector3 position, Vector3 playerVelocity)
+    public void Sample(double time, Vector3 position, Vector3 playerVelocity)
     {
         int index = FieldingMath.SampleMotion(_times, _positions, _sampleState, time, position, maxSampleGapSeconds);
         if (index < 0) return;
@@ -984,7 +984,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     }
 
     // Called by the Ball right after a release, while this object is still active, with the
-    // current Time.time. Reuses the feedback objects; the markers stay where they were for
+    // current Time.timeAsDouble. Reuses the feedback objects; the markers stay where they were for
     // the same time.
     public void ShowReleaseFeedback(float now)
     {

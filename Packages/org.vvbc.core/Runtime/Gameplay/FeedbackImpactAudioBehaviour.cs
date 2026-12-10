@@ -267,7 +267,8 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
     {
         if (impactAudio == null) return;
         LoadConfig();
-        if (collision == null || collision.contactCount == 0 || impactClip == null ||
+        // A protected object (a player, an avatar, a user's Item) reports no GameObject.
+        if (collision == null || !Utilities.IsValid(collision.gameObject) || collision.contactCount == 0 || impactClip == null ||
             Time.time < _nextImpactTime || (impactLayers.value != 0 &&
             (impactLayers.value & (1 << collision.gameObject.layer)) == 0)) return;
         if ((requireLocalOwner || bat != null) &&

@@ -14,7 +14,7 @@ using VRC.Udon.Common.Interfaces;
 // own source (UmpireCallBehaviour) and are never cut by an effect. Fireworks send
 // "_OnFireworks" to fireworksReceivers (none = nothing happens); the world places and runs them.
 // The home run effect (crowd.homeRun clip, "_OnHomeRun" to homeRunReceivers) is also played by
-// every client by itself when the calls meet a home run award (PlayHomeRun). Nothing is synced: a player who joins later hears nothing of the past. The clips and volumes
+// every client by itself when the calls meet a home run award (_PlayHomeRun). Nothing is synced: a player who joins later hears nothing of the past. The clips and volumes
 // come from the scene's VVBCConfigRoot (crowd.*), read on the first effect
 // (docs/development/config-system.md).
 //
@@ -264,7 +264,7 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
 
     // A home run award reached this client through the applied rulings (UmpireCallBehaviour):
     // played here only, with no umpire's press and nothing sent.
-    public void PlayHomeRun() { Present(EffectHomeRun); }
+    public void _PlayHomeRun() { Present(EffectHomeRun); }
 
     private void Present(int effect)
     {
