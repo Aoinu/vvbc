@@ -87,6 +87,10 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public float umpireWalkVolume;
     public float umpireHitByPitchVolume;
 
+    [Header("Umpire review")]
+    public AudioClip umpireReviewClip;
+    public float umpireReviewVolume;
+
     [Header("Umpire call effects")]
     public Color umpireEffectOutColor;
     public Color umpireEffectSafeColor;

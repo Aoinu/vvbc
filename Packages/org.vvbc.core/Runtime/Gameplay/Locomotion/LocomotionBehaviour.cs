@@ -143,8 +143,8 @@ namespace VVBC.Locomotion
         public bool inertiaEnabled = true;
         public Text diagnostics;
         public bool logEnabled = true;
-        [Tooltip("Seconds between periodic log lines while moving. 0 logs only events.")]
-        public float logInterval = 0.2f;
+        [Tooltip("Seconds between periodic log lines (sample) while moving, for tuning. 0 (default) logs only events.")]
+        public float logInterval = 0f;
 
         // Upper bound for the effective maximum (base 8 m/s plus ability buffs).
         private const float SpeedCeiling = 12f;

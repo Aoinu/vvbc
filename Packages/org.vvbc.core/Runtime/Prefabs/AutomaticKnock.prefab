@@ -167,7 +167,7 @@ MonoBehaviour:
   SynchronizePosition: 0
   AllowCollisionOwnershipTransfer: 1
   Reliable: 0
-  _syncMethod: 0
+  _syncMethod: 3
   serializedProgramAsset: {fileID: 11400000, guid: 5d3c3f25a1a280c4697e9420ef51d6ef,
     type: 2}
   programSource: {fileID: 11400000, guid: 4912229503c895743b2b23e52e457ecb, type: 2}
@@ -264,7 +264,7 @@ MonoBehaviour:
   SynchronizePosition: 0
   AllowCollisionOwnershipTransfer: 1
   Reliable: 0
-  _syncMethod: 0
+  _syncMethod: 1
   serializedProgramAsset: {fileID: 11400000, guid: 25edd263d770c504ca143eafa9c9769e,
     type: 2}
   programSource: {fileID: 11400000, guid: ebfa4db04f4ef2d40b088c11c0f7c462, type: 2}
@@ -356,7 +356,7 @@ MonoBehaviour:
   SynchronizePosition: 0
   AllowCollisionOwnershipTransfer: 1
   Reliable: 0
-  _syncMethod: 0
+  _syncMethod: 1
   serializedProgramAsset: {fileID: 11400000, guid: 48e87c9d7e5d72e46b072075b397ebc8,
     type: 2}
   programSource: {fileID: 11400000, guid: 52ec98e23d766094f90ada3d07e0d299, type: 2}

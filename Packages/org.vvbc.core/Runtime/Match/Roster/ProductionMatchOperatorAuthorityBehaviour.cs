@@ -1,27 +1,23 @@
 using Tsukimi;
 using UnityEngine;
-using VRC.SDK3.UdonNetworkCalling;
 using VRC.SDKBase;
 using VRC.Udon;
-using VRC.Udon.Common;
-using VRC.Udon.Common.Interfaces;
 
-// The match umpire (docs/development/match-state.md, umpire authority): the one player who
-// may force Time, correct the committed MatchState, enter rulings and run roster operator
-// actions. It derives from MatchOperatorAuthorityBehaviour so the roster and the match ask the
-// same question; it lives in Roster/ because the roster must see its base type.
+// The match umpire (docs/development/umpire-authority.md): the one player who may force Time,
+// correct the committed MatchState, enter rulings and run roster operator actions. It derives from
+// MatchOperatorAuthorityBehaviour so the roster and the match ask the same question; it lives in
+// Roster/ because the roster must see its base type.
 //
-// The umpire starts as the Instance Master. The umpire hands it to someone else, and any present
-// player can claim it for themselves at any time (the umpire console's claim); it does not
-// follow later Master changes while the umpire is present. The umpire can
-// release it (the umpire console): then nobody is the umpire until someone claims it, and that
-// unassigned state is kept (also by a recovery and when players leave). When the umpire leaves it
-// goes to the current Instance Master. The revision is the authority's generation: commands of
-// the match carry the one their sender saw (GetAuthorityGeneration). Ownership of this object never grants it: the Owner only
-// decides the requests (requester from NetworkCalling.CallingPlayer, the revision it saw)
-// and keeps the state. A new Owner recovers the state from the other players before deciding,
-// like the roster. The answer is the synced umpire id, the same on every client.
-[UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
+// The umpire is the VRChat Owner of the token (UmpireAuthorityTokenBehaviour on the MatchManager's
+// child UmpireAuthority), so someone in the instance always holds it: the Instance Master first,
+// then whoever claims it for themselves (_SubmitClaim, at any time), and when the umpire leaves,
+// whoever VRChat gives the token to. There is no hand-over to someone else and no release. The
+// generation is the token's: commands of the match carry the one their sender saw.
+//
+// This Behaviour holds no synced state. It reads the token, tells its listeners about changes and
+// writes the diagnostic log (docs/development/diagnostic-logging.md): the session lines (players,
+// the MatchManager Owner) and the authority lines.
+[UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]
 public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAuthorityBehaviour
 {
 #if VVBC_PROFILING
@@ -31,7 +27,7 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
     // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
     // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
-    private string[] _vvbcNames = { "ProductionMatchOperatorAuthorityBehaviour", "manual" };
+    private string[] _vvbcNames = { "ProductionMatchOperatorAuthorityBehaviour", "novariablesync" };
     private double[] _vvbcStats = new double[14];
     private int _vvbcDepth;
     private double _vvbcWeight;
@@ -74,13 +70,6 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
             SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
         }
     }
-    private void VvbcSerialized(bool success, int bytes)
-    {
-        _vvbcStats[3] += 1.0;
-        if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
-        _vvbcStats[6] += bytes;
-        if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
-    }
     // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
     {
@@ -119,49 +108,30 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
         while (fraction.Length < digits) fraction = "0" + fraction;
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
-    private new void RequestSerialization()
-    {
-        _vvbcStats[2] += 1.0;
-        base.RequestSerialization();
-    }
+
 #endif
     public const string ChangedEventName = "_OnAuthorityChanged";
-    public const int Applied = 1;
-    public const int RejectedInvalid = -1;
-    public const int RejectedStale = -2;
-    public const int RejectedDenied = -3;
-    public const int RejectedNotReady = -5;
+    public const string ReasonInitial = "initial";
+    public const string ReasonClaim = "claim";
+    public const string ReasonLeave = "leave";
 
-    private const int MaxReporters = 128;
-    private const int MaxPresentPlayers = 128;
+    [Tooltip("The token whose Owner is the umpire (UmpireAuthorityTokenBehaviour on the child UmpireAuthority).")]
+    public UmpireAuthorityTokenBehaviour token;
 
-    [Tooltip("Seconds a new Owner collects the umpire state from the other players before it decides. Default 1.5.")]
-    public float recoveryWindowSeconds = 1.5f;
-    [Range(1, 10), Tooltip("Recovery rounds at recoveryWindowSeconds before the Owner asks at a slower pace. Default 3.")]
-    public int maximumRecoveryRounds = 3;
-    [Tooltip("Delay after a player leaves before the Owner checks that the umpire is still here, in seconds. Default 1.")]
-    public float leaveCheckSeconds = 1f;
-    [Tooltip("Delay before resending after a failed serialization, in seconds. Default 1.")]
-    public float serializationRetrySeconds = 1f;
-
-    // 0 until the first Owner published the umpire.
-    [UdonSynced] private int _revision;
-    [UdonSynced] private int _umpireId;
-
-    private bool _stateKnown;
-    private bool _recovering;
-    private int _recoveryRounds;
-    private float _recoveryDeadline;
-    private int _bestRevision = -1;
-    private int _bestUmpire;
-    private readonly int[] _noStateReporters = new int[MaxReporters];
-    private int _noStateCount;
-    private bool _leaveCheckScheduled;
-    private bool _retryScheduled;
-    private int _serializedRevision;
-    private int _confirmedRevision;
-    private int _lastResult;
-    private readonly VRCPlayerApi[] _players = new VRCPlayerApi[MaxPresentPlayers];
+    // The umpire as last observed on this client, and the change before it (for the notice).
+    private int _umpireId;
+    private VRCPlayerApi _umpire;
+    private string _umpireName = "";
+    private int _previousId;
+    private string _previousName = "";
+    private string _changeReason = "";
+    private int _changeCount;
+    private int _seenGeneration;
+    private int _leftId;
+    private int _claims;
+    // The [VVBC-EVT] lines are always written in a world: Start turns them on (Udon runs Start
+    // before any other event), so a test that never runs Start reads no clock.
+    private bool _log;
 
     // Registered at Start; grows by one per new listener, with no limit (none is ever dropped).
     private UdonBehaviour[] _listeners = new UdonBehaviour[0];
@@ -178,23 +148,50 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     void Start()
 #endif
     {
-        if (Networking.IsOwner(gameObject)) BeginRecovery();
+        _log = true;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        if (Utilities.IsValid(local))
+        {
+#if VVBC_PROFILING
+            bool profiling = true;
+#else
+            bool profiling = false;
+#endif
+            Evt("session", "start", "\"player\":" + local.playerId + ",\"name\":" + JsonString(local.displayName)
+                + ",\"master\":" + (Networking.IsMaster ? "true" : "false") + ",\"profiling\":" + (profiling ? "true" : "false")
+                + ",\"players\":" + VRCPlayerApi.GetPlayerCount() + ",\"matchOwner\":" + OwnerId(gameObject));
+        }
+        Observe();
     }
 
     // ---- Queries ----
 
-    // The same answer on every client: the synced umpire id. Nobody before it is known.
+    // The token's Owner as this client sees it, once its generation is known. Ownership can look
+    // different on two clients for a moment while it moves: the MatchManager Owner's answer decides.
     public override bool IsMatchOperator(int playerId)
     {
-        return _stateKnown && playerId > 0 && playerId == _umpireId;
+        return playerId > 0 && IsReady() && playerId == OwnerId(token.gameObject);
     }
 
-    public bool IsReady() { return _stateKnown && !_recovering; }
-    public int GetUmpireId() { return _stateKnown ? _umpireId : 0; }
-    public int GetRevision() { return _revision; }
+    // The token's generation is known and its Owner is valid ("SYNCING…" / "checking" before).
+    public bool IsReady()
+    {
+        return token != null && token.GetGeneration() > 0 && OwnerId(token.gameObject) > 0;
+    }
+
+    public int GetUmpireId() { return IsReady() ? OwnerId(token.gameObject) : 0; }
     public bool IsLocalUmpire() { return IsMatchOperator(LocalId()); }
-    public override int GetAuthorityGeneration() { return _stateKnown ? _revision : 0; }
-    public int GetLastResult() { return _lastResult; }
+    public override int GetAuthorityGeneration() { return token != null ? token.GetGeneration() : 0; }
+
+    // The local player took the token but its new generation is not sent yet ("TAKING OVER…").
+    public bool IsHandoverPending() { return token != null && IsLocalUmpire() && token.IsHandoverPending(); }
+
+    // The last change this client saw: the umpire's name, the one before and why. The count goes up
+    // by one per change, so a display can time its own notice.
+    public string GetUmpireName() { return _umpireName; }
+    public string GetPreviousUmpireName() { return _previousName; }
+    public string GetChangeReason() { return _changeReason; }
+    public int GetChangeCount() { return _changeCount; }
 
     public void AddChangeListener(UdonBehaviour listener)
     {
@@ -213,145 +210,95 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
             if (_listeners[i] != null) _listeners[i].SendCustomEvent(ChangedEventName);
     }
 
-    // ---- Transfer (the umpire's own request) ----
+    // ---- Claim (the local player takes the authority, at any time) ----
 
-    // Returns false when nothing was sent (not ready, not the umpire, or an invalid target).
-    public bool SubmitTransfer(int targetId)
+    // Returns false when nothing changed (no token, or the local player already owns it).
+    public bool _SubmitClaim()
     {
-        if (!IsReady() || !IsLocalUmpire() || targetId <= 0 || targetId == _umpireId) return false;
-        SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestTransfer), targetId, _revision);
+        if (token == null) return false;
+        int seenUmpire = GetUmpireId();
+        int seenGeneration = GetAuthorityGeneration();
+        if (!token._Claim()) return false;
+        _claims++;
+        Evt("authority", "claim", "\"req\":" + _claims + ",\"seenUmpire\":" + seenUmpire + ",\"seenGen\":" + seenGeneration);
         return true;
     }
 
-    [NetworkCallable(maxEventsPerSecond: 5)]
+    // ---- Changes ----
+
 #if VVBC_PROFILING
-    public void RequestTransfer(int targetId, int expectedRevision)
+    public void _OnAuthorityTokenChanged()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_RequestTransfer(targetId, expectedRevision);
+        VvbcBody_OnAuthorityTokenChanged();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_RequestTransfer(int targetId, int expectedRevision)
+    private void VvbcBody_OnAuthorityTokenChanged()
 #else
-    public void RequestTransfer(int targetId, int expectedRevision)
+    public void _OnAuthorityTokenChanged()
 #endif
     {
-        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
-        if (!Utilities.IsValid(caller)) return;
-        ApplyTransfer(caller.playerId, targetId, expectedRevision, IsPresent(targetId));
+        Observe();
     }
 
-    // Only the current umpire hands the authority over, to a player who is here, based on the
-    // revision they saw: a stale, duplicate or forged request changes nothing.
-    private int ApplyTransfer(int requester, int targetId, int expectedRevision, bool targetPresent)
+    // Records and logs a new umpire or generation, then tells the listeners. An invalid Owner (a
+    // player leaving) keeps the last umpire until a valid one is seen.
+    private void Observe()
     {
-        if (!CanCommit()) return Result(RejectedNotReady);
-        if (requester <= 0 || requester != _umpireId) return Result(RejectedDenied);
-        if (expectedRevision != _revision) return Result(RejectedStale);
-        if (targetId <= 0 || targetId == _umpireId || !targetPresent) return Result(RejectedInvalid);
-        _umpireId = targetId;
-        Commit();
-        return Result(Applied);
+        if (token == null) return;
+        VRCPlayerApi owner = Networking.GetOwner(token.gameObject);
+        int ownerId = Utilities.IsValid(owner) ? owner.playerId : 0;
+        int generation = token.GetGeneration();
+        bool changed = false;
+        if (ownerId > 0 && ownerId != _umpireId)
+        {
+            string reason = ChangeReason(_umpireId, _umpireId > 0 && (_leftId == _umpireId || !Utilities.IsValid(_umpire)));
+            _previousId = _umpireId;
+            _previousName = _umpireName;
+            _umpire = owner;
+            _umpireId = ownerId;
+            _umpireName = owner.displayName;
+            _changeReason = reason;
+            _changeCount++;
+            changed = true;
+            Evt("authority", "changed", "\"from\":" + _previousId + ",\"fromName\":" + JsonString(_previousName)
+                + ",\"to\":" + _umpireId + ",\"toName\":" + JsonString(_umpireName)
+                + ",\"reason\":\"" + reason + "\",\"gen\":" + generation);
+        }
+        if (generation != _seenGeneration)
+        {
+            _seenGeneration = generation;
+            changed = true;
+            Evt("authority", "generation", "\"umpire\":" + ownerId + ",\"gen\":" + generation);
+        }
+        if (changed) NotifyChanged();
     }
 
-    // ---- Claim (any present player takes the authority, at any time) ----
-
-    // Returns false when nothing was sent (not ready, or already the umpire).
-    public bool SubmitClaim()
+    // Why the umpire changed: the first one seen, the previous one left, or someone claimed it.
+    public static string ChangeReason(int previousId, bool previousLeft)
     {
-        if (!IsReady() || LocalId() <= 0 || IsLocalUmpire()) return false;
-        SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestClaim), _revision);
-        return true;
+        if (previousId <= 0) return ReasonInitial;
+        return previousLeft ? ReasonLeave : ReasonClaim;
     }
 
-    [NetworkCallable(maxEventsPerSecond: 5)]
+    // ---- Session lines ----
+
 #if VVBC_PROFILING
-    public void RequestClaim(int expectedRevision)
+    public override void OnPlayerJoined(VRCPlayerApi player)
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_RequestClaim(expectedRevision);
+        VvbcBody_OnPlayerJoined(player);
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_RequestClaim(int expectedRevision)
+    private void VvbcBody_OnPlayerJoined(VRCPlayerApi player)
 #else
-    public void RequestClaim(int expectedRevision)
+    public override void OnPlayerJoined(VRCPlayerApi player)
 #endif
     {
-        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
-        if (!Utilities.IsValid(caller)) return;
-        ApplyClaim(caller.playerId, expectedRevision);
+        if (!_log || !Utilities.IsValid(player)) return;
+        Evt("session", "player", "\"player\":" + player.playerId + ",\"name\":" + JsonString(player.displayName)
+            + ",\"action\":\"join\"");
     }
-
-    // The caller (from NetworkCalling, so present and not forged) becomes the umpire, live play
-    // or not. The revision they saw keeps two claims at once from both landing: the first one
-    // wins, the other is stale and can be sent again.
-    private int ApplyClaim(int requester, int expectedRevision)
-    {
-        if (!CanCommit()) return Result(RejectedNotReady);
-        if (requester <= 0 || requester == _umpireId) return Result(RejectedInvalid);
-        if (expectedRevision != _revision) return Result(RejectedStale);
-        _umpireId = requester;
-        Commit();
-        return Result(Applied);
-    }
-
-    // ---- Release (the umpire gives the authority up; nobody holds it then) ----
-
-    // Returns false when nothing was sent (not ready, or not the umpire).
-    public bool SubmitRelease()
-    {
-        if (!IsReady() || !IsLocalUmpire()) return false;
-        SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRelease), _revision);
-        return true;
-    }
-
-    [NetworkCallable(maxEventsPerSecond: 5)]
-#if VVBC_PROFILING
-    public void RequestRelease(int expectedRevision)
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_RequestRelease(expectedRevision);
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_RequestRelease(int expectedRevision)
-#else
-    public void RequestRelease(int expectedRevision)
-#endif
-    {
-        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
-        if (!Utilities.IsValid(caller)) return;
-        ApplyRelease(caller.playerId, expectedRevision);
-    }
-
-    private int ApplyRelease(int requester, int expectedRevision)
-    {
-        if (!CanCommit()) return Result(RejectedNotReady);
-        if (requester <= 0 || requester != _umpireId) return Result(RejectedDenied);
-        if (expectedRevision != _revision) return Result(RejectedStale);
-        _umpireId = 0;
-        Commit();
-        return Result(Applied);
-    }
-
-    private int Result(int result)
-    {
-        _lastResult = result;
-        return result;
-    }
-
-    private bool CanCommit()
-    {
-        return _stateKnown && !_recovering && Networking.IsOwner(gameObject);
-    }
-
-    private void Commit()
-    {
-        _revision++;
-        RequestSerialization();
-        NotifyChanged();
-    }
-
-    // ---- Umpire left ----
 
 #if VVBC_PROFILING
     public override void OnPlayerLeft(VRCPlayerApi player)
@@ -365,103 +312,13 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     public override void OnPlayerLeft(VRCPlayerApi player)
 #endif
     {
-        if (_leaveCheckScheduled || !Networking.IsOwner(gameObject)) return;
-        _leaveCheckScheduled = true;
-        SendCustomEventDelayedSeconds(nameof(_CheckUmpirePresent), Mathf.Max(0.1f, leaveCheckSeconds));
+        if (player == null) return;
+        int id = player.playerId;
+        if (id > 0 && id == _umpireId) _leftId = id;
+        Evt("session", "player", "\"player\":" + id + ",\"action\":\"leave\",\"umpire\":" + (id == _umpireId ? "true" : "false"));
+        // The token may have moved before this event: look again.
+        Observe();
     }
-
-#if VVBC_PROFILING
-    public void _CheckUmpirePresent()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_CheckUmpirePresent();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_CheckUmpirePresent()
-#else
-    public void _CheckUmpirePresent()
-#endif
-    {
-        _leaveCheckScheduled = false;
-        ReassignIfAbsent(IsPresent(_umpireId), MasterId());
-    }
-
-    // The umpire is gone: the current Instance Master takes over. A present umpire keeps it,
-    // whoever the Master is now; a released authority stays unassigned.
-    private bool ReassignIfAbsent(bool umpirePresent, int masterId)
-    {
-        if (!CanCommit() || _umpireId <= 0 || umpirePresent || masterId <= 0 || masterId == _umpireId) return false;
-        _umpireId = masterId;
-        Commit();
-        return true;
-    }
-
-    // ---- Sync ----
-
-#if VVBC_PROFILING
-    public override void OnPreSerialization() { double vvbcStart = VvbcBegin(false); VvbcBody_OnPreSerialization(); VvbcEnd(vvbcStart); } private void VvbcBody_OnPreSerialization() { _serializedRevision = _revision; }
-#else
-    public override void OnPreSerialization() { _serializedRevision = _revision; }
-#endif
-
-#if VVBC_PROFILING
-    public override void OnPostSerialization(SerializationResult result)
-    {
-        VvbcSerialized(result.success, result.byteCount);
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnPostSerialization(result);
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_OnPostSerialization(SerializationResult result)
-#else
-    public override void OnPostSerialization(SerializationResult result)
-#endif
-    {
-        if (result.success)
-        {
-            if (_serializedRevision > _confirmedRevision) _confirmedRevision = _serializedRevision;
-            return;
-        }
-        if (!Networking.IsOwner(gameObject) || _retryScheduled) return;
-        _retryScheduled = true;
-        SendCustomEventDelayedSeconds(nameof(_RetrySerialization), Mathf.Max(0.1f, serializationRetrySeconds));
-    }
-
-#if VVBC_PROFILING
-    public void _RetrySerialization()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_RetrySerialization();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_RetrySerialization()
-#else
-    public void _RetrySerialization()
-#endif
-    {
-        _retryScheduled = false;
-        if (CanCommit() && _confirmedRevision < _revision) RequestSerialization();
-    }
-
-#if VVBC_PROFILING
-    public override void OnDeserialization()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnDeserialization();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_OnDeserialization()
-#else
-    public override void OnDeserialization()
-#endif
-    {
-        if (_revision <= 0) return;
-        _stateKnown = true;
-        if (_recovering) ConsiderState(_revision, _umpireId);
-        NotifyChanged();
-    }
-
-    // ---- Owner recovery (as RosterManagerBehaviour) ----
 
 #if VVBC_PROFILING
     public override void OnOwnershipTransferred(VRCPlayerApi player)
@@ -475,173 +332,53 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     public override void OnOwnershipTransferred(VRCPlayerApi player)
 #endif
     {
-        if (!Networking.IsOwner(gameObject))
-        {
-            _recovering = false;
-            return;
-        }
-        BeginRecovery();
+        // The MatchManager's Owner (this object), not the umpire.
+        if (!_log) return;
+        bool valid = Utilities.IsValid(player);
+        Evt("session", "owner", "\"object\":\"MatchManager\",\"to\":" + (valid ? player.playerId : 0)
+            + ",\"toName\":" + JsonString(valid ? player.displayName : ""));
     }
 
-    private void BeginRecovery()
+    // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
+
+    private void Evt(string component, string ev, string fields)
     {
-        _recovering = true;
-        _recoveryRounds = 0;
-        _bestRevision = -1;
-        _noStateCount = 0;
-        if (_stateKnown) ConsiderState(_revision, _umpireId);
-        NotifyChanged();
-        if (VRCPlayerApi.GetPlayerCount() <= 1)
-        {
-            FinishRecovery(IsPresent(_bestRevision > 0 ? _bestUmpire : 0), MasterId());
-            return;
-        }
-        AskForState(Time.time);
+        if (!_log) return;
+        Debug.Log(EvtLine(component, ev, Time.realtimeSinceStartupAsDouble, Networking.GetServerTimeInSeconds(), LocalId(), fields));
     }
 
-    private void AskForState(float now)
+    // One [VVBC-EVT] line: the common envelope, then the event's own fields (already JSON).
+    public static string EvtLine(string component, string ev, double realtime, double serverTime, int observer, string fields)
     {
-        float window = Mathf.Max(0.2f, recoveryWindowSeconds);
-        if (_recoveryRounds >= maximumRecoveryRounds) window *= 5f;
-        _recoveryRounds++;
-        _recoveryDeadline = now + window;
-        SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(OwnerNeedsState));
-        SendCustomEventDelayedSeconds(nameof(_RecoveryCheck), window);
+        return "[VVBC-EVT] {\"fmt\":1,\"comp\":\"" + component + "\",\"ev\":\"" + component + "." + ev
+            + "\",\"sv\":1,\"rt\":" + EvtFixed(realtime) + ",\"st\":" + EvtFixed(serverTime) + ",\"obs\":" + observer
+            + (fields != null && fields.Length > 0 ? "," + fields : "") + "}";
     }
 
-#if VVBC_PROFILING
-    public void _RecoveryCheck()
+    // A JSON string literal (display names can hold quotes and backslashes).
+    public static string JsonString(string value)
     {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_RecoveryCheck();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_RecoveryCheck()
-#else
-    public void _RecoveryCheck()
-#endif
-    {
-        if (!_recovering) return;
-        float remaining = _recoveryDeadline - Time.time;
-        if (remaining > 0.05f)
-        {
-            SendCustomEventDelayedSeconds(nameof(_RecoveryCheck), remaining);
-            return;
-        }
-        if (!Networking.IsOwner(gameObject))
-        {
-            _recovering = false;
-            return;
-        }
-        if (_bestRevision < 0 && _noStateCount < VRCPlayerApi.GetPlayerCount() - 1)
-        {
-            AskForState(Time.time);
-            return;
-        }
-        FinishRecovery(IsPresent(_bestRevision > 0 ? _bestUmpire : 0), MasterId());
+        if (value == null) return "null";
+        return "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t") + "\"";
     }
 
-    // The newest known umpire, kept while present; a released (unassigned) authority stays so;
-    // otherwise (and in a new instance) the current Instance Master.
-    private void FinishRecovery(bool bestUmpirePresent, int masterId)
+    // Culture-independent fixed point with three decimals.
+    public static string EvtFixed(double value)
     {
-        bool released = _bestRevision > 0 && _bestUmpire == 0;
-        _recovering = false;
-        if (_bestRevision > 0)
-        {
-            _revision = _bestRevision;
-            _umpireId = _bestUmpire;
-        }
-        else
-        {
-            _revision = 0;
-            _umpireId = 0;
-        }
-        if (!released && (!bestUmpirePresent || _umpireId <= 0)) _umpireId = masterId;
-        _stateKnown = true;
-        _confirmedRevision = 0;
-        Commit();
-    }
-
-    [NetworkCallable(maxEventsPerSecond: 2)]
-#if VVBC_PROFILING
-    public void OwnerNeedsState()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_OwnerNeedsState();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_OwnerNeedsState()
-#else
-    public void OwnerNeedsState()
-#endif
-    {
-        if (Networking.IsOwner(gameObject)) return;
-        if (_stateKnown) SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(ProvideState), _revision, _umpireId);
-        else SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(ReportNoState));
-    }
-
-    [NetworkCallable(maxEventsPerSecond: 20)]
-#if VVBC_PROFILING
-    public void ProvideState(int revision, int umpireId)
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_ProvideState(revision, umpireId);
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_ProvideState(int revision, int umpireId)
-#else
-    public void ProvideState(int revision, int umpireId)
-#endif
-    {
-        if (!_recovering || !Networking.IsOwner(gameObject)) return;
-        ConsiderState(revision, umpireId);
-    }
-
-    [NetworkCallable(maxEventsPerSecond: 20)]
-#if VVBC_PROFILING
-    public void ReportNoState()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_ReportNoState();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_ReportNoState()
-#else
-    public void ReportNoState()
-#endif
-    {
-        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
-        if (!_recovering || !Utilities.IsValid(caller)) return;
-        int reporter = caller.playerId;
-        for (int i = 0; i < _noStateCount; i++) if (_noStateReporters[i] == reporter) return;
-        if (_noStateCount < MaxReporters) _noStateReporters[_noStateCount++] = reporter;
-    }
-
-    private void ConsiderState(int revision, int umpireId)
-    {
-        if (revision <= 0 || revision <= _bestRevision) return;
-        _bestRevision = revision;
-        _bestUmpire = umpireId;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * 1000.0 + 0.5);
+        long whole = scaled / 1000L;
+        string fraction = ((int)(scaled - whole * 1000L)).ToString();
+        while (fraction.Length < 3) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 
     // ---- Players ----
 
-    private bool IsPresent(int playerId)
+    private static int OwnerId(GameObject target)
     {
-        if (playerId <= 0) return false;
-        return Utilities.IsValid(VRCPlayerApi.GetPlayerById(playerId));
-    }
-
-    private int MasterId()
-    {
-        VRCPlayerApi.GetPlayers(_players);
-        for (int i = 0; i < _players.Length; i++)
-        {
-            VRCPlayerApi player = _players[i];
-            if (Utilities.IsValid(player) && player.isMaster) return player.playerId;
-        }
-        return 0;
+        VRCPlayerApi owner = Networking.GetOwner(target);
+        return Utilities.IsValid(owner) ? owner.playerId : 0;
     }
 
     private int LocalId()

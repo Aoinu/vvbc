@@ -132,8 +132,10 @@ public partial class GloveBehaviour : TsukimiBehaviour
     [SerializeField] private Transform socket;
     [Tooltip("Catch volume: a trigger CapsuleCollider along its local Z whose base hemisphere sits on its pivot. Not under Mount: its base is placed on the glove-hand controller and its axis follows Mount's local X (the fitted glove's fingertips); the glove scale does not change it. Enabled only on the owner's client while worn and not holding the ball.")]
     [SerializeField] private CapsuleCollider catchTrigger;
-    [Tooltip("Visual root; hidden while not worn.")]
+    [Tooltip("Visual root of the glove worn on the left hand (a right-handed thrower's); hidden while not worn. Also worn on the right hand when Right Hand Visual is empty.")]
     [SerializeField] private GameObject visual;
+    [Tooltip("Optional visual root of the glove worn on the right hand (a left-handed thrower's): the mirror image of Visual, with its own pose under Mount. Shown instead of Visual while the glove is on the right hand.")]
+    [SerializeField] private GameObject rightHandVisual;
     [Tooltip("Optional Animator with a bool parameter named by closedParameter.")]
     [SerializeField] private Animator animator;
     [Tooltip("Pickup used only during calibration. Not a child of Mount.")]
@@ -454,7 +456,12 @@ public partial class GloveBehaviour : TsukimiBehaviour
     private void ApplyPresentation()
     {
         bool visible = equipped || _calibrating;
-        if (visual != null && visual.activeSelf != visible) visual.SetActive(visible);
+        // The glove is on the hand other than the throwing hand: a left-handed thrower's is on the right.
+        bool right = rightHandVisual != null && _activeHand == HandLeft;
+        bool leftShown = visible && !right;
+        bool rightShown = visible && right;
+        if (visual != null && visual.activeSelf != leftShown) visual.SetActive(leftShown);
+        if (rightHandVisual != null && rightHandVisual.activeSelf != rightShown) rightHandVisual.SetActive(rightShown);
         ApplyCatchTrigger();
         if (!_isLocalOwner || !equipped || _calibrating) catchReady = false;
         ApplyClosed();
@@ -464,7 +471,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
     // The trigger is also off while the ball sits in this glove: the ball is then inside
     // it, and the throwing hand's pickup must not compete with it. It follows the glove's
     // ball mode, which every possession change (catch, transfer to the hand, release,
-    // reset, abandoned speculation) sets through HoldBall or ReleaseBall, so no exit event
+    // reset, abandoned speculation) sets through HoldBall or _ReleaseBall, so no exit event
     // is needed. Turning it back on over a held or resting ball does not catch it again:
     // the Ball accepts a trigger catch only for its own free flight.
     public bool CatchTriggerEnabled()
@@ -523,7 +530,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
     private void ApplyClosed()
     {
         if (animator == null || string.IsNullOrEmpty(closedParameter)) return;
-        if (visual != null && !visual.activeInHierarchy) return;
+        if (!animator.gameObject.activeInHierarchy) return;
         animator.SetBool(closedParameter, _closed);
     }
 
@@ -628,7 +635,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         NotifyListener();
     }
 
-    public void ReleaseBall()
+    public void _ReleaseBall()
     {
         _ball = null;
         _ballMode = BallNone;
@@ -693,7 +700,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         NotifyListener();
     }
 
-    // Applies the automatic state if it can be now; otherwise it waits for ReleaseBall or the end
+    // Applies the automatic state if it can be now; otherwise it waits for _ReleaseBall or the end
     // of calibration, which call this again.
     private void ReapplyAutomatic()
     {
@@ -701,7 +708,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         ApplyEquipped(_autoEquip);
     }
 
-    public bool BeginCalibration()
+    public bool _BeginCalibration()
     {
         Initialize();
         if (!_isLocalOwner || _calibrating || _ballMode != BallNone) return false;
@@ -735,6 +742,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         _activeHand = hand;
         _activePosition = defaultOffsetPosition;
         _activeRotation = Quaternion.Euler(defaultOffsetEuler);
+        ApplyPresentation();
         NotifyListener();
     }
 
@@ -745,7 +753,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         NotifyListener();
     }
 
-    public bool ConfirmCalibration()
+    public bool _ConfirmCalibration()
     {
         if (!CommitDraft()) return false;
         SaveFitting();
@@ -766,15 +774,15 @@ public partial class GloveBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void CancelCalibration()
+    public void _CancelCalibration()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_CancelCalibration();
+        VvbcBodyU_CancelCalibration();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_CancelCalibration()
+    private void VvbcBodyU_CancelCalibration()
 #else
-    public void CancelCalibration()
+    public void _CancelCalibration()
 #endif
     {
         if (!_calibrating) return;
@@ -859,7 +867,11 @@ public partial class GloveBehaviour : TsukimiBehaviour
         offsetRotation = rotation;
         gloveScale = scale;
         RequestSerialization();
-        if (!_calibrating) UseSyncedFitting();
+        if (!_calibrating)
+        {
+            UseSyncedFitting();
+            ApplyPresentation();
+        }
         NotifyListener();
         return true;
     }

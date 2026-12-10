@@ -249,6 +249,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _evtOn = true;
         ListenToRoster();
         ListenToBall();
         if (Networking.IsOwner(gameObject)) BeginRecovery();
@@ -269,7 +270,6 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public bool IsStateKnown() { return _stateKnown; }
     public bool IsRecovering() { return _recovering; }
     public bool IsLive() { return _stateKnown && _playConsistent; }
-    public bool IsPreparingLive() { return _preparing; }
     public int GetMatchRevision() { return _match[MatchRules.Revision]; }
     public int GetLastCommittedPlayId() { return _match[MatchRules.LastCommittedPlayId]; }
     public int GetCorrectionRevision() { return _match[MatchRules.CorrectionRevision]; }
@@ -472,19 +472,20 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
 
     // ---- Client commands (the Owner decides) ----
 
-    public void SubmitInitializeMatch() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestInitializeMatch), GetMatchRevision()); }
-    public void SubmitStartMatch() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartMatch), GetMatchRevision()); }
-    public void SubmitEndMatch(int result) { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestEndMatch), result, GetMatchRevision()); }
-    public void SubmitStartLive() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartLive), GetMatchRevision()); }
+    public void _SubmitInitializeMatch() { LogRequest(CommandInitialize, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestInitializeMatch), GetMatchRevision()); }
+    public void _SubmitStartMatch() { LogRequest(CommandStartMatch, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartMatch), GetMatchRevision()); }
+    public void SubmitEndMatch(int result) { LogRequest(CommandEndMatch, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestEndMatch), result, GetMatchRevision()); }
+    public void _SubmitStartLive() { LogRequest(CommandStartLive, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestStartLive), GetMatchRevision()); }
     // Anyone may ask for Time; the Owner accepts it on its conditions.
-    public void SubmitTime() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestTime), GetPlayId()); }
-    public void SubmitForceTime() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestForceTime), GetPlayId()); }
+    public void _SubmitTime() { LogRequest(CommandTime, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestTime), GetPlayId()); }
+    public void _SubmitForceTime() { LogRequest(CommandForceTime, ""); SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestForceTime), GetPlayId()); }
 
     // A whole proposed MatchState (MatchRules layout), checked and applied at once. reason is a
     // number the panel chooses (kept in the correction history).
     public bool SubmitCorrection(int[] proposed, int reason)
     {
         if (proposed == null || proposed.Length != MatchRules.Length) return false;
+        LogRequest(CommandCorrection, "\"reason\":" + reason);
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestCorrection), proposed, reason, GetMatchRevision());
         return true;
     }
@@ -500,6 +501,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
             _rulingSequence = 0;
         }
         _rulingSequence++;
+        LogRequest(CommandRuling, "\"code\":" + code + ",\"runner\":" + runnerId + ",\"arg\":" + arg + ",\"seq\":" + _rulingSequence);
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRuling), GetPlayId(), _rulingSequence, Networking.GetServerTimeInSeconds(), code, runnerId, arg);
     }
 
@@ -642,6 +644,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         if (!umpire) result = PlayRules.RejectedDenied;
         else if (code < PlayRules.RulingAwardBase && !allowDevelopmentRulings) result = PlayRules.RejectedDenied;
         else result = ApplyRuling(playId, ManualSourceId(caller), sequence, serverTime, code, runnerId, arg, true);
+        if (result <= 0 && !umpire) LogRulingRefused(playId, code, caller, result);
         Answer(caller, CommandRuling, result);
     }
 
@@ -659,6 +662,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public void CommandAnswer(int requesterAndCommand, int result)
 #endif
     {
+        if (!CallerIsOwner()) return;
         ReceiveAnswer(requesterAndCommand / 64, requesterAndCommand % 64, result);
     }
 
@@ -673,9 +677,19 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     private void Answer(int requester, int command, int result)
     {
         _lastResult = result;
+        LogResult(requester, command, result, "");
         if (requester <= 0) return;
         if (requester == LocalId()) ReceiveAnswer(requester, command, result);
         else SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(CommandAnswer), requester * 64 + command, result);
+    }
+
+    // An answer is the Owner's: anyone else's event with this name is ignored (a forged answer
+    // would otherwise be taken as the Owner's word).
+    private bool CallerIsOwner()
+    {
+        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
+        VRCPlayerApi owner = Networking.GetOwner(gameObject);
+        return Utilities.IsValid(caller) && Utilities.IsValid(owner) && caller.playerId == owner.playerId;
     }
 
     private int CallerId()
@@ -701,7 +715,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     {
         if (!CanCommit()) return RejectedNotReady;
         if (!umpire) return RejectedDenied;
-        if (IsLive() || _preparing) return RejectedLive;
+        if (IsLive()) return RejectedLive;
         if (expectedRevision != _match[MatchRules.Revision]) return RejectedStale;
         return Applied;
     }
@@ -772,6 +786,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
 
     private void Publish()
     {
+        if (_evtOn && Networking.IsClogged) LogCloggedSend();
         RequestSerialization();
         NotifyChanged();
     }

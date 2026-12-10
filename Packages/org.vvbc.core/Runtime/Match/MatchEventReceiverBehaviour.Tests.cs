@@ -131,6 +131,29 @@ public partial class MatchEventReceiverBehaviour
         Assert.AreEqual(1, GetLogTotal(), "a resend is never logged or accepted twice");
     }
 
+    // The play's time window holds across zero and across the server-time wrap (2147483.647 s,
+    // then -2147483.648 s; docs/development/server-time.md).
+    [TsukimiTest]
+    public void TheTimeWindowHoldsAcrossZeroAndTheWrap()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetReceiverForTest();
+        _ctxPlayStart = -0.5;
+        PutTouch(0, 1, 0.5);
+        ProcessRecords(AwayRunner, AwayRunner, _testRecords, _testTimes, _testPositions, 1.0);
+        Assert.AreEqual(ResultAccepted, GetLastResult(), "started before zero, touched after it");
+        _ctxPlayStart = 2147483.0;
+        PutTouch(0, 2, -2147483.148);
+        ProcessRecords(AwayRunner, AwayRunner, _testRecords, _testTimes, _testPositions, -2147482.648);
+        Assert.AreEqual(ResultAccepted, GetLastResult(), "started before the wrap, touched after it");
+        PutTouch(0, 3, 2147470.0);
+        ProcessRecords(AwayRunner, AwayRunner, _testRecords, _testTimes, _testPositions, -2147482.648);
+        Assert.AreEqual(RejectedTime, GetLastResult(), "more than the skew before the start");
+        PutTouch(0, 4, -2147400.0);
+        ProcessRecords(AwayRunner, AwayRunner, _testRecords, _testTimes, _testPositions, -2147482.648);
+        Assert.AreEqual(RejectedTime, GetLastResult(), "more than the skew after now");
+    }
+
     [TsukimiTest]
     public void APitchResultComesFromTheBatterAboutTheDefensesPitcher()
     {
@@ -584,5 +607,66 @@ public partial class MatchEventReceiverBehaviour
         Mimic.Become(other);
         Assert.AreEqual(2, GetInboxCount(), "a new Owner's consumer finds what was not taken yet");
         Assert.AreEqual(ContactRules.TypeTagContactEnter, GetInboxField(1, LogType));
+    }
+
+    private void ResetSendForTest()
+    {
+        _sendPending = false;
+        _sendScheduled = false;
+        _holdForLiveStart = false;
+        _lastSendTime = -100f;
+        _liveStartTime = -100f;
+        _cloggedSince = -1f;
+    }
+
+    [TsukimiTest]
+    public void TableSendsAreDeferredAndNotWithTheLiveStart()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetReceiverForTest();
+        ResetSendForTest();
+        PutTouch(0, 1, 101.0);
+        Read(HomePitcher);
+        Flush();
+        Assert.IsTrue(IsSettled(5, HomePitcher, 1), "settled here at once (the local sender and listeners)");
+        Assert.IsTrue(IsSendPending(), "the send waits for the deferred send");
+        Assert.IsTrue(SendPendingAt(10f, false));
+        Assert.IsFalse(IsSendPending());
+        // Play 6 begins: the inbox and table of play 5 are released, sent no sooner than a second later.
+        BeginPlay(6);
+        _dirty = false;
+        _sendPending = true;
+        Assert.IsFalse(SendPendingAt(12f, false), "the live start goes out alone");
+        Assert.IsFalse(SendPendingAt(12.9f, false));
+        Assert.IsTrue(SendPendingAt(13f, false), "a second after the live start");
+        _sendPending = true;
+        Assert.IsFalse(SendPendingAt(13.5f, false), "at most one send per second");
+        Assert.IsTrue(SendPendingAt(14f, false));
+    }
+
+    [TsukimiTest]
+    public void ADueTableSendWaitsWhileTheNetworkIsClogged()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetReceiverForTest();
+        ResetSendForTest();
+        _sendPending = true;
+        Assert.IsFalse(SendPendingAt(10f, true), "clogged: held back");
+        Assert.AreEqual(10f, _cloggedSince);
+        Assert.IsFalse(SendPendingAt(10.25f, true));
+        Assert.IsTrue(SendPendingAt(10.5f, false), "sent once the network clears");
+        Assert.AreEqual(-1f, _cloggedSince);
+    }
+
+    [TsukimiTest]
+    public void OnlyTheOwnerOfBothObjectsSends()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        ResetReceiverForTest();
+        ResetSendForTest();
+        Networking.SetOwner(other, gameObject);
+        _sendPending = true;
+        Assert.IsFalse(SendPendingAt(10f, false), "not the Owner of the receiver: nothing is sent");
     }
 }

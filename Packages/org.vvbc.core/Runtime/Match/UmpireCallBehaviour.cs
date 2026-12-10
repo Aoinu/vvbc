@@ -335,6 +335,16 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
 
     // Reads what is new since the last look: a new live play (Play), its applied rulings, and the
     // commit of the play (Time). The first look only remembers what is there (a late joiner).
+    // The age of a play start or ruling, folded (Follow / FollowPlay).
+    private double _age;
+
+    // Folds _age (docs/development/server-time.md); one copy instead of one per inlined caller.
+    public void FoldAge()
+    {
+        if (_age >= ServerTimeRules.HalfPeriod) _age -= ServerTimeRules.Period;
+        else if (_age < -ServerTimeRules.HalfPeriod) _age += ServerTimeRules.Period;
+    }
+
     public void Follow(double serverNow)
     {
         bool live = match.AdjLive();
@@ -353,7 +363,14 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         {
             _lastLivePlayId = livePlay;
             // Practice plays begin by themselves at every pitch: no PLAY call for them.
-            if (!practice && serverNow - match.AdjPlayStartServerTime() <= maxCallAgeSeconds) Enqueue(CallPlay);
+            if (!practice)
+            {
+                // Ages fold by hand into a field (docs/development/server-time.md): a local would be
+                // saved around every call into the controller here.
+                _age = serverNow - match.AdjPlayStartServerTime();
+                FoldAge();
+                if (_age <= maxCallAgeSeconds) Enqueue(CallPlay);
+            }
         }
         _practice = practice;
         int plays = match.AdjHistoryPlayCount();
@@ -383,14 +400,16 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             int seq = match.AdjHistoryEntry(index, e, PlayEvents.LogSeq);
             if (Seen(playId, source, seq)) { continue; }
             Remember(playId, source, seq);
-            if (serverNow - match.AdjHistoryEntryTime(index, e) > maxCallAgeSeconds) { _skippedOld++; continue; }
+            _age = serverNow - match.AdjHistoryEntryTime(index, e);
+            FoldAge();
+            if (_age > maxCallAgeSeconds) { _skippedOld++; continue; }
             int code = match.AdjHistoryEntry(index, e, PlayEvents.LogCode);
             int result = match.AdjHistoryEntry(index, e, PlayEvents.LogResult);
             int outcome = match.AdjHistoryEntry(index, e, PlayEvents.LogOutcome);
             // A home run has no call: every client plays the home run presentation instead.
             if (PlayRules.IsHomeRunAward(code, result, match.AdjHistoryEntry(index, e, PlayEvents.LogArg)))
             {
-                if (presentation != null) presentation.PlayHomeRun();
+                if (presentation != null) presentation._PlayHomeRun();
                 continue;
             }
             int call = CallFor(code, result, outcome);

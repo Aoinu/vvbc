@@ -123,7 +123,7 @@ public partial class BallBehaviour
     // catch that the pitch led to.
     private bool RejectPitchSnapshot(int kind, PitchLineage lineage, int hold, int holder, Vector3 spin, double time)
     {
-        if (lineage.IsPitch() && !_acceptedLineage.IsPitch() && _acceptedSequence > 0 && time < _acceptedServerTime)
+        if (lineage.IsPitch() && !_acceptedLineage.IsPitch() && _acceptedSequence > 0 && ServerDelta(time, _acceptedServerTime) < 0.0)
             return true;
         if (kind == PossessionState && hold == HoldHand)
         {
@@ -133,7 +133,7 @@ public partial class BallBehaviour
         if (kind != HandPitchState || !lineage.IsPitch()) return false;
         if (_acceptedLineage.SamePitch(lineage.pitcher, lineage.number))
             return _acceptedKind != HandPitchState;
-        return HandPitchApplied(lineage) || (_acceptedSequence > 0 && time < _acceptedServerTime);
+        return HandPitchApplied(lineage) || (_acceptedSequence > 0 && ServerDelta(time, _acceptedServerTime) < 0.0);
     }
 
     private PitchLineage LineageFor(int kind)
@@ -226,21 +226,21 @@ public partial class BallBehaviour
         _handPitchWaiting = true;
         _waitingLineage = _acceptedLineage;
         _waitingDue = now + wait;
-        SendCustomEventDelayedSeconds(nameof(LaunchWaitingHandPitch), wait);
+        SendCustomEventDelayedSeconds(nameof(_LaunchWaitingHandPitch), wait);
     }
 
     // The displayed release has come. Only the same accepted HandPitch is launched; anything
     // accepted since (a recall, a Stage) has replaced it.
 #if VVBC_PROFILING
-    public void LaunchWaitingHandPitch()
+    public void _LaunchWaitingHandPitch()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_LaunchWaitingHandPitch();
+        VvbcBodyU_LaunchWaitingHandPitch();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_LaunchWaitingHandPitch()
+    private void VvbcBodyU_LaunchWaitingHandPitch()
 #else
-    public void LaunchWaitingHandPitch()
+    public void _LaunchWaitingHandPitch()
 #endif
     {
         LaunchWaitingHandPitchAt(Time.realtimeSinceStartup);
@@ -255,8 +255,8 @@ public partial class BallBehaviour
         float remaining = _waitingDue - now;
         if (remaining > 0.002f)
         {
-            if (remaining > 0.05f) SendCustomEventDelayedSeconds(nameof(LaunchWaitingHandPitch), remaining);
-            else SendCustomEventDelayedFrames(nameof(LaunchWaitingHandPitch), 1);
+            if (remaining > 0.05f) SendCustomEventDelayedSeconds(nameof(_LaunchWaitingHandPitch), remaining);
+            else SendCustomEventDelayedFrames(nameof(_LaunchWaitingHandPitch), 1);
             return;
         }
         _handPitchWaiting = false;
@@ -287,7 +287,8 @@ public partial class BallBehaviour
         ExitHold();
         BallFlightState state = AdvanceToGround(_acceptedPosition, _acceptedVelocity, _acceptedSpin,
             BallAerodynamics.PrepareWake(_acceptedWake, _acceptedSpin), duration, Time.fixedDeltaTime, 0f, false);
-        LaunchPitch(_acceptedPosition, _acceptedVelocity, state.position, state.velocity, _acceptedSpin, _acceptedWake, state.time);
+        LaunchPitch(_acceptedPosition, _acceptedVelocity, state.position, state.velocity, _acceptedSpin, _acceptedWake, state.time,
+            _acceptedLineage.pitcher);
         if (stale)
         {
             contactConsumed = true;

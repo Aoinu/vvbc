@@ -201,7 +201,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     [HideInInspector] public float releaseHeightError;
     [HideInInspector] public int releaseSolverEvaluations;
 
-    private readonly float[] _times = new float[Capacity];
+    private readonly double[] _times = new double[Capacity];
     private readonly Vector3[] _positions = new Vector3[Capacity];
     // The player's own velocity (VRCPlayerApi.GetVelocity) at each sample, same ring index.
     private readonly Vector3[] _frameVelocities = new Vector3[Capacity];
@@ -239,9 +239,15 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     private bool _pitcherMode;
     private bool _markersStale;
     // Player mode: the glove hand's Grip is held (InputGrab, VR only, while the ball is in the
-    // throwing hand). Local, not synced; off at every hold and release.
+    // throwing hand), or not held when invertTargetMode is on. Local, not synced; off at every
+    // release and at every hold (on at a VR hold when inverted).
     private bool _vr;
     private bool _playerMode;
+    // The local player's fielding settings (FieldingPlayerSettingsBehaviour writes them; not synced).
+    // invertTargetMode: the grip aims at the fixed targets and no grip at the players (VR only).
+    // triggerReleaseDisabled: the Ball does not release on Pickup Use (VR only; read by the Ball).
+    [HideInInspector] public bool invertTargetMode;
+    [HideInInspector] public bool triggerReleaseDisabled;
     // The receivers are listed again (CollectReceivers) at the next placement.
     private bool _receiversStale;
     // Receivers: other players who wore a glove when player mode started. Selection indices of
@@ -307,6 +313,12 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
             float height = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position.y - player.GetPosition().y;
             _eyeHeight = height > 0.3f && height < 3f ? height : 1.5f;
         }
+        if (_vr && invertTargetMode)
+        {
+            _playerMode = true;
+            _receiversStale = true;
+            _markersStale = true;
+        }
         UpdateMarkers();
     }
 
@@ -331,7 +343,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
 #endif
     {
         if (_ball == null) return;
-        SampleController(Time.time);
+        SampleController(Time.timeAsDouble);
         UpdateMarkers();
     }
 
@@ -353,14 +365,16 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     }
 
     // hand: GloveBehaviour.HandLeft / HandRight. Only the hand that does not hold the ball counts,
-    // only in VR and only during a hold. The markers change at the next placement.
+    // only in VR and only during a hold. The markers change at the next placement. Inverted, the
+    // grip held means the fixed targets.
     public void ApplyGloveGrip(bool down, int hand)
     {
         if (_ball == null || !_vr || hand == _hand) return;
-        if (down == _playerMode) return;
-        _playerMode = down;
+        bool playerMode = down != invertTargetMode;
+        if (playerMode == _playerMode) return;
+        _playerMode = playerMode;
         _markersStale = true;
-        if (down) _receiversStale = true;
+        if (playerMode) _receiversStale = true;
     }
 
     public bool PlayerMode() { return _playerMode; }
@@ -739,7 +753,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
 
     // One sample of the throwing controller (the hand holding the ball) at `time`, with the
     // player's own velocity at that moment.
-    public void SampleController(float time)
+    public void SampleController(double time)
     {
         VRCPlayerApi player = Networking.LocalPlayer;
         if (!Utilities.IsValid(player)) return;
@@ -749,7 +763,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     }
 
     // One controller position of a player standing still.
-    public void Sample(float time, Vector3 position)
+    public void Sample(double time, Vector3 position)
     {
         Sample(time, position, Vector3.zero);
     }
@@ -757,7 +771,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     // One controller position (FieldingMath.SampleMotion): never discarded for its speed; a gap
     // longer than maxSampleGapSeconds starts the motion again. playerVelocity is stored at the
     // same index (a non-finite one as zero) and removed from the arm motion.
-    public void Sample(float time, Vector3 position, Vector3 playerVelocity)
+    public void Sample(double time, Vector3 position, Vector3 playerVelocity)
     {
         int index = FieldingMath.SampleMotion(_times, _positions, _sampleState, time, position, maxSampleGapSeconds);
         if (index < 0) return;
@@ -970,7 +984,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     }
 
     // Called by the Ball right after a release, while this object is still active, with the
-    // current Time.time. Reuses the feedback objects; the markers stay where they were for
+    // current Time.timeAsDouble. Reuses the feedback objects; the markers stay where they were for
     // the same time.
     public void ShowReleaseFeedback(float now)
     {

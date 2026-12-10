@@ -95,18 +95,23 @@ public partial class UmpireConsoleBehaviour
     [TsukimiTest]
     public void LabelsSayWhatAPressDoes()
     {
-        Assert.AreEqual("PLAY", PlayTimeLabel(false, false), "dead: the press starts play");
-        Assert.AreEqual("TIME", PlayTimeLabel(true, false), "live: the press calls time");
-        Assert.AreEqual("CLAIM", AuthorityLabel(true, false, false));
-        Assert.AreEqual("CLAIMING…", AuthorityLabel(true, false, true));
-        Assert.AreEqual("RELEASE", AuthorityLabel(true, true, false));
+        Assert.AreEqual("PLAY", PlayTimeLabel(false), "dead: the press starts play");
+        Assert.AreEqual("TIME", PlayTimeLabel(true), "live: the press calls time");
+        Assert.AreEqual("CLAIM", AuthorityLabel(true, false, false, false, false));
+        Assert.AreEqual("CONFIRM CLAIM", AuthorityLabel(true, false, false, true, false));
+        Assert.AreEqual("CLAIMING…", AuthorityLabel(true, false, false, false, true));
+        Assert.AreEqual("TAKING OVER…", AuthorityLabel(true, true, true, false, false));
+        Assert.AreEqual("UMPIRE (YOU)", AuthorityLabel(true, true, false, false, false), "the umpire cannot release it");
+        Assert.AreEqual("UMPIRE: …", UmpireLabel(false, "", ""));
+        Assert.AreEqual("UMPIRE: Aoi", UmpireLabel(true, "Aoi", ""));
+        Assert.AreEqual("UMPIRE: Aoi ← Ben", UmpireLabel(true, "Aoi", "Ben"));
         Assert.IsTrue(LampLit(2, 1));
         Assert.IsFalse(LampLit(2, 2));
         Assert.AreEqual("TAG", KindLabel(PlayEventLogSyncBehaviour.KindTag));
         Assert.AreEqual("HOMER", KindLabel(PlayEventLogSyncBehaviour.KindHomeRun));
         Assert.AreEqual("2B", BaseLabel(2));
         Assert.AreEqual("12.50", TimeLabel(3612.5));
-        Assert.AreEqual("", TimeLabel(0.0));
+        Assert.AreEqual("0.00", TimeLabel(0.0), "zero is a time like any other");
         Assert.AreEqual("no batter: register players in the Roster", RejectionText(MatchControllerBehaviour.RejectedNoBatter), "a refused PLAY says why");
     }
 
@@ -143,5 +148,57 @@ public partial class UmpireConsoleBehaviour
         Assert.IsFalse(CanSetFieldMode(7), "an unknown mode");
         Assert.AreEqual(0, GetQueuedCount(), "nothing is queued");
         Assert.AreEqual(0, GetSentCount(), "nothing is sent");
+    }
+
+    // The event log merges its sources by server time; a row of the same time keeps the order it
+    // was added in (a touch before the ruling it made).
+    [TsukimiTest]
+    public void EventLogRowsMergeByTime()
+    {
+        _rowCount = 0;
+        AddRow(10.0, "PLAY", playColor, "", "");
+        AddRow(12.0, "TOUCH", touchColor, "A", "1B");
+        AddRow(11.0, "CATCH", catchColor, "B", "BALL");
+        AddRow(12.0, "SAFE", rulingColor, "A", "1B");
+        Assert.AreEqual(4, _rowCount);
+        Assert.AreEqual("PLAY", _rowLabels[0]);
+        Assert.AreEqual("CATCH", _rowLabels[1], "an older row moves up");
+        Assert.AreEqual("TOUCH", _rowLabels[2]);
+        Assert.AreEqual("SAFE", _rowLabels[3], "the same time keeps its order");
+        Assert.AreEqual("1B", _rowTargets[3]);
+    }
+
+    // Negative and wrapping server times (docs/development/server-time.md) are shown like any other.
+    [TsukimiTest]
+    public void NegativeAndWrappedTimesAreShown()
+    {
+        Assert.AreEqual("3599.50", TimeLabel(-0.5));
+        Assert.AreEqual("1019.00", TimeLabel(-2137381.0));
+        Assert.AreEqual("1883.00", TimeLabel(2147483.0));
+        Assert.AreEqual("1717.35", TimeLabel(2147484.648), "an unfolded value is folded first");
+        Assert.AreEqual("", TimeLabel(1e13), "not a time");
+        _rowCount = 0;
+        AddRow(2147483.0, "PLAY", playColor, "", "");
+        AddRow(-2147483.148, "TOUCH", touchColor, "A", "1B");
+        AddRow(2147483.5, "CATCH", catchColor, "B", "BALL");
+        Assert.AreEqual("PLAY", _rowLabels[0]);
+        Assert.AreEqual("CATCH", _rowLabels[1], "before the wrap");
+        Assert.AreEqual("TOUCH", _rowLabels[2], "past the wrap: the newest");
+        Assert.IsTrue(_rowTimed[2]);
+    }
+
+    [TsukimiTest]
+    public void RulingsAreLabelledAndOnlyAppliedOnesShown()
+    {
+        Assert.AreEqual("OUT", RulingLabel(PlayRules.JudgeTagOut));
+        Assert.AreEqual("RUN", RulingLabel(PlayRules.JudgeRunScored));
+        Assert.AreEqual("HOME", RulingTarget(PlayRules.JudgeRunScored, 0));
+        Assert.AreEqual("2B", RulingTarget(PlayRules.JudgeRunnerAdvance, 2));
+        Assert.AreEqual("", RulingLabel(PlayRules.JudgeBaseTouch), "touches are the TOUCH rows");
+        Assert.IsTrue(RulingShown(PlayRules.ResultApplied));
+        Assert.IsTrue(RulingShown(PlayRules.ResultAppliedFromPending));
+        Assert.IsFalse(RulingShown(PlayRules.ResultStashed), "shown when it is applied");
+        Assert.IsFalse(RulingShown(PlayRules.ResultDuplicate));
+        Assert.AreEqual("THREE OUTS", EndLabel(PlayRules.DeadThreeOuts));
     }
 }

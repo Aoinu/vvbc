@@ -634,8 +634,8 @@ MonoBehaviour:
     %SystemDouble, 0\n    ___ClearConfirmed_intnl_1: %SystemBoolean, null\n    __retaddr_36:
     %SystemUInt32, 0x0000E098\n    __retaddr_37: %SystemUInt32, 0x0000E188\n    ___ClearCancelled_intnl_0:
     %SystemBoolean, null\n    __ClearAll_intnl_0: %SystemBoolean, null\n    __ClearAll_intnl_1:
-    %VRCUdonUdonBehaviour, null\n    __const_73: %SystemString, \"ClearPerks\"\n   
-    __const_74: %SystemString, \"__ClearPerks_ret\"\n    __ClearAll_intnl_2: %SystemObject,
+    %VRCUdonUdonBehaviour, null\n    __const_73: %SystemString, \"_ClearPerks\"\n   
+    __const_74: %SystemString, \"___ClearPerks_ret\"\n    __ClearAll_intnl_2: %SystemObject,
     null\n    __ClearAll_intnl_3: %SystemInt32, 0\n    __ClearAll_intnl_4: %SystemBoolean,
     null\n    __const_75: %SystemString, \"All perks removed.\"\n    __retaddr_38:
     %SystemUInt32, 0x0000E758\n    __ClearAll_intnl_5: %SystemString, null\n    __retaddr_39:
@@ -26222,7 +26222,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: d72020dc363576a478ba9d71444001bf, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 7fcdd476af87e5d286ce9efc109f43a6449e8177e0bd3a21d71350542f5f4c3c
+  sourceFingerprint: 47c728911e961ff82da2f37afdf065b6a19d0dac50b49b0d565e4fe19616bf01
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -26948,8 +26948,8 @@ MonoBehaviour:
     %SystemDouble, 0\n    ___ClearConfirmed_intnl_1: %SystemBoolean, null\n    __retaddr_36:
     %SystemUInt32, 0x0000E098\n    __retaddr_37: %SystemUInt32, 0x0000E188\n    ___ClearCancelled_intnl_0:
     %SystemBoolean, null\n    __ClearAll_intnl_0: %SystemBoolean, null\n    __ClearAll_intnl_1:
-    %VRCUdonUdonBehaviour, null\n    __const_73: %SystemString, \"ClearPerks\"\n   
-    __const_74: %SystemString, \"__ClearPerks_ret\"\n    __ClearAll_intnl_2: %SystemObject,
+    %VRCUdonUdonBehaviour, null\n    __const_73: %SystemString, \"_ClearPerks\"\n   
+    __const_74: %SystemString, \"___ClearPerks_ret\"\n    __ClearAll_intnl_2: %SystemObject,
     null\n    __ClearAll_intnl_3: %SystemInt32, 0\n    __ClearAll_intnl_4: %SystemBoolean,
     null\n    __const_75: %SystemString, \"All perks removed.\"\n    __retaddr_38:
     %SystemUInt32, 0x0000E758\n    __ClearAll_intnl_5: %SystemString, null\n    __retaddr_39:
@@ -53153,8 +53153,8 @@ MonoBehaviour:
     %SystemDouble, 0\n    ___ClearConfirmed_intnl_1: %SystemBoolean, null\n    __retaddr_36:
     %SystemUInt32, 0x0000E098\n    __retaddr_37: %SystemUInt32, 0x0000E188\n    ___ClearCancelled_intnl_0:
     %SystemBoolean, null\n    __ClearAll_intnl_0: %SystemBoolean, null\n    __ClearAll_intnl_1:
-    %VRCUdonUdonBehaviour, null\n    __const_73: %SystemString, \"ClearPerks\"\n   
-    __const_74: %SystemString, \"__ClearPerks_ret\"\n    __ClearAll_intnl_2: %SystemObject,
+    %VRCUdonUdonBehaviour, null\n    __const_73: %SystemString, \"_ClearPerks\"\n   
+    __const_74: %SystemString, \"___ClearPerks_ret\"\n    __ClearAll_intnl_2: %SystemObject,
     null\n    __ClearAll_intnl_3: %SystemInt32, 0\n    __ClearAll_intnl_4: %SystemBoolean,
     null\n    __const_75: %SystemString, \"All perks removed.\"\n    __retaddr_38:
     %SystemUInt32, 0x0000E758\n    __ClearAll_intnl_5: %SystemString, null\n    __retaddr_39:

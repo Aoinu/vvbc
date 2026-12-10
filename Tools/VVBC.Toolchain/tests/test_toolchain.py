@@ -119,6 +119,43 @@ class DirectPackageTests(unittest.TestCase):
             with self.assertRaises(ValueError): self.tool.check()
             path.unlink()
 
+    def test_local_entry_on_synced_behaviour_is_rejected(self):
+        path = self.root / MODULE.RUNTIME / 'Gameplay/Ball/StrikeZoneBehaviour.cs'
+        source = path.read_text(encoding='utf-8-sig')
+        marker = '    private bool SetHeight(float height)'
+        self.assertIn(marker, source)
+        # A getter, an underscore entry and a [NetworkCallable] entry pass; a plain action does not.
+        self.write(path, source.replace(marker, '    public bool Probe() { return true; }\n'
+                                        '    public void _Probe() { }\n'
+                                        '    [NetworkCallable(maxEventsPerSecond: 2)]\n    public void ProbeEvent() { }\n'
+                                        + marker))
+        self.tool.check()
+        self.write(path, source.replace(marker, '    public void Probe() { }\n' + marker))
+        with self.assertRaisesRegex(ValueError, 'StrikeZoneBehaviour.Probe'):
+            self.tool.check()
+
+    def test_local_entry_on_unsynced_behaviour_passes(self):
+        path = self.root / MODULE.RUNTIME / 'Gameplay/Ball/BatterBoxBehaviour.cs'
+        source = path.read_text(encoding='utf-8-sig')
+        self.write(path, source.rstrip().rstrip('}') + '    public void Probe() { }\n}\n')
+        self.tool.check()
+
+    def test_stored_sync_mode_must_match_the_declared_one(self):
+        runtime = self.root / MODULE.RUNTIME
+        self.write(runtime / 'SyncProbeBehaviour.cs',
+                   '[UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]\npublic partial class SyncProbeBehaviour : Base {}\n')
+        self.write(runtime / 'TsukimiProgramAssets/SyncProbeBehaviour.asset.meta', 'fileFormatVersion: 2\nguid: 0123abcd\n')
+        prefab = self.root / MODULE.CORE / 'Runtime/Prefabs/SyncProbe.prefab'
+        block = ('%YAML 1.1\n--- !u!114 &1\nMonoBehaviour:\n  programSource: {fileID: 11400000, guid: 0123abcd, type: 2}\n'
+                 '  _syncMethod: ')
+        self.write(prefab, block + '2\n')
+        self.assertIn(('Packages/org.vvbc.core/Runtime/Prefabs/SyncProbe.prefab', 'SyncProbeBehaviour', 2, 'Manual'),
+                      self.tool.sync_mode_mismatches())
+        with self.assertRaisesRegex(ValueError, 'SyncProbeBehaviour is Continuous, declared Manual'):
+            self.tool.check_sync_modes()
+        self.write(prefab, block + '3\n')
+        self.assertFalse([m for m in self.tool.sync_mode_mismatches() if m[1] == 'SyncProbeBehaviour'])
+
     def test_duplicate_development_source(self):
         self.write(self.root / 'Assets/VirtualVenueBaseballComponents/Scripts/Example.cs', 'class Example {}')
         with self.assertRaises(ValueError): self.tool.check()
@@ -178,6 +215,17 @@ class DirectPackageTests(unittest.TestCase):
         request = MODULE.read_json(self.project / 'Assets/__VVBCValidation/request.json')
         self.assertTrue(request['requireClean'])
         self.assertEqual(request['scope'], 'fixture')
+
+    def test_fixture_is_added_to_a_validated_package_consumer_once(self):
+        self.make_assets_package()
+        with self.assertRaises(ValueError): self.tool.consumer_add_fixture(self.project)
+        self.tool.consumer_prepare(self.project, 'package', self.compiler)
+        self.tool.consumer_add_fixture(self.project)
+        for source, relative in self.tool.fixture_files():
+            self.assertEqual(source.read_bytes(), (self.project / relative).read_bytes())
+        request = MODULE.read_json(self.project / 'Assets/__VVBCValidation/request.json')
+        self.assertEqual(request, {'requireClean': True, 'scope': 'fixture'})
+        with self.assertRaises(ValueError): self.tool.consumer_add_fixture(self.project)
 
     def test_wrong_installed_compiler_is_rejected_before_copy(self):
         MODULE.write_json(self.compiler / 'package.json', {'name': MODULE.TSUKIMI, 'version': '0.9.0'})

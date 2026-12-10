@@ -2,7 +2,7 @@ using Tsukimi;
 using UnityEngine;
 
 // Tests of PitchPropertiesCalculator, the physical definition of the pitch types.
-public partial struct PitchProperties
+public partial class PitchSettingsBehaviour
 {
     private const float BaseSpeed = 120f / 3.6f;
     private const float BaseSpin = 2500f;

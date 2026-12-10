@@ -5,7 +5,9 @@ public partial class BallBehaviour
     // Local fixed-time history; a contact consumer must copy the returned values
     // when it accepts a candidate, before waiting for an ownership transfer.
     private const int HistoryCapacity = 64;
-    private readonly float[] _times = new float[HistoryCapacity];
+    // Local times are doubles (Time.fixedTimeAsDouble); durations are float differences of them
+    // (docs/development/udon-pitfall-hardening.md, A1).
+    private readonly double[] _times = new double[HistoryCapacity];
     private readonly Vector3[] _positions = new Vector3[HistoryCapacity];
     private readonly Vector3[] _velocities = new Vector3[HistoryCapacity];
     private readonly Vector3[] _angularVelocities = new Vector3[HistoryCapacity];
@@ -16,10 +18,10 @@ public partial class BallBehaviour
     [HideInInspector] public Vector3 sampledVelocity;
     [HideInInspector] public Vector3 sampledAngularVelocity;
     [HideInInspector] public Quaternion sampledRotation;
-    [HideInInspector] public float oldestMotionTime;
-    [HideInInspector] public float latestMotionTime;
+    [HideInInspector] public double oldestMotionTime;
+    [HideInInspector] public double latestMotionTime;
 
-    private void RecordMotion(float time, Vector3 position, Vector3 velocity, Vector3 angularVelocity)
+    private void RecordMotion(double time, Vector3 position, Vector3 velocity, Vector3 angularVelocity)
     {
         if (_sampleCount > 0)
         {
@@ -45,9 +47,9 @@ public partial class BallBehaviour
     }
 
     // The ball pose history is independent of flight and result calculations.
-    public bool TrySampleFeedbackRotation(float time, float maxExtrapolation)
+    public bool TrySampleFeedbackRotation(double time, float maxExtrapolation)
     {
-        if (_sampleCount == 0 || !Finite(time) || !Finite(maxExtrapolation)) return false;
+        if (_sampleCount == 0 || !FiniteTime(time) || !Finite(maxExtrapolation)) return false;
         int first = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
         if (time < _times[first]) return false;
         for (int i = 0; i < _sampleCount; i++)
@@ -58,13 +60,13 @@ public partial class BallBehaviour
             Quaternion a = _rotations[previous];
             Quaternion b = _rotations[current];
             if (Quaternion.Dot(a, a) < 0.0001f || Quaternion.Dot(b, b) < 0.0001f) return false;
-            float span = _times[current] - _times[previous];
-            float fraction = span > 0f ? (time - _times[previous]) / span : 0f;
+            float span = (float)(_times[current] - _times[previous]);
+            float fraction = span > 0f ? (float)(time - _times[previous]) / span : 0f;
             sampledRotation = Quaternion.Slerp(a, b, fraction);
             return true;
         }
         int last = (_nextSample - 1 + HistoryCapacity) % HistoryCapacity;
-        float elapsed = time - _times[last];
+        float elapsed = (float)(time - _times[last]);
         Quaternion rotation = _rotations[last];
         if (elapsed < 0f || elapsed > Mathf.Min(Mathf.Max(0f, maxExtrapolation), 0.03f) ||
             Quaternion.Dot(rotation, rotation) < 0.0001f) return false;
@@ -76,7 +78,7 @@ public partial class BallBehaviour
     }
 
     // Returns false outside the recorded interval; launch and reset clear it.
-    public bool TrySampleMotion(float time)
+    public bool TrySampleMotion(double time)
     {
         if (_sampleCount == 0) return false;
         int first = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
@@ -86,8 +88,8 @@ public partial class BallBehaviour
             int current = (first + i) % HistoryCapacity;
             if (time > _times[current]) continue;
             int previous = i == 0 ? current : (current - 1 + HistoryCapacity) % HistoryCapacity;
-            float span = _times[current] - _times[previous];
-            float fraction = span > 0f ? (time - _times[previous]) / span : 0f;
+            float span = (float)(_times[current] - _times[previous]);
+            float fraction = span > 0f ? (float)(time - _times[previous]) / span : 0f;
             sampledPosition = Vector3.Lerp(_positions[previous], _positions[current], fraction);
             sampledVelocity = Vector3.Lerp(_velocities[previous], _velocities[current], fraction);
             sampledAngularVelocity = Vector3.Lerp(_angularVelocities[previous], _angularVelocities[current], fraction);
@@ -98,27 +100,27 @@ public partial class BallBehaviour
 
     // Contact reconstruction uses the derivative of the same Hermite curve as
     // the returned position. Extrapolated values never enter the fixed history.
-    public float NextMotionSampleTime(float time, float limit)
+    public double NextMotionSampleTime(double time, double limit)
     {
         int first = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
-        float next = limit;
+        double next = limit;
         for (int i = _sampleCount - 1; i >= 0; i--)
         {
-            float candidate = _times[(first + i) % HistoryCapacity];
+            double candidate = _times[(first + i) % HistoryCapacity];
             if (candidate <= time) break;
-            next = Mathf.Min(candidate, next);
+            if (candidate < next) next = candidate;
         }
         return next;
     }
 
-    public bool TrySampleContactMotion(float time, float maxExtrapolation)
+    public bool TrySampleContactMotion(double time, float maxExtrapolation)
     {
         return SampleContactMotion(time, maxExtrapolation, Physics.gravity, Time.fixedDeltaTime);
     }
 
-    private bool SampleContactMotion(float time, float maxExtrapolation, Vector3 gravity, float fixedStep)
+    private bool SampleContactMotion(double time, float maxExtrapolation, Vector3 gravity, float fixedStep)
     {
-        if (_sampleCount == 0 || !Finite(time) || !Finite(maxExtrapolation)) return false;
+        if (_sampleCount == 0 || !FiniteTime(time) || !Finite(maxExtrapolation)) return false;
         int first = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
         if (time < _times[first]) return false;
         for (int i = _sampleCount - 1; i >= 0; i--)
@@ -127,7 +129,7 @@ public partial class BallBehaviour
             if (time > _times[current]) continue;
             int previous = i == 0 ? current : (current - 1 + HistoryCapacity) % HistoryCapacity;
             if (time < _times[previous]) continue;
-            float dt = _times[current] - _times[previous];
+            float dt = (float)(_times[current] - _times[previous]);
             if (dt <= 0f)
             {
                 sampledPosition = _positions[current];
@@ -135,7 +137,7 @@ public partial class BallBehaviour
                 sampledAngularVelocity = _angularVelocities[current];
                 return true;
             }
-            float u = (time - _times[previous]) / dt;
+            float u = (float)(time - _times[previous]) / dt;
             float u2 = u * u;
             float u3 = u2 * u;
             sampledPosition = (2f * u3 - 3f * u2 + 1f) * _positions[previous] +
@@ -149,7 +151,7 @@ public partial class BallBehaviour
             return true;
         }
         int last = (_nextSample - 1 + HistoryCapacity) % HistoryCapacity;
-        float elapsed = time - _times[last];
+        float elapsed = (float)(time - _times[last]);
         if (elapsed < 0f || elapsed > Mathf.Min(Mathf.Max(0f, maxExtrapolation), 0.03f) || fixedStep <= 0f) return false;
         sampledAngularVelocity = _angularVelocities[last];
         BallFlightState state = new BallFlightState();
@@ -168,7 +170,7 @@ public partial class BallBehaviour
     // extents); false means "unknown", so callers must run the exact scan.
     // A Hermite interval inside one history segment is a cubic Bezier whose
     // convex hull bounds it. The extrapolated tail is bounded by a speed limit.
-    public bool ContactPathOutsideBox(float start, float end, float maxExtrapolation, Transform box, Vector3 half)
+    public bool ContactPathOutsideBox(double start, double end, float maxExtrapolation, Transform box, Vector3 half)
     {
         if (box == null) return false;
         Vector3 scale = box.lossyScale;
@@ -179,10 +181,10 @@ public partial class BallBehaviour
     }
 
     // Box-local point = Scale(inverseRotation * (p - center), inverseScale).
-    public bool ContactPathOutsideLocalBox(float start, float end, float maxExtrapolation, Vector3 center,
+    public bool ContactPathOutsideLocalBox(double start, double end, float maxExtrapolation, Vector3 center,
         Quaternion inverseRotation, Vector3 inverseScale, Vector3 half, Vector3 gravity)
     {
-        if (_sampleCount == 0 || !Finite(start) || !Finite(end) || !Finite(maxExtrapolation) ||
+        if (_sampleCount == 0 || !FiniteTime(start) || !FiniteTime(end) || !Finite(maxExtrapolation) ||
             end < start || !FiniteVector(half)) return false;
         int first = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
         if (start < _times[first]) return false;
@@ -190,7 +192,7 @@ public partial class BallBehaviour
         float hx = half.x + 0.01f, hy = half.y + 0.01f, hz = half.z + 0.01f;
         if (start >= _times[last])
         {
-            float elapsed = end - _times[last];
+            float elapsed = (float)(end - _times[last]);
             if (elapsed < 0f || elapsed > Mathf.Min(Mathf.Max(0f, maxExtrapolation), 0.03f)) return false;
             Vector3 v0 = _velocities[last];
             float speed = v0.magnitude;
@@ -211,11 +213,11 @@ public partial class BallBehaviour
             if (start > _times[current]) continue;
             int previous = i == 0 ? current : (current - 1 + HistoryCapacity) % HistoryCapacity;
             if (start < _times[previous]) continue;
-            float dt = _times[current] - _times[previous];
+            float dt = (float)(_times[current] - _times[previous]);
             if (!(dt > 0f) || end > _times[current]) return false;
             Vector3 p0 = _positions[previous], p1 = _positions[current];
             Vector3 m0 = dt * _velocities[previous], m1 = dt * _velocities[current];
-            float ua = (start - _times[previous]) / dt, ub = (end - _times[previous]) / dt;
+            float ua = (float)(start - _times[previous]) / dt, ub = (float)(end - _times[previous]) / dt;
             float a2 = ua * ua, a3 = a2 * ua, b2 = ub * ub, b3 = b2 * ub;
             Vector3 pa = (2f * a3 - 3f * a2 + 1f) * p0 + (a3 - 2f * a2 + ua) * m0 +
                 (-2f * a3 + 3f * a2) * p1 + (a3 - a2) * m1;

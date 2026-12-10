@@ -896,4 +896,73 @@ public partial class MatchControllerBehaviour
         Rule(PlayRules.JudgeCatch, _tp[RunnerRules.At(slot, RunnerRules.Id)], 0);
         Assert.IsFalse(PlayRules.BatterRunnerOpen(_tp), "out");
     }
+
+    // Real instances report a negative server time (int32 milliseconds wrapped; 2026-12-10:
+    // -2137381 s): a play begun and ruled then is as valid as any other.
+    [TsukimiTest]
+    public void PlayAtNegativeServerTimeIsValid()
+    {
+        NewGameForTest(9, 9);
+        PlayRules.TakeRoster(_tp, _rolesForTest, _battersForTest);
+        Assert.AreEqual(0, PlayRules.Begin(_tp, _tt, _tm, 1, -2137381.0, 1, 1, 9));
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm), "just begun");
+        Assert.AreEqual(PlayRules.ResultApplied, RuleAt(PlayRules.JudgeBall, 0, 0, -2137380.0));
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm), "after a pitch");
+    }
+
+    // ServerTimeRules: the int32 millisecond clock folded into [-2147483.648, 2147483.648).
+    [TsukimiTest]
+    public void ServerTimeArithmeticIsWrapAware()
+    {
+        Assert.IsTrue(NearForTest(1.0, ServerTimeRules.Delta(-0.5, 0.5), 1e-9), "across zero");
+        Assert.IsTrue(NearForTest(0.296, ServerTimeRules.Delta(2147483.5, -2147483.5), 1e-6), "across the wrap");
+        Assert.IsTrue(NearForTest(-0.296, ServerTimeRules.Delta(-2147483.5, 2147483.5), 1e-6), "back across the wrap");
+        Assert.IsTrue(NearForTest(-2147483.296, ServerTimeRules.Add(2147483.5, 0.5), 1e-6), "a duration past the end folds");
+        Assert.IsTrue(NearForTest(2147483.296, ServerTimeRules.Add(-2147483.5, -0.5), 1e-6), "and before the start");
+        Assert.IsTrue(NearForTest(1.0, ServerTimeRules.Fold(1.0 + 2.0 * ServerTimeRules.Period), 1e-6), "values off by periods fold");
+        Assert.IsTrue(NearForTest(-ServerTimeRules.HalfPeriod, ServerTimeRules.Fold(ServerTimeRules.HalfPeriod), 1e-9), "the end is the start");
+        Assert.IsTrue(ServerTimeRules.Before(2147483.5, -2147483.5));
+        Assert.IsFalse(ServerTimeRules.Before(-2147483.5, 2147483.5));
+        Assert.IsTrue(ServerTimeRules.AtOrBefore(-1.0, -1.0));
+        Assert.IsTrue(NearForTest(-2147483.5, ServerTimeRules.Later(2147483.5, -2147483.5), 1e-9));
+        Assert.IsTrue(NearForTest(2147483.5, ServerTimeRules.Earlier(2147483.5, -2147483.5), 1e-9));
+        Assert.IsTrue(ServerTimeRules.Valid(0.0), "zero is a time");
+        Assert.IsTrue(ServerTimeRules.Valid(-2147483.648));
+        Assert.IsFalse(ServerTimeRules.Valid(2147483.648));
+        Assert.IsFalse(ServerTimeRules.Valid(double.NaN));
+        Assert.IsTrue(ServerTimeRules.Finite(2147490.0));
+        Assert.IsFalse(ServerTimeRules.Finite(double.PositiveInfinity));
+    }
+
+    private static bool NearForTest(double expected, double actual, double tolerance)
+    {
+        return System.Math.Abs(expected - actual) <= tolerance;
+    }
+
+    // The server time passes zero (negative to positive) while a play is live.
+    [TsukimiTest]
+    public void PlayAcrossZeroServerTimeIsValid()
+    {
+        NewGameForTest(9, 9);
+        PlayRules.TakeRoster(_tp, _rolesForTest, _battersForTest);
+        Assert.AreEqual(0, PlayRules.Begin(_tp, _tt, _tm, 1, -0.5, 1, 1, 9));
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm), "just begun");
+        Assert.AreEqual(PlayRules.ResultApplied, RuleAt(PlayRules.JudgeBall, 0, 0, 0.5), "one second later, past zero");
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm), "after a pitch past zero");
+        Assert.AreEqual(PlayRules.RejectedContradiction, RuleAt(PlayRules.JudgeBall, 0, 0, -0.2), "still before the last pitch");
+    }
+
+    // The server time wraps (int32 milliseconds: 2147483.647 s, then -2147483.648 s) while a
+    // play is live: a later ruling is later, though its value is smaller.
+    [TsukimiTest]
+    public void PlayAcrossServerTimeWrapIsValid()
+    {
+        NewGameForTest(9, 9);
+        PlayRules.TakeRoster(_tp, _rolesForTest, _battersForTest);
+        Assert.AreEqual(0, PlayRules.Begin(_tp, _tt, _tm, 1, 2147483.0, 1, 1, 9));
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm), "just begun");
+        Assert.AreEqual(PlayRules.ResultApplied, RuleAt(PlayRules.JudgeBall, 0, 0, -2147483.148), "1.148 s later, past the wrap");
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm), "after a pitch past the wrap");
+        Assert.AreEqual(PlayRules.RejectedContradiction, RuleAt(PlayRules.JudgeBall, 0, 0, 2147483.4), "before the wrap: before the last pitch");
+    }
 }

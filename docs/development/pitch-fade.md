@@ -32,7 +32,7 @@ pitch when `LaunchHandPitchAt` plays it, after any `DisplayAge` wait). Each call
 pitch's own release state (P0 and velocity at flight time 0) next to the caught-up state it
 launches from. After the flight, the wake and the strike observer are set up, `LaunchPitch`
 copies the release into `released*` fields (position, velocity, spin, wake mode, coefficient,
-direction, cone angle, initial phase) and sends `OnBallPitchReleased` to the Ball's presentation
+direction, cone angle, initial phase) and sends `_OnBallPitchReleased` to the Ball's presentation
 listeners. `OnBallPitchStarted` (sent from `StartFlight`, before the wake is prepared) is not used.
 
 So the fade:
@@ -82,7 +82,7 @@ the boundary.
   at `d <= 0`. Position, rotation and colour are fixed at creation. Measuring along the forward
   axis lets a ball that leaves the predicted path still pass its rings.
 - Everything clears on: a ring reached, a hit (`contactConsumed`) or any new flight sequence
-  (remote hit, catch, throw, Stage, reset, Suspend), the first ground contact (`OnBallGroundContact`),
+  (remote hit, catch, throw, Stage, reset, Suspend), the first ground contact (`_OnBallGroundContact`),
   the batter leaving the box, the fade turned off, and `OnDisable` (LocalRig destroyed).
   With no ring shown the behaviour disables itself; the Ball's events still reach it.
 

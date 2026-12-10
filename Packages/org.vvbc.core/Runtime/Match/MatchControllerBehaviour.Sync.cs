@@ -160,6 +160,7 @@ public partial class MatchControllerBehaviour
         bool valid = PlayRules.FindViolation(_play, _playTimes, _match) == 0;
         if (live && !valid) _invalidReceived++;
         _playConsistent = live && valid;
+        LogLiveSeen(live, valid);
         if (_playConsistent) MatchRules.Copy(_match, _baseMatch);
         if (_recovering) ConsiderSnapshot(Snapshot(), SnapshotTimes());
         NotifyChanged();
@@ -205,7 +206,7 @@ public partial class MatchControllerBehaviour
         _bestIssued = _issuedPlayId;
         _noStateCount = 0;
         _inconsistentSnapshots = 0;
-        _preparing = false;
+        _lockPlayId = 0;
         if (_stateKnown) ConsiderSnapshot(Snapshot(), SnapshotTimes());
         NotifyChanged();
         if (VRCPlayerApi.GetPlayerCount() <= 1)
@@ -343,7 +344,7 @@ public partial class MatchControllerBehaviour
         Answer(caller, CommandInitialize, DecideRecoveryReset(IsUmpire(caller)));
     }
 
-    public void SubmitRecoveryReset() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRecoveryReset)); }
+    public void _SubmitRecoveryReset() { SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRecoveryReset)); }
 
     [NetworkCallable(maxEventsPerSecond: 2)]
 #if VVBC_PROFILING
@@ -520,10 +521,10 @@ public partial class MatchControllerBehaviour
     {
         if (!Networking.IsOwner(gameObject))
         {
-            // The previous Owner stops deciding: no retries, no recovery, no pending start.
+            // The previous Owner stops deciding: no retries, no recovery, no lock requests.
             _recovering = false;
             _recoveryFailed = false;
-            _preparing = false;
+            _lockPlayId = 0;
             return;
         }
         BeginRecovery();

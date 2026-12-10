@@ -199,6 +199,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public float reboundSpeedLimit = 20f;
 
     // ---- Review items (synced to every client for the umpire's panel) ----
+    // Retired codes stay unused so an old synced item is never read as another: 9 hold
+    // unverifiable, 12 missed base, 14 runner after caught fly, 15 first base overrun, 17 decision
+    // timed out, 18 pitch ruled by hand.
     public const int ReviewNoPitchResult = 1;
     public const int ReviewContactUnconfirmed = 2;
     public const int ReviewNoCrossing = 3;
@@ -207,16 +210,10 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public const int ReviewCatchGroundOrder = 6;
     public const int ReviewFairFoulUnknown = 7;
     public const int ReviewOutOfPlay = 8;
-    public const int ReviewHoldUnverifiable = 9;
     public const int ReviewForceContested = 10;
     public const int ReviewTagContested = 11;
-    public const int ReviewMissedBase = 12;
     public const int ReviewPassing = 13;
-    public const int ReviewAfterCaughtFly = 14;    // no longer raised (retouches are ruled); kept for old items
-    public const int ReviewOverrun = 15;
     public const int ReviewRunnerConflict = 16;
-    public const int ReviewPendingTimeout = 17;
-    public const int ReviewManualPitchRuling = 18;
     public const int ReviewRulingRefused = 19;
     public const int ReviewPitchOverlap = 20;
     public const int ReviewHitMismatch = 21;
@@ -357,6 +354,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _evtOn = true;
         UdonBehaviour self = (UdonBehaviour)(Component)this;
         if (match != null)
         {
@@ -448,23 +446,23 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public void _OnContactsChanged() { Run(); }
 #endif
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPresentationChanged() { Run(); }
+    public void _OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBallPresentationChanged() { Run(); }
 #else
-    public void OnBallPresentationChanged() { Run(); }
+    public void _OnBallPresentationChanged() { Run(); }
 #endif
 
     // The flight events are recorded on every client (ObserveStart / ObserveGround), so a new
     // Owner still knows what its own client saw of the flight in the air.
 #if VVBC_PROFILING
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPitchReleased();
+        VvbcBodyU_OnBallPitchReleased();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPitchReleased()
+    private void VvbcBodyU_OnBallPitchReleased()
 #else
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
 #endif
     {
         if (ballQuery != null)
@@ -473,15 +471,15 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void OnBallBattedFlightStarted()
+    public void _OnBallBattedFlightStarted()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallBattedFlightStarted();
+        VvbcBodyU_OnBallBattedFlightStarted();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallBattedFlightStarted()
+    private void VvbcBodyU_OnBallBattedFlightStarted()
 #else
-    public void OnBallBattedFlightStarted()
+    public void _OnBallBattedFlightStarted()
 #endif
     {
         if (ballQuery != null)
@@ -498,15 +496,15 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallGroundContact();
+        VvbcBodyU_OnBallGroundContact();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallGroundContact()
+    private void VvbcBodyU_OnBallGroundContact()
 #else
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
 #endif
     {
         if (ballQuery == null) return;
@@ -986,7 +984,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _reviewCount++;
         _reviewTotal++;
         _reviewRaised++;
-        Debug.Log("[VVBC Umpire] review: " + ReviewName(code) + " player " + player + " arg " + arg + " (play " + _playId + ")");
+        if (_evtOn) Evt("umpire", "review", "\"review\":\"" + ReviewName(code) + "\",\"code\":" + code + ",\"play\":" + _playId + "," + ReviewFields(code, player, arg));
         return true;
     }
 
@@ -1007,7 +1005,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 
     // The umpire has looked at the review items of the play (panel): they are cleared, so the
     // commit is not flagged for them. Nothing is ruled by it.
-    public void SubmitClearReviews()
+    public void _SubmitClearReviews()
     {
         SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, nameof(RequestClearReviews), _reviewPlayId);
     }
@@ -1098,5 +1096,68 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             _deferred = new int[MaxDeferred];
         }
         NotifyChanged();
+    }
+
+    // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
+    // Written only after Start (Udon runs Start before any other event), so a test that never runs
+    // Start reads no clock. The same block is in each logging Behaviour (no shared helper types).
+
+    private bool _evtOn;
+
+    private void Evt(string component, string ev, string fields)
+    {
+        if (!_evtOn) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        Debug.Log("[VVBC-EVT] {\"fmt\":1,\"comp\":\"" + component + "\",\"ev\":\"" + component + "." + ev
+            + "\",\"sv\":1,\"rt\":" + EvtFixed(Time.realtimeSinceStartupAsDouble) + ",\"st\":" + EvtFixed(Networking.GetServerTimeInSeconds())
+            + ",\"obs\":" + (Utilities.IsValid(local) ? local.playerId : 0) + (fields.Length > 0 ? "," + fields : "") + "}");
+    }
+
+    // Culture-independent fixed point with three decimals.
+    private static string EvtFixed(double value)
+    {
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * 1000.0 + 0.5);
+        long whole = scaled / 1000L;
+        string fraction = ((int)(scaled - whole * 1000L)).ToString();
+        while (fraction.Length < 3) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+
+    // A review's player and argument under their meaning.
+    public static string ReviewFields(int code, int player, int arg)
+    {
+        switch (code)
+        {
+            case ReviewHitMismatch:
+                return "\"batter\":" + player + ",\"pitch\":" + arg;
+            case ReviewNoPitchResult:
+            case ReviewContactUnconfirmed:
+            case ReviewNoCrossing:
+            case ReviewPitchNotAccepted:
+            case ReviewThirdStrikeUnknown:
+            case ReviewCatchGroundOrder:
+            case ReviewFairFoulUnknown:
+            case ReviewOutOfPlay:
+            case ReviewPitchOverlap:
+            case ReviewGroundUnknown:
+            case ReviewSwingUnknown:
+                return "\"pitcher\":" + player + ",\"pitch\":" + arg;
+        }
+        return "\"player\":" + player + ",\"arg\":" + arg;
+    }
+
+    // Base indices as the runners' rules count them (RunnerRules.Scored = 4 = home).
+    public static string BaseName(int baseIndex)
+    {
+        switch (baseIndex)
+        {
+            case 0: return "batter";
+            case 1: return "first";
+            case 2: return "second";
+            case 3: return "third";
+            case RunnerRules.Scored: return "home";
+        }
+        return "base" + baseIndex;
     }
 }

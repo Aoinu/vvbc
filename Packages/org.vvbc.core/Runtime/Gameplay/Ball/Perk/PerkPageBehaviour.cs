@@ -334,7 +334,7 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     private void ClearAll()
     {
         if (_perks == null) return;
-        int result = _perks.ClearPerks();
+        int result = _perks._ClearPerks();
         _status = result == PerkRules.Ok ? "All perks removed." : PerkRules.ResultText(result, 0, 0);
         Refresh();
     }

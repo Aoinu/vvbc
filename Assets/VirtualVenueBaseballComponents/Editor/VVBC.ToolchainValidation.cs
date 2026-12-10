@@ -15,13 +15,18 @@ namespace VVBC.Toolchain
     public static class ToolchainValidation
     {
         const string Runtime = "Packages/org.vvbc.core/Runtime/";
-        [Serializable] public class Request { public bool requireClean; public string scope; }
+        // recompile: compile every program again even when its asset already holds the program of
+        // its current sources (for a suspected stale program; a full pass takes over 20 minutes).
+        [Serializable] public class Request { public bool requireClean; public string scope; public bool recompile; }
         [Serializable] public class Report
         {
             public bool success;
             public string scope;
             public int programEntries;
             public int udonPrograms;
+            // Of the udonPrograms: compiled by this validation, and found current and only verified.
+            public int compiled;
+            public int reused;
             public string[] errors;
             public string[] warnings;
             public string[] packages;
@@ -71,8 +76,13 @@ namespace VVBC.Toolchain
                     var program = programs[0];
                     if (!AssetDatabase.GetAssetPath(program).StartsWith(Runtime + "TsukimiProgramAssets/", StringComparison.Ordinal))
                         throw new InvalidOperationException("Program Asset outside canonical package path.");
-                    if (!program.CompileFromSource())
-                        throw new InvalidOperationException("T# compilation failed: " + string.Join("; ", program.lastDiagnostics));
+                    if (!request.recompile && IsCurrent(program)) report.reused++;
+                    else
+                    {
+                        if (!program.CompileFromSource())
+                            throw new InvalidOperationException("T# compilation failed: " + string.Join("; ", program.lastDiagnostics));
+                        report.compiled++;
+                    }
                     var serialized = program.SerializedProgramAssetNoCreate;
                     if (serialized == null || serialized.RetrieveProgram() == null)
                         throw new InvalidOperationException("Actual serialized UdonProgram missing: " + script.name);
@@ -97,6 +107,28 @@ namespace VVBC.Toolchain
                 File.WriteAllText(resultPath, JsonUtility.ToJson(report, true) + "\n", new System.Text.UTF8Encoding(false));
             }
             return report;
+        }
+
+        // Whether the asset already holds the program of its current sources, so compiling it again
+        // would only repeat the work: the last compile succeeded with the installed compiler, the
+        // sources it sees are unchanged since (Tsukimi's own fingerprint), and the stored UdonProgram
+        // is the one that compile wrote (same size). Unity compiles a program when its sources are
+        // imported, so in a fresh consumer this holds only after a compile in that project: the
+        // stored programs are not part of the package. Anything unclear compiles.
+        private static bool IsCurrent(TsukimiProgramAsset program)
+        {
+            try
+            {
+                if (!program.UnchangedSinceLastCompile()) return false;
+                var serialized = program.SerializedProgramAssetNoCreate;
+                var stored = serialized != null ? serialized.RetrieveProgram() : null;
+                return stored != null && stored.ByteCode != null && stored.ByteCode.Length > 0 &&
+                    stored.ByteCode.Length == program.optBytesAfter;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private static void ValidateHomePlate()

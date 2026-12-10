@@ -22,7 +22,7 @@ public static class ScoringRules
     {
         if (thirdOutKind == OutNone) return true;
         if (NullifiesAllRuns(thirdOutKind)) return false;
-        return runTime <= thirdOutTime;
+        return ServerTimeRules.AtOrBefore(runTime, thirdOutTime);
     }
 
     // The third out was just recorded: takes back the recent runs that do not count.

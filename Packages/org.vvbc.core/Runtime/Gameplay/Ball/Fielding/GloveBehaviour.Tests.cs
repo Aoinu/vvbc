@@ -39,7 +39,7 @@ public partial class GloveBehaviour
         VRCPlayerApi other = Mimic.Join();
         Start();
         Assert.IsFalse(equipped);
-        Assert.IsTrue(BeginCalibration());
+        Assert.IsTrue(_BeginCalibration());
         Assert.IsTrue(equipped, "adjusting wears the glove");
         StepDraftScale(1);
         Assert.AreEqual(1f, gloveScale, "the synced scale waits for Save");
@@ -57,12 +57,12 @@ public partial class GloveBehaviour
     {
         Mimic.Join();
         Start();
-        BeginCalibration();
+        _BeginCalibration();
         StepDraftScale(1);
         StepDraftScale(1);
         SetDraftThrowHand(HandLeft);
         Assert.IsTrue(Mathf.Abs(DraftScale() - 1.1f) < 0.0001f);
-        CancelCalibration();
+        _CancelCalibration();
         Assert.IsFalse(IsCalibrating());
         Assert.AreEqual(1f, DraftScale());
         Assert.AreEqual(HandRight, DraftThrowHand());
@@ -74,10 +74,10 @@ public partial class GloveBehaviour
     {
         Mimic.Join();
         Start();
-        BeginCalibration();
+        _BeginCalibration();
         _activePosition = new Vector3(0.31f, 0f, 0f);
         Assert.IsFalse(DraftValid());
-        Assert.IsFalse(ConfirmCalibration());
+        Assert.IsFalse(_ConfirmCalibration());
         Assert.IsFalse(CommitDraft());
         Assert.IsTrue(IsCalibrating(), "still adjusting");
         Assert.AreEqual(Vector3.zero, offsetPosition, "nothing committed");
@@ -89,7 +89,7 @@ public partial class GloveBehaviour
         Mimic.Join();
         defaultOffsetPosition = new Vector3(0f, 0.02f, 0.05f);
         Start();
-        BeginCalibration();
+        _BeginCalibration();
         _activePosition = new Vector3(0.1f, 0f, 0f);
         SetDraftThrowHand(HandLeft);
         Assert.AreEqual(HandLeft, DraftThrowHand());
@@ -132,7 +132,7 @@ public partial class GloveBehaviour
         Start();
         SetEquipped(true);
         Assert.IsFalse(equipped);
-        Assert.IsFalse(BeginCalibration());
+        Assert.IsFalse(_BeginCalibration());
     }
 
     [TsukimiTest]
@@ -145,8 +145,8 @@ public partial class GloveBehaviour
         Assert.IsTrue(HoldsBall());
         SetEquipped(false);
         Assert.IsTrue(equipped);
-        Assert.IsFalse(BeginCalibration());
-        ReleaseBall();
+        Assert.IsFalse(_BeginCalibration());
+        _ReleaseBall();
         Assert.IsFalse(HoldsBall());
         SetEquipped(false);
         Assert.IsFalse(equipped);
@@ -163,7 +163,7 @@ public partial class GloveBehaviour
         Assert.IsTrue(CatchTriggerEnabled(), "worn, free ball");
         HoldBall(transform, BallInSocket, Vector3.zero);
         Assert.IsFalse(CatchTriggerEnabled(), "caught: the ball is inside the trigger");
-        ReleaseBall();
+        _ReleaseBall();
         Assert.IsTrue(CatchTriggerEnabled(), "taken into the hand, released or reset");
         HoldBall(transform, BallInSocket, Vector3.zero);
         HoldBall(null, BallInSocket, Vector3.zero);
@@ -174,7 +174,7 @@ public partial class GloveBehaviour
         Assert.IsTrue(equipped);
         HoldBall(transform, BallInRemoteHand, Vector3.zero);
         Assert.IsFalse(CatchTriggerEnabled(), "never on another player's glove");
-        ReleaseBall();
+        _ReleaseBall();
         Assert.IsFalse(CatchTriggerEnabled(), "never on another player's glove");
     }
 
@@ -191,7 +191,7 @@ public partial class GloveBehaviour
         Assert.IsTrue(CatchVolumeVisible(), "worn by the owner");
         SetEquipped(false);
         Assert.IsFalse(CatchVolumeVisible(), "not while the glove is off");
-        Assert.IsTrue(BeginCalibration());
+        Assert.IsTrue(_BeginCalibration());
         Assert.IsTrue(CatchVolumeVisible(), "shown while calibrating");
         Mimic.Deliver();
         Mimic.Become(other);
@@ -299,12 +299,12 @@ public partial class GloveBehaviour
         Assert.IsTrue(IsAutomaticEquipment());
         SetEquipped(false);
         Assert.IsTrue(equipped, "the locker cannot take it off during a match");
-        Assert.IsFalse(BeginCalibration(), "no adjusting while the ball is live");
+        Assert.IsFalse(_BeginCalibration(), "no adjusting while the ball is live");
         SetAutomaticEquipment(true, false, false, AutoReasonOffense);
         Assert.IsFalse(equipped, "the offense goes without");
         SetEquipped(true);
         Assert.IsFalse(equipped, "and cannot put it on");
-        Assert.IsFalse(BeginCalibration());
+        Assert.IsFalse(_BeginCalibration());
         SetAutomaticEquipment(false, false, true, AutoReasonNone);
         Assert.IsFalse(IsAutomaticEquipment());
         Assert.IsFalse(equipped, "the glove is left as it was");
@@ -323,7 +323,7 @@ public partial class GloveBehaviour
         Assert.IsTrue(equipped, "never taken off with the ball inside");
         Assert.IsTrue(IsAutomaticPending());
         Assert.IsTrue(HoldsBall(), "the ball is not dropped");
-        ReleaseBall();
+        _ReleaseBall();
         Assert.IsFalse(equipped, "taken off once the ball left");
         Assert.IsFalse(IsAutomaticPending());
     }
@@ -336,7 +336,7 @@ public partial class GloveBehaviour
         Vector3 fitted = offsetPosition;
         float scale = gloveScale;
         SetAutomaticEquipment(true, true, true, AutoReasonDefense);    // dead ball, fielder
-        Assert.IsTrue(BeginCalibration());
+        Assert.IsTrue(_BeginCalibration());
         SetAutomaticEquipment(true, false, false, AutoReasonOffense);  // sides changed meanwhile
         Assert.IsFalse(IsCalibrating(), "an adjustment no longer allowed is cancelled");
         Assert.IsFalse(equipped, "then the new state applies");

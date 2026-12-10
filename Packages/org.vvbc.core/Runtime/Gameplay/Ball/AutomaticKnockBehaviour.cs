@@ -1,5 +1,6 @@
 using Tsukimi;
 using UnityEngine;
+using VRC.SDK3.UdonNetworkCalling;
 using VRC.SDKBase;
 using VRC.Udon;
 using VRC.Udon.Common;
@@ -283,7 +284,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         _ownerReady = true;
         Sync();
         ApplyPendingEdits();
-        EnforceFieldGate();
+        _EnforceFieldGate();
         TryAdvanceCycle();
         NotifyListeners();
     }
@@ -294,7 +295,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     {
         _lane = lane;
         _fieldMode = fieldMode;
-        EnforceFieldGate();
+        _EnforceFieldGate();
     }
 
     // START is accepted only while shown, in practice mode (an unset source counts as practice).
@@ -316,7 +317,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
 
     // Owner: shown while the field is in match mode, or together with a batting pitcher shown not
     // later (the knock yields on a tie), hides itself: STOP, then hidden.
-    public void EnforceFieldGate()
+    public void _EnforceFieldGate()
     {
         if (!_shown || !_stateKnown || !IsController()) return;
         bool hide = FieldIsMatchMode();
@@ -503,7 +504,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         _ownerReady = true;
         if (_appliedShotId != 0 && PublishLocalEvents()) Sync();
         ApplyPendingEdits();
-        EnforceFieldGate();
+        _EnforceFieldGate();
         TryAdvanceCycle();
         NotifyListeners();
     }
@@ -610,7 +611,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         AdoptSyncedEvents();
         if (!_running) _preparing = _reserving;
         if (_ownerReady) ApplyPendingEdits();
-        if (_ownerReady) EnforceFieldGate();
+        if (_ownerReady) _EnforceFieldGate();
         ResumeAwaitedEdits();
         RefreshPresentation();
         NotifyListeners();
@@ -754,6 +755,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     }
 
     // Owner: a client without the synced state asked for it.
+    [NetworkCallable(maxEventsPerSecond: 2)]
 #if VVBC_PROFILING
     public void ResendState()
     {

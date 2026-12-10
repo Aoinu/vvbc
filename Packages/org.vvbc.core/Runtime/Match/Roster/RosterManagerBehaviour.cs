@@ -465,6 +465,7 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     public void RequestRejected(int answer)
 #endif
     {
+        if (!CallerIsOwner()) return;
         ReceiveRejection(answer / RequestSequenceRange, answer % RequestSequenceRange);
     }
 
@@ -544,6 +545,15 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
     private int LockRejection()
     {
         return Reject(_lockPlayId != 0 ? RosterRules.RejectedLocked : RosterRules.RejectedStale);
+    }
+
+    // An answer is the Owner's: anyone else's event with this name is ignored (a forged answer
+    // would otherwise be taken as the Owner's word).
+    private bool CallerIsOwner()
+    {
+        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
+        VRCPlayerApi owner = Networking.GetOwner(gameObject);
+        return Utilities.IsValid(caller) && Utilities.IsValid(owner) && caller.playerId == owner.playerId;
     }
 
     private int CallerId()

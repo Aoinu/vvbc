@@ -1,6 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 using VRC.Udon.Common;
 
 namespace VVBC.Menu
@@ -110,6 +111,8 @@ namespace VVBC.Menu
         public float neutralThreshold = 0.3f;
         [Tooltip("Seconds allowed between reaching one end and reaching the opposite end.")]
         public float flickSeconds = 0.75f;
+        [Tooltip("Behaviours that may take the right stick (the mounds' pitch types, the catcher lead), each with a bool rightStickInUse. While one of them holds it, a flick summons nothing. Wired by Connect Unified Menu In Open Scene.")]
+        public UdonBehaviour[] stickUsers;
 
         [Header("Desktop")]
         public KeyCode desktopKey = KeyCode.Tab;
@@ -150,7 +153,7 @@ namespace VVBC.Menu
 #endif
         {
             if (!_vr) return;
-            if (AcceptStick(value, Time.time)) Summon();
+            if (AcceptStick(value, Time.time) && !StickInUse()) Summon();
         }
 
 #if VVBC_PROFILING
@@ -191,6 +194,19 @@ namespace VVBC.Menu
             {
                 _firstEnd = end;
                 _firstAt = now;
+            }
+            return false;
+        }
+
+        // In pitcher mode and in catcher mode the right stick selects the pitch type.
+        private bool StickInUse()
+        {
+            if (stickUsers == null) return false;
+            for (int i = 0; i < stickUsers.Length; i++)
+            {
+                if (stickUsers[i] == null) continue;
+                object value = stickUsers[i].GetProgramVariable("rightStickInUse");
+                if (value != null && (bool)value) return true;
             }
             return false;
         }

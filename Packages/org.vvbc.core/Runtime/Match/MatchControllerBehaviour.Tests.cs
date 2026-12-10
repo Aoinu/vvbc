@@ -24,7 +24,7 @@ public partial class MatchControllerBehaviour
         _playTimes = PlayRules.NewTimes();
         _stateKnown = true;
         _recovering = false;
-        _preparing = false;
+        _lockPlayId = 0;
         _playConsistent = false;
         _issuedPlayId = 0;
         _rseq = 0;
@@ -39,11 +39,10 @@ public partial class MatchControllerBehaviour
         }
     }
 
-    // Steps 1-8 of the live start with the roster lock confirmed.
+    // The live start with the roster snapshot in _snapRoles / _snapBatters (the lock follows).
     private int StartLiveForTest()
     {
-        BeginPreparing(_issuedPlayId + 1, 0f);
-        return FinishStartLive(1, 1, 100.0);
+        return BeginLive(_issuedPlayId + 1, 1, 1, 100.0);
     }
 
     private int RulingForTest(int code, int runnerId, int arg)
@@ -176,11 +175,12 @@ public partial class MatchControllerBehaviour
     {
         VRCPlayerApi owner = Mimic.Join();
         ResetControllerForTest();
-        BeginPreparing(1, 0f);
-        CancelPreparing(RejectedLockTimeout);
-        Assert.AreEqual(RejectedLockTimeout, GetLastStartRejection());
+        for (int r = 0; r < 9; r++) _snapBatters[RosterRules.OrderSlot(0, r)] = 0;
+        Assert.AreEqual(RejectedNoBatter, StartLiveForTest());
+        Assert.AreEqual(RejectedNoBatter, GetLastStartRejection());
+        for (int r = 0; r < 9; r++) _snapBatters[RosterRules.OrderSlot(0, r)] = 11 + r;
         StartLiveForTest();
-        Assert.AreEqual(2, GetPlayId(), "a cancelled start used play id 1");
+        Assert.AreEqual(2, GetPlayId(), "a refused start used play id 1");
     }
 
     // ---- Rulings and commit ----
@@ -253,6 +253,26 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(0, GetBalls());
         Assert.AreEqual(TimeRules.Accepted, DecideForceTime(true, GetPlayId(), 150.0), "the umpire's Time still ends the play");
         Assert.IsTrue(RosterLockHolds(), "dead: nothing to hold");
+    }
+
+    // PLAY starts live at once; a lock that has not held is asked for again, never ended by Time.
+    [TsukimiTest]
+    public void ALockNotHeldIsAskedAgainAndThePlayGoesOn()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        RosterManagerBehaviour placed = roster;
+        ResetControllerForTest();
+        StartLiveForTest();
+        Assert.IsTrue(IsLive(), "live before any lock");
+        roster = placed;
+        _lockPlayId = GetPlayId();
+        _lockRequests = 1;
+        _LockCheck();
+        Assert.IsTrue(IsLive(), "the play goes on");
+        Assert.IsTrue(RosterLockHolds() || GetPendingLockRequests() == 2, "asked again unless it holds now");
+        EndLive(PlayRules.DeadForcedTime, 150.0);
+        _LockCheck();
+        Assert.AreEqual(0, GetPendingLockRequests(), "nothing to lock once dead");
     }
 
     [TsukimiTest]
@@ -432,6 +452,60 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(1, GetBalls());
         Assert.AreEqual(11, GetBatterId());
         Assert.AreEqual(GetMatchRevision(), GetPlayBaseRevision());
+    }
+
+    // Real instances report a negative server time (int32 milliseconds wrapped; 2026-12-10:
+    // -2137381 s). A play begun then is live on the other clients, as any other (received as
+    // in APlayOfAnotherMatchStateIsNotLive: the Owner's path reads the server time).
+    [TsukimiTest]
+    public void LivePlayAtNegativeServerTimeIsLiveOnOtherClients()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        Mimic.Become(other);
+        ResetControllerForTest();
+        _match[MatchRules.Revision] = 4;
+        PlayRules.TakeRoster(_play, _snapRoles, _snapBatters);
+        PlayRules.Begin(_play, _playTimes, _match, 3, -2137381.0, 1, 1, 9);
+        OnDeserialization();
+        Assert.IsTrue(IsStateKnown());
+        Assert.IsTrue(IsLive(), "begun at a negative server time");
+    }
+
+    // A play begun before the server time passes zero, ruled after it, is live on the other clients.
+    [TsukimiTest]
+    public void LivePlayAcrossZeroServerTimeIsLiveOnOtherClients()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        Mimic.Become(other);
+        ReceiveLivePlayWithBallForTest(-0.5, 0.5);
+        Assert.IsTrue(IsLive(), "begun before zero, a pitch after it");
+        Assert.AreEqual(1, GetBalls());
+    }
+
+    // A play begun before the server time wraps (2147483.647 s, then -2147483.648 s), ruled
+    // after it, is live on the other clients.
+    [TsukimiTest]
+    public void LivePlayAcrossServerTimeWrapIsLiveOnOtherClients()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        Mimic.Become(other);
+        ReceiveLivePlayWithBallForTest(2147483.0, -2147483.148);
+        Assert.IsTrue(IsLive(), "begun before the wrap, a pitch after it");
+        Assert.AreEqual(1, GetBalls());
+    }
+
+    // Another client receives a live play begun at start with one ball ruled at ballTime.
+    private void ReceiveLivePlayWithBallForTest(double start, double ballTime)
+    {
+        ResetControllerForTest();
+        _match[MatchRules.Revision] = 4;
+        PlayRules.TakeRoster(_play, _snapRoles, _snapBatters);
+        PlayRules.Begin(_play, _playTimes, _match, 3, start, 1, 1, 9);
+        PlayRules.Apply(_play, _playTimes, _match, PlayRules.JudgeBall, 0, 0, 5, 1, ballTime, true);
+        OnDeserialization();
     }
 
     [TsukimiTest]

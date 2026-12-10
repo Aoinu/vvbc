@@ -31,6 +31,11 @@ namespace VVBC.Simulation
         internal BeforeStartAttribute(string method) => Method = method;
     }
 
+    // A case Run All leaves out: a combination the routine cases already cover pairwise. It runs
+    // with its category's own menu and with Run All (Milestone).
+    [AttributeUsage(AttributeTargets.Method)]
+    internal sealed class MilestoneOnlyAttribute : Attribute { }
+
     [InitializeOnLoad]
     internal static class SimulationRunner
     {
@@ -73,6 +78,8 @@ namespace VVBC.Simulation
         [Serializable] class Outcome
         {
             public string id, status, error;
+            // The case's bandwidth verdict (BandwidthMeter), when the suite measures it.
+            public string bandwidth;
             public List<string> warnings = new List<string>();
         }
 
@@ -85,8 +92,8 @@ namespace VVBC.Simulation
         }
 
         [MenuItem("VVBC/Simulation/Run All Simulation Tests")] static void All() => Begin("Ballpark", null);
+        [MenuItem("VVBC/Simulation/Run All Simulation Tests (Milestone)")] static void AllMilestone() => Begin("Ballpark", null, milestone: true);
         [MenuItem("VVBC/Simulation/Run Startup Tests")] static void Startup() => Begin("Ballpark", "Startup");
-        [MenuItem("VVBC/Simulation/Run Pitcher Tests")] static void Pitcher() => Begin("Ballpark", "Pitcher");
         [MenuItem("VVBC/Simulation/Run Umpire Tests")] static void Umpire() => Begin("Ballpark", "Umpire");
         [MenuItem("VVBC/Simulation/Run Late Contact Tests")] static void LateContact() => Begin("Ballpark", "LateContact");
         [MenuItem("VVBC/Simulation/Run Fielding Tests")] static void BallparkFielding() => Begin("Ballpark", "Fielding");
@@ -111,8 +118,9 @@ namespace VVBC.Simulation
         static SimulationWorld NewWorld(Suite suite) => (SimulationWorld)Activator.CreateInstance(suite.type);
 
         // Runs the cases of a suite whose Category matches, or every case when category is null;
-        // cases can be named as "Case:<method>[,<method>...]".
-        internal static void Begin(string suiteName, string category)
+        // cases can be named as "Case:<method>[,<method>...]". Without a category, MilestoneOnly
+        // cases run only when milestone is set; a category or a named case always runs them.
+        internal static void Begin(string suiteName, string category, bool milestone = false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || Current() != null)
                 throw new InvalidOperationException("A simulation or Play Mode session is already active.");
@@ -140,7 +148,8 @@ namespace VVBC.Simulation
                 var tag = method.GetCustomAttribute<CategoryAttribute>();
                 if (tag == null) continue;
                 // Run All leaves out the measurements, which check nothing.
-                bool all = category == null && tag.Name != "Diagnostics";
+                bool all = category == null && tag.Name != "Diagnostics" &&
+                    (milestone || method.GetCustomAttribute<MilestoneOnlyAttribute>() == null);
                 if (only != null ? only.Contains(method.Name) : all || tag.Name == category)
                     run.scenarios.Add(new Outcome { id = method.Name, status = "not-run" });
             }
@@ -317,6 +326,7 @@ namespace VVBC.Simulation
             var scenario = run.scenarios[run.index];
             scenario.status = world.StopWorld(failure);
             scenario.error = failure?.Message;
+            scenario.bandwidth = world.Summary;
             world = null;
             Save(run);
             EditorApplication.isPlaying = false;

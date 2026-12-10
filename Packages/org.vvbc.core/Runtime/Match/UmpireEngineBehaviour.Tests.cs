@@ -11,6 +11,15 @@ public partial class UmpireEngineBehaviour
     private const int TP = 21, TC = 22, T1B = 23, T2B = 24, T3B = 25, TSS = 26;
     private int _testSeq;
 
+    // Server time base added to every time a scenario passes through the helpers below
+    // (docs/development/server-time.md#tests): 0 runs a scenario as written; the shifted cases at
+    // the end of this file rerun it at a negative time, across zero and across the wrap.
+    private double _testBase;
+    private const double NegativeBaseForTest = -2137381.0;
+    private const double ZeroCrossBaseForTest = -101.0;
+    private const double WrapCrossBaseForTest = ServerTimeRules.HalfPeriod - 101.0;
+    private double AtForTest(double time) { return ServerTimeRules.Add(time, _testBase); }
+
     private void NewGameForTest()
     {
         int[] roles = new int[RosterRules.RoleTableLength];
@@ -25,7 +34,7 @@ public partial class UmpireEngineBehaviour
         m[MatchRules.Phase] = MatchRules.PhaseInProgress;
         for (int i = 0; i < MatchRules.Length; i++) _m[i] = m[i];
         PlayRules.TakeRoster(_p, roles, batters);
-        PlayRules.Begin(_p, _t, _m, 1, 100.0, 1, 1, 9);
+        PlayRules.Begin(_p, _t, _m, 1, AtForTest(100.0), 1, 1, 9);
         match = null; receiver = null; ballQuery = null; field = null;
         engineEnabled = true;
         _playId = 1;
@@ -37,7 +46,7 @@ public partial class UmpireEngineBehaviour
         _maskCount = 0;
         for (int r = 0; r < 9; r++) { MaskForTest(11 + r, 0); MaskForTest(21 + r, 0); }
         _logIncomplete = false; _logResetPlayId = 0; _baseCount = 0;
-        TakeSnapshot(100.0);
+        TakeSnapshot(AtForTest(100.0));
         _obsPitcher[ObsPitch] = 0; _obsPitcher[ObsBatted] = 0;
         _testSink = null; _processing = false; _rerunRequested = false;
         _reviewPlayId = 0; _reviewCount = 0;
@@ -60,12 +69,12 @@ public partial class UmpireEngineBehaviour
         // The batter up must not be a runner: start the order at row 3 (player 14).
         _m[MatchRules.Cursor] = 3;
         PlayRules.TakeRoster(_p, roles, batters);
-        PlayRules.Begin(_p, _t, _m, 1, 100.0, 1, 1, 9);
+        PlayRules.Begin(_p, _t, _m, 1, AtForTest(100.0), 1, 1, 9);
         // The runners stand on their bases when the play starts.
         if (on1 > 0) MaskForTest(on1, 1 << 1);
         if (on2 > 0) MaskForTest(on2, 1 << 2);
         if (on3 > 0) MaskForTest(on3, 1 << 3);
-        TakeSnapshot(100.0);
+        TakeSnapshot(AtForTest(100.0));
     }
 
     // A ball state, newest first (entry 0).
@@ -90,7 +99,7 @@ public partial class UmpireEngineBehaviour
         _hist[MatchBallQueryBehaviour.HistoryPitcher] = number > 0 ? TP : 0;
         _hist[MatchBallQueryBehaviour.HistoryPitchNumber] = number;
         _hist[MatchBallQueryBehaviour.HistoryBatter] = batter;
-        _histTimes[0] = time;
+        _histTimes[0] = AtForTest(time);
         _histPositions[0] = position;
     }
 
@@ -99,20 +108,21 @@ public partial class UmpireEngineBehaviour
     private void PitchForTest(int number, double release)
     {
         HistForTest(MatchBallQueryBehaviour.KindHandPitch, number, 0, 0, release, Vector3.zero);
-        ObserveStart(ObsPitch, TP, number, release);
+        ObserveStart(ObsPitch, TP, number, AtForTest(release));
     }
     private void HitForTest(int number, int batter, double time)
     {
         HistForTest(MatchBallQueryBehaviour.KindHit, number, 0, batter, time, Vector3.zero);
-        ObserveStart(ObsBatted, TP, number, time + 0.05);
+        ObserveStart(ObsBatted, TP, number, AtForTest(time + 0.05));
     }
+    private void GroundForTest(bool batted, int pitcher, int number, Vector3 position, double time) { GroundContact(batted, pitcher, number, position, AtForTest(time)); }
     private void CatchForTest(int number, int holder, double time, Vector3 at) { HistForTest(MatchBallQueryBehaviour.KindPossession, number, holder, 0, time, at); }
     private void ThrowForTest(int number, int thrower, double time) { HistForTest(MatchBallQueryBehaviour.KindThrow, number, 0, 0, time, Vector3.zero); }
 
     private void EventForTest(int source, int type, int target, int baseIndex, int parts, int arg, double time)
     {
         _testSeq++;
-        Ingest(source, _testSeq, type, target, baseIndex, parts, arg, time);
+        Ingest(source, _testSeq, type, target, baseIndex, parts, arg, AtForTest(time));
     }
 
     private void ResultForTest(int batter, int number, int flags, double time) { EventForTest(batter, ContactRules.TypePitchResult, TP, ContactRules.NoBase, flags, number, time); }
@@ -142,7 +152,7 @@ public partial class UmpireEngineBehaviour
         if (at < 0) return;
         int newest = -1;
         for (int i = 0; i < _evCount; i++)
-            if (_evSource[i] == player && _evBase[i] == baseIndex && ContactRules.IsBaseType(_evType[i]) && (newest < 0 || _evTime[i] >= _evTime[newest])) newest = i;
+            if (_evSource[i] == player && _evBase[i] == baseIndex && ContactRules.IsBaseType(_evType[i]) && (newest < 0 || !ServerTimeRules.Before(_evTime[i], _evTime[newest]))) newest = i;
         int bit = 1 << baseIndex;
         int mask = _maskValue[at] < 0 ? 0 : _maskValue[at];
         _maskValue[at] = newest >= 0 && _evType[newest] == ContactRules.TypeBaseTouchEnter ? mask | bit : mask & ~bit;
@@ -152,7 +162,7 @@ public partial class UmpireEngineBehaviour
     // One pass at server time now, then what Dispatch would settle locally.
     private void PassForTest(double now)
     {
-        _now = now;
+        _now = AtForTest(now);
         Decide();
         SettleForTest();
     }
@@ -288,7 +298,7 @@ public partial class UmpireEngineBehaviour
         PassForTest(110.0);
         Assert.AreEqual(1, _p[PlayRules.PendingStrikeout], "the strike opens the strikeout");
         CatchForTest(3, TC, 109.6, new Vector3(0f, 0.8f, -1f));
-        GroundContact(false, TP, 3, Vector3.zero, 110.4);
+        GroundForTest(false, TP, 3, Vector3.zero, 110.4);
         PassForTest(111.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught));
         Assert.AreEqual(1, OutsForTest());
@@ -305,7 +315,7 @@ public partial class UmpireEngineBehaviour
         ResultForTest(11, 3, ContactRules.PitchFlagSwing, 109.5);
         PassForTest(110.0);
         // The pitch reaches the ground first; the catcher holds it later.
-        GroundContact(false, TP, 3, Vector3.zero, 109.6);
+        GroundForTest(false, TP, 3, Vector3.zero, 109.6);
         CatchForTest(3, TC, 110.2, Vector3.zero);
         PassForTest(111.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught));
@@ -330,7 +340,7 @@ public partial class UmpireEngineBehaviour
         PitchForTest(3, 109.0);
         ResultForTest(11, 3, ContactRules.PitchFlagSwing, 109.5);
         PassForTest(110.0);
-        GroundContact(false, TP, 3, Vector3.zero, 109.6);
+        GroundForTest(false, TP, 3, Vector3.zero, 109.6);
         CatchForTest(3, TC, 110.2, Vector3.zero);
         PassForTest(111.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught));
@@ -370,7 +380,7 @@ public partial class UmpireEngineBehaviour
         ResultForTest(11, 3, ContactRules.PitchFlagSwing, 109.5);
         PassForTest(110.0);
         CatchForTest(3, TC, 109.62, Vector3.zero);
-        GroundContact(false, TP, 3, Vector3.zero, 109.6);
+        GroundForTest(false, TP, 3, Vector3.zero, 109.6);
         PassForTest(111.0);
         Assert.IsTrue(ReviewedForTest(ReviewCatchGroundOrder), "catch and ground within tolerance");
     }
@@ -406,7 +416,7 @@ public partial class UmpireEngineBehaviour
         PassForTest(103.0);
         Assert.AreEqual(1, BallsForTest(), "the umpire's ball stands");
         Assert.AreEqual(0, StrikesForTest(), "the engine does not call the same pitch again");
-        Assert.IsTrue(ReviewedForTest(ReviewManualPitchRuling));
+        Assert.AreEqual(0, _reviewCount, "the engine stands aside without a review");
     }
 
     // ---- Fair / foul ----
@@ -417,7 +427,7 @@ public partial class UmpireEngineBehaviour
         // Infield, settles fair.
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(8f, 8f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(8f, 8f), hit + 0.4);
         TrackSample(true, true, TP, 1, FieldPoint(10f, 9f), new Vector3(0.1f, 0f, 0f), hit + 1.0);
         TrackSample(true, true, TP, 1, FieldPoint(10f, 9f), new Vector3(0.1f, 0f, 0f), hit + 1.7);
         PassForTest(hit + 2.0);
@@ -429,7 +439,7 @@ public partial class UmpireEngineBehaviour
         // Infield, lands fair then rolls foul before the base and settles there: foul.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 1f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 1f), hit + 0.4);
         TrackSample(true, true, TP, 1, FieldPoint(12f, -2f), new Vector3(0.1f, 0f, 0f), hit + 1.0);
         TrackSample(true, true, TP, 1, FieldPoint(12f, -2f), Vector3.zero, hit + 1.7);
         PassForTest(hit + 2.3);
@@ -440,7 +450,7 @@ public partial class UmpireEngineBehaviour
         // Lands foul in the infield, rolls past first base over fair ground: fair.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(15f, -1f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(15f, -1f), hit + 0.3);
         TrackSample(true, true, TP, 1, FieldPoint(26f, 1f), new Vector3(10f, 0f, 10f), hit + 0.6);
         TrackSample(true, true, TP, 1, FieldPoint(30f, 1.5f), new Vector3(10f, 0f, 10f), hit + 0.7);
         PassForTest(hit + 1.5);
@@ -452,19 +462,19 @@ public partial class UmpireEngineBehaviour
     {
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(60f, -3f), hit + 2.0);
+        GroundForTest(true, TP, 1, FieldPoint(60f, -3f), hit + 2.0);
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "first landed foul past first base");
 
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(60f, 0.02f), hit + 2.0);
+        GroundForTest(true, TP, 1, FieldPoint(60f, 0.02f), hit + 2.0);
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "a ball touching the line is fair");
 
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(-0.05f, 60f), hit + 2.0);
+        GroundForTest(true, TP, 1, FieldPoint(-0.05f, 60f), hit + 2.0);
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "beyond the radius off the third-base line is foul");
     }
@@ -474,14 +484,14 @@ public partial class UmpireEngineBehaviour
     {
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 2f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 2f), hit + 0.3);
         CatchForTest(1, T1B, hit + 1.0, FieldPoint(14f, -0.5f));
         PassForTest(hit + 2.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "touched over foul ground before the base");
 
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, -2f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(10f, -2f), hit + 0.3);
         CatchForTest(1, T3B, hit + 1.0, FieldPoint(6f, 14f));
         PassForTest(hit + 2.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "touched over fair ground");
@@ -494,7 +504,7 @@ public partial class UmpireEngineBehaviour
         // the base over foul ground, and that touch arrives after the pass: the touch decides.
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 1f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 1f), hit + 0.3);
         TrackSample(true, true, TP, 1, FieldPoint(26f, 1f), new Vector3(10f, 0f, 10f), hit + 0.6);
         TrackSample(true, true, TP, 1, FieldPoint(30f, 1.5f), new Vector3(10f, 0f, 10f), hit + 0.7);
         PassForTest(hit + 0.9);
@@ -506,7 +516,7 @@ public partial class UmpireEngineBehaviour
         // No touch arrives: the pass decides once the wait is over.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 1f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 1f), hit + 0.3);
         TrackSample(true, true, TP, 1, FieldPoint(26f, 1f), new Vector3(10f, 0f, 10f), hit + 0.6);
         TrackSample(true, true, TP, 1, FieldPoint(30f, 1.5f), new Vector3(10f, 0f, 10f), hit + 0.7);
         PassForTest(hit + 0.9);
@@ -517,7 +527,7 @@ public partial class UmpireEngineBehaviour
         // A touch past the base does not undo the pass.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 1f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 1f), hit + 0.3);
         TrackSample(true, true, TP, 1, FieldPoint(26f, 1f), new Vector3(10f, 0f, 10f), hit + 0.6);
         TrackSample(true, true, TP, 1, FieldPoint(30f, 1.5f), new Vector3(10f, 0f, 10f), hit + 0.7);
         CatchForTest(1, T1B, hit + 0.8, FieldPoint(32f, -1f));
@@ -544,7 +554,7 @@ public partial class UmpireEngineBehaviour
 
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(40f, 40f), hit + 2.0);
+        GroundForTest(true, TP, 1, FieldPoint(40f, 40f), hit + 2.0);
         CatchForTest(1, TSS, hit + 2.6, FieldPoint(42f, 42f));
         PassForTest(hit + 3.5);
         Assert.IsFalse(RuledForTest(PlayRules.JudgeCatch), "caught on the bounce is no catch");
@@ -552,7 +562,7 @@ public partial class UmpireEngineBehaviour
 
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(20f, 20f), hit + 2.0);
+        GroundForTest(true, TP, 1, FieldPoint(20f, 20f), hit + 2.0);
         CatchForTest(1, TSS, hit + 2.03, FieldPoint(20f, 20f));
         PassForTest(hit + 3.0);
         Assert.IsTrue(ReviewedForTest(ReviewCatchGroundOrder), "too close to order");
@@ -566,7 +576,7 @@ public partial class UmpireEngineBehaviour
         CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
         CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
         double hit = HitPitchForTest(3, 109.0);
-        GroundContact(true, TP, 3, FieldPoint(-3f, -3f), hit + 0.5);
+        GroundForTest(true, TP, 3, FieldPoint(-3f, -3f), hit + 0.5);
         PassForTest(hit + 2.0);
         Assert.IsFalse(RuledForTest(PlayRules.JudgeFoul), "behind home it is not decided before it settles");
         TrackSample(true, true, TP, 3, FieldPoint(-4f, -4f), Vector3.zero, hit + 2.1);
@@ -593,13 +603,13 @@ public partial class UmpireEngineBehaviour
         NewGameForTest();
         _frameValid = false;
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(20f, 20f), hit + 1.0);
+        GroundForTest(true, TP, 1, FieldPoint(20f, 20f), hit + 1.0);
         PassForTest(hit + 2.0);
         Assert.IsTrue(ReviewedForTest(ReviewFairFoulUnknown), "no field geometry");
 
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(8f, 8f), hit + 0.5);
+        GroundForTest(true, TP, 1, FieldPoint(8f, 8f), hit + 0.5);
         PassForTest(hit + 5.0);
         Assert.AreEqual(0, _lastOutRulings, "rolling, nothing decided yet");
         PassForTest(hit + 20.0);
@@ -615,7 +625,7 @@ public partial class UmpireEngineBehaviour
         // The fielder holds the ball on the base before the runner: out.
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
         EnterForTest(T1B, 1, hit + 1.0);
         CatchForTest(1, T1B, hit + 2.0, FieldPoint(27f, 0.5f));
         EnterForTest(11, 1, hit + 2.2);
@@ -627,7 +637,7 @@ public partial class UmpireEngineBehaviour
         // The runner first: safe.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
         CatchForTest(1, TSS, hit + 1.0, FieldPoint(12f, 12f));
         EnterForTest(11, 1, hit + 2.0);
         EnterForTest(T1B, 1, hit + 2.5);
@@ -639,7 +649,7 @@ public partial class UmpireEngineBehaviour
         // Holding the ball, then stepping on the base, exactly with the runner: safe.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
         CatchForTest(1, T1B, hit + 1.0, FieldPoint(20f, 2f));
         EnterForTest(T1B, 1, hit + 2.0);
         EnterForTest(11, 1, hit + 2.0);
@@ -649,7 +659,7 @@ public partial class UmpireEngineBehaviour
         // Too close to tell: the umpire.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
         CatchForTest(1, T1B, hit + 1.0, FieldPoint(20f, 2f));
         EnterForTest(T1B, 1, hit + 2.0);
         EnterForTest(11, 1, hit + 2.02);
@@ -665,7 +675,7 @@ public partial class UmpireEngineBehaviour
         // Runner on first: force at second, then the batter-runner at first.
         NewGameWithRunnersForTest(11, 0, 0);
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
         CatchForTest(1, TSS, hit + 1.0, FieldPoint(14f, 14f));
         EnterForTest(T2B, 2, hit + 1.2);
         CatchForTest(1, T2B, hit + 1.6, FieldPoint(19.4f, 19.4f));
@@ -680,7 +690,7 @@ public partial class UmpireEngineBehaviour
         // Bases loaded: the catcher on home with the ball forces the runner from third.
         NewGameWithRunnersForTest(11, 12, 13);
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(6f, 6f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(6f, 6f), hit + 0.3);
         CatchForTest(1, TP, hit + 0.8, FieldPoint(8f, 8f));
         EnterForTest(TC, 0, hit + 0.5);
         CatchForTest(1, TC, hit + 1.2, Vector3.zero);
@@ -692,7 +702,7 @@ public partial class UmpireEngineBehaviour
         // Bases loaded: everyone safe one base, the runner from third scores.
         NewGameWithRunnersForTest(11, 12, 13);
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(40f, 40f), hit + 2.0);
+        GroundForTest(true, TP, 1, FieldPoint(40f, 40f), hit + 2.0);
         EnterForTest(13, 0, hit + 2.5);
         EnterForTest(12, 3, hit + 2.6);
         EnterForTest(11, 2, hit + 2.7);
@@ -711,7 +721,7 @@ public partial class UmpireEngineBehaviour
         // is no longer forced at second: the fielder on second with the ball is no out.
         NewGameWithRunnersForTest(11, 0, 0);
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(20f, 2f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(20f, 2f), hit + 0.3);
         EnterForTest(T1B, 1, hit + 0.2);
         CatchForTest(1, T1B, hit + 1.0, FieldPoint(22f, 1f));
         EnterForTest(T2B, 2, hit + 1.5);
@@ -806,14 +816,88 @@ public partial class UmpireEngineBehaviour
         PassForTest(106.0);
         Assert.AreEqual(1, _p[PlayRules.DRuns], "third, then home");
 
-        // Skipping third base: never awarded; the umpire is asked.
+        // Skipping third base: third counts as passed and the run scores (a missed base is an
+        // appeal, ruled by hand).
         NewGameWithRunnersForTest(0, 12, 0);
         ExitForTest(12, 2, 101.0);
         EnterForTest(12, 0, 105.0);
         PassForTest(106.0);
-        Assert.AreEqual(0, _p[PlayRules.DRuns]);
-        Assert.AreEqual(2, BaseOfForTest(12));
-        Assert.IsTrue(ReviewedForTest(ReviewMissedBase));
+        Assert.AreEqual(1, _p[PlayRules.DRuns], "scored past third");
+        Assert.AreEqual(0, _reviewCount, "no review");
+    }
+
+    [TsukimiTest]
+    public void AForcedRunnerSkippingTheForceBaseGoesOn()
+    {
+        // Runner on first, a deep ground ball nobody plays: the runner cuts past second to third.
+        NewGameWithRunnersForTest(11, 0, 0);
+        double hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(40f, 40f), hit + 2.0);
+        ExitForTest(11, 1, hit + 0.2);
+        EnterForTest(14, 1, hit + 3.0);
+        EnterForTest(11, 3, hit + 5.0);
+        PassForTest(hit + 7.0);
+        PassForTest(hit + 8.0);
+        Assert.AreEqual(3, BaseOfForTest(11), "second awarded in passing, then third");
+        Assert.AreEqual(14, OnBaseForTest(1));
+        Assert.AreEqual(0, _reviewCount, "no review");
+    }
+
+    [TsukimiTest]
+    public void TheBatterRunnersHomePlateIsNotABase()
+    {
+        // Stepping on the plate again after the hit changes nothing: first is ruled as usual.
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(40f, 40f), hit + 2.0);
+        EnterForTest(11, 0, hit + 0.5);
+        ExitForTest(11, 0, hit + 0.8);
+        EnterForTest(11, 1, hit + 4.0);
+        PassForTest(hit + 6.0);
+        Assert.AreEqual(1, BaseOfForTest(11), "safe at first");
+        Assert.AreEqual(0, _p[PlayRules.DRuns], "the plate is no run");
+        Assert.AreEqual(0, _reviewCount, "no review");
+
+        // Tagged while standing on the plate: out.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(3f, 3f), hit + 0.3);
+        EnterForTest(11, 0, hit + 0.2);
+        CatchForTest(1, TC, hit + 0.8, FieldPoint(1f, 1f));
+        TagForTest(TC, 11, hit + 1.0, -1);
+        PassForTest(hit + 3.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeTagOut), "the plate does not protect the batter-runner");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _reviewCount, "no review");
+    }
+
+    [TsukimiTest]
+    public void AnOverrunOfFirstIsSafeOrOutNeverReviewed()
+    {
+        // Running through first and tagged on the way back: safe (no ruling).
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(20f, 2f), hit + 0.3);
+        CatchForTest(1, T1B, hit + 3.2, FieldPoint(28f, 0f));
+        EnterForTest(11, 1, hit + 3.0);
+        ExitForTest(11, 1, hit + 3.3);
+        TagForTest(T1B, 11, hit + 3.8, -1);
+        PassForTest(hit + 10.0);
+        Assert.AreEqual(0, OutsForTest(), "returning from an overrun");
+        Assert.AreEqual(1, BaseOfForTest(11));
+        Assert.AreEqual(0, _reviewCount, "no review");
+
+        // Off first long after reaching it (a lead, not an overrun): tagged out.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(20f, 2f), hit + 0.3);
+        CatchForTest(1, T1B, hit + 3.2, FieldPoint(28f, 0f));
+        EnterForTest(11, 1, hit + 3.0);
+        ExitForTest(11, 1, hit + 9.0);
+        TagForTest(T1B, 11, hit + 9.5, -1);
+        PassForTest(hit + 11.0);
+        Assert.AreEqual(1, OutsForTest(), "tagged off the base");
+        Assert.AreEqual(0, _reviewCount, "no review");
     }
 
     [TsukimiTest]
@@ -824,7 +908,7 @@ public partial class UmpireEngineBehaviour
         NewGameWithRunnersForTest(0, 0, 13);
         _m[MatchRules.Outs] = 2;
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(12f, 12f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(12f, 12f), hit + 0.3);
         EnterForTest(13, 0, hit + 1.5);
         EnterForTest(T1B, 1, hit + 1.0);
         CatchForTest(1, T1B, hit + 2.0, FieldPoint(27f, 0.5f));
@@ -881,7 +965,7 @@ public partial class UmpireEngineBehaviour
         EnterForTest(11, 2, hit + 2.0);
         PassForTest(hit + 3.0);
         Assert.AreEqual(1, BaseOfForTest(11), "nothing for runners while fair / foul is open");
-        GroundContact(true, TP, 1, FieldPoint(60f, -4f), hit + 3.5);
+        GroundForTest(true, TP, 1, FieldPoint(60f, -4f), hit + 3.5);
         PassForTest(hit + 4.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul));
         Assert.AreEqual(1, BaseOfForTest(11), "a foul: the runner stays");
@@ -907,7 +991,7 @@ public partial class UmpireEngineBehaviour
         NewGameWithRunnersForTest(MatchRules.VirtualRunner, 0, 0);
         int reviews = _reviewCount;
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
         CatchForTest(1, TSS, hit + 1.0, FieldPoint(14f, 14f));
         EnterForTest(T2B, 2, hit + 1.2);
         CatchForTest(1, T2B, hit + 1.6, FieldPoint(19.4f, 19.4f));
@@ -959,4 +1043,69 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(1, BallsForTest());
         Assert.AreEqual(PlayRules.PhysStageCall, PlayRules.PhysicalStage(_p, machine, 3) & PlayRules.PhysStageCall, "never called twice");
     }
+
+    // ---- The representative scenarios at shifted server times (docs/development/server-time.md#tests) ----
+
+    [TsukimiTest]
+    public void PitchesAtANegativeServerTime() { _testBase = NegativeBaseForTest; PitchesAreCalledFromTheBattersResult(); }
+
+    [TsukimiTest]
+    public void PitchesAcrossZeroServerTime() { _testBase = ZeroCrossBaseForTest; PitchesAreCalledFromTheBattersResult(); }
+
+    [TsukimiTest]
+    public void PitchesAcrossTheServerTimeWrap() { _testBase = WrapCrossBaseForTest; PitchesAreCalledFromTheBattersResult(); }
+
+    [TsukimiTest]
+    public void TagUpAtANegativeServerTime() { _testBase = NegativeBaseForTest; ARunnerOnTheBaseAtTheCatchTagsUpAndScores(); }
+
+    [TsukimiTest]
+    public void TagUpAcrossZeroServerTime() { _testBase = ZeroCrossBaseForTest; ARunnerOnTheBaseAtTheCatchTagsUpAndScores(); }
+
+    [TsukimiTest]
+    public void TagUpAcrossTheServerTimeWrap() { _testBase = WrapCrossBaseForTest; ARunnerOnTheBaseAtTheCatchTagsUpAndScores(); }
+
+    [TsukimiTest]
+    public void LeftEarlyAtANegativeServerTime() { _testBase = NegativeBaseForTest; ALeftEarlyRunnerIsHeldAndOutOnAnAppealAtTheBase(); }
+
+    [TsukimiTest]
+    public void LeftEarlyAcrossZeroServerTime() { _testBase = ZeroCrossBaseForTest; ALeftEarlyRunnerIsHeldAndOutOnAnAppealAtTheBase(); }
+
+    [TsukimiTest]
+    public void LeftEarlyAcrossTheServerTimeWrap() { _testBase = WrapCrossBaseForTest; ALeftEarlyRunnerIsHeldAndOutOnAnAppealAtTheBase(); }
+
+    [TsukimiTest]
+    public void ForcePlaysAtANegativeServerTime() { _testBase = NegativeBaseForTest; ForcePlaysAtFirstBase(); }
+
+    [TsukimiTest]
+    public void ForcePlaysAcrossZeroServerTime() { _testBase = ZeroCrossBaseForTest; ForcePlaysAtFirstBase(); }
+
+    [TsukimiTest]
+    public void ForcePlaysAcrossTheServerTimeWrap() { _testBase = WrapCrossBaseForTest; ForcePlaysAtFirstBase(); }
+
+    [TsukimiTest]
+    public void TagsAtANegativeServerTime() { _testBase = NegativeBaseForTest; TagsAreRuledByTheRunnersOwnBaseContacts(); }
+
+    [TsukimiTest]
+    public void TagsAcrossZeroServerTime() { _testBase = ZeroCrossBaseForTest; TagsAreRuledByTheRunnersOwnBaseContacts(); }
+
+    [TsukimiTest]
+    public void TagsAcrossTheServerTimeWrap() { _testBase = WrapCrossBaseForTest; TagsAreRuledByTheRunnersOwnBaseContacts(); }
+
+    [TsukimiTest]
+    public void HomeRunsAtANegativeServerTime() { _testBase = NegativeBaseForTest; FairFliesOverTheOutfieldStandsAreHomeRuns(); }
+
+    [TsukimiTest]
+    public void HomeRunsAcrossZeroServerTime() { _testBase = ZeroCrossBaseForTest; FairFliesOverTheOutfieldStandsAreHomeRuns(); }
+
+    [TsukimiTest]
+    public void HomeRunsAcrossTheServerTimeWrap() { _testBase = WrapCrossBaseForTest; FairFliesOverTheOutfieldStandsAreHomeRuns(); }
+
+    [TsukimiTest]
+    public void RunsAgainstTheThirdOutAtANegativeServerTime() { _testBase = NegativeBaseForTest; RunsAgainstTheThirdOut(); }
+
+    [TsukimiTest]
+    public void RunsAgainstTheThirdOutAcrossZeroServerTime() { _testBase = ZeroCrossBaseForTest; RunsAgainstTheThirdOut(); }
+
+    [TsukimiTest]
+    public void RunsAgainstTheThirdOutAcrossTheServerTimeWrap() { _testBase = WrapCrossBaseForTest; RunsAgainstTheThirdOut(); }
 }

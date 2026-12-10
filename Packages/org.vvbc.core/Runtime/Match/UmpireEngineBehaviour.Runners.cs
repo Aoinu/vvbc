@@ -53,7 +53,7 @@ public partial class UmpireEngineBehaviour
     {
         int oldest = -1;
         for (int i = 0; i < _evCount; i++)
-            if (_evAcked[i] && (oldest < 0 || _evTime[i] < _evTime[oldest])) oldest = i;
+            if (_evAcked[i] && (oldest < 0 || ServerTimeRules.Before(_evTime[i], _evTime[oldest]))) oldest = i;
         if (oldest < 0) return false;
         // A base contact leaving the log becomes its player's baseline: the contact state at
         // its time, from which the later events continue the timeline (TouchAt).
@@ -146,7 +146,7 @@ public partial class UmpireEngineBehaviour
             at = _baseCount++;
             _basePlayer[at] = player;
         }
-        else if (_baseTime[at] > time) return;
+        else if (ServerTimeRules.Before(time, _baseTime[at])) return;
         int yes = 0, unknown = 0;
         for (int b = 0; b < ContactRules.BaseCount; b++)
         {
@@ -177,15 +177,19 @@ public partial class UmpireEngineBehaviour
     {
         int mi = MaskIndex(player);
         if (mi < 0 || !_maskComplete[mi]) return TouchUnknown;
-        if (time < _t[PlayRules.TimeStart] - PlayRules.TimeSkew) return TouchUnknown;
+        if (ServerTimeRules.Delta(_t[PlayRules.TimeStart], time) < -PlayRules.TimeSkew) return TouchUnknown;
         int bit = 1 << baseIndex;
-        double from = -1e12;
+        // Event times are taken relative to time (folded, d > 0 later): the baseline's (from) and
+        // the snapshot's (snap) too.
+        bool hasFrom = false;
+        double from = 0.0;
         int startState = -1;
         int bi = BaselineIndex(player);
         if (bi >= 0)
         {
-            if (time < _baseTime[bi]) return TouchUnknown;
-            from = _baseTime[bi];
+            from = ServerTimeRules.Delta(time, _baseTime[bi]);
+            if (from > 0.0) return TouchUnknown;
+            hasFrom = true;
             startState = (_baseUnknown[bi] & bit) != 0 ? TouchUnknown : (_baseYes[bi] & bit) != 0 ? TouchYes : TouchNo;
         }
         // The snapshot is a known point of the timeline when no baseline replaced it.
@@ -195,14 +199,19 @@ public partial class UmpireEngineBehaviour
             int si = SnapIndex(player);
             if (si >= 0 && _snapBits[si] >= 0) snapState = (_snapBits[si] & bit) != 0 ? TouchYes : TouchNo;
         }
+        double snap = ServerTimeRules.Delta(time, _snapTime);
         int first = -1, latest = -1, last = -1, atSnap = -1;
+        double firstD = 0.0, latestD = 0.0, lastD = 0.0, atSnapD = 0.0;
         for (int i = 0; i < _evCount; i++)
         {
-            if (_evSource[i] != player || _evBase[i] != baseIndex || !ContactRules.IsBaseType(_evType[i]) || _evTime[i] <= from) continue;
-            if (first < 0 || _evTime[i] < _evTime[first]) first = i;
-            if (last < 0 || _evTime[i] >= _evTime[last]) last = i;
-            if (_evTime[i] <= time && (latest < 0 || _evTime[i] >= _evTime[latest])) latest = i;
-            if (_evTime[i] <= _snapTime && (atSnap < 0 || _evTime[i] >= _evTime[atSnap])) atSnap = i;
+            if (_evSource[i] != player || _evBase[i] != baseIndex || !ContactRules.IsBaseType(_evType[i])) continue;
+            double d = _evTime[i] - time;
+            if (d >= ServerTimeRules.HalfPeriod) d -= ServerTimeRules.Period; else if (d < -ServerTimeRules.HalfPeriod) d += ServerTimeRules.Period;
+            if (hasFrom && d <= from) continue;
+            if (first < 0 || d < firstD) { first = i; firstD = d; }
+            if (last < 0 || d >= lastD) { last = i; lastD = d; }
+            if (d <= 0.0 && (latest < 0 || d >= latestD)) { latest = i; latestD = d; }
+            if (d <= snap && (atSnap < 0 || d >= atSnapD)) { atSnap = i; atSnapD = d; }
         }
         if (snapState >= 0 && first >= 0)
         {
@@ -217,9 +226,9 @@ public partial class UmpireEngineBehaviour
         else if (first >= 0) state = startState == TouchYes || startState == TouchNo ? startState
             : _evType[first] == ContactRules.TypeBaseTouchExit ? TouchYes : TouchNo;
         else state = bi >= 0 ? startState : snapState;
-        if (last >= 0 && time <= _evTime[last]) return state;
+        if (last >= 0 && lastD >= 0.0) return state;
         // No event at all, up to the snapshot: what it saw.
-        if (last < 0 && bi < 0 && snapState >= 0 && time <= _snapTime) return state;
+        if (last < 0 && bi < 0 && snapState >= 0 && snap >= 0.0) return state;
         // After the last known point: the current bits must agree with it.
         int mask = _maskValue[mi];
         if (mask < 0 || state < 0 || state == TouchUnknown) return TouchUnknown;
@@ -231,10 +240,15 @@ public partial class UmpireEngineBehaviour
     private int FirstEnter(int player, int baseIndex, double after)
     {
         int best = -1;
+        double bestD = 0.0;
         for (int i = 0; i < _evCount; i++)
         {
-            if (_evSource[i] != player || _evType[i] != ContactRules.TypeBaseTouchEnter || _evBase[i] != baseIndex || _evTime[i] <= after) continue;
-            if (best < 0 || _evTime[i] < _evTime[best]) best = i;
+            if (_evSource[i] != player || _evType[i] != ContactRules.TypeBaseTouchEnter || _evBase[i] != baseIndex) continue;
+            double d = _evTime[i] - after;
+            if (d >= ServerTimeRules.HalfPeriod) d -= ServerTimeRules.Period; else if (d < -ServerTimeRules.HalfPeriod) d += ServerTimeRules.Period;
+            if (d <= 0.0 || (best >= 0 && d >= bestD)) continue;
+            best = i;
+            bestD = d;
         }
         return best;
     }
@@ -243,22 +257,31 @@ public partial class UmpireEngineBehaviour
     private int FirstOpenEnter(int player, int baseIndex, double after)
     {
         int best = -1;
+        double bestD = 0.0;
         for (int i = 0; i < _evCount; i++)
         {
-            if (_evDecided[i] || _evSource[i] != player || _evType[i] != ContactRules.TypeBaseTouchEnter || _evBase[i] != baseIndex || _evTime[i] <= after) continue;
-            if (best < 0 || _evTime[i] < _evTime[best]) best = i;
+            if (_evDecided[i] || _evSource[i] != player || _evType[i] != ContactRules.TypeBaseTouchEnter || _evBase[i] != baseIndex) continue;
+            double d = _evTime[i] - after;
+            if (d >= ServerTimeRules.HalfPeriod) d -= ServerTimeRules.Period; else if (d < -ServerTimeRules.HalfPeriod) d += ServerTimeRules.Period;
+            if (d <= 0.0 || (best >= 0 && d >= bestD)) continue;
+            best = i;
+            bestD = d;
         }
         return best;
     }
 
-    // The nearest change of any base contact of player to time, in seconds (large when none).
-    private double NearestContactChange(int player, double time)
+    // The nearest change of player's contact with a base outside ignoredBases (bits by base
+    // index) to time, in seconds (large when none).
+    private double NearestContactChange(int player, double time, int ignoredBases)
     {
         double best = 1e9;
         for (int i = 0; i < _evCount; i++)
         {
             if (_evSource[i] != player || !ContactRules.IsBaseType(_evType[i])) continue;
-            double d = _evTime[i] > time ? _evTime[i] - time : time - _evTime[i];
+            if (_evBase[i] >= 0 && (ignoredBases & (1 << _evBase[i])) != 0) continue;
+            double d = _evTime[i] - time;
+            if (d >= ServerTimeRules.HalfPeriod) d -= ServerTimeRules.Period; else if (d < -ServerTimeRules.HalfPeriod) d += ServerTimeRules.Period;
+            if (d < 0.0) d = -d;
             if (d < best) best = d;
         }
         return best;
@@ -271,7 +294,9 @@ public partial class UmpireEngineBehaviour
         for (int i = 0; i < _evCount; i++)
         {
             if (_evSource[i] != player || _evBase[i] != baseIndex || !ContactRules.IsBaseType(_evType[i])) continue;
-            double d = _evTime[i] > time ? _evTime[i] - time : time - _evTime[i];
+            double d = _evTime[i] - time;
+            if (d >= ServerTimeRules.HalfPeriod) d -= ServerTimeRules.Period; else if (d < -ServerTimeRules.HalfPeriod) d += ServerTimeRules.Period;
+            if (d < 0.0) d = -d;
             if (d < best) best = d;
         }
         return best;
@@ -281,10 +306,15 @@ public partial class UmpireEngineBehaviour
     private int LastExit(int player, int baseIndex, double time)
     {
         int best = -1;
+        double bestD = 0.0;
         for (int i = 0; i < _evCount; i++)
         {
-            if (_evSource[i] != player || _evType[i] != ContactRules.TypeBaseTouchExit || _evBase[i] != baseIndex || _evTime[i] > time) continue;
-            if (best < 0 || _evTime[i] > _evTime[best]) best = i;
+            if (_evSource[i] != player || _evType[i] != ContactRules.TypeBaseTouchExit || _evBase[i] != baseIndex) continue;
+            double d = _evTime[i] - time;
+            if (d >= ServerTimeRules.HalfPeriod) d -= ServerTimeRules.Period; else if (d < -ServerTimeRules.HalfPeriod) d += ServerTimeRules.Period;
+            if (d > 0.0 || (best >= 0 && d <= bestD)) continue;
+            best = i;
+            bestD = d;
         }
         return best;
     }
@@ -295,17 +325,21 @@ public partial class UmpireEngineBehaviour
     // that is not the same possession) while touching baseIndex, at or after 'from': the force is
     // made then. Known exactly, _forceLo == _forceHi; with a hold whose start fell out of the
     // history or a fielder's contact not known, the force was made somewhere in
-    // [_forceLo, _forceHi] (_forceHi Unbounded: maybe never). Returns _forceLo, -1 when no hold
-    // can make the force.
-    private const double Unbounded = 1e12;
+    // [_forceLo, _forceHi] (_forceHiKnown false: maybe never). False when no hold can make the
+    // force.
     private double _forceLo;
     private double _forceHi;
+    private bool _forceHiKnown;
+    private double _overlapLo;
     private double _overlapHi;
+    private bool _overlapHiKnown;
 
-    private double ForceHoldTime(int baseIndex, double from)
+    private bool ForceHoldTime(int baseIndex, double from)
     {
-        _forceLo = -1.0;
-        _forceHi = Unbounded;
+        bool found = false;
+        _forceLo = 0.0;
+        _forceHi = 0.0;
+        _forceHiKnown = false;
         // Every possession of a fielder of the defense (PlayRules.IsDefensiveFielder: the play's
         // roster roles in a game, anyone but the batter and the runners in practice).
         for (int h = _histCount - 1; h >= 0; h--)
@@ -318,21 +352,27 @@ public partial class UmpireEngineBehaviour
             double start = _histTimes[h];
             // The oldest entry of a full history may continue an older, dropped one.
             bool startKnown = h + 1 < _histCount || _histCount < MaxHistory;
-            double end = Unbounded;
+            bool endKnown = false;
+            double end = 0.0;
             for (int n = h - 1; n >= 0; n--)
             {
                 if (SamePossession(n, fielder, HistField(h, MatchBallQueryBehaviour.HistoryHold))) continue;
                 end = _histTimes[n];
+                endKnown = true;
                 break;
             }
-            double lo = TouchOverlap(fielder, baseIndex, start > from ? start : from, end);
-            if (lo < 0.0) continue;
-            double hi = _overlapHi;
-            if (!startKnown && lo <= start) lo = from;
-            if (_forceLo < 0.0 || lo < _forceLo) _forceLo = lo;
-            if (hi < _forceHi) _forceHi = hi;
+            if (!TouchOverlap(fielder, baseIndex, ServerTimeRules.Later(start, from), endKnown, end)) continue;
+            double lo = _overlapLo;
+            if (!startKnown && ServerTimeRules.AtOrBefore(lo, start)) lo = from;
+            if (!found || ServerTimeRules.Before(lo, _forceLo)) _forceLo = lo;
+            found = true;
+            if (_overlapHiKnown && (!_forceHiKnown || ServerTimeRules.Before(_overlapHi, _forceHi)))
+            {
+                _forceHi = _overlapHi;
+                _forceHiKnown = true;
+            }
         }
-        return _forceLo;
+        return found;
     }
 
     private bool SamePossession(int entry, int holder, int hold)
@@ -341,30 +381,39 @@ public partial class UmpireEngineBehaviour
             && HistField(entry, MatchBallQueryBehaviour.HistoryHold) == hold;
     }
 
-    // The earliest time in [start, end) at which fielder touches baseIndex, -1 when never. With
-    // the contact at start not known, the touch is somewhere from start to the first known
-    // touch (_overlapHi; Unbounded without one).
-    private double TouchOverlap(int fielder, int baseIndex, double start, double end)
+    // The earliest time in [start, end) (no end: open) at which fielder touches baseIndex, in
+    // _overlapLo; false when never. With the contact at start not known, the touch is somewhere
+    // from start to the first known touch (_overlapHi; _overlapHiKnown false without one).
+    private bool TouchOverlap(int fielder, int baseIndex, double start, bool endKnown, double end)
     {
-        _overlapHi = Unbounded;
-        if (end <= start) return -1.0;
+        _overlapHiKnown = false;
+        if (endKnown && ServerTimeRules.AtOrBefore(end, start)) return false;
         int state = TouchAt(fielder, baseIndex, start);
         int e = FirstEnter(fielder, baseIndex, start);
-        double enter = e >= 0 && _evTime[e] < end ? _evTime[e] : -1.0;
-        if (state == TouchYes) { _overlapHi = start; return start; }
+        bool entered = e >= 0 && (!endKnown || ServerTimeRules.Before(_evTime[e], end));
+        double enter = entered ? _evTime[e] : 0.0;
+        _overlapLo = start;
+        if (state == TouchYes)
+        {
+            _overlapHi = start;
+            _overlapHiKnown = true;
+            return true;
+        }
         if (state == TouchUnknown)
         {
-            if (enter >= 0.0) _overlapHi = enter;
-            return start;
+            if (entered) { _overlapHi = enter; _overlapHiKnown = true; }
+            return true;
         }
-        if (enter < 0.0)
+        if (!entered)
         {
             // No touch in the log; still possible if the timeline is not known up to the end.
-            double until = end < _now ? end : _now;
-            return TouchAt(fielder, baseIndex, until) == TouchUnknown ? start : -1.0;
+            double until = endKnown ? ServerTimeRules.Earlier(end, _now) : _now;
+            return TouchAt(fielder, baseIndex, until) == TouchUnknown;
         }
+        _overlapLo = enter;
         _overlapHi = enter;
-        return enter;
+        _overlapHiKnown = true;
+        return true;
     }
 
     // ---- Forces ----
@@ -384,7 +433,7 @@ public partial class UmpireEngineBehaviour
                 if (s == slot || _p[RunnerRules.At(s, RunnerRules.StartBase)] != behind) continue;
                 int status = _p[RunnerRules.At(s, RunnerRules.Status)];
                 if (status == RunnerRules.StatusActive || status == RunnerRules.StatusScored) held = true;
-                else if (status == RunnerRules.StatusOut && _t[PlayRules.TimeRunner + s] > time) held = true;
+                else if (status == RunnerRules.StatusOut && ServerTimeRules.Before(time, _t[PlayRules.TimeRunner + s])) held = true;
             }
             if (!held) return false;
         }
@@ -424,7 +473,7 @@ public partial class UmpireEngineBehaviour
                 if (!RunnerRules.IsActive(_p, s)) continue;
                 NextRunnerDecision(s);
                 if (_candKind == CandNone) continue;
-                if (bestSlot >= 0 && _candTime >= bestTime) continue;
+                if (bestSlot >= 0 && !ServerTimeRules.Before(_candTime, bestTime)) continue;
                 bestSlot = s; bestKind = _candKind; bestCode = _candCode; bestArg = _candArg;
                 bestReview = _candReview; bestEvent = _candEvent; bestTime = _candTime;
             }
@@ -468,8 +517,9 @@ public partial class UmpireEngineBehaviour
         // (docs/development/automatic-umpire.md#retouch-after-a-caught-fly): only touches from the
         // retouch on count; until then the runner is liable to an appeal and the other touches
         // are held.
-        double fly = FlyCatchTime();
-        if (fly >= 0.0 && since < fly && baseIndex >= 1 && baseIndex <= 3)
+        bool flyKnown = FlyCatchKnown();
+        double fly = _flyCatchTime;
+        if (flyKnown && ServerTimeRules.Before(since, fly) && baseIndex >= 1 && baseIndex <= 3)
         {
             // Once settled nothing more is appealed or reviewed: only the retouch is looked for.
             bool settled = FlySettled(fly);
@@ -477,18 +527,20 @@ public partial class UmpireEngineBehaviour
             if (!settled)
             {
                 MarkPlayerEventsNeeded(player);
-                if (_now < fly + decisionDelaySeconds) { _open = true; return; }
+                if (ServerTimeRules.Delta(fly, _now) < decisionDelaySeconds) { _open = true; return; }
                 _candTime = fly;
                 if (atCatch == TouchUnknown) { SetReview(ReviewTouchUnknown, baseIndex, -1); return; }
                 if (NearestBaseChange(player, baseIndex, fly) < contestedMarginSeconds) { SetReview(ReviewRetouchContested, baseIndex, -1); return; }
             }
+            bool retouched = true;
             double retouch = fly;
             if (atCatch != TouchYes)
             {
                 int back = FirstEnter(player, baseIndex, fly);
-                retouch = back >= 0 ? _evTime[back] : -1.0;
-                if (!settled && DecideAppeal(player, baseIndex, fly, retouch)) return;
-                if (retouch < 0.0 && !settled)
+                retouched = back >= 0;
+                retouch = retouched ? _evTime[back] : 0.0;
+                if (!settled && DecideAppeal(player, baseIndex, fly, retouched, retouch)) return;
+                if (!retouched && !settled)
                 {
                     // Liable, nothing to appeal yet: held until a retouch, an appeal, or the
                     // settlement (the next pitch, the end of the live period).
@@ -497,7 +549,7 @@ public partial class UmpireEngineBehaviour
                 }
             }
             // Settled without a retouch: the held touches are ruled in order from the start.
-            if (retouch >= 0.0) since = retouch;
+            if (retouched) since = retouch;
         }
 
         // The earliest undecided tag of this runner.
@@ -507,7 +559,7 @@ public partial class UmpireEngineBehaviour
         {
             if (_evType[i] != ContactRules.TypeTagContactEnter || _evTarget[i] != player || _evDecided[i]) continue;
             double corrected = CorrectedTagTime(i);
-            if (tag < 0 || corrected < tagTime) { tag = i; tagTime = corrected; }
+            if (tag < 0 || ServerTimeRules.Before(corrected, tagTime)) { tag = i; tagTime = corrected; }
         }
 
         // The force play, or the next base. Whether the runner is forced is a question about the
@@ -518,117 +570,162 @@ public partial class UmpireEngineBehaviour
         if (!forceable && baseIndex >= 3) target = RunnerRules.Scored;
         if (target > RunnerRules.Scored) target = RunnerRules.Scored;
         int arrival = FirstOpenEnter(player, TouchBase(target), since);
-        double arrivalTime = arrival >= 0 ? _evTime[arrival] : -1.0;
-        double forceLo = -1.0, forceHi = Unbounded;
-        if (forceable && ForceHoldTime(TouchBase(target), _t[PlayRules.TimeLastPitch]) >= 0.0)
+        // A base beyond the target touched first: the bases skipped count as passed (a missed
+        // base is an appeal, ruled by hand; without one the advance stands, OBR 5.09(c)(2)).
+        int reach = target;
+        int skip = FirstSkippedEnter(player, baseIndex, target, since);
+        if (skip >= 0 && (arrival < 0 || ServerTimeRules.Before(_evTime[skip], _evTime[arrival])))
         {
+            arrival = skip;
+            reach = _skipBase;
+        }
+        bool arrived = arrival >= 0;
+        double arrivalTime = arrived ? _evTime[arrival] : 0.0;
+        bool force = false, forceHiKnown = false;
+        double forceLo = 0.0, forceHi = 0.0;
+        if (forceable && ForceHoldTime(TouchBase(target), _t[PlayRules.TimeLastPitch]))
+        {
+            // A force already removed when the hold met the base is none.
+            force = ForcedAt(slot, _forceLo);
             forceLo = _forceLo;
             forceHi = _forceHi;
-            // A force already removed when the hold met the base is none.
-            if (!ForcedAt(slot, forceLo)) { forceLo = -1.0; forceHi = Unbounded; }
+            forceHiKnown = force && _forceHiKnown;
         }
 
-        double next = 1e12;
+        double next = 0.0;
         int what = 0; // 1 tag, 2 force out, 3 arrival
         if (tag >= 0) { next = tagTime; what = 1; }
-        if (forceLo >= 0.0 && forceLo < next && (arrival < 0 || forceLo < arrivalTime)) { next = forceLo; what = 2; }
-        if (arrival >= 0 && arrivalTime < next) { next = arrivalTime; what = 3; }
-        if (what == 0)
-        {
-            MarkMissedBase(slot, player, baseIndex, since);
-            return;
-        }
+        if (force && (what == 0 || ServerTimeRules.Before(forceLo, next)) && (!arrived || ServerTimeRules.Before(forceLo, arrivalTime))) { next = forceLo; what = 2; }
+        if (arrived && (what == 0 || ServerTimeRules.Before(arrivalTime, next))) { next = arrivalTime; what = 3; }
+        if (what == 0) return;
         if (tag >= 0) _evNeeded[tag] = true;
-        if (arrival >= 0) _evNeeded[arrival] = true;
+        if (arrived) _evNeeded[arrival] = true;
         MarkPlayerEventsNeeded(player);
-        if (_now < next + decisionDelaySeconds)
+        if (ServerTimeRules.Delta(next, _now) < decisionDelaySeconds)
         {
             _open = true;
             return;
         }
         _candTime = next;
         if (what == 1) { DecideTag(slot, player, tag, tagTime, forceable); return; }
-        if (what == 2) { DecideForceOut(slot, player, target, forceLo, forceHi, arrivalTime); return; }
+        if (what == 2) { DecideForceOut(slot, player, target, forceLo, forceHi, forceHiKnown, arrived, arrivalTime); return; }
         // Arrival at the target base.
         if (forceable && ForcedAt(slot, arrivalTime))
         {
-            double margin = forceLo >= 0.0 ? forceLo - arrivalTime : 1e9;
+            double margin = force ? ServerTimeRules.Delta(arrivalTime, forceLo) : 1e9;
             if (margin >= 0.0 && margin < contestedMarginSeconds && margin > 0.0) { SetReview(ReviewForceContested, target, arrival); return; }
             // Safe is called when the play at the base comes (the hold on it after the runner's
             // touch), or forceSafeWaitSeconds after the touch without one while a fielder of the
             // defense has the ball; with nobody holding it no play is coming: at once.
-            double call = forceLo >= 0.0 ? forceLo : DefenseHoldsBall() ? arrivalTime + forceSafeWaitSeconds : arrivalTime;
-            if (_now < call + decisionDelaySeconds)
+            double call = force ? forceLo : DefenseHoldsBall() ? ServerTimeRules.Add(arrivalTime, forceSafeWaitSeconds) : arrivalTime;
+            if (ServerTimeRules.Delta(call, _now) < decisionDelaySeconds)
             {
                 _open = true;
                 _candKind = CandNone;
                 return;
             }
             // Only a play is called: the hold on the base after the touch (SAFE); the runner
-            // nobody played on is awarded the base without a call (JudgeForceAdvance).
-            SetRuling(forceLo >= 0.0 ? PlayRules.JudgeForceSafe : PlayRules.JudgeForceAdvance, target, arrival);
+            // nobody played on is awarded the base without a call (JudgeForceAdvance). A touch
+            // beyond the force base reaches it in passing and stays open for the rest of the way.
+            SetRuling(force ? PlayRules.JudgeForceSafe : PlayRules.JudgeForceAdvance, target, reach == target ? arrival : -1);
             return;
         }
-        int check = RunnerRules.CanAdvance(_p, slot, target);
-        if (check == RunnerRules.AdvancePassing) { SetReview(ReviewPassing, target, arrival); return; }
+        int check = RunnerRules.CanAdvance(_p, slot, reach);
+        if (check == RunnerRules.AdvancePassing) { SetReview(ReviewPassing, reach, arrival); return; }
         if (check == RunnerRules.AdvanceInvalid) { SetNoRuling(arrival); return; }
-        SetRuling(target == RunnerRules.Scored ? PlayRules.JudgeRunScored : PlayRules.JudgeRunnerAdvance, target, arrival);
+        SetRuling(reach == RunnerRules.Scored ? PlayRules.JudgeRunScored : PlayRules.JudgeRunnerAdvance, reach, arrival);
+    }
+
+    // The earliest open touch of target or a base beyond it (up to home) at or after since: the
+    // base in _skipBase. The batter-runner's own plate is never a base ahead of them (they have
+    // not left it: stepping on it before first means nothing). A touch at since itself counts: a
+    // runner awarded the force base in passing goes on from the same touch.
+    private int _skipBase;
+
+    private int FirstSkippedEnter(int player, int baseIndex, int target, double since)
+    {
+        int best = -1;
+        double bestD = 0.0;
+        _skipBase = 0;
+        int last = baseIndex == RunnerRules.HomePlate ? 3 : RunnerRules.Scored;
+        for (int b = target; b <= last; b++)
+        {
+            int touched = TouchBase(b);
+            for (int i = 0; i < _evCount; i++)
+            {
+                if (_evDecided[i] || _evSource[i] != player || _evType[i] != ContactRules.TypeBaseTouchEnter || _evBase[i] != touched) continue;
+                double d = _evTime[i] - since;
+                if (d >= ServerTimeRules.HalfPeriod) d -= ServerTimeRules.Period; else if (d < -ServerTimeRules.HalfPeriod) d += ServerTimeRules.Period;
+                if (d < 0.0 || (best >= 0 && d >= bestD)) continue;
+                best = i;
+                bestD = d;
+                _skipBase = b;
+            }
+        }
+        return best;
     }
 
     // The force made (by a hold on the base) before the runner reached it: out at the time the
     // force is certainly made. Unknown contacts (the fielder's, or whether the runner had reached
     // the base) and a runner within contestedMarginSeconds go to the umpire.
-    private void DecideForceOut(int slot, int player, int target, double lo, double hi, double arrivalTime)
+    private void DecideForceOut(int slot, int player, int target, double lo, double hi, bool hiKnown, bool arrived, double arrivalTime)
     {
-        if (hi >= Unbounded) { SetReview(ReviewTouchUnknown, target, -1); return; }
-        if (arrivalTime >= 0.0 && arrivalTime - hi < contestedMarginSeconds)
+        if (!hiKnown) { SetReview(ReviewTouchUnknown, target, -1); return; }
+        if (arrived && ServerTimeRules.Delta(hi, arrivalTime) < contestedMarginSeconds)
         {
-            SetReview(hi > lo ? ReviewTouchUnknown : ReviewForceContested, target, -1);
+            SetReview(ServerTimeRules.Before(lo, hi) ? ReviewTouchUnknown : ReviewForceContested, target, -1);
             return;
         }
         int runner = TouchAt(player, TouchBase(target), hi);
         if (runner == TouchUnknown) { SetReview(ReviewTouchUnknown, target, -1); return; }
         if (runner == TouchYes) { SetReview(ReviewForceContested, target, -1); return; }
-        if (hi > lo && _now < hi + decisionDelaySeconds) { _open = true; return; }
+        if (ServerTimeRules.Before(lo, hi) && ServerTimeRules.Delta(hi, _now) < decisionDelaySeconds) { _open = true; return; }
         _candTime = hi;
         SetRuling(PlayRules.JudgeForceOut, target, -1);
     }
 
-    // A runner who left the base before the catch (liable, until retouch: -1 none yet) is out on
+    // A runner who left the base before the catch (liable, until the retouch if retouched) is out on
     // appeal: tagged anywhere, or a fielder of the defense holding the ball touches the base
     // (as a force is made, ForceHoldTime), before the retouch. Too close to the retouch, or a
     // contact not known, goes to the umpire. True when it filled the candidate or waits for it.
-    private bool DecideAppeal(int player, int baseIndex, double fly, double retouch)
+    private bool DecideAppeal(int player, int baseIndex, double fly, bool retouched, double retouch)
     {
-        double until = retouch >= 0.0 ? retouch + contestedMarginSeconds : Unbounded;
+        double until = retouched ? ServerTimeRules.Add(retouch, contestedMarginSeconds) : 0.0;
         int tag = -1;
         double tagTime = 0.0;
         for (int i = 0; i < _evCount; i++)
         {
             if (_evType[i] != ContactRules.TypeTagContactEnter || _evTarget[i] != player || _evDecided[i]) continue;
             double corrected = CorrectedTagTime(i);
-            if (corrected < fly || corrected >= until) continue;
-            if (tag < 0 || corrected < tagTime) { tag = i; tagTime = corrected; }
+            if (ServerTimeRules.Before(corrected, fly) || (retouched && !ServerTimeRules.Before(corrected, until))) continue;
+            if (tag < 0 || ServerTimeRules.Before(corrected, tagTime)) { tag = i; tagTime = corrected; }
         }
-        double lo = -1.0, hi = Unbounded;
-        if (ForceHoldTime(baseIndex, fly) >= 0.0 && _forceLo < until) { lo = _forceLo; hi = _forceHi; }
-        if (tag < 0 && lo < 0.0) return false;
-        bool byTag = tag >= 0 && (lo < 0.0 || tagTime <= lo);
+        bool force = false, hiKnown = false;
+        double lo = 0.0, hi = 0.0;
+        if (ForceHoldTime(baseIndex, fly) && (!retouched || ServerTimeRules.Before(_forceLo, until)))
+        {
+            force = true;
+            lo = _forceLo;
+            hi = _forceHi;
+            hiKnown = _forceHiKnown;
+        }
+        if (tag < 0 && !force) return false;
+        bool byTag = tag >= 0 && (!force || ServerTimeRules.AtOrBefore(tagTime, lo));
         double time = byTag ? tagTime : lo;
         if (tag >= 0) _evNeeded[tag] = true;
-        if (_now < time + decisionDelaySeconds) { _open = true; return true; }
+        if (ServerTimeRules.Delta(time, _now) < decisionDelaySeconds) { _open = true; return true; }
         _candTime = time;
         if (byTag)
         {
-            if (retouch >= 0.0 && retouch - tagTime < contestedMarginSeconds) { SetReview(ReviewTagContested, 0, tag); return true; }
+            if (retouched && ServerTimeRules.Delta(tagTime, retouch) < contestedMarginSeconds) { SetReview(ReviewTagContested, 0, tag); return true; }
             if (TouchAt(player, baseIndex, tagTime) != TouchNo) { SetReview(ReviewTouchUnknown, baseIndex, tag); return true; }
             SetRuling(PlayRules.JudgeAppealOut, baseIndex, tag);
             return true;
         }
-        if (hi >= Unbounded) { SetReview(ReviewTouchUnknown, baseIndex, -1); return true; }
-        if (retouch >= 0.0 && retouch - hi < contestedMarginSeconds) { SetReview(hi > lo ? ReviewTouchUnknown : ReviewRetouchContested, baseIndex, -1); return true; }
+        if (!hiKnown) { SetReview(ReviewTouchUnknown, baseIndex, -1); return true; }
+        if (retouched && ServerTimeRules.Delta(hi, retouch) < contestedMarginSeconds) { SetReview(ServerTimeRules.Before(lo, hi) ? ReviewTouchUnknown : ReviewRetouchContested, baseIndex, -1); return true; }
         if (TouchAt(player, baseIndex, hi) != TouchNo) { SetReview(ReviewTouchUnknown, baseIndex, -1); return true; }
-        if (hi > lo && _now < hi + decisionDelaySeconds) { _open = true; return true; }
+        if (ServerTimeRules.Before(lo, hi) && ServerTimeRules.Delta(hi, _now) < decisionDelaySeconds) { _open = true; return true; }
         _candTime = hi;
         SetRuling(PlayRules.JudgeAppealOut, baseIndex, -1);
         return true;
@@ -656,20 +753,6 @@ public partial class UmpireEngineBehaviour
         for (int i = 0; i < _evCount; i++) if (_evSource[i] == player || _evTarget[i] == player) _evNeeded[i] = true;
     }
 
-    // A touch of a base beyond the next one without the next one: a missed base (appeal) is the
-    // umpire's, never an award.
-    private void MarkMissedBase(int slot, int player, int baseIndex, double since)
-    {
-        for (int b = baseIndex + 2; b <= RunnerRules.Scored; b++)
-        {
-            int e = FirstEnter(player, TouchBase(b), since);
-            if (e < 0 || _evDecided[e] || _now < _evTime[e] + decisionDelaySeconds) continue;
-            _evDecided[e] = true;
-            Review(ReviewMissedBase, player, b, _evTime[e]);
-            return;
-        }
-    }
-
     // A tag's server time, moved back by how late the fielder's client showed the runner (when
     // enabled and measured). Only the time is corrected; the contact itself is never moved.
     private double CorrectedTagTime(int index)
@@ -677,18 +760,19 @@ public partial class UmpireEngineBehaviour
         double time = _evTime[index];
         if (!applyTagTimeCorrection || _evArg[index] <= 0) return time;
         float delay = Mathf.Min(_evArg[index] / 1000f, Mathf.Max(0f, maxTagCorrectionSeconds));
-        return time - delay;
+        return ServerTimeRules.Add(time, -delay);
     }
 
     // A tag at time: out when the runner touched no base they are entitled to (OBR 5.09(b)(4)),
-    // nothing when they were on their base or had reached the next one, the umpire when the touch
-    // and the tag are too close to order, when a batter-runner may be returning from an overrun of
-    // first base, or when the runner stood on a base they do not hold.
+    // nothing when they were on their base or had reached the next one, or when a batter-runner was
+    // returning from an overrun of first base (5.09(b)(4) exception); the umpire when the touch and
+    // the tag are too close to order, or when the runner stood on a base they do not hold. A
+    // batter-runner's own plate protects nothing: their contact with it is not read.
     private void DecideTag(int slot, int player, int tag, double time, bool forced)
     {
         _lastTagRawTime = _evTime[tag];
         _lastTagCorrectedTime = time;
-        _lastTagCorrection = (float)(_evTime[tag] - time);
+        _lastTagCorrection = (float)ServerTimeRules.Delta(time, _evTime[tag]);
         _candEvent = tag;
         int baseIndex = _p[RunnerRules.At(slot, RunnerRules.Base)];
         int start = _p[RunnerRules.At(slot, RunnerRules.StartBase)];
@@ -700,6 +784,9 @@ public partial class UmpireEngineBehaviour
             if (state == TouchYes) mask |= 1 << b;
             else if (state == TouchUnknown) unknown |= 1 << b;
         }
+        int ignored = baseIndex == RunnerRules.HomePlate ? 1 << RunnerRules.HomePlate : 0;
+        mask &= ~ignored;
+        unknown &= ~ignored;
         bool forcedThen = forced && ForcedAt(slot, time);
         int own = baseIndex == RunnerRules.Scored ? 0 : (1 << baseIndex);
         // A batter-runner at home has no base yet; a forced runner has lost the start base.
@@ -712,18 +799,19 @@ public partial class UmpireEngineBehaviour
         }
         // On or off a base not known (never read as off): the umpire.
         if (unknown != 0) { SetReview(ReviewTouchUnknown, 0, tag); return; }
-        if (NearestContactChange(player, time) < contestedMarginSeconds) { SetReview(ReviewTagContested, 0, tag); return; }
+        if (NearestContactChange(player, time, ignored) < contestedMarginSeconds) { SetReview(ReviewTagContested, 0, tag); return; }
         if (mask != 0 && !(forcedThen && (mask & (1 << start)) != 0)) { SetReview(ReviewRunnerConflict, 0, tag); return; }
         if (start == RunnerRules.HomePlate && baseIndex == 1)
         {
             // Overrunning: off first within overrunWindowSeconds of reaching it, tagged within that
-            // of leaving it, not toward second. A runner who stood on first and then led off is not.
+            // of leaving it, not toward second: safe (no ruling; a doubtful one is corrected by hand
+            // from the event log). A runner who stood on first and then led off is not.
             int exit = LastExit(player, 1, time);
             int reached = FirstEnter(player, 1, _t[PlayRules.TimeLastPitch]);
-            bool overran = reached < 0 || (exit >= 0 && _evTime[exit] - _evTime[reached] <= overrunWindowSeconds);
-            if (exit >= 0 && overran && time - _evTime[exit] <= overrunWindowSeconds && FirstEnter(player, 2, _evTime[exit]) < 0)
+            bool overran = reached < 0 || (exit >= 0 && ServerTimeRules.Delta(_evTime[reached], _evTime[exit]) <= overrunWindowSeconds);
+            if (exit >= 0 && overran && ServerTimeRules.Delta(_evTime[exit], time) <= overrunWindowSeconds && FirstEnter(player, 2, _evTime[exit]) < 0)
             {
-                SetReview(ReviewOverrun, 1, tag);
+                SetNoRuling(tag);
                 return;
             }
         }
@@ -738,7 +826,7 @@ public partial class UmpireEngineBehaviour
     {
         if (_endsLive || _p[PlayRules.DHalfEnd] != 1 || thirdOutDeadBallSeconds <= 0f) return;
         if (_open) return;
-        if (_now - _t[PlayRules.TimeThirdOut] < thirdOutDeadBallSeconds)
+        if (ServerTimeRules.Delta(_t[PlayRules.TimeThirdOut], _now) < thirdOutDeadBallSeconds)
         {
             _wantPass = true;
             return;
@@ -771,7 +859,7 @@ public partial class UmpireEngineBehaviour
             if (_evDecided[i] && !_evNeeded[i]) { Ack(i); continue; }
             if (_evNeeded[i]) continue;
             if (!Relevant(i)) { Ack(i); continue; }
-            if (_now - _evTime[i] > eventRetentionSeconds) { Ack(i); continue; }
+            if (ServerTimeRules.Delta(_evTime[i], _now) > eventRetentionSeconds) { Ack(i); continue; }
             if (pressure) { _ackEarly++; Ack(i); pressure = false; }
         }
     }

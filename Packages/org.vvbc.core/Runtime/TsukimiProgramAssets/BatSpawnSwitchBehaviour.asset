@@ -53,11 +53,13 @@ MonoBehaviour:
     __Interact___inl2____t6: %SystemDouble, 0\n    __Interact___inl2____t7: %SystemDoubleArray,
     null\n    __Interact___inl2____t8: %SystemDoubleArray, null\n    __Interact___inl2____t9:
     %SystemDoubleArray, null\n    __Interact___inl2____t10: %SystemDoubleArray, null\n   
-    __Interact_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ResolveBat_player: %VRCSDKBaseVRCPlayerApi,
-    null\n    __ResolveBat_objects: %UnityEngineGameObjectArray, null\n    __ResolveBat_found:
-    %VRCUdonUdonBehaviour, null\n    __ResolveBat_i: %SystemInt32, 0\n    __ResolveBat_candidate:
-    %VRCUdonUdonBehaviour, null\n    __ResolveBat___t0: %UnityEngineGameObject, null\n   
-    __ResolveBat___t1: %UnityEngineTransform, null\n    __ResolveBat___t2: %UnityEngineComponentArray,
+    __Interact_retjump: %SystemUInt32, 0xFFFFFFFC\n    __SetBlocked__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __SetBlocked__SystemBoolean_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __ResolveBat_player: %VRCSDKBaseVRCPlayerApi, null\n    __ResolveBat_objects:
+    %UnityEngineGameObjectArray, null\n    __ResolveBat_found: %VRCUdonUdonBehaviour,
+    null\n    __ResolveBat_i: %SystemInt32, 0\n    __ResolveBat_candidate: %VRCUdonUdonBehaviour,
+    null\n    __ResolveBat___t0: %UnityEngineGameObject, null\n    __ResolveBat___t1:
+    %UnityEngineTransform, null\n    __ResolveBat___t2: %UnityEngineComponentArray,
     null\n    __ResolveBat___t3: %VRCUdonUdonBehaviour, null\n    __ResolveBat___t4:
     %SystemBoolean, null\n    __ResolveBat_ret: %VRCUdonUdonBehaviour, null\n   
     __ResolveBat_retjump: %SystemUInt32, 0xFFFFFFFC\n    ____typeid__has_p_0: %VRCUdonUdonBehaviour,
@@ -169,7 +171,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ResolveBat_intnl_4: %SystemInt32, 0\n    __ResolveBat_intnl_5:
     %SystemBoolean, null\n    __ResolveBat_intnl_6: %UnityEngineGameObject, null\n   
     __ResolveBat_intnl_7: %SystemBoolean, null\n    __const_57: %SystemType, null\n   
-    __const_58: %SystemInt64, null\n    __retaddr_7: %SystemUInt32, 0x00003D2C\n   
+    __const_58: %SystemInt64, null\n    __retaddr_7: %SystemUInt32, 0x00003D4C\n   
     __ResolveBat_intnl_11: %VRCUdonUdonBehaviour, null\n    __ResolveBat_intnl_13:
     %UnityEngineGameObject, null\n    __ResolveBat_intnl_14: %SystemBoolean, null\n   
     __ResolveBat_intnl_16: %SystemBoolean, null\n    __const_59: %SystemString, \"__refl_typeid\"\n   
@@ -181,7 +183,7 @@ MonoBehaviour:
     %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_8: %SystemUInt32,
-    0x000041EC\n    ____typeid__first_intnl_3: %SystemBoolean, null\n.data_end\n.code_start\n   
+    0x0000420C\n    ____typeid__first_intnl_3: %SystemBoolean, null\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
     PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
@@ -1051,7 +1053,10 @@ MonoBehaviour:
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __const_52\n        PUSH, __const_53\n        PUSH, __const_0\n       
     PUSH, __const_54\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __Interact_L13:\n        JUMP_INDIRECT, __Interact_retjump\n    ResolveBat:\n       
+    __Interact_L13:\n        JUMP_INDIRECT, __Interact_retjump\n    .export SetBlocked__SystemBoolean\n   
+    SetBlocked__SystemBoolean:\n        PUSH, __const_52\n        PUSH, __SetBlocked__SystemBoolean_p_0\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__set_DisableInteractive__SystemBoolean__SystemVoid\"\n       
+    JUMP_INDIRECT, __SetBlocked__SystemBoolean_retjump\n    ResolveBat:\n       
     PUSH, __ResolveBat_player\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __ResolveBat_player\n        PUSH, __const_55\n        PUSH, __ResolveBat_intnl_1\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
@@ -1168,7 +1173,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 5d7dd5be81ca73d4099dc4d35371ee2d, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: f537ede7d8b5e3fce44fdde4a98c27b21381666204de76c32917bf4dad4752b0
+  sourceFingerprint: 1efadbeb102fb5c1bb4d79f164d7b513e7619ea25ae2ea202e679d03eebcde1b
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -1218,11 +1223,13 @@ MonoBehaviour:
     __Interact___inl2____t6: %SystemDouble, 0\n    __Interact___inl2____t7: %SystemDoubleArray,
     null\n    __Interact___inl2____t8: %SystemDoubleArray, null\n    __Interact___inl2____t9:
     %SystemDoubleArray, null\n    __Interact___inl2____t10: %SystemDoubleArray, null\n   
-    __Interact_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ResolveBat_player: %VRCSDKBaseVRCPlayerApi,
-    null\n    __ResolveBat_objects: %UnityEngineGameObjectArray, null\n    __ResolveBat_found:
-    %VRCUdonUdonBehaviour, null\n    __ResolveBat_i: %SystemInt32, 0\n    __ResolveBat_candidate:
-    %VRCUdonUdonBehaviour, null\n    __ResolveBat___t0: %UnityEngineGameObject, null\n   
-    __ResolveBat___t1: %UnityEngineTransform, null\n    __ResolveBat___t2: %UnityEngineComponentArray,
+    __Interact_retjump: %SystemUInt32, 0xFFFFFFFC\n    __SetBlocked__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __SetBlocked__SystemBoolean_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __ResolveBat_player: %VRCSDKBaseVRCPlayerApi, null\n    __ResolveBat_objects:
+    %UnityEngineGameObjectArray, null\n    __ResolveBat_found: %VRCUdonUdonBehaviour,
+    null\n    __ResolveBat_i: %SystemInt32, 0\n    __ResolveBat_candidate: %VRCUdonUdonBehaviour,
+    null\n    __ResolveBat___t0: %UnityEngineGameObject, null\n    __ResolveBat___t1:
+    %UnityEngineTransform, null\n    __ResolveBat___t2: %UnityEngineComponentArray,
     null\n    __ResolveBat___t3: %VRCUdonUdonBehaviour, null\n    __ResolveBat___t4:
     %SystemBoolean, null\n    __ResolveBat_ret: %VRCUdonUdonBehaviour, null\n   
     __ResolveBat_retjump: %SystemUInt32, 0xFFFFFFFC\n    ____typeid__has_p_0: %VRCUdonUdonBehaviour,
@@ -1351,7 +1358,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ResolveBat_intnl_8: %UnityEngineGameObject, null\n   
     __ResolveBat_intnl_9: %UnityEngineTransform, null\n    __const_57: %SystemType,
     null\n    __ResolveBat_intnl_10: %UnityEngineComponentArray, null\n    __const_58:
-    %SystemInt64, null\n    __retaddr_7: %SystemUInt32, 0x000040A0\n    __ResolveBat_intnl_11:
+    %SystemInt64, null\n    __retaddr_7: %SystemUInt32, 0x000040C0\n    __ResolveBat_intnl_11:
     %VRCUdonUdonBehaviour, null\n    __ResolveBat_intnl_12: %SystemBoolean, null\n   
     __ResolveBat_intnl_13: %UnityEngineGameObject, null\n    __ResolveBat_intnl_14:
     %SystemBoolean, null\n    __ResolveBat_intnl_15: %SystemBoolean, null\n    __ResolveBat_intnl_16:
@@ -1367,7 +1374,7 @@ MonoBehaviour:
     ____typeid__has_intnl_12: %SystemBoolean, null\n    ____typeid__has_intnl_13:
     %SystemBoolean, null\n    ____typeid__first_intnl_0: %SystemInt32, 0\n    ____typeid__first_intnl_1:
     %SystemBoolean, null\n    ____typeid__first_intnl_2: %UnityEngineComponent, null\n   
-    __retaddr_8: %SystemUInt32, 0x000046A0\n    ____typeid__first_intnl_3: %SystemBoolean,
+    __retaddr_8: %SystemUInt32, 0x000046C0\n    ____typeid__first_intnl_3: %SystemBoolean,
     null\n    ____typeid__first_intnl_4: %SystemInt32, 0\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
     COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
@@ -2279,7 +2286,10 @@ MonoBehaviour:
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __const_52\n        PUSH, __const_53\n        PUSH, __const_0\n       
     PUSH, __const_54\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __Interact_L13:\n        JUMP_INDIRECT, __Interact_retjump\n    ResolveBat:\n       
+    __Interact_L13:\n        JUMP_INDIRECT, __Interact_retjump\n    .export SetBlocked__SystemBoolean\n   
+    SetBlocked__SystemBoolean:\n        PUSH, __const_52\n        PUSH, __SetBlocked__SystemBoolean_p_0\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__set_DisableInteractive__SystemBoolean__SystemVoid\"\n       
+    JUMP_INDIRECT, __SetBlocked__SystemBoolean_retjump\n    ResolveBat:\n       
     PUSH, __ResolveBat_intnl_0\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __ResolveBat_intnl_0\n        PUSH, __ResolveBat_player\n        COPY\n       
     PUSH, __ResolveBat_player\n        PUSH, __const_55\n        PUSH, __ResolveBat_intnl_1\n       
@@ -2458,11 +2468,13 @@ MonoBehaviour:
     __Interact___inl2____t6: %SystemDouble, 0\n    __Interact___inl2____t7: %SystemDoubleArray,
     null\n    __Interact___inl2____t8: %SystemDoubleArray, null\n    __Interact___inl2____t9:
     %SystemDoubleArray, null\n    __Interact___inl2____t10: %SystemDoubleArray, null\n   
-    __Interact_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ResolveBat_player: %VRCSDKBaseVRCPlayerApi,
-    null\n    __ResolveBat_objects: %UnityEngineGameObjectArray, null\n    __ResolveBat_found:
-    %VRCUdonUdonBehaviour, null\n    __ResolveBat_i: %SystemInt32, 0\n    __ResolveBat_candidate:
-    %VRCUdonUdonBehaviour, null\n    __ResolveBat___t0: %UnityEngineGameObject, null\n   
-    __ResolveBat___t1: %UnityEngineTransform, null\n    __ResolveBat___t2: %UnityEngineComponentArray,
+    __Interact_retjump: %SystemUInt32, 0xFFFFFFFC\n    __SetBlocked__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __SetBlocked__SystemBoolean_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __ResolveBat_player: %VRCSDKBaseVRCPlayerApi, null\n    __ResolveBat_objects:
+    %UnityEngineGameObjectArray, null\n    __ResolveBat_found: %VRCUdonUdonBehaviour,
+    null\n    __ResolveBat_i: %SystemInt32, 0\n    __ResolveBat_candidate: %VRCUdonUdonBehaviour,
+    null\n    __ResolveBat___t0: %UnityEngineGameObject, null\n    __ResolveBat___t1:
+    %UnityEngineTransform, null\n    __ResolveBat___t2: %UnityEngineComponentArray,
     null\n    __ResolveBat___t3: %VRCUdonUdonBehaviour, null\n    __ResolveBat___t4:
     %SystemBoolean, null\n    __ResolveBat_ret: %VRCUdonUdonBehaviour, null\n   
     __ResolveBat_retjump: %SystemUInt32, 0xFFFFFFFC\n    ____typeid__has_p_0: %VRCUdonUdonBehaviour,
@@ -2574,7 +2586,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ResolveBat_intnl_4: %SystemInt32, 0\n    __ResolveBat_intnl_5:
     %SystemBoolean, null\n    __ResolveBat_intnl_6: %UnityEngineGameObject, null\n   
     __ResolveBat_intnl_7: %SystemBoolean, null\n    __const_57: %SystemType, null\n   
-    __const_58: %SystemInt64, null\n    __retaddr_7: %SystemUInt32, 0x00003D2C\n   
+    __const_58: %SystemInt64, null\n    __retaddr_7: %SystemUInt32, 0x00003D4C\n   
     __ResolveBat_intnl_11: %VRCUdonUdonBehaviour, null\n    __ResolveBat_intnl_13:
     %UnityEngineGameObject, null\n    __ResolveBat_intnl_14: %SystemBoolean, null\n   
     __ResolveBat_intnl_16: %SystemBoolean, null\n    __const_59: %SystemString, \"__refl_typeid\"\n   
@@ -2586,7 +2598,7 @@ MonoBehaviour:
     %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_8: %SystemUInt32,
-    0x000041EC\n    ____typeid__first_intnl_3: %SystemBoolean, null\n.data_end\n.code_start\n   
+    0x0000420C\n    ____typeid__first_intnl_3: %SystemBoolean, null\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
     PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
@@ -3456,7 +3468,10 @@ MonoBehaviour:
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __const_52\n        PUSH, __const_53\n        PUSH, __const_0\n       
     PUSH, __const_54\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __Interact_L13:\n        JUMP_INDIRECT, __Interact_retjump\n    ResolveBat:\n       
+    __Interact_L13:\n        JUMP_INDIRECT, __Interact_retjump\n    .export SetBlocked__SystemBoolean\n   
+    SetBlocked__SystemBoolean:\n        PUSH, __const_52\n        PUSH, __SetBlocked__SystemBoolean_p_0\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__set_DisableInteractive__SystemBoolean__SystemVoid\"\n       
+    JUMP_INDIRECT, __SetBlocked__SystemBoolean_retjump\n    ResolveBat:\n       
     PUSH, __ResolveBat_player\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __ResolveBat_player\n        PUSH, __const_55\n        PUSH, __ResolveBat_intnl_1\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
@@ -3631,10 +3646,10 @@ MonoBehaviour:
   - "=__const_57\tTypeConst\t=VRCUdonUdonBehaviour\t0\t\t\t\t\t"
   - "=__const_58\tPrimConst\t=SystemInt64\t0\tInt64:=1872697803337301219\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 466
-  optExternAfter: 466
-  optInsnBefore: 2348
-  optInsnAfter: 2162
-  optBytesBefore: 18240
-  optBytesAfter: 16996
+  optExternBefore: 467
+  optExternAfter: 467
+  optInsnBefore: 2352
+  optInsnAfter: 2166
+  optBytesBefore: 18272
+  optBytesAfter: 17028
   optStage: ran

@@ -147,6 +147,12 @@ public partial class UmpireCallEffectBehaviour : TsukimiBehaviour
     private readonly float[] _slotEnd = new float[MaxSlots];
     private bool _following;
 
+    // The local player's OUT / SAFE barrier switch (FieldingPlayerSettingsBehaviour.barrierShown),
+    // read by name at each Show: Match/ cannot see the settings' folder. None found = shown.
+    public const string FieldingSettingsName = "VVBCFieldingSettings";
+    private UdonBehaviour _fieldingSettings;
+    private bool _fieldingSettingsSearched;
+
     // Diagnostics.
     private int _shown;
     private int _skippedNoPlayer;
@@ -169,7 +175,7 @@ public partial class UmpireCallEffectBehaviour : TsukimiBehaviour
         }
         LoadConfig();
         int slot = ShowAt(kind, playerId, Time.time);
-        PlaySlot(slot, kind, player.GetPosition());
+        PlaySlot(slot, kind, player.GetPosition(), BarrierShown());
         if (!_following)
         {
             _following = true;
@@ -265,13 +271,14 @@ public partial class UmpireCallEffectBehaviour : TsukimiBehaviour
         return systems != null && index < systems.Length ? systems[index] : null;
     }
 
-    private void PlaySlot(int slot, int kind, Vector3 position)
+    // Without the barrier only the text plays (the barrier, shards, sparks and motes do not).
+    private void PlaySlot(int slot, int kind, Vector3 position, bool barrier)
     {
         Transform root = SlotRoot(slot);
         if (root != null) root.position = position;
         StopSlot(slot);
         int first = kind == KindOut ? SystemOutText : SystemSafeText;
-        int last = kind == KindOut ? SystemOutSparks : SystemSafeMotes;
+        int last = !barrier ? first : kind == KindOut ? SystemOutSparks : SystemSafeMotes;
         for (int s = first; s <= last; s++)
         {
             ParticleSystem system = SystemAt(slot, s);
@@ -286,6 +293,19 @@ public partial class UmpireCallEffectBehaviour : TsukimiBehaviour
             ParticleSystem system = SystemAt(slot, s);
             if (system != null) system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
+    }
+
+    public bool BarrierShown()
+    {
+        if (!_fieldingSettingsSearched)
+        {
+            _fieldingSettingsSearched = true;
+            GameObject settings = GameObject.Find(FieldingSettingsName);
+            if (settings != null) _fieldingSettings = (UdonBehaviour)settings.GetComponent(typeof(UdonBehaviour));
+        }
+        if (_fieldingSettings == null) return true;
+        object shown = _fieldingSettings.GetProgramVariable("barrierShown");
+        return shown == null || (bool)shown;
     }
 
     // ---- Configuration ----

@@ -101,7 +101,7 @@ public partial class BatBehaviour
         _hadBodyControl = true;
         _leftUseDown = true;
         _rightUseDown = true;
-        BodyOwnershipChanged();
+        _BodyOwnershipChanged();
         Assert.IsFalse(_hadBodyControl);
         Assert.IsFalse(_leftUseDown);
         Assert.IsFalse(_rightUseDown);
@@ -114,10 +114,10 @@ public partial class BatBehaviour
         Mimic.Join();
         _pickupRecoveryScheduled = true;
         isSpawned = false;
-        RecoverPickups();
+        _RecoverPickups();
         Assert.IsFalse(_pickupRecoveryScheduled);
         isSpawned = true;
-        RecoverPickups();
+        _RecoverPickups();
         Assert.IsFalse(_pickupRecoveryScheduled);
         Assert.AreEqual(BatGripConstants.GripIdle, gripState);
     }

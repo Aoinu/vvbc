@@ -15,7 +15,7 @@ category:
 | Flight path | the world-space flight path line | off | - |
 | Distance enlargement | the ball model drawn larger the farther it is from the player | on | start, 20 m (5-60) |
 | Marker | a camera-facing ring around the ball at a fixed apparent size, through walls | on | shown beyond, 25 m (0-60) |
-| Outline | a black outline of a fixed on-screen thickness | on | shown beyond, 15 m (0-60); width 0.15° (0.05-0.50) |
+| Outline | a black outline of a fixed on-screen thickness | on | shown beyond, 15 m (0-60); width 0.05° (0.01-0.20) |
 | Unlit ball | the ball model drawn without lighting | off | - |
 
 The speed trail (the short TrailRenderer behind the ball) is not a setting and stays as it is.
@@ -56,8 +56,8 @@ local settings and the view of the Config page (the menu's views live on `Logic`
 
 - Edit API used by the page: `SetPath`, `SetEnlarge`, `SetMarker`, `SetOutline`, `SetUnlit` (bool)
   and `SetEnlargeDistance`, `SetMarkerDistance`, `SetOutlineDistance` (float, rounded to whole
-  metres and clamped to the slider range) and `SetOutlineWidth` (degrees, rounded to 0.01 and
-  clamped to 0.05-0.50). Each stores the value, writes PlayerData (below),
+  metres and clamped to the slider range) and `SetOutlineWidth` (degrees, rounded to 0.005 and
+  clamped to 0.01-0.20; a stored value outside it is clamped the same way). Each stores the value, writes PlayerData (below),
   redraws the page and pushes the values to the registered balls.
 - References: `mainFieldBall` (the main field's Ball) and `extraBallRenderers` (the knock's
   `DisplayBall` renderers), both set by **Connect Unified Menu In Open Scene** from the scene's
@@ -175,7 +175,7 @@ pixels.
 - The vertex shader turns the quad to face the centre eye, puts it at the ball's front surface (so
   the ground behind a lying ball does not cover it) and sizes it to the ring's outer edge.
 - The fragment shader keeps the band from the silhouette to the player's outline width (the global
-  `_UdonVVBCBallOutlineWidth`, 0.15° by default) beyond it, with a one-pixel smoothed edge
+  `_UdonVVBCBallOutlineWidth`, 0.05° by default) beyond it, with a one-pixel smoothed edge
   (`fwidth`), in `_Color` (black).
 - Distance gate: hidden nearer than the player's outline distance (the global
   `_UdonVVBCBallOutlineDistance`), faded in over `_FadeDistance` (2 m).
@@ -196,7 +196,7 @@ when off (read the first time it is replaced). `MT_Ball` (`org.vvbc.assets`) is 
 The Config category's **Ball** page (`PageBallVisibility`, built by `UnifiedMenuBuilder`) has one
 row per setting: name, a one-line description and an ON / OFF switch (vrcui SlideSwitch). The
 enlargement, marker and outline rows also have a DISTANCE slider (vrcui WideSlider, whole metres)
-with the value in metres, and the outline row a WIDTH slider (0.05-0.50°, shown as `0.15 deg`). The view is `BallVisibilitySettingsBehaviour`; it draws on `_OnPageShown`
+with the value in metres, and the outline row a WIDTH slider (0.01-0.20°, step 0.005, shown as `0.050 deg`). The view is `BallVisibilitySettingsBehaviour`; it draws on `_OnPageShown`
 and on every change. **Connect Unified Menu In Open Scene** reverts the store's variables to the
 prefab and sets `mainFieldBall` and `extraBallRenderers`.
 
@@ -214,7 +214,7 @@ T# tests (`BallBehaviour.Visual.Tests.cs`, `BallVisibilitySettingsBehaviour.Test
 the scale curve; path off leaves the line disabled and empty; pushed values (outline and the
 enlargement distance included); a pitch draws no path and a hit begins a batted flight; `EndFlight`
 restores scale and trail width; defaults; each setting changes only its own value; the distances
-are whole metres and the outline width hundredths of a degree within their ranges; the main field's ball gets the aids and any other ball none.
+are whole metres and the outline width multiples of 0.005° within their ranges; the main field's ball gets the aids and any other ball none.
 PlayerData, the shader globals, renderers and head tracking are not modelled by the test runner,
 so restore, the distances in the shaders and the unlit switch are checked in ClientSim.
 
@@ -232,7 +232,7 @@ settings do not change this client's view.
 4. Settings are saved in PlayerData.
 5. The marker is drawn through walls; the outline is depth-tested.
 6. Distances: enlargement 20 m (5-60) / x4, marker 25 m (0-60) / ring 1.19° wide 0.1°, outline 15 m (0-60) with a
-   player-set width of 0.15° (0.05-0.50) (to be tuned on device). The flight path has no distance.
+   player-set width of 0.05° (0.01-0.20) (to be tuned on device). The flight path has no distance.
 7. Everyone may use the aids (no side, role or glove condition).
 8. The aids apply to the main field's ball only; the unlit ball applies to every ball, always.
 9. A pitch draws no flight path and no enlargement.

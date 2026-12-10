@@ -361,6 +361,29 @@ public partial class ManualPitchBehaviour
     }
 
     [TsukimiTest]
+    public void ACatcherLeadLocksAFreeMoundOnItsCourseAndType()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        // No ray of the pitcher's own is needed; the course is clamped to the rectangle.
+        Assert.IsTrue(LockToLeadAt(5f, 0.6f, PitchType.Curve, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f));
+        Assert.AreEqual(PitchType.Curve, SelectedPitchType());
+        Assert.IsTrue(state == StateSolving || state == StateLockedReady);
+        Vector3 expected = TestPlate + Vector3.right * horizontalMax + Vector3.up * 0.6f;
+        Assert.IsTrue(Vector3.Distance(LockedTarget(), expected) < 0.0001f);
+        Assert.IsTrue(Mathf.Abs(LockedCoordinates().x - horizontalMax) < 0.0001f);
+        // Locked: a second lead changes nothing.
+        Assert.IsFalse(LockToLeadAt(0f, 1f, PitchType.Slider, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f));
+        Assert.AreEqual(PitchType.Curve, SelectedPitchType());
+        ToggleLock();
+        Assert.AreEqual(StateTargeting, state);
+        BeginCalibration();
+        Assert.IsFalse(LockToLeadAt(0f, 1f, PitchType.Slider, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f), "not while calibrating");
+        Assert.AreEqual(PitchType.Curve, SelectedPitchType(), "a refused lead leaves the type");
+    }
+
+    [TsukimiTest]
     public void AnUnconvergedSolveIsAcceptedOnlyWithinTheTolerance()
     {
         state = StateSolving;
@@ -1428,7 +1451,7 @@ public partial class ManualPitchBehaviour
 
     // ---- Arm motion: controller samples, speed and direction ----
 
-    private readonly float[] _testTimes = new float[8];
+    private readonly double[] _testTimes = new double[8];
     private readonly Vector3[] _testPositions = new Vector3[8];
     private readonly int[] _testState = new int[FieldingMath.MotionStateLength];
 

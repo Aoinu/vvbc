@@ -58,7 +58,7 @@ public partial class BallBehaviour
 
     // The local flight's speed at the catch time (local seconds), from the fixed-step history;
     // the current speed when the catch is newer than the last sample; unknown (-1) otherwise.
-    private float RemoteCatchSpeed(float catchTime)
+    private float RemoteCatchSpeed(double catchTime)
     {
         if (TrySampleMotion(catchTime)) return sampledVelocity.magnitude;
         if (_sampleCount > 0 && catchTime >= latestMotionTime && body != null) return body.velocity.magnitude;
@@ -75,7 +75,7 @@ public partial class BallBehaviour
         {
             double elapsed = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), _acceptedServerTime);
             caught = RemoteCatchRecent(elapsed);
-            if (caught) speed = RemoteCatchSpeed(Time.time - Mathf.Max(0f, (float)elapsed));
+            if (caught) speed = RemoteCatchSpeed(Time.timeAsDouble - Mathf.Max(0f, (float)elapsed));
         }
         int flight = flightSequence;
         int origin = _flightOrigin;

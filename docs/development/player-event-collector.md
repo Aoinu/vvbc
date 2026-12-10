@@ -31,7 +31,7 @@ glove side, the only place that sees both `Ball/` and `Match/`).
 | BaseTouch detector | `BaseTouchDetector` (scene, `Bases` root) | each client, for its own player |
 | TagContact detector | `MatchManager/TagDetector` | each client, for its own player as fielder |
 | Player EventCollector | `VVBCPlayerObjectTemplate/EventCollector` | PlayerObject owner writes, everyone reads |
-| Match Event Receiver | `MatchManager` (same object as the controller) | MatchManager Owner decides, everyone reads |
+| Match Event Receiver | `MatchManager/EventReceiver` (same Owner as the controller) | MatchManager Owner decides, everyone reads |
 | Contact feedback | `BaseHighlight` (`Bases` root), `MatchManager/TagContactFeedback` | every client, local only |
 | MatchController | `MatchManager` | play id, roster snapshot, RunnerState (read only here) |
 
@@ -101,7 +101,7 @@ resends, last / largest serialization bytes, received copies, current sequence.
    ring. Arrival order does not matter: the ring is state, read whole each time.
 3. The receiver settles events in its own synced table (per play: per source a watermark and a
    30-bit window, `ContactEvents`); every client receives it, and on the collector owner's client
-   `AcksChanged` marks the matching open events Accepted.
+   `_AcksChanged` marks the matching open events Accepted.
 4. While an event of the live play stays open, the owner sends the ring again after `resendSeconds`
    (2 s), doubling up to `maxResendSeconds` (16 s), and stops when everything is settled or the
    play ended. A failed serialization schedules a resend. Nothing runs while everything is settled.
@@ -111,10 +111,14 @@ notification cannot exist and a late one cannot run ahead of its data. `NetworkC
 is therefore not needed for events; the source is checked against the PlayerObject owner instead.
 Settled means received and checked, **not ruled**.
 
-## Match Event Receiver (`MatchManager`)
+## Match Event Receiver (`MatchManager/EventReceiver`)
 
-Manual sync on the MatchManager object, so it always has the controller's Owner; it never takes
-or needs any Ownership of the PlayerObjects, and it never sends the controller's state.
+Manual sync on its own child of the MatchManager, so its sends never carry the controller's state
+([sync groups](match-state.md#sync-groups-and-send-priority)). It acts as the Owner only while this
+client owns both its object and the MatchManager; it never takes or needs any Ownership of the
+PlayerObjects. Its table sends are deferred: at most one per `SendIntervalSeconds` (1 s), none in
+the first `SendIntervalSeconds` after a live start, held while `Networking.IsClogged`; its local
+notifications (announcements, feedback) are not delayed.
 
 For each collector: the collector's PlayerObject owner (as this client sees it) must equal the
 source id it publishes, and the id must be a player id, else nothing of it is read
@@ -361,11 +365,11 @@ VRChat clients.
 
 - `VVBCPlayerObjectTemplate` gets `EventCollector` (PlayerEventCollectorBehaviour). Its scene
   references (`match`, `receiver`, `highlight`) are set on the template instance in the scene.
-- `MatchManager.prefab` gets `MatchEventReceiverBehaviour` on the root (references: match, ball
+- `MatchManager.prefab` gets `MatchEventReceiverBehaviour` on the `EventReceiver` child (references: match, ball
   query, tag feedback) and the `TagDetector` child (TagContactDetectorBehaviour) and a
   `TagContactFeedback` instance.
 - `Glove.prefab` gets `Mount/TagSensor` and the `tagSensor` reference.
-- The sample `Match.unity` adds the PlayerObject template, the VVBC Main Menu (Glove page) and the
+- The sample `Match.unity` adds the PlayerObject template, the VVBC Main Menu (Fielding page, Glove section) and the
   four bases with TouchBox / Highlight.
 - No new User Layer, no change to CatchTrigger, the ball's collider, its layer or its pickup.
 

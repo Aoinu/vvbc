@@ -3,6 +3,7 @@ using UnityEngine;
 using VRC.Udon;
 
 // Per-pitch state. This component does not depend on a particular pitcher.
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PitchCrossingBehaviour : TsukimiBehaviour
 {
     public StrikeZoneBehaviour zone;
@@ -15,7 +16,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     public bool bounced;
     public Vector3 frontCrossing;
     public Vector3 resultCrossing;
-    public float resultTime;
+    public double resultTime;
     // Told "_OnPitchCrossingResult" once per pitch when its outcome on this client is known: a
     // result (crossing or ground contact) or a contact that ended the tracking. The batter's pitch
     // reporter sets it at runtime; unset, nothing is sent.
@@ -32,31 +33,31 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     // (plateReached, plateTime, platePoint) or a bat contact ends it, and the listener is told
     // "_OnPitchPlateReached" once. Nothing of the zone result or the phantom changes.
     [HideInInspector] public bool plateReached;
-    [HideInInspector] public float plateTime;
+    [HideInInspector] public double plateTime;
     [HideInInspector] public Vector3 platePoint;
     private bool _plateWatch;
     private bool _plateNotified;
     private bool _watchHasPrevious;
-    private float _watchTime;
+    private double _watchTime;
     private Vector3 _watchPosition, _watchVelocity;
 
     private Vector3 _origin, _forward, _right;
     private float _depth, _width, _bottom, _top, _radius;
-    private float _previousTime;
+    private double _previousTime;
     private Vector3 _previousPosition, _previousVelocity;
     private bool _swingPending;
     // Wake of the pitch being tracked: prediction continues it from the flight time at `time`.
     private WakeProfile _wakeProfile;
-    private float _wakeStartTime, _wakeStartElapsed;
+    private double _wakeStartTime; private float _wakeStartElapsed;
 
-    public void BeginPitch(float time, Vector3 position, Vector3 velocity, float radius)
+    public void BeginPitch(double time, Vector3 position, Vector3 velocity, float radius)
     {
         // A new pitch never inherits the previous pitch's wake.
         _wakeProfile.mode = BallAerodynamics.WakeNone;
         _wakeStartTime = time;
         _wakeStartElapsed = 0f;
         if (zone == null) return;
-        zone.Snapshot();
+        zone._Snapshot();
         _origin = zone.snapshotOrigin;
         _forward = zone.snapshotForward;
         _right = zone.snapshotRight;
@@ -93,11 +94,11 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
         resultListener.SendCustomEvent("_OnPitchPlateReached");
     }
 
-    private void WatchPlate(float time, Vector3 position, Vector3 velocity)
+    private void WatchPlate(double time, Vector3 position, Vector3 velocity)
     {
         if (_watchHasPrevious && time > _watchTime)
         {
-            float dt = time - _watchTime;
+            float dt = (float)(time - _watchTime);
             float u = CrossingFraction(_watchPosition, _watchVelocity, position, velocity, dt, _origin + _forward * (_depth * 0.5f), _forward);
             if (u >= 0f)
             {
@@ -122,10 +123,10 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     }
 
     // Called by the Ball right after BeginPitch for a pitch with a wake. sampleTime is the
-    // Time.fixedTime of the first motion sample that is at flight time elapsed; a state at
+    // Time.fixedTimeAsDouble of the first motion sample that is at flight time elapsed; a state at
     // time t is then at flight time elapsed + (t - sampleTime).
     public void SetPitchWake(int mode, float coefficient, Vector3 direction, float coneAngle, float initialPhase,
-        float elapsed, float sampleTime)
+        float elapsed, double sampleTime)
     {
         _wakeProfile.mode = mode;
         _wakeProfile.coefficient = coefficient;
@@ -178,12 +179,12 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
         NotifyResultListener();
     }
 
-    public void AcceptSample(float time, Vector3 position, Vector3 velocity)
+    public void AcceptSample(double time, Vector3 position, Vector3 velocity)
     {
         FlushSkipped();
         if (_plateWatch) WatchPlate(time, position, velocity);
         if (!tracking || time <= _previousTime) return;
-        float dt = time - _previousTime;
+        float dt = (float)(time - _previousTime);
         if (!hasFrontCrossing)
         {
             float u = CrossingFraction(_previousPosition, _previousVelocity, position, velocity,
@@ -229,7 +230,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     }
 
     // Input is the pre-impact state, never the post-contact Rigidbody velocity.
-    public void NotifyGroundContact(float time, Vector3 position, Vector3 velocity, Vector3 spin)
+    public void NotifyGroundContact(double time, Vector3 position, Vector3 velocity, Vector3 spin)
     {
         FlushSkipped();
         if (!tracking || hasResult) return;
@@ -254,7 +255,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     }
 
     // Future contact callers provide the last state before the ball was hit.
-    public void NotifyContact(float time, Vector3 position, Vector3 velocity, Vector3 spin)
+    public void NotifyContact(double time, Vector3 position, Vector3 velocity, Vector3 spin)
     {
         FlushSkipped();
         if (_plateWatch)
@@ -274,21 +275,21 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
         NotifyResultListener();
     }
 
-    private void PredictCrossings(float time, Vector3 position, Vector3 velocity, Vector3 spin, bool frontOnly)
+    private void PredictCrossings(double time, Vector3 position, Vector3 velocity, Vector3 spin, bool frontOnly)
     {
         PredictCrossings(time, position, velocity, spin, frontOnly, Time.fixedDeltaTime, Physics.gravity);
     }
 
     // Steps the Ball's flight model from a state at fixed time `time`, which is at flight
-    // time _wakeStartElapsed + (time - _wakeStartTime) for the pitch's wake.
-    private void PredictCrossings(float time, Vector3 position, Vector3 velocity, Vector3 spin, bool frontOnly,
+    // time _wakeStartElapsed + (float)(time - _wakeStartTime) for the pitch's wake.
+    private void PredictCrossings(double time, Vector3 position, Vector3 velocity, Vector3 spin, bool frontOnly,
         float dt, Vector3 gravity)
     {
-        PredictCrossingsAt(time, _wakeStartElapsed + (time - _wakeStartTime), position, velocity, spin, frontOnly, dt, gravity);
+        PredictCrossingsAt(time, _wakeStartElapsed + (float)(time - _wakeStartTime), position, velocity, spin, frontOnly, dt, gravity);
     }
 
     // Steps from a state at fixed time `time` that is at flight time `flightTime` of the pitch.
-    private void PredictCrossingsAt(float time, float flightTime, Vector3 position, Vector3 velocity, Vector3 spin,
+    private void PredictCrossingsAt(double time, float flightTime, Vector3 position, Vector3 velocity, Vector3 spin,
         bool frontOnly, float dt, Vector3 gravity)
     {
         if (flight == null) return;

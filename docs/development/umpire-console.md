@@ -24,9 +24,9 @@ drawn once). A scene has one console, so a press is sent once.
 | `PitchCountRules.cs` | Pure pitch-count table (per pitcher id, once per PitchLineage number) |
 | `MatchControllerBehaviour.Edit.cs` | Owner: decides console requests (umpire, generation, revision, dead, range, duplicate), the pitch counts, the ball to the pitcher |
 | `MatchTeamMetadataBehaviour.cs` | Synced team names (Manual, MatchManager root, recovery like the authority) |
-| `PlayEventLogSyncBehaviour.cs` | Synced event log of the play (Manual, low-rate dirty sends) |
+| `PlayEventLogSyncBehaviour.cs` | Synced event log of the play (Manual, `MatchManager/EventLog`, deferred dirty sends) |
 | `MatchPresentationBehaviour.cs` | Cheer / groan / applause (2D, one channel) and the fireworks interface |
-| `Editor/UmpireConsoleBuilder.cs` | Creates the Program Assets and adds the components to `MatchManager.prefab` |
+| `Editor/UmpireConsoleBuilder.cs` | Creates the Program Assets and adds the components to `MatchManager.prefab` (root and its `EventLog` / `PracticeState` children) |
 
 ## Components
 
@@ -36,7 +36,8 @@ VVBCMainMenu.prefab
 └── Menu/Visual/Screen/.../UmpirePage: Scoreboard / AwayOrder / Centre / HomeOrder / EventLog;
     every control: vrcui Button + UmpireConsoleButtonBehaviour (action, index)
 MatchManager.prefab (added)
-├── MatchTeamMetadataBehaviour, PlayEventLogSyncBehaviour (root: same Owner as the controller)
+├── MatchTeamMetadataBehaviour (root)
+├── EventLog (PlayEventLogSyncBehaviour; acts only while owning it and the root)
 └── Presentation (MatchPresentationBehaviour, 2D AudioSource)
 ```
 
@@ -90,7 +91,7 @@ Settings tab and the menu's overlays ([menu](menu.md#practice)), which ask the c
 (`RequestFieldMode(mode)`, queued as `SetFieldMode` with the same checks; `CanSetFieldMode(mode)`
 says whether the umpire may ask now: disabled for everyone but the umpire, while live and, for
 PRACTICE, while the match is in progress). The menu also uses the console's authority press for its
-CLAIM / RELEASE buttons (`ClaimLabel`, `IsClaimPending`, `ClaimTimeoutSeconds`) and shows the last
+CLAIM button (`ClaimLabel`, `IsClaimPending`, `IsClaimArmed`, `ClaimTimeoutSeconds`) and shows the last
 refusal (`LastRejectionText`). PLAY on an unstarted match is disabled in practice mode.
 
 The roster's order moves (▲ ▼) use `RosterManagerBehaviour.SubmitOrderMove` (the umpire is the
@@ -150,7 +151,7 @@ base), their own base again takes them off.
 
 ## Pitch counts
 
-On the Owner the controller listens to the ball (`OnBallPitchReleased`) and counts each manual pitch
+On the Owner the controller listens to the ball (`_OnBallPitchReleased`) and counts each manual pitch
 (`KindHandPitch` of the ball history, PitchLineage pitcher and number) whose release server time is
 in the live play (`CountPitch`): never during TIME, never twice (a number at or below the highest
 counted for that pitcher is a copy), per actual pitcher id. Throws, pickoffs (`ThrowState`) and
@@ -161,11 +162,12 @@ counted (the play is no longer live).
 
 ## Umpire authority
 
-`ProductionMatchOperatorAuthorityBehaviour` gained `SubmitRelease` (the umpire gives it up: nobody
-holds it until someone claims it; a recovery and players leaving keep it unassigned) and
-`GetAuthorityGeneration` (its revision). The console's single button: `CLAIM` (anyone, at any time),
-`CLAIMING…` until the authority changes or `claimTimeoutSeconds` passes, `RELEASE` for the umpire.
-Nothing is enabled before the claim is confirmed (`IsLocalUmpire`).
+The umpire is the Owner of `UmpireAuthority` ([umpire authority](umpire-authority.md)); there is no
+release. The console's single button: `CLAIM` (anyone else, at any time), `CONFIRM CLAIM` after the
+first press (cancelled after `claimTimeoutSeconds`, 5 s), `CLAIMING…` until the Ownership arrives,
+`TAKING OVER…` until the new generation is synced, then `UMPIRE (YOU)` (disabled). Nothing is enabled
+before the claim is confirmed (`IsLocalUmpire`). Every client shows the change
+(`UMPIRE: new ← old`) for a few seconds.
 
 ## Ball to the pitcher
 
@@ -200,22 +202,51 @@ home run effect by hand like the other effects.
 
 ## Event log
 
-`PlayEventLogSyncBehaviour` on the MatchManager root. The Owner adds, for the live play of the
+`PlayEventLogSyncBehaviour` on the `MatchManager/EventLog` child ([sync groups](match-state.md#sync-groups-and-send-priority)). The Owner adds, for the live play of the
 adjudication context only (the official play in match mode, the practice or knock play in practice
 mode, `AdjLive` / `AdjPlayId`): accepted base touch enter / exit and tag events of the receiver's
-checked log (`LogResult` accepted, `LogPlay` = the play), the ball's accepted glove possessions
+checked log (`LogResult` accepted, `LogPlay` = the play), a pitch result the receiver refused
+because its sender is not the batter (`RejectedNotBatter`: `NOT BATTER`, by the sender, target
+PITCH, in `warningColor`), the ball's accepted glove possessions
 (catches) at or after the play's start, and a home-run award of the play (`HOMER`, target BALL, at
 the exit time), each with its own server time. Entries are sorted by server time (oldest first), copies are
 dropped, at most the console's row count. A change marks the log dirty; one send follows when
-`sendIntervalSeconds` (≥ 1 s, default 1) has passed since the last; nothing is sent without a change.
+`sendIntervalSeconds` (≥ 1 s, default 1) has passed since the last and since the live start, and
+`Networking.IsClogged` is false (rechecked every 0.25 s); nothing is sent without a change.
 A new live play: the previous play's unsent entries are set aside locally (`GetStashCount`, never
 sent) and the log starts over for the new play; an event of another play is dropped; a reset (new
 match serial) clears it. The console shows the log only when its play is the live play (or, during
 TIME, the play committed last) and its serial is the match's. The match state's sync is untouched by
 it. A new Owner continues from the log it received.
 
+The console shows more than the synced log: each client merges, for the play shown and with no sync
+of its own (`UmpireConsoleBehaviour.CollectRows`), these rows, sorted by server time (a row of the
+same time keeps this order, so a touch comes before the ruling it made):
+
+- `PLAY` at the live play's start (live only);
+- the synced log's TOUCH / LEAVE / TAG / CATCH / HOMER;
+- the play's applied rulings from the match's play log (`GetHistoryEntry`: index 0 while live, else
+  the committed play; results applied, ends live or applied from pending): BALL, STRIKE, SWING,
+  FOUL, TIP, HBP, WALK, K OUT, K DROP, FAIR, CAUGHT, NO CATCH, OUT, SAFE, ADV, RUN, DEAD, AWARD and
+  the umpire's ADV / OUT / H / E, by the player ruled, target the base named. Base-touch rulings
+  are the TOUCH rows already and are not repeated;
+- the engine's reviews of the play (`REVIEW`, by the player, target the review's name; the console
+  listens to the engine's changes);
+- once committed, `END` with the reason (TIME, THREE OUTS, FOUL, …) after everything else.
+
+When there are more rows than fit, the newest that fit are shown.
+
+The status line carries two warnings, also derived on every client without sync of its own:
+`ROSTER LOCK PENDING (rulings wait)` while the live play's roster lock is not held yet (the roster's
+lock play id is not the live play's; [match state](match-state.md#start-of-live-play-umpire-dead-phase-in-progress-no-attention)),
+and the main field's wrong batter (`BOX: <name> NOT THE BATTER (UP: <name>)` or `NOT REGISTERED`),
+pushed by `MatchBatterBoxBehaviour` through `SetBatterWarning` ([batter box](batter-box-match.md)).
+Neither refuses anything: PLAY always queues the live start while dead.
+
 Columns: ServerTime (25 %, seconds, two decimals), Event (15 %, colour per kind: TOUCH, LEAVE, TAG,
-CATCH, HOMER), By (30 %), Target (30 %: base, tagged runner, BALL). Names auto-size to the column.
+CATCH, HOMER; rulings `rulingColor`, reviews `reviewColor`, PLAY `playColor`, END `timeColor`), By
+(30 %), Target (30 %: base, tagged runner, BALL, review name). Names auto-size to the column. The
+console's `engine` field is linked by the menu's Connect (`UnifiedMenuBuilder`).
 
 ## Reset
 
@@ -236,7 +267,7 @@ only while live, P-only correction, counts to late joiners and in the snapshot, 
 and outs; Time skipping virtual runners; HBP no BB; one-batter loop; runs kept past the reached
 half), `MatchControllerBehaviour.Tests.cs` (1 changed: a batter on base starts with a virtual runner),
 `UmpireEngineBehaviour.Tests.cs` (+1: a virtual runner is never ruled or reviewed),
-`ProductionMatchOperatorAuthorityBehaviour.Tests.cs` (+2: release, unassigned after recovery),
+`ProductionMatchOperatorAuthorityBehaviour.Tests.cs` (Ownership: initial, claim, generation),
 `MatchTeamMetadataBehaviour.Tests.cs` (2), `PlayEventLogSyncBehaviour.Tests.cs` (5: order, other
 plays, capacity, ≥ 1 s dirty sends and delivery, the new play's stash), `MatchPresentationBehaviour.Tests.cs`
 (1), `UmpireCallBehaviour.Tests.cs` (+1: no overlap), `UmpireConsoleBehaviour.Tests.cs` (3: one request
@@ -256,7 +287,7 @@ AudioSource playback, rendering and fonts.
    come from the client's fallback), the log rows.
 3. Team name: type and confirm on desktop and with the VR keyboard; the back screen follows on
    every client; a non-umpire cannot edit.
-4. Authority: CLAIM on two clients at once (one wins), CLAIMING… then RELEASE, RELEASE leaves nobody;
+4. Authority: CLAIM on two clients at once (one wins), CONFIRM CLAIM → CLAIMING… → UMPIRE (YOU), the umpire leaving hands it to someone;
    a request sent by the old umpire just before a claim is refused.
 5. Fast presses (+ five times, lamps) with lag: every press applied once, the status shows sending.
 6. PLAY / TIME: calls PLAY and TIME once each, also when a player's Time or the engine ends the play;

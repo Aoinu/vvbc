@@ -4,6 +4,30 @@ using VRC.SDKBase;
 
 public partial class BallBehaviour
 {
+    // The main plate's zone, half extents 0.4 x 0.5 x 1.2 m (local): the box test is inclusive.
+    [TsukimiTest]
+    public void TheContactZoneBoxIsTheBatContactBox()
+    {
+        Vector3 half = new Vector3(0.4f, 0.5f, 1.2f);
+        Assert.IsTrue(InsideBox(new Vector3(0f, 0f, 1.2f), half), "the far face is still inside");
+        Assert.IsFalse(InsideBox(new Vector3(0f, 0f, 1.21f), half), "past the far face");
+        Assert.IsFalse(InsideBox(new Vector3(0f, -0.51f, 0f), half), "below it (a pitch in the dirt)");
+        Assert.IsFalse(InsideBox(new Vector3(0.41f, 0f, 0f), half), "wide of it");
+    }
+
+    // Without a zone (no BatContact on the lane) and for any flight but a pitch nothing is held.
+    [TsukimiTest]
+    public void OnlyAPitchIsHeldByTheContactZone()
+    {
+        _flightOrigin = PitchState;
+        Assert.IsFalse(PitchInContactZone(Vector3.zero), "a lane without a zone");
+        // The runner does not model InverseTransformPoint, so the zone's own transform is checked
+        // in play (F5); here only the flight kind gate.
+        SetContactZone(transform, new Vector3(0.4f, 0.5f, 1.2f));
+        _flightOrigin = ThrowState;
+        Assert.IsFalse(PitchInContactZone(transform.position), "a throw is never held");
+    }
+
     // 160 km/h is 44.4 m/s: one 20 ms step moves the ball 0.89 m, past a glove whose
     // catch radius plus ball radius is about 0.16 m. Neither endpoint is inside. A zero
     // half axis is a sphere.
@@ -299,7 +323,7 @@ public partial class BallBehaviour
         _publisherId = winner.playerId;
         ReceiveSnapshot();
         Assert.AreEqual(me.playerId, LocalHolderId());
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.AreEqual(winner.playerId, LocalHolderId(), "the owner's catch is shown");
         Assert.AreEqual(HoldGlove, LocalHoldState());
     }
@@ -315,7 +339,7 @@ public partial class BallBehaviour
         Mimic.Become(winner);
         Networking.SetOwner(winner, gameObject);
         Mimic.Become(me);
-        CheckPendingOwnership();
+        _CheckPendingOwnership();
         Assert.AreEqual(HoldFree, LocalHoldState(), "released locally until the owner's state arrives");
         _sequence = 1;
         _kind = PossessionState;
@@ -375,7 +399,7 @@ public partial class BallBehaviour
         ReceiveSnapshot();
         Assert.IsTrue(HasCandidates(), "the rival's catch is held back");
         Assert.AreEqual(1, _acceptedSequence);
-        ResolveOwnershipConflict();
+        _ResolveOwnershipConflict();
         Assert.AreEqual(4, _acceptedSequence, "republished above every sequence seen");
         Assert.AreEqual(4, _sequence);
         Assert.AreEqual(me.playerId, _publisherId);
@@ -439,7 +463,7 @@ public partial class BallBehaviour
         Mimic.Deliver();
         Mimic.Become(me);
         Assert.AreEqual(holderId, LocalHolderId());
-        // The holder leaves and ownership passes here. CheckHolderPresent confirms the departure
+        // The holder leaves and ownership passes here. _CheckHolderPresent confirms the departure
         // with GetPlayerById, which this runner does not model, so the release is called directly.
         Networking.SetOwner(me, gameObject);
         ReleaseDepartedHolder(5.0);

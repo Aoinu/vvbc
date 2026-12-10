@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Tests of KnockMath: launch basis, spin axis by roll (checked against the shared aerodynamic
 // model's kM (w x v)), uniform random width, value limits and the reset rule.
-public partial struct KnockShot
+public partial class AutomaticKnockBehaviour
 {
     // Physics.gravity is not modelled by the test runner; the project uses the default.
     private static readonly Vector3 Gravity = new Vector3(0f, -9.81f, 0f);

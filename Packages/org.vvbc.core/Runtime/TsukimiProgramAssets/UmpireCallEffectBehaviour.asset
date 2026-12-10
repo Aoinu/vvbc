@@ -32,7 +32,9 @@ MonoBehaviour:
     1.5\n    barrierSeconds: %SystemSingle, 1.4\n    shatterDelay: %SystemSingle,
     0.2\n    _slotPlayer: %SystemInt32Array, null\n    _slotKind: %SystemInt32Array,
     null\n    _slotStart: %SystemSingleArray, null\n    _slotEnd: %SystemSingleArray,
-    null\n    _following: %SystemBoolean, null\n    _shown: %SystemInt32, 0\n   
+    null\n    _following: %SystemBoolean, null\n    FieldingSettingsName: %SystemString,
+    \"VVBCFieldingSettings\"\n    _fieldingSettings: %VRCUdonUdonBehaviour, null\n   
+    _fieldingSettingsSearched: %SystemBoolean, null\n    _shown: %SystemInt32, 0\n   
     _skippedNoPlayer: %SystemInt32, 0\n    ConfigRootName: %SystemString, \"VVBCConfigRoot\"\n   
     __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"UmpireCallEffectBehaviour\"\n   
     __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
@@ -76,12 +78,13 @@ MonoBehaviour:
     null\n    __Show__SystemInt32_SystemInt32___inl0____t0: %VRCUdonUdonBehaviour,
     null\n    __Show__SystemInt32_SystemInt32___inl1__slot: %SystemInt32, 0\n   
     __Show__SystemInt32_SystemInt32___inl1__kind: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__position:
-    %UnityEngineVector3, null\n    __Show__SystemInt32_SystemInt32___inl1__root:
-    %UnityEngineTransform, null\n    __Show__SystemInt32_SystemInt32___inl1__first:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1____t0: %SystemInt32,
-    0\n    __Show__SystemInt32_SystemInt32___inl1__last: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1____t1:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__s: %SystemInt32,
-    0\n    __Show__SystemInt32_SystemInt32___inl1__system: %UnityEngineParticleSystem,
+    %UnityEngineVector3, null\n    __Show__SystemInt32_SystemInt32___inl1__barrier:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32___inl1__root: %UnityEngineTransform,
+    null\n    __Show__SystemInt32_SystemInt32___inl1__first: %SystemInt32, 0\n   
+    __Show__SystemInt32_SystemInt32___inl1____t0: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__last:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1____t1: %SystemInt32,
+    0\n    __Show__SystemInt32_SystemInt32___inl1____t2: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__s:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__system: %UnityEngineParticleSystem,
     null\n    __Show__SystemInt32_SystemInt32___inl23__config: %VRCUdonUdonBehaviour,
     null\n    __Show__SystemInt32_SystemInt32___inl23__name: %SystemString, null\n   
     __Show__SystemInt32_SystemInt32___inl23__fallback: %UnityEngineColor, null\n   
@@ -213,26 +216,29 @@ MonoBehaviour:
     %UnityEngineParticleSystem, null\n    __FollowAt__SystemSingle___inl38____t1:
     %SystemBoolean, null\n    __FollowAt__SystemSingle___licm_3: %SystemInt32, 0\n   
     __FollowAt__SystemSingle_ret: %SystemBoolean, null\n    .export __FollowAt__SystemSingle_ret\n   
-    __FollowAt__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __returnValue:
-    %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
-    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1: %SystemDouble,
-    -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2: %SystemDouble,
-    0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
-    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
-    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
-    %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble, 0\n   
-    ___VvbcFlush_intnl_0: %SystemDouble, 0\n    __const_7: %SystemString, \" t0=\"\n   
-    __const_8: %SystemInt32, 0\n    ___VvbcFlush_intnl_1: %SystemDouble, 0\n    __const_9:
-    %SystemInt32, 3\n    __retaddr_0: %SystemUInt32, 0x00000334\n    ___VvbcFlush_intnl_2:
-    %SystemString, null\n    ___VvbcFlush_intnl_3: %SystemString, null\n    __const_10:
-    %SystemString, \" t1=\"\n    ___VvbcFlush_intnl_4: %SystemString, null\n    __retaddr_1:
-    %SystemUInt32, 0x000003CC\n    ___VvbcFlush_intnl_5: %SystemString, null\n   
-    ___VvbcFlush_intnl_6: %SystemString, null\n    __const_11: %SystemString, \"
-    component=\"\n    ___VvbcFlush_intnl_7: %SystemString, null\n    ___VvbcFlush_intnl_8:
+    __FollowAt__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __BarrierShown_settings:
+    %UnityEngineGameObject, null\n    __BarrierShown_shown: %SystemObject, null\n   
+    __BarrierShown___t0: %SystemBoolean, null\n    __BarrierShown_ret: %SystemBoolean,
+    null\n    .export __BarrierShown_ret\n    __BarrierShown_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
+    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
+    %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
+    %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
+    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
+    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble,
+    0\n    ___VvbcFlush_intnl_0: %SystemDouble, 0\n    __const_7: %SystemString,
+    \" t0=\"\n    __const_8: %SystemInt32, 0\n    ___VvbcFlush_intnl_1: %SystemDouble,
+    0\n    __const_9: %SystemInt32, 3\n    __retaddr_0: %SystemUInt32, 0x00000334\n   
+    ___VvbcFlush_intnl_2: %SystemString, null\n    ___VvbcFlush_intnl_3: %SystemString,
+    null\n    __const_10: %SystemString, \" t1=\"\n    ___VvbcFlush_intnl_4: %SystemString,
+    null\n    __retaddr_1: %SystemUInt32, 0x000003CC\n    ___VvbcFlush_intnl_5: %SystemString,
+    null\n    ___VvbcFlush_intnl_6: %SystemString, null\n    __const_11: %SystemString,
+    \" component=\"\n    ___VvbcFlush_intnl_7: %SystemString, null\n    ___VvbcFlush_intnl_8:
     %SystemString, null\n    ___VvbcFlush_intnl_9: %SystemString, null\n    __const_12:
     %SystemString, \" obj=\"\n    ___VvbcFlush_intnl_10: %SystemString, null\n   
     __const_13: %UnityEngineGameObject, this\n    ___VvbcFlush_intnl_11: %SystemString,
@@ -368,33 +374,34 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_78: %SystemSingle,
     0\n    __retaddr_5: %SystemUInt32, 0x00002968\n    __Show__SystemInt32_SystemInt32_intnl_79:
     %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_80: %UnityEngineVector3,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_81: %SystemBoolean, null\n   
-    __Show__SystemInt32_SystemInt32_intnl_82: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_83:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_84: %UnityEngineTransform,
-    null\n    __const_64: %UnityEngineTransform, null\n    __Show__SystemInt32_SystemInt32_intnl_85:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_86: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_87: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_88:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_89: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_90: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_91:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_92: %UnityEngineParticleSystem,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_93: %SystemBoolean, null\n   
-    __const_65: %UnityEngineParticleSystemStopBehavior, null\n    __Show__SystemInt32_SystemInt32_intnl_94:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_95: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_96: %SystemBoolean, null\n   
-    __const_66: %SystemInt32, 6\n    __Show__SystemInt32_SystemInt32_intnl_97: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_98: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_99:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_100: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_101: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_102:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_103: %UnityEngineParticleSystem,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_104: %SystemBoolean, null\n   
-    __Show__SystemInt32_SystemInt32_intnl_105: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_106:
+    null\n    __retaddr_6: %SystemUInt32, 0x00002A00\n    __Show__SystemInt32_SystemInt32_intnl_81:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_82: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_83: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_84:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_85: %UnityEngineTransform,
+    null\n    __const_64: %UnityEngineTransform, null\n    __Show__SystemInt32_SystemInt32_intnl_86:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_87: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_88: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_89:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_90: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_91: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_92:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_93: %UnityEngineParticleSystem,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_94: %SystemBoolean, null\n   
+    __const_65: %UnityEngineParticleSystemStopBehavior, null\n    __Show__SystemInt32_SystemInt32_intnl_95:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_96: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_97: %SystemBoolean, null\n   
+    __const_66: %SystemInt32, 6\n    __Show__SystemInt32_SystemInt32_intnl_98: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_99: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_100:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_101: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_102: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_103:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_104: %UnityEngineParticleSystem,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_105: %SystemBoolean, null\n   
+    __Show__SystemInt32_SystemInt32_intnl_106: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_107:
     %SystemBoolean, null\n    __const_67: %VRCUdonUdonBehaviour, this\n    __const_68:
     %SystemString, \"_Follow\"\n    __const_69: %VRCUdonCommonEnumsEventTiming, null\n   
-    __retaddr_6: %SystemUInt32, 0x00003208\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0:
+    __retaddr_7: %SystemUInt32, 0x0000328C\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0:
     %SystemInt32, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_1:
     %SystemSingleArray, null\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_2:
     %SystemInt32, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_7: %SystemUInt32, 0x0000339C\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_8: %SystemUInt32, 0x00003420\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_4:
     %SystemSingle, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_6:
     %SystemInt32, 0\n    __ChooseSlot__SystemInt32_SystemSingle_intnl_0: %SystemBoolean,
@@ -412,9 +419,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ChooseSlot__SystemInt32_SystemSingle_intnl_16: %SystemInt32,
     0\n    __SlotSeconds__SystemInt32_intnl_0: %SystemBoolean, null\n    __const_70:
     %SystemSingle, 1.6\n    __SlotSeconds__SystemInt32_intnl_1: %SystemSingle, 0\n   
-    __SlotSeconds__SystemInt32_intnl_2: %SystemSingle, 0\n    __retaddr_8: %SystemUInt32,
-    0x000039FC\n    ___Follow_intnl_0: %SystemDouble, 0\n    ___Follow_intnl_1: %SystemSingle,
-    0\n    __retaddr_9: %SystemUInt32, 0x00003A64\n    ___Follow_intnl_2: %SystemBoolean,
+    __SlotSeconds__SystemInt32_intnl_2: %SystemSingle, 0\n    __retaddr_9: %SystemUInt32,
+    0x00003A80\n    ___Follow_intnl_0: %SystemDouble, 0\n    ___Follow_intnl_1: %SystemSingle,
+    0\n    __retaddr_10: %SystemUInt32, 0x00003AE8\n    ___Follow_intnl_2: %SystemBoolean,
     null\n    __const_71: %SystemBoolean, null\n    ___Follow_intnl_3: %SystemInt32,
     0\n    ___Follow_intnl_4: %SystemBoolean, null\n    ___Follow_intnl_5: %SystemDouble,
     0\n    ___Follow_intnl_6: %SystemDouble, 0\n    ___Follow_intnl_7: %SystemDouble,
@@ -444,9 +451,14 @@ MonoBehaviour:
     __FollowAt__SystemSingle_intnl_19: %SystemBoolean, null\n    __FollowAt__SystemSingle_intnl_20:
     %UnityEngineTransform, null\n    __FollowAt__SystemSingle_intnl_21: %SystemBoolean,
     null\n    __FollowAt__SystemSingle_intnl_22: %UnityEngineVector3, null\n    __FollowAt__SystemSingle_intnl_23:
-    %SystemInt32, 0\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n       
+    %SystemInt32, 0\n    __const_75: %SystemString, \"VVBCFieldingSettings\"\n   
+    __BarrierShown_intnl_0: %UnityEngineGameObject, null\n    __BarrierShown_intnl_1:
+    %SystemBoolean, null\n    __BarrierShown_intnl_2: %UnityEngineComponent, null\n   
+    __BarrierShown_intnl_3: %SystemBoolean, null\n    __const_76: %SystemString,
+    \"barrierShown\"\n    __BarrierShown_intnl_4: %SystemObject, null\n    __BarrierShown_intnl_5:
+    %SystemBoolean, null\n    __BarrierShown_intnl_6: %SystemBoolean, null\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
+    COPY\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, __const_0\n        PUSH,
@@ -1162,151 +1174,159 @@ MonoBehaviour:
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32_player\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_80\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__GetPosition__UnityEngineVector3\"\n       
     PUSH, __Show__SystemInt32_SystemInt32_intnl_80\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__position\n       
-    COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_ret\n       
-    PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n        COPY\n        PUSH,
-    slots\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n       
+    COPY\n        PUSH, __retaddr_6\n        PUSH, __BarrierShown_retjump\n       
+    COPY\n        JUMP, __BarrierShown_body\n        PUSH, __BarrierShown_ret\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n        COPY\n        PUSH, __BarrierShown_ret\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1__barrier\n        COPY\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n        PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n       
+    COPY\n        PUSH, slots\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n        JUMP_IF_FALSE,
-    __Show__SystemInt32_SystemInt32_L74\n        PUSH, slots\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n        JUMP_IF_FALSE,
+    __Show__SystemInt32_SystemInt32_L74\n        PUSH, slots\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L74:\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
     JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L75\n        PUSH, slots\n       
-    PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n       
     EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
     COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L76\n    __Show__SystemInt32_SystemInt32_L75:\n       
     PUSH, __const_64\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L76:\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__root\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl34____t0\n        PUSH, __const_43\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L78\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L78\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__root\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__position\n       
     EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n   
     __Show__SystemInt32_SystemInt32_L78:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__slot\n        COPY\n        PUSH,
     __const_8\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
-    COPY\n        PUSH, __const_8\n        PUSH, __const_58\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n       
+    COPY\n        PUSH, __const_8\n        PUSH, __const_58\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__slot\n        PUSH, __const_58\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        PUSH, __Show__SystemInt32_SystemInt32___licm_1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        PUSH, __Show__SystemInt32_SystemInt32___licm_1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L81:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__slot\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__slot\n        COPY\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__system\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___licm_1\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n       
-    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n       
+    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        JUMP_IF_FALSE,
-    __Show__SystemInt32_SystemInt32_L84\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n        JUMP_IF_FALSE,
+    __Show__SystemInt32_SystemInt32_L84\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_92\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_92\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L84:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
     JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L85\n        PUSH, systems\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n        PUSH,
-    __Show__SystemInt32_SystemInt32_intnl_92\n        EXTERN, \"UnityEngineParticleSystemArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_92\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
+    __Show__SystemInt32_SystemInt32_intnl_93\n        EXTERN, \"UnityEngineParticleSystemArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_93\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
     COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L86\n    __Show__SystemInt32_SystemInt32_L85:\n       
     PUSH, __const_59\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L86:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__system\n        COPY\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n        PUSH, __const_43\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_93\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_93\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L88\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L88\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__system\n        PUSH, __const_41\n       
     PUSH, __const_65\n        EXTERN, \"UnityEngineParticleSystem.__Stop__SystemBoolean_UnityEngineParticleSystemStopBehavior__SystemVoid\"\n   
     __Show__SystemInt32_SystemInt32_L88:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
-    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n       
+    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        PUSH, __const_58\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        PUSH, __const_58\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
     JUMP, __Show__SystemInt32_SystemInt32_L81\n    __Show__SystemInt32_SystemInt32_L82:\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__kind\n        PUSH, __const_0\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        PUSH, __Show__SystemInt32_SystemInt32___cse_0\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        JUMP_IF_FALSE,
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        PUSH, __Show__SystemInt32_SystemInt32___cse_0\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        JUMP_IF_FALSE,
     __Show__SystemInt32_SystemInt32_L89\n        PUSH, __const_8\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t0\n       
     COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L90\n    __Show__SystemInt32_SystemInt32_L89:\n       
     PUSH, __const_40\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t0\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L90:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__first\n        COPY\n        PUSH,
-    __Show__SystemInt32_SystemInt32___cse_0\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L91\n       
-    PUSH, __const_9\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
-    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L92\n    __Show__SystemInt32_SystemInt32_L91:\n       
-    PUSH, __const_66\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
+    __Show__SystemInt32_SystemInt32___inl1__barrier\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L91\n       
+    PUSH, __Show__SystemInt32_SystemInt32___cse_0\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L93\n       
+    PUSH, __const_9\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t2\n       
+    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L94\n    __Show__SystemInt32_SystemInt32_L93:\n       
+    PUSH, __const_66\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t2\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L94:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t2\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n        COPY\n        JUMP,
+    __Show__SystemInt32_SystemInt32_L92\n    __Show__SystemInt32_SystemInt32_L91:\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1__first\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L92:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__last\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl1__first\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__first\n        PUSH,
-    __Show__SystemInt32_SystemInt32___inl1____t1\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n       
+    __Show__SystemInt32_SystemInt32___inl1____t1\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n       
     EXTERN, \"SystemInt32.__op_LessThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L96\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L98\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n        PUSH, __const_58\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n        PUSH, __Show__SystemInt32_SystemInt32___licm_2\n       
-    COPY\n    __Show__SystemInt32_SystemInt32_L95:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        PUSH, __Show__SystemInt32_SystemInt32___licm_2\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L97:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl36__slot\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl1__s\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__system\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___licm_2\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n       
-    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n       
+    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        JUMP_IF_FALSE,
-    __Show__SystemInt32_SystemInt32_L98\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n        JUMP_IF_FALSE,
+    __Show__SystemInt32_SystemInt32_L100\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
-    COPY\n    __Show__SystemInt32_SystemInt32_L98:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
-    JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L99\n        PUSH, systems\n       
-    PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L100:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
+    JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L101\n        PUSH, systems\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n       
     EXTERN, \"UnityEngineParticleSystemArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
-    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L100\n    __Show__SystemInt32_SystemInt32_L99:\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
+    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L102\n    __Show__SystemInt32_SystemInt32_L101:\n       
     PUSH, __const_59\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
-    COPY\n    __Show__SystemInt32_SystemInt32_L100:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L102:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__system\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl36____t0\n        PUSH, __const_43\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L102\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L104\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__system\n        PUSH, __const_41\n       
     EXTERN, \"UnityEngineParticleSystem.__Play__SystemBoolean__SystemVoid\"\n   
-    __Show__SystemInt32_SystemInt32_L102:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
-    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n       
+    __Show__SystemInt32_SystemInt32_L104:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
+    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        PUSH,
-    __Show__SystemInt32_SystemInt32___inl1__last\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n        PUSH,
+    __Show__SystemInt32_SystemInt32___inl1__last\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_107\n       
     EXTERN, \"SystemInt32.__op_LessThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L96\n       
-    JUMP, __Show__SystemInt32_SystemInt32_L95\n    __Show__SystemInt32_SystemInt32_L96:\n       
-    PUSH, _following\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L103\n       
-    JUMP, __Show__SystemInt32_SystemInt32_L104\n    __Show__SystemInt32_SystemInt32_L103:\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_107\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L98\n       
+    JUMP, __Show__SystemInt32_SystemInt32_L97\n    __Show__SystemInt32_SystemInt32_L98:\n       
+    PUSH, _following\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L105\n       
+    JUMP, __Show__SystemInt32_SystemInt32_L106\n    __Show__SystemInt32_SystemInt32_L105:\n       
     PUSH, __const_41\n        PUSH, _following\n        COPY\n        PUSH, __const_67\n       
     PUSH, __const_68\n        PUSH, __const_0\n        PUSH, __const_69\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __Show__SystemInt32_SystemInt32_L104:\n        JUMP_INDIRECT, __Show__SystemInt32_SystemInt32_retjump\n   
+    __Show__SystemInt32_SystemInt32_L106:\n        JUMP_INDIRECT, __Show__SystemInt32_SystemInt32_retjump\n   
     .export ShowAt__SystemInt32_SystemInt32_SystemSingle\n    ShowAt__SystemInt32_SystemInt32_SystemSingle:\n       
     PUSH, __retaddr_end\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_retjump\n       
     COPY\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_body:\n        PUSH,
     __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_1\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_p_0\n       
     COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_2\n       
     PUSH, __ChooseSlot__SystemInt32_SystemSingle_p_1\n        COPY\n        PUSH,
-    __retaddr_6\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_retjump\n       
+    __retaddr_7\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_retjump\n       
     COPY\n        JUMP, __ChooseSlot__SystemInt32_SystemSingle_body\n        PUSH,
     __ChooseSlot__SystemInt32_SystemSingle_ret\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0\n       
     COPY\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_ret\n        PUSH,
@@ -1334,7 +1354,7 @@ MonoBehaviour:
     __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_2\n        COPY\n       
     PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_2\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_3\n       
     COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_0\n       
-    PUSH, __SlotSeconds__SystemInt32_p_0\n        COPY\n        PUSH, __retaddr_7\n       
+    PUSH, __SlotSeconds__SystemInt32_p_0\n        COPY\n        PUSH, __retaddr_8\n       
     PUSH, __SlotSeconds__SystemInt32_retjump\n        COPY\n        JUMP, __SlotSeconds__SystemInt32_body\n       
     PUSH, __SlotSeconds__SystemInt32_ret\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_4\n       
     COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_3\n       
@@ -1454,12 +1474,12 @@ MonoBehaviour:
     COPY\n        JUMP_INDIRECT, __SlotSeconds__SystemInt32_retjump\n        JUMP_INDIRECT,
     __SlotSeconds__SystemInt32_retjump\n    .export _Follow\n    _Follow:\n       
     PUSH, __const_41\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
-    PUSH, __retaddr_8\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    PUSH, __retaddr_9\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, ___Follow_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, ___Follow_vvbcStart\n        COPY\n        PUSH, ___Follow_intnl_1\n       
     EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, ___Follow_intnl_1\n       
-    PUSH, __FollowAt__SystemSingle_p_0\n        COPY\n        PUSH, __retaddr_9\n       
+    PUSH, __FollowAt__SystemSingle_p_0\n        COPY\n        PUSH, __retaddr_10\n       
     PUSH, __FollowAt__SystemSingle_retjump\n        COPY\n        JUMP, __FollowAt__SystemSingle_body\n       
     PUSH, __FollowAt__SystemSingle_ret\n        PUSH, ___Follow_intnl_2\n       
     COPY\n        PUSH, __FollowAt__SystemSingle_ret\n        JUMP_IF_FALSE, ___Follow_L0\n       
@@ -1666,11 +1686,41 @@ MonoBehaviour:
     PUSH, __FollowAt__SystemSingle_any\n        PUSH, __FollowAt__SystemSingle_ret\n       
     COPY\n        PUSH, __FollowAt__SystemSingle_any\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __FollowAt__SystemSingle_retjump\n        JUMP_INDIRECT,
-    __FollowAt__SystemSingle_retjump\n.code_end\n"
+    __FollowAt__SystemSingle_retjump\n    .export BarrierShown\n    BarrierShown:\n       
+    PUSH, __retaddr_end\n        PUSH, __BarrierShown_retjump\n        COPY\n   
+    __BarrierShown_body:\n        PUSH, _fieldingSettingsSearched\n        JUMP_IF_FALSE,
+    __BarrierShown_L0\n        JUMP, __BarrierShown_L3\n    __BarrierShown_L0:\n       
+    PUSH, __const_41\n        PUSH, _fieldingSettingsSearched\n        COPY\n       
+    PUSH, __const_75\n        PUSH, __BarrierShown_intnl_0\n        EXTERN, \"UnityEngineGameObject.__Find__SystemString__UnityEngineGameObject\"\n       
+    PUSH, __BarrierShown_intnl_0\n        PUSH, __BarrierShown_settings\n       
+    COPY\n        PUSH, __BarrierShown_intnl_0\n        PUSH, __const_43\n       
+    PUSH, __BarrierShown_intnl_1\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_1\n        JUMP_IF_FALSE, __BarrierShown_L3\n       
+    PUSH, __BarrierShown_settings\n        PUSH, __const_44\n        PUSH, __BarrierShown_intnl_2\n       
+    EXTERN, \"UnityEngineGameObject.__GetComponent__SystemType__UnityEngineComponent\"\n       
+    PUSH, __BarrierShown_intnl_2\n        PUSH, _fieldingSettings\n        COPY\n   
+    __BarrierShown_L3:\n        PUSH, _fieldingSettings\n        PUSH, __const_43\n       
+    PUSH, __BarrierShown_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_3\n        JUMP_IF_FALSE, __BarrierShown_L5\n       
+    PUSH, __const_41\n        PUSH, __BarrierShown_ret\n        COPY\n        PUSH,
+    __const_41\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
+    __BarrierShown_retjump\n    __BarrierShown_L5:\n        PUSH, _fieldingSettings\n       
+    PUSH, __const_76\n        PUSH, __BarrierShown_intnl_4\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __BarrierShown_intnl_4\n        PUSH, __BarrierShown_shown\n        COPY\n       
+    PUSH, __BarrierShown_intnl_4\n        PUSH, __const_47\n        PUSH, __BarrierShown_intnl_5\n       
+    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_5\n        PUSH, __BarrierShown___t0\n        COPY\n       
+    PUSH, __BarrierShown_intnl_5\n        JUMP_IF_FALSE, __BarrierShown_L6\n       
+    JUMP, __BarrierShown_L7\n    __BarrierShown_L6:\n        PUSH, __BarrierShown_shown\n       
+    PUSH, __BarrierShown_intnl_6\n        EXTERN, \"SystemConvert.__ToBoolean__SystemObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_6\n        PUSH, __BarrierShown___t0\n        COPY\n   
+    __BarrierShown_L7:\n        PUSH, __BarrierShown___t0\n        PUSH, __BarrierShown_ret\n       
+    COPY\n        PUSH, __BarrierShown___t0\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __BarrierShown_retjump\n        JUMP_INDIRECT, __BarrierShown_retjump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 59f0a5f561a1e2b4b9b1dc97c0e7cce9, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 55c1088744cddc4caea0445d8927de8e9450b95df1a260af52612061ec8d94ee
+  sourceFingerprint: a584f36666cb61dcffbdf9c8020c05421e9826959a5e232016fd52ac238b3d2b
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -1740,7 +1790,9 @@ MonoBehaviour:
     1.5\n    barrierSeconds: %SystemSingle, 1.4\n    shatterDelay: %SystemSingle,
     0.2\n    _slotPlayer: %SystemInt32Array, null\n    _slotKind: %SystemInt32Array,
     null\n    _slotStart: %SystemSingleArray, null\n    _slotEnd: %SystemSingleArray,
-    null\n    _following: %SystemBoolean, null\n    _shown: %SystemInt32, 0\n   
+    null\n    _following: %SystemBoolean, null\n    FieldingSettingsName: %SystemString,
+    \"VVBCFieldingSettings\"\n    _fieldingSettings: %VRCUdonUdonBehaviour, null\n   
+    _fieldingSettingsSearched: %SystemBoolean, null\n    _shown: %SystemInt32, 0\n   
     _skippedNoPlayer: %SystemInt32, 0\n    ConfigRootName: %SystemString, \"VVBCConfigRoot\"\n   
     __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"UmpireCallEffectBehaviour\"\n   
     __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
@@ -1784,12 +1836,13 @@ MonoBehaviour:
     null\n    __Show__SystemInt32_SystemInt32___inl0____t0: %VRCUdonUdonBehaviour,
     null\n    __Show__SystemInt32_SystemInt32___inl1__slot: %SystemInt32, 0\n   
     __Show__SystemInt32_SystemInt32___inl1__kind: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__position:
-    %UnityEngineVector3, null\n    __Show__SystemInt32_SystemInt32___inl1__root:
-    %UnityEngineTransform, null\n    __Show__SystemInt32_SystemInt32___inl1__first:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1____t0: %SystemInt32,
-    0\n    __Show__SystemInt32_SystemInt32___inl1__last: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1____t1:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__s: %SystemInt32,
-    0\n    __Show__SystemInt32_SystemInt32___inl1__system: %UnityEngineParticleSystem,
+    %UnityEngineVector3, null\n    __Show__SystemInt32_SystemInt32___inl1__barrier:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32___inl1__root: %UnityEngineTransform,
+    null\n    __Show__SystemInt32_SystemInt32___inl1__first: %SystemInt32, 0\n   
+    __Show__SystemInt32_SystemInt32___inl1____t0: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__last:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1____t1: %SystemInt32,
+    0\n    __Show__SystemInt32_SystemInt32___inl1____t2: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__s:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__system: %UnityEngineParticleSystem,
     null\n    __Show__SystemInt32_SystemInt32___inl23__config: %VRCUdonUdonBehaviour,
     null\n    __Show__SystemInt32_SystemInt32___inl23__name: %SystemString, null\n   
     __Show__SystemInt32_SystemInt32___inl23__fallback: %UnityEngineColor, null\n   
@@ -1921,26 +1974,29 @@ MonoBehaviour:
     %UnityEngineParticleSystem, null\n    __FollowAt__SystemSingle___inl38____t1:
     %SystemBoolean, null\n    __FollowAt__SystemSingle___licm_3: %SystemInt32, 0\n   
     __FollowAt__SystemSingle_ret: %SystemBoolean, null\n    .export __FollowAt__SystemSingle_ret\n   
-    __FollowAt__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __returnValue:
-    %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
-    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1: %SystemDouble,
-    -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2: %SystemDouble,
-    0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
-    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
-    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
-    %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble, 0\n   
-    ___VvbcFlush_intnl_0: %SystemDouble, 0\n    __const_7: %SystemString, \" t0=\"\n   
-    __const_8: %SystemInt32, 0\n    ___VvbcFlush_intnl_1: %SystemDouble, 0\n    __const_9:
-    %SystemInt32, 3\n    __retaddr_0: %SystemUInt32, 0x00000334\n    ___VvbcFlush_intnl_2:
-    %SystemString, null\n    ___VvbcFlush_intnl_3: %SystemString, null\n    __const_10:
-    %SystemString, \" t1=\"\n    ___VvbcFlush_intnl_4: %SystemString, null\n    __retaddr_1:
-    %SystemUInt32, 0x000003CC\n    ___VvbcFlush_intnl_5: %SystemString, null\n   
-    ___VvbcFlush_intnl_6: %SystemString, null\n    __const_11: %SystemString, \"
-    component=\"\n    ___VvbcFlush_intnl_7: %SystemString, null\n    ___VvbcFlush_intnl_8:
+    __FollowAt__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __BarrierShown_settings:
+    %UnityEngineGameObject, null\n    __BarrierShown_shown: %SystemObject, null\n   
+    __BarrierShown___t0: %SystemBoolean, null\n    __BarrierShown_ret: %SystemBoolean,
+    null\n    .export __BarrierShown_ret\n    __BarrierShown_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
+    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
+    %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
+    %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
+    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
+    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble,
+    0\n    ___VvbcFlush_intnl_0: %SystemDouble, 0\n    __const_7: %SystemString,
+    \" t0=\"\n    __const_8: %SystemInt32, 0\n    ___VvbcFlush_intnl_1: %SystemDouble,
+    0\n    __const_9: %SystemInt32, 3\n    __retaddr_0: %SystemUInt32, 0x00000334\n   
+    ___VvbcFlush_intnl_2: %SystemString, null\n    ___VvbcFlush_intnl_3: %SystemString,
+    null\n    __const_10: %SystemString, \" t1=\"\n    ___VvbcFlush_intnl_4: %SystemString,
+    null\n    __retaddr_1: %SystemUInt32, 0x000003CC\n    ___VvbcFlush_intnl_5: %SystemString,
+    null\n    ___VvbcFlush_intnl_6: %SystemString, null\n    __const_11: %SystemString,
+    \" component=\"\n    ___VvbcFlush_intnl_7: %SystemString, null\n    ___VvbcFlush_intnl_8:
     %SystemString, null\n    ___VvbcFlush_intnl_9: %SystemString, null\n    __const_12:
     %SystemString, \" obj=\"\n    ___VvbcFlush_intnl_10: %SystemString, null\n   
     __const_13: %UnityEngineGameObject, this\n    ___VvbcFlush_intnl_11: %SystemString,
@@ -2076,33 +2132,34 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_78: %SystemSingle,
     0\n    __retaddr_5: %SystemUInt32, 0x00002988\n    __Show__SystemInt32_SystemInt32_intnl_79:
     %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_80: %UnityEngineVector3,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_81: %SystemBoolean, null\n   
-    __Show__SystemInt32_SystemInt32_intnl_82: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_83:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_84: %UnityEngineTransform,
-    null\n    __const_64: %UnityEngineTransform, null\n    __Show__SystemInt32_SystemInt32_intnl_85:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_86: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_87: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_88:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_89: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_90: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_91:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_92: %UnityEngineParticleSystem,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_93: %SystemBoolean, null\n   
-    __const_65: %UnityEngineParticleSystemStopBehavior, null\n    __Show__SystemInt32_SystemInt32_intnl_94:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_95: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_96: %SystemBoolean, null\n   
-    __const_66: %SystemInt32, 6\n    __Show__SystemInt32_SystemInt32_intnl_97: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_98: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_99:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_100: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_101: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_102:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_103: %UnityEngineParticleSystem,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_104: %SystemBoolean, null\n   
-    __Show__SystemInt32_SystemInt32_intnl_105: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_106:
+    null\n    __retaddr_6: %SystemUInt32, 0x00002A20\n    __Show__SystemInt32_SystemInt32_intnl_81:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_82: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_83: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_84:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_85: %UnityEngineTransform,
+    null\n    __const_64: %UnityEngineTransform, null\n    __Show__SystemInt32_SystemInt32_intnl_86:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_87: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_88: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_89:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_90: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_91: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_92:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_93: %UnityEngineParticleSystem,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_94: %SystemBoolean, null\n   
+    __const_65: %UnityEngineParticleSystemStopBehavior, null\n    __Show__SystemInt32_SystemInt32_intnl_95:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_96: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_97: %SystemBoolean, null\n   
+    __const_66: %SystemInt32, 6\n    __Show__SystemInt32_SystemInt32_intnl_98: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_99: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_100:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_101: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_102: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_103:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_104: %UnityEngineParticleSystem,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_105: %SystemBoolean, null\n   
+    __Show__SystemInt32_SystemInt32_intnl_106: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_107:
     %SystemBoolean, null\n    __const_67: %VRCUdonUdonBehaviour, this\n    __const_68:
     %SystemString, \"_Follow\"\n    __const_69: %VRCUdonCommonEnumsEventTiming, null\n   
-    __retaddr_6: %SystemUInt32, 0x00003240\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0:
+    __retaddr_7: %SystemUInt32, 0x000032C4\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0:
     %SystemInt32, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_1:
     %SystemSingleArray, null\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_2:
     %SystemInt32, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_7: %SystemUInt32, 0x000033D4\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_8: %SystemUInt32, 0x00003458\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_4:
     %SystemSingle, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_6:
     %SystemInt32, 0\n    __ChooseSlot__SystemInt32_SystemSingle_intnl_0: %SystemBoolean,
@@ -2120,9 +2177,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ChooseSlot__SystemInt32_SystemSingle_intnl_16: %SystemInt32,
     0\n    __SlotSeconds__SystemInt32_intnl_0: %SystemBoolean, null\n    __const_70:
     %SystemSingle, 1.6\n    __SlotSeconds__SystemInt32_intnl_1: %SystemSingle, 0\n   
-    __SlotSeconds__SystemInt32_intnl_2: %SystemSingle, 0\n    __retaddr_8: %SystemUInt32,
-    0x00003A5C\n    ___Follow_intnl_0: %SystemDouble, 0\n    ___Follow_intnl_1: %SystemSingle,
-    0\n    __retaddr_9: %SystemUInt32, 0x00003AC4\n    ___Follow_intnl_2: %SystemBoolean,
+    __SlotSeconds__SystemInt32_intnl_2: %SystemSingle, 0\n    __retaddr_9: %SystemUInt32,
+    0x00003AE0\n    ___Follow_intnl_0: %SystemDouble, 0\n    ___Follow_intnl_1: %SystemSingle,
+    0\n    __retaddr_10: %SystemUInt32, 0x00003B48\n    ___Follow_intnl_2: %SystemBoolean,
     null\n    __const_71: %SystemBoolean, null\n    ___Follow_intnl_3: %SystemInt32,
     0\n    ___Follow_intnl_4: %SystemBoolean, null\n    ___Follow_intnl_5: %SystemDouble,
     0\n    ___Follow_intnl_6: %SystemDouble, 0\n    ___Follow_intnl_7: %SystemDouble,
@@ -2152,10 +2209,15 @@ MonoBehaviour:
     __FollowAt__SystemSingle_intnl_19: %SystemBoolean, null\n    __FollowAt__SystemSingle_intnl_20:
     %UnityEngineTransform, null\n    __FollowAt__SystemSingle_intnl_21: %SystemBoolean,
     null\n    __FollowAt__SystemSingle_intnl_22: %UnityEngineVector3, null\n    __FollowAt__SystemSingle_intnl_23:
-    %SystemInt32, 0\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
-    PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
-    __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemInt32, 0\n    __const_75: %SystemString, \"VVBCFieldingSettings\"\n   
+    __BarrierShown_intnl_0: %UnityEngineGameObject, null\n    __BarrierShown_intnl_1:
+    %SystemBoolean, null\n    __BarrierShown_intnl_2: %UnityEngineComponent, null\n   
+    __BarrierShown_intnl_3: %SystemBoolean, null\n    __const_76: %SystemString,
+    \"barrierShown\"\n    __BarrierShown_intnl_4: %SystemObject, null\n    __BarrierShown_intnl_5:
+    %SystemBoolean, null\n    __BarrierShown_intnl_6: %SystemBoolean, null\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
+    COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
+    PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -2885,156 +2947,164 @@ MonoBehaviour:
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32_player\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_80\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__GetPosition__UnityEngineVector3\"\n       
     PUSH, __Show__SystemInt32_SystemInt32_intnl_80\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__position\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n        PUSH,
-    __Show__SystemInt32_SystemInt32___inl34__slot\n        COPY\n        PUSH, slots\n       
-    PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n       
+    COPY\n        PUSH, __retaddr_6\n        PUSH, __BarrierShown_retjump\n       
+    COPY\n        JUMP, __BarrierShown_body\n        PUSH, __BarrierShown_ret\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n        COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1__barrier\n        COPY\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n        PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n       
+    COPY\n        PUSH, slots\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n        JUMP_IF_FALSE,
-    __Show__SystemInt32_SystemInt32_L74\n        PUSH, slots\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n       
+    __Show__SystemInt32_SystemInt32_L74\n        PUSH, slots\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L74:\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
     JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L75\n        PUSH, slots\n       
-    PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n       
     EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
     COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L76\n    __Show__SystemInt32_SystemInt32_L75:\n       
     PUSH, __const_64\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L76:\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__root\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl1__root\n        PUSH, __const_43\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L78\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L78\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__root\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__position\n       
     EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n   
     __Show__SystemInt32_SystemInt32_L78:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__slot\n        COPY\n        PUSH,
     __const_8\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n        PUSH,
-    __const_58\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        EXTERN,
+    __const_58\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        EXTERN,
     \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__slot\n        PUSH, __const_58\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        PUSH, __Show__SystemInt32_SystemInt32___licm_1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        PUSH, __Show__SystemInt32_SystemInt32___licm_1\n       
     COPY\n        ANNOTATION, \"@tsukimi loop trip=const:7 no-computed-jump\"\n   
     __Show__SystemInt32_SystemInt32_L81:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__slot\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__slot\n        COPY\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__system\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___licm_1\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__system\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n       
-    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n       
+    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
     JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L84\n        PUSH, systems\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n        PUSH,
-    __Show__SystemInt32_SystemInt32_intnl_90\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n       
+    __Show__SystemInt32_SystemInt32_intnl_91\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_92\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_92\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L84:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
     JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L85\n        PUSH, systems\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n        PUSH,
-    __Show__SystemInt32_SystemInt32_intnl_92\n        EXTERN, \"UnityEngineParticleSystemArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_92\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
+    __Show__SystemInt32_SystemInt32_intnl_93\n        EXTERN, \"UnityEngineParticleSystemArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_93\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
     COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L86\n    __Show__SystemInt32_SystemInt32_L85:\n       
     PUSH, __const_59\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L86:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__system\n        COPY\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__system\n        PUSH, __const_43\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_93\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_93\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L88\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L88\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__system\n        PUSH, __const_41\n       
     PUSH, __const_65\n        EXTERN, \"UnityEngineParticleSystem.__Stop__SystemBoolean_UnityEngineParticleSystemStopBehavior__SystemVoid\"\n   
     __Show__SystemInt32_SystemInt32_L88:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
-    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n       
+    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n        PUSH,
-    __const_58\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        EXTERN,
+    __const_58\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        EXTERN,
     \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
     JUMP, __Show__SystemInt32_SystemInt32_L81\n    __Show__SystemInt32_SystemInt32_L82:\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__kind\n        PUSH, __const_0\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        PUSH, __Show__SystemInt32_SystemInt32___cse_0\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        PUSH, __Show__SystemInt32_SystemInt32___cse_0\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___cse_0\n        JUMP_IF_FALSE,
     __Show__SystemInt32_SystemInt32_L89\n        PUSH, __const_8\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t0\n       
     COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L90\n    __Show__SystemInt32_SystemInt32_L89:\n       
     PUSH, __const_40\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t0\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L90:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__first\n        COPY\n        PUSH,
-    __Show__SystemInt32_SystemInt32___cse_0\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L91\n       
-    PUSH, __const_9\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
-    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L92\n    __Show__SystemInt32_SystemInt32_L91:\n       
-    PUSH, __const_66\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
+    __Show__SystemInt32_SystemInt32___inl1__barrier\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L91\n       
+    PUSH, __Show__SystemInt32_SystemInt32___cse_0\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L93\n       
+    PUSH, __const_9\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t2\n       
+    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L94\n    __Show__SystemInt32_SystemInt32_L93:\n       
+    PUSH, __const_66\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t2\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L94:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t2\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n        COPY\n        JUMP,
+    __Show__SystemInt32_SystemInt32_L92\n    __Show__SystemInt32_SystemInt32_L91:\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1__first\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L92:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__last\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl1__first\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n        PUSH,
-    __Show__SystemInt32_SystemInt32___inl1__last\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n       
+    __Show__SystemInt32_SystemInt32___inl1__last\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n       
     EXTERN, \"SystemInt32.__op_LessThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L96\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L98\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n        PUSH, __const_58\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n        PUSH, __Show__SystemInt32_SystemInt32___licm_2\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        PUSH, __Show__SystemInt32_SystemInt32___licm_2\n       
     COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n   
-    __Show__SystemInt32_SystemInt32_L95:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n       
+    __Show__SystemInt32_SystemInt32_L97:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl36__slot\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl1__s\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__system\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___licm_2\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__system\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n       
-    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n       
+    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n        JUMP_IF_FALSE,
-    __Show__SystemInt32_SystemInt32_L98\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n       
+    __Show__SystemInt32_SystemInt32_L100\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
-    COPY\n    __Show__SystemInt32_SystemInt32_L98:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
-    JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L99\n        PUSH, systems\n       
-    PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L100:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
+    JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L101\n        PUSH, systems\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n       
     EXTERN, \"UnityEngineParticleSystemArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
-    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L100\n    __Show__SystemInt32_SystemInt32_L99:\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
+    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L102\n    __Show__SystemInt32_SystemInt32_L101:\n       
     PUSH, __const_59\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
-    COPY\n    __Show__SystemInt32_SystemInt32_L100:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L102:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__system\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl1__system\n        PUSH, __const_43\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L102\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L104\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__system\n        PUSH, __const_41\n       
     EXTERN, \"UnityEngineParticleSystem.__Play__SystemBoolean__SystemVoid\"\n   
-    __Show__SystemInt32_SystemInt32_L102:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
-    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n       
+    __Show__SystemInt32_SystemInt32_L104:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
+    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n        PUSH,
-    __Show__SystemInt32_SystemInt32___inl1__last\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n       
+    __Show__SystemInt32_SystemInt32___inl1__last\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_107\n       
     EXTERN, \"SystemInt32.__op_LessThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L96\n       
-    JUMP, __Show__SystemInt32_SystemInt32_L95\n    __Show__SystemInt32_SystemInt32_L96:\n       
-    PUSH, _following\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L103\n       
-    JUMP, __Show__SystemInt32_SystemInt32_L104\n    __Show__SystemInt32_SystemInt32_L103:\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_107\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L98\n       
+    JUMP, __Show__SystemInt32_SystemInt32_L97\n    __Show__SystemInt32_SystemInt32_L98:\n       
+    PUSH, _following\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L105\n       
+    JUMP, __Show__SystemInt32_SystemInt32_L106\n    __Show__SystemInt32_SystemInt32_L105:\n       
     PUSH, __const_41\n        PUSH, _following\n        COPY\n        PUSH, __const_67\n       
     PUSH, __const_68\n        PUSH, __const_0\n        PUSH, __const_69\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __Show__SystemInt32_SystemInt32_L104:\n        JUMP_INDIRECT, __Show__SystemInt32_SystemInt32_retjump\n   
+    __Show__SystemInt32_SystemInt32_L106:\n        JUMP_INDIRECT, __Show__SystemInt32_SystemInt32_retjump\n   
     .export ShowAt__SystemInt32_SystemInt32_SystemSingle\n    ShowAt__SystemInt32_SystemInt32_SystemSingle:\n       
     PUSH, __retaddr_end\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_retjump\n       
     COPY\n        JUMP, __ShowAt__SystemInt32_SystemInt32_SystemSingle_body\n   
     __ShowAt__SystemInt32_SystemInt32_SystemSingle_body:\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_1\n       
     PUSH, __ChooseSlot__SystemInt32_SystemSingle_p_0\n        COPY\n        PUSH,
     __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_2\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_p_1\n       
-    COPY\n        PUSH, __retaddr_6\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_retjump\n       
+    COPY\n        PUSH, __retaddr_7\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_retjump\n       
     COPY\n        JUMP, __ChooseSlot__SystemInt32_SystemSingle_body\n        PUSH,
     __ChooseSlot__SystemInt32_SystemSingle_ret\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0\n       
     COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0\n       
@@ -3062,7 +3132,7 @@ MonoBehaviour:
     PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_2\n        COPY\n       
     PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_2\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_3\n       
     COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_0\n       
-    PUSH, __SlotSeconds__SystemInt32_p_0\n        COPY\n        PUSH, __retaddr_7\n       
+    PUSH, __SlotSeconds__SystemInt32_p_0\n        COPY\n        PUSH, __retaddr_8\n       
     PUSH, __SlotSeconds__SystemInt32_retjump\n        COPY\n        JUMP, __SlotSeconds__SystemInt32_body\n       
     PUSH, __SlotSeconds__SystemInt32_ret\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_4\n       
     COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_3\n       
@@ -3187,12 +3257,12 @@ MonoBehaviour:
     COPY\n        JUMP_INDIRECT, __SlotSeconds__SystemInt32_retjump\n        JUMP_INDIRECT,
     __SlotSeconds__SystemInt32_retjump\n    .export _Follow\n    _Follow:\n       
     PUSH, __const_41\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
-    PUSH, __retaddr_8\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    PUSH, __retaddr_9\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, ___Follow_intnl_0\n        COPY\n        PUSH, ___Follow_intnl_0\n       
     PUSH, ___Follow_vvbcStart\n        COPY\n        PUSH, ___Follow_intnl_1\n       
     EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, ___Follow_intnl_1\n       
-    PUSH, __FollowAt__SystemSingle_p_0\n        COPY\n        PUSH, __retaddr_9\n       
+    PUSH, __FollowAt__SystemSingle_p_0\n        COPY\n        PUSH, __retaddr_10\n       
     PUSH, __FollowAt__SystemSingle_retjump\n        COPY\n        JUMP, __FollowAt__SystemSingle_body\n       
     PUSH, __FollowAt__SystemSingle_ret\n        PUSH, ___Follow_intnl_2\n       
     COPY\n        PUSH, ___Follow_intnl_2\n        JUMP_IF_FALSE, ___Follow_L0\n       
@@ -3401,7 +3471,37 @@ MonoBehaviour:
     PUSH, __FollowAt__SystemSingle_any\n        PUSH, __FollowAt__SystemSingle_ret\n       
     COPY\n        PUSH, __FollowAt__SystemSingle_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __FollowAt__SystemSingle_retjump\n        JUMP_INDIRECT,
-    __FollowAt__SystemSingle_retjump\n.code_end\n"
+    __FollowAt__SystemSingle_retjump\n    .export BarrierShown\n    BarrierShown:\n       
+    PUSH, __retaddr_end\n        PUSH, __BarrierShown_retjump\n        COPY\n       
+    JUMP, __BarrierShown_body\n    __BarrierShown_body:\n        PUSH, _fieldingSettingsSearched\n       
+    JUMP_IF_FALSE, __BarrierShown_L0\n        JUMP, __BarrierShown_L3\n    __BarrierShown_L0:\n       
+    PUSH, __const_41\n        PUSH, _fieldingSettingsSearched\n        COPY\n       
+    PUSH, __const_75\n        PUSH, __BarrierShown_intnl_0\n        EXTERN, \"UnityEngineGameObject.__Find__SystemString__UnityEngineGameObject\"\n       
+    PUSH, __BarrierShown_intnl_0\n        PUSH, __BarrierShown_settings\n       
+    COPY\n        PUSH, __BarrierShown_settings\n        PUSH, __const_43\n       
+    PUSH, __BarrierShown_intnl_1\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_1\n        JUMP_IF_FALSE, __BarrierShown_L3\n       
+    PUSH, __BarrierShown_settings\n        PUSH, __const_44\n        PUSH, __BarrierShown_intnl_2\n       
+    EXTERN, \"UnityEngineGameObject.__GetComponent__SystemType__UnityEngineComponent\"\n       
+    PUSH, __BarrierShown_intnl_2\n        PUSH, _fieldingSettings\n        COPY\n   
+    __BarrierShown_L3:\n        PUSH, _fieldingSettings\n        PUSH, __const_43\n       
+    PUSH, __BarrierShown_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_3\n        JUMP_IF_FALSE, __BarrierShown_L5\n       
+    PUSH, __const_41\n        PUSH, __BarrierShown_ret\n        COPY\n        PUSH,
+    __BarrierShown_ret\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
+    __BarrierShown_retjump\n    __BarrierShown_L5:\n        PUSH, _fieldingSettings\n       
+    PUSH, __const_76\n        PUSH, __BarrierShown_intnl_4\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __BarrierShown_intnl_4\n        PUSH, __BarrierShown_shown\n        COPY\n       
+    PUSH, __BarrierShown_shown\n        PUSH, __const_47\n        PUSH, __BarrierShown_intnl_5\n       
+    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_5\n        PUSH, __BarrierShown___t0\n        COPY\n       
+    PUSH, __BarrierShown___t0\n        JUMP_IF_FALSE, __BarrierShown_L6\n       
+    JUMP, __BarrierShown_L7\n    __BarrierShown_L6:\n        PUSH, __BarrierShown_shown\n       
+    PUSH, __BarrierShown_intnl_6\n        EXTERN, \"SystemConvert.__ToBoolean__SystemObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_6\n        PUSH, __BarrierShown___t0\n        COPY\n   
+    __BarrierShown_L7:\n        PUSH, __BarrierShown___t0\n        PUSH, __BarrierShown_ret\n       
+    COPY\n        PUSH, __BarrierShown_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __BarrierShown_retjump\n        JUMP_INDIRECT, __BarrierShown_retjump\n.code_end\n"
   optAfterUasm: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    KindNone: %SystemInt32, 0\n    KindOut: %SystemInt32, 1\n    KindSafe:
@@ -3420,7 +3520,9 @@ MonoBehaviour:
     1.5\n    barrierSeconds: %SystemSingle, 1.4\n    shatterDelay: %SystemSingle,
     0.2\n    _slotPlayer: %SystemInt32Array, null\n    _slotKind: %SystemInt32Array,
     null\n    _slotStart: %SystemSingleArray, null\n    _slotEnd: %SystemSingleArray,
-    null\n    _following: %SystemBoolean, null\n    _shown: %SystemInt32, 0\n   
+    null\n    _following: %SystemBoolean, null\n    FieldingSettingsName: %SystemString,
+    \"VVBCFieldingSettings\"\n    _fieldingSettings: %VRCUdonUdonBehaviour, null\n   
+    _fieldingSettingsSearched: %SystemBoolean, null\n    _shown: %SystemInt32, 0\n   
     _skippedNoPlayer: %SystemInt32, 0\n    ConfigRootName: %SystemString, \"VVBCConfigRoot\"\n   
     __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"UmpireCallEffectBehaviour\"\n   
     __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
@@ -3464,12 +3566,13 @@ MonoBehaviour:
     null\n    __Show__SystemInt32_SystemInt32___inl0____t0: %VRCUdonUdonBehaviour,
     null\n    __Show__SystemInt32_SystemInt32___inl1__slot: %SystemInt32, 0\n   
     __Show__SystemInt32_SystemInt32___inl1__kind: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__position:
-    %UnityEngineVector3, null\n    __Show__SystemInt32_SystemInt32___inl1__root:
-    %UnityEngineTransform, null\n    __Show__SystemInt32_SystemInt32___inl1__first:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1____t0: %SystemInt32,
-    0\n    __Show__SystemInt32_SystemInt32___inl1__last: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1____t1:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__s: %SystemInt32,
-    0\n    __Show__SystemInt32_SystemInt32___inl1__system: %UnityEngineParticleSystem,
+    %UnityEngineVector3, null\n    __Show__SystemInt32_SystemInt32___inl1__barrier:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32___inl1__root: %UnityEngineTransform,
+    null\n    __Show__SystemInt32_SystemInt32___inl1__first: %SystemInt32, 0\n   
+    __Show__SystemInt32_SystemInt32___inl1____t0: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__last:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1____t1: %SystemInt32,
+    0\n    __Show__SystemInt32_SystemInt32___inl1____t2: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__s:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32___inl1__system: %UnityEngineParticleSystem,
     null\n    __Show__SystemInt32_SystemInt32___inl23__config: %VRCUdonUdonBehaviour,
     null\n    __Show__SystemInt32_SystemInt32___inl23__name: %SystemString, null\n   
     __Show__SystemInt32_SystemInt32___inl23__fallback: %UnityEngineColor, null\n   
@@ -3601,26 +3704,29 @@ MonoBehaviour:
     %UnityEngineParticleSystem, null\n    __FollowAt__SystemSingle___inl38____t1:
     %SystemBoolean, null\n    __FollowAt__SystemSingle___licm_3: %SystemInt32, 0\n   
     __FollowAt__SystemSingle_ret: %SystemBoolean, null\n    .export __FollowAt__SystemSingle_ret\n   
-    __FollowAt__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __returnValue:
-    %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
-    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1: %SystemDouble,
-    -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2: %SystemDouble,
-    0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
-    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
-    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
-    %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble, 0\n   
-    ___VvbcFlush_intnl_0: %SystemDouble, 0\n    __const_7: %SystemString, \" t0=\"\n   
-    __const_8: %SystemInt32, 0\n    ___VvbcFlush_intnl_1: %SystemDouble, 0\n    __const_9:
-    %SystemInt32, 3\n    __retaddr_0: %SystemUInt32, 0x00000334\n    ___VvbcFlush_intnl_2:
-    %SystemString, null\n    ___VvbcFlush_intnl_3: %SystemString, null\n    __const_10:
-    %SystemString, \" t1=\"\n    ___VvbcFlush_intnl_4: %SystemString, null\n    __retaddr_1:
-    %SystemUInt32, 0x000003CC\n    ___VvbcFlush_intnl_5: %SystemString, null\n   
-    ___VvbcFlush_intnl_6: %SystemString, null\n    __const_11: %SystemString, \"
-    component=\"\n    ___VvbcFlush_intnl_7: %SystemString, null\n    ___VvbcFlush_intnl_8:
+    __FollowAt__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __BarrierShown_settings:
+    %UnityEngineGameObject, null\n    __BarrierShown_shown: %SystemObject, null\n   
+    __BarrierShown___t0: %SystemBoolean, null\n    __BarrierShown_ret: %SystemBoolean,
+    null\n    .export __BarrierShown_ret\n    __BarrierShown_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
+    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
+    %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
+    %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
+    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
+    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble,
+    0\n    ___VvbcFlush_intnl_0: %SystemDouble, 0\n    __const_7: %SystemString,
+    \" t0=\"\n    __const_8: %SystemInt32, 0\n    ___VvbcFlush_intnl_1: %SystemDouble,
+    0\n    __const_9: %SystemInt32, 3\n    __retaddr_0: %SystemUInt32, 0x00000334\n   
+    ___VvbcFlush_intnl_2: %SystemString, null\n    ___VvbcFlush_intnl_3: %SystemString,
+    null\n    __const_10: %SystemString, \" t1=\"\n    ___VvbcFlush_intnl_4: %SystemString,
+    null\n    __retaddr_1: %SystemUInt32, 0x000003CC\n    ___VvbcFlush_intnl_5: %SystemString,
+    null\n    ___VvbcFlush_intnl_6: %SystemString, null\n    __const_11: %SystemString,
+    \" component=\"\n    ___VvbcFlush_intnl_7: %SystemString, null\n    ___VvbcFlush_intnl_8:
     %SystemString, null\n    ___VvbcFlush_intnl_9: %SystemString, null\n    __const_12:
     %SystemString, \" obj=\"\n    ___VvbcFlush_intnl_10: %SystemString, null\n   
     __const_13: %UnityEngineGameObject, this\n    ___VvbcFlush_intnl_11: %SystemString,
@@ -3756,33 +3862,34 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_78: %SystemSingle,
     0\n    __retaddr_5: %SystemUInt32, 0x00002968\n    __Show__SystemInt32_SystemInt32_intnl_79:
     %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_80: %UnityEngineVector3,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_81: %SystemBoolean, null\n   
-    __Show__SystemInt32_SystemInt32_intnl_82: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_83:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_84: %UnityEngineTransform,
-    null\n    __const_64: %UnityEngineTransform, null\n    __Show__SystemInt32_SystemInt32_intnl_85:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_86: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_87: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_88:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_89: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_90: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_91:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_92: %UnityEngineParticleSystem,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_93: %SystemBoolean, null\n   
-    __const_65: %UnityEngineParticleSystemStopBehavior, null\n    __Show__SystemInt32_SystemInt32_intnl_94:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_95: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_96: %SystemBoolean, null\n   
-    __const_66: %SystemInt32, 6\n    __Show__SystemInt32_SystemInt32_intnl_97: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_98: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_99:
-    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_100: %SystemBoolean,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_101: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_102:
-    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_103: %UnityEngineParticleSystem,
-    null\n    __Show__SystemInt32_SystemInt32_intnl_104: %SystemBoolean, null\n   
-    __Show__SystemInt32_SystemInt32_intnl_105: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_106:
+    null\n    __retaddr_6: %SystemUInt32, 0x00002A00\n    __Show__SystemInt32_SystemInt32_intnl_81:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_82: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_83: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_84:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_85: %UnityEngineTransform,
+    null\n    __const_64: %UnityEngineTransform, null\n    __Show__SystemInt32_SystemInt32_intnl_86:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_87: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_88: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_89:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_90: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_91: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_92:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_93: %UnityEngineParticleSystem,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_94: %SystemBoolean, null\n   
+    __const_65: %UnityEngineParticleSystemStopBehavior, null\n    __Show__SystemInt32_SystemInt32_intnl_95:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_96: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_97: %SystemBoolean, null\n   
+    __const_66: %SystemInt32, 6\n    __Show__SystemInt32_SystemInt32_intnl_98: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_99: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_100:
+    %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_101: %SystemBoolean,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_102: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_103:
+    %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_intnl_104: %UnityEngineParticleSystem,
+    null\n    __Show__SystemInt32_SystemInt32_intnl_105: %SystemBoolean, null\n   
+    __Show__SystemInt32_SystemInt32_intnl_106: %SystemInt32, 0\n    __Show__SystemInt32_SystemInt32_intnl_107:
     %SystemBoolean, null\n    __const_67: %VRCUdonUdonBehaviour, this\n    __const_68:
     %SystemString, \"_Follow\"\n    __const_69: %VRCUdonCommonEnumsEventTiming, null\n   
-    __retaddr_6: %SystemUInt32, 0x00003208\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0:
+    __retaddr_7: %SystemUInt32, 0x0000328C\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0:
     %SystemInt32, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_1:
     %SystemSingleArray, null\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_2:
     %SystemInt32, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_7: %SystemUInt32, 0x0000339C\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_8: %SystemUInt32, 0x00003420\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_4:
     %SystemSingle, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_6:
     %SystemInt32, 0\n    __ChooseSlot__SystemInt32_SystemSingle_intnl_0: %SystemBoolean,
@@ -3800,9 +3907,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ChooseSlot__SystemInt32_SystemSingle_intnl_16: %SystemInt32,
     0\n    __SlotSeconds__SystemInt32_intnl_0: %SystemBoolean, null\n    __const_70:
     %SystemSingle, 1.6\n    __SlotSeconds__SystemInt32_intnl_1: %SystemSingle, 0\n   
-    __SlotSeconds__SystemInt32_intnl_2: %SystemSingle, 0\n    __retaddr_8: %SystemUInt32,
-    0x000039FC\n    ___Follow_intnl_0: %SystemDouble, 0\n    ___Follow_intnl_1: %SystemSingle,
-    0\n    __retaddr_9: %SystemUInt32, 0x00003A64\n    ___Follow_intnl_2: %SystemBoolean,
+    __SlotSeconds__SystemInt32_intnl_2: %SystemSingle, 0\n    __retaddr_9: %SystemUInt32,
+    0x00003A80\n    ___Follow_intnl_0: %SystemDouble, 0\n    ___Follow_intnl_1: %SystemSingle,
+    0\n    __retaddr_10: %SystemUInt32, 0x00003AE8\n    ___Follow_intnl_2: %SystemBoolean,
     null\n    __const_71: %SystemBoolean, null\n    ___Follow_intnl_3: %SystemInt32,
     0\n    ___Follow_intnl_4: %SystemBoolean, null\n    ___Follow_intnl_5: %SystemDouble,
     0\n    ___Follow_intnl_6: %SystemDouble, 0\n    ___Follow_intnl_7: %SystemDouble,
@@ -3832,9 +3939,14 @@ MonoBehaviour:
     __FollowAt__SystemSingle_intnl_19: %SystemBoolean, null\n    __FollowAt__SystemSingle_intnl_20:
     %UnityEngineTransform, null\n    __FollowAt__SystemSingle_intnl_21: %SystemBoolean,
     null\n    __FollowAt__SystemSingle_intnl_22: %UnityEngineVector3, null\n    __FollowAt__SystemSingle_intnl_23:
-    %SystemInt32, 0\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n       
+    %SystemInt32, 0\n    __const_75: %SystemString, \"VVBCFieldingSettings\"\n   
+    __BarrierShown_intnl_0: %UnityEngineGameObject, null\n    __BarrierShown_intnl_1:
+    %SystemBoolean, null\n    __BarrierShown_intnl_2: %UnityEngineComponent, null\n   
+    __BarrierShown_intnl_3: %SystemBoolean, null\n    __const_76: %SystemString,
+    \"barrierShown\"\n    __BarrierShown_intnl_4: %SystemObject, null\n    __BarrierShown_intnl_5:
+    %SystemBoolean, null\n    __BarrierShown_intnl_6: %SystemBoolean, null\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
+    COPY\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, __const_0\n        PUSH,
@@ -4550,151 +4662,159 @@ MonoBehaviour:
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32_player\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_80\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__GetPosition__UnityEngineVector3\"\n       
     PUSH, __Show__SystemInt32_SystemInt32_intnl_80\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__position\n       
-    COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_ret\n       
-    PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n        COPY\n        PUSH,
-    slots\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n       
+    COPY\n        PUSH, __retaddr_6\n        PUSH, __BarrierShown_retjump\n       
+    COPY\n        JUMP, __BarrierShown_body\n        PUSH, __BarrierShown_ret\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n        COPY\n        PUSH, __BarrierShown_ret\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1__barrier\n        COPY\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n        PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n       
+    COPY\n        PUSH, slots\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_81\n        JUMP_IF_FALSE,
-    __Show__SystemInt32_SystemInt32_L74\n        PUSH, slots\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n        JUMP_IF_FALSE,
+    __Show__SystemInt32_SystemInt32_L74\n        PUSH, slots\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_82\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_83\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L74:\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t1\n       
     JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L75\n        PUSH, slots\n       
-    PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl34__slot\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n       
     EXTERN, \"UnityEngineTransformArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_84\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
     COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L76\n    __Show__SystemInt32_SystemInt32_L75:\n       
     PUSH, __const_64\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L76:\n        PUSH, __Show__SystemInt32_SystemInt32___inl34____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__root\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl34____t0\n        PUSH, __const_43\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_85\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L78\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L78\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__root\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__position\n       
     EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n   
     __Show__SystemInt32_SystemInt32_L78:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__slot\n        COPY\n        PUSH,
     __const_8\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
-    COPY\n        PUSH, __const_8\n        PUSH, __const_58\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n       
+    COPY\n        PUSH, __const_8\n        PUSH, __const_58\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_86\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__slot\n        PUSH, __const_58\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_87\n        PUSH, __Show__SystemInt32_SystemInt32___licm_1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        PUSH, __Show__SystemInt32_SystemInt32___licm_1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L81:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__slot\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__slot\n        COPY\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__system\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___licm_1\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_88\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n       
-    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n       
+    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_89\n        JUMP_IF_FALSE,
-    __Show__SystemInt32_SystemInt32_L84\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n        JUMP_IF_FALSE,
+    __Show__SystemInt32_SystemInt32_L84\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_90\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_92\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_91\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_92\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L84:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t1\n       
     JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L85\n        PUSH, systems\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10__index\n        PUSH,
-    __Show__SystemInt32_SystemInt32_intnl_92\n        EXTERN, \"UnityEngineParticleSystemArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_92\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
+    __Show__SystemInt32_SystemInt32_intnl_93\n        EXTERN, \"UnityEngineParticleSystemArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_93\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
     COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L86\n    __Show__SystemInt32_SystemInt32_L85:\n       
     PUSH, __const_59\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L86:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__system\n        COPY\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35____inl10____t0\n        PUSH, __const_43\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_93\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_93\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L88\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L88\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl35__system\n        PUSH, __const_41\n       
     PUSH, __const_65\n        EXTERN, \"UnityEngineParticleSystem.__Stop__SystemBoolean_UnityEngineParticleSystemStopBehavior__SystemVoid\"\n   
     __Show__SystemInt32_SystemInt32_L88:\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
-    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n       
+    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_94\n        PUSH, __const_58\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        PUSH, __Show__SystemInt32_SystemInt32___inl35__s\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_95\n        PUSH, __const_58\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L82\n       
     JUMP, __Show__SystemInt32_SystemInt32_L81\n    __Show__SystemInt32_SystemInt32_L82:\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__kind\n        PUSH, __const_0\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        PUSH, __Show__SystemInt32_SystemInt32___cse_0\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_96\n        JUMP_IF_FALSE,
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        PUSH, __Show__SystemInt32_SystemInt32___cse_0\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        JUMP_IF_FALSE,
     __Show__SystemInt32_SystemInt32_L89\n        PUSH, __const_8\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t0\n       
     COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L90\n    __Show__SystemInt32_SystemInt32_L89:\n       
     PUSH, __const_40\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t0\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L90:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__first\n        COPY\n        PUSH,
-    __Show__SystemInt32_SystemInt32___cse_0\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L91\n       
-    PUSH, __const_9\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
-    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L92\n    __Show__SystemInt32_SystemInt32_L91:\n       
-    PUSH, __const_66\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
+    __Show__SystemInt32_SystemInt32___inl1__barrier\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L91\n       
+    PUSH, __Show__SystemInt32_SystemInt32___cse_0\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L93\n       
+    PUSH, __const_9\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t2\n       
+    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L94\n    __Show__SystemInt32_SystemInt32_L93:\n       
+    PUSH, __const_66\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t2\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L94:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t2\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n        COPY\n        JUMP,
+    __Show__SystemInt32_SystemInt32_L92\n    __Show__SystemInt32_SystemInt32_L91:\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl1__first\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
     COPY\n    __Show__SystemInt32_SystemInt32_L92:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1____t1\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__last\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl1__first\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__first\n        PUSH,
-    __Show__SystemInt32_SystemInt32___inl1____t1\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n       
+    __Show__SystemInt32_SystemInt32___inl1____t1\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n       
     EXTERN, \"SystemInt32.__op_LessThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_97\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L96\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L98\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n        PUSH, __const_58\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_98\n        PUSH, __Show__SystemInt32_SystemInt32___licm_2\n       
-    COPY\n    __Show__SystemInt32_SystemInt32_L95:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        PUSH, __Show__SystemInt32_SystemInt32___licm_2\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L97:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__slot\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl36__slot\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl1__s\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__system\n       
     COPY\n        PUSH, __Show__SystemInt32_SystemInt32___licm_2\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_99\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n       
-    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n       
+    COPY\n        PUSH, systems\n        PUSH, __const_47\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n       
     EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_100\n        JUMP_IF_FALSE,
-    __Show__SystemInt32_SystemInt32_L98\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n        JUMP_IF_FALSE,
+    __Show__SystemInt32_SystemInt32_L100\n        PUSH, systems\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_101\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_102\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
-    COPY\n    __Show__SystemInt32_SystemInt32_L98:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
-    JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L99\n        PUSH, systems\n       
-    PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L100:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t1\n       
+    JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L101\n        PUSH, systems\n       
+    PUSH, __Show__SystemInt32_SystemInt32___inl36__index\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n       
     EXTERN, \"UnityEngineParticleSystemArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_103\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
-    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L100\n    __Show__SystemInt32_SystemInt32_L99:\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
+    COPY\n        JUMP, __Show__SystemInt32_SystemInt32_L102\n    __Show__SystemInt32_SystemInt32_L101:\n       
     PUSH, __const_59\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
-    COPY\n    __Show__SystemInt32_SystemInt32_L100:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
+    COPY\n    __Show__SystemInt32_SystemInt32_L102:\n        PUSH, __Show__SystemInt32_SystemInt32___inl36____t0\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__system\n        COPY\n        PUSH,
     __Show__SystemInt32_SystemInt32___inl36____t0\n        PUSH, __const_43\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_104\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L102\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L104\n       
     PUSH, __Show__SystemInt32_SystemInt32___inl1__system\n        PUSH, __const_41\n       
     EXTERN, \"UnityEngineParticleSystem.__Play__SystemBoolean__SystemVoid\"\n   
-    __Show__SystemInt32_SystemInt32_L102:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
-    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n       
+    __Show__SystemInt32_SystemInt32_L104:\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
+    PUSH, __const_0\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
-    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_105\n        PUSH,
-    __Show__SystemInt32_SystemInt32___inl1__last\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n        PUSH, __Show__SystemInt32_SystemInt32___inl1__s\n       
+    COPY\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n        PUSH,
+    __Show__SystemInt32_SystemInt32___inl1__last\n        PUSH, __Show__SystemInt32_SystemInt32_intnl_107\n       
     EXTERN, \"SystemInt32.__op_LessThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Show__SystemInt32_SystemInt32_intnl_106\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L96\n       
-    JUMP, __Show__SystemInt32_SystemInt32_L95\n    __Show__SystemInt32_SystemInt32_L96:\n       
-    PUSH, _following\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L103\n       
-    JUMP, __Show__SystemInt32_SystemInt32_L104\n    __Show__SystemInt32_SystemInt32_L103:\n       
+    PUSH, __Show__SystemInt32_SystemInt32_intnl_107\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L98\n       
+    JUMP, __Show__SystemInt32_SystemInt32_L97\n    __Show__SystemInt32_SystemInt32_L98:\n       
+    PUSH, _following\n        JUMP_IF_FALSE, __Show__SystemInt32_SystemInt32_L105\n       
+    JUMP, __Show__SystemInt32_SystemInt32_L106\n    __Show__SystemInt32_SystemInt32_L105:\n       
     PUSH, __const_41\n        PUSH, _following\n        COPY\n        PUSH, __const_67\n       
     PUSH, __const_68\n        PUSH, __const_0\n        PUSH, __const_69\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __Show__SystemInt32_SystemInt32_L104:\n        JUMP_INDIRECT, __Show__SystemInt32_SystemInt32_retjump\n   
+    __Show__SystemInt32_SystemInt32_L106:\n        JUMP_INDIRECT, __Show__SystemInt32_SystemInt32_retjump\n   
     .export ShowAt__SystemInt32_SystemInt32_SystemSingle\n    ShowAt__SystemInt32_SystemInt32_SystemSingle:\n       
     PUSH, __retaddr_end\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_retjump\n       
     COPY\n    __ShowAt__SystemInt32_SystemInt32_SystemSingle_body:\n        PUSH,
     __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_1\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_p_0\n       
     COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_2\n       
     PUSH, __ChooseSlot__SystemInt32_SystemSingle_p_1\n        COPY\n        PUSH,
-    __retaddr_6\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_retjump\n       
+    __retaddr_7\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_retjump\n       
     COPY\n        JUMP, __ChooseSlot__SystemInt32_SystemSingle_body\n        PUSH,
     __ChooseSlot__SystemInt32_SystemSingle_ret\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_0\n       
     COPY\n        PUSH, __ChooseSlot__SystemInt32_SystemSingle_ret\n        PUSH,
@@ -4722,7 +4842,7 @@ MonoBehaviour:
     __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_2\n        COPY\n       
     PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_2\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_3\n       
     COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_p_0\n       
-    PUSH, __SlotSeconds__SystemInt32_p_0\n        COPY\n        PUSH, __retaddr_7\n       
+    PUSH, __SlotSeconds__SystemInt32_p_0\n        COPY\n        PUSH, __retaddr_8\n       
     PUSH, __SlotSeconds__SystemInt32_retjump\n        COPY\n        JUMP, __SlotSeconds__SystemInt32_body\n       
     PUSH, __SlotSeconds__SystemInt32_ret\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_4\n       
     COPY\n        PUSH, __ShowAt__SystemInt32_SystemInt32_SystemSingle_intnl_3\n       
@@ -4842,12 +4962,12 @@ MonoBehaviour:
     COPY\n        JUMP_INDIRECT, __SlotSeconds__SystemInt32_retjump\n        JUMP_INDIRECT,
     __SlotSeconds__SystemInt32_retjump\n    .export _Follow\n    _Follow:\n       
     PUSH, __const_41\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
-    PUSH, __retaddr_8\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    PUSH, __retaddr_9\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, ___Follow_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, ___Follow_vvbcStart\n        COPY\n        PUSH, ___Follow_intnl_1\n       
     EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, ___Follow_intnl_1\n       
-    PUSH, __FollowAt__SystemSingle_p_0\n        COPY\n        PUSH, __retaddr_9\n       
+    PUSH, __FollowAt__SystemSingle_p_0\n        COPY\n        PUSH, __retaddr_10\n       
     PUSH, __FollowAt__SystemSingle_retjump\n        COPY\n        JUMP, __FollowAt__SystemSingle_body\n       
     PUSH, __FollowAt__SystemSingle_ret\n        PUSH, ___Follow_intnl_2\n       
     COPY\n        PUSH, __FollowAt__SystemSingle_ret\n        JUMP_IF_FALSE, ___Follow_L0\n       
@@ -5054,7 +5174,37 @@ MonoBehaviour:
     PUSH, __FollowAt__SystemSingle_any\n        PUSH, __FollowAt__SystemSingle_ret\n       
     COPY\n        PUSH, __FollowAt__SystemSingle_any\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __FollowAt__SystemSingle_retjump\n        JUMP_INDIRECT,
-    __FollowAt__SystemSingle_retjump\n.code_end\n"
+    __FollowAt__SystemSingle_retjump\n    .export BarrierShown\n    BarrierShown:\n       
+    PUSH, __retaddr_end\n        PUSH, __BarrierShown_retjump\n        COPY\n   
+    __BarrierShown_body:\n        PUSH, _fieldingSettingsSearched\n        JUMP_IF_FALSE,
+    __BarrierShown_L0\n        JUMP, __BarrierShown_L3\n    __BarrierShown_L0:\n       
+    PUSH, __const_41\n        PUSH, _fieldingSettingsSearched\n        COPY\n       
+    PUSH, __const_75\n        PUSH, __BarrierShown_intnl_0\n        EXTERN, \"UnityEngineGameObject.__Find__SystemString__UnityEngineGameObject\"\n       
+    PUSH, __BarrierShown_intnl_0\n        PUSH, __BarrierShown_settings\n       
+    COPY\n        PUSH, __BarrierShown_intnl_0\n        PUSH, __const_43\n       
+    PUSH, __BarrierShown_intnl_1\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_1\n        JUMP_IF_FALSE, __BarrierShown_L3\n       
+    PUSH, __BarrierShown_settings\n        PUSH, __const_44\n        PUSH, __BarrierShown_intnl_2\n       
+    EXTERN, \"UnityEngineGameObject.__GetComponent__SystemType__UnityEngineComponent\"\n       
+    PUSH, __BarrierShown_intnl_2\n        PUSH, _fieldingSettings\n        COPY\n   
+    __BarrierShown_L3:\n        PUSH, _fieldingSettings\n        PUSH, __const_43\n       
+    PUSH, __BarrierShown_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_3\n        JUMP_IF_FALSE, __BarrierShown_L5\n       
+    PUSH, __const_41\n        PUSH, __BarrierShown_ret\n        COPY\n        PUSH,
+    __const_41\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
+    __BarrierShown_retjump\n    __BarrierShown_L5:\n        PUSH, _fieldingSettings\n       
+    PUSH, __const_76\n        PUSH, __BarrierShown_intnl_4\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __BarrierShown_intnl_4\n        PUSH, __BarrierShown_shown\n        COPY\n       
+    PUSH, __BarrierShown_intnl_4\n        PUSH, __const_47\n        PUSH, __BarrierShown_intnl_5\n       
+    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_5\n        PUSH, __BarrierShown___t0\n        COPY\n       
+    PUSH, __BarrierShown_intnl_5\n        JUMP_IF_FALSE, __BarrierShown_L6\n       
+    JUMP, __BarrierShown_L7\n    __BarrierShown_L6:\n        PUSH, __BarrierShown_shown\n       
+    PUSH, __BarrierShown_intnl_6\n        EXTERN, \"SystemConvert.__ToBoolean__SystemObject__SystemBoolean\"\n       
+    PUSH, __BarrierShown_intnl_6\n        PUSH, __BarrierShown___t0\n        COPY\n   
+    __BarrierShown_L7:\n        PUSH, __BarrierShown___t0\n        PUSH, __BarrierShown_ret\n       
+    COPY\n        PUSH, __BarrierShown___t0\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __BarrierShown_retjump\n        JUMP_INDIRECT, __BarrierShown_retjump\n.code_end\n"
   optBeforeInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=UmpireCallEffectBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
@@ -5132,10 +5282,10 @@ MonoBehaviour:
   - "=__const_65\tEnumConst\t=UnityEngineParticleSystemStopBehavior\t0\t\tInt32:=0\t\t\t"
   - "=__const_69\tEnumConst\t=VRCUdonCommonEnumsEventTiming\t0\t\tInt32:=0\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 302
-  optExternAfter: 302
-  optInsnBefore: 2466
-  optInsnAfter: 2451
-  optBytesBefore: 18360
-  optBytesAfter: 18240
+  optExternBefore: 309
+  optExternAfter: 309
+  optInsnBefore: 2558
+  optInsnAfter: 2542
+  optBytesBefore: 19032
+  optBytesAfter: 18904
   optStage: ran

@@ -152,7 +152,7 @@ MonoBehaviour:
     0x00001210\n    __retaddr_7: %SystemUInt32, 0x000012C0\n    __retaddr_8: %SystemUInt32,
     0x000012F8\n    __Interact_intnl_0: %SystemDouble, 0\n    __const_46: %UnityEngineObject,
     null\n    __Interact_intnl_1: %SystemBoolean, null\n    __Interact_intnl_2: %VRCUdonUdonBehaviour,
-    null\n    __const_47: %SystemString, \"ToggleMachineVisibility\"\n    __retaddr_9:
+    null\n    __const_47: %SystemString, \"_ToggleMachineVisibility\"\n    __retaddr_9:
     %SystemUInt32, 0x0000162C\n    ___OnMachineStateChanged_intnl_0: %SystemBoolean,
     null\n    ___OnMachineStateChanged_intnl_1: %VRCUdonUdonBehaviour, null\n   
     __recStack_SystemBoolean: %SystemBooleanArray, null\n    __recStack_SystemString:
@@ -941,7 +941,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: a3bd9185d13261441a4b0f15f6712458, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 7a6ae5912f47914a722b78e434189684c5fa70489a951f67dd758a56ca84680c
+  sourceFingerprint: 6a45b928820e5ce6a67bdbd4c6d9daae252790587a480b54e60e2be53ab51e97
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -1143,7 +1143,7 @@ MonoBehaviour:
     __retaddr_7: %SystemUInt32, 0x00001668\n    __retaddr_8: %SystemUInt32, 0x000016A0\n   
     __Interact_intnl_0: %SystemDouble, 0\n    __const_46: %UnityEngineObject, null\n   
     __Interact_intnl_1: %SystemBoolean, null\n    __Interact_intnl_2: %VRCUdonUdonBehaviour,
-    null\n    __const_47: %SystemString, \"ToggleMachineVisibility\"\n    __retaddr_9:
+    null\n    __const_47: %SystemString, \"_ToggleMachineVisibility\"\n    __retaddr_9:
     %SystemUInt32, 0x000019E8\n    ___OnMachineStateChanged_intnl_0: %SystemBoolean,
     null\n    ___OnMachineStateChanged_intnl_1: %VRCUdonUdonBehaviour, null\n   
     __recStack_SystemBoolean: %SystemBooleanArray, null\n    __recStack_SystemString:
@@ -2128,7 +2128,7 @@ MonoBehaviour:
     0x00001210\n    __retaddr_7: %SystemUInt32, 0x000012C0\n    __retaddr_8: %SystemUInt32,
     0x000012F8\n    __Interact_intnl_0: %SystemDouble, 0\n    __const_46: %UnityEngineObject,
     null\n    __Interact_intnl_1: %SystemBoolean, null\n    __Interact_intnl_2: %VRCUdonUdonBehaviour,
-    null\n    __const_47: %SystemString, \"ToggleMachineVisibility\"\n    __retaddr_9:
+    null\n    __const_47: %SystemString, \"_ToggleMachineVisibility\"\n    __retaddr_9:
     %SystemUInt32, 0x0000162C\n    ___OnMachineStateChanged_intnl_0: %SystemBoolean,
     null\n    ___OnMachineStateChanged_intnl_1: %VRCUdonUdonBehaviour, null\n   
     __recStack_SystemBoolean: %SystemBooleanArray, null\n    __recStack_SystemString:

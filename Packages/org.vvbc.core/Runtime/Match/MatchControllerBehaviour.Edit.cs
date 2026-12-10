@@ -85,6 +85,7 @@ public partial class MatchControllerBehaviour
     public int SubmitEdit(int op, int a, int b, int c, int expectedRevision)
     {
         _editSequence++;
+        LogRequest(CommandEdit, "\"op\":" + op + ",\"a\":" + a + ",\"b\":" + b + ",\"c\":" + c + ",\"gen\":" + GetAuthorityGeneration() + ",\"seq\":" + _editSequence);
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestEdit), op, a, b, c, GetAuthorityGeneration(), expectedRevision, _editSequence);
         return _editSequence;
     }
@@ -122,6 +123,7 @@ public partial class MatchControllerBehaviour
     public void EditAnswered(int requester, int sequence, int result, int revision)
 #endif
     {
+        if (!CallerIsOwner()) return;
         ReceiveEditAnswer(requester, sequence, result, revision);
     }
 
@@ -137,6 +139,7 @@ public partial class MatchControllerBehaviour
     private void AnswerEdit(int requester, int sequence, int result)
     {
         _lastResult = result;
+        LogResult(requester, CommandEdit, result, "\"seq\":" + sequence + ",\"gen\":" + GetAuthorityGeneration());
         int revision = _match[MatchRules.Revision];
         if (requester == LocalId()) ReceiveEditAnswer(requester, sequence, result, revision);
         else SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(EditAnswered), requester, sequence, result, revision);
@@ -181,7 +184,7 @@ public partial class MatchControllerBehaviour
             int time = DecideForceTime(true, GetPlayId(), serverNow);
             return time == TimeRules.Accepted ? Applied : time == TimeRules.RejectedNotLive ? RejectedNotLive : RejectedInvalid;
         }
-        if (IsLive() || _preparing) return RejectedLive;
+        if (IsLive()) return RejectedLive;
         if (expectedRevision != _match[MatchRules.Revision]) return RejectedStale;
         if (op == MatchEditRules.OpStartLive) return DecideConsoleStartLive(a == 1, now);
         if (op == MatchEditRules.OpPitchCount) return DecidePitchCountEdit(a, b);
@@ -321,15 +324,15 @@ public partial class MatchControllerBehaviour
 
     // The ball released a manual pitch (every client is told; the Owner counts).
 #if VVBC_PROFILING
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPitchReleased();
+        VvbcBodyU_OnBallPitchReleased();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPitchReleased()
+    private void VvbcBodyU_OnBallPitchReleased()
 #else
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
 #endif
     {
         if (!CanCommit() || !IsLive() || ballQuery == null) return;
@@ -345,7 +348,7 @@ public partial class MatchControllerBehaviour
         for (int i = 0; i < _ballHistoryCount; i++)
         {
             if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryKind] != MatchBallQueryBehaviour.KindHandPitch) continue;
-            if (_ballHistoryTimes[i] < start) break;
+            if (ServerTimeRules.Before(_ballHistoryTimes[i], start)) break;
             if (CountPitch(_ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitcher],
                 _ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitchNumber], _ballHistoryTimes[i])) changed = true;
         }
@@ -363,7 +366,7 @@ public partial class MatchControllerBehaviour
     // play: never during Time, never twice (PitchCountRules).
     public bool CountPitch(int pitcher, int number, double releaseTime)
     {
-        if (!IsLive() || releaseTime < _playTimes[PlayRules.TimeStart]) return false;
+        if (!IsLive() || ServerTimeRules.Before(releaseTime, _playTimes[PlayRules.TimeStart])) return false;
         if (!PitchCountRules.Record(_pitchCounts, pitcher, number)) return false;
         _pitchesCounted++;
         return true;

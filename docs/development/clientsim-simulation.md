@@ -6,7 +6,8 @@ Unity 2022.3.22f1、Worlds SDK 3.10.6 同梱 ClientSim、TsukimiSharp 0.10.2 用
 
 Unity の VVBC → Simulation で All またはカテゴリ別メニューを選ぶ。各ケースは独立した Play Mode で実行する。ClientSim と ClientSim Net を有効にし、Play Mode 開始時にドメインとシーンをリロードする。
 
-- **Ballpark**（Run All とカテゴリ別）：本番の `Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity` をそのまま Play する。ケースは読み込んだ直後のシーンから始め、前提状態はケース内で作る。操作はメニューの Logic Behaviour がボタンから受ける公開イベントを優先し、メニューに入口がない操作だけ本番 API と ScenarioPose で補う。対象はメインフィールド（`HomePlateSet/SharedRig`）で、ブルペンは今後追加する。
+- **Ballpark**（Run All、Run All (Milestone) とカテゴリ別）：本番の `Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity` をそのまま Play する。ケースは読み込んだ直後のシーンから始め、前提状態はケース内で作る。操作はメニューの Logic Behaviour がボタンから受ける公開イベントを優先し、メニューに入口がない操作だけ本番 API と ScenarioPose で補う。対象はメインフィールド（`HomePlateSet/SharedRig`）で、ブルペンは今後追加する。
+- **Run All と Run All (Milestone)**：Run All は日常の確認用で、`[MilestoneOnly]` を付けたケース（日常のケースが因子の組み合わせを対で網羅している残り）と Diagnostics を除く。Run All (Milestone) はマイルストーン（main へのマージ前、実機テスト前）用で、`[MilestoneOnly]` のケースも含める。カテゴリ別メニューとケース名の指定は、`[MilestoneOnly]` のケースも実行する。
 - **Legacy (Simulation Scene)**：Match サンプルと HomePlate プレハブから作る専用シーンの既存ケース。Run All には含めない。専用シーンは Create Simulation Scene で再生成できる。
 
 Ballpark は未保存の変更がある間は実行を拒否する。各ケースの前後で `.unity` のハッシュを比べ、変わっていれば run ファイルの warnings に記録する。自動保存・自動復元はしない。起動待ち 120 秒とケース本体のタイムアウトは別に数える。ケース本体は既定 150 秒で、所要時間が大きく違うケースはメソッドの `[ScenarioSeconds(n)]` 属性で個別に指定する。clone で参照が切れる外部アセット（Shinano、Sounds、グローブなど）にテストは依存しない。外部アセットが出す無害な起動ログは、理由を添えて `BallparkTests.KnownLogs` に登録したものだけ失敗から除く。
@@ -31,7 +32,9 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 
 練習打席の自動判定は、カウントのリセット（アウト、四球、フェア打球）をまたいで 1 回の Play Mode で連続して確認する。
 
-- **Umpire**（`F1_S{1,2}_PlateAppearance_{MasterBats|RemoteBats}_{OwnMachine|OtherMachine}`、8 ケース）：打者（マスター／リモート）× バッティングピッチャーの Owner（打者本人／相手）× S1/S2。26 球で、見逃しストライク・ボール・ファウル（一塁線を出るゴロ、一塁手前で止まるゴロ、外野のファウルフライ）・見逃し三振・四球・フェアゴロ・2 ストライクからのバントファウル・フライ捕球を順に行い、最後にカウントを 1 つ進めてからの本塁打 3 本（センターへノーバウンドで柵越え、左翼（3B 側）ポール直撃、右翼（1B 側）ポール直撃）で終える。ストライクはメインメニュー BP タブの START/STOP で 1 球ずつ投げるマシン投球、ボールは相手プレイヤーの手投げ（その人のリネージ）。守備は相手プレイヤーがグローブロッカーのグローブで行い、打球が飛んでから捕球位置へ移る。
+- **Umpire**（`F1_S{1,2}_PlateAppearance_{MasterBats|RemoteBats}_{OwnMachine|OtherMachine}`、8 ケース）：打者（マスター／リモート）× バッティングピッチャーの Owner（打者本人／相手）× S1/S2。Run All は、3 因子のどの 2 つの組み合わせも 1 回は現れる 4 ケース（S1 マスター・本人、S1 リモート・相手、S2 マスター・相手、S2 リモート・本人）だけを実行し、残りの 4 ケースは `[MilestoneOnly]` とする（1 ケース約 3.6 分、8 ケースで Run All の約半分を占めていた）。この 4 ケースでは、マシンの Owner になるプレイヤーが S1 はマスター、S2 はリモートに固定される（4 ケースでは分離できない）ので、Owner と通信条件の組み合わせはマイルストーンの 8 ケースで確認する。
+  各ケースは最初に、打者がボックスに入る前のマシンの操作を確認する（以前の Pitcher カテゴリ 4 ケースを統合した）：マシンの Owner が BP タブで DISPLAY を ON（マシンが表示され、ノックは非表示）→ START（全クライアントが同じスケジュールの投球を 2 球続けて放つ）→ STOP（その後 15 秒、新しい投球が出ない）。打者がいないので、この投球は打席にならない。全ステップが通ったケースは、最後に DISPLAY を OFF にしてマシンが隠れることを確認する。
+  続く 26 球で、見逃しストライク・ボール・ファウル（一塁線を出るゴロ、一塁手前で止まるゴロ、外野のファウルフライ）・見逃し三振・四球・フェアゴロ・2 ストライクからのバントファウル・フライ捕球を順に行い、最後にカウントを 1 つ進めてからの本塁打 3 本（センターへノーバウンドで柵越え、左翼（3B 側）ポール直撃、右翼（1B 側）ポール直撃）で終える。ストライクはメインメニュー BP タブの START/STOP で 1 球ずつ投げるマシン投球、ボールは相手プレイヤーの手投げ（その人のリネージ、マウンドの距離 18.44 m から 20 m/s で外角）。守備は相手プレイヤーがグローブロッカーのグローブで行い、打球が飛んでから捕球位置へ移る。
 - **LateContact**（`F1_S{1,2}_LateContact_{MasterBats|RemoteBats}`、4 ケース）：判定面の 50 ms 前・ちょうど・30 ms 後・60 ms 後に当てたフェアゴロ、外角球をちょうどで打ったフェアゴロ、一塁線外のライナー。打球が判定面付近で遅れて同期しても、ストライク・ボールはコールされず、FAIR／FOUL だけがコールされることを確認する。
 
 各ステップは直前に全クライアントが示すカウントから期待値を決め、失敗してもそのステップの所見として記録して次へ進む（クライアント間でカウントが食い違ったときだけ中断する）。ステップごとに全クライアントで次を検査し、run ファイルとケース JSON の `steps` に 1 行ずつ残す。
@@ -76,6 +79,7 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 F1 と同じ検査（コール列とタイミング、カウント、CountDisplay、エフェクト、打球音、演出なし、塁ランプ不点灯、レビューなし）に加えて、次を検査する。打球音は、打撃が `maximumHitAudioAge` を過ぎて届いたクライアント（遅延させた捕手のリンク。打撃は打者の遅れた時計で刻まれる）では鳴らないのが仕様なので要求しない。各ステップは、そのクライアントがこのステップの投球（Pitch または HandPitch）を受理した後の表示だけを数える。捕手の手は、自分のクライアントでこの投球を本塁より前の空中に見た後でだけ追う（前のステップで放った球が本塁後ろに残るため）。
 
 - 打撃の機会：打者のクライアントで投球がコンタクト位置に届き、打撃が受け付けられること。
+- 捕手のクライアントは、投球をコンタクトゾーンの中で捕らないこと（捕手のグラブはゾーン内で投球に重なり、捕球はゾーンを出たところで成立する）。捕球位置は捕手が発行した Possession の位置で判定する。
 - 打者のクライアントは、投球がコンタクトゾーン（打者の BatContact の `contactZone`・`zoneHalfSize`）を通り過ぎるまで捕手の捕球を適用しないこと。通過は毎フレームの位置に加え、前フレームで飛んでいた投球がそのフレームの間に止まった（捕球された）ときは、前フレームの位置と速度から今の時刻まで進めた位置で判定する（1 フレームに物理ステップが複数入り、ゾーンの奥の面と捕球位置の間にフレームが来ないことがあるため）。
 - 打撃のある球では、捕手本人以外のクライアントが、打球を表示した後に捕手の捕球・保持・送球を表示しないこと。最後は全クライアントが打球（受理状態が Hit、保持者なし）で終わること。捕手のクライアントで打撃が届くまでの一時的な捕球（捕球音を含む）は許容する。
 - 空振りでは、全クライアントが捕手の保持（送球する場合は捕手の送球）で終わり、STRIKE がコールされること。
@@ -185,12 +189,41 @@ F1 と同じ検査（コール列とタイミング、カウント、CountDispla
 
 Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検証が省略される場合があったため、Editor メニューが実行を管理する。バッチ実行は未検証。
 
+### 通信量（全 Ballpark ケース共通）
+
+VRChat の Udon 送信の帯域上限（送信側 1 クライアントあたり約 11 KB/s。超えると `Networking.IsClogged` になり同期が遅れる）を超える状況を、実機テストの前に検出する。2026-12-08 の実機テストでは MatchManager の 1 回の送信が 10,168 B になり、練習中のピークが約 1.7 回/s（約 17 KB/s）に達した。この検査は導入時点のコードで失敗する状態で作り、MatchManager の同期を直してから通ることを確認する。
+
+**判定**：Diagnostics を除く全 Ballpark ケースで、ケースの開始から終了まで、送信者（クライアント）ごとに、そのクライアントが送るシーン全体の通信量（共有オブジェクト、自分の PlayerObject、ネットワークイベントの合計）を 1 秒窓をずらしながら集計する。1 人でもピークが **11 KB/s（11,264 B/s）** を超えたら、そのケースの所見として失敗にする。ケース本体の検査とは別の項目で、本体が通っても通信量が超えればケースは失敗になる。上限は送信側にかかるため、全クライアントの合計は判定に使わず参考として記録する。
+
+**1 回の送信の大きさ**：ClientSim Net の `NetSim.EstimateBytes` と同じ式（同期変数ごとに型の幅で合計、配列は 2 B と要素、文字列は 2 B と 1 文字 2 B、Behaviour ごとに 4 B）で求めた値に **1.1** を掛ける。係数は 2026-12-08 の実機ログ（`[VVBC-PROF] type=NET` の `bytes`）との比較で決めた。実機の値と見積もりの比は、小さいオブジェクトで最大 1.88 倍、大きいオブジェクトで 1.07〜1.10 倍（MatchManager 10,168 B／9,470 B、EventCollector 1,152 B／1,046 B）で、帯域を占める大きいオブジェクトに合わせた。値は送信の時点の送信者のコピーから求める（文字列など長さが変わるものはその時点の長さ）。
+
+**ClientSim Net の数え方との違い**：ClientSim Net の送信記録（`Transport.Logged` の sent）は VRChat と数え方が違うため、そのままは使わず、次の補正をしてから集計する。ClientSim Net 自身の帯域警告（`LocalOutBytesPerSecond`）は判定に使わない。
+
+- 単位：ClientSim Net は `RequestSerialization` を出した UdonBehaviour だけを送るが、VRChat は同じ GameObject の同期 Behaviour をまとめて送る。同じ送信者が同じ送信タイミング（ClientSim Net の 0.1 s ごとの送信。同じ送信処理の記録でも `sentAt` は実時間で少しずつずれるので、同じフレームで判定する）に同じ GameObject を送った記録は、その GameObject の全同期 Behaviour の合計を 1 回送ったものとして数える。
+- 受信者：ClientSim Net は受信者ごとに 1 通ずつ記録する。送信者の量は受信者の数によらないので、同じ送信の受信者ごとの記録は 1 回として数える。
+- 途中参加：参加したプレイヤーへの送信（late-join、参加ごとに全同期オブジェクトを 1 回ずつ）は判定に含めず、送信者ごとの参加時の送信回数と B として別に記録する。参加 1 回で必ず起きる一度きりの送信で、実機で問題になった定常的な送信とは別のため（2026-12-09 合意。含めると MatchManager を直しても参加の瞬間だけで上限を超える）。
+- PlayerObject のテンプレート：ClientSim Net はシーンに置かれたテンプレートそのもの（`VVBCPlayerObjectTemplate`）も送るが、VRChat が同期するのはプレイヤーごとのコピー（ClientSim の名前は `<テンプレート> [<playerId>]`）だけなので数えない。
+- 対象：同期（Sync）とネットワークイベント（Event、ClientSim Net の見積もり `8 + 名前の長さ × 2 + 引数`、1.1 を掛ける）を数える。プレイヤーの姿勢（Pose）と所有権の移動（Owner）は Udon の同期の帯域ではないので数えない。
+
+**記録**：ケース JSON の `bandwidth`（`network` は ClientSim Net のレポート）に次を残し、run ファイルの各ケースの `bandwidth` に判定の 1 行（ピーク、送信者、時刻、ピーク窓の上位 3 オブジェクト）を残す。実装は `BandwidthMeter`（Simulation/Editor）と `BallparkTests.Bandwidth`。
+
+- 送信者ごとのピーク 1 秒窓の B/s とその窓の時刻、ケース全体の平均 B/s、送信回数、参加時の送信回数と B（`joinSends`、`joinBytes`）。
+- ピーク窓の内訳：GameObject ごとの送信回数と B、その窓で送信を要求した Behaviour。失敗したとき、どこを直すかがわかるようにする。
+- 1 プレー（ステップ）あたりの送信者ごとの B（ケースが `steps` に次の 1 行を書くまでの送信を、その行に数える）。テストは人より短い間隔で操作を進めるため平均はテストの進め方に左右されるが、1 球の直後に集中する送信は試合のイベントが起こすので、判定にはピークを使い、プレーあたりの量は比較に使う。
+- ケース開始時の同期オブジェクトごとの 1 回の送信の大きさ（× 1.1）と、Behaviour・変数ごとの内訳。判定には使わない。
+
+**制約**：
+
+- 帯域、送信の間引き、`IsClogged` の挙動は ClientSim Net では再現されない。この検査は見積もった送信量を上限と比べるだけで、超えたときの遅れは検査しない。
+- VRChat が送信要求をまとめる間隔は ClientSim Net の 0.1 s を仮定する。
+- 1.1 の係数は、帯域が問題になる大きいオブジェクトを前提にしている。小さいオブジェクト（数十 B）は少なめに見積もられるが、量が小さく判定への影響は小さい。係数は、同期の変更の後の実機ログで見直す。
+
 ## 入力と観測
 
 - 投球は BallBehaviour.LaunchPitchLocal と QueuePitch に共通のリリース時刻・位置・速度・回転・機械投手の識別子を渡す。打撃は ApplyContactResult が飛翔履歴を検査してから、接触と Hit Snapshot を発行する。
 - 打者は BatterBox に移動する。HomePlate の PitchCrossing と打者の UmpirePitchReporter が結果を処理する。練習打席では GetShownBalls、GetShownStrikes、GetShownOuts と UmpireCall の再生回数・種類を双方から取得する。O の期待値は 0。
 - 標準グローブの装着と捕球は所有者が実行する。ScenarioPose は指定した PlayerId と Humanoid ボーンの座標・回転をテスト中に提供し、手と頭は TrackingData にも反映する。GetPlayerObjects は実行中の VM が属するクライアントのコピーを返すよう補完する。BaseTouchDetector は SDK から骨座標を取得し、実装自身の 0.05 m 球と塁の Box を評価する。
-- Network のケースでは別 VM で SubmitClaim を実行する。所有者が受信して更新した審判 ID・revision とリモートの読み戻しを検証し、その後に所有権を移す。正式試合ケースではロースター登録・開始・ロックを本番 API で実行し、投球後の BSO とプレー確定を確認する。
+- Network のケースでは別 VM で _SubmitClaim を実行する。所有者が受信して更新した審判 ID・revision とリモートの読み戻しを検証し、その後に所有権を移す。正式試合ケースではロースター登録・開始・ロックを本番 API で実行し、投球後の BSO とプレー確定を確認する。
 - ClientSim Net は同一送信者・宛先間の Reliable の順序を保持する。Normal 条件そのものは、意図した順序逆転・重複の証明にはならない。リモートの Udon raycast はメインの物理シーンを参照する。[ClientSim Net](https://docs.logiccuteguy.com/unity-vrc/clientsimnet/intro)
 - 正式試合の通信ケースは、リモート審判から未着イベントより新しい記録を先に送信し、古い時刻の記録を後から送信する。再送時の重複判定、確定済み PlayId の遅延到着と次プレーの状態を本番 MatchController で観測する。
 - SDK 3.10.6 が Play Mode 起動時に出す UdonManager の IsNetworkingSupported 例外はケースの diagnostics に保存する。ケース本体を進め、実際の本番 VM の検証結果を記録する。この例外による SDK の初期化順序の影響は引き続き調査対象とする。
@@ -206,9 +239,9 @@ Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検�
 
 ## 結果と追加方法
 
-Library/VVBC/Simulation/Ballpark/run-*.json（Legacy は Legacy/）は Editor ランナーの最終判定を記録する。各ケースが実行中に最終検証を通過した場合に pass になる。各テスト名の JSON には確認時刻、期待値・観測値、クライアントごとの状態（Ballpark は BallparkTests.ClientView、Legacy は Ball 履歴、捕球者・所有者、塁・タッグの受信ログ、練習 Play の裁定、BSO・最終コール）とネットワークログを保存する。失敗時は run ファイルの error、ケースの timeline、diagnostics の順に確認する。履歴配列の列定義は BallBehaviour.PossessionHistory、MatchEventReceiverBehaviour.Log*、PlayEvents.Log* に対応する。
+Library/VVBC/Simulation/Ballpark/run-*.json（Legacy は Legacy/）は Editor ランナーの最終判定を記録する。各ケースが実行中に最終検証を通過した場合に pass になる。各テスト名の JSON には確認時刻、期待値・観測値、通信量（`bandwidth`、[通信量](#通信量全-ballpark-ケース共通)）、クライアントごとの状態（Ballpark は BallparkTests.ClientView、Legacy は Ball 履歴、捕球者・所有者、塁・タッグの受信ログ、練習 Play の裁定、BSO・最終コール）とネットワークログを保存する。失敗時は run ファイルの error、ケースの timeline、diagnostics の順に確認する。履歴配列の列定義は BallBehaviour.PossessionHistory、MatchEventReceiverBehaviour.Log*、PlayEvents.Log* に対応する。
 
-カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Pitcher、Umpire、LateContact、Fielding、Catcher、Match、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
+カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。指定する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Umpire、LateContact、Fielding、Catcher、Match、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
 
 ## 次期計画
 

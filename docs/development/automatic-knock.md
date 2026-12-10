@@ -82,7 +82,7 @@ not swing.
 ### Landing indicator
 
 The Landing Indicator perk works on knock shots like on hits: a knock is a batted flight
-(`BattedFlight`, `OnBallBattedFlightStarted`) of the main Ball, so the main HomePlate's own
+(`BattedFlight`, `_OnBallBattedFlightStarted`) of the main Ball, so the main HomePlate's own
 `LandingIndicator` ([Landing Indicator](landing-indicator.md)) shows it. The knock has no indicator
 of its own. Without the perk it stays off, as everywhere.
 
@@ -130,12 +130,12 @@ the ball away from a player:
   (`HandPitch`), the gate also waits until that pitch's flight ends: its first catch (then the
   held rule) or its first ground contact. A hit off that pitch continues its flight and is waited
   for the same way. The wait is judged on the knock Owner from the Ball's accepted state and its
-  presentation events (`OnBallPitchReleased`, `OnBallGroundContact`, `OnBallPresentationChanged`);
+  presentation events (`_OnBallPitchReleased`, `_OnBallGroundContact`, `_OnBallPresentationChanged`);
   nothing new is synced. A new Owner reads the Ball's current accepted state and local flight.
   Throws are not waited for (unchanged).
 
 Every client records the first catch and bounce of the shot in play from the Ball's presentation
-listener (`OnBallPresentationChanged`, `OnBallGroundContact`); the Owner syncs them with the launch
+listener (`_OnBallPresentationChanged`, `_OnBallGroundContact`); the Owner syncs them with the launch
 time of their shot (`_eventLaunch`) for a new Owner and late joiners. Events count only for the
 shot in play: launched, not cancelled, at or after its launch. Shots are told apart by ShotId
 (`_shotId`) and ordered by launch time, so a reused id after an Ownership change still counts and a

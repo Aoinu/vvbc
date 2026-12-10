@@ -19,10 +19,11 @@ MonoBehaviour:
     0\n    mainMenu: %VRCUdonUdonBehaviour, null\n    .export mainMenu\n    flickThreshold:
     %SystemSingle, 0.65\n    .export flickThreshold\n    neutralThreshold: %SystemSingle,
     0.3\n    .export neutralThreshold\n    flickSeconds: %SystemSingle, 0.75\n   
-    .export flickSeconds\n    desktopKey: %UnityEngineKeyCode, null\n    .export
-    desktopKey\n    _firstEnd: %SystemInt32, 0\n    _firstAt: %SystemSingle, 0\n   
-    _needNeutral: %SystemBoolean, null\n    _vr: %SystemBoolean, null\n    __refl_typeid:
-    %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBC.Menu.MainMenuSummonBehaviour\"\n   
+    .export flickSeconds\n    stickUsers: %UnityEngineComponentArray, null\n    .export
+    stickUsers\n    desktopKey: %UnityEngineKeyCode, null\n    .export desktopKey\n   
+    _firstEnd: %SystemInt32, 0\n    _firstAt: %SystemSingle, 0\n    _needNeutral:
+    %SystemBoolean, null\n    _vr: %SystemBoolean, null\n    __refl_typeid: %SystemInt64,
+    null\n    __refl_typename: %SystemString, \"VVBC.Menu.MainMenuSummonBehaviour\"\n   
     __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
     %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
     __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
@@ -59,18 +60,21 @@ MonoBehaviour:
     %SystemSingle, 0\n    inputLookVerticalArgs: %VRCUdonCommonUdonInputEventArgs,
     null\n    __InputLookVertical_vvbcStart: %SystemDouble, 0\n    __InputLookVertical___inl1__value:
     %SystemSingle, 0\n    __InputLookVertical___inl1__args: %VRCUdonCommonUdonInputEventArgs,
-    null\n    __InputLookVertical___inl5____t0: %VRCUdonUdonBehaviour, null\n   
-    __InputLookVertical_retjump: %SystemUInt32, 0xFFFFFFFC\n    __Update_vvbcStart:
-    %SystemDouble, 0\n    __Update___inl6____t0: %VRCUdonUdonBehaviour, null\n   
-    __Update_retjump: %SystemUInt32, 0xFFFFFFFC\n    __AcceptStick__SystemSingle_SystemSingle_p_0:
-    %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_p_1: %SystemSingle,
-    0\n    __AcceptStick__SystemSingle_SystemSingle_magnitude: %SystemSingle, 0\n   
-    __AcceptStick__SystemSingle_SystemSingle_end: %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle___t0:
+    null\n    __InputLookVertical___inl1____t0: %SystemBoolean, null\n    __InputLookVertical___inl7____t0:
+    %VRCUdonUdonBehaviour, null\n    __InputLookVertical_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __Update_vvbcStart: %SystemDouble, 0\n    __Update___inl9____t0:
+    %VRCUdonUdonBehaviour, null\n    __Update_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __AcceptStick__SystemSingle_SystemSingle_p_0: %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_p_1:
+    %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_magnitude: %SystemSingle,
+    0\n    __AcceptStick__SystemSingle_SystemSingle_end: %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle___t0:
     %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle___t1: %SystemInt32,
     0\n    __AcceptStick__SystemSingle_SystemSingle___t2: %SystemBoolean, null\n   
     __AcceptStick__SystemSingle_SystemSingle___t3: %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle___t4:
     %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle_ret: %SystemBoolean,
     null\n    .export __AcceptStick__SystemSingle_SystemSingle_ret\n    __AcceptStick__SystemSingle_SystemSingle_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __StickInUse_i: %SystemInt32, 0\n    __StickInUse_value:
+    %SystemObject, null\n    __StickInUse___t0: %SystemBoolean, null\n    __StickInUse___licm_0:
+    %SystemInt32, 0\n    __StickInUse_ret: %SystemBoolean, null\n    __StickInUse_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
     %SystemInt32, 0\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
     0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
@@ -151,22 +155,29 @@ MonoBehaviour:
     0x00001208\n    __const_46: %SystemBoolean, null\n    __retaddr_7: %SystemUInt32,
     0x000012C0\n    __InputLookVertical_intnl_0: %SystemDouble, 0\n    __InputLookVertical_intnl_1:
     %SystemSingle, 0\n    __retaddr_8: %SystemUInt32, 0x00001374\n    __InputLookVertical_intnl_2:
-    %SystemBoolean, null\n    __const_47: %UnityEngineObject, null\n    __InputLookVertical_intnl_3:
-    %SystemBoolean, null\n    __const_48: %SystemString, \"[VVBC] MainMenuSummon:
-    no Main Menu is assigned\"\n    __InputLookVertical_intnl_4: %VRCUdonUdonBehaviour,
-    null\n    __const_49: %SystemString, \"_SummonToPlayer\"\n    __retaddr_9: %SystemUInt32,
-    0x000019BC\n    __retaddr_10: %SystemUInt32, 0x000019F4\n    __Update_intnl_0:
+    %SystemBoolean, null\n    __retaddr_9: %SystemUInt32, 0x000013C8\n    __InputLookVertical_intnl_3:
+    %SystemBoolean, null\n    __InputLookVertical_intnl_4: %SystemBoolean, null\n   
+    __const_47: %UnityEngineObject, null\n    __InputLookVertical_intnl_5: %SystemBoolean,
+    null\n    __const_48: %SystemString, \"[VVBC] MainMenuSummon: no Main Menu is
+    assigned\"\n    __InputLookVertical_intnl_6: %VRCUdonUdonBehaviour, null\n   
+    __const_49: %SystemString, \"_SummonToPlayer\"\n    __retaddr_10: %SystemUInt32,
+    0x00001BBC\n    __retaddr_11: %SystemUInt32, 0x00001BF4\n    __Update_intnl_0:
     %SystemDouble, 0\n    __Update_intnl_1: %SystemBoolean, null\n    __Update_intnl_2:
     %SystemBoolean, null\n    __Update_intnl_3: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_11: %SystemUInt32, 0x00001E00\n    __AcceptStick__SystemSingle_SystemSingle_intnl_1:
+    __retaddr_12: %SystemUInt32, 0x00002000\n    __AcceptStick__SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_2: %SystemBoolean,
     null\n    __const_50: %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_intnl_3:
     %SystemBoolean, null\n    __const_51: %SystemInt32, -1\n    __AcceptStick__SystemSingle_SystemSingle_intnl_4:
     %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_6: %SystemSingle,
     0\n    __AcceptStick__SystemSingle_SystemSingle_intnl_8: %SystemInt32, 0\n   
-    __AcceptStick__SystemSingle_SystemSingle_intnl_11: %SystemSingle, 0\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
-    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    __AcceptStick__SystemSingle_SystemSingle_intnl_11: %SystemSingle, 0\n    __const_52:
+    %SystemObject, null\n    __StickInUse_intnl_0: %SystemBoolean, null\n    __StickInUse_intnl_2:
+    %SystemBoolean, null\n    __StickInUse_intnl_3: %VRCUdonUdonBehaviour, null\n   
+    __StickInUse_intnl_4: %SystemBoolean, null\n    __StickInUse_intnl_5: %VRCUdonUdonBehaviour,
+    null\n    __const_53: %SystemString, \"rightStickInUse\"\n    __StickInUse_intnl_6:
+    %SystemObject, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -479,20 +490,27 @@ MonoBehaviour:
     PUSH, __InputLookVertical_vvbcStart\n        COPY\n        PUSH, inputLookVerticalFloatValue\n       
     PUSH, __InputLookVertical___inl1__value\n        COPY\n        PUSH, inputLookVerticalArgs\n       
     PUSH, __InputLookVertical___inl1__args\n        COPY\n        PUSH, _vr\n       
-    JUMP_IF_FALSE, __InputLookVertical_L5\n        PUSH, __InputLookVertical_intnl_1\n       
+    JUMP_IF_FALSE, __InputLookVertical_L7\n        PUSH, __InputLookVertical_intnl_1\n       
     EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __InputLookVertical___inl1__value\n       
     PUSH, __AcceptStick__SystemSingle_SystemSingle_p_0\n        COPY\n        PUSH,
     __InputLookVertical_intnl_1\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_p_1\n       
     COPY\n        PUSH, __retaddr_8\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_retjump\n       
     COPY\n        JUMP, __AcceptStick__SystemSingle_SystemSingle_body\n        PUSH,
     __AcceptStick__SystemSingle_SystemSingle_ret\n        PUSH, __InputLookVertical_intnl_2\n       
-    COPY\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n        JUMP_IF_FALSE,
-    __InputLookVertical_L5\n        PUSH, mainMenu\n        PUSH, __const_47\n       
-    PUSH, __InputLookVertical_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __InputLookVertical_intnl_3\n        JUMP_IF_FALSE, __InputLookVertical_L4\n       
+    COPY\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n        PUSH,
+    __InputLookVertical___inl1____t0\n        COPY\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n       
+    JUMP_IF_FALSE, __InputLookVertical_L3\n        PUSH, __retaddr_9\n        PUSH,
+    __StickInUse_retjump\n        COPY\n        JUMP, StickInUse\n        PUSH, __StickInUse_ret\n       
+    PUSH, __InputLookVertical_intnl_3\n        COPY\n        PUSH, __StickInUse_ret\n       
+    PUSH, __InputLookVertical_intnl_4\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __InputLookVertical_intnl_4\n        PUSH, __InputLookVertical___inl1____t0\n       
+    COPY\n    __InputLookVertical_L3:\n        PUSH, __InputLookVertical___inl1____t0\n       
+    JUMP_IF_FALSE, __InputLookVertical_L7\n        PUSH, mainMenu\n        PUSH,
+    __const_47\n        PUSH, __InputLookVertical_intnl_5\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __InputLookVertical_intnl_5\n        JUMP_IF_FALSE, __InputLookVertical_L6\n       
     PUSH, __const_48\n        EXTERN, \"UnityEngineDebug.__LogError__SystemObject__SystemVoid\"\n       
-    JUMP, __InputLookVertical_L5\n    __InputLookVertical_L4:\n        PUSH, mainMenu\n       
-    PUSH, __InputLookVertical_intnl_4\n        COPY\n        PUSH, __recStack\n       
+    JUMP, __InputLookVertical_L7\n    __InputLookVertical_L6:\n        PUSH, mainMenu\n       
+    PUSH, __InputLookVertical_intnl_6\n        COPY\n        PUSH, __recStack\n       
     PUSH, __recSp\n        PUSH, inputLookVerticalFloatValue\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -512,6 +530,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, mainMenu\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -531,13 +553,27 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, mainMenu\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __InputLookVertical_intnl_4\n        PUSH, __const_49\n        EXTERN,
+    PUSH, __InputLookVertical_intnl_6\n        PUSH, __const_49\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_4\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -553,7 +589,10 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl5____t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl7____t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl1____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl1__args\n       
@@ -569,12 +608,12 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, inputLookVerticalFloatValue\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __InputLookVertical_L5:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __InputLookVertical_L7:\n       
     PUSH, __InputLookVertical_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_9\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
+    COPY\n        PUSH, __retaddr_10\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __InputLookVertical_retjump\n   
     .export _update\n    _update:\n        PUSH, __const_46\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n       
-    COPY\n        PUSH, __retaddr_10\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    COPY\n        PUSH, __retaddr_11\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __Update_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __Update_vvbcStart\n        COPY\n        PUSH, _vr\n        JUMP_IF_FALSE,
@@ -622,13 +661,13 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update___inl6____t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update___inl9____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __Update_L5:\n       
     PUSH, __Update_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_11\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
+    COPY\n        PUSH, __retaddr_12\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __Update_retjump\n   
     .export AcceptStick__SystemSingle_SystemSingle\n    AcceptStick__SystemSingle_SystemSingle:\n       
     PUSH, __retaddr_end\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_retjump\n       
@@ -702,11 +741,42 @@ MonoBehaviour:
     PUSH, __const_45\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n       
     COPY\n        PUSH, __const_45\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __AcceptStick__SystemSingle_SystemSingle_retjump\n        JUMP_INDIRECT,
-    __AcceptStick__SystemSingle_SystemSingle_retjump\n.code_end\n"
+    __AcceptStick__SystemSingle_SystemSingle_retjump\n    StickInUse:\n        PUSH,
+    stickUsers\n        PUSH, __const_52\n        PUSH, __StickInUse_intnl_0\n       
+    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_0\n        JUMP_IF_FALSE, __StickInUse_L1\n        PUSH,
+    __const_45\n        PUSH, __StickInUse_ret\n        COPY\n        JUMP_INDIRECT,
+    __StickInUse_retjump\n    __StickInUse_L1:\n        PUSH, __const_12\n       
+    PUSH, __StickInUse_i\n        COPY\n        PUSH, stickUsers\n        PUSH, __StickInUse___licm_0\n       
+    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n    __StickInUse_L2:\n       
+    PUSH, __StickInUse_i\n        PUSH, __StickInUse___licm_0\n        PUSH, __StickInUse_intnl_2\n       
+    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_2\n        JUMP_IF_FALSE, __StickInUse_L3\n        PUSH,
+    stickUsers\n        PUSH, __StickInUse_i\n        PUSH, __StickInUse_intnl_3\n       
+    EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __StickInUse_intnl_3\n        PUSH, __const_47\n        PUSH, __StickInUse_intnl_4\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_4\n        JUMP_IF_FALSE, __StickInUse_L5\n        JUMP,
+    __StickInUse_L10\n    __StickInUse_L5:\n        PUSH, stickUsers\n        PUSH,
+    __StickInUse_i\n        PUSH, __StickInUse_intnl_5\n        EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __StickInUse_intnl_5\n        PUSH, __const_53\n        PUSH, __StickInUse_intnl_6\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __StickInUse_intnl_6\n        PUSH, __StickInUse_value\n        COPY\n       
+    PUSH, __StickInUse_intnl_6\n        PUSH, __const_52\n        PUSH, __StickInUse___t0\n       
+    EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __StickInUse___t0\n        JUMP_IF_FALSE, __StickInUse_L8\n        PUSH,
+    __StickInUse_value\n        PUSH, __StickInUse___t0\n        EXTERN, \"SystemConvert.__ToBoolean__SystemObject__SystemBoolean\"\n   
+    __StickInUse_L8:\n        PUSH, __StickInUse___t0\n        JUMP_IF_FALSE, __StickInUse_L10\n       
+    PUSH, __const_46\n        PUSH, __StickInUse_ret\n        COPY\n        JUMP_INDIRECT,
+    __StickInUse_retjump\n    __StickInUse_L10:\n        PUSH, __StickInUse_i\n       
+    PUSH, __const_0\n        PUSH, __StickInUse_i\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    JUMP, __StickInUse_L2\n    __StickInUse_L3:\n        PUSH, __const_45\n       
+    PUSH, __StickInUse_ret\n        COPY\n        JUMP_INDIRECT, __StickInUse_retjump\n       
+    JUMP_INDIRECT, __StickInUse_retjump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 2e8ad5d6d2b8f2d41b7dbaa8af925a1c, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: a0802f07fdcb2ad87dad4393c989b43def0e04da990e07d920bfbb58dea4ef54
+  sourceFingerprint: 5bcc4e085ec7518fc2569f6d49e29454e541238f8cf9b650e4a4c2194af175f0
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -745,6 +815,16 @@ MonoBehaviour:
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
+  - symbol: stickUsers
+    header: 
+    tooltip: Behaviours that may take the right stick (the mounds' pitch types, the
+      catcher lead), each with a bool rightStickInUse. While one of them holds it,
+      a flick summons nothing. Wired by Connect Unified Menu In Open Scene.
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
   - symbol: desktopKey
     header: Desktop
     tooltip: 
@@ -758,8 +838,10 @@ MonoBehaviour:
   - flickThreshold
   - neutralThreshold
   - flickSeconds
+  - stickUsers
   - desktopKey
   inspectorPaths:
+  - 
   - 
   - 
   - 
@@ -770,10 +852,11 @@ MonoBehaviour:
     0\n    mainMenu: %VRCUdonUdonBehaviour, null\n    .export mainMenu\n    flickThreshold:
     %SystemSingle, 0.65\n    .export flickThreshold\n    neutralThreshold: %SystemSingle,
     0.3\n    .export neutralThreshold\n    flickSeconds: %SystemSingle, 0.75\n   
-    .export flickSeconds\n    desktopKey: %UnityEngineKeyCode, null\n    .export
-    desktopKey\n    _firstEnd: %SystemInt32, 0\n    _firstAt: %SystemSingle, 0\n   
-    _needNeutral: %SystemBoolean, null\n    _vr: %SystemBoolean, null\n    __refl_typeid:
-    %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBC.Menu.MainMenuSummonBehaviour\"\n   
+    .export flickSeconds\n    stickUsers: %UnityEngineComponentArray, null\n    .export
+    stickUsers\n    desktopKey: %UnityEngineKeyCode, null\n    .export desktopKey\n   
+    _firstEnd: %SystemInt32, 0\n    _firstAt: %SystemSingle, 0\n    _needNeutral:
+    %SystemBoolean, null\n    _vr: %SystemBoolean, null\n    __refl_typeid: %SystemInt64,
+    null\n    __refl_typename: %SystemString, \"VVBC.Menu.MainMenuSummonBehaviour\"\n   
     __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
     %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
     __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
@@ -810,18 +893,21 @@ MonoBehaviour:
     %SystemSingle, 0\n    inputLookVerticalArgs: %VRCUdonCommonUdonInputEventArgs,
     null\n    __InputLookVertical_vvbcStart: %SystemDouble, 0\n    __InputLookVertical___inl1__value:
     %SystemSingle, 0\n    __InputLookVertical___inl1__args: %VRCUdonCommonUdonInputEventArgs,
-    null\n    __InputLookVertical___inl5____t0: %VRCUdonUdonBehaviour, null\n   
-    __InputLookVertical_retjump: %SystemUInt32, 0xFFFFFFFC\n    __Update_vvbcStart:
-    %SystemDouble, 0\n    __Update___inl6____t0: %VRCUdonUdonBehaviour, null\n   
-    __Update_retjump: %SystemUInt32, 0xFFFFFFFC\n    __AcceptStick__SystemSingle_SystemSingle_p_0:
-    %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_p_1: %SystemSingle,
-    0\n    __AcceptStick__SystemSingle_SystemSingle_magnitude: %SystemSingle, 0\n   
-    __AcceptStick__SystemSingle_SystemSingle_end: %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle___t0:
+    null\n    __InputLookVertical___inl1____t0: %SystemBoolean, null\n    __InputLookVertical___inl7____t0:
+    %VRCUdonUdonBehaviour, null\n    __InputLookVertical_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __Update_vvbcStart: %SystemDouble, 0\n    __Update___inl9____t0:
+    %VRCUdonUdonBehaviour, null\n    __Update_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __AcceptStick__SystemSingle_SystemSingle_p_0: %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_p_1:
+    %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_magnitude: %SystemSingle,
+    0\n    __AcceptStick__SystemSingle_SystemSingle_end: %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle___t0:
     %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle___t1: %SystemInt32,
     0\n    __AcceptStick__SystemSingle_SystemSingle___t2: %SystemBoolean, null\n   
     __AcceptStick__SystemSingle_SystemSingle___t3: %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle___t4:
     %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle_ret: %SystemBoolean,
     null\n    .export __AcceptStick__SystemSingle_SystemSingle_ret\n    __AcceptStick__SystemSingle_SystemSingle_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __StickInUse_i: %SystemInt32, 0\n    __StickInUse_value:
+    %SystemObject, null\n    __StickInUse___t0: %SystemBoolean, null\n    __StickInUse___licm_0:
+    %SystemInt32, 0\n    __StickInUse_ret: %SystemBoolean, null\n    __StickInUse_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
     %SystemInt32, 0\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
     0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
@@ -921,17 +1007,18 @@ MonoBehaviour:
     null\n    __retaddr_7: %SystemUInt32, 0x000016A4\n    __InputLookVertical_intnl_0:
     %SystemDouble, 0\n    __InputLookVertical_intnl_1: %SystemSingle, 0\n    __retaddr_8:
     %SystemUInt32, 0x00001758\n    __InputLookVertical_intnl_2: %SystemBoolean, null\n   
-    __const_47: %UnityEngineObject, null\n    __InputLookVertical_intnl_3: %SystemBoolean,
-    null\n    __const_48: %SystemString, \"[VVBC] MainMenuSummon: no Main Menu is
-    assigned\"\n    __InputLookVertical_intnl_4: %VRCUdonUdonBehaviour, null\n   
-    __const_49: %SystemString, \"_SummonToPlayer\"\n    __retaddr_9: %SystemUInt32,
-    0x00001DBC\n    __retaddr_10: %SystemUInt32, 0x00001DF4\n    __Update_intnl_0:
-    %SystemDouble, 0\n    __Update_intnl_1: %SystemBoolean, null\n    __Update_intnl_2:
-    %SystemBoolean, null\n    __Update_intnl_3: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_11: %SystemUInt32, 0x00002214\n    __AcceptStick__SystemSingle_SystemSingle_intnl_0:
-    %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_intnl_1: %SystemBoolean,
-    null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_2: %SystemBoolean, null\n   
-    __const_50: %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_intnl_3:
+    __retaddr_9: %SystemUInt32, 0x000017AC\n    __InputLookVertical_intnl_3: %SystemBoolean,
+    null\n    __InputLookVertical_intnl_4: %SystemBoolean, null\n    __const_47:
+    %UnityEngineObject, null\n    __InputLookVertical_intnl_5: %SystemBoolean, null\n   
+    __const_48: %SystemString, \"[VVBC] MainMenuSummon: no Main Menu is assigned\"\n   
+    __InputLookVertical_intnl_6: %VRCUdonUdonBehaviour, null\n    __const_49: %SystemString,
+    \"_SummonToPlayer\"\n    __retaddr_10: %SystemUInt32, 0x00001FBC\n    __retaddr_11:
+    %SystemUInt32, 0x00001FF4\n    __Update_intnl_0: %SystemDouble, 0\n    __Update_intnl_1:
+    %SystemBoolean, null\n    __Update_intnl_2: %SystemBoolean, null\n    __Update_intnl_3:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_12: %SystemUInt32, 0x00002414\n   
+    __AcceptStick__SystemSingle_SystemSingle_intnl_0: %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_2: %SystemBoolean,
+    null\n    __const_50: %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_intnl_3:
     %SystemBoolean, null\n    __const_51: %SystemInt32, -1\n    __AcceptStick__SystemSingle_SystemSingle_intnl_4:
     %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_5: %SystemBoolean,
     null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_6: %SystemSingle, 0\n   
@@ -939,7 +1026,14 @@ MonoBehaviour:
     %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle_intnl_9: %SystemBoolean,
     null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_10: %SystemBoolean,
     null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_11: %SystemSingle, 0\n   
-    __AcceptStick__SystemSingle_SystemSingle_intnl_12: %SystemBoolean, null\n.data_end\n.code_start\n   
+    __AcceptStick__SystemSingle_SystemSingle_intnl_12: %SystemBoolean, null\n   
+    __const_52: %SystemObject, null\n    __StickInUse_intnl_0: %SystemBoolean, null\n   
+    __StickInUse_intnl_1: %SystemInt32, 0\n    __StickInUse_intnl_2: %SystemBoolean,
+    null\n    __StickInUse_intnl_3: %VRCUdonUdonBehaviour, null\n    __StickInUse_intnl_4:
+    %SystemBoolean, null\n    __StickInUse_intnl_5: %VRCUdonUdonBehaviour, null\n   
+    __const_53: %SystemString, \"rightStickInUse\"\n    __StickInUse_intnl_6: %SystemObject,
+    null\n    __StickInUse_intnl_7: %SystemBoolean, null\n    __StickInUse_intnl_8:
+    %SystemBoolean, null\n    __StickInUse_intnl_9: %SystemInt32, 0\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
     COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1314,14 +1408,21 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_8\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_retjump\n       
     COPY\n        JUMP, __AcceptStick__SystemSingle_SystemSingle_body\n        PUSH,
     __AcceptStick__SystemSingle_SystemSingle_ret\n        PUSH, __InputLookVertical_intnl_2\n       
-    COPY\n        PUSH, __InputLookVertical_intnl_2\n        JUMP_IF_FALSE, __InputLookVertical_L5\n       
-    PUSH, mainMenu\n        PUSH, __const_47\n        PUSH, __InputLookVertical_intnl_3\n       
-    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __InputLookVertical_intnl_3\n        JUMP_IF_FALSE, __InputLookVertical_L4\n       
+    COPY\n        PUSH, __InputLookVertical_intnl_2\n        PUSH, __InputLookVertical___inl1____t0\n       
+    COPY\n        PUSH, __InputLookVertical___inl1____t0\n        JUMP_IF_FALSE,
+    __InputLookVertical_L3\n        PUSH, __retaddr_9\n        PUSH, __StickInUse_retjump\n       
+    COPY\n        JUMP, StickInUse\n        PUSH, __StickInUse_ret\n        PUSH,
+    __InputLookVertical_intnl_3\n        COPY\n        PUSH, __InputLookVertical_intnl_3\n       
+    PUSH, __InputLookVertical_intnl_4\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __InputLookVertical_intnl_4\n        PUSH, __InputLookVertical___inl1____t0\n       
+    COPY\n    __InputLookVertical_L3:\n        PUSH, __InputLookVertical___inl1____t0\n       
+    JUMP_IF_FALSE, __InputLookVertical_L7\n        PUSH, mainMenu\n        PUSH,
+    __const_47\n        PUSH, __InputLookVertical_intnl_5\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __InputLookVertical_intnl_5\n        JUMP_IF_FALSE, __InputLookVertical_L6\n       
     PUSH, __const_48\n        EXTERN, \"UnityEngineDebug.__LogError__SystemObject__SystemVoid\"\n       
-    JUMP, __InputLookVertical_L5\n    __InputLookVertical_L4:\n        PUSH, mainMenu\n       
-    PUSH, __InputLookVertical___inl5____t0\n        COPY\n        PUSH, __InputLookVertical___inl5____t0\n       
-    PUSH, __InputLookVertical_intnl_4\n        COPY\n        PUSH, __recStack\n       
+    JUMP, __InputLookVertical_L7\n    __InputLookVertical_L6:\n        PUSH, mainMenu\n       
+    PUSH, __InputLookVertical___inl7____t0\n        COPY\n        PUSH, __InputLookVertical___inl7____t0\n       
+    PUSH, __InputLookVertical_intnl_6\n        COPY\n        PUSH, __recStack\n       
     PUSH, __recSp\n        PUSH, inputLookVerticalFloatValue\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1341,7 +1442,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl5____t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl7____t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1365,10 +1470,24 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __InputLookVertical_intnl_4\n        PUSH, __const_49\n        EXTERN,
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __InputLookVertical_intnl_6\n        PUSH, __const_49\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_4\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1384,7 +1503,10 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl5____t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl7____t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl1____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl1__args\n       
@@ -1400,13 +1522,13 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, inputLookVerticalFloatValue\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __InputLookVertical_L5:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __InputLookVertical_L7:\n       
     JUMP, __InputLookVertical_L0\n    __InputLookVertical_L0:\n        PUSH, __InputLookVertical_vvbcStart\n       
-    PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_9\n       
+    PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_10\n       
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
     JUMP_INDIRECT, __InputLookVertical_retjump\n    .export _update\n    _update:\n       
     PUSH, __const_46\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
-    PUSH, __retaddr_10\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    PUSH, __retaddr_11\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __Update_intnl_0\n        COPY\n        PUSH, __Update_intnl_0\n       
     PUSH, __Update_vvbcStart\n        COPY\n        PUSH, _vr\n        JUMP_IF_FALSE,
@@ -1416,13 +1538,13 @@ MonoBehaviour:
     PUSH, __const_47\n        PUSH, __Update_intnl_2\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __Update_intnl_2\n        JUMP_IF_FALSE, __Update_L4\n        PUSH, __const_48\n       
     EXTERN, \"UnityEngineDebug.__LogError__SystemObject__SystemVoid\"\n        JUMP,
-    __Update_L5\n    __Update_L4:\n        PUSH, mainMenu\n        PUSH, __Update___inl6____t0\n       
-    COPY\n        PUSH, __Update___inl6____t0\n        PUSH, __Update_intnl_3\n       
+    __Update_L5\n    __Update_L4:\n        PUSH, mainMenu\n        PUSH, __Update___inl9____t0\n       
+    COPY\n        PUSH, __Update___inl9____t0\n        PUSH, __Update_intnl_3\n       
     COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update___inl6____t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update___inl9____t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1457,13 +1579,13 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update___inl6____t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update___inl9____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __Update_L5:\n       
     PUSH, __Update_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_11\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
+    COPY\n        PUSH, __retaddr_12\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __Update_retjump\n   
     .export AcceptStick__SystemSingle_SystemSingle\n    AcceptStick__SystemSingle_SystemSingle:\n       
     PUSH, __retaddr_end\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_retjump\n       
@@ -1549,16 +1671,53 @@ MonoBehaviour:
     PUSH, __const_45\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n       
     COPY\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n        PUSH,
     __returnValue\n        COPY\n        JUMP_INDIRECT, __AcceptStick__SystemSingle_SystemSingle_retjump\n       
-    JUMP_INDIRECT, __AcceptStick__SystemSingle_SystemSingle_retjump\n.code_end\n"
+    JUMP_INDIRECT, __AcceptStick__SystemSingle_SystemSingle_retjump\n    StickInUse:\n       
+    PUSH, stickUsers\n        PUSH, __const_52\n        PUSH, __StickInUse_intnl_0\n       
+    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_0\n        JUMP_IF_FALSE, __StickInUse_L1\n        PUSH,
+    __const_45\n        PUSH, __StickInUse_ret\n        COPY\n        JUMP_INDIRECT,
+    __StickInUse_retjump\n    __StickInUse_L1:\n        PUSH, __const_12\n       
+    PUSH, __StickInUse_i\n        COPY\n        PUSH, stickUsers\n        PUSH, __StickInUse_intnl_1\n       
+    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __StickInUse_intnl_1\n       
+    PUSH, __StickInUse___licm_0\n        COPY\n        ANNOTATION, \"@tsukimi loop
+    trip=unknown no-computed-jump\"\n    __StickInUse_L2:\n        PUSH, __StickInUse_i\n       
+    PUSH, __StickInUse___licm_0\n        PUSH, __StickInUse_intnl_2\n        EXTERN,
+    \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_2\n        JUMP_IF_FALSE, __StickInUse_L3\n        PUSH,
+    stickUsers\n        PUSH, __StickInUse_i\n        PUSH, __StickInUse_intnl_3\n       
+    EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __StickInUse_intnl_3\n        PUSH, __const_47\n        PUSH, __StickInUse_intnl_4\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_4\n        JUMP_IF_FALSE, __StickInUse_L5\n        JUMP,
+    __StickInUse_L10\n    __StickInUse_L5:\n        PUSH, stickUsers\n        PUSH,
+    __StickInUse_i\n        PUSH, __StickInUse_intnl_5\n        EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __StickInUse_intnl_5\n        PUSH, __const_53\n        PUSH, __StickInUse_intnl_6\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __StickInUse_intnl_6\n        PUSH, __StickInUse_value\n        COPY\n       
+    PUSH, __StickInUse_value\n        PUSH, __const_52\n        PUSH, __StickInUse_intnl_7\n       
+    EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_7\n        PUSH, __StickInUse___t0\n        COPY\n       
+    PUSH, __StickInUse___t0\n        JUMP_IF_FALSE, __StickInUse_L8\n        PUSH,
+    __StickInUse_value\n        PUSH, __StickInUse_intnl_8\n        EXTERN, \"SystemConvert.__ToBoolean__SystemObject__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_8\n        PUSH, __StickInUse___t0\n        COPY\n   
+    __StickInUse_L8:\n        PUSH, __StickInUse___t0\n        JUMP_IF_FALSE, __StickInUse_L10\n       
+    PUSH, __const_46\n        PUSH, __StickInUse_ret\n        COPY\n        JUMP_INDIRECT,
+    __StickInUse_retjump\n    __StickInUse_L10:\n        PUSH, __StickInUse_i\n       
+    PUSH, __const_0\n        PUSH, __StickInUse_intnl_9\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __StickInUse_intnl_9\n        PUSH, __StickInUse_i\n        COPY\n       
+    JUMP, __StickInUse_L2\n    __StickInUse_L3:\n        PUSH, __const_45\n       
+    PUSH, __StickInUse_ret\n        COPY\n        JUMP_INDIRECT, __StickInUse_retjump\n       
+    JUMP_INDIRECT, __StickInUse_retjump\n.code_end\n"
   optAfterUasm: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    mainMenu: %VRCUdonUdonBehaviour, null\n    .export mainMenu\n    flickThreshold:
     %SystemSingle, 0.65\n    .export flickThreshold\n    neutralThreshold: %SystemSingle,
     0.3\n    .export neutralThreshold\n    flickSeconds: %SystemSingle, 0.75\n   
-    .export flickSeconds\n    desktopKey: %UnityEngineKeyCode, null\n    .export
-    desktopKey\n    _firstEnd: %SystemInt32, 0\n    _firstAt: %SystemSingle, 0\n   
-    _needNeutral: %SystemBoolean, null\n    _vr: %SystemBoolean, null\n    __refl_typeid:
-    %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBC.Menu.MainMenuSummonBehaviour\"\n   
+    .export flickSeconds\n    stickUsers: %UnityEngineComponentArray, null\n    .export
+    stickUsers\n    desktopKey: %UnityEngineKeyCode, null\n    .export desktopKey\n   
+    _firstEnd: %SystemInt32, 0\n    _firstAt: %SystemSingle, 0\n    _needNeutral:
+    %SystemBoolean, null\n    _vr: %SystemBoolean, null\n    __refl_typeid: %SystemInt64,
+    null\n    __refl_typename: %SystemString, \"VVBC.Menu.MainMenuSummonBehaviour\"\n   
     __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
     %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
     __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
@@ -1595,18 +1754,21 @@ MonoBehaviour:
     %SystemSingle, 0\n    inputLookVerticalArgs: %VRCUdonCommonUdonInputEventArgs,
     null\n    __InputLookVertical_vvbcStart: %SystemDouble, 0\n    __InputLookVertical___inl1__value:
     %SystemSingle, 0\n    __InputLookVertical___inl1__args: %VRCUdonCommonUdonInputEventArgs,
-    null\n    __InputLookVertical___inl5____t0: %VRCUdonUdonBehaviour, null\n   
-    __InputLookVertical_retjump: %SystemUInt32, 0xFFFFFFFC\n    __Update_vvbcStart:
-    %SystemDouble, 0\n    __Update___inl6____t0: %VRCUdonUdonBehaviour, null\n   
-    __Update_retjump: %SystemUInt32, 0xFFFFFFFC\n    __AcceptStick__SystemSingle_SystemSingle_p_0:
-    %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_p_1: %SystemSingle,
-    0\n    __AcceptStick__SystemSingle_SystemSingle_magnitude: %SystemSingle, 0\n   
-    __AcceptStick__SystemSingle_SystemSingle_end: %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle___t0:
+    null\n    __InputLookVertical___inl1____t0: %SystemBoolean, null\n    __InputLookVertical___inl7____t0:
+    %VRCUdonUdonBehaviour, null\n    __InputLookVertical_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __Update_vvbcStart: %SystemDouble, 0\n    __Update___inl9____t0:
+    %VRCUdonUdonBehaviour, null\n    __Update_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __AcceptStick__SystemSingle_SystemSingle_p_0: %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_p_1:
+    %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_magnitude: %SystemSingle,
+    0\n    __AcceptStick__SystemSingle_SystemSingle_end: %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle___t0:
     %SystemInt32, 0\n    __AcceptStick__SystemSingle_SystemSingle___t1: %SystemInt32,
     0\n    __AcceptStick__SystemSingle_SystemSingle___t2: %SystemBoolean, null\n   
     __AcceptStick__SystemSingle_SystemSingle___t3: %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle___t4:
     %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle_ret: %SystemBoolean,
     null\n    .export __AcceptStick__SystemSingle_SystemSingle_ret\n    __AcceptStick__SystemSingle_SystemSingle_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __StickInUse_i: %SystemInt32, 0\n    __StickInUse_value:
+    %SystemObject, null\n    __StickInUse___t0: %SystemBoolean, null\n    __StickInUse___licm_0:
+    %SystemInt32, 0\n    __StickInUse_ret: %SystemBoolean, null\n    __StickInUse_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
     %SystemInt32, 0\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
     0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
@@ -1687,22 +1849,29 @@ MonoBehaviour:
     0x00001208\n    __const_46: %SystemBoolean, null\n    __retaddr_7: %SystemUInt32,
     0x000012C0\n    __InputLookVertical_intnl_0: %SystemDouble, 0\n    __InputLookVertical_intnl_1:
     %SystemSingle, 0\n    __retaddr_8: %SystemUInt32, 0x00001374\n    __InputLookVertical_intnl_2:
-    %SystemBoolean, null\n    __const_47: %UnityEngineObject, null\n    __InputLookVertical_intnl_3:
-    %SystemBoolean, null\n    __const_48: %SystemString, \"[VVBC] MainMenuSummon:
-    no Main Menu is assigned\"\n    __InputLookVertical_intnl_4: %VRCUdonUdonBehaviour,
-    null\n    __const_49: %SystemString, \"_SummonToPlayer\"\n    __retaddr_9: %SystemUInt32,
-    0x000019BC\n    __retaddr_10: %SystemUInt32, 0x000019F4\n    __Update_intnl_0:
+    %SystemBoolean, null\n    __retaddr_9: %SystemUInt32, 0x000013C8\n    __InputLookVertical_intnl_3:
+    %SystemBoolean, null\n    __InputLookVertical_intnl_4: %SystemBoolean, null\n   
+    __const_47: %UnityEngineObject, null\n    __InputLookVertical_intnl_5: %SystemBoolean,
+    null\n    __const_48: %SystemString, \"[VVBC] MainMenuSummon: no Main Menu is
+    assigned\"\n    __InputLookVertical_intnl_6: %VRCUdonUdonBehaviour, null\n   
+    __const_49: %SystemString, \"_SummonToPlayer\"\n    __retaddr_10: %SystemUInt32,
+    0x00001BBC\n    __retaddr_11: %SystemUInt32, 0x00001BF4\n    __Update_intnl_0:
     %SystemDouble, 0\n    __Update_intnl_1: %SystemBoolean, null\n    __Update_intnl_2:
     %SystemBoolean, null\n    __Update_intnl_3: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_11: %SystemUInt32, 0x00001E00\n    __AcceptStick__SystemSingle_SystemSingle_intnl_1:
+    __retaddr_12: %SystemUInt32, 0x00002000\n    __AcceptStick__SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_2: %SystemBoolean,
     null\n    __const_50: %SystemSingle, 0\n    __AcceptStick__SystemSingle_SystemSingle_intnl_3:
     %SystemBoolean, null\n    __const_51: %SystemInt32, -1\n    __AcceptStick__SystemSingle_SystemSingle_intnl_4:
     %SystemBoolean, null\n    __AcceptStick__SystemSingle_SystemSingle_intnl_6: %SystemSingle,
     0\n    __AcceptStick__SystemSingle_SystemSingle_intnl_8: %SystemInt32, 0\n   
-    __AcceptStick__SystemSingle_SystemSingle_intnl_11: %SystemSingle, 0\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
-    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    __AcceptStick__SystemSingle_SystemSingle_intnl_11: %SystemSingle, 0\n    __const_52:
+    %SystemObject, null\n    __StickInUse_intnl_0: %SystemBoolean, null\n    __StickInUse_intnl_2:
+    %SystemBoolean, null\n    __StickInUse_intnl_3: %VRCUdonUdonBehaviour, null\n   
+    __StickInUse_intnl_4: %SystemBoolean, null\n    __StickInUse_intnl_5: %VRCUdonUdonBehaviour,
+    null\n    __const_53: %SystemString, \"rightStickInUse\"\n    __StickInUse_intnl_6:
+    %SystemObject, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -2015,20 +2184,27 @@ MonoBehaviour:
     PUSH, __InputLookVertical_vvbcStart\n        COPY\n        PUSH, inputLookVerticalFloatValue\n       
     PUSH, __InputLookVertical___inl1__value\n        COPY\n        PUSH, inputLookVerticalArgs\n       
     PUSH, __InputLookVertical___inl1__args\n        COPY\n        PUSH, _vr\n       
-    JUMP_IF_FALSE, __InputLookVertical_L5\n        PUSH, __InputLookVertical_intnl_1\n       
+    JUMP_IF_FALSE, __InputLookVertical_L7\n        PUSH, __InputLookVertical_intnl_1\n       
     EXTERN, \"UnityEngineTime.__get_time__SystemSingle\"\n        PUSH, __InputLookVertical___inl1__value\n       
     PUSH, __AcceptStick__SystemSingle_SystemSingle_p_0\n        COPY\n        PUSH,
     __InputLookVertical_intnl_1\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_p_1\n       
     COPY\n        PUSH, __retaddr_8\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_retjump\n       
     COPY\n        JUMP, __AcceptStick__SystemSingle_SystemSingle_body\n        PUSH,
     __AcceptStick__SystemSingle_SystemSingle_ret\n        PUSH, __InputLookVertical_intnl_2\n       
-    COPY\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n        JUMP_IF_FALSE,
-    __InputLookVertical_L5\n        PUSH, mainMenu\n        PUSH, __const_47\n       
-    PUSH, __InputLookVertical_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __InputLookVertical_intnl_3\n        JUMP_IF_FALSE, __InputLookVertical_L4\n       
+    COPY\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n        PUSH,
+    __InputLookVertical___inl1____t0\n        COPY\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n       
+    JUMP_IF_FALSE, __InputLookVertical_L3\n        PUSH, __retaddr_9\n        PUSH,
+    __StickInUse_retjump\n        COPY\n        JUMP, StickInUse\n        PUSH, __StickInUse_ret\n       
+    PUSH, __InputLookVertical_intnl_3\n        COPY\n        PUSH, __StickInUse_ret\n       
+    PUSH, __InputLookVertical_intnl_4\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __InputLookVertical_intnl_4\n        PUSH, __InputLookVertical___inl1____t0\n       
+    COPY\n    __InputLookVertical_L3:\n        PUSH, __InputLookVertical___inl1____t0\n       
+    JUMP_IF_FALSE, __InputLookVertical_L7\n        PUSH, mainMenu\n        PUSH,
+    __const_47\n        PUSH, __InputLookVertical_intnl_5\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __InputLookVertical_intnl_5\n        JUMP_IF_FALSE, __InputLookVertical_L6\n       
     PUSH, __const_48\n        EXTERN, \"UnityEngineDebug.__LogError__SystemObject__SystemVoid\"\n       
-    JUMP, __InputLookVertical_L5\n    __InputLookVertical_L4:\n        PUSH, mainMenu\n       
-    PUSH, __InputLookVertical_intnl_4\n        COPY\n        PUSH, __recStack\n       
+    JUMP, __InputLookVertical_L7\n    __InputLookVertical_L6:\n        PUSH, mainMenu\n       
+    PUSH, __InputLookVertical_intnl_6\n        COPY\n        PUSH, __recStack\n       
     PUSH, __recSp\n        PUSH, inputLookVerticalFloatValue\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2048,6 +2224,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, mainMenu\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2067,13 +2247,27 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, mainMenu\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __InputLookVertical_intnl_4\n        PUSH, __const_49\n        EXTERN,
+    PUSH, __InputLookVertical_intnl_6\n        PUSH, __const_49\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_6\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_5\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_4\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2089,7 +2283,10 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl5____t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl7____t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl1____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __InputLookVertical___inl1__args\n       
@@ -2105,12 +2302,12 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, inputLookVerticalFloatValue\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __InputLookVertical_L5:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __InputLookVertical_L7:\n       
     PUSH, __InputLookVertical_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_9\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
+    COPY\n        PUSH, __retaddr_10\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __InputLookVertical_retjump\n   
     .export _update\n    _update:\n        PUSH, __const_46\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n       
-    COPY\n        PUSH, __retaddr_10\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    COPY\n        PUSH, __retaddr_11\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __Update_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __Update_vvbcStart\n        COPY\n        PUSH, _vr\n        JUMP_IF_FALSE,
@@ -2158,13 +2355,13 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update___inl6____t0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update___inl9____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Update_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __Update_L5:\n       
     PUSH, __Update_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_11\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
+    COPY\n        PUSH, __retaddr_12\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __Update_retjump\n   
     .export AcceptStick__SystemSingle_SystemSingle\n    AcceptStick__SystemSingle_SystemSingle:\n       
     PUSH, __retaddr_end\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_retjump\n       
@@ -2238,10 +2435,42 @@ MonoBehaviour:
     PUSH, __const_45\n        PUSH, __AcceptStick__SystemSingle_SystemSingle_ret\n       
     COPY\n        PUSH, __const_45\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __AcceptStick__SystemSingle_SystemSingle_retjump\n        JUMP_INDIRECT,
-    __AcceptStick__SystemSingle_SystemSingle_retjump\n.code_end\n"
+    __AcceptStick__SystemSingle_SystemSingle_retjump\n    StickInUse:\n        PUSH,
+    stickUsers\n        PUSH, __const_52\n        PUSH, __StickInUse_intnl_0\n       
+    EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_0\n        JUMP_IF_FALSE, __StickInUse_L1\n        PUSH,
+    __const_45\n        PUSH, __StickInUse_ret\n        COPY\n        JUMP_INDIRECT,
+    __StickInUse_retjump\n    __StickInUse_L1:\n        PUSH, __const_12\n       
+    PUSH, __StickInUse_i\n        COPY\n        PUSH, stickUsers\n        PUSH, __StickInUse___licm_0\n       
+    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n    __StickInUse_L2:\n       
+    PUSH, __StickInUse_i\n        PUSH, __StickInUse___licm_0\n        PUSH, __StickInUse_intnl_2\n       
+    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_2\n        JUMP_IF_FALSE, __StickInUse_L3\n        PUSH,
+    stickUsers\n        PUSH, __StickInUse_i\n        PUSH, __StickInUse_intnl_3\n       
+    EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __StickInUse_intnl_3\n        PUSH, __const_47\n        PUSH, __StickInUse_intnl_4\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __StickInUse_intnl_4\n        JUMP_IF_FALSE, __StickInUse_L5\n        JUMP,
+    __StickInUse_L10\n    __StickInUse_L5:\n        PUSH, stickUsers\n        PUSH,
+    __StickInUse_i\n        PUSH, __StickInUse_intnl_5\n        EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __StickInUse_intnl_5\n        PUSH, __const_53\n        PUSH, __StickInUse_intnl_6\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __StickInUse_intnl_6\n        PUSH, __StickInUse_value\n        COPY\n       
+    PUSH, __StickInUse_intnl_6\n        PUSH, __const_52\n        PUSH, __StickInUse___t0\n       
+    EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __StickInUse___t0\n        JUMP_IF_FALSE, __StickInUse_L8\n        PUSH,
+    __StickInUse_value\n        PUSH, __StickInUse___t0\n        EXTERN, \"SystemConvert.__ToBoolean__SystemObject__SystemBoolean\"\n   
+    __StickInUse_L8:\n        PUSH, __StickInUse___t0\n        JUMP_IF_FALSE, __StickInUse_L10\n       
+    PUSH, __const_46\n        PUSH, __StickInUse_ret\n        COPY\n        JUMP_INDIRECT,
+    __StickInUse_retjump\n    __StickInUse_L10:\n        PUSH, __StickInUse_i\n       
+    PUSH, __const_0\n        PUSH, __StickInUse_i\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    JUMP, __StickInUse_L2\n    __StickInUse_L3:\n        PUSH, __const_45\n       
+    PUSH, __StickInUse_ret\n        COPY\n        JUMP_INDIRECT, __StickInUse_retjump\n       
+    JUMP_INDIRECT, __StickInUse_retjump\n.code_end\n"
   optBeforeInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=MainMenuSummonBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
+  - "=stickUsers\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
   - "=desktopKey\tEnumConst\t=UnityEngineKeyCode\t0\t\tInt32:=9\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-4489796130008070080\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-4489796130008070080"
@@ -2269,6 +2498,7 @@ MonoBehaviour:
   optAfterInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=MainMenuSummonBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
+  - "=stickUsers\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
   - "=desktopKey\tEnumConst\t=UnityEngineKeyCode\t0\t\tInt32:=9\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-4489796130008070080\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-4489796130008070080"
@@ -2292,10 +2522,10 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_20\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__const_46\tBoolTrue\t\t0\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 212
-  optExternAfter: 212
-  optInsnBefore: 1299
-  optInsnAfter: 1124
-  optBytesBefore: 9884
-  optBytesAfter: 8712
+  optExternBefore: 235
+  optExternAfter: 235
+  optInsnBefore: 1447
+  optInsnAfter: 1259
+  optBytesBefore: 11016
+  optBytesAfter: 9756
   optStage: ran

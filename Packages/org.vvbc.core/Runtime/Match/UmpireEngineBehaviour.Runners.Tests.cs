@@ -15,7 +15,7 @@ public partial class UmpireEngineBehaviour
     private double RunnerTimeForTest(int player)
     {
         int slot = RunnerRules.FindActiveByPlayer(_p, player);
-        return slot < 0 ? -1.0 : _t[PlayRules.TimeRunner + slot];
+        return slot < 0 ? -1.0 : ServerTimeRules.Delta(_testBase, _t[PlayRules.TimeRunner + slot]);
     }
 
     [TsukimiTest]
@@ -105,7 +105,7 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeRunScored), "unappealed: the run stands");
         Assert.AreEqual(1, _p[PlayRules.DRuns]);
 
-        // The end of the live period (SettleHeldRunners) rules them the same way.
+        // The end of the live period (_SettleHeldRunners) rules them the same way.
         NewGameWithRunnersForTest(0, 0, 13);
         caught = CaughtFlyForTest();
         ExitForTest(13, 3, caught - 1.5);
@@ -148,6 +148,5 @@ public partial class UmpireEngineBehaviour
         PassForTest(caught + 4.0);
         Assert.IsTrue(ReviewedForTest(ReviewRetouchContested));
         Assert.AreEqual(0, _p[PlayRules.DRuns]);
-        Assert.IsFalse(ReviewedForTest(ReviewAfterCaughtFly), "no longer raised");
     }
 }

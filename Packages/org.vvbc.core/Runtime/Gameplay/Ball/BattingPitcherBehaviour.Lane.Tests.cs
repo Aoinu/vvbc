@@ -76,12 +76,12 @@ public partial class BattingPitcherBehaviour
         double release = _appliedRelease;
         int epoch = _ownerEpoch;
         // Already halted: a repeated Halt reads no clock and changes nothing.
-        Halt();
+        _Halt();
         Assert.AreEqual(release, _appliedRelease);
         Assert.AreEqual(epoch, _ownerEpoch);
         ResumeAt(130.0);
         // Not suspended: a repeated Resume changes nothing.
-        Resume();
+        _Resume();
         Assert.IsFalse(IsSuspended());
     }
 

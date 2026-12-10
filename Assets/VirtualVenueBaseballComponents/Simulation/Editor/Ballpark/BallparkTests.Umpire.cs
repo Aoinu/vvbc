@@ -66,14 +66,17 @@ namespace VVBC.Simulation
             Step.Strike, Step.HomeRunRightPole,                                         // off the right-field (1B) pole: 0-0
         };
 
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Other);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(780)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Other);
-        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Latency, Batter.Master, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Latency, Batter.Master, Owner.Other);
-        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Batter);
-        [Category("Umpire"), ScenarioSeconds(1000)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Other);
+        // Run All plays four of the eight combinations: every pair of the three factors (network,
+        // batter, machine Owner) appears in one of them. The other four are MilestoneOnly. Each case
+        // first checks the machine's START and STOP with nobody in the box (MachineStartStop).
+        [Category("Umpire"), ScenarioSeconds(840)] public IEnumerator F1_S1_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(840), MilestoneOnly] public IEnumerator F1_S1_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Agreement, Batter.Master, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(840), MilestoneOnly] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(840)] public IEnumerator F1_S1_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Agreement, Batter.Remote, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(1090), MilestoneOnly] public IEnumerator F1_S2_PlateAppearance_MasterBats_OwnMachine() => Umpire(Net.Latency, Batter.Master, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(1090)] public IEnumerator F1_S2_PlateAppearance_MasterBats_OtherMachine() => Umpire(Net.Latency, Batter.Master, Owner.Other);
+        [Category("Umpire"), ScenarioSeconds(1090)] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OwnMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Batter);
+        [Category("Umpire"), ScenarioSeconds(1090), MilestoneOnly] public IEnumerator F1_S2_PlateAppearance_RemoteBats_OtherMachine() => Umpire(Net.Latency, Batter.Remote, Owner.Other);
 
         // A contact around the judging plane whose hit reaches the umpire late (reported on device:
         // STRIKE or BALL called first, then the batted ball flies). A pitch that was hit is never
@@ -121,7 +124,7 @@ namespace VVBC.Simulation
 
         UdonBehaviour UmpireCall(int id) => At("MatchManager/UmpireCall", "UmpireCallBehaviour", id);
         UdonBehaviour CallEffect(int id) => At("MatchManager/UmpireCallEffect", "UmpireCallEffectBehaviour", id);
-        UdonBehaviour Practice(int id) => At("MatchManager", "PracticeGameStateBehaviour", id);
+        UdonBehaviour Practice(int id) => At("MatchManager/PracticeState", "PracticeGameStateBehaviour", id);
         UdonBehaviour Engine(int id) => At("MatchManager", "UmpireEngineBehaviour", id);
         UdonBehaviour Presentation(int id) => At("MatchManager/Presentation", "MatchPresentationBehaviour", id);
 
@@ -176,7 +179,7 @@ namespace VVBC.Simulation
                     var previousTimes = (double[])practice.GetProgramVariable("_previousTimes");
                     parts.Add($"client {c} play {play[0]} start {playTimes[0]:0.000} previous {previous[0]} at {previousTimes[0]:0.000}");
                 }
-                var receiver = At("MatchManager", "MatchEventReceiverBehaviour", LocalId);
+                var receiver = At("MatchManager/EventReceiver", "MatchEventReceiverBehaviour", LocalId);
                 var log = (int[])receiver.GetProgramVariable("_log");
                 var logTimes = (double[])receiver.GetProgramVariable("_logTimes");
                 int ls = log.Length / logTimes.Length;
@@ -547,7 +550,9 @@ namespace VVBC.Simulation
 
         // ---------------------------------------------------------------- setting up the roles
 
-        IEnumerator SetUpRoles(Net net, Batter batter, Owner owner)
+        // machineChecks: before the batter steps in, the machine's Owner runs it through START and
+        // STOP (MachineStartStop); with nobody in the box those pitches are no plate appearance.
+        IEnumerator SetUpRoles(Net net, Batter batter, Owner owner, bool machineChecks = false)
         {
             condition = net;
             yield return Connect(net);
@@ -569,11 +574,16 @@ namespace VVBC.Simulation
 
             // The fielder waits off the field until the fly; then the batter steps in.
             MovePlayer(otherId, FielderBench, home);
-            yield return EnterBox(batterId);
+            if (!machineChecks) yield return EnterBox(batterId);
 
             yield return OpenBattingPitcherPage(ownerId);
             yield return SetToggle(PitcherDisplay, true, ownerId);
-            yield return Agree("DISPLAY ON: machine shown", v => v.machineShown && !v.pitcherRunning, Settle(net));
+            yield return Agree("DISPLAY ON: machine shown, knock off", v => v.machineShown && !v.knockShown && !v.pitcherRunning, Settle(net));
+            if (machineChecks)
+            {
+                yield return MachineStartStop(ownerId, net);
+                yield return EnterBox(batterId);
+            }
             StartObserving();
         }
 
@@ -626,7 +636,10 @@ namespace VVBC.Simulation
         // A hand pitch by the other player, from its own client: outside the zone for a ball.
         // distance and speed: where in front of the plate it leaves and how fast; a longer flight
         // is raised by the gravity drop so it still crosses at the zone's middle height.
-        void HandPitch(int number, bool outside, float distance = 4f, float speed = 30f)
+        // Hand pitches leave from the mound: at 20 m/s (0.92 s) the pitch reaches the batter's
+        // client before the judging plane even under S2's 500 ms worst case, so a contact at the
+        // plane can be made there (from 4 m it always arrived past the plate).
+        void HandPitch(int number, bool outside, float distance = 18.44f, float speed = 20f)
         {
             var zone = MainZone(batterId);
             var plate = (Transform)Call(zone, "PlateTransform");
@@ -679,7 +692,10 @@ namespace VVBC.Simulation
                 int sequence = (int)ball.GetProgramVariable("flightSequence");
                 var (time, at, velocity, spin) = HistoryAt(ball, crossing, (float)(speed * lead));
                 position = at;
-                contactServer = Networking.GetServerTimeInSeconds() - (Time.time - time);
+                // Set before the batted flight is observed (Tick can run before this coroutine resumes):
+                // the foul check measures from this contact, not the previous pitch's.
+                contactPosition = at;
+                contactServer = Networking.GetServerTimeInSeconds() - (Time.timeAsDouble - time);
                 crossed = (bool)crossing.GetProgramVariable("hasResult");
                 batted = battedVelocity ?? BattedVelocity(step, position);
                 accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, position, velocity, spin,
@@ -711,9 +727,9 @@ namespace VVBC.Simulation
         }
 
         // The interpolated history sample where the ball's centre was 'ahead' metres before the plane.
-        static (float, Vector3, Vector3, Vector3) HistoryAt(UdonBehaviour ball, UdonBehaviour crossing, float ahead)
+        static (double, Vector3, Vector3, Vector3) HistoryAt(UdonBehaviour ball, UdonBehaviour crossing, float ahead)
         {
-            var times = (float[])ball.GetProgramVariable("_times");
+            var times = (double[])ball.GetProgramVariable("_times");
             var positions = (Vector3[])ball.GetProgramVariable("_positions");
             var velocities = (Vector3[])ball.GetProgramVariable("_velocities");
             var spins = (Vector3[])ball.GetProgramVariable("_angularVelocities");
@@ -726,7 +742,7 @@ namespace VVBC.Simulation
                 if (D(a) >= ahead && D(b) <= ahead)
                 {
                     float u = Mathf.Approximately(D(a), D(b)) ? 0f : (D(a) - ahead) / (D(a) - D(b));
-                    return (Mathf.Lerp(times[a], times[b], u), Vector3.Lerp(positions[a], positions[b], u),
+                    return (times[a] + (times[b] - times[a]) * u, Vector3.Lerp(positions[a], positions[b], u),
                         Vector3.Lerp(velocities[a], velocities[b], u), spins[b]);
                 }
             }
@@ -1275,11 +1291,18 @@ namespace VVBC.Simulation
 
         IEnumerator Umpire(Net net, Batter batter, Owner owner)
         {
-            yield return SetUpRoles(net, batter, owner);
+            yield return SetUpRoles(net, batter, owner, machineChecks: true);
             using (pose = new ScenarioPose())
             {
                 for (int i = 0; i < PlateAppearance.Length; i++)
                     yield return PlayStep(i + 1, PlateAppearance[i], false, NormalLead);
+            }
+            // The steps' findings come first: the display check runs only when they all passed.
+            if (failures.Count == 0)
+            {
+                trackingFlight = false;
+                yield return SetToggle(PitcherDisplay, false, ownerId);
+                yield return Agree("DISPLAY OFF: machine hidden", v => !v.machineShown && !v.pitcherRunning, Settle(net));
             }
             Finish();
         }

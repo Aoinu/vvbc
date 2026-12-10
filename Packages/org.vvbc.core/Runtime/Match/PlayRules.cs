@@ -455,8 +455,9 @@ public static class PlayRules
     public static int Apply(int[] p, double[] t, int[] m, int code, int runnerId, int arg, int source, int seq, double serverTime, bool umpire)
     {
         if (p[Live] != 1) return RejectedNotLive;
-        if (!PlayEvents.ValidSource(source) || seq <= 0 || !ValidTime(serverTime)) return RejectedInvalid;
-        if (serverTime < t[TimeStart]) return RejectedBeforePlay;
+        if (!PlayEvents.ValidSource(source) || seq <= 0 || !ServerTimeRules.Finite(serverTime)) return RejectedInvalid;
+        serverTime = ServerTimeRules.Fold(serverTime);
+        if (ServerTimeRules.Before(serverTime, t[TimeStart])) return RejectedBeforePlay;
         if (IsUmpireCode(code) && !umpire) return RejectedDenied;
         int attention = p[DAttention];
         int seen = PlayEvents.Check(p, source, seq);
@@ -492,7 +493,7 @@ public static class PlayRules
         if (seen == PlayEvents.Seen) return ResultDuplicate;
         if (seen != PlayEvents.Unseen) return RejectedFull;
         PlayEvents.Settle(p, source, seq);
-        PlayEvents.Log(p, t, EventMissing, source, seq, 0, 0, ResultApplied, ValidTime(serverTime) ? serverTime : t[TimeStart], 0, 0);
+        PlayEvents.Log(p, t, EventMissing, source, seq, 0, 0, ResultApplied, ServerTimeRules.Finite(serverTime) ? ServerTimeRules.Fold(serverTime) : t[TimeStart], 0, 0);
         p[Revision]++;
         return ResultApplied;
     }
@@ -511,9 +512,10 @@ public static class PlayRules
         return player > 0 ? player : 0;
     }
 
+    // A stored server time: finite and folded (ServerTimeRules; zero and negative are times).
     public static bool ValidTime(double time)
     {
-        return time == time && time > -1e12 && time < 1e12;
+        return ServerTimeRules.Valid(time);
     }
 
     private static bool IsPitchCode(int code)
@@ -546,8 +548,8 @@ public static class PlayRules
         {
             // The pitch sequence is one line in time: a pitch ruling earlier than one already
             // applied (or from before the third out, which closed the half) cannot be placed.
-            if (time < t[TimeLastPitch]) return Contradiction(p);
-            if (p[DHalfEnd] != 0) return time <= t[TimeThirdOut] ? Contradiction(p) : RejectedNotAccepting;
+            if (ServerTimeRules.Before(time, t[TimeLastPitch])) return Contradiction(p);
+            if (p[DHalfEnd] != 0) return ServerTimeRules.AtOrBefore(time, t[TimeThirdOut]) ? Contradiction(p) : RejectedNotAccepting;
             int pitch = Pitch(p, t, m, code, arg, time);
             if (pitch == ResultApplied || pitch == ResultEndsLive) t[TimeLastPitch] = time;
             return pitch;
@@ -583,8 +585,8 @@ public static class PlayRules
     // A runner ruling, in time order with what this runner has already been ruled with.
     private static int RunnerEvent(int[] p, double[] t, int[] m, int slot, int code, int target, int source, int seq, double time)
     {
-        if (!RunnerRules.IsActive(p, slot) || time < t[TimeRunner + slot]) return LateRunnerEvent(p, t, slot, code, target, time);
-        if (p[DHalfEnd] != 0 && time > t[TimeThirdOut]) return RejectedNotAccepting;
+        if (!RunnerRules.IsActive(p, slot) || ServerTimeRules.Before(time, t[TimeRunner + slot])) return LateRunnerEvent(p, t, slot, code, target, time);
+        if (p[DHalfEnd] != 0 && ServerTimeRules.Before(t[TimeThirdOut], time)) return RejectedNotAccepting;
         int baseIndex = p[RunnerRules.At(slot, RunnerRules.Base)];
         switch (code)
         {
@@ -619,7 +621,7 @@ public static class PlayRules
     private static int LateRunnerEvent(int[] p, double[] t, int slot, int code, int target, double time)
     {
         int status = p[RunnerRules.At(slot, RunnerRules.Status)];
-        bool before = time <= t[TimeRunner + slot];
+        bool before = ServerTimeRules.AtOrBefore(time, t[TimeRunner + slot]);
         bool outCode = IsOutCode(code);
         if (!before) return Contradiction(p);
         if (status == RunnerRules.StatusOut)
@@ -824,12 +826,12 @@ public static class PlayRules
     {
         if (bases != 2 && bases != RunnerRules.Scored) return RejectedInvalid;
         if (p[BattedBall] != 1 || p[DLastPaResult] != PaInPlay || p[DHalfEnd] != 0 || p[DGameEnd] != 0) return RejectedNotAccepting;
-        if (time < t[TimeLastPitch]) return Contradiction(p);
+        if (ServerTimeRules.Before(time, t[TimeLastPitch])) return Contradiction(p);
         for (int s = 0; s < RunnerRules.SlotCount; s++)
         {
             int status = p[RunnerRules.At(s, RunnerRules.Status)];
             if (status == RunnerRules.StatusEmpty) continue;
-            if (t[TimeRunner + s] > time) return Contradiction(p);
+            if (ServerTimeRules.Before(time, t[TimeRunner + s])) return Contradiction(p);
             if (status == RunnerRules.StatusActive && p[RunnerRules.At(s, RunnerRules.Base)] > AwardTarget(p, s, bases)) return Contradiction(p);
         }
         for (int i = 0; i < MaxPending * PendingStride; i++) p[Pending + i] = 0;
@@ -869,7 +871,7 @@ public static class PlayRules
     // The batter at the plate is out (no runner slot) and the plate appearance ends.
     private static int BatterOut(int[] p, double[] t, int[] m, int kind, int paResult, double time)
     {
-        if (p[DHalfEnd] != 0) return time < t[TimeThirdOut] ? Contradiction(p) : RejectedNotAccepting;
+        if (p[DHalfEnd] != 0) return ServerTimeRules.Before(time, t[TimeThirdOut]) ? Contradiction(p) : RejectedNotAccepting;
         if (PaBatter(p, m) <= 0) return RejectedNotAccepting;
         RecordOut(p, t, m, kind, time);
         EndPa(p, m, paResult);
@@ -880,7 +882,7 @@ public static class PlayRules
     // it the third out and change which runs count: that is left to the umpire.
     private static int RunnerOut(int[] p, double[] t, int[] m, int slot, int kind, double time)
     {
-        if (p[DHalfEnd] != 0) return time < t[TimeThirdOut] ? Contradiction(p) : RejectedNotAccepting;
+        if (p[DHalfEnd] != 0) return ServerTimeRules.Before(time, t[TimeThirdOut]) ? Contradiction(p) : RejectedNotAccepting;
         RunnerRules.PutOut(p, slot);
         t[TimeRunner + slot] = time;
         RecordOut(p, t, m, kind, time);
@@ -1048,7 +1050,7 @@ public static class PlayRules
                 int slot = RunnerRules.FindById(p, p[Pending + i * PendingStride + 1]);
                 if (slot >= 0 && RunnerRules.IsActive(p, slot)
                     && RunnerRules.CanAdvance(p, slot, p[Pending + i * PendingStride + 2]) == RunnerRules.AdvanceOccupied) continue;
-                if (best < 0 || t[TimePending + i] < t[TimePending + best]) best = i;
+                if (best < 0 || ServerTimeRules.Before(t[TimePending + i], t[TimePending + best])) best = i;
             }
             if (best < 0) return;
             int at = Pending + best * PendingStride;
@@ -1187,13 +1189,15 @@ public static class PlayRules
         if (PlayEvents.FindViolation(p) != 0) return 12;
 
         for (int i = 0; i < TimesLength; i++) if (!ValidTime(t[i])) return 13;
-        double earliest = t[TimeStart] - TimeSkew;
-        if (t[TimeStart] <= 0.0 || t[TimeLastPitch] < earliest) return 13;
-        if (p[DHalfEnd] == 1 && t[TimeThirdOut] < earliest) return 13;
-        for (int i = 0; i < p[RecentRuns]; i++) if (t[TimeRecentRuns + i] < earliest) return 13;
-        for (int i = 0; i < pending; i++) if (t[TimePending + i] < earliest) return 13;
+        // A live play always has its start (Live, PlayId); every recorded time is at most TimeSkew
+        // before it, measured wrap-aware (zero and negative server times are ordinary times).
+        double playStart = t[TimeStart];
+        if (ServerTimeRules.Delta(playStart, t[TimeLastPitch]) < -TimeSkew) return 13;
+        if (p[DHalfEnd] == 1 && ServerTimeRules.Delta(playStart, t[TimeThirdOut]) < -TimeSkew) return 13;
+        for (int i = 0; i < p[RecentRuns]; i++) if (ServerTimeRules.Delta(playStart, t[TimeRecentRuns + i]) < -TimeSkew) return 13;
+        for (int i = 0; i < pending; i++) if (ServerTimeRules.Delta(playStart, t[TimePending + i]) < -TimeSkew) return 13;
         for (int s = 0; s < RunnerRules.SlotCount; s++)
-            if (p[RunnerRules.At(s, RunnerRules.Status)] != RunnerRules.StatusEmpty && t[TimeRunner + s] < earliest) return 13;
+            if (p[RunnerRules.At(s, RunnerRules.Status)] != RunnerRules.StatusEmpty && ServerTimeRules.Delta(playStart, t[TimeRunner + s]) < -TimeSkew) return 13;
 
         for (int i = 0; i < RosterRules.RoleTableLength; i++)
         {

@@ -16,7 +16,7 @@ public partial class MatchControllerBehaviour
     public bool IsPracticeActive() { return practice != null && practice.IsActive(); }
 
     // The practice state changed: everyone listening to the match hears it.
-    public void PracticeChanged() { NotifyChanged(); }
+    public void _PracticeChanged() { NotifyChanged(); }
 
     public bool AdjReady() { return IsMatchReady(); }
     public bool AdjLive() { return IsPracticeActive() ? practice.IsLive() : IsLive(); }

@@ -7,6 +7,7 @@ using VRC.Udon;
 
 // Local UI of the batting pitcher (PitchSettingsPage). Tabs, scroll, drafts and countdowns are
 // local and never synced; only confirmed changes are sent to BattingPitcherBehaviour.
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PitchSettingsBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING
@@ -285,22 +286,22 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         if (lane == null || !lane.allowModeSwitching) return;
         if (!lane.IsLocalMode())
         {
-            lane.RequestLocalMode();
+            lane._RequestLocalMode();
             return;
         }
         if (confirmDialog != null) confirmDialog.SetActive(true);
-        else lane.RequestSharedMode();
+        else lane._RequestSharedMode();
     }
 
     public void _ConfirmShared()
     {
         HideConfirm();
-        if (lane != null) lane.RequestSharedMode();
+        if (lane != null) lane._RequestSharedMode();
     }
 
     public void _CancelShared() { HideConfirm(); }
-    public void _JoinPractice() { if (lane != null) lane.JoinPractice(); }
-    public void _EndPractice() { if (lane != null) lane.EndPractice(); }
+    public void _JoinPractice() { if (lane != null) lane._JoinPractice(); }
+    public void _EndPractice() { if (lane != null) lane._EndPractice(); }
 
     // Synced state, Ownership or the cycle changed. A pending local draft is not overwritten.
 #if VVBC_PROFILING

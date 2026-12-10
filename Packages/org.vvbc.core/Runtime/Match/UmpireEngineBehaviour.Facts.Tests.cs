@@ -49,7 +49,7 @@ public partial class UmpireEngineBehaviour
         // Caught on the bounce: no out (fair by the catch position).
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(30f, 30f), hit + 1.5);
+        GroundForTest(true, TP, 1, FieldPoint(30f, 30f), hit + 1.5);
         CatchForTest(1, TSS, hit + 2.0, FieldPoint(32f, 32f));
         PassForTest(hit + 3.0);
         Assert.IsFalse(RuledForTest(PlayRules.JudgeCatch));
@@ -60,7 +60,7 @@ public partial class UmpireEngineBehaviour
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
         CatchForTest(1, TSS, hit + 2.0, FieldPoint(30f, 30f));
-        GroundContact(true, TP, 1, FieldPoint(31f, 31f), hit + 2.3);
+        GroundForTest(true, TP, 1, FieldPoint(31f, 31f), hit + 2.3);
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "a ground contact after the catch");
 
@@ -71,7 +71,7 @@ public partial class UmpireEngineBehaviour
         ResultForTest(11, 1, ContactRules.PitchFlagContact | ContactRules.PitchFlagSwing, 101.45);
         HistForTest(MatchBallQueryBehaviour.KindHit, 1, 0, 11, 101.45, Vector3.zero);
         ObserveStart(ObsBatted, TP, 1, 101.95);
-        GroundContact(true, TP, 1, FieldPoint(8f, 8f), 101.97);
+        GroundForTest(true, TP, 1, FieldPoint(8f, 8f), 101.97);
         CatchForTest(1, TP, 101.8, FieldPoint(8f, 8f));
         PassForTest(103.0);
         Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown), "a short hop caught before this client's late flight landed");
@@ -80,7 +80,7 @@ public partial class UmpireEngineBehaviour
         // Catch and ground within the tolerance: the umpire (as before).
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(20f, 20f), hit + 2.0);
+        GroundForTest(true, TP, 1, FieldPoint(20f, 20f), hit + 2.0);
         CatchForTest(1, TSS, hit + 2.03, FieldPoint(20f, 20f));
         PassForTest(hit + 3.0);
         Assert.IsTrue(ReviewedForTest(ReviewCatchGroundOrder));
@@ -92,7 +92,7 @@ public partial class UmpireEngineBehaviour
         // The previous pitch's batted ball landed; this pitch's fly is caught clean.
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(60f, -3f), hit + 2.0);
+        GroundForTest(true, TP, 1, FieldPoint(60f, -3f), hit + 2.0);
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul));
         hit = HitPitchForTest(2, 110.0);
@@ -116,7 +116,7 @@ public partial class UmpireEngineBehaviour
         PitchForTest(1, 101.0);
         ResultForTest(11, 1, ContactRules.PitchFlagContact | ContactRules.PitchFlagSwing, 101.45);
         HistForTest(MatchBallQueryBehaviour.KindHit, 1, 0, 11, 101.45, Vector3.zero);
-        GroundContact(true, TP, 1, FieldPoint(30f, 30f), 103.0);
+        GroundForTest(true, TP, 1, FieldPoint(30f, 30f), 103.0);
         CatchForTest(1, TSS, 103.5, FieldPoint(32f, 32f));
         PassForTest(104.5);
         Assert.IsFalse(RuledForTest(PlayRules.JudgeCatch));
@@ -225,7 +225,7 @@ public partial class UmpireEngineBehaviour
     {
         NewGameWithRunnersForTest(11, 0, 0);
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(20f, 12f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(20f, 12f), hit + 0.3);
         EnterForTest(T1B, 1, hit + 0.2);
         if (!secondBasemanEventsLate) EnterForTest(T2B, 2, hit + 0.5);
         CatchForTest(1, T2B, hit + 0.8, FieldPoint(19.4f, 19.4f));
@@ -283,7 +283,7 @@ public partial class UmpireEngineBehaviour
         // disagree with the snapshot, no event): the force out is not ruled.
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
         MaskForTest(T1B, 1 << 1);
         CatchForTest(1, T1B, hit + 1.0, FieldPoint(27f, 0.5f));
         EnterForTest(11, 1, hit + 2.0);
@@ -295,7 +295,7 @@ public partial class UmpireEngineBehaviour
         // The runner reached the base before the hold began: safe whatever the contact.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
         MaskForTest(T1B, 1 << 1);
         EnterForTest(11, 1, hit + 2.0);
         CatchForTest(1, T1B, hit + 2.5, FieldPoint(27f, 0.5f));
@@ -309,7 +309,7 @@ public partial class UmpireEngineBehaviour
         // Bases loaded, fielders on second, third and home before they catch the ball.
         NewGameWithRunnersForTest(11, 12, 13);
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(6f, 6f), hit + 0.3);
+        GroundForTest(true, TP, 1, FieldPoint(6f, 6f), hit + 0.3);
         EnterForTest(TC, 0, hit + 0.4);
         CatchForTest(1, TC, hit + 1.0, Vector3.zero);
         EnterForTest(13, 0, hit + 1.5);
@@ -347,7 +347,7 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(1, StrikesForTest());
         // The bounced pitch hit after the bounce: the ball's hit decides (a batted ball).
         double hit = HitPitchForTest(3, 109.0);
-        GroundContact(true, TP, 3, FieldPoint(60f, -3f), hit + 2.0);
+        GroundForTest(true, TP, 3, FieldPoint(60f, -3f), hit + 2.0);
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "the hit is ruled as a batted ball");
     }

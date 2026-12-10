@@ -135,6 +135,8 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
     [Tooltip("Local practice copy (LocalRig): standing in a box is enough; nothing is claimed or serialized.")]
     public bool localOnly;
     public UdonBehaviour contactListener;
+    [Tooltip("Told (_OnBoxOccupantChanged) when the synced occupant changes on this client (the main field's batter box status).")]
+    public UdonBehaviour occupantListener;
     [Header("Occupant Only Objects")]
     public GameObject[] occupantOnlyObjects;
     [Header("Batter Height")]
@@ -142,6 +144,9 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
     public float bottomHeightRatio = 0.270f;
     public float topHeightRatio = 0.535f;
     public float defaultBatterHeight = 1.80f;
+    [Tooltip("The batter's eye height is held to this range before the zone is sized, so avatar scaling cannot shrink or grow the zone past a human range. Max at or below min: no limit.")]
+    public float minBatterEyeHeight = 1.20f;
+    public float maxBatterEyeHeight = 1.90f;
     [UdonSynced] public int occupantPlayerId = -1;
     [UdonSynced] public float syncedZoneBottom;
     [UdonSynced] public float syncedZoneTop;
@@ -283,20 +288,20 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
             _confirmedLocal = false;
         }
         UpdateLocalAccess();
-        if (!_ownershipLost) SendCustomEventDelayedFrames(nameof(RepairOwnership), 1);
-        RepairOwnership();
+        if (!_ownershipLost) SendCustomEventDelayedFrames(nameof(_RepairOwnership), 1);
+        _RepairOwnership();
     }
 
 #if VVBC_PROFILING
-    public void RepairOwnership()
+    public void _RepairOwnership()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_RepairOwnership();
+        VvbcBodyU_RepairOwnership();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_RepairOwnership()
+    private void VvbcBodyU_RepairOwnership()
 #else
-    public void RepairOwnership()
+    public void _RepairOwnership()
 #endif
     {
         if (_ownershipLost) return;
@@ -319,20 +324,20 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
     {
         // The departing player's API may already be invalid. Recheck the
         // synchronized ID after the player list settles as well as now.
-        RepairDepartedOccupant();
-        SendCustomEventDelayedFrames(nameof(RepairDepartedOccupant), 1);
+        _RepairDepartedOccupant();
+        SendCustomEventDelayedFrames(nameof(_RepairDepartedOccupant), 1);
     }
 
 #if VVBC_PROFILING
-    public void RepairDepartedOccupant()
+    public void _RepairDepartedOccupant()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_RepairDepartedOccupant();
+        VvbcBodyU_RepairDepartedOccupant();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_RepairDepartedOccupant()
+    private void VvbcBodyU_RepairDepartedOccupant()
 #else
-    public void RepairDepartedOccupant()
+    public void _RepairDepartedOccupant()
 #endif
     {
         if (localOnly) return;
@@ -361,7 +366,7 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
             return;
         }
         UpdateLocalAccess();
-        if (Networking.IsOwner(gameObject)) RepairOwnership();
+        if (Networking.IsOwner(gameObject)) _RepairOwnership();
     }
 
 #if VVBC_PROFILING
@@ -402,7 +407,15 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
     private bool SetEyeHeight(float eyeHeight)
     {
         if (float.IsNaN(eyeHeight) || eyeHeight <= 0f || eyeHeight > float.MaxValue) return false;
-        return SetHeight(eyeHeight + eyeToHeightOffset);
+        return SetHeight(PlayEyeHeight(eyeHeight, minBatterEyeHeight, maxBatterEyeHeight) + eyeToHeightOffset);
+    }
+
+    // The eye height the zone is sized from: players choose their avatar scale (0.2 to 5 m and
+    // beyond), the zone stays within a human range.
+    public static float PlayEyeHeight(float eyeHeight, float minimum, float maximum)
+    {
+        if (!(maximum > minimum) || !(minimum > 0f)) return eyeHeight;
+        return Mathf.Clamp(eyeHeight, minimum, maximum);
     }
 
     private bool ValidHeight(float lower, float upper)
@@ -437,7 +450,15 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
                 if (occupantOnlyObjects[i] != null) occupantOnlyObjects[i].SetActive(active);
         if (contactListener != null) contactListener.SendCustomEvent("OnOccupancyChanged");
         if (frame != null) frame.Refresh();
+        if (occupantListener != null && occupantPlayerId != _occupantTold)
+        {
+            _occupantTold = occupantPlayerId;
+            occupantListener.SendCustomEvent("_OnBoxOccupantChanged");
+        }
     }
+
+    // The occupant occupantListener was last told about.
+    private int _occupantTold = -1;
 
     public void SetOccupantObjectsForced(bool forced)
     {
@@ -446,7 +467,7 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
         UpdateLocalAccess();
     }
 
-    public void Snapshot()
+    public void _Snapshot()
     {
         Transform plate = PlateTransform();
         snapshotForward = StrikeZoneGeometry.Forward(plate.forward);

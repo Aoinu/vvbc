@@ -65,6 +65,9 @@ public partial class BallBehaviour
         pitchCatchHitWaitSeconds = 0.3f;
         Assert.IsTrue(HitWaitRunning(10.1, 10.0), "a catch made 0.1 s ago is held back");
         Assert.IsFalse(HitWaitRunning(10.35, 10.0), "a catch older than the wait is shown");
+        Assert.IsTrue(HitWaitRunning(0.05, -0.05), "0.1 s ago, across zero");
+        Assert.IsTrue(HitWaitRunning(-2147483.598, 2147483.598), "0.1 s ago, across the server time wrap");
+        Assert.IsFalse(HitWaitRunning(-2147483.248, 2147483.598), "older than the wait, across the wrap");
         Assert.IsFalse(HitMayStillArrive(PossessionState, false, LineageForTest(2, 7), 10.0), "a catch not of the pitch flight never waits");
         Assert.IsFalse(HitMayStillArrive(PossessionState, true, LineageForTest(0, 0), 10.0), "a catch without a pitch lineage never waits");
         pitchCatchHitWaitSeconds = 0f;
@@ -82,9 +85,21 @@ public partial class BallBehaviour
         _candidateServerTime[0] = 10.5;
         _catchDeferred = true;
         _catchDeferredPublisher = 5;
-        Assert.IsTrue(PitchCaughtAfter(LineageForTest(2, 7), 10.4), "the hit struck before the held catch wins");
-        Assert.IsFalse(PitchCaughtAfter(LineageForTest(2, 7), 10.6), "a hit after the catch does not");
-        Assert.IsFalse(PitchCaughtAfter(LineageForTest(3, 7), 10.4), "another pitch's hit does not");
+        Assert.IsTrue(HoldsPitchCatchOf(LineageForTest(2, 7)), "a hit of the pitch beats its held catch");
+        Assert.IsFalse(HoldsPitchCatchOf(LineageForTest(3, 7)), "another pitch's hit does not");
+    }
+
+    // The order of a Hit and a catch of the same pitch is not their stamps: a catch stamped
+    // before the Hit (another client's view of the pitcher's avatar) still never happened.
+    [TsukimiTest]
+    public void AHitOfThePitchVoidsItsCatchWhateverTheStamps()
+    {
+        NoteHit(LineageForTest(2, 7));
+        Assert.IsTrue(CatchOfAHitPitch(PossessionState, true, LineageForTest(2, 7)), "a catch of the hit pitch");
+        Assert.IsTrue(CatchOfAHitPitch(ThrowState, true, LineageForTest(2, 7)), "a throw of that catch");
+        Assert.IsFalse(CatchOfAHitPitch(PossessionState, false, LineageForTest(2, 7)), "a catch of the batted ball");
+        Assert.IsFalse(CatchOfAHitPitch(PossessionState, true, LineageForTest(2, 8)), "a catch of the next pitch");
+        Assert.IsFalse(CatchOfAHitPitch(HitState, true, LineageForTest(2, 7)), "the Hit itself");
     }
 
     [TsukimiTest]

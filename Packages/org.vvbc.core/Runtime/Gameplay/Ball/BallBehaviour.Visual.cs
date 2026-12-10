@@ -145,7 +145,7 @@ public partial class BallBehaviour
         if (flightOutline != null) flightOutline.enabled = _showOutline && flying;
     }
 
-    public void EndFlight()
+    private void EndFlight()
     {
         _trailVisible = false;
         _pitchFlight = false;

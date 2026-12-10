@@ -26,8 +26,8 @@ MonoBehaviour:
     %SystemSingle, 25\n    DefaultOutlineDistance: %SystemSingle, 15\n    MinEnlargeDistance:
     %SystemSingle, 5\n    MinMarkerDistance: %SystemSingle, 0\n    MinOutlineDistance:
     %SystemSingle, 0\n    MaxDistance: %SystemSingle, 60\n    DefaultOutlineWidth:
-    %SystemSingle, 0.15\n    MinOutlineWidth: %SystemSingle, 0.05\n    MaxOutlineWidth:
-    %SystemSingle, 0.5\n    KeyPath: %SystemString, \"vvbc.view.ballPath\"\n    KeyEnlarge:
+    %SystemSingle, 0.05\n    MinOutlineWidth: %SystemSingle, 0.01\n    MaxOutlineWidth:
+    %SystemSingle, 0.2\n    KeyPath: %SystemString, \"vvbc.view.ballPath\"\n    KeyEnlarge:
     %SystemString, \"vvbc.view.ballEnlarge\"\n    KeyMarker: %SystemString, \"vvbc.view.ballMarker\"\n   
     KeyOutline: %SystemString, \"vvbc.view.ballOutline\"\n    KeyUnlit: %SystemString,
     \"vvbc.view.ballUnlit\"\n    KeyEnlargeDistance: %SystemString, \"vvbc.view.ballEnlargeDistance\"\n   
@@ -54,7 +54,7 @@ MonoBehaviour:
     null\n    _enlarge: %SystemBoolean, null\n    _marker: %SystemBoolean, null\n   
     _outline: %SystemBoolean, null\n    _unlit: %SystemBoolean, null\n    _enlargeDistance:
     %SystemSingle, 20\n    _markerDistance: %SystemSingle, 25\n    _outlineDistance:
-    %SystemSingle, 15\n    _outlineWidth: %SystemSingle, 0.15\n    _restored: %SystemBoolean,
+    %SystemSingle, 15\n    _outlineWidth: %SystemSingle, 0.05\n    _restored: %SystemBoolean,
     null\n    _started: %SystemBoolean, null\n    _balls: %UnityEngineComponentArray,
     null\n    _ballCount: %SystemInt32, 0\n    _applying: %SystemBoolean, null\n   
     _markerDistanceId: %SystemInt32, 0\n    _outlineDistanceId: %SystemInt32, 0\n   
@@ -216,17 +216,19 @@ MonoBehaviour:
     %SystemUInt32, 0xFFFFFFFC\n    __DistanceText__SystemSingle_p_0: %SystemSingle,
     0\n    __DistanceText__SystemSingle_ret: %SystemString, null\n    .export __DistanceText__SystemSingle_ret\n   
     __DistanceText__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __WidthText__SystemSingle_p_0:
-    %SystemSingle, 0\n    __WidthText__SystemSingle_hundredths: %SystemInt32, 0\n   
+    %SystemSingle, 0\n    __WidthText__SystemSingle_thousandths: %SystemInt32, 0\n   
     __WidthText__SystemSingle_fraction: %SystemInt32, 0\n    __WidthText__SystemSingle___t0:
     %SystemString, null\n    __WidthText__SystemSingle___t1: %SystemString, null\n   
-    __WidthText__SystemSingle_ret: %SystemString, null\n    .export __WidthText__SystemSingle_ret\n   
-    __WidthText__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __recStack:
-    %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __recRetStack: %SystemObjectArray,
-    null\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
-    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
-    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    __WidthText__SystemSingle___t2: %SystemString, null\n    __WidthText__SystemSingle___t3:
+    %SystemString, null\n    __WidthText__SystemSingle_ret: %SystemString, null\n   
+    .export __WidthText__SystemSingle_ret\n    __WidthText__SystemSingle_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
+    %SystemInt32, 0\n    __recRetStack: %SystemObjectArray, null\n    __returnValue:
+    %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
+    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
+    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
+    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -331,9 +333,9 @@ MonoBehaviour:
     0\n    __SetOutlineWidth__SystemSingle_intnl_1: %SystemBoolean, null\n    __const_60:
     %SystemString, \"vvbc.view.ballOutlineWidth\"\n    __retaddr_28: %SystemUInt32,
     0x00003B58\n    __retaddr_29: %SystemUInt32, 0x00003D74\n    __const_61: %SystemSingle,
-    100\n    __ClampWidth__SystemSingle_intnl_0: %SystemSingle, 0\n    __ClampWidth__SystemSingle_intnl_1:
+    200\n    __ClampWidth__SystemSingle_intnl_0: %SystemSingle, 0\n    __ClampWidth__SystemSingle_intnl_1:
     %SystemSingle, 0\n    __ClampWidth__SystemSingle_intnl_2: %SystemSingle, 0\n   
-    __const_62: %SystemSingle, 0.05\n    __const_63: %SystemSingle, 0.5\n    __ClampDistance__SystemSingle_SystemSingle_intnl_0:
+    __const_62: %SystemSingle, 0.01\n    __const_63: %SystemSingle, 0.2\n    __ClampDistance__SystemSingle_SystemSingle_intnl_0:
     %SystemSingle, 0\n    __const_64: %SystemSingle, 60\n    __retaddr_30: %SystemUInt32,
     0x000040D0\n    __OnPlayerRestored_intnl_0: %SystemDouble, 0\n    __OnPlayerRestored_intnl_1:
     %SystemBoolean, null\n    __OnPlayerRestored_intnl_2: %SystemBoolean, null\n   
@@ -457,15 +459,16 @@ MonoBehaviour:
     __Refresh_intnl_38: %SystemString, null\n    __DistanceText__SystemSingle_intnl_0:
     %SystemDouble, 0\n    __DistanceText__SystemSingle_intnl_1: %SystemDouble, 0\n   
     __DistanceText__SystemSingle_intnl_2: %SystemInt32, 0\n    __DistanceText__SystemSingle_intnl_3:
-    %SystemString, null\n    __const_77: %SystemString, \" m\"\n    __WidthText__SystemSingle_intnl_0:
-    %SystemSingle, 0\n    __const_78: %SystemInt32, 100\n    __WidthText__SystemSingle_intnl_3:
-    %SystemInt32, 0\n    __WidthText__SystemSingle_intnl_4: %SystemString, null\n   
-    __WidthText__SystemSingle_intnl_6: %SystemBoolean, null\n    __WidthText__SystemSingle_intnl_7:
-    %SystemString, null\n    __WidthText__SystemSingle_intnl_8: %SystemString, null\n   
-    __WidthText__SystemSingle_intnl_9: %SystemString, null\n    __const_79: %SystemString,
-    \" deg\"\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH,
-    _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n        EXTERN,
-    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemString, null\n    __const_77: %SystemString, \" m\"\n    __const_78: %SystemSingle,
+    1000\n    __WidthText__SystemSingle_intnl_0: %SystemSingle, 0\n    __const_79:
+    %SystemInt32, 1000\n    __WidthText__SystemSingle_intnl_3: %SystemInt32, 0\n   
+    __WidthText__SystemSingle_intnl_4: %SystemString, null\n    __const_80: %SystemInt32,
+    100\n    __WidthText__SystemSingle_intnl_6: %SystemBoolean, null\n    __WidthText__SystemSingle_intnl_8:
+    %SystemBoolean, null\n    __WidthText__SystemSingle_intnl_9: %SystemString, null\n   
+    __WidthText__SystemSingle_intnl_10: %SystemString, null\n    __WidthText__SystemSingle_intnl_11:
+    %SystemString, null\n    __const_81: %SystemString, \" deg\"\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
+    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -6864,39 +6867,48 @@ MonoBehaviour:
     __DistanceText__SystemSingle_retjump\n    .export WidthText__SystemSingle\n   
     WidthText__SystemSingle:\n        PUSH, __retaddr_end\n        PUSH, __WidthText__SystemSingle_retjump\n       
     COPY\n    __WidthText__SystemSingle_body:\n        PUSH, __WidthText__SystemSingle_p_0\n       
-    PUSH, __const_61\n        PUSH, __WidthText__SystemSingle_intnl_0\n        EXTERN,
+    PUSH, __const_78\n        PUSH, __WidthText__SystemSingle_intnl_0\n        EXTERN,
     \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __WidthText__SystemSingle_intnl_0\n        PUSH, __WidthText__SystemSingle_hundredths\n       
+    PUSH, __WidthText__SystemSingle_intnl_0\n        PUSH, __WidthText__SystemSingle_thousandths\n       
     EXTERN, \"UnityEngineMathf.__RoundToInt__SystemSingle__SystemInt32\"\n       
-    PUSH, __WidthText__SystemSingle_hundredths\n        PUSH, __const_78\n       
+    PUSH, __WidthText__SystemSingle_thousandths\n        PUSH, __const_79\n       
     PUSH, __WidthText__SystemSingle_fraction\n        EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __WidthText__SystemSingle_hundredths\n        PUSH, __const_78\n       
+    PUSH, __WidthText__SystemSingle_thousandths\n        PUSH, __const_79\n       
     PUSH, __WidthText__SystemSingle_intnl_3\n        EXTERN, \"SystemInt32.__op_Division__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __WidthText__SystemSingle_intnl_3\n        PUSH, __WidthText__SystemSingle_intnl_4\n       
     EXTERN, \"SystemInt32.__ToString__SystemString\"\n        PUSH, __WidthText__SystemSingle_intnl_4\n       
     PUSH, __const_44\n        PUSH, __WidthText__SystemSingle___t1\n        EXTERN,
     \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __const_9\n        PUSH,
+    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __const_80\n        PUSH,
     __WidthText__SystemSingle_intnl_6\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __WidthText__SystemSingle_intnl_6\n        JUMP_IF_FALSE, __WidthText__SystemSingle_L0\n       
     PUSH, __const_41\n        PUSH, __WidthText__SystemSingle___t0\n        COPY\n       
     JUMP, __WidthText__SystemSingle_L1\n    __WidthText__SystemSingle_L0:\n       
     PUSH, __const_43\n        PUSH, __WidthText__SystemSingle___t0\n        COPY\n   
     __WidthText__SystemSingle_L1:\n        PUSH, __WidthText__SystemSingle___t1\n       
-    PUSH, __WidthText__SystemSingle___t0\n        PUSH, __WidthText__SystemSingle_intnl_7\n       
+    PUSH, __WidthText__SystemSingle___t0\n        PUSH, __WidthText__SystemSingle___t3\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __WidthText__SystemSingle_intnl_8\n       
-    EXTERN, \"SystemInt32.__ToString__SystemString\"\n        PUSH, __WidthText__SystemSingle_intnl_7\n       
-    PUSH, __WidthText__SystemSingle_intnl_8\n        PUSH, __WidthText__SystemSingle_intnl_9\n       
+    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __const_9\n        PUSH,
+    __WidthText__SystemSingle_intnl_8\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __WidthText__SystemSingle_intnl_8\n        JUMP_IF_FALSE, __WidthText__SystemSingle_L2\n       
+    PUSH, __const_41\n        PUSH, __WidthText__SystemSingle___t2\n        COPY\n       
+    JUMP, __WidthText__SystemSingle_L3\n    __WidthText__SystemSingle_L2:\n       
+    PUSH, __const_43\n        PUSH, __WidthText__SystemSingle___t2\n        COPY\n   
+    __WidthText__SystemSingle_L3:\n        PUSH, __WidthText__SystemSingle___t3\n       
+    PUSH, __WidthText__SystemSingle___t2\n        PUSH, __WidthText__SystemSingle_intnl_9\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __WidthText__SystemSingle_intnl_9\n        PUSH, __const_79\n        PUSH,
+    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __WidthText__SystemSingle_intnl_10\n       
+    EXTERN, \"SystemInt32.__ToString__SystemString\"\n        PUSH, __WidthText__SystemSingle_intnl_9\n       
+    PUSH, __WidthText__SystemSingle_intnl_10\n        PUSH, __WidthText__SystemSingle_intnl_11\n       
+    EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    PUSH, __WidthText__SystemSingle_intnl_11\n        PUSH, __const_81\n        PUSH,
     __WidthText__SystemSingle_ret\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __WidthText__SystemSingle_ret\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __WidthText__SystemSingle_retjump\n        JUMP_INDIRECT, __WidthText__SystemSingle_retjump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 072fca6f273ad2a4cb626994fa9e6b64, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: f1241d0577083fafdd237b0a46b80a4b1fa88982b056d6a253f559b656f4c482
+  sourceFingerprint: 5ca0434b3faf7d740748e8ec27c4f26918a420c11b3284299bc23a7306397e9e
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -7048,8 +7060,8 @@ MonoBehaviour:
     %SystemSingle, 25\n    DefaultOutlineDistance: %SystemSingle, 15\n    MinEnlargeDistance:
     %SystemSingle, 5\n    MinMarkerDistance: %SystemSingle, 0\n    MinOutlineDistance:
     %SystemSingle, 0\n    MaxDistance: %SystemSingle, 60\n    DefaultOutlineWidth:
-    %SystemSingle, 0.15\n    MinOutlineWidth: %SystemSingle, 0.05\n    MaxOutlineWidth:
-    %SystemSingle, 0.5\n    KeyPath: %SystemString, \"vvbc.view.ballPath\"\n    KeyEnlarge:
+    %SystemSingle, 0.05\n    MinOutlineWidth: %SystemSingle, 0.01\n    MaxOutlineWidth:
+    %SystemSingle, 0.2\n    KeyPath: %SystemString, \"vvbc.view.ballPath\"\n    KeyEnlarge:
     %SystemString, \"vvbc.view.ballEnlarge\"\n    KeyMarker: %SystemString, \"vvbc.view.ballMarker\"\n   
     KeyOutline: %SystemString, \"vvbc.view.ballOutline\"\n    KeyUnlit: %SystemString,
     \"vvbc.view.ballUnlit\"\n    KeyEnlargeDistance: %SystemString, \"vvbc.view.ballEnlargeDistance\"\n   
@@ -7076,7 +7088,7 @@ MonoBehaviour:
     null\n    _enlarge: %SystemBoolean, null\n    _marker: %SystemBoolean, null\n   
     _outline: %SystemBoolean, null\n    _unlit: %SystemBoolean, null\n    _enlargeDistance:
     %SystemSingle, 20\n    _markerDistance: %SystemSingle, 25\n    _outlineDistance:
-    %SystemSingle, 15\n    _outlineWidth: %SystemSingle, 0.15\n    _restored: %SystemBoolean,
+    %SystemSingle, 15\n    _outlineWidth: %SystemSingle, 0.05\n    _restored: %SystemBoolean,
     null\n    _started: %SystemBoolean, null\n    _balls: %UnityEngineComponentArray,
     null\n    _ballCount: %SystemInt32, 0\n    _applying: %SystemBoolean, null\n   
     _markerDistanceId: %SystemInt32, 0\n    _outlineDistanceId: %SystemInt32, 0\n   
@@ -7238,24 +7250,26 @@ MonoBehaviour:
     %SystemUInt32, 0xFFFFFFFC\n    __DistanceText__SystemSingle_p_0: %SystemSingle,
     0\n    __DistanceText__SystemSingle_ret: %SystemString, null\n    .export __DistanceText__SystemSingle_ret\n   
     __DistanceText__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __WidthText__SystemSingle_p_0:
-    %SystemSingle, 0\n    __WidthText__SystemSingle_hundredths: %SystemInt32, 0\n   
+    %SystemSingle, 0\n    __WidthText__SystemSingle_thousandths: %SystemInt32, 0\n   
     __WidthText__SystemSingle_fraction: %SystemInt32, 0\n    __WidthText__SystemSingle___t0:
     %SystemString, null\n    __WidthText__SystemSingle___t1: %SystemString, null\n   
-    __WidthText__SystemSingle_ret: %SystemString, null\n    .export __WidthText__SystemSingle_ret\n   
-    __WidthText__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __recStack:
-    %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __recRetStack: %SystemObjectArray,
-    null\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
-    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
-    %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
-    %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
-    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
-    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble,
-    0\n    __VvbcEnd__SystemDouble_intnl_0: %SystemInt32, 0\n    __const_7: %SystemDouble,
+    __WidthText__SystemSingle___t2: %SystemString, null\n    __WidthText__SystemSingle___t3:
+    %SystemString, null\n    __WidthText__SystemSingle_ret: %SystemString, null\n   
+    .export __WidthText__SystemSingle_ret\n    __WidthText__SystemSingle_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
+    %SystemInt32, 0\n    __recRetStack: %SystemObjectArray, null\n    __returnValue:
+    %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
+    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1: %SystemDouble,
+    -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2: %SystemDouble,
+    0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
+    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
+    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
+    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
+    %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble_intnl_0: %SystemInt32, 0\n    __const_7: %SystemDouble,
     0\n    __VvbcEnd__SystemDouble_intnl_1: %SystemBoolean, null\n    __VvbcEnd__SystemDouble_intnl_2:
     %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_3: %SystemDouble, 0\n   
     __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_4: %SystemDouble,
@@ -7370,9 +7384,9 @@ MonoBehaviour:
     0\n    __SetOutlineWidth__SystemSingle_intnl_1: %SystemBoolean, null\n    __const_60:
     %SystemString, \"vvbc.view.ballOutlineWidth\"\n    __retaddr_28: %SystemUInt32,
     0x00003F48\n    __retaddr_29: %SystemUInt32, 0x00004164\n    __const_61: %SystemSingle,
-    100\n    __ClampWidth__SystemSingle_intnl_0: %SystemSingle, 0\n    __ClampWidth__SystemSingle_intnl_1:
+    200\n    __ClampWidth__SystemSingle_intnl_0: %SystemSingle, 0\n    __ClampWidth__SystemSingle_intnl_1:
     %SystemSingle, 0\n    __ClampWidth__SystemSingle_intnl_2: %SystemSingle, 0\n   
-    __const_62: %SystemSingle, 0.05\n    __const_63: %SystemSingle, 0.5\n    __ClampWidth__SystemSingle_intnl_3:
+    __const_62: %SystemSingle, 0.01\n    __const_63: %SystemSingle, 0.2\n    __ClampWidth__SystemSingle_intnl_3:
     %SystemSingle, 0\n    __ClampDistance__SystemSingle_SystemSingle_intnl_0: %SystemSingle,
     0\n    __const_64: %SystemSingle, 60\n    __ClampDistance__SystemSingle_SystemSingle_intnl_1:
     %SystemSingle, 0\n    __retaddr_30: %SystemUInt32, 0x000044F8\n    __OnPlayerRestored_intnl_0:
@@ -7504,14 +7518,16 @@ MonoBehaviour:
     %SystemDouble, 0\n    __DistanceText__SystemSingle_intnl_1: %SystemDouble, 0\n   
     __DistanceText__SystemSingle_intnl_2: %SystemInt32, 0\n    __DistanceText__SystemSingle_intnl_3:
     %SystemString, null\n    __const_77: %SystemString, \" m\"\n    __DistanceText__SystemSingle_intnl_4:
-    %SystemString, null\n    __WidthText__SystemSingle_intnl_0: %SystemSingle, 0\n   
-    __WidthText__SystemSingle_intnl_1: %SystemInt32, 0\n    __const_78: %SystemInt32,
-    100\n    __WidthText__SystemSingle_intnl_2: %SystemInt32, 0\n    __WidthText__SystemSingle_intnl_3:
-    %SystemInt32, 0\n    __WidthText__SystemSingle_intnl_4: %SystemString, null\n   
-    __WidthText__SystemSingle_intnl_5: %SystemString, null\n    __WidthText__SystemSingle_intnl_6:
-    %SystemBoolean, null\n    __WidthText__SystemSingle_intnl_7: %SystemString, null\n   
-    __WidthText__SystemSingle_intnl_8: %SystemString, null\n    __WidthText__SystemSingle_intnl_9:
-    %SystemString, null\n    __const_79: %SystemString, \" deg\"\n    __WidthText__SystemSingle_intnl_10:
+    %SystemString, null\n    __const_78: %SystemSingle, 1000\n    __WidthText__SystemSingle_intnl_0:
+    %SystemSingle, 0\n    __WidthText__SystemSingle_intnl_1: %SystemInt32, 0\n   
+    __const_79: %SystemInt32, 1000\n    __WidthText__SystemSingle_intnl_2: %SystemInt32,
+    0\n    __WidthText__SystemSingle_intnl_3: %SystemInt32, 0\n    __WidthText__SystemSingle_intnl_4:
+    %SystemString, null\n    __WidthText__SystemSingle_intnl_5: %SystemString, null\n   
+    __const_80: %SystemInt32, 100\n    __WidthText__SystemSingle_intnl_6: %SystemBoolean,
+    null\n    __WidthText__SystemSingle_intnl_7: %SystemString, null\n    __WidthText__SystemSingle_intnl_8:
+    %SystemBoolean, null\n    __WidthText__SystemSingle_intnl_9: %SystemString, null\n   
+    __WidthText__SystemSingle_intnl_10: %SystemString, null\n    __WidthText__SystemSingle_intnl_11:
+    %SystemString, null\n    __const_81: %SystemString, \" deg\"\n    __WidthText__SystemSingle_intnl_12:
     %SystemString, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
     PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
@@ -13991,22 +14007,22 @@ MonoBehaviour:
     __DistanceText__SystemSingle_retjump\n    .export WidthText__SystemSingle\n   
     WidthText__SystemSingle:\n        PUSH, __retaddr_end\n        PUSH, __WidthText__SystemSingle_retjump\n       
     COPY\n        JUMP, __WidthText__SystemSingle_body\n    __WidthText__SystemSingle_body:\n       
-    PUSH, __WidthText__SystemSingle_p_0\n        PUSH, __const_61\n        PUSH,
+    PUSH, __WidthText__SystemSingle_p_0\n        PUSH, __const_78\n        PUSH,
     __WidthText__SystemSingle_intnl_0\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __WidthText__SystemSingle_intnl_0\n        PUSH, __WidthText__SystemSingle_intnl_1\n       
     EXTERN, \"UnityEngineMathf.__RoundToInt__SystemSingle__SystemInt32\"\n       
-    PUSH, __WidthText__SystemSingle_intnl_1\n        PUSH, __WidthText__SystemSingle_hundredths\n       
-    COPY\n        PUSH, __WidthText__SystemSingle_hundredths\n        PUSH, __const_78\n       
+    PUSH, __WidthText__SystemSingle_intnl_1\n        PUSH, __WidthText__SystemSingle_thousandths\n       
+    COPY\n        PUSH, __WidthText__SystemSingle_thousandths\n        PUSH, __const_79\n       
     PUSH, __WidthText__SystemSingle_intnl_2\n        EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __WidthText__SystemSingle_intnl_2\n        PUSH, __WidthText__SystemSingle_fraction\n       
-    COPY\n        PUSH, __WidthText__SystemSingle_hundredths\n        PUSH, __const_78\n       
+    COPY\n        PUSH, __WidthText__SystemSingle_thousandths\n        PUSH, __const_79\n       
     PUSH, __WidthText__SystemSingle_intnl_3\n        EXTERN, \"SystemInt32.__op_Division__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __WidthText__SystemSingle_intnl_3\n        PUSH, __WidthText__SystemSingle_intnl_4\n       
     EXTERN, \"SystemInt32.__ToString__SystemString\"\n        PUSH, __WidthText__SystemSingle_intnl_4\n       
     PUSH, __const_44\n        PUSH, __WidthText__SystemSingle_intnl_5\n        EXTERN,
     \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __WidthText__SystemSingle_intnl_5\n        PUSH, __WidthText__SystemSingle___t1\n       
-    COPY\n        PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __const_9\n       
+    COPY\n        PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __const_80\n       
     PUSH, __WidthText__SystemSingle_intnl_6\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __WidthText__SystemSingle_intnl_6\n        JUMP_IF_FALSE, __WidthText__SystemSingle_L0\n       
     PUSH, __const_41\n        PUSH, __WidthText__SystemSingle___t0\n        COPY\n       
@@ -14015,13 +14031,23 @@ MonoBehaviour:
     __WidthText__SystemSingle_L1:\n        PUSH, __WidthText__SystemSingle___t1\n       
     PUSH, __WidthText__SystemSingle___t0\n        PUSH, __WidthText__SystemSingle_intnl_7\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __WidthText__SystemSingle_intnl_8\n       
-    EXTERN, \"SystemInt32.__ToString__SystemString\"\n        PUSH, __WidthText__SystemSingle_intnl_7\n       
-    PUSH, __WidthText__SystemSingle_intnl_8\n        PUSH, __WidthText__SystemSingle_intnl_9\n       
+    PUSH, __WidthText__SystemSingle_intnl_7\n        PUSH, __WidthText__SystemSingle___t3\n       
+    COPY\n        PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __const_9\n       
+    PUSH, __WidthText__SystemSingle_intnl_8\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __WidthText__SystemSingle_intnl_8\n        JUMP_IF_FALSE, __WidthText__SystemSingle_L2\n       
+    PUSH, __const_41\n        PUSH, __WidthText__SystemSingle___t2\n        COPY\n       
+    JUMP, __WidthText__SystemSingle_L3\n    __WidthText__SystemSingle_L2:\n       
+    PUSH, __const_43\n        PUSH, __WidthText__SystemSingle___t2\n        COPY\n   
+    __WidthText__SystemSingle_L3:\n        PUSH, __WidthText__SystemSingle___t3\n       
+    PUSH, __WidthText__SystemSingle___t2\n        PUSH, __WidthText__SystemSingle_intnl_9\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __WidthText__SystemSingle_intnl_9\n        PUSH, __const_79\n        PUSH,
-    __WidthText__SystemSingle_intnl_10\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __WidthText__SystemSingle_intnl_10\n        PUSH, __WidthText__SystemSingle_ret\n       
+    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __WidthText__SystemSingle_intnl_10\n       
+    EXTERN, \"SystemInt32.__ToString__SystemString\"\n        PUSH, __WidthText__SystemSingle_intnl_9\n       
+    PUSH, __WidthText__SystemSingle_intnl_10\n        PUSH, __WidthText__SystemSingle_intnl_11\n       
+    EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    PUSH, __WidthText__SystemSingle_intnl_11\n        PUSH, __const_81\n        PUSH,
+    __WidthText__SystemSingle_intnl_12\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    PUSH, __WidthText__SystemSingle_intnl_12\n        PUSH, __WidthText__SystemSingle_ret\n       
     COPY\n        PUSH, __WidthText__SystemSingle_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __WidthText__SystemSingle_retjump\n        JUMP_INDIRECT,
     __WidthText__SystemSingle_retjump\n.code_end\n"
@@ -14037,8 +14063,8 @@ MonoBehaviour:
     %SystemSingle, 25\n    DefaultOutlineDistance: %SystemSingle, 15\n    MinEnlargeDistance:
     %SystemSingle, 5\n    MinMarkerDistance: %SystemSingle, 0\n    MinOutlineDistance:
     %SystemSingle, 0\n    MaxDistance: %SystemSingle, 60\n    DefaultOutlineWidth:
-    %SystemSingle, 0.15\n    MinOutlineWidth: %SystemSingle, 0.05\n    MaxOutlineWidth:
-    %SystemSingle, 0.5\n    KeyPath: %SystemString, \"vvbc.view.ballPath\"\n    KeyEnlarge:
+    %SystemSingle, 0.05\n    MinOutlineWidth: %SystemSingle, 0.01\n    MaxOutlineWidth:
+    %SystemSingle, 0.2\n    KeyPath: %SystemString, \"vvbc.view.ballPath\"\n    KeyEnlarge:
     %SystemString, \"vvbc.view.ballEnlarge\"\n    KeyMarker: %SystemString, \"vvbc.view.ballMarker\"\n   
     KeyOutline: %SystemString, \"vvbc.view.ballOutline\"\n    KeyUnlit: %SystemString,
     \"vvbc.view.ballUnlit\"\n    KeyEnlargeDistance: %SystemString, \"vvbc.view.ballEnlargeDistance\"\n   
@@ -14065,7 +14091,7 @@ MonoBehaviour:
     null\n    _enlarge: %SystemBoolean, null\n    _marker: %SystemBoolean, null\n   
     _outline: %SystemBoolean, null\n    _unlit: %SystemBoolean, null\n    _enlargeDistance:
     %SystemSingle, 20\n    _markerDistance: %SystemSingle, 25\n    _outlineDistance:
-    %SystemSingle, 15\n    _outlineWidth: %SystemSingle, 0.15\n    _restored: %SystemBoolean,
+    %SystemSingle, 15\n    _outlineWidth: %SystemSingle, 0.05\n    _restored: %SystemBoolean,
     null\n    _started: %SystemBoolean, null\n    _balls: %UnityEngineComponentArray,
     null\n    _ballCount: %SystemInt32, 0\n    _applying: %SystemBoolean, null\n   
     _markerDistanceId: %SystemInt32, 0\n    _outlineDistanceId: %SystemInt32, 0\n   
@@ -14227,17 +14253,19 @@ MonoBehaviour:
     %SystemUInt32, 0xFFFFFFFC\n    __DistanceText__SystemSingle_p_0: %SystemSingle,
     0\n    __DistanceText__SystemSingle_ret: %SystemString, null\n    .export __DistanceText__SystemSingle_ret\n   
     __DistanceText__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __WidthText__SystemSingle_p_0:
-    %SystemSingle, 0\n    __WidthText__SystemSingle_hundredths: %SystemInt32, 0\n   
+    %SystemSingle, 0\n    __WidthText__SystemSingle_thousandths: %SystemInt32, 0\n   
     __WidthText__SystemSingle_fraction: %SystemInt32, 0\n    __WidthText__SystemSingle___t0:
     %SystemString, null\n    __WidthText__SystemSingle___t1: %SystemString, null\n   
-    __WidthText__SystemSingle_ret: %SystemString, null\n    .export __WidthText__SystemSingle_ret\n   
-    __WidthText__SystemSingle_retjump: %SystemUInt32, 0xFFFFFFFC\n    __recStack:
-    %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __recRetStack: %SystemObjectArray,
-    null\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
-    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
-    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    __WidthText__SystemSingle___t2: %SystemString, null\n    __WidthText__SystemSingle___t3:
+    %SystemString, null\n    __WidthText__SystemSingle_ret: %SystemString, null\n   
+    .export __WidthText__SystemSingle_ret\n    __WidthText__SystemSingle_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
+    %SystemInt32, 0\n    __recRetStack: %SystemObjectArray, null\n    __returnValue:
+    %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
+    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
+    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
+    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -14342,9 +14370,9 @@ MonoBehaviour:
     0\n    __SetOutlineWidth__SystemSingle_intnl_1: %SystemBoolean, null\n    __const_60:
     %SystemString, \"vvbc.view.ballOutlineWidth\"\n    __retaddr_28: %SystemUInt32,
     0x00003B58\n    __retaddr_29: %SystemUInt32, 0x00003D74\n    __const_61: %SystemSingle,
-    100\n    __ClampWidth__SystemSingle_intnl_0: %SystemSingle, 0\n    __ClampWidth__SystemSingle_intnl_1:
+    200\n    __ClampWidth__SystemSingle_intnl_0: %SystemSingle, 0\n    __ClampWidth__SystemSingle_intnl_1:
     %SystemSingle, 0\n    __ClampWidth__SystemSingle_intnl_2: %SystemSingle, 0\n   
-    __const_62: %SystemSingle, 0.05\n    __const_63: %SystemSingle, 0.5\n    __ClampDistance__SystemSingle_SystemSingle_intnl_0:
+    __const_62: %SystemSingle, 0.01\n    __const_63: %SystemSingle, 0.2\n    __ClampDistance__SystemSingle_SystemSingle_intnl_0:
     %SystemSingle, 0\n    __const_64: %SystemSingle, 60\n    __retaddr_30: %SystemUInt32,
     0x000040D0\n    __OnPlayerRestored_intnl_0: %SystemDouble, 0\n    __OnPlayerRestored_intnl_1:
     %SystemBoolean, null\n    __OnPlayerRestored_intnl_2: %SystemBoolean, null\n   
@@ -14468,15 +14496,16 @@ MonoBehaviour:
     __Refresh_intnl_38: %SystemString, null\n    __DistanceText__SystemSingle_intnl_0:
     %SystemDouble, 0\n    __DistanceText__SystemSingle_intnl_1: %SystemDouble, 0\n   
     __DistanceText__SystemSingle_intnl_2: %SystemInt32, 0\n    __DistanceText__SystemSingle_intnl_3:
-    %SystemString, null\n    __const_77: %SystemString, \" m\"\n    __WidthText__SystemSingle_intnl_0:
-    %SystemSingle, 0\n    __const_78: %SystemInt32, 100\n    __WidthText__SystemSingle_intnl_3:
-    %SystemInt32, 0\n    __WidthText__SystemSingle_intnl_4: %SystemString, null\n   
-    __WidthText__SystemSingle_intnl_6: %SystemBoolean, null\n    __WidthText__SystemSingle_intnl_7:
-    %SystemString, null\n    __WidthText__SystemSingle_intnl_8: %SystemString, null\n   
-    __WidthText__SystemSingle_intnl_9: %SystemString, null\n    __const_79: %SystemString,
-    \" deg\"\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH,
-    _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n        EXTERN,
-    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemString, null\n    __const_77: %SystemString, \" m\"\n    __const_78: %SystemSingle,
+    1000\n    __WidthText__SystemSingle_intnl_0: %SystemSingle, 0\n    __const_79:
+    %SystemInt32, 1000\n    __WidthText__SystemSingle_intnl_3: %SystemInt32, 0\n   
+    __WidthText__SystemSingle_intnl_4: %SystemString, null\n    __const_80: %SystemInt32,
+    100\n    __WidthText__SystemSingle_intnl_6: %SystemBoolean, null\n    __WidthText__SystemSingle_intnl_8:
+    %SystemBoolean, null\n    __WidthText__SystemSingle_intnl_9: %SystemString, null\n   
+    __WidthText__SystemSingle_intnl_10: %SystemString, null\n    __WidthText__SystemSingle_intnl_11:
+    %SystemString, null\n    __const_81: %SystemString, \" deg\"\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
+    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -20875,32 +20904,41 @@ MonoBehaviour:
     __DistanceText__SystemSingle_retjump\n    .export WidthText__SystemSingle\n   
     WidthText__SystemSingle:\n        PUSH, __retaddr_end\n        PUSH, __WidthText__SystemSingle_retjump\n       
     COPY\n    __WidthText__SystemSingle_body:\n        PUSH, __WidthText__SystemSingle_p_0\n       
-    PUSH, __const_61\n        PUSH, __WidthText__SystemSingle_intnl_0\n        EXTERN,
+    PUSH, __const_78\n        PUSH, __WidthText__SystemSingle_intnl_0\n        EXTERN,
     \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __WidthText__SystemSingle_intnl_0\n        PUSH, __WidthText__SystemSingle_hundredths\n       
+    PUSH, __WidthText__SystemSingle_intnl_0\n        PUSH, __WidthText__SystemSingle_thousandths\n       
     EXTERN, \"UnityEngineMathf.__RoundToInt__SystemSingle__SystemInt32\"\n       
-    PUSH, __WidthText__SystemSingle_hundredths\n        PUSH, __const_78\n       
+    PUSH, __WidthText__SystemSingle_thousandths\n        PUSH, __const_79\n       
     PUSH, __WidthText__SystemSingle_fraction\n        EXTERN, \"SystemInt32.__op_Remainder__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __WidthText__SystemSingle_hundredths\n        PUSH, __const_78\n       
+    PUSH, __WidthText__SystemSingle_thousandths\n        PUSH, __const_79\n       
     PUSH, __WidthText__SystemSingle_intnl_3\n        EXTERN, \"SystemInt32.__op_Division__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __WidthText__SystemSingle_intnl_3\n        PUSH, __WidthText__SystemSingle_intnl_4\n       
     EXTERN, \"SystemInt32.__ToString__SystemString\"\n        PUSH, __WidthText__SystemSingle_intnl_4\n       
     PUSH, __const_44\n        PUSH, __WidthText__SystemSingle___t1\n        EXTERN,
     \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __const_9\n        PUSH,
+    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __const_80\n        PUSH,
     __WidthText__SystemSingle_intnl_6\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __WidthText__SystemSingle_intnl_6\n        JUMP_IF_FALSE, __WidthText__SystemSingle_L0\n       
     PUSH, __const_41\n        PUSH, __WidthText__SystemSingle___t0\n        COPY\n       
     JUMP, __WidthText__SystemSingle_L1\n    __WidthText__SystemSingle_L0:\n       
     PUSH, __const_43\n        PUSH, __WidthText__SystemSingle___t0\n        COPY\n   
     __WidthText__SystemSingle_L1:\n        PUSH, __WidthText__SystemSingle___t1\n       
-    PUSH, __WidthText__SystemSingle___t0\n        PUSH, __WidthText__SystemSingle_intnl_7\n       
+    PUSH, __WidthText__SystemSingle___t0\n        PUSH, __WidthText__SystemSingle___t3\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __WidthText__SystemSingle_intnl_8\n       
-    EXTERN, \"SystemInt32.__ToString__SystemString\"\n        PUSH, __WidthText__SystemSingle_intnl_7\n       
-    PUSH, __WidthText__SystemSingle_intnl_8\n        PUSH, __WidthText__SystemSingle_intnl_9\n       
+    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __const_9\n        PUSH,
+    __WidthText__SystemSingle_intnl_8\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __WidthText__SystemSingle_intnl_8\n        JUMP_IF_FALSE, __WidthText__SystemSingle_L2\n       
+    PUSH, __const_41\n        PUSH, __WidthText__SystemSingle___t2\n        COPY\n       
+    JUMP, __WidthText__SystemSingle_L3\n    __WidthText__SystemSingle_L2:\n       
+    PUSH, __const_43\n        PUSH, __WidthText__SystemSingle___t2\n        COPY\n   
+    __WidthText__SystemSingle_L3:\n        PUSH, __WidthText__SystemSingle___t3\n       
+    PUSH, __WidthText__SystemSingle___t2\n        PUSH, __WidthText__SystemSingle_intnl_9\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __WidthText__SystemSingle_intnl_9\n        PUSH, __const_79\n        PUSH,
+    PUSH, __WidthText__SystemSingle_fraction\n        PUSH, __WidthText__SystemSingle_intnl_10\n       
+    EXTERN, \"SystemInt32.__ToString__SystemString\"\n        PUSH, __WidthText__SystemSingle_intnl_9\n       
+    PUSH, __WidthText__SystemSingle_intnl_10\n        PUSH, __WidthText__SystemSingle_intnl_11\n       
+    EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    PUSH, __WidthText__SystemSingle_intnl_11\n        PUSH, __const_81\n        PUSH,
     __WidthText__SystemSingle_ret\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __WidthText__SystemSingle_ret\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __WidthText__SystemSingle_retjump\n        JUMP_INDIRECT, __WidthText__SystemSingle_retjump\n.code_end\n"
@@ -20997,10 +21035,10 @@ MonoBehaviour:
   - "=__recStack_SystemSingle\tArrayAlloc\t=SystemSingleArray\t1024\t\t\t\t\t"
   - "=__recStack_SystemInt32\tArrayAlloc\t=SystemInt32Array\t1024\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 3244
-  optExternAfter: 3244
-  optInsnBefore: 14681
-  optInsnAfter: 14469
-  optBytesBefore: 115636
-  optBytesAfter: 114192
+  optExternBefore: 3246
+  optExternAfter: 3246
+  optInsnBefore: 14701
+  optInsnAfter: 14486
+  optBytesBefore: 115784
+  optBytesAfter: 114320
   optStage: ran

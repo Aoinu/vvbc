@@ -1,5 +1,6 @@
 using Tsukimi;
 using UnityEngine;
+using VRC.SDK3.UdonNetworkCalling;
 using VRC.SDKBase;
 using VRC.Udon.Common.Interfaces;
 
@@ -272,6 +273,7 @@ public partial class BattingPitcherBehaviour
     }
 
     // Owner: a client without the synced state asked for it; the whole state is sent again.
+    [NetworkCallable(maxEventsPerSecond: 2)]
 #if VVBC_PROFILING
     public void ResendState()
     {

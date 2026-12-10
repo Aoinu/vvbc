@@ -334,7 +334,7 @@ the conflicting perk; the UI shows `PerkRules.ResultText` (for example
 on any client but the PlayerObject owner's; `NotSelected` for removing a perk that is not there.
 
 API (all on `PlayerPerkBehaviour`): `TryAddPerk(id)`, `TryRemovePerk(id)`,
-`TryReplacePerk(oldId, newId)`, `ClearPerks()` (return a `PerkRules` code), `HasPerk(id)`, `GetSelectedCount()`, `GetSelectedPerk(i)`,
+`TryReplacePerk(oldId, newId)`, `_ClearPerks()` (return a `PerkRules` code), `HasPerk(id)`, `GetSelectedCount()`, `GetSelectedPerk(i)`,
 `GetSelectedPerks()`, `CheckAdd(id)`, `ConflictingPerk(id)`, `CanEdit()`, `GetRevision()`, and
 for abilities `GetFactor(ability)`, `GetModifier(ability)`, `GetEffectValue(ability)`,
 `HasEffect(ability)`, `IsFlagOn(ability)`, `GetHomingRate()`, `GetFadeLevel()`; applied values

@@ -128,7 +128,7 @@ public partial class MachineVisibilitySwitchBehaviour : TsukimiBehaviour
     public override void Interact()
 #endif
     {
-        if (lane != null) lane.ToggleMachineVisibility();
+        if (lane != null) lane._ToggleMachineVisibility();
     }
 
     // Called by the lane after it applied its state on this client.

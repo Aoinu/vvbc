@@ -39,7 +39,7 @@ public partial class BallBehaviour
     private Vector3 _holdOffset;
     private bool _hasGloveSample;
     private Vector3 _lastGloveCenter;
-    private float _catchBlockedUntil;
+    private double _catchBlockedUntil;
     private float _ballRadius = -1f;
     private bool _suppressDrop;
     private bool _useArmed;
@@ -54,7 +54,7 @@ public partial class BallBehaviour
     private int _pickupAttempts;
     private bool _releaseReassert;
     private int _releaseFlight;
-    private float _releaseTime;
+    private double _releaseTime;
     private Vector3 _releasePosition, _releaseVelocity, _releaseSpin;
     // Root of the ThrowAim prefab instance; it stays active while its Tracker is inactive.
     private const string ThrowAimRootName = "ThrowAim";
@@ -155,7 +155,7 @@ public partial class BallBehaviour
         GloveBehaviour glove = _localGlove;
         if (glove == null)
         {
-            if (Time.time < _nextGloveSearch) return null;
+            if (Time.timeAsDouble < _nextGloveSearch) return null;
             glove = LocalGlove();
             if (glove == null) return null;
         }
@@ -173,11 +173,40 @@ public partial class BallBehaviour
         Vector3 previousGlove = _hasGloveSample ? _lastGloveCenter : gloveCenter;
         _lastGloveCenter = gloveCenter;
         _hasGloveSample = true;
-        if (Time.time < _catchBlockedUntil) return;
+        if (Time.timeAsDouble < _catchBlockedUntil) return;
         Vector3 previousBall = _sampleCount > 0 ? _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity] : ballPosition;
+        // A pitch met inside the contact zone is caught on a later step, once it has left the
+        // zone still inside the capsule (the swept test from inside the capsule meets it at once).
         if (SweptCatch(previousBall, ballPosition, previousGlove, gloveCenter, glove.catchHalfAxis,
-            CatchTestRadius(glove.catchRadius, BallRadius(), _flightOrigin, throwCatchRadiusMultiplier)))
+            CatchTestRadius(glove.catchRadius, BallRadius(), _flightOrigin, throwCatchRadiusMultiplier)) &&
+            !PitchInContactZone(ballPosition))
             LocalCatch(glove);
+    }
+
+    // ---- Contact zone ----
+
+    // The contact zone of this lane's home plate, handed over by its BatContact: the only place a
+    // pitch can be hit. A pitch flight is never caught while its centre is inside it, so the
+    // batter keeps every chance to hit it and every catch of a pitch lies past every contact.
+    private Transform _contactZone;
+    private Vector3 _contactZoneHalfSize;
+
+    public void SetContactZone(Transform zone, Vector3 halfSize)
+    {
+        _contactZone = zone;
+        _contactZoneHalfSize = halfSize;
+    }
+
+    private bool PitchInContactZone(Vector3 position)
+    {
+        if (_flightOrigin != PitchState || _contactZone == null) return false;
+        return InsideBox(_contactZone.InverseTransformPoint(position), _contactZoneHalfSize);
+    }
+
+    // The same box test as BatContactBehaviour's zone (local point against half extents).
+    public static bool InsideBox(Vector3 local, Vector3 halfSize)
+    {
+        return Mathf.Abs(local.x) <= halfSize.x && Mathf.Abs(local.y) <= halfSize.y && Mathf.Abs(local.z) <= halfSize.z;
     }
 
     // The swept test's radius: the glove capsule's (perk included), times the multiplier for a
@@ -212,9 +241,10 @@ public partial class BallBehaviour
 #endif
     {
         if (!flying || _localHold != HoldFree || body == null || body.isKinematic || other == null) return;
-        if (Time.time < _catchBlockedUntil) return;
+        if (Time.timeAsDouble < _catchBlockedUntil) return;
         GloveBehaviour glove = LocalGlove();
         if (glove == null || !glove.catchReady || !glove.IsCatchCollider(other)) return;
+        if (PitchInContactZone(body.position)) return;
         LocalCatch(glove);
     }
 
@@ -294,7 +324,7 @@ public partial class BallBehaviour
     private GloveBehaviour LocalGlove()
     {
         if (_localGlove != null) return _localGlove;
-        if (Time.time < _nextGloveSearch) return null;
+        if (Time.timeAsDouble < _nextGloveSearch) return null;
         _nextGloveSearch = Time.time + 2f;
         _localGlove = GloveOf(Networking.LocalPlayer);
         return _localGlove;
@@ -343,31 +373,31 @@ public partial class BallBehaviour
     // A remote holder's glove is bound on the next frame; its PlayerObjects can also
     // appear after the possession (late join), so a missing glove is retried.
 #if VVBC_PROFILING
-    public void RetryHolderGlove()
+    public void _RetryHolderGlove()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_RetryHolderGlove();
+        VvbcBodyU_RetryHolderGlove();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_RetryHolderGlove()
+    private void VvbcBodyU_RetryHolderGlove()
 #else
-    public void RetryHolderGlove()
+    public void _RetryHolderGlove()
 #endif
     {
         if (_localHold == HoldFree || _holderGlove != null || HeldLocally()) return;
         AttachHolderGlove(FindGlove(_localHolderId));
         if (_holderGlove == null && _holderGloveRetries-- > 0)
-            SendCustomEventDelayedSeconds(nameof(RetryHolderGlove), 1f);
+            SendCustomEventDelayedSeconds(nameof(_RetryHolderGlove), 1f);
     }
 
     private void AttachHolderGlove(GloveBehaviour glove)
     {
-        if (_holderGlove != null && _holderGlove != glove) _holderGlove.ReleaseBall();
+        if (_holderGlove != null && _holderGlove != glove) _holderGlove._ReleaseBall();
         _holderGlove = glove;
         if (glove == null) return;
         if (_localHold == HoldGlove) glove.HoldBall(transform, GloveBehaviour.BallInSocket, Vector3.zero);
         else if (_localHold == HoldHand && !HeldLocally()) glove.HoldBall(transform, GloveBehaviour.BallInRemoteHand, _holdOffset);
-        else glove.ReleaseBall();
+        else glove._ReleaseBall();
     }
 
     // ---- Possession transitions ----
@@ -388,7 +418,7 @@ public partial class BallBehaviour
         else
         {
             AttachHolderGlove(null);
-            SendCustomEventDelayedFrames(nameof(RetryHolderGlove), 1);
+            SendCustomEventDelayedFrames(nameof(_RetryHolderGlove), 1);
         }
         if (ballRenderer != null) ballRenderer.enabled = true;
         if (ballCollider != null) ballCollider.enabled = localHolder;
@@ -422,7 +452,7 @@ public partial class BallBehaviour
     private void ExitHold()
     {
         if (_localHold == HoldFree) return;
-        if (_holderGlove != null) _holderGlove.ReleaseBall();
+        if (_holderGlove != null) _holderGlove._ReleaseBall();
         _holderGlove = null;
         EndAim();
         _localHold = HoldFree;
@@ -495,20 +525,20 @@ public partial class BallBehaviour
 #endif
     {
         if (_localHold != HoldFree || (_acceptedKind == PossessionState && _acceptedHold != HoldFree))
-            SendCustomEventDelayedFrames(nameof(CheckHolderPresent), 1);
+            SendCustomEventDelayedFrames(nameof(_CheckHolderPresent), 1);
     }
 
     // A holder who left drops the ball where it is; the owner publishes that drop.
 #if VVBC_PROFILING
-    public void CheckHolderPresent()
+    public void _CheckHolderPresent()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_CheckHolderPresent();
+        VvbcBodyU_CheckHolderPresent();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_CheckHolderPresent()
+    private void VvbcBodyU_CheckHolderPresent()
 #else
-    public void CheckHolderPresent()
+    public void _CheckHolderPresent()
 #endif
     {
         bool acceptedHeld = _acceptedKind == PossessionState && _acceptedHold != HoldFree;
@@ -553,7 +583,7 @@ public partial class BallBehaviour
         }
         if (_localHold == HoldHand) return;
         // The glove stops writing the ball while the holding hand is resolved.
-        if (_holderGlove != null) _holderGlove.ReleaseBall();
+        if (_holderGlove != null) _holderGlove._ReleaseBall();
         if (body != null)
         {
             if (!body.isKinematic)
@@ -565,20 +595,20 @@ public partial class BallBehaviour
         }
         _pickupResolving = true;
         _pickupAttempts = 0;
-        ResolvePickupHand();
+        _ResolvePickupHand();
     }
 
     // Delayed retries bridge the pickup callback and the SDK's hand assignment.
 #if VVBC_PROFILING
-    public void ResolvePickupHand()
+    public void _ResolvePickupHand()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_ResolvePickupHand();
+        VvbcBodyU_ResolvePickupHand();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_ResolvePickupHand()
+    private void VvbcBodyU_ResolvePickupHand()
 #else
-    public void ResolvePickupHand()
+    public void _ResolvePickupHand()
 #endif
     {
         if (!_pickupResolving) return;
@@ -591,7 +621,7 @@ public partial class BallBehaviour
             _pickupAttempts++;
             if (_pickupAttempts < 8)
             {
-                SendCustomEventDelayedFrames(nameof(ResolvePickupHand), _pickupAttempts < 4 ? 1 : 10);
+                SendCustomEventDelayedFrames(nameof(_ResolvePickupHand), _pickupAttempts < 4 ? 1 : 10);
                 return;
             }
         }
@@ -673,7 +703,9 @@ public partial class BallBehaviour
     }
 
     // Pickup Use comes only from the hand holding the ball. Use down then up releases; the
-    // Drop that the release causes, or a grip let go afterwards, is the same hold session.
+    // Drop that the release causes, or a grip let go afterwards, is the same hold session. A VR
+    // player who turned trigger release off (ThrowAim's triggerReleaseDisabled) releases by the
+    // grip only; desktop Use always releases.
 #if VVBC_PROFILING
     public override void OnPickupUseDown()
     {
@@ -686,7 +718,14 @@ public partial class BallBehaviour
     public override void OnPickupUseDown()
 #endif
     {
-        _useArmed = _localHold == HoldHand && HeldLocally();
+        _useArmed = _localHold == HoldHand && HeldLocally() && TriggerReleaseAllowed();
+    }
+
+    private bool TriggerReleaseAllowed()
+    {
+        if (throwAim == null || !throwAim.triggerReleaseDisabled) return true;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        return !Utilities.IsValid(local) || !local.IsUserInVR();
     }
 
 #if VVBC_PROFILING
@@ -769,7 +808,7 @@ public partial class BallBehaviour
         WakeProfile wake = new WakeProfile();
         bool aiming = throwAim != null && _aimActive;
         // The throwing controller's motion (never the ball's Transform) is sampled once more.
-        if (aiming) throwAim.SampleController(Time.time);
+        if (aiming) throwAim.SampleController(Time.timeAsDouble);
         bool pitched = manualPitcher != null && manualPitcher.ResolveRelease(position, input, _handSession);
         if (pitched)
         {
@@ -803,18 +842,18 @@ public partial class BallBehaviour
         }
         // The mound shows the point and speed this release is launched with, pitch or throw.
         if (manualPitcher != null) manualPitcher.RecordLaunch(position, velocity);
-        LaunchRelease(position, velocity, spin, pitched, wake, Networking.GetServerTimeInSeconds(), Time.time);
+        LaunchRelease(position, velocity, spin, pitched, wake, Networking.GetServerTimeInSeconds(), Time.timeAsDouble);
     }
 
     // position is where the flight starts, here and in the snapshot: the ball centre for a
-    // throw, the mound's fixed release point P0 for a pitch. now is Time.time.
-    private void LaunchRelease(Vector3 position, Vector3 velocity, Vector3 spin, bool pitched, WakeProfile wake, double serverTime, float now)
+    // throw, the mound's fixed release point P0 for a pitch. now is Time.timeAsDouble.
+    private void LaunchRelease(Vector3 position, Vector3 velocity, Vector3 spin, bool pitched, WakeProfile wake, double serverTime, double now)
     {
         ExitHold();
         _catchBlockedUntil = now + Mathf.Max(0f, selfCatchDelay);
         if (pitched)
         {
-            LaunchPitch(position, velocity, position, velocity, spin, wake, 0f);
+            LaunchPitch(position, velocity, position, velocity, spin, wake, 0f, _releaseLineage.pitcher);
             _lineage = _releaseLineage;
             MarkHandPitchApplied(_lineage);
             if (pitchSyncDiagnostics) PitchDiagRelease(position, velocity, spin, wake, serverTime);
@@ -843,7 +882,7 @@ public partial class BallBehaviour
     {
         _releaseReassert = false;
         if (body == null || !flying || _releaseFlight != flightSequence) return;
-        float elapsed = Mathf.Max(0f, Time.fixedTime - _releaseTime);
+        float elapsed = Mathf.Max(0f, (float)(Time.fixedTimeAsDouble - _releaseTime));
         // A hand pitch leaves from the solver's release point, away from the hand, so its
         // position is checked too; a throw keeps the existing velocity-only check.
         bool kept = ReleaseStateKept(body.isKinematic, body.position, body.velocity, _releasePosition, _releaseVelocity,

@@ -4,7 +4,8 @@ using VRC.SDKBase;
 using VRC.Udon;
 
 // The event log of the umpire console (docs/development/umpire-console.md#event-log): the facts
-// the umpire needs to rule by hand — base touches and releases, tags and catches — of the current
+// the umpire needs to rule by hand — base touches and releases, tags, catches and pitch results
+// refused as not the batter's — of the current
 // PlayState, with their own server times, synced to everyone at a low rate.
 //
 // On the MatchManager object (the controller's Owner collects). The log is separate from the
@@ -124,10 +125,6 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         _vvbcStats[2] += 1.0;
         base.RequestSerialization();
     }
-    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
-    {
-        VvbcSerialized(result.success, result.byteCount);
-    }
 #endif
     public const string ChangedEventName = "_OnEventLogChanged";
     public const int MaxEntries = 40;
@@ -137,6 +134,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public const int KindTag = 3;       // a tag: actor = fielder, target = runner
     public const int KindCatch = 4;     // the ball caught (glove possession): actor = fielder
     public const int KindHomeRun = 5;   // a home run award of the play (at the exit time)
+    public const int KindNotBatter = 6; // a pitch result the receiver refused: actor = its sender, not the batter up
 
     [Tooltip("The MatchController (live play, match serial).")]
     public MatchControllerBehaviour match;
@@ -160,6 +158,11 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     private bool _dirty;
     private bool _flushScheduled;
     private float _lastSendTime = -100f;
+    // When this client saw the live play begin: the log's send waits an interval after it, so the
+    // controller's live start goes out alone (match-state.md#sync-groups-and-send-priority).
+    private float _liveStartTime = -100f;
+    // When a due send was first held back by a clogged network (-1 = not holding).
+    private float _cloggedSince = -1f;
     private int _receiverSeen;
     private bool _listening;
     // The previous play's entries that were not sent when the next play began (Owner, local).
@@ -191,6 +194,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _evtOn = true;
         Listen();
     }
 
@@ -286,7 +290,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public void _OnMatchChanged()
 #endif
     {
-        if (!Networking.IsOwner(gameObject) || match == null || !match.IsMatchReady()) return;
+        if (!IsAuthority() || match == null || !match.IsMatchReady()) return;
         FollowPlay(match.GetMatchSerial(), match.AdjLive() ? match.AdjPlayId() : 0, Time.time);
         FollowHomeRun();
     }
@@ -328,7 +332,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public void _OnContactsChanged()
 #endif
     {
-        if (!Networking.IsOwner(gameObject) || receiver == null || match == null || !match.AdjLive()) return;
+        if (!IsAuthority() || receiver == null || match == null || !match.AdjLive()) return;
         int total = receiver.GetLogTotal();
         int fresh = Mathf.Min(total - _receiverSeen, receiver.GetLogCount());
         if (total < _receiverSeen) fresh = receiver.GetLogCount();
@@ -338,10 +342,13 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         // Newest first in the receiver; added in any order, the log sorts by time.
         for (int e = fresh - 1; e >= 0; e--)
         {
-            if (receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogResult) != MatchEventReceiverBehaviour.ResultAccepted) continue;
+            int result = receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogResult);
             int type = receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogType);
-            int kind = type == ContactRules.TypeBaseTouchEnter ? KindTouch : type == ContactRules.TypeBaseTouchExit ? KindRelease
-                : type == ContactRules.TypeTagContactEnter ? KindTag : 0;
+            int kind = 0;
+            if (result == MatchEventReceiverBehaviour.ResultAccepted)
+                kind = type == ContactRules.TypeBaseTouchEnter ? KindTouch : type == ContactRules.TypeBaseTouchExit ? KindRelease
+                    : type == ContactRules.TypeTagContactEnter ? KindTag : 0;
+            else if (result == MatchEventReceiverBehaviour.RejectedNotBatter && type == ContactRules.TypePitchResult) kind = KindNotBatter;
             if (kind == 0) continue;
             if (Add(receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogPlay), playId, kind,
                 receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogSource), receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogTarget),
@@ -352,18 +359,18 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
 
     // Catches: the ball's accepted glove possessions of the live play.
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPresentationChanged();
+        VvbcBodyU_OnBallPresentationChanged();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPresentationChanged()
+    private void VvbcBodyU_OnBallPresentationChanged()
 #else
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
 #endif
     {
-        if (!Networking.IsOwner(gameObject) || ballQuery == null || match == null || !match.AdjLive()) return;
+        if (!IsAuthority() || ballQuery == null || match == null || !match.AdjLive()) return;
         int revision = ballQuery.HoldHistoryRevision();
         if (revision != _ballHistoryRevision)
         {
@@ -380,7 +387,9 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
             if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryIsPossession] != 1) continue;
             if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryHold] != MatchBallQueryBehaviour.HoldGlove) continue;
             double time = _ballHistoryTimes[i];
-            if (Add(time >= start ? playId : 0, playId, KindCatch, _ballHistory[i * f + MatchBallQueryBehaviour.HistoryHolder], 0, -1, time)) changed = true;
+            _since = time - start;
+            FoldSince();
+            if (Add(_since >= 0.0 ? playId : 0, playId, KindCatch, _ballHistory[i * f + MatchBallQueryBehaviour.HistoryHolder], 0, -1, time)) changed = true;
         }
         if (changed) MarkDirty(Time.time);
     }
@@ -403,12 +412,14 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
             _count = 0;
             _stashCount = 0;
             _stashPlayId = 0;
+            if (livePlayId > 0) _liveStartTime = now;
             MarkDirty(now);
             return true;
         }
         if (livePlayId <= 0 || livePlayId == _playId) return false;
         Stash();
         _playId = livePlayId;
+        _liveStartTime = now;
         _count = 0;
         _receiverSeen = receiver != null ? receiver.GetLogTotal() : 0;
         MarkDirty(now);
@@ -444,6 +455,10 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
             _droppedOtherPlay++;
             return false;
         }
+        // Ordered by folded server time (docs/development/server-time.md).
+        _since = time;
+        FoldSince();
+        time = _since;
         for (int i = 0; i < _count; i++)
         {
             if (_kinds[i] == kind && _actors[i] == actor && _targets[i] == target && _bases[i] == baseIndex && _times[i] == time)
@@ -456,7 +471,9 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         if (_count >= capacity)
         {
             // Full: the oldest goes, unless this one is older still.
-            if (time < _times[0])
+            _since = time - _times[0];
+            FoldSince();
+            if (_since < 0.0)
             {
                 _droppedFull++;
                 return false;
@@ -466,8 +483,11 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
             _droppedFull++;
         }
         int at = _count;
-        while (at > 0 && _times[at - 1] > time)
+        while (at > 0)
         {
+            _since = time - _times[at - 1];
+            FoldSince();
+            if (_since >= 0.0) break;
             Move(at - 1, at);
             at--;
         }
@@ -480,6 +500,15 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         return true;
     }
 
+    // A server time or a difference of two, folded (docs/development/server-time.md); one copy
+    // instead of one per inlined caller.
+    private double _since;
+    private void FoldSince()
+    {
+        if (_since >= ServerTimeRules.HalfPeriod) _since -= ServerTimeRules.Period;
+        else if (_since < -ServerTimeRules.HalfPeriod) _since += ServerTimeRules.Period;
+    }
+
     private void Move(int from, int to)
     {
         _kinds[to] = _kinds[from];
@@ -489,41 +518,86 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         _times[to] = _times[from];
     }
 
-    // ---- Owner: low-rate sending ----
+    // The Owner of this object and of the MatchManager: a child's Ownership moves on its own, so
+    // for a moment it can differ from the root's (match-state.md#sync-groups-and-send-priority).
+    private bool IsAuthority()
+    {
+        return Networking.IsOwner(gameObject) && (match == null || Networking.IsOwner(match.gameObject));
+    }
 
-    // Marks the log changed; the send follows when the interval since the last send has passed.
+    // ---- Owner: deferred sending ----
+
+    // Seconds until a send may go: an interval after the last send and after the live start.
+    public float SendWait(float now)
+    {
+        float interval = SendInterval(sendIntervalSeconds);
+        return Mathf.Max(interval - (now - _lastSendTime), interval - (now - _liveStartTime));
+    }
+
+    // Marks the log changed; the send follows when SendWait has passed.
     public void MarkDirty(float now)
     {
         _dirty = true;
         NotifyChanged();
         if (_flushScheduled) return;
         _flushScheduled = true;
-        float wait = SendInterval(sendIntervalSeconds) - (now - _lastSendTime);
-        SendCustomEventDelayedSeconds(nameof(_Flush), Mathf.Max(0.05f, wait));
+        SendCustomEventDelayedSeconds(nameof(_Flush), Mathf.Max(0.05f, SendWait(now)));
     }
 
 #if VVBC_PROFILING
-    public void _Flush() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Flush(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Flush() { FlushAt(Time.time); }
+    public void _Flush() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Flush(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Flush() { FlushAt(Time.time, Networking.IsClogged); }
 #else
-    public void _Flush() { FlushAt(Time.time); }
+    public void _Flush() { FlushAt(Time.time, Networking.IsClogged); }
 #endif
 
-    public bool FlushAt(float now)
+    // A due send waits while the network is clogged (checked again every 0.25 s).
+    public bool FlushAt(float now, bool clogged)
     {
         _flushScheduled = false;
-        if (!_dirty || !Networking.IsOwner(gameObject)) return false;
-        float wait = SendInterval(sendIntervalSeconds) - (now - _lastSendTime);
-        if (wait > 0.05f)
+        if (!_dirty || !IsAuthority()) return false;
+        float wait = SendWait(now);
+        if (wait > 0.05f || clogged)
         {
+            if (wait <= 0.05f && _cloggedSince < 0f)
+            {
+                _cloggedSince = now;
+                Evt("net", "clogged", "\"obj\":\"log\",\"action\":\"defer\",\"play\":" + _playId);
+            }
             _flushScheduled = true;
-            SendCustomEventDelayedSeconds(nameof(_Flush), wait);
+            SendCustomEventDelayedSeconds(nameof(_Flush), wait > 0.05f ? wait : 0.25f);
             return false;
+        }
+        if (_cloggedSince >= 0f)
+        {
+            Evt("net", "clogged", "\"obj\":\"log\",\"action\":\"sent\",\"waited\":" + EvtFixed(now - _cloggedSince) + ",\"play\":" + _playId);
+            _cloggedSince = -1f;
         }
         _dirty = false;
         _lastSendTime = now;
         _sendCount++;
         RequestSerialization();
         return true;
+    }
+
+    // A failed send: the log is still to be sent, so it is marked again and takes the next flush.
+#if VVBC_PROFILING
+    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+#else
+    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
+#endif
+    {
+        if (result.success || !IsAuthority()) return;
+        _dirty = true;
+        if (_flushScheduled) return;
+        _flushScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_Flush), 1f);
     }
 
 #if VVBC_PROFILING
@@ -542,5 +616,32 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         _receiverSeen = receiver != null ? receiver.GetLogTotal() : 0;
         _flushScheduled = false;
         _dirty = false;
+        _cloggedSince = -1f;
+    }
+
+    // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
+    // Written only after Start (Udon runs Start before any other event), so a test that never runs
+    // Start reads no clock. The same block is in each logging Behaviour (no shared helper types).
+
+    private bool _evtOn;
+
+    private void Evt(string component, string ev, string fields)
+    {
+        if (!_evtOn) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        Debug.Log("[VVBC-EVT] {\"fmt\":1,\"comp\":\"" + component + "\",\"ev\":\"" + component + "." + ev
+            + "\",\"sv\":1,\"rt\":" + EvtFixed(Time.realtimeSinceStartupAsDouble) + ",\"st\":" + EvtFixed(Networking.GetServerTimeInSeconds())
+            + ",\"obs\":" + (Utilities.IsValid(local) ? local.playerId : 0) + (fields.Length > 0 ? "," + fields : "") + "}");
+    }
+
+    // Culture-independent fixed point with three decimals.
+    private static string EvtFixed(double value)
+    {
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * 1000.0 + 0.5);
+        long whole = scaled / 1000L;
+        string fraction = ((int)(scaled - whole * 1000L)).ToString();
+        while (fraction.Length < 3) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 }

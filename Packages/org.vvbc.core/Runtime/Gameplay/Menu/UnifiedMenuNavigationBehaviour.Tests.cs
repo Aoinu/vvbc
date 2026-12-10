@@ -17,8 +17,7 @@ namespace VVBC.Menu
         {
             Assert.AreEqual(CategoryMatch, CategoryOfPage(PageUmpire));
             Assert.AreEqual(CategoryMatch, CategoryOfPage(PageRoster));
-            Assert.AreEqual(CategoryPlayer, CategoryOfPage(PageManualPitch));
-            Assert.AreEqual(CategoryPlayer, CategoryOfPage(PageGlove));
+            Assert.AreEqual(CategoryPlayer, CategoryOfPage(PageFielding));
             Assert.AreEqual(CategoryPlayer, CategoryOfPage(PageBattingInfo));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PagePracticeSettings));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageBattingPitcher));
@@ -26,7 +25,7 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryConfig, CategoryOfPage(PageBallVisibility));
             Assert.AreEqual(-1, CategoryOfPage(PageCount));
             Assert.AreEqual(PageUmpire, FirstPageOf(CategoryMatch));
-            Assert.AreEqual(PageManualPitch, FirstPageOf(CategoryPlayer));
+            Assert.AreEqual(PageFielding, FirstPageOf(CategoryPlayer));
             Assert.AreEqual(PagePracticeSettings, FirstPageOf(CategoryPractice));
             Assert.AreEqual(PageBallVisibility, FirstPageOf(CategoryConfig));
         }
@@ -73,7 +72,7 @@ namespace VVBC.Menu
         {
             Assert.IsTrue(SelectPage(PageRoster));
             Assert.IsTrue(SelectCategory(CategoryPlayer));
-            Assert.AreEqual(PageManualPitch, CurrentPage(), "the first page of a category not visited yet");
+            Assert.AreEqual(PageFielding, CurrentPage(), "the first page of a category not visited yet");
             Assert.IsTrue(SelectPage(PageBattingInfo));
             Assert.IsTrue(SelectCategory(CategoryMatch));
             Assert.AreEqual(PageRoster, CurrentPage(), "back on the page the category was left on");
@@ -84,11 +83,11 @@ namespace VVBC.Menu
         [TsukimiTest]
         public void SelectingAPageSelectsItsCategory()
         {
-            Assert.IsTrue(SelectPage(PageGlove));
+            Assert.IsTrue(SelectPage(PageFielding));
             Assert.AreEqual(CategoryPlayer, CurrentCategory());
             Assert.IsFalse(SelectPage(PageCount));
             Assert.IsFalse(SelectPage(-1));
-            Assert.AreEqual(PageGlove, CurrentPage());
+            Assert.AreEqual(PageFielding, CurrentPage());
         }
 
         [TsukimiTest]
@@ -97,18 +96,18 @@ namespace VVBC.Menu
             Initialize();
             Apply();
             Assert.AreEqual(PageUmpire, ShownView());
-            SelectPage(PageGlove);
-            Assert.AreEqual(PageGlove, ShownView());
+            SelectPage(PageFielding);
+            Assert.AreEqual(PageFielding, ShownView());
             _OnMenuHidden();
             Assert.AreEqual(-1, ShownView(), "a closed menu draws nothing");
-            Assert.AreEqual(PageGlove, CurrentPage(), "closing keeps the selection");
+            Assert.AreEqual(PageFielding, CurrentPage(), "closing keeps the selection");
             SelectCategory(CategoryMatch);
             Assert.AreEqual(-1, ShownView(), "selecting while closed does not draw");
             _OnMenuShown();
             Assert.AreEqual(PageUmpire, ShownView(), "reopened on the selected page");
             SelectCategory(CategoryPlayer);
-            Assert.AreEqual(PageGlove, CurrentPage());
-            Assert.AreEqual(PageGlove, ShownView());
+            Assert.AreEqual(PageFielding, CurrentPage());
+            Assert.AreEqual(PageFielding, ShownView());
         }
 
         [TsukimiTest]
@@ -130,7 +129,7 @@ namespace VVBC.Menu
             Assert.IsTrue(SelectPage(PageKnock));
             Assert.IsTrue(SelectPage(PageRoster));
             Assert.AreEqual(PageKnock, PageForRoute(MenuMath.RoutePractice), "the tab it was left on");
-            Assert.AreEqual(PageManualPitch, PageForRoute(MenuMath.RoutePitcher));
+            Assert.AreEqual(PageFielding, PageForRoute(MenuMath.RoutePitcher));
             Assert.AreEqual(PageBattingInfo, PageForRoute(MenuMath.RouteBatter));
             Assert.AreEqual(PageUmpire, PageForRoute(MenuMath.RouteUmpire));
             Assert.AreEqual(PageRoster, PageForRoute(MenuMath.RouteRoster));

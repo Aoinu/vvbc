@@ -22,7 +22,7 @@ Source: `Packages/org.vvbc.core/Runtime/Match/` (the roster moved to `Match/Rost
 | `MatchControllerBehaviour.cs` | Synced MatchState + PlayState, queries, change event, commands, dead-ball decisions, manual correction |
 | `MatchControllerBehaviour.Live.cs` | PlayState component: live start and roster lock handshake, rulings, Time, dead balls, commit |
 | `MatchControllerBehaviour.Sync.cs` | Send retries, receiving (validated), Owner recovery (validated candidates, failed-recovery stop) |
-| `MatchControllerBehaviour.History.cs` | History of the live and the last four plays, event contract for the engine and the EventCollector |
+| `MatchControllerBehaviour.History.cs` | History of the live and the last committed play, event contract for the engine and the EventCollector |
 | `MatchBallQueryBehaviour.cs` / `Runtime/MatchBallQueryAdapterBehaviour.cs` | Confirmed ball possession for the controller (adapter across folders) |
 | `Roster/ProductionMatchOperatorAuthorityBehaviour.cs` | The umpire (production `MatchOperatorAuthorityBehaviour`) |
 
@@ -46,13 +46,55 @@ Synced on `MatchControllerBehaviour`:
 | `_play int[264]`, `_playTimes double[27]` | PlayState (`PlayRules` layout, event table and current log included) and its server times |
 | `_issuedPlayId` | Highest play id handed out (play ids are never reused) |
 | `_corrections int[16]`, `_correctionTimes double[4]`, `_correctionNext` | The last four manual corrections |
-| `_history int[408]`, `_historyTimes double[48]`, `_historyNext`, `_historyCount` | Display history of the last four committed plays |
+| `_history int[114]`, `_historyTimes double[12]`, `_historyNext`, `_historyCount` | Display history of the last committed play |
 | `_pitchCounts int[48]` | Pitches per pitcher of this match ([umpire console](umpire-console.md#pitch-counts)) |
 
-Size is fixed (about 3.7 KB); a send happens on each accepted change (a ruling, a commit, a
+Size is fixed (about 2.6 KB); a send happens on each accepted change (a ruling, a commit, a
 correction), never per frame. Nothing grows with the length of a live period: pitches fold into the
 count, duplicates are suppressed by a per-source watermark (see Events), the log keeps 12 entries
-per play and the history four plays.
+per play and the history one committed play.
+
+### Sync groups and send priority
+
+VRChat serializes every synced Behaviour of a GameObject together, so a Behaviour that sends often
+makes every other Behaviour of its object send too. The 2026-12-08 device test sent the whole
+MatchManager object (10.2 KB) two to four times per practice pitch, about 17 KB/s against VRChat's
+outbound limit of about 11 KB/s ([bandwidth check](clientsim-simulation.md#通信量全-ballpark-ケース共通)).
+Since 2026-12-09 the Behaviours that send for different reasons sit on their own child objects, and
+the live start, which every client waits for, is the smallest send and never shares its moment with
+a send that can wait:
+
+| Object | Behaviours | Size (x1.1) | Priority |
+|---|---|---|---|
+| `MatchManager` (root) | MatchController, UmpireEngine, MatchTeamMetadata, operator authority | about 3.1 KB | **immediate**: live start, rulings, commits, corrections |
+| `MatchManager/PracticeState` | PracticeGameState | about 2.4 KB | **immediate**: practice play start (a pitch), rulings, commits |
+| `MatchManager/EventReceiver` | MatchEventReceiver | about 2.5 KB | **deferred**: at most one send per `sendIntervalSeconds` (1 s) |
+| `MatchManager/EventLog` | PlayEventLogSync | about 1.2 KB | **deferred**: at most one send per `sendIntervalSeconds` (1 s) |
+
+- **Same Owner.** Nobody calls `SetOwner` on the MatchManager or its children: VRChat gives all of
+  them to the master and moves them together when the master leaves. Each object's Ownership moves
+  on its own, so for a moment a child can have another Owner than the root. A child acts as the
+  Owner only while this client owns **both its own object and the root**
+  (`Networking.IsOwner(gameObject) && Networking.IsOwner(match.gameObject)`); its recovery runs on
+  its own `OnOwnershipTransferred` and again on the controller's `_OnMatchChanged` once the root is
+  owned too.
+- **Pairing.** MatchState and PlayState stay in the controller and arrive in one serialization. The
+  three children hold structures that were already separate from the controller's state (the
+  practice state, the receiver's tables, the console's event log); none of them is combined with
+  the controller's state by arrival order.
+- **Deferred sends.** A deferred Behaviour marks itself dirty and sends once the interval since its
+  last send has passed. A change that comes from a new live play (the receiver releasing the
+  previous play's inbox, the event log starting over) waits at least `sendIntervalSeconds` after
+  the live start, so the controller's live start goes out alone. While `Networking.IsClogged` a due
+  deferred send waits (checked again every 0.25 s); immediate sends never wait.
+- **Congestion log.** Every Owner send checks `Networking.IsClogged` and writes `net.clogged`
+  ([diagnostic logging](diagnostic-logging.md#310-ネットワーク混雑net送信するクライアントだけ)): an immediate send made while
+  clogged, a deferred send held back (once per clogged stretch) and the send that ends the wait,
+  with how long it waited.
+- **Not covered here:** PLAY travels from the umpire's client to the MatchManager Owner as a network
+  event, one more hop when the umpire is not the master. Moving the MatchManager's Ownership with
+  the umpire would remove it but touches the authority design ([umpire authority](umpire-authority.md));
+  it is a separate task. The live start's delay is checked on devices (Validation).
 
 The umpire authority syncs `_umpireId` and `_revision` itself. The roster syncs its tables plus the
 lock (`_lockPlayId`, `_lockHighPlayId`, `_lockGeneration`).
@@ -96,11 +138,11 @@ always receives the mode together with the phase it belongs to.
   `SetFieldMode(mode)` ([umpire console](umpire-console.md#requests-and-their-checks)), with the
   console's checks (umpire, authority generation, dead, revision) and applied as one correction
   (revision + 1, one send). To practice only while the phase is not in progress; a request for the
-  mode already in place is answered applied without a change. Starting the match (`SubmitStartMatch`,
+  mode already in place is answered applied without a change. Starting the match (`_SubmitStartMatch`,
   the console's PLAY on an unstarted match) is accepted only in match mode.
 - **Invariant** (`FindViolation`): `FieldMode` is 0 or 1, and practice never has the phase in progress.
 - **Kept across**: a manual correction keeps the Owner's `FieldMode` (the console cannot edit it),
-  Initialize / `ResetMatch` / `SubmitRecoveryReset` keep it, a new match state with nothing to
+  Initialize / `ResetMatch` / `_SubmitRecoveryReset` keep it, a new match state with nothing to
   recover starts in practice. Ownership changes recover it with the rest of the MatchState.
 - **Consumers** read it, they never store it: the practice umpire (`PracticeGameStateBehaviour.IsActive`),
   the adjudication context (`Adj*`), the umpire console (the switch's checks), the main menu (the
@@ -216,7 +258,9 @@ arrays: a full log never frees an event id or drops a waiting ruling.
 
 The current play keeps its last 12 rulings (`PlayEvents.MaxLog`) with a total count. At the commit
 its header (play id, end reason, attention, log total and index, pitches) and log move into
-`_history` (four plays, the oldest replaced). `GetHistoryPlayCount`, `GetHistoryPlayField(index,
+`_history` (the last committed play, replaced at the next commit; every reader uses only the live
+play and the last committed one: the calls, the event log and the console. Four plays until
+2026-12-09). `GetHistoryPlayCount`, `GetHistoryPlayField(index,
 field)`, `GetHistoryEntryCount(index)`, `GetHistoryEntry(index, entry, field)` and
 `GetHistoryEntryTime(index, entry)` read it: index 0 is the live play while live, then committed
 plays newest first; entry 0 is the newest; entry fields are `PlayEvents.LogCode / LogSource / LogSeq
@@ -236,7 +280,8 @@ every runner slot (status, ids within the issued range, player, bases, start bas
 only at home); runners against each other (unique ids, one active runner per player and per base,
 the batter not an active runner); pending entries (code, runner, base, settled event id, empty
 beyond the count); the event table and log indices (`PlayEvents.FindViolation`); server times
-(numbers, and not more than `PlayRules.TimeSkew` = 10 s before the start, which leaves room for
+(folded server times, zero and negative included, and not more than `PlayRules.TimeSkew` = 10 s
+before the start measured wrap-aware ([server time](server-time.md)), which leaves room for
 SimulationTime corrections); the roster snapshot. It is used for every received state and every
 recovery candidate.
 
@@ -244,27 +289,34 @@ recovery candidate.
 
 ### Start of live play (umpire, dead, phase in progress, no attention)
 
-1. The Owner prepares and hands out play id `max(issued, roster lock high, last committed) + 1`
-   (published, so a new Owner never reuses it).
-2. It sends `RequestLiveLock(playId)` to the Roster Owner.
-3. The Roster Owner checks that the caller owns the MatchManager object and that the play id is
-   above every play id locked before; it stops taking changes.
-4. It publishes the lock with a new roster revision and lock generation.
-5. On `_OnRosterChanged` the Owner sees its play id locked and the roster ready.
-6. It reads the roster snapshot (roles and resolved batters).
-7. `PlayRules.Begin`: committed runners become runners of the play; a plate appearance in
+Live starts at once, from the roster as it is; the lock follows (2026-12-09: one sync instead of
+three hops between PLAY and live).
+
+1. The Owner hands out play id `max(issued, roster lock high, last committed) + 1` (published, so
+   a new Owner never reuses it).
+2. It reads the roster snapshot (roles and resolved batters) from the current registration.
+3. `PlayRules.Begin`: committed runners become runners of the play; a plate appearance in
    progress continues only with its own batter in its own order row, otherwise the next batter's
    starts. A next batter who is a runner leaves that runner on base as a virtual runner
    ([umpire console](umpire-console.md#virtual-runners)); this replaced the former
    `RejectedRunnerConflict` refusal. A changed batter of the plate appearance in progress (another player registered in the
    row, the order moved, the P/DH shared row now bats someone else) refuses the start with
    `RejectedBatterChanged`; the batter who left refuses it with `RejectedNoBatter`. Nothing is removed, replaced or handed over (the count is
-   never given to another player); the lock is released and the umpire corrects the state (for
-   example sets the new batter, or ends the plate appearance). Position changes that keep the same
-   batter in the same row change nothing.
-8. Live is published.
+   never given to another player); the umpire corrects the state (for example sets the new
+   batter, or ends the plate appearance). Position changes that keep the same batter in the same
+   row change nothing. A refused start still uses up its play id.
+4. Live is published (`match.live`).
+5. It sends `RequestLiveLock(playId)` to the Roster Owner, who checks that the caller owns the
+   MatchManager object and that the play id is above every play id locked before, stops taking
+   changes and publishes the lock with a new roster revision and lock generation.
+6. On `_OnRosterChanged` the Owner sees its play id locked (`match.lock confirmed`).
 
-No lock within `lockTimeoutSeconds` (3 s) cancels the start (`GetLastStartRejection`).
+Until the lock holds, rulings wait (`RosterLockHolds`; the engine sends a refused ruling again)
+and every client shows the play as waiting (the strike zone's STANDBY, the console's ROSTER LOCK
+PENDING). A roster change accepted between the start and the lock counts from the next play: the
+play runs on its snapshot. A lock not held within `lockTimeoutSeconds` (3 s) is asked for again,
+every `lockTimeoutSeconds`, with a warning (`match.lock retry`, `GetPendingLockRequests`); the
+play is never ended for it (no Time). Time, a dead ball or a commit releases the lock as before.
 
 ### Rulings
 
@@ -337,12 +389,12 @@ Called (cold) games are not implemented.
 
 ### Time
 
-Anyone may press Time (`SubmitTime`); it is a request. The Owner accepts it only when the confirmed
+Anyone may press Time (`_SubmitTime`); it is a request. The Owner accepts it only when the confirmed
 holder of the ball (`BallBehaviour.HasConfirmedHold`, glove or hand) is a fielder of the defense in
 the play's snapshot (P..RF, not the DH, not the offense, not a spectator) and every active runner
 (the batter-runner included) is within `timeRunnerBaseDistance` (3.0 m, XZ plane) of 1B, 2B or 3B
 (`basePoints`). No runners satisfies the position condition. An unconfirmed hold, an unknown runner
-position or a runner who left refuse it; the umpire's Time (`SubmitForceTime`) skips both conditions
+position or a runner who left refuse it; the umpire's Time (`_SubmitForceTime`) skips both conditions
 and is the recovery path. Both need a live play; a repeated request for the same play commits once.
 
 `BallBehaviour.IsHeld()` is not used: it includes a local catch or pickup still waiting for
@@ -383,16 +435,15 @@ after the unlock. The Owner of the controller keeps the lock in line on every `_
 ## Umpire authority
 
 `ProductionMatchOperatorAuthorityBehaviour` (production `MatchOperatorAuthorityBehaviour`, also
-the roster's `operatorAuthority`): the first umpire is the Instance Master; the umpire hands it to
-a present player (`SubmitTransfer`, checked against the caller and the revision they saw); **any
-present player can claim it for themselves at any time, live play included** (`SubmitClaim` →
-`RequestClaim` on the Owner: the caller from `NetworkCalling.CallingPlayer`, the revision they saw,
-so of two claims sent at once the first wins and the other is refused as stale; the Umpire page's
-**CLAIM** button); a
-Master change does not move it while the umpire is here; when the umpire leaves, the current Master
-gets it. Owning the MatchManager or the roster grants nothing. A new Owner recovers it like the roster
-(newest revision, kept only if that umpire is present). `RosterTestOperatorAuthorityBehaviour`
-stays development-only.
+the roster's `operatorAuthority`) answers from the VRChat Ownership of the MatchManager's child
+`UmpireAuthority` (`UmpireAuthorityTokenBehaviour`): **the umpire is that object's Owner, so someone
+in the instance always holds it** ([umpire authority](umpire-authority.md)). The first umpire is the
+Instance Master; **any player can claim it for themselves at any time, live play included**
+(`_SubmitClaim` = `Networking.SetOwner(LocalPlayer)`; the Umpire page's two-step **CLAIM**); when the
+umpire leaves, VRChat gives it to someone who stays. There is no hand-over to another player and no
+release. The token's synced generation goes up on each new Owner (`GetAuthorityGeneration`); commands
+carry the generation their sender saw and are refused when it differs. Owning the MatchManager or the
+roster grants nothing. `RosterTestOperatorAuthorityBehaviour` stays development-only.
 
 ## Owner change, late join, send failures
 
@@ -408,7 +459,7 @@ resumes automatically**, with its event table, so earlier rulings stay duplicate
 brought in line. With no state anywhere it starts a new match only when every other player said it
 has none. If states were offered but none was valid it does **not** start over: it stays not ready
 (`IsRecoveryFailed`), keeps asking, and takes a valid state that arrives later; the umpire can start
-a new match flagged `AttentionRecovery` (`SubmitRecoveryReset`, the panel's Initialize). A change the
+a new match flagged `AttentionRecovery` (`_SubmitRecoveryReset`, the panel's Initialize). A change the
 previous Owner never sent is lost.
 
 Late joiners get the last serialization. Until a MatchState of revision ≥ 1 arrives
@@ -420,7 +471,7 @@ owned. Recovering or unsynced states refuse new live starts and rulings; physics
 
 `MatchControllerBehaviour`:
 
-- Readiness: `IsMatchReady`, `IsStateKnown`, `IsRecovering`, `IsLive`, `IsPreparingLive`, `RosterLockHolds`,
+- Readiness: `IsMatchReady`, `IsStateKnown`, `IsRecovering`, `IsLive`, `RosterLockHolds`, `GetPendingLockRequests`,
   `GetLastStartRejection`, `GetSerializationFailureStreak`, `GetLateEventCount`.
 - Revisions: `GetMatchRevision`, `GetLastCommittedPlayId`, `GetCorrectionRevision`, `GetPlayId`,
   `GetPlayRevision`, `GetPlayBaseRevision`, `GetPitchSequence`.
@@ -436,9 +487,9 @@ owned. Recovering or unsynced states refuse new live starts and rulings; physics
 - Contact context: `GetSnapshotRolePlayer(roleSlot)`, `GetPlayStartServerTime()`.
 - Events: `EngineSourceId()`, `ManualSourceId(playerId)`, `GetEventWatermark(source)`,
   `IsEventSettled(source, seq)`, `DeclareEventMissing(playId, source, seq, serverTime)`.
-- Recovery: `IsRecoveryFailed`, `GetLastSnapshotViolation`, `GetInvalidReceivedCount`, `SubmitRecoveryReset`.
-- Commands: `SubmitInitializeMatch`, `SubmitStartMatch`, `SubmitEndMatch(result)`,
-  `SubmitStartLive`, `SubmitTime`, `SubmitForceTime`, `SubmitCorrection(int[], reason)`,
+- Recovery: `IsRecoveryFailed`, `GetLastSnapshotViolation`, `GetInvalidReceivedCount`, `_SubmitRecoveryReset`.
+- Commands: `_SubmitInitializeMatch`, `_SubmitStartMatch`, `SubmitEndMatch(result)`,
+  `_SubmitStartLive`, `_SubmitTime`, `_SubmitForceTime`, `SubmitCorrection(int[], reason)`,
   `SubmitRuling(code, runnerId, arg)`; answers arrive as `GetLastCommand` / `GetLastCommandResult`.
 - Umpire engine (on the Owner): `ApplyRuling(...)`, `ReportDeadBall(playId, cause, serverTime)`.
 - Notification: `_OnMatchChanged` to `changeListeners` and `AddChangeListener` (every commit,
@@ -495,7 +546,7 @@ log, watermark, times, corrected times), contradictions, the batter of a plate a
 progress (same, substitute, moved, left, P/DH), open rulings across the third out),
 `MatchControllerBehaviour.History.Tests.cs` (9 with `Mimic`: duplicates across an Owner change, only
 invalid candidates, umpire reset, contradiction sync and the umpire's Time, batter change at the
-start, open rulings blocking the next start, history of four plays plus the live one, a full log
+start, open rulings blocking the next start, history of the last committed play plus the live one, a full log
 with pending and duplicates, history to late joiners and a new Owner),
 `MatchControllerBehaviour.Rules.Tests.cs` (34: MatchState, Delta and
 composition, many pitches and plate appearances in one play, duplicates and early rulings, empty
@@ -538,6 +589,10 @@ possession on remote clients.
     in one play do not collide; the panel's per-play numbering restarts after Time.
 12. Owner change in the middle of a play with pending rulings: the new Owner resumes, earlier rulings
     are duplicates, the pending ones are still waiting.
-13. History: the panel / a log UI shows the live play and the last four plays on every client,
+13. History: the panel / a log UI shows the live play and the last committed play on every client,
     also after a late join and an Owner change.
-14. Sync size: about 3.5 KB per send; watch bandwidth with many rulings per second (EventCollector).
+14. Sync size: about 3.1 KB per MatchManager send (the `[VVBC-PROF] type=NET` lines); no `net.clogged`
+    during a practice session or a match with eight players.
+15. Live start delay: from PLAY on the umpire's client to every client leaving STANDBY, with the umpire
+    as the master and as another player; a master leaving moves the MatchManager and its three
+    children to the same new Owner (the `session.owner` lines).

@@ -1148,6 +1148,30 @@ public partial class ThrowAimBehaviour
         Assert.IsFalse(PlayerMode(), "not holding the ball");
     }
 
+    // Inverted (the local player's setting): no grip aims at the players, the grip at the bases.
+    [TsukimiTest]
+    public void InvertedTheGripAimsAtTheFixedTargets()
+    {
+        invertTargetMode = true;
+        _ball = transform;
+        _vr = true;
+        _hand = GloveBehaviour.HandRight;
+        _playerMode = true;
+        ApplyGloveGrip(true, GloveBehaviour.HandRight);
+        Assert.IsTrue(PlayerMode(), "the hand holding the ball does not switch");
+        ApplyGloveGrip(true, GloveBehaviour.HandLeft);
+        Assert.IsFalse(PlayerMode(), "glove hand gripped: the fixed targets");
+        ApplyGloveGrip(false, GloveBehaviour.HandLeft);
+        Assert.IsTrue(PlayerMode(), "glove hand let go: the players again");
+        Assert.IsTrue(_receiversStale, "the receivers are listed again");
+        _vr = false;
+        _playerMode = false;
+        ApplyGloveGrip(false, GloveBehaviour.HandLeft);
+        Assert.IsFalse(PlayerMode(), "desktop never enters player mode");
+        EndHold();
+        Assert.IsFalse(PlayerMode(), "off after the release");
+    }
+
     [TsukimiTest]
     public void ReleasingTheBallEndsPlayerMode()
     {

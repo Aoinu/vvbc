@@ -282,7 +282,7 @@ MonoBehaviour:
     %SystemUInt32, 0x00005334\n    __BeginAdjust_intnl_0: %SystemDouble, 0\n    __retaddr_18:
     %SystemUInt32, 0x00005478\n    __BeginAdjust_intnl_1: %SystemBoolean, null\n   
     __BeginAdjust_intnl_2: %VRCUdonUdonBehaviour, null\n    __const_57: %SystemString,
-    \"BeginCalibration\"\n    __const_58: %SystemString, \"__BeginCalibration_ret\"\n   
+    \"_BeginCalibration\"\n    __const_58: %SystemString, \"___BeginCalibration_ret\"\n   
     __BeginAdjust_intnl_3: %SystemObject, null\n    __BeginAdjust_intnl_4: %SystemBoolean,
     null\n    __retaddr_19: %SystemUInt32, 0x00005B40\n    __retaddr_20: %SystemUInt32,
     0x00005D70\n    __retaddr_21: %SystemUInt32, 0x00005DA8\n    __ToggleThrowHand_intnl_0:
@@ -319,14 +319,14 @@ MonoBehaviour:
     %SystemUInt32, 0x0000E4E4\n    __ConfirmAdjust_intnl_1: %SystemBoolean, null\n   
     __ConfirmAdjust_intnl_2: %VRCUdonUdonBehaviour, null\n    __ConfirmAdjust_intnl_3:
     %SystemObject, null\n    __ConfirmAdjust_intnl_4: %SystemBoolean, null\n    __ConfirmAdjust_intnl_5:
-    %VRCUdonUdonBehaviour, null\n    __const_66: %SystemString, \"ConfirmCalibration\"\n   
-    __const_67: %SystemString, \"__ConfirmCalibration_ret\"\n    __ConfirmAdjust_intnl_6:
+    %VRCUdonUdonBehaviour, null\n    __const_66: %SystemString, \"_ConfirmCalibration\"\n   
+    __const_67: %SystemString, \"___ConfirmCalibration_ret\"\n    __ConfirmAdjust_intnl_6:
     %SystemObject, null\n    __ConfirmAdjust_intnl_7: %SystemBoolean, null\n    __ConfirmAdjust_intnl_8:
     %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000F698\n    __retaddr_36:
     %SystemUInt32, 0x0000FA88\n    __retaddr_37: %SystemUInt32, 0x0000FAC0\n    __CancelAdjust_intnl_0:
     %SystemDouble, 0\n    __retaddr_38: %SystemUInt32, 0x0000FBC4\n    __CancelAdjust_intnl_1:
     %SystemBoolean, null\n    __CancelAdjust_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __const_68: %SystemString, \"CancelCalibration\"\n    __retaddr_39: %SystemUInt32,
+    __const_68: %SystemString, \"_CancelCalibration\"\n    __retaddr_39: %SystemUInt32,
     0x000100D8\n    __retaddr_40: %SystemUInt32, 0x00010248\n    __retaddr_41: %SystemUInt32,
     0x0001026C\n    __const_69: %UnityEngineObject, null\n    __Bind_intnl_0: %SystemBoolean,
     null\n    __Bind_intnl_1: %VRCSDKBaseVRCPlayerApi, null\n    __Bind_intnl_2:
@@ -22153,7 +22153,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 7324a3dd2278a0f4b9256bec477e1d1b, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 180c07d32eea8f18bbfa5e4bccfe7fdff9e3cbb876bce180c72fc9fa26b71386
+  sourceFingerprint: bf9c6b6c01387f5871dd443d0dd137ea4f9455945c6866fb4567773281624287
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -22523,7 +22523,7 @@ MonoBehaviour:
     %SystemUInt32, 0x000056EC\n    __BeginAdjust_intnl_0: %SystemDouble, 0\n    __retaddr_18:
     %SystemUInt32, 0x00005830\n    __BeginAdjust_intnl_1: %SystemBoolean, null\n   
     __BeginAdjust_intnl_2: %VRCUdonUdonBehaviour, null\n    __const_57: %SystemString,
-    \"BeginCalibration\"\n    __const_58: %SystemString, \"__BeginCalibration_ret\"\n   
+    \"_BeginCalibration\"\n    __const_58: %SystemString, \"___BeginCalibration_ret\"\n   
     __BeginAdjust_intnl_3: %SystemObject, null\n    __BeginAdjust_intnl_4: %SystemBoolean,
     null\n    __retaddr_19: %SystemUInt32, 0x00005F0C\n    __retaddr_20: %SystemUInt32,
     0x00006144\n    __retaddr_21: %SystemUInt32, 0x0000617C\n    __ToggleThrowHand_intnl_0:
@@ -22560,14 +22560,14 @@ MonoBehaviour:
     %SystemUInt32, 0x0000E8D0\n    __ConfirmAdjust_intnl_1: %SystemBoolean, null\n   
     __ConfirmAdjust_intnl_2: %VRCUdonUdonBehaviour, null\n    __ConfirmAdjust_intnl_3:
     %SystemObject, null\n    __ConfirmAdjust_intnl_4: %SystemBoolean, null\n    __ConfirmAdjust_intnl_5:
-    %VRCUdonUdonBehaviour, null\n    __const_66: %SystemString, \"ConfirmCalibration\"\n   
-    __const_67: %SystemString, \"__ConfirmCalibration_ret\"\n    __ConfirmAdjust_intnl_6:
+    %VRCUdonUdonBehaviour, null\n    __const_66: %SystemString, \"_ConfirmCalibration\"\n   
+    __const_67: %SystemString, \"___ConfirmCalibration_ret\"\n    __ConfirmAdjust_intnl_6:
     %SystemObject, null\n    __ConfirmAdjust_intnl_7: %SystemBoolean, null\n    __ConfirmAdjust_intnl_8:
     %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000FA84\n    __retaddr_36:
     %SystemUInt32, 0x0000FE7C\n    __retaddr_37: %SystemUInt32, 0x0000FEB4\n    __CancelAdjust_intnl_0:
     %SystemDouble, 0\n    __retaddr_38: %SystemUInt32, 0x0000FFB8\n    __CancelAdjust_intnl_1:
     %SystemBoolean, null\n    __CancelAdjust_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __const_68: %SystemString, \"CancelCalibration\"\n    __retaddr_39: %SystemUInt32,
+    __const_68: %SystemString, \"_CancelCalibration\"\n    __retaddr_39: %SystemUInt32,
     0x000104CC\n    __retaddr_40: %SystemUInt32, 0x00010644\n    __retaddr_41: %SystemUInt32,
     0x00010668\n    __const_69: %UnityEngineObject, null\n    __Bind_intnl_0: %SystemBoolean,
     null\n    __Bind_intnl_1: %VRCSDKBaseVRCPlayerApi, null\n    __Bind_intnl_2:
@@ -44790,7 +44790,7 @@ MonoBehaviour:
     %SystemUInt32, 0x00005334\n    __BeginAdjust_intnl_0: %SystemDouble, 0\n    __retaddr_18:
     %SystemUInt32, 0x00005478\n    __BeginAdjust_intnl_1: %SystemBoolean, null\n   
     __BeginAdjust_intnl_2: %VRCUdonUdonBehaviour, null\n    __const_57: %SystemString,
-    \"BeginCalibration\"\n    __const_58: %SystemString, \"__BeginCalibration_ret\"\n   
+    \"_BeginCalibration\"\n    __const_58: %SystemString, \"___BeginCalibration_ret\"\n   
     __BeginAdjust_intnl_3: %SystemObject, null\n    __BeginAdjust_intnl_4: %SystemBoolean,
     null\n    __retaddr_19: %SystemUInt32, 0x00005B40\n    __retaddr_20: %SystemUInt32,
     0x00005D70\n    __retaddr_21: %SystemUInt32, 0x00005DA8\n    __ToggleThrowHand_intnl_0:
@@ -44827,14 +44827,14 @@ MonoBehaviour:
     %SystemUInt32, 0x0000E4E4\n    __ConfirmAdjust_intnl_1: %SystemBoolean, null\n   
     __ConfirmAdjust_intnl_2: %VRCUdonUdonBehaviour, null\n    __ConfirmAdjust_intnl_3:
     %SystemObject, null\n    __ConfirmAdjust_intnl_4: %SystemBoolean, null\n    __ConfirmAdjust_intnl_5:
-    %VRCUdonUdonBehaviour, null\n    __const_66: %SystemString, \"ConfirmCalibration\"\n   
-    __const_67: %SystemString, \"__ConfirmCalibration_ret\"\n    __ConfirmAdjust_intnl_6:
+    %VRCUdonUdonBehaviour, null\n    __const_66: %SystemString, \"_ConfirmCalibration\"\n   
+    __const_67: %SystemString, \"___ConfirmCalibration_ret\"\n    __ConfirmAdjust_intnl_6:
     %SystemObject, null\n    __ConfirmAdjust_intnl_7: %SystemBoolean, null\n    __ConfirmAdjust_intnl_8:
     %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000F698\n    __retaddr_36:
     %SystemUInt32, 0x0000FA88\n    __retaddr_37: %SystemUInt32, 0x0000FAC0\n    __CancelAdjust_intnl_0:
     %SystemDouble, 0\n    __retaddr_38: %SystemUInt32, 0x0000FBC4\n    __CancelAdjust_intnl_1:
     %SystemBoolean, null\n    __CancelAdjust_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __const_68: %SystemString, \"CancelCalibration\"\n    __retaddr_39: %SystemUInt32,
+    __const_68: %SystemString, \"_CancelCalibration\"\n    __retaddr_39: %SystemUInt32,
     0x000100D8\n    __retaddr_40: %SystemUInt32, 0x00010248\n    __retaddr_41: %SystemUInt32,
     0x0001026C\n    __const_69: %UnityEngineObject, null\n    __Bind_intnl_0: %SystemBoolean,
     null\n    __Bind_intnl_1: %VRCSDKBaseVRCPlayerApi, null\n    __Bind_intnl_2:

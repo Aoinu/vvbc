@@ -7,30 +7,20 @@ using UnityEditor;
 namespace VVBC.Simulation
 {
     // F1: practice batting with the main field's machine pitcher, operated from the Main Menu's BP tab
-    // (menu.md#practice, home-plate-set.md#main-field, batting-pitcher.md). The operator is the
-    // master, who owns everything at first, or the remote player, whose requests take Ownership.
+    // (menu.md#practice, home-plate-set.md#main-field, batting-pitcher.md). These checks are part of
+    // the umpire cases (F1_S*_PlateAppearance_*), which cover both operators under S1 and S2.
     public partial class BallparkTests
     {
         const int PitchesToWatch = 2;
         const double StoppedWatchSeconds = 12;
 
-        [Category("Pitcher")] public IEnumerator F1_S1_MasterRunsTheMachine() => MachinePractice(Net.Agreement, remoteOperates: false);
-        [Category("Pitcher")] public IEnumerator F1_S1_RemoteRunsTheMachine() => MachinePractice(Net.Agreement, remoteOperates: true);
-        [Category("Pitcher")] public IEnumerator F1_S2_MasterRunsTheMachine() => MachinePractice(Net.Latency, remoteOperates: false);
-        [Category("Pitcher")] public IEnumerator F1_S2_RemoteRunsTheMachine() => MachinePractice(Net.Latency, remoteOperates: true);
-
-        IEnumerator MachinePractice(Net condition, bool remoteOperates)
+        // The machine's START and STOP by one player, with its page open and the machine shown:
+        // every client releases the same pitches while it runs, and none after STOP. The umpire
+        // cases run it before the batter steps in (the operator is the machine's Owner there).
+        IEnumerator MachineStartStop(int op, Net condition)
         {
-            yield return Connect(condition);
             double settle = Settle(condition);
-            yield return Agree("initial state agrees", v => v.matchKnown && v.practiceMode && !v.machineShown && !v.pitcherRunning, settle);
-            int op = remoteOperates ? RemoteId : LocalId;
-            Record("operator", remoteOperates ? "remote" : "master", "player " + op);
-
-            yield return OpenBattingPitcherPage(op);
-            yield return SetToggle(PitcherDisplay, true, op);
-            yield return Agree("DISPLAY ON: machine shown, knock off", v => v.machineShown && !v.knockShown && !v.pitcherRunning, settle);
-
+            Record("operator", "machine Owner", "player " + op);
             yield return Click(PitcherStartStop, op);
             yield return Agree("START: running", v => v.pitcherRunning, settle);
             yield return SamePitches(PitchesToWatch, settle + 30);
@@ -42,10 +32,6 @@ namespace VVBC.Simulation
             int stoppedAt = View(LocalId).pitchId;
             yield return AwaitSeconds(StoppedWatchSeconds);
             yield return Agree("no pitch after STOP", v => !v.pitcherRunning && v.pitchId == stoppedAt, settle);
-
-            yield return SetToggle(PitcherDisplay, false, op);
-            yield return Agree("DISPLAY OFF: machine hidden", v => !v.machineShown && !v.pitcherRunning, settle);
-            Pass();
         }
 
         // Every client releases the same pitches: each committed schedule's start time is released

@@ -23,6 +23,7 @@ public partial class PracticeGameStateBehaviour
         _startedPitcher = 0;
         _startedNumber = 0;
         _startedKnock = 0.0;
+        _knockStarted = false;
         _seqForTest = 0;
         _batter = 0;
     }
@@ -42,6 +43,21 @@ public partial class PracticeGameStateBehaviour
     }
 
     // ---- Mode ----
+
+    [TsukimiTest]
+    public void AFailedSendIsRetriedByTheAuthorityOneAtATime()
+    {
+        Mimic.Join();
+        VRC.Udon.Common.SerializationResult failed = new VRC.Udon.Common.SerializationResult();
+        // The test runner cannot build a successful result (success is read-only there).
+        OnPostSerialization(failed);
+        Assert.AreEqual(1, GetSerializationFailureStreak());
+        Assert.IsTrue(IsRetryScheduled(), "the authority sends again");
+        OnPostSerialization(failed);
+        Assert.AreEqual(2, GetSerializationFailureStreak(), "one retry at a time");
+        _RetrySerialization();
+        Assert.IsFalse(IsRetryScheduled(), "the retry sent; the next result decides whether another follows");
+    }
 
     [TsukimiTest]
     public void PracticeRunsOnlyOutsideAMatchInProgress()
@@ -130,6 +146,33 @@ public partial class PracticeGameStateBehaviour
         Assert.AreEqual(1, GetCount(CountStrikes), "a knock foul is no strike");
         Assert.AreEqual(0, GetCount(CountOuts));
         Assert.AreEqual(11, GetBase(1), "the knock play left the bases");
+    }
+
+    // Real instances report negative server times, and they wrap (int32 milliseconds:
+    // 2147483.647 s, then -2147483.648 s): a knock shot then starts its play like any other.
+    [TsukimiTest]
+    public void KnocksStartAtNegativeServerTimesAndAcrossZero()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Assert.IsTrue(StartForKnock(-2137381.0), "the first knock, at a negative time");
+        Assert.IsTrue(IsLive());
+        Assert.IsFalse(StartForKnock(-2137381.0), "the same shot again");
+        Assert.IsTrue(StartForKnock(-0.5), "a later shot");
+        Assert.IsTrue(StartForKnock(0.5), "past zero");
+        Assert.IsFalse(StartForKnock(0.2), "an earlier shot");
+    }
+
+    [TsukimiTest]
+    public void KnocksStartAcrossTheServerTimeWrap()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Assert.IsTrue(StartForKnock(2147483.0));
+        Assert.IsTrue(StartForKnock(-2147483.148), "1.148 s later, past the wrap");
+        Assert.IsFalse(StartForKnock(2147483.2), "before the wrap: earlier");
+        Assert.IsTrue(StartForPitch(5, 1, -2147482.0, 12), "a pitch after the wrapped knock");
+        Assert.IsFalse(StartForPitch(5, 2, 2147483.3, 12), "a pitch before it");
     }
 
     // ---- Fielding ----

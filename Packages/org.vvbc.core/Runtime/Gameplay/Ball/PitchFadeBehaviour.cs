@@ -253,15 +253,15 @@ public partial class PitchFadeBehaviour : TsukimiBehaviour
 
     // Sent by the Ball once its pitch launch is complete (flight, wake, strike observer).
 #if VVBC_PROFILING
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPitchReleased();
+        VvbcBodyU_OnBallPitchReleased();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPitchReleased()
+    private void VvbcBodyU_OnBallPitchReleased()
 #else
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
 #endif
     {
         if (zone == null || zone.ball == null) return;
@@ -296,30 +296,30 @@ public partial class PitchFadeBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallGroundContact();
+        VvbcBodyU_OnBallGroundContact();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallGroundContact()
+    private void VvbcBodyU_OnBallGroundContact()
 #else
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
 #endif
     {
         ClearFade();
     }
 
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPresentationChanged();
+        VvbcBodyU_OnBallPresentationChanged();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPresentationChanged()
+    private void VvbcBodyU_OnBallPresentationChanged()
 #else
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
 #endif
     {
         if (shownRings > 0 && !FlightContinues()) ClearFade();

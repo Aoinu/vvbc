@@ -126,10 +126,6 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         _vvbcStats[2] += 1.0;
         base.RequestSerialization();
     }
-    public override void OnPostSerialization(VRC.Udon.Common.SerializationResult result)
-    {
-        VvbcSerialized(result.success, result.byteCount);
-    }
 #endif
     public const string ChangedEventName = "_OnPracticeChanged";
     public const int PlayIdBase = 1000000;      // practice play ids never meet official ones
@@ -153,8 +149,10 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     [UdonSynced] private int _issued;
     [UdonSynced] private int _startedPitcher;
     [UdonSynced] private int _startedNumber;
-    // Server time of the last knock shot (its accepted Hit) that began a knock play.
+    // Server time of the last knock shot (its accepted Hit) that began a knock play, once one has
+    // (_knockStarted: any server time, zero and negative included, is a time).
     [UdonSynced] private double _startedKnock;
+    [UdonSynced] private bool _knockStarted;
     // The batter of the practice count (the count goes on while the same player bats; another
     // batter in the box starts from 0-0) and of the live practice play.
     [UdonSynced] private int _batter;
@@ -186,6 +184,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _evtOn = true;
         Listen();
     }
 
@@ -213,7 +212,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     {
         for (int i = 0; i < _listeners.Length; i++)
             if (_listeners[i] != null) _listeners[i].SendCustomEvent(ChangedEventName);
-        if (match != null) match.PracticeChanged();
+        if (match != null) match._PracticeChanged();
     }
 
     // ---- Mode ----
@@ -396,7 +395,66 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         return _m;
     }
 
-    private bool CanDecide() { return Networking.IsOwner(gameObject) && IsActive(); }
+    private bool CanDecide() { return IsAuthority() && IsActive(); }
+
+    // The Owner of this object and of the MatchManager: a child's Ownership moves on its own, so
+    // for a moment it can differ from the root's (match-state.md#sync-groups-and-send-priority).
+    private bool IsAuthority()
+    {
+        return Networking.IsOwner(gameObject) && (match == null || Networking.IsOwner(match.gameObject));
+    }
+
+    // ---- Owner: a failed send is sent again ----
+    // Without it a failed send leaves the other clients without the practice play, and its pitch
+    // gets no call. A retry sends the current state, so changes made meanwhile go with it; a later
+    // send that got through ends the retries.
+    private const float RetrySeconds = 1f;
+    private const int FastRetries = 3;
+    private int _failureStreak;
+    private bool _retryScheduled;
+
+#if VVBC_PROFILING
+    public override void OnPostSerialization(SerializationResult result)
+    {
+        VvbcSerialized(result.success, result.byteCount);
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPostSerialization(result);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPostSerialization(SerializationResult result)
+#else
+    public override void OnPostSerialization(SerializationResult result)
+#endif
+    {
+        if (result.success)
+        {
+            _failureStreak = 0;
+            return;
+        }
+        _failureStreak++;
+        if (_retryScheduled || !IsAuthority()) return;
+        _retryScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_RetrySerialization), _failureStreak > FastRetries ? RetrySeconds * 5f : RetrySeconds);
+    }
+
+#if VVBC_PROFILING
+    public void _RetrySerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RetrySerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RetrySerialization()
+#else
+    public void _RetrySerialization()
+#endif
+    {
+        _retryScheduled = false;
+        if (_failureStreak > 0 && IsAuthority()) RequestSerialization();
+    }
+
+    public int GetSerializationFailureStreak() { return _failureStreak; }
+    public bool IsRetryScheduled() { return _retryScheduled; }
 
 #if VVBC_PROFILING
     public void _OnMatchChanged()
@@ -413,7 +471,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         bool active = IsActive();
         if (active == _active) return;
         _active = active;
-        if (!Networking.IsOwner(gameObject)) return;
+        if (!IsAuthority()) return;
         // Leaving practice (an official match started): the practice play ends without a commit,
         // so nothing of it can reach the official play; entering practice waits for a pitch.
         if (_play[PlayRules.Live] == 1)
@@ -428,14 +486,14 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     // pitch is taken once): the practice play so far is committed and the pitch's own play begins
     // at its release, with the batter in the box.
 #if VVBC_PROFILING
-    public void OnBallPitchReleased() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPitchReleased(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPitchReleased() { FollowBall(); }
+    public void _OnBallPitchReleased() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPitchReleased(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBallPitchReleased() { FollowBall(); }
 #else
-    public void OnBallPitchReleased() { FollowBall(); }
+    public void _OnBallPitchReleased() { FollowBall(); }
 #endif
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBody_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBody_OnBallPresentationChanged() { FollowBall(); }
+    public void _OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBallPresentationChanged() { FollowBall(); }
 #else
-    public void OnBallPresentationChanged() { FollowBall(); }
+    public void _OnBallPresentationChanged() { FollowBall(); }
 #endif
 
     // The newest pitch or knock shot of the ball's history begins its play. A knock shot is a Hit
@@ -477,9 +535,10 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     // and the knock play begins at the launch. The same shot again changes nothing.
     public bool StartForKnock(double launch)
     {
-        if (launch <= _startedKnock) return false;
-        if (_play[PlayRules.Live] == 1 && launch <= _playTimes[PlayRules.TimeStart]) return false;
+        if (_knockStarted && ServerTimeRules.AtOrBefore(launch, _startedKnock)) return false;
+        if (_play[PlayRules.Live] == 1 && ServerTimeRules.AtOrBefore(launch, _playTimes[PlayRules.TimeStart])) return false;
         _startedKnock = launch;
+        _knockStarted = true;
         CommitLive();
         _issued++;
         int[] p = PlayRules.NewPlay();
@@ -498,7 +557,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         if (pitcher <= 0 || number <= 0) return false;
         if (pitcher == _startedPitcher && number == _startedNumber) return false;
         // Never an older pitch than the one the live practice play began with.
-        if (_play[PlayRules.Live] == 1 && release <= _playTimes[PlayRules.TimeStart]) return false;
+        if (_play[PlayRules.Live] == 1 && ServerTimeRules.AtOrBefore(release, _playTimes[PlayRules.TimeStart])) return false;
         _startedPitcher = pitcher;
         _startedNumber = number;
         CommitLive();
@@ -638,6 +697,9 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     private void Publish()
     {
         _revision++;
+        // Immediate: never held back, but a send made while clogged is recorded.
+        if (_evtOn && Networking.IsClogged)
+            Evt("net", "clogged", "\"obj\":\"practice\",\"action\":\"send\",\"play\":" + _play[PlayRules.PlayId]);
         RequestSerialization();
         NotifyChanged();
     }
@@ -679,5 +741,31 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #endif
     {
         _active = IsActive();
+    }
+
+    // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
+    // Written only after Start (Udon runs Start before any other event), so a test that never runs
+    // Start reads no clock. The same block is in each logging Behaviour (no shared helper types).
+
+    private bool _evtOn;
+
+    private void Evt(string component, string ev, string fields)
+    {
+        if (!_evtOn) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        Debug.Log("[VVBC-EVT] {\"fmt\":1,\"comp\":\"" + component + "\",\"ev\":\"" + component + "." + ev
+            + "\",\"sv\":1,\"rt\":" + EvtFixed(Time.realtimeSinceStartupAsDouble) + ",\"st\":" + EvtFixed(Networking.GetServerTimeInSeconds())
+            + ",\"obs\":" + (Utilities.IsValid(local) ? local.playerId : 0) + (fields.Length > 0 ? "," + fields : "") + "}");
+    }
+
+    // Culture-independent fixed point with three decimals.
+    private static string EvtFixed(double value)
+    {
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * 1000.0 + 0.5);
+        long whole = scaled / 1000L;
+        string fraction = ((int)(scaled - whole * 1000L)).ToString();
+        while (fraction.Length < 3) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 }

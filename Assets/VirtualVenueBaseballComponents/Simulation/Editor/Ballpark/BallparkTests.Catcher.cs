@@ -28,14 +28,17 @@ namespace VVBC.Simulation
     // Roles: the batter (master or remote) in the main BatterBoxLeft; the catcher, always a
     // puppet with a glove from the locker, behind the plate; the third player throws the hand
     // pitch (F1's pitch API with its lineage) or owns the batting pitcher. The catcher's glove
-    // meets the pitch behind the plate on its own client; with Transfer it takes the ball in the
-    // bare hand and throws to second base at once (CatcherStepSeconds apart).
+    // waits on the pitch's line CatcherReceiveDepth behind the plate on its own client, held still;
+    // a pitch is never caught inside the contact zone, so the catch comes past the zone; with
+    // Transfer it takes the ball in the bare hand and throws to second base at once
+    // (CatcherStepSeconds apart).
     //
     // Expected: a contact always wins over the catcher (no client but the catcher's own ever
     // shows the catcher's catch, hold or throw after it showed the hit, and every client ends on
     // the batted flight: the transfer and the throw are void as well); the batter's client
     // applies no catch before the pitch passed its contact zone there, so the contact chance is
-    // never lost; a missed pitch is caught after it passed the zone and called a strike. The
+    // never lost; the catcher's client never catches the pitch inside the contact zone; a missed
+    // pitch is caught after it passed the zone and called a strike. The
     // calls, the count, the lamps and the reviews are checked as in F1.
     public partial class BallparkTests
     {
@@ -85,6 +88,10 @@ namespace VVBC.Simulation
         // the previous step's state (the catcher's toss or throw), so no catcher's play counts.
         Dictionary<int, double> pitchShown;
         bool catcherFollowing;
+        Vector3 catcherReceive;
+        // Where the catcher's glove waits for the pitch: metres behind the plate's rear tip, past the
+        // contact zone's far face (0.70 m), so the pitch is caught where the rules allow it.
+        const float CatcherReceiveDepth = 0.9f;
         // The catcher's client showed this step's pitch in the air in front of the plate. Until
         // then its ball can still lie where the previous step's toss left it, behind the plate.
         bool catcherSawPitch;
@@ -245,17 +252,31 @@ namespace VVBC.Simulation
             switch (catcherPhase)
             {
                 case CatcherPhase.Armed:
-                    if ((int)Call(ball, "LocalHoldState") != 0) { catcherPhase = CatcherPhase.Caught; catcherPhaseTime = Time.time; Record("catcher catches on its client", "-", Networking.GetServerTimeInSeconds().ToString("0.000")); break; }
-                    // The glove meets the pitch once it is past the plate, as a catcher's does.
+                    if ((int)Call(ball, "LocalHoldState") != 0)
+                    {
+                        catcherPhase = CatcherPhase.Caught;
+                        catcherPhaseTime = Time.time;
+                        // Where the catch was made: the Possession it queued (pending, or published at once as owner).
+                        var at = (Vector3)ball.GetProgramVariable((bool)ball.GetProgramVariable("_pending") ? "_networkPendingPosition" : "_acceptedPosition");
+                        Record("catcher catches on its client", "-", $"{Networking.GetServerTimeInSeconds():0.000} at {at}");
+                        if (InContactZone(at)) stepFindings.Add($"the catcher's client caught the pitch inside the contact zone at {at}");
+                        break;
+                    }
+                    // Once the pitch is past the plate the glove is set on its line, CatcherReceiveDepth
+                    // behind the plate, and held still there, as a catcher's is (never chasing the ball).
                     var plate = (Transform)Call(MainZone(catcherId), "PlateTransform");
                     bool pitchFlight = (bool)Call(ball, "PitchFlightUnsettled") && !(bool)Call(ball, "BattedFlight");
                     float along = Vector3.Dot(position - plate.position, plate.forward);
                     if (pitchFlight && along > 0.5f) catcherSawPitch = true;
                     if (catcherSawPitch && pitchFlight && along < -0.2f && Flat(position - catcherSpot).magnitude < 2.5f)
                     {
-                        if (!catcherFollowing) Record("catcher's glove meets the pitch", "-", $"{Networking.GetServerTimeInSeconds():0.000} at {position}");
+                        if (!catcherFollowing)
+                        {
+                            catcherReceive = position - plate.forward * (along + CatcherReceiveDepth);
+                            Record("catcher's glove meets the pitch", "-", $"{Networking.GetServerTimeInSeconds():0.000} at {position}, held at {catcherReceive}");
+                        }
                         catcherFollowing = true;
-                        Hands(catcherId, position);
+                        Hands(catcherId, catcherReceive);
                     }
                     break;
                 case CatcherPhase.Caught:
@@ -349,15 +370,26 @@ namespace VVBC.Simulation
         Transform contactZone;
         Vector3 contactZoneHalf;
 
+        void ReadContactZone()
+        {
+            if (contactZone) return;
+            var bat = At(MainRig + "/HomePlate/ContactZone", "BatContactBehaviour", batterId);
+            contactZone = (Transform)bat.GetProgramVariable("contactZone");
+            contactZoneHalf = (Vector3)bat.GetProgramVariable("zoneHalfSize");
+            Record("contact zone", "-", $"{contactZone.position}, half {contactZoneHalf}");
+        }
+
+        // BallBehaviour.PitchInContactZone's box test (the zone sits at the same world place on every client).
+        bool InContactZone(Vector3 position)
+        {
+            ReadContactZone();
+            Vector3 local = contactZone.InverseTransformPoint(position);
+            return Mathf.Abs(local.x) <= contactZoneHalf.x && Mathf.Abs(local.y) <= contactZoneHalf.y && Mathf.Abs(local.z) <= contactZoneHalf.z;
+        }
+
         bool PastContactZone(Vector3 position)
         {
-            if (!contactZone)
-            {
-                var bat = At(MainRig + "/HomePlate/ContactZone", "BatContactBehaviour", batterId);
-                contactZone = (Transform)bat.GetProgramVariable("contactZone");
-                contactZoneHalf = (Vector3)bat.GetProgramVariable("zoneHalfSize");
-                Record("contact zone", "-", $"{contactZone.position}, half {contactZoneHalf}");
-            }
+            ReadContactZone();
             var plate = (Transform)Call(MainZone(batterId), "PlateTransform");
             Vector3 back = -plate.forward;   // the pitch's direction
             float extent = Mathf.Abs(Vector3.Dot(contactZone.right, back)) * contactZoneHalf.x * contactZone.lossyScale.x

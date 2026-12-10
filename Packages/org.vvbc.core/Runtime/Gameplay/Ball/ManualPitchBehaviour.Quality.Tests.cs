@@ -3,11 +3,11 @@ using UnityEngine;
 
 // Tests of ManualPitchQuality (arm slot, ideal palm, pose quality, failure blend, Knuckle wake)
 // and of the calculator's 4-Seam axis, speed multiplier and left-hand mirror.
-public partial struct PitchQuality
+public partial class ManualPitchBehaviour
 {
-    private const float Rpm4 = 2500f;
+    private const float QualityRpm4 = 2500f;
 
-    private static PitchBuild TypeBuild(int type)
+    private static PitchBuild QualityTypeBuild(int type)
     {
         PitchBuild build = new PitchBuild();
         build.pitchTypeId = type;
@@ -17,39 +17,39 @@ public partial struct PitchQuality
         return build;
     }
 
-    private static PitchProperties Ideal(int type, bool left)
+    private static PitchProperties QualityIdeal(int type, bool left)
     {
-        PitchProperties p = ManualPitchQuality.IdealProperties(TypeBuild(type), Rpm4, left);
+        PitchProperties p = ManualPitchQuality.IdealProperties(QualityTypeBuild(type), QualityRpm4, left);
         if (p.wakeLocal.mode == BallAerodynamics.WakeRotating) p.wakeLocal.initialPhase = 0.9f;
         return p;
     }
 
-    private static PitchProperties Failure(bool left)
+    private static PitchProperties QualityFailure(bool left)
     {
-        return ManualPitchQuality.FailureProperties(Rpm4, 0.7f, left);
+        return ManualPitchQuality.FailureProperties(QualityRpm4, 0.7f, left);
     }
 
-    private static Vector3 Spin(PitchProperties p)
+    private static Vector3 QualitySpin(PitchProperties p)
     {
         return PitchPropertiesCalculator.LocalSpin(p);
     }
 
     // Pitch-local acceleration (Magnus + SSW, no gravity or drag) on a forward flight at time t.
-    private static Vector3 Force(PitchProperties p, float t)
+    private static Vector3 QualityForce(PitchProperties p, float t)
     {
         Vector3 v = Vector3.forward * 38f;
-        Vector3 w = Spin(p);
+        Vector3 w = QualitySpin(p);
         return BallAerodynamics.Acceleration(v, w, 0f, 0.00063f, BallAerodynamics.PrepareWake(p.wakeLocal, w), t);
     }
 
-    private static Vector3 Mirror(Vector3 v) { return new Vector3(-v.x, v.y, v.z); }
+    private static Vector3 QualityMirror(Vector3 v) { return new Vector3(-v.x, v.y, v.z); }
 
     // ---- Calculator ----
 
     [TsukimiTest]
     public void TheCalculatorsFourSeamAxisIsTheManualOne()
     {
-        PitchProperties p = PitchPropertiesCalculator.Calculate(TypeBuild(PitchType.FourSeam), 120f / 3.6f, 2500f);
+        PitchProperties p = PitchPropertiesCalculator.Calculate(QualityTypeBuild(PitchType.FourSeam), 120f / 3.6f, 2500f);
         Assert.IsTrue(Vector3.Distance(p.spinAxisLocal, new Vector3(-0.8660254f, 0.5f, 0f)) < 0.000001f, "right-hander " + p.spinAxisLocal);
         Assert.IsTrue(Vector3.Distance(p.spinAxisLocal, ManualPitchMath.FixedFourSeamAxis(false)) < 0.000001f);
         PitchProperties left = PitchPropertiesCalculator.MirrorForLeftHand(p);
@@ -63,29 +63,29 @@ public partial struct PitchQuality
         float[] expected = { 1f, 0.97f, 0.95f, 0.945f, 0.855f, 0.84f, 0.735f, 0.89f, 0.805f, 0.65f };
         for (int type = 0; type < PitchType.Count; type++)
         {
-            float m = PitchPropertiesCalculator.SpeedMultiplier(TypeBuild(type));
+            float m = PitchPropertiesCalculator.SpeedMultiplier(QualityTypeBuild(type));
             Assert.IsTrue(Mathf.Abs(m - expected[type]) < 0.0005f, PitchType.Name(type) + " x" + m);
             // Independent of any base inside the range: base x multiplier exactly.
-            float at100 = PitchPropertiesCalculator.Calculate(TypeBuild(type), 100f / 3.6f, 2500f).speedMps;
+            float at100 = PitchPropertiesCalculator.Calculate(QualityTypeBuild(type), 100f / 3.6f, 2500f).speedMps;
             Assert.IsTrue(Mathf.Abs(at100 - 100f / 3.6f * m) < 0.001f, PitchType.Name(type) + " at 100 km/h");
         }
     }
 
-    // Spin is an axial vector, a wake direction an ordinary one: the left-hander's flight is the
+    // QualitySpin is an axial vector, a wake direction an ordinary one: the left-hander's flight is the
     // mirror image of the right-hander's at every moment, Knuckle included.
     [TsukimiTest]
     public void ALeftHandersFlightIsTheMirrorImageForEveryType()
     {
         for (int type = 0; type < PitchType.Count; type++)
         {
-            PitchProperties right = Ideal(type, false);
+            PitchProperties right = QualityIdeal(type, false);
             PitchProperties left = PitchPropertiesCalculator.MirrorForLeftHand(right);
             float[] times = { 0f, 0.1f, 0.25f, 0.4f };
             for (int i = 0; i < times.Length; i++)
             {
-                Vector3 r = Force(right, times[i]);
-                Vector3 l = Force(left, times[i]);
-                Assert.IsTrue(Vector3.Distance(Mirror(r), l) < 0.0005f, PitchType.Name(type) + " t=" + times[i] + ": " + r + " vs " + l);
+                Vector3 r = QualityForce(right, times[i]);
+                Vector3 l = QualityForce(left, times[i]);
+                Assert.IsTrue(Vector3.Distance(QualityMirror(r), l) < 0.0005f, PitchType.Name(type) + " t=" + times[i] + ": " + r + " vs " + l);
             }
             Assert.AreEqual(right.speedMps, left.speedMps);
             Assert.AreEqual(right.spinRpm, left.spinRpm);
@@ -95,14 +95,14 @@ public partial struct PitchQuality
     [TsukimiTest]
     public void TheIdealWakeOfEveryTypeIsSharedWithTheCalculator()
     {
-        PitchProperties four = Ideal(PitchType.FourSeam, false);
-        Assert.AreEqual(Rpm4, four.spinRpm);
+        PitchProperties four = QualityIdeal(PitchType.FourSeam, false);
+        Assert.AreEqual(QualityRpm4, four.spinRpm);
         Assert.AreEqual(BallAerodynamics.WakeFixed, four.wakeLocal.mode);
-        Assert.AreEqual(four.wakeLocal.direction, Mirror(Ideal(PitchType.FourSeam, true).wakeLocal.direction));
+        Assert.AreEqual(four.wakeLocal.direction, QualityMirror(QualityIdeal(PitchType.FourSeam, true).wakeLocal.direction));
         for (int type = 0; type < PitchType.Count; type++)
         {
-            PitchProperties calc = PitchPropertiesCalculator.Calculate(TypeBuild(type), PitchPropertiesCalculator.DefaultBaseSpeedMps, Rpm4);
-            PitchProperties ideal = ManualPitchQuality.IdealProperties(TypeBuild(type), Rpm4, false);
+            PitchProperties calc = PitchPropertiesCalculator.Calculate(QualityTypeBuild(type), PitchPropertiesCalculator.DefaultBaseSpeedMps, QualityRpm4);
+            PitchProperties ideal = ManualPitchQuality.IdealProperties(QualityTypeBuild(type), QualityRpm4, false);
             Assert.AreEqual(calc.spinRpm, ideal.spinRpm, PitchType.Name(type));
             Assert.AreEqual(calc.spinAxisLocal, ideal.spinAxisLocal, PitchType.Name(type));
             Assert.AreEqual(calc.wakeLocal.mode, ideal.wakeLocal.mode, PitchType.Name(type));
@@ -327,7 +327,7 @@ public partial struct PitchQuality
         Assert.IsFalse(ReleasePlateMath.QualityTimingIdeal(ReleasePlateMath.TimingNone));
     }
 
-    // ---- Failure blend ----
+    // ---- QualityFailure blend ----
 
     [TsukimiTest]
     public void EveryTypeGoesFromItsIdealToTheCommonFailureMode()
@@ -335,19 +335,19 @@ public partial struct PitchQuality
         bool[] hands = { false, true };
         for (int h = 0; h < hands.Length; h++)
         {
-            PitchProperties failure = Failure(hands[h]);
+            PitchProperties failure = QualityFailure(hands[h]);
             Assert.IsTrue(Mathf.Abs(failure.spinRpm - 1750f) < 0.01f, "70% of the 4-Seam rpm");
             Assert.IsTrue(Vector3.Distance(failure.spinAxisLocal, ManualPitchMath.FixedFourSeamAxis(hands[h])) < 0.000001f);
             Assert.AreEqual(BallAerodynamics.WakeFixed, failure.wakeLocal.mode);
             Assert.AreEqual(PitchPropertiesCalculator.FourSeamWake().coefficient, failure.wakeLocal.coefficient);
             for (int type = 0; type < PitchType.Count; type++)
             {
-                PitchProperties ideal = Ideal(type, hands[h]);
+                PitchProperties ideal = QualityIdeal(type, hands[h]);
                 PitchProperties best = ManualPitchQuality.Blend(ideal, failure, 1f);
                 PitchProperties worst = ManualPitchQuality.Blend(ideal, failure, 0f);
                 string name = PitchType.Name(type) + (hands[h] ? " L" : " R");
-                Assert.IsTrue(Vector3.Distance(Force(best, 0.2f), Force(ideal, 0.2f)) < 0.00001f, name + ": quality 1 is the ideal");
-                Assert.IsTrue(Vector3.Distance(Force(worst, 0.2f), Force(failure, 0.2f)) < 0.00001f, name + ": quality 0 is the failure");
+                Assert.IsTrue(Vector3.Distance(QualityForce(best, 0.2f), QualityForce(ideal, 0.2f)) < 0.00001f, name + ": quality 1 is the ideal");
+                Assert.IsTrue(Vector3.Distance(QualityForce(worst, 0.2f), QualityForce(failure, 0.2f)) < 0.00001f, name + ": quality 0 is the failure");
                 Assert.IsTrue(Mathf.Abs(worst.spinRpm - 1750f) < 0.01f, name + " rpm");
                 Assert.IsTrue(Vector3.Distance(worst.spinAxisLocal, failure.spinAxisLocal) < 0.00001f, name + " axis");
                 Assert.AreEqual(ideal.speedMps, worst.speedMps, name + ": the speed never changes");
@@ -361,17 +361,17 @@ public partial struct PitchQuality
     [TsukimiTest(maxSteps: 20000000)]
     public void TheBlendIsContinuousForEveryTypeKnuckleIncluded()
     {
-        PitchProperties failure = Failure(false);
+        PitchProperties failure = QualityFailure(false);
         for (int type = 0; type < PitchType.Count; type++)
         {
-            PitchProperties ideal = Ideal(type, false);
-            Vector3 previous = Force(ManualPitchQuality.Blend(ideal, failure, 0f), 0.3f);
+            PitchProperties ideal = QualityIdeal(type, false);
+            Vector3 previous = QualityForce(ManualPitchQuality.Blend(ideal, failure, 0f), 0.3f);
             float previousRpm = failure.spinRpm;
             for (int i = 1; i <= 50; i++)
             {
                 float q = i / 50f;
                 PitchProperties p = ManualPitchQuality.Blend(ideal, failure, q);
-                Vector3 force = Force(p, 0.3f);
+                Vector3 force = QualityForce(p, 0.3f);
                 string name = PitchType.Name(type) + " q=" + q;
                 Assert.IsTrue(ManualPitchMath.FiniteVector(force), name);
                 Assert.IsTrue(Mathf.Abs(p.spinAxisLocal.magnitude - 1f) < 0.0001f, name + " unit axis");
@@ -389,8 +389,8 @@ public partial struct PitchQuality
     [TsukimiTest]
     public void TheKnuckleWakeTurnsIntoTheFourSeamWakeWithoutAJump()
     {
-        PitchProperties ideal = Ideal(PitchType.Knuckle, false);
-        PitchProperties failure = Failure(false);
+        PitchProperties ideal = QualityIdeal(PitchType.Knuckle, false);
+        PitchProperties failure = QualityFailure(false);
         Assert.AreEqual(BallAerodynamics.WakeRotating, ideal.wakeLocal.mode);
         WakeProfile near = ManualPitchQuality.BlendWake(ideal.wakeLocal, failure.wakeLocal, 0.0001f);
         Assert.AreEqual(BallAerodynamics.WakeRotating, near.mode);
@@ -421,8 +421,8 @@ public partial struct PitchQuality
     [TsukimiTest]
     public void ATypeWithoutSswFadesTheFourSeamSswIn()
     {
-        PitchProperties failure = Failure(false);
-        PitchProperties slider = Ideal(PitchType.Slider, false);
+        PitchProperties failure = QualityFailure(false);
+        PitchProperties slider = QualityIdeal(PitchType.Slider, false);
         Assert.AreEqual(BallAerodynamics.WakeNone, slider.wakeLocal.mode);
         WakeProfile half = ManualPitchQuality.BlendWake(slider.wakeLocal, failure.wakeLocal, 0.5f);
         Assert.AreEqual(BallAerodynamics.WakeFixed, half.mode);

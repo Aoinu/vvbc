@@ -1752,7 +1752,7 @@ namespace VVBC.Simulation
             });
             w = OpenStep();
             double dead = 0;
-            Call(Match(LocalId), "SubmitTime");
+            Call(Match(LocalId), "_SubmitTime");
             yield return Await("#6 the fielder's TIME is accepted", () =>
             {
                 if (dead == 0 && !Live(LocalId)) dead = Networking.GetServerTimeInSeconds();

@@ -110,19 +110,19 @@ public partial class BallBehaviour
         _possessionHistoryRevision++;
         if (_acceptedKind == HitState && _acceptedLineage.IsPitch())
         {
-            NoteHit(_acceptedLineage, _acceptedServerTime);
-            WithdrawCaughtAfterHit();
+            NoteHit(_acceptedLineage);
+            WithdrawCatchesOfHitPitch();
         }
     }
 
-    // A Hit of a pitch withdraws the pitch catches of that pitch stamped after it (accepted here
-    // before the Hit arrived): they never happened, so no reader may take them for a catch.
-    private void WithdrawCaughtAfterHit()
+    // A Hit of a pitch withdraws the catches of that pitch's flight (accepted here before the Hit
+    // arrived): they never happened, so no reader may take them for a catch.
+    private void WithdrawCatchesOfHitPitch()
     {
         int count = _possessionHistoryCount;
         int removed = 0;
         for (int entry = 0; entry < count; entry++)
-            if (CaughtAfterHitEntry(PossessionHistoryIndex(entry))) removed++;
+            if (CatchOfHitPitchEntry(PossessionHistoryIndex(entry))) removed++;
         if (removed == 0) return;
         int[] fields = new int[_possessionHistory.Length];
         double[] times = new double[PossessionHistoryCapacity];
@@ -133,7 +133,7 @@ public partial class BallBehaviour
         for (int entry = count - 1; entry >= 0; entry--)
         {
             int index = PossessionHistoryIndex(entry);
-            if (CaughtAfterHitEntry(index)) continue;
+            if (CatchOfHitPitchEntry(index)) continue;
             System.Array.Copy(_possessionHistory, index * PossessionHistoryStride, fields, kept * PossessionHistoryStride, PossessionHistoryStride);
             times[kept] = _possessionHistoryTimes[index];
             positions[kept] = _possessionHistoryPositions[index];
@@ -149,12 +149,12 @@ public partial class BallBehaviour
         _possessionHistoryRevision++;
     }
 
-    private bool CaughtAfterHitEntry(int index)
+    private bool CatchOfHitPitchEntry(int index)
     {
         int at = index * PossessionHistoryStride;
         PitchLineage lineage = new PitchLineage();
         lineage.pitcher = _possessionHistory[at + HistoryPitcher];
         lineage.number = _possessionHistory[at + HistoryPitchNumber];
-        return CaughtAfterHit(_possessionHistory[at + HistoryKind], _possessionHistoryFromPitch[index], lineage, _possessionHistoryTimes[index]);
+        return CatchOfAHitPitch(_possessionHistory[at + HistoryKind], _possessionHistoryFromPitch[index], lineage);
     }
 }

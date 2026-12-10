@@ -17,6 +17,12 @@
 - Minimize continuously running Udon work: start high-frequency Behaviours only while needed, avoid redundant calculations and network polling, and give periodic reconciliation an explicit recovery purpose. See [Bat design](docs/development/bat-system.md) for the Motion example.
 - Keep synchronized physics transforms separate from observer-specific visual correction and tracking. Verify ownership guarantees against the SDK and actual clients; account for missing or reordered pickup and input events.
 - Preserve behavior when optimizing. Distinguish Udon instruction counts and event frequency from measured CPU time, and validate with Unity, ClientSim and multiple clients as appropriate.
+- Write T# for low re-entry cost; do not rely on the T# optimizer (on VVBC-sized programs it removes ~2% of instructions and almost no externs). See [T# performance tips](docs/development/tsharp-performance.md):
+  - A call that can run other code on the spot (another Behaviour's method or property, `SendCustomEvent`, `SetProgramVariable`, `SetActive`, `enabled`, `Destroy`, `SetOwner`, `SetParent`, ...) makes T# save and restore every live local of the calling method. About 44% of VVBC externs are these saves.
+  - Read other Behaviours through public fields, not getters or properties (about 10x cheaper; field reads never trigger saves).
+  - Keep such calls out of large or hot methods: compute first into fields, then apply side effects in a small public method. Batch `SetActive`-style loops into a public method that holds only its loop counter; a private helper is inlined back and does not help.
+  - In hot inner loops of large Behaviours, inline small helpers by hand and hoist loop invariants (T# stops inlining in large programs). Avoid two-dimensional arrays.
+  - Measure before and after with `inspect` `cost: true` (externs first) and the Performance Budget, and report the numbers.
 - Do not create placeholder modules or directories for future systems.
 - Keep toolchain fixtures separate from production runtime code; clean temporary deployments before committing.
 - Treat `Assets` as a local sandbox: track only explicitly allowlisted paths, and do not depend on local Sandbox scenes for packages, tests or builds.

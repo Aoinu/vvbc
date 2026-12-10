@@ -38,7 +38,7 @@ public static class SwingRules
     }
 
     // Whether a history from oldest to latest covers [start, end].
-    public static bool Covers(float oldest, float latest, float start, float end)
+    public static bool Covers(double oldest, double latest, double start, double end)
     {
         return latest > oldest && oldest <= start + CoverageSlackSeconds && latest >= end - CoverageSlackSeconds;
     }

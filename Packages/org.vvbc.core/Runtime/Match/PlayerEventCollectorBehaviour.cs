@@ -12,7 +12,7 @@ using VRC.Udon.Common;
 // time of the detection, type, target, base, parts, position and, for a tag, the ball hold it was
 // made with. One sequence space per play for every type (touches and tags together); a resend
 // carries the same id. The play is the live play this client knows at the detection; an event
-// detected while no live play is known waits (Unassigned, no id) and is placed only in a play that
+// (or pitch result) detected while no live play is known waits (Unassigned, no id) and is placed only in a play that
 // started no later than the event, never guessed: otherwise it is withdrawn.
 //
 // Synced (Manual): the source id, a fixed ring of Capacity events (times and positions apart),
@@ -22,7 +22,7 @@ using VRC.Udon.Common;
 //
 // The MatchManager Owner (MatchEventReceiverBehaviour) reads the ring when it arrives
 // (OnDeserialization here calls it) and settles events in its own synced table; this owner sees
-// them settled through that table (AcksChanged) and resends unsettled ones of the live play with a
+// them settled through that table (_AcksChanged) and resends unsettled ones of the live play with a
 // growing delay. Settled means received and checked, never ruled.
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
@@ -282,7 +282,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     // ---- Owner: recording ----
 
     // A contact detected on this client now. Returns the slot, -1 when it was not recorded.
-    // A tag needs a live play (it is only detected in one); a base event without one waits.
+    // A tag needs a live play (it is only detected in one); a base event or pitch result without one waits.
     public int Record(int type, int target, int baseIndex, int parts, Vector3 position, int holdMode, int holdSequence, int holdPublisher)
     {
         return RecordWithArg(type, target, baseIndex, parts, position, holdMode, holdSequence, holdPublisher, 0, Networking.GetServerTimeInSeconds());
@@ -309,12 +309,16 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     public int RecordAtWithArg(int type, int target, int baseIndex, int parts, Vector3 position, int holdMode, int holdSequence, int holdPublisher, int arg, double serverTime, int livePlayId, double playStart)
     {
         if (!ContactRules.ValidType(type)) return -1;
-        if (livePlayId <= 0 && !ContactRules.IsBaseType(type))
+        // Stored folded into the server-time range (docs/development/server-time.md).
+        serverTime = ServerTimeRules.Fold(serverTime);
+        // Only a tag needs a live play (it is only detected in one): a base event or a pitch result
+        // detected before this client knows the live play waits for it (Unassigned).
+        if (livePlayId <= 0 && type == ContactRules.TypeTagContactEnter)
         {
             _refusedNoPlay++;
             return -1;
         }
-        if (livePlayId > 0 && serverTime < playStart - PlayRules.TimeSkew)
+        if (livePlayId > 0 && ServerTimeRules.Delta(playStart, serverTime) < -PlayRules.TimeSkew)
         {
             _refusedNoPlay++;
             return -1;
@@ -437,8 +441,8 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
             int next = OldestUnassigned();
             if (next < 0) break;
             double time = _eventTimes[next];
-            if (livePlayId > 0 && time >= playStart) Assign(next, livePlayId);
-            else if (livePlayId > 0 || serverNow - time > unassignedTimeoutSeconds) Withdraw(next, ContactEvents.InvalidNoPlay);
+            if (livePlayId > 0 && !ServerTimeRules.Before(time, playStart)) Assign(next, livePlayId);
+            else if (livePlayId > 0 || ServerTimeRules.Delta(time, serverNow) > unassignedTimeoutSeconds) Withdraw(next, ContactEvents.InvalidNoPlay);
             else break;
             changed = true;
         }
@@ -446,7 +450,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
         {
             int next = OldestStale(livePlayId, lastCommitted);
             if (next < 0) break;
-            if (livePlayId > 0 && _eventTimes[next] >= playStart) Assign(next, livePlayId);
+            if (livePlayId > 0 && !ServerTimeRules.Before(_eventTimes[next], playStart)) Assign(next, livePlayId);
             else Withdraw(next, ContactEvents.InvalidStalePlay);
             changed = true;
         }
@@ -479,7 +483,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     // ---- Owner: settled events ----
 
     // The receiver's table changed (it calls this on the client of this collector's owner).
-    public void AcksChanged()
+    public void _AcksChanged()
     {
         if (!Networking.IsOwner(gameObject) || receiver == null) return;
         ApplyAcks(receiver.GetAckPlayId(), receiver.GetAckTable());
@@ -557,7 +561,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     {
         _resendScheduled = false;
         if (!Networking.IsOwner(gameObject)) return;
-        AcksChanged();
+        _AcksChanged();
         int playId = match != null ? match.AdjPlayId() : 0;
         if (playId <= 0 || CountOpen(playId) == 0) return;
         _resendCount++;

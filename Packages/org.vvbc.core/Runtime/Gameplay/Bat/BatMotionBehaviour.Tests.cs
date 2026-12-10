@@ -221,13 +221,25 @@ public partial class BatMotionBehaviour
     }
 
     [TsukimiTest]
+    public void ContactHistoryKeepsItsResolutionLateInALongSession()
+    {
+        // 100,000 s is past the point where a float clock steps by 8 ms (udon-pitfall-hardening A1).
+        double t = 100000.0;
+        _contactCount = 3; _contactNext = 3;
+        _contactTimes[0] = t; _contactTimes[1] = t + 0.011; _contactTimes[2] = t + 0.022;
+        Assert.IsTrue(System.Math.Abs(NextContactSampleTime(t + 0.005, t + 1.0) - (t + 0.011)) < 0.000001);
+        Assert.IsTrue(System.Math.Abs(NextContactSampleTime(t + 0.011, t + 1.0) - (t + 0.022)) < 0.000001);
+        Assert.IsTrue(System.Math.Abs(NextContactSampleTime(t + 0.022, t + 0.025) - (t + 0.025)) < 0.000001);
+    }
+
+    [TsukimiTest]
     public void ContactHistoryFindsEachLaterSampleBoundary()
     {
         _contactCount = 3; _contactNext = 3;
         _contactTimes[0] = 1f; _contactTimes[1] = 1.01f; _contactTimes[2] = 1.02f;
-        Assert.IsTrue(Mathf.Abs(NextContactSampleTime(1.005f, 2f) - 1.01f) < 0.00001f);
-        Assert.IsTrue(Mathf.Abs(NextContactSampleTime(1.01f, 2f) - 1.02f) < 0.00001f);
-        Assert.IsTrue(Mathf.Abs(NextContactSampleTime(1.02f, 1.025f) - 1.025f) < 0.00001f);
+        Assert.IsTrue(Mathf.Abs((float)(NextContactSampleTime(1.005f, 2f) - 1.01f)) < 0.00001f);
+        Assert.IsTrue(Mathf.Abs((float)(NextContactSampleTime(1.01f, 2f) - 1.02f)) < 0.00001f);
+        Assert.IsTrue(Mathf.Abs((float)(NextContactSampleTime(1.02f, 1.025f) - 1.025f)) < 0.00001f);
     }
 
     [TsukimiTest]

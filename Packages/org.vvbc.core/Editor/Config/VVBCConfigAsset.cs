@@ -100,6 +100,11 @@ namespace VVBC.Editor
         [Range(0f, 1f)] public float umpireWalkVolume = 1f;
         [Range(0f, 1f)] public float umpireHitByPitchVolume = 1f;
 
+        [Header("Umpire review (every client, 2D)")]
+        [Tooltip("Played once on every client when the automatic umpire raises a review item. Empty = silent.")]
+        public AudioClip umpireReviewClip;
+        [Range(0f, 1f)] public float umpireReviewVolume = 0.6f;
+
         [Header("Umpire call effects (OUT / SAFE over the player)")]
         [Tooltip("Colour of the OUT text, barrier, shards and sparks.")] public Color umpireEffectOutColor = new Color(1f, 0.16f, 0.12f, 1f);
         [Tooltip("Colour of the SAFE text, barrier and motes.")] public Color umpireEffectSafeColor = new Color(0.16f, 1f, 0.36f, 1f);

@@ -234,7 +234,7 @@ received state and each change of the local outstanding request. Components must
 `operatorAuthority` takes a component deriving from `MatchOperatorAuthorityBehaviour`
 (`bool IsMatchOperator(int playerId)`), placed in `Runtime/Match/Roster/` or below for T# type
 visibility. In a match world it is `ProductionMatchOperatorAuthorityBehaviour` on the MatchManager:
-the operator is the umpire. **While it is unset nobody is an operator**;
+the operator is the umpire, the Owner of `UmpireAuthority` ([umpire authority](umpire-authority.md)). **While it is unset nobody is an operator**;
 Instance Master and Roster Owner are never operators by themselves. The answer must agree on all
 clients, because the UI uses it for display and the Owner checks it again for the requester
 before committing a forced release or a reorder of another player's row.

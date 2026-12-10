@@ -2,7 +2,7 @@ using UnityEngine;
 
 public partial class BallBehaviour
 {
-    public void ConfigureBody()
+    private void ConfigureBody()
     {
         if (body == null) return;
         body.useGravity = true;
@@ -53,9 +53,10 @@ public partial class BallBehaviour
     // A pitch released with its wake; elapsed is the flight time since the release that the
     // given state is at (non-zero after a network catch-up). releasePosition and
     // releaseVelocity are the pitch's own state at flight time 0 (equal to position and
-    // velocity when elapsed is 0).
+    // velocity when elapsed is 0). pitcher is the pitch's lineage pitcher (a player, a machine
+    // pitcher ID, or 0 for none), handed to the listeners as releasedPitchPitcher.
     private void LaunchPitch(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 position, Vector3 velocity,
-        Vector3 angularVelocity, WakeProfile wake, float elapsed)
+        Vector3 angularVelocity, WakeProfile wake, float elapsed, int pitcher)
     {
         StartFlight(position, velocity, angularVelocity, true);
         if (body == null) return;
@@ -66,14 +67,15 @@ public partial class BallBehaviour
             _wakeTime = elapsed;
             _wakeSampleTime = elapsed;
             // A launch runs outside the fixed step (a delayed event, a deserialization or an
-            // ownership callback), so the next FixedUpdate, at Time.fixedTime + fixedDeltaTime,
+            // ownership callback), so the next FixedUpdate, at Time.fixedTimeAsDouble + fixedDeltaTime,
             // samples this state first and applies the wake at flight time elapsed.
             if (motionObserver != null)
                 motionObserver.SetPitchWake(wake.mode, wake.coefficient, wake.direction, wake.coneAngle, wake.initialPhase,
-                    elapsed, Time.fixedTime + Time.fixedDeltaTime);
+                    elapsed, Time.fixedTimeAsDouble + Time.fixedDeltaTime);
         }
         // A catch-up start past the strike zone: the crossing it skipped is predicted from the release.
         if (elapsed > 0f && motionObserver != null && ballCollider != null) motionObserver.PredictSkippedCrossing(releasePosition, releaseVelocity, angularVelocity, elapsed);
+        releasedPitchPitcher = pitcher;
         RecordReleasedPitch(releasePosition, releaseVelocity, angularVelocity, wake);
     }
 
@@ -131,12 +133,12 @@ public partial class BallBehaviour
         SetPresentation(true);
         BeginFlight(pitch);
         if (pitch && contactListener != null) contactListener.SendCustomEvent("OnBallPitchStarted");
-        RecordMotion(Time.fixedTime, position, velocity, angularVelocity);
+        RecordMotion(Time.fixedTimeAsDouble, position, velocity, angularVelocity);
         if (pitch && motionObserver != null && ballCollider != null)
         {
             Vector3 scale = ballCollider.transform.lossyScale;
             float largestScale = Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
-            motionObserver.BeginPitch(Time.fixedTime, position, velocity, ballCollider.radius * largestScale);
+            motionObserver.BeginPitch(Time.fixedTimeAsDouble, position, velocity, ballCollider.radius * largestScale);
         }
         if (!pitch && motionObserver != null) motionObserver.CancelPitch();
         if (pitch && feedbackListener != null)
@@ -161,10 +163,10 @@ public partial class BallBehaviour
         if (_releaseReassert) ReassertRelease();
         if (_catchDeferred) ResumeDeferredCatch();
         if (!flying || body == null || body.isKinematic) return;
-        if (_groundExpectedFlight == flightSequence && Time.fixedTime > _groundExpectedTime + 2.5f * Time.fixedDeltaTime)
+        if (_groundExpectedFlight == flightSequence && Time.fixedTimeAsDouble > _groundExpectedTime + 2.5f * Time.fixedDeltaTime)
             ApplyExpectedGround();
-        if (_contactPending && _pendingSequence == flightSequence && Time.fixedTime >= _pendingTime)
-            ApplyPendingContact(Time.fixedTime);
+        if (_contactPending && _pendingSequence == flightSequence && Time.fixedTimeAsDouble >= _pendingTime)
+            ApplyPendingContact(Time.fixedTimeAsDouble);
         UpdateFlightVisual();
         UpdateWind();
         // Only this client's glove is tested, before the new sample replaces the previous one.
@@ -175,8 +177,8 @@ public partial class BallBehaviour
         }
         if (!flying) return;
         if (_diagFlightStep >= 0) FlightDiagStep();
-        RecordMotion(Time.fixedTime, body.position, body.velocity, body.angularVelocity);
-        if (!contactConsumed && motionObserver != null) motionObserver.AcceptSample(Time.fixedTime, body.position, body.velocity);
+        RecordMotion(Time.fixedTimeAsDouble, body.position, body.velocity, body.angularVelocity);
+        if (!contactConsumed && motionObserver != null) motionObserver.AcceptSample(Time.fixedTimeAsDouble, body.position, body.velocity);
         Vector3 velocity = body.velocity;
         Vector3 acceleration = BallFlightModel.AerodynamicAcceleration(velocity, body.angularVelocity,
             dragCoefficient, magnusCoefficient);
@@ -204,10 +206,13 @@ public partial class BallBehaviour
         // The strike observer extrapolates the pre-impact pitch, wake included.
         BallWake wake = _wake;
         if (_diagFlightStep >= 0) FlightDiagCollision(collision);
+        // A protected object (a player, an avatar, a user's Item) reports no GameObject; reading
+        // its layer would halt this Behaviour.
+        if (collision == null || !VRC.SDKBase.Utilities.IsValid(collision.gameObject)) return;
         if (flying && body != null && collision != null && !body.isKinematic && (groundLayers.value & (1 << collision.gameObject.layer)) != 0)
         {
             // The ground contact a catch-up already applied (ApplyGroundAtStart) is not counted twice.
-            bool applied = _groundAtStartFlight == flightSequence && Time.fixedTime <= _groundAtStartTime + 2f * Time.fixedDeltaTime;
+            bool applied = _groundAtStartFlight == flightSequence && Time.fixedTimeAsDouble <= _groundAtStartTime + 2f * Time.fixedDeltaTime;
             _groundAtStartFlight = -1;
             if (!applied) ApplyGroundBounce();
         }
@@ -250,14 +255,14 @@ public partial class BallBehaviour
     // collision: the contact is applied here. A collision the next steps do report for it is
     // the same contact (OnCollisionEnter).
     private int _groundAtStartFlight = -1;
-    private float _groundAtStartTime;
+    private double _groundAtStartTime;
 
     private void ApplyGroundAtStart()
     {
         if (!flying || body == null || body.isKinematic) return;
         ApplyGroundBounce();
         _groundAtStartFlight = flightSequence;
-        _groundAtStartTime = Time.fixedTime;
+        _groundAtStartTime = Time.fixedTimeAsDouble;
     }
 
     // A received flight whose catch-up stopped one step before its first ground contact. Physics
@@ -265,12 +270,12 @@ public partial class BallBehaviour
     // collider before the catch-up keeps its contact pair and reports none, so once the step
     // that meets the ground (and one more) has run, a bounce still missing is applied here.
     private int _groundExpectedFlight = -1;
-    private float _groundExpectedTime;
+    private double _groundExpectedTime;
 
     private void ExpectGroundBounce()
     {
         _groundExpectedFlight = flightSequence;
-        _groundExpectedTime = Time.fixedTime;
+        _groundExpectedTime = Time.fixedTimeAsDouble;
     }
 
     private void ApplyExpectedGround()
@@ -282,11 +287,11 @@ public partial class BallBehaviour
     // Called after the result has been computed from a frozen contact snapshot.
     // The incoming values are preserved for the strike observer; Launch is not
     // used because it would start a new pitch and overwrite the strike state.
-    public bool ApplyContactResult(int sequence, float time, Vector3 position,
+    public bool ApplyContactResult(int sequence, double time, Vector3 position,
         Vector3 incomingVelocity, Vector3 incomingSpin, Vector3 velocity, Vector3 spin, int batterId, float strength, bool bunt)
     {
         if (!flying || body == null || body.isKinematic || contactConsumed || sequence != flightSequence ||
-            !Finite(time) || !FiniteVector(position) || !FiniteVector(incomingVelocity) ||
+            !FiniteTime(time) || !FiniteVector(position) || !FiniteVector(incomingVelocity) ||
             !FiniteVector(incomingSpin) || !FiniteVector(velocity) || !FiniteVector(spin)) return false;
         if (_sampleCount == 0) return false;
         int oldest = (_nextSample - _sampleCount + HistoryCapacity) % HistoryCapacity;
@@ -300,13 +305,13 @@ public partial class BallBehaviour
         _pendingVelocity = velocity;
         _pendingSpin = spin;
         if (motionObserver != null) motionObserver.NotifyContact(time, position, incomingVelocity, incomingSpin);
-        if (Time.fixedTime >= time) ApplyPendingContact(Time.fixedTime);
-        double eventTime = VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.time - time);
+        if (Time.fixedTimeAsDouble >= time) ApplyPendingContact(Time.fixedTimeAsDouble);
+        double eventTime = FoldServerTime(VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.timeAsDouble - time));
         QueueHit(position, velocity, spin, eventTime, batterId, strength, bunt);
         return true;
     }
 
-    private void ApplyPendingContact(float physicsTime)
+    private void ApplyPendingContact(double physicsTime)
     {
         if (!_contactPending || _pendingSequence != flightSequence || body == null || physicsTime < _pendingTime) return;
         BallFlightState state = new BallFlightState();
@@ -316,7 +321,7 @@ public partial class BallBehaviour
         if (step <= 0f) return;
         // Whole fixed steps from the contact, the grid receivers catch up on (WholeSteps): the
         // flight is up to half a step early or late, and its bounces match theirs.
-        float remaining = WholeSteps(physicsTime - _pendingTime, step);
+        float remaining = WholeSteps((float)(physicsTime - _pendingTime), step);
         // The batted ball flies on its own spin only.
         ClearWake();
         state = BallFlightModel.AdvanceDecayingSpin(state, _pendingSpin, Physics.gravity,
@@ -335,6 +340,8 @@ public partial class BallBehaviour
         _contactPending = false;
         NotifyBattedFlightListeners();
     }
+
+    private bool FiniteTime(double value) { return !double.IsNaN(value) && value <= double.MaxValue && value >= -double.MaxValue; }
 
     private bool Finite(float value)
     {

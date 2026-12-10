@@ -37,7 +37,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    .export speedLimitEnabled\n    inertiaEnabled: %SystemBoolean,
     null\n    .export inertiaEnabled\n    diagnostics: %UnityEngineUIText, null\n   
     .export diagnostics\n    logEnabled: %SystemBoolean, null\n    .export logEnabled\n   
-    logInterval: %SystemSingle, 0.2\n    .export logInterval\n    SpeedCeiling: %SystemSingle,
+    logInterval: %SystemSingle, 0\n    .export logInterval\n    SpeedCeiling: %SystemSingle,
     12\n    MaximumSnap: %SystemSingle, 0.01\n    DiscontinuitySpeed: %SystemSingle,
     15\n    MovingSpeed: %SystemSingle, 0.2\n    StaleSampleTime: %SystemSingle,
     0.1\n    OverSpeedTolerance: %SystemSingle, 0.05\n    SamplePending: %SystemInt32,
@@ -4372,7 +4372,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 179ef1078271dc643a465b1e926cb0ff, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: e1ec1b6ecf2f472384ddc82542937631cb3fd295e33b14da62967ac136a25706
+  sourceFingerprint: 5bc31e6115acbcacc03711bfb9a284e6ea9251ba0b329796a81640c179c1e68c
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -4554,7 +4554,8 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: logInterval
     header: 
-    tooltip: Seconds between periodic log lines while moving. 0 logs only events.
+    tooltip: Seconds between periodic log lines (sample) while moving, for tuning.
+      0 (default) logs only events.
     hidden: 0
     space: 0
     hasRange: 0
@@ -4637,7 +4638,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    .export speedLimitEnabled\n    inertiaEnabled: %SystemBoolean,
     null\n    .export inertiaEnabled\n    diagnostics: %UnityEngineUIText, null\n   
     .export diagnostics\n    logEnabled: %SystemBoolean, null\n    .export logEnabled\n   
-    logInterval: %SystemSingle, 0.2\n    .export logInterval\n    SpeedCeiling: %SystemSingle,
+    logInterval: %SystemSingle, 0\n    .export logInterval\n    SpeedCeiling: %SystemSingle,
     12\n    MaximumSnap: %SystemSingle, 0.01\n    DiscontinuitySpeed: %SystemSingle,
     15\n    MovingSpeed: %SystemSingle, 0.2\n    StaleSampleTime: %SystemSingle,
     0.1\n    OverSpeedTolerance: %SystemSingle, 0.05\n    SamplePending: %SystemInt32,
@@ -9806,7 +9807,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    .export speedLimitEnabled\n    inertiaEnabled: %SystemBoolean,
     null\n    .export inertiaEnabled\n    diagnostics: %UnityEngineUIText, null\n   
     .export diagnostics\n    logEnabled: %SystemBoolean, null\n    .export logEnabled\n   
-    logInterval: %SystemSingle, 0.2\n    .export logInterval\n    SpeedCeiling: %SystemSingle,
+    logInterval: %SystemSingle, 0\n    .export logInterval\n    SpeedCeiling: %SystemSingle,
     12\n    MaximumSnap: %SystemSingle, 0.01\n    DiscontinuitySpeed: %SystemSingle,
     15\n    MovingSpeed: %SystemSingle, 0.2\n    StaleSampleTime: %SystemSingle,
     0.1\n    OverSpeedTolerance: %SystemSingle, 0.05\n    SamplePending: %SystemInt32,

@@ -4,7 +4,7 @@ public partial class BattingFeedbackBehaviour
 {
     // Pitch-local copies of measured Bat samples. They outlive Motion's 32-slot ring.
     // Cores are the Bat contact origin, which is also the phantom root.
-    private float[] _poseTimes = new float[128];
+    private double[] _poseTimes = new double[128];
     private Vector3[] _poseCores = new Vector3[128];
     private Vector3[] _poseVelocities = new Vector3[128];
     private Vector3[] _poseOmegas = new Vector3[128];
@@ -13,8 +13,8 @@ public partial class BattingFeedbackBehaviour
     private int _poseCount, _poseSegment, _poseRevision;
     private BatMotionBehaviour _poseSource;
     private bool _trailHasSample, _trailInside, _trailEntered, _trailEndKnown, _trailReady;
-    private float _trailScanTime, _trailEntry, _trailExit;
-    private float _trailNotBefore;
+    private double _trailScanTime, _trailEntry, _trailExit;
+    private double _trailNotBefore;
     private Vector3[] _trailPositions;
     private Quaternion[] _trailRotations;
     private Color[] _trailColors;
@@ -24,7 +24,7 @@ public partial class BattingFeedbackBehaviour
     // Updated only when a trail is frozen or shown; no per-frame logging.
     [Header("Trail diagnostics (last result)")]
     public int trailRequested, trailAvailable, trailPoseSamples, trailValid, trailRendered;
-    public float trailEntry, trailExit, trailLastPoseTime;
+    public double trailEntry, trailExit, trailLastPoseTime;
     public string trailRejectionReason;
     private bool _poseGap;
 
@@ -106,19 +106,19 @@ public partial class BattingFeedbackBehaviour
         {
             // Do not substitute the batted ball's path or wait indefinitely for
             // a missing actual exit after a miss.
-            if (_isContact || (_exited && Time.time >= _exitTime + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f)))
+            if (_isContact || (_exited && Time.timeAsDouble >= _exitTime + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f)))
                 FreezeTrail();
             return;
         }
         if ((motion != null && motion.contactLatestTime >= _trailExit) ||
-            Time.time >= _trailExit + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f)) FreezeTrail();
+            Time.timeAsDouble >= _trailExit + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f)) FreezeTrail();
     }
 
-    private void ScanPitchZone(float limit)
+    private void ScanPitchZone(double limit)
     {
         if (contact.contactZone == null || _trailEndKnown) return;
-        float start = _trailHasSample ? Mathf.Max(_trailScanTime, flight.oldestMotionTime) : flight.oldestMotionTime;
-        start = Mathf.Max(start, _trailNotBefore);
+        double start = _trailHasSample ? System.Math.Max(_trailScanTime, flight.oldestMotionTime) : flight.oldestMotionTime;
+        start = System.Math.Max(start, _trailNotBefore);
         if (limit < start) return;
         if (!_trailHasSample)
         {
@@ -137,26 +137,26 @@ public partial class BattingFeedbackBehaviour
         }
         while (start < limit && !_trailEndKnown)
         {
-            float boundary = flight.NextMotionSampleTime(start, limit);
+            double boundary = flight.NextMotionSampleTime(start, limit);
             if (boundary <= start) return;
             if (!_trailInside && flight.ContactPathOutsideBox(start, boundary, contact.maxExtrapolation, contact.contactZone, contact.zoneHalfSize))
             { _trailScanTime = boundary; start = boundary; continue; }
-            float left = start;
+            double left = start;
             for (int i = 1; i <= 8; i++)
             {
-                float right = Mathf.Lerp(start, boundary, i / 8f);
+                double right = start + (boundary - start) * (i / 8f);
                 if (!flight.TrySampleContactMotion(right, contact.maxExtrapolation)) return;
                 bool inside = InZone(flight.sampledPosition);
                 if (inside != _trailInside)
                 {
-                    float a = left, b = right;
+                    double a = left, b = right;
                     for (int j = 0; j < 12; j++)
                     {
-                        float middle = (a + b) * 0.5f;
+                        double middle = (a + b) * 0.5;
                         if (!flight.TrySampleContactMotion(middle, contact.maxExtrapolation)) return;
                         if (InZone(flight.sampledPosition) == _trailInside) a = middle; else b = middle;
                     }
-                    float crossing = (a + b) * 0.5f;
+                    double crossing = (a + b) * 0.5;
                     if (inside && !_trailEntered) { _trailEntered = true; _trailEntry = crossing; }
                     if (!inside && _trailEntered) { _trailEndKnown = true; _trailExit = crossing; }
                 }
@@ -178,7 +178,7 @@ public partial class BattingFeedbackBehaviour
         BallFlightState state = new BallFlightState();
         state.position = contact.contactPosition; state.velocity = contact.snapshotIncomingVelocity;
         Vector3 spin = contact.snapshotIncomingSpin;
-        float time = contact.contactTime;
+        double time = contact.contactTime;
         for (int i = 0; i < 500; i++)
         {
             BallFlightState next = BallFlightModel.Advance(state, spin, Physics.gravity,
@@ -219,18 +219,18 @@ public partial class BattingFeedbackBehaviour
             motion.contactOldestTime > _poseTimes[_poseCount - 1] + 0.000001f);
         if (gap) { _poseSegment++; _poseGap = true; }
         _poseRevision = motion.contactHistoryRevision; _poseSource = motion;
-        float cursor = _poseCount == 0 || gap ? motion.contactOldestTime : _poseTimes[_poseCount - 1];
+        double cursor = _poseCount == 0 || gap ? motion.contactOldestTime : _poseTimes[_poseCount - 1];
         if ((_poseCount == 0 || gap) && motion.TrySampleContactPose(cursor, 0f)) AddPose(motion, cursor);
         while (cursor < motion.contactLatestTime)
         {
-            float next = motion.NextContactSampleTime(cursor, motion.contactLatestTime);
+            double next = motion.NextContactSampleTime(cursor, motion.contactLatestTime);
             if (next <= cursor) break;
             if (motion.TrySampleContactPose(next, 0f)) AddPose(motion, next);
             cursor = next;
         }
     }
 
-    private void AddPose(BatMotionBehaviour motion, float time)
+    private void AddPose(BatMotionBehaviour motion, double time)
     {
         if (_poseCount > 0 && time <= _poseTimes[_poseCount - 1]) return;
         if (_poseCount == _poseTimes.Length) GrowPoses();
@@ -246,7 +246,7 @@ public partial class BattingFeedbackBehaviour
     private void GrowPoses()
     {
         int size = _poseTimes.Length * 2;
-        float[] times = new float[size]; Vector3[] cores = new Vector3[size];
+        double[] times = new double[size]; Vector3[] cores = new Vector3[size];
         Vector3[] velocities = new Vector3[size];
         Vector3[] omegas = new Vector3[size]; Quaternion[] rotations = new Quaternion[size];
         int[] segments = new int[size];
@@ -300,7 +300,7 @@ public partial class BattingFeedbackBehaviour
         _trailColors = new Color[_trailCount]; _trailValid = new bool[_trailCount];
         for (int i = 0; i < _trailCount; i++)
         {
-            float time = TrailTime(_trailEntry, _trailExit, _time, i, _trailCount);
+            double time = TrailTime(_trailEntry, _trailExit, _time, i, _trailCount);
             if (!SampleSavedPose(time)) continue;
             _trailPositions[i] = _savedPosition; _trailRotations[i] = _savedRotation;
             _trailColors[i] = TimingColor(TimingYaw(_savedRotation * Vector3.up, contact.CenterDirection()));
@@ -316,13 +316,13 @@ public partial class BattingFeedbackBehaviour
         }
     }
 
-    private float TrailTime(float entry, float exit, float reference, int index, int count)
+    private double TrailTime(double entry, double exit, double reference, int index, int count)
     {
-        return count <= 1 ? reference : Mathf.Lerp(entry, exit, (float)index / (count - 1));
+        return count <= 1 ? reference : entry + (exit - entry) * ((float)index / (count - 1));
     }
 
     // First sample at or after time; times strictly increase. Requires time <= last.
-    private int FirstPoseAtOrAfter(float time)
+    private int FirstPoseAtOrAfter(double time)
     {
         int lo = 0, hi = _poseCount - 1;
         while (lo < hi)
@@ -335,7 +335,7 @@ public partial class BattingFeedbackBehaviour
 
     private Vector3 _savedPosition;
     private Quaternion _savedRotation;
-    private bool SampleSavedPose(float time)
+    private bool SampleSavedPose(double time)
     {
         if (_poseCount == 0 || time < _poseTimes[0]) return false;
         if (time <= _poseTimes[_poseCount - 1])
@@ -344,8 +344,8 @@ public partial class BattingFeedbackBehaviour
             int previous = i == 0 ? i : i - 1;
             if (time == _poseTimes[i]) previous = i;
             if (_poseSegments[previous] != _poseSegments[i]) return false;
-            float dt = _poseTimes[i] - _poseTimes[previous];
-            float u = dt > 0f ? (time - _poseTimes[previous]) / dt : 0f;
+            float dt = (float)(_poseTimes[i] - _poseTimes[previous]);
+            float u = dt > 0f ? (float)(time - _poseTimes[previous]) / dt : 0f;
             _savedPosition = dt > 0f ? TrailHermite(_poseCores[previous], _poseVelocities[previous], _poseCores[i], _poseVelocities[i], dt, u) : _poseCores[i];
             _savedRotation = Quaternion.Slerp(_poseRotations[previous], _poseRotations[i], u);
             return true;
@@ -353,7 +353,7 @@ public partial class BattingFeedbackBehaviour
         int last = _poseCount - 1;
         if (contact == null || contact.motion == null || contact.motion != _poseSource ||
             contact.motion.contactHistoryRevision != _poseRevision || contact.motion.contactLatestTime < _poseTimes[last]) return false;
-        float elapsed = time - _poseTimes[last];
+        float elapsed = (float)(time - _poseTimes[last]);
         if (elapsed < 0f || elapsed > Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f)) return false;
         Vector3 omega = _poseOmegas[last]; float speed = omega.magnitude;
         _savedRotation = speed > 0.00001f ? Quaternion.AngleAxis(speed * elapsed * Mathf.Rad2Deg, omega / speed) * _poseRotations[last] : _poseRotations[last];

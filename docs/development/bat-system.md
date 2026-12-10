@@ -65,7 +65,7 @@ Lock/Unlock or promotion never starts it. Only the transition to Idle does, and
 Respawn always starts a fresh 30 s reservation.
 
 The timer is owner-local, without Update polling: Respawn and the last release
-each record a deadline and schedule `StowTimerElapsed` with
+each record a deadline and schedule `_StowTimerElapsed` with
 `SendCustomEventDelayedSeconds`. The deadline identifies the newest
 reservation, so an older event that fires earlier finds the deadline ahead and
 does nothing. When the event fires the owner re-checks: reservation present,

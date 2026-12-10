@@ -77,6 +77,20 @@ public partial class PlayerEventCollectorBehaviour
         Assert.AreEqual(0, GetCurrentSequence(), "nothing refused used a sequence");
     }
 
+    // The batter's client sends its pitch result even before it knows the live play (a practice
+    // play begins at the release; PLAY may arrive late): it waits like a base event.
+    [TsukimiTest]
+    public void APitchResultWaitsForItsPlay()
+    {
+        ResetCollectorForTest(21);
+        int result = RecordAtWithArg(ContactRules.TypePitchResult, 21, ContactRules.NoBase, 0, Here, 0, 0, 0, 3, 101.0, 0, 0.0);
+        Assert.AreEqual(ContactEvents.SlotUnassigned, GetSlotStatus(result), "kept, not refused");
+        Assert.AreEqual(0, GetRefusedNoPlayCount());
+        Assert.IsTrue(ReconcileAt(5, 100.5, 4, 102.0));
+        Assert.AreEqual(5, PlayOf(result), "placed in the play that started before it");
+        Assert.AreEqual(3, GetRecordField(result, ContactRules.RecArg), "the pitch number stays");
+    }
+
     [TsukimiTest]
     public void AWaitingEventIsPlacedOnlyInAPlayThatStartedBeforeIt()
     {
@@ -96,6 +110,21 @@ public partial class PlayerEventCollectorBehaviour
         int waiting = Touch(0, 300.0);
         Assert.IsTrue(ReconcileAt(0, 0.0, 5, 304.0), "no play came within the timeout");
         Assert.AreEqual(ContactEvents.SlotInvalid, GetSlotStatus(waiting));
+    }
+
+    // Server time wraps from 2147483.647 s to -2147483.648 s (docs/development/server-time.md):
+    // a waiting touch after the wrap is after a play that started just before it.
+    [TsukimiTest]
+    public void AWaitingEventIsPlacedAcrossTheServerTimeWrap()
+    {
+        ResetCollectorForTest(21);
+        int early = Touch(0, 2147482.0);
+        int late = Touch(0, -2147483.148);
+        Assert.IsTrue(ReconcileAt(5, 2147483.0, 4, -2147482.648));
+        Assert.AreEqual(ContactEvents.InvalidNoPlay, GetInvalidReason(early), "one second before the start");
+        Assert.AreEqual(5, PlayOf(late), "half a second after the start, past the wrap");
+        Assert.AreEqual(-1, RecordAt(ContactRules.TypeBaseTouchEnter, 0, 1, ContactRules.PartLeftFoot, Here, 0, 0, 0, 2147470.0, 5, -2147483.0),
+            "more than the skew before a start past the wrap");
     }
 
     [TsukimiTest]

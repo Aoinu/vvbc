@@ -194,7 +194,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     {
         if (!Bind()) return;
         _saveRejected = false;
-        _glove.BeginCalibration();
+        _glove._BeginCalibration();
         Refresh();
     }
 
@@ -263,7 +263,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
 #endif
     {
         if (!Bind()) return;
-        _saveRejected = _glove.IsCalibrating() && !_glove.ConfirmCalibration();
+        _saveRejected = _glove.IsCalibrating() && !_glove._ConfirmCalibration();
         Refresh();
     }
 
@@ -281,7 +281,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     {
         if (!Bind()) return;
         _saveRejected = false;
-        _glove.CancelCalibration();
+        _glove._CancelCalibration();
         Refresh();
     }
 
@@ -295,7 +295,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     {
         if (!Bind()) return false;
         _saveRejected = false;
-        return _glove.IsCalibrating() || _glove.BeginCalibration();
+        return _glove.IsCalibrating() || _glove._BeginCalibration();
     }
 
     // The local player's glove: exactly one locally owned GloveBehaviour among the

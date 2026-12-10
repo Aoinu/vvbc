@@ -214,7 +214,7 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
         if (on != landingIndicatorEnabled) SetLandingIndicatorEnabled(on);
     }
 
-    // Found during OnBallBattedFlightStarted, the value is taken directly: that event goes on
+    // Found during _OnBallBattedFlightStarted, the value is taken directly: that event goes on
     // to decide with it, so turning on here must not start the flight a second time.
     private void BindPerks()
     {
@@ -239,7 +239,7 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
             return;
         }
         // Turned on during a batted flight that has not touched the ground yet: show it now.
-        if (_sequence < 0) OnBallBattedFlightStarted();
+        if (_sequence < 0) _OnBallBattedFlightStarted();
     }
 
     // ---- Ball events (BallBehaviour presentation listener) ----
@@ -247,15 +247,15 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
     // Sent by the Ball once a batted flight flies with its origin set (local contact applied,
     // or a received Hit launched).
 #if VVBC_PROFILING
-    public void OnBallBattedFlightStarted()
+    public void _OnBallBattedFlightStarted()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallBattedFlightStarted();
+        VvbcBodyU_OnBallBattedFlightStarted();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallBattedFlightStarted()
+    private void VvbcBodyU_OnBallBattedFlightStarted()
 #else
-    public void OnBallBattedFlightStarted()
+    public void _OnBallBattedFlightStarted()
 #endif
     {
         BallBehaviour ball = Ball();
@@ -272,15 +272,15 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
 
     // Every ground bounce. The first one of a batted flight ends its indicator for good.
 #if VVBC_PROFILING
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallGroundContact();
+        VvbcBodyU_OnBallGroundContact();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallGroundContact()
+    private void VvbcBodyU_OnBallGroundContact()
 #else
-    public void OnBallGroundContact()
+    public void _OnBallGroundContact()
 #endif
     {
         BallBehaviour ball = Ball();
@@ -290,30 +290,30 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
 
     // Catch, hold, Stage, reset, a new pitch or throw: the tracked flight is over.
 #if VVBC_PROFILING
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPresentationChanged();
+        VvbcBodyU_OnBallPresentationChanged();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPresentationChanged()
+    private void VvbcBodyU_OnBallPresentationChanged()
 #else
-    public void OnBallPresentationChanged()
+    public void _OnBallPresentationChanged()
 #endif
     {
         if (_sequence >= 0 && !TrackedFlightContinues()) ClearIndicator();
     }
 
 #if VVBC_PROFILING
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnBallPitchReleased();
+        VvbcBodyU_OnBallPitchReleased();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_OnBallPitchReleased()
+    private void VvbcBodyU_OnBallPitchReleased()
 #else
-    public void OnBallPitchReleased()
+    public void _OnBallPitchReleased()
 #endif
     {
         if (_sequence >= 0) ClearIndicator();

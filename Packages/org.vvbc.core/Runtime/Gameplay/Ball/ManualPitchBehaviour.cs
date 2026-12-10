@@ -309,7 +309,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // these. Cleared after every release, when pitcher mode starts and when the throwing hand
     // changes.
     private const int ArmHistory = 32;
-    private readonly float[] _armTimes = new float[ArmHistory];
+    private readonly double[] _armTimes = new double[ArmHistory];
     private readonly Vector3[] _armWorld = new Vector3[ArmHistory];
     private readonly int[] _armState = new int[FieldingMath.MotionStateLength];
     // This frame's throwing controller, reused by the calibration marker.
@@ -328,7 +328,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // (-1: the throwing hand did not hold the ball).
     private bool _platePrevValid;
     private Vector3 _platePrev;
-    private float _platePrevTime;
+    private double _platePrevTime;
     private int _platePrevSession = -1;
     // The one valid crossing of a hold: where, when (frame), and the arm motion and controller
     // rotation at that moment, so a later release (manual or auto) never reads the slowing
@@ -390,6 +390,13 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     // Snapshot taken when the course is locked; _lockRelease is the fixed release point P0.
     private Vector3 _lockTarget, _lockRelease, _lockDirection, _lockPlaneNormal;
+    // The lock's course on the plane (right of the plate's centre line, up from the plate).
+    private float _lockH, _lockV;
+    // The main mound's catcher lead (registered by it at Start; none on bullpens). Reported to on
+    // every Notify.
+    private CatcherLeadBehaviour _lead;
+    // True in pitcher mode, where the right stick selects the type: the Main Menu summon ignores it.
+    [HideInInspector] public bool rightStickInUse;
     // The type the lock was solved for, its build, speed multiplier and ideal flight (pitch-local).
     private int _lockType;
     private PitchBuild _lockBuild;
@@ -478,7 +485,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private bool _trackingArrival;
     private bool _arrivalHasPrevious;
     private Vector3 _arrivalPrevious;
-    private float _arrivalDeadline;
+    private double _arrivalDeadline;
     private int _arrivalFlight;
     private MaterialPropertyBlock _markerBlock;
     [HideInInspector] public int arrivalStatus;
@@ -664,7 +671,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // controller rotation, and arms the auto release. A sample of another hold, after a gap
     // or while calibrating is never joined to the previous one. A new hold clears the previous
     // release's crossing and trail. Returns true when this sample recorded the crossing.
-    public bool TrackPlateAt(float time, int frame, Vector3 hand, Quaternion rotation, int session)
+    public bool TrackPlateAt(double time, int frame, Vector3 hand, Quaternion rotation, int session)
     {
         if (session >= 0 && session != _feedbackSession)
         {
@@ -674,7 +681,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         bool joined = _platePrevValid && session >= 0 && session == _platePrevSession && !_calibrating &&
             time - _platePrevTime <= Mathf.Max(0.0001f, armSampleMaxGapSeconds) && time >= _platePrevTime;
         Vector3 previous = _platePrev;
-        _platePrevValid = ManualPitchMath.FiniteVector(hand) && ManualPitchMath.Finite(time);
+        _platePrevValid = ManualPitchMath.FiniteVector(hand) && time >= -double.MaxValue && time <= double.MaxValue;
         _platePrev = hand;
         _platePrevTime = time;
         _platePrevSession = session;
@@ -719,7 +726,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private void TrackPlateThisFrame(Vector3 hand, Quaternion rotation)
     {
         int session = HoldingSession();
-        TrackPlateAt(Time.time, Time.frameCount, hand, rotation, session);
+        TrackPlateAt(Time.timeAsDouble, Time.frameCount, hand, rotation, session);
         if (!AutoReleaseDueAt(Time.frameCount)) return;
         _autoPending = false;
         if (session == _crossSession && _ball != null) _ball.AutoReleaseHand(_crossSession);
@@ -910,7 +917,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         _perks.ReportStat(PerkCatalog.AbilitySpin, FourSeamRpm(), SpinProfile().fourSeamRpm, PlayerPerkBehaviour.StatApplied);
         _perks.ReportStat(PerkCatalog.AbilityControl, ReleasePlateMath.ControlSigma(ReferenceControlScore, controlSigmaMeters),
             ReleasePlateMath.ControlSigma(ReferenceControlScore, _perkControlSigma), PlayerPerkBehaviour.StatApplied);
-        _perks.NotifyStatsChanged();
+        _perks._NotifyStatsChanged();
     }
 
     // The control score the perk sigmas are stated at (an average release).
@@ -919,7 +926,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private GloveBehaviour LocalGlove()
     {
         if (_glove != null) return _glove;
-        if (Time.time < _nextGloveSearch) return null;
+        if (Time.timeAsDouble < _nextGloveSearch) return null;
         _nextGloveSearch = Time.time + 2f;
         VRCPlayerApi player = Networking.LocalPlayer;
         if (!Utilities.IsValid(player)) return null;
@@ -1120,9 +1127,22 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // a release point.
     public bool BeginLockAt(Vector3 release, Vector3 planePoint, Vector3 planeNormal, Vector3 gravity, float fixedStep)
     {
-        if (state != StateTargeting || _calibrating || !_rayValid || !_hasCursor || !CalibrationUsable()) return false;
-        if (!ManualPitchMath.ValidPoint(release) || aimSolver == null) return false;
-        _lockTarget = CursorWorld(planePoint, planeNormal);
+        if (!_rayValid || !_hasCursor) return false;
+        return BeginLockOn(_cursorH, _cursorV, release, planePoint, planeNormal, gravity, fixedStep);
+    }
+
+    private bool LockAllowed(Vector3 release)
+    {
+        return state == StateTargeting && !_calibrating && CalibrationUsable() && ManualPitchMath.ValidPoint(release) && aimSolver != null;
+    }
+
+    // Locks on the course (h right of the plate's centre line, v up from the plate, on the plane).
+    private bool BeginLockOn(float h, float v, Vector3 release, Vector3 planePoint, Vector3 planeNormal, Vector3 gravity, float fixedStep)
+    {
+        if (!LockAllowed(release)) return false;
+        _lockH = h;
+        _lockV = v;
+        _lockTarget = planePoint + StrikeZoneGeometry.Right(planeNormal) * h + Vector3.up * v;
         _lockRelease = release;
         _lockPlaneNormal = planeNormal;
         state = StateSolving;
@@ -1226,7 +1246,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             else CompleteDefaultCourse(aimSolver.converged, aimSolver.errorMeters, aimSolver.launchDirection, aimSolver.predictedCrossing);
             return;
         }
-        if (Time.time < _nextDefaultCheck) return;
+        if (Time.timeAsDouble < _nextDefaultCheck) return;
         _nextDefaultCheck = Time.time + DefaultCourseCheckSeconds;
         Vector3 target = strikeZone.AimPoint(1, 1);
         if (!_defaultDirty && (target - _defaultTarget).sqrMagnitude < DefaultCourseMoveMeters * DefaultCourseMoveMeters) return;
@@ -1402,6 +1422,35 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     }
 
     public Vector3 LockedTarget() { return _lockTarget; }
+    public Vector2 LockedCoordinates() { return new Vector2(_lockH, _lockV); }
+
+    // ---- Catcher lead (docs/development/catcher-lead.md) ----
+
+    public void AttachLead(CatcherLeadBehaviour lead) { _lead = lead; }
+
+    // The catcher's lead, on the pitcher's client: selects its type and locks on its course as the
+    // pitcher's own lock would, only while targeting (FREE) with a usable calibration. The course
+    // is clamped to the course rectangle. Nothing changes when it is refused.
+    public bool LockToLead(float h, float v, int type)
+    {
+        if (_ball == null || strikeZone == null) return false;
+        Vector3 release = FixedRelease();
+        if (!LockAllowed(release)) return false;
+        Transform plate = strikeZone.PlateTransform();
+        Vector3 forward = StrikeZoneGeometry.Forward(plate.forward);
+        bool locked = LockToLeadAt(h, v, type, release, PlanePoint(plate, forward), forward, Physics.gravity, Time.fixedDeltaTime);
+        Notify();
+        return locked;
+    }
+
+    // The same with the release, the plane, the gravity and the step given (tests).
+    public bool LockToLeadAt(float h, float v, int type, Vector3 release, Vector3 planePoint, Vector3 planeNormal, Vector3 gravity, float fixedStep)
+    {
+        if (!LockAllowed(release)) return false;
+        SelectPitchTypeAt(type, Vector3.zero, 0f);
+        return BeginLockOn(Mathf.Clamp(h, horizontalMin, horizontalMax), Mathf.Clamp(v, verticalMin, verticalMax),
+            release, planePoint, planeNormal, gravity, fixedStep);
+    }
     public Vector3 LockedDirection() { return _lockDirection; }
 
     // ---- Cursor ----
@@ -1497,7 +1546,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         _frameValid = true;
         ShowTrackingPoint(hand.position, hand.rotation);
         ShowLivePalm(hand.position, hand.rotation);
-        SampleArmAt(Time.time, _frameController);
+        SampleArmAt(Time.timeAsDouble, _frameController);
         TrackPlateThisFrame(_frameController, hand.rotation);
     }
 
@@ -1512,7 +1561,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     // Stores one controller sample (FieldingMath.SampleMotion: never discarded for its speed;
     // non-finite, older or after a gap longer than armSampleMaxGapSeconds handled there).
-    public void SampleArmAt(float time, Vector3 controllerPosition)
+    public void SampleArmAt(double time, Vector3 controllerPosition)
     {
         FieldingMath.SampleMotion(_armTimes, _armWorld, _armState, time, controllerPosition, armSampleMaxGapSeconds);
     }
@@ -1551,12 +1600,12 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             RecordRejection(input, "no player");
             ResetArmSamples();
             ClearCrossing();
-            return EndRelease(false, ballPosition, Time.time);
+            return EndRelease(false, ballPosition, Time.timeAsDouble);
         }
         VRCPlayerApi.TrackingData hand = player.GetTrackingData(HandTracking());
         Transform plate = strikeZone.PlateTransform();
         Vector3 forward = StrikeZoneGeometry.Forward(plate.forward);
-        return ResolveTrackedReleaseAt(Time.time, hand.position, hand.rotation, ballPosition, PlanePoint(plate, forward), forward, input);
+        return ResolveTrackedReleaseAt(Time.timeAsDouble, hand.position, hand.rotation, ballPosition, PlanePoint(plate, forward), forward, input);
     }
 
     // The timing cap of this release: the player's own (handed to this mound by
@@ -1606,14 +1655,14 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // checked against the plate, so a crossing in this very frame counts), the arm motion is
     // read from the samples, and the release ends the lock. The samples and the crossing are
     // then cleared, so nothing of this release reaches the next.
-    public bool ResolveTrackedReleaseAt(float time, Vector3 handPosition, Quaternion handRotation,
+    public bool ResolveTrackedReleaseAt(double time, Vector3 handPosition, Quaternion handRotation,
         Vector3 ballPosition, Vector3 planePoint, Vector3 planeNormal, int input)
     {
         return ResolveTrackedCore(time, handPosition, handRotation, ballPosition, planePoint, planeNormal, input, false, 0f);
     }
 
     // The same with the curve's output given (the test runner does not model AnimationCurve).
-    public bool ResolveTrackedReleaseWithCurveOutputAt(float time, Vector3 handPosition,
+    public bool ResolveTrackedReleaseWithCurveOutputAt(double time, Vector3 handPosition,
         Quaternion handRotation, Vector3 ballPosition, Vector3 planePoint, Vector3 planeNormal, int input, float curveOutput)
     {
         return ResolveTrackedCore(time, handPosition, handRotation, ballPosition, planePoint, planeNormal, input, true, curveOutput);
@@ -1626,7 +1675,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         _releaseHandSession = handSession;
     }
 
-    private bool ResolveTrackedCore(float time, Vector3 handPosition, Quaternion handRotation,
+    private bool ResolveTrackedCore(double time, Vector3 handPosition, Quaternion handRotation,
         Vector3 ballPosition, Vector3 planePoint, Vector3 planeNormal, int input, bool curveGiven, float curveOutput)
     {
         SampleArmAt(time, handPosition);
@@ -1644,8 +1693,10 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         return EndRelease(result, ballPosition, time);
     }
 
-    private bool EndRelease(bool pitched, Vector3 ballPosition, float now)
+    private bool EndRelease(bool pitched, Vector3 ballPosition, double now)
     {
+        // Any release frees the lock; for the catcher's lead that is no rejection.
+        if (_lead != null) _lead._PitcherReleased();
         if (state != StateInactive) Unlock();
         ShowReleaseFeedback(pitched, pitched ? releasePosition : ballPosition, now);
         ShowReleaseDebug();
@@ -2005,7 +2056,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     {
         int count = _armState[FieldingMath.MotionCount];
         if (count < 1) return 0;
-        float since = _armTimes[FieldingMath.MotionIndex(_armState, ArmHistory, 0)] - Mathf.Max(0f, handTrailSeconds);
+        double since = _armTimes[FieldingMath.MotionIndex(_armState, ArmHistory, 0)] - Mathf.Max(0f, handTrailSeconds);
         int n = 0;
         while (n < count && n < TrailCapacity && _armTimes[FieldingMath.MotionIndex(_armState, ArmHistory, n)] >= since) n++;
         for (int k = 0; k < n; k++) _trailPoints[k] = _armWorld[FieldingMath.MotionIndex(_armState, ArmHistory, n - 1 - k)];
@@ -2016,7 +2067,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     // Diagnostics: the hold's controller samples, oldest first: time from the release, position,
     // distance past the plate plane (negative: the pitcher's side) and the plate offset.
-    public string SamplesText(float releaseTime)
+    public string SamplesText(double releaseTime)
     {
         int count = _armState[FieldingMath.MotionCount];
         string text = "samples " + count + " session release " + _releaseHandSession + " plate " + _platePrevSession +
@@ -2043,7 +2094,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     }
 
     // A pitch is followed from its launch point (P0) until it crosses the plate plane.
-    private void ShowReleaseFeedback(bool pitched, Vector3 launchPosition, float now)
+    private void ShowReleaseFeedback(bool pitched, Vector3 launchPosition, double now)
     {
         if (!showReleaseFeedback) return;
         _trackingArrival = false;
@@ -2058,7 +2109,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (target != null && target.gameObject.activeSelf != active) target.gameObject.SetActive(active);
     }
 
-    private void BeginArrival(Vector3 ballPosition, float now)
+    private void BeginArrival(Vector3 ballPosition, double now)
     {
         _trackingArrival = true;
         arrivalStatus = ArrivalMeasuring;
@@ -2093,7 +2144,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (_ball.contactConsumed) return ArrivalHit;
         if (_ball.FlightGrounded()) return ArrivalGrounded;
         if (!_ball.flying) return ArrivalStopped;
-        if (Time.time > _arrivalDeadline) return ArrivalTimeout;
+        if (Time.timeAsDouble > _arrivalDeadline) return ArrivalTimeout;
         return ArrivalMeasuring;
     }
 
@@ -2496,6 +2547,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     private void Notify()
     {
+        rightStickInUse = state != StateInactive;
+        if (_lead != null) _lead.PitcherChanged(state != StateInactive, state == StateSolving || state == StateLockedReady, _selectedType, _lockH, _lockV);
         if (statusListener != null) statusListener.SendCustomEvent("OnManualPitchChanged");
     }
 }

@@ -289,7 +289,7 @@ public partial class BatBehaviour : TsukimiBehaviour
     public override void OnOwnershipTransferred(VRCPlayerApi player)
 #endif
     {
-        BodyOwnershipChanged();
+        _BodyOwnershipChanged();
     }
 
     // The owner's new avatar has other hand bones: capture the grip pose again. Observers keep
@@ -323,7 +323,7 @@ public partial class BatBehaviour : TsukimiBehaviour
         {
             _gripSettlementScheduled = true;
             _settlementVersion = _gripEventVersion;
-            SendCustomEventDelayedFrames(nameof(GripEventsSettled), 2);
+            SendCustomEventDelayedFrames(nameof(_GripEventsSettled), 2);
         }
         if (hand == BatGripConstants.HandNone)
             EndUse(HandHoldingProxy(proxy, _lastLeftProxy, _lastRightProxy));
@@ -362,7 +362,7 @@ public partial class BatBehaviour : TsukimiBehaviour
     }
 
     // Called by the relay on Body, and by Bat's own ownership callback.
-    public void BodyOwnershipChanged()
+    public void _BodyOwnershipChanged()
     {
         CheckBodyOwnership();
         bool canControl = CanControlBody();
@@ -392,15 +392,15 @@ public partial class BatBehaviour : TsukimiBehaviour
 
     // A remote release finishes its existing visual interpolation before stopping.
 #if VVBC_PROFILING
-    public void MotionReleaseFinished()
+    public void _MotionReleaseFinished()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_MotionReleaseFinished();
+        VvbcBodyU_MotionReleaseFinished();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_MotionReleaseFinished()
+    private void VvbcBodyU_MotionReleaseFinished()
 #else
-    public void MotionReleaseFinished()
+    public void _MotionReleaseFinished()
 #endif
     {
         UpdateMotion(false, false, false);
@@ -423,15 +423,15 @@ public partial class BatBehaviour : TsukimiBehaviour
 
     // Recovery for a missed SDK callback; normal Pickup/Drop transitions are immediate.
 #if VVBC_PROFILING
-    public void RecoverPickups()
+    public void _RecoverPickups()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_RecoverPickups();
+        VvbcBodyU_RecoverPickups();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_RecoverPickups()
+    private void VvbcBodyU_RecoverPickups()
 #else
-    public void RecoverPickups()
+    public void _RecoverPickups()
 #endif
     {
         _pickupRecoveryScheduled = false;
@@ -446,21 +446,21 @@ public partial class BatBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void GripEventsSettled()
+    public void _GripEventsSettled()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_GripEventsSettled();
+        VvbcBodyU_GripEventsSettled();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_GripEventsSettled()
+    private void VvbcBodyU_GripEventsSettled()
 #else
-    public void GripEventsSettled()
+    public void _GripEventsSettled()
 #endif
     {
         if (_settlementVersion != _gripEventVersion)
         {
             _settlementVersion = _gripEventVersion;
-            SendCustomEventDelayedFrames(nameof(GripEventsSettled), 2);
+            SendCustomEventDelayedFrames(nameof(_GripEventsSettled), 2);
             return;
         }
         _gripSettlementScheduled = false;
@@ -471,7 +471,7 @@ public partial class BatBehaviour : TsukimiBehaviour
     {
         if (_pickupRecoveryScheduled || !isSpawned || !CanControlBody()) return;
         _pickupRecoveryScheduled = true;
-        SendCustomEventDelayedFrames(nameof(RecoverPickups), 60);
+        SendCustomEventDelayedFrames(nameof(_RecoverPickups), 60);
     }
 
     private int SelectMotionMode(bool spawned, bool localOwner, bool canControl, bool ownersMatch, int state)
@@ -609,7 +609,7 @@ public partial class BatBehaviour : TsukimiBehaviour
                     if (motion != null && motion.gameObject.activeSelf) motion.ReleaseVelocity();
                 }
                 // Only the last release starts the timer; changing hands or Lock does not.
-                ScheduleStow(releasedStowSeconds);
+                ScheduleStow(_stowOnRelease ? 0f : releasedStowSeconds);
             }
         }
         if (willBeHeld) _stowPending = false;
@@ -777,6 +777,7 @@ public partial class BatBehaviour : TsukimiBehaviour
 
     private void MarkSpawned()
     {
+        _stowOnRelease = false;
         if (!IsLocalOwner() || isSpawned) return;
         isSpawned = true;
         RequestSerialization();
@@ -821,7 +822,7 @@ public partial class BatBehaviour : TsukimiBehaviour
     {
         if (!(delay > 0f)) delay = 0f;
         ReserveStowAt(Time.time, delay);
-        SendCustomEventDelayedSeconds(nameof(StowTimerElapsed), delay);
+        SendCustomEventDelayedSeconds(nameof(_StowTimerElapsed), delay);
     }
 
     private void ReserveStowAt(float now, float delay)
@@ -831,15 +832,15 @@ public partial class BatBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
-    public void StowTimerElapsed()
+    public void _StowTimerElapsed()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_StowTimerElapsed();
+        VvbcBodyU_StowTimerElapsed();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_StowTimerElapsed()
+    private void VvbcBodyU_StowTimerElapsed()
 #else
-    public void StowTimerElapsed()
+    public void _StowTimerElapsed()
 #endif
     {
         if (_stowPending) TryStowAt(Time.time);
@@ -882,8 +883,20 @@ public partial class BatBehaviour : TsukimiBehaviour
         UpdateMotion(false, false, false);
     }
 
+    // The match took the bat away from this player (not on the offense): stowed now, or as soon
+    // as it is let go. Spawning it again is the spawn switches' to allow.
+    private bool _stowOnRelease;
+
+    public void _StowNow()
+    {
+        if (!IsLocalOwner() || !isSpawned) return;
+        _stowOnRelease = true;
+        ScheduleStow(0f);
+    }
+
     private void MarkStowed()
     {
+        _stowOnRelease = false;
         if (!IsLocalOwner() || !isSpawned) return;
         isSpawned = false;
         RequestSerialization();
