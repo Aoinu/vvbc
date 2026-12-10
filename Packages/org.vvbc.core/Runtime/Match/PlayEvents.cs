@@ -140,7 +140,7 @@ public static class PlayEvents
         {
             int index = (p[PlayRules.LogNext] - k + MaxLog * 2) % MaxLog;
             if (p[PlayRules.Log + index * LogStride + LogCode] == PlayRules.JudgeOutOfPlayAward) continue;
-            if (t[PlayRules.TimeLog + index] < serverNow) t[PlayRules.TimeLog + index] = serverNow;
+            if (ServerTimeRules.Before(t[PlayRules.TimeLog + index], serverNow)) t[PlayRules.TimeLog + index] = serverNow;
         }
     }
 

@@ -347,7 +347,7 @@ public partial class MatchControllerBehaviour
         for (int i = 0; i < _ballHistoryCount; i++)
         {
             if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryKind] != MatchBallQueryBehaviour.KindHandPitch) continue;
-            if (_ballHistoryTimes[i] < start) break;
+            if (ServerTimeRules.Before(_ballHistoryTimes[i], start)) break;
             if (CountPitch(_ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitcher],
                 _ballHistory[i * f + MatchBallQueryBehaviour.HistoryPitchNumber], _ballHistoryTimes[i])) changed = true;
         }
@@ -365,7 +365,7 @@ public partial class MatchControllerBehaviour
     // play: never during Time, never twice (PitchCountRules).
     public bool CountPitch(int pitcher, int number, double releaseTime)
     {
-        if (!IsLive() || releaseTime < _playTimes[PlayRules.TimeStart]) return false;
+        if (!IsLive() || ServerTimeRules.Before(releaseTime, _playTimes[PlayRules.TimeStart])) return false;
         if (!PitchCountRules.Record(_pitchCounts, pitcher, number)) return false;
         _pitchesCounted++;
         return true;

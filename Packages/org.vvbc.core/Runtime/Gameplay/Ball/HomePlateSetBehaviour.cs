@@ -186,6 +186,16 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
     public bool HasLocalRig() { return _localRig != null; }
     public BattingPitcherBehaviour LocalPitcher() { return _localPitcher; }
     public double ShownSince() { return _shownSince; }
+
+    // a - b of two server times, wrap-aware (int32 milliseconds, docs/development/server-time.md).
+    private const double ServerTimePeriod = 4294967.296;
+    private static double ServerDelta(double a, double b)
+    {
+        double delta = a - b;
+        if (delta >= ServerTimePeriod * 0.5) delta -= ServerTimePeriod;
+        else if (delta < -ServerTimePeriod * 0.5) delta += ServerTimePeriod;
+        return delta;
+    }
     public bool IsFieldMatchMode() { return fieldMode != null && fieldMode.IsMatchMode(); }
     public bool KnockShown() { return knock != null && knock.KnockShown(); }
 
@@ -357,7 +367,7 @@ public partial class HomePlateSetBehaviour : TsukimiBehaviour
         VRCPlayerApi player = Networking.LocalPlayer;
         if (player == null || !Networking.IsOwner(player, gameObject)) return;
         bool hide = IsFieldMatchMode();
-        if (!hide && KnockShown()) hide = _shownSince > knock.KnockShownSince();
+        if (!hide && KnockShown()) hide = ServerDelta(_shownSince, knock.KnockShownSince()) > 0.0;
         if (!hide) return;
         if (!SetState(MachineHidden, false)) return;
         if (sharedPitcher != null) sharedPitcher.RequestRunning(false);

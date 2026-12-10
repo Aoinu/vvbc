@@ -454,6 +454,60 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(GetMatchRevision(), GetPlayBaseRevision());
     }
 
+    // Real instances report a negative server time (int32 milliseconds wrapped; 2026-12-10:
+    // -2137381 s). A play begun then is live on the other clients, as any other (received as
+    // in APlayOfAnotherMatchStateIsNotLive: the Owner's path reads the server time).
+    [TsukimiTest]
+    public void LivePlayAtNegativeServerTimeIsLiveOnOtherClients()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        Mimic.Become(other);
+        ResetControllerForTest();
+        _match[MatchRules.Revision] = 4;
+        PlayRules.TakeRoster(_play, _snapRoles, _snapBatters);
+        PlayRules.Begin(_play, _playTimes, _match, 3, -2137381.0, 1, 1, 9);
+        OnDeserialization();
+        Assert.IsTrue(IsStateKnown());
+        Assert.IsTrue(IsLive(), "begun at a negative server time");
+    }
+
+    // A play begun before the server time passes zero, ruled after it, is live on the other clients.
+    [TsukimiTest]
+    public void LivePlayAcrossZeroServerTimeIsLiveOnOtherClients()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        Mimic.Become(other);
+        ReceiveLivePlayWithBallForTest(-0.5, 0.5);
+        Assert.IsTrue(IsLive(), "begun before zero, a pitch after it");
+        Assert.AreEqual(1, GetBalls());
+    }
+
+    // A play begun before the server time wraps (2147483.647 s, then -2147483.648 s), ruled
+    // after it, is live on the other clients.
+    [TsukimiTest]
+    public void LivePlayAcrossServerTimeWrapIsLiveOnOtherClients()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        Mimic.Become(other);
+        ReceiveLivePlayWithBallForTest(2147483.0, -2147483.148);
+        Assert.IsTrue(IsLive(), "begun before the wrap, a pitch after it");
+        Assert.AreEqual(1, GetBalls());
+    }
+
+    // Another client receives a live play begun at start with one ball ruled at ballTime.
+    private void ReceiveLivePlayWithBallForTest(double start, double ballTime)
+    {
+        ResetControllerForTest();
+        _match[MatchRules.Revision] = 4;
+        PlayRules.TakeRoster(_play, _snapRoles, _snapBatters);
+        PlayRules.Begin(_play, _playTimes, _match, 3, start, 1, 1, 9);
+        PlayRules.Apply(_play, _playTimes, _match, PlayRules.JudgeBall, 0, 0, 5, 1, ballTime, true);
+        OnDeserialization();
+    }
+
     [TsukimiTest]
     public void CommittedPlayIsNotShownAgain()
     {

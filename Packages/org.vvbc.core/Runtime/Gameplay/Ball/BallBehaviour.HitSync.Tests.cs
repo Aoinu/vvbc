@@ -65,6 +65,9 @@ public partial class BallBehaviour
         pitchCatchHitWaitSeconds = 0.3f;
         Assert.IsTrue(HitWaitRunning(10.1, 10.0), "a catch made 0.1 s ago is held back");
         Assert.IsFalse(HitWaitRunning(10.35, 10.0), "a catch older than the wait is shown");
+        Assert.IsTrue(HitWaitRunning(0.05, -0.05), "0.1 s ago, across zero");
+        Assert.IsTrue(HitWaitRunning(-2147483.598, 2147483.598), "0.1 s ago, across the server time wrap");
+        Assert.IsFalse(HitWaitRunning(-2147483.248, 2147483.598), "older than the wait, across the wrap");
         Assert.IsFalse(HitMayStillArrive(PossessionState, false, LineageForTest(2, 7), 10.0), "a catch not of the pitch flight never waits");
         Assert.IsFalse(HitMayStillArrive(PossessionState, true, LineageForTest(0, 0), 10.0), "a catch without a pitch lineage never waits");
         pitchCatchHitWaitSeconds = 0f;

@@ -34,6 +34,23 @@ public partial class PlayEventLogSyncBehaviour
 
     [TsukimiTest]
     public void AnEventOfAnotherPlayIsDropped()
+    // Ordered by server time across the wrap (2147483.647 s, then -2147483.648 s) and zero.
+    [TsukimiTest]
+    public void EntriesAreSortedAcrossTheServerTimeWrap()
+    {
+        ResetForTest(5);
+        Assert.IsTrue(Add(5, 5, KindTouch, 11, 0, 1, -2147483.148));
+        Assert.IsTrue(Add(5, 5, KindTag, 21, 11, -1, 2147483.0), "before the wrap");
+        Assert.IsTrue(Add(5, 5, KindCatch, 22, 0, -1, 2147483.5));
+        Assert.AreEqual(KindTag, GetKind(0), "oldest first");
+        Assert.AreEqual(KindCatch, GetKind(1));
+        Assert.AreEqual(KindTouch, GetKind(2), "past the wrap: the newest");
+        ResetForTest(6);
+        Add(6, 6, KindTouch, 11, 0, 1, 0.5);
+        Add(6, 6, KindTag, 21, 11, -1, -0.5);
+        Assert.AreEqual(KindTag, GetKind(0), "a negative time is before zero");
+    }
+
     {
         ResetForTest(6);
         Assert.IsFalse(Add(5, 6, KindTouch, 11, 0, 1, 12.0), "a late event of the previous play");

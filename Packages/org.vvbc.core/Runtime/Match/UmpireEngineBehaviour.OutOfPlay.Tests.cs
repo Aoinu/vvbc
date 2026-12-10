@@ -53,8 +53,8 @@ public partial class UmpireEngineBehaviour
     // Two samples of the batted flight of pitch number (grounded as the ball says at each).
     private void FlyForTest(int number, Vector3 from, double fromTime, Vector3 to, double toTime, bool grounded)
     {
-        TrackSample(true, grounded, TP, number, from, Vector3.one * 20f, fromTime);
-        TrackSample(true, grounded, TP, number, to, Vector3.one * 20f, toTime);
+        TrackSample(true, grounded, TP, number, from, Vector3.one * 20f, AtForTest(fromTime));
+        TrackSample(true, grounded, TP, number, to, Vector3.one * 20f, AtForTest(toTime));
     }
 
     private int RunsForTest() { return _p[PlayRules.DRuns]; }
@@ -192,7 +192,7 @@ public partial class UmpireEngineBehaviour
         NewGameWithRunnersForTest(11, 12, 0);
         StadiumForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, new Vector3(0f, 0f, 95f), hit + 3.0);
+        GroundForTest(true, TP, 1, new Vector3(0f, 0f, 95f), hit + 3.0);
         FlyForTest(1, new Vector3(0f, 0.5f, 100f), hit + 3.2, new Vector3(0f, 0.4f, 108f), hit + 3.3, true);
         PassForTest(hit + 4.5);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward));
@@ -207,7 +207,7 @@ public partial class UmpireEngineBehaviour
         NewGameForTest();
         StadiumForTest();
         hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(30f, 2f), hit + 1.0);
+        GroundForTest(true, TP, 1, FieldPoint(30f, 2f), hit + 1.0);
         PassForTest(hit + 1.6);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall));
         Assert.AreEqual(1, _p[PlayRules.RunnerSeq], "one batter-runner");
@@ -227,7 +227,7 @@ public partial class UmpireEngineBehaviour
         NewGameForTest();
         StadiumForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(40f, 2f), hit + 1.0);
+        GroundForTest(true, TP, 1, FieldPoint(40f, 2f), hit + 1.0);
         PassForTest(hit + 1.6);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall));
         FlyForTest(1, new Vector3(38f, 0.1f, 30f), hit + 3.0, new Vector3(42f, 0.1f, 30f), hit + 3.05, true);
@@ -243,7 +243,7 @@ public partial class UmpireEngineBehaviour
         NewGameForTest();
         StadiumForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(3f, 8f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(3f, 8f), hit + 0.4);
         FlyForTest(1, new Vector3(-12f, 0.1f, 5f), hit + 1.0, new Vector3(-18f, 0.1f, 5f), hit + 1.05, true);
         PassForTest(hit + 2.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "into the third-base dugout before the base");
@@ -385,7 +385,7 @@ public partial class UmpireEngineBehaviour
         NewGameForTest();
         StadiumForTest();
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(30f, 2f), hit + 1.0);
+        GroundForTest(true, TP, 1, FieldPoint(30f, 2f), hit + 1.0);
         PassForTest(hit + 1.6);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall));
         ResetLocal();

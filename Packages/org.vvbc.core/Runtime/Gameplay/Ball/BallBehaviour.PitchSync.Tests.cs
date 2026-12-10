@@ -168,6 +168,26 @@ public partial class BallBehaviour
         Assert.IsFalse(RejectPitchSnapshot(HandPitchState, pitch, HoldFree, 0, Vector3.zero, 12.0), "the next pitch");
     }
 
+    // Server times wrap (int32 milliseconds): a pitch state from just after the wrap is newer than
+    // an accepted state from just before it, and one from before the accepted state is older.
+    [TsukimiTest]
+    public void PitchSnapshotAgeIsWrapAware()
+    {
+        Mimic.Join();
+        PitchLineage pitch = new PitchLineage();
+        pitch.pitcher = 6;
+        pitch.number = 4;
+        AcceptHandPitchForTest(6, 4, 2);
+        _acceptedLineage = new PitchLineage();
+        _acceptedServerTime = 2147483.5;
+        pitch.number = 5;
+        Assert.IsFalse(RejectPitchSnapshot(HandPitchState, pitch, HoldFree, 0, Vector3.zero, -2147483.5), "0.296 s later, past the wrap");
+        Assert.IsTrue(RejectPitchSnapshot(HandPitchState, pitch, HoldFree, 0, Vector3.zero, 2147483.0), "before the accepted state");
+        _acceptedServerTime = -0.5;
+        Assert.IsFalse(RejectPitchSnapshot(HandPitchState, pitch, HoldFree, 0, Vector3.zero, 0.5), "later, past zero");
+        Assert.IsTrue(RejectPitchSnapshot(HandPitchState, pitch, HoldFree, 0, Vector3.zero, -1.0), "earlier, a negative time");
+    }
+
     [TsukimiTest]
     public void AnOlderPitchSnapshotNeverReplacesTheCatchOrHitAfterIt()
     {

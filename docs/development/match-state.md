@@ -236,7 +236,8 @@ every runner slot (status, ids within the issued range, player, bases, start bas
 only at home); runners against each other (unique ids, one active runner per player and per base,
 the batter not an active runner); pending entries (code, runner, base, settled event id, empty
 beyond the count); the event table and log indices (`PlayEvents.FindViolation`); server times
-(numbers, and not more than `PlayRules.TimeSkew` = 10 s before the start, which leaves room for
+(folded server times, zero and negative included, and not more than `PlayRules.TimeSkew` = 10 s
+before the start measured wrap-aware ([server time](server-time.md)), which leaves room for
 SimulationTime corrections); the roster snapshot. It is used for every received state and every
 recovery candidate.
 

@@ -123,7 +123,7 @@ public partial class BallBehaviour
     // catch that the pitch led to.
     private bool RejectPitchSnapshot(int kind, PitchLineage lineage, int hold, int holder, Vector3 spin, double time)
     {
-        if (lineage.IsPitch() && !_acceptedLineage.IsPitch() && _acceptedSequence > 0 && time < _acceptedServerTime)
+        if (lineage.IsPitch() && !_acceptedLineage.IsPitch() && _acceptedSequence > 0 && ServerDelta(time, _acceptedServerTime) < 0.0)
             return true;
         if (kind == PossessionState && hold == HoldHand)
         {
@@ -133,7 +133,7 @@ public partial class BallBehaviour
         if (kind != HandPitchState || !lineage.IsPitch()) return false;
         if (_acceptedLineage.SamePitch(lineage.pitcher, lineage.number))
             return _acceptedKind != HandPitchState;
-        return HandPitchApplied(lineage) || (_acceptedSequence > 0 && time < _acceptedServerTime);
+        return HandPitchApplied(lineage) || (_acceptedSequence > 0 && ServerDelta(time, _acceptedServerTime) < 0.0);
     }
 
     private PitchLineage LineageFor(int kind)

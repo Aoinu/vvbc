@@ -301,7 +301,7 @@ public partial class BallBehaviour
         _pendingSpin = spin;
         if (motionObserver != null) motionObserver.NotifyContact(time, position, incomingVelocity, incomingSpin);
         if (Time.fixedTime >= time) ApplyPendingContact(Time.fixedTime);
-        double eventTime = VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.time - time);
+        double eventTime = FoldServerTime(VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.time - time));
         QueueHit(position, velocity, spin, eventTime, batterId, strength, bunt);
         return true;
     }

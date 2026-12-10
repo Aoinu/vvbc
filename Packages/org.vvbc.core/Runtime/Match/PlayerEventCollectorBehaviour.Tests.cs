@@ -112,6 +112,21 @@ public partial class PlayerEventCollectorBehaviour
         Assert.AreEqual(ContactEvents.SlotInvalid, GetSlotStatus(waiting));
     }
 
+    // Server time wraps from 2147483.647 s to -2147483.648 s (docs/development/server-time.md):
+    // a waiting touch after the wrap is after a play that started just before it.
+    [TsukimiTest]
+    public void AWaitingEventIsPlacedAcrossTheServerTimeWrap()
+    {
+        ResetCollectorForTest(21);
+        int early = Touch(0, 2147482.0);
+        int late = Touch(0, -2147483.148);
+        Assert.IsTrue(ReconcileAt(5, 2147483.0, 4, -2147482.648));
+        Assert.AreEqual(ContactEvents.InvalidNoPlay, GetInvalidReason(early), "one second before the start");
+        Assert.AreEqual(5, PlayOf(late), "half a second after the start, past the wrap");
+        Assert.AreEqual(-1, RecordAt(ContactRules.TypeBaseTouchEnter, 0, 1, ContactRules.PartLeftFoot, Here, 0, 0, 0, 2147470.0, 5, -2147483.0),
+            "more than the skew before a start past the wrap");
+    }
+
     [TsukimiTest]
     public void OpenEventsOfACommittedPlayAreWithdrawn()
     {

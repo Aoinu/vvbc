@@ -131,6 +131,29 @@ public partial class MatchEventReceiverBehaviour
         Assert.AreEqual(1, GetLogTotal(), "a resend is never logged or accepted twice");
     }
 
+    // The play's time window holds across zero and across the server-time wrap (2147483.647 s,
+    // then -2147483.648 s; docs/development/server-time.md).
+    [TsukimiTest]
+    public void TheTimeWindowHoldsAcrossZeroAndTheWrap()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetReceiverForTest();
+        _ctxPlayStart = -0.5;
+        PutTouch(0, 1, 0.5);
+        ProcessRecords(AwayRunner, AwayRunner, _testRecords, _testTimes, _testPositions, 1.0);
+        Assert.AreEqual(ResultAccepted, GetLastResult(), "started before zero, touched after it");
+        _ctxPlayStart = 2147483.0;
+        PutTouch(0, 2, -2147483.148);
+        ProcessRecords(AwayRunner, AwayRunner, _testRecords, _testTimes, _testPositions, -2147482.648);
+        Assert.AreEqual(ResultAccepted, GetLastResult(), "started before the wrap, touched after it");
+        PutTouch(0, 3, 2147470.0);
+        ProcessRecords(AwayRunner, AwayRunner, _testRecords, _testTimes, _testPositions, -2147482.648);
+        Assert.AreEqual(RejectedTime, GetLastResult(), "more than the skew before the start");
+        PutTouch(0, 4, -2147400.0);
+        ProcessRecords(AwayRunner, AwayRunner, _testRecords, _testTimes, _testPositions, -2147482.648);
+        Assert.AreEqual(RejectedTime, GetLastResult(), "more than the skew after now");
+    }
+
     [TsukimiTest]
     public void APitchResultComesFromTheBatterAboutTheDefensesPitcher()
     {

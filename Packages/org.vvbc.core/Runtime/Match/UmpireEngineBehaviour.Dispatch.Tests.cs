@@ -150,7 +150,7 @@ public partial class UmpireEngineBehaviour
         // Runner on first, ground ball: fair, force at second, force at first, in one pass.
         NewGameWithRunnersForTest(11, 0, 0);
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
         CatchForTest(1, TSS, hit + 1.0, FieldPoint(14f, 14f));
         EnterForTest(T2B, 2, hit + 1.2);
         CatchForTest(1, T2B, hit + 1.6, FieldPoint(19.4f, 19.4f));
@@ -176,7 +176,7 @@ public partial class UmpireEngineBehaviour
         Mimic.Join();
         NewGameWithRunnersForTest(11, 0, 0);
         double hit = HitPitchForTest(1, 101.0);
-        GroundContact(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
+        GroundForTest(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
         CatchForTest(1, TSS, hit + 1.0, FieldPoint(14f, 14f));
         EnterForTest(T2B, 2, hit + 1.2);
         CatchForTest(1, T2B, hit + 1.6, FieldPoint(19.4f, 19.4f));
@@ -263,7 +263,7 @@ public partial class UmpireEngineBehaviour
         NewGameWithRunnersForTest(11, 0, 0);
         double hit = HitPitchForTest(1, 101.0);
         ExitForTest(11, 1, hit + 0.1);
-        GroundContact(true, TP, 1, FieldPoint(60f, -4f), hit + 2.0);
+        GroundForTest(true, TP, 1, FieldPoint(60f, -4f), hit + 2.0);
         EnterForTest(11, 2, hit + 2.5);
         UseControllerForTest(hit + 3.0);
         RunForTest(hit + 3.0);

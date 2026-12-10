@@ -385,7 +385,9 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
             if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryIsPossession] != 1) continue;
             if (_ballHistory[i * f + MatchBallQueryBehaviour.HistoryHold] != MatchBallQueryBehaviour.HoldGlove) continue;
             double time = _ballHistoryTimes[i];
-            if (Add(time >= start ? playId : 0, playId, KindCatch, _ballHistory[i * f + MatchBallQueryBehaviour.HistoryHolder], 0, -1, time)) changed = true;
+            _since = time - start;
+            FoldSince();
+            if (Add(_since >= 0.0 ? playId : 0, playId, KindCatch, _ballHistory[i * f + MatchBallQueryBehaviour.HistoryHolder], 0, -1, time)) changed = true;
         }
         if (changed) MarkDirty(Time.time);
     }
@@ -457,11 +459,17 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
                 return false;
             }
         }
+        // Ordered by folded server time (docs/development/server-time.md).
+        _since = time;
+        FoldSince();
+        time = _since;
         int capacity = Mathf.Clamp(_capacity, 1, MaxEntries);
         if (_count >= capacity)
         {
             // Full: the oldest goes, unless this one is older still.
-            if (time < _times[0])
+            _since = time - _times[0];
+            FoldSince();
+            if (_since < 0.0)
             {
                 _droppedFull++;
                 return false;
@@ -471,7 +479,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
             _droppedFull++;
         }
         int at = _count;
-        while (at > 0 && _times[at - 1] > time)
+        while (at > 0)
         {
             Move(at - 1, at);
             at--;
@@ -481,6 +489,9 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         _targets[at] = target;
         _bases[at] = baseIndex;
         _times[at] = time;
+            _since = time - _times[at - 1];
+            FoldSince();
+            if (_since >= 0.0) break;
         _count++;
         return true;
     }
@@ -493,6 +504,15 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         _bases[to] = _bases[from];
         _times[to] = _times[from];
     }
+    // A server time or a difference of two, folded (docs/development/server-time.md); one copy
+    // instead of one per inlined caller.
+    private double _since;
+    public void FoldSince()
+    {
+        if (_since >= ServerTimeRules.HalfPeriod) _since -= ServerTimeRules.Period;
+        else if (_since < -ServerTimeRules.HalfPeriod) _since += ServerTimeRules.Period;
+    }
+
 
     // ---- Owner: low-rate sending ----
 

@@ -15,7 +15,7 @@ public partial class UmpireEngineBehaviour
     private double RunnerTimeForTest(int player)
     {
         int slot = RunnerRules.FindActiveByPlayer(_p, player);
-        return slot < 0 ? -1.0 : _t[PlayRules.TimeRunner + slot];
+        return slot < 0 ? -1.0 : ServerTimeRules.Delta(_testBase, _t[PlayRules.TimeRunner + slot]);
     }
 
     [TsukimiTest]

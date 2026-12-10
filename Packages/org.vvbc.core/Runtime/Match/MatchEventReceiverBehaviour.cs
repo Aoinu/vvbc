@@ -631,7 +631,10 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     {
         int type = r[at + ContactRules.RecType];
         if (!ContactRules.ValidType(type)) return RejectedInvalid;
-        if (!PlayRules.ValidTime(time) || time < _ctxPlayStart - PlayRules.TimeSkew || time > serverNow + PlayRules.TimeSkew) return RejectedTime;
+        if (!ServerTimeRules.Valid(time) || ServerTimeRules.Delta(_ctxPlayStart, time) < -PlayRules.TimeSkew
+            || ServerTimeRules.Delta(serverNow, time) > PlayRules.TimeSkew) return RejectedTime;
+        // A finite time from outside is folded into the server-time range (docs/development/server-time.md).
+        time = ServerTimeRules.Fold(time);
         if (_ctxPractice) return ValidatePractice(source, r, at, time, serverNow, type);
         int roleSlot = RoleSlotOf(source);
         if (ContactRules.IsBaseType(type))
@@ -692,7 +695,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
             case ContactRules.HoldVerified: return ResultAccepted;
             case ContactRules.HoldMismatch: return RejectedHold;
             case ContactRules.HoldOutOfTime: return RejectedHoldTime;
-            case ContactRules.HoldNotYetSeen: return serverNow - time > holdVerifyTimeoutSeconds ? RejectedHoldUnverifiable : PendingBallBehind;
+            case ContactRules.HoldNotYetSeen: return ServerTimeRules.Delta(time, serverNow) > holdVerifyTimeoutSeconds ? RejectedHoldUnverifiable : PendingBallBehind;
         }
         return RejectedHoldUnverifiable;
     }

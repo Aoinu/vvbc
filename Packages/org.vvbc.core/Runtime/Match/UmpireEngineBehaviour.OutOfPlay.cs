@@ -37,7 +37,9 @@ public partial class UmpireEngineBehaviour
     private double _exitTime;
     private Vector3 _exitPoint;
     private double _bbPreviousTime;
-    private double _bbRestStart = -1.0;
+    private double _bbRestStart;
+    // The fair ball has been slower than settleSpeed since _bbRestStart.
+    private bool _bbRestActive;
     private bool _bbAtRest;
 
     // CatchExitOrder answers.
@@ -55,7 +57,7 @@ public partial class UmpireEngineBehaviour
         _exitTime = 0.0;
         _exitPoint = Vector3.zero;
         _bbPreviousTime = 0.0;
-        _bbRestStart = -1.0;
+        _bbRestActive = false;
         _bbAtRest = false;
     }
 
@@ -165,7 +167,7 @@ public partial class UmpireEngineBehaviour
             kind = OutOfPlayRules.ExitDistance;
         }
         if (kind == OutOfPlayRules.ExitNone) return false;
-        RecordExit(kind, _bbPreviousTime + (time - _bbPreviousTime) * best, Vector3.Lerp(_bbPrevious, position, best));
+        RecordExit(kind, ServerTimeRules.Add(_bbPreviousTime, ServerTimeRules.Delta(_bbPreviousTime, time) * best), Vector3.Lerp(_bbPrevious, position, best));
         return true;
     }
 
@@ -182,11 +184,11 @@ public partial class UmpireEngineBehaviour
     {
         if (velocity.magnitude >= settleSpeed)
         {
-            _bbRestStart = -1.0;
+            _bbRestActive = false;
             return;
         }
-        if (_bbRestStart < 0.0) _bbRestStart = time;
-        else if (time - _bbRestStart >= settleSeconds) _bbAtRest = true;
+        if (!_bbRestActive) { _bbRestStart = time; _bbRestActive = true; }
+        else if (ServerTimeRules.Delta(_bbRestStart, time) >= settleSeconds) _bbAtRest = true;
     }
 
     // ---- Decisions ----
@@ -200,12 +202,13 @@ public partial class UmpireEngineBehaviour
     {
         if (_exitKind == OutOfPlayRules.ExitNone) return CatchFirst;
         double caught = _histTimes[c];
-        if (caught < _exitTime - catchGroundToleranceSeconds)
+        double after = ServerTimeRules.Delta(_exitTime, caught);
+        if (after < -catchGroundToleranceSeconds)
         {
             ResetExit();
             return CatchFirst;
         }
-        return caught - _exitTime <= decisionDelaySeconds ? CatchExitClose : ExitFirst;
+        return after <= decisionDelaySeconds ? CatchExitClose : ExitFirst;
     }
 
     // The fair ball of this pitch was ruled by the engine and it is the plate appearance the play
@@ -235,7 +238,7 @@ public partial class UmpireEngineBehaviour
     // award that moves every runner, scores every run and ends the live period at once.
     private void DecideExit(int pitcher, int number, double hitTime, bool fairRuled)
     {
-        if (_now < _exitTime + decisionDelaySeconds) { _open = true; return; }
+        if (ServerTimeRules.Delta(_exitTime, _now) < decisionDelaySeconds) { _open = true; return; }
         if (_exitKind == OutOfPlayRules.ExitUnknownEntry || _exitKind == OutOfPlayRules.ExitDistance)
         {
             ExitToUmpire(ReviewOutOfPlay, pitcher, number);
@@ -246,12 +249,12 @@ public partial class UmpireEngineBehaviour
         if (relation == GroundTooClose) { ExitToUmpire(ReviewOutOfPlay, pitcher, number); return; }
         bool grounded = relation == GroundBefore;
         // Fair / foul as known before the exit; a landing in the stands after it is not one.
-        int prior = fairRuled ? FairFoulRules.Fair : (_bbDecisionTime <= _exitTime ? _bbDecision : FairFoulRules.Undecided);
+        int prior = fairRuled ? FairFoulRules.Fair : (ServerTimeRules.AtOrBefore(_bbDecisionTime, _exitTime) ? _bbDecision : FairFoulRules.Undecided);
         bool fairAt = FairFoulRules.InFairTerritory(_frame, _exitPoint, _zoneBallRadius);
         int outcome = OutOfPlayRules.Outcome(_exitKind, grounded, prior, fairAt, FairFoulRules.PastBase(_frame, _exitPoint));
         if (outcome == OutOfPlayRules.OutcomeFoul)
         {
-            RuleFoul(pitcher, number, hitTime, Later(_exitTime, hitTime));
+            RuleFoul(pitcher, number, hitTime, ServerTimeRules.Later(_exitTime, hitTime));
             return;
         }
         if (outcome == OutOfPlayRules.OutcomeReview)
@@ -264,7 +267,7 @@ public partial class UmpireEngineBehaviour
         {
             // A knock shot: a home run only (no FAIR first, no runners); two bases is not ruled.
             if (bases != RunnerRules.Scored) { HandToUmpire(ReviewOutOfPlay, pitcher, number, _exitTime); return; }
-            int homeRun = Rule(PlayRules.JudgeOutOfPlayAward, 0, bases, Later(_exitTime, hitTime));
+            int homeRun = Rule(PlayRules.JudgeOutOfPlayAward, 0, bases, ServerTimeRules.Later(_exitTime, hitTime));
             if (homeRun != PlayRules.ResultEndsLive) HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
             return;
         }
@@ -285,7 +288,7 @@ public partial class UmpireEngineBehaviour
             ExitToUmpire(ReviewOutOfPlay, pitcher, number);
             return;
         }
-        int award = Rule(PlayRules.JudgeOutOfPlayAward, 0, bases, Later(_exitTime, hitTime));
+        int award = Rule(PlayRules.JudgeOutOfPlayAward, 0, bases, ServerTimeRules.Later(_exitTime, hitTime));
         if (award != PlayRules.ResultEndsLive) ExitToUmpire(ReviewRulingRefused, pitcher, number);
     }
 
@@ -295,7 +298,7 @@ public partial class UmpireEngineBehaviour
         {
             int status = _p[RunnerRules.At(s, RunnerRules.Status)];
             if (status == RunnerRules.StatusEmpty) continue;
-            if (_t[PlayRules.TimeRunner + s] > _exitTime) return false;
+            if (ServerTimeRules.Before(_exitTime, _t[PlayRules.TimeRunner + s])) return false;
             if (status != RunnerRules.StatusActive) continue;
             int target = _p[RunnerRules.At(s, RunnerRules.StartBase)] + bases;
             if (_p[RunnerRules.At(s, RunnerRules.Base)] > (target > RunnerRules.Scored ? RunnerRules.Scored : target)) return false;

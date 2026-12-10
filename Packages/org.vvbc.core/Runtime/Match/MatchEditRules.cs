@@ -251,10 +251,10 @@ public static class MatchEditRules
             for (int i = 0; i < count; i++)
             {
                 if (kinds[i] != touchKind || actors[i] != player) continue;
-                if (lastBase < 0 || times[i] >= lastTime) { lastBase = bases[i]; lastTime = times[i]; }
+                if (lastBase < 0 || ServerTimeRules.AtOrBefore(lastTime, times[i])) { lastBase = bases[i]; lastTime = times[i]; }
             }
             if (lastBase != baseIndex) continue;
-            if (best == 0 || lastTime > bestTime) { best = player; bestTime = lastTime; }
+            if (best == 0 || ServerTimeRules.Before(bestTime, lastTime)) { best = player; bestTime = lastTime; }
         }
         return best > 0 ? best : MatchRules.VirtualRunner;
     }

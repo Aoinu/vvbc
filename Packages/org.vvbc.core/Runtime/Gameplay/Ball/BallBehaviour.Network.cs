@@ -1268,7 +1268,7 @@ public partial class BallBehaviour
             if (_catchUpCaught && catchUpGlove != null && local > 0)
             {
                 _hasGloveSample = false;
-                CatchLocally(catchUpGlove, local, state.position, state.velocity.magnitude, _acceptedServerTime + state.time);
+                CatchLocally(catchUpGlove, local, state.position, state.velocity.magnitude, FoldServerTime(_acceptedServerTime + state.time));
             }
             else if (_catchUpTouching) ApplyGroundAtStart();
             else if (_catchUpBeforeGround) ExpectGroundBounce();
@@ -1657,7 +1657,21 @@ public partial class BallBehaviour
 
     private bool HitWaitRunning(double now, double catchTime)
     {
-        return now - catchTime < pitchCatchHitWaitSeconds;
+        return ServerDelta(now, catchTime) < pitchCatchHitWaitSeconds;
+    }
+
+    // Server times wrap (int32 milliseconds, docs/development/server-time.md); zero and negative
+    // values are times. a - b folded, and a time folded back into the range. Pure arithmetic, as
+    // AutomaticKnock's ServerDelta (T# cannot share Match/ServerTimeRules with this folder).
+    private const double ServerTimePeriod = 4294967.296;
+
+    private static double ServerDelta(double a, double b) { return FoldServerTime(a - b); }
+
+    private static double FoldServerTime(double time)
+    {
+        if (time >= ServerTimePeriod * 0.5) return time - ServerTimePeriod;
+        if (time < -ServerTimePeriod * 0.5) return time + ServerTimePeriod;
+        return time;
     }
 
     // While a pitch catch is held back, this client's pitch of that lineage that reached the catch

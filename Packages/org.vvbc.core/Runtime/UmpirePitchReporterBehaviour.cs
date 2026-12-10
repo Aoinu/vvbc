@@ -232,7 +232,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         _waitNumber = number;
         _waitFlags = OutcomeFlags(crossing.hasResult, crossing.isStrike, crossing.bounced, crossing.contactEnded);
         _waitBatHeld = BatHeldNow();
-        _waitServerTime = Networking.GetServerTimeInSeconds() - age;
+        _waitServerTime = ServerTimeRules.Add(Networking.GetServerTimeInSeconds(), -age);
         _waitLocalTime = Time.time - age;
         _waitPosition = crossing.hasResult ? crossing.resultCrossing : ball.transform.position;
         _waitPlate = crossing.bounced && crossing.PlateWatching();
@@ -263,7 +263,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         _waitPlate = false;
         if (crossing.contactEnded) _waitFlags |= ContactRules.PitchFlagContact;
         float age = crossing.plateReached ? Mathf.Max(0f, Time.fixedTime - crossing.plateTime) : 0f;
-        _waitServerTime = Networking.GetServerTimeInSeconds() - age;
+        _waitServerTime = ServerTimeRules.Add(Networking.GetServerTimeInSeconds(), -age);
         _waitLocalTime = Time.time - age;
         if (crossing.plateReached) _waitPosition = crossing.platePoint;
         SendCustomEventDelayedSeconds(nameof(_Report), Mathf.Max(0.02f, swingWindowAfterSeconds));

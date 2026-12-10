@@ -153,8 +153,10 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     [UdonSynced] private int _issued;
     [UdonSynced] private int _startedPitcher;
     [UdonSynced] private int _startedNumber;
-    // Server time of the last knock shot (its accepted Hit) that began a knock play.
+    // Server time of the last knock shot (its accepted Hit) that began a knock play, once one has
+    // (_knockStarted: any server time, zero and negative included, is a time).
     [UdonSynced] private double _startedKnock;
+    [UdonSynced] private bool _knockStarted;
     // The batter of the practice count (the count goes on while the same player bats; another
     // batter in the box starts from 0-0) and of the live practice play.
     [UdonSynced] private int _batter;
@@ -477,8 +479,8 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     // and the knock play begins at the launch. The same shot again changes nothing.
     public bool StartForKnock(double launch)
     {
-        if (launch <= _startedKnock) return false;
-        if (_play[PlayRules.Live] == 1 && launch <= _playTimes[PlayRules.TimeStart]) return false;
+        if (_knockStarted && ServerTimeRules.AtOrBefore(launch, _startedKnock)) return false;
+        if (_play[PlayRules.Live] == 1 && ServerTimeRules.AtOrBefore(launch, _playTimes[PlayRules.TimeStart])) return false;
         _startedKnock = launch;
         CommitLive();
         _issued++;
@@ -488,6 +490,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         PlayRules.BeginKnock(p, t, _m, PlayIdBase + _issued, launch);
         _play = p;
         _playTimes = t;
+        _knockStarted = true;
         return true;
     }
 
@@ -498,7 +501,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         if (pitcher <= 0 || number <= 0) return false;
         if (pitcher == _startedPitcher && number == _startedNumber) return false;
         // Never an older pitch than the one the live practice play began with.
-        if (_play[PlayRules.Live] == 1 && release <= _playTimes[PlayRules.TimeStart]) return false;
+        if (_play[PlayRules.Live] == 1 && ServerTimeRules.AtOrBefore(release, _playTimes[PlayRules.TimeStart])) return false;
         _startedPitcher = pitcher;
         _startedNumber = number;
         CommitLive();

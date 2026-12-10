@@ -174,7 +174,7 @@ public partial class MatchControllerBehaviour
         double now = Networking.GetServerTimeInSeconds();
         int revision = roster != null ? roster.GetRevision() : 0;
         Evt("match", "lock", "\"action\":\"" + action + "\",\"play\":" + _lockPlayId + ",\"requests\":" + _lockRequests
-            + ",\"sinceStart\":" + EvtFixed(now - _playTimes[PlayRules.TimeStart]) + ",\"snapRev\":" + _lockSnapRevision
+            + ",\"sinceStart\":" + EvtFixed(ServerTimeRules.Delta(_playTimes[PlayRules.TimeStart], now)) + ",\"snapRev\":" + _lockSnapRevision
             + ",\"rosterRev\":" + revision);
     }
 
@@ -204,7 +204,7 @@ public partial class MatchControllerBehaviour
             if (playId == _evtLivePlay) return;
             _evtLivePlay = playId;
             Evt("match", "live", "\"action\":\"" + (valid ? "adopted" : "rejected") + "\",\"play\":" + playId
-                + ",\"rev\":" + _match[MatchRules.Revision] + ",\"sinceStart\":" + EvtFixed(Networking.GetServerTimeInSeconds() - _playTimes[PlayRules.TimeStart]) + ",\"violation\":" + (valid ? 0 : PlayRules.FindViolation(_play, _playTimes, _match)));
+                + ",\"rev\":" + _match[MatchRules.Revision] + ",\"sinceStart\":" + EvtFixed(ServerTimeRules.Delta(_playTimes[PlayRules.TimeStart], Networking.GetServerTimeInSeconds())) + ",\"violation\":" + (valid ? 0 : PlayRules.FindViolation(_play, _playTimes, _match)));
             return;
         }
         if (_evtLivePlay == 0) return;

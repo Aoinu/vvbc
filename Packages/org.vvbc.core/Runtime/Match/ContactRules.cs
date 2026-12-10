@@ -170,12 +170,12 @@ public static class ContactRules
         if (found < 0)
         {
             if (newer) return HoldUnverifiable;
-            if (count >= capacity && count > 0 && times[count - 1] > tagTime + tolerance) return HoldUnverifiable;
+            if (count >= capacity && count > 0 && ServerTimeRules.Delta(tagTime, times[count - 1]) > tolerance) return HoldUnverifiable;
             return HoldNotYetSeen;
         }
         int f = found * stride;
         if (history[f + 2] != 1 || history[f + 4] != source || history[f + 3] != mode) return HoldMismatch;
-        if (tagTime < times[found] - tolerance) return HoldOutOfTime;
+        if (ServerTimeRules.Delta(times[found], tagTime) < -tolerance) return HoldOutOfTime;
         int next = found - 1;
         while (next >= 0)
         {
@@ -184,7 +184,7 @@ public static class ContactRules
             if (!same) break;
             next--;
         }
-        if (next >= 0 && tagTime > times[next] + tolerance) return HoldOutOfTime;
+        if (next >= 0 && ServerTimeRules.Delta(times[next], tagTime) > tolerance) return HoldOutOfTime;
         return HoldVerified;
     }
 

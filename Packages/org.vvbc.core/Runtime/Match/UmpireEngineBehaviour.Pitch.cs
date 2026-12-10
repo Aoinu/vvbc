@@ -21,7 +21,9 @@ public partial class UmpireEngineBehaviour
     public const int ObsBatted = 1;
     private readonly int[] _obsPitcher = new int[2];
     private readonly int[] _obsNumber = new int[2];
-    private readonly double[] _obsStart = new double[2];      // -1: the flight was not seen starting here
+    private readonly double[] _obsStart = new double[2];
+    // The flight was seen starting here (_obsStart holds its time).
+    private readonly bool[] _obsStartKnown = new bool[2];
     private readonly bool[] _obsGround = new bool[2];
     private readonly double[] _obsGroundTime = new double[2];
     // The ball centre's height at that first contact (NaN when not known).
@@ -48,7 +50,9 @@ public partial class UmpireEngineBehaviour
     private Vector3 _bbGroundPosition;
     private Vector3 _bbPrevious;
     private bool _bbHasPrevious;
-    private double _bbSettleStart = -1.0;
+    private double _bbSettleStart;
+    // The ball has been slower than settleSpeed since _bbSettleStart.
+    private bool _bbSettleActive;
     // The decision came from this client's copy passing a base: a fielder's touch before the
     // bases, still on its way, may yet decide instead (decisionDelaySeconds).
     private bool _bbByPass;
@@ -92,7 +96,7 @@ public partial class UmpireEngineBehaviour
         _bbGroundTime = 0.0;
         _bbGroundPosition = Vector3.zero;
         _bbHasPrevious = false;
-        _bbSettleStart = -1.0;
+        _bbSettleActive = false;
         _bbByPass = false;
         ResetExit();
     }
@@ -160,7 +164,7 @@ public partial class UmpireEngineBehaviour
         {
             if (HistField(i, MatchBallQueryBehaviour.HistoryKind) != MatchBallQueryBehaviour.KindHandPitch) continue;
             if (HistField(i, MatchBallQueryBehaviour.HistoryPitcher) != pitcher || HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber) <= 0) continue;
-            if (_histTimes[i] < earliest) return -1;
+            if (ServerTimeRules.Before(_histTimes[i], earliest)) return -1;
             return i;
         }
         return -1;
@@ -182,7 +186,7 @@ public partial class UmpireEngineBehaviour
             {
                 // Someone else's hand pitch in the play: never ruled here. Only the newest one is
                 // said, once (the pass runs again on every change).
-                if (!skipSaid && kind == MatchBallQueryBehaviour.KindHandPitch && _histTimes[i] >= earliest)
+                if (!skipSaid && kind == MatchBallQueryBehaviour.KindHandPitch && !ServerTimeRules.Before(_histTimes[i], earliest))
                 {
                     skipSaid = true;
                     LogPitchSkipped("NotDefenseP", pitcher, HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber), pitcherP);
@@ -190,7 +194,7 @@ public partial class UmpireEngineBehaviour
                 continue;
             }
             if (HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber) <= 0) continue;
-            if (_histTimes[i] < earliest)
+            if (ServerTimeRules.Before(_histTimes[i], earliest))
             {
                 LogPitchSkipped("BeforePlay", pitcher, HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber), pitcherP);
                 return -1;
@@ -212,7 +216,7 @@ public partial class UmpireEngineBehaviour
             int kind = HistField(i, MatchBallQueryBehaviour.HistoryKind);
             if (kind != MatchBallQueryBehaviour.KindHandPitch && kind != MatchBallQueryBehaviour.KindPitch) continue;
             if (HistField(i, MatchBallQueryBehaviour.HistoryPitcher) <= 0 || HistField(i, MatchBallQueryBehaviour.HistoryPitchNumber) <= 0) continue;
-            if (_histTimes[i] < earliest) break;
+            if (ServerTimeRules.Before(_histTimes[i], earliest)) break;
             own = i;
         }
         return own;
@@ -222,7 +226,7 @@ public partial class UmpireEngineBehaviour
     private int FindHit(int pitcher, int number, double release)
     {
         for (int i = _histCount - 1; i >= 0; i--)
-            if (HistField(i, MatchBallQueryBehaviour.HistoryKind) == MatchBallQueryBehaviour.KindHit && SameLineage(i, pitcher, number) && _histTimes[i] >= release) return i;
+            if (HistField(i, MatchBallQueryBehaviour.HistoryKind) == MatchBallQueryBehaviour.KindHit && SameLineage(i, pitcher, number) && !ServerTimeRules.Before(_histTimes[i], release)) return i;
         return -1;
     }
 
@@ -232,7 +236,7 @@ public partial class UmpireEngineBehaviour
     {
         for (int i = _histCount - 1; i >= 0; i--)
         {
-            if (HistField(i, MatchBallQueryBehaviour.HistoryIsPossession) != 1 || !SameLineage(i, pitcher, number) || _histTimes[i] < after) continue;
+            if (HistField(i, MatchBallQueryBehaviour.HistoryIsPossession) != 1 || !SameLineage(i, pitcher, number) || ServerTimeRules.Before(_histTimes[i], after)) continue;
             int who = HistField(i, MatchBallQueryBehaviour.HistoryHolder);
             if (holder > 0 ? who == holder : PlayRules.IsDefensiveFielder(_p, _m, who)) return i;
         }
@@ -284,7 +288,7 @@ public partial class UmpireEngineBehaviour
         int hit = FindHit(pitcher, number, _t[PlayRules.TimeStart]);
         if (hit < 0)
         {
-            if (_now - _t[PlayRules.TimeStart] > battedBallTimeoutSeconds) Mark(pitcher, number, PlayRules.PhysStageAll);
+            if (ServerTimeRules.Delta(_t[PlayRules.TimeStart], _now) > battedBallTimeoutSeconds) Mark(pitcher, number, PlayRules.PhysStageAll);
             else _open = true;
             return;
         }
@@ -315,7 +319,7 @@ public partial class UmpireEngineBehaviour
             // A new pitch while the previous one is still open: the previous one is never ruled.
             int previous = PlayRules.PhysicalStage(_p, _pcPitcher, _pcNumber);
             bool stillOpen = !PitchStageDone(previous, false) && (_p[PlayRules.PhysPitcher] != pitcher || _p[PlayRules.PhysPitchNumber] != number);
-            if (stillOpen && _pcRelease >= _t[PlayRules.TimeStart]) Review(ReviewPitchOverlap, _pcPitcher, _pcNumber, release);
+            if (stillOpen && !ServerTimeRules.Before(_pcRelease, _t[PlayRules.TimeStart])) Review(ReviewPitchOverlap, _pcPitcher, _pcNumber, release);
             // The previous pitch's batted ball only: the new one's may already be tracked.
             if (_bbPitcher == _pcPitcher && _bbNumber == _pcNumber) ResetBatted(0, 0);
         }
@@ -340,7 +344,7 @@ public partial class UmpireEngineBehaviour
         {
             // A pitch ruling at or after the release that the engine did not make: the umpire
             // ruled this pitch by hand, and the engine stands aside for all of it (no review).
-            if (_t[PlayRules.TimeLastPitch] >= release && _p[PlayRules.PitchSeq] > 0)
+            if (_p[PlayRules.PitchSeq] > 0 && !ServerTimeRules.Before(_t[PlayRules.TimeLastPitch], release))
             {
                 Mark(pitcher, number, PlayRules.PhysStageAll);
                 Evt("umpire", "pitch", "\"action\":\"byHand\",\"pitcher\":" + pitcher + ",\"pitch\":" + number + ",\"play\":" + _playId);
@@ -356,7 +360,7 @@ public partial class UmpireEngineBehaviour
                 DecideCall(result, pitcher, number);
                 return;
             }
-            if (_now - release > pitchResultTimeoutSeconds)
+            if (ServerTimeRules.Delta(release, _now) > pitchResultTimeoutSeconds)
             {
                 HandToUmpire(ReviewNoPitchResult, pitcher, number, _now);
                 return;
@@ -376,7 +380,7 @@ public partial class UmpireEngineBehaviour
         {
             // The batter's client took a contact, but the ball has no accepted hit (yet): a local
             // contact the network did not take is never a batted ball.
-            if (_now - time < hitConfirmSeconds) { _open = true; return; }
+            if (ServerTimeRules.Delta(time, _now) < hitConfirmSeconds) { _open = true; return; }
             HandToUmpire(ReviewContactUnconfirmed, pitcher, number, time);
             _evDecided[result] = true;
             return;
@@ -435,7 +439,7 @@ public partial class UmpireEngineBehaviour
         if (bounced)
         {
             code = PlayRules.JudgeThirdStrikeUncaught;
-            if (grounded) time = Later(strike, groundTime);
+            if (grounded) time = ServerTimeRules.Later(strike, groundTime);
         }
         else if (c >= 0)
         {
@@ -445,12 +449,12 @@ public partial class UmpireEngineBehaviour
             if (relation == GroundNotBefore)
             {
                 code = PlayRules.JudgeStrikeoutCaught;
-                time = Later(strike, _histTimes[c]);
+                time = ServerTimeRules.Later(strike, _histTimes[c]);
             }
             else if (relation == GroundBefore)
             {
                 code = PlayRules.JudgeThirdStrikeUncaught;
-                time = Later(strike, groundTime);
+                time = ServerTimeRules.Later(strike, groundTime);
             }
             else
             {
@@ -462,11 +466,11 @@ public partial class UmpireEngineBehaviour
         else if (grounded)
         {
             code = PlayRules.JudgeThirdStrikeUncaught;
-            time = Later(strike, groundTime);
+            time = ServerTimeRules.Later(strike, groundTime);
         }
         if (code == 0)
         {
-            if (_now - strike > thirdStrikeWaitSeconds)
+            if (ServerTimeRules.Delta(strike, _now) > thirdStrikeWaitSeconds)
             {
                 Review(ReviewThirdStrikeUnknown, pitcher, number, _now);
                 Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview);
@@ -475,7 +479,7 @@ public partial class UmpireEngineBehaviour
             _open = true;
             return;
         }
-        if (_now < time + decisionDelaySeconds) { _open = true; return; }
+        if (ServerTimeRules.Delta(time, _now) < decisionDelaySeconds) { _open = true; return; }
         int applied = Rule(code, 0, 0, time);
         if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageStrikeout);
         else
@@ -484,8 +488,6 @@ public partial class UmpireEngineBehaviour
             Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview);
         }
     }
-
-    private static double Later(double a, double b) { return a > b ? a : b; }
 
     // ---- Batted ball ----
 
@@ -568,7 +570,7 @@ public partial class UmpireEngineBehaviour
         // touch on its way may still decide instead, so it waits decisionDelaySeconds. The
         // fielder's copy runs behind this one: a grounder fielded before the bases there has
         // passed them here, and a fly caught there can still land here.
-        if (c < 0 && _bbDecision != FairFoulRules.Undecided && _now < _bbDecisionTime + decisionDelaySeconds)
+        if (c < 0 && _bbDecision != FairFoulRules.Undecided && ServerTimeRules.Delta(_bbDecisionTime, _now) < decisionDelaySeconds)
         {
             _open = true;
             return;
@@ -588,10 +590,10 @@ public partial class UmpireEngineBehaviour
         }
         if (_bbDecision == FairFoulRules.Foul)
         {
-            RuleFoul(pitcher, number, hitTime, Later(_bbDecisionTime, hitTime));
+            RuleFoul(pitcher, number, hitTime, ServerTimeRules.Later(_bbDecisionTime, hitTime));
             return;
         }
-        if (_now - hitTime > battedBallTimeoutSeconds)
+        if (ServerTimeRules.Delta(hitTime, _now) > battedBallTimeoutSeconds)
         {
             HandToUmpire(ReviewFairFoulUnknown, pitcher, number, _now);
             return;
@@ -617,7 +619,7 @@ public partial class UmpireEngineBehaviour
     {
         int catcher = DefenseRole(RosterRules.RoleC);
         if (catcher <= 0 || HistField(c, MatchBallQueryBehaviour.HistoryHolder) != catcher) return false;
-        if (_histTimes[c] - hitTime > foulTipMaxSeconds) return false;
+        if (ServerTimeRules.Delta(hitTime, _histTimes[c]) > foulTipMaxSeconds) return false;
         return !_frameValid || FairFoulRules.DistanceFromHome(_frame, _histPositions[c]) <= foulTipMaxDistance;
     }
 
@@ -640,6 +642,7 @@ public partial class UmpireEngineBehaviour
         _obsPitcher[kind] = pitcher;
         _obsNumber[kind] = number;
         _obsStart[kind] = time;
+        _obsStartKnown[kind] = true;
         _obsGround[kind] = false;
     }
 
@@ -657,7 +660,7 @@ public partial class UmpireEngineBehaviour
         {
             _obsPitcher[kind] = pitcher;
             _obsNumber[kind] = number;
-            _obsStart[kind] = -1.0;
+            _obsStartKnown[kind] = false;
             _obsGround[kind] = false;
         }
         if (_obsGround[kind]) return;
@@ -687,8 +690,8 @@ public partial class UmpireEngineBehaviour
     {
         if (pitcher <= 0 || _obsPitcher[kind] != pitcher || _obsNumber[kind] != number) return GroundUnknown;
         double start = _obsStart[kind];
-        bool startKnown = start >= 0.0;
-        double lag = startKnown ? start - from : 1e9;
+        bool startKnown = _obsStartKnown[kind];
+        double lag = startKnown ? ServerTimeRules.Delta(from, start) : 1e9;
         double tol = catchGroundToleranceSeconds;
         if (!_obsGround[kind])
         {
@@ -697,13 +700,14 @@ public partial class UmpireEngineBehaviour
         }
         double latest = _obsGroundTime[kind];
         double earliest = latest;
-        if (!startKnown || lag > flightCatchUpSeconds || (lag > CatchUpGroundSeconds && latest - start <= CatchUpGroundSeconds))
+        if (!startKnown || lag > flightCatchUpSeconds || (lag > CatchUpGroundSeconds && ServerTimeRules.Delta(start, latest) <= CatchUpGroundSeconds))
             earliest = from;
-        if (time < earliest - tol) return GroundNotBefore;
-        if (time > latest + tol) return GroundBefore;
-        if (earliest < latest) return GroundUnknown;
+        if (ServerTimeRules.Delta(earliest, time) < -tol) return GroundNotBefore;
+        double afterGround = ServerTimeRules.Delta(latest, time);
+        if (afterGround > tol) return GroundBefore;
+        if (ServerTimeRules.Before(earliest, latest)) return GroundUnknown;
         float rise = catchY - _obsGroundY[kind];
-        double since = time - (latest - tol);
+        double since = afterGround + tol;
         if (rise > 0f && rise > Mathf.Max(0f, reboundSpeedLimit) * since) return GroundNotBefore;
         return GroundTooClose;
     }
@@ -776,10 +780,10 @@ public partial class UmpireEngineBehaviour
             {
                 if (velocity.magnitude < settleSpeed)
                 {
-                    if (_bbSettleStart < 0.0) _bbSettleStart = time;
-                    else if (time - _bbSettleStart >= settleSeconds) SetBattedDecision(FairFoulRules.Territory(_frame, position, radius), time);
+                    if (!_bbSettleActive) { _bbSettleStart = time; _bbSettleActive = true; }
+                    else if (ServerTimeRules.Delta(_bbSettleStart, time) >= settleSeconds) SetBattedDecision(FairFoulRules.Territory(_frame, position, radius), time);
                 }
-                else _bbSettleStart = -1.0;
+                else _bbSettleActive = false;
             }
         }
         RememberSample(position, time);
@@ -818,15 +822,24 @@ public partial class UmpireEngineBehaviour
 
     // The time of the play's last catch of a fly (JudgeCatch by this engine, or, for a new Owner,
     // the PlayState's last plate appearance ended by a fly caught on the pitch handled: its last
-    // pitch ruling), -1 when none.
-    private double FlyCatchTime()
+    // pitch ruling) in _flyCatchTime; false when none.
+    private double _flyCatchTime;
+
+    private bool FlyCatchKnown()
     {
-        if (_flyNumber > 0) return _flyTime;
+        if (_flyNumber > 0)
+        {
+            _flyCatchTime = _flyTime;
+            return true;
+        }
         if (_pcNumber > 0 && _p[PlayRules.PhysPitcher] == _pcPitcher && _p[PlayRules.PhysPitchNumber] == _pcNumber
             && (_p[PlayRules.PhysStage] & PlayRules.PhysStageBattedBall) != 0 && _p[PlayRules.DLastPaResult] == PlayRules.PaFlyOut
             && _p[PlayRules.BattedBall] == 0)
-            return _t[PlayRules.TimeLastPitch];
-        return -1.0;
+        {
+            _flyCatchTime = _t[PlayRules.TimeLastPitch];
+            return true;
+        }
+        return false;
     }
 
     // The touches held after the caught fly are ruled now: asked for (_settleHeld), or a later
@@ -834,7 +847,7 @@ public partial class UmpireEngineBehaviour
     private bool FlySettled(double fly)
     {
         if (_settleHeld) return true;
-        return _pcNumber > 0 && (_pcPitcher != _flyPitcher || _pcNumber != _flyNumber) && _pcRelease > fly;
+        return _pcNumber > 0 && (_pcPitcher != _flyPitcher || _pcNumber != _flyNumber) && ServerTimeRules.Before(fly, _pcRelease);
     }
 
     // The controller is ending the live period: runners held after a caught fly are ruled first,

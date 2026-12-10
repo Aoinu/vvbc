@@ -914,11 +914,15 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     // Lamp i of a row is lit while the count reaches it.
     public static bool LampLit(int value, int lamp) { return value > lamp; }
 
-    // Seconds of server time, shown with two decimals (minutes dropped past an hour).
+    // Seconds of server time, shown with two decimals (minutes dropped past an hour). Zero and
+    // negative server times are times like any other (docs/development/server-time.md).
     public static string TimeLabel(double serverTime)
     {
-        if (!(serverTime > 0.0)) return "";
-        double shown = serverTime - System.Math.Floor(serverTime / 3600.0) * 3600.0;
+        if (!ServerTimeRules.Finite(serverTime)) return "";
+        double time = serverTime;
+        if (time >= ServerTimeRules.HalfPeriod) time -= ServerTimeRules.Period;
+        else if (time < -ServerTimeRules.HalfPeriod) time += ServerTimeRules.Period;
+        double shown = time - System.Math.Floor(time / 3600.0) * 3600.0;
         return shown.ToString("F2");
     }
 
@@ -1182,19 +1186,35 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     // a row of the same time keeps the order of the sources (a touch before the ruling it made).
     private const int MaxMergedRows = PlayEventLogSyncBehaviour.MaxEntries + PlayEvents.MaxLog + UmpireEngineBehaviour.MaxReviews + 2;
     private readonly double[] _rowTimes = new double[MaxMergedRows];
+    // False for a row without a time of its own (the END row): its time cell stays empty.
+    private readonly bool[] _rowTimed = new bool[MaxMergedRows];
     private readonly string[] _rowLabels = new string[MaxMergedRows];
     private readonly Color[] _rowColors = new Color[MaxMergedRows];
     private readonly string[] _rowActors = new string[MaxMergedRows];
     private readonly string[] _rowTargets = new string[MaxMergedRows];
     private int _rowCount;
+    private double _rowLast, _rowSince;
+    private bool _rowHasLast;
+
+    // Folds _rowSince, a difference of two server times (docs/development/server-time.md); one
+    // copy instead of one per inlined caller.
+    public void FoldRowSince()
+    {
+        if (_rowSince >= ServerTimeRules.HalfPeriod) _rowSince -= ServerTimeRules.Period;
+        else if (_rowSince < -ServerTimeRules.HalfPeriod) _rowSince += ServerTimeRules.Period;
+    }
 
     private void AddRow(double time, string label, Color color, string actor, string target)
     {
         if (_rowCount >= MaxMergedRows) return;
         int at = _rowCount;
-        while (at > 0 && _rowTimes[at - 1] > time)
+        while (at > 0)
         {
+            _rowSince = time - _rowTimes[at - 1];
+            FoldRowSince();
+            if (_rowSince >= 0.0) break;
             _rowTimes[at] = _rowTimes[at - 1];
+            _rowTimed[at] = _rowTimed[at - 1];
             _rowLabels[at] = _rowLabels[at - 1];
             _rowColors[at] = _rowColors[at - 1];
             _rowActors[at] = _rowActors[at - 1];
@@ -1202,6 +1222,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             at--;
         }
         _rowTimes[at] = time;
+        _rowTimed[at] = true;
         _rowLabels[at] = label;
         _rowColors[at] = color;
         _rowActors[at] = actor;
@@ -1225,7 +1246,10 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         }
         // The play's rulings: index 0 while live, else the committed play (newest archived).
         int index = live ? 0 : (match.GetHistoryPlayCount() > 0 && match.GetHistoryPlayField(0, MatchControllerBehaviour.HistoryPlayId) == shownPlay ? 0 : -1);
-        double last = 0.0;
+        // The latest ruling time, in fields: locals here would be saved around every call into
+        // the controller (docs/development/server-time.md for the fold).
+        _rowLast = 0.0;
+        _rowHasLast = false;
         if (index >= 0)
         {
             int entries = match.GetHistoryEntryCount(index);
@@ -1234,7 +1258,10 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
                 int code = match.GetHistoryEntry(index, e, PlayEvents.LogCode);
                 string label = RulingLabel(code);
                 double time = match.GetHistoryEntryTime(index, e);
-                if (time > last) last = time;
+                _rowSince = time - _rowLast;
+                FoldRowSince();
+                if (!_rowHasLast || _rowSince > 0.0) _rowLast = time;
+                _rowHasLast = true;
                 if (label.Length == 0 || !RulingShown(match.GetHistoryEntry(index, e, PlayEvents.LogResult))) continue;
                 AddRow(time, label, rulingColor, Name(match.GetHistoryEntry(index, e, PlayEvents.LogPlayer)),
                     RulingTarget(code, match.GetHistoryEntry(index, e, PlayEvents.LogArg)));
@@ -1252,9 +1279,14 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             string end = EndLabel(match.GetHistoryPlayField(index, MatchControllerBehaviour.HistoryEndReason));
             if (end.Length > 0)
             {
-                double after = _rowCount > 0 && _rowTimes[_rowCount - 1] > last ? _rowTimes[_rowCount - 1] : last;
-                AddRow(after, "END", timeColor, "", end);
-                _rowTimes[_rowCount - 1] = 0.0;
+                if (_rowCount > 0)
+                {
+                    _rowSince = _rowTimes[_rowCount - 1] - _rowLast;
+                    FoldRowSince();
+                    if (!_rowHasLast || _rowSince > 0.0) _rowLast = _rowTimes[_rowCount - 1];
+                }
+                AddRow(_rowLast, "END", timeColor, "", end);
+                _rowTimed[_rowCount - 1] = false;
             }
         }
     }
@@ -1271,7 +1303,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         {
             int i = first + r;
             bool has = i < count;
-            SetText(logTimes[r], has ? TimeLabel(_rowTimes[i]) : "");
+            SetText(logTimes[r], has && _rowTimed[i] ? TimeLabel(_rowTimes[i]) : "");
             if (r < logEvents.Length && logEvents[r] != null)
             {
                 SetText(logEvents[r], has ? _rowLabels[i] : "");

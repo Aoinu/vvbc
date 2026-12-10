@@ -76,7 +76,7 @@ public partial class TagContactFeedbackBehaviour : TsukimiBehaviour
             return false;
         }
         Remember(playId, source, seq);
-        if (serverNow - eventTime > maxAgeSeconds)
+        if (ServerTimeRules.Delta(eventTime, serverNow) > maxAgeSeconds)
         {
             _skippedLate++;
             return false;

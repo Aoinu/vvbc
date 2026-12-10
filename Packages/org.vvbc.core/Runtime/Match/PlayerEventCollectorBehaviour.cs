@@ -309,6 +309,8 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     public int RecordAtWithArg(int type, int target, int baseIndex, int parts, Vector3 position, int holdMode, int holdSequence, int holdPublisher, int arg, double serverTime, int livePlayId, double playStart)
     {
         if (!ContactRules.ValidType(type)) return -1;
+        // Stored folded into the server-time range (docs/development/server-time.md).
+        serverTime = ServerTimeRules.Fold(serverTime);
         // Only a tag needs a live play (it is only detected in one): a base event or a pitch result
         // detected before this client knows the live play waits for it (Unassigned).
         if (livePlayId <= 0 && type == ContactRules.TypeTagContactEnter)
@@ -316,7 +318,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
             _refusedNoPlay++;
             return -1;
         }
-        if (livePlayId > 0 && serverTime < playStart - PlayRules.TimeSkew)
+        if (livePlayId > 0 && ServerTimeRules.Delta(playStart, serverTime) < -PlayRules.TimeSkew)
         {
             _refusedNoPlay++;
             return -1;
@@ -439,8 +441,8 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
             int next = OldestUnassigned();
             if (next < 0) break;
             double time = _eventTimes[next];
-            if (livePlayId > 0 && time >= playStart) Assign(next, livePlayId);
-            else if (livePlayId > 0 || serverNow - time > unassignedTimeoutSeconds) Withdraw(next, ContactEvents.InvalidNoPlay);
+            if (livePlayId > 0 && !ServerTimeRules.Before(time, playStart)) Assign(next, livePlayId);
+            else if (livePlayId > 0 || ServerTimeRules.Delta(time, serverNow) > unassignedTimeoutSeconds) Withdraw(next, ContactEvents.InvalidNoPlay);
             else break;
             changed = true;
         }
@@ -448,7 +450,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
         {
             int next = OldestStale(livePlayId, lastCommitted);
             if (next < 0) break;
-            if (livePlayId > 0 && _eventTimes[next] >= playStart) Assign(next, livePlayId);
+            if (livePlayId > 0 && !ServerTimeRules.Before(_eventTimes[next], playStart)) Assign(next, livePlayId);
             else Withdraw(next, ContactEvents.InvalidStalePlay);
             changed = true;
         }

@@ -111,7 +111,7 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual("HOMER", KindLabel(PlayEventLogSyncBehaviour.KindHomeRun));
         Assert.AreEqual("2B", BaseLabel(2));
         Assert.AreEqual("12.50", TimeLabel(3612.5));
-        Assert.AreEqual("", TimeLabel(0.0));
+        Assert.AreEqual("0.00", TimeLabel(0.0), "zero is a time like any other");
         Assert.AreEqual("no batter: register players in the Roster", RejectionText(MatchControllerBehaviour.RejectedNoBatter), "a refused PLAY says why");
     }
 
@@ -166,6 +166,25 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual("TOUCH", _rowLabels[2]);
         Assert.AreEqual("SAFE", _rowLabels[3], "the same time keeps its order");
         Assert.AreEqual("1B", _rowTargets[3]);
+    }
+
+    // Negative and wrapping server times (docs/development/server-time.md) are shown like any other.
+    [TsukimiTest]
+    public void NegativeAndWrappedTimesAreShown()
+    {
+        Assert.AreEqual("3599.50", TimeLabel(-0.5));
+        Assert.AreEqual("1019.00", TimeLabel(-2137381.0));
+        Assert.AreEqual("1883.00", TimeLabel(2147483.0));
+        Assert.AreEqual("1717.35", TimeLabel(2147484.648), "an unfolded value is folded first");
+        Assert.AreEqual("", TimeLabel(1e13), "not a time");
+        _rowCount = 0;
+        AddRow(2147483.0, "PLAY", playColor, "", "");
+        AddRow(-2147483.148, "TOUCH", touchColor, "A", "1B");
+        AddRow(2147483.5, "CATCH", catchColor, "B", "BALL");
+        Assert.AreEqual("PLAY", _rowLabels[0]);
+        Assert.AreEqual("CATCH", _rowLabels[1], "before the wrap");
+        Assert.AreEqual("TOUCH", _rowLabels[2], "past the wrap: the newest");
+        Assert.IsTrue(_rowTimed[2]);
     }
 
     [TsukimiTest]
