@@ -369,7 +369,7 @@ VRChat clients.
   query, tag feedback) and the `TagDetector` child (TagContactDetectorBehaviour) and a
   `TagContactFeedback` instance.
 - `Glove.prefab` gets `Mount/TagSensor` and the `tagSensor` reference.
-- The sample `Match.unity` adds the PlayerObject template, the VVBC Main Menu (Glove page) and the
+- The sample `Match.unity` adds the PlayerObject template, the VVBC Main Menu (Fielding page, Glove section) and the
   four bases with TouchBox / Highlight.
 - No new User Layer, no change to CatchTrigger, the ball's collider, its layer or its pickup.
 

@@ -703,7 +703,9 @@ public partial class BallBehaviour
     }
 
     // Pickup Use comes only from the hand holding the ball. Use down then up releases; the
-    // Drop that the release causes, or a grip let go afterwards, is the same hold session.
+    // Drop that the release causes, or a grip let go afterwards, is the same hold session. A VR
+    // player who turned trigger release off (ThrowAim's triggerReleaseDisabled) releases by the
+    // grip only; desktop Use always releases.
 #if VVBC_PROFILING
     public override void OnPickupUseDown()
     {
@@ -716,7 +718,14 @@ public partial class BallBehaviour
     public override void OnPickupUseDown()
 #endif
     {
-        _useArmed = _localHold == HoldHand && HeldLocally();
+        _useArmed = _localHold == HoldHand && HeldLocally() && TriggerReleaseAllowed();
+    }
+
+    private bool TriggerReleaseAllowed()
+    {
+        if (throwAim == null || !throwAim.triggerReleaseDisabled) return true;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        return !Utilities.IsValid(local) || !local.IsUserInVR();
     }
 
 #if VVBC_PROFILING
@@ -844,7 +853,7 @@ public partial class BallBehaviour
         _catchBlockedUntil = now + Mathf.Max(0f, selfCatchDelay);
         if (pitched)
         {
-            LaunchPitch(position, velocity, position, velocity, spin, wake, 0f);
+            LaunchPitch(position, velocity, position, velocity, spin, wake, 0f, _releaseLineage.pitcher);
             _lineage = _releaseLineage;
             MarkHandPitchApplied(_lineage);
             if (pitchSyncDiagnostics) PitchDiagRelease(position, velocity, spin, wake, serverTime);

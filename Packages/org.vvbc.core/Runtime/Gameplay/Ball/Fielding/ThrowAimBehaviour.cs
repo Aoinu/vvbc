@@ -239,9 +239,15 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     private bool _pitcherMode;
     private bool _markersStale;
     // Player mode: the glove hand's Grip is held (InputGrab, VR only, while the ball is in the
-    // throwing hand). Local, not synced; off at every hold and release.
+    // throwing hand), or not held when invertTargetMode is on. Local, not synced; off at every
+    // release and at every hold (on at a VR hold when inverted).
     private bool _vr;
     private bool _playerMode;
+    // The local player's fielding settings (FieldingPlayerSettingsBehaviour writes them; not synced).
+    // invertTargetMode: the grip aims at the fixed targets and no grip at the players (VR only).
+    // triggerReleaseDisabled: the Ball does not release on Pickup Use (VR only; read by the Ball).
+    [HideInInspector] public bool invertTargetMode;
+    [HideInInspector] public bool triggerReleaseDisabled;
     // The receivers are listed again (CollectReceivers) at the next placement.
     private bool _receiversStale;
     // Receivers: other players who wore a glove when player mode started. Selection indices of
@@ -307,6 +313,12 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
             float height = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position.y - player.GetPosition().y;
             _eyeHeight = height > 0.3f && height < 3f ? height : 1.5f;
         }
+        if (_vr && invertTargetMode)
+        {
+            _playerMode = true;
+            _receiversStale = true;
+            _markersStale = true;
+        }
         UpdateMarkers();
     }
 
@@ -353,14 +365,16 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     }
 
     // hand: GloveBehaviour.HandLeft / HandRight. Only the hand that does not hold the ball counts,
-    // only in VR and only during a hold. The markers change at the next placement.
+    // only in VR and only during a hold. The markers change at the next placement. Inverted, the
+    // grip held means the fixed targets.
     public void ApplyGloveGrip(bool down, int hand)
     {
         if (_ball == null || !_vr || hand == _hand) return;
-        if (down == _playerMode) return;
-        _playerMode = down;
+        bool playerMode = down != invertTargetMode;
+        if (playerMode == _playerMode) return;
+        _playerMode = playerMode;
         _markersStale = true;
-        if (down) _receiversStale = true;
+        if (playerMode) _receiversStale = true;
     }
 
     public bool PlayerMode() { return _playerMode; }

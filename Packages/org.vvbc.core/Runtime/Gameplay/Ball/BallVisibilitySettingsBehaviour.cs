@@ -110,9 +110,9 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     public const float MinMarkerDistance = 0f;
     public const float MinOutlineDistance = 0f;
     public const float MaxDistance = 60f;
-    public const float DefaultOutlineWidth = 0.15f;
-    public const float MinOutlineWidth = 0.05f;
-    public const float MaxOutlineWidth = 0.5f;
+    public const float DefaultOutlineWidth = 0.05f;
+    public const float MinOutlineWidth = 0.01f;
+    public const float MaxOutlineWidth = 0.2f;
 
     private const string KeyPath = "vvbc.view.ballPath";
     private const string KeyEnlarge = "vvbc.view.ballEnlarge";
@@ -286,10 +286,10 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
         Changed();
     }
 
-    // Hundredths of a degree within the slider's range.
+    // Steps of 0.005 degree within the slider's range (a stored value from another build is clamped too).
     public static float ClampWidth(float value)
     {
-        return Mathf.Clamp(Mathf.Round(value * 100f) / 100f, MinOutlineWidth, MaxOutlineWidth);
+        return Mathf.Clamp(Mathf.Round(value * 200f) / 200f, MinOutlineWidth, MaxOutlineWidth);
     }
 
     // Whole metres within the slider's range (a stored value from another build is clamped too).
@@ -576,8 +576,8 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     // Culture-independent "0.15 deg" (a client locale may use a decimal comma).
     public static string WidthText(float degrees)
     {
-        int hundredths = Mathf.RoundToInt(degrees * 100f);
-        int fraction = hundredths % 100;
-        return (hundredths / 100).ToString() + "." + (fraction < 10 ? "0" : "") + fraction.ToString() + " deg";
+        int thousandths = Mathf.RoundToInt(degrees * 1000f);
+        int fraction = thousandths % 1000;
+        return (thousandths / 1000).ToString() + "." + (fraction < 100 ? "0" : "") + (fraction < 10 ? "0" : "") + fraction.ToString() + " deg";
     }
 }

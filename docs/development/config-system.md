@@ -84,6 +84,7 @@ Remote sounds are unchanged: each client plays them with its own copy of the sce
 | `umpire.*` (11 calls) | `umpire<Call>Clip`, `umpire<Call>Volume` | `UmpireCallBehaviour` |
 | `umpire.effect` | `umpireEffectOut/SafeColor` (Color), `umpireEffectEmission`, `umpireEffectTextHeight/Size/Seconds`, `umpireEffectBarrierHeight/Radius/Seconds`, `umpireEffectShatterDelay` | `UmpireCallEffectBehaviour` ([call effects](automatic-umpire.md#call-effects)) |
 | `crowd.*` | `crowdCheer/Groan/Applause/HomeRunClip`, `crowd…Volume` | `MatchPresentationBehaviour` (the home run clip: [home run presentation](umpire-console.md#calls-and-effects); the package default has none) |
+| `umpire.review` | `umpireReviewClip`, `umpireReviewVolume` | `MatchPresentationBehaviour` ([review beep](automatic-umpire.md#review-items-manual-rulings-and-corrections); the package default is `Runtime/Sounds/UmpireReviewBeep.wav`) |
 | `knock.hitSoundFullSpeedKmh` | `knockHitSoundFullSpeedKmh` | `AutomaticKnockBehaviour` |
 
 An empty clip keeps its meaning: no sound, or the documented fallback (the fast-pitch catch uses

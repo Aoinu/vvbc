@@ -9,7 +9,7 @@ from the mound's fixed release point `P0`, the point the solver aimed from, neve
 ball or the player's body. Phase 2 pitches every type with its default build: no pitch builder,
 abilities or choice of 3-4 registered types yet.
 
-**VVBC Main Menu.** The Pitcher page of the [Main Menu](menu.md#unified-menu) is a
+**VVBC Main Menu.** The Pitcher section of the [Main Menu](menu.md#unified-menu)'s Fielding page is a
 `ManualPitchPanelBehaviour` that serves every mound in `mounds` (the one the local player pitches
 on, else the nearest; arrows to switch), becoming that mound's `statusListener`. It carries the
 buttons and the player's own timing cap ([player settings](#player-settings)). Mounds have no world
@@ -28,7 +28,7 @@ T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 | `Ball/ManualPitchBehaviour.cs` | Mound component (local, no sync of its own; see [manual pitch sync](manual-pitch-sync.md)): mound trigger, pitcher-mode state, fixed release point and release plate, throwing-controller sampling and crossing, auto release, cursor, glove-hand lock, solver, release resolution, control, feedback, debug. |
 | `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap (PlayerData) and sharing a saved calibration with every mound. |
 | `Ball/ManualPitchBehaviour.Calibration.cs` | Calibration draft, commit, PlayerData persistence. |
-| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher page: buttons and status text only. |
+| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher section (Fielding page): buttons and status text only. |
 | `Ball/BallBehaviour.Fielding.cs` | Single release gate (Pickup Use / Drop / the mound's auto release, `AutoReleaseHand`), pitch-or-throw branch, launch (a pitch from the mound's `releasePosition`, `P0`), release re-assertion. |
 | `Ball/BallBehaviour.Network.cs` | `HandPitch` snapshot kind. |
 | `Ball/Fielding/FieldingMath.cs` | `SampleMotion` / `EstimateArmMotion`: the arm sampler (no speed rejection, gap restart; weighted speed and direction of the newest three segments) shared by ThrowAim (throws) and the mound (pitches), both from the throwing controller. |
@@ -118,7 +118,7 @@ that key; it is never read nor deleted, and the rest of the data (version 1, sam
 as it is, so no player has to calibrate again (`ARightHandedCalibrationIsSavedAndRestored`,
 `AnyFiniteStoredCalibrationIsRestored`). A calibration saved now simply has no rotation key.
 
-Flow (the menu's Pitcher page): **Start Calibration** (only in pitcher
+Flow (the menu's Pitcher section): **Start Calibration** (only in pitcher
 mode; course locking is off meanwhile) → put the ball down and hold the **empty throwing
 hand** where it releases the ball → pull and release the **throwing-hand trigger**. That one
 press records the position (taken when the trigger goes down), saves it to PlayerData and ends
@@ -488,7 +488,10 @@ batting pitcher's 3 x 3 courses, which follows the batter's zone). A ready lock 
 incremented when the ball is taken into the hand, and Use up (after Use down), `OnDrop`, and
 the `OnDrop` caused by the release's own `pickup.Drop()` share it. `InputUse` is no longer
 implemented by the Ball; Pickup Use events come only from the holding hand, so the glove
-hand's trigger can never release the ball. The Ball's VRCPickup keeps `AutoHold = No`.
+hand's trigger can never release the ball. A VR player who turned **Release with the trigger**
+off ([fielding player settings](fielding-system.md#player-settings)) pitches by letting the grip go
+only; the trigger's own uses on the mound (course lock, calibration pose) stay. The Ball's VRCPickup
+keeps `AutoHold = No`.
 Ball position and head direction are read before `ExitHold` drops the pickup; the mound
 reads the throwing hand's tracking data in the same call (`ResolveRelease(ballPosition, input)`).
 
@@ -631,7 +634,7 @@ holds the local player's timing cap, the same on every mound:
 |---|---|---|---|
 | Timing cap (every release but Ideal) | 0-100, 5 | 60 | `vvbc.pitching.timingCap` (float) |
 
-An edit (the Pitcher page's WideSlider) snaps and clamps the value, saves it once the stored value
+An edit (the Pitcher section's WideSlider) snaps and clamps the value, saves it once the stored value
 has been read (`OnPlayerRestored`; an edit before that applies until the stored value replaces it)
 and tells its `changeListener`. The settings hand the value to every mound's `timingScoreCap` when
 it changes, so a release reads only its own mound. A cached copy on each mound is used instead of a
@@ -870,6 +873,14 @@ The lane has one shared Ball; there is no separate pitching ball and no automati
 The panel's **Ball → Glove** button (`ManualPitchPanelBehaviour.RecallBall` →
 `ManualPitchBehaviour.RecallBall` → `BallBehaviour.RecallToLocalGlove`) puts that Ball into
 the pitcher's glove, from where the throwing hand takes it as after any catch.
+
+Every mound also has a **Recall Ball** switch in the world: `RecallSwitch`, a child of the
+`ManualPitchMound` prefab (the `BatSpawnSwitch` look: a 10 cm `MT_InteractSwitch` cube on the
+Interactive layer with a trigger collider, interact text `Recall Ball`, proximity 2), placed 0.5 m
+behind the pitcher's plate (away from home) at 1 m above the mound. `MoundRecallSwitchBehaviour`
+(local, Sync None) calls `RecallBall` on its own mound (assigned `mound`, else the
+`ManualPitchBehaviour` above it), so a bullpen switch recalls that lane's Ball. Its rules are the
+button's: refused outside pitcher mode on that mound, with the reason in the mound's status.
 
 - Only in pitcher mode (on the mound, in VR, glove worn); otherwise the panel says so.
 - In pitcher mode it is a forced reset: no ball state refuses it. A ball in the air (also one

@@ -17,7 +17,7 @@ public partial class BallVisibilitySettingsBehaviour
         Assert.AreEqual(20f, EnlargeDistance());
         Assert.AreEqual(25f, MarkerDistance());
         Assert.AreEqual(15f, OutlineDistance());
-        Assert.AreEqual(0.15f, OutlineWidth());
+        Assert.AreEqual(0.05f, OutlineWidth());
     }
 
     [TsukimiTest]
@@ -59,18 +59,21 @@ public partial class BallVisibilitySettingsBehaviour
     }
 
     [TsukimiTest]
-    public void OutlineWidthIsHundredthsOfADegreeWithinItsRange()
+    public void OutlineWidthIsInStepsOfAHalfHundredthOfADegreeWithinItsRange()
     {
-        SetOutlineWidth(0.234f);
-        Assert.IsTrue(Mathf.Abs(OutlineWidth() - 0.23f) < 0.0001f);
+        SetOutlineWidth(0.0234f);
+        Assert.IsTrue(Mathf.Abs(OutlineWidth() - 0.025f) < 0.0001f);
+        SetOutlineWidth(0.0212f);
+        Assert.IsTrue(Mathf.Abs(OutlineWidth() - 0.02f) < 0.0001f);
         SetOutlineWidth(0f);
-        Assert.AreEqual(0.05f, OutlineWidth(), "the thinnest outline");
-        SetOutlineWidth(2f);
-        Assert.AreEqual(0.5f, OutlineWidth(), "the thickest outline");
+        Assert.AreEqual(0.01f, OutlineWidth(), "the thinnest outline");
+        SetOutlineWidth(0.5f);
+        Assert.AreEqual(0.2f, OutlineWidth(), "a width saved by an older build is clamped");
         Assert.AreEqual(15f, OutlineDistance(), "the width changes only the width");
-        Assert.AreEqual("0.50 deg", WidthText(0.5f));
-        Assert.AreEqual("0.05 deg", WidthText(0.05f));
-        Assert.AreEqual("0.15 deg", WidthText(0.15f));
+        Assert.AreEqual("0.200 deg", WidthText(0.2f));
+        Assert.AreEqual("0.010 deg", WidthText(0.01f));
+        Assert.AreEqual("0.050 deg", WidthText(0.05f));
+        Assert.AreEqual("0.125 deg", WidthText(0.125f));
     }
 
     [TsukimiTest]

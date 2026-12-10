@@ -153,5 +153,8 @@ public partial class BallBehaviour : TsukimiBehaviour
     [HideInInspector] public int releasedPitchWakeMode;
     [HideInInspector] public float releasedPitchWakeCoefficient, releasedPitchWakeConeAngle, releasedPitchWakePhase;
     [HideInInspector] public Vector3 releasedPitchWakeDirection;
+    // Its lineage pitcher: a player's ID for a hand pitch, a machine pitcher ID (from
+    // PitchLineage.MachineBase) for a batting pitcher's, 0 when it has none.
+    [HideInInspector] public int releasedPitchPitcher;
 
 }

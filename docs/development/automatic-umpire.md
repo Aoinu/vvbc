@@ -505,6 +505,16 @@ runner after caught fly, 15 first base overrun, 17 decision timed out, 18 pitch 
 What the engine could not observe always becomes one of these, never an out, a safe, a ball or a
 strike: an unknown ground contact, base contact or swing is the umpire's.
 
+**Review beep.** Every client plays a short beep (2D, `umpireReviewClip` / `umpireReviewVolume` of
+the [common config](config-system.md); the package's `Runtime/Sounds/UmpireReviewBeep.wav`, two
+0.1 s tones of 1.6 kHz with a 0.05 s gap) when a review item is raised:
+`MatchPresentationBehaviour` listens to the engine (`AddChangeListener` at `Start`) and plays it
+once whenever the synced `_reviewTotal` grows past the total it last saw. The first total a client
+sees (its join, or the engine's own start) only sets the baseline, and a total that goes down (a new
+Owner) resets it, so a resync never beeps. The beep is a one-shot on the presentation's channel:
+it does not stop a crowd effect, and a crowd effect started later stops it. Practice raises no
+reviews, so it never beeps.
+
 ### Owner change
 
 The new Owner's engine starts from the synced PlayState (applied rulings, handled pitch stages,
@@ -558,6 +568,12 @@ SAFE for force / tag safe. Practice plays included (as far as they are ruled aut
 effect starts as soon as the ruling is read, under the same once-per-event and `maxCallAgeSeconds`
 rules as the calls, but not through their queue (never held back or dropped by it).
 
+**Barrier switch.** A player who turned the **OUT / SAFE barrier** off ([fielding player
+settings](fielding-system.md#player-settings)) sees only the text: `Show` plays the slot's text
+system and not the barrier, shards, sparks or motes. The switch is read at each `Show` from the
+active object named `VVBCFieldingSettings` (`barrierShown`; none found = shown), since `Match/`
+cannot see the settings' folder. The call voice is not affected.
+
 **Look** (`UmpireCallEffectBehaviour`, `MatchManager/UmpireCallEffect`, local only, no sync):
 
 | Part | Where | What |
@@ -608,6 +624,15 @@ state; corrections redraw. No Render Texture or camera is needed (world-space Ca
 - `CountDisplay.prefab`: B 3, S 2, O 2 lamps; an open third strike or the third out before the
   dead ball lights the whole row.
 - `BaseRunnerDisplay.prefab`: 1B / 2B / 3B diamonds lit by awarded runners only.
+- `PitchSpeedDisplay.prefab` (not a match display: `Gameplay/Ball/PitchSpeedDisplayBehaviour`,
+  local, Sync None): the speed of the main field's last hand pitch, `148 km/h` (release speed,
+  rounded to a whole km/h), shown 1 s after the pitch is launched on this client and kept until the
+  next one replaces it (empty before the first). It registers on its `ball` (the main
+  HomePlateSet's shared Ball) as a presentation listener and takes `OnBallPitchReleased` only for a
+  pitch whose pitcher is a player (`releasedPitchPitcher` between 1 and `PitchLineage.MachineBase`):
+  batting pitcher and knock flights never show. The Ballpark places one on each screen: under the
+  CountDisplay on BackScreenCanvas, and in the inning scoreboard's empty header cell above the team
+  names on BacknetScreenCanvas (its CountDisplay column has no free space).
 - H / E are never inferred: the umpire enters them (`RulingHit` / `RulingError` on the panel, or a
   correction); the displays show the MatchState.
 

@@ -72,6 +72,8 @@ MonoBehaviour:
   umpireTimeVolume: 1
   umpireWalkVolume: 1
   umpireHitByPitchVolume: 1
+  umpireReviewClip: {fileID: 8300000, guid: 6fe82393a025447aa2b85676c7ff8eb2, type: 3}
+  umpireReviewVolume: 0.6
   umpireEffectOutColor: {r: 1, g: 0.16, b: 0.12, a: 1}
   umpireEffectSafeColor: {r: 0.16, g: 1, b: 0.36, a: 1}
   umpireEffectEmission: 1.5

@@ -53,9 +53,10 @@ public partial class BallBehaviour
     // A pitch released with its wake; elapsed is the flight time since the release that the
     // given state is at (non-zero after a network catch-up). releasePosition and
     // releaseVelocity are the pitch's own state at flight time 0 (equal to position and
-    // velocity when elapsed is 0).
+    // velocity when elapsed is 0). pitcher is the pitch's lineage pitcher (a player, a machine
+    // pitcher ID, or 0 for none), handed to the listeners as releasedPitchPitcher.
     private void LaunchPitch(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 position, Vector3 velocity,
-        Vector3 angularVelocity, WakeProfile wake, float elapsed)
+        Vector3 angularVelocity, WakeProfile wake, float elapsed, int pitcher)
     {
         StartFlight(position, velocity, angularVelocity, true);
         if (body == null) return;
@@ -74,6 +75,7 @@ public partial class BallBehaviour
         }
         // A catch-up start past the strike zone: the crossing it skipped is predicted from the release.
         if (elapsed > 0f && motionObserver != null && ballCollider != null) motionObserver.PredictSkippedCrossing(releasePosition, releaseVelocity, angularVelocity, elapsed);
+        releasedPitchPitcher = pitcher;
         RecordReleasedPitch(releasePosition, releaseVelocity, angularVelocity, wake);
     }
 

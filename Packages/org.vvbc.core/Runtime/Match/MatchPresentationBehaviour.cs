@@ -17,6 +17,11 @@ using VRC.Udon.Common.Interfaces;
 // every client by itself when the calls meet a home run award (PlayHomeRun). Nothing is synced: a player who joins later hears nothing of the past. The clips and volumes
 // come from the scene's VVBCConfigRoot (crowd.*), read on the first effect
 // (docs/development/config-system.md).
+//
+// Review beep (docs/development/automatic-umpire.md#review-items-manual-rulings-and-corrections):
+// every client beeps once, on this channel as a one-shot, when the umpire engine raises a review
+// item. It listens to the engine and compares the synced review total with the one it last saw;
+// the review must also be recent, so a late joiner's first state (old reviews) never beeps.
 [UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]
 public partial class MatchPresentationBehaviour : TsukimiBehaviour
 {
@@ -118,6 +123,11 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
     public UdonBehaviour[] fireworksReceivers = new UdonBehaviour[0];
     [Tooltip("Behaviours that receive _OnHomeRun at a home run (the world's own celebration). Empty = the crowd sound only.")]
     public UdonBehaviour[] homeRunReceivers = new UdonBehaviour[0];
+    [Tooltip("The umpire engine whose new review items beep. Empty = the one above this object (MatchManager).")]
+    public UmpireEngineBehaviour umpireEngine;
+
+    // A review raised longer ago than this (server seconds) when it arrives does not beep.
+    public const double ReviewBeepMaxAgeSeconds = 5.0;
 
     private int _lastEffect;
     private int _played;
@@ -133,10 +143,17 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
     private float groanVolume = 1f;
     private float applauseVolume = 1f;
     private float homeRunVolume = 1f;
+    private AudioClip reviewClip;
+    private float reviewVolume = 1f;
+
+    // The engine's review total when it last changed here; -1 before the first.
+    private int _reviewTotalSeen = -1;
+    private int _reviewBeeps;
 
     public int GetLastEffect() { return _lastEffect; }
     public int GetPlayedCount() { return _played; }
     public int GetRefusedCount() { return _refused; }
+    public int GetReviewBeepCount() { return _reviewBeeps; }
 
 #if VVBC_PROFILING
     void Start()
@@ -155,6 +172,51 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
             audioSource.spatialBlend = 0f;
             audioSource.playOnAwake = false;
         }
+        if (umpireEngine == null) umpireEngine = GetComponentInParent<UmpireEngineBehaviour>();
+        if (umpireEngine != null)
+        {
+            _reviewTotalSeen = umpireEngine.GetReviewTotal();
+            umpireEngine.AddChangeListener((UdonBehaviour)(Component)this);
+        }
+    }
+
+    // The engine's review list changed (any client).
+#if VVBC_PROFILING
+    public void _OnUmpireChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnUmpireChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnUmpireChanged()
+#else
+    public void _OnUmpireChanged()
+#endif
+    {
+        if (umpireEngine == null) return;
+        int total = umpireEngine.GetReviewTotal();
+        double age = umpireEngine.GetReviewCount() > 0
+            ? Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), umpireEngine.GetReviewTime(0))
+            : double.MaxValue;
+        if (ReviewRaised(total, age)) PlayReviewBeep();
+    }
+
+    // True when the total grew past the one last seen and the newest review is recent. The first
+    // total seen, and one that went down (a new engine Owner), only set what was seen.
+    public bool ReviewRaised(int total, double newestAge)
+    {
+        bool raised = _reviewTotalSeen >= 0 && total > _reviewTotalSeen && newestAge <= ReviewBeepMaxAgeSeconds;
+        _reviewTotalSeen = total;
+        return raised;
+    }
+
+    // A one-shot on the effects' channel: a crowd effect playing is not stopped by it.
+    private void PlayReviewBeep()
+    {
+        _reviewBeeps++;
+        if (audioSource == null) return;
+        LoadConfig();
+        if (reviewClip != null) audioSource.PlayOneShot(reviewClip, reviewVolume);
     }
 
     public bool IsLocalUmpire()
@@ -248,6 +310,8 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
         groanVolume = ConfigFloat(config, "crowdGroanVolume", groanVolume);
         applauseVolume = ConfigFloat(config, "crowdApplauseVolume", applauseVolume);
         homeRunVolume = ConfigFloat(config, "crowdHomeRunVolume", homeRunVolume);
+        reviewClip = (AudioClip)config.GetProgramVariable("umpireReviewClip");
+        reviewVolume = ConfigFloat(config, "umpireReviewVolume", reviewVolume);
     }
 
     private const string ConfigRootName = "VVBCConfigRoot";

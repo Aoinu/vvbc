@@ -33,7 +33,7 @@ the fielding Behaviours live in a subfolder of `Ball`:
 | `Ball/BattingPitcherBehaviour.cs` | Waits for the ball to be released before staging. |
 | `Ball/BallBehaviour.CatchEffects.cs` | Local-only flight origin, catch-effect decision (local and remote) and duplicate suppression. |
 | `Fielding/GloveBehaviour` | Per-player glove: synced fitting, bone following, calibration, PlayerData persistence, open/closed state, catch volume, presentation of a ball held by its owner. `GloveBehaviour.CatchEffects.cs`: catch sound and haptics. |
-| `Fielding/GloveLockerBehaviour` | The Glove page of the VVBC Main Menu: drives the local player's glove. |
+| `Fielding/GloveLockerBehaviour` | The Glove section of the VVBC Main Menu's Fielding page: drives the local player's glove. |
 | `Fielding/ThrowAimBehaviour` | Local-only throw targets (variable count, distance culling), player targets (glove-hand Grip), aim markers, release-hand sampling and release computation. |
 | `Fielding/CatcherSourceBehaviour` | Abstract source of the defense's catcher, the only roster answer player targets use. |
 | `CatcherAdapterBehaviour` (Runtime root) | Implements it from MatchController and RosterManager (`Match/` is not visible from `Ball/Fielding`); on `MatchManager/CatcherAdapter`. |
@@ -46,7 +46,8 @@ VVBCPlayerObjectTemplate (VRCPlayerObject)
 ├── Bat …                                  (unchanged)
 └── Glove (GloveBehaviour, Manual Sync)    root is never moved
     ├── Mount                              written in PostLateUpdate: hand bone x fitting
-    │   ├── GloveVisual (Animator, placeholder mesh)
+    │   ├── GloveVisual (Animator, placeholder mesh; the glove worn on the left hand)
+    │   ├── (optional) a right-hand visual (the glove worn on the right hand)
     │   ├── BallSocket
     │   └── TagSensor (no collider; tag region, see player-event-collector.md)
     ├── CatchTrigger                       written in PostLateUpdate on the owner: base on the glove-hand
@@ -70,7 +71,8 @@ ThrowAim (scene, local only; root active and named ThrowAim)
         └── Label (world-space Canvas + UI Text, inactive until shown)
 
 VVBCMainMenu (scene)
-└── Menu/Logic/GloveLocker (GloveLockerBehaviour; draws the Glove page)
+├── Menu/Logic/GloveLocker (GloveLockerBehaviour; draws the Fielding page's Glove section)
+└── Menu/Logic/VVBCFieldingSettings (FieldingPlayerSettingsBehaviour; see Player settings)
 ```
 
 `Mount` exists so that bone following and the calibration Pickup never write
@@ -82,7 +84,21 @@ places the handle on `Mount`.
 The placeholder visual is a primitive and a two-state Animator controller
 (`Runtime/Animations/GloveAnimator.controller`) with a `Closed` bool. A real
 glove model replaces `GloveVisual` children; the controller only needs the same
-parameter. A replacement model is oriented so that its fingertips point along `Mount`'s local
+parameter.
+
+**Left and right gloves.** `visual` is the glove worn on the left hand (a right-handed thrower's).
+`rightHandVisual`, optional, is the glove worn on the right hand (a left-handed thrower's): a
+separate model, the mirror image of the left one, with its own pose under `Mount`. Every client
+shows the one for the hand the glove is on (`throwHand`, synced; while calibrating the draft hand)
+and hides the other; without a right-hand visual `visual` is shown on both hands. Nothing else
+depends on the hand's visual: the catch capsule, `BallSocket` and `TagSensor` are unchanged. The
+development template places `Assets/Development/Models/Glove.fbx` as `visual` and its mirrored
+mesh (`Assets/Development/Models/Glove_RightHand.asset`, local like the FBX: a copy of its mesh
+with X negated, normals and tangents mirrored and the triangles reversed) as `rightHandVisual`, posed as the mirror image of the left one through
+the plane of the hand bone's X (fingers) and Z (thumb) axes, which are the same on both hands
+([hand tracking axes](manual-pitching.md)).
+
+A replacement model is oriented so that its fingertips point along `Mount`'s local
 +X, which is the catch capsule's axis. `CatchTrigger` is not under `Mount`: its base follows the
 glove-hand controller and only its direction follows `Mount`, so neither the glove scale nor the
 calibration offset changes the catch volume's size or base (see [Catch detection](#catch-detection)). The `Glove` root must stay unscaled. The Catch Radius
@@ -109,7 +125,7 @@ controller.
    `Start` and again when the ball is taken into the hand, at most three times
    in all; a found reference is kept. An assigned `throwAim` always wins and is
    never searched for. Without one, throws go straight ahead at the fallback speed.
-3. Place the VVBC Main Menu and connect it (see [menu](menu.md)); its Glove page
+3. Place the VVBC Main Menu and connect it (see [menu](menu.md)); its Fielding page's Glove section
    drives the local player's glove. The world `GloveLocker.prefab` was deleted.
 4. `Ball.prefab` binds its own `pickup`; scene instances saved before this field
    existed resolve the Ball's own VRCPickup at Start.
@@ -234,7 +250,10 @@ VRCPickup sends only for the holding hand) and `OnDrop` (grip let go; the Ball's
 pickup keeps `AutoHold = No`). A hold session starts when the ball is taken into
 the hand; the first release of a session is accepted and every later one,
 including the `OnDrop` that the release's own `pickup.Drop()` causes, is ignored.
-The Ball no longer implements `InputUse`. A thrower cannot catch its own throw for
+The Ball no longer implements `InputUse`. A VR player who turned **Release with the trigger** off
+([player settings](#player-settings)) releases by the grip only: `OnPickupUseDown` does not arm the
+release (it reads ThrowAim's `triggerReleaseDisabled`), so the trigger neither pitches nor throws;
+desktop players always release with Use. A thrower cannot catch its own throw for
 `selfCatchDelay` (0.3 s, from the VVBC config). Whether the release is a throw
 or a drop in place is decided by the arm speed (see [Release](#release)); both
 are Throw flights.
@@ -443,6 +462,25 @@ accepted snapshot, it republishes that state with a higher sequence, at most
 `maximumSerializationRetries` times per local action. No periodic sync exists
 outside this path, the adoption above and the existing serialization retry.
 
+## Player settings
+
+`FieldingPlayerSettingsBehaviour` (`Gameplay/Ball`, on the Main Menu's `Logic/VVBCFieldingSettings`,
+Sync None) holds the local player's fielding options, shown on the menu's Fielding page
+([menu](menu.md#pages)) and kept in PlayerData like the other player settings (a change is
+saved only after the stored values were read; `OnPlayerRestored` of the local player replaces
+the defaults):
+
+| Setting | Key | Default | Effect |
+|---|---|---|---|
+| Throw target: grip for bases | `vvbc.throw.invertTarget` (bool) | off | ThrowAim's `invertTargetMode` ([player targets](#player-targets)). VR only. |
+| Release with the trigger | `vvbc.throw.triggerRelease` (bool) | on | Off: ThrowAim's `triggerReleaseDisabled`, read by every Ball at `OnPickupUseDown` (pitches and throws; VR only). The mound's own trigger uses (course lock, calibration) stay. |
+| OUT / SAFE barrier | `vvbc.view.umpireBarrier` (bool) | on | Off: `UmpireCallEffectBehaviour` plays only the OUT / SAFE text of a call, not the barrier, shards, sparks or motes ([automatic umpire](automatic-umpire.md#call-effects)). The call voice is not affected. |
+
+The settings write the two ThrowAim fields on every change (the scene's ThrowAim: assigned
+`throwAim`, else the Tracker under the active object named `ThrowAim`, as the Ball finds it);
+nothing else is pushed. The call effect reads the barrier switch by name (the effect is in
+`Match/`, which cannot see `Gameplay/`) when it shows a call. Nothing is synced.
+
 ## Throwing
 
 ### Throw targets
@@ -569,11 +607,14 @@ fallback as before.
 
 While the ball is in the throwing hand, holding the **glove hand's Grip** switches the throw from
 the fixed targets above to the players who wear a glove (**player mode**); letting go switches back.
+A VR player who turned **Throw target: grip for bases** on ([player settings](#player-settings))
+has it the other way round: each hold starts in player mode and holding the grip aims at the fixed
+targets (ThrowAim's `invertTargetMode`, `PlayerMode() == grip held XOR inverted`).
 
 | Item | Rule |
 |---|---|
 | Input | `InputGrab(value, args)` on `ThrowAimBehaviour`, for `args.handType` = the hand that does not hold the ball. The Tracker is active only during a hand hold, so nothing runs otherwise. VR only (`IsUserInVR` read at `BeginHold`); desktop players never enter player mode. |
-| Lifetime | Off at every `BeginHold` and `EndHold`. A Grip pressed before the ball was taken is not seen (the event went to an inactive object): grip again. A lost release event (for example while a menu is open) lasts until the next press, release or hold. Switching is meant to happen after the ball is in the throwing hand; a glove-hand grip near the ball can still take it into that hand (VRChat), which the existing other-hand rules handle and the minimum arm speed keeps from becoming a throw. |
+| Lifetime | Off at every `BeginHold` and `EndHold` (on at `BeginHold` when inverted, VR only). A Grip pressed before the ball was taken is not seen (the event went to an inactive object): grip again. A lost release event (for example while a menu is open) lasts until the next press, release or hold. Switching is meant to happen after the ball is in the throwing hand; a glove-hand grip near the ball can still take it into that hand (VRChat), which the existing other-hand rules handle and the minimum arm speed keeps from becoming a throw. |
 | Receivers | Every other player whose glove (`GloveBehaviour.equipped`, the synced worn state) is on, listed once each time player mode starts (`CollectReceivers`: `VRCPlayerApi.GetPlayers`, each player's glove through their PlayerObjects). No roster or team condition and no upper limit. A player who puts a glove on later is listed at the next grip. |
 | Each placement | For every listed receiver: still valid and still wearing the glove (a cross-Behaviour field read), else not offered. A receiver closer than 1 m (horizontal) has no direction and is not offered. |
 | Aimed point | The receiver's `GetPosition()` plus 1.5 m up (`throwReceiverHeight`, [config](config-system.md#fielding-settings)). The glove's pose is never used: a fielder rarely holds the glove up at the release. |

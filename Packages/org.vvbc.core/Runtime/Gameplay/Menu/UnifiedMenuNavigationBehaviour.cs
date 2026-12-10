@@ -16,7 +16,8 @@ namespace VVBC.Menu
     // Only the selected page's object is active. A page's view (the Behaviour that draws it) is
     // told when its page becomes visible (_OnPageShown: draw the current state once) and when it
     // stops being visible (_OnPageHidden: stop drawing). The views stay where the features need
-    // them: hiding a page never stops a feature, only its drawing.
+    // them: hiding a page never stops a feature, only its drawing. A page made of sections (the
+    // Fielding page) has a view per section: the first in pageViews, the others in extraViews.
     //
     // A summon (_OnMenuSummoned, from MainMenuBehaviour) opens the page for where the player is
     // and the field mode (MenuMath.SummonRoute): the routes are asked by name, since their
@@ -116,26 +117,30 @@ namespace VVBC.Menu
         // Page ids.
         public const int PageUmpire = 0;
         public const int PageRoster = 1;
-        public const int PageManualPitch = 2;
-        public const int PageGlove = 3;
-        public const int PageBattingInfo = 4;
-        public const int PagePracticeSettings = 5;
-        public const int PageBattingPitcher = 6;
-        public const int PageKnock = 7;
-        public const int PageBallVisibility = 8;
+        // Fielding: the Pitcher, Throwing, Glove and Feedback sections on one scrolling page.
+        public const int PageFielding = 2;
+        public const int PageBattingInfo = 3;
+        public const int PagePracticeSettings = 4;
+        public const int PageBattingPitcher = 5;
+        public const int PageKnock = 6;
+        public const int PageBallVisibility = 7;
         // Perks: one page per perk category (PerkCatalog's Batting .. Visual Aids, in that order).
-        public const int PagePerksBatting = 9;
-        public const int PagePerksPitching = 10;
-        public const int PagePerksRunning = 11;
-        public const int PagePerksFielding = 12;
-        public const int PagePerksVisual = 13;
-        public const int PageCount = 14;
+        public const int PagePerksBatting = 8;
+        public const int PagePerksPitching = 9;
+        public const int PagePerksRunning = 10;
+        public const int PagePerksFielding = 11;
+        public const int PagePerksVisual = 12;
+        public const int PageCount = 13;
 
-        [Header("Pages (by page id: Umpire, Roster, Manual Pitch, Glove, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks x5)")]
+        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks x5)")]
         [Tooltip("The page objects; only the selected one is active.")]
         public GameObject[] pages = new GameObject[PageCount];
         [Tooltip("The Behaviour drawing each page (sent _OnPageShown / _OnPageHidden). Empty entries are allowed.")]
         public UdonBehaviour[] pageViews = new UdonBehaviour[PageCount];
+        [Tooltip("More views of pages made of sections, each told the same as its page's view.")]
+        public UdonBehaviour[] extraViews = new UdonBehaviour[0];
+        [Tooltip("The page id of each extra view (same length as Extra Views).")]
+        public int[] extraViewPages = new int[0];
         [Tooltip("The sub tab of each page (in its category's tab bar).")]
         public Toggle[] pageToggles = new Toggle[PageCount];
 
@@ -203,8 +208,7 @@ namespace VVBC.Menu
             {
                 case PageUmpire: return CategoryMatch;
                 case PageRoster: return CategoryMatch;
-                case PageManualPitch: return CategoryPlayer;
-                case PageGlove: return CategoryPlayer;
+                case PageFielding: return CategoryPlayer;
                 case PageBattingInfo: return CategoryPlayer;
                 case PagePracticeSettings: return CategoryPractice;
                 case PageBattingPitcher: return CategoryPractice;
@@ -226,7 +230,7 @@ namespace VVBC.Menu
             Initialize();
             switch (route)
             {
-                case MenuMath.RoutePitcher: return PageManualPitch;
+                case MenuMath.RoutePitcher: return PageFielding;
                 case MenuMath.RouteBatter: return PageBattingInfo;
                 case MenuMath.RoutePractice: return _lastPage[CategoryPractice];
                 case MenuMath.RouteUmpire: return PageUmpire;
@@ -328,8 +332,7 @@ namespace VVBC.Menu
         public void _SelectKnock() { NotifyClick(); SelectPage(PageKnock); }
         public void _SelectUmpire() { NotifyClick(); SelectPage(PageUmpire); }
         public void _SelectRoster() { NotifyClick(); SelectPage(PageRoster); }
-        public void _SelectManualPitch() { NotifyClick(); SelectPage(PageManualPitch); }
-        public void _SelectGlove() { NotifyClick(); SelectPage(PageGlove); }
+        public void _SelectFielding() { NotifyClick(); SelectPage(PageFielding); }
         public void _SelectBattingInfo() { NotifyClick(); SelectPage(PageBattingInfo); }
 
         private void NotifyClick()
@@ -443,9 +446,14 @@ namespace VVBC.Menu
 
         private void SendToView(int page, string eventName)
         {
-            if (page < 0 || page >= pageViews.Length) return;
-            UdonBehaviour view = pageViews[page];
-            if (view != null) view.SendCustomEvent(eventName);
+            if (page < 0) return;
+            if (page < pageViews.Length)
+            {
+                UdonBehaviour view = pageViews[page];
+                if (view != null) view.SendCustomEvent(eventName);
+            }
+            for (int i = 0; i < extraViews.Length && i < extraViewPages.Length; i++)
+                if (extraViewPages[i] == page && extraViews[i] != null) extraViews[i].SendCustomEvent(eventName);
         }
 
         private static void SetActive(GameObject go, bool on)
