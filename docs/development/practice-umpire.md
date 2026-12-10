@@ -135,7 +135,8 @@ the console) show the practice values while practising and the official ones dur
 
 ## Scene setup (main field)
 
-1. `MatchManager.prefab` carries `PracticeGameStateBehaviour` (match, ballQuery) and the controller's
+1. `MatchManager.prefab` carries `PracticeGameStateBehaviour` on its `PracticeState` child (match,
+   ballQuery; same Owner rule as the receiver, [sync groups](match-state.md#sync-groups-and-send-priority)) and the controller's
    `practice` (**VVBC > Match > Add Umpire Console Components To MatchManager** sets them).
 2. Select the main field's HomePlate and run **VVBC > Match > Make Selected HomePlate The Practice
    Field**: its reporter's `practiceField` on (every other reporter off), the ball query adapter's

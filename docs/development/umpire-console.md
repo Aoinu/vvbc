@@ -24,9 +24,9 @@ drawn once). A scene has one console, so a press is sent once.
 | `PitchCountRules.cs` | Pure pitch-count table (per pitcher id, once per PitchLineage number) |
 | `MatchControllerBehaviour.Edit.cs` | Owner: decides console requests (umpire, generation, revision, dead, range, duplicate), the pitch counts, the ball to the pitcher |
 | `MatchTeamMetadataBehaviour.cs` | Synced team names (Manual, MatchManager root, recovery like the authority) |
-| `PlayEventLogSyncBehaviour.cs` | Synced event log of the play (Manual, low-rate dirty sends) |
+| `PlayEventLogSyncBehaviour.cs` | Synced event log of the play (Manual, `MatchManager/EventLog`, deferred dirty sends) |
 | `MatchPresentationBehaviour.cs` | Cheer / groan / applause (2D, one channel) and the fireworks interface |
-| `Editor/UmpireConsoleBuilder.cs` | Creates the Program Assets and adds the components to `MatchManager.prefab` |
+| `Editor/UmpireConsoleBuilder.cs` | Creates the Program Assets and adds the components to `MatchManager.prefab` (root and its `EventLog` / `PracticeState` children) |
 
 ## Components
 
@@ -36,7 +36,8 @@ VVBCMainMenu.prefab
 └── Menu/Visual/Screen/.../UmpirePage: Scoreboard / AwayOrder / Centre / HomeOrder / EventLog;
     every control: vrcui Button + UmpireConsoleButtonBehaviour (action, index)
 MatchManager.prefab (added)
-├── MatchTeamMetadataBehaviour, PlayEventLogSyncBehaviour (root: same Owner as the controller)
+├── MatchTeamMetadataBehaviour (root)
+├── EventLog (PlayEventLogSyncBehaviour; acts only while owning it and the root)
 └── Presentation (MatchPresentationBehaviour, 2D AudioSource)
 ```
 
@@ -201,7 +202,7 @@ home run effect by hand like the other effects.
 
 ## Event log
 
-`PlayEventLogSyncBehaviour` on the MatchManager root. The Owner adds, for the live play of the
+`PlayEventLogSyncBehaviour` on the `MatchManager/EventLog` child ([sync groups](match-state.md#sync-groups-and-send-priority)). The Owner adds, for the live play of the
 adjudication context only (the official play in match mode, the practice or knock play in practice
 mode, `AdjLive` / `AdjPlayId`): accepted base touch enter / exit and tag events of the receiver's
 checked log (`LogResult` accepted, `LogPlay` = the play), a pitch result the receiver refused
@@ -210,7 +211,8 @@ PITCH, in `warningColor`), the ball's accepted glove possessions
 (catches) at or after the play's start, and a home-run award of the play (`HOMER`, target BALL, at
 the exit time), each with its own server time. Entries are sorted by server time (oldest first), copies are
 dropped, at most the console's row count. A change marks the log dirty; one send follows when
-`sendIntervalSeconds` (≥ 1 s, default 1) has passed since the last; nothing is sent without a change.
+`sendIntervalSeconds` (≥ 1 s, default 1) has passed since the last and since the live start, and
+`Networking.IsClogged` is false (rechecked every 0.25 s); nothing is sent without a change.
 A new live play: the previous play's unsent entries are set aside locally (`GetStashCount`, never
 sent) and the log starts over for the new play; an event of another play is dropped; a reset (new
 match serial) clears it. The console shows the log only when its play is the live play (or, during

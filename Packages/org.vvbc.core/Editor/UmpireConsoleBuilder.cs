@@ -132,12 +132,21 @@ namespace VVBC.Editor
                 if (controller == null || authority == null || receiver == null)
                     throw new InvalidOperationException("MatchManager.prefab lacks the controller, authority or receiver");
                 var names = Find("MatchTeamMetadataBehaviour") ?? AddUdon(root, "MatchTeamMetadataBehaviour");
+                names.SyncMethod = VRC.SDKBase.Networking.SyncType.Manual;
                 Set(names, "operatorAuthority", authority);
-                var log = Find("PlayEventLogSyncBehaviour") ?? AddUdon(root, "PlayEventLogSyncBehaviour");
+                // The receiver, the event log and the practice state sync on their own children
+                // (MatchManagerSyncGroups); an older prefab with them on the root is migrated there.
+                foreach (var u in root.GetComponents<UdonBehaviour>())
+                    if (u.programSource != null && (u.programSource.name == "MatchEventReceiverBehaviour" || u.programSource.name == "PlayEventLogSyncBehaviour"
+                        || u.programSource.name == "PracticeGameStateBehaviour"))
+                        throw new InvalidOperationException("run VVBC/Match/Split MatchManager Sync Groups (Prefab And Scenes) first");
+                var log = Find("PlayEventLogSyncBehaviour") ?? AddUdon(MatchManagerSyncGroups.Child(root, "EventLog"), "PlayEventLogSyncBehaviour");
+                log.SyncMethod = VRC.SDKBase.Networking.SyncType.Manual;
                 Set(log, "match", controller);
                 Set(log, "receiver", receiver);
                 if (ballQuery != null) Set(log, "ballQuery", ballQuery);
-                var practice = Find("PracticeGameStateBehaviour") ?? AddUdon(root, "PracticeGameStateBehaviour");
+                var practice = Find("PracticeGameStateBehaviour") ?? AddUdon(MatchManagerSyncGroups.Child(root, "PracticeState"), "PracticeGameStateBehaviour");
+                practice.SyncMethod = VRC.SDKBase.Networking.SyncType.Manual;
                 Set(practice, "match", controller);
                 if (ballQuery != null) Set(practice, "ballQuery", ballQuery);
                 Set(controller, "practice", practice);

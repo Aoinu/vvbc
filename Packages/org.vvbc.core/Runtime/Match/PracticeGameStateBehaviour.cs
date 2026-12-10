@@ -188,6 +188,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _evtOn = true;
         Listen();
     }
 
@@ -398,7 +399,14 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         return _m;
     }
 
-    private bool CanDecide() { return Networking.IsOwner(gameObject) && IsActive(); }
+    private bool CanDecide() { return IsAuthority() && IsActive(); }
+
+    // The Owner of this object and of the MatchManager: a child's Ownership moves on its own, so
+    // for a moment it can differ from the root's (match-state.md#sync-groups-and-send-priority).
+    private bool IsAuthority()
+    {
+        return Networking.IsOwner(gameObject) && (match == null || Networking.IsOwner(match.gameObject));
+    }
 
 #if VVBC_PROFILING
     public void _OnMatchChanged()
@@ -415,7 +423,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         bool active = IsActive();
         if (active == _active) return;
         _active = active;
-        if (!Networking.IsOwner(gameObject)) return;
+        if (!IsAuthority()) return;
         // Leaving practice (an official match started): the practice play ends without a commit,
         // so nothing of it can reach the official play; entering practice waits for a pitch.
         if (_play[PlayRules.Live] == 1)
@@ -482,6 +490,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         if (_knockStarted && ServerTimeRules.AtOrBefore(launch, _startedKnock)) return false;
         if (_play[PlayRules.Live] == 1 && ServerTimeRules.AtOrBefore(launch, _playTimes[PlayRules.TimeStart])) return false;
         _startedKnock = launch;
+        _knockStarted = true;
         CommitLive();
         _issued++;
         int[] p = PlayRules.NewPlay();
@@ -490,7 +499,6 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         PlayRules.BeginKnock(p, t, _m, PlayIdBase + _issued, launch);
         _play = p;
         _playTimes = t;
-        _knockStarted = true;
         return true;
     }
 
@@ -641,6 +649,9 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     private void Publish()
     {
         _revision++;
+        // Immediate: never held back, but a send made while clogged is recorded.
+        if (_evtOn && Networking.IsClogged)
+            Evt("net", "clogged", "\"obj\":\"practice\",\"action\":\"send\",\"play\":" + _play[PlayRules.PlayId]);
         RequestSerialization();
         NotifyChanged();
     }
@@ -682,5 +693,31 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 #endif
     {
         _active = IsActive();
+    }
+
+    // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
+    // Written only after Start (Udon runs Start before any other event), so a test that never runs
+    // Start reads no clock. The same block is in each logging Behaviour (no shared helper types).
+
+    private bool _evtOn;
+
+    private void Evt(string component, string ev, string fields)
+    {
+        if (!_evtOn) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        Debug.Log("[VVBC-EVT] {\"fmt\":1,\"comp\":\"" + component + "\",\"ev\":\"" + component + "." + ev
+            + "\",\"sv\":1,\"rt\":" + EvtFixed(Time.realtimeSinceStartupAsDouble) + ",\"st\":" + EvtFixed(Networking.GetServerTimeInSeconds())
+            + ",\"obs\":" + (Utilities.IsValid(local) ? local.playerId : 0) + (fields.Length > 0 ? "," + fields : "") + "}");
+    }
+
+    // Culture-independent fixed point with three decimals.
+    private static string EvtFixed(double value)
+    {
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * 1000.0 + 0.5);
+        long whole = scaled / 1000L;
+        string fraction = ((int)(scaled - whole * 1000L)).ToString();
+        while (fraction.Length < 3) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 }

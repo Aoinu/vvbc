@@ -129,6 +129,12 @@ public partial class MatchControllerBehaviour
         return "Cause" + cause;
     }
 
+    // Owner: an immediate send made while the network is clogged (net.clogged, never held back).
+    private void LogCloggedSend()
+    {
+        Evt("net", "clogged", "\"obj\":\"match\",\"action\":\"send\",\"play\":" + _play[PlayRules.PlayId]);
+    }
+
     // Requester: a command sent to the Owner.
     private void LogRequest(int command, string fields)
     {

@@ -147,9 +147,8 @@ public partial class MatchControllerBehaviour
         VRCPlayerApi owner = Mimic.Join();
         ResetControllerForTest();
         for (int play = 1; play <= 6; play++) PlayAndCommitForTest(play);
-        Assert.AreEqual(MaxHistoryPlays, GetHistoryPlayCount(), "a fixed number of plays");
+        Assert.AreEqual(MaxHistoryPlays, GetHistoryPlayCount(), "only the last committed play");
         Assert.AreEqual(6, GetHistoryPlayField(0, HistoryPlayId), "newest first");
-        Assert.AreEqual(3, GetHistoryPlayField(3, HistoryPlayId));
         Assert.AreEqual(PlayRules.DeadForcedTime, GetHistoryPlayField(0, HistoryEndReason));
         Assert.AreEqual(6, GetHistoryEntryCount(0));
         Assert.AreEqual(PlayRules.RulingHit, GetHistoryEntry(0, 0, PlayEvents.LogCode));
@@ -191,17 +190,17 @@ public partial class MatchControllerBehaviour
         PlayAndCommitForTest(3);
         Mimic.Deliver();
         Mimic.Become(other);
-        Assert.AreEqual(2, GetHistoryPlayCount());
+        Assert.AreEqual(1, GetHistoryPlayCount(), "the last committed play");
         Assert.AreEqual(3, GetHistoryEntryCount(0));
         roster = null;
         Mimic.Leave(owner);
         Assert.IsTrue(IsMatchReady());
-        Assert.AreEqual(2, GetHistoryPlayCount(), "recovered with the state");
-        Assert.AreEqual(1, GetHistoryPlayField(1, HistoryPlayId));
+        Assert.AreEqual(1, GetHistoryPlayCount(), "recovered with the state");
+        Assert.AreEqual(2, GetHistoryPlayField(0, HistoryPlayId));
         VRCPlayerApi late = Mimic.Join();
         Mimic.Deliver();
         Mimic.Become(late);
-        Assert.AreEqual(2, GetHistoryPlayCount());
+        Assert.AreEqual(1, GetHistoryPlayCount());
         Assert.AreEqual(2, GetHistoryPlayField(0, HistoryPlayId));
     }
 }

@@ -124,7 +124,7 @@ namespace VVBC.Simulation
 
         UdonBehaviour UmpireCall(int id) => At("MatchManager/UmpireCall", "UmpireCallBehaviour", id);
         UdonBehaviour CallEffect(int id) => At("MatchManager/UmpireCallEffect", "UmpireCallEffectBehaviour", id);
-        UdonBehaviour Practice(int id) => At("MatchManager", "PracticeGameStateBehaviour", id);
+        UdonBehaviour Practice(int id) => At("MatchManager/PracticeState", "PracticeGameStateBehaviour", id);
         UdonBehaviour Engine(int id) => At("MatchManager", "UmpireEngineBehaviour", id);
         UdonBehaviour Presentation(int id) => At("MatchManager/Presentation", "MatchPresentationBehaviour", id);
 
@@ -179,7 +179,7 @@ namespace VVBC.Simulation
                     var previousTimes = (double[])practice.GetProgramVariable("_previousTimes");
                     parts.Add($"client {c} play {play[0]} start {playTimes[0]:0.000} previous {previous[0]} at {previousTimes[0]:0.000}");
                 }
-                var receiver = At("MatchManager", "MatchEventReceiverBehaviour", LocalId);
+                var receiver = At("MatchManager/EventReceiver", "MatchEventReceiverBehaviour", LocalId);
                 var log = (int[])receiver.GetProgramVariable("_log");
                 var logTimes = (double[])receiver.GetProgramVariable("_logTimes");
                 int ls = log.Length / logTimes.Length;

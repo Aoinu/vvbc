@@ -10,7 +10,7 @@ using VRC.SDKBase;
 public partial class MatchControllerBehaviour
 {
     // Committed plays kept for display, newest first after the current one.
-    public const int MaxHistoryPlays = 4;
+    public const int MaxHistoryPlays = 1;
     public const int HistoryHeader = 6;          // play id, end reason, attention, log total, log next, pitches
     public const int HistoryStride = HistoryHeader + PlayEvents.MaxLog * PlayEvents.LogStride;
 

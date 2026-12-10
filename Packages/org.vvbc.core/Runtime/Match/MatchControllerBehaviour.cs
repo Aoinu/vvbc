@@ -776,6 +776,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
 
     private void Publish()
     {
+        if (_evtOn && Networking.IsClogged) LogCloggedSend();
         RequestSerialization();
         NotifyChanged();
     }

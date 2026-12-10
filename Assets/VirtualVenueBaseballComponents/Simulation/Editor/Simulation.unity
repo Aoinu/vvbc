@@ -387,18 +387,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.45, y: 0.25, z: 0.45}
   m_Center: {x: 0, y: 0.125, z: 0}
---- !u!114 &104185804 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6045843952569037741, guid: abdeb172892cbf04697b9e0aae323498,
-    type: 3}
-  m_PrefabInstance: {fileID: 1332063065}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1332063068}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 45115577ef41a5b4ca741ed302693907, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &158381057
 GameObject:
   m_ObjectHideFlags: 0
@@ -489,18 +477,6 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 1332063065}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 45115577ef41a5b4ca741ed302693907, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &294685899 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1558148020268920217, guid: abdeb172892cbf04697b9e0aae323498,
-    type: 3}
-  m_PrefabInstance: {fileID: 1332063065}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1332063068}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45115577ef41a5b4ca741ed302693907, type: 3}
@@ -3127,6 +3103,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 513997782197326133, guid: abdeb172892cbf04697b9e0aae323498,
+        type: 3}
+      propertyPath: _syncMethod
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 559774741497545698, guid: abdeb172892cbf04697b9e0aae323498,
         type: 3}
       propertyPath: _syncMethod
@@ -3148,11 +3129,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1300138691}
     - target: {fileID: 1480286368210518391, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: _syncMethod
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 1558148020268920217, guid: abdeb172892cbf04697b9e0aae323498,
         type: 3}
       propertyPath: _syncMethod
       value: 3
@@ -3202,11 +3178,6 @@ PrefabInstance:
       propertyPath: _syncMethod
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 4479610441533821848, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: _syncMethod
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 5056478513988088796, guid: abdeb172892cbf04697b9e0aae323498,
         type: 3}
       propertyPath: serializedPublicVariablesBytesString
@@ -3241,7 +3212,7 @@ PrefabInstance:
         type: 3}
       propertyPath: publicVariablesUnityEngineObjects.Array.data[6]
       value: 
-      objectReference: {fileID: 104185804}
+      objectReference: {fileID: 1332063069}
     - target: {fileID: 5107504775841025458, guid: abdeb172892cbf04697b9e0aae323498,
         type: 3}
       propertyPath: serializedPublicVariablesBytesString
@@ -3307,11 +3278,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6045843952569037741, guid: abdeb172892cbf04697b9e0aae323498,
-        type: 3}
-      propertyPath: _syncMethod
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 7008376321247091226, guid: abdeb172892cbf04697b9e0aae323498,
         type: 3}
       propertyPath: serializedPublicVariablesBytesString
@@ -3332,6 +3298,11 @@ PrefabInstance:
       propertyPath: publicVariablesUnityEngineObjects.Array.data[1]
       value: 
       objectReference: {fileID: 1447952287}
+    - target: {fileID: 9171118940535420375, guid: abdeb172892cbf04697b9e0aae323498,
+        type: 3}
+      propertyPath: _syncMethod
+      value: 3
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3369,11 +3340,11 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &1332063069 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4479610441533821848, guid: abdeb172892cbf04697b9e0aae323498,
+  m_CorrespondingSourceObject: {fileID: 513997782197326133, guid: abdeb172892cbf04697b9e0aae323498,
     type: 3}
   m_PrefabInstance: {fileID: 1332063065}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1332063068}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45115577ef41a5b4ca741ed302693907, type: 3}
@@ -3403,6 +3374,30 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 1332063065}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1332063074 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9171118940535420375, guid: abdeb172892cbf04697b9e0aae323498,
+    type: 3}
+  m_PrefabInstance: {fileID: 1332063065}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45115577ef41a5b4ca741ed302693907, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1332063075 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1500249028784847774, guid: abdeb172892cbf04697b9e0aae323498,
+    type: 3}
+  m_PrefabInstance: {fileID: 1332063065}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45115577ef41a5b4ca741ed302693907, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1404126803
 GameObject:
   m_ObjectHideFlags: 0
@@ -4923,7 +4918,7 @@ PrefabInstance:
         type: 3}
       propertyPath: publicVariablesUnityEngineObjects.Array.data[1]
       value: 
-      objectReference: {fileID: 1332063069}
+      objectReference: {fileID: 1332063075}
     - target: {fileID: 3910829332664470337, guid: 6db3659beb04e574d8a878c430f455fc,
         type: 3}
       propertyPath: publicVariablesUnityEngineObjects.Array.data[2]
@@ -7344,7 +7339,7 @@ PrefabInstance:
         type: 3}
       propertyPath: publicVariablesUnityEngineObjects.Array.data[579]
       value: 
-      objectReference: {fileID: 294685899}
+      objectReference: {fileID: 1332063074}
     - target: {fileID: 8591009061301931250, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
         type: 3}
       propertyPath: publicVariablesUnityEngineObjects.Array.data[580]

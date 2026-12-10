@@ -213,6 +213,17 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     private bool _listening;
     private bool _scanPending = true;
     private bool _dirty;
+    // Deferred sending (match-state.md#sync-groups-and-send-priority): a changed table goes out at
+    // most once per SendIntervalSeconds, and not in the first SendIntervalSeconds after a new live
+    // play, so the controller's live start goes out alone. Local notifications are not delayed.
+    public const float SendIntervalSeconds = 1f;
+    private bool _sendPending;
+    private bool _sendScheduled;
+    private bool _holdForLiveStart;
+    private float _lastSendTime = -100f;
+    private float _liveStartTime = -100f;
+    // When a due send was first held back by a clogged network (-1 = not holding).
+    private float _cloggedSince = -1f;
     // Accepted tags of the batch, announced after it (Flush).
     private const int MaxAnnouncements = 16;
     private readonly int[] _announce = new int[MaxAnnouncements * 4];
@@ -357,7 +368,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     // was there. Handled means taken by the consumer, not ruled in any particular way.
     public bool AcknowledgeContact(int playId, int source, int seq)
     {
-        if (!Networking.IsOwner(gameObject) || !RemoveInbox(playId, source, seq)) return false;
+        if (!IsAuthority() || !RemoveInbox(playId, source, seq)) return false;
         _dirty = true;
         Flush();
         return true;
@@ -452,7 +463,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     // A collector's events changed here (its owner recorded or resent, or they arrived).
     public void CollectorChanged(PlayerEventCollectorBehaviour collector)
     {
-        if (collector == null || !Networking.IsOwner(gameObject)) return;
+        if (collector == null || !IsAuthority()) return;
         if (!PrepareContext())
         {
             _scanPending = true;
@@ -467,7 +478,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     // controller's recovery, a new play). A copy already settled is a duplicate.
     public void ScanAll()
     {
-        if (!Networking.IsOwner(gameObject)) return;
+        if (!IsAuthority()) return;
         if (!PrepareContext())
         {
             _scanPending = true;
@@ -491,7 +502,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     public void _OnMatchChanged()
 #endif
     {
-        if (!Networking.IsOwner(gameObject) || match == null) return;
+        if (match == null || !IsAuthority()) return;
         if (!match.IsMatchReady() || !match.AdjLive())
         {
             if (!match.IsMatchReady()) _scanPending = true;
@@ -512,9 +523,22 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     public override void OnOwnershipTransferred(VRCPlayerApi player)
 #endif
     {
-        if (!Networking.IsOwner(gameObject)) return;
+        // The root's Ownership may arrive later: the controller's _OnMatchChanged runs the scan then.
+        if (!Networking.IsOwner(gameObject))
+        {
+            _sendPending = false;
+            _cloggedSince = -1f;
+            return;
+        }
         _scanPending = true;
         _OnMatchChanged();
+    }
+
+    // The Owner of this object and of the MatchManager: a child's Ownership moves on its own, so
+    // for a moment it can differ from the root's (match-state.md#sync-groups-and-send-priority).
+    private bool IsAuthority()
+    {
+        return Networking.IsOwner(gameObject) && (match == null || Networking.IsOwner(match.gameObject));
     }
 
     private void ReadCollector(PlayerEventCollectorBehaviour collector)
@@ -573,6 +597,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         _inboxExpired += _inboxCount;
         while (_inboxCount > 0) RemoveInboxAt(_inboxCount - 1);
         _dirty = true;
+        _holdForLiveStart = true;
     }
 
     // ---- Checks (Owner; context already prepared) ----
@@ -607,6 +632,8 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     private int Decide(int source, int[] r, int at, double time, Vector3 position, double serverNow)
     {
         int seq = r[at + ContactRules.RecSeq];
+        // A finite time from outside is folded into the server-time range (docs/development/server-time.md).
+        time = ServerTimeRules.Fold(time);
         int check = ContactEvents.Check(_acks, source, seq);
         if (check == ContactEvents.Seen) return Count(ResultDuplicate);
         if (check != ContactEvents.Unseen) return Count(PendingFull);
@@ -633,8 +660,6 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         if (!ContactRules.ValidType(type)) return RejectedInvalid;
         if (!ServerTimeRules.Valid(time) || ServerTimeRules.Delta(_ctxPlayStart, time) < -PlayRules.TimeSkew
             || ServerTimeRules.Delta(serverNow, time) > PlayRules.TimeSkew) return RejectedTime;
-        // A finite time from outside is folded into the server-time range (docs/development/server-time.md).
-        time = ServerTimeRules.Fold(time);
         if (_ctxPractice) return ValidatePractice(source, r, at, time, serverNow, type);
         int roleSlot = RoleSlotOf(source);
         if (ContactRules.IsBaseType(type))
@@ -746,15 +771,77 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
                 + ",\"batterUp\":" + _ctxBatter);
     }
 
-    // One send for the batch, then the senders here and the listeners are told.
+    // The batch's table change: the senders here and the listeners are told now, the send follows
+    // (deferred, SendPendingAt).
     private void Flush()
     {
         SendAnnouncements();
         if (!_dirty) return;
         _dirty = false;
         _revision++;
-        RequestSerialization();
+        _sendPending = true;
+        if (!_sendScheduled)
+        {
+            _sendScheduled = true;
+            SendCustomEventDelayedSeconds(nameof(_SendPending), 0.05f);
+        }
         AfterTableChanged();
+    }
+
+    public bool IsSendPending() { return _sendPending; }
+
+    // Seconds until a send may go: an interval after the last send and after the live start.
+    public float SendWait(float now)
+    {
+        return Mathf.Max(SendIntervalSeconds - (now - _lastSendTime), SendIntervalSeconds - (now - _liveStartTime));
+    }
+
+#if VVBC_PROFILING
+    public void _SendPending()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_SendPending();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_SendPending()
+#else
+    public void _SendPending()
+#endif
+    {
+        SendPendingAt(Time.time, Networking.IsClogged);
+    }
+
+    // A due send waits while the network is clogged (checked again every 0.25 s).
+    public bool SendPendingAt(float now, bool clogged)
+    {
+        _sendScheduled = false;
+        if (_holdForLiveStart)
+        {
+            _holdForLiveStart = false;
+            _liveStartTime = now;
+        }
+        if (!_sendPending || !IsAuthority()) return false;
+        float wait = SendWait(now);
+        if (wait > 0.05f || clogged)
+        {
+            if (wait <= 0.05f && _cloggedSince < 0f)
+            {
+                _cloggedSince = now;
+                Evt("net", "clogged", "\"obj\":\"receiver\",\"action\":\"defer\",\"play\":" + _ackPlayId);
+            }
+            _sendScheduled = true;
+            SendCustomEventDelayedSeconds(nameof(_SendPending), wait > 0.05f ? wait : 0.25f);
+            return false;
+        }
+        if (_cloggedSince >= 0f)
+        {
+            Evt("net", "clogged", "\"obj\":\"receiver\",\"action\":\"sent\",\"waited\":" + EvtFixed(now - _cloggedSince) + ",\"play\":" + _ackPlayId);
+            _cloggedSince = -1f;
+        }
+        _sendPending = false;
+        _lastSendTime = now;
+        RequestSerialization();
+        return true;
     }
 
     private void AfterTableChanged()
@@ -779,7 +866,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         if (!result.success)
         {
             _sendFailures++;
-            if (Networking.IsOwner(gameObject)) SendCustomEventDelayedSeconds(nameof(_RetrySerialization), 1f);
+            if (IsAuthority()) SendCustomEventDelayedSeconds(nameof(_RetrySerialization), 1f);
             return;
         }
         _sendCount++;
@@ -799,7 +886,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     public void _RetrySerialization()
 #endif
     {
-        if (Networking.IsOwner(gameObject)) RequestSerialization();
+        if (IsAuthority()) RequestSerialization();
     }
 
 #if VVBC_PROFILING
