@@ -924,7 +924,7 @@ public static class PlayRules
     private static int Advance(int[] p, double[] t, int[] m, int slot, int target, int code, int source, int seq, double time)
     {
         int check = RunnerRules.CanAdvance(p, slot, target);
-        if (check == RunnerRules.AdvanceOccupied && PushVirtualRunners(p, t, m, slot, target, time))
+        if ((check == RunnerRules.AdvanceOccupied || check == RunnerRules.AdvancePassing) && PushVirtualRunners(p, t, m, slot, target, time))
             check = RunnerRules.CanAdvance(p, slot, target);
         if (check == RunnerRules.AdvanceOccupied)
             return Stash(p, t, code, p[RunnerRules.At(slot, RunnerRules.Id)], target, source, seq, time);
@@ -933,35 +933,68 @@ public static class PlayRules
         return ResultApplied;
     }
 
-    // A forced runner reaches their force base while a virtual runner still holds it: nobody
-    // runs for a virtual runner, so the forced ones ahead are moved up one base each, as a walk
-    // moves them (the one forced home scores). Only an unbroken chain of forced virtual runners
-    // is pushed; a real runner ahead, or a virtual runner who is not forced, is waited for as
-    // before. Returns true when the force base was freed.
+    // A runner reaches (or runs past) a base a virtual runner holds: nobody runs for a virtual
+    // runner, so a ruling never waits for one. Every virtual runner on the way is moved up, one
+    // base at a time from the front, until the bases up to target are free of them; a virtual
+    // runner ahead of one that moves is moved with it, and one moved past third scores. Only a
+    // player's runner is waited for as before: nothing is moved when one stands on the way, or
+    // when the bases before the next player's runner cannot hold the virtual ones.
+    // Returns true when the way was freed.
     private static bool PushVirtualRunners(int[] p, double[] t, int[] m, int slot, int target, double time)
     {
-        int free = VirtualChainEnd(p, slot, target);
-        if (free < 0) return false;
-        // From the front: each moves onto the base the one ahead of it has just left.
-        for (int b = free - 1; b >= target; b--)
-            AwardAt(p, t, m, RunnerRules.FindActiveOnBase(p, b), b + 1, time);
+        if (!VirtualPushable(p, slot, target)) return false;
+        int current = p[RunnerRules.At(slot, RunnerRules.Base)];
+        for (int guard = 0; guard < RunnerRules.SlotCount * RunnerRules.Scored; guard++)
+        {
+            // The virtual runner nearest target still on the way.
+            int from = target;
+            while (from > current && VirtualOnBase(p, slot, from) < 0) from--;
+            if (from <= current) return true;
+            // The first base past it that no virtual runner holds; each moves onto the base
+            // the one ahead of it has just left.
+            int free = from + 1;
+            while (free < RunnerRules.Scored && VirtualOnBase(p, slot, free) >= 0) free++;
+            for (int b = free - 1; b >= from; b--)
+                AwardAt(p, t, m, VirtualOnBase(p, slot, b), b + 1, time);
+        }
         return true;
     }
 
-    // The first base past the forced virtual runners that hold target and the bases after it
-    // (Scored when they reach to 3B), or -1 when the runner in slot is not forced to target or
-    // somebody in that chain is a player or is not forced.
-    private static int VirtualChainEnd(int[] p, int slot, int target)
+    // The active virtual runner on a base (1B..3B) other than slot, or -1.
+    private static int VirtualOnBase(int[] p, int slot, int baseIndex)
     {
-        if (p[Practice] == 1 || !RunnerRules.IsForced(p, slot) || target != RunnerRules.ForceTarget(p, slot)) return -1;
-        int free = target;
-        for (; free < RunnerRules.Scored; free++)
+        if (baseIndex < 1 || baseIndex >= RunnerRules.Scored) return -1;
+        for (int s = 0; s < RunnerRules.SlotCount; s++)
+            if (s != slot && p[RunnerRules.At(s, RunnerRules.Status)] == RunnerRules.StatusActive
+                && p[RunnerRules.At(s, RunnerRules.Base)] == baseIndex && p[RunnerRules.At(s, RunnerRules.Player)] < 0) return s;
+        return -1;
+    }
+
+    // Whether the virtual runners between the runner in slot and target (target included) can
+    // be moved out of the way: a match play (practice never blocks on them), at least one of
+    // them there, no player's runner there, and room for them all before the next player's
+    // runner ahead (home has room for everybody).
+    private static bool VirtualPushable(int[] p, int slot, int target)
+    {
+        if (p[Practice] == 1 || !RunnerRules.IsActive(p, slot) || target < 1 || target > RunnerRules.Scored) return false;
+        int current = p[RunnerRules.At(slot, RunnerRules.Base)];
+        if (target <= current) return false;
+        int wall = RunnerRules.Scored;   // the nearest player's runner ahead
+        int onWay = 0;
+        for (int s = 0; s < RunnerRules.SlotCount; s++)
         {
-            int ahead = RunnerRules.FindActiveOnBase(p, free);
-            if (ahead < 0) break;
-            if (p[RunnerRules.At(ahead, RunnerRules.Player)] >= 0 || !RunnerRules.IsForced(p, ahead)) return -1;
+            if (s == slot || p[RunnerRules.At(s, RunnerRules.Status)] != RunnerRules.StatusActive) continue;
+            int other = p[RunnerRules.At(s, RunnerRules.Base)];
+            if (other <= current || other >= RunnerRules.Scored) continue;
+            if (p[RunnerRules.At(s, RunnerRules.Player)] >= 0) { if (other < wall) wall = other; }
+            else if (other <= target) onWay++;
         }
-        return free;
+        if (onWay == 0 || wall <= target) return false;
+        if (wall >= RunnerRules.Scored) return true;
+        // Virtual runners past the wall are not moved and take no room before it.
+        int before = 0;
+        for (int b = current + 1; b < wall; b++) if (VirtualOnBase(p, slot, b) >= 0) before++;
+        return before <= wall - 1 - target;
     }
 
     private static void AwardAt(int[] p, double[] t, int[] m, int slot, int target, double time)
@@ -1101,10 +1134,10 @@ public static class PlayRules
             for (int i = 0; i < p[PendingCount]; i++)
             {
                 int slot = RunnerRules.FindById(p, p[Pending + i * PendingStride + 1]);
-                // Still blocked, unless only forced virtual runners are in the way now (they are pushed).
+                // Still blocked, unless only virtual runners are in the way now (they are pushed).
                 if (slot >= 0 && RunnerRules.IsActive(p, slot)
                     && RunnerRules.CanAdvance(p, slot, p[Pending + i * PendingStride + 2]) == RunnerRules.AdvanceOccupied
-                    && VirtualChainEnd(p, slot, p[Pending + i * PendingStride + 2]) < 0) continue;
+                    && !VirtualPushable(p, slot, p[Pending + i * PendingStride + 2])) continue;
                 if (best < 0 || ServerTimeRules.Before(t[TimePending + i], t[TimePending + best])) best = i;
             }
             if (best < 0) return;

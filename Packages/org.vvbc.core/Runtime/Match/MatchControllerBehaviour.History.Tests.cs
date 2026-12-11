@@ -153,12 +153,58 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(6, GetHistoryEntryCount(0));
         Assert.AreEqual(PlayRules.RulingHit, GetHistoryEntry(0, 0, PlayEvents.LogCode));
         Assert.AreEqual(5, GetHistoryEntry(0, 0, PlayEvents.LogSource));
+        Assert.AreEqual(0, CopiedEntryMismatchesForTest(0, 6), "the committed play");
         StartLiveForTest();
         RulingForTest(PlayRules.JudgeBall);
         Assert.AreEqual(MaxHistoryPlays + 1, GetHistoryPlayCount(), "the live play and the last committed ones");
         Assert.AreEqual(7, GetHistoryPlayField(0, HistoryPlayId));
         Assert.AreEqual(PlayRules.JudgeBall, GetHistoryEntry(0, 0, PlayEvents.LogCode));
         Assert.AreEqual(6, GetHistoryPlayField(1, HistoryPlayId));
+        Assert.AreEqual(0, CopiedEntryMismatchesForTest(0, 1), "the live play");
+        Assert.AreEqual(0, CopiedEntryMismatchesForTest(1, 6), "the committed play behind the live one");
+        Assert.AreEqual(0, CopyHistoryEntries(5, new int[PlayEvents.MaxLog * PlayEvents.LogStride], new double[PlayEvents.MaxLog]), "no such play");
+    }
+
+    // The archived play read in one call: a wrapped log (next = 4 of 12, 7 entries) comes back
+    // newest first, as the getters read it. The live play's copy is checked above.
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ACopiedArchivedLogReadsAsTheGettersDo()
+    {
+        Mimic.Join();
+        ResetControllerForTest();
+        for (int i = 0; i < _history.Length; i++) _history[i] = i + 1;
+        for (int i = 0; i < _historyTimes.Length; i++) _historyTimes[i] = 10.0 + i * 0.5;
+        _history[HistoryLogTotal] = 7;
+        _history[HistoryLogNext] = 4;
+        _historyNext = 0;
+        _historyCount = 1;
+        Assert.AreEqual(0, CopiedEntryMismatchesForTest(0, 7));
+        int[] fields = new int[PlayEvents.MaxLog * PlayEvents.LogStride];
+        double[] times = new double[PlayEvents.MaxLog];
+        CopyHistoryEntries(0, fields, times);
+        Assert.AreEqual(HistoryHeader + 3 * PlayEvents.LogStride + 1, fields[0], "the newest entry is the one before next");
+        Assert.AreEqual(HistoryHeader + 9 * PlayEvents.LogStride + 1, fields[6 * PlayEvents.LogStride], "the oldest wraps to the end of the ring");
+        // A buffer too small takes what fits.
+        Assert.AreEqual(2, CopyHistoryEntries(0, new int[2 * PlayEvents.LogStride], times));
+        Assert.AreEqual(0, CopyHistoryEntries(1, fields, times), "no such play");
+    }
+
+    // The one-call copy against the getters, entry by entry: the fields that differ, or -1 when
+    // the count is not the expected one.
+    private int CopiedEntryMismatchesForTest(int index, int expected)
+    {
+        int[] fields = new int[PlayEvents.MaxLog * PlayEvents.LogStride];
+        double[] times = new double[PlayEvents.MaxLog];
+        int count = CopyHistoryEntries(index, fields, times);
+        if (count != expected || count != GetHistoryEntryCount(index)) return -1;
+        int mismatches = 0;
+        for (int e = 0; e < count; e++)
+        {
+            for (int f = 0; f < PlayEvents.LogStride; f++)
+                if (GetHistoryEntry(index, e, f) != fields[e * PlayEvents.LogStride + f]) mismatches++;
+            if (GetHistoryEntryTime(index, e) != times[e]) mismatches++;
+        }
+        return mismatches;
     }
 
     [TsukimiTest(maxSteps: 20000000)]

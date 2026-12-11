@@ -873,19 +873,47 @@ public partial class MatchControllerBehaviour
     }
 
     [TsukimiTest]
-    public void OnlyAnUnbrokenChainOfForcedVirtualRunnersIsPushed()
+    public void AVirtualRunnerNeverBlocksAndAPlayersRunnerIsWaitedFor()
     {
-        // A virtual runner on 2B with 1B empty is not forced: the batter-runner going on to 2B waits.
+        // A virtual runner on 2B with 1B empty is not forced: the batter-runner going on to 2B
+        // moves them up all the same (nobody runs for a virtual runner).
         NewGameForTest(9, 9);
         _tm[MatchRules.Runners + 1] = MatchRules.VirtualRunner;
         Assert.AreEqual(0, BeginForTest(1));
         Rule(PlayRules.JudgeFairBall);
         int batter = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
         Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceSafe, batter, 1));
-        Assert.AreEqual(PlayRules.ResultStashed, Rule(PlayRules.JudgeRunnerAdvance, batter, 2), "not a force: the umpire rules the virtual runner");
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 2), "1B was free: nobody moved");
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeRunnerAdvance, batter, 2), "the virtual runner is moved up");
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 3));
+        Assert.AreEqual(0, _tp[PlayRules.PendingCount]);
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+        // Running past virtual runners (a triple behind them on 2B and 3B): both score.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners + 1] = MatchRules.VirtualRunner;
+        _tm[MatchRules.Runners + 2] = MatchRules.VirtualRunner;
+        Assert.AreEqual(0, BeginForTest(1));
+        Rule(PlayRules.JudgeFairBall);
+        batter = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceSafe, batter, 1));
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeRunnerAdvance, batter, 3), "passing a virtual runner is no contradiction");
+        Assert.AreEqual(2, _tp[PlayRules.DRuns], "both were moved home");
+        Assert.AreEqual(1, RunnerRules.ActiveCount(_tp));
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+        // No room: a player's runner on 3B ahead of the virtual runner on 2B. The ruling waits
+        // for the player's runner, and nobody is moved meanwhile.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners + 1] = MatchRules.VirtualRunner;
+        _tm[MatchRules.Runners + 2] = 15;
+        Assert.AreEqual(0, BeginForTest(1));
+        Rule(PlayRules.JudgeFairBall);
+        batter = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceSafe, batter, 1));
+        Assert.AreEqual(PlayRules.ResultStashed, Rule(PlayRules.JudgeRunnerAdvance, batter, 2), "the player's runner on 3B is waited for");
         Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 2), "not moved");
-        // A real runner on 2B ahead of a virtual runner on 1B: the chain is broken by the real
-        // one, who is ruled from their own touch; then the rest moves.
+        Assert.AreEqual(15, RunnerRules.PlayerOnBase(_tp, 3));
+        // A real runner on 2B ahead of a virtual runner on 1B: the real one is ruled from their
+        // own touch; then the rest moves.
         NewGameForTest(9, 9);
         _tm[MatchRules.Runners] = MatchRules.VirtualRunner;
         _tm[MatchRules.Runners + 1] = 15;

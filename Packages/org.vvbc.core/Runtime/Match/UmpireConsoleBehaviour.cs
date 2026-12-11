@@ -286,6 +286,46 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         _visible = false;
     }
 
+    // ---- Redraw requests ----
+
+    // A change told by a listener event is drawn on the next frame, once: one ruling changes the
+    // match, the event log, the roster and the engine, each with its own event, and a full draw
+    // costs milliseconds of Udon time on every client that shows the page. A press draws at once.
+    private const int DirtyNames = 1;
+    private const int DirtyLog = 2;
+    private const int DirtyAll = 4;
+    private int _dirty;
+    private bool _redrawQueued;
+
+    private void RequestRedraw(int what)
+    {
+        if (!_visible) return;
+        _dirty |= what;
+        if (_redrawQueued) return;
+        _redrawQueued = true;
+        SendCustomEventDelayedFrames(nameof(_Redraw), 1);
+    }
+
+#if VVBC_PROFILING
+    public void _Redraw()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_Redraw();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_Redraw()
+#else
+    public void _Redraw()
+#endif
+    {
+        _redrawQueued = false;
+        int dirty = _dirty;
+        _dirty = 0;
+        if ((dirty & DirtyAll) != 0) { Refresh(); return; }
+        if ((dirty & DirtyNames) != 0) RefreshNames();
+        if ((dirty & DirtyLog) != 0) RefreshLog();
+    }
+
 #if VVBC_PROFILING
     void Start()
     {
@@ -329,7 +369,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 #endif
     {
         TakeAnswer();
-        Refresh();
+        RequestRedraw(DirtyAll);
     }
 
 #if VVBC_PROFILING
@@ -360,28 +400,28 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
                 }
             }
         }
-        Refresh();
+        RequestRedraw(DirtyAll);
     }
 
 #if VVBC_PROFILING
-    public void _OnRosterChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnRosterChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnRosterChanged() { Refresh(); }
+    public void _OnRosterChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnRosterChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnRosterChanged() { RequestRedraw(DirtyAll); }
 #else
-    public void _OnRosterChanged() { Refresh(); }
+    public void _OnRosterChanged() { RequestRedraw(DirtyAll); }
 #endif
 #if VVBC_PROFILING
-    public void _OnTeamNamesChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnTeamNamesChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnTeamNamesChanged() { RefreshNames(); }
+    public void _OnTeamNamesChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnTeamNamesChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnTeamNamesChanged() { RequestRedraw(DirtyNames); }
 #else
-    public void _OnTeamNamesChanged() { RefreshNames(); }
+    public void _OnTeamNamesChanged() { RequestRedraw(DirtyNames); }
 #endif
 #if VVBC_PROFILING
-    public void _OnEventLogChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnEventLogChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnEventLogChanged() { RefreshLog(); }
+    public void _OnEventLogChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnEventLogChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnEventLogChanged() { RequestRedraw(DirtyLog); }
 #else
-    public void _OnEventLogChanged() { RefreshLog(); }
+    public void _OnEventLogChanged() { RequestRedraw(DirtyLog); }
 #endif
 #if VVBC_PROFILING
-    public void _OnUmpireChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnUmpireChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnUmpireChanged() { RefreshLog(); }
+    public void _OnUmpireChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnUmpireChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnUmpireChanged() { RequestRedraw(DirtyLog); }
 #else
-    public void _OnUmpireChanged() { RefreshLog(); }
+    public void _OnUmpireChanged() { RequestRedraw(DirtyLog); }
 #endif
 
     // The main field's batter box (MatchBatterBoxBehaviour, every client): the wrong batter in the
@@ -984,13 +1024,23 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     // ---- Drawing ----
 
+    // Practice as the draw in progress reads it (one call for the whole draw), and what the
+    // button groups were last set to (-1 not yet): a group is walked only when its state changes.
+    private bool _practice;
+    private int _deadShown = -1;
+    private int _moveShown = -1;
+    private int _umpireShown = -1;
+
     private void Refresh()
     {
+        // A full draw covers whatever a listener asked for.
+        _dirty = 0;
         if (match == null || !_visible) return;
         _drawCount++;
         bool ready = match.IsMatchReady() && match.CopyEffectiveState(_view);
+        _practice = ready && match.IsPracticeActive();
         // Practice (no official match in progress): the count and the bases are the practice umpire's.
-        if (ready && match.IsPracticeActive())
+        if (_practice)
         {
             _view[MatchRules.Balls] = match.GetShownBalls();
             _view[MatchRules.Strikes] = match.GetShownStrikes();
@@ -1006,10 +1056,24 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         DrawCentre(ready, live, umpire);
         RefreshNames();
         RefreshLog();
-        for (int i = 0; i < deadButtons.Length; i++) SetInteractable(deadButtons[i], umpire && dead);
-        bool rosterOpen = roster != null && roster.IsRosterReady() && !roster.IsLiveLocked();
-        for (int i = 0; i < orderMoveButtons.Length; i++) SetInteractable(orderMoveButtons[i], umpire && rosterOpen);
-        for (int i = 0; i < umpireButtons.Length; i++) SetInteractable(umpireButtons[i], umpire);
+        int deadOn = umpire && dead ? 1 : 0;
+        if (deadOn != _deadShown)
+        {
+            _deadShown = deadOn;
+            for (int i = 0; i < deadButtons.Length; i++) SetInteractable(deadButtons[i], deadOn == 1);
+        }
+        int moveOn = umpire && roster != null && roster.IsRosterReady() && !roster.IsLiveLocked() ? 1 : 0;
+        if (moveOn != _moveShown)
+        {
+            _moveShown = moveOn;
+            for (int i = 0; i < orderMoveButtons.Length; i++) SetInteractable(orderMoveButtons[i], moveOn == 1);
+        }
+        int umpireOn = umpire ? 1 : 0;
+        if (umpireOn != _umpireShown)
+        {
+            _umpireShown = umpireOn;
+            for (int i = 0; i < umpireButtons.Length; i++) SetInteractable(umpireButtons[i], umpire);
+        }
         SetInteractable(playTimeButton, umpire && _view[MatchRules.Phase] != MatchRules.PhaseEnded);
         SetInteractable(resetButton, umpire && dead);
         SetText(resetLabel, _resetArmed ? "RESET?" : "RESET");
@@ -1137,7 +1201,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
                 {
                     int at = slot * 3 + b - 1;
                     if (at >= rowBaseImages.Length || rowBaseImages[at] == null) continue;
-                    bool on = ready && (team == offense || match.IsPracticeActive()) && player > 0 && _view[MatchRules.Runners + b - 1] == player;
+                    bool on = ready && (team == offense || _practice) && player > 0 && _view[MatchRules.Runners + b - 1] == player;
                     rowBaseImages[at].color = on ? baseOnColor : baseOffColor;
                 }
             }
@@ -1174,14 +1238,14 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             SetText(statusText, match.IsRecovering() ? "Recovering the match…" : "Syncing the match…");
             return;
         }
-        string status = match.IsPracticeActive() ? "PRACTICE (umpire calls on, outs by hand)"
+        string status = _practice ? "PRACTICE (umpire calls on, outs by hand)"
             : (live ? "LIVE" : "TIME") + "  " + (_view[MatchRules.Half] == MatchRules.HalfTop ? "TOP " : "BOT ") + _view[MatchRules.Inning];
         if (_view[MatchRules.Inning] > Innings) status += "  (inning " + _view[MatchRules.Inning] + ": the board shows 1-" + Innings + ")";
         int attention = match.GetAttention();
         if (attention != 0) status += "  CHECK (" + attention + "): PLAY confirms";
         // Live starts before the roster lock (rulings wait for it); the lock is asked for again
         // until it holds, the play is never stopped for it.
-        if (live && !match.IsPracticeActive() && roster != null && roster.GetLockPlayId() != match.GetPlayId()) status += "  ROSTER LOCK PENDING (rulings wait)";
+        if (live && !_practice && roster != null && roster.GetLockPlayId() != match.GetPlayId()) status += "  ROSTER LOCK PENDING (rulings wait)";
         if (_batterWarning.Length > 0) status += "  " + _batterWarning;
         if (_outstanding != 0 || _qCount > 0) status += "  sending " + (_qCount + (_outstanding != 0 ? 1 : 0)) + "…";
         if (_lastRejection != 0) status += "  " + RejectionText(_lastRejection);
@@ -1225,6 +1289,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     private readonly string[] _rowActors = new string[MaxMergedRows];
     private readonly string[] _rowTargets = new string[MaxMergedRows];
     private int _rowCount;
+    // The sources' rows, copied in one call each (a getter per field and row would be a
+    // cross-Behaviour call each).
+    private readonly int[] _logKinds = new int[PlayEventLogSyncBehaviour.MaxEntries];
+    private readonly int[] _logActors = new int[PlayEventLogSyncBehaviour.MaxEntries];
+    private readonly int[] _logTargets = new int[PlayEventLogSyncBehaviour.MaxEntries];
+    private readonly int[] _logBases = new int[PlayEventLogSyncBehaviour.MaxEntries];
+    private readonly double[] _logEntryTimes = new double[PlayEventLogSyncBehaviour.MaxEntries];
+    private readonly int[] _rulingFields = new int[PlayEvents.MaxLog * PlayEvents.LogStride];
+    private readonly double[] _rulingTimes = new double[PlayEvents.MaxLog];
+    private readonly int[] _reviewFields = new int[UmpireEngineBehaviour.MaxReviews * UmpireEngineBehaviour.ReviewStride];
+    private readonly double[] _reviewTimes = new double[UmpireEngineBehaviour.MaxReviews];
     private double _rowLast, _rowSince;
     private bool _rowHasLast;
 
@@ -1271,10 +1346,11 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         if (shownPlay <= 0) return;
         if (live) AddRow(match.GetPlayStartServerTime(), "PLAY", playColor, "", "");
         int count = LogCountForView();
+        if (count > 0) count = eventLog.CopyEntries(_logKinds, _logActors, _logTargets, _logBases, _logEntryTimes);
         for (int i = 0; i < count; i++)
         {
-            int kind = eventLog.GetKind(i);
-            AddRow(eventLog.GetTime(i), KindLabel(kind), KindColor(kind), Name(eventLog.GetActor(i)), TargetText(kind, eventLog.GetTarget(i), eventLog.GetBase(i)));
+            int kind = _logKinds[i];
+            AddRow(_logEntryTimes[i], KindLabel(kind), KindColor(kind), Name(_logActors[i]), TargetText(kind, _logTargets[i], _logBases[i]));
         }
         // The play's rulings: index 0 while live, else the committed play (newest archived).
         int index = live ? 0 : (match.GetHistoryPlayCount() > 0 && match.GetHistoryPlayField(0, MatchControllerBehaviour.HistoryPlayId) == shownPlay ? 0 : -1);
@@ -1284,26 +1360,29 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         _rowHasLast = false;
         if (index >= 0)
         {
-            int entries = match.GetHistoryEntryCount(index);
+            int entries = match.CopyHistoryEntries(index, _rulingFields, _rulingTimes);
             for (int e = entries - 1; e >= 0; e--)
             {
-                int code = match.GetHistoryEntry(index, e, PlayEvents.LogCode);
+                int at = e * PlayEvents.LogStride;
+                int code = _rulingFields[at + PlayEvents.LogCode];
                 string label = RulingLabel(code);
-                double time = match.GetHistoryEntryTime(index, e);
+                double time = _rulingTimes[e];
                 _rowSince = time - _rowLast;
                 FoldRowSince();
                 if (!_rowHasLast || _rowSince > 0.0) _rowLast = time;
                 _rowHasLast = true;
-                if (label.Length == 0 || !RulingShown(match.GetHistoryEntry(index, e, PlayEvents.LogResult))) continue;
-                AddRow(time, label, rulingColor, Name(match.GetHistoryEntry(index, e, PlayEvents.LogPlayer)),
-                    RulingTarget(code, match.GetHistoryEntry(index, e, PlayEvents.LogArg)));
+                if (label.Length == 0 || !RulingShown(_rulingFields[at + PlayEvents.LogResult])) continue;
+                AddRow(time, label, rulingColor, Name(_rulingFields[at + PlayEvents.LogPlayer]),
+                    RulingTarget(code, _rulingFields[at + PlayEvents.LogArg]));
             }
         }
         if (engine != null && engine.GetReviewPlayId() == shownPlay)
         {
-            int reviews = engine.GetReviewCount();
-            for (int i = reviews - 1; i >= 0; i--)
-                AddRow(engine.GetReviewTime(i), "REVIEW", reviewColor, Name(engine.GetReviewField(i, 1)), UmpireReviewNames.Name(engine.GetReviewField(i, 0)));
+            // Oldest first, as the getters' newest-first index was walked backwards.
+            int reviews = engine.CopyReviews(_reviewFields, _reviewTimes);
+            for (int i = 0; i < reviews; i++)
+                AddRow(_reviewTimes[i], "REVIEW", reviewColor, Name(_reviewFields[i * UmpireEngineBehaviour.ReviewStride + 1]),
+                    UmpireReviewNames.Name(_reviewFields[i * UmpireEngineBehaviour.ReviewStride]));
         }
         if (!live && index >= 0)
         {

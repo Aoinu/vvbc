@@ -92,6 +92,37 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual(draws + 1, GetDrawCount(), "shown: drawn once with the current state");
     }
 
+    // The listeners' changes are drawn together on the next frame; a press draws at once and
+    // leaves nothing for that frame.
+    [TsukimiTest]
+    public void ChangesOfOneFrameAreDrawnOnce()
+    {
+        Mimic.Join();
+        ResetQueueForTest();
+        _OnPageShown();
+        int draws = GetDrawCount();
+        _OnMatchChanged();
+        _OnEventLogChanged();
+        _OnRosterChanged();
+        _OnUmpireChanged();
+        _OnAuthorityChanged();
+        Assert.AreEqual(draws, GetDrawCount(), "nothing is drawn inside the events");
+        _Redraw();
+        Assert.AreEqual(draws + 1, GetDrawCount(), "one draw for all of them");
+        _Redraw();
+        Assert.AreEqual(draws + 1, GetDrawCount(), "nothing left to draw");
+        // Only the log changed: no full draw.
+        _OnEventLogChanged();
+        _Redraw();
+        Assert.AreEqual(draws + 1, GetDrawCount(), "the log alone is not a full draw");
+        // A draw made at once (a press, the page shown) leaves the frame's request nothing.
+        _OnMatchChanged();
+        _OnPageShown();
+        Assert.AreEqual(draws + 2, GetDrawCount());
+        _Redraw();
+        Assert.AreEqual(draws + 2, GetDrawCount());
+    }
+
     [TsukimiTest]
     public void LabelsSayWhatAPressDoes()
     {
