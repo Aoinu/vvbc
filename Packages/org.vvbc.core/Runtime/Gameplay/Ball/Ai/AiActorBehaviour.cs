@@ -95,8 +95,12 @@ public class AiActorBehaviour : TsukimiBehaviour
     }
 #endif
     [Header("Body")]
-    [Tooltip("Where a held ball is shown. Empty = the avatar's right hand bone (a humanoid Animator below this object), else a child named BallSocket, else 1.2 m above the feet.")]
+    [Tooltip("Where a held ball is shown in the throwing hand. Empty = the avatar's right hand bone (a humanoid Animator below this object), else a child named BallSocket, else 1.2 m above the feet.")]
     public Transform ballSocket;
+    [Tooltip("Where a caught ball is shown until the throwing hand takes it (the glove's pocket). Empty = the avatar's left hand bone, else the ball socket.")]
+    public Transform gloveSocket;
+    [Tooltip("Time into a throw at which the ball goes from the glove to the throwing hand, in seconds. Default 0.25.")]
+    public float handOverSeconds = 0.25f;
     [Tooltip("The avatar's Animator. Empty = the first Animator below this object.")]
     public Animator animator;
     [Tooltip("Surfaces the body stands on (the surfaces the ball bounces on, mound included).")]
@@ -115,6 +119,8 @@ public class AiActorBehaviour : TsukimiBehaviour
     public string hasBallParameter = "";
     [Tooltip("Trigger parameter set when the body catches the ball.")]
     public string catchTrigger = "";
+    [Tooltip("Float parameter: height of the ball above the feet where it was caught, in metres (written before the catch trigger).")]
+    public string catchHeightParameter = "";
     [Tooltip("Trigger parameter set when the body throws the ball.")]
     public string throwTrigger = "";
     [Tooltip("Optional listener: receives OnAiAction after aiActionKind was written to it (catch = -1, throw = -2, else the new plan kind).")]
@@ -147,6 +153,8 @@ public class AiActorBehaviour : TsukimiBehaviour
     private bool _arrived;
     private int _shownKind = -1;
     private bool _shown = true;
+    // The ball is in the throwing hand (a throw past its hand-over time), else in the glove.
+    private bool _inHand;
 
 #if VVBC_PROFILING
     private void Start()
@@ -184,6 +192,7 @@ public class AiActorBehaviour : TsukimiBehaviour
         if (animator == null) animator = GetComponentInChildren<Animator>(true);
         if (ballSocket == null && animator != null && animator.isHuman) ballSocket = animator.GetBoneTransform(HumanBodyBones.RightHand);
         if (ballSocket == null) ballSocket = transform.Find("BallSocket");
+        if (gloveSocket == null && animator != null && animator.isHuman) gloveSocket = animator.GetBoneTransform(HumanBodyBones.LeftHand);
     }
 
     // The director wrote plan*: start the segment where the plan says, at the time it says.
@@ -282,7 +291,11 @@ public class AiActorBehaviour : TsukimiBehaviour
         transform.SetPositionAndRotation(feet, rotation);
         if (animator != null && speedParameter != "")
             animator.SetFloat(speedParameter, arrived ? 0f : AiPlanRules.RunSpeed(elapsed, planMaxSpeed, planAcceleration, planStartSpeed));
-        if (_ball != null) _ball.position = SocketPosition();
+        if (_ball != null)
+        {
+            _inHand = planKind == AiPlanRules.KindThrow && elapsed >= handOverSeconds;
+            _ball.position = SocketPosition();
+        }
         if (arrived)
         {
             // Turned to its facing and holding nothing: nothing changes until the next plan.
@@ -294,7 +307,8 @@ public class AiActorBehaviour : TsukimiBehaviour
 
     public Vector3 SocketPosition()
     {
-        return ballSocket != null ? ballSocket.position : _feet + new Vector3(0f, 1.2f, 0f);
+        Transform socket = _inHand || gloveSocket == null ? ballSocket : gloveSocket;
+        return socket != null ? socket.position : _feet + new Vector3(0f, 1.2f, 0f);
     }
 
     // ---- Ball (called by the Ball on every client) ----
@@ -304,6 +318,12 @@ public class AiActorBehaviour : TsukimiBehaviour
         Resolve();
         bool caught = _ball == null && ball != null;
         _ball = ball;
+        if (caught)
+        {
+            // Where the ball was caught, before it is shown in the glove.
+            _inHand = false;
+            if (animator != null && catchHeightParameter != "") animator.SetFloat(catchHeightParameter, ball.position.y - _feet.y);
+        }
         if (ball != null) ball.position = SocketPosition();
         if (animator != null && hasBallParameter != "") animator.SetBool(hasBallParameter, ball != null);
         if (caught)

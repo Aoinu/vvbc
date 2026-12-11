@@ -402,6 +402,9 @@ writes, only when they change and only for names that are not empty in its Inspe
 | `speedParameter` | float | horizontal speed (m/s) |
 | `actionParameter` | int | current plan kind |
 | `hasBallParameter` | bool | the AI holds the ball |
+| `catchTrigger` | trigger | set at a catch |
+| `catchHeightParameter` | float | height of the ball above the feet where it was caught (m), written before the catch trigger |
+| `throwTrigger` | trigger | set at the release of a throw |
 
 `OnAiAction(kind, startTime, actionTime)` is a single method that a future presentation extends
 (triggers, timing to `actionTime`); later duties (swing, pitch, slide) arrive through the same
@@ -409,6 +412,47 @@ method as new kinds. The ball socket is the Animator's humanoid hand bone (`GetB
 glove hand for a catch, throwing hand for a throw) when there is one, else the body's own
 `BallSocket` child at chest height. Animations never move the body: `applyRootMotion` is turned
 off, and the timing of catches and throws comes from the plan, never from an animation.
+
+A caught ball is shown at `gloveSocket` (empty: the humanoid left hand bone) and, `handOverSeconds`
+(0.25 s) into a Throw plan, at `ballSocket` (the throwing hand). Both are only where the ball is
+drawn: catches, throw origins and times come from the plan.
+
+### Avatar and animations (Ballpark, 2026-12-11)
+
+The Ballpark's bodies are `AiActor Puddle.prefab` (a variant of the core prefab with the PUDDLE
+Baseball avatar below it at scale 1.4, right-handed, the glove on the left hand), driven by
+`Animations/AiFielder/AiFielder.controller`. The avatar model and the OmniAnimation locomotion
+clips are licensed assets outside the repository; the controller and the prefab refer to them, so
+a clone without them shows no body. The fielders' own clips are generated and tracked.
+
+| State | Motion | Entered |
+|---|---|---|
+| Move (default) | 1D blend by `Speed`: OmniAnimation Idle, RunForward (5.5 m/s), SprintForward (7.9 m/s) | - |
+| Ready | `AiFielder Ready` (the infielder's ready position, loop) | plan kind Field or Cover and standing still |
+| Catch | 1D blend by `CatchHeight`: `Catch Low` (0.25 m, a grounder), `Catch Mid` (0.95 m), `Catch High` (1.7 m, a fly) | `Catch` trigger, from any state |
+| Throw | `AiFielder Throw` (overhand, release 0.7 s in) | plan kind Throw, from any state |
+
+The catchers use `AiFielder Catcher.overrideController`: Idle and Ready become `Catcher Squat`,
+the low and middle catches `Catcher Catch` (received in the squat).
+
+The seven clips are humanoid muscle clips written by `Tools > VVBC > AI > Build Fielder Animation
+Clips` (`Assets/VirtualVenueBaseballComponents/Editor/AiFielderAnimationBuilder.cs`): each key pose
+is a set of numbers in the character's frame (hips, spine, head, feet on the ground with solved
+legs, arm directions, hand orientation, finger curl), posed on the model, read back as muscles and
+written with the body's place baked into the pose (no root motion). The key poses follow coaching
+and biomechanics material: the fielding position (feet wider than the shoulders, hips low, glove on
+the ground out in front, bare hand above, then funnelled to the belly), a fly caught above the
+forehead with both hands, the throw's phases (gather, pivot and stride, front foot contact with
+the glove to the target and the elbow at shoulder height bent about 90 degrees, maximum external
+rotation, release at three-quarter height, follow-through across the front knee) and the catcher's
+primary stance (toes out, hips low, mitt as a target, bare hand behind the leg). `RenderSheet` in
+the same file writes a contact sheet of a clip for review. To change a pose, edit its numbers and
+build again; `Build Fielder Animator Controller`, `Build Puddle Fielder Prefab` and `Use Puddle
+Fielders In Open Scene` (`AiFielderAvatarBuilder.cs`) rebuild the rest.
+
+Known limits: the catch clip starts at the catch (the plan does not tell a body when the ball will
+arrive, so the reach is the Ready position before it); a catch on the run plays with the feet
+planted; the throw's stride is centred on the body's place.
 
 ## Performance
 
@@ -448,7 +492,7 @@ As built (2026-12-11); the planned list below is kept for reference.
 | Match | `MatchControllerBehaviour.AiActors.Tests.cs`, `UmpireEngineBehaviour.AiActors.Tests.cs`, practice Home in `PracticeGameStateBehaviour.Tests.cs` |
 | Catcher | The catch plane and reach in `BallBehaviour.Ai.Tests.cs`; no chase and no catch table for a pitch in `APitchIsOfferedToNoFielder...`; the catch of machine pitches, the release before the next pitch and the schedule kept in simulation F7 |
 | Return throw, practice end of play | `TheBallGoesBackToAPitcherOnTheMoundAndWaitsForOneWhoIsAway`, `WithNoPlayLeftTheBallIsDroppedForTheMachineOrKeptForThePitcher` |
-| ClientSim | `F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks` (category AiFielders): the plan on every client, actors at their stations on the ground, machine pitches caught by the AI catcher, knocked grounders fielded, a hard grounder through the hole fielded by an outfielder with the infielders going for it, a hit with a batter-runner fielded and thrown to the AI first baseman for the force out, the same holders in the same order on every client, only the host decides and catches, no review |
+| ClientSim | `F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks` (category AiFielders): the plan on every client, actors at their stations on the ground, machine pitches caught by the AI catcher, knocked grounders fielded, a hard grounder through the hole fielded by an outfielder with the infielders going for it, a hit with a batter-runner fielded and thrown to the AI first baseman for the force out, the catch and throw animations played on the master (with the avatar present), the same holders in the same order on every client, only the host decides and catches, no review |
 
 An AI catcher's catch gate needs actor bodies, which only a scene has (F7). A throw between two
 AI fielders in a live play is F7 step 5: the master hits a machine pitch on the ground to short
@@ -499,7 +543,7 @@ catch rule, the T# performance rules) and the answers of 2026-12-11.
 | Catcher's pitch catch | A pitch may not be caught inside the plate's contact zone (far face 0.70 m behind the plate origin). The AI catcher therefore catches a pitch where it crosses a fixed **catch plane** `catcherCatchDepth` (1.2 m) behind the plate origin, when the crossing point is within its reach of the catcher's station. Batted balls and throws keep the body envelope. Hit against catch of the same pitch is decided by the existing rule (position along the pitch axis; a hit voids the catch). |
 | Catcher lead | An AI catcher never leads: the lead asks for the defense's C as a player, and an AI actor id is no player. The pitcher aims as without a catcher. |
 | Data flow (performance) | No getter calls between Behaviours on hot paths ([T# performance](tsharp-performance.md)). The adapter writes the match view (outs, runners, lineup, live, mode) into the director's public fields when the match changes and then calls one small entry; the Ball reads the director's public catch table (count, centres, radii of the AIs that may catch now) in its fixed-step gate; the engine reads the director's public plan arrays. |
-| Visible body | The core `AiActor.prefab` has no renderer. The Ballpark uses a prefab variant with a capsule, kept under `Assets/VirtualVenueBaseballComponents/` (scene-side, not in the package). |
+| Visible body | The core `AiActor.prefab` has no renderer. The Ballpark uses the prefab variant `AiActor Puddle.prefab` with an animated avatar ([Avatar and animations](#avatar-and-animations-ballpark-2026-12-11)); `AiActor Capsule.prefab` remains as a body without licensed assets. Both are kept under `Assets/VirtualVenueBaseballComponents/` (scene-side, not in the package). |
 | Settings UI | P1 first builds the duty settings and the umpire-only edit path with the default `IfEmpty`; the Main Menu table comes last. |
 | Practice lineup | The practice play state is its own Behaviour (`PracticeGameStateBehaviour`); it takes the Home AI fielders from the controller (`FillAiFielders`) at each practice play's start. |
 | Duty storage | 8 ints (team × duty, 2 bits per role) instead of 20 per-slot ints; Field `IfEmpty` is the stored 0 (see [Settings](#settings)). |

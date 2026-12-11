@@ -27,6 +27,9 @@ namespace VVBC.Simulation
     //    batter-runner forced to first, the AI fielder that fields it throws to the AI first
     //    baseman on the bag (every client sees the fielder's Throw row, then the ball held at
     //    first), and the practice umpire calls FAIR and the force OUT on every client.
+    // Where the scene's bodies carry an animated avatar (its Animator Controller has the Ready,
+    // Catch and Throw states), the master's bodies are followed too: the catcher and a fielder
+    // play the catch, and the fielder of step 5 plays the throw.
     // Every client shows the same holders in the same order, only the host decides and catches,
     // every client ends with the same plan table, and the practice umpire raises no review.
     public partial class BallparkTests
@@ -71,8 +74,27 @@ namespace VVBC.Simulation
 
         static int AiRowKind(int packed) => (packed >> 6) & 15;
 
+        // The master's Home bodies' Animators by role, and the "role:State" pairs they were seen in.
+        Dictionary<int, Animator> aiAnimators;
+        HashSet<string> aiStates;
+        static readonly string[] AiStateNames = { "Ready", "Catch", "Throw" };
+
+        void SampleAiStates()
+        {
+            if (aiAnimators == null) return;
+            foreach (var kv in aiAnimators)
+            {
+                if (!kv.Value.isActiveAndEnabled) continue;
+                var info = kv.Value.GetCurrentAnimatorStateInfo(0);
+                foreach (var state in AiStateNames)
+                    if (info.IsName(state) && aiStates.Add(kv.Key + ":" + state))
+                        Record("the master sees an AI fielder's animation", "-", $"role {kv.Key} {state} at {Networking.GetServerTimeInSeconds():0.000}");
+            }
+        }
+
         void SampleAiHolders()
         {
+            SampleAiStates();
             foreach (var id in Clients)
             {
                 if (aiAttempts != null)
@@ -154,6 +176,15 @@ namespace VVBC.Simulation
                 Assert.Less(off, 0.5f, $"AI role {role} stands at its station");
                 Assert.That(ground && Mathf.Abs(hit.point.y - feet.y) < 0.05f, $"AI role {role} stands on the ground");
             }
+
+            aiStates = new HashSet<string>();
+            aiAnimators = new Dictionary<int, Animator>();
+            for (int role = 1; role <= AiRows; role++)
+            {
+                var animator = bodies[10 + role].GetComponentInChildren<Animator>(true);
+                if (animator && animator.runtimeAnimatorController && AiStateNames.All(n => animator.HasState(0, Animator.StringToHash(n)))) aiAnimators[role] = animator;
+            }
+            Record("AI bodies with an animated avatar", "-", aiAnimators.Count.ToString());
 
             // 2. The machine pitcher and the AI catcher.
             aiHolders = Clients.ToDictionary(id => id, id => new List<int>());
@@ -264,6 +295,13 @@ namespace VVBC.Simulation
                 Record($"player {id} saw the fielder's Throw row", "role " + (held[0] - AiActorBase - 10), aiThrows[id].Count == 0 ? "none" : string.Join(",", aiThrows[id].OrderBy(r => r)));
                 Assert.That(aiThrows[id].SetEquals(new[] { held[0] - AiActorBase - 10 }), $"player {id} saw the Throw rows of {string.Join(",", aiThrows[id])}");
                 Record($"player {id} heard", "FAIR OUT", Calls(id));
+            }
+            if (aiAnimators.Count == AiRows)
+            {
+                int thrower = aiHolders[LocalId].First(h => h != 0) - AiActorBase - 10;
+                string[] expected = { "1:Catch", thrower + ":Catch", thrower + ":Throw", "2:Catch", "2:Ready" };
+                Record("the fielders' animations on the master", string.Join(", ", expected), string.Join(", ", aiStates.OrderBy(x => x)));
+                foreach (var state in expected) Assert.That(aiStates.Contains(state), $"the master never saw the animation {state}: {string.Join(", ", aiStates.OrderBy(x => x))}");
             }
             aiThrows = null;
             MovePlayer(LocalId, FielderBench, home);

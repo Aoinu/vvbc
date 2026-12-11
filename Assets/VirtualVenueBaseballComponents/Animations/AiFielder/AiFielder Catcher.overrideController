@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AiFielder Catcher
+  m_Controller: {fileID: 9100000, guid: 30eeedf3ebf793c4ea2e79b13630848c, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -3100369314251171874, guid: a8d0ec5729cb4714091edaeb72d6184b,
+      type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 455eef75b40740d479d3e5bf393b217e, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 792d233a0d6ef42499a8a5f5f274fe2f, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 455eef75b40740d479d3e5bf393b217e, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 212a3d8276538874696727ad58a548c3, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6d8172401cedf494ca5c2624d789633e, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: fa388a3f3275fa2409498104208e3593, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6d8172401cedf494ca5c2624d789633e, type: 2}
