@@ -171,7 +171,11 @@ and, for a Hit, the local pitch it was struck on), the pending action superseded
 publication, `OnPreSerialization` (seconds since `RequestSerialization`),
 `OnPostSerialization` (success and byte count), reception (kind, sequence,
 publisher, snapshot time, age, `DeserializationResult.sendTime` and `receiveTime`,
-`isFromStorage`), the Accept/Stash/Ignore decision with its rule, and every
+`isFromStorage`), the Accept/Stash/Ignore decision with its rule, a Hit of the
+accepted pitch taken from a player who is not the owner, the local pitch catch
+kept unpublished and its release (`hold own pitch catch`, `release own pitch
+catch`), the accepted state published again against an ignored owner
+(`reassert accepted`, [fielding](fielding-system.md#a-pitch-catch-against-a-hit-of-the-same-pitch)), and every
 application (Stage, launch with the simulated time and whether it stopped at the
 ground, or a stopped stale pitch). With it off the only cost is one boolean test
 per event; nothing runs per frame and nothing more is sent.

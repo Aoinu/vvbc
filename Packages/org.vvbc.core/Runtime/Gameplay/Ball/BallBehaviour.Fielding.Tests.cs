@@ -314,18 +314,18 @@ public partial class BallBehaviour
         Networking.SetOwner(winner, gameObject);
         Mimic.Become(me);
         Assert.AreEqual(HoldGlove, LocalHoldState(), "the notification alone does not release the catch");
-        // The winner's snapshot arrives while the contest is unresolved: it becomes the
-        // accepted state but is shown only once the delayed check settles.
+        // The winner's snapshot arrives: the catch here was published before (nothing is
+        // pending), so the owner's newer state is shown at once, without the delayed check.
         _sequence = 1;
         _kind = PossessionState;
         _hold = HoldGlove;
         _batterOrHolderId = winner.playerId;
         _publisherId = winner.playerId;
         ReceiveSnapshot();
-        Assert.AreEqual(me.playerId, LocalHolderId());
-        _CheckPendingOwnership();
         Assert.AreEqual(winner.playerId, LocalHolderId(), "the owner's catch is shown");
         Assert.AreEqual(HoldGlove, LocalHoldState());
+        _CheckPendingOwnership();
+        Assert.AreEqual(winner.playerId, LocalHolderId());
     }
 
     [TsukimiTest]

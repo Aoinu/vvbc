@@ -97,6 +97,11 @@ public partial class BallBehaviour
     // reaches the catch: the batter keeps the chance to hit the pitch as shown here.
     private bool _catchDeferred;
     private int _catchDeferredPublisher;
+    // This client's own catch of the pitch flight, shown here but not requested or published yet:
+    // the ball's owner is a player whose state has not arrived here (HoldsOwnPitchCatch).
+    private const float OwnPitchCatchHoldSeconds = 0.75f;
+    private bool _catchPublishHeld;
+    private int _catchHoldTimers;
     // Catch-up of a received flight: the local glove tested along the skipped stretch, and
     // whether the flight met it there.
     private GloveBehaviour _catchUpGlove;
@@ -386,6 +391,17 @@ public partial class BallBehaviour
             PublishPending();
             return;
         }
+        if (HoldsOwnPitchCatch(kind))
+        {
+            HoldCatchPublish();
+            return;
+        }
+        _catchPublishHeld = false;
+        RequestPendingOwnership(kind);
+    }
+
+    private void RequestPendingOwnership(int kind)
+    {
         // One request at a time for fielding actions: further actions while it is outstanding
         // only replace the pending action, so a contested ownership is not requested again
         // and again. Pitcher and hit requests ask every time, as before.
@@ -404,6 +420,63 @@ public partial class BallBehaviour
             }
         }
         if (_pending) ScheduleOwnershipCheck();
+    }
+
+    // This client's catch of the pitch flight (or its move to the hand) while the ball's owner is
+    // another player whose state has not been accepted here. Ownership moved after the pitch, and
+    // what its new owner did is still on its way: taking the ball back now would make VRChat drop
+    // that data here (a client that owns an object ignores what others send for it). When it is
+    // the batter's Hit of this pitch, the catch never happened (issue #14).
+    private bool HoldsOwnPitchCatch(int kind)
+    {
+        if (kind != PossessionState || !_pendingFromPitch || !_pendingLineage.IsPitch() || localOnly) return false;
+        int owner = OwnerId();
+        return owner > 0 && owner != LocalId() && owner != _acceptedPublisherId;
+    }
+
+    // The catch stays shown here and unpublished until the owner's state arrives (a Hit of the
+    // pitch cancels it, YieldToHit; anything else ends the wait) or OwnPitchCatchHoldSeconds pass.
+    private void HoldCatchPublish()
+    {
+        if (_catchPublishHeld) return;
+        _catchPublishHeld = true;
+        _catchHoldTimers++;
+        if (networkDiagnostics) Diag("hold own pitch catch: nothing of owner " + OwnerId() + " accepted yet");
+        SendCustomEventDelayedSeconds(nameof(_PublishHeldCatch), OwnPitchCatchHoldSeconds);
+    }
+
+#if VVBC_PROFILING
+    public void _PublishHeldCatch()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_PublishHeldCatch();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_PublishHeldCatch()
+#else
+    public void _PublishHeldCatch()
+#endif
+    {
+        // Only the timer of the newest hold ends it.
+        _catchHoldTimers--;
+        if (_catchHoldTimers > 0) return;
+        _catchHoldTimers = 0;
+        ReleaseHeldCatch();
+    }
+
+    // The wait is over: the catch is requested and published as any fielding action.
+    private void ReleaseHeldCatch()
+    {
+        if (!_catchPublishHeld) return;
+        _catchPublishHeld = false;
+        if (!_pending) return;
+        if (networkDiagnostics) Diag("release own pitch catch");
+        if (IsLocalOwner())
+        {
+            PublishPending();
+            return;
+        }
+        RequestPendingOwnership(_pendingKind);
     }
 
     private bool IsFieldingKind(int kind)
@@ -482,6 +555,8 @@ public partial class BallBehaviour
     {
         _ownershipCheckScheduled = false;
         if (!_pending && !_lossSuspected) return;
+        // A held pitch catch is requested by its own timer.
+        if (_catchPublishHeld && !IsLocalOwner()) return;
         if (IsLocalOwner())
         {
             _lossSuspected = false;
@@ -512,6 +587,7 @@ public partial class BallBehaviour
     {
         bool releasedLocally = _pending && (_pendingKind == ThrowState || _pendingKind == HandPitchState);
         _pending = false;
+        _catchPublishHeld = false;
         _lossSuspected = false;
         _ownershipRequested = false;
         int owner = OwnerId();
@@ -610,8 +686,9 @@ public partial class BallBehaviour
         // The owner's newest candidate becomes the accepted state.
         bool accepted = AcceptCandidateOf(owner);
         // A notification alone does not decide a contest: ownership can still be on its way
-        // here. A local fielding action keeps running and is resolved once.
-        if (FieldingPending() || HeldLocally())
+        // here. A local fielding action keeps running and is resolved once. A ball only held
+        // (its possession was published) follows the new owner's state as soon as it is known.
+        if (FieldingPending() || (HeldLocally() && !accepted))
         {
             _lossSuspected = true;
             ScheduleOwnershipCheck();
@@ -690,6 +767,7 @@ public partial class BallBehaviour
         _serializationRetries = 0;
         _conflictRepublishes = 0;
         _pending = false;
+        _catchPublishHeld = false;
         _lossSuspected = false;
         _ownershipRequested = false;
         ClearCandidates();
@@ -1080,7 +1158,7 @@ public partial class BallBehaviour
         if (CatchOfAHitPitch(_kind, SyncedFromPitch(), lineage))
         {
             if (networkDiagnostics) Diag("ignore: catch of a pitch the batter hit first seq=" + _sequence + "/" + _publisherId);
-            ReassertHit();
+            ReassertAccepted();
             return;
         }
         int owner = OwnerId();
@@ -1094,6 +1172,14 @@ public partial class BallBehaviour
         }
         int decision = SnapshotDecision(_sequence, _kind, _publisherId, owner);
         if (networkDiagnostics) Diag("decision " + DecisionText(decision, owner));
+        // A Hit of the pitch this client still shows as pitched, from a player who does not own
+        // the ball here any more (ownership went on to the catcher before the Hit arrived): the
+        // Hit came first whoever owns the ball, so it is taken and that catch is then ignored.
+        if (decision == SnapshotStash && HitOfAcceptedPitch(_kind, lineage))
+        {
+            decision = SnapshotAccept;
+            if (networkDiagnostics) Diag("accept: hit of the accepted pitch from a player who is not the owner");
+        }
         if (decision == SnapshotAccept && (CatchAhead(_kind, SyncedFromPitch(), lineage, _position) ||
             HitMayStillArrive(_kind, SyncedFromPitch(), lineage, _serverTime)))
         {
@@ -1110,6 +1196,8 @@ public partial class BallBehaviour
             AcceptSynced();
             if (!repeated || !ShowsAccepted()) ApplyAccepted();
             else DropSupersededPending();
+            // The state a held pitch catch waited for arrived and is no Hit of that pitch.
+            if (_catchPublishHeld) ReleaseHeldCatch();
         }
         else if (decision == SnapshotStash)
         {
@@ -1303,8 +1391,17 @@ public partial class BallBehaviour
         DropSupersededPending();
         if (SpeculationUnresolved())
         {
-            NotifyPresentationListeners();
-            return;
+            // An unpublished fielding action keeps its presentation until its contest is settled.
+            // A ball only held (the hold was published before) follows another player's newer
+            // state at once: the ball leaves the hand, and _lineage is that state's, so what this
+            // client publishes next is not taken for the old pitch (issues #14, #15).
+            if (FieldingPending() || _acceptedPublisherId == LocalId())
+            {
+                NotifyPresentationListeners();
+                return;
+            }
+            _lossSuspected = false;
+            _ownershipRequested = false;
         }
         if (_acceptedKind == HandPitchState)
         {
@@ -1688,6 +1785,13 @@ public partial class BallBehaviour
             _hitLineage.SamePitch(lineage.pitcher, lineage.number);
     }
 
+    // A Hit of the pitch whose own release is still the accepted state here.
+    private bool HitOfAcceptedPitch(int kind, PitchLineage lineage)
+    {
+        return kind == HitState && lineage.IsPitch() && _acceptedSequence > 0 && IsPitchKind(_acceptedKind) &&
+            _acceptedLineage.SamePitch(lineage.pitcher, lineage.number);
+    }
+
     // This client shows, holds or waits to publish a catch of the pitch flight of lineage.
     private bool HoldsPitchCatchOf(PitchLineage lineage)
     {
@@ -1709,6 +1813,7 @@ public partial class BallBehaviour
     {
         if (networkDiagnostics) Diag("yield to hit seq=" + _sequence + "/" + _publisherId + " time=" + _serverTime);
         _pending = false;
+        _catchPublishHeld = false;
         _lossSuspected = false;
         _ownershipRequested = false;
         _releaseReassert = false;
@@ -1720,13 +1825,16 @@ public partial class BallBehaviour
         if (IsLocalOwner()) AdoptAcceptedState();
     }
 
-    // This client published the Hit that a received pitch catch contradicts. The catcher may never
-    // receive that Hit (the data of a player who no longer owns the ball can be dropped), so the
-    // hitter takes the ball back and publishes the Hit again, bounded like a conflict republish.
-    private void ReassertHit()
+    // This client published the accepted state (the Hit itself, or a later play such as a recall)
+    // and ignores the owner's catch of the pitch that was hit. That owner may never have received
+    // the Hit (the data of a player who no longer owns the ball can be dropped) and nobody takes
+    // what it publishes, so this client takes the ball back and publishes its state again,
+    // bounded like a conflict republish.
+    private void ReassertAccepted()
     {
         int local = LocalId();
-        if (local <= 0 || _pending || _acceptedKind != HitState || _acceptedPublisherId != local || !CanRepublishConflict()) return;
+        if (local <= 0 || _pending || _acceptedSequence <= 0 || _acceptedPublisherId != local || !CanRepublishConflict()) return;
+        if (networkDiagnostics) Diag("reassert accepted kind=" + _acceptedKind + " seq=" + _acceptedSequence);
         _conflictRepublishes++;
         if (!IsLocalOwner()) Networking.SetOwner(Networking.LocalPlayer, gameObject);
         _acceptedSequence = Mathf.Max(_acceptedSequence, _maxSeenSequence) + 1;

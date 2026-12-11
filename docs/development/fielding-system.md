@@ -391,9 +391,15 @@ of that pitch's flight**. With its PitchLineage:
 - a Hit received while this client shows, holds or waits to publish a pitch catch of its lineage
   wins whoever owns the ball: the local hold or unpublished throw is dropped, the batted flight shown
   from its contact, and an owner republishes the Hit as its own, so every client converges on it;
-- the client that published that Hit and receives such a catch takes the ball back and publishes
-  the Hit again (bounded like a conflict republish): the catcher may never receive the original Hit,
-  since data a player sent while owning the ball can be dropped once another player owns it;
+- the client that published the accepted state (that Hit, or a later play such as a recall) and
+  receives such a catch takes the ball back and publishes its state again (`ReassertAccepted`,
+  bounded like a conflict republish): the catcher may never receive the original Hit, since data a
+  player sent while owning the ball can be dropped once another player owns it, and nobody takes
+  what that catcher publishes as owner (issues #14, #15);
+- a Hit of the pitch whose release is still the accepted state here is taken even from a player who
+  does not own the ball on this client (`HitOfAcceptedPitch`): the catcher's ownership can reach a
+  third client before the batter's Hit does, and the Hit was otherwise kept as a candidate that
+  nothing used while the owner's catch was shown (issue #14);
 - an accepted Hit withdraws such catches from the ball history (they never happened);
 - a pitch catch that would be accepted while this client's own pitch of that lineage is still ahead
   of it (its hand pitch not released here yet, or the ball here still short of the catch position
@@ -410,6 +416,23 @@ of that pitch's flight**. With its PitchLineage:
   The wait is presentation only: convergence comes from the rules above.
 
 The catcher's own client may show the catch (and its effects) until the Hit arrives.
+
+**The catcher's own catch waits for a new owner's state (issue #14).** VRChat drops what other
+players send for an object on the client that owns it. When the catcher catches the pitch after the
+batter's ownership arrived but before the batter's Hit did, taking the ball back at once would make
+the catcher drop that Hit for good. So a local catch of the pitch flight (or its move to the hand)
+made while the ball's owner is another player whose state has not been accepted here
+(`owner != accepted publisher`, `HoldsOwnPitchCatch`) is shown locally but neither requested nor
+published: the catcher sees the ball in the glove, nobody else sees a catch, and no ruling reads
+it. The wait ends when
+
+- a Hit of that pitch arrives: the catch is cancelled and the batted ball shown (`YieldToHit`);
+- any other state of that owner is accepted: the catch is requested and contested as usual;
+- `OwnPitchCatchHoldSeconds` (0.75 s) pass: the catch is requested and published.
+
+The ordinary case (the pitcher who published the pitch still owns the ball) never waits. The wait
+is longer than `pitchCatchHitWaitSeconds` because it costs only in that contested case, and a Hit
+that arrives after it is lost on the catcher's client.
 
 ### No pitch catch inside the contact zone
 
@@ -436,7 +459,13 @@ A notification that another player owns the ball does not by itself decide a
 contest; it can be an earlier transfer reported late. While a fielding action
 is pending or the ball is held locally, the notification takes that player's
 candidate into Accepted and marks the outcome as unresolved; one check after
-`ownershipCheckSeconds` settles it:
+`ownershipCheckSeconds` settles it. A ball that is only held (the hold was published before, no
+action is pending) does not wait for that check once the owner's newer state is accepted, from the
+notification's candidate or from a later snapshot: the ball leaves the hand or glove at once and
+shows that state, and the local pitch lineage becomes that state's, so a regrip or throw made
+afterwards is not published as a continuation of the old pitch (issues #14, #15: a catcher who
+kept showing its own catch after the pitcher's recall published a throw that everyone ignored).
+Otherwise the check decides:
 
 - this client is owner: publish the pending action (or show its own accepted
   possession again);

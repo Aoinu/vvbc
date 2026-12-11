@@ -351,7 +351,10 @@ namespace VVBC.Simulation
         // hand (the hit or the recall took it away there) does not go on to the transfer or the throw.
         bool CatcherGaveUp(string before)
         {
-            if (race != Race.HitDroppedThenRecall || (int)Call(CatcherBall, "LocalHoldState") != 0) return false;
+            // Held there by the catcher itself: a ball the catcher's client shows in the pitcher's
+            // glove (the recall) is held too, but not by the catcher.
+            bool own = (int)Call(CatcherBall, "LocalHoldState") != 0 && (int)Call(CatcherBall, "LocalHolderId") == catcherId;
+            if (race != Race.HitDroppedThenRecall || own) return false;
             Record($"catcher's client lost the ball before it {before}", "-", $"{Networking.GetServerTimeInSeconds():0.000}, its ball {FinalState(catcherId)}");
             Hands(catcherId, catcherHands);
             catcherPhase = CatcherPhase.Done;
