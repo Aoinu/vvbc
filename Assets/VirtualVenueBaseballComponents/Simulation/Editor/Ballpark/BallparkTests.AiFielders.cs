@@ -20,6 +20,9 @@ namespace VVBC.Simulation
     //    lets the ball go before the machine needs it, so the next pitch leaves as scheduled.
     // 3. The automatic knock hits grounders to short: an AI fielder (never the catcher) fields
     //    each one and lets it go for the next shot.
+    // 4. The knock hits a hard grounder through the hole between third and short: the infielders
+    //    next to it go for it all the same (every client sees an infielder and an outfielder run
+    //    for the ball at once) and an outfielder fields it.
     // Every client shows the same holders in the same order, only the host decides and catches,
     // every client ends with the same plan table, and the practice umpire raises no review.
     public partial class BallparkTests
@@ -56,11 +59,24 @@ namespace VVBC.Simulation
 
         // Per client, the ball's confirmed holder whenever it changes (sampled every frame).
         Dictionary<int, List<int>> aiHolders;
+        // Per client, the infielders (1B .. SS) seen going for the ball while an outfielder did (step 4).
+        Dictionary<int, HashSet<int>> aiAttempts;
+
+        static int AiRowKind(int packed) => (packed >> 6) & 15;
 
         void SampleAiHolders()
         {
             foreach (var id in Clients)
             {
+                if (aiAttempts != null)
+                {
+                    // Rows 0..7 are C, 1B, 2B, 3B, SS, LF, CF, RF; kind 3 is Field.
+                    var kinds = Enumerable.Range(0, AiRows).Select(r => AiRowKind((int)Call(AiDirector(id), "GetRow", r))).ToArray();
+                    if (kinds.Skip(5).Any(k => k == 3))
+                        for (int r = 1; r <= 4; r++)
+                            if (kinds[r] == 3 && aiAttempts[id].Add(r + 1))
+                                Record($"player {id} sees an infielder go for the ball with an outfielder", "-", $"role {r + 1} at {Networking.GetServerTimeInSeconds():0.000}");
+                }
                 int holder = (int)Call(MainBall(id), "ConfirmedHolderId");
                 var seen = aiHolders[id];
                 if (seen.Count > 0 && seen[seen.Count - 1] == holder) continue;
@@ -174,6 +190,34 @@ namespace VVBC.Simulation
             yield return AiHoldsAgree("AI fielders fielded the knocks", AiShots, h => IsAiActorId(h) && h != AiHomeCatcher, settle + 120);
             Call(KnockPanel(LocalId), "_Stop");
             yield return Agree("knock stopped", v => !v.knockRunning, settle);
+
+            // 4. A hard grounder through the hole between third and short (the knock's own range
+            // request, as its panel's sliders send it: 180 km/h, 7 degrees left of the SS preset).
+            yield return Await("the ball is free and the fielders are back", () => { SampleAiHolders(); return Clients.All(id => View(id).ballHolder == 0 &&
+                Enumerable.Range(0, AiRows).All(r => AiRowKind((int)Call(AiDirector(id), "GetRow", r)) == 1)); }, () => string.Join(" | ", Clients.Select(id => id + ": " + AiPlan(id))), settle + 30);
+            aiHolders = Clients.ToDictionary(id => id, id => new List<int>());
+            aiAttempts = Clients.ToDictionary(id => id, id => new HashSet<int>());
+            const float hardKmh = 180f;
+            float direction = ((float)Call(Knock(LocalId), "Setting", 2) + (float)Call(Knock(LocalId), "Setting", 7)) / 2f - 7f;
+            Call(Knock(LocalId), "RequestRange", 0, hardKmh, hardKmh);
+            Call(Knock(LocalId), "RequestRange", 2, direction, direction);
+            yield return Await("every client has the hard grounder's settings", () => Clients.All(id =>
+                Mathf.Abs((float)Call(Knock(id), "Setting", 0) - hardKmh) < 0.01f && Mathf.Abs((float)Call(Knock(id), "Setting", 5) - hardKmh) < 0.01f &&
+                Mathf.Abs((float)Call(Knock(id), "Setting", 2) - direction) < 0.01f && Mathf.Abs((float)Call(Knock(id), "Setting", 7) - direction) < 0.01f),
+                () => string.Join(" | ", Clients.Select(id => $"{id}: {Call(Knock(id), "Setting", 0)}-{Call(Knock(id), "Setting", 5)} km/h, {Call(Knock(id), "Setting", 2)}..{Call(Knock(id), "Setting", 7)} deg")), settle);
+            Record("hard grounder", "180 km/h through the hole", $"{hardKmh} km/h, direction {direction:0.0}");
+            Call(KnockPanel(LocalId), "_Start");
+            yield return Agree("knock running", v => v.knockRunning, settle);
+            yield return AiHoldsAgree("an outfielder fielded the grounder through the infield", 1, h => h >= AiActorBase + 16 && h <= AiActorBase + 18, settle + 120);
+            Call(KnockPanel(LocalId), "_Stop");
+            yield return Agree("knock stopped", v => !v.knockRunning, settle);
+            foreach (var id in Clients)
+            {
+                Record($"player {id} saw infielders go for the ball", "at least one of 3B (4), SS (5)", aiAttempts[id].Count == 0 ? "none" : string.Join(",", aiAttempts[id].OrderBy(r => r)));
+                Assert.That(aiAttempts[id].Count > 0, $"player {id} saw no infielder go for the ball that went through");
+                Assert.That(aiAttempts[id].SetEquals(aiAttempts[LocalId]), $"player {id} saw other infielders go than the host");
+            }
+            aiAttempts = null;
 
             // The end: one plan everywhere, decided and caught by the host alone, and no review.
             yield return Await("every client ends with the same plan", () => { SampleAiHolders(); return Clients.Select(AiPlan).Distinct().Count() == 1; },

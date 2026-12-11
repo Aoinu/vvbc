@@ -151,6 +151,7 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [Tooltip("A player this close to the P station takes the returned ball, in metres. Default 3.")] public float moundRadius = 3f;
     [Tooltip("A player this close to a base receives a throw there, in metres. Default 2.5.")] public float receiverRadius = 2.5f;
     [Tooltip("How often a loose ball is planned again, in seconds. Default 0.3.")] public float replanSeconds = 0.3f;
+    [Tooltip("An infielder steps toward a batted ball that passes at most this far beyond where it can get in time, in metres. 0 = never. Default 3.")] public float attemptRange = 3f;
 
     // ---- Read by the Ball's catch gate (host only; 0 / -1 everywhere else) ----
     [HideInInspector] public int catchCount;

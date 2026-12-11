@@ -269,6 +269,25 @@ time and the AI's reaction time. No decision waits for the umpire.
    segment, as the glove test). A catch queues a Possession snapshot with the AI actor id as holder
    (the Ball takes ownership as for any fielding action).
 
+### A ball just out of reach (2026-12-11)
+
+An infielder (1B, 2B, 3B, SS) who is not the primary goes for a batted ball all the same when it
+passes just out of its reach:
+
+- The ball stays within reach height from where it is to the point of its path nearest to the
+  fielder (a grounder or a low liner; never a ball over its head), that point is still ahead of
+  the ball, and the fielder would be short of it by no more than `attemptRange` (3 m) when the
+  ball gets there. A fielder who can get there is a candidate for the ball itself, not this.
+- At most one infielder on each side of the ball (the one who is short by less), decided once per
+  batted ball for each fielder.
+- It runs to that nearest point after its reaction time (kind Field, as the primary does) and
+  catches the ball if it does come within its reach (the catch gate holds every AI fielder).
+- The attempt is over when the ball has passed that point. Meanwhile the fielder is busy: its base
+  goes to the second choice of the cover table. From the first attempt to the end of the play
+  (nobody holds or chases the ball) a fielder who covers a base keeps it, so the fielder coming
+  back from an attempt takes only a base that is open, and otherwise returns to its station. A
+  base whose two choices both went for the ball is open until one of them is back.
+
 ### Covers (P1)
 
 A fixed table by where the ball is fielded (infield left / middle / right, outfield) and the runner
@@ -421,6 +440,7 @@ As built (2026-12-11); the planned list below is kept for reference.
 | Intercepts (flies, grounders, liners) | `AGrounderIsFielded...`, `AFlySeveralFieldersCanGetUnderIsTakenByTheNearest`, `ALinerAtAFielderIsItsBallAndOneOverItsHeadIsNot` |
 | Who goes with players present | `APlayerWhoGetsThereNoLaterTakesTheBallUntilItHasLainStill` |
 | Cover table | `AGrounderToTheRightSide...`, `APlayersBaseIsLeftToThemAndABaseWithoutItsFielderIsTakenOver` |
+| A ball just out of reach | `AGrounderThroughTheHoleDrawsTheInfielderOnEachSideAndAnOutfielderTakesIt`, `ABallTooFarAwayOrOverTheInfieldDrawsNobody`, `TheBaseOfAnInfielderWhoWentForTheBallKeepsWhoeverTookIt`; simulation F7 step 4 |
 | Throw choice, throw speed | `TheHolderThrowsToFirst...`, `TheLeadForcedRunner...`, `ARunnerOffTheirBaseIsThrownAheadOfAndOneOnItIsNot`, `ThrowsAreSlowWhenShortAndFastWhenLong` |
 | Receiving a throw | `AThrowToACoveredBaseIsTakenOnTheBagAndNobodyElseMoves`, `AnOffLineThrowMovesOnlyItsReceiver`, `AThrowAtNobodyIsLeftAloneInTheAirAndFetchedFromTheGround` |
 | Plan sync, late joiner | `OnlyTheHostDecidesAndEveryClientReceivesThePlan` |
@@ -428,7 +448,7 @@ As built (2026-12-11); the planned list below is kept for reference.
 | Match | `MatchControllerBehaviour.AiActors.Tests.cs`, `UmpireEngineBehaviour.AiActors.Tests.cs`, practice Home in `PracticeGameStateBehaviour.Tests.cs` |
 | Catcher | The catch plane and reach in `BallBehaviour.Ai.Tests.cs`; no chase and no catch table for a pitch in `APitchIsOfferedToNoFielder...`; the catch of machine pitches, the release before the next pitch and the schedule kept in simulation F7 |
 | Return throw, practice end of play | `TheBallGoesBackToAPitcherOnTheMoundAndWaitsForOneWhoIsAway`, `WithNoPlayLeftTheBallIsDroppedForTheMachineOrKeptForThePitcher` |
-| ClientSim | `F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks` (category AiFielders): the plan on every client, actors at their stations on the ground, machine pitches caught by the AI catcher, knocked grounders fielded, the same holders in the same order on every client, only the host decides and catches, no review |
+| ClientSim | `F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks` (category AiFielders): the plan on every client, actors at their stations on the ground, machine pitches caught by the AI catcher, knocked grounders fielded, a hard grounder through the hole fielded by an outfielder with the infielders going for it, the same holders in the same order on every client, only the host decides and catches, no review |
 
 Not covered by an automatic test: an AI catcher's catch gate needs actor bodies, which only a
 scene has (F7); a throw between two AI fielders in a live play (forced runners need a match with a
@@ -498,6 +518,7 @@ The older paragraphs describe the intent; this table is what the code does.
 | Grounders | `BallPathPrediction.Fill`: the flight model in the air, then restitution 0.5 / friction 0.35 at a bounce and an exponential roll (0.23 /s) on the level of home plate. An estimate, corrected by the re-plans. |
 | Who goes | The AI with the earliest intercept (every second path sample; at the same sample the nearest to it; the current chaser is kept unless another is 0.3 s earlier). A player of the defense who reaches the path earlier is left the ball, unless the ball has been slow on the ground for more than 3 s. |
 | Covers | 1B: the first baseman, else the second baseman when the first baseman fields. 2B: the second baseman when the ball is played on the left side, else the shortstop. 3B: the third baseman, else the shortstop. Home: the catcher. An AI leaves a base to a player who is the first choice for it. The side is that of the point where the chase meets the ball (a batted ball is still at the plate at the first decision), or of the ball when nobody chases it. |
+| A ball just out of reach | See [A ball just out of reach](#a-ball-just-out-of-reach-2026-12-11): `attemptRange` 3 m (0 = never), a serialized field of the director; the nearest point is searched on every second path sample. |
 | Throws | See [Receiving a throw](#receiving-a-throw): `ThrowMinSpeed` 3 m/s, `ThrowReceiveRadius` 2.5 m, noted once per flight. |
 | Players' positions | Read once per decision (`ReadPlayers`: the defense's players by role, the runners) into fields; the decision itself reads no player, so it is a function of the view, the ball, the plan table and those fields. |
 | Late joiner | Receives the plan table as it is and shows every actor where its plan puts it. Base contacts of plans it never saw are not rebuilt: it is right from the next play on (accepted 2026-12-11). |

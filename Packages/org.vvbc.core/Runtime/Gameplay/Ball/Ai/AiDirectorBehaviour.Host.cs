@@ -53,6 +53,16 @@ public partial class AiDirectorBehaviour
     private int _throwSerial = -1;
     private bool _thrown;
     private int _throwRole = -1;
+    // Infielders who step toward a batted ball that passes just out of their reach (at most one
+    // on each side of it), until it has passed them. Once anybody did, the covers already taken
+    // are kept for the rest of the play, so nobody swaps bases when the attempt ends.
+    private bool[] _attemptOn = new bool[AiPlanRules.RoleCount];
+    private bool[] _attemptDone = new bool[AiPlanRules.RoleCount];
+    private int[] _attemptSide = new int[AiPlanRules.RoleCount];
+    private Vector3[] _attemptTo = new Vector3[AiPlanRules.RoleCount];
+    private double[] _attemptUntil = new double[AiPlanRules.RoleCount];
+    private bool _attemptPlay;
+    private float _react;
     private bool _looseSlow;
     private double _looseSlowSince;
     // The ball and its path as the decision reads them (copied from the source by _Decide).
@@ -279,6 +289,7 @@ public partial class AiDirectorBehaviour
         if (_reactPending)
         {
             _reactPending = false;
+            ClearAttempts();
             _reacting = true;
             _reactUntil = AiPlanRules.Add(now, reactionSeconds);
         }
@@ -323,18 +334,7 @@ public partial class AiDirectorBehaviour
             _looseSlow = false;
             // Whoever covers a base keeps it (the side of the field the ball is on changes as
             // the throw crosses it); only an open base gets a fielder.
-            int kept = 0;
-            for (int role = FirstRole; role <= LastRole; role++)
-            {
-                int packed = _rows[role - FirstRole];
-                if (_roleSlot[role] < 0 || AiPlanRules.RowSlot(packed) != _roleSlot[role] || AiPlanRules.RowKind(packed) != AiPlanRules.KindCover) continue;
-                int covered = AiPlanRules.RowArg(packed);
-                _wantKind[role] = AiPlanRules.KindCover;
-                _wantArg[role] = covered;
-                _wantTo[role] = BasePoint(covered);
-                kept |= 1 << covered;
-            }
-            PlanCovers(-1, _ballPosition, kept);
+            PlanCovers(-1, _ballPosition, KeepCovers());
             if (_throwRole >= 0 && _roleSlot[_throwRole] >= 0) PlanReceive(_throwRole);
         }
         else if (chase) PlanChase(now, thrown && _throwRole >= 0 && _roleSlot[_throwRole] >= 0 ? _throwRole : -1);
@@ -343,8 +343,16 @@ public partial class AiDirectorBehaviour
             _chaseRole = -1;
             _looseSlow = false;
         }
+        if (chase && state == AiGameSourceBehaviour.BallBatted) PlanAttempts(now);
+        else if (_attemptPlay)
+        {
+            // The ball is no batted ball any more: the attempts are over; the play's covers stay
+            // until nobody holds or chases the ball.
+            for (int role = AiPlanRules.Role1B; role <= AiPlanRules.RoleSS; role++) _attemptOn[role] = false;
+            if (!chase && holderRole < 0) ClearAttempts();
+        }
         if (!throwInAir && count > 0 && viewActive && (chase || (state == AiGameSourceBehaviour.BallHeld && RunnersMoving())))
-            PlanCovers(holderRole >= 0 ? holderRole : _chaseRole, _playAt, 0);
+            PlanCovers(holderRole >= 0 ? holderRole : _chaseRole, _playAt, _attemptPlay ? KeepCovers() : 0);
         if (holderRole >= 0) PlanHolder(holderRole, now);
         // The Ball's catch gate: every AI fielder for a ball in play (not the one who just
         // threw it), the catcher's plane for a pitch.
@@ -487,6 +495,135 @@ public partial class AiDirectorBehaviour
         _wantDelay[role] = 0f;
     }
 
+    private void ClearAttempts()
+    {
+        _attemptPlay = false;
+        for (int role = AiPlanRules.Role1B; role <= AiPlanRules.RoleSS; role++)
+        {
+            _attemptOn[role] = false;
+            _attemptDone[role] = false;
+        }
+    }
+
+    // Every free fielder whose plan covers a base keeps it; the bases kept, as bits.
+    private int KeepCovers()
+    {
+        int kept = 0;
+        for (int role = FirstRole; role <= LastRole; role++)
+        {
+            int packed = _rows[role - FirstRole];
+            if (_roleSlot[role] < 0 || _wantKind[role] != AiPlanRules.KindStation || AiPlanRules.RowSlot(packed) != _roleSlot[role] || AiPlanRules.RowKind(packed) != AiPlanRules.KindCover) continue;
+            int covered = AiPlanRules.RowArg(packed);
+            if ((kept & (1 << covered)) != 0) continue;
+            _wantKind[role] = AiPlanRules.KindCover;
+            _wantArg[role] = covered;
+            _wantTo[role] = BasePoint(covered);
+            kept |= 1 << covered;
+        }
+        return kept;
+    }
+
+    // A batted ball that stays within reach height and passes an infielder who is not going for
+    // it, no more than attemptRange beyond where it can get in time: it steps to the nearest
+    // point of the path all the same, and catches the ball if it does come within reach. One
+    // infielder on each side of the ball at most; over once the ball has passed that point.
+    // After PlanChase (its path, run table and reaction time).
+    private void PlanAttempts(double now)
+    {
+        int n = _pathCount;
+        Vector3[] path = _path;
+        if (n <= 0 || path == null) return;
+        if (n > AiGameSourceBehaviour.PathCapacity) n = AiGameSourceBehaviour.PathCapacity;
+        float vx = _ballVelocity.x;
+        float vz = _ballVelocity.z;
+        float top = _pathGround + catchShoulder + catchRadius;
+        float range = attemptRange;
+        int sides = 0;
+        float soonest = -1f;
+        for (int role = AiPlanRules.Role1B; role <= AiPlanRules.RoleSS; role++)
+        {
+            if (!_attemptOn[role]) continue;
+            float left = (float)AiPlanRules.Delta(now, _attemptUntil[role]);
+            if (_roleSlot[role] < 0 || role == _chaseRole || left <= 0f)
+            {
+                _attemptOn[role] = false;
+                continue;
+            }
+            sides |= _attemptSide[role];
+            if (soonest < 0f || left < soonest) soonest = left;
+        }
+        if (range > 0f && vx * vx + vz * vz >= 1f)
+        {
+            int leftRole = -1;
+            int rightRole = -1;
+            float leftShort = 0f;
+            float rightShort = 0f;
+            int leftIndex = 0;
+            int rightIndex = 0;
+            for (int role = AiPlanRules.Role1B; role <= AiPlanRules.RoleSS; role++)
+            {
+                if (_roleSlot[role] < 0 || role == _chaseRole || _attemptOn[role] || _attemptDone[role]) continue;
+                Vector3 feet = RoleFeet(role, now);
+                int nearIndex = -1;
+                float near = 0f;
+                for (int i = 0; i < n; i += 2)
+                {
+                    Vector3 p = path[i];
+                    if (p.y > top) break;
+                    float x = p.x - feet.x;
+                    float z = p.z - feet.z;
+                    float gap = x * x + z * z;
+                    if (nearIndex >= 0 && gap >= near) continue;
+                    near = gap;
+                    nearIndex = i;
+                }
+                // Index 0 is the ball itself: it is already level with the fielder, or past.
+                if (nearIndex < 2) continue;
+                float shortBy = Mathf.Sqrt(near) - _runTable[nearIndex];
+                if (shortBy <= 0f || shortBy > range) continue;
+                Vector3 at = path[nearIndex];
+                bool onLeft = (feet.x - at.x) * vz - (feet.z - at.z) * vx < 0f;
+                if (onLeft)
+                {
+                    if (leftRole >= 0 && shortBy >= leftShort) continue;
+                    leftRole = role;
+                    leftShort = shortBy;
+                    leftIndex = nearIndex;
+                }
+                else
+                {
+                    if (rightRole >= 0 && shortBy >= rightShort) continue;
+                    rightRole = role;
+                    rightShort = shortBy;
+                    rightIndex = nearIndex;
+                }
+            }
+            for (int side = 1; side <= 2; side++)
+            {
+                int role = side == 1 ? leftRole : rightRole;
+                if (role < 0 || (sides & side) != 0) continue;
+                int index = side == 1 ? leftIndex : rightIndex;
+                float seconds = index * AiGameSourceBehaviour.PathStep;
+                _attemptOn[role] = true;
+                _attemptDone[role] = true;
+                _attemptSide[role] = side;
+                _attemptTo[role] = path[index];
+                _attemptUntil[role] = AiPlanRules.Add(now, seconds);
+                _attemptPlay = true;
+                if (soonest < 0f || seconds < soonest) soonest = seconds;
+            }
+        }
+        for (int role = AiPlanRules.Role1B; role <= AiPlanRules.RoleSS; role++)
+        {
+            if (!_attemptOn[role]) continue;
+            _wantKind[role] = AiPlanRules.KindField;
+            _wantArg[role] = 0;
+            _wantTo[role] = _attemptTo[role];
+            _wantDelay[role] = _react;
+        }
+        if (soonest >= 0f) WantTick(soonest + 0.05f);
+    }
+
     // only: the one role that may go (the receiver of a throw now on the ground), or -1.
     private void PlanChase(double now, int only)
     {
@@ -512,6 +649,7 @@ public partial class AiDirectorBehaviour
             react = 0f;
             _reacting = false;
         }
+        _react = react;
         float top = _pathGround + catchShoulder + catchRadius;
         float reach = catchRadius * 0.6f;
         // Distance covered (reach included) by each path time, the same for every fielder.
