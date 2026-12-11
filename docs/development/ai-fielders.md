@@ -297,6 +297,23 @@ throwing hand point. Speed: `80 + (140 − 80) × clamp01((d − dMin) / (dMax �
 throw distance `d` (`dMin` 10 m, `dMax` 40 m). Spin and the flight model are those of a player's
 throw. No random error.
 
+### Receiving a throw
+
+A throw (a loose flight that starts in the air at 3 m/s or more) is taken by its receiver only, so
+no base is left open for it:
+
+- The receiver is the AI whose destination (its base, its station, the point it runs to) lies
+  nearest to the throw's line ahead of the ball, within 2.5 m; never the AI that just threw it. A
+  throw aimed at a player, or at nobody, has no receiver.
+- While the throw is in the air every fielder keeps the base it covers (the covers are not decided
+  again as the ball crosses the field), an open base still gets its fielder, and only the receiver
+  may catch it: an AI the throw passes on its way does not.
+- The receiver stays where it is going when the throw comes within its reach there (on the bag
+  for a force). Otherwise it steps to the nearest point of the throw's path.
+- A throw that reaches the ground is the receiver's ball: it goes after it and the others cover
+  the bases again, the receiver's included. A throw without a receiver is left alone in the air
+  and fetched from the ground like any loose ball (a player who gets there no later is left it).
+
 ### Catcher
 
 The AI catcher stands behind the plate. It catches every pitch that passes within its envelope:
@@ -393,7 +410,31 @@ In the Ball's fixed step a client that is not the director's host pays one posit
 field read of the director per step of a free flying ball. `[CostLimit]` tests for the intercept
 search and the prediction are not written yet.
 
-## Validation (planned)
+## Validation
+
+As built (2026-12-11); the planned list below is kept for reference.
+
+| Planned item | Where it is checked |
+|---|---|
+| Motion from a plan, re-plan continuity, base contact | `AiDirectorBehaviour.Tests.cs` (`AnActorRunsItsSegment...`, `AFielderOnTheRunTurnsFromWhereItIsWithTheSpeedItHas`, the two base contact tests) |
+| Ground clamp | The body's ray needs the scene: simulation F7 checks every actor against the ground under it |
+| Intercepts (flies, grounders, liners) | `AGrounderIsFielded...`, `AFlySeveralFieldersCanGetUnderIsTakenByTheNearest`, `ALinerAtAFielderIsItsBallAndOneOverItsHeadIsNot` |
+| Who goes with players present | `APlayerWhoGetsThereNoLaterTakesTheBallUntilItHasLainStill` |
+| Cover table | `AGrounderToTheRightSide...`, `APlayersBaseIsLeftToThemAndABaseWithoutItsFielderIsTakenOver` |
+| Throw choice, throw speed | `TheHolderThrowsToFirst...`, `TheLeadForcedRunner...`, `ARunnerOffTheirBaseIsThrownAheadOfAndOneOnItIsNot`, `ThrowsAreSlowWhenShortAndFastWhenLong` |
+| Receiving a throw | `AThrowToACoveredBaseIsTakenOnTheBagAndNobodyElseMoves`, `AnOffLineThrowMovesOnlyItsReceiver`, `AThrowAtNobodyIsLeftAloneInTheAirAndFetchedFromTheGround` |
+| Plan sync, late joiner | `OnlyTheHostDecidesAndEveryClientReceivesThePlan` |
+| Host change mid-fielding, held ball after a host change | `ANewHostGoesOnWithTheFielderAlreadyOnTheRun`, `ABallHeldAtAHostChangeIsThrownAfterAFreshTransferTime` (ownership moved with `SetOwner`: the test runner cannot make the owner of a Behaviour with `OnOwnershipTransferred` leave) |
+| Match | `MatchControllerBehaviour.AiActors.Tests.cs`, `UmpireEngineBehaviour.AiActors.Tests.cs`, practice Home in `PracticeGameStateBehaviour.Tests.cs` |
+| Catcher | The catch plane and reach in `BallBehaviour.Ai.Tests.cs`; no chase and no catch table for a pitch in `APitchIsOfferedToNoFielder...`; the catch of machine pitches, the release before the next pitch and the schedule kept in simulation F7 |
+| Return throw, practice end of play | `TheBallGoesBackToAPitcherOnTheMoundAndWaitsForOneWhoIsAway`, `WithNoPlayLeftTheBallIsDroppedForTheMachineOrKeptForThePitcher` |
+| ClientSim | `F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks` (category AiFielders): the plan on every client, actors at their stations on the ground, machine pitches caught by the AI catcher, knocked grounders fielded, the same holders in the same order on every client, only the host decides and catches, no review |
+
+Not covered by an automatic test: an AI catcher's catch gate needs actor bodies, which only a
+scene has (F7); a throw between two AI fielders in a live play (forced runners need a match with a
+batter) is covered by the Director tests only.
+
+### Planned (2026-12-08)
 
 - `AiPlanRules.Tests.cs`: motion from a plan and re-plan continuity, ground clamp, base contact
   from a plan.
@@ -456,7 +497,11 @@ The older paragraphs describe the intent; this table is what the code does.
 | Timer | `replanSeconds` 0.3 s while a ball is on the ground, a throw waits for its release or a ball is carried; a fly is planned once until it lands. |
 | Grounders | `BallPathPrediction.Fill`: the flight model in the air, then restitution 0.5 / friction 0.35 at a bounce and an exponential roll (0.23 /s) on the level of home plate. An estimate, corrected by the re-plans. |
 | Who goes | The AI with the earliest intercept (every second path sample; at the same sample the nearest to it; the current chaser is kept unless another is 0.3 s earlier). A player of the defense who reaches the path earlier is left the ball, unless the ball has been slow on the ground for more than 3 s. |
-| Covers | 1B: the first baseman, else the second baseman when the first baseman fields. 2B: the second baseman when the ball is on the left side, else the shortstop. 3B: the third baseman, else the shortstop. Home: the catcher. An AI leaves a base to a player who is the first choice for it. |
+| Covers | 1B: the first baseman, else the second baseman when the first baseman fields. 2B: the second baseman when the ball is played on the left side, else the shortstop. 3B: the third baseman, else the shortstop. Home: the catcher. An AI leaves a base to a player who is the first choice for it. The side is that of the point where the chase meets the ball (a batted ball is still at the plate at the first decision), or of the ball when nobody chases it. |
+| Throws | See [Receiving a throw](#receiving-a-throw): `ThrowMinSpeed` 3 m/s, `ThrowReceiveRadius` 2.5 m, noted once per flight. |
+| Players' positions | Read once per decision (`ReadPlayers`: the defense's players by role, the runners) into fields; the decision itself reads no player, so it is a function of the view, the ball, the plan table and those fields. |
+| Late joiner | Receives the plan table as it is and shows every actor where its plan puts it. Base contacts of plans it never saw are not rebuilt: it is right from the next play on (accepted 2026-12-11). |
+| Host change | The new host has the table but none of the old host's private state: the fielder on the run goes on from where its plan has it (no jump), covers keep their plans, and a held ball is thrown after a fresh transfer time counted from the takeover (the short stall). |
 | Throw choice | With two outs the surest force; else the lead forced runner when its margin is positive; else the surest when better than -0.4 s; then the base ahead of an advancing runner; then the return rule. A base the holder reaches before a throw would is carried to. Runner arrival: `runnerSpeed` 7.5 m/s from where the runner is (a virtual runner: from its base at the hit). |
 | Return rule | A player P within `moundRadius` of the P station gets a throw. Otherwise: practice, or nobody registered as P, drops the ball in place after `returnSeconds`; a match with a P who is away from the mound holds the ball until the P is back. |
 | AI catch | Host only, in the Ball's fixed step: each AI of the catch table against `AiPlanRules.InReach` (radius 1 m, shoulder 1.5 m) at its feet; a pitch only by the catcher at the catch plane. No catch sound (no glove). The thrower cannot catch its own throw for 1 s. |
@@ -473,4 +518,5 @@ The older paragraphs describe the intent; this table is what the code does.
 3. `Ball/Ai/`: plan rules, the body (motion, ground, socket, Animator hooks), prefab. (Done 2026-12-11.)
 4. Director decisions: fielding, covers, throw choice, catcher, returning the ball. (Done 2026-12-11: `AiDirectorBehaviour.Tests.cs`.)
 5. Engine: base contact from plans, force outs by AI actors. (Done 2026-12-11: `UmpireEngineBehaviour.AiActors.Tests.cs`.)
-6. Scene placement (Ballpark), the settings table in the Main Menu, simulation flows, bandwidth.
+6. Scene placement (Ballpark), the settings table in the Main Menu, simulation flows, bandwidth. (Scene, table and flow F7 done 2026-12-11.)
+7. Throws taken by their receiver only, covers kept while a throw is in the air. (Done 2026-12-11.)

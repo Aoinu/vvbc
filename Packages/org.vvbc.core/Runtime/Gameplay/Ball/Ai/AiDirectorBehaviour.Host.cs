@@ -42,6 +42,17 @@ public partial class AiDirectorBehaviour
     private bool _reacting;
     private double _reactUntil;
     private int _chaseRole = -1;
+    // Where the ball is played: where it is, or where the chase meets it (a batted ball is
+    // still at the plate when the covers are first decided).
+    private Vector3 _playAt;
+    // A thrown ball (a loose flight that began in the air at ThrowMinSpeed or more), noted once
+    // per flight: the AI it is thrown to (-1: to nobody, or to a player) takes it and nobody
+    // else leaves a base for it.
+    private const float ThrowMinSpeed = 3f;
+    private const float ThrowReceiveRadius = 2.5f;
+    private int _throwSerial = -1;
+    private bool _thrown;
+    private int _throwRole = -1;
     private bool _looseSlow;
     private double _looseSlowSince;
     // The ball and its path as the decision reads them (copied from the source by _Decide).
@@ -55,6 +66,12 @@ public partial class AiDirectorBehaviour
     private int _pathCount;
     private float _pathGround;
     private float[] _runTable = new float[AiGameSourceBehaviour.PathCapacity];
+    // The players the decision reads (filled by ReadPlayers before it): the defense's players
+    // by role and the runners by view index, where they stand.
+    private bool[] _fielderHere = new bool[AiPlanRules.RoleCount];
+    private Vector3[] _fielderAt = new Vector3[AiPlanRules.RoleCount];
+    private bool[] _runnerHere = new bool[4];
+    private Vector3[] _runnerAt = new Vector3[4];
     // Inputs of _ExecuteRelease.
     private int _execSlot;
     private Vector3 _execFeet;
@@ -180,6 +197,7 @@ public partial class AiDirectorBehaviour
         }
         decisions++;
         _ReadBall();
+        ReadPlayers();
         _applyLocal = Time.timeAsDouble;
         _tickWant = -1f;
         double now = Networking.GetServerTimeInSeconds();
@@ -207,6 +225,40 @@ public partial class AiDirectorBehaviour
         _ballGrounded = source.ballGrounded;
         _ballPosition = source.ballPosition;
         _ballVelocity = source.ballVelocity;
+    }
+
+    private void ReadPlayers()
+    {
+        for (int role = 0; role <= LastRole; role++)
+        {
+            int id = viewFielders[role];
+            bool here = false;
+            if (id > 0 && id < AiPlanRules.ActorBase)
+            {
+                VRCPlayerApi api = VRCPlayerApi.GetPlayerById(id);
+                if (Utilities.IsValid(api))
+                {
+                    _fielderAt[role] = api.GetPosition();
+                    here = true;
+                }
+            }
+            _fielderHere[role] = here;
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            int id = i < viewRunnerCount ? viewRunnerPlayer[i] : 0;
+            bool here = false;
+            if (id > 0)
+            {
+                VRCPlayerApi api = VRCPlayerApi.GetPlayerById(id);
+                if (Utilities.IsValid(api))
+                {
+                    _runnerAt[i] = api.GetPosition();
+                    here = true;
+                }
+            }
+            _runnerHere[i] = here;
+        }
     }
 
     public void _ReadPath()
@@ -259,14 +311,40 @@ public partial class AiDirectorBehaviour
         if (holderRole < 0) _holderSlot = -1;
         bool chase = viewActive && count > 0 && _ballSerial != _ignoreSerial &&
             (state == AiGameSourceBehaviour.BallBatted || state == AiGameSourceBehaviour.BallLoose);
-        if (chase) PlanChase(now);
+        if (chase && state == AiGameSourceBehaviour.BallLoose) NoteLooseBall(now);
+        bool thrown = chase && state == AiGameSourceBehaviour.BallLoose && _thrown;
+        // A throw in the air: the bases stay covered as they are and only its receiver may step
+        // to it. Once it is on the ground the receiver goes after it like any ball.
+        bool throwInAir = thrown && !_ballGrounded;
+        _playAt = _ballPosition;
+        if (throwInAir)
+        {
+            _chaseRole = -1;
+            _looseSlow = false;
+            // Whoever covers a base keeps it (the side of the field the ball is on changes as
+            // the throw crosses it); only an open base gets a fielder.
+            int kept = 0;
+            for (int role = FirstRole; role <= LastRole; role++)
+            {
+                int packed = _rows[role - FirstRole];
+                if (_roleSlot[role] < 0 || AiPlanRules.RowSlot(packed) != _roleSlot[role] || AiPlanRules.RowKind(packed) != AiPlanRules.KindCover) continue;
+                int covered = AiPlanRules.RowArg(packed);
+                _wantKind[role] = AiPlanRules.KindCover;
+                _wantArg[role] = covered;
+                _wantTo[role] = BasePoint(covered);
+                kept |= 1 << covered;
+            }
+            PlanCovers(-1, _ballPosition, kept);
+            if (_throwRole >= 0 && _roleSlot[_throwRole] >= 0) PlanReceive(_throwRole);
+        }
+        else if (chase) PlanChase(now, thrown && _throwRole >= 0 && _roleSlot[_throwRole] >= 0 ? _throwRole : -1);
         else
         {
             _chaseRole = -1;
             _looseSlow = false;
         }
-        if (count > 0 && viewActive && (chase || (state == AiGameSourceBehaviour.BallHeld && RunnersMoving())))
-            PlanCovers(holderRole >= 0 ? holderRole : _chaseRole, _ballPosition);
+        if (!throwInAir && count > 0 && viewActive && (chase || (state == AiGameSourceBehaviour.BallHeld && RunnersMoving())))
+            PlanCovers(holderRole >= 0 ? holderRole : _chaseRole, _playAt, 0);
         if (holderRole >= 0) PlanHolder(holderRole, now);
         // The Ball's catch gate: every AI fielder for a ball in play (not the one who just
         // threw it), the catcher's plane for a pitch.
@@ -276,6 +354,8 @@ public partial class AiDirectorBehaviour
             {
                 int slot = _roleSlot[role];
                 if (slot < 0 || !HasBody(slot) || (slot == _lastThrower && AiPlanRules.Delta(_lastThrowAt, now) < 1.0)) continue;
+                // A throw to an AI is caught by that AI only, not by one it passes on its way.
+                if (throwInAir && _throwRole >= 0 && role != _throwRole) continue;
                 catchSlots[ready] = slot;
                 ready++;
             }
@@ -313,17 +393,102 @@ public partial class AiDirectorBehaviour
         for (int i = 0; i < viewRunnerCount && i < 4; i++)
         {
             if (viewRunnerForced[i]) return true;
-            int player = viewRunnerPlayer[i];
-            if (player <= 0) continue;
-            VRCPlayerApi api = VRCPlayerApi.GetPlayerById(player);
-            if (Utilities.IsValid(api) && Flat(api.GetPosition(), BasePoint(viewRunnerBase[i] & 3)) > receiverRadius) return true;
+            if (_runnerHere[i] && Flat(_runnerAt[i], BasePoint(viewRunnerBase[i] & 3)) > receiverRadius) return true;
         }
         return false;
     }
 
     // ---- A ball in play: who goes for it ----
 
-    private void PlanChase(double now)
+    // Where a role is going by its row (its base, its station, the ball), or its station before
+    // it has a row.
+    private Vector3 RoleDestination(int role)
+    {
+        int r = role - FirstRole;
+        if (AiPlanRules.RowSlot(_rows[r]) != _roleSlot[role] || _roleSlot[role] < 0) return StationPoint(role);
+        int at = r * AiPlanRules.FloatsPerRow;
+        return new Vector3(_rowFloats[at + AiPlanRules.FToX], 0f, _rowFloats[at + AiPlanRules.FToZ]);
+    }
+
+    // A loose ball seen for the first time: whether it is a throw, and the AI it is thrown to:
+    // the one whose destination lies nearest to the throw's line ahead of the ball, within
+    // ThrowReceiveRadius (never the AI that just threw it).
+    private void NoteLooseBall(double now)
+    {
+        if (_throwSerial == _ballSerial) return;
+        _throwSerial = _ballSerial;
+        _throwRole = -1;
+        float vx = _ballVelocity.x;
+        float vz = _ballVelocity.z;
+        float speed = Mathf.Sqrt(vx * vx + vz * vz);
+        _thrown = !_ballGrounded && speed >= ThrowMinSpeed;
+        if (!_thrown) return;
+        vx /= speed;
+        vz /= speed;
+        float best = ThrowReceiveRadius;
+        for (int role = FirstRole; role <= LastRole; role++)
+        {
+            int slot = _roleSlot[role];
+            if (slot < 0 || (slot == _lastThrower && AiPlanRules.Delta(_lastThrowAt, now) < 1.0)) continue;
+            Vector3 to = RoleDestination(role);
+            float x = to.x - _ballPosition.x;
+            float z = to.z - _ballPosition.z;
+            if (x * vx + z * vz < 1f) continue;
+            float lateral = Mathf.Abs(x * vz - z * vx);
+            if (lateral >= best) continue;
+            best = lateral;
+            _throwRole = role;
+        }
+    }
+
+    // The receiver of a throw in the air stays where it is going when the throw comes within
+    // its reach there (on its bag for a force); otherwise it steps to the nearest point of the
+    // throw's path.
+    private void PlanReceive(int role)
+    {
+        _ReadPath();
+        int n = _pathCount;
+        Vector3[] path = _path;
+        if (n <= 0 || path == null) return;
+        if (n > AiGameSourceBehaviour.PathCapacity) n = AiGameSourceBehaviour.PathCapacity;
+        Vector3 to = RoleDestination(role);
+        float top = _pathGround + catchShoulder + catchRadius;
+        bool found = false;
+        float best = 0f;
+        float nearX = 0f;
+        float nearZ = 0f;
+        // The nearest point of the path's segments (the samples of a fast throw are metres apart).
+        for (int i = 0; i + 2 < n; i += 2)
+        {
+            Vector3 a = path[i];
+            Vector3 b = path[i + 2];
+            if (a.y > top && b.y > top) continue;
+            float ax = to.x - a.x;
+            float az = to.z - a.z;
+            float bx = b.x - a.x;
+            float bz = b.z - a.z;
+            float length = bx * bx + bz * bz;
+            float t = length > 0.0001f ? Mathf.Clamp01((ax * bx + az * bz) / length) : 0f;
+            float x = ax - bx * t;
+            float z = az - bz * t;
+            float gap = x * x + z * z;
+            if (found && gap >= best) continue;
+            found = true;
+            best = gap;
+            nearX = a.x + bx * t;
+            nearZ = a.z + bz * t;
+        }
+        float reach = catchRadius * 0.6f;
+        if (!found || best <= reach * reach) return;
+        _chaseRole = role;
+        _wantKind[role] = AiPlanRules.KindField;
+        _wantArg[role] = 0;
+        _wantTo[role] = new Vector3(nearX, to.y, nearZ);
+        _wantDelay[role] = 0f;
+    }
+
+    // only: the one role that may go (the receiver of a throw now on the ground), or -1.
+    private void PlanChase(double now, int only)
     {
         float speed = _ballVelocity.magnitude;
         if (speed >= 1f) _looseSlow = false;
@@ -358,10 +523,11 @@ public partial class AiDirectorBehaviour
         // Fielders who meet the ball at the same sample (a fly several can get under in time):
         // the one nearest to that point goes.
         float bestGap = 0f;
+        if (only >= 0 && _chaseRole != only) _chaseRole = -1;
         for (int role = FirstRole; role <= LastRole; role++)
         {
             int slot = _roleSlot[role];
-            if (slot < 0) continue;
+            if (slot < 0 || (only >= 0 && role != only)) continue;
             Vector3 feet = RoleFeet(role, now);
             int limit = role == _chaseRole || bestIndex >= n ? n : bestIndex + 1;
             for (int i = 0; i < limit; i += 2)
@@ -397,13 +563,14 @@ public partial class AiDirectorBehaviour
             for (int role = FirstRole; role <= LastRole; role++)
             {
                 int slot = _roleSlot[role];
-                if (slot < 0) continue;
+                if (slot < 0 || (only >= 0 && role != only)) continue;
                 float d = Flat(RoleFeet(role, now), path[bestIndex]);
                 if (bestRole >= 0 && d >= nearest) continue;
                 nearest = d;
                 bestRole = role;
             }
         }
+        _playAt = path[bestIndex];
         // A player of the defense who gets there no later takes it, unless the ball has lain
         // still for a while (nobody is coming).
         if (bestRole >= 0 && !(_looseSlow && AiPlanRules.Delta(_looseSlowSince, now) > 3.0) && PlayerMeetsBy(path, bestIndex, top)) bestRole = -1;
@@ -423,11 +590,8 @@ public partial class AiDirectorBehaviour
     {
         for (int role = 0; role <= LastRole; role++)
         {
-            int id = viewFielders[role];
-            if (id <= 0 || id >= AiPlanRules.ActorBase) continue;
-            VRCPlayerApi api = VRCPlayerApi.GetPlayerById(id);
-            if (!Utilities.IsValid(api)) continue;
-            Vector3 feet = api.GetPosition();
+            if (!_fielderHere[role]) continue;
+            Vector3 feet = _fielderAt[role];
             for (int i = 0; i <= index; i += 2)
             {
                 Vector3 p = path[i];
@@ -443,16 +607,17 @@ public partial class AiDirectorBehaviour
 
     // ---- Bases ----
 
-    // busy: the role that fields or holds the ball; ball: where the ball is played.
-    private void PlanCovers(int busy, Vector3 ball)
+    // busy: the role that fields or holds the ball; ball: where the ball is played; kept: the
+    // bases (bit = base) that already have their fielder.
+    private void PlanCovers(int busy, Vector3 ball, int kept)
     {
         Vector3 home = BasePoint(AiPlanRules.BaseHome);
         Vector3 across = BasePoint(AiPlanRules.Base1) - BasePoint(AiPlanRules.Base3);
         bool left = Vector3.Dot(ball - home, across) < 0f;
-        Cover(AiPlanRules.Base1, AiPlanRules.Role1B, AiPlanRules.Role2B, busy);
-        Cover(AiPlanRules.Base2, left ? AiPlanRules.Role2B : AiPlanRules.RoleSS, left ? AiPlanRules.RoleSS : AiPlanRules.Role2B, busy);
-        Cover(AiPlanRules.Base3, AiPlanRules.Role3B, AiPlanRules.RoleSS, busy);
-        Cover(AiPlanRules.BaseHome, AiPlanRules.RoleC, -1, busy);
+        if ((kept & (1 << AiPlanRules.Base1)) == 0) Cover(AiPlanRules.Base1, AiPlanRules.Role1B, AiPlanRules.Role2B, busy);
+        if ((kept & (1 << AiPlanRules.Base2)) == 0) Cover(AiPlanRules.Base2, left ? AiPlanRules.Role2B : AiPlanRules.RoleSS, left ? AiPlanRules.RoleSS : AiPlanRules.Role2B, busy);
+        if ((kept & (1 << AiPlanRules.Base3)) == 0) Cover(AiPlanRules.Base3, AiPlanRules.Role3B, AiPlanRules.RoleSS, busy);
+        if ((kept & (1 << AiPlanRules.BaseHome)) == 0) Cover(AiPlanRules.BaseHome, AiPlanRules.RoleC, -1, busy);
     }
 
     // The base's own fielder covers it; when that one plays the ball, or nobody fields there,
@@ -485,15 +650,7 @@ public partial class AiDirectorBehaviour
                 if (_wantKind[role] == AiPlanRules.KindCover && _wantArg[role] == baseIndex)
                     delay = AiPlanRules.RunTime(Flat(RoleFeet(role, now), point) - 0.5f, maximumSpeed, acceleration, initialSpeed);
             }
-            else
-            {
-                int id = viewFielders[role];
-                if (id > 0 && id < AiPlanRules.ActorBase)
-                {
-                    VRCPlayerApi api = VRCPlayerApi.GetPlayerById(id);
-                    if (Utilities.IsValid(api) && Flat(api.GetPosition(), point) <= receiverRadius) delay = 0f;
-                }
-            }
+            else if (_fielderHere[role] && Flat(_fielderAt[role], point) <= receiverRadius) delay = 0f;
             if (delay < best) best = delay;
         }
         return best;
@@ -573,16 +730,11 @@ public partial class AiDirectorBehaviour
             bool forced = viewRunnerForced[i];
             float runnerDistance = Flat(BasePoint(from), point);
             bool advancing = false;
-            int player = viewRunnerPlayer[i];
-            if (player > 0)
+            if (_runnerHere[i])
             {
-                VRCPlayerApi api = VRCPlayerApi.GetPlayerById(player);
-                if (Utilities.IsValid(api))
-                {
-                    Vector3 at = api.GetPosition();
-                    runnerDistance = Flat(at, point);
-                    advancing = Flat(at, BasePoint(from)) > receiverRadius;
-                }
+                Vector3 at = _runnerAt[i];
+                runnerDistance = Flat(at, point);
+                advancing = Flat(at, BasePoint(from)) > receiverRadius;
             }
             if (!forced)
             {
@@ -648,15 +800,11 @@ public partial class AiDirectorBehaviour
         _optionArg = AiPlanRules.ThrowToPitcher;
         int pitcher = viewFielders[AiPlanRules.RoleP];
         bool pitcherPlays = pitcher > 0 && pitcher < AiPlanRules.ActorBase;
-        if (pitcherPlays)
+        if (pitcherPlays && _fielderHere[AiPlanRules.RoleP] && Flat(_fielderAt[AiPlanRules.RoleP], StationPoint(AiPlanRules.RoleP)) <= moundRadius)
         {
-            VRCPlayerApi api = VRCPlayerApi.GetPlayerById(pitcher);
-            if (Utilities.IsValid(api) && Flat(api.GetPosition(), StationPoint(AiPlanRules.RoleP)) <= moundRadius)
-            {
-                _optionKind = AiPlanRules.KindThrow;
-                _optionTo = api.GetPosition() + Vector3.up * (throwHeight - 0.3f);
-                return;
-            }
+            _optionKind = AiPlanRules.KindThrow;
+            _optionTo = _fielderAt[AiPlanRules.RoleP] + Vector3.up * (throwHeight - 0.3f);
+            return;
         }
         _optionKind = viewPractice || !pitcherPlays ? OptionDrop : AiPlanRules.KindHold;
         _optionTo = feet;
