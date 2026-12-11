@@ -15,7 +15,7 @@ VRChat 実機（PCVR）で VVBC の T# Behaviour ごと（コンポーネント�
 |---|---|---|
 | 各 Behaviour の計測ブロック | 各 Behaviour のメインファイル冒頭の `#if VVBC_PROFILING` | `_vvbcNames`（コンポーネント名・同期方式）、`_vvbcStats`（集計配列）、`VvbcBegin` / `VvbcEnd`（時刻取得・集計）、`_VvbcFlush`（ログ出力）、`VvbcFixed`（数値整形）。Manual Sync では `VvbcSerialized`、NET 行、`RequestSerialization` の差し替えと（未実装なら）`OnPostSerialization` |
 | イベントの計測ラッパー | 各イベントの宣言位置 | 下記のヘッダー差し替え |
-| `FrameRateProfilerBehaviour` | `Runtime/Profiling/` | FPS 記録と起動時のタイマー較正。**開発用シーンにのみ置く**。OFF ではイベントを持たない空プログラム |
+| `FrameRateProfilerBehaviour` | `Runtime/Profiling/` | FPS 記録、起動時のタイマー較正、ネットワークのつまりの記録（[CLOG](#ネットワークのつまりclog)）。**開発用シーンにのみ置く**。GameObject 名は `VVBC Frame Rate Profiler`（送信側がこの名前で探す）。OFF ではイベントを持たない空プログラム |
 
 ### イベントの計測方法（ヘッダー差し替え）
 
@@ -67,7 +67,33 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 全コピーを同じ内容にそろえる（テストは `FrameRateProfilerBehaviour.Tests.cs` が同じブロックを対象にする）。
 
 計測は Behaviour ごとのローカル配列だけで完結し、Behaviour 間通信・`UdonSynced` フィールド・
-毎フレームのログ・計測ループ内の文字列生成はない。
+毎フレームのログ・計測ループ内の文字列生成はない。例外は次節の送信履歴だけで、Manual Sync の
+Behaviour が `FrameRateProfilerBehaviour` の配列へ送信ごとに直接書き込む（呼び出しは行わない）。
+
+### ネットワークのつまり（CLOG）
+
+`Networking.IsClogged` になった時点の、このクライアントの直前 1 秒と直前 10 秒の送信量（合計と
+GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた時間を記録する（Issue #39、2026-12-12）。
+実機のつまりは 0.25〜0.77 秒で解消し、10 秒集計の NET 行では、その瞬間の量が分からなかったため。
+
+- **送信履歴**: `FrameRateProfilerBehaviour` が直近 128 回の送信（時刻、`byteCount`、送信した GameObject）
+  を `sendLog`、`sendObjects` に持つ。Manual Sync の各 Behaviour は、最初の `OnPostSerialization` で
+  1 回だけ `GameObject.Find("VVBC Frame Rate Profiler")` と `GetProgramVariable` でこの 2 つの配列を
+  受け取り（`VvbcFindSink`）、以後は送信のたびに配列へ 3 要素を書く（`VvbcLogSend`）。送信ごとの
+  Behaviour 間の呼び出しはない。プロファイラーのないシーンでは、探すのは 1 回だけで何も書かない。
+- **検出**: (1) 各 Behaviour が送信の直後に `IsClogged` を読み、真なら次フレームにプロファイラーの
+  `_VvbcClogged` を遅延イベントで呼ぶ（`by=send`）。(2) プロファイラーが FPS 行を出す 1 秒ごとの
+  タイミングで `IsClogged` を読む（`by=poll`）。送信と送信の間に始まるつまり（Udon 以外の通信との
+  合計で起きるもの）を拾うため。毎フレームの処理は増やしていない。
+- **終わり**: つまりの間だけ、0.1 秒ごとの遅延イベント（`_ClogPoll`）で `IsClogged` を読み、偽に
+  なったら終わりの行を出して止まる。つまりのない間は動かない。
+- 集計と文字列生成はつまりの始まりと終わりの 2 回だけ行う（1 回あたり約 1,000 extern）。
+- `by=poll` の始まりは実際より最大 1 秒遅い。`duration` はその分短く出る。
+- 送信側の計測ブロック（`VvbcSerialized`、`VvbcFindSink`、`VvbcLogSend`）は `FrameRateProfilerBehaviour` の
+  ブロックと同じ内容で、Manual Sync の 19 Behaviour すべてに入れる。入っていない Behaviour の送信は
+  CLOG 行の送信量に含まれない（つまりの始まりと終わりは `by=poll` で記録される）。
+- 対象は `OnPostSerialization` が呼ばれる Manual Sync の Behaviour の送信だけで、ネットワークイベント、
+  VRChat 標準の物体同期、アバター、音声は含まない（NET 行と同じ）。
 
 ## 計測対象
 
@@ -180,6 +206,8 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 [VVBC-PROF] type=CPU t0=110.001 t1=120.017 component=BallBehaviour obj=Ball id=-41234 calls=541 samples=73 total_ms=88.412 avg_us=163.4 max_us=601.4
 [VVBC-PROF] type=HITCH frame=4212 start_ms=67310.844 end_ms=67376.771 frame_ms=65.927
 [VVBC-PROF] type=NET t0=110.001 t1=120.017 component=BallBehaviour obj=Ball id=-41234 sync=manual requests=18 serializations=17 successes=17 failures=0 bytes=2592 avg_bytes=152.5 max_bytes=180
+[VVBC-PROF] type=CLOG rt=4211.532 action=start by=send sources=9 sent_1s=8650 sends_1s=4 top_1s=MatchManager:3136,EventReceiver:2264,PracticeState:2112 sent_10s=21480 sends_10s=14 top_10s=MatchManager:9408,EventReceiver:6792,EventLog:2240
+[VVBC-PROF] type=CLOG rt=4212.044 action=end duration=0.512 sent_clog=1120 sends_clog=1 top_clog=EventLog:1120
 ```
 
 | type | 間隔 | 内容 |
@@ -190,6 +218,7 @@ OFF の行は元の宣言そのもので、ソースは導入前と同一にな�
 | CPU | 10 秒 | コンポーネント 1 行。周期 `t0`〜`t1` の最も外側の呼び出し回数 `calls`（非サンプリング分も含む）、計測サンプル数 `samples`、推定合計時間 `total_ms`（サンプリング分は 16 倍）、1 呼び出しあたりの平均 `avg_us`（`total_ms / calls`）、計測した呼び出しの最大 `max_us`。周期内に呼ばれなかった Behaviour は出力しない |
 | NET | 10 秒 | 要求（`RequestSerialization` 呼び出し）回数、`OnPostSerialization` 回数、成功・失敗、`byteCount` の合計・平均・最大 |
 | HITCH | 1 秒（FPS 行と同時） | 30 ms 以上かかったフレーム。`frame`、`start_ms`〜`end_ms`（前回と今回の `Update` の時刻）、`frame_ms` |
+| CLOG | つまりの始まりと終わり | `action=start`: 検出の経路 `by`（`send` 送信の直後 / `poll` 1 秒ごとの確認）、送信履歴に登録済みの GameObject 数 `sources`、直前 1 秒・10 秒の送信 B（`sent_1s`、`sent_10s`）と回数（`sends_*`）、GameObject 別の上位 3 つ（`top_*=名前:B,...`、なければ `none`）。`action=end`: 続いた時間 `duration`（秒、0.1 秒刻みの確認）と、つまりの間の送信（`*_clog`）。窓が履歴の 128 回より長いときは `truncated_*=1` が付き、値は下限になる。上の例の数値は形式の例で実測値ではない |
 
 CPU / NET 行は、その Behaviour のいずれかのイベントが計測された後にしか締められない。
 イベントが止まった Behaviour の最後の周期は、次のイベントまで出力されない（`t1 - t0` が 10 秒より
@@ -296,5 +325,8 @@ C = 導入後・定義あり。
 - サンプリング（*）のイベントは 16 回に 1 回しか時間を測らないので、`total_ms` は推定値で、
   `max_us` は標本中の最大。取りこぼした最悪値はあり得る。
 - 周期内に計測入口が呼ばれなかった Behaviour は CPU 行が出ない（欠損ではない）。
+- CLOG 行は、そのクライアント自身の送信だけを数える。`sources=0` は、送信履歴に書く Behaviour が
+  まだ 1 つも送信していないか、送信側の計測ブロックが送信履歴に対応していないことを示す。
+  つまりを決めるのが短い窓か長い窓かは、`sent_1s` と `sent_10s` をつまりのない区間の NET 行と比べて判断する。
 - NET の `bytes` は `OnPostSerialization` の `byteCount`（送信側 1 回分）で、受信側の通信量ではない。
   `requests` と `serializations` は別物で、要求がまとめられると `serializations` が少なくなる。

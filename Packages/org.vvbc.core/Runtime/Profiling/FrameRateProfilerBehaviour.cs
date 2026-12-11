@@ -1,5 +1,6 @@
 using Tsukimi;
 using UnityEngine;
+using VRC.SDKBase;
 
 // Development-only frame-rate recorder for real-device profiling (docs/development/runtime-profiling.md).
 // Place it only in development scenes. Without the VVBC_PROFILING define the program is empty.
@@ -16,10 +17,16 @@ public partial class FrameRateProfilerBehaviour : TsukimiBehaviour
     // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
     // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
     // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    // Manual Sync Behaviours also write each send into the send history of the scene's FrameRateProfilerBehaviour
+    // (its sendLog and sendObjects arrays, read once; no call crosses Behaviours per send) for the CLOG lines.
     private string[] _vvbcNames = { "FrameRateProfilerBehaviour", "none" };
     private double[] _vvbcStats = new double[14];
     private int _vvbcDepth;
     private double _vvbcWeight;
+    private VRC.Udon.UdonBehaviour _vvbcSink;
+    private bool _vvbcSinkSought;
+    private double[] _vvbcSendLog;
+    private int _vvbcSendSource;
     // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
     private double VvbcBegin(bool sampled)
     {
@@ -65,6 +72,46 @@ public partial class FrameRateProfilerBehaviour : TsukimiBehaviour
         if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
         _vvbcStats[6] += bytes;
         if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+        if (!_vvbcSinkSought) VvbcFindSink();
+        if (_vvbcSendLog == null || bytes <= 0) return;
+        VvbcLogSend(Time.realtimeSinceStartupAsDouble, bytes);
+        if (VRC.SDKBase.Networking.IsClogged) _vvbcSink.SendCustomEventDelayedFrames("_VvbcClogged", 0);
+    }
+    // Looks the profiler up once (it is absent outside development scenes) and registers this GameObject as a sender.
+    private void VvbcFindSink()
+    {
+        _vvbcSinkSought = true;
+        GameObject vvbcSink = GameObject.Find("VVBC Frame Rate Profiler");
+        if (vvbcSink == null) return;
+        _vvbcSink = (VRC.Udon.UdonBehaviour)vvbcSink.GetComponent(typeof(VRC.Udon.UdonBehaviour));
+        if (_vvbcSink == null) return;
+        double[] vvbcLog = (double[])_vvbcSink.GetProgramVariable("sendLog");
+        GameObject[] vvbcSenders = (GameObject[])_vvbcSink.GetProgramVariable("sendObjects");
+        if (vvbcLog == null || vvbcSenders == null) return;
+        int vvbcCount = (int)vvbcLog[2];
+        int vvbcSource = 0;
+        while (vvbcSource < vvbcCount && vvbcSenders[vvbcSource] != gameObject) vvbcSource++;
+        if (vvbcSource == vvbcCount)
+        {
+            if (vvbcCount < vvbcSenders.Length)
+            {
+                vvbcSenders[vvbcCount] = gameObject;
+                vvbcLog[2] = vvbcCount + 1;
+            }
+            else vvbcSource = vvbcSenders.Length - 1;
+        }
+        _vvbcSendSource = vvbcSource;
+        _vvbcSendLog = vvbcLog;
+    }
+    // sendLog: [0] next slot, [1] sends written, [2] senders registered, then per slot: time, bytes, sender index.
+    private void VvbcLogSend(double now, int bytes)
+    {
+        int vvbcAt = 3 + 3 * (int)_vvbcSendLog[0];
+        _vvbcSendLog[vvbcAt] = now;
+        _vvbcSendLog[vvbcAt + 1] = bytes;
+        _vvbcSendLog[vvbcAt + 2] = _vvbcSendSource;
+        _vvbcSendLog[0] = vvbcAt + 3 < _vvbcSendLog.Length ? vvbcAt / 3 : 0;
+        _vvbcSendLog[1] += 1.0;
     }
     // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
@@ -112,6 +159,26 @@ public partial class FrameRateProfilerBehaviour : TsukimiBehaviour
     private double[] _hitches = new double[3 * HitchSlots];
     private int _hitchCount, _hitchDropped;
 
+    // Network congestion (CLOG lines). The profiled Manual Sync Behaviours of this client write each of their
+    // sends into these two arrays (VvbcFindSink, VvbcLogSend); nothing else writes them. sendLog keeps the last
+    // SendSlots sends, oldest overwritten: [0] next slot, [1] sends written, [2] senders registered, then per
+    // slot: time, bytes, index into sendObjects (the sending GameObjects; past the last slot they share it).
+    private const int SendSlots = 128;
+    private const int SendSourceSlots = 64;
+    private const int TopSources = 3;
+    private const float ClogPollSeconds = 0.1f;
+    [HideInInspector] public double[] sendLog = new double[3 + 3 * SendSlots];
+    [HideInInspector] public GameObject[] sendObjects = new GameObject[SendSourceSlots];
+    // Result of SumSends: bytes and sends in the window, whether the history was too short for it, the
+    // largest senders (source index, -1 = none) and their bytes.
+    private int[] _sumBySource = new int[SendSourceSlots];
+    private int _sumBytes, _sumSends;
+    private bool _sumTruncated;
+    private int[] _topSource = new int[TopSources];
+    private int[] _topBytes = new int[TopSources];
+    private bool _clogged;
+    private double _clogStart;
+
     void Start()
     {
         double now = Time.realtimeSinceStartupAsDouble;
@@ -142,6 +209,95 @@ public partial class FrameRateProfilerBehaviour : TsukimiBehaviour
         _windowStart = now;
         _frames = 0;
         _maxFrame = 0.0;
+        // Once a second: congestion can start between this client's Udon sends (other traffic adds to it).
+        if (!_clogged && Networking.IsClogged) BeginClog(now, "poll");
+    }
+
+    // A profiled Behaviour of this client found the network clogged right after one of its sends (sent one frame ago).
+    public void _VvbcClogged()
+    {
+        if (!_clogged) BeginClog(Time.realtimeSinceStartupAsDouble, "send");
+    }
+
+    // While clogged only: finds the end of the congestion to 0.1 s.
+    public void _ClogPoll()
+    {
+        if (!_clogged) return;
+        if (Networking.IsClogged)
+        {
+            SendCustomEventDelayedSeconds(nameof(_ClogPoll), ClogPollSeconds);
+            return;
+        }
+        double now = Time.realtimeSinceStartupAsDouble;
+        _clogged = false;
+        Debug.Log("[VVBC-PROF] type=CLOG rt=" + VvbcFixed(now, 3) + " action=end duration=" + VvbcFixed(now - _clogStart, 3)
+            + SendWindowText(now, now - _clogStart, "clog"));
+    }
+
+    private void BeginClog(double now, string by)
+    {
+        _clogged = true;
+        _clogStart = now;
+        Debug.Log("[VVBC-PROF] type=CLOG rt=" + VvbcFixed(now, 3) + " action=start by=" + by + " sources=" + (int)sendLog[2]
+            + SendWindowText(now, 1.0, "1s") + SendWindowText(now, 10.0, "10s"));
+        SendCustomEventDelayedSeconds(nameof(_ClogPoll), ClogPollSeconds);
+    }
+
+    // Sums the sends of the last `window` seconds before `now` (newest first) into the _sum and _top fields.
+    private void SumSends(double now, double window)
+    {
+        for (int i = 0; i < SendSourceSlots; i++) _sumBySource[i] = 0;
+        _sumBytes = 0;
+        _sumSends = 0;
+        double from = now - window;
+        int next = (int)sendLog[0];
+        int kept = sendLog[1] < SendSlots ? (int)sendLog[1] : SendSlots;
+        int k = 0;
+        while (k < kept)
+        {
+            int at = 3 + 3 * ((next - 1 - k + SendSlots) % SendSlots);
+            if (sendLog[at] <= from) break;
+            int bytes = (int)sendLog[at + 1];
+            _sumBytes += bytes;
+            _sumSends++;
+            _sumBySource[(int)sendLog[at + 2]] += bytes;
+            k++;
+        }
+        // Every kept send is inside the window and older ones were overwritten: the sums are a lower bound.
+        _sumTruncated = k >= SendSlots;
+        for (int t = 0; t < TopSources; t++)
+        {
+            int best = -1;
+            int bestBytes = 0;
+            for (int i = 0; i < SendSourceSlots; i++)
+            {
+                if (_sumBySource[i] > bestBytes)
+                {
+                    best = i;
+                    bestBytes = _sumBySource[i];
+                }
+            }
+            _topSource[t] = best;
+            _topBytes[t] = bestBytes;
+            if (best >= 0) _sumBySource[best] = 0;
+        }
+    }
+
+    // " sent_<label>=<bytes> sends_<label>=<count> top_<label>=<object>:<bytes>,..." for one window.
+    private string SendWindowText(double now, double window, string label)
+    {
+        SumSends(now, window);
+        string top = "";
+        for (int t = 0; t < TopSources; t++)
+        {
+            int source = _topSource[t];
+            if (source < 0) break;
+            GameObject sender = sendObjects[source];
+            top += (t > 0 ? "," : "") + (sender != null ? sender.name.Replace(' ', '_') : "destroyed") + ":" + _topBytes[t];
+        }
+        return " sent_" + label + "=" + _sumBytes + " sends_" + label + "=" + _sumSends
+            + (_sumTruncated ? " truncated_" + label + "=1" : "")
+            + " top_" + label + "=" + (top.Length > 0 ? top : "none");
     }
 
     private void RecordHitch(double now, double frame)

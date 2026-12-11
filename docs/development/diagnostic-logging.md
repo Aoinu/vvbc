@@ -151,6 +151,10 @@
 
 `defer` は保留が続く間 1 回だけ出す（0.25 秒ごとの再確認では出さない）。
 
+`net.clogged` は MatchManager の送信の瞬間しか見ない。つまりの始まり・終わり・続いた時間と、その時点の
+直前 1 秒・10 秒の送信量（GameObject 別の上位）は、プロファイル出力の `[VVBC-PROF] type=CLOG` 行に出る
+（`VVBC_PROFILING`、[実機プロファイリング](runtime-profiling.md#ネットワークのつまりclog)、Issue #39）。
+
 ## 4. 出力量の見積もり
 
 | 場面 | 1 クライアントあたりの行数 |
