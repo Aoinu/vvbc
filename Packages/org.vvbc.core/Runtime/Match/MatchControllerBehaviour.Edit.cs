@@ -56,6 +56,24 @@ public partial class MatchControllerBehaviour
     // The field mode of the committed state (docs/development/match-state.md#field-mode); practice
     // before a state is known.
     public int GetFieldMode() { return _match[MatchRules.FieldMode]; }
+    // AI fielders (docs/development/ai-fielders.md): the Field duty mode of a role (AiActorRules.Field*).
+    public int GetAiFieldMode(int team, int role) { return AiActorRules.FieldMode(_match, team, role); }
+    // The Field duty word of a team (2 bits per role): one call for a view that draws every role.
+    public int GetAiFieldWord(int team) { return RosterRules.ValidTeam(team) ? _match[AiActorRules.DutyIndex(team, AiActorRules.DutyField)] : 0; }
+    // Writes the AI actors that field for team now into roles (team * 10 + role), 0 for a role a
+    // player fields or nobody does. Nothing is written while the roster is not known: an unknown
+    // roster is not an empty one. Returns whether the roster was known.
+    public bool FillAiFielders(int[] roles, int team)
+    {
+        if (roles == null || roles.Length != RosterRules.RoleTableLength || !RosterRules.ValidTeam(team)) return false;
+        if (roster == null || !roster.IsRosterReady()) return false;
+        for (int role = RosterRules.RoleC; role <= RosterRules.RoleRF; role++)
+        {
+            int who = AiActorRules.FielderOf(AiActorRules.FieldMode(_match, team, role), team, role, roster.GetPlayerAtRole(team, role));
+            roles[RosterRules.RoleSlot(team, role)] = AiActorRules.IsAiActor(who) ? who : 0;
+        }
+        return true;
+    }
     public bool IsPracticeMode() { return IsMatchReady() && _match[MatchRules.FieldMode] == MatchRules.FieldPractice; }
     public bool IsMatchMode() { return IsMatchReady() && _match[MatchRules.FieldMode] == MatchRules.FieldMatch; }
     public int GetWalks(int team) { return RosterRules.ValidTeam(team) ? Effective()[MatchRules.Walks + team] : 0; }

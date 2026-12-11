@@ -7,6 +7,9 @@
 /Assets/VirtualVenueBaseballComponents/Scene/**/*.unity whitespace=-blank-at-eol
 /Assets/VirtualVenueBaseballComponents/Scene/**/*.prefab whitespace=-blank-at-eol
 /Assets/VirtualVenueBaseballComponents/Scene/**/*.lighting whitespace=-blank-at-eol
+/Assets/VirtualVenueBaseballComponents/Animations/**/*.anim whitespace=-blank-at-eol
+/Assets/VirtualVenueBaseballComponents/Animations/**/*.controller whitespace=-blank-at-eol
+/Assets/VirtualVenueBaseballComponents/Animations/**/*.overrideController whitespace=-blank-at-eol
 /Packages/org.vvbc.core/Editor/**/*.meta whitespace=-blank-at-eol
 /Packages/org.vvbc.core/Editor/**/*.asset whitespace=-blank-at-eol
 /Packages/org.vvbc.core/Runtime/**/*.meta whitespace=-blank-at-eol

@@ -200,7 +200,7 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         int row = -1;
         if (match != null && roster != null && match.IsMatchReady() && roster.IsRosterReady())
         {
-            int batter = ActiveBatter(match.GetPhase(), match.GetOffenseTeam(), (int)team, match.GetBatterId());
+            int batter = ActiveBatter(match.GetPhase(), match.GetOffenseTeam(), (int)team, match.GetShownBatterId());
             if (batter > 0)
             {
                 for (int order = RosterRules.FirstOrder; order <= RosterRules.LastOrder; order++)

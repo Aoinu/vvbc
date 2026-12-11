@@ -174,6 +174,8 @@ public partial class BallBehaviour
         {
             GloveBehaviour glove = ReadyCatchGlove();
             if (glove != null) CheckLocalCatch(glove, body.position);
+            // The AI director's host catches for its actors (BallBehaviour.Ai.cs).
+            if (aiDirector != null && _localHold == HoldFree && flying) CheckAiCatch(body.position);
         }
         if (!flying) return;
         if (_diagFlightStep >= 0) FlightDiagStep();

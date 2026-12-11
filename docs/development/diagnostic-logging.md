@@ -131,6 +131,7 @@
 | `ball.hit` | 打者が打球を出したとき、受け取ったとき | 投球、打者、接触位置 |
 | `ball.catch` | 投球を捕った、受け取ったとき | 投球、捕手、捕球位置（本塁からの距離） |
 | `ball.conflict` | 打球と捕球が競合したとき（打球に譲る / 捕球を無視 / 打球を拒否） | どちらを採用し、なぜか |
+| `ball.ownerView` | 実装済み（2026-12-11、Ball の `networkDiagnostics` が有効なときだけ）。他クライアントが 10 秒ごとに送る「自分が見ている Owner と最新 sequence」を受け取り、自分の認識と食い違ったとき（warning） | `finding`（`split`: Owner の認識が違う / `behind`: 相手のほうが新しい sequence を見ていて、こちらは 3 秒以上受信がない）、ボール名、自分の `owner` と `seen`、相手 `by` の `byOwner` と `bySeen`、受理状態、最後の受信からの秒数。移転直後の 1 行は移転の途中でも出る。繰り返し出るなら所有権認識の分裂（[ball network](ball-network-prototype.md#diagnostics)） |
 
 ### 3.9 打席（`batterbox`、全クライアント）
 

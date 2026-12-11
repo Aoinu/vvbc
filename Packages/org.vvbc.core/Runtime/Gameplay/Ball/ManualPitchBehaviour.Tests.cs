@@ -384,6 +384,23 @@ public partial class ManualPitchBehaviour
     }
 
     [TsukimiTest]
+    public void TheCatchersCancelUnlocksTheMoundAndKeepsTheType()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        UnlockLead();
+        Assert.AreEqual(StateTargeting, state, "FREE: nothing to end");
+        Assert.IsTrue(LockToLeadAt(0.2f, 0.6f, PitchType.Curve, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f));
+        int epoch = _lockEpoch;
+        UnlockLead();
+        Assert.AreEqual(StateTargeting, state, "as the pitcher's own unlock");
+        Assert.AreEqual(epoch + 1, _lockEpoch, "a solve still running is dropped");
+        Assert.AreEqual(PitchType.Curve, SelectedPitchType(), "the selected type stays");
+        Assert.IsTrue(LockToLeadAt(0f, 1f, PitchType.Slider, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f), "the next lead locks again");
+    }
+
+    [TsukimiTest]
     public void AnUnconvergedSolveIsAcceptedOnlyWithinTheTolerance()
     {
         state = StateSolving;

@@ -336,6 +336,13 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public int GetCursor(int team) { return RosterRules.ValidTeam(team) ? Effective()[MatchRules.Cursor + team] : 0; }
     public int GetPlateAppearanceId() { return Effective()[MatchRules.PaId]; }
     public int GetBatterId() { return Effective()[MatchRules.PaBatter]; }
+    // The batter the displays expect (PlayRules.ShownBatter): the batter up, or the one who just
+    // hit while the next batter is still running that batted ball. Nothing authoritative reads it.
+    public int GetShownBatterId()
+    {
+        int batter = Effective()[MatchRules.PaBatter];
+        return IsLive() ? PlayRules.ShownBatter(_play, batter) : batter;
+    }
     // base 1..3: playerId (0 = empty).
     public int GetRunnerOnBase(int baseIndex)
     {
@@ -770,6 +777,8 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         next[MatchRules.CorrectionRevision] = _match[MatchRules.CorrectionRevision] + 1;
         // The field mode changes by SetFieldMode only; practice never has a match in progress.
         next[MatchRules.FieldMode] = _match[MatchRules.FieldMode];
+        // The AI duty modes change by SetAiDuty only.
+        for (int i = MatchRules.AiDuty; i < MatchRules.Length; i++) next[i] = _match[i];
         int violation = MatchRules.FindViolation(next);
         if (violation != 0) return RejectedInvalid * 100 - violation;
         if (next[MatchRules.FieldMode] != MatchRules.FieldMatch && next[MatchRules.Phase] == MatchRules.PhaseInProgress) return RejectedFieldMode;

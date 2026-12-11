@@ -379,6 +379,18 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         return _reviews[(_reviewCount - 1 - index) * ReviewStride + field];
     }
     public double GetReviewTime(int index) { return index >= 0 && index < _reviewCount ? _reviewTimes[_reviewCount - 1 - index] : 0.0; }
+    // Every review in one call, oldest first (ReviewStride fields each: code, player, arg), for
+    // a view that draws them all. Returns the count copied.
+    public int CopyReviews(int[] fields, double[] times)
+    {
+        int count = _reviewCount;
+        if (count * ReviewStride > fields.Length) count = fields.Length / ReviewStride;
+        if (count > times.Length) count = times.Length;
+        if (count <= 0) return 0;
+        System.Array.Copy(_reviews, fields, count * ReviewStride);
+        System.Array.Copy(_reviewTimes, times, count);
+        return count;
+    }
     public int GetRevision() { return _revision; }
 
     public int GetPassCount() { return _passCount; }

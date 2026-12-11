@@ -94,6 +94,35 @@ public partial class MatchControllerBehaviour
         return _history[slot * HistoryStride + HistoryHeader + at * PlayEvents.LogStride + field];
     }
 
+    // Every entry of play index in one call (entry 0 = newest, PlayEvents.LogStride fields each)
+    // with its time, for a view that draws them all. Returns the count copied.
+    public int CopyHistoryEntries(int index, int[] fields, double[] times)
+    {
+        int count = GetHistoryEntryCount(index);
+        if (count * PlayEvents.LogStride > fields.Length) count = fields.Length / PlayEvents.LogStride;
+        if (count > times.Length) count = times.Length;
+        if (count <= 0) return 0;
+        int next = GetHistoryPlayField(index, HistoryLogNext);
+        bool livePlay = IsLive() && index == 0;
+        int slot = livePlay ? 0 : ArchiveSlot(index);
+        if (slot < 0) return 0;
+        for (int e = 0; e < count; e++)
+        {
+            int at = (next - 1 - e + PlayEvents.MaxLog * 2) % PlayEvents.MaxLog;
+            if (livePlay)
+            {
+                System.Array.Copy(_play, PlayRules.Log + at * PlayEvents.LogStride, fields, e * PlayEvents.LogStride, PlayEvents.LogStride);
+                times[e] = _playTimes[PlayRules.TimeLog + at];
+            }
+            else
+            {
+                System.Array.Copy(_history, slot * HistoryStride + HistoryHeader + at * PlayEvents.LogStride, fields, e * PlayEvents.LogStride, PlayEvents.LogStride);
+                times[e] = _historyTimes[slot * PlayEvents.MaxLog + at];
+            }
+        }
+        return count;
+    }
+
     public double GetHistoryEntryTime(int index, int entry)
     {
         if (entry < 0 || entry >= GetHistoryEntryCount(index)) return 0.0;

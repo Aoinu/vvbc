@@ -629,6 +629,38 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         }
     }
 
+    // A tag by an AI actor (docs/development/ai-fielders.md#tags), seen by this client as the
+    // host: one TagContactEnter record with the actor as its source, the hold the ball confirms
+    // for the actor and the next sequence of that source, checked and settled as a player's.
+    // Returns the result code.
+    private readonly int[] _aiRecord = new int[ContactRules.Stride];
+    public int SubmitAiTag(int actor, int target, int delayMs, Vector3 position, double time)
+    {
+        if (!IsAuthority() || !AiActorRules.IsAiActor(actor)) return Count(RejectedSource);
+        if (!PrepareContext()) return Count(PendingNotReady);
+        if (ballQuery == null || !ballQuery.HasConfirmedHold() || ballQuery.ConfirmedHolderId() != actor) return Count(RejectedHold);
+        int result = AcceptAiTag(actor, target, delayMs, position, time, ballQuery.ConfirmedHoldMode(), ballQuery.ConfirmedHoldSequence(), ballQuery.ConfirmedHoldPublisher());
+        Flush();
+        return result;
+    }
+
+    private int AcceptAiTag(int actor, int target, int delayMs, Vector3 position, double time, int holdMode, int holdSeq, int holdPublisher)
+    {
+        int[] r = _aiRecord;
+        r[ContactRules.RecPlay] = _ctxPlayId;
+        r[ContactRules.RecSeq] = ContactEvents.Watermark(_acks, actor) + 1;
+        r[ContactRules.RecType] = ContactRules.TypeTagContactEnter;
+        r[ContactRules.RecTarget] = target;
+        r[ContactRules.RecBase] = ContactRules.NoBase;
+        r[ContactRules.RecParts] = ContactRules.PartCapsule;
+        r[ContactRules.RecHoldMode] = holdMode;
+        r[ContactRules.RecHoldSeq] = holdSeq;
+        r[ContactRules.RecFlags] = 0;
+        r[ContactRules.RecHoldPublisher] = holdPublisher;
+        r[ContactRules.RecArg] = delayMs;
+        return Decide(actor, r, 0, time, position, time);
+    }
+
     private int Decide(int source, int[] r, int at, double time, Vector3 position, double serverNow)
     {
         int seq = r[at + ContactRules.RecSeq];

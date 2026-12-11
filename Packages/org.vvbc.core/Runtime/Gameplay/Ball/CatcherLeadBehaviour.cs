@@ -173,6 +173,8 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     public const int LockedBit = 2;
     public const int FromCatcherBit = 4;
     public const int FreedBit = 8;
+    // In a lead event's payload only: the catcher takes back their lead of that number.
+    public const int CancelBit = 1;
     private const int TypeShift = 4;
     private const int TypeMask = 15;
     private const int HShift = 8;
@@ -211,6 +213,13 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     private bool _optimistic;
     private int _optimisticLead;
     private int _sentLead = -1;
+    // A cancel of _sentLead was sent and the lock it ends is still the published state.
+    private bool _cancelSent;
+    // The glove-hand trigger press waiting out the click window, and a click that came first.
+    private const int NoFrame = -1000;
+    private const int ClickWindowFrames = 2;
+    private int _pressFrame = NoFrame;
+    private int _clickFrame = NoFrame;
     private int _rejectedLead = -1;
     private float _rejectedUntil;
     private int _seenState;
@@ -238,6 +247,7 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
             manualPitch.AttachLead(this);
             _attached = true;
         }
+        _evtOn = true;
         Hide();
     }
 
@@ -286,7 +296,13 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     }
 
     // The mound released the ball (a pitch or any other throw): the lock it ends is no rejection.
-    public void _PitcherReleased() { _releaseFreed = true; }
+    // The number goes up so that the FREE state after every release differs from the one before
+    // and is sent: it ends a catcher's unanswered lead and starts their next choice.
+    public void _PitcherReleased()
+    {
+        _releaseFreed = true;
+        _leadNumber = (_leadNumber + 1) & LeadMask;
+    }
 
     // The first pitcher keeps the authority: a second one waits until it is free (OnDeserialization).
     private void TakeAuthority()
@@ -338,6 +354,7 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         if (state == _state) return;
         _state = state;
         RequestSerialization();
+        if (_evtOn) Evt("lead", "state", "\"action\":\"publish\"," + StateFields(state));
         Show();
     }
 
@@ -359,8 +376,27 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         VRCPlayerApi caller = NetworkCalling.CallingPlayer;
         int callerId = Utilities.IsValid(caller) ? caller.playerId : 0;
         int catcherId = catcherSource != null && HoldsAuthority() ? catcherSource.CatcherPlayerId() : 0;
+        bool accepted;
+        if ((lead & CancelBit) != 0)
+        {
+            // The catcher takes back their own lead, at any time (a pitching motion included):
+            // the mound unlocks and reports FREE. A lock the pitcher changed is not theirs.
+            accepted = manualPitch != null && CancelAcceptable(callerId, catcherId, _state, HoldsAuthority(), LeadOf(lead));
+            if (_evtOn) Evt("lead", "cancel", "\"action\":\"" + (accepted ? "accept" : "refuse") + "\",\"by\":" + callerId + ",\"n\":" + LeadOf(lead) + "," + StateFields(_state));
+            if (accepted) manualPitch.UnlockLead();
+            else RequestSerialization();
+            return;
+        }
         // Refused: the state as it is goes out again, which corrects the catcher's optimistic view.
-        if (!LeadAcceptable(callerId, catcherId, _state, HoldsAuthority()) || !ApplyLead(lead)) RequestSerialization();
+        accepted = LeadAcceptable(callerId, catcherId, _state, HoldsAuthority()) && ApplyLead(lead);
+        if (_evtOn) Evt("lead", "lead", "\"action\":\"" + (accepted ? "accept" : "refuse") + "\",\"by\":" + callerId + ",\"n\":" + LeadOf(lead) + ",\"type\":" + TypeOf(lead) + "," + StateFields(_state));
+        if (!accepted) RequestSerialization();
+    }
+
+    // Only the defense's catcher, only the lock that is still exactly their lead of that number.
+    public static bool CancelAcceptable(int callerId, int catcherId, int state, bool authority, int number)
+    {
+        return authority && callerId > 0 && callerId == catcherId && HoldsLead(state, number);
     }
 
     // Only the defense's catcher, while a pitcher holds the authority and is FREE.
@@ -403,6 +439,10 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         int previous = _seenState;
         _seenState = _state;
         _optimistic = false;
+        if (_cancelSent && !HoldsLead(_state, _sentLead)) _cancelSent = false;
+        // Every pitch starts the catcher's choice from 4-Seam again.
+        if (ReleaseSeen(previous, _state)) _catcherType = PitchType.FourSeam;
+        if (_evtOn && (_viewer || _sentLead >= 0)) Evt("lead", "state", "\"action\":\"seen\"," + StateFields(_state));
         if (_sentLead >= 0 && _rejectedLead != _sentLead && LeadRejected(previous, _state, _sentLead))
         {
             _rejectedLead = _sentLead;
@@ -431,6 +471,13 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     private static bool HoldsLead(int state, int lead)
     {
         return Occupied(state) && Locked(state) && (state & FromCatcherBit) != 0 && LeadOf(state) == lead;
+    }
+
+    // A release as the other clients see it: FREE after a release, under a new number
+    // (_PitcherReleased). The pitcher switching the type while FREE keeps the number.
+    public static bool ReleaseSeen(int previous, int current)
+    {
+        return Occupied(current) && !Locked(current) && (current & FreedBit) != 0 && LeadOf(current) != LeadOf(previous);
     }
 
 #if VVBC_PROFILING
@@ -512,6 +559,10 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
             _hasCursor = false;
             _rayValid = false;
             _selectArmed = true;
+            // A lead left unanswered before does not hold the new catcher mode.
+            _optimistic = false;
+            _cancelSent = false;
+            _pressFrame = NoFrame;
         }
         Show();
     }
@@ -662,11 +713,75 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     {
         if (!value || !_catcherMode) return;
         int hand = args.handType == HandType.LEFT ? GloveBehaviour.HandLeft : GloveBehaviour.HandRight;
-        if (hand != _gloveHand || HoldsBall()) return;
-        int lead = NextLead();
+        if (hand != _gloveHand) return;
+        // The press acts after the click window: a menu click it made takes it back first.
+        if (PressDown(Time.frameCount)) SendCustomEventDelayedFrames(nameof(_ApplyPress), ClickWindowFrames + 1);
+    }
+
+    // The glove-hand trigger went down in this frame. False: a click of this frame used it up.
+    public bool PressDown(int frame)
+    {
+        if (_clickFrame == frame)
+        {
+            _clickFrame = NoFrame;
+            return false;
+        }
+        _pressFrame = frame;
+        return true;
+    }
+
+    // A menu button was clicked (the mound forwards its CancelTriggerPress): the trigger press
+    // that made the click, just before it or later in this frame, sends nothing.
+    public void _CancelTriggerPress() { CancelPressAt(Time.frameCount); }
+
+    public void CancelPressAt(int frame)
+    {
+        if (_pressFrame != NoFrame && _pressFrame <= frame && frame - _pressFrame <= ClickWindowFrames) _pressFrame = NoFrame;
+        else _clickFrame = frame;
+    }
+
+    public bool PressPending() { return _pressFrame != NoFrame; }
+
+#if VVBC_PROFILING
+    public void _ApplyPress()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_ApplyPress();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_ApplyPress()
+#else
+    public void _ApplyPress()
+#endif
+    {
+        if (_pressFrame == NoFrame) return;
+        _pressFrame = NoFrame;
+        if (!_catcherMode || HoldsBall()) return;
+        // Their own lead, locked or still unanswered: the trigger takes it back. Else it leads.
+        int cancel = NextCancel();
+        int lead = cancel >= 0 ? cancel : NextLead();
         if (lead < 0) return;
+        if (_evtOn) Evt("lead", cancel >= 0 ? "cancel" : "lead", "\"action\":\"send\",\"n\":" + LeadOf(lead) + ",\"type\":" + TypeOf(lead) + "," + StateFields(_state));
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(Lead), lead);
         Show();
+    }
+
+    // The cancel the trigger sends now (-1: none): this client's last lead while it is the
+    // published lock or still unanswered. The catcher sees the preview again at once and no
+    // REJECTED for it; a cancel that was lost is sent again by the next press.
+    private int NextCancel()
+    {
+        if (!CancelAllowed(_state, _sentLead, _optimistic)) return -1;
+        _optimistic = false;
+        _cancelSent = true;
+        _rejectedLead = _sentLead;
+        _rejectedUntil = 0f;
+        return Pack(CancelBit, 0, 0, 0, _sentLead);
+    }
+
+    public static bool CancelAllowed(int state, int sentLead, bool optimistic)
+    {
+        return sentLead >= 0 && Occupied(state) && (optimistic || HoldsLead(state, sentLead));
     }
 
     // The lead the glove-hand trigger sends now (-1: none): only to a FREE pitcher, with a valid
@@ -677,6 +792,7 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         int number = ((_sentLead < 0 ? 0 : _sentLead) + 1) & LeadMask;
         int lead = Pack(0, _catcherType, HToIndex(_cursorH), VToIndex(_cursorV), number);
         _sentLead = number;
+        _cancelSent = false;
         _optimistic = true;
         _optimisticLead = lead;
         // A new lead clears the last REJECTED.
@@ -707,7 +823,9 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     private void Show()
     {
         bool pitcher = _pitcherActive && HoldsAuthority();
-        int shown = _optimistic ? (_optimisticLead | LockedBit | OccupiedBit) : _state;
+        // A lead this client took back shows FREE until the pitcher's state says so.
+        int shown = _optimistic ? (_optimisticLead | LockedBit | OccupiedBit)
+            : _cancelSent && HoldsLead(_state, _sentLead) ? (_state & ~(LockedBit | FromCatcherBit)) : _state;
         bool locked = Occupied(shown) && Locked(shown);
         if (!(pitcher ? locked : _viewer && (locked || _catcherMode && _hasCursor)) || !ResolvePlate())
         {
@@ -761,4 +879,37 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     }
 
     public int State() { return _state; }
+
+    // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
+    // Written only after Start (Udon runs Start before any other event), so a test that never runs
+    // Start reads no clock. The same block is in each logging Behaviour (no shared helper types).
+
+    private bool _evtOn;
+
+    public static string StateFields(int state)
+    {
+        return "\"occ\":" + (Occupied(state) ? 1 : 0) + ",\"locked\":" + (Locked(state) ? 1 : 0) + ",\"fromC\":" + ((state & FromCatcherBit) != 0 ? 1 : 0)
+            + ",\"freed\":" + ((state & FreedBit) != 0 ? 1 : 0) + ",\"stType\":" + TypeOf(state) + ",\"h\":" + HIndex(state) + ",\"v\":" + VIndex(state)
+            + ",\"stN\":" + LeadOf(state);
+    }
+
+    private void Evt(string component, string ev, string fields)
+    {
+        if (!_evtOn) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        Debug.Log("[VVBC-EVT] {\"fmt\":1,\"comp\":\"" + component + "\",\"ev\":\"" + component + "." + ev
+            + "\",\"sv\":1,\"rt\":" + EvtFixed(Time.realtimeSinceStartupAsDouble) + ",\"st\":" + EvtFixed(Networking.GetServerTimeInSeconds())
+            + ",\"obs\":" + (Utilities.IsValid(local) ? local.playerId : 0) + (fields.Length > 0 ? "," + fields : "") + "}");
+    }
+
+    // Culture-independent fixed point with three decimals.
+    private static string EvtFixed(double value)
+    {
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * 1000.0 + 0.5);
+        long whole = scaled / 1000L;
+        string fraction = ((int)(scaled - whole * 1000L)).ToString();
+        while (fraction.Length < 3) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
 }

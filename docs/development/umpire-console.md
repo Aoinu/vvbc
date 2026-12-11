@@ -82,6 +82,7 @@ on. Requests carry no physical position and nothing is applied locally before th
 | ClearAttention | attention 0 |
 | ResetMatch | see Reset |
 | SetFieldMode(mode) | practice / match ([field mode](match-state.md#field-mode)): to practice only while the match is not in progress; the same mode: applied, no change |
+| SetAiDuty(team, role, duty * 4 + mode) | an AI duty mode of one role ([AI fielders](ai-fielders.md#settings)): only the Field duty of C … RF (`IfEmpty` 0, `Off` 1, `Always` 2); the same mode: no change; match and practice alike |
 | StartLive(ack) | PLAY: an unstarted match starts (match mode only), flagged attention is confirmed (cleared), then the normal live start |
 | Time | the umpire's Time (`DecideForceTime`) |
 | BallToPitcher(team) | see Ball to the pitcher |
@@ -93,6 +94,11 @@ says whether the umpire may ask now: disabled for everyone but the umpire, while
 PRACTICE, while the match is in progress). The menu also uses the console's authority press for its
 CLAIM button (`ClaimLabel`, `IsClaimPending`, `IsClaimArmed`, `ClaimTimeoutSeconds`) and shows the last
 refusal (`LastRejectionText`). PLAY on an unstarted match is disabled in practice mode.
+
+The AI field duties are edited from the same tab: its cells are console buttons with the action
+`ActAiField` (index team * 10 + role), which queue `SetAiDuty` with the slot's next mode
+(`NextAiFieldMode`: IfEmpty → Always → Off → IfEmpty) while the ball is dead (`CanSetAiField`).
+Roster and order rows of the console show an AI actor as `AI <role>`.
 
 The roster's order moves (▲ ▼) use `RosterManagerBehaviour.SubmitOrderMove` (the umpire is the
 roster operator; the live lock refuses them while live). Moving rows and choosing the batter up are
@@ -111,7 +117,8 @@ reached, only negative runs) and every scoreboard shows them (`InningScoreboardB
 |---|---|
 | `MatchRules.Walks` (22, + team) | BB of the batting team (the two reserved slots), checked ≥ 0 |
 | `MatchRules.MatchSerial` (84) | +1 at every reset, kept by `Reset` |
-| `MatchRules.FieldMode` (85) | practice / match, kept by `Reset` and by corrections; `Length` 86 |
+| `MatchRules.FieldMode` (85) | practice / match, kept by `Reset` and by corrections |
+| `MatchRules.AiDuty` (86, + team * 4 + duty) | the AI duty modes, kept by `Reset` and by corrections; `Length` 94 |
 | `MatchRules.VirtualRunner` (-1) | a base held by a runner who stands for no player; several allowed |
 | `PlayRules.DWalks` (262, + team) | BB of the play (additive); `Length` 264 |
 | Snapshot | + the pitch-count table (`PitchCountRules.Length` ints, validated as part 5) |
@@ -129,7 +136,21 @@ apart by runner id. They take part in occupancy, forces, walk / hit-by-pitch awa
 outs and the end of the half like anyone. Nothing physical is read for them: Time skips their
 position (`TimeRules.Check`), the umpire engine neither rules nor reviews them
 (`UmpireEngineBehaviour.NextRunnerDecision`), contacts and tags never name them. They are ruled by
-the umpire (TIME, then the console).
+the umpire (TIME, then the console), with one exception (issue #16, decided 2026-12-11): they never
+stand in the way of a runner behind them.
+
+**Virtual runners on the way are pushed.** In a match, when a runner is ruled onto or past a base
+(`JudgeForceSafe`, `JudgeForceAdvance`, `JudgeRunnerAdvance`, a run) while virtual runners still
+stand on the way up to that base, they move up, forced or not (`PlayRules.PushVirtualRunners`): the
+nearest one goes one base on, pushing the virtual runners directly ahead of it as a walk does, and
+this repeats until the way is free. One moved home scores a run that is recorded. A triple behind
+virtual runners on 2B and 3B scores both. Only a player's runner is still waited for
+(`PlayRules.VirtualPushable`): with one on the way, or with no free base left before the next
+player's runner ahead, the ruling is stashed as before and nobody moves; it is applied with the
+push once that runner is ruled. Without this a short order stopped the engine: nobody runs for a
+virtual runner, the ruling of the runner behind waited for ever, and no pitch was accepted
+meanwhile. A virtual runner the umpire wants elsewhere is still corrected from the console.
+Practice mode already ignores virtual runners' occupancy and is unchanged.
 
 **One player, one place.** When the next batter is a runner (one player batting in every row, a
 short order), `PlayRules.FreeBatterFromBases` turns that runner into a virtual runner — same runner
@@ -235,6 +256,14 @@ same time keeps this order, so a touch comes before the ruling it made):
 - once committed, `END` with the reason (TIME, THREE OUTS, FOUL, …) after everything else.
 
 When there are more rows than fit, the newest that fit are shown.
+
+**Redraw (issue #12).** A change heard from another Behaviour (match, authority, roster, team
+names, event log, engine reviews) only marks the console dirty and queues one `_Redraw` for the next
+frame (`RequestRedraw`), so several changes of one frame — a ruling changes the match, the log and
+the reviews at once — draw once. A press on the console still draws at once. The rows are read in
+bulk, one call per source instead of one per field (`PlayEventLogSyncBehaviour.CopyEntries`,
+`MatchControllerBehaviour.CopyHistoryEntries`, `UmpireEngineBehaviour.CopyReviews`), practice mode
+is read once per draw, and the button groups are walked only when their shown state changes.
 
 The status line carries two warnings, also derived on every client without sync of its own:
 `ROSTER LOCK PENDING (rulings wait)` while the live play's roster lock is not held yet (the roster's

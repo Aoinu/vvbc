@@ -215,6 +215,20 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public int GetCount() { return _count; }
     public int GetCapacity() { return _capacity; }
     // Entry i, oldest first (sorted by server time).
+    // Every entry in one call, for a view that draws them all (a getter per field and row costs
+    // a cross-Behaviour call each, docs/development/tsharp-performance.md). Returns the count copied.
+    public int CopyEntries(int[] kinds, int[] actors, int[] targets, int[] bases, double[] times)
+    {
+        int count = _count < kinds.Length ? _count : kinds.Length;
+        if (count <= 0) return 0;
+        System.Array.Copy(_kinds, kinds, count);
+        System.Array.Copy(_actors, actors, count);
+        System.Array.Copy(_targets, targets, count);
+        System.Array.Copy(_bases, bases, count);
+        System.Array.Copy(_times, times, count);
+        return count;
+    }
+
     public int GetKind(int i) { return i >= 0 && i < _count ? _kinds[i] : 0; }
     public int GetActor(int i) { return i >= 0 && i < _count ? _actors[i] : 0; }
     public int GetTarget(int i) { return i >= 0 && i < _count ? _targets[i] : 0; }

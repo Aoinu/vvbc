@@ -30,4 +30,13 @@ public partial class FieldModeMenuBehaviour
         _UpdateMenuRoute();
         Assert.AreEqual(RoutePractice, menuRouteKind, "an unknown field mode routes as practice");
     }
+
+    [TsukimiTest]
+    public void AnAiCellNamesItsDuty()
+    {
+        Assert.AreEqual("IF EMPTY", AiFieldLabel(AiActorRules.FieldIfEmpty));
+        Assert.AreEqual("ALWAYS", AiFieldLabel(AiActorRules.FieldAlways));
+        Assert.AreEqual("OFF", AiFieldLabel(AiActorRules.FieldOff));
+        Assert.AreEqual("-", AiFieldLabel(-1), "not known yet");
+    }
 }

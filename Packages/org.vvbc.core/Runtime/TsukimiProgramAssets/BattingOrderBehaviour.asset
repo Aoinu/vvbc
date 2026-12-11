@@ -316,8 +316,8 @@ MonoBehaviour:
     __const_68: %SystemString, \"GetOffenseTeam\"\n    __const_69: %SystemString,
     \"__GetOffenseTeam_ret\"\n    ___OnMatchChanged_intnl_13: %SystemObject, null\n   
     ___OnMatchChanged_intnl_14: %SystemInt32, 0\n    ___OnMatchChanged_intnl_15:
-    %VRCUdonUdonBehaviour, null\n    __const_70: %SystemString, \"GetBatterId\"\n   
-    __const_71: %SystemString, \"__GetBatterId_ret\"\n    ___OnMatchChanged_intnl_16:
+    %VRCUdonUdonBehaviour, null\n    __const_70: %SystemString, \"GetShownBatterId\"\n   
+    __const_71: %SystemString, \"__GetShownBatterId_ret\"\n    ___OnMatchChanged_intnl_16:
     %SystemObject, null\n    ___OnMatchChanged_intnl_17: %SystemInt32, 0\n    __retaddr_17:
     %SystemUInt32, 0x0000E5D4\n    ___OnMatchChanged_intnl_18: %SystemInt32, 0\n   
     ___OnMatchChanged_intnl_19: %SystemBoolean, null\n    ___OnMatchChanged_intnl_20:
@@ -5285,7 +5285,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 4e859ef70d5040d478691fe8a886f843, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 785074c5138430ac8af7f95b8c01810f581ba616338e973eff5c90f30f7ea555
+  sourceFingerprint: 2810b5c46f143a39b37f1b5f6d8f0f5b17d8a40de3084a1d1eabcd0ec92fe91b
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -5676,8 +5676,8 @@ MonoBehaviour:
     __const_68: %SystemString, \"GetOffenseTeam\"\n    __const_69: %SystemString,
     \"__GetOffenseTeam_ret\"\n    ___OnMatchChanged_intnl_13: %SystemObject, null\n   
     ___OnMatchChanged_intnl_14: %SystemInt32, 0\n    ___OnMatchChanged_intnl_15:
-    %VRCUdonUdonBehaviour, null\n    __const_70: %SystemString, \"GetBatterId\"\n   
-    __const_71: %SystemString, \"__GetBatterId_ret\"\n    ___OnMatchChanged_intnl_16:
+    %VRCUdonUdonBehaviour, null\n    __const_70: %SystemString, \"GetShownBatterId\"\n   
+    __const_71: %SystemString, \"__GetShownBatterId_ret\"\n    ___OnMatchChanged_intnl_16:
     %SystemObject, null\n    ___OnMatchChanged_intnl_17: %SystemInt32, 0\n    __retaddr_17:
     %SystemUInt32, 0x0000E5D4\n    ___OnMatchChanged_intnl_18: %SystemInt32, 0\n   
     ___OnMatchChanged_intnl_19: %SystemBoolean, null\n    ___OnMatchChanged_intnl_20:
@@ -10944,8 +10944,8 @@ MonoBehaviour:
     __const_68: %SystemString, \"GetOffenseTeam\"\n    __const_69: %SystemString,
     \"__GetOffenseTeam_ret\"\n    ___OnMatchChanged_intnl_13: %SystemObject, null\n   
     ___OnMatchChanged_intnl_14: %SystemInt32, 0\n    ___OnMatchChanged_intnl_15:
-    %VRCUdonUdonBehaviour, null\n    __const_70: %SystemString, \"GetBatterId\"\n   
-    __const_71: %SystemString, \"__GetBatterId_ret\"\n    ___OnMatchChanged_intnl_16:
+    %VRCUdonUdonBehaviour, null\n    __const_70: %SystemString, \"GetShownBatterId\"\n   
+    __const_71: %SystemString, \"__GetShownBatterId_ret\"\n    ___OnMatchChanged_intnl_16:
     %SystemObject, null\n    ___OnMatchChanged_intnl_17: %SystemInt32, 0\n    __retaddr_17:
     %SystemUInt32, 0x0000E5D4\n    ___OnMatchChanged_intnl_18: %SystemInt32, 0\n   
     ___OnMatchChanged_intnl_19: %SystemBoolean, null\n    ___OnMatchChanged_intnl_20:

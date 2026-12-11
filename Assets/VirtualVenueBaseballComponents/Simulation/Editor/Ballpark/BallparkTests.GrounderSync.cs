@@ -191,6 +191,7 @@ namespace VVBC.Simulation
             NetSimApi.SetNetwork(latencyMs, jitterMs, 0);
             Record("network", label, $"{latencyMs}±{jitterMs} ms");
             yield return Join("VVBC Remote");
+            if (!aiFielders) yield return AiFieldersOff(condition);
             yield return AddPuppet("VVBC Receiver");
             yield return Agree("initial state agrees", v => v.matchKnown && v.practiceMode && !v.pitcherRunning && !v.knockRunning, Settle(condition));
             batterId = batter == Batter.Master ? LocalId : RemoteId;

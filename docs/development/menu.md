@@ -330,6 +330,12 @@ be switched now (`SYNCING...`, `UMPIRE AUTHORITY REQUIRED`, `BALL IS LIVE: CALL 
 button of its own any more. The view draws on match and authority changes, one frame later so the
 console has taken the same change first.
 
+Below it, AI FIELDERS: one cell per team (AWAY, HOME) and role (C … RF) showing the slot's
+[AI field duty](ai-fielders.md#settings) (`IF EMPTY`, `ALWAYS`, `OFF`; `-` until the match is
+known). A press is the console's `ActAiField` (index team * 10 + role): it steps the duty
+IF EMPTY → ALWAYS → OFF through `SetAiDuty`. The cells are enabled for the umpire while the ball
+is dead (`CanSetAiField`), in match and practice mode alike.
+
 **Overlays.** A semi-transparent panel that blocks input covers a page of the other mode: in
 practice mode the Umpire page, in match mode the BP and Knock tabs. Each shows the mode, SWITCH
 (to the mode its page belongs to), CLAIM and the reason line, as on the Settings tab.

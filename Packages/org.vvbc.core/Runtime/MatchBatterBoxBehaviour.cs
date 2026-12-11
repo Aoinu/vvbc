@@ -207,7 +207,9 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
         bool live = match.IsLive();
         int playId = match.GetPlayId();
         int offense = match.GetOffenseTeam();
-        int paBatter = match.GetBatterId();
+        // The batter the box expects stays the one who hit while the next batter is still a
+        // runner of that batted ball (a short order).
+        int paBatter = match.GetShownBatterId();
         int cursor = RosterRules.ValidTeam(offense) ? match.GetCursor(offense) : 0;
         bool rosterReady = roster != null && roster.IsRosterReady();
         int next = rosterReady && RosterRules.ValidTeam(offense) ? roster.GetPlayerAtOrder(offense, cursor + RosterRules.FirstOrder) : 0;

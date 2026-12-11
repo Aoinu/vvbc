@@ -43,13 +43,26 @@ namespace VVBC.Simulation
     public partial class BallparkTests
     {
         protected enum PitchSource { Hand, Machine }
-        protected enum Race { CatchAfterContact, CatchBeforeZone }
+        protected enum Race { CatchAfterContact, CatchBeforeZone, HitDroppedThenRecall }
         protected enum CatcherPlay { Catch, TransferThrow }
 
         // One Play Mode session for every combination (no reload between them): the hand pitch
         // and the machine with the master batting, then the same with the remote batting (the
         // batter changes once, the master leaving the box before the remote steps in).
         [Category("Catcher"), ScenarioSeconds(4200)] public IEnumerator F5_Catcher_Races() => CatcherRaces();
+
+        // Issue #14 (device test 2026-12-11): the catcher's client never shows the batted ball.
+        // The catcher hears that the batter owns the ball before its own catch, takes the ball back
+        // by that catch, and the hit's data, arriving later, is dropped at the new owner; the
+        // pitcher's recall then reaches the batter before the catcher's catch does, so the batter
+        // never sends the hit again. Made on purpose with the links below (see RecallStep).
+        // One pitch per Play Mode session: the clients do not agree after it (the finding), so
+        // nothing can follow in the same session. Throw: the catcher goes on to its transfer and
+        // throw after the recall (the device case). Hold: it only holds the ball.
+        [Category("Catcher"), ScenarioSeconds(300)] public IEnumerator F5_Catcher_HitDroppedThenRecall_MasterBats_Throw() => HitDroppedThenRecall(Batter.Master, CatcherPlay.TransferThrow);
+        [Category("Catcher"), ScenarioSeconds(300)] public IEnumerator F5_Catcher_HitDroppedThenRecall_MasterBats_Hold() => HitDroppedThenRecall(Batter.Master, CatcherPlay.Catch);
+        [Category("Catcher"), ScenarioSeconds(300)] public IEnumerator F5_Catcher_HitDroppedThenRecall_RemoteBats_Throw() => HitDroppedThenRecall(Batter.Remote, CatcherPlay.TransferThrow);
+        [Category("Catcher"), ScenarioSeconds(300)] public IEnumerator F5_Catcher_HitDroppedThenRecall_RemoteBats_Hold() => HitDroppedThenRecall(Batter.Remote, CatcherPlay.Catch);
 
         static readonly (PitchSource source, Batter batter)[] CatcherSegments =
         {
@@ -65,6 +78,15 @@ namespace VVBC.Simulation
         const double BatterToCatcherSeconds = 0.5;
         const double CatchAfterContactSeconds = 0.3;
         const float CatcherStepSeconds = 0.1f;
+        // HitDroppedThenRecall: the hit's data reaches the catcher HitDataSeconds late, the catcher's
+        // data reaches the batter CatcherDataSeconds late, ownership transfers are never held back;
+        // the pitcher recalls the ball RecallAfterHitSeconds after the contact. The catcher holds
+        // the ball RecallCatcherStepSeconds before each further move, so the recall reaches it
+        // while it holds (the device case: its transfer and throw followed the recall).
+        const double HitDataSeconds = 0.5;
+        const double CatcherDataSeconds = 1.5;
+        const double RecallAfterHitSeconds = 1.0;
+        const float RecallCatcherStepSeconds = 1.5f;
         const double AudioAgeSlack = 0.1;
 
         // ---------------------------------------------------------------- the scenario's state
@@ -78,6 +100,8 @@ namespace VVBC.Simulation
         // bare hand, swinging, thrown.
         enum CatcherPhase { Idle, Armed, Caught, InHand, Swinging, Done }
         CatcherPhase catcherPhase;
+        float catcherStep = CatcherStepSeconds;
+        bool recallLinks;   // HitDroppedThenRecall: the links are delayed only from the pitch to the step's end
         float catcherPhaseTime;
         Vector3 swingBack, swingDirection;
         // Per client in the current step: when it first showed the hit, and when it first showed
@@ -118,8 +142,16 @@ namespace VVBC.Simulation
         void DelayLinks(NetMessage m, string status)
         {
             if (status != "sent") return;
-            double delay = m.from == batterId && m.to == catcherId ? BatterToCatcherSeconds
-                : m.from == catcherId && m.to == batterId ? catcherToBatterSeconds : 0;
+            double delay;
+            if (race == Race.HitDroppedThenRecall)
+                // Ownership is told at once (ClientSim Net keeps one owner for every client, set when
+                // the transfer reaches the master: holding it back would leave a stale owner); only
+                // the data and the events on the two links are late.
+                delay = !recallLinks || m.kind == "Owner" ? 0 : m.from == batterId && m.to == catcherId ? HitDataSeconds
+                    : m.from == catcherId && m.to == batterId ? CatcherDataSeconds : 0;
+            else
+                delay = m.from == batterId && m.to == catcherId ? BatterToCatcherSeconds
+                    : m.from == catcherId && m.to == batterId ? catcherToBatterSeconds : 0;
             if (delay > 0) m.deliverAt = Math.Max(m.deliverAt, m.sentAt + delay);
         }
 
@@ -281,7 +313,8 @@ namespace VVBC.Simulation
                     break;
                 case CatcherPhase.Caught:
                     if (catcherPlay == CatcherPlay.Catch) { catcherPhase = CatcherPhase.Done; break; }
-                    if (Time.time - catcherPhaseTime < CatcherStepSeconds) break;
+                    if (Time.time - catcherPhaseTime < catcherStep) break;
+                    if (CatcherGaveUp("takes it in the hand")) break;
                     PuppetOf(catcherId).Grab(MainBall(LocalId).GetComponent<VRC_Pickup>());
                     swingDirection = Flat(second - catcherSpot).normalized;
                     swingBack = catcherSpot + Vector3.up * 1.6f - swingDirection * 0.6f;
@@ -292,7 +325,8 @@ namespace VVBC.Simulation
                     Record("catcher takes the ball in the hand", "-", Networking.GetServerTimeInSeconds().ToString("0.000"));
                     break;
                 case CatcherPhase.InHand:
-                    if (Time.time - catcherPhaseTime < CatcherStepSeconds) break;
+                    if (Time.time - catcherPhaseTime < catcherStep) break;
+                    if (CatcherGaveUp("throws")) break;
                     catcherPhase = CatcherPhase.Swinging;
                     catcherPhaseTime = Time.time;
                     break;
@@ -311,6 +345,20 @@ namespace VVBC.Simulation
                     catcherPhase = CatcherPhase.Done;
                     break;
             }
+        }
+
+        // HitDroppedThenRecall: a catcher whose own client no longer shows the ball in its glove or
+        // hand (the hit or the recall took it away there) does not go on to the transfer or the throw.
+        bool CatcherGaveUp(string before)
+        {
+            // Held there by the catcher itself: a ball the catcher's client shows in the pitcher's
+            // glove (the recall) is held too, but not by the catcher.
+            bool own = (int)Call(CatcherBall, "LocalHoldState") != 0 && (int)Call(CatcherBall, "LocalHolderId") == catcherId;
+            if (race != Race.HitDroppedThenRecall || own) return false;
+            Record($"catcher's client lost the ball before it {before}", "-", $"{Networking.GetServerTimeInSeconds():0.000}, its ball {FinalState(catcherId)}");
+            Hands(catcherId, catcherHands);
+            catcherPhase = CatcherPhase.Done;
+            return true;
         }
 
         static int AcceptedKind(UdonBehaviour ball) => (int)ball.GetProgramVariable("_acceptedKind");
@@ -593,7 +641,7 @@ namespace VVBC.Simulation
                     foreach (var segment in CatcherSegments)
                     {
                         yield return SetUpSegment(segment.source, segment.batter);
-                        foreach (Race r in Enum.GetValues(typeof(Race)))
+                        foreach (Race r in new[] { Race.CatchAfterContact, Race.CatchBeforeZone })
                             foreach (CatcherPlay p in Enum.GetValues(typeof(CatcherPlay)))
                             {
                                 race = r;
@@ -606,6 +654,152 @@ namespace VVBC.Simulation
             finally
             {
                 NetSim.Instance.Transport.Logged -= DelayLinks;
+                catcherPhase = CatcherPhase.Idle;
+                stepObserved = false;
+            }
+            Finish();
+        }
+
+        // ---------------------------------------------------------------- issue #14: the hit dropped at the catcher, then the pitcher's recall
+
+        // One pitch: the batter hits a fair grounder; the catcher, who already heard that the batter
+        // owns the ball, catches the pitch on its own client and holds it; the pitcher (the third
+        // player) recalls the ball to its glove RecallAfterHitSeconds after the contact.
+        // Expected: the catcher's client showed the batted ball at some time, and every client
+        // ends on the pitcher's recall (the same accepted state, the pitcher holding the ball).
+        // Issue #15 (cause 2): every client shows the pitcher holding the ball, at the same place,
+        // within RecallConvergeSeconds of the recall, and after the recall no client refuses a state
+        // as the "catch of a pitch the batter hit first" (a stale lineage republished by the catcher;
+        // before the recall that refusal is the contact winning over the catcher's catch).
+        const double RecallConvergeSeconds = 3.0;
+        const float RecallPlaceTolerance = 0.5f;
+        const string StaleCatchLog = "ignore: catch of a pitch the batter hit first";
+        IEnumerator RecallStep(int number)
+        {
+            if (!Equals(Call(MainBall(LocalId), "ConfirmedHolderId"), 0)) yield return FreeBall(number);
+            MovePlayer(catcherId, catcherSpot, catcherSpot + (home - catcherSpot));
+            Hands(catcherId, catcherHands);
+            var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
+            var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetReviewTotal"));
+            stepFindings.Clear();
+            contactServerTime = 0;
+            hitShown = new Dictionary<int, double>();
+            catcherShown = new Dictionary<int, double>();
+            pitchShown = new Dictionary<int, double>();
+            catcherFollowing = false;
+            catcherSawPitch = false;
+            zonePassedOnBatter = 0;
+            lastBatterPitchSample = null;
+            batterPitchSampled = false;
+            lineageAtStart = Clients.ToDictionary(id => id, id => Lineage(MainBall(id)));
+            stepObserved = true;
+            catcherStep = RecallCatcherStepSeconds;
+            catcherPhase = CatcherPhase.Armed;
+            ResetFlight();
+            recallLinks = true;
+
+            HandPitch(number, false, 18.44f, 30f);
+            var batterBall = MainBall(batterId);
+            bool Reached() => ShowsStepPitch(batterId) && (bool)Call(batterBall, "PitchFlightUnsettled") && !(bool)Call(batterBall, "BattedFlight")
+                && ReachedContactPoint(NormalLead);
+            yield return SoftAwait(() => Reached() || (ShowsStepPitch(batterId) && !Equals(Call(batterBall, "ConfirmedHolderId"), 0)), 10);
+            double recallTime = 0, converged = 0;
+            var staleCatches = new List<string>();
+            void OnLog(string message, string stack, LogType type)
+            {
+                if (recallTime > 0 && message.StartsWith("BallNetwork[diag]") && message.Contains(StaleCatchLog)) staleCatches.Add(message);
+            }
+            bool Converged() => Clients.All(id => Equals(Call(MainBall(id), "ConfirmedHolderId"), thirdId)) &&
+                Clients.All(id => (MainBall(id).transform.position - MainBall(thirdId).transform.position).magnitude <= RecallPlaceTolerance);
+            Application.logMessageReceived += OnLog;
+            try {
+            if (!Reached())
+                stepFindings.Add($"the batter's pitch never reached the contact point on its client (holder {Call(batterBall, "ConfirmedHolderId")})");
+            else
+            {
+                yield return Contact(number, Step.FairGrounder, NormalLead, soft: true);
+                yield return SoftAwait(() => Networking.GetServerTimeInSeconds() >= contactServerTime + RecallAfterHitSeconds, 5);
+                Record($"pitch {number} before the recall", "-", string.Join(" | ", Clients.Select(id => $"{id}{Role(id)}: {FinalState(id)}")) +
+                    $"; owner {Networking.GetOwner(MainBall(LocalId).gameObject)?.playerId}");
+                recallTime = Networking.GetServerTimeInSeconds();
+                bool recalled = (bool)Call(MainBall(thirdId), "RecallToLocalGlove", recallTime);
+                Record($"pitch {number}: the pitcher (player {thirdId}) recalls the ball", "accepted", $"{recalled} at {recallTime:0.000}, {recallTime - contactServerTime:0.000} s after the contact");
+                if (!recalled) stepFindings.Add("the pitcher's recall was refused on its client");
+            }
+            // The catcher's own sequence ends (its hold, or its transfer and throw), then its late data arrives.
+            bool Watch(Func<bool> done)
+            {
+                if (recallTime > 0 && converged == 0 && Converged()) converged = Networking.GetServerTimeInSeconds();
+                return done();
+            }
+            yield return SoftAwait(() => Watch(() => catcherPhase == CatcherPhase.Done && (converged > 0 || Networking.GetServerTimeInSeconds() >= recallTime + RecallConvergeSeconds + 0.5)),
+                RecallCatcherStepSeconds * 3 + 4);
+            double settleUntil = Networking.GetServerTimeInSeconds() + CatcherDataSeconds + HitDataSeconds + 2.0;
+            yield return SoftAwait(() => Watch(() => Networking.GetServerTimeInSeconds() >= settleUntil), CatcherDataSeconds + HitDataSeconds + 3.0);
+            if (catcherPhase != CatcherPhase.Done)
+                stepFindings.Add($"the catcher's own sequence stopped at {catcherPhase} (the scenario's catch behind the plate did not happen)");
+            recallLinks = false;
+            yield return AwaitSeconds(2.0);
+            } finally { Application.logMessageReceived -= OnLog; }
+            stepObserved = false;
+            catcherPhase = CatcherPhase.Idle;
+            catcherStep = CatcherStepSeconds;
+
+            var verdicts = new List<string>();
+            if (!catcherShown.ContainsKey(catcherId)) verdicts.Add("scenario: the catcher's client never caught the pitch");
+            else if (contactServerTime > 0 && catcherShown[catcherId] < contactServerTime) verdicts.Add("scenario: the catcher caught the pitch before the contact");
+            if (contactServerTime > 0 && !hitShown.ContainsKey(catcherId)) verdicts.Add("the catcher's client never showed the batted ball");
+            foreach (var id in Clients)
+                if (id != catcherId && contactServerTime > 0 && !hitShown.ContainsKey(id)) verdicts.Add($"player {id} never showed the batted ball");
+            if (Clients.Select(FinalState).Distinct().Count() != 1) verdicts.Add("the clients ended on different states");
+            foreach (var id in Clients)
+                if (!Equals(Call(MainBall(id), "ConfirmedHolderId"), thirdId)) verdicts.Add($"player {id} ended on {FinalState(id)}, not the pitcher's recall (holder {thirdId})");
+            // #15: the same holder and place within RecallConvergeSeconds, and it stays so; no stale catch refused.
+            string places = string.Join(" | ", Clients.Select(id => $"{id}: {MainBall(id).transform.position.ToString("F2")}"));
+            if (recallTime > 0 && (converged == 0 || converged - recallTime > RecallConvergeSeconds))
+                verdicts.Add($"#15: the clients {(converged == 0 ? "never showed" : $"took {converged - recallTime:0.000} s to show")} the pitcher holding the ball at one place (limit {RecallConvergeSeconds:0.0} s)");
+            if (recallTime > 0 && !Converged()) verdicts.Add($"#15: the clients ended on different holders or places ({places})");
+            if (staleCatches.Count > 0) verdicts.Add($"#15: {staleCatches.Count} state(s) refused after the recall as \"{StaleCatchLog}\" (first: {staleCatches[0]})");
+            verdicts.AddRange(stepFindings);
+            foreach (var id in Clients)
+            {
+                string reviews = ReviewsSince(id, reviewsBefore[id]);
+                if (reviews.Length > 0) verdicts.Add($"player {id} engine reviews {reviews}");
+            }
+
+            string Timed(Dictionary<int, double> shown, int id) => shown.TryGetValue(id, out var t) ? (t - contactServerTime).ToString("+0.000;-0.000") : "-";
+            string line = $"pitch {number} batter {batterId} pitcher {thirdId} {race} {catcherPlay}: contact {contactServerTime:0.000}, recall {(recallTime > 0 ? (recallTime - contactServerTime).ToString("+0.000") : "-")}; " +
+                string.Join(" | ", Clients.Select(id => $"{id}{Role(id)}: [{CallsTimed(id, heardBefore[id], contactServerTime)}] pitch {Timed(pitchShown, id)} hit {Timed(hitShown, id)} catcher {Timed(catcherShown, id)} " +
+                    $"final {FinalState(id)} local hold {Call(MainBall(id), "LocalHoldState")}")) +
+                $"; owner {Networking.GetOwner(MainBall(LocalId).gameObject)?.playerId}; converged {(converged > 0 ? (converged - recallTime).ToString("+0.000") : "-")} after the recall; places {places} -> " + (verdicts.Count == 0 ? "ok" : "FAIL " + string.Join("; ", verdicts));
+            result.steps.Add(line);
+            Record($"pitch {number} verdict", "ok", verdicts.Count == 0 ? "ok" : string.Join("; ", verdicts));
+            if (verdicts.Count > 0) failures.Add(line);
+            Save();
+        }
+
+        IEnumerator HitDroppedThenRecall(Batter batter, CatcherPlay play)
+        {
+            yield return SetUpCatcher();
+            Record("links (HitDroppedThenRecall)", "-", $"no clock lag; ownership at once; batter -> catcher data {HitDataSeconds * 1000:0} ms; catcher -> batter data {CatcherDataSeconds * 1000:0} ms; " +
+                $"recall {RecallAfterHitSeconds:0.0} s after the contact; the catcher waits {RecallCatcherStepSeconds:0.0} s before each move");
+            race = Race.HitDroppedThenRecall;
+            recallLinks = false;
+            NetSim.Instance.Transport.Logged += DelayLinks;
+            try
+            {
+                using (pose = new ScenarioPose())
+                {
+                    yield return SetUpSegment(PitchSource.Hand, batter);
+                    catcherPlay = play;
+                    yield return RecallStep(1);
+                }
+            }
+            finally
+            {
+                NetSim.Instance.Transport.Logged -= DelayLinks;
+                recallLinks = false;
+                catcherStep = CatcherStepSeconds;
                 catcherPhase = CatcherPhase.Idle;
                 stepObserved = false;
             }

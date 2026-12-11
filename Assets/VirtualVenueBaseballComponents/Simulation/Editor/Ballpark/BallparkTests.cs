@@ -42,6 +42,32 @@ namespace VVBC.Simulation
             else NetSimApi.SetNetwork(0);
             Record("network", condition.ToString(), condition == Net.Latency ? $"{LatencyMs}±{JitterMs} ms" : "0 ms");
             yield return Join("VVBC Remote");
+            if (!aiFielders) yield return AiFieldersOff(condition);
+        }
+
+        // Every flow plays without AI fielders (decided 2026-12-11): they are IF EMPTY by default and
+        // are switched off through the umpire console right after the first remote player joined, so
+        // the only fielders are the scenario's players (UmpireConsoleBehaviour.ActAiField; a press
+        // steps IF EMPTY -> ALWAYS -> OFF). A flow about the AI fielders sets aiFielders first.
+        protected bool aiFielders;
+
+        protected IEnumerator AiFieldersOff(Net condition)
+        {
+            const int actAiField = 20, roleCount = 10, roleC = 1, aiRoles = 8, fieldOff = 1;
+            var console = UmpireConsole(LocalId);
+            yield return Await("the master is the umpire", () => (bool)Call(Match(LocalId), "IsLocalUmpire"), null, Settle(condition));
+            for (int team = 0; team < 2; team++)
+                for (int role = roleC; role < roleC + aiRoles; role++)
+                    for (int press = 0; press < 3 && (int)Call(Match(LocalId), "GetAiFieldMode", team, role) != fieldOff; press++)
+                    {
+                        int before = (int)Call(Match(LocalId), "GetAiFieldMode", team, role);
+                        Call(console, "Press", actAiField, team * roleCount + role);
+                        int t = team, r = role;
+                        yield return Await($"AI field duty of team {team} role {role} steps on", () => (int)Call(Match(LocalId), "GetAiFieldMode", t, r) != before, null, Settle(condition));
+                    }
+            yield return Await("every client shows the AI fielders off", () => Clients.All(id =>
+                Enumerable.Range(0, 2).All(team => Enumerable.Range(roleC, aiRoles).All(role => (int)Call(Match(id), "GetAiFieldMode", team, role) == fieldOff))), null, Settle(condition));
+            Record("AI fielders", "off", "off on every client");
         }
 
         // Waiting long enough for several round trips under S2.

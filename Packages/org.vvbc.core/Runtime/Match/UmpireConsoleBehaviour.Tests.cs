@@ -92,6 +92,37 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual(draws + 1, GetDrawCount(), "shown: drawn once with the current state");
     }
 
+    // The listeners' changes are drawn together on the next frame; a press draws at once and
+    // leaves nothing for that frame.
+    [TsukimiTest]
+    public void ChangesOfOneFrameAreDrawnOnce()
+    {
+        Mimic.Join();
+        ResetQueueForTest();
+        _OnPageShown();
+        int draws = GetDrawCount();
+        _OnMatchChanged();
+        _OnEventLogChanged();
+        _OnRosterChanged();
+        _OnUmpireChanged();
+        _OnAuthorityChanged();
+        Assert.AreEqual(draws, GetDrawCount(), "nothing is drawn inside the events");
+        _Redraw();
+        Assert.AreEqual(draws + 1, GetDrawCount(), "one draw for all of them");
+        _Redraw();
+        Assert.AreEqual(draws + 1, GetDrawCount(), "nothing left to draw");
+        // Only the log changed: no full draw.
+        _OnEventLogChanged();
+        _Redraw();
+        Assert.AreEqual(draws + 1, GetDrawCount(), "the log alone is not a full draw");
+        // A draw made at once (a press, the page shown) leaves the frame's request nothing.
+        _OnMatchChanged();
+        _OnPageShown();
+        Assert.AreEqual(draws + 2, GetDrawCount());
+        _Redraw();
+        Assert.AreEqual(draws + 2, GetDrawCount());
+    }
+
     [TsukimiTest]
     public void LabelsSayWhatAPressDoes()
     {
@@ -200,5 +231,22 @@ public partial class UmpireConsoleBehaviour
         Assert.IsFalse(RulingShown(PlayRules.ResultStashed), "shown when it is applied");
         Assert.IsFalse(RulingShown(PlayRules.ResultDuplicate));
         Assert.AreEqual("THREE OUTS", EndLabel(PlayRules.DeadThreeOuts));
+    }
+
+    // The AI field duty of a slot steps through its three modes; without an umpire on a ready
+    // match a press sends nothing.
+    [TsukimiTest]
+    public void AnAiFieldPressStepsTheDutyAndNeedsTheUmpire()
+    {
+        Assert.AreEqual(AiActorRules.FieldAlways, NextAiFieldMode(AiActorRules.FieldIfEmpty));
+        Assert.AreEqual(AiActorRules.FieldOff, NextAiFieldMode(AiActorRules.FieldAlways));
+        Assert.AreEqual(AiActorRules.FieldIfEmpty, NextAiFieldMode(AiActorRules.FieldOff));
+        Assert.AreEqual(AiActorRules.FieldIfEmpty, NextAiFieldMode(3), "an unknown mode goes back to the default");
+        Mimic.Join();
+        ResetQueueForTest();
+        Assert.IsFalse(CanSetAiField(), "no umpire on a match that is not ready");
+        Press(ActAiField, RosterRules.TeamHome * RosterRules.RoleCount + RosterRules.RoleSS);
+        Assert.AreEqual(0, GetQueuedCount(), "nothing is queued");
+        Assert.AreEqual(0, GetSentCount(), "nothing is sent");
     }
 }

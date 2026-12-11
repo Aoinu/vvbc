@@ -48,7 +48,7 @@ namespace VVBC.Simulation
         static class St
         {
             public const int Revision = 0, Phase = 1, Inning = 2, Half = 3, Outs = 4, Balls = 5, Strikes = 6, Hits = 7, Errors = 9,
-                Runners = 15, Attention = 20, Result = 21, Walks = 22, InningRuns = 24, MaxInnings = 30, Length = 86;
+                Runners = 15, Attention = 20, Result = 21, Walks = 22, InningRuns = 24, MaxInnings = 30, Length = 94;
             public const int NotStarted = 0, InProgress = 1, Ended = 2, Top = 0, Bottom = 1, HomeWin = 2, Virtual = -1;
         }
 
@@ -237,6 +237,7 @@ namespace VVBC.Simulation
         void TickMatch()
         {
             DriveRunners();
+            SampleAiMatch();
             WatchEngineAtCommit();
             CheckPitcherModeOff();
             if (displayTracks == null) return;
