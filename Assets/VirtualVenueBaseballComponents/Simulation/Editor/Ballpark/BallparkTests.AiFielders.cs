@@ -23,6 +23,10 @@ namespace VVBC.Simulation
     // 4. The knock hits a hard grounder through the hole between third and short: the infielders
     //    next to it go for it all the same (every client sees an infielder and an outfielder run
     //    for the ball at once) and an outfielder fields it.
+    // 5. The master steps into the box and hits a machine pitch on the ground to short: with the
+    //    batter-runner forced to first, the AI fielder that fields it throws to the AI first
+    //    baseman on the bag (every client sees the fielder's Throw row, then the ball held at
+    //    first), and the practice umpire calls FAIR and the force OUT on every client.
     // Every client shows the same holders in the same order, only the host decides and catches,
     // every client ends with the same plan table, and the practice umpire raises no review.
     public partial class BallparkTests
@@ -30,8 +34,8 @@ namespace VVBC.Simulation
         const int AiActorBase = 3000000, AiSlots = 20, AiRows = 8, AiHomeCatcher = AiActorBase + 11;
         const int AiPitches = 2, AiShots = 2;
 
-        [Category("AiFielders"), ScenarioSeconds(420)] public IEnumerator F7_S1_AiFielders_CatchPitchesAndFieldKnocks() => AiFielders(Net.Agreement);
-        [Category("AiFielders"), ScenarioSeconds(600)] public IEnumerator F7_S2_AiFielders_CatchPitchesAndFieldKnocks() => AiFielders(Net.Latency);
+        [Category("AiFielders"), ScenarioSeconds(540)] public IEnumerator F7_S1_AiFielders_CatchPitchesAndFieldKnocks() => AiFielders(Net.Agreement);
+        [Category("AiFielders"), ScenarioSeconds(720)] public IEnumerator F7_S2_AiFielders_CatchPitchesAndFieldKnocks() => AiFielders(Net.Latency);
 
         static UdonBehaviour SceneProgram(string program)
         {
@@ -62,6 +66,9 @@ namespace VVBC.Simulation
         // Per client, the infielders (1B .. SS) seen going for the ball while an outfielder did (step 4).
         Dictionary<int, HashSet<int>> aiAttempts;
 
+        // Per client, the fielders (roles) seen with a Throw row (step 5).
+        Dictionary<int, HashSet<int>> aiThrows;
+
         static int AiRowKind(int packed) => (packed >> 6) & 15;
 
         void SampleAiHolders()
@@ -77,6 +84,11 @@ namespace VVBC.Simulation
                             if (kinds[r] == 3 && aiAttempts[id].Add(r + 1))
                                 Record($"player {id} sees an infielder go for the ball with an outfielder", "-", $"role {r + 1} at {Networking.GetServerTimeInSeconds():0.000}");
                 }
+                if (aiThrows != null)
+                    for (int r = 0; r < AiRows; r++)
+                        // Kind 6 is Throw.
+                        if (AiRowKind((int)Call(AiDirector(id), "GetRow", r)) == 6 && aiThrows[id].Add(r + 1))
+                            Record($"player {id} sees an AI fielder throw", "-", $"role {r + 1} at {Networking.GetServerTimeInSeconds():0.000}");
                 int holder = (int)Call(MainBall(id), "ConfirmedHolderId");
                 var seen = aiHolders[id];
                 if (seen.Count > 0 && seen[seen.Count - 1] == holder) continue;
@@ -219,6 +231,45 @@ namespace VVBC.Simulation
             }
             aiAttempts = null;
 
+            // 5. A hit with a batter-runner: fielded, thrown to first, the force out.
+            yield return Await("the ball is free and the fielders are back", () => { SampleAiHolders(); return Clients.All(id => View(id).ballHolder == 0 &&
+                Enumerable.Range(0, AiRows).All(r => AiRowKind((int)Call(AiDirector(id), "GetRow", r)) == 1)); }, () => string.Join(" | ", Clients.Select(id => id + ": " + AiPlan(id))), settle + 30);
+            knockToggle.isOn = false;
+            Record("toggle knock DISPLAY", "False", "player " + LocalId);
+            yield return Agree("knock hidden", v => !v.knockShown && !v.knockRunning, settle);
+            yield return SetToggle(PitcherDisplay, true, LocalId);
+            yield return Agree("DISPLAY ON: machine shown", v => v.machineShown && !v.knockShown && !v.pitcherRunning, settle);
+            batterId = ownerId = LocalId;
+            otherId = RemoteId;
+            displays = CountDisplays();
+            StartObserving();
+            yield return EnterBox(batterId);
+            aiHolders = Clients.ToDictionary(id => id, id => new List<int>());
+            aiThrows = Clients.ToDictionary(id => id, id => new HashSet<int>());
+            var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
+            ResetFlight();
+            yield return MachinePitch(1);
+            yield return Contact(1, Step.FairGrounder, NormalLead, Flat(stations[5].position - home).normalized * 22f + Vector3.down * 3f);
+            const int aiFirstBaseman = AiActorBase + 12;
+            yield return AiHoldsAgree("the fielded hit went to first", 2, IsAiActorId, settle + 60);
+            string Calls(int id) => string.Join(" ", heard[id].Skip(heardBefore[id]).Select(c => CallName(c.value)));
+            yield return Await("every client heard FAIR and OUT", () => { SampleAiHolders(); return Clients.All(id => Calls(id) == "FAIR OUT"); },
+                () => string.Join(" | ", Clients.Select(id => id + ": " + Calls(id))), settle + 10);
+            foreach (var id in Clients)
+            {
+                var held = aiHolders[id].Where(h => h != 0).ToArray();
+                Record($"player {id} saw the fielder, then the first baseman hold the ball", $"an infielder or P, then {aiFirstBaseman}", string.Join(",", held));
+                Assert.That(held.Length == 2 && held[0] != aiFirstBaseman && held[0] != AiHomeCatcher && held[1] == aiFirstBaseman,
+                    $"player {id}: the ball went {string.Join(",", held)}, not from the fielder to the first baseman");
+                Record($"player {id} saw the fielder's Throw row", "role " + (held[0] - AiActorBase - 10), aiThrows[id].Count == 0 ? "none" : string.Join(",", aiThrows[id].OrderBy(r => r)));
+                Assert.That(aiThrows[id].SetEquals(new[] { held[0] - AiActorBase - 10 }), $"player {id} saw the Throw rows of {string.Join(",", aiThrows[id])}");
+                Record($"player {id} heard", "FAIR OUT", Calls(id));
+            }
+            aiThrows = null;
+            MovePlayer(LocalId, FielderBench, home);
+            yield return SetToggle(PitcherDisplay, false, LocalId);
+            yield return Agree("DISPLAY OFF", v => !v.machineShown && v.ballHolder == 0, settle);
+
             // The end: one plan everywhere, decided and caught by the host alone, and no review.
             yield return Await("every client ends with the same plan", () => { SampleAiHolders(); return Clients.Select(AiPlan).Distinct().Count() == 1; },
                 () => string.Join(" | ", Clients.Select(id => id + ": " + AiPlan(id))), settle + 20);
@@ -228,8 +279,8 @@ namespace VVBC.Simulation
                 int catches = (int)MainBall(id).GetProgramVariable("aiCatchCount");
                 int raised = (int)Call(UmpireEngine(id), "GetReviewTotal") - reviews[id];
                 bool host = id == LocalId;
-                Record($"player {id} decisions / AI catches / reviews", host ? $">0 / >={AiPitches + AiShots} / 0" : "0 / 0 / 0", $"{decisions} / {catches} / {raised}");
-                Assert.That(host ? decisions > 0 && catches >= AiPitches + AiShots : decisions == 0 && catches == 0, $"only the host decides and catches (player {id}: {decisions} decisions, {catches} catches)");
+                Record($"player {id} decisions / AI catches / reviews", host ? $">0 / >={AiPitches + AiShots + 3} / 0" : "0 / 0 / 0", $"{decisions} / {catches} / {raised}");
+                Assert.That(host ? decisions > 0 && catches >= AiPitches + AiShots + 3 : decisions == 0 && catches == 0, $"only the host decides and catches (player {id}: {decisions} decisions, {catches} catches)");
                 Assert.AreEqual(0, raised, $"engine reviews on player {id}: {ReviewsSince(id, reviews[id])}");
             }
             Pass();

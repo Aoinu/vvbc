@@ -448,11 +448,13 @@ As built (2026-12-11); the planned list below is kept for reference.
 | Match | `MatchControllerBehaviour.AiActors.Tests.cs`, `UmpireEngineBehaviour.AiActors.Tests.cs`, practice Home in `PracticeGameStateBehaviour.Tests.cs` |
 | Catcher | The catch plane and reach in `BallBehaviour.Ai.Tests.cs`; no chase and no catch table for a pitch in `APitchIsOfferedToNoFielder...`; the catch of machine pitches, the release before the next pitch and the schedule kept in simulation F7 |
 | Return throw, practice end of play | `TheBallGoesBackToAPitcherOnTheMoundAndWaitsForOneWhoIsAway`, `WithNoPlayLeftTheBallIsDroppedForTheMachineOrKeptForThePitcher` |
-| ClientSim | `F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks` (category AiFielders): the plan on every client, actors at their stations on the ground, machine pitches caught by the AI catcher, knocked grounders fielded, a hard grounder through the hole fielded by an outfielder with the infielders going for it, the same holders in the same order on every client, only the host decides and catches, no review |
+| ClientSim | `F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks` (category AiFielders): the plan on every client, actors at their stations on the ground, machine pitches caught by the AI catcher, knocked grounders fielded, a hard grounder through the hole fielded by an outfielder with the infielders going for it, a hit with a batter-runner fielded and thrown to the AI first baseman for the force out, the same holders in the same order on every client, only the host decides and catches, no review |
 
-Not covered by an automatic test: an AI catcher's catch gate needs actor bodies, which only a
-scene has (F7); a throw between two AI fielders in a live play (forced runners need a match with a
-batter) is covered by the Director tests only.
+An AI catcher's catch gate needs actor bodies, which only a scene has (F7). A throw between two
+AI fielders in a live play is F7 step 5: the master hits a machine pitch on the ground to short
+and stays in the box, the fielder throws to the AI first baseman on the bag and the practice
+umpire calls the force out. Other throw targets (lead runner, return throw) are covered by the
+Director tests only.
 
 ### Planned (2026-12-08)
 
