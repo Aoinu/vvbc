@@ -420,7 +420,8 @@ time used for the decision moves; positions are never moved. The raw and correct
 | already out | nothing |
 
 **Advance and runs.** The touch of the next base (`JudgeRunnerAdvance`), of home from third
-(`JudgeRunScored`); a base still held by a runner ahead waits in `PlayRules`' pending list; passing
+(`JudgeRunScored`); a base still held by a runner ahead waits in `PlayRules`' pending list (forced virtual runners
+ahead of a forced runner are pushed instead, [umpire console](umpire-console.md#virtual-runners)); passing
 → review (never sent as a contradiction). A touch beyond the next base reached first advances the
 runner to that base (home scores) at its time: the bases skipped count as passed. A missed base is
 an appeal play (OBR 5.09(c)(2)); without one the advance stands, so the engine never looks for it

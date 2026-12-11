@@ -201,4 +201,21 @@ public partial class UmpireConsoleBehaviour
         Assert.IsFalse(RulingShown(PlayRules.ResultDuplicate));
         Assert.AreEqual("THREE OUTS", EndLabel(PlayRules.DeadThreeOuts));
     }
+
+    // The AI field duty of a slot steps through its three modes; without an umpire on a ready
+    // match a press sends nothing.
+    [TsukimiTest]
+    public void AnAiFieldPressStepsTheDutyAndNeedsTheUmpire()
+    {
+        Assert.AreEqual(AiActorRules.FieldAlways, NextAiFieldMode(AiActorRules.FieldIfEmpty));
+        Assert.AreEqual(AiActorRules.FieldOff, NextAiFieldMode(AiActorRules.FieldAlways));
+        Assert.AreEqual(AiActorRules.FieldIfEmpty, NextAiFieldMode(AiActorRules.FieldOff));
+        Assert.AreEqual(AiActorRules.FieldIfEmpty, NextAiFieldMode(3), "an unknown mode goes back to the default");
+        Mimic.Join();
+        ResetQueueForTest();
+        Assert.IsFalse(CanSetAiField(), "no umpire on a match that is not ready");
+        Press(ActAiField, RosterRules.TeamHome * RosterRules.RoleCount + RosterRules.RoleSS);
+        Assert.AreEqual(0, GetQueuedCount(), "nothing is queued");
+        Assert.AreEqual(0, GetSentCount(), "nothing is sent");
+    }
 }

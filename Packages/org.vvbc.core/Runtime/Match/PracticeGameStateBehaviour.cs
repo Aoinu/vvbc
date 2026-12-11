@@ -545,6 +545,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         double[] t = PlayRules.NewTimes();
         BuildBase(_m, _counts, _noBases, 0);
         PlayRules.BeginKnock(p, t, _m, PlayIdBase + _issued, launch);
+        TakeAiFielders(p);
         _play = p;
         _playTimes = t;
         return true;
@@ -573,10 +574,30 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         double[] t = PlayRules.NewTimes();
         if (BeginPlay(p, t, _m, _counts, _bases, PlayIdBase + _issued, batter, release) == 0)
         {
+            TakeAiFielders(p);
             _play = p;
             _playTimes = t;
         }
         return true;
+    }
+
+    // The AI actors that field in this practice play (docs/development/ai-fielders.md): the Home
+    // team's fielding roles nobody is registered at, or set to Always. Practice has no roster
+    // otherwise, so players are not written; an AI actor id in a role slot is what the AI director reads.
+    private readonly int[] _aiRoles = new int[RosterRules.RoleTableLength];
+    private void TakeAiFielders(int[] p)
+    {
+        if (match == null || !match.FillAiFielders(_aiRoles, RosterRules.TeamHome)) return;
+        WriteAiFielders(p);
+    }
+
+    private void WriteAiFielders(int[] p)
+    {
+        for (int role = RosterRules.RoleC; role <= RosterRules.RoleRF; role++)
+        {
+            int slot = RosterRules.RoleSlot(RosterRules.TeamHome, role);
+            p[PlayRules.SnapRoles + slot] = _aiRoles[slot];
+        }
     }
 
     // The live practice play goes into counts / bases as it stands, its log kept for the calls.

@@ -1,0 +1,331 @@
+using Tsukimi;
+using UnityEngine;
+using VRC.SDKBase;
+using VRC.Udon;
+
+// The AI director's game source (docs/development/ai-fielders.md): Ball/Ai/ sees neither Match/
+// nor the Ball (sibling and parent folders), this root program sees all of them. It writes the
+// game view into the director's public fields when the match or the roster changes, forwards the
+// Ball's notifications to the director, and answers the director's ball queries and commands.
+// It keeps no game state of its own.
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+public partial class AiAdapterBehaviour : AiGameSourceBehaviour
+{
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "AiAdapterBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
+    [Tooltip("The scene's MatchController (MatchManager).")]
+    public MatchControllerBehaviour match;
+    [Tooltip("The scene's RosterManager. Empty = the controller's roster reference.")]
+    public RosterManagerBehaviour roster;
+    [Tooltip("The match Ball.")]
+    public BallBehaviour ball;
+    [Tooltip("The scene's AiDirector (MatchManager/AiDirector).")]
+    public AiDirectorBehaviour director;
+    [Tooltip("The umpire engine: it reads the AI actors' base contacts from the director's arrays. Empty = no AI force plays are judged.")]
+    public UmpireEngineBehaviour engine;
+
+    [Header("Ground model of the predicted path")]
+    [Tooltip("Vertical speed kept at a ground bounce. Default 0.5.")] public float groundRestitution = 0.5f;
+    [Tooltip("Friction at a ground bounce. Default 0.35.")] public float groundFriction = 0.35f;
+    [Tooltip("Share of its speed a rolling ball loses per second. Default 0.23.")] public float rollingDecay = 0.23f;
+    [Tooltip("Vertical speed below which a bounce becomes a roll, in m/s. Default 0.8.")] public float rollBelowSpeed = 0.8f;
+    [Tooltip("Backspin of an AI throw, in rpm. Default 1500.")] public float throwSpinRpm = 1500f;
+    [Tooltip("Largest launch elevation of an AI throw, in degrees. Default 30.")] public float maxLaunchElevation = 30f;
+
+    private const float ThrowSpinHalfLife = 1f;
+    private readonly int[] _p = new int[PlayRules.Length];
+    private readonly double[] _t = new double[PlayRules.TimesLength];
+    private readonly int[] _m = new int[MatchRules.Length];
+    private bool _registered;
+
+#if VVBC_PROFILING
+    private void Start()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Start();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Start()
+#else
+    private void Start()
+#endif
+    {
+        pathPoints = new Vector3[PathCapacity];
+        if (roster == null && match != null) roster = match.roster;
+        if (AiPlanRules.ActorBase != AiActorRules.ActorBase || AiPlanRules.SlotCount != RosterRules.RoleTableLength)
+            Debug.LogError("[VVBC] AiAdapter: Ball/Ai and Match disagree on the AI actor ids");
+        if (director == null) return;
+        _registered = true;
+        UdonBehaviour self = (UdonBehaviour)(Component)this;
+        if (match != null) match.AddChangeListener(self);
+        if (roster != null) roster.AddChangeListener(self);
+        if (ball != null)
+        {
+            if (ball.aiDirector == null) ball.aiDirector = director;
+            ball.RegisterPresentationListener((UdonBehaviour)(Component)director);
+        }
+        if (director.source == null) director.source = this;
+        if (engine != null)
+        {
+            engine.aiContactActor = director.contactActor;
+            engine.aiContactBase = director.contactBase;
+            engine.aiContactEnter = director.contactEnter;
+            engine.aiContactExit = director.contactExit;
+            engine.aiContactOpen = director.contactOpen;
+        }
+        RefreshView();
+    }
+
+#if VVBC_PROFILING
+    public void _OnMatchChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnMatchChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnMatchChanged() { RefreshView(); }
+#else
+    public void _OnMatchChanged() { RefreshView(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnRosterChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnRosterChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnRosterChanged() { RefreshView(); }
+#else
+    public void _OnRosterChanged() { RefreshView(); }
+#endif
+
+    // The game as the director reads it; written whole, then one call.
+    private void RefreshView()
+    {
+        if (!_registered) return;
+        bool ready = match != null && match.AdjReady();
+        bool practice = ready && match.IsPracticeMode();
+        bool live = ready && match.AdjLive();
+        int defense = ready ? match.AdjDefenseTeam() : -1;
+        int[] fielders = director.viewFielders;
+        int[] runnerPlayer = director.viewRunnerPlayer;
+        int[] runnerBase = director.viewRunnerBase;
+        bool[] runnerForced = director.viewRunnerForced;
+        bool rosterReady = roster != null && roster.IsRosterReady();
+        int runners = 0;
+        int outs = 0;
+        bool known = ready && RosterRules.ValidTeam(defense);
+        bool play = live && known && match.AdjCopyPlayState(_p, _t) && match.AdjCopyBaseMatchState(_m);
+        for (int role = 0; role < RosterRules.RoleCount; role++)
+        {
+            int who = 0;
+            if (known)
+            {
+                int registered = rosterReady ? roster.GetPlayerAtRole(defense, role) : 0;
+                if (registered < 0) registered = 0;
+                // A live match play fields its snapshot; a dead one, and practice (whose plays
+                // carry only the AI actors), what the roster and the duty modes give now.
+                if (play && !practice) who = _p[PlayRules.SnapRoles + RosterRules.RoleSlot(defense, role)];
+                else if (rosterReady) who = AiActorRules.FielderOf(match.GetAiFieldMode(defense, role), defense, role, registered);
+            }
+            fielders[role] = who > 0 ? who : 0;
+        }
+        if (play)
+        {
+            outs = PlayRules.Outs(_p, _m);
+            for (int s = 0; s < RunnerRules.SlotCount && runners < 4; s++)
+            {
+                if (!RunnerRules.IsActive(_p, s)) continue;
+                runnerPlayer[runners] = _p[RunnerRules.At(s, RunnerRules.Player)];
+                runnerBase[runners] = _p[RunnerRules.At(s, RunnerRules.Base)];
+                runnerForced[runners] = RunnerRules.IsForced(_p, s);
+                runners++;
+            }
+        }
+        else if (ready) outs = match.GetShownOuts();
+        director.viewReady = known;
+        director.viewPractice = practice;
+        director.viewActive = known && (practice || live);
+        director.viewOuts = outs;
+        director.viewRunnerCount = runners;
+        director._OnGameViewChanged();
+    }
+
+    // ---- The ball ----
+
+#if VVBC_PROFILING
+    public override void ReadBall()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_ReadBall();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_ReadBall()
+#else
+    public override void ReadBall()
+#endif
+    {
+        ballState = BallNone;
+        ballHolder = 0;
+        if (ball == null) return;
+        ballSerial = ball.flightSequence;
+        ballGrounded = ball.FlightGrounded();
+        ballPosition = ball.transform.position;
+        ballVelocity = ball.body != null ? ball.body.velocity : Vector3.zero;
+        int hold = ball.LocalHoldState();
+        if (hold != BallBehaviour.HoldFree)
+        {
+            ballState = BallHeld;
+            ballHolder = ball.LocalHolderId();
+        }
+        else if (!ball.FreeFlight()) ballState = BallNone;
+        else if (ball.PitchOriginFlight()) ballState = BallPitch;
+        else if (ball.BattedFlight()) ballState = BallBatted;
+        else ballState = BallLoose;
+    }
+
+    // The path from the ball's state now: its flight model in the air, a simple bounce and roll
+    // on the ground plane of home plate. An estimate after the first bounce; the director plans
+    // a ball on the ground again as it goes.
+#if VVBC_PROFILING
+    public override void PredictPath()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_PredictPath();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_PredictPath()
+#else
+    public override void PredictPath()
+#endif
+    {
+        pathCount = 0;
+        if (ball == null || ball.body == null || director == null) return;
+        Transform[] bases = director.bases;
+        float ground = bases != null && bases.Length > 0 && bases[0] != null ? bases[0].position.y : 0f;
+        pathGroundHeight = ground;
+        Rigidbody body = ball.body;
+        BallFlightState state = new BallFlightState();
+        state.position = body.position;
+        state.velocity = body.velocity;
+        state.spin = body.angularVelocity;
+        pathCount = BallPathPrediction.Fill(pathPoints, PathStep, Physics.gravity, state, ground + 0.0366f, ball.dragCoefficient, ball.magnusCoefficient,
+            ball.BattedFlight() ? ball.battedSpinHalfLife : ThrowSpinHalfLife, ball.bounceSpinRetention,
+            groundRestitution, groundFriction, rollingDecay, rollBelowSpeed, ball.FlightGrounded() && state.velocity.y * state.velocity.y < rollBelowSpeed * rollBelowSpeed
+                && state.position.y < ground + 0.2f);
+    }
+
+    // ---- Throws ----
+
+#if VVBC_PROFILING
+    public override void SolveThrow()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_SolveThrow();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_SolveThrow()
+#else
+    public override void SolveThrow()
+#endif
+    {
+        Vector3 to = throwTarget - throwFrom;
+        float height = to.y;
+        to.y = 0f;
+        float distance = to.magnitude;
+        Vector3 direction = distance > 0.0001f ? to / distance : Vector3.forward;
+        float drag = ball != null ? ball.dragCoefficient : 0f;
+        float magnus = ball != null ? ball.magnusCoefficient : 0f;
+        Vector4 solved = FieldingMath.SolveLaunchElevation(throwSpeed, distance, height, drag, magnus, throwSpinRpm,
+            ThrowSpinHalfLife, -Physics.gravity.y, Time.fixedDeltaTime, maxLaunchElevation, float.NaN);
+        Vector3 launch = FieldingMath.LaunchDirection(direction, solved.x, 0f);
+        throwVelocity = launch * throwSpeed;
+        throwSpin = FieldingMath.Backspin(launch, throwSpinRpm);
+    }
+
+    public override bool ReleaseBall()
+    {
+        return ball != null && ball.AiRelease(throwActor, throwFrom, throwVelocity, throwSpin, Networking.GetServerTimeInSeconds());
+    }
+
+#if VVBC_PROFILING
+    public override void ContactsChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_ContactsChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_ContactsChanged()
+#else
+    public override void ContactsChanged()
+#endif
+    {
+        if (engine != null) engine._OnContactsChanged();
+    }
+}

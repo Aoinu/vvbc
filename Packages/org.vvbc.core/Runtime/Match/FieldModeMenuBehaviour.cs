@@ -130,6 +130,13 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     public TextMeshProUGUI[] overlayClaimTexts = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] overlayReasonTexts = new TextMeshProUGUI[0];
 
+    [Header("AI fielders (team * 8 + role - 1: Away C .. RF, then Home)")]
+    public Button[] aiButtons = new Button[0];
+    public TextMeshProUGUI[] aiTexts = new TextMeshProUGUI[0];
+    public Image[] aiImages = new Image[0];
+    public Color aiEmptyColor = new Color(0.1f, 0.38f, 0.3f, 1f);
+    public const int AiRoles = 8;
+
     public Color normalColor = new Color(0.16f, 0.22f, 0.28f, 1f);
     public Color selectedColor = new Color(0.12f, 0.55f, 0.85f, 1f);
 
@@ -324,6 +331,22 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
         string reason = ReasonText(known, umpire, live, inProgress && mode == MatchRules.FieldMatch, rejection);
         SetText(reasonText, reason);
 
+        bool canAi = console != null && console.CanSetAiField();
+        int cells = aiTexts.Length;
+        for (int team = 0; team * AiRoles < cells; team++)
+        {
+            int word = known ? match.GetAiFieldWord(team) : -1;
+            for (int c = 0; c < AiRoles && team * AiRoles + c < cells; c++)
+            {
+                int i = team * AiRoles + c;
+                int ai = word < 0 ? -1 : (word >> ((RosterRules.RoleC + c) * 2)) & 3;
+                if (i < aiButtons.Length) SetInteractable(aiButtons[i], canAi);
+                SetText(aiTexts[i], AiFieldLabel(ai));
+                if (i < aiImages.Length)
+                    SetColor(aiImages[i], ai == AiActorRules.FieldAlways ? selectedColor : ai == AiActorRules.FieldIfEmpty ? aiEmptyColor : normalColor);
+            }
+        }
+
         for (int i = 0; i < overlays.Length; i++)
         {
             int covers = i < overlayModes.Length ? overlayModes[i] : -1;
@@ -336,6 +359,15 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
             if (i < overlayClaimTexts.Length) SetText(overlayClaimTexts[i], claim);
             if (i < overlayReasonTexts.Length) SetText(overlayReasonTexts[i], reason);
         }
+    }
+
+    // A slot's AI field duty as its cell shows it.
+    public static string AiFieldLabel(int mode)
+    {
+        if (mode == AiActorRules.FieldIfEmpty) return "IF EMPTY";
+        if (mode == AiActorRules.FieldAlways) return "ALWAYS";
+        if (mode == AiActorRules.FieldOff) return "OFF";
+        return "-";
     }
 
     // Why the field mode cannot be switched now (empty when it can, or the last refusal).

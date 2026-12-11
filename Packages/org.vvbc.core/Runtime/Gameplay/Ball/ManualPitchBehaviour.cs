@@ -1022,6 +1022,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     public void CancelTriggerPress()
     {
         CancelPressAt(Time.frameCount);
+        // The catcher's lead trigger is a press of the same kind (catcher-lead.md).
+        if (_lead != null) _lead._CancelTriggerPress();
     }
 
     // Matches a click to the trigger change that made it. A hand whose trigger went down or up
@@ -1427,6 +1429,15 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // ---- Catcher lead (docs/development/catcher-lead.md) ----
 
     public void AttachLead(CatcherLeadBehaviour lead) { _lead = lead; }
+
+    // The catcher took back their lead: the lock ends as by the pitcher's own unlock, whatever
+    // the pitcher is doing (a pitching motion cannot be told from standing).
+    public void UnlockLead()
+    {
+        if (state != StateSolving && state != StateLockedReady) return;
+        Unlock();
+        Notify();
+    }
 
     // The catcher's lead, on the pitcher's client: selects its type and locks on its course as the
     // pitcher's own lock would, only while targeting (FREE) with a usable calibration. The course

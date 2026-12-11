@@ -122,7 +122,104 @@ public partial class CatcherLeadBehaviour
         Assert.AreEqual(2, LeadOf(NextLead()), "the next lead has the next number");
         OnDeserialization();
         _state = Pack(OccupiedBit | LockedBit, 0, 0, 0, 2);
-        Assert.AreEqual(-1, NextLead(), "LOCKED: the catcher cannot change it");
+        Assert.AreEqual(-1, NextLead(), "LOCKED by the pitcher: no new lead");
+        Assert.AreEqual(-1, NextCancel(), "and not the catcher's to take back");
+    }
+
+    [TsukimiTest]
+    public void TheCatcherTakesBackTheirOwnLeadLockedOrUnanswered()
+    {
+        Alone();
+        _state = Pack(OccupiedBit, 0, 0, 0, 0);
+        Assert.AreEqual(-1, NextCancel(), "nothing sent yet");
+        Assert.IsTrue(UpdateCursor(new Vector3(0f, 0.8f, 1f), new Vector3(0f, 0f, -1f), new Vector3(0f, 0f, -0.43f), new Vector3(0f, 0f, -1f), 0.02f));
+        int lead = NextLead();
+        Assert.AreEqual(1, LeadOf(lead));
+        // Unanswered (the lead may have been lost): the trigger takes it back and the next press leads again.
+        int cancel = NextCancel();
+        Assert.IsTrue(cancel >= 0 && (cancel & CancelBit) != 0);
+        Assert.AreEqual(1, LeadOf(cancel), "the number of the lead it ends");
+        Assert.AreEqual(-1, NextCancel(), "nothing left to take back while FREE");
+        Assert.AreEqual(2, LeadOf(NextLead()));
+        // Locked on the lead: taken back, shown FREE at once, sent again while the lock stays.
+        _state = Pack(OccupiedBit | LockedBit | FromCatcherBit, PitchType.FourSeam, 255, 80, 2);
+        OnDeserialization();
+        Assert.AreEqual(-1, NextLead(), "LOCKED");
+        Assert.AreEqual(2, LeadOf(NextCancel()));
+        Assert.AreEqual(2, LeadOf(NextCancel()), "a lost cancel is sent again");
+        int previous = _state;
+        _state = Pack(OccupiedBit, PitchType.FourSeam, 0, 0, 2);
+        OnDeserialization();
+        Assert.IsTrue(_rejectedUntil == 0f, "their own cancel is no REJECTED");
+        Assert.IsTrue(LeadRejected(previous, _state, 2), "which the same change by the pitcher would be");
+        Assert.AreEqual(3, LeadOf(NextLead()), "FREE again: the next lead");
+        // The pitcher changed the lock: no longer the catcher's.
+        Assert.IsFalse(CancelAllowed(Pack(OccupiedBit | LockedBit, PitchType.Slider, 255, 80, 3), 3, false));
+        Assert.IsFalse(CancelAllowed(Pack(OccupiedBit | LockedBit | FromCatcherBit, 0, 255, 80, 4), 3, false), "another lead");
+        Assert.IsFalse(CancelAllowed(0, 3, true), "no pitcher");
+    }
+
+    [TsukimiTest]
+    public void ThePitcherAcceptsACancelOnlyFromTheCatcherForTheirLockedLead()
+    {
+        int held = Pack(OccupiedBit | LockedBit | FromCatcherBit, PitchType.Curve, 100, 60, 3);
+        Assert.IsTrue(CancelAcceptable(5, 5, held, true, 3));
+        Assert.IsFalse(CancelAcceptable(6, 5, held, true, 3), "not the catcher");
+        Assert.IsFalse(CancelAcceptable(5, 5, held, false, 3), "not the authority");
+        Assert.IsFalse(CancelAcceptable(5, 5, held, true, 2), "an older lead");
+        Assert.IsFalse(CancelAcceptable(5, 5, held & ~FromCatcherBit, true, 3), "the pitcher changed it");
+        Assert.IsFalse(CancelAcceptable(5, 5, Pack(OccupiedBit, PitchType.Curve, 0, 0, 3), true, 3), "FREE already");
+    }
+
+    [TsukimiTest]
+    public void EveryReleaseIsANewStateAndStartsTheCatchersTypeFromFourSeam()
+    {
+        Alone();
+        VRCPlayerApi pitcher = Mimic.Join();
+        VRCPlayerApi catcher = Mimic.Join();
+        Mimic.Become(catcher);
+        Alone();
+        Mimic.Become(pitcher);
+        PitcherChanged(true, false, PitchType.Slider, 0f, 0f);
+        Mimic.Deliver();
+        // A FREE release, twice: each one is published although nothing else changed.
+        int before = State();
+        _PitcherReleased();
+        PitcherChanged(true, false, PitchType.Slider, 0f, 0f);
+        int first = State();
+        Assert.IsTrue(first != before && (first & FreedBit) != 0);
+        _PitcherReleased();
+        PitcherChanged(true, false, PitchType.Slider, 0f, 0f);
+        Assert.IsTrue(State() != first, "the same FREE state would not be sent");
+        Assert.IsTrue(ReleaseSeen(first, State()));
+        Assert.IsFalse(ReleaseSeen(first, Pack(OccupiedBit | FreedBit, PitchType.Curve, 0, 0, LeadOf(first))), "the pitcher's type switch is no release");
+        Assert.IsFalse(ReleaseSeen(first, Pack(OccupiedBit, PitchType.Slider, 0, 0, LeadOf(first) + 1)), "an unlock is no release");
+        // The catcher: an unanswered lead ends with the release, and the type is 4-Seam again.
+        Mimic.Become(catcher);
+        Assert.IsTrue(TypeSelectInput(-0.8f));
+        Assert.AreEqual(1, CatcherType());
+        Assert.IsTrue(UpdateCursor(new Vector3(0f, 0.8f, 1f), new Vector3(0f, 0f, -1f), new Vector3(0f, 0f, -0.43f), new Vector3(0f, 0f, -1f), 0.02f));
+        Assert.IsTrue(NextLead() >= 0);
+        Assert.AreEqual(-1, NextLead(), "unanswered");
+        Mimic.Deliver();
+        Assert.AreEqual(PitchType.FourSeam, CatcherType(), "a new pitch: chosen again from 4-Seam");
+        Assert.IsTrue(NextLead() >= 0, "the release ended the unanswered lead");
+    }
+
+    [TsukimiTest]
+    public void AMenuClickTakesBackTheTriggerPressThatMadeIt()
+    {
+        Alone();
+        Assert.IsTrue(PressDown(100));
+        Assert.IsTrue(PressPending());
+        CancelPressAt(102);
+        Assert.IsFalse(PressPending(), "the click came within the window after the press");
+        Assert.IsTrue(PressDown(110));
+        CancelPressAt(113);
+        Assert.IsTrue(PressPending(), "a later click is another press's");
+        CancelPressAt(120);
+        Assert.IsFalse(PressDown(120), "the click came first in the same frame");
+        Assert.IsTrue(PressDown(121), "used up by that one press");
     }
 
     [TsukimiTest]

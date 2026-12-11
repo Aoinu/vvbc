@@ -69,7 +69,10 @@ public static class MatchRules
     // Practice or match on the main field (docs/development/match-state.md#field-mode). Kept by
     // Reset: only the umpire's SetFieldMode edit changes it.
     public const int FieldMode = MatchSerial + 1;
-    public const int Length = FieldMode + 1;
+    // AI duty modes (docs/development/ai-fielders.md): + team * AiActorRules.DutyCount + duty, 2 bits
+    // per role. Kept by Reset and by a whole-state correction: only the SetAiDuty edit changes them.
+    public const int AiDuty = FieldMode + 1;
+    public const int Length = AiDuty + RosterRules.TeamCount * AiActorRules.DutyCount;
 
     public const int FieldPractice = 0;
     public const int FieldMatch = 1;
@@ -90,7 +93,11 @@ public static class MatchRules
         int corrections = m[CorrectionRevision];
         int serial = m[MatchSerial];
         int fieldMode = m[FieldMode];
+        int duties = RosterRules.TeamCount * AiActorRules.DutyCount;
+        int[] duty = new int[duties];
+        for (int i = 0; i < duties; i++) duty[i] = m[AiDuty + i];
         for (int i = 0; i < Length; i++) m[i] = 0;
+        for (int i = 0; i < duties; i++) m[AiDuty + i] = duty[i];
         m[MatchSerial] = serial;
         m[FieldMode] = fieldMode;
         m[Revision] = revision;
@@ -146,7 +153,7 @@ public static class MatchRules
     }
 
     // The first broken invariant, or 0:
-    //  1 wrong length / revision / field mode, 2 phase or result, 3 inning or half, 4 outs, 5 count,
+    //  1 wrong length / revision / field mode / AI duty modes, 2 phase or result, 3 inning or half, 4 outs, 5 count,
     //  6 runs (negative, or in an inning not reached), 7 hits or errors, 8 cursor,
     //  9 plate appearance, 10 runners (invalid or one player on two bases; virtual runners
     //  may be on several), 11 the batter is also a runner, 12 attention bits out of range.
@@ -155,7 +162,7 @@ public static class MatchRules
     public static int FindViolation(int[] m)
     {
         if (m == null || m.Length != Length || m[Revision] < 0 || m[LastCommittedPlayId] < 0 || m[CorrectionRevision] < 0 || m[MatchSerial] < 0 ||
-            (m[FieldMode] != FieldPractice && m[FieldMode] != FieldMatch)) return 1;
+            (m[FieldMode] != FieldPractice && m[FieldMode] != FieldMatch) || !AiActorRules.ValidDuties(m)) return 1;
         int phase = m[Phase];
         if (phase < PhaseNotStarted || phase > PhaseEnded) return 2;
         if (m[Result] < ResultNone || m[Result] > ResultTie) return 2;

@@ -174,7 +174,23 @@ publisher, snapshot time, age, `DeserializationResult.sendTime` and `receiveTime
 `isFromStorage`), the Accept/Stash/Ignore decision with its rule, and every
 application (Stage, launch with the simulated time and whether it stopped at the
 ground, or a stopped stale pitch). With it off the only cost is one boolean test
-per event; nothing runs per frame and nothing more is sent. Ownership transfer and
+per event; nothing runs per frame and nothing more is sent.
+
+Ownership view (with `networkDiagnostics` on only). A client whose view of the
+owner differs from the others' receives none of the owner's snapshots: VRChat
+drops them before Udon sees them, so the snapshot rules cannot notice it.
+`OnOwnershipTransferred` logs `ownership transferred` with the event's player,
+`GetOwner`, `IsOwner` for the local player, the accepted state and whether a loss
+is suspected. Every `OwnerWatchSeconds` (10 s, started at `Start` at a random
+offset) each client logs `watch` (newest sequence seen, accepted state, seconds
+since the last reception) and sends the owner it sees and that sequence to the
+others (`DiagOwnerView`, one small network event per client and Ball with
+diagnostics on). A receiver that sees another owner (`split`), or that has seen
+less while nothing arrived for 3 s (`behind`), logs `[VVBC-EVT]` `ball.ownerView`
+as a warning. One line right after a transfer can be the transfer still on its
+way; repeated lines are a split. This only reports: nothing is recovered.
+
+Ownership transfer and
 network delivery can fail or be delayed. A transfer still pending after one
 second and serialization that fails repeatedly are logged. The sequence and
 state priority reject duplicates and common reset/hit races; concurrent writers

@@ -22,7 +22,8 @@ public static class MatchEditRules
     public const int OpTime = 12;            // the umpire's Time
     public const int OpBallToPitcher = 13;   // the ball into the glove of a team's P (a = team)
     public const int OpSetFieldMode = 14;    // a = MatchRules.FieldPractice / FieldMatch
-    public const int OpMax = 14;
+    public const int OpSetAiDuty = 15;       // a team, b role, c duty * 4 + mode (AiActorRules)
+    public const int OpMax = 15;
 
     public const int StatHits = 0;
     public const int StatErrors = 1;
@@ -45,7 +46,7 @@ public static class MatchEditRules
     {
         return op == OpAddRuns || op == OpSelectHalf || op == OpAddStat || op == OpSetCount || op == OpSetCursor
             || op == OpSetRunner || op == OpClearPlayerBases || op == OpClearAttention || op == OpResetMatch
-            || op == OpSetFieldMode;
+            || op == OpSetFieldMode || op == OpSetAiDuty;
     }
 
     public static int BatterAt(int[] batters, int team, int row)
@@ -80,6 +81,10 @@ public static class MatchEditRules
                 return Applied;
             case OpResetMatch: return ResetMatch(m);
             case OpSetFieldMode: return SetFieldMode(m, a);
+            case OpSetAiDuty:
+                if (c < 0) return Invalid;
+                int duty = AiActorRules.SetDutyMode(m, a, b, c / 4, c % 4);
+                return duty == AiActorRules.Applied ? Applied : duty == AiActorRules.Unchanged ? Unchanged : Invalid;
         }
         return Invalid;
     }

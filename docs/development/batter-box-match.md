@@ -32,8 +32,15 @@ switches, the console).
 
 ## Rules (`BatterBoxRules`)
 
-- **Expected batter**: the batter of the plate appearance in progress (`GetBatterId`), else the
-  player at the offense's order cursor (`GetCursor`, `GetPlayerAtOrder`).
+- **Expected batter**: the shown batter of the plate appearance in progress (`GetShownBatterId`),
+  else the player at the offense's order cursor (`GetCursor`, `GetPlayerAtOrder`). The shown batter
+  is the plate appearance's batter, except while that player is still running the batted ball that
+  ended the last plate appearance as themself (a short order: the order moves on at the fair ball,
+  `PlayRules.FreeSettledBatter` frees them later): until then it is the batter who hit that ball
+  (`PlayRules.ShownBatter`; issue #16, decided 2026-12-11). The box, the wrong-batter warning and
+  the order board (`BattingOrderBehaviour`) show it; the plate appearance, the order cursor and
+  everything synced are unchanged. Without it the display called a forced runner back to the box
+  before they had reached their base.
 - **Wrong batter**: someone is in the box (`occupantPlayerId`) who is not registered on either team,
   or who is not the expected batter. An empty box, or no batter to expect, is never wrong. While the
   roster is not known the occupant counts as registered (no warning on a guess).

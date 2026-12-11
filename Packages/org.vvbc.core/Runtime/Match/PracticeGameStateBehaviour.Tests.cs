@@ -369,4 +369,26 @@ public partial class PracticeGameStateBehaviour
         p[PlayRules.Practice] = 1;
         Assert.AreEqual(1, PlayRules.Outs(p, m), "the flag changes no value already counted");
     }
+
+    [TsukimiTest]
+    public void APracticePlayCarriesOnlyTheAiFieldersOfTheHomeTeam()
+    {
+        ResetForTest();
+        int ss = RosterRules.RoleSlot(RosterRules.TeamHome, RosterRules.RoleSS);
+        int cf = RosterRules.RoleSlot(RosterRules.TeamHome, RosterRules.RoleCF);
+        _aiRoles[ss] = 3000000 + ss;
+        _aiRoles[RosterRules.RoleSlot(RosterRules.TeamHome, RosterRules.RoleP)] = 77;
+        _aiRoles[RosterRules.RoleSlot(RosterRules.TeamAway, RosterRules.RoleSS)] = 78;
+        Assert.IsTrue(StartForPitch(21, 1, 100.0, 12));
+        Assert.AreEqual(0, _play[PlayRules.SnapRoles + ss], "without a match nothing is written");
+        WriteAiFielders(_play);
+        Assert.AreEqual(3000000 + ss, _play[PlayRules.SnapRoles + ss]);
+        Assert.AreEqual(0, _play[PlayRules.SnapRoles + cf], "a role a player fields stays empty in practice");
+        Assert.AreEqual(0, _play[PlayRules.SnapRoles + RosterRules.RoleSlot(RosterRules.TeamHome, RosterRules.RoleP)], "never the P");
+        Assert.AreEqual(0, _play[PlayRules.SnapRoles + RosterRules.RoleSlot(RosterRules.TeamAway, RosterRules.RoleSS)], "never the other team");
+        Assert.AreEqual(0, PlayRules.FindViolation(_play, _playTimes, _m), "the play stays valid");
+        Assert.IsTrue(PlayRules.IsDefensiveFielder(_play, _m, 3000000 + ss), "the AI actor fields");
+        Assert.IsTrue(PlayRules.IsDefensiveFielder(_play, _m, 21), "and so does every player who neither bats nor runs");
+        for (int i = 0; i < _aiRoles.Length; i++) _aiRoles[i] = 0;
+    }
 }

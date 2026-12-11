@@ -42,7 +42,7 @@ Synced on `MatchControllerBehaviour`:
 
 | Field | Content |
 |---|---|
-| `_match int[86]` | MatchState (`MatchRules` layout) |
+| `_match int[94]` | MatchState (`MatchRules` layout) |
 | `_play int[264]`, `_playTimes double[27]` | PlayState (`PlayRules` layout, event table and current log included) and its server times |
 | `_issuedPlayId` | Highest play id handed out (play ids are never reused) |
 | `_corrections int[16]`, `_correctionTimes double[4]`, `_correctionNext` | The last four manual corrections |

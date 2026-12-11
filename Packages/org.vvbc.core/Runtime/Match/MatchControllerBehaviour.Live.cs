@@ -67,6 +67,8 @@ public partial class MatchControllerBehaviour
         _lastStartRejection = 0;
         int[] next = PlayRules.NewPlay();
         double[] times = PlayRules.NewTimes();
+        // The effective lineup: the defense's fielding roles hold who fields them (a player or an AI actor).
+        AiActorRules.ResolveFielders(_match, _snapRoles, MatchRules.DefenseTeam(_match));
         PlayRules.TakeRoster(next, _snapRoles, _snapBatters);
         int blocked = PlayRules.Begin(next, times, _match, playId, serverNow, rosterRevision, lockGeneration, regulationInnings);
         if (blocked != 0)

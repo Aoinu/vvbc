@@ -80,6 +80,8 @@ public partial class BallBehaviour
         UpdatePickupable();
         // Registers with the ball visibility settings (the unlit model applies before any flight).
         if (body != null && flightPath != null) LookUpVisibilitySettings();
+        // The ownership view watch (diagnostics only); clients start it at different times.
+        if (networkDiagnostics) SendCustomEventDelayedSeconds(nameof(_DiagOwnerWatch), Random.Range(1f, 10f));
     }
 
     // Once, at Start. The root sits outside this folder, so its values are read by name; a value
@@ -332,7 +334,7 @@ public partial class BallBehaviour
 
     private GloveBehaviour FindGlove(int playerId)
     {
-        return playerId > 0 ? GloveOf(VRCPlayerApi.GetPlayerById(playerId)) : null;
+        return playerId > 0 && !AiPlanRules.IsAiActor(playerId) ? GloveOf(VRCPlayerApi.GetPlayerById(playerId)) : null;
     }
 
     // Exactly one GloveBehaviour among the player's PlayerObjects, else none.
@@ -384,7 +386,7 @@ public partial class BallBehaviour
     public void _RetryHolderGlove()
 #endif
     {
-        if (_localHold == HoldFree || _holderGlove != null || HeldLocally()) return;
+        if (_localHold == HoldFree || _holderGlove != null || HeldLocally() || AiPlanRules.IsAiActor(_localHolderId)) return;
         AttachHolderGlove(FindGlove(_localHolderId));
         if (_holderGlove == null && _holderGloveRetries-- > 0)
             SendCustomEventDelayedSeconds(nameof(_RetryHolderGlove), 1f);
@@ -414,7 +416,15 @@ public partial class BallBehaviour
         _localHolderId = holderId;
         _holdOffset = offset;
         _holderGloveRetries = 5;
+        bool aiHolder = AiPlanRules.IsAiActor(holderId);
+        if (!aiHolder) ReleaseAiHolder(false);
         if (localHolder) AttachHolderGlove(LocalGlove());
+        else if (aiHolder)
+        {
+            // An AI actor's body presents the ball (BallBehaviour.Ai.cs); it has no glove.
+            AttachHolderGlove(null);
+            AttachAiHolder(holderId);
+        }
         else
         {
             AttachHolderGlove(null);
@@ -454,6 +464,7 @@ public partial class BallBehaviour
         if (_localHold == HoldFree) return;
         if (_holderGlove != null) _holderGlove._ReleaseBall();
         _holderGlove = null;
+        ReleaseAiHolder(false);
         EndAim();
         _localHold = HoldFree;
         _localHolderId = 0;
@@ -543,7 +554,8 @@ public partial class BallBehaviour
     {
         bool acceptedHeld = _acceptedKind == PossessionState && _acceptedHold != HoldFree;
         int holder = _localHold != HoldFree ? _localHolderId : acceptedHeld ? _acceptedHolderId : 0;
-        if (holder <= 0 || Utilities.IsValid(VRCPlayerApi.GetPlayerById(holder))) return;
+        // An AI actor never leaves: its hold stays whoever owns the ball.
+        if (holder <= 0 || AiPlanRules.IsAiActor(holder) || Utilities.IsValid(VRCPlayerApi.GetPlayerById(holder))) return;
         ReleaseDepartedHolder(Networking.GetServerTimeInSeconds());
     }
 

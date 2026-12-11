@@ -1,0 +1,763 @@
+using Tsukimi;
+using UnityEngine;
+using VRC.SDKBase;
+
+// The host's decisions (docs/development/ai-fielders.md#decisions-host-only). Everything here runs
+// on events (the ball's notifications, the game view, a scheduled tick), never per frame, and
+// ends in the plan table. Deciding twice from the same inputs writes the same table.
+public partial class AiDirectorBehaviour
+{
+    private const int FirstRole = AiPlanRules.RoleC;
+    private const int LastRole = AiPlanRules.RoleRF;
+    private const float NoReceiver = 900f;
+    // Internal option of a holder; the others are plan kinds.
+    private const int OptionDrop = 100;
+
+    private bool _decideQueued;
+    private bool _tickQueued;
+    private double _tickDueLocal;
+    private float _tickWant = -1f;
+
+    // What each role of the defense should do now (index = role), filled by a decision.
+    private int[] _roleSlot = new int[AiPlanRules.RoleCount];
+    private int[] _wantKind = new int[AiPlanRules.RoleCount];
+    private int[] _wantArg = new int[AiPlanRules.RoleCount];
+    private Vector3[] _wantTo = new Vector3[AiPlanRules.RoleCount];
+    private bool[] _wantAction = new bool[AiPlanRules.RoleCount];
+    private float[] _wantDelay = new float[AiPlanRules.RoleCount];
+
+    // The AI that holds the ball, since when, and what it does with it.
+    private int _holderSlot = -1;
+    private double _holdSince;
+    private int _optionKind;
+    private int _optionArg;
+    private Vector3 _optionTo;
+    private bool _optionPlay;
+    private int _lastThrower = -1;
+    private double _lastThrowAt;
+    // A ball an AI dropped for the machine to take: left alone until its flight changes.
+    private int _ignoreSerial = -1;
+    // A batted flight began and no decision has taken it yet: the reaction time starts at that decision.
+    private bool _reactPending;
+    private bool _reacting;
+    private double _reactUntil;
+    private int _chaseRole = -1;
+    private bool _looseSlow;
+    private double _looseSlowSince;
+    // The ball and its path as the decision reads them (copied from the source by _Decide).
+    private int _ballState;
+    private int _ballHolder;
+    private int _ballSerial;
+    private bool _ballGrounded;
+    private Vector3 _ballPosition;
+    private Vector3 _ballVelocity;
+    private Vector3[] _path;
+    private int _pathCount;
+    private float _pathGround;
+    private float[] _runTable = new float[AiGameSourceBehaviour.PathCapacity];
+    // Inputs of _ExecuteRelease.
+    private int _execSlot;
+    private Vector3 _execFeet;
+    private Vector3 _execTarget;
+    private bool _execDrop;
+
+    // Diagnostics.
+    [HideInInspector] public int decisions;
+    [HideInInspector] public int releaseRequests;
+    [HideInInspector] public int releases;
+
+#if VVBC_PROFILING
+    public void _OnGameViewChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnGameViewChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnGameViewChanged() { QueueDecide(); }
+#else
+    public void _OnGameViewChanged() { QueueDecide(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnBallPresentationChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPresentationChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBallPresentationChanged() { QueueDecide(); }
+#else
+    public void _OnBallPresentationChanged() { QueueDecide(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnBallPitchReleased() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPitchReleased(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBallPitchReleased() { QueueDecide(); }
+#else
+    public void _OnBallPitchReleased() { QueueDecide(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnBallGroundContact() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallGroundContact(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBallGroundContact() { QueueDecide(); }
+#else
+    public void _OnBallGroundContact() { QueueDecide(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnBallBattedFlightStarted()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnBallBattedFlightStarted();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnBallBattedFlightStarted()
+#else
+    public void _OnBallBattedFlightStarted()
+#endif
+    {
+        _reactPending = true;
+        QueueDecide();
+    }
+
+#if VVBC_PROFILING
+    public override void OnOwnershipTransferred(VRCPlayerApi player) { double vvbcStart = VvbcBegin(false); VvbcBody_OnOwnershipTransferred(player); VvbcEnd(vvbcStart); } private void VvbcBody_OnOwnershipTransferred(VRCPlayerApi player) { QueueDecide(); }
+#else
+    public override void OnOwnershipTransferred(VRCPlayerApi player) { QueueDecide(); }
+#endif
+
+    private void QueueDecide()
+    {
+        if (_decideQueued) return;
+        _decideQueued = true;
+        SendCustomEventDelayedFrames(nameof(_Decide), 1);
+    }
+
+    // Decisions ask for the next one here; _Decide queues it (a decision itself reads no clock).
+    private void WantTick(float seconds)
+    {
+        if (_tickWant < 0f || seconds < _tickWant) _tickWant = seconds;
+    }
+
+    private void QueueTick(float seconds)
+    {
+        double due = Time.timeAsDouble + seconds;
+        if (_tickQueued && due >= _tickDueLocal - 0.02) return;
+        _tickQueued = true;
+        _tickDueLocal = due;
+        SendCustomEventDelayedSeconds(nameof(_Tick), Mathf.Max(0.02f, seconds));
+    }
+
+#if VVBC_PROFILING
+    public void _Tick()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_Tick();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_Tick()
+#else
+    public void _Tick()
+#endif
+    {
+        if (Time.timeAsDouble >= _tickDueLocal - 0.02) _tickQueued = false;
+        _Decide();
+    }
+
+    public int GetChaseRole() { return _chaseRole; }
+    public int GetHolderSlot() { return _holderSlot; }
+    public int GetOptionKind() { return _optionKind; }
+    public int GetOptionArg() { return _optionArg; }
+
+    private static float Flat(Vector3 a, Vector3 b)
+    {
+        float x = a.x - b.x;
+        float z = a.z - b.z;
+        return Mathf.Sqrt(x * x + z * z);
+    }
+
+#if VVBC_PROFILING
+    public void _Decide()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_Decide();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_Decide()
+#else
+    public void _Decide()
+#endif
+    {
+        _decideQueued = false;
+        if (!_started) return;
+        if (!IsHost() || source == null)
+        {
+            catchCount = 0;
+            pitchCatchSlot = -1;
+            return;
+        }
+        decisions++;
+        _ReadBall();
+        _applyLocal = Time.timeAsDouble;
+        _tickWant = -1f;
+        double now = Networking.GetServerTimeInSeconds();
+        DecideAt(now);
+        if (_tickWant >= 0f) QueueTick(_tickWant);
+        if (_contactDueKnown && AiPlanRules.Delta(_contactDue, now) >= 0.0) _TellContact();
+    }
+
+    // A carried ball's actor stepped on its bag: nothing else tells the engine (no event, no new
+    // possession). Public and on its own: the call into the source runs other code.
+    public void _TellContact()
+    {
+        _contactDueKnown = false;
+        if (source != null) source.ContactsChanged();
+    }
+
+    // Public and on its own: the call into the source runs other code.
+    public void _ReadBall()
+    {
+        if (source == null) return;
+        source.ReadBall();
+        _ballState = source.ballState;
+        _ballHolder = source.ballHolder;
+        _ballSerial = source.ballSerial;
+        _ballGrounded = source.ballGrounded;
+        _ballPosition = source.ballPosition;
+        _ballVelocity = source.ballVelocity;
+    }
+
+    public void _ReadPath()
+    {
+        if (source == null) return;
+        source.PredictPath();
+        _path = source.pathPoints;
+        _pathCount = source.pathCount;
+        _pathGround = source.pathGroundHeight;
+    }
+
+    // The decision itself, from the view fields and the ball fields as they are, at server
+    // time `now`. Every time kept between decisions is a server time, compared by its fold.
+    private void DecideAt(double now)
+    {
+        int state = _ballState;
+        int holder = state == AiGameSourceBehaviour.BallHeld ? _ballHolder : 0;
+        if (_reactPending)
+        {
+            _reactPending = false;
+            _reacting = true;
+            _reactUntil = AiPlanRules.Add(now, reactionSeconds);
+        }
+        int holderSlot = AiPlanRules.SlotOf(holder);
+        int holderRole = -1;
+        int count = 0;
+        for (int role = 0; role < AiPlanRules.RoleCount; role++)
+        {
+            int slot = viewReady && role >= FirstRole && role <= LastRole ? AiPlanRules.SlotOf(viewFielders[role]) : -1;
+            _roleSlot[role] = slot;
+            _wantKind[role] = AiPlanRules.KindStation;
+            _wantArg[role] = 0;
+            _wantTo[role] = StationPoint(role);
+            _wantAction[role] = false;
+            _wantDelay[role] = 0f;
+            if (slot < 0) continue;
+            count++;
+            if (slot == holderSlot) holderRole = role;
+        }
+        // An AI that holds the ball but fields nothing any more (the lineup changed) lets it go.
+        if (holderSlot >= 0 && holderRole < 0)
+        {
+            _execSlot = holderSlot;
+            _execFeet = _slotRow[holderSlot] != 0 ? RowFeet(_slotRow[holderSlot] - 1, now) : _ballPosition;
+            _execDrop = true;
+            _execNow = now;
+            _ExecuteRelease();
+            holderSlot = -1;
+        }
+        if (holderRole < 0) _holderSlot = -1;
+        bool chase = viewActive && count > 0 && _ballSerial != _ignoreSerial &&
+            (state == AiGameSourceBehaviour.BallBatted || state == AiGameSourceBehaviour.BallLoose);
+        if (chase) PlanChase(now);
+        else
+        {
+            _chaseRole = -1;
+            _looseSlow = false;
+        }
+        if (count > 0 && viewActive && (chase || (state == AiGameSourceBehaviour.BallHeld && RunnersMoving())))
+            PlanCovers(holderRole >= 0 ? holderRole : _chaseRole, _ballPosition);
+        if (holderRole >= 0) PlanHolder(holderRole, now);
+        // The Ball's catch gate: every AI fielder for a ball in play (not the one who just
+        // threw it), the catcher's plane for a pitch.
+        int ready = 0;
+        if (chase)
+            for (int role = FirstRole; role <= LastRole; role++)
+            {
+                int slot = _roleSlot[role];
+                if (slot < 0 || !HasBody(slot) || (slot == _lastThrower && AiPlanRules.Delta(_lastThrowAt, now) < 1.0)) continue;
+                catchSlots[ready] = slot;
+                ready++;
+            }
+        catchCount = ready;
+        int catcher = state == AiGameSourceBehaviour.BallPitch ? _roleSlot[AiPlanRules.RoleC] : -1;
+        if (catcher >= 0 && !HasBody(catcher)) catcher = -1;
+        if (catcher >= 0)
+        {
+            Vector3 home = BasePoint(AiPlanRules.BaseHome);
+            Vector3 axis = BasePoint(AiPlanRules.Base2) - home;
+            axis.y = 0f;
+            axis = axis.sqrMagnitude > 0.0001f ? axis.normalized : Vector3.forward;
+            pitchCatchPoint = home - axis * catcherCatchDepth;
+            pitchCatchNormal = -axis;
+        }
+        pitchCatchSlot = catcher;
+        CommitWants(now);
+    }
+
+    private bool HasBody(int slot)
+    {
+        return bodies != null && slot < bodies.Length && bodies[slot] != null;
+    }
+
+    // Where the AI of a role stands now: by its row, or at its station before it has one.
+    private Vector3 RoleFeet(int role, double now)
+    {
+        int r = role - FirstRole;
+        return AiPlanRules.RowSlot(_rows[r]) == _roleSlot[role] && _roleSlot[role] >= 0 ? RowFeet(r, now) : StationPoint(role);
+    }
+
+    // A runner is forced, or a player runner is off the base they hold.
+    private bool RunnersMoving()
+    {
+        for (int i = 0; i < viewRunnerCount && i < 4; i++)
+        {
+            if (viewRunnerForced[i]) return true;
+            int player = viewRunnerPlayer[i];
+            if (player <= 0) continue;
+            VRCPlayerApi api = VRCPlayerApi.GetPlayerById(player);
+            if (Utilities.IsValid(api) && Flat(api.GetPosition(), BasePoint(viewRunnerBase[i] & 3)) > receiverRadius) return true;
+        }
+        return false;
+    }
+
+    // ---- A ball in play: who goes for it ----
+
+    private void PlanChase(double now)
+    {
+        float speed = _ballVelocity.magnitude;
+        if (speed >= 1f) _looseSlow = false;
+        else if (!_looseSlow)
+        {
+            _looseSlow = true;
+            _looseSlowSince = now;
+        }
+        _ReadPath();
+        int n = _pathCount;
+        Vector3[] path = _path;
+        if (n <= 0 || path == null)
+        {
+            _chaseRole = -1;
+            return;
+        }
+        if (n > AiGameSourceBehaviour.PathCapacity) n = AiGameSourceBehaviour.PathCapacity;
+        float react = _reacting ? (float)AiPlanRules.Delta(now, _reactUntil) : 0f;
+        if (react <= 0f)
+        {
+            react = 0f;
+            _reacting = false;
+        }
+        float top = _pathGround + catchShoulder + catchRadius;
+        float reach = catchRadius * 0.6f;
+        // Distance covered (reach included) by each path time, the same for every fielder.
+        for (int i = 0; i < n; i++)
+            _runTable[i] = reach + AiPlanRules.RunDistance(i * AiGameSourceBehaviour.PathStep - react, maximumSpeed, acceleration, initialSpeed);
+        int bestRole = -1;
+        int bestIndex = n;
+        int keptIndex = n;
+        for (int role = FirstRole; role <= LastRole; role++)
+        {
+            int slot = _roleSlot[role];
+            if (slot < 0) continue;
+            Vector3 feet = RoleFeet(role, now);
+            int limit = role == _chaseRole ? n : bestIndex;
+            for (int i = 0; i < limit; i += 2)
+            {
+                Vector3 p = path[i];
+                if (p.y > top) continue;
+                float x = p.x - feet.x;
+                float z = p.z - feet.z;
+                float covered = _runTable[i];
+                if (x * x + z * z > covered * covered) continue;
+                if (role == _chaseRole) keptIndex = i;
+                if (i < bestIndex)
+                {
+                    bestIndex = i;
+                    bestRole = role;
+                }
+                break;
+            }
+        }
+        // The fielder already going keeps the ball unless another is clearly earlier.
+        if (_chaseRole >= 0 && _roleSlot[_chaseRole] >= 0 && keptIndex < n && keptIndex <= bestIndex + 6)
+        {
+            bestRole = _chaseRole;
+            bestIndex = keptIndex;
+        }
+        if (bestRole < 0)
+        {
+            // Nobody meets it on the predicted path: the nearest goes to where the path ends.
+            bestIndex = n - 1;
+            float nearest = 0f;
+            for (int role = FirstRole; role <= LastRole; role++)
+            {
+                int slot = _roleSlot[role];
+                if (slot < 0) continue;
+                float d = Flat(RoleFeet(role, now), path[bestIndex]);
+                if (bestRole >= 0 && d >= nearest) continue;
+                nearest = d;
+                bestRole = role;
+            }
+        }
+        // A player of the defense who gets there no later takes it, unless the ball has lain
+        // still for a while (nobody is coming).
+        if (bestRole >= 0 && !(_looseSlow && AiPlanRules.Delta(_looseSlowSince, now) > 3.0) && PlayerMeetsBy(path, bestIndex, top)) bestRole = -1;
+        _chaseRole = bestRole;
+        if (bestRole >= 0)
+        {
+            _wantKind[bestRole] = AiPlanRules.KindField;
+            _wantTo[bestRole] = path[bestIndex];
+            _wantDelay[bestRole] = react;
+        }
+        // A fly is known until it lands; a ball on the ground is planned again as it goes.
+        if (_ballGrounded || bestIndex >= n - 2) WantTick(replanSeconds);
+    }
+
+    // Whether a player of the defense reaches the path by `index`, by the same running model.
+    private bool PlayerMeetsBy(Vector3[] path, int index, float top)
+    {
+        for (int role = 0; role <= LastRole; role++)
+        {
+            int id = viewFielders[role];
+            if (id <= 0 || id >= AiPlanRules.ActorBase) continue;
+            VRCPlayerApi api = VRCPlayerApi.GetPlayerById(id);
+            if (!Utilities.IsValid(api)) continue;
+            Vector3 feet = api.GetPosition();
+            for (int i = 0; i <= index; i += 2)
+            {
+                Vector3 p = path[i];
+                if (p.y > top) continue;
+                float x = p.x - feet.x;
+                float z = p.z - feet.z;
+                float covered = _runTable[i];
+                if (x * x + z * z <= covered * covered) return true;
+            }
+        }
+        return false;
+    }
+
+    // ---- Bases ----
+
+    // busy: the role that fields or holds the ball; ball: where the ball is played.
+    private void PlanCovers(int busy, Vector3 ball)
+    {
+        Vector3 home = BasePoint(AiPlanRules.BaseHome);
+        Vector3 across = BasePoint(AiPlanRules.Base1) - BasePoint(AiPlanRules.Base3);
+        bool left = Vector3.Dot(ball - home, across) < 0f;
+        Cover(AiPlanRules.Base1, AiPlanRules.Role1B, AiPlanRules.Role2B, busy);
+        Cover(AiPlanRules.Base2, left ? AiPlanRules.Role2B : AiPlanRules.RoleSS, left ? AiPlanRules.RoleSS : AiPlanRules.Role2B, busy);
+        Cover(AiPlanRules.Base3, AiPlanRules.Role3B, AiPlanRules.RoleSS, busy);
+        Cover(AiPlanRules.BaseHome, AiPlanRules.RoleC, -1, busy);
+    }
+
+    // The base's own fielder covers it; when that one plays the ball, or nobody fields there,
+    // the second does. A player in the first role is left to cover it themselves.
+    private void Cover(int baseIndex, int first, int second, int busy)
+    {
+        int role = -1;
+        if (first != busy && _roleSlot[first] >= 0 && _wantKind[first] == AiPlanRules.KindStation) role = first;
+        else if (first != busy && viewFielders[first] > 0 && viewFielders[first] < AiPlanRules.ActorBase) return;
+        else if (second >= 0 && second != busy && _roleSlot[second] >= 0 && _wantKind[second] == AiPlanRules.KindStation) role = second;
+        if (role < 0) return;
+        _wantKind[role] = AiPlanRules.KindCover;
+        _wantArg[role] = baseIndex;
+        _wantTo[role] = BasePoint(baseIndex);
+    }
+
+    // Seconds until somebody other than `holderRole` can take a throw at the base: an AI that
+    // covers it, or a player of the defense standing there. NoReceiver when nobody will.
+    private float ReceiverDelay(int baseIndex, int holderRole, double now)
+    {
+        Vector3 point = BasePoint(baseIndex);
+        float best = NoReceiver;
+        for (int role = 0; role <= LastRole; role++)
+        {
+            if (role == holderRole) continue;
+            int slot = _roleSlot[role];
+            float delay = NoReceiver;
+            if (slot >= 0)
+            {
+                if (_wantKind[role] == AiPlanRules.KindCover && _wantArg[role] == baseIndex)
+                    delay = AiPlanRules.RunTime(Flat(RoleFeet(role, now), point) - 0.5f, maximumSpeed, acceleration, initialSpeed);
+            }
+            else
+            {
+                int id = viewFielders[role];
+                if (id > 0 && id < AiPlanRules.ActorBase)
+                {
+                    VRCPlayerApi api = VRCPlayerApi.GetPlayerById(id);
+                    if (Utilities.IsValid(api) && Flat(api.GetPosition(), point) <= receiverRadius) delay = 0f;
+                }
+            }
+            if (delay < best) best = delay;
+        }
+        return best;
+    }
+
+    // ---- The AI that holds the ball ----
+
+    private void PlanHolder(int role, double now)
+    {
+        int slot = _roleSlot[role];
+        if (_holderSlot != slot)
+        {
+            _holderSlot = slot;
+            _holdSince = now;
+        }
+        Vector3 feet = RoleFeet(role, now);
+        float held = (float)AiPlanRules.Delta(_holdSince, now);
+        ChooseOption(role, feet, Mathf.Max(0f, transferSeconds - held), now);
+        float wait = (_optionPlay ? transferSeconds : returnSeconds) - held;
+        _wantKind[role] = AiPlanRules.KindHold;
+        _wantArg[role] = 0;
+        _wantTo[role] = feet;
+        if (_optionKind == AiPlanRules.KindCarry)
+        {
+            _wantKind[role] = AiPlanRules.KindCarry;
+            _wantArg[role] = _optionArg;
+            _wantTo[role] = _optionTo;
+            WantTick(replanSeconds);
+            return;
+        }
+        if (_optionKind == AiPlanRules.KindHold)
+        {
+            WantTick(1f);
+            return;
+        }
+        if (wait > 0.005f)
+        {
+            if (_optionKind == AiPlanRules.KindThrow)
+            {
+                _wantKind[role] = AiPlanRules.KindThrow;
+                _wantArg[role] = _optionArg;
+                _wantAction[role] = true;
+                _wantDelay[role] = wait;
+            }
+            WantTick(wait);
+            return;
+        }
+        _execSlot = slot;
+        _execFeet = feet;
+        _execTarget = _optionTo;
+        _execDrop = _optionKind == OptionDrop;
+        _execNow = now;
+        _ExecuteRelease();
+    }
+
+    // What the holder does: _optionKind (KindThrow, KindCarry, KindHold or OptionDrop), its
+    // base or ThrowToPitcher in _optionArg, the point in _optionTo, and whether an out is played
+    // for (_optionPlay). Forces first: with two outs the surest, else the lead runner's when it
+    // can be made, else the surest; then the base ahead of a runner who is advancing; then the
+    // ball goes back to the pitcher.
+    private void ChooseOption(int holderRole, Vector3 feet, float wait, double now)
+    {
+        int best = -1;
+        float bestMargin = 0f;
+        bool bestCarry = false;
+        int lead = -1;
+        int leadBase = 0;
+        bool leadCarry = false;
+        int ahead = -1;
+        int aheadBase = 0;
+        for (int i = 0; i < viewRunnerCount && i < 4; i++)
+        {
+            int from = viewRunnerBase[i];
+            if (from < 0 || from > 3) continue;
+            int target = from + 1;
+            Vector3 point = BasePoint(target & 3);
+            bool forced = viewRunnerForced[i];
+            float runnerDistance = Flat(BasePoint(from), point);
+            bool advancing = false;
+            int player = viewRunnerPlayer[i];
+            if (player > 0)
+            {
+                VRCPlayerApi api = VRCPlayerApi.GetPlayerById(player);
+                if (Utilities.IsValid(api))
+                {
+                    Vector3 at = api.GetPosition();
+                    runnerDistance = Flat(at, point);
+                    advancing = Flat(at, BasePoint(from)) > receiverRadius;
+                }
+            }
+            if (!forced)
+            {
+                if (advancing && target > aheadBase && ReceiverDelay(target & 3, holderRole, now) < NoReceiver)
+                {
+                    ahead = i;
+                    aheadBase = target;
+                }
+                continue;
+            }
+            float runnerTime = runnerDistance / Mathf.Max(0.1f, runnerSpeed);
+            float distance = Flat(feet, point);
+            float carryTime = AiPlanRules.RunTime(distance - 0.3f, maximumSpeed, acceleration, initialSpeed);
+            float receiver = ReceiverDelay(target & 3, holderRole, now);
+            float throwTime = receiver >= NoReceiver ? NoReceiver
+                : Mathf.Max(receiver, wait + distance / (AiPlanRules.ThrowSpeed(distance, throwNearDistance, throwFarDistance, throwSlowKmh, throwFastKmh) * 0.92f));
+            bool carry = carryTime <= throwTime + 0.2f;
+            float margin = runnerTime - (carry ? carryTime : throwTime);
+            if (best < 0 || margin > bestMargin)
+            {
+                best = i;
+                bestMargin = margin;
+                bestCarry = carry;
+            }
+            if (margin > 0f && target > leadBase)
+            {
+                lead = i;
+                leadBase = target;
+                leadCarry = carry;
+            }
+        }
+        int chosen = -1;
+        bool chosenCarry = false;
+        if (best >= 0 && bestMargin > -0.4f)
+        {
+            chosen = best;
+            chosenCarry = bestCarry;
+            if (viewOuts < 2 && lead >= 0)
+            {
+                chosen = lead;
+                chosenCarry = leadCarry;
+            }
+        }
+        _optionPlay = true;
+        if (chosen >= 0)
+        {
+            int target = (viewRunnerBase[chosen] + 1) & 3;
+            _optionKind = chosenCarry ? AiPlanRules.KindCarry : AiPlanRules.KindThrow;
+            _optionArg = target;
+            _optionTo = chosenCarry ? BasePoint(target) : BasePoint(target) + Vector3.up * throwHeight;
+            return;
+        }
+        if (ahead >= 0)
+        {
+            _optionKind = AiPlanRules.KindThrow;
+            _optionArg = aheadBase & 3;
+            _optionTo = BasePoint(aheadBase & 3) + Vector3.up * throwHeight;
+            return;
+        }
+        // No play is left: back to the pitcher on the mound; without one the machine takes it
+        // from where it is dropped (practice, or nobody pitches); a pitcher who is away is waited for.
+        _optionPlay = false;
+        _optionArg = AiPlanRules.ThrowToPitcher;
+        int pitcher = viewFielders[AiPlanRules.RoleP];
+        bool pitcherPlays = pitcher > 0 && pitcher < AiPlanRules.ActorBase;
+        if (pitcherPlays)
+        {
+            VRCPlayerApi api = VRCPlayerApi.GetPlayerById(pitcher);
+            if (Utilities.IsValid(api) && Flat(api.GetPosition(), StationPoint(AiPlanRules.RoleP)) <= moundRadius)
+            {
+                _optionKind = AiPlanRules.KindThrow;
+                _optionTo = api.GetPosition() + Vector3.up * (throwHeight - 0.3f);
+                return;
+            }
+        }
+        _optionKind = viewPractice || !pitcherPlays ? OptionDrop : AiPlanRules.KindHold;
+        _optionTo = feet;
+    }
+
+    // The release decided in _execSlot / _execTarget / _execDrop. Public and on its own: the
+    // calls into the source run other code, and nothing else is live here.
+    public void _ExecuteRelease()
+    {
+        releaseRequests++;
+        if (source == null || _execSlot < 0 || _execSlot >= AiPlanRules.SlotCount) return;
+        Vector3 feet = _execFeet;
+        source.throwActor = AiPlanRules.ActorId(_execSlot);
+        if (_execDrop)
+        {
+            source.throwFrom = feet + Vector3.up * 0.3f;
+            source.throwVelocity = Vector3.zero;
+            source.throwSpin = Vector3.zero;
+        }
+        else
+        {
+            Vector3 from = feet + Vector3.up * throwHeight;
+            source.throwFrom = from;
+            source.throwTarget = _execTarget;
+            source.throwSpeed = AiPlanRules.ThrowSpeed(Flat(from, _execTarget), throwNearDistance, throwFarDistance, throwSlowKmh, throwFastKmh);
+            source.SolveThrow();
+        }
+        if (!source.ReleaseBall()) return;
+        releases++;
+        _lastThrower = _execSlot;
+        _lastThrowAt = _execNow;
+        _holderSlot = -1;
+        if (!_execDrop) return;
+        source.ReadBall();
+        _ignoreSerial = source.ballSerial;
+    }
+    private double _execNow;
+
+    // ---- The table ----
+
+    private void CommitWants(double now)
+    {
+        bool changed = false;
+        for (int role = FirstRole; role <= LastRole; role++)
+        {
+            int r = role - FirstRole;
+            int at = r * AiPlanRules.FloatsPerRow;
+            int slot = _roleSlot[role];
+            int packed = _rows[r];
+            if (slot < 0)
+            {
+                if (packed != 0)
+                {
+                    _rows[r] = 0;
+                    changed = true;
+                }
+                continue;
+            }
+            int kind = _wantKind[role];
+            int arg = _wantArg[role];
+            Vector3 to = _wantTo[role];
+            bool placed = AiPlanRules.RowSlot(packed) == slot;
+            float oldX = _rowFloats[at + AiPlanRules.FToX] - _rowFloats[at + AiPlanRules.FFromX];
+            float oldZ = _rowFloats[at + AiPlanRules.FToZ] - _rowFloats[at + AiPlanRules.FFromZ];
+            if (placed && AiPlanRules.RowKind(packed) == kind && AiPlanRules.RowArg(packed) == arg)
+            {
+                float dx = to.x - _rowFloats[at + AiPlanRules.FToX];
+                float dz = to.z - _rowFloats[at + AiPlanRules.FToZ];
+                float tolerance = kind == AiPlanRules.KindField ? 0.75f : 0.05f;
+                if (dx * dx + dz * dz <= tolerance * tolerance) continue;
+            }
+            Vector3 from = placed ? RowFeet(r, now) : StationPoint(role);
+            float newX = to.x - from.x;
+            float newZ = to.z - from.z;
+            float length = Mathf.Sqrt(newX * newX + newZ * newZ);
+            float speed = 0f;
+            float delay = 0f;
+            if (length > 0.01f)
+            {
+                // The speed it has now along the new direction; a run starts with the initial speed.
+                float oldLength = Mathf.Sqrt(oldX * oldX + oldZ * oldZ);
+                if (placed && oldLength > 0.01f)
+                {
+                    float elapsed = (float)AiPlanRules.Delta(_rowStart[r], now);
+                    if (elapsed > 0f && AiPlanRules.RunDistance(elapsed, maximumSpeed, acceleration, _rowFloats[at + AiPlanRules.FStartSpeed]) < oldLength)
+                        speed = AiPlanRules.RunSpeed(elapsed, maximumSpeed, acceleration, _rowFloats[at + AiPlanRules.FStartSpeed]) *
+                            Mathf.Max(0f, (oldX * newX + oldZ * newZ) / (oldLength * length));
+                }
+                // Standing fielders start after the reaction time.
+                if (speed <= 0f && kind == AiPlanRules.KindField) delay = _wantDelay[role];
+                if (speed < initialSpeed) speed = initialSpeed;
+            }
+            _rows[r] = AiPlanRules.Pack(slot, kind, arg, _wantAction[role]);
+            _rowFloats[at + AiPlanRules.FFromX] = from.x;
+            _rowFloats[at + AiPlanRules.FFromZ] = from.z;
+            _rowFloats[at + AiPlanRules.FToX] = to.x;
+            _rowFloats[at + AiPlanRules.FToZ] = to.z;
+            _rowFloats[at + AiPlanRules.FStartSpeed] = speed;
+            _rowFloats[at + AiPlanRules.FActionDelay] = _wantAction[role] ? _wantDelay[role] : 0f;
+            _rowStart[r] = AiPlanRules.Add(now, delay);
+            changed = true;
+        }
+        if (!changed) return;
+        _revision++;
+        RequestSerialization();
+        _applyNow = now;
+        ApplyRowsNow();
+    }
+}

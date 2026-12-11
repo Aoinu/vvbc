@@ -175,6 +175,7 @@ public partial class UmpireEngineBehaviour
     // Player's contact with baseIndex (0 home .. 3) at time: TouchYes, TouchNo or TouchUnknown.
     private int TouchAt(int player, int baseIndex, double time)
     {
+        if (player >= AiActorRules.ActorBase && player < AiActorRules.ActorBase + RosterRules.RoleTableLength) return AiTouchAt(player, baseIndex, time);
         int mi = MaskIndex(player);
         if (mi < 0 || !_maskComplete[mi]) return TouchUnknown;
         if (ServerTimeRules.Delta(_t[PlayRules.TimeStart], time) < -PlayRules.TimeSkew) return TouchUnknown;
@@ -234,6 +235,58 @@ public partial class UmpireEngineBehaviour
         if (mask < 0 || state < 0 || state == TouchUnknown) return TouchUnknown;
         int now = (mask & bit) != 0 ? TouchYes : TouchNo;
         return state == now ? state : TouchUnknown;
+    }
+
+    // ---- AI actors ----
+    //
+    // An AI actor sends no events: its contacts are intervals derived from its plans
+    // (docs/development/ai-fielders.md#facts-for-the-umpire-engine), written by the AI director
+    // into arrays the root AiAdapter hands over once. They are exact, so never TouchUnknown
+    // while the arrays are there. A contact that begins after this pass's time is not read: its
+    // plan may still change.
+    [HideInInspector] public int[] aiContactActor;
+    [HideInInspector] public int[] aiContactBase;
+    [HideInInspector] public double[] aiContactEnter;
+    [HideInInspector] public double[] aiContactExit;
+    [HideInInspector] public bool[] aiContactOpen;
+
+    private int AiTouchAt(int actor, int baseIndex, double time)
+    {
+        if (aiContactActor == null) return TouchUnknown;
+        int count = aiContactActor.Length;
+        for (int i = 0; i < count; i++)
+        {
+            if (aiContactActor[i] != actor || aiContactBase[i] != baseIndex) continue;
+            if (ServerTimeRules.Delta(aiContactEnter[i], time) < 0.0) continue;
+            if (aiContactOpen[i] || ServerTimeRules.Delta(time, aiContactExit[i]) > 0.0) return TouchYes;
+        }
+        return TouchNo;
+    }
+
+    // TouchOverlap for an AI actor: the earliest time in [start, end) it is on the base.
+    private bool AiTouchOverlap(int actor, int baseIndex, double start, bool endKnown, double end)
+    {
+        _overlapLo = start;
+        if (aiContactActor == null) return true;   // not known
+        bool found = false;
+        double best = 0.0;
+        int count = aiContactActor.Length;
+        for (int i = 0; i < count; i++)
+        {
+            if (aiContactActor[i] != actor || aiContactBase[i] != baseIndex) continue;
+            double t = ServerTimeRules.Delta(start, aiContactEnter[i]) > 0.0 ? aiContactEnter[i] : start;
+            if (!aiContactOpen[i] && ServerTimeRules.Delta(t, aiContactExit[i]) <= 0.0) continue;
+            if (endKnown && ServerTimeRules.Delta(t, end) <= 0.0) continue;
+            if (ServerTimeRules.Delta(t, _now) < 0.0) continue;
+            if (found && !ServerTimeRules.Before(t, best)) continue;
+            best = t;
+            found = true;
+        }
+        if (!found) return false;
+        _overlapLo = best;
+        _overlapHi = best;
+        _overlapHiKnown = true;
+        return true;
     }
 
     // The earliest touch of baseIndex by player strictly after 'after', -1 when none.
@@ -388,6 +441,8 @@ public partial class UmpireEngineBehaviour
     {
         _overlapHiKnown = false;
         if (endKnown && ServerTimeRules.AtOrBefore(end, start)) return false;
+        if (fielder >= AiActorRules.ActorBase && fielder < AiActorRules.ActorBase + RosterRules.RoleTableLength)
+            return AiTouchOverlap(fielder, baseIndex, start, endKnown, end);
         int state = TouchAt(fielder, baseIndex, start);
         int e = FirstEnter(fielder, baseIndex, start);
         bool entered = e >= 0 && (!endKnown || ServerTimeRules.Before(_evTime[e], end));

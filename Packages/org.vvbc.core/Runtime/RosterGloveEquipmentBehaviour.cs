@@ -219,6 +219,10 @@ public partial class RosterGloveEquipmentBehaviour : TsukimiBehaviour
         bool rosterReady = roster != null && roster.IsRosterReady();
         int team = rosterReady ? roster.GetTeamOfPlayer(localId) : RosterRules.NotRegistered;
         int role = rosterReady ? roster.GetRoleOfPlayer(localId) : RosterRules.NotRegistered;
+        // A role an AI always fields (docs/development/ai-fielders.md): its player does not field.
+        // Live, the snapshot already holds the AI actor there, so the player has no role slot.
+        if (!live && RosterRules.ValidTeam(team) && RosterRules.ValidRole(role)
+            && match.GetAiFieldMode(team, role) == AiActorRules.FieldAlways) role = RosterRules.NotRegistered;
         return DecideAt(ready, phase, live, defense, snapshotSlot, rosterReady, team, role);
     }
 

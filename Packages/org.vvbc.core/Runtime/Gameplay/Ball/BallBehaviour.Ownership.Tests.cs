@@ -561,4 +561,18 @@ public partial class BallBehaviour
         }
         Assert.AreEqual(maximumSerializationRetries, _ownerRechecks);
     }
+
+    [TsukimiTest]
+    public void TheOwnerViewWatchReportsASplitAndAClientLeftBehind()
+    {
+        // The same owner, nothing newer over there: nothing to report.
+        Assert.AreEqual(OwnerViewAgree, OwnerViewFinding(1, 10, 1, 10, 60f));
+        Assert.AreEqual(OwnerViewAgree, OwnerViewFinding(1, 12, 1, 10, 60f), "this client saw more");
+        // Two owners.
+        Assert.AreEqual(OwnerViewSplit, OwnerViewFinding(1, 10, 2, 10, 0f));
+        Assert.AreEqual(OwnerViewAgree, OwnerViewFinding(-1, 10, 2, 10, 0f), "an owner not known yet is no split");
+        // The other client saw newer snapshots: in flight when something arrived here lately, lost otherwise.
+        Assert.AreEqual(OwnerViewAgree, OwnerViewFinding(1, 10, 1, 11, 1f));
+        Assert.AreEqual(OwnerViewBehind, OwnerViewFinding(1, 10, 1, 11, 3.5f));
+    }
 }

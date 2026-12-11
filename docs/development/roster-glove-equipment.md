@@ -31,6 +31,9 @@ glove stays on until that commit. The batting order plays no part, only the role
 - **Dead** (before the first live start, after Time, after the change of sides): the current
   RosterManager registration (`GetTeamOfPlayer` / `GetRoleOfPlayer`), so a roster change during
   Time is followed at once.
+- **Replaced by an AI fielder** ([AI fielders](ai-fielders.md#effective-lineup)): a player whose
+  role is fielded by an AI (`Always`) holds no role slot of a live play and is treated as not
+  registered while dead (`GetAiFieldMode`), so their glove is off; they still bat.
 - **Not known** (match state not received yet or recovering, roster not ready while dead, no valid
   defense team): nothing is changed; the next `_OnMatchChanged` / `_OnRosterChanged` decides.
 - **Before the match / after it** (`PhaseNotStarted`, `PhaseEnded`): automatic control is released

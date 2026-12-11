@@ -82,6 +82,7 @@ on. Requests carry no physical position and nothing is applied locally before th
 | ClearAttention | attention 0 |
 | ResetMatch | see Reset |
 | SetFieldMode(mode) | practice / match ([field mode](match-state.md#field-mode)): to practice only while the match is not in progress; the same mode: applied, no change |
+| SetAiDuty(team, role, duty * 4 + mode) | an AI duty mode of one role ([AI fielders](ai-fielders.md#settings)): only the Field duty of C … RF (`IfEmpty` 0, `Off` 1, `Always` 2); the same mode: no change; match and practice alike |
 | StartLive(ack) | PLAY: an unstarted match starts (match mode only), flagged attention is confirmed (cleared), then the normal live start |
 | Time | the umpire's Time (`DecideForceTime`) |
 | BallToPitcher(team) | see Ball to the pitcher |
@@ -93,6 +94,11 @@ says whether the umpire may ask now: disabled for everyone but the umpire, while
 PRACTICE, while the match is in progress). The menu also uses the console's authority press for its
 CLAIM button (`ClaimLabel`, `IsClaimPending`, `IsClaimArmed`, `ClaimTimeoutSeconds`) and shows the last
 refusal (`LastRejectionText`). PLAY on an unstarted match is disabled in practice mode.
+
+The AI field duties are edited from the same tab: its cells are console buttons with the action
+`ActAiField` (index team * 10 + role), which queue `SetAiDuty` with the slot's next mode
+(`NextAiFieldMode`: IfEmpty → Always → Off → IfEmpty) while the ball is dead (`CanSetAiField`).
+Roster and order rows of the console show an AI actor as `AI <role>`.
 
 The roster's order moves (▲ ▼) use `RosterManagerBehaviour.SubmitOrderMove` (the umpire is the
 roster operator; the live lock refuses them while live). Moving rows and choosing the batter up are
@@ -111,7 +117,8 @@ reached, only negative runs) and every scoreboard shows them (`InningScoreboardB
 |---|---|
 | `MatchRules.Walks` (22, + team) | BB of the batting team (the two reserved slots), checked ≥ 0 |
 | `MatchRules.MatchSerial` (84) | +1 at every reset, kept by `Reset` |
-| `MatchRules.FieldMode` (85) | practice / match, kept by `Reset` and by corrections; `Length` 86 |
+| `MatchRules.FieldMode` (85) | practice / match, kept by `Reset` and by corrections |
+| `MatchRules.AiDuty` (86, + team * 4 + duty) | the AI duty modes, kept by `Reset` and by corrections; `Length` 94 |
 | `MatchRules.VirtualRunner` (-1) | a base held by a runner who stands for no player; several allowed |
 | `PlayRules.DWalks` (262, + team) | BB of the play (additive); `Length` 264 |
 | Snapshot | + the pitch-count table (`PitchCountRules.Length` ints, validated as part 5) |
@@ -129,7 +136,18 @@ apart by runner id. They take part in occupancy, forces, walk / hit-by-pitch awa
 outs and the end of the half like anyone. Nothing physical is read for them: Time skips their
 position (`TimeRules.Check`), the umpire engine neither rules nor reviews them
 (`UmpireEngineBehaviour.NextRunnerDecision`), contacts and tags never name them. They are ruled by
-the umpire (TIME, then the console).
+the umpire (TIME, then the console), with one exception (issue #16, decided 2026-12-11): a force.
+
+**Forced virtual runners are pushed.** In a match, when a forced runner is ruled onto their force
+base (`JudgeForceSafe`, `JudgeForceAdvance`, or any advance to that base) while a virtual runner
+still holds it, the forced virtual runners ahead move up one base each, as a walk moves them, and
+the one forced home scores a run that is recorded (`PlayRules.PushVirtualRunners`). Only an
+unbroken chain of forced virtual runners is pushed: a real runner in the chain is waited for as
+before (the ruling is stashed, and applied with the push once that runner is ruled), and a virtual
+runner who is not forced (the batter-runner going on to a second base behind them, a runner on a
+tag play) is still the umpire's. Without this a short order stopped the engine: nobody runs for a
+virtual runner, the ruling of the runner behind waited for ever, and no pitch was accepted
+meanwhile. Practice mode already ignores virtual runners' occupancy and is unchanged.
 
 **One player, one place.** When the next batter is a runner (one player batting in every row, a
 short order), `PlayRules.FreeBatterFromBases` turns that runner into a virtual runner — same runner

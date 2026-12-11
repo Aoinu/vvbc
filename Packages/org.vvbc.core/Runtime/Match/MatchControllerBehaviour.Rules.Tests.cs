@@ -845,6 +845,97 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
     }
 
+    // Issue #16: with a short order the runner ahead is often virtual. A forced runner reaching
+    // their force base moves the forced virtual runners up, as a walk does; nothing waits.
+    [TsukimiTest]
+    public void AForcedRunnerPushesForcedVirtualRunnersAndTheLastOneScores()
+    {
+        NewGameForTest(1, 9);
+        BeginForTest(1);
+        // One batter: every hit leaves a virtual runner on 1B and the next hit forces them all.
+        for (int hit = 1; hit <= 4; hit++)
+        {
+            Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeFairBall), "hit " + hit);
+            int runnerId = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
+            Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceSafe, runnerId, 1), "safe at first, hit " + hit);
+            Assert.AreEqual(0, _tp[PlayRules.PendingCount], "nothing waits for a virtual runner");
+            Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 1), "settled: the batter bats again");
+            Assert.AreEqual(hit < 4 ? hit : 3, RunnerRules.ActiveCount(_tp));
+            Assert.AreEqual(11, PlayRules.PaBatter(_tp, _tm));
+            Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+        }
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 2));
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 3));
+        Assert.AreEqual(1, _tp[PlayRules.DRuns], "bases loaded: the virtual runner forced home scored");
+        int[] next = CommitForTest();
+        Assert.AreEqual(0, MatchRules.FindViolation(next));
+        Assert.AreEqual(1, MatchRules.TeamRuns(next, MatchRules.OffenseTeam(next)), "the run is recorded");
+    }
+
+    [TsukimiTest]
+    public void OnlyAnUnbrokenChainOfForcedVirtualRunnersIsPushed()
+    {
+        // A virtual runner on 2B with 1B empty is not forced: the batter-runner going on to 2B waits.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners + 1] = MatchRules.VirtualRunner;
+        Assert.AreEqual(0, BeginForTest(1));
+        Rule(PlayRules.JudgeFairBall);
+        int batter = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceSafe, batter, 1));
+        Assert.AreEqual(PlayRules.ResultStashed, Rule(PlayRules.JudgeRunnerAdvance, batter, 2), "not a force: the umpire rules the virtual runner");
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 2), "not moved");
+        // A real runner on 2B ahead of a virtual runner on 1B: the chain is broken by the real
+        // one, who is ruled from their own touch; then the rest moves.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners] = MatchRules.VirtualRunner;
+        _tm[MatchRules.Runners + 1] = 15;
+        Assert.AreEqual(0, BeginForTest(1));
+        Rule(PlayRules.JudgeFairBall);
+        batter = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
+        int real = RunnerOn(2);
+        Assert.AreEqual(PlayRules.ResultStashed, Rule(PlayRules.JudgeForceSafe, batter, 1), "the real runner still holds 2B");
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 1), "nobody moved yet");
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceSafe, real, 3));
+        Assert.AreEqual(0, _tp[PlayRules.PendingCount], "the waiting ruling pushed the virtual runner and was applied");
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 2));
+        Assert.AreEqual(15, RunnerRules.PlayerOnBase(_tp, 3));
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+        // The batter-runner put out at first removes the force: the virtual runner stays.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners] = MatchRules.VirtualRunner;
+        Assert.AreEqual(0, BeginForTest(1));
+        Rule(PlayRules.JudgeFairBall);
+        batter = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceOut, batter, 1));
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 1));
+        Assert.AreEqual(1, RunnerRules.ActiveCount(_tp));
+    }
+
+    // Issue #16: the displays keep the batter who hit while the next batter is still running.
+    [TsukimiTest]
+    public void TheShownBatterStaysTheHitterWhileTheNextBatterStillRuns()
+    {
+        NewGameForTest(2, 9);
+        BeginForTest(1);
+        Assert.AreEqual(11, PlayRules.ShownBatter(_tp, PlayRules.PaBatter(_tp, _tm)));
+        Rule(PlayRules.JudgeFairBall);
+        int first = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceSafe, first, 1));
+        Assert.AreEqual(12, PlayRules.PaBatter(_tp, _tm));
+        Assert.AreEqual(12, PlayRules.ShownBatter(_tp, 12), "12 is not a runner: shown at once");
+        // 12 hits with 11 on first: the plate appearance moves on to 11, who is still forced to 2B.
+        Rule(PlayRules.JudgeFairBall);
+        int second = _tp[RunnerRules.At(RunnerRules.FindBatterRunner(_tp), RunnerRules.Id)];
+        Assert.AreEqual(11, PlayRules.PaBatter(_tp, _tm), "the order moved on");
+        Assert.AreEqual(12, PlayRules.ShownBatter(_tp, 11), "but the box still expects the hitter");
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceSafe, first, 2), "11 reaches 2B as themself");
+        Assert.AreEqual(12, PlayRules.ShownBatter(_tp, 11), "the batter-runner is not ruled yet");
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceSafe, second, 1));
+        Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_tp, 2), "settled: 11 leaves a virtual runner");
+        Assert.AreEqual(11, PlayRules.ShownBatter(_tp, 11), "and is expected in the box");
+        Assert.AreEqual(0, PlayRules.ShownBatter(_tp, 0), "no batter up");
+    }
+
     [TsukimiTest]
     public void TimeSkipsVirtualRunnersButNotRealOnes()
     {

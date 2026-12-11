@@ -124,6 +124,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public const int ActEffect = 17;       // MatchPresentationBehaviour.Effect*
     public const int ActBaseIcon = 18;     // base 1..3
     public const int ActResetMatch = 19;
+    public const int ActAiField = 20;      // team * 10 + role: the slot's AI field duty, to its next mode
 
     public const int Innings = 12;         // inning columns shown (the data keeps MatchRules.MaxInnings)
     public const int Rows = 9;
@@ -423,8 +424,29 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             case ActEffect: if (presentation != null) presentation.SubmitEffect(index); break;
             case ActBaseIcon: PressBaseIcon(index); break;
             case ActResetMatch: PressReset(); break;
+            case ActAiField: PressAiField(index / RosterRules.RoleCount, index % RosterRules.RoleCount); break;
         }
         Refresh();
+    }
+
+    // ---- AI fielders (the menu's Practice Settings tab, docs/development/ai-fielders.md#settings) ----
+
+    // A press steps a slot's AI field duty: IF EMPTY -> ALWAYS -> OFF -> IF EMPTY.
+    public static int NextAiFieldMode(int mode)
+    {
+        return mode == AiActorRules.FieldIfEmpty ? AiActorRules.FieldAlways : mode == AiActorRules.FieldAlways ? AiActorRules.FieldOff : AiActorRules.FieldIfEmpty;
+    }
+
+    // The umpire changes the duties while the ball is dead, in match and practice mode alike.
+    public bool CanSetAiField()
+    {
+        return UmpireReady() && !match.IsLive();
+    }
+
+    private void PressAiField(int team, int role)
+    {
+        if (match.IsLive() || !RosterRules.ValidTeam(team) || !AiActorRules.CanField(role)) return;
+        Queue(MatchEditRules.OpSetAiDuty, team, role, AiActorRules.DutyField * 4 + NextAiFieldMode(match.GetAiFieldMode(team, role)));
     }
 
     // ---- Field mode (the menu's Practice Settings tab and overlays, docs/development/menu.md) ----
@@ -1356,6 +1378,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     {
         if (playerId == MatchRules.VirtualRunner) return "(virtual)";
         if (playerId <= 0) return "-";
+        if (AiActorRules.IsAiActor(playerId)) return "AI " + RosterRules.RoleName(AiActorRules.SlotOf(playerId) % RosterRules.RoleCount);
         VRCPlayerApi player = VRCPlayerApi.GetPlayerById(playerId);
         return Utilities.IsValid(player) ? RosterRules.ShortName(player.displayName, nameLimit) : "#" + playerId;
     }

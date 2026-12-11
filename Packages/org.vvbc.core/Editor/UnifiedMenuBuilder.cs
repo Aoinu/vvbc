@@ -549,6 +549,42 @@ namespace VVBC.Editor
             Set(fieldMode, "claimButton", claim);
             Set(fieldMode, "claimText", claimText);
             Set(fieldMode, "reasonText", reason);
+
+            // AI fielders (docs/development/ai-fielders.md#settings): one cell per team and role,
+            // a press steps its duty through the console (IF EMPTY -> ALWAYS -> OFF).
+            const float aiTop = 628f, aiLabelW = 176f, aiGap = 8f;
+            var aiBox = Part("Atoms/Panels/PanelWithBorder", page, "AiPanel", 0f, aiTop, InnerW, InnerH - aiTop);
+            aiBox.GetComponent<Image>().raycastTarget = false;
+            Label(page, "AiHeading", 32f, aiTop + 12f, 420f, 48f, "AI FIELDERS", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var aiExplain = Label(page, "AiExplain", 460f, aiTop + 12f, InnerW - 492f, 48f,
+                "IF EMPTY: an AI fields while nobody is registered. ALWAYS: an AI fields, the player still bats. Only the umpire, while the ball is dead.",
+                FontSmall, MutedText);
+            aiExplain.alignment = TextAlignmentOptions.MidlineLeft;
+            aiExplain.enableWordWrapping = true;
+            float aiCellW = (InnerW - 64f - aiLabelW - aiGap * FieldModeMenuBehaviour.AiRoles) / FieldModeMenuBehaviour.AiRoles;
+            float aiRowH = (InnerH - aiTop - 72f - 44f - 24f - aiGap) / 2f;
+            string[] aiRoleNames = { "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF" };
+            string[] aiTeamNames = { "AWAY", "HOME" };
+            var aiButtons = new Button[2 * FieldModeMenuBehaviour.AiRoles];
+            var aiTexts = new TextMeshProUGUI[aiButtons.Length];
+            var aiImages = new Image[aiButtons.Length];
+            for (int c = 0; c < FieldModeMenuBehaviour.AiRoles; c++)
+                Label(page, "AiRole" + c, 32f + aiLabelW + aiGap + c * (aiCellW + aiGap), aiTop + 72f, aiCellW, 40f, aiRoleNames[c], FontNormal, MutedText);
+            for (int team = 0; team < 2; team++)
+            {
+                float y = aiTop + 72f + 44f + team * (aiRowH + aiGap);
+                Label(page, "AiTeam" + team, 32f, y, aiLabelW, aiRowH, aiTeamNames[team], FontNormal, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+                for (int c = 0; c < FieldModeMenuBehaviour.AiRoles; c++)
+                {
+                    int i = team * FieldModeMenuBehaviour.AiRoles + c;
+                    aiButtons[i] = ConsoleButton(page, "Ai" + team + "_" + c, 32f + aiLabelW + aiGap + c * (aiCellW + aiGap), y, aiCellW, aiRowH, "-", FontNormal,
+                        UmpireConsoleBehaviour.ActAiField, team * RosterRules.RoleCount + RosterRules.RoleC + c, out aiTexts[i], null);
+                    aiImages[i] = Indicator(aiButtons[i], "Fill");
+                }
+            }
+            Set(fieldMode, "aiButtons", aiButtons);
+            Set(fieldMode, "aiTexts", aiTexts);
+            Set(fieldMode, "aiImages", aiImages);
             return page.gameObject;
         }
 
