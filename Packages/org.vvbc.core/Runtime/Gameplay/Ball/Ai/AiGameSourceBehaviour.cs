@@ -42,6 +42,14 @@ public abstract class AiGameSourceBehaviour : TsukimiBehaviour
     [HideInInspector] public int throwActor;
     public abstract bool ReleaseBall();
 
+    // The AI actor tagActor, holding the ball, touched the runner tagTarget (a playerId) at
+    // tagPosition now. tagRetry out: the tag could not be taken yet and may be handed in again.
+    [HideInInspector] public int tagActor;
+    [HideInInspector] public int tagTarget;
+    [HideInInspector] public Vector3 tagPosition;
+    [HideInInspector] public bool tagRetry;
+    public abstract void TagRunner();
+
     // An AI actor's base contact that matters to a play began (the director's contact arrays).
     public abstract void ContactsChanged();
 }

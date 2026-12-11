@@ -202,6 +202,10 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
             for (int s = 0; s < RunnerRules.SlotCount && runners < 4; s++)
             {
                 if (!RunnerRules.IsActive(_p, s)) continue;
+                // Sent on by a walk (the award is the last pitch ruling): entitled to the base, so
+                // no play is made on them until the next pitch.
+                if (_p[PlayRules.BattedBall] == 0 && _p[RunnerRules.At(s, RunnerRules.Base)] >= 1
+                    && _t[PlayRules.TimeRunner + s] == _t[PlayRules.TimeLastPitch]) continue;
                 runnerPlayer[runners] = _p[RunnerRules.At(s, RunnerRules.Player)];
                 runnerBase[runners] = _p[RunnerRules.At(s, RunnerRules.Base)];
                 runnerForced[runners] = RunnerRules.IsForced(_p, s);
@@ -307,6 +311,24 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
         Vector3 launch = FieldingMath.LaunchDirection(direction, solved.x, 0f);
         throwVelocity = launch * throwSpeed;
         throwSpin = FieldingMath.Backspin(launch, throwSpinRpm);
+    }
+
+    // An AI tag goes to the event receiver as one more tag event (host only; the receiver
+    // checks it as a player's). The runner's display delay as TagContactDetector reports it.
+    public override void TagRunner()
+    {
+        tagRetry = false;
+        MatchEventReceiverBehaviour receiver = engine != null ? engine.receiver : null;
+        if (receiver == null) return;
+        int delayMs = -1;
+        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(tagTarget);
+        if (Utilities.IsValid(player))
+        {
+            float delay = Time.realtimeSinceStartup - Networking.SimulationTime(player);
+            if (delay >= 0f && delay <= 2f) delayMs = Mathf.RoundToInt(delay * 1000f);
+        }
+        int result = receiver.SubmitAiTag(tagActor, tagTarget, delayMs, tagPosition, Networking.GetServerTimeInSeconds());
+        tagRetry = result <= MatchEventReceiverBehaviour.PendingNotReady && result != MatchEventReceiverBehaviour.RejectedSource;
     }
 
     public override bool ReleaseBall()

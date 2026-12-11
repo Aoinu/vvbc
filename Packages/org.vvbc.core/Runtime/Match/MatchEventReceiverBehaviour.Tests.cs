@@ -669,4 +669,40 @@ public partial class MatchEventReceiverBehaviour
         _sendPending = true;
         Assert.IsFalse(SendPendingAt(10f, false), "not the Owner of the receiver: nothing is sent");
     }
+
+    // ---- Tags by AI actors (docs/development/ai-fielders.md#tags) ----
+
+    [TsukimiTest]
+    public void AnAiFieldersTagIsCheckedAndSettledAsAPlayers()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetReceiverForTest();
+        int actor = AiActorRules.ActorId(RosterRules.TeamHome, RosterRules.Role2B);
+        _ctxRoles[RosterRules.RoleSlot(RosterRules.TeamHome, RosterRules.Role2B)] = actor;
+        // The AI second baseman holds the ball since 106 (sequence 9, published by the host).
+        PushHistoryForTest(8, HomePitcher, false, ContactRules.HoldFree, 0, 105.0);
+        PushHistoryForTest(9, owner.playerId, true, ContactRules.HoldGlove, actor, 106.0);
+        Vector3 at = new Vector3(1f, 1f, 38f);
+        Assert.AreEqual(ResultAccepted, AcceptAiTag(actor, AwayRunner, 120, at, 107.0, ContactRules.HoldGlove, 9, owner.playerId));
+        Assert.AreEqual(actor, GetLogEntry(0, LogSource), "the actor is the source");
+        Assert.AreEqual(AwayRunner, GetLogEntry(0, LogTarget));
+        Assert.AreEqual(1, GetInboxCount(), "handed to the engine");
+        Assert.AreEqual(actor, GetInboxField(0, LogSource));
+        Assert.AreEqual(ContactRules.TypeTagContactEnter, GetInboxField(0, LogType));
+        Assert.AreEqual(120, GetInboxField(0, InboxArg), "with the runner's display delay");
+        Assert.AreEqual(1, GetWatermark(5, actor), "its first event of the play");
+        Assert.AreEqual(1, GetPendingAnnouncementCount(), "announced to everyone");
+        // A second contact is the next event of that source, not a duplicate.
+        Assert.AreEqual(ResultAccepted, AcceptAiTag(actor, AwayRunner, -1, at, 107.6, ContactRules.HoldGlove, 9, owner.playerId));
+        Assert.AreEqual(2, GetWatermark(5, actor));
+        Assert.AreEqual(2, GetInboxCount());
+        // The same checks as for a player: the target, the hold, the role.
+        Assert.AreEqual(RejectedTarget, AcceptAiTag(actor, AwayBatter, -1, at, 107.7, ContactRules.HoldGlove, 9, owner.playerId), "not a runner");
+        Assert.AreEqual(RejectedHold, AcceptAiTag(actor, AwayRunner, -1, at, 107.8, ContactRules.HoldGlove, 7, HomePitcher), "that hold was the pitcher's");
+        int other = AiActorRules.ActorId(RosterRules.TeamAway, RosterRules.Role2B);
+        Assert.AreEqual(RejectedNotParticipant, AcceptAiTag(other, AwayRunner, -1, at, 107.9, ContactRules.HoldGlove, 9, owner.playerId), "an actor that fields nothing");
+        // Only an AI actor comes in this way, and only with a ball query.
+        Assert.AreEqual(RejectedSource, SubmitAiTag(HomePitcher, AwayRunner, -1, at, 108.0));
+        Assert.AreEqual(PendingNotReady, SubmitAiTag(actor, AwayRunner, -1, at, 108.0), "no live play is known");
+    }
 }

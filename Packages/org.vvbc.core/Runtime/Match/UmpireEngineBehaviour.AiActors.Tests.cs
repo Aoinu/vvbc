@@ -116,4 +116,30 @@ public partial class UmpireEngineBehaviour
 
     [TsukimiTest]
     public void AnAiForceAcrossTheServerTimeWrap() { _testBase = WrapCrossBaseForTest; AnAiFielderCarryingTheBallToTheBaseForcesTheRunnerOutFromItsArrival(); }
+
+    // A tag by an AI fielder comes through the receiver with the actor as its source
+    // (docs/development/ai-fielders.md#tags) and is ruled by the runner's own contacts.
+    [TsukimiTest]
+    public void ATagByAnAiFielderIsRuledAsAPlayers()
+    {
+        int ai = AiActorRules.ActorId(1, RosterRules.Role2B);
+        NewGameWithRunnersForTest(11, 0, 0);
+        _p[PlayRules.SnapRoles + RosterRules.RoleSlot(1, RosterRules.Role2B)] = ai;
+        ExitForTest(11, 1, 101.0);
+        TagForTest(ai, 11, 104.0, -1);
+        EnterForTest(11, 2, 104.3);
+        PassForTest(105.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeTagOut), "tagged between the bases");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _reviewCount);
+
+        // On the base: nothing, as for a player's tag.
+        NewGameWithRunnersForTest(11, 0, 0);
+        _p[PlayRules.SnapRoles + RosterRules.RoleSlot(1, RosterRules.Role2B)] = ai;
+        TagForTest(ai, 11, 104.0, -1);
+        PassForTest(105.0);
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeTagOut));
+        Assert.AreEqual(0, OutsForTest());
+        Assert.AreEqual(0, _reviewCount);
+    }
 }

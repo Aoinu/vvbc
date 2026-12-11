@@ -31,7 +31,7 @@ is implemented; nothing else is built ahead as a placeholder.
 | Throw speed | 140 km/h at most, slower for shorter throws, 80 km/h at least: 80 km/h at 10 m or less, 140 km/h at 40 m or more, linear between. |
 | Catcher | Catches manual pitches and batting-pitcher pitches. After every caught pitch it returns the ball (see [Catcher](#catcher)). A pitch it cannot catch (a wild pitch) is left to a player or to the batting pitcher's reset; it never chases it. It never holds up the next pitch. |
 | End of a practice play | Throw to the pitcher when a player is on the mound; otherwise release the ball and wait, so the batting pitcher or the knock can reset it. |
-| Tags | Not in P1 (P2). Until then a play without a force can only end safe. |
+| Tags | Not in P1. P2 (2026-12-11): see [Phase 2](#phase-2-tags-relays-back-ups-2026-12-11). |
 | Host change | The new host continues from the synced state. A short stall is accepted; a long stop or any manual intervention (a review caused by the hand-over) is not. |
 | Sync | Declarative: only decisions (who moves where from when, what is thrown where) are synced. Every client reproduces the motion from them. Nothing is sent per frame. |
 | Avatar | The core prefab has no model at all. A scene places an avatar (Animator) directly below each AI body (prefab variant). Animations are not designed now; only the hooks to drive an Animator exist. |
@@ -191,8 +191,10 @@ team's AI actors of the lineup are added to it.
 
 ## Synced state (director, Manual)
 
-Sent only when a decision changes. A **plan table of 16 rows**, each owned by one actor (9 fielders
-of the defense now; a batter, three runners and spare rows later):
+Sent only when a decision changes. A **plan table of 8 rows** (16 until 2026-12-11), each owned by
+one actor: the eight fielders C to RF of the defense. The whole table is one send (about 320 B
+with 8 rows, 650 B with 16), and a play with a tag had the host over the 11 KB/s budget, so rows
+nobody uses are not carried; a later duty (a pitcher, a batter, runners) adds its rows then:
 
 | Field | Meaning |
 |---|---|
@@ -371,7 +373,7 @@ Then every AI returns to its station.
   unchanged. The director shares the engine's Owner, so the engine always has the plans it decides
   with; a plan is never changed backwards in time (a re-plan starts at its own time), so a past
   contact never changes. This is exact, so it never raises "Base contact unknown".
-- **Other facts (fact stream, from P2):** a fact an AI produces that is not derivable from a plan
+- **Other facts (fact stream; not built: P2 hands a tag straight to the receiver, see [Phase 2](#phase-2-tags-relays-back-ups-2026-12-11)):** a fact an AI produces that is not derivable from a plan
   (a tag in P2; later a pitch result of an AI batter) is published in the director's synced **fact
   stream**, records in the PlayerEventCollector layout (`ContactRules` record, server time,
   position; the source per record is the AI actor id, so one stream carries every AI actor). The
@@ -494,6 +496,17 @@ As built (2026-12-11); the planned list below is kept for reference.
 | Return throw, practice end of play | `TheBallGoesBackToAPitcherOnTheMoundAndWaitsForOneWhoIsAway`, `WithNoPlayLeftTheBallIsDroppedForTheMachineOrKeptForThePitcher` |
 | ClientSim | `F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks` (category AiFielders): the plan on every client, actors at their stations on the ground, machine pitches caught by the AI catcher, knocked grounders fielded, a hard grounder through the hole fielded by an outfielder with the infielders going for it, a hit with a batter-runner fielded and thrown to the AI first baseman for the force out, the catch and throw animations played on the master (with the avatar present), the same holders in the same order on every client, only the host decides and catches, no review |
 
+P2 (2026-12-11): the Director tests `ARunnerComesWithinReachOnceForEachContact`,
+`TheHolderThrowsAheadOfARunnerOnTheMoveAndRunsAtOneCloseBy`,
+`AHolderOnTheBagWaitsForTheRunnerComingToIt`,
+`ARunnerOffTheBaseWhenAFlyIsCaughtIsPlayedAtTheBaseTheyLeft`,
+`ABallDeepInTheOutfieldComesBackThroughTheRelayManWithABackUpBehindIt`,
+`TheRelayLinesUpForThirdOrHomeByTheLeadRunnerAndAShortThrowNeedsNone`; the receiver's
+`AnAiFieldersTagIsCheckedAndSettledAsAPlayers`; the engine's `ATagByAnAiFielderIsRuledAsAPlayers`;
+and the match of players and AI fielders in simulation F8
+(`F8_S1_AiMatch_PlayersAndAiFieldersPlayTogether`, category AiMatch,
+[simulation](clientsim-simulation.md)).
+
 An AI catcher's catch gate needs actor bodies, which only a scene has (F7). A throw between two
 AI fielders in a live play is F7 step 5: the master hits a machine pitch on the ground to short
 and stays in the box, the fielder throws to the AI first baseman on the bag and the practice
@@ -518,6 +531,134 @@ Director tests only.
 - Practice end of play: a throw to a player on the mound, a drop in place with nobody there and the
   knock / batting pitcher resetting it.
 - ClientSim ([simulation](clientsim-simulation.md)): flows with AI fielders on the Ballpark.
+
+## Phase 2: tags, relays, back-ups (2026-12-11)
+
+Asked for on 2026-12-11 ("implement P2: tag plays and the rest"); the rules below were chosen at
+implementation and are open to tuning. Situational positioning (P3) and the config `AiFielding`
+section are still not built.
+
+### Tags
+
+- **Who can be tagged.** A runner who is a player and is not forced (a forced runner is put out
+  at the base). A virtual runner has no body and is never tagged (the engine never rules one by a
+  tag either).
+- **Runners sent on by a walk are no play.** The engine would rule a tag on a walked batter who
+  has not reached first as an out (it does not protect an awarded base; open, see the report of
+  2026-12-11), so the adapter leaves such runners out of the director's view until the next pitch:
+  a runner on a base (1 to 3) whose last state change is the last pitch ruling while no batted
+  ball is going on. With nobody else on, the catcher simply returns the ball.
+- **Detection (host only).** While an AI holds the ball in a play with at least one player
+  runner, the director checks every frame (`_TagTick`, running only then) each player runner
+  against the holder's feet: within `tagReach` (0.9 m, flat) and 2 m of height it is a tag. One
+  tag per contact: the next one needs the runner to have been farther than `tagReach` + 0.1 m.
+  A runner standing on a base is tagged too; the engine protects them as it does from a player's
+  tag.
+- **The fact.** The host hands the tag to the event receiver on the spot
+  (`MatchEventReceiverBehaviour.SubmitAiTag`): a `TagContactEnter` record whose source is the AI
+  actor id, with the hold the ball confirms for that actor, the runner's display delay as a
+  player's tag has it, and the next sequence of that source. From there it is an ordinary
+  event: the same checks (the source fields for the defense, the target is an active runner, the
+  hold is in the ball's history at the tag time), the same synced table, inbox and log, the same
+  confirmed tag effect on every client, and the engine rules it as any tag. Nothing new is
+  synced: the receiver's Owner is the director's host, so the "fact stream" of the first design
+  is not needed (a tag the old host saw and had not handed over when it left is lost; the runner
+  still in reach is tagged again by the new host).
+- **Chasing (kind Chase).** The holder runs at a player runner who is off their base by more than
+  `receiverRadius`, toward the point where it catches them up at full speed (0.3 to 2 s ahead: a
+  point that stays put while the runner keeps their course, so the row is not sent again),
+  looked at again every `replanSeconds`.
+- **A late tag is still a tag.** A runner who reached the base before the ball and stands within
+  reach of the holder is tagged; the engine calls them safe, as for a player's late tag.
+
+### What the holder does with a runner off a base
+
+After the forces (unchanged), for the lead player runner who is off their base and not forced.
+The runner's **heading base** is the next base when they move toward it (1 m/s or more), the
+base behind when they move back, and the nearer of the two when they stand.
+
+1. The runner is within `chaseDistance` (4 m), or the holder gets to the heading base before
+   the runner: the holder goes at the runner (Chase). When it already stands on that base and
+   the runner is coming, it waits on the bag (Hold) and tags there.
+2. Otherwise, when somebody receives at the heading base (an AI covering it, or a player of the
+   defense within `receiverRadius` of it) and the throw gets there no later than 0.4 s after the
+   runner: throw to the heading base. Its receiver is then the holder and these rules apply to
+   it, which makes a rundown: each holder runs the runner toward the other base and throws when
+   the runner is past it.
+3. Otherwise the P1 rule stays: a throw to the base ahead of the runner when somebody receives
+   there, unless the holder itself stands within `receiverRadius` of that base. With nobody to
+   throw to, the holder goes at the runner, which runs them back; once they are on a base no
+   play is left and the ball goes to the pitcher.
+
+### Retouch after a caught fly
+
+When a batted ball is caught before it touches the ground (by anyone), every player runner who
+is more than 1 m off their base at that moment has to retouch. Until such a runner is back within
+1 m of the base, that base is a play like a force base: the holder throws there (or carries the
+ball there) when the ball beats the runner back, with the same margins and preferences. A runner
+who left after the catch is not one of them. The engine rules the appeal as before (a hold on the
+base, or a tag).
+
+### Relays (kind Relay)
+
+- **When.** A ball played (met by the chase, or held) more than `relayDistance` (45 m) from the
+  base a throw is expected at: second with no runner beyond the batter-runner, third with the
+  lead runner on first, home with a runner on second or third.
+- **Who and where.** The middle infielder who does not cover second (the shortstop for a ball on
+  the left side, the second baseman on the right) when it is an AI and no base needs it (the
+  relay is planned after the covers): it goes to the middle of the line from the ball to that
+  base and faces the ball.
+- **A player holds the ball.** A player of the defense who holds the ball is played around like
+  an AI holder: while a runner moves the bases stay covered, and the relay man lines up. (A
+  player cannot aim a throw at an AI between the bases, only at a base an AI covers: see the
+  Decisions table, throw targets.)
+- **The throw.** A holder whose throw (to a base or back to the pitcher) is longer than
+  `relayDistance` throws to the relay man instead, when that shortens the way to the target by
+  10 m or more and the relay man is on its point before the ball. The relay man is then the
+  holder and decides for itself (it may throw to another base than the first holder meant).
+
+### Back-ups (kind Backup)
+
+- **The ball.** For a ball played more than `backupFrom` (50 m) from home, the free AI outfielder
+  nearest to it goes `backupDistance` (6 m) behind the point where the ball is played, on the
+  line from home.
+- **A throw to a base.** When an AI holder throws to first, second or third, the free AI fielder
+  nearest to the point `backupDistance` behind the base on the throw's line goes there (never
+  the catcher, who keeps home).
+- Relay and back-up fielders keep their points while a throw is in the air (as the covers do).
+  A throw its receiver does not catch is theirs to fetch like any loose ball, once it is on the
+  ground.
+- **Whose throw it is.** An AI's own throw belongs to the AI going to the point it was thrown at
+  (the fielder on the base, the relay man); a throw at a player (the pitcher, a player on a
+  base) belongs to no AI, and no AI takes it out of the air on its way; with a player and an AI
+  on the same bag (the player as near to the target as the AI, within 0.5 m) it is the player's:
+  both catching it made a contested catch that the clients saw in different orders (F8 #9,
+  2026-12-11). A player's throw belongs
+  to the AI nearest to its line, but not to one it is still rising past when it comes down at
+  another (a throw from short to first over the fielder on second).
+
+### Limits
+
+- The relay man and the back-ups start when an AI goes for the ball or somebody holds it; while a
+  player alone goes for a ball nobody of the AI moves behind them.
+- A tag an old host saw and had not handed over when it left is lost (see Tags).
+- No cut-off of a throw on its way to another base: the relay man only takes throws made to it.
+- Thresholds (`tagReach`, `chaseDistance`, `relayDistance`, `backupFrom`, `backupDistance`) are
+  serialized fields of the director, first values.
+
+### End of a play
+
+Unchanged ([Returning the ball](#returning-the-ball)), with two additions:
+
+- From the outfield the ball comes back to the pitcher through the relay man.
+- **The return waits for the play to be over (asked for on 2026-12-11).** In a match the ball
+  goes back `playReturnSeconds` (2 s) after the moment a holder first had no play left since the
+  last pitch or batted ball, whoever holds it then (the relay man does not wait again). A taken
+  pitch is one of these: the catcher's return comes 2 s after the catch, because a pitcher who
+  has just released is still in the follow-through and cannot take a throw. Practice is unchanged
+  (`returnSeconds`).
+- A release and the plan around the thrown ball are one table change (the release itself commits
+  nothing; the next decision, one frame later, does).
 
 ## Toward full AI play
 
@@ -558,7 +699,7 @@ The older paragraphs describe the intent; this table is what the code does.
 |---|---|
 | Files | `Ball/Ai/AiPlanRules.cs` (ids, the packed row, the running model, throw speed, reach), `AiActorBehaviour.cs` (body), `AiDirectorBehaviour.cs` (table and apply), `.Host.cs` (decisions), `.Contacts.cs` (base contacts), `AiGameSourceBehaviour.cs` (the abstract source); `Ball/BallBehaviour.Ai.cs` (AI holder, catch gate, release), `Ball/BallPathPrediction.cs`; root `AiAdapterBehaviour.cs`; `Match/AiActorRules.cs`. |
 | Plan row | One packed int (`slot + 1`, kind, arg, action flag), six floats (from XZ, to XZ, start speed, action delay) and the start time. No header besides the revision. Rows 0..7 are the defense's C .. RF; the other eight are spare. |
-| Kinds | Station, Move, Field, Cover, Hold, Throw, Carry (run to a base with the ball). Hold is also the wait before giving the ball back. |
+| Kinds | Station, Move, Field, Cover, Hold, Throw, Carry (run to a base with the ball), and from P2 Backup, Relay, Chase. Hold is also the wait before giving the ball back and the wait on the bag for a runner. |
 | Decisions read positions | From the plan table (`RowFeet`), the same closed form the bodies run; the bodies write their feet into one shared array only for the Ball's catch gate. |
 | Timer | `replanSeconds` 0.3 s while a ball is on the ground, a throw waits for its release or a ball is carried; a fly is planned once until it lands. |
 | Grounders | `BallPathPrediction.Fill`: the flight model in the air, then restitution 0.5 / friction 0.35 at a bounce and an exponential roll (0.23 /s) on the level of home plate. An estimate, corrected by the re-plans. |
@@ -587,3 +728,4 @@ The older paragraphs describe the intent; this table is what the code does.
 5. Engine: base contact from plans, force outs by AI actors. (Done 2026-12-11: `UmpireEngineBehaviour.AiActors.Tests.cs`.)
 6. Scene placement (Ballpark), the settings table in the Main Menu, simulation flows, bandwidth. (Scene, table and flow F7 done 2026-12-11.)
 7. Throws taken by their receiver only, covers kept while a throw is in the air. (Done 2026-12-11.)
+8. P2: tags and rundowns, retouch plays, relays, back-ups, covers around a player who holds the ball. (Done 2026-12-11: `AiDirectorBehaviour.Tests.cs`, `MatchEventReceiverBehaviour.Tests.cs`, `UmpireEngineBehaviour.AiActors.Tests.cs`, simulation F8.)

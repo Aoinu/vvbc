@@ -29,7 +29,9 @@ public static class AiPlanRules
 
     // ---- Rows ----
 
-    public const int Rows = 16;
+    // One row per AI duty that exists: the eight fielders C to RF. Every table change sends the
+    // whole table, so rows nobody uses yet are not carried (a later duty adds its rows).
+    public const int Rows = 8;
     // What the actor of a row does (an open list; later duties add values).
     public const int KindNone = 0;      // a free row
     public const int KindStation = 1;   // at, or going back to, its standard position
@@ -39,7 +41,11 @@ public static class AiPlanRules
     public const int KindHold = 5;      // holds the ball where it is
     public const int KindThrow = 6;     // holds the ball and throws at the action time (arg = target base, or ThrowToPitcher)
     public const int KindCarry = 7;     // runs to a base with the ball (arg = base)
-    public const int KindCount = 8;
+    public const int KindBackup = 8;    // behind where the ball is played (arg = NoBase) or behind a base a throw goes to (arg = base)
+    public const int KindRelay = 9;     // between the ball and a base, to pass a long throw on (arg = base)
+    public const int KindChase = 10;    // runs at a runner with the ball (arg = the runner's index in the game view)
+    public const int KindCount = 11;
+    public const int NoBase = 15;
     public const int ThrowToPitcher = 15;
 
     // One packed int per row: slot + 1 (bits 0-5, 0 = free), kind (6-9), arg (10-17), the action

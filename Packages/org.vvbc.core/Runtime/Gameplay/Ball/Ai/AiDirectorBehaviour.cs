@@ -141,6 +141,7 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [Tooltip("Height up to which the catch range is a cylinder; a hemisphere above it. Default 1.5.")] public float catchShoulder = 1.5f;
     [Tooltip("Time from a catch to the release of a throw, in seconds. Default 0.8.")] public float transferSeconds = 0.8f;
     [Tooltip("Time from a catch to giving the ball back when no play is left, in seconds. Default 0.5.")] public float returnSeconds = 0.5f;
+    [Tooltip("Match: time from the end of a play (the catch of a taken pitch, or the moment a holder first has no play left) to giving the ball back, in seconds. Default 2.")] public float playReturnSeconds = 2f;
     [Tooltip("Throw speed up to the near distance, in km/h. Default 80.")] public float throwSlowKmh = 80f;
     [Tooltip("Throw speed from the far distance, in km/h. Default 140.")] public float throwFastKmh = 140f;
     [Tooltip("Distance up to which a throw is slow, in metres. Default 10.")] public float throwNearDistance = 10f;
@@ -152,6 +153,13 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [Tooltip("A player this close to a base receives a throw there, in metres. Default 2.5.")] public float receiverRadius = 2.5f;
     [Tooltip("How often a loose ball is planned again, in seconds. Default 0.3.")] public float replanSeconds = 0.3f;
     [Tooltip("An infielder steps toward a batted ball that passes at most this far beyond where it can get in time, in metres. 0 = never. Default 3.")] public float attemptRange = 3f;
+
+    [Header("Tags, relays, back-ups")]
+    [Tooltip("A runner this close to the feet of the AI that holds the ball is tagged, in metres. Default 0.9.")] public float tagReach = 0.9f;
+    [Tooltip("The holder goes at a runner off their base who is this close, in metres. Default 4.")] public float chaseDistance = 4f;
+    [Tooltip("A throw longer than this goes through a relay man, in metres. 0 = never. Default 45.")] public float relayDistance = 45f;
+    [Tooltip("A ball played farther than this from home is backed up by an outfielder, in metres. Default 50.")] public float backupFrom = 50f;
+    [Tooltip("How far behind the ball or the base a back-up stands, in metres. 0 = no back-ups. Default 6.")] public float backupDistance = 6f;
 
     // ---- Read by the Ball's catch gate (host only; 0 / -1 everywhere else) ----
     [HideInInspector] public int catchCount;
@@ -384,6 +392,9 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
         if (kind == AiPlanRules.KindThrow || kind == AiPlanRules.KindCarry)
             return arg == AiPlanRules.ThrowToPitcher ? StationPoint(AiPlanRules.RoleP) : BasePoint(arg);
         if (role == AiPlanRules.RoleC && kind == AiPlanRules.KindStation) return BasePoint(AiPlanRules.Base2);
+        // A relay man looks away from its base, at the ball; a back-up at its base.
+        if (kind == AiPlanRules.KindRelay) return to + (to - BasePoint(arg));
+        if (kind == AiPlanRules.KindBackup && arg != AiPlanRules.NoBase) return BasePoint(arg);
         return BasePoint(AiPlanRules.BaseHome);
     }
 }

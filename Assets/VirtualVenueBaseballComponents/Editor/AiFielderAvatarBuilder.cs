@@ -31,7 +31,7 @@ namespace VVBC.Toolchain
 
         const string Speed = "Speed", Action = "Action", HasBall = "HasBall", Catch = "Catch", CatchHeight = "CatchHeight";
         // AiPlanRules.Kind*.
-        const int KindField = 3, KindCover = 4, KindThrow = 6;
+        const int KindField = 3, KindCover = 4, KindThrow = 6, KindBackup = 8, KindRelay = 9;
         const int RoleCatcher = 1;
         // The bodies' names by role (AiFieldersBuilder finds them by these).
         static readonly string[] RoleNames = { "P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH" };
@@ -77,7 +77,7 @@ namespace VVBC.Toolchain
             // Waiting for the ball where it will come down or at a base.
             var ready = machine.AddState("Ready");
             ready.motion = Own("Ready");
-            foreach (int kind in new[] { KindField, KindCover })
+            foreach (int kind in new[] { KindField, KindCover, KindBackup, KindRelay })
             {
                 var enter = move.AddTransition(ready);
                 enter.hasExitTime = false; enter.duration = 0.2f;
@@ -91,6 +91,8 @@ namespace VVBC.Toolchain
             relax.hasExitTime = false; relax.duration = 0.3f;
             relax.AddCondition(AnimatorConditionMode.NotEqual, KindField, Action);
             relax.AddCondition(AnimatorConditionMode.NotEqual, KindCover, Action);
+            relax.AddCondition(AnimatorConditionMode.NotEqual, KindBackup, Action);
+            relax.AddCondition(AnimatorConditionMode.NotEqual, KindRelay, Action);
 
             // The catch, by the height the ball was caught at.
             var caught = controller.CreateBlendTreeInController("Catch", out BlendTree catchTree);
