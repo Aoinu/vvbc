@@ -258,7 +258,9 @@ time and the AI's reaction time. No decision waits for the umpire.
    reach envelope (air) or on the path before the ball (ground). A grounder is taken at the
    earliest reachable point that the fielder can still approach while the ball comes toward it; a
    fly at the earliest reachable point of the descent.
-3. **Who goes.** The fielder with the earliest intercept is the primary. An AI that is the primary
+3. **Who goes.** The fielder with the earliest intercept is the primary; of several who meet the
+   ball at the same sample (a fly more than one can get under in time), the one nearest to that
+   point. An AI that is the primary
    goes for the ball (Field); otherwise it covers (below). A player who is the primary is trusted
    until a later check shows them not converging (their intercept slipping behind another's); then
    the next earliest AI goes. Two AIs never go for the same ball.
@@ -453,7 +455,7 @@ The older paragraphs describe the intent; this table is what the code does.
 | Decisions read positions | From the plan table (`RowFeet`), the same closed form the bodies run; the bodies write their feet into one shared array only for the Ball's catch gate. |
 | Timer | `replanSeconds` 0.3 s while a ball is on the ground, a throw waits for its release or a ball is carried; a fly is planned once until it lands. |
 | Grounders | `BallPathPrediction.Fill`: the flight model in the air, then restitution 0.5 / friction 0.35 at a bounce and an exponential roll (0.23 /s) on the level of home plate. An estimate, corrected by the re-plans. |
-| Who goes | The AI with the earliest intercept (every second path sample; the current chaser is kept unless another is 0.3 s earlier). A player of the defense who reaches the path earlier is left the ball, unless the ball has been slow on the ground for more than 3 s. |
+| Who goes | The AI with the earliest intercept (every second path sample; at the same sample the nearest to it; the current chaser is kept unless another is 0.3 s earlier). A player of the defense who reaches the path earlier is left the ball, unless the ball has been slow on the ground for more than 3 s. |
 | Covers | 1B: the first baseman, else the second baseman when the first baseman fields. 2B: the second baseman when the ball is on the left side, else the shortstop. 3B: the third baseman, else the shortstop. Home: the catcher. An AI leaves a base to a player who is the first choice for it. |
 | Throw choice | With two outs the surest force; else the lead forced runner when its margin is positive; else the surest when better than -0.4 s; then the base ahead of an advancing runner; then the return rule. A base the holder reaches before a throw would is carried to. Runner arrival: `runnerSpeed` 7.5 m/s from where the runner is (a virtual runner: from its base at the hit). |
 | Return rule | A player P within `moundRadius` of the P station gets a throw. Otherwise: practice, or nobody registered as P, drops the ball in place after `returnSeconds`; a match with a P who is away from the mound holds the ball until the P is back. |

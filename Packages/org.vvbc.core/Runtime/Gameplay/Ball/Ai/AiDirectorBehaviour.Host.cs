@@ -355,12 +355,15 @@ public partial class AiDirectorBehaviour
         int bestRole = -1;
         int bestIndex = n;
         int keptIndex = n;
+        // Fielders who meet the ball at the same sample (a fly several can get under in time):
+        // the one nearest to that point goes.
+        float bestGap = 0f;
         for (int role = FirstRole; role <= LastRole; role++)
         {
             int slot = _roleSlot[role];
             if (slot < 0) continue;
             Vector3 feet = RoleFeet(role, now);
-            int limit = role == _chaseRole ? n : bestIndex;
+            int limit = role == _chaseRole || bestIndex >= n ? n : bestIndex + 1;
             for (int i = 0; i < limit; i += 2)
             {
                 Vector3 p = path[i];
@@ -368,12 +371,14 @@ public partial class AiDirectorBehaviour
                 float x = p.x - feet.x;
                 float z = p.z - feet.z;
                 float covered = _runTable[i];
-                if (x * x + z * z > covered * covered) continue;
+                float gap = x * x + z * z;
+                if (gap > covered * covered) continue;
                 if (role == _chaseRole) keptIndex = i;
-                if (i < bestIndex)
+                if (i < bestIndex || (i == bestIndex && gap < bestGap))
                 {
                     bestIndex = i;
                     bestRole = role;
+                    bestGap = gap;
                 }
                 break;
             }

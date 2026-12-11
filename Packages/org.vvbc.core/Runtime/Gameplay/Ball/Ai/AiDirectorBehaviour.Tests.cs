@@ -78,6 +78,23 @@ public partial class AiDirectorBehaviour
         _reactPending = true;
     }
 
+    // A fly from home that comes down at `landing` after `seconds`, `height` high at its top.
+    private void FlyForTest(Vector3 landing, float seconds, float height)
+    {
+        for (int i = 0; i < AiGameSourceBehaviour.PathCapacity; i++)
+        {
+            float u = Mathf.Clamp01(i * AiGameSourceBehaviour.PathStep / seconds);
+            _path[i] = landing * u + new Vector3(0f, 0.04f + 4f * height * u * (1f - u), 0f);
+        }
+        _pathCount = AiGameSourceBehaviour.PathCapacity;
+        _ballState = AiGameSourceBehaviour.BallBatted;
+        _ballGrounded = false;
+        _ballPosition = _path[0];
+        _ballVelocity = landing / seconds + new Vector3(0f, 4f * height / seconds, 0f);
+        _ballSerial++;
+        _reactPending = true;
+    }
+
     private void RunnerForTest(int index, int baseIndex, bool forced)
     {
         viewRunnerPlayer[index] = -1;
@@ -230,6 +247,26 @@ public partial class AiDirectorBehaviour
         DecideAt(110.1);
         Assert.AreEqual(AiPlanRules.RoleSS, GetChaseRole());
         Assert.AreEqual(revision, _revision, "a plan within its tolerance is kept");
+    }
+
+    [TsukimiTest]
+    public void AFlySeveralFieldersCanGetUnderIsTakenByTheNearest()
+    {
+        Mimic.Join();
+        ResetForTest();
+        DecideAt(100.0);
+        // A high fly to the shortstop: the pitcher, 2B and 3B would get under it in time as well.
+        FlyForTest(_stationPoints[AiPlanRules.RoleSS], 5f, 25f);
+        DecideAt(110.0);
+        Assert.AreEqual(AiPlanRules.RoleSS, GetChaseRole(), "the fielder nearest to where it comes down");
+        Assert.AreEqual(AiPlanRules.KindField, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)));
+        Assert.AreNotEqual(AiPlanRules.KindField, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.Role2B)));
+        // Between two fielders, a little to the second baseman's side: the second baseman.
+        ResetForTest();
+        DecideAt(100.0);
+        FlyForTest(_stationPoints[AiPlanRules.RoleSS] * 0.4f + _stationPoints[AiPlanRules.Role2B] * 0.6f, 5f, 25f);
+        DecideAt(110.0);
+        Assert.AreEqual(AiPlanRules.Role2B, GetChaseRole());
     }
 
     [TsukimiTest]
