@@ -171,7 +171,8 @@ namespace VVBC.Editor
             Transform icon = Child(body, IconName, out bool created);
             var text = icon.GetComponent<TextMeshPro>();
             if (text == null) text = Undo.AddComponent<TextMeshPro>(icon.gameObject);
-            if (created)
+            icon = text.transform;      // adding the text replaced the Transform by a RectTransform
+            if (created || icon.localPosition == Vector3.zero)
             {
                 icon.localPosition = new Vector3(0f, IconHeight, 0f);
                 text.font = VVBCFonts.Default;
@@ -179,8 +180,6 @@ namespace VVBC.Editor
                 text.fontSize = 5f;
                 text.fontStyle = FontStyles.Bold;
                 text.color = Color.white;
-                text.outlineColor = Color.black;
-                text.outlineWidth = 0.25f;
                 text.alignment = TextAlignmentOptions.Center;
                 text.enableWordWrapping = false;
                 text.rectTransform.sizeDelta = new Vector2(2f, 0.8f);
@@ -349,6 +348,8 @@ namespace VVBC.Editor
             Set(director, "bodies", bodies);
             Set(director, "stations", stations);
             Set(director, "bases", bases);
+            // Fences and walls stand on the Default layer in VVBC scenes (the ground has its own); a mask set by hand is kept.
+            if (UdonFields.Read<LayerMask>(director, "fenceLayers").value == 0) Set(director, "fenceLayers", (LayerMask)1);
             Set(adapter, "match", match);
             if (roster != null) Set(adapter, "roster", roster);
             if (ball != null) Set(adapter, "ball", ball);
