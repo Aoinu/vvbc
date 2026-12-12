@@ -417,6 +417,41 @@ of that pitch's flight**. With its PitchLineage:
 
 The catcher's own client may show the catch (and its effects) until the Hit arrives.
 
+**The Hit also travels without ownership (issue #19).** Only the ball's owner can send a snapshot.
+When the catcher and the batter take the ball within a moment of each other, VRChat can leave the
+batter's client seeing the batter as the owner while every other client sees the catcher: nothing
+the batter serializes arrives anywhere, and nothing the others send arrives at the batter (device
+test 2026-12-12: the Hit reached the others 3.4 s after the contact, after the ruling and the return
+throw). So:
+
+- the batter sends each Hit of a pitch once more as one network event to the other clients
+  (`HitEvent`: position, velocity, spin, contact time, sound code, pitch lineage, sequence; the
+  batter is the calling player). A receiver handles it as the Hit snapshot it is, by the rules
+  above: a catch of that pitch is cancelled, and a client that owns the ball republishes the Hit as
+  its own state. A Hit this client already knows is ignored. A knock (no pitch lineage) and a
+  LocalRig ball send no event;
+- a client that saw itself as the owner when the event arrived and still does
+  `HitOwnerCheckSeconds` (0.3 s) later answers the batter with one event (`HitAnswer`). In ordinary
+  play the batter's ownership has arrived by then and nothing is sent. On `split` the batter
+  requests the ball again, even though it already sees itself as the owner, and sends its Hit again
+  (`RepairHitOwnership`, bounded like a conflict republish); this works with diagnostics off;
+- **a Hit that does not arrive within `HitAcceptSeconds` (2 s) of its contact is discarded.** A Hit
+  event older than that is not applied; a Hit snapshot that reaches a client showing a catch of that
+  pitch (or what followed it) later than that does not replace it, and the publisher of the
+  accepted state takes the ball back (`RefuseLateHit`). The owner that refused a Hit event answers
+  `refused` and sends its state once more; the batter then gives up its Hit, hands its view of the
+  ball to that owner and takes the owner's state, so the batter's screen follows the catch side. On
+  a client that knows the Hit, a catch of that pitch still arriving later than 2 s after the contact
+  means the Hit never reached the catch side: the Hit is given up there as well and the catch side's
+  state is judged by the ordinary rules. The ball therefore never turns into a batted ball after
+  the ruling and the return throw. Ages are wrap-aware server-time differences
+  ([server time](server-time.md)); a snapshot handled without a reception clock, and a late Hit
+  that meets no catch of its pitch, are not discarded.
+
+The split itself can only be confirmed on devices (it is not known whether a client that already
+sees itself as the owner sends a real ownership request); the simulation covers the batter's
+snapshots never arriving ([simulation](clientsim-simulation.md), `F5_Catcher_HitSnapshotLost_*`).
+
 **The catcher's own catch waits for a new owner's state (issue #14).** VRChat drops what other
 players send for an object on the client that owns it. When the catcher catches the pitch after the
 batter's ownership arrived but before the batter's Hit did, taking the ball back at once would make

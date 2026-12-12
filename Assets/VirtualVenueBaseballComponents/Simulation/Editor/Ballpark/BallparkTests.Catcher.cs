@@ -64,6 +64,17 @@ namespace VVBC.Simulation
         [Category("Catcher"), ScenarioSeconds(300)] public IEnumerator F5_Catcher_HitDroppedThenRecall_RemoteBats_Throw() => HitDroppedThenRecall(Batter.Remote, CatcherPlay.TransferThrow);
         [Category("Catcher"), ScenarioSeconds(300)] public IEnumerator F5_Catcher_HitDroppedThenRecall_RemoteBats_Hold() => HitDroppedThenRecall(Batter.Remote, CatcherPlay.Catch);
 
+        // Issue #19 (device test 2026-12-12): the catcher and the batter take the ball within a
+        // moment of each other and only the batter's client goes on seeing the batter as the owner,
+        // so nothing the batter serializes arrives anywhere. ClientSim Net keeps one owner for every
+        // client and cannot hold that split (the fork lives in another repository), so the case
+        // makes its consequence instead: every snapshot of the main ball the batter sends during the
+        // step is dropped. The hit then reaches the others only by the batter's Hit event, and the
+        // step's ordinary checks apply (CheckCatcherRace: the hit on every client within
+        // HitEverywhereSeconds). One pitch per Play Mode session.
+        [Category("Catcher"), ScenarioSeconds(300)] public IEnumerator F5_Catcher_HitSnapshotLost_MasterBats() => HitSnapshotLost(Batter.Master);
+        [Category("Catcher"), ScenarioSeconds(300)] public IEnumerator F5_Catcher_HitSnapshotLost_RemoteBats() => HitSnapshotLost(Batter.Remote);
+
         static readonly (PitchSource source, Batter batter)[] CatcherSegments =
         {
             (PitchSource.Hand, Batter.Master), (PitchSource.Machine, Batter.Master),
@@ -88,6 +99,9 @@ namespace VVBC.Simulation
         const double RecallAfterHitSeconds = 1.0;
         const float RecallCatcherStepSeconds = 1.5f;
         const double AudioAgeSlack = 0.1;
+        // Issue #19: a pitch that became a hit on the batter's screen is a hit on every client
+        // within this (BallBehaviour.HitAcceptSeconds).
+        const double HitEverywhereSeconds = 2.0;
 
         // ---------------------------------------------------------------- the scenario's state
 
@@ -102,6 +116,8 @@ namespace VVBC.Simulation
         CatcherPhase catcherPhase;
         float catcherStep = CatcherStepSeconds;
         bool recallLinks;   // HitDroppedThenRecall: the links are delayed only from the pitch to the step's end
+        bool hitSnapshotLost;   // HitSnapshotLost: the batter's snapshots of the main ball are dropped during the step
+        int hitSnapshotsDropped;
         float catcherPhaseTime;
         Vector3 swingBack, swingDirection;
         // Per client in the current step: when it first showed the hit, and when it first showed
@@ -142,6 +158,15 @@ namespace VVBC.Simulation
         void DelayLinks(NetMessage m, string status)
         {
             if (status != "sent") return;
+            // HitSnapshotLost: what the batter serializes for the main ball never arrives (its
+            // events, the Hit event among them, and every other object are untouched).
+            if (hitSnapshotLost && stepObserved && m.kind == "Sync" && m.from == batterId && m.obj && m.obj.name == "Ball" &&
+                m.desc != null && m.desc.Contains("SharedRig/Ball "))
+            {
+                m.deliver = null;
+                hitSnapshotsDropped++;
+                return;
+            }
             double delay;
             if (race == Race.HitDroppedThenRecall)
                 // Ownership is told at once (ClientSim Net keeps one owner for every client, set when
@@ -585,6 +610,8 @@ namespace VVBC.Simulation
         // with the catcher's play on every client (its hold, or its throw).
         IEnumerable<string> CheckCatcherRace(bool contact)
         {
+            if (hitSnapshotLost && contact && hitSnapshotsDropped == 0)
+                yield return "no snapshot of the batter's ball was dropped: the case did not run as designed";
             if (catcherShown.TryGetValue(batterId, out double caught) && (zonePassedOnBatter == 0 || caught < zonePassedOnBatter - EarlySlack))
                 yield return $"the batter's client applied the catcher's play {(zonePassedOnBatter == 0 ? "and its pitch never passed the contact zone" : $"{zonePassedOnBatter - caught:0.000} s before its pitch passed the contact zone")} (info: shown {caught:0.000}, last pitch sample {lastBatterPitchSample}, fixed dt {Time.fixedDeltaTime:0.000})";
             foreach (var id in Clients)
@@ -596,6 +623,14 @@ namespace VVBC.Simulation
                         yield return $"player {id} replaced the hit with the catcher's play {catcher - hit:0.000} s after it";
                     if (id == catcherId && hitShown.TryGetValue(id, out double seen) && catcherShown.TryGetValue(id, out double own) && own > seen)
                         yield return $"the catcher's client showed its own play {own - seen:0.000} s after the hit had reached it";
+                    // Issue #19: the hit on the batter's screen is the hit everywhere, in time.
+                    if (id != batterId && hitShown.TryGetValue(batterId, out double struck))
+                    {
+                        if (!hitShown.TryGetValue(id, out double reached))
+                            yield return $"player {id} never showed the batted ball the batter's client showed";
+                        else if (reached - struck > HitEverywhereSeconds)
+                            yield return $"player {id} showed the batted ball {reached - struck:0.000} s after the batter's client (limit {HitEverywhereSeconds:0.0} s)";
+                    }
                     if (AcceptedKind(ball) != KindHit || !Equals(Call(ball, "ConfirmedHolderId"), 0))
                         yield return $"player {id} ended on {FinalState(id)}, not the batted flight";
                 }
@@ -776,6 +811,39 @@ namespace VVBC.Simulation
             Record($"pitch {number} verdict", "ok", verdicts.Count == 0 ? "ok" : string.Join("; ", verdicts));
             if (verdicts.Count > 0) failures.Add(line);
             Save();
+        }
+
+        // ---------------------------------------------------------------- issue #19: the batter's snapshots never arrive
+
+        // One pitch: the catcher catches behind the plate CatchAfterContact-style while the batter
+        // hits a fair grounder; no snapshot of the batter's ball arrives anywhere.
+        IEnumerator HitSnapshotLost(Batter batter)
+        {
+            yield return SetUpCatcher();
+            Record("links (HitSnapshotLost)", "-", "as CatchAfterContact; every snapshot of the main ball sent by the batter during the step is dropped");
+            hitSnapshotLost = true;
+            hitSnapshotsDropped = 0;
+            NetSim.Instance.Transport.Logged += DelayLinks;
+            try
+            {
+                using (pose = new ScenarioPose())
+                using (new LaggingClock(() => ExecutingClient() == batterId, BatterClockLag))
+                {
+                    yield return SetUpSegment(PitchSource.Hand, batter);
+                    race = Race.CatchAfterContact;
+                    catcherPlay = CatcherPlay.Catch;
+                    yield return CatcherStep(1, Step.FairGrounder);
+                    Record("snapshots of the batter's ball dropped", "> 0", hitSnapshotsDropped.ToString());
+                }
+            }
+            finally
+            {
+                NetSim.Instance.Transport.Logged -= DelayLinks;
+                hitSnapshotLost = false;
+                catcherPhase = CatcherPhase.Idle;
+                stepObserved = false;
+            }
+            Finish();
         }
 
         IEnumerator HitDroppedThenRecall(Batter batter, CatcherPlay play)

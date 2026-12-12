@@ -93,6 +93,8 @@ public partial class BallBehaviour
     // The pitch lineage of the newest Hit of a pitch this client accepted or struck: a pitch catch
     // of that lineage is rejected, whenever it was made or arrives (CatchOfAHitPitch).
     private PitchLineage _hitLineage;
+    // The server time of that Hit's contact.
+    private double _hitTime;
     // A pitch catch kept as its publisher's candidate until this client's own pitch of that lineage
     // reaches the catch: the batter keeps the chance to hit the pitch as shown here.
     private bool _catchDeferred;
@@ -535,7 +537,7 @@ public partial class BallBehaviour
         _pendingLineage = LineageFor(kind);
         _pendingFromPitch = CarriesFromPitch(kind) && _localFromPitch;
         // The batter's own contact rejects a catch of that pitch even before it is published.
-        if (kind == HitState) NoteHit(_pendingLineage);
+        if (kind == HitState) NoteHit(_pendingLineage, serverTime);
     }
 
     // Delayed check of an ownership request. Recovers a missed callback; a fielding action
@@ -1120,7 +1122,12 @@ public partial class BallBehaviour
                 " sendTime=" + result.sendTime + " receiveTime=" + result.receiveTime + " storage=" + result.isFromStorage);
         if (networkDiagnostics) _diagReceivedAt = Time.time;
         if (pitchSyncDiagnostics) PitchDiagReceived(result.sendTime, result.receiveTime, result.isFromStorage);
+        // The lateness rules of a Hit may read the server clock during this reception.
+        _receiveClock = true;
         ReceiveSnapshot();
+        _receiveClock = false;
+        _receiveNowKnown = false;
+        if (_lateHitRefused) LogLateHit();
     }
 
     private bool _insaneWarned;
@@ -1157,9 +1164,18 @@ public partial class BallBehaviour
         }
         if (CatchOfAHitPitch(_kind, SyncedFromPitch(), lineage))
         {
-            if (networkDiagnostics) Diag("ignore: catch of a pitch the batter hit first seq=" + _sequence + "/" + _publisherId);
-            ReassertAccepted();
-            return;
+            if (!HitExpired())
+            {
+                if (networkDiagnostics) Diag("ignore: catch of a pitch the batter hit first seq=" + _sequence + "/" + _publisherId);
+                ReassertAccepted(false);
+                return;
+            }
+            // The catch side still publishes its catch HitAcceptSeconds after the contact: the Hit
+            // did not reach it in time and was discarded there, so the catch stands here as well
+            // (on the batter's client too) and is judged by the ordinary rules below.
+            if (networkDiagnostics) Diag("hit expired: the catch side's state stands seq=" + _sequence + "/" + _publisherId);
+            _lateHitRefused = true;
+            ForgetHit();
         }
         int owner = OwnerId();
         NoteOwner(owner);
@@ -1167,7 +1183,9 @@ public partial class BallBehaviour
         // The Hit wins whoever owns the ball; an owner republishes it as its own.
         if (_kind == HitState && HoldsPitchCatchOf(lineage))
         {
-            YieldToHit();
+            // Later than HitAcceptSeconds after its contact the Hit no longer undoes the catch.
+            if (ReceiveNowKnown() && ServerDelta(_receiveNow, _serverTime) > HitAcceptSeconds) RefuseLateHit();
+            else YieldToHit();
             return;
         }
         int decision = SnapshotDecision(_sequence, _kind, _publisherId, owner);
@@ -1620,7 +1638,10 @@ public partial class BallBehaviour
 #endif
     {
         _conflictCheckScheduled = false;
-        if (!HasCandidates() || _pending || !IsLocalOwner() || _acceptedPublisherId != LocalId()) return;
+        // Also asked for by an owner that refused a late Hit event (PrepareHitAnswer).
+        bool wanted = _republishWanted;
+        _republishWanted = false;
+        if ((!wanted && !HasCandidates()) || _pending || !IsLocalOwner() || _acceptedPublisherId != LocalId()) return;
         if (!CanRepublishConflict())
         {
             Debug.LogWarning("BallNetwork: ownership conflict persists after republishing");
@@ -1771,10 +1792,11 @@ public partial class BallBehaviour
     // be hit only inside the plate's contact zone and caught only outside it
     // (PitchInContactZone), so every catch of the pitch flight lies past every point where it can
     // be struck: a Hit of that pitch always came first.
-    private void NoteHit(PitchLineage lineage)
+    private void NoteHit(PitchLineage lineage, double time)
     {
         if (!lineage.IsPitch()) return;
         _hitLineage = lineage;
+        _hitTime = time;
     }
 
     // A catch (or its throw) of the pitch flight of a pitch this client knows was hit: the pitch
@@ -1829,14 +1851,15 @@ public partial class BallBehaviour
     // and ignores the owner's catch of the pitch that was hit. That owner may never have received
     // the Hit (the data of a player who no longer owns the ball can be dropped) and nobody takes
     // what it publishes, so this client takes the ball back and publishes its state again,
-    // bounded like a conflict republish.
-    private void ReassertAccepted()
+    // bounded like a conflict republish. retake: the ball is requested even when this client
+    // already sees itself as its owner (the views of the owner are split, RepairHitOwnership).
+    private void ReassertAccepted(bool retake)
     {
         int local = LocalId();
         if (local <= 0 || _pending || _acceptedSequence <= 0 || _acceptedPublisherId != local || !CanRepublishConflict()) return;
         if (networkDiagnostics) Diag("reassert accepted kind=" + _acceptedKind + " seq=" + _acceptedSequence);
         _conflictRepublishes++;
-        if (!IsLocalOwner()) Networking.SetOwner(Networking.LocalPlayer, gameObject);
+        if (retake || !IsLocalOwner()) Networking.SetOwner(Networking.LocalPlayer, gameObject);
         _acceptedSequence = Mathf.Max(_acceptedSequence, _maxSeenSequence) + 1;
         _publishedSequence = _acceptedSequence;
         _publishedKind = _acceptedKind;
@@ -1942,6 +1965,299 @@ public partial class BallBehaviour
         }
         _catchDeferred = false;
         if (OwnerId() == _catchDeferredPublisher && AcceptCandidateOf(_catchDeferredPublisher)) ApplyAccepted();
+    }
+
+    // ---- The Hit over a path that does not depend on ownership (issue #19) ----
+
+    // Only the ball's owner can send a snapshot. When a catcher and the batter take the ball within
+    // a moment of each other, VRChat can leave the batter's client seeing itself as the owner while
+    // every other client sees the catcher: nothing the batter serializes arrives anywhere, and
+    // nothing the others send arrives at the batter. So the batter also sends its Hit of a pitch as
+    // one network event to the other clients (HitEvent), which needs no ownership. A receiver
+    // handles it as the Hit snapshot it is (ReceiveSnapshot: a catch of that pitch is cancelled and
+    // an owner republishes the Hit as its own state). A client that still sees itself as the owner
+    // HitOwnerCheckSeconds later answers the batter (HitAnswer): the views are split, and the
+    // batter takes the ball back and sends the Hit again; or the Hit came too late, and the batter
+    // follows the catch side.
+
+    // A Hit that reaches a client showing a catch of that pitch later than this after its contact
+    // is discarded there, and a Hit event older than this is discarded everywhere: the catch (and
+    // the ruling made on it) stands, so the ball never turns into a batted ball after the play went
+    // on. The same limit ends the precedence of a Hit over a catch whose side still publishes it.
+    public const float HitAcceptSeconds = 2f;
+    // How long the batter's ownership may take to reach a client that saw itself as the owner
+    // when the Hit event arrived, before that client answers.
+    private const float HitOwnerCheckSeconds = 0.3f;
+    public const int HitAnswerSplit = 1;
+    public const int HitAnswerRefused = 2;
+
+    // The server time of the reception being handled. HitEvent sets it; OnDeserialization only
+    // allows reading the clock (_receiveClock), and the two lateness rules read it when they are
+    // reached, so an ordinary reception reads no clock. Not known for a snapshot handled outside a
+    // reception; then no lateness rule applies.
+    private bool _receiveClock;
+    private bool _receiveNowKnown;
+    private double _receiveNow;
+
+    private bool ReceiveNowKnown()
+    {
+        if (!_receiveNowKnown && _receiveClock)
+        {
+            _receiveNow = Networking.GetServerTimeInSeconds();
+            _receiveNowKnown = true;
+        }
+        return _receiveNowKnown;
+    }
+    // A Hit was discarded for its lateness during this reception (logged once after it).
+    private bool _lateHitRefused;
+    // The newest Hit event received while this client saw itself as the owner, and its outcome.
+    private int _hitEventBatter, _hitEventPitcher, _hitEventNumber, _hitEventVerdict;
+    private bool _hitAnswerScheduled;
+    private bool _republishWanted;
+
+    // The sequence of the Hit QueueHit just queued, or 0 when no event is sent for it: only a Hit
+    // of a known pitch is announced (the receivers' rules go by the pitch; a knock has none), and a
+    // LocalRig ball sends nothing.
+    private int HitEventSequence()
+    {
+        int local = LocalId();
+        if (localOnly || local <= 0) return 0;
+        if (_pending)
+            return _pendingKind == HitState && _pendingLineage.IsPitch() ? Mathf.Max(_acceptedSequence, _maxSeenSequence) + 1 : 0;
+        return _acceptedKind == HitState && _acceptedPublisherId == local && _acceptedLineage.IsPitch() ? _acceptedSequence : 0;
+    }
+
+    // Once per bat contact, after QueueHit: one event with the values of the Hit snapshot. The
+    // caller is the batter; code is the Hit sound code.
+    private void AnnounceHit(Vector3 position, Vector3 velocity, Vector3 spin, double time, float code)
+    {
+        int sequence = HitEventSequence();
+        if (sequence <= 0) return;
+        PitchLineage lineage = _pending ? _pendingLineage : _acceptedLineage;
+        if (networkDiagnostics) Diag("hit event send seq=" + sequence + " time=" + time + " pitch=" + lineage.pitcher + "/" + lineage.number);
+        SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(HitEvent), position, velocity, spin, time, code,
+            lineage.pitcher, lineage.number, sequence);
+    }
+
+    [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
+    public void HitEvent(Vector3 position, Vector3 velocity, Vector3 spin, double time, float code, int pitcher, int number, int sequence)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_HitEvent(position, velocity, spin, time, code, pitcher, number, sequence);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_HitEvent(Vector3 position, Vector3 velocity, Vector3 spin, double time, float code, int pitcher, int number, int sequence)
+#else
+    public void HitEvent(Vector3 position, Vector3 velocity, Vector3 spin, double time, float code, int pitcher, int number, int sequence)
+#endif
+    {
+        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
+        int by = Utilities.IsValid(caller) ? caller.playerId : 0;
+        double now = Networking.GetServerTimeInSeconds();
+        if (networkDiagnostics)
+            Diag("hit event receive by=" + by + " seq=" + sequence + " time=" + time + " age=" + ServerDelta(now, time) +
+                " pitch=" + pitcher + "/" + number);
+        ReceiveHitEvent(by, by, true, now, position, velocity, spin, time, code, pitcher, number, sequence);
+        if (_lateHitRefused) LogLateHit();
+    }
+
+    // The batter's Hit event, sent by player by and received at server time now (nowKnown false:
+    // no clock, no lateness rule). batterId is by in play. True when this client knows the Hit.
+    private bool ReceiveHitEvent(int by, int batterId, bool nowKnown, double now, Vector3 position, Vector3 velocity, Vector3 spin,
+        double time, float code, int pitcher, int number, int sequence)
+    {
+        int local = LocalId();
+        if (localOnly || local <= 0 || by <= 0 || by == local || sequence <= 0 || pitcher <= 0 || number <= 0) return false;
+        if (!SnapshotSane(position, velocity, spin, Vector3.zero, code, time)) return false;
+        // Known already: its snapshot was first, or the event came twice.
+        if (_hitLineage.SamePitch(pitcher, number)) return true;
+        _hitEventBatter = by;
+        _hitEventPitcher = pitcher;
+        _hitEventNumber = number;
+        if (nowKnown && ServerDelta(now, time) > HitAcceptSeconds)
+        {
+            _lateHitRefused = true;
+            _hitEventVerdict = HitAnswerRefused;
+        }
+        else
+        {
+            // The synced fields only carry the values to ReceiveSnapshot, as a received snapshot
+            // would; an owner puts its accepted state back below (and before every serialization).
+            _sequence = sequence;
+            _kind = (byte)HitState;
+            _position = position;
+            _velocity = velocity;
+            _spin = spin;
+            _serverTime = time;
+            _batterOrHolderId = batterId;
+            _hitStrengthOrWakeCoefficient = code;
+            _hold = (byte)HoldFree;
+            _publisherId = by;
+            _wakeMode = 0;
+            _wakeDirection = Vector3.zero;
+            _wakeConeAngle = 0f;
+            _wakePhase = 0f;
+            _pitchPitcher = pitcher;
+            _pitchNumber = number;
+            _receiveNow = now;
+            _receiveNowKnown = nowKnown;
+            ReceiveSnapshot();
+            _receiveNowKnown = false;
+            // Not taken: the accepted state here is newer than that pitch.
+            _hitEventVerdict = _hitLineage.SamePitch(pitcher, number) ? HitAnswerSplit : HitAnswerRefused;
+        }
+        if (IsLocalOwner())
+        {
+            CopyAccepted();
+            ScheduleHitAnswer();
+        }
+        else _hitEventBatter = 0;
+        return _hitEventVerdict == HitAnswerSplit;
+    }
+
+    // After the reception, outside the snapshot rules: one warning per discarded Hit.
+    private void LogLateHit()
+    {
+        _lateHitRefused = false;
+        Debug.LogWarning("BallNetwork: a hit was discarded (it did not arrive within " + HitAcceptSeconds +
+            " s of its contact); the catch side's state stands");
+    }
+
+    // A Hit of the pitch whose catch this client shows arrived later than HitAcceptSeconds after
+    // its contact: the catch, and what followed it, stands. A Hit that came as a snapshot was sent
+    // by the ball's owner, so the publisher of the accepted state takes the ball back (bounded).
+    private void RefuseLateHit()
+    {
+        _lateHitRefused = true;
+        if (networkDiagnostics) Diag("refuse late hit seq=" + _sequence + "/" + _publisherId + " time=" + _serverTime);
+        ReassertAccepted(false);
+    }
+
+    // The newest noted Hit is older than HitAcceptSeconds at this reception.
+    private bool HitExpired()
+    {
+        return ReceiveNowKnown() && ServerDelta(_receiveNow, _hitTime) > HitAcceptSeconds;
+    }
+
+    // The Hit is given up: catches of its pitch are judged by the ordinary rules again, and an
+    // unpublished Hit is dropped.
+    private void ForgetHit()
+    {
+        _hitLineage = new PitchLineage();
+        if (_pending && _pendingKind == HitState) _pending = false;
+    }
+
+    private void ScheduleHitAnswer()
+    {
+        if (_hitAnswerScheduled) return;
+        _hitAnswerScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_AnswerHitEvent), HitOwnerCheckSeconds);
+    }
+
+#if VVBC_PROFILING
+    public void _AnswerHitEvent()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_AnswerHitEvent();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_AnswerHitEvent()
+#else
+    public void _AnswerHitEvent()
+#endif
+    {
+        _hitAnswerScheduled = false;
+        if (!PrepareHitAnswer()) return;
+        if (networkDiagnostics)
+            Diag("hit answer send batter=" + _hitEventBatter + " pitch=" + _hitEventPitcher + "/" + _hitEventNumber + " verdict=" + _hitEventVerdict);
+        SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(HitAnswer), _hitEventBatter, _hitEventPitcher, _hitEventNumber, _hitEventVerdict);
+        _hitEventBatter = 0;
+    }
+
+    // Whether the batter of the last Hit event is answered. In ordinary play the batter's
+    // ownership has arrived by now and nothing is sent. A client that still sees itself as the
+    // owner tells the batter so: the Hit it took stays published as this owner's state, or, for a
+    // Hit it refused, its own state is sent once more after the answer (the batter then takes it).
+    private bool PrepareHitAnswer()
+    {
+        int local = LocalId();
+        if (_hitEventBatter <= 0 || _hitEventBatter == local || !IsLocalOwner())
+        {
+            _hitEventBatter = 0;
+            return false;
+        }
+        if (_hitEventVerdict == HitAnswerSplit)
+        {
+            if (_acceptedKind == HitState && _acceptedLineage.SamePitch(_hitEventPitcher, _hitEventNumber)) AdoptAcceptedState();
+        }
+        else
+        {
+            _republishWanted = true;
+            ScheduleConflictCheck();
+        }
+        return true;
+    }
+
+    [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
+    public void HitAnswer(int batter, int pitcher, int number, int verdict)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_HitAnswer(batter, pitcher, number, verdict);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_HitAnswer(int batter, int pitcher, int number, int verdict)
+#else
+    public void HitAnswer(int batter, int pitcher, int number, int verdict)
+#endif
+    {
+        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
+        if (networkDiagnostics)
+            Diag("hit answer receive by=" + (Utilities.IsValid(caller) ? caller.playerId : 0) + " batter=" + batter +
+                " pitch=" + pitcher + "/" + number + " verdict=" + verdict);
+        ReceiveHitAnswer(caller, batter, pitcher, number, verdict);
+        if (_lateHitRefused) LogLateHit();
+    }
+
+    // The answer of a client that sees itself as the ball's owner to this client's Hit event.
+    private void ReceiveHitAnswer(VRCPlayerApi caller, int batter, int pitcher, int number, int verdict)
+    {
+        int local = LocalId();
+        if (!Utilities.IsValid(caller) || local <= 0 || batter != local || caller.playerId == local) return;
+        if (!StandsByHit(pitcher, number)) return;
+        if (verdict == HitAnswerSplit) RepairHitOwnership();
+        else if (verdict == HitAnswerRefused) FollowCatchSide(caller);
+    }
+
+    // This client's own Hit of that pitch is still what it shows and publishes.
+    private bool StandsByHit(int pitcher, int number)
+    {
+        if (!_hitLineage.SamePitch(pitcher, number)) return false;
+        if (_pending) return _pendingKind == HitState && _pendingLineage.SamePitch(pitcher, number);
+        return _acceptedKind == HitState && _acceptedPublisherId == LocalId() && _acceptedLineage.SamePitch(pitcher, number);
+    }
+
+    // The views of the owner are split: the ball is taken again and the Hit sent again as its
+    // owner's state (bounded like a conflict republish).
+    private void RepairHitOwnership()
+    {
+        if (_pending)
+        {
+            RequestPendingOwnership(HitState);
+            return;
+        }
+        ReassertAccepted(true);
+    }
+
+    // The Hit reached the owner too late and was refused there: this client gives it up and takes
+    // that owner's state. A client that still sees itself as the owner hands its view of the ball
+    // to that owner, so the owner's snapshots arrive here again.
+    private void FollowCatchSide(VRCPlayerApi owner)
+    {
+        _lateHitRefused = true;
+        ForgetHit();
+        if (IsLocalOwner()) Networking.SetOwner(owner, gameObject);
     }
 
     public void RegisterPresentationListener(UdonBehaviour listener)

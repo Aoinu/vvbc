@@ -310,6 +310,8 @@ public partial class BallBehaviour
         if (Time.fixedTimeAsDouble >= time) ApplyPendingContact(Time.fixedTimeAsDouble);
         double eventTime = FoldServerTime(VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.timeAsDouble - time));
         QueueHit(position, velocity, spin, eventTime, batterId, strength, bunt);
+        // The same Hit once more over a path that needs no ownership (issue #19).
+        AnnounceHit(position, velocity, spin, eventTime, HitSoundCode(strength, bunt));
         return true;
     }
 

@@ -790,7 +790,7 @@ public partial class BallBehaviour
         _throwAimSearches = MaxThrowAimSearches;
         // The pitch was hit; later the pitcher recalled the ball (accepted by everyone but the
         // catcher, who never received the Hit and still shows its own catch of that pitch).
-        NoteHit(LineageForTest(pitcher.playerId, 7));
+        NoteHit(LineageForTest(pitcher.playerId, 7), 10.0);
         EnterHold(HoldGlove, pitcher.playerId, Vector3.zero);
         QueueSnapshot(PossessionState, Vector3.one, Vector3.zero, Vector3.zero, 10.0, -1, 0f, HoldGlove, pitcher.playerId);
         int published = _acceptedSequence;
