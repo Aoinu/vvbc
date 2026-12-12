@@ -840,20 +840,14 @@ public static class PlayRules
     // batter-runner included) is awarded `bases` from the base they started it from, lead runner
     // first, so every run counts in order and a walk-off is decided with all of them; the hit is
     // the offense's; rulings still waiting for a base are superseded. A runner already past the
-    // award, or ruled at a later time than the ball left the field, contradicts it. Everything is
-    // one ruling: the award, the runs, the hit and the end of the live period.
+    // award, or ruled at a later time than the ball left the field, is left as they are (never
+    // moved back, a run never taken away): the others get their bases. Everything is one ruling:
+    // the award, the runs, the hit and the end of the live period.
     private static int OutOfPlayAward(int[] p, double[] t, int[] m, int bases, double time)
     {
         if (bases != 2 && bases != RunnerRules.Scored) return RejectedInvalid;
         if (p[BattedBall] != 1 || p[DLastPaResult] != PaInPlay || p[DHalfEnd] != 0 || p[DGameEnd] != 0) return RejectedNotAccepting;
         if (ServerTimeRules.Before(time, t[TimeLastPitch])) return Contradiction(p);
-        for (int s = 0; s < RunnerRules.SlotCount; s++)
-        {
-            int status = p[RunnerRules.At(s, RunnerRules.Status)];
-            if (status == RunnerRules.StatusEmpty) continue;
-            if (ServerTimeRules.Before(time, t[TimeRunner + s])) return Contradiction(p);
-            if (status == RunnerRules.StatusActive && p[RunnerRules.At(s, RunnerRules.Base)] > AwardTarget(p, s, bases)) return Contradiction(p);
-        }
         for (int i = 0; i < MaxPending * PendingStride; i++) p[Pending + i] = 0;
         for (int i = 0; i < MaxPending; i++) t[TimePending + i] = 0.0;
         p[PendingCount] = 0;
@@ -862,6 +856,7 @@ public static class PlayRules
             for (int s = 0; s < RunnerRules.SlotCount; s++)
             {
                 if (!RunnerRules.IsActive(p, s) || p[RunnerRules.At(s, RunnerRules.StartBase)] != start) continue;
+                if (ServerTimeRules.Before(time, t[TimeRunner + s]) || p[RunnerRules.At(s, RunnerRules.Base)] > AwardTarget(p, s, bases)) continue;
                 AwardAt(p, t, m, s, AwardTarget(p, s, bases), time);
             }
         }

@@ -300,12 +300,6 @@ public partial class UmpireEngineBehaviour
         Mark(pitcher, number, PlayRules.PhysStageAll);
     }
 
-    private void HandToUmpire(int review, int pitcher, int number, double time)
-    {
-        // A knock shot is never reviewed: what the engine cannot call is dropped silently.
-        if (pitcher != PlayRules.KnockPitcher) Review(review, pitcher, number, time);
-        Mark(pitcher, number, PlayRules.PhysStageAll);
-    }
 
     // A new knock shot: the previous shot's flight (same key) is forgotten on this client.
     private void ForgetKnockFlight()
@@ -543,14 +537,8 @@ public partial class UmpireEngineBehaviour
         _bbBunt = HistField(hit, MatchBallQueryBehaviour.HistoryBunt) == 1;
         int c = FindCatch(pitcher, number, hitTime, 0);
         // A possession and an exit of the field: the first decides; too close to order (a catch
-        // reaching over the fence) is the umpire's.
-        int order = c >= 0 ? CatchExitOrder(c) : CatchFirst;
-        if (order == CatchExitClose)
-        {
-            ExitToUmpire(ReviewOutOfPlay, pitcher, number);
-            return;
-        }
-        if (order == ExitFirst) c = -1;
+        // reaching over the fence), the catch stands.
+        if (c >= 0 && CatchExitOrder(c, pitcher, number) == ExitFirst) c = -1;
         if (c >= 0)
         {
             double caught = _histTimes[c];

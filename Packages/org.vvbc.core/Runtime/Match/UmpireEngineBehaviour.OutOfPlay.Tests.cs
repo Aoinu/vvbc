@@ -89,18 +89,25 @@ public partial class UmpireEngineBehaviour
     {
         int u = FairFoulRules.Undecided, fair = FairFoulRules.Fair, foul = FairFoulRules.Foul;
         int hr = OutOfPlayRules.ExitHomeRunBoundary, gen = OutOfPlayRules.ExitGeneral, pole = OutOfPlayRules.ExitFoulPole;
-        Assert.AreEqual(OutOfPlayRules.OutcomeHomeRun, OutOfPlayRules.Outcome(hr, false, u, true, true), "fair fly over the outfield stands");
-        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(hr, false, u, false, true), "foul fly over the stands beyond the pole");
-        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(gen, false, u, false, false), "foul fly into the foul stands");
-        Assert.AreEqual(OutOfPlayRules.OutcomeReview, OutOfPlayRules.Outcome(gen, false, u, true, true), "fair fly over a general boundary: not a home run");
-        Assert.AreEqual(OutOfPlayRules.OutcomeHomeRun, OutOfPlayRules.Outcome(pole, false, u, true, true), "the pole in flight");
-        Assert.AreEqual(OutOfPlayRules.OutcomeReview, OutOfPlayRules.Outcome(pole, true, u, true, true));
-        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(hr, true, fair, true, true), "bounced over the fence");
-        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(gen, true, fair, false, false), "fair already: into a dugout is two bases, never foul");
-        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(gen, true, u, false, false), "a grounder rolling out over foul ground before the bases");
-        Assert.AreEqual(OutOfPlayRules.OutcomeReview, OutOfPlayRules.Outcome(gen, true, u, true, false));
-        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(hr, true, foul, true, true), "foul already");
-        Assert.AreEqual(OutOfPlayRules.OutcomeReview, OutOfPlayRules.Outcome(OutOfPlayRules.ExitUnknownEntry, false, u, true, true));
+        Assert.AreEqual(OutOfPlayRules.OutcomeHomeRun, OutOfPlayRules.Outcome(hr, false, u, true), "fair fly over the outfield stands");
+        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(hr, false, u, false), "foul fly over the stands beyond the pole");
+        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(gen, false, u, false), "foul fly into the foul stands");
+        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(gen, false, u, true), "fair fly over a general boundary: not a home run, two bases");
+        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(gen, false, fair, true), "a fly ruled fair leaving over a general boundary: two bases");
+        Assert.AreEqual(OutOfPlayRules.OutcomeHomeRun, OutOfPlayRules.Outcome(hr, false, fair, true));
+        Assert.AreEqual(OutOfPlayRules.OutcomeHomeRun, OutOfPlayRules.Outcome(pole, false, u, true), "the pole in flight");
+        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(pole, true, u, true), "the pole on the bounce: two bases");
+        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(hr, true, fair, true), "bounced over the fence");
+        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(gen, true, fair, false), "fair already: into a dugout is two bases, never foul");
+        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(gen, true, u, false), "a grounder rolling out over foul ground before the bases");
+        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(gen, true, u, true), "a grounder leaving over fair ground before the bases: two bases");
+        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(gen, true, u, true));
+        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(hr, true, foul, true), "foul already");
+        // Any other kind of exit (a zone type not known, the legacy distance) is a general one.
+        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(OutOfPlayRules.ExitDistance, false, u, true));
+        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(OutOfPlayRules.ExitDistance, false, u, false));
+        Assert.AreEqual(OutOfPlayRules.OutcomeTwoBases, OutOfPlayRules.Outcome(99, true, fair, false));
+        Assert.AreEqual(OutOfPlayRules.OutcomeFoul, OutOfPlayRules.Outcome(99, false, u, false));
     }
 
     // ---- Rulings ----
@@ -251,38 +258,67 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void WhatTheFactsDoNotSettleGoesToTheUmpire()
+    public void WhatTheFactsDoNotSettleIsRuledByDefault()
     {
-        // A fair fly over a general boundary (a scoreboard): not a home run.
+        // A fair fly over a general boundary (a scoreboard): not a home run, two bases.
         NewGameWithRunnersForTest(11, 0, 0);
         StadiumForTest();
+        int batter = BatterForTest();
         double hit = HitPitchForTest(1, 101.0);
         FlyForTest(1, new Vector3(30f, 15f, 85f), hit + 3.0, new Vector3(30f, 15f, 89f), hit + 3.05, false);
         PassForTest(hit + 4.0);
-        Assert.IsTrue(ReviewedForTest(ReviewOutOfPlay));
-        Assert.AreEqual(0, _lastOutRulings, "nothing ruled");
-        Assert.IsTrue(IsDeferred(11), "the runners are the umpire's");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward), "two bases");
+        Assert.AreEqual(3, BaseOfForTest(11), "the runner from first");
+        Assert.AreEqual(2, BaseOfForTest(batter), "the batter-runner");
+        Assert.AreEqual(0, RunsForTest());
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsFalse(IsDeferred(11), "the runners stay the engine's");
 
-        // A catch reaching over the fence right after the ball entered the stands.
+        // A catch reaching over the fence right after the ball entered the stands: the catch stands.
         NewGameForTest();
         StadiumForTest();
         hit = HitPitchForTest(1, 101.0);
         FlyForTest(1, new Vector3(0f, 6f, 103f), hit + 4.0, new Vector3(0f, 5.5f, 107f), hit + 4.05, false);
         CatchForTest(1, 28, hit + 4.1, new Vector3(0f, 5f, 106f));
         PassForTest(hit + 5.0);
-        Assert.IsTrue(ReviewedForTest(ReviewOutOfPlay), "catch and exit too close");
-        Assert.AreEqual(0, OutsForTest());
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "catch and exit too close: caught");
+        Assert.AreEqual(1, OutsForTest());
         Assert.IsFalse(RuledForTest(PlayRules.JudgeOutOfPlayAward));
+        Assert.AreEqual(0, _reviewCount);
 
-        // The flight was not seen from the hit here: whether it bounced is not known.
+        // The flight was not seen from the hit here: a ground contact not observed did not happen (a fly).
         NewGameForTest();
         StadiumForTest();
         hit = HitPitchForTest(1, 101.0);
         _obsPitcher[ObsBatted] = 0;
         FlyForTest(1, new Vector3(0f, 15f, 100f), hit + 4.0, new Vector3(0f, 14f, 108f), hit + 4.05, false);
         PassForTest(hit + 5.0);
-        Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown));
-        Assert.IsFalse(RuledForTest(PlayRules.JudgeOutOfPlayAward));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward), "a home run");
+        Assert.AreEqual(1, RunsForTest());
+        Assert.AreEqual(0, _reviewCount);
+
+        // The ground contact and the exit too close to order: the ground first (two bases).
+        NewGameForTest();
+        StadiumForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, new Vector3(0f, 0f, 100f), hit + 4.0);
+        FlyForTest(1, new Vector3(0f, 1f, 100f), hit + 4.0, new Vector3(0f, 1f, 108f), hit + 4.05, true);
+        PassForTest(hit + 5.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward));
+        Assert.AreEqual(2, BaseOfForTest(11), "two bases, not a home run");
+        Assert.AreEqual(0, RunsForTest());
+        Assert.AreEqual(0, _reviewCount);
+
+        // A field without zones: past the legacy distance is a general exit (a fair fly: two bases).
+        NewGameForTest();
+        NoZonesForTest();
+        _exitDistance = 120f;
+        hit = HitPitchForTest(1, 101.0);
+        FlyForTest(1, new Vector3(0f, 15f, 110f), hit + 4.0, new Vector3(0f, 14f, 125f), hit + 4.05, false);
+        PassForTest(hit + 5.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward));
+        Assert.AreEqual(2, BaseOfForTest(11));
+        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -405,10 +441,11 @@ public partial class UmpireEngineBehaviour
         BeginPlay(1);
         StadiumForTest();
         TrackSample(true, false, TP, 1, new Vector3(0f, 10f, 110f), Vector3.one, hit + 4.5);
-        Assert.AreEqual(OutOfPlayRules.ExitUnknownEntry, _exitKind);
+        Assert.AreEqual(OutOfPlayRules.ExitHomeRunBoundary, _exitKind, "the zone it was first seen in, left where it was first seen");
         PassForTest(hit + 5.5);
-        Assert.IsTrue(ReviewedForTest(ReviewOutOfPlay));
-        Assert.IsFalse(RuledForTest(PlayRules.JudgeOutOfPlayAward));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward), "ruled as usual: a fair fly into the outfield stands");
+        Assert.AreEqual(1, RunsForTest());
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
     }
 
     // ---- The award in the PlayState ----
@@ -454,9 +491,11 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void AnAwardThatContradictsTheRunnersIsRefused()
+    public void AnAwardLeavesTheRunnersItCannotPlaceAsTheyAre()
     {
+        // A run ruled after the ball left the field stands; the others get their bases.
         NewGameWithRunnersForTest(11, 0, 0);
+        int batter = BatterForTest();
         int source = PlayEvents.SourceEngineBase + 1;
         Assert.AreEqual(PlayRules.RejectedNotAccepting, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeOutOfPlayAward, 0, 2, source, 1, 105.0, false), "no fair ball");
         Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeFairBall, 0, 0, source, 2, 105.0, false));
@@ -464,7 +503,22 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeRunnerAdvance, _p[RunnerRules.At(slot, RunnerRules.Id)], 2, source, 3, 106.0, false));
         Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeRunnerAdvance, _p[RunnerRules.At(slot, RunnerRules.Id)], 3, source, 4, 106.5, false));
         Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeRunScored, _p[RunnerRules.At(slot, RunnerRules.Id)], 0, source, 5, 107.0, false));
-        Assert.AreEqual(PlayRules.RejectedContradiction, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeOutOfPlayAward, 0, 2, source, 6, 106.8, false), "a run ruled after the ball left the field");
-        Assert.AreEqual(PlayRules.RejectedInvalid, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeOutOfPlayAward, 0, 3, source, 7, 108.0, false), "two or four bases only");
+        Assert.AreEqual(PlayRules.RejectedInvalid, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeOutOfPlayAward, 0, 3, source, 6, 108.0, false), "two or four bases only");
+        Assert.AreEqual(PlayRules.ResultEndsLive, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeOutOfPlayAward, 0, 2, source, 7, 106.8, false), "a run ruled after the ball left the field does not refuse the award");
+        Assert.AreEqual(1, _p[PlayRules.DRuns], "the run stands (never taken back)");
+        Assert.AreEqual(2, BaseOfForTest(batter), "the batter-runner gets two bases");
+        Assert.AreEqual(0, PlayRules.FindViolation(_p, _t, _m), "the play stays valid");
+
+        // A runner already past the award stays there.
+        NewGameForTest();
+        batter = BatterForTest();
+        Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeFairBall, 0, 0, source, 1, 105.0, false));
+        slot = RunnerRules.FindActiveByPlayer(_p, batter);
+        Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeRunnerAdvance, _p[RunnerRules.At(slot, RunnerRules.Id)], 1, source, 2, 106.0, false));
+        Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeRunnerAdvance, _p[RunnerRules.At(slot, RunnerRules.Id)], 2, source, 3, 107.0, false));
+        Assert.AreEqual(PlayRules.ResultApplied, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeRunnerAdvance, _p[RunnerRules.At(slot, RunnerRules.Id)], 3, source, 4, 108.0, false));
+        Assert.AreEqual(PlayRules.ResultEndsLive, PlayRules.Apply(_p, _t, _m, PlayRules.JudgeOutOfPlayAward, 0, 2, source, 5, 109.0, false));
+        Assert.AreEqual(3, BaseOfForTest(batter), "left on third, not moved back");
+        Assert.AreEqual(0, PlayRules.FindViolation(_p, _t, _m));
     }
 }

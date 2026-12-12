@@ -13,15 +13,13 @@ public static class OutOfPlayRules
     public const int ExitHomeRunBoundary = 1;  // a zone a fair fly ball may leave the park over (outfield stands)
     public const int ExitGeneral = 2;          // any other zone (foul stands, dugouts, ...)
     public const int ExitFoulPole = 3;         // a foul pole above the fence, touched in flight
-    public const int ExitUnknownEntry = 4;     // first seen already inside a zone: where it entered is not known
-    public const int ExitDistance = 5;         // past the field's outOfPlayDistance (fields without zones)
+    public const int ExitDistance = 5;         // past the field's outOfPlayDistance (fields without zones): a general exit
 
     // BoxEntry / PoleEntry answers besides a fraction 0..1 of the step.
     public const float NoEntry = -1f;
     public const float AlreadyInside = -2f;
 
-    // Outcomes of an exit.
-    public const int OutcomeReview = 0;
+    // Outcomes of an exit (0 was the retired review).
     public const int OutcomeFoul = 1;
     public const int OutcomeHomeRun = 2;
     public const int OutcomeTwoBases = 3;
@@ -97,23 +95,19 @@ public static class OutOfPlayRules
     // What an exit means (OBR 5.05(a)(5)-(6), 5.06(b)(4)(F)-(I), the definitions of fair and foul
     // balls). grounded: the ball touched the ground before the exit; prior: fair / foul as decided
     // before the exit (ruled, or a landing / passing a base before it), FairFoulRules.Undecided
-    // otherwise; fairAtExit: the exit point is over fair territory (lines included); pastBase: it
-    // is past first or third base along its line. Anything the facts do not settle is the umpire's.
-    public static int Outcome(int exit, bool grounded, int prior, bool fairAtExit, bool pastBase)
+    // otherwise; fairAtExit: the exit point is over fair territory (lines included). Every exit
+    // has an outcome: only a fair ball leaving in flight over a home-run boundary (or off a foul
+    // pole) is a home run, and every other fair ball leaving the field is two bases (a fly over a
+    // general boundary, a bounce off the pole, a grounder leaving over fair ground before the
+    // bases). An exit of any other kind (a zone type not known, the legacy distance) is a
+    // general one.
+    public static int Outcome(int exit, bool grounded, int prior, bool fairAtExit)
     {
         if (prior == FairFoulRules.Foul) return OutcomeFoul;
-        if (exit == ExitFoulPole) return grounded ? OutcomeReview : OutcomeHomeRun;
-        if (exit != ExitHomeRunBoundary && exit != ExitGeneral) return OutcomeReview;
-        if (prior == FairFoulRules.Fair)
-        {
-            // Fair already: it never becomes foul by where it leaves the field.
-            if (grounded) return OutcomeTwoBases;
-            return exit == ExitHomeRunBoundary ? OutcomeHomeRun : OutcomeReview;
-        }
-        // Not decided before: a fly is decided where it leaves the field, a ground ball before
-        // the bases leaving over foul ground is foul.
-        if (!fairAtExit) return OutcomeFoul;
-        if (!grounded) return exit == ExitHomeRunBoundary ? OutcomeHomeRun : OutcomeReview;
-        return pastBase ? OutcomeTwoBases : OutcomeReview;
+        if (exit == ExitFoulPole) return grounded ? OutcomeTwoBases : OutcomeHomeRun;
+        // Fair already: it never becomes foul by where it leaves the field. Not decided before:
+        // it is decided where it leaves the field (a grounder leaving over foul ground is foul).
+        if (prior != FairFoulRules.Fair && !fairAtExit) return OutcomeFoul;
+        return !grounded && exit == ExitHomeRunBoundary ? OutcomeHomeRun : OutcomeTwoBases;
     }
 }

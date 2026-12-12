@@ -223,6 +223,9 @@ pitch or the player) and kept for diagnostics and the simulation (the newest `Ma
 | `GroundUnknown` | a catch, the ground contact before it not known (the flight not seen from its start here) | caught |
 | `HitMismatch` | the ball's hit names another batter than the one at the plate | the batted ball goes on as the plate appearance's |
 | `FairFoulUnknown` | fair / foul undecided after `battedBallTimeoutSeconds` (15), or no field geometry | where the ball was last seen (fair ground: fair, else foul); no geometry: foul |
+| `OutOfPlay` | the batted ball left the field: first seen inside a zone; the ground contact within the tolerance of the exit; a possession within the tolerance before to `decisionDelaySeconds` after the exit | left where first seen; the ground first (two bases, not a home run); the catch stands |
+| `GroundUnknown` (exit) | the ground contact before the exit not known | none: a fly |
+| `RunnerConflict` (award) | a runner ruled after the exit, or already past the award | left as they are; the others get their bases |
 | `RulingRefused` | the rules refuse the ruling | dropped |
 
 A third strike still waiting for its catch when the next pitch is released is settled at once from
@@ -353,33 +356,38 @@ equal entry (within 1 mm) is the general zone, never an automatic home run. One 
 later samples, triggers or bounces change nothing. A zone's trigger only asks the Owner's engine for a
 sample at once (`_OnDeadBallZoneEntered`, only for the match ball's Rigidbody, `BallBody`); the order
 triggers arrive in never orders anything. Throws, pitches and held balls are never batted flights, so
-they never make an exit. A ball first seen already inside a zone (a new Owner, zones loaded late) left
-the field at an unknown point: review.
+they never make an exit. A ball first seen already inside a zone (a flight shown late, a new Owner,
+zones loaded late) left the field where it was first seen, through that zone (inside overlapping
+zones the general one), and is ruled as usual (default `OutOfPlay`).
 
 **Ruling** (`OutOfPlayRules.Outcome`), `decisionDelaySeconds` after the exit, with the ground contact
-before it from what this client saw (`GroundRelation`: unknown is review "Ground contact unknown",
-too close is review "Out of play") and fair / foul as known before the exit:
+before it from what this client saw (`GroundRelation`: unknown is no contact, a fly, default
+`GroundUnknown`; too close to the exit is the ground first, default `OutOfPlay`) and fair / foul as
+known before the exit. Every exit is ruled: only a fair ball leaving in flight over a home-run
+boundary or off a foul pole is a home run; every other fair ball leaving the field is two bases:
 
 | Before the exit | Exit | Ruling |
 |---|---|---|
 | foul already (landing) | any | `JudgeFoul` + `DeadFoul` |
 | not decided, no ground | over foul ground | `JudgeFoul` + `DeadFoul` (no strike at two strikes) |
 | not decided, no ground | home-run boundary over fair ground, or a foul pole above the fence | home run |
-| not decided, no ground | general zone over fair ground | review (not a home-run boundary) |
+| not decided, no ground | general zone over fair ground | two bases (not a home-run boundary) |
 | not decided, ground | over foul ground (a grounder rolling out before the bases) | `JudgeFoul` + `DeadFoul` |
-| not decided, ground | over fair ground past a base | two bases; before the bases: review |
+| not decided, ground | over fair ground (past a base or before the bases) | two bases |
+| any but foul | a foul pole after the ground | two bases |
 | fair (landing, passing a base, or ruled) | ground before | two bases (also into foul stands or a dugout: never foul) |
-| fair | no ground | home-run boundary: home run; general: review |
-| first seen inside; legacy distance | any | review |
+| fair | no ground | home-run boundary: home run; general: two bases |
+| any | the legacy distance (a field without zones), a zone type not known | as a general zone |
 
 A possession of the batted ball against the exit: before it (by more than
 `catchGroundToleranceSeconds`) the ball was fielded and the exit is dropped (this client's flight went
-on until the possession arrived; a fly caught at the fence stays a catch); within
-`decisionDelaySeconds` after it (a catch reaching over the fence, in the stands) review; later, the
-ball was dead first. Gloves have no physical collider, so a fielder touches the ball only by an
-accepted possession: there is no unrecorded deflection to miss. A review of an exit also takes every
-runner over (deferred): the ball is dead, nothing they do is ruled automatically. While an exit waits
-for its ruling no runner is ruled.
+on until the possession arrived; a fly caught at the fence stays a catch); within the tolerance
+before it up to `decisionDelaySeconds` after it (a catch reaching over the fence, in the stands) the
+order cannot be told and the catch stands the same way (default `OutOfPlay`; after a fair ball was
+ruled the possession is a ball fielded in play and the exit is dropped); later, the ball was dead
+first. Gloves have no physical collider, so a fielder touches the ball only by an accepted
+possession: there is no unrecorded deflection to miss. No exit takes a runner away from the engine.
+While an exit waits for its ruling no runner is ruled.
 
 **Award** (`PlayRules.JudgeOutOfPlayAward`, arg 4 = home run, 2 = two bases). A home run or two bases
 is first `JudgeFairBall` at the hit time (unless the engine ruled it already: then the batter-runner,
@@ -390,8 +398,8 @@ the base they started it from (the bases at the pitch: batter to 2B / home, 1B t
 rulings; closes the batted ball (`BattedBall` 0, so it is never applied twice); and returns
 `ResultEndsLive`, so the controller commits at once with `PlayRules.EndCause`: `DeadHomeRun` (new
 cause 8) or `DeadOutOfPlay`. Touching the bases is not waited for. A runner ruled at a later time than
-the exit, or already past the award, refuses it (contradiction; the engine checks first and reviews
-instead). A walk-off decides the game after all of the award's runs (`CountRun` per run); at the
+the exit, or already past the award, is left as they are (never moved back, a run never taken away;
+the engine logs the default `RunnerConflict`); the others get their bases. A walk-off decides the game after all of the award's runs (`CountRun` per run); at the
 commit a `DeadHomeRun` play is not flagged `AttentionGameEndReview` for a lead of more than one run
 (every run of a ball out of the park counts). The hit of a home run or two-base award is counted
 automatically; every other H is still the umpire's.
