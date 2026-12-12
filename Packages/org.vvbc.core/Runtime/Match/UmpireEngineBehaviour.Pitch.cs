@@ -292,6 +292,14 @@ public partial class UmpireEngineBehaviour
         return !strikeoutOpen || (stage & PlayRules.PhysStageStrikeout) != 0;
     }
 
+    // The pitch (or its batted ball) is dropped: nothing more is ruled for it, and the drop is
+    // logged. A knock shot is dropped silently.
+    private void DropPitch(int note, int pitcher, int number, double time)
+    {
+        if (pitcher != PlayRules.KnockPitcher) Note(note, pitcher, number, time);
+        Mark(pitcher, number, PlayRules.PhysStageAll);
+    }
+
     private void HandToUmpire(int review, int pitcher, int number, double time)
     {
         // A knock shot is never reviewed: what the engine cannot call is dropped silently.
@@ -523,10 +531,13 @@ public partial class UmpireEngineBehaviour
     {
         double hitTime = _histTimes[hit];
         int batter = HistField(hit, MatchBallQueryBehaviour.HistoryBatter);
+        // The ball names another batter than the one at the plate: the engine assumes a regular
+        // play (a batting-order mistake is an appeal, ruled by hand) and goes on with the batted
+        // ball as the plate appearance's.
         if (batter != PlayRules.PaBatter(_p, _m))
         {
-            HandToUmpire(ReviewHitMismatch, batter, number, hitTime);
-            return;
+            if (pitcher == PlayRules.KnockPitcher) { Mark(pitcher, number, PlayRules.PhysStageAll); return; }
+            Note(NoteHitMismatch, batter, number, hitTime);
         }
         if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);
         _bbBunt = HistField(hit, MatchBallQueryBehaviour.HistoryBunt) == 1;
@@ -543,13 +554,16 @@ public partial class UmpireEngineBehaviour
         if (c >= 0)
         {
             double caught = _histTimes[c];
-            // A catch is a fly caught only when this client saw the batted flight from the hit
-            // and it had not touched the ground before the catch (GroundRelation); a ground
-            // contact that was simply not seen never makes an out.
+            // A catch is a fly caught unless this client saw the batted ball touch the ground
+            // before it (GroundRelation). What was not observed did not happen, and an order
+            // that cannot be told is the catch's: a contact too close to the catch, or a flight
+            // not seen from the hit, leaves the catch standing (logged).
             int relation = GroundRelation(ObsBatted, pitcher, number, hitTime, caught, _histPositions[c].y);
-            if (relation == GroundNotBefore)
+            if (relation != GroundBefore)
             {
                 // Caught before it touched the ground: a fly (fair or foul) caught, or a foul tip.
+                if (relation != GroundNotBefore && pitcher != PlayRules.KnockPitcher)
+                    Note(relation == GroundTooClose ? NoteCatchGroundOrder : NoteGroundUnknown, pitcher, number, caught);
                 int code = IsFoulTip(c, hitTime) ? PlayRules.JudgeFoulTip : PlayRules.JudgeCatch;
                 int applied = Rule(code, 0, 0, caught);
                 if (applied == PlayRules.ResultApplied)
@@ -561,17 +575,7 @@ public partial class UmpireEngineBehaviour
                         _settleHeld = false;
                     }
                 }
-                else HandToUmpire(ReviewRulingRefused, pitcher, number, caught);
-                return;
-            }
-            if (relation == GroundTooClose)
-            {
-                HandToUmpire(ReviewCatchGroundOrder, pitcher, number, caught);
-                return;
-            }
-            if (relation == GroundUnknown)
-            {
-                HandToUmpire(ReviewGroundUnknown, pitcher, number, caught);
+                else DropPitch(NoteRulingRefused, pitcher, number, caught);
                 return;
             }
             // Fielded after the ground: where the fielder first touched it decides, if nothing has,
@@ -586,7 +590,16 @@ public partial class UmpireEngineBehaviour
         }
         if (!_frameValid)
         {
-            HandToUmpire(ReviewFairFoulUnknown, pitcher, number, hitTime);
+            // No field geometry (home and the bases could not be read): a set-up fault, logged
+            // once; an uncaught batted ball is then a foul.
+            if (pitcher == PlayRules.KnockPitcher) { Mark(pitcher, number, PlayRules.PhysStageAll); return; }
+            if (!_frameFaultLogged)
+            {
+                _frameFaultLogged = true;
+                if (_evtOn) Evt("umpire", "config", "\"fault\":\"NoFieldGeometry\",\"field\":" + (field != null ? "true" : "false"));
+            }
+            Note(NoteFairFoulUnknown, pitcher, number, hitTime);
+            RuleFoul(pitcher, number, hitTime, hitTime);
             return;
         }
         if (_exitKind != OutOfPlayRules.ExitNone)
@@ -613,7 +626,7 @@ public partial class UmpireEngineBehaviour
             }
             int applied = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);
             if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
-            else HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            else DropPitch(NoteRulingRefused, pitcher, number, hitTime);
             return;
         }
         if (_bbDecision == FairFoulRules.Foul)
@@ -623,11 +636,35 @@ public partial class UmpireEngineBehaviour
         }
         if (ServerTimeRules.Delta(hitTime, _now) > battedBallTimeoutSeconds)
         {
-            HandToUmpire(ReviewFairFoulUnknown, pitcher, number, _now);
+            // Nothing decided in time (no landing past a base, bag, pass, rest or touch seen):
+            // where this client last saw the ball decides (its last sample, else its landing);
+            // never seen at all, it is a foul. The next pass rules it.
+            if (pitcher == PlayRules.KnockPitcher) { Mark(pitcher, number, PlayRules.PhysStageAll); return; }
+            Note(NoteFairFoulUnknown, pitcher, number, _now);
+            float radius = field != null ? field.ballRadius : 0.037f;
+            int territory = FairFoulRules.Foul;
+            if (_bbHasPrevious) territory = FairFoulRules.Territory(_frame, _bbPrevious, radius);
+            else if (_bbGrounded) territory = FairFoulRules.Territory(_frame, _bbGroundPosition, radius);
+            SetBattedDecision(territory, _now);
+            RuleTimedOut(pitcher, number, hitTime);
             return;
         }
         _open = true;
     }
+
+    // The batted ball whose fair / foul was decided by the timeout default.
+    private void RuleTimedOut(int pitcher, int number, double hitTime)
+    {
+        if (_bbDecision == FairFoulRules.Foul)
+        {
+            RuleFoul(pitcher, number, hitTime, _now);
+            return;
+        }
+        int applied = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);
+        if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
+        else DropPitch(NoteRulingRefused, pitcher, number, hitTime);
+    }
+    private bool _frameFaultLogged;
 
     // An uncaught foul (a bunt's with two strikes is strike three), then its dead ball at deadTime.
     private void RuleFoul(int pitcher, int number, double hitTime, double deadTime)
@@ -635,7 +672,7 @@ public partial class UmpireEngineBehaviour
         int applied = Rule(PlayRules.JudgeFoul, 0, _bbBunt ? PlayRules.FoulArgBunt : 0, hitTime);
         if (applied != PlayRules.ResultApplied && applied != PlayRules.ResultEndsLive)
         {
-            HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            DropPitch(NoteRulingRefused, pitcher, number, hitTime);
             return;
         }
         Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);

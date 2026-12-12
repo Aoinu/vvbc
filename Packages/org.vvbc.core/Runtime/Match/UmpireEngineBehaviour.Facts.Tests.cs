@@ -11,7 +11,7 @@ public partial class UmpireEngineBehaviour
     // ---- Ground contact of the batted ball ----
 
     [TsukimiTest]
-    public void AFlyIsCaughtOnlyWhenTheFlightWasSeenFromTheHit()
+    public void AFlyCatchStandsWhenTheFlightWasNotSeenFromTheHit()
     {
         // Seen from the hit, no ground contact before the catch: out.
         NewGameForTest();
@@ -27,10 +27,10 @@ public partial class UmpireEngineBehaviour
         HistForTest(MatchBallQueryBehaviour.KindHit, 1, 0, 11, 101.45, Vector3.zero);
         CatchForTest(1, TSS, 103.95, FieldPoint(30f, 30f));
         PassForTest(105.0);
-        Assert.IsFalse(RuledForTest(PlayRules.JudgeCatch), "no ground contact seen is no proof of none");
-        Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown));
-        Assert.AreEqual(0, OutsForTest());
-        Assert.AreEqual(PlayRules.PhysStageAll, PlayRules.PhysicalStage(_p, TP, 1), "the batted ball is the umpire's");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "a ground contact that was not observed did not happen: caught");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteGroundUnknown), "the default is logged");
 
         // Seen starting longer after the hit than the ball can catch up: not known either.
         NewGameForTest();
@@ -40,7 +40,8 @@ public partial class UmpireEngineBehaviour
         ObserveStart(ObsBatted, TP, 1, 101.45 + flightCatchUpSeconds + 0.5);
         CatchForTest(1, TSS, 106.0, FieldPoint(30f, 30f));
         PassForTest(107.0);
-        Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown), "a flight shown from the catch-up window only");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "a flight shown from the catch-up window only: caught");
+        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -74,16 +75,18 @@ public partial class UmpireEngineBehaviour
         GroundForTest(true, TP, 1, FieldPoint(8f, 8f), 101.97);
         CatchForTest(1, TP, 101.8, FieldPoint(8f, 8f));
         PassForTest(103.0);
-        Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown), "a short hop caught before this client's late flight landed");
-        Assert.AreEqual(0, OutsForTest());
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "the order is not known: the catch stands");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _reviewCount);
 
-        // Catch and ground within the tolerance: the umpire (as before).
+        // Catch and ground within the tolerance: the catch stands.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
         GroundForTest(true, TP, 1, FieldPoint(20f, 20f), hit + 2.0);
         CatchForTest(1, TSS, hit + 2.03, FieldPoint(20f, 20f));
         PassForTest(hit + 3.0);
-        Assert.IsTrue(ReviewedForTest(ReviewCatchGroundOrder));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch));
+        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]

@@ -219,8 +219,10 @@ pitch or the player) and kept for diagnostics and the simulation (the newest `Ma
 | `PitchNotAccepted` | the state takes no pitch (not live, a batter-runner on the way, the half over) | dropped |
 | `PitchOverlap` | the next pitch was released before this one was called | dropped (never called late) |
 | `ThirdStrikeUnknown` | strike three, neither a catch nor a ground contact within `thirdStrikeWaitSeconds` (3) | not caught (`JudgeThirdStrikeUncaught`) |
-| `CatchGroundOrder` | a catch and the ground contact within the tolerance | caught |
-| `GroundUnknown` | a catch, the ground contact before it not known | caught |
+| `CatchGroundOrder` | a catch (of the pitch or the batted ball) and the ground contact within the tolerance | caught |
+| `GroundUnknown` | a catch, the ground contact before it not known (the flight not seen from its start here) | caught |
+| `HitMismatch` | the ball's hit names another batter than the one at the plate | the batted ball goes on as the plate appearance's |
+| `FairFoulUnknown` | fair / foul undecided after `battedBallTimeoutSeconds` (15), or no field geometry | where the ball was last seen (fair ground: fair, else foul); no geometry: foul |
 | `RulingRefused` | the rules refuse the ruling | dropped |
 
 A third strike still waiting for its catch when the next pitch is released is settled at once from
@@ -271,18 +273,20 @@ contacts from the ball, samples every `trackIntervalSeconds` 0.05 only until dec
 
 | Situation | Decision |
 |---|---|
-| caught, and seen not touching the ground before (above) | `JudgeCatch` (fly out, fair or foul; a catch beats the foul dead ball) |
-| caught, the ground contact before it not known | review (never an out) |
+| the ball's hit names another batter than the one at the plate | goes on as the plate appearance's batted ball (default `HitMismatch`; a batting-order mistake is an appeal, ruled by hand) |
+| caught, not seen touching the ground before (above) | `JudgeCatch` (fly out, fair or foul; a catch beats the foul dead ball) |
+| caught, the ground contact before it not known | `JudgeCatch` (default `GroundUnknown`: a contact that was not observed did not happen) |
 | … by the catcher within `foulTipMaxSeconds` (0.3) and `foulTipMaxDistance` (3 m) of home | `JudgeFoulTip` |
-| catch and ground within tolerance | review |
+| catch and ground within tolerance | `JudgeCatch` (default `CatchGroundOrder`) |
 | first landing past first / third base | by the landing point* |
 | a first or third base bag touched | fair* |
 | before the bases: passing a base (interpolated between samples) | by the point where it passes* |
 | before the bases: settles (< `settleSpeed` 0.5 m/s for `settleSeconds` 0.6) | by where it settles* |
 | first touched by a fielder after a bounce | by the touch (catch) position (also over a pass still waiting, when the touch was before the bases) |
 | leaves the field (a dead-ball zone, a foul pole above the fence) | [Out of play](#out-of-play) |
-| beyond `outOfPlayDistance` (a field without zones only) | review |
-| no geometry, or undecided after `battedBallTimeoutSeconds` (15) | review |
+| beyond `outOfPlayDistance` (a field without zones only) | [Out of play](#out-of-play) |
+| undecided after `battedBallTimeoutSeconds` (15) | by where this client last saw the ball: its last sample, else its landing; fair over fair ground, otherwise (never seen included) foul (default `FairFoulUnknown`) |
+| no geometry (home and the bases could not be read) | foul (default `FairFoulUnknown`); a set-up fault, logged once as `umpire.config` `NoFieldGeometry` |
 
 \* Decided from the Owner's own copy of the ball: ruled once `decisionDelaySeconds` (0.5) have
 passed since, so a fielder's touch or catch that arrives meanwhile decides instead. The fielder's
@@ -311,8 +315,8 @@ catch at time c:
 | a contact at g, c < g − tolerance | not before c: a catch (also a contact after the catch: this client's copy flew on until the possession arrived) |
 | a contact at g, c > g + tolerance | before c: no catch |
 | within the tolerance, the catch held higher above the contact's height than a rebound could have climbed since g − tolerance (`reboundSpeedLimit`, 20 m/s) | not before c: a catch |
-| within the tolerance otherwise | review "Catch / ground order" |
-| the flight never seen starting here, started later than the catch-up window, or a contact right (≤ 0.1 s) after a late start with c before it | review "Ground contact unknown" |
+| within the tolerance otherwise | too close: the catch stands (default `CatchGroundOrder`) |
+| the flight never seen starting here, started later than the catch-up window, or a contact right (≤ 0.1 s) after a late start with c before it | unknown: the catch stands (default `GroundUnknown`) |
 | another lineage's record | not this flight's (unknown unless this flight was seen) |
 
 The tracker's own bookkeeping of a batted ball (fair / foul) is kept when the engine first notices a

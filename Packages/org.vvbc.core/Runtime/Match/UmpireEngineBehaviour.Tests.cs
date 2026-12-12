@@ -684,8 +684,37 @@ public partial class UmpireEngineBehaviour
         GroundForTest(true, TP, 1, FieldPoint(20f, 20f), hit + 2.0);
         CatchForTest(1, TSS, hit + 2.03, FieldPoint(20f, 20f));
         PassForTest(hit + 3.0);
-        Assert.IsTrue(ReviewedForTest(ReviewCatchGroundOrder), "too close to order");
-        Assert.AreEqual(0, OutsForTest());
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "too close to order: the catch stands");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteCatchGroundOrder), "the default is logged");
+    }
+
+    [TsukimiTest]
+    public void AHitByAnotherBatterContinuesAsTheBattersBall()
+    {
+        // The ball names a batter other than the one at the plate (a batting-order mistake is an
+        // appeal, ruled by hand): the batted ball is the plate appearance's.
+        NewGameForTest();
+        PitchForTest(1, 101.0);
+        ResultForTest(11, 1, ContactRules.PitchFlagContact | ContactRules.PitchFlagSwing, 101.45);
+        HitForTest(1, 12, 101.45);
+        CatchForTest(1, TSS, 103.95, FieldPoint(30f, 30f));
+        PassForTest(105.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "the fly is caught as the batter's");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(12, BatterForTest(), "the next batter is up");
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteHitMismatch), "the mismatch is logged");
+
+        NewGameForTest();
+        PitchForTest(1, 101.0);
+        ResultForTest(11, 1, ContactRules.PitchFlagContact | ContactRules.PitchFlagSwing, 101.45);
+        HitForTest(1, 12, 101.45);
+        GroundForTest(true, TP, 1, FieldPoint(60f, 3f), 103.45);
+        PassForTest(104.5);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "a fair ball of the batter at the plate");
+        Assert.AreEqual(0, BaseOfForTest(11), "who is the batter-runner");
     }
 
     [TsukimiTest]
@@ -717,23 +746,48 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void UndecidableBattedBallsGoToTheUmpire()
+    public void UndecidableBattedBallsAreRuledByDefault()
     {
+        // No field geometry (a set-up fault): foul.
         NewGameForTest();
         _frameValid = false;
         double hit = HitPitchForTest(1, 101.0);
         GroundForTest(true, TP, 1, FieldPoint(20f, 20f), hit + 1.0);
         PassForTest(hit + 2.0);
-        Assert.IsTrue(ReviewedForTest(ReviewFairFoulUnknown), "no field geometry");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "no field geometry: foul");
+        Assert.AreEqual(1, StrikesForTest());
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteFairFoulUnknown), "the default is logged");
 
+        // Nothing decided within the timeout: where the ball was last seen decides.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
         GroundForTest(true, TP, 1, FieldPoint(8f, 8f), hit + 0.5);
         PassForTest(hit + 5.0);
         Assert.AreEqual(0, _lastOutRulings, "rolling, nothing decided yet");
         PassForTest(hit + 20.0);
-        Assert.IsTrue(ReviewedForTest(ReviewFairFoulUnknown), "timed out");
-        Assert.AreEqual(BatterForTest(), 11, "nothing ruled for the batter");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "timed out over fair ground: fair");
+        Assert.AreEqual(0, BaseOfForTest(11), "the batter-runner");
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteFairFoulUnknown), "the default is logged");
+
+        // The last sample is over foul ground: foul.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(8f, 1f), hit + 0.5);
+        TrackSample(true, true, TP, 1, FieldPoint(9f, -1f), new Vector3(3f, 0f, 0f), hit + 0.8);
+        TrackSample(true, true, TP, 1, FieldPoint(10f, -3f), new Vector3(3f, 0f, 0f), hit + 1.0);
+        PassForTest(hit + 20.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "timed out over foul ground: foul");
+        Assert.AreEqual(0, _reviewCount);
+
+        // Never seen at all: foul.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        PassForTest(hit + 20.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "timed out with nothing seen: foul");
+        Assert.AreEqual(11, BatterForTest(), "the batter stays at the plate");
+        Assert.AreEqual(0, _reviewCount);
     }
 
     // ---- Force plays ----
