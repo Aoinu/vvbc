@@ -381,7 +381,8 @@ the record field `RecArg` (records are 11 ints) and the inbox field `InboxArg` (
 tag's runner display delay in ms, measured by the fielder's client for the engine's optional tag
 time correction), and `GetPlayerTouchMask(player)` (-1 when the player has no collector: not known,
 never "no contact"). The engine is the inbox consumer. The pitch result's flags include
-`PitchFlagSwingUnknown` (the bat could not be measured well enough to tell a swing).
+`PitchFlagSwingUnknown` (the bat could not be measured well enough to tell a swing; the engine rules
+no swing). A result with `PitchFlagContact` always carries `PitchFlagSwing`.
 
 The engine builds each player's base contact at a past time from that player's events of the play
 and the contact bits it read at its first pass of the play (its snapshot), and uses the current bits

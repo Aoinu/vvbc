@@ -190,6 +190,71 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         crossing.resultListener = (UdonBehaviour)(Component)this;
         // The lane's ball: the one its crossing observes, unless set.
         if (ball == null) ball = crossing.flight;
+        // Pitch releases: the bat's history is kept from the release to the report.
+        if (ball != null) ball.RegisterPresentationListener((UdonBehaviour)(Component)this);
+    }
+
+    // ---- The bat's motion history over the whole pitch ----
+    // Bat Motion records the bat only while a contact listener is active, and the lane's contact
+    // zone stops listening when the pitch stops (a catch right behind the plate), before the swing
+    // window is over. The reporter therefore listens itself from the release of a pitch until its
+    // report (or historyHoldSeconds), while the local player holds their bat, so the swing can
+    // always be measured (it handles no contact pose event).
+    private const float HistoryHoldSeconds = 4f;
+    private bool _historyHeld;
+    private double _historyDeadline;
+
+    // The ball: a pitch was launched on this client.
+#if VVBC_PROFILING
+    public void _OnBallPitchReleased()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnBallPitchReleased();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnBallPitchReleased()
+#else
+    public void _OnBallPitchReleased()
+#endif
+    {
+        BatMotionBehaviour motion = Motion();
+        if (motion == null || !motion.IsLocallyHeld()) return;
+        _historyDeadline = Time.timeAsDouble + HistoryHoldSeconds;
+        if (_historyHeld) return;
+        _historyHeld = true;
+        motion.RegisterContactListener((UdonBehaviour)(Component)this, true);
+        SendCustomEventDelayedSeconds(nameof(_ReleaseBatHistory), HistoryHoldSeconds);
+    }
+
+    // The hold's time limit (a pitch never reported here: not the batter, no crossing event).
+#if VVBC_PROFILING
+    public void _ReleaseBatHistory()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_ReleaseBatHistory();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_ReleaseBatHistory()
+#else
+    public void _ReleaseBatHistory()
+#endif
+    {
+        if (!_historyHeld) return;
+        float remaining = (float)(_historyDeadline - Time.timeAsDouble);
+        if (remaining > 0.01f)
+        {
+            // A newer pitch moved the limit.
+            SendCustomEventDelayedSeconds(nameof(_ReleaseBatHistory), remaining);
+            return;
+        }
+        ReleaseBatHistory();
+    }
+
+    private void ReleaseBatHistory()
+    {
+        if (!_historyHeld) return;
+        _historyHeld = false;
+        if (_motion != null) _motion.SetContactListenerActive((UdonBehaviour)(Component)this, false);
     }
 
     // PitchCrossing: this pitch's outcome on this client is known.
@@ -208,6 +273,12 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         if (match == null || ball == null || crossing == null) return;
         // The practice umpire is the main field's only: a reporter elsewhere reports official pitches only.
         if (match.IsPracticeActive() && !practiceField) return;
+        int pitcher = ball.CurrentLineagePitcher();
+        int number = ball.CurrentLineageNumber();
+        // Every client: what this client's crossing saw stands in on the MatchManager Owner when
+        // the batter's pitch result never arrives (docs/development/automatic-umpire.md#default-rulings).
+        if (pitcher > 0 && number > 0)
+            match.ObservePitchOutcome(pitcher, number, OutcomeFlags(crossing.hasResult, crossing.isStrike, crossing.bounced, false));
         // The live play and its batter are checked when the event is recorded: a practice play
         // begins at the release, and this client may hear of it only after the crossing.
         if (!MayBeBatter())
@@ -215,8 +286,6 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
             LogNotBatter();
             return;
         }
-        int pitcher = ball.CurrentLineagePitcher();
-        int number = ball.CurrentLineageNumber();
         if (pitcher <= 0 || number <= 0)
         {
             Evt("pitch", "drop", "\"reason\":\"NoLineage\",\"pitcher\":" + pitcher + ",\"pitch\":" + number);
@@ -308,10 +377,12 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     // No bat in the batter's hands around the pitch: no swing, whatever the (absent) measurement says.
     public static int SwingWithBat(int swing, bool batHeld) { return batHeld ? swing : SwingRules.SwingNo; }
 
-    // The swing's flag: a swing, or the swing could not be told (never a no swing by default).
+    // The swing's flag: a swing, or the swing could not be told (the engine then rules no swing
+    // and logs it). A pitch the bat made contact with is always a swing, whatever was measured.
     public static int SwingFlags(int flags, int swing)
     {
-        if (swing == SwingRules.SwingYes) return flags | ContactRules.PitchFlagSwing;
+        if (swing == SwingRules.SwingYes || (flags & ContactRules.PitchFlagContact) != 0)
+            return (flags | ContactRules.PitchFlagSwing) & ~ContactRules.PitchFlagSwingUnknown;
         if (swing == SwingRules.SwingUnknown) return flags | ContactRules.PitchFlagSwingUnknown;
         return flags;
     }
@@ -351,11 +422,13 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         // A batter who held no bat at the crossing nor now cannot have swung: that is observed, not
         // a missing measurement. A held bat that cannot be measured stays unknown (the umpire's).
         _lastSwing = SwingWithBat(_lastSwing, _waitBatHeld || BatHeldNow());
-        int flags = SwingFlags(_waitFlags, _lastSwing);
+        ReleaseBatHistory();
+        int flags = _waitFlags;
         // A contact just after the crossing (a late swing): this pitch is already a batted flight
         // here, so the engine waits for its Hit instead of calling the pitch from the crossing.
         if (ball != null && ball.BattedFlight() && ball.CurrentLineagePitcher() == _waitPitcher && ball.CurrentLineageNumber() == _waitNumber)
             flags |= ContactRules.PitchFlagContact;
+        flags = SwingFlags(flags, _lastSwing);
         if (_lastSwing == SwingRules.SwingYes)
         {
             _swings++;

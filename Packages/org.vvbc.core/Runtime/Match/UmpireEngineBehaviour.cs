@@ -222,6 +222,38 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public const int ReviewSwingUnknown = 24;      // the batter's swing could not be measured
     public const int ReviewRetouchContested = 25;  // a runner's contact with their base changed too close to a catch (or an appeal) to order
 
+    // ---- Notes (local, never synced): default rulings and dropped rulings ----
+    // docs/development/automatic-umpire.md#default-rulings. What the engine could not observe or
+    // order is ruled by a default, and a ruling that cannot be applied is dropped; each is written
+    // to the event log and kept here (the newest MaxNotes) for diagnostics and the simulation.
+    // The codes are the retired review codes (9, 12, 14, 15, 17, 18 stay unused).
+    public const int NoteNoPitchResult = 1;       // no pitch result arrived: called from this client's own crossing
+    public const int NoteContactUnconfirmed = 2;  // contact reported, no accepted hit in time: a swinging strike
+    public const int NoteNoCrossing = 3;          // no plate crossing found, no swing: a ball
+    public const int NotePitchNotAccepted = 4;    // dropped: the state takes no pitch
+    public const int NoteThirdStrikeUnknown = 5;  // neither catch nor ground contact seen: not caught
+    public const int NoteCatchGroundOrder = 6;    // catch and ground contact too close: caught
+    public const int NoteFairFoulUnknown = 7;
+    public const int NoteOutOfPlay = 8;
+    public const int NoteForceContested = 10;
+    public const int NoteTagContested = 11;
+    public const int NotePassing = 13;
+    public const int NoteRunnerConflict = 16;
+    public const int NoteRulingRefused = 19;      // dropped: the rules refused the ruling
+    public const int NotePitchOverlap = 20;       // dropped: the next pitch came before this one was called
+    public const int NoteHitMismatch = 21;
+    public const int NoteGroundUnknown = 22;      // the ground contact before a catch was not seen: caught
+    public const int NoteTouchUnknown = 23;
+    public const int NoteSwingUnknown = 24;       // the swing was not measured: no swing
+    public const int NoteRetouchContested = 25;
+
+    public const int MaxNotes = 16;
+    public const int NoteStride = 4;   // code, player, arg, play id
+    private readonly int[] _notes = new int[MaxNotes * NoteStride];
+    private readonly double[] _noteTimes = new double[MaxNotes];
+    private int _noteCount;
+    private int _noteTotal;
+
     public const int MaxReviews = 8;
     public const int ReviewStride = 3;   // code, player, arg
     [UdonSynced] private int _reviewPlayId;
@@ -282,6 +314,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private const int OutDeadBall = 3;
     private const int OutReview = 4;
     private const int OutAck = 5;
+    private const int OutNote = 6;
     private const int MaxOut = 48;
     private readonly int[] _outKind = new int[MaxOut];
     private readonly int[] _outCode = new int[MaxOut];
@@ -392,6 +425,15 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         return count;
     }
     public int GetRevision() { return _revision; }
+
+    // Notes of this client's engine (the Owner's), newest first; field 0 code, 1 player, 2 arg, 3 play id.
+    public int GetNoteCount() { return _noteCount; }
+    public int GetNoteTotal() { return _noteTotal; }
+    public int GetNoteField(int index, int field)
+    {
+        if (index < 0 || index >= _noteCount || field < 0 || field >= NoteStride) return 0;
+        return _notes[(_noteCount - 1 - index) * NoteStride + field];
+    }
 
     public int GetPassCount() { return _passCount; }
     public int GetRulingCount() { return _rulingCount; }
@@ -802,6 +844,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
                 if (_outCode[i] != 0) reviewChanged |= StoreReview(_outCode[i], _outRunner[i], _outArg[i], _outTime[i]);
                 if (_outExtra[i] == 1) reviewChanged |= StoreDeferral(_outRunner[i]);
             }
+            else if (kind == OutNote) StoreNote(_outCode[i], _outRunner[i], _outArg[i], _outTime[i]);
             else if (kind == OutAck) AckEvent(_outExtra[i]);
         }
         _outCount = 0;
@@ -911,6 +954,86 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _outArg[at] = arg;
         _outExtra[at] = 0;
         _outTime[at] = time;
+    }
+
+    // A default ruling or a dropped ruling, written to the log when the pass is sent (once per
+    // play for the same code, player and argument).
+    private void Note(int code, int player, int arg, double time)
+    {
+        if (_outCount >= MaxOut || HasNote(code, player, arg)) return;
+        for (int i = 0; i < _outCount; i++)
+            if (_outKind[i] == OutNote && _outCode[i] == code && _outRunner[i] == player && _outArg[i] == arg) return;
+        int at = _outCount++;
+        _outKind[at] = OutNote;
+        _outCode[at] = code;
+        _outRunner[at] = player;
+        _outArg[at] = arg;
+        _outExtra[at] = 0;
+        _outTime[at] = time;
+    }
+
+    private bool HasNote(int code, int player, int arg)
+    {
+        for (int i = 0; i < _noteCount; i++)
+        {
+            int at = i * NoteStride;
+            if (_notes[at] == code && _notes[at + 1] == player && _notes[at + 2] == arg && _notes[at + 3] == _playId) return true;
+        }
+        return false;
+    }
+
+    private void StoreNote(int code, int player, int arg, double time)
+    {
+        if (HasNote(code, player, arg)) return;
+        if (_noteCount >= MaxNotes)
+        {
+            for (int i = 0; i < (MaxNotes - 1) * NoteStride; i++) _notes[i] = _notes[i + NoteStride];
+            for (int i = 0; i < MaxNotes - 1; i++) _noteTimes[i] = _noteTimes[i + 1];
+            _noteCount = MaxNotes - 1;
+        }
+        int at = _noteCount * NoteStride;
+        _notes[at] = code;
+        _notes[at + 1] = player;
+        _notes[at + 2] = arg;
+        _notes[at + 3] = _playId;
+        _noteTimes[_noteCount] = time;
+        _noteCount++;
+        _noteTotal++;
+        if (_evtOn) Evt("umpire", NoteDropped(code) ? "dropped" : "default", "\"note\":\"" + NoteName(code) + "\",\"code\":" + code + ",\"play\":" + _playId
+            + ",\"t\":" + EvtFixed(time) + "," + ReviewFields(code, player, arg));
+    }
+
+    // A note of a ruling that was dropped (the others are default rulings).
+    public static bool NoteDropped(int code)
+    {
+        return code == NoteRulingRefused || code == NotePitchOverlap || code == NotePitchNotAccepted;
+    }
+
+    public static string NoteName(int code)
+    {
+        switch (code)
+        {
+            case NoteNoPitchResult: return "NoPitchResult";
+            case NoteContactUnconfirmed: return "ContactUnconfirmed";
+            case NoteNoCrossing: return "NoCrossing";
+            case NotePitchNotAccepted: return "PitchNotAccepted";
+            case NoteThirdStrikeUnknown: return "ThirdStrikeUnknown";
+            case NoteCatchGroundOrder: return "CatchGroundOrder";
+            case NoteFairFoulUnknown: return "FairFoulUnknown";
+            case NoteOutOfPlay: return "OutOfPlay";
+            case NoteForceContested: return "ForceContested";
+            case NoteTagContested: return "TagContested";
+            case NotePassing: return "Passing";
+            case NoteRunnerConflict: return "RunnerConflict";
+            case NoteRulingRefused: return "RulingRefused";
+            case NotePitchOverlap: return "PitchOverlap";
+            case NoteHitMismatch: return "HitMismatch";
+            case NoteGroundUnknown: return "GroundUnknown";
+            case NoteTouchUnknown: return "TouchUnknown";
+            case NoteSwingUnknown: return "SwingUnknown";
+            case NoteRetouchContested: return "RetouchContested";
+        }
+        return "Note" + code;
     }
 
     private void Ack(int index)

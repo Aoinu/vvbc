@@ -82,7 +82,9 @@ acceptance is kept unchanged.
 **No bat, no swing.** The batter's reporter reads the swing from Bat Motion; a batter who held no bat
 in hand (`BatMotionBehaviour.IsLocallyHeld`) at the crossing nor at the report cannot have swung, so
 that pitch is reported as no swing (`UmpirePitchReporterBehaviour.SwingWithBat`) and called by the
-zone. A held bat whose motion cannot be measured stays *swing unknown* (the umpire's), as before.
+zone. A held bat whose motion cannot be measured is reported *swing unknown* and ruled as no swing
+(the zone decides; [default rulings](automatic-umpire.md#default-rulings)); a pitch the bat made
+contact with is always a swing.
 
 ## The practice play
 

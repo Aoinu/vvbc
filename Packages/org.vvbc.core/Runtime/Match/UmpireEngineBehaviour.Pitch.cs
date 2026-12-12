@@ -32,6 +32,39 @@ public partial class UmpireEngineBehaviour
     // catch-up stopped: the real contact can then be anywhere since the release or the hit.
     private const double CatchUpGroundSeconds = 0.1;
 
+    // ---- What this client's own PitchCrossing saw of the newest pitches (every client) ----
+    // The pitch's flight is replayed from the same pitch data on every client, so this client's
+    // crossing (zone, bounce, no crossing) stands in when the batter's pitch result never arrives
+    // (UmpirePitchReporterBehaviour, through the controller). The swing is the batter's alone.
+    private const int MaxOwnPitches = 4;
+    private readonly int[] _ownPitcher = new int[MaxOwnPitches];
+    private readonly int[] _ownNumber = new int[MaxOwnPitches];
+    private readonly int[] _ownFlags = new int[MaxOwnPitches];
+    private int _ownNext;
+
+    public void ObservePitchOutcome(int pitcher, int number, int flags)
+    {
+        if (pitcher <= 0 || number <= 0) return;
+        int at = -1;
+        for (int i = 0; i < MaxOwnPitches; i++) if (_ownPitcher[i] == pitcher) at = i;
+        if (at < 0)
+        {
+            at = _ownNext;
+            _ownNext = (_ownNext + 1) % MaxOwnPitches;
+        }
+        _ownPitcher[at] = pitcher;
+        _ownNumber[at] = number;
+        _ownFlags[at] = flags & (ContactRules.PitchFlagZoneStrike | ContactRules.PitchFlagBounced | ContactRules.PitchFlagNoCrossing);
+    }
+
+    // The flags this client saw for the pitch, -1 when it saw nothing of it.
+    private int OwnPitchFlags(int pitcher, int number)
+    {
+        for (int i = 0; i < MaxOwnPitches; i++)
+            if (_ownPitcher[i] == pitcher && _ownNumber[i] == number) return _ownFlags[i];
+        return -1;
+    }
+
     // GroundRelation answers.
     public const int GroundNotBefore = 1;   // confirmed: no ground contact before that time
     public const int GroundBefore = 2;      // confirmed: the first ground contact was before it
@@ -316,10 +349,17 @@ public partial class UmpireEngineBehaviour
         if (_p[PlayRules.PhysPitcher] == pitcher && number < _p[PlayRules.PhysPitchNumber]) return;
         if (_pcNumber > 0 && (_pcPitcher != pitcher || _pcNumber != number))
         {
-            // A new pitch while the previous one is still open: the previous one is never ruled.
+            // A new pitch while the previous one is still open: a third strike still waiting for
+            // its catch is settled now from what is known (it never blocks the pitches after it);
+            // a pitch without its call is dropped, never called late.
             int previous = PlayRules.PhysicalStage(_p, _pcPitcher, _pcNumber);
-            bool stillOpen = !PitchStageDone(previous, false) && (_p[PlayRules.PhysPitcher] != pitcher || _p[PlayRules.PhysPitchNumber] != number);
-            if (stillOpen && !ServerTimeRules.Before(_pcRelease, _t[PlayRules.TimeStart])) Review(ReviewPitchOverlap, _pcPitcher, _pcNumber, release);
+            bool unmarked = _p[PlayRules.PhysPitcher] != pitcher || _p[PlayRules.PhysPitchNumber] != number;
+            if (unmarked && !ServerTimeRules.Before(_pcRelease, _t[PlayRules.TimeStart]))
+            {
+                if ((previous & PlayRules.PhysStageCall) != 0 && (previous & (PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview)) == 0 && _p[PlayRules.PendingStrikeout] == 1)
+                    DecideStrikeout(FindPitchResult(_pcPitcher, _pcNumber), _pcPitcher, _pcNumber, _pcRelease, true);
+                else if (!PitchStageDone(previous, false)) Note(NotePitchOverlap, _pcPitcher, _pcNumber, release);
+            }
             // The previous pitch's batted ball only: the new one's may already be tracked.
             if (_bbPitcher == _pcPitcher && _bbNumber == _pcNumber) ResetBatted(0, 0);
         }
@@ -357,76 +397,74 @@ public partial class UmpireEngineBehaviour
             }
             if (result >= 0)
             {
-                DecideCall(result, pitcher, number);
+                CallPitch(result, pitcher, number, _evParts[result], _evTime[result]);
                 return;
             }
             if (ServerTimeRules.Delta(release, _now) > pitchResultTimeoutSeconds)
             {
-                HandToUmpire(ReviewNoPitchResult, pitcher, number, _now);
+                // The batter's result never arrived: what this client's own crossing saw of the
+                // pitch decides (no swing: nobody measured one); nothing seen is no crossing.
+                int own = OwnPitchFlags(pitcher, number);
+                Note(NoteNoPitchResult, pitcher, number, _now);
+                CallPitch(-1, pitcher, number, own >= 0 ? own : ContactRules.PitchFlagNoCrossing, _now);
                 return;
             }
             _open = true;
             return;
         }
-        if (_p[PlayRules.PendingStrikeout] == 1) DecideStrikeout(result, pitcher, number, release);
+        if (_p[PlayRules.PendingStrikeout] == 1) DecideStrikeout(result, pitcher, number, release, false);
     }
 
-    // Ball, called strike or swinging strike from the batter's pitch result.
-    private void DecideCall(int result, int pitcher, int number)
+    // Ball, called strike or swinging strike from the pitch's flags (the batter's pitch result
+    // at index result, or this client's own crossing with result -1). Every pitch is called: what
+    // was not observed did not happen (docs/development/automatic-umpire.md#default-rulings).
+    private void CallPitch(int result, int pitcher, int number, int flags, double time)
     {
-        int flags = _evParts[result];
-        double time = _evTime[result];
         if ((flags & ContactRules.PitchFlagContact) != 0)
         {
-            // The batter's client took a contact, but the ball has no accepted hit (yet): a local
-            // contact the network did not take is never a batted ball.
+            // The batter's client took a contact, but the ball has no accepted hit (yet): it waits
+            // for the hit, then the pitch is a swing without a batted ball.
             if (ServerTimeRules.Delta(time, _now) < hitConfirmSeconds) { _open = true; return; }
-            HandToUmpire(ReviewContactUnconfirmed, pitcher, number, time);
-            _evDecided[result] = true;
-            return;
+            Note(NoteContactUnconfirmed, pitcher, number, time);
         }
-        if ((flags & ContactRules.PitchFlagSwingUnknown) != 0)
-        {
-            // The batter's bat could not be measured well enough: never a ball or a called
-            // strike by default.
-            HandToUmpire(ReviewSwingUnknown, pitcher, number, time);
-            _evDecided[result] = true;
-            return;
-        }
-        if ((flags & ContactRules.PitchFlagNoCrossing) != 0 && (flags & ContactRules.PitchFlagSwing) == 0)
-        {
-            HandToUmpire(ReviewNoCrossing, pitcher, number, time);
-            _evDecided[result] = true;
-            return;
-        }
+        else if ((flags & ContactRules.PitchFlagSwingUnknown) != 0) Note(NoteSwingUnknown, pitcher, number, time);
+        else if ((flags & ContactRules.PitchFlagNoCrossing) != 0 && (flags & ContactRules.PitchFlagSwing) == 0) Note(NoteNoCrossing, pitcher, number, time);
+        if (result >= 0) _evDecided[result] = true;
         if (!PlayRules.AcceptingPitch(_p, _m))
         {
-            HandToUmpire(ReviewPitchNotAccepted, pitcher, number, time);
-            _evDecided[result] = true;
+            // No pitch can be taken (not live, a batter-runner on the way, the half over): ignored.
+            Note(NotePitchNotAccepted, pitcher, number, time);
+            Mark(pitcher, number, PlayRules.PhysStageAll);
             return;
         }
-        int code = CallCode(flags);
-        int applied = Rule(code, 0, 0, time);
-        _evDecided[result] = true;
+        int applied = Rule(CallCode(flags), 0, 0, time);
         if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageCall);
-        else HandToUmpire(ReviewRulingRefused, pitcher, number, time);
+        else
+        {
+            Note(NoteRulingRefused, pitcher, number, time);
+            Mark(pitcher, number, PlayRules.PhysStageAll);
+        }
     }
 
-    // The call of a pitch without contact (OBR 5.04 / Definitions): a swing is a strike; without
-    // one, a ball the zone snapshot of the pitch contained is a called strike, unless it touched
-    // the ground before the plate; everything else is a ball. 0 when the swing is unknown.
+    // The call of a pitch without a batted ball (OBR 5.04 / Definitions): a swing is a strike,
+    // and a pitch reported with bat contact is always a swing; without one (a swing that could
+    // not be measured is none), a ball the zone snapshot of the pitch contained is a called
+    // strike, unless it touched the ground before the plate; everything else (no crossing
+    // found included) is a ball.
     public static int CallCode(int flags)
     {
-        if ((flags & ContactRules.PitchFlagSwingUnknown) != 0) return 0;
-        if ((flags & ContactRules.PitchFlagSwing) != 0) return PlayRules.JudgeSwingingStrike;
+        if ((flags & (ContactRules.PitchFlagSwing | ContactRules.PitchFlagContact)) != 0) return PlayRules.JudgeSwingingStrike;
         if ((flags & ContactRules.PitchFlagZoneStrike) != 0 && (flags & ContactRules.PitchFlagBounced) == 0) return PlayRules.JudgeCalledStrike;
         return PlayRules.JudgeBall;
     }
 
     // Third strike: legally caught by the catcher (before the ball touched the ground) is a
     // strikeout; otherwise PlayRules decides (out with 1B occupied and fewer than two out, else the
-    // batter runs). A catch and a ground contact too close to order go to the umpire.
-    private void DecideStrikeout(int result, int pitcher, int number, double release)
+    // batter runs). A catch stands unless the ground contact is known to be first (too close to
+    // order, or the flight not seen from its start: caught); with neither a catch nor a ground
+    // contact after thirdStrikeWaitSeconds it is not caught. force: settle now from what is known
+    // (the next pitch was released).
+    private void DecideStrikeout(int result, int pitcher, int number, double release, bool force)
     {
         double strike = _t[PlayRules.TimeLastPitch];
         int catcher = DefenseRole(RosterRules.RoleC);
@@ -435,6 +473,7 @@ public partial class UmpireEngineBehaviour
         bool grounded = ObservedGround(ObsPitch, pitcher, number);
         double groundTime = grounded ? _obsGroundTime[ObsPitch] : 0.0;
         int code = 0;
+        int note = 0;
         double time = strike;
         if (bounced)
         {
@@ -443,24 +482,17 @@ public partial class UmpireEngineBehaviour
         }
         else if (c >= 0)
         {
-            // A catch counts only when this client saw the pitch's flight not touching the
-            // ground before it; not having seen the contact is not enough.
             int relation = GroundRelation(ObsPitch, pitcher, number, release, _histTimes[c], _histPositions[c].y);
-            if (relation == GroundNotBefore)
-            {
-                code = PlayRules.JudgeStrikeoutCaught;
-                time = ServerTimeRules.Later(strike, _histTimes[c]);
-            }
-            else if (relation == GroundBefore)
+            if (relation == GroundBefore)
             {
                 code = PlayRules.JudgeThirdStrikeUncaught;
                 time = ServerTimeRules.Later(strike, groundTime);
             }
             else
             {
-                Review(relation == GroundTooClose ? ReviewCatchGroundOrder : ReviewGroundUnknown, pitcher, number, _histTimes[c]);
-                Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview);
-                return;
+                code = PlayRules.JudgeStrikeoutCaught;
+                time = ServerTimeRules.Later(strike, _histTimes[c]);
+                if (relation != GroundNotBefore) note = relation == GroundTooClose ? NoteCatchGroundOrder : NoteGroundUnknown;
             }
         }
         else if (grounded)
@@ -470,21 +502,17 @@ public partial class UmpireEngineBehaviour
         }
         if (code == 0)
         {
-            if (ServerTimeRules.Delta(strike, _now) > thirdStrikeWaitSeconds)
-            {
-                Review(ReviewThirdStrikeUnknown, pitcher, number, _now);
-                Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview);
-                return;
-            }
-            _open = true;
-            return;
+            if (!force && ServerTimeRules.Delta(strike, _now) <= thirdStrikeWaitSeconds) { _open = true; return; }
+            code = PlayRules.JudgeThirdStrikeUncaught;
+            note = NoteThirdStrikeUnknown;
         }
-        if (ServerTimeRules.Delta(time, _now) < decisionDelaySeconds) { _open = true; return; }
+        else if (!force && ServerTimeRules.Delta(time, _now) < decisionDelaySeconds) { _open = true; return; }
+        if (note != 0) Note(note, pitcher, number, time);
         int applied = Rule(code, 0, 0, time);
         if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageStrikeout);
         else
         {
-            Review(ReviewRulingRefused, pitcher, number, time);
+            Note(NoteRulingRefused, pitcher, number, time);
             Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview);
         }
     }

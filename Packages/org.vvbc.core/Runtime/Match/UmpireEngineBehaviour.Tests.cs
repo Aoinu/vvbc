@@ -50,6 +50,8 @@ public partial class UmpireEngineBehaviour
         _obsPitcher[ObsPitch] = 0; _obsPitcher[ObsBatted] = 0;
         _testSink = null; _processing = false; _rerunRequested = false;
         _reviewPlayId = 0; _reviewCount = 0;
+        _noteCount = 0;
+        for (int i = 0; i < MaxOwnPitches; i++) _ownPitcher[i] = 0;
         for (int i = 0; i < MaxDeferred; i++) _deferred[i] = 0;
         float d = 27.43f * 0.70710678f;
         _frameValid = FairFoulRules.BuildFrame(Vector3.zero, new Vector3(d, 0f, d), new Vector3(-d, 0f, d), _frame);
@@ -181,6 +183,7 @@ public partial class UmpireEngineBehaviour
                 if (_outCode[i] != 0) StoreReview(_outCode[i], _outRunner[i], _outArg[i], _outTime[i]);
                 if (_outExtra[i] == 1) StoreDeferral(_outRunner[i]);
             }
+            else if (_outKind[i] == OutNote) StoreNote(_outCode[i], _outRunner[i], _outArg[i], _outTime[i]);
             else if (_outKind[i] == OutAck) _evAcked[_outExtra[i]] = true;
         }
         _deadForTest = false;
@@ -201,6 +204,13 @@ public partial class UmpireEngineBehaviour
     {
         if (_reviewPlayId != _playId) return false;
         for (int i = 0; i < _reviewCount; i++) if (_reviews[i * ReviewStride] == code) return true;
+        return false;
+    }
+
+    // A default ruling or a dropped ruling of this play was written to the log.
+    private bool NotedForTest(int code)
+    {
+        for (int i = 0; i < _noteCount; i++) if (_notes[i * NoteStride] == code && _notes[i * NoteStride + 3] == _playId) return true;
         return false;
     }
 
@@ -358,8 +368,9 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void UnknownOrUnorderedThirdStrikesGoToTheUmpire()
+    public void UnknownOrUnorderedThirdStrikesAreRuledByDefault()
     {
+        // Neither a catch nor a ground contact within the wait: a catch nobody saw did not happen.
         NewGameForTest();
         CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
         CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
@@ -370,9 +381,12 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(0, _lastOutRulings, "nothing known yet: wait");
         Assert.IsTrue(_open);
         PassForTest(113.0);
-        Assert.IsTrue(ReviewedForTest(ReviewThirdStrikeUnknown), "no catch and no ground: the umpire");
-        Assert.AreEqual(1, _p[PlayRules.PendingStrikeout], "never assumed caught");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught), "no catch and no ground after the wait: not caught");
+        Assert.AreEqual(0, _p[PlayRules.PendingStrikeout], "the strikeout never stays pending");
+        Assert.IsTrue(NotedForTest(NoteThirdStrikeUnknown), "the default is logged");
+        Assert.AreEqual(0, BaseOfForTest(11), "the batter runs");
 
+        // Catch and ground contact too close to order: the catch stands.
         NewGameForTest();
         CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
         CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
@@ -382,28 +396,133 @@ public partial class UmpireEngineBehaviour
         CatchForTest(3, TC, 109.62, Vector3.zero);
         GroundForTest(false, TP, 3, Vector3.zero, 109.6);
         PassForTest(111.0);
-        Assert.IsTrue(ReviewedForTest(ReviewCatchGroundOrder), "catch and ground within tolerance");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught), "catch and ground within tolerance: caught");
+        Assert.IsTrue(NotedForTest(NoteCatchGroundOrder));
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _p[PlayRules.PendingStrikeout]);
+        // The next pitch is called as usual (2026-12-11: the pending strikeout refused it).
+        CallPitchForTest(4, 0, 113.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "the next batter's pitch is accepted");
+        Assert.AreEqual(12, BatterForTest());
+        Assert.AreEqual(1, BallsForTest());
+    }
+
+    // The next pitch is released while the third strike still waits for its catch: the strikeout
+    // is settled at once from what is known, so it never blocks the pitches after it.
+    [TsukimiTest]
+    public void ANewPitchSettlesThePendingThirdStrike()
+    {
+        NewGameForTest();
+        CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
+        CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
+        PitchForTest(3, 109.0);
+        ResultForTest(11, 3, ContactRules.PitchFlagSwing, 109.5);
+        PassForTest(109.7);
+        Assert.AreEqual(1, _p[PlayRules.PendingStrikeout]);
+        CatchForTest(3, TC, 109.6, new Vector3(0f, 0.8f, -1f));
+        PitchForTest(4, 109.9);
+        PassForTest(109.95);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught), "settled when the next pitch is released");
+        ResultForTest(12, 4, 0, 110.4);
+        PassForTest(111.4);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "and the next pitch is called");
+        Assert.AreEqual(0, _p[PlayRules.PendingStrikeout]);
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(12, BatterForTest());
+        Assert.AreEqual(1, BallsForTest());
+
+        // No catch known when the next pitch comes: not caught, the batter runs, and the pitch
+        // thrown with a batter-runner on the way is ignored.
+        NewGameForTest();
+        CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
+        CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
+        PitchForTest(3, 109.0);
+        ResultForTest(11, 3, ContactRules.PitchFlagSwing, 109.5);
+        PassForTest(109.7);
+        PitchForTest(4, 109.9);
+        ResultForTest(12, 4, ContactRules.PitchFlagZoneStrike, 110.4);
+        PassForTest(111.4);
+        Assert.AreEqual(0, _p[PlayRules.PendingStrikeout]);
+        Assert.AreEqual(0, BaseOfForTest(11), "the batter-runner");
+        Assert.AreEqual(0, StrikesForTest() + BallsForTest(), "the pitch after it is not called");
+        Assert.AreEqual(PlayRules.PhysStageAll, PlayRules.PhysicalStage(_p, TP, 4), "and never looked at again");
     }
 
     [TsukimiTest]
-    public void MissingOrUnconfirmedResultsGoToTheUmpire()
+    public void MissingOrUnconfirmedResultsAreRuledByDefault()
     {
+        // No pitch result and nothing seen of the crossing here: a ball.
         NewGameForTest();
         PitchForTest(1, 101.0);
         PassForTest(103.0);
         Assert.AreEqual(0, _lastOutRulings);
         PassForTest(107.0);
-        Assert.IsTrue(ReviewedForTest(ReviewNoPitchResult), "no pitch result in time");
-        Assert.AreEqual(0, BallsForTest() + StrikesForTest(), "nothing guessed");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "no pitch result in time and no crossing seen: ball");
+        Assert.AreEqual(1, BallsForTest());
+        Assert.IsTrue(NotedForTest(NoteNoPitchResult));
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
 
-        // A local contact the ball never accepted as a hit.
+        // A local contact the ball never accepted as a hit: a pitch reported with contact is a swing.
         PitchForTest(2, 110.0);
-        ResultForTest(11, 2, ContactRules.PitchFlagContact | ContactRules.PitchFlagSwing, 110.45);
+        ResultForTest(11, 2, ContactRules.PitchFlagContact, 110.45);
         PassForTest(111.0);
         Assert.AreEqual(0, _lastOutRulings, "waits for the hit");
         PassForTest(113.0);
-        Assert.IsTrue(ReviewedForTest(ReviewContactUnconfirmed));
-        Assert.AreEqual(0, StrikesForTest(), "an unconfirmed contact is not ruled");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeSwingingStrike), "contact without a hit in time: a swinging strike");
+        Assert.AreEqual(1, StrikesForTest());
+
+        // No crossing found and no swing: a ball.
+        CallPitchForTest(3, ContactRules.PitchFlagNoCrossing, 115.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "no crossing, no swing: ball");
+        Assert.AreEqual(2, BallsForTest());
+        Assert.IsTrue(NotedForTest(NoteContactUnconfirmed) && NotedForTest(NoteNoCrossing));
+
+        // No pitch result, but this client's own crossing saw the pitch in the zone: a called strike.
+        NewGameForTest();
+        PitchForTest(1, 101.0);
+        ObservePitchOutcome(TP, 1, ContactRules.PitchFlagZoneStrike | ContactRules.PitchFlagContact);
+        PassForTest(107.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCalledStrike), "this client's own crossing decides the zone (never the swing)");
+        // Another pitcher's pitch seen here is not this pitch's.
+        PitchForTest(2, 110.0);
+        ObservePitchOutcome(T1B, 2, ContactRules.PitchFlagZoneStrike);
+        PassForTest(116.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "nothing seen of this pitch: ball");
+    }
+
+    // A pitch still without its call when the next one is released is dropped, never called late.
+    [TsukimiTest]
+    public void APitchNotCalledBeforeTheNextOneIsDropped()
+    {
+        NewGameForTest();
+        PitchForTest(1, 101.0);
+        PassForTest(102.0);
+        Assert.IsTrue(_open, "waiting for the result");
+        CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 103.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCalledStrike));
+        ResultForTest(11, 1, 0, 101.5);
+        PassForTest(106.0);
+        Assert.AreEqual(1, StrikesForTest());
+        Assert.AreEqual(0, BallsForTest(), "the dropped pitch is never called");
+        Assert.IsTrue(NotedForTest(NotePitchOverlap), "the drop is logged");
+        Assert.AreEqual(0, _reviewCount, "and nothing waits for the umpire");
+    }
+
+    // A pitch the state cannot take (here: a batter-runner is on the way) is ignored.
+    [TsukimiTest]
+    public void APitchTheStateCannotTakeIsIgnored()
+    {
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(60f, 0.02f), hit + 2.0);
+        PassForTest(hit + 3.0);
+        Assert.AreEqual(0, BaseOfForTest(11), "the batter-runner");
+        CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 106.0);
+        Assert.AreEqual(0, _lastOutRulings, "nothing ruled");
+        Assert.AreEqual(0, StrikesForTest());
+        Assert.AreEqual(PlayRules.PhysStageAll, PlayRules.PhysicalStage(_p, TP, 2), "never looked at again");
+        Assert.IsTrue(NotedForTest(NotePitchNotAccepted), "the drop is logged");
+        Assert.AreEqual(0, _reviewCount, "and nothing waits for the umpire");
     }
 
     [TsukimiTest]
@@ -979,8 +1098,11 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(PlayRules.JudgeBall, CallCode(ContactRules.PitchFlagZoneStrike | ContactRules.PitchFlagBounced));
         Assert.AreEqual(PlayRules.JudgeSwingingStrike, CallCode(ContactRules.PitchFlagSwing | ContactRules.PitchFlagBounced));
         Assert.AreEqual(PlayRules.JudgeSwingingStrike, CallCode(ContactRules.PitchFlagSwing | ContactRules.PitchFlagZoneStrike));
-        Assert.AreEqual(0, CallCode(ContactRules.PitchFlagSwingUnknown | ContactRules.PitchFlagZoneStrike), "a swing not known is no call");
-        Assert.AreEqual(0, CallCode(ContactRules.PitchFlagSwingUnknown | ContactRules.PitchFlagBounced));
+        Assert.AreEqual(PlayRules.JudgeCalledStrike, CallCode(ContactRules.PitchFlagSwingUnknown | ContactRules.PitchFlagZoneStrike), "a swing not known is no swing: the zone decides");
+        Assert.AreEqual(PlayRules.JudgeBall, CallCode(ContactRules.PitchFlagSwingUnknown | ContactRules.PitchFlagBounced));
+        Assert.AreEqual(PlayRules.JudgeBall, CallCode(ContactRules.PitchFlagNoCrossing), "no crossing, no swing");
+        Assert.AreEqual(PlayRules.JudgeSwingingStrike, CallCode(ContactRules.PitchFlagContact), "a pitch reported with contact is always a swing");
+        Assert.AreEqual(PlayRules.JudgeSwingingStrike, CallCode(ContactRules.PitchFlagContact | ContactRules.PitchFlagSwingUnknown));
     }
 
     // A virtual runner (umpire console) has no body: nothing physical is read for them, so the

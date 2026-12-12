@@ -97,13 +97,28 @@ plate's middle (`plateReached`, `plateTime`, `platePoint`) or a bat contact ends
 (`contactEnded`). The reporter measures the swing around that time; when the ball never reaches the
 plate within `bouncePlateTimeoutSeconds` (1) it measures from before the bounce until then. Either
 way one event per pitch, flagged bounced: no swing → ball, swing → swinging strike, contact → the
-ball's hit decides (a batted ball), swing not measurable → the umpire.
+ball's hit decides (a batted ball), swing not measurable → no swing.
+
+**The bat's history over the whole pitch.** Bat Motion records the bat only while a contact listener
+is active, and the lane's contact zone stops listening when the pitch stops (a catch right behind
+the plate, an AI catcher's included), before the swing window is over: the swing was then not
+measurable. The reporter is a presentation listener of its ball and, on `_OnBallPitchReleased`
+while the local player holds their bat, registers itself as an active contact listener of the
+player's Bat Motion until the pitch's report (at most `HistoryHoldSeconds` 4), so the history
+covers the window. It handles no contact pose event.
+
+**This client's own crossing (every client).** On `_OnPitchCrossingResult` every client's reporter
+also hands the outcome its own crossing saw (zone, bounced, no crossing; never a swing or a contact)
+to its engine (`MatchControllerBehaviour.ObservePitchOutcome` → `UmpireEngineBehaviour.ObservePitchOutcome`,
+the newest pitch of up to four pitchers, local). The pitch is replayed from the same pitch data on
+every client, so the MatchManager Owner's copy stands in when the batter's result never arrives
+([default rulings](#default-rulings)).
 
 | Flag | Meaning |
 |---|---|
 | `PitchFlagZoneStrike` | the zone snapshot contained the ball |
 | `PitchFlagBounced` | the pitch touched the ground before the plate |
-| `PitchFlagSwing` | a swing was recognized |
+| `PitchFlagSwing` | a swing was recognized; always set with `PitchFlagContact` (a pitch the bat made contact with is a swing, whatever was measured) |
 | `PitchFlagContact` | this client's bat contact took the pitch (local; confirmed only by the ball's Hit), also a late contact whose batted flight of this pitch is already flying when the report is made |
 | `PitchFlagNoCrossing` | no crossing could be found |
 | `PitchFlagSwingUnknown` | the bat could not be measured well enough to tell a swing (never with `PitchFlagSwing`) |
@@ -125,8 +140,8 @@ the rule: speeds below a threshold over a speed history covering the window (`me
 forward motion hold, no swing when they do not over poses at the window's own ends
 (`contactOldestTime` / `contactLatestTime`), otherwise unknown; no Bat Motion, no samples, a speed
 history that misses part of the window, or fast motion with no poses → unknown (a fast bat is never a
-swing by speed alone). Unknown is sent as `PitchFlagSwingUnknown`; the engine never turns it into a
-ball or a called strike (review "Swing unknown").
+swing by speed alone). Unknown is sent as `PitchFlagSwingUnknown` (never together with a contact);
+the engine rules it as no swing (the zone decides) and logs the default (`SwingUnknown`).
 
 ## Event collection
 
@@ -183,7 +198,34 @@ Each pass:
 
 Arrival order never orders anything: every decision uses server times, waits
 `decisionDelaySeconds` (0.5 s) past the event's time for earlier events still on the way, and never
-guesses. What cannot be decided becomes a **review item** for the umpire (below).
+guesses. What was not observed did not happen, and what cannot be ordered is ruled by a fixed
+default ([default rulings](#default-rulings)); the engine never stops a play to ask the umpire.
+
+### Default rulings
+
+The engine raises no review (2026-12-12). Every situation it cannot observe or order has one fixed
+ruling, and a ruling that cannot be applied is dropped; play goes on and the umpire can still rule
+or correct by hand. Each default or drop is a **note**: local to the deciding engine (never synced),
+written once per play as `umpire.default` / `umpire.dropped` (`note`, `code`, `play`, `t`, the
+pitch or the player) and kept for diagnostics and the simulation (the newest `MaxNotes` 16;
+`GetNoteTotal`, `GetNoteCount`, `GetNoteField`). The simulation fails on any note.
+
+| Note | Situation | Ruling |
+|---|---|---|
+| `NoPitchResult` | no pitch result within `pitchResultTimeoutSeconds` (5) | called from what this client's own crossing saw of the pitch (zone → called strike, else ball); nothing seen → ball. Never a swing: only the batter's client measures one |
+| `ContactUnconfirmed` | result with a contact, no accepted Hit within `hitConfirmSeconds` (2) | swinging strike (a contact is always a swing; a contact the network did not take is never a batted ball) |
+| `SwingUnknown` | the swing could not be measured | no swing: the zone decides |
+| `NoCrossing` | no plate crossing found, no swing | ball |
+| `PitchNotAccepted` | the state takes no pitch (not live, a batter-runner on the way, the half over) | dropped |
+| `PitchOverlap` | the next pitch was released before this one was called | dropped (never called late) |
+| `ThirdStrikeUnknown` | strike three, neither a catch nor a ground contact within `thirdStrikeWaitSeconds` (3) | not caught (`JudgeThirdStrikeUncaught`) |
+| `CatchGroundOrder` | a catch and the ground contact within the tolerance | caught |
+| `GroundUnknown` | a catch, the ground contact before it not known | caught |
+| `RulingRefused` | the rules refuse the ruling | dropped |
+
+A third strike still waiting for its catch when the next pitch is released is settled at once from
+what is known (a catch not known to be after the ground: caught; else not caught), so it never
+blocks the pitches after it.
 
 ### Pitch call
 
@@ -196,8 +238,11 @@ The newest `KindHandPitch` of the defense's P after the play start is the pitch.
 | result: swing, no contact | `JudgeSwingingStrike` |
 | result: zone strike, not bounced, no swing | `JudgeCalledStrike` |
 | result: otherwise | `JudgeBall` (four balls walk by `PlayRules`) |
-| result with local contact but no Hit within `hitConfirmSeconds` (2) | review (a contact the network did not take is never a batted ball) |
-| no crossing, not accepting a pitch, no result within `pitchResultTimeoutSeconds` (5) | review |
+| result: contact (always a swing), no Hit within `hitConfirmSeconds` (2) | `JudgeSwingingStrike` (default `ContactUnconfirmed`) |
+| result: swing unknown | no swing: the rows above (default `SwingUnknown`) |
+| result: no crossing, no swing | `JudgeBall` (default `NoCrossing`) |
+| no result within `pitchResultTimeoutSeconds` (5) | this client's own crossing: zone strike not bounced → `JudgeCalledStrike`, otherwise or nothing seen → `JudgeBall` (default `NoPitchResult`) |
+| the state takes no pitch, or the next pitch is released first | dropped (`PitchNotAccepted`, `PitchOverlap`) |
 | a pitch ruling at / after the release that the engine did not make | the umpire ruled it: the engine stands aside for the whole pitch |
 
 Times: the crossing's server time. Hit by pitch is not detected automatically: VRChat players do not
@@ -207,14 +252,15 @@ pass reliably, so it stays the umpire's (`JudgeHitByPitch` by hand).
 ### Third strike
 
 After the call made strike three (`PendingStrikeout`): caught (the catcher's possession of the
-pitch, and this client saw the pitch's flight from its release without a ground contact before it,
-see [Ground contact of a flight](#ground-contact-of-a-flight)) → `JudgeStrikeoutCaught`; the ground
-contact unknown → review "Ground contact unknown"; bounced before the plate, or the ground first →
-`JudgeThirdStrikeUncaught`
+pitch, unless this client saw the pitch touch the ground before it, see
+[Ground contact of a flight](#ground-contact-of-a-flight)) → `JudgeStrikeoutCaught`, also when the
+ground contact is unknown or within the tolerance of the catch (defaults `GroundUnknown`,
+`CatchGroundOrder`); bounced before the plate, or the ground first → `JudgeThirdStrikeUncaught`
 (`PlayRules`: out with 1B occupied and fewer than two out, else the batter-runner, forces apply —
-the uncaught-third-strike force play then runs like any force); catch and ground within the
-tolerance, or nothing within `thirdStrikeWaitSeconds` (3) → review. A foul tip caught for strike
-three resolves the same way.
+the uncaught-third-strike force play then runs like any force); neither a catch nor a ground
+contact within `thirdStrikeWaitSeconds` (3) → `JudgeThirdStrikeUncaught` (default
+`ThirdStrikeUnknown`). The next pitch released first settles it at once. A foul tip caught for
+strike three resolves the same way.
 
 ### Fair / foul
 

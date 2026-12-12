@@ -124,7 +124,7 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void AThirdStrikeIsCaughtOnlyWhenThePitchWasSeen()
+    public void AThirdStrikeCatchStandsWhenThePitchWasNotSeen()
     {
         NewGameForTest();
         CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
@@ -135,9 +135,9 @@ public partial class UmpireEngineBehaviour
         PassForTest(110.0);
         CatchForTest(3, TC, 109.6, Vector3.zero);
         PassForTest(111.0);
-        Assert.IsFalse(RuledForTest(PlayRules.JudgeStrikeoutCaught), "a catch with the pitch's ground unknown");
-        Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown));
-        Assert.AreEqual(0, OutsForTest());
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught), "a catch with the pitch's ground unknown stands");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _p[PlayRules.PendingStrikeout]);
     }
 
     // ---- Base contacts at a past time ----
@@ -324,15 +324,23 @@ public partial class UmpireEngineBehaviour
     // ---- The swing ----
 
     [TsukimiTest]
-    public void ASwingNotMeasuredIsNeverABallOrACalledStrike()
+    public void ASwingNotMeasuredIsNoSwingUnlessTheBatMadeContact()
     {
         NewGameForTest();
         CallPitchForTest(1, ContactRules.PitchFlagSwingUnknown, 101.0);
-        Assert.AreEqual(0, _lastOutRulings, "outside: not a ball by default");
-        Assert.IsTrue(ReviewedForTest(ReviewSwingUnknown));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "outside, swing not known: a ball");
         CallPitchForTest(2, ContactRules.PitchFlagSwingUnknown | ContactRules.PitchFlagZoneStrike, 105.0);
-        Assert.AreEqual(0, _lastOutRulings, "in the zone: not a called strike by default");
-        Assert.AreEqual(0, BallsForTest() + StrikesForTest());
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCalledStrike), "in the zone, swing not known: a called strike");
+        Assert.AreEqual(1, BallsForTest());
+        Assert.AreEqual(1, StrikesForTest());
+        // Contact reported, the swing not measured and no hit accepted: a swinging strike.
+        PitchForTest(3, 109.0);
+        ResultForTest(11, 3, ContactRules.PitchFlagContact | ContactRules.PitchFlagSwingUnknown, 109.45);
+        PassForTest(110.0);
+        Assert.AreEqual(0, _lastOutRulings, "waits for the hit");
+        PassForTest(112.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeSwingingStrike), "a pitch reported with contact is always a swing");
+        Assert.AreEqual(2, StrikesForTest());
     }
 
     [TsukimiTest]

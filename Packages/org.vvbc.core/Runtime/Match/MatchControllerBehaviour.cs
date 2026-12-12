@@ -428,6 +428,13 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     private UmpireEngineBehaviour _engine;
     public void AttachUmpireEngine(UmpireEngineBehaviour engine) { _engine = engine; }
 
+    // A HomePlate's pitch reporter (every client): what this client's own crossing saw of a pitch
+    // (ContactRules.PitchFlag*), kept by this client's engine for a pitch result that never arrives.
+    public void ObservePitchOutcome(int pitcher, int number, int flags)
+    {
+        if (_engine != null) _engine.ObservePitchOutcome(pitcher, number, flags);
+    }
+
     // Recent manual corrections, newest first: field 0 operator, 1 revision before, 2 after, 3 reason.
     public int GetCorrectionEntry(int index, int field)
     {
