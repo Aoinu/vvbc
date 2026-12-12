@@ -29,7 +29,7 @@ namespace VVBC.Toolchain
         // Heights of the ball above the feet (m) at which each catch clip plays unblended.
         const float LowCatch = 0.25f, MidCatch = 0.95f, HighCatch = 1.7f;
 
-        const string Speed = "Speed", Action = "Action", HasBall = "HasBall", Catch = "Catch", CatchHeight = "CatchHeight";
+        const string Speed = "Speed", Action = "Action", HasBall = "HasBall", Catch = "Catch", CatchHeight = "CatchHeight", ThrowStart = "ThrowStart";
         // AiPlanRules.Kind*.
         const int KindField = 3, KindCover = 4, KindThrow = 6, KindBackup = 8, KindRelay = 9;
         const int RoleCatcher = 1;
@@ -62,6 +62,7 @@ namespace VVBC.Toolchain
             controller.AddParameter(HasBall, AnimatorControllerParameterType.Bool);
             controller.AddParameter(Catch, AnimatorControllerParameterType.Trigger);
             controller.AddParameter(CatchHeight, AnimatorControllerParameterType.Float);
+            controller.AddParameter(ThrowStart, AnimatorControllerParameterType.Trigger);
             var machine = controller.layers[0].stateMachine;
 
             // Standing and running: the body turns to where it runs, so only forward clips.
@@ -111,13 +112,14 @@ namespace VVBC.Toolchain
             carry.hasExitTime = false; carry.duration = 0.15f;
             carry.AddCondition(AnimatorConditionMode.Greater, 1f, Speed);
 
-            // The throw: it starts with the Throw plan and releases AiFielderAnimationBuilder.ThrowRelease
-            // seconds in (the director's transfer time, less the time it takes to decide).
+            // The throw: the body starts it once per throw (ThrowStart), AiFielderAnimationBuilder.ThrowRelease
+            // seconds before the plan's release time, so the arm comes through as the ball leaves
+            // however long the fielder waited first (a relay man, the return to the pitcher).
             var thrown = machine.AddState("Throw");
             thrown.motion = Own("Throw");
             var onThrow = machine.AddAnyStateTransition(thrown);
             onThrow.hasExitTime = false; onThrow.duration = 0.1f; onThrow.canTransitionToSelf = false;
-            onThrow.AddCondition(AnimatorConditionMode.Equals, KindThrow, Action);
+            onThrow.AddCondition(AnimatorConditionMode.If, 0f, ThrowStart);
             var done = thrown.AddTransition(move);
             done.hasExitTime = true; done.exitTime = 0.95f; done.duration = 0.2f;
             // Running off after the release, once the arm has come through.
@@ -125,6 +127,11 @@ namespace VVBC.Toolchain
             leave.hasExitTime = true; leave.exitTime = 0.68f; leave.duration = 0.2f;
             leave.AddCondition(AnimatorConditionMode.Greater, 1f, Speed);
             leave.AddCondition(AnimatorConditionMode.NotEqual, KindThrow, Action);
+            // The throw was called off (the plan changed with the ball still in the hand).
+            var off = thrown.AddTransition(move);
+            off.hasExitTime = false; off.duration = 0.15f;
+            off.AddCondition(AnimatorConditionMode.NotEqual, KindThrow, Action);
+            off.AddCondition(AnimatorConditionMode.If, 0f, HasBall);
 
             EditorUtility.SetDirty(controller);
 
@@ -200,6 +207,8 @@ namespace VVBC.Toolchain
             SetVariable(actor, "hasBallParameter", HasBall);
             SetVariable(actor, "catchTrigger", Catch);
             SetVariable(actor, "catchHeightParameter", CatchHeight);
+            SetVariable(actor, "throwStartTrigger", ThrowStart);
+            SetVariable(actor, "throwWindupSeconds", AiFielderAnimationBuilder.ThrowRelease);
             if (PrefabUtility.IsPartOfPrefabInstance(actor)) PrefabUtility.RecordPrefabInstancePropertyModifications(actor);
             if (PrefabUtility.IsPartOfPrefabInstance(animator)) PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
         }

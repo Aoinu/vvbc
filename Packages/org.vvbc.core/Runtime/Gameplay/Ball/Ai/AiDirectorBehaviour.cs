@@ -133,22 +133,26 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     public Transform[] bases;
 
     [Header("Ability (docs/development/fielding-balance.md)")]
-    [Tooltip("Maximum running speed, in m/s. Default 8.")] public float maximumSpeed = 8f;
+    [Tooltip("Maximum running speed, in m/s. Default 7.2 (90% of a player).")] public float maximumSpeed = 7.2f;
     [Tooltip("Acceleration at rest, in m/s². Default 6.24.")] public float acceleration = 6.24f;
     [Tooltip("Speed a run starts with, in m/s. Default 3.")] public float initialSpeed = 3f;
-    [Tooltip("Time from a batted ball to the first step, in seconds. Default 0.217.")] public float reactionSeconds = 0.217f;
+    [Tooltip("Time from a batted ball to the first step, in seconds. Default 0.45.")] public float reactionSeconds = 0.45f;
     [Tooltip("Catch range around the body, in metres. Default 1.")] public float catchRadius = 1f;
     [Tooltip("Height up to which the catch range is a cylinder; a hemisphere above it. Default 1.5.")] public float catchShoulder = 1.5f;
     [Tooltip("Time from a catch to the release of a throw, in seconds. Default 0.8.")] public float transferSeconds = 0.8f;
     [Tooltip("Time from a catch to giving the ball back when no play is left, in seconds. Default 0.5.")] public float returnSeconds = 0.5f;
-    [Tooltip("Match: time from the end of a play (the catch of a taken pitch, or the moment a holder first has no play left) to giving the ball back, in seconds. Default 2.")] public float playReturnSeconds = 2f;
+    [Tooltip("Match: time from the moment the ball can go back (no play left, the holder in the infield, the pitcher on the mound) to the throw, in seconds; counted again when the pitcher leaves the mound. Default 2.")] public float playReturnSeconds = 2f;
     [Tooltip("Throw speed up to the near distance, in km/h. Default 80.")] public float throwSlowKmh = 80f;
     [Tooltip("Throw speed from the far distance, in km/h. Default 140.")] public float throwFastKmh = 140f;
     [Tooltip("Distance up to which a throw is slow, in metres. Default 10.")] public float throwNearDistance = 10f;
     [Tooltip("Distance from which a throw is fast, in metres. Default 40.")] public float throwFarDistance = 40f;
     [Tooltip("Height a throw leaves from and is aimed at, above the feet, in metres. Default 1.5.")] public float throwHeight = 1.5f;
     [Tooltip("Speed assumed for a runner, in m/s. Default 7.5.")] public float runnerSpeed = 7.5f;
-    [Tooltip("Distance behind the plate's origin of the plane the catcher catches a pitch on, in metres. Default 1.2.")] public float catcherCatchDepth = 1.2f;
+    [Tooltip("Height above the pitcher's feet the return throw is aimed at, in metres. Default 1.6.")] public float returnThrowHeight = 1.6f;
+    [Tooltip("Distance behind the plate's origin of the plane the catcher catches a pitch on, in metres. Default 1.9.")] public float catcherCatchDepth = 1.9f;
+    [Tooltip("Distance behind the plate's origin of the catcher's station (the back line of the catcher's box), in metres. 0 = the C station object. Default 2.44.")] public float catcherStationDepth = 2.44f;
+    [Tooltip("Time from a batted ball until the catcher goes to cover home, in seconds. Default 1.5.")] public float catcherCoverSeconds = 1.5f;
+    [Tooltip("Time from a batted ball until the catcher goes for it itself, in seconds. Default 0.6.")] public float catcherReactionSeconds = 0.6f;
     [Tooltip("A player this close to the P station takes the returned ball, in metres. Default 3.")] public float moundRadius = 3f;
     [Tooltip("A player this close to a base receives a throw there, in metres. Default 2.5.")] public float receiverRadius = 2.5f;
     [Tooltip("How often a loose ball is planned again, in seconds. Default 0.3.")] public float replanSeconds = 0.3f;
@@ -157,9 +161,21 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [Header("Tags, relays, back-ups")]
     [Tooltip("A runner this close to the feet of the AI that holds the ball is tagged, in metres. Default 0.9.")] public float tagReach = 0.9f;
     [Tooltip("The holder goes at a runner off their base who is this close, in metres. Default 4.")] public float chaseDistance = 4f;
-    [Tooltip("A throw longer than this goes through a relay man, in metres. 0 = never. Default 45.")] public float relayDistance = 45f;
+    [Tooltip("The infield: within this distance of the P station, in metres. A ball held farther out is thrown in at once. Default 29.")] public float infieldRadius = 29f;
+    [Tooltip("A ball played in the outfield farther than this from the base a throw is expected at gets a relay man, and an outfielder's throw longer than this goes to him, in metres. 0 = never. Default 30.")] public float relayDistance = 30f;
+    [Tooltip("The relay man stands no farther than this from the ball, in metres. Default 40.")] public float relayMaxLeg = 40f;
+    [Tooltip("An outfielder who holds the ball this much deeper than its station throws to the relay man, in metres. Default 3.")] public float relayDeep = 3f;
+    [Tooltip("Longest time from the catch an outfielder waits for the relay man, in seconds. Default 2.")] public float relayWaitSeconds = 2f;
     [Tooltip("A ball played farther than this from home is backed up by an outfielder, in metres. Default 50.")] public float backupFrom = 50f;
     [Tooltip("How far behind the ball or the base a back-up stands, in metres. 0 = no back-ups. Default 6.")] public float backupDistance = 6f;
+
+    [Header("Fences")]
+    [Tooltip("Colliders an AI may not run through (the fences, walls and backstop the ball bounces off). 0 = no check.")] public LayerMask fenceLayers;
+    [Tooltip("Height above the ground of the line that is tested against the fences, in metres. Default 1.")] public float fenceProbeHeight = 1f;
+    [Tooltip("How far short of a fence a run ends, in metres. Default 0.5.")] public float fenceMargin = 0.5f;
+
+    [Header("Overhead icons")]
+    [Tooltip("Show what an AI holder is about to do above it, to the players of the defense. Default on.")] public bool showIcons = true;
 
     // ---- Read by the Ball's catch gate (host only; 0 / -1 everywhere else) ----
     [HideInInspector] public int catchCount;
@@ -182,6 +198,9 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [HideInInspector] public int[] viewRunnerPlayer = new int[4];
     [HideInInspector] public int[] viewRunnerBase = new int[4];
     [HideInInspector] public bool[] viewRunnerForced = new bool[4];
+    // The batter up (a playerId, 0 = none), and whether this client's player fields (every client).
+    [HideInInspector] public int viewBatter;
+    [HideInInspector] public bool viewLocalDefends;
 
     // ---- Synced: the plan table ----
     [UdonSynced] private int _revision;
@@ -199,6 +218,8 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     private Vector3[] _stationPoints = new Vector3[AiPlanRules.RoleCount];
     private Vector3[] _basePoints = new Vector3[AiPlanRules.BaseCount];
     private float _ground;
+    // fenceLayers as a mask (read once at Start).
+    private int _fenceMask;
 
 #if VVBC_PROFILING
     private void Start()
@@ -213,6 +234,7 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
 #endif
     {
         _started = true;
+        _fenceMask = fenceLayers.value;
         LoadField();
         if (bodies != null)
             for (int i = 0; i < bodies.Length && i < AiPlanRules.SlotCount; i++)
@@ -221,6 +243,7 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
                 bodies[i].sharedFeet = actorFeet;
                 bodies[i].slot = i;
             }
+        _iconsOn = showIcons && viewLocalDefends;
         _ApplyRows();
         QueueDecide();
     }
@@ -254,6 +277,26 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     }
     // The row + 1 this client applied for a slot (0 = the slot fields nothing).
     public int GetSlotRow(int slot) { return slot >= 0 && slot < AiPlanRules.SlotCount ? _slotRow[slot] : 0; }
+    // Where a role's station is (the catcher's is behind the plate by catcherStationDepth).
+    public Vector3 GetStation(int role) { return role >= 0 && role < AiPlanRules.RoleCount ? _stationPoints[role] : Vector3.zero; }
+
+    // ---- Every client: the icons ----
+
+    private bool _iconsOn;
+
+    // The icons follow whether this client's player fields. Holds only its loop counter: the
+    // calls into the bodies can run other code on the spot.
+    public void _ApplyIcons()
+    {
+        _iconsOn = showIcons && viewLocalDefends;
+        if (bodies == null) return;
+        for (int i = 0; i < bodies.Length; i++)
+        {
+            if (bodies[i] == null) continue;
+            bodies[i].iconEnabled = _iconsOn;
+            bodies[i]._RefreshIcon();
+        }
+    }
 
     // ---- Every client: the table onto the bodies ----
 
@@ -369,6 +412,10 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
         body.planMaxSpeed = maximumSpeed;
         body.planAcceleration = acceleration;
         body.planKind = kind;
+        body.planArg = AiPlanRules.RowArg(packed);
+        body.planAction = AiPlanRules.RowHasAction(packed);
+        body.planActionLocal = body.planStartLocal + _rowFloats[at + AiPlanRules.FActionDelay];
+        body.iconEnabled = _iconsOn;
         body._ApplyPlan();
     }
 
@@ -380,6 +427,8 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
             _basePoints[i] = bases != null && i < bases.Length && bases[i] != null ? bases[i].position : here;
         for (int i = 0; i < AiPlanRules.RoleCount; i++)
             _stationPoints[i] = stations != null && i < stations.Length && stations[i] != null ? stations[i].position : here;
+        if (catcherStationDepth > 0f && bases != null && bases.Length > AiPlanRules.Base2 && bases[AiPlanRules.BaseHome] != null && bases[AiPlanRules.Base2] != null)
+            _stationPoints[AiPlanRules.RoleC] = AiPlanRules.BehindPlate(_basePoints[AiPlanRules.BaseHome], _basePoints[AiPlanRules.Base2], catcherStationDepth);
     }
 
     private float GroundReference() { return _ground; }
@@ -390,7 +439,14 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     private Vector3 FacePoint(int kind, int arg, int role, Vector3 to)
     {
         if (kind == AiPlanRules.KindThrow || kind == AiPlanRules.KindCarry)
-            return arg == AiPlanRules.ThrowToPitcher ? StationPoint(AiPlanRules.RoleP) : BasePoint(arg);
+        {
+            if (arg == AiPlanRules.ThrowToPitcher) return StationPoint(AiPlanRules.RoleP);
+            if (arg < AiPlanRules.ThrowToRole) return BasePoint(arg);
+            // The relay man: where its row takes it.
+            int relay = (arg - AiPlanRules.ThrowToRole - AiPlanRules.RoleC) * AiPlanRules.FloatsPerRow;
+            if (relay < 0 || relay >= _rowFloats.Length) return BasePoint(AiPlanRules.BaseHome);
+            return new Vector3(_rowFloats[relay + AiPlanRules.FToX], to.y, _rowFloats[relay + AiPlanRules.FToZ]);
+        }
         if (role == AiPlanRules.RoleC && kind == AiPlanRules.KindStation) return BasePoint(AiPlanRules.Base2);
         // A relay man looks away from its base, at the ball; a back-up at its base.
         if (kind == AiPlanRules.KindRelay) return to + (to - BasePoint(arg));

@@ -37,7 +37,7 @@ public partial class AiDirectorBehaviour
         _basePoints[AiPlanRules.Base2] = new Vector3(0f, 0f, 2f * BaseLineForTest);
         _basePoints[AiPlanRules.Base3] = new Vector3(-BaseLineForTest, 0f, BaseLineForTest);
         _stationPoints[AiPlanRules.RoleP] = new Vector3(0f, 0f, 18.44f);
-        _stationPoints[AiPlanRules.RoleC] = new Vector3(0f, 0f, -1.6f);
+        _stationPoints[AiPlanRules.RoleC] = new Vector3(0f, 0f, -2.44f);
         _stationPoints[AiPlanRules.Role1B] = StationForTest(33.5f, 33f);
         _stationPoints[AiPlanRules.Role2B] = StationForTest(45.7f, 14f);
         _stationPoints[AiPlanRules.Role3B] = StationForTest(35.1f, -31f);
@@ -72,7 +72,12 @@ public partial class AiDirectorBehaviour
         _looseSlow = false;
         _reacting = false;
         _reactPending = false;
-        _playDone = false;
+        _returnReady = false;
+        _noContact = false;
+        _lastState = AiGameSourceBehaviour.BallNone;
+        _battedKnown = false;
+        _batterHere = false;
+        for (int r = 0; r < AiPlanRules.Rows; r++) _sentKnown[r] = false;
         _releasedNow = false;
         ClearAttempts();
         attemptRange = 3f;
@@ -361,15 +366,15 @@ public partial class AiDirectorBehaviour
         Vector3 meet = RowToForTest(AiPlanRules.RoleSS);
         Assert.IsTrue(meet.magnitude < _stationPoints[AiPlanRules.RoleSS].magnitude - 1f, "in front of the station");
         Assert.IsTrue(Vector3.Cross(meet.normalized, _stationPoints[AiPlanRules.RoleSS].normalized).magnitude < 0.01f, "on the ball's line");
-        // The ball is on the left side: 2B takes second, 3B third, 1B first, C home.
+        // The ball is on the left side: 2B takes second, 3B third, 1B first. Nobody can score:
+        // the catcher stays behind the plate (#28).
         Assert.AreEqual(AiPlanRules.KindCover, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.Role1B)));
         Assert.AreEqual(AiPlanRules.Base1, AiPlanRules.RowArg(RowOfRoleForTest(AiPlanRules.Role1B)));
         Assert.IsTrue((RowToForTest(AiPlanRules.Role1B) - _basePoints[AiPlanRules.Base1]).magnitude < 0.001f);
         Assert.AreEqual(AiPlanRules.Base2, AiPlanRules.RowArg(RowOfRoleForTest(AiPlanRules.Role2B)));
         Assert.AreEqual(AiPlanRules.KindCover, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.Role2B)));
         Assert.AreEqual(AiPlanRules.Base3, AiPlanRules.RowArg(RowOfRoleForTest(AiPlanRules.Role3B)));
-        Assert.AreEqual(AiPlanRules.KindCover, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)));
-        Assert.AreEqual(AiPlanRules.BaseHome, AiPlanRules.RowArg(RowOfRoleForTest(AiPlanRules.RoleC)));
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)));
         Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleCF)), "the outfield stays");
         Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleRF)));
         // The same ball planned again a moment later: nothing to send.
@@ -557,7 +562,7 @@ public partial class AiDirectorBehaviour
         Assert.AreEqual(-1, CoverOfBaseForTest(AiPlanRules.Base1), "first base is the player's");
         Assert.AreEqual(AiPlanRules.Role2B, CoverOfBaseForTest(AiPlanRules.Base2));
         Assert.AreEqual(AiPlanRules.Role3B, CoverOfBaseForTest(AiPlanRules.Base3));
-        Assert.AreEqual(AiPlanRules.RoleC, CoverOfBaseForTest(AiPlanRules.BaseHome));
+        Assert.AreEqual(-1, CoverOfBaseForTest(AiPlanRules.BaseHome), "nobody can score: the catcher stays");
         // Nobody plays third: a fly to left sends the shortstop there.
         ResetForTest();
         viewFielders[AiPlanRules.Role3B] = 0;
@@ -625,7 +630,7 @@ public partial class AiDirectorBehaviour
         DecideAt(101.0 + playReturnSeconds + 0.01);
         Assert.AreEqual(1, releaseRequests);
         Assert.IsFalse(_execDrop, "thrown");
-        Assert.IsTrue((_execTarget - (pitcher + Vector3.up * (throwHeight - 0.3f))).magnitude < 0.001f, "at the pitcher, where they stand");
+        Assert.IsTrue((_execTarget - (pitcher + Vector3.up * returnThrowHeight)).magnitude < 0.001f, "at the pitcher, where they stand");
         // The pitcher is away from the mound: the ball is kept for them.
         ResetForTest();
         PlayerFielderForTest(AiPlanRules.RoleP, 21, new Vector3(30f, 0f, 0f));
@@ -636,9 +641,14 @@ public partial class AiDirectorBehaviour
         Assert.AreEqual(0, releaseRequests);
         Assert.AreEqual(AiPlanRules.KindHold, GetOptionKind());
         Assert.AreEqual(AiPlanRules.KindHold, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)));
-        // They come back: thrown at once (the return time has long passed).
+        // They come back: thrown the play return time after that, not at once (#36).
         _fielderAt[AiPlanRules.RoleP] = pitcher;
         DecideAt(116.5);
+        Assert.AreEqual(0, releaseRequests);
+        Assert.AreEqual(AiPlanRules.KindThrow, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)));
+        DecideAt(116.5 + playReturnSeconds - 0.1);
+        Assert.AreEqual(0, releaseRequests);
+        DecideAt(116.5 + playReturnSeconds + 0.01);
         Assert.AreEqual(1, releaseRequests);
         Assert.IsFalse(_execDrop);
         // Practice: a player on the mound gets the ball thrown, one away from it does not wait.
@@ -651,7 +661,7 @@ public partial class AiDirectorBehaviour
         DecideAt(121.0 + returnSeconds + 0.01);
         Assert.AreEqual(1, releaseRequests);
         Assert.IsFalse(_execDrop);
-        Assert.IsTrue((_execTarget - (pitcher + Vector3.up * (throwHeight - 0.3f))).magnitude < 0.001f);
+        Assert.IsTrue((_execTarget - (pitcher + Vector3.up * returnThrowHeight)).magnitude < 0.001f);
         ResetForTest();
         viewPractice = true;
         PlayerFielderForTest(AiPlanRules.RoleP, 21, new Vector3(30f, 0f, 0f));
@@ -688,8 +698,9 @@ public partial class AiDirectorBehaviour
         ResetForTest();
         DecideAt(100.0);
         RunnerForTest(0, 0, true);
-        // Between third and short, 5.5 m from each: too fast for either.
-        HardGrounderForTest(-22f, 38f, 95f);
+        // Between third and short, 5.5 m from each: too fast for either (36 m/s: with the AI's
+        // reaction time of 0.45 s the third baseman is 2.8 m short, within the attempt range).
+        HardGrounderForTest(-22f, 36f, 95f);
         DecideAt(110.0);
         Assert.AreEqual(AiPlanRules.RoleLF, GetChaseRole(), "the ball is the left fielder's");
         Assert.AreEqual(AiPlanRules.KindField, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)), "the shortstop goes for it all the same");
@@ -704,7 +715,7 @@ public partial class AiDirectorBehaviour
         Assert.IsTrue(Mathf.Abs((float)AiPlanRules.Delta(110.0, GetRowStart(AiPlanRules.RoleSS - FirstRole)) - reactionSeconds) < 0.0001f, "after the reaction time");
         Assert.AreEqual(AiPlanRules.Role1B, CoverOfBaseForTest(AiPlanRules.Base1));
         Assert.AreEqual(AiPlanRules.Role2B, CoverOfBaseForTest(AiPlanRules.Base2));
-        Assert.AreEqual(AiPlanRules.RoleC, CoverOfBaseForTest(AiPlanRules.BaseHome));
+        Assert.AreEqual(-1, CoverOfBaseForTest(AiPlanRules.BaseHome), "nobody can score: the catcher stays");
         int second = RowOfRoleForTest(AiPlanRules.Role2B);
         double secondStart = GetRowStart(AiPlanRules.Role2B - FirstRole);
         // A moment later nothing changed: they are still on their way.
@@ -817,7 +828,7 @@ public partial class AiDirectorBehaviour
         VRCPlayerApi other = Mimic.Join();
         Mimic.Become(other);
         Assert.IsFalse(IsHost());
-        // The old host is gone half a second later: this client owns the director now. It never
+        // The old host is gone one second later: this client owns the director now. It never
         // decided anything; it has the plan table and reads the same ball and view.
         Networking.SetOwner(other, gameObject);
         Assert.IsTrue(IsHost());
@@ -825,20 +836,20 @@ public partial class AiDirectorBehaviour
         RunnerForTest(0, 0, true);
         GrounderForTest(_stationPoints[AiPlanRules.RoleSS], 25f);
         _reactPending = false;
-        Vector3 travelled = _ballVelocity * 0.5f;
+        Vector3 travelled = _ballVelocity * 1f;
         for (int i = 0; i < AiGameSourceBehaviour.PathCapacity; i++) _path[i] += travelled;
         _ballPosition = _path[0];
         int ss = AiPlanRules.RoleSS - FirstRole;
         int first = AiPlanRules.Role1B - FirstRole;
-        Vector3 feet = RowFeet(ss, 110.5);
+        Vector3 feet = RowFeet(ss, 111.0);
         Assert.IsTrue((feet - _stationPoints[AiPlanRules.RoleSS]).magnitude > 0.5f, "the shortstop is on its way");
         int revision = _revision;
         int firstRow = GetRow(first);
         double firstStart = GetRowStart(first);
-        DecideAt(110.5);
+        DecideAt(111.0);
         Assert.AreEqual(AiPlanRules.RoleSS, GetChaseRole(), "the same fielder");
         Assert.AreEqual(1, FieldingCountForTest());
-        Assert.IsTrue((RowFeet(ss, 110.5) - feet).magnitude < 0.001f, "from where it is: no jump");
+        Assert.IsTrue((RowFeet(ss, 111.0) - feet).magnitude < 0.001f, "from where it is: no jump");
         Assert.IsTrue(_revision - revision <= 1);
         Assert.AreEqual(firstRow, GetRow(first), "the covers go on as planned");
         Assert.AreEqual(firstStart, GetRowStart(first));
@@ -1200,7 +1211,7 @@ public partial class AiDirectorBehaviour
         int packed = RowOfRoleForTest(AiPlanRules.Role2B);
         Assert.AreEqual(AiPlanRules.KindChase, AiPlanRules.RowKind(packed));
         Assert.AreEqual(0, AiPlanRules.RowArg(packed), "the runner's index");
-        Assert.IsTrue(Flat(RowToForTest(AiPlanRules.Role2B), feet + new Vector3(8f, 0f, 0f)) < 0.01f, "where it catches the runner up (1 s at 8 m/s against 5 m/s)");
+        Assert.IsTrue(Flat(RowToForTest(AiPlanRules.Role2B), feet + new Vector3(3f + 5f * (3f / (maximumSpeed - 5f)), 0f, 0f)) < 0.01f, "where it catches the runner up (3 m at 7.2 m/s against 5 m/s: 1.36 s)");
         Assert.AreEqual(0, releaseRequests, "it keeps the ball");
         // The runner is back on first: no play is left.
         _runnerAt[0] = _basePoints[AiPlanRules.Base1];
@@ -1296,15 +1307,15 @@ public partial class AiDirectorBehaviour
         Assert.AreEqual(AiPlanRules.NoBase, AiPlanRules.RowArg(back));
         Assert.IsTrue(RowToForTest(AiPlanRules.RoleCF).magnitude > spot.magnitude + backupDistance - 0.5f, "behind the ball as seen from home");
         Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleRF)), "one back-up is enough");
-        // The left fielder has the ball and no play is left: it goes back to the pitcher, by the relay man.
+        // The left fielder has the ball and no play is left: a match brings it in at once, by the
+        // relay man (#26), with no wait for the play's end.
         HeldByForTest(AiPlanRules.RoleLF);
         DecideAt(112.0);
         Assert.AreEqual(AiPlanRules.KindRelay, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)), "the relay man stays out");
-        Assert.AreEqual(AiPlanRules.ThrowToPitcher, GetOptionArg());
-        DecideAt(112.0 + returnSeconds + 0.05);
-        Assert.AreEqual(0, releaseRequests, "a match: not before the play return time");
-        DecideAt(112.0 + playReturnSeconds + 0.05);
-        Assert.AreEqual(1, releaseRequests);
+        Assert.AreEqual(AiPlanRules.ThrowToRole + AiPlanRules.RoleSS, GetOptionArg(), "to the relay man");
+        Assert.AreEqual(0, releaseRequests);
+        DecideAt(112.0 + transferSeconds + 0.05);
+        Assert.AreEqual(1, releaseRequests, "after the transfer time");
         Assert.IsTrue(Flat(_execTarget, RowToForTest(AiPlanRules.RoleSS)) < 0.01f, "thrown to the relay man, not all the way");
         // The throw is in the air: the relay man and the back-up keep their points.
         Vector3 from = RoleFeet(AiPlanRules.RoleLF, 114.1);
@@ -1313,13 +1324,16 @@ public partial class AiDirectorBehaviour
         Assert.AreEqual(AiPlanRules.RoleSS, _throwRole, "the relay man is the receiver");
         Assert.AreEqual(AiPlanRules.KindRelay, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)));
         Assert.AreEqual(AiPlanRules.KindBackup, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleCF)));
-        // The relay man has it: a short throw to the pitcher, with no second wait for the play's end.
+        // The relay man has it, still outside the infield: on to second, where the second baseman
+        // covers. From there it goes back to the pitcher (the tests of #26 and #36).
         HeldByForTest(AiPlanRules.RoleSS);
         DecideAt(115.5);
         Assert.AreEqual(1, releaseRequests);
-        DecideAt(115.5 + returnSeconds + 0.05);
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind());
+        Assert.AreEqual(AiPlanRules.Base2, GetOptionArg());
+        DecideAt(115.5 + transferSeconds + 0.05);
         Assert.AreEqual(2, releaseRequests);
-        Assert.IsTrue(Flat(_execTarget, _stationPoints[AiPlanRules.RoleP]) < 0.01f, "to the pitcher on the mound");
+        Assert.IsTrue(Flat(_execTarget, _basePoints[AiPlanRules.Base2]) < 0.01f, "to second base");
     }
 
     [TsukimiTest]
@@ -1493,5 +1507,488 @@ public partial class AiDirectorBehaviour
         Assert.AreEqual(revision + 1, _revision, "the table changes once, then");
         Assert.AreNotEqual(AiPlanRules.KindThrow, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)));
         Assert.AreEqual(AiPlanRules.KindCover, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.Role1B)));
+    }
+
+    // ---- The device test of 2026-12-11 (issues #26 to #38) ----
+
+    // A batted ball lies still at `spot`, `role` goes for it (decided at `now`) and then holds it there.
+    private void FetchedByForTest(int role, Vector3 spot, double now)
+    {
+        _ballState = AiGameSourceBehaviour.BallBatted;
+        _ballSerial++;
+        BallAtRestForTest(spot);
+        DecideAt(now);
+        HeldByForTest(role);
+    }
+
+    private void HeldAtForTest(int role, Vector3 at)
+    {
+        HeldByForTest(role);
+        _ballPosition = at;
+        _ballVelocity = Vector3.zero;
+    }
+
+    [TsukimiTest]
+    public void AnOutfielderWithNoPlayLeftThrowsTheBallInAndItGoesBackToThePitcherFromTheInfield()
+    {
+        Mimic.Join();
+        ResetForTest();
+        // The pitcher (a player) is far from the mound.
+        Vector3 mound = _stationPoints[AiPlanRules.RoleP];
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, new Vector3(30f, 0f, 0f));
+        DecideAt(100.0);
+        Vector3 spot = _stationPoints[AiPlanRules.RoleLF] * 1.05f;
+        FetchedByForTest(AiPlanRules.RoleLF, spot, 101.0);
+        DecideAt(112.0);
+        Assert.IsFalse(_optionPlay, "nobody runs: no out to play for");
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind(), "a ball in the outfield is thrown in, not kept for the pitcher (#26)");
+        Assert.AreEqual(AiPlanRules.KindThrow, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleLF)));
+        Assert.AreEqual(AiPlanRules.Role2B, CoverOfBaseForTest(AiPlanRules.Base2), "second stays covered while the ball is in the outfield");
+        Assert.AreEqual(AiPlanRules.KindRelay, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)));
+        DecideAt(112.0 + transferSeconds - 0.05);
+        Assert.AreEqual(0, releaseRequests);
+        DecideAt(112.0 + transferSeconds + 0.01);
+        Assert.AreEqual(1, releaseRequests, "after the transfer time, as any throw");
+        Vector3 relayAt = RowToForTest(AiPlanRules.RoleSS);
+        Assert.IsTrue(Flat(_execTarget, relayAt) < 0.01f, "to the relay man");
+        Assert.IsTrue(Flat(relayAt, mound) > 29f, "who stands outside the infield");
+        // The relay man has it, still outside the infield: on to the fielder on second.
+        HeldAtForTest(AiPlanRules.RoleSS, relayAt);
+        DecideAt(114.5);
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind());
+        Assert.AreEqual(AiPlanRules.Base2, GetOptionArg(), "nobody on: to second");
+        DecideAt(114.5 + transferSeconds + 0.01);
+        Assert.AreEqual(2, releaseRequests);
+        Assert.IsTrue((_execTarget - (_basePoints[AiPlanRules.Base2] + Vector3.up * throwHeight)).magnitude < 0.001f);
+        // The second baseman has it on the bag, in the infield: it waits there for the pitcher.
+        HeldAtForTest(AiPlanRules.Role2B, _basePoints[AiPlanRules.Base2]);
+        DecideAt(117.0);
+        DecideAt(120.0);
+        Assert.AreEqual(2, releaseRequests, "the pitcher is away: kept in the infield");
+        Assert.AreEqual(AiPlanRules.KindHold, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.Role2B)));
+        // The pitcher steps on the mound: the ball goes back two seconds later (#36), at 1.6 m (#35).
+        _fielderAt[AiPlanRules.RoleP] = mound;
+        DecideAt(121.0);
+        DecideAt(122.9);
+        Assert.AreEqual(2, releaseRequests, "not at once");
+        DecideAt(123.01);
+        Assert.AreEqual(3, releaseRequests);
+        Assert.IsTrue((_execTarget - (mound + Vector3.up * 1.6f)).magnitude < 0.001f);
+    }
+
+    [TsukimiTest]
+    public void WithoutARelayManTheBallComesInToTheBaseAheadOfTheLeadRunner()
+    {
+        Mimic.Join();
+        ResetForTest();
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, new Vector3(30f, 0f, 0f));
+        // A player (somewhere else) plays short: nobody goes out for a ball in left.
+        viewFielders[AiPlanRules.RoleSS] = 25;
+        DecideAt(100.0);
+        Vector3 spot = _stationPoints[AiPlanRules.RoleLF];
+        FetchedByForTest(AiPlanRules.RoleLF, spot, 101.0);
+        DecideAt(112.0);
+        Assert.AreEqual(-1, RoleOfKindForTest(AiPlanRules.KindRelay));
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind(), "not kept in the outfield");
+        Assert.AreEqual(AiPlanRules.Base2, GetOptionArg(), "nobody on: second");
+        Assert.AreEqual(AiPlanRules.Role2B, CoverOfBaseForTest(AiPlanRules.Base2));
+        DecideAt(112.0 + transferSeconds + 0.01);
+        Assert.AreEqual(1, releaseRequests);
+        Assert.IsTrue((_execTarget - (_basePoints[AiPlanRules.Base2] + Vector3.up * throwHeight)).magnitude < 0.001f);
+        // The lead runner stands on first: second again (the base ahead of them).
+        ResetForTest();
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, new Vector3(30f, 0f, 0f));
+        viewFielders[AiPlanRules.RoleSS] = 25;
+        RunnerForTest(0, AiPlanRules.Base1, false);
+        DecideAt(200.0);
+        FetchedByForTest(AiPlanRules.RoleLF, spot, 201.0);
+        DecideAt(212.0);
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind());
+        Assert.AreEqual(AiPlanRules.Base2, GetOptionArg());
+        // The lead runner stands on third: home, where the catcher covers.
+        ResetForTest();
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, new Vector3(30f, 0f, 0f));
+        viewFielders[AiPlanRules.RoleSS] = 25;
+        RunnerForTest(0, AiPlanRules.Base3, false);
+        DecideAt(300.0);
+        FetchedByForTest(AiPlanRules.RoleLF, spot, 301.0);
+        DecideAt(312.0);
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind());
+        Assert.AreEqual(AiPlanRules.BaseHome, GetOptionArg());
+        Assert.AreEqual(AiPlanRules.RoleC, CoverOfBaseForTest(AiPlanRules.BaseHome));
+    }
+
+    [TsukimiTest]
+    public void WhileThePitcherHoldsTheBallOnTheMoundTheCatcherStaysBehindThePlateAndTheRunnersAreHeld()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Vector3 mound = _stationPoints[AiPlanRules.RoleP];
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, mound);
+        // A player runner of third leads three metres toward home.
+        Vector3 third = _basePoints[AiPlanRules.Base3];
+        PlayerRunnerForTest(0, 31, AiPlanRules.Base3, false, third + (_basePoints[AiPlanRules.BaseHome] - third).normalized * 3f);
+        _ballState = AiGameSourceBehaviour.BallHeld;
+        _ballHolder = 21;
+        _ballPosition = mound;
+        DecideAt(100.0);
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)), "waiting for the pitch: the catcher is at its station (#27)");
+        Assert.IsTrue((RowToForTest(AiPlanRules.RoleC) - _stationPoints[AiPlanRules.RoleC]).magnitude < 0.001f);
+        Assert.AreEqual(AiPlanRules.Role3B, CoverOfBaseForTest(AiPlanRules.Base3), "the third baseman holds the runner on (#34)");
+        Assert.AreEqual(-1, CoverOfBaseForTest(AiPlanRules.Base1), "no runner there");
+        Assert.AreEqual(-1, CoverOfBaseForTest(AiPlanRules.Base2));
+        Assert.IsTrue(Mathf.Abs(catcherCatchDepth - 1.9f) < 0.0001f, "the catch plane (#27)");
+    }
+
+    [TsukimiTest]
+    public void RunnersAreHeldOnBeforeThePitchLeftForItAndHeldOnAgainOnceItIsCaught()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Vector3 mound = _stationPoints[AiPlanRules.RoleP];
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, mound);
+        RunnerForTest(0, AiPlanRules.Base1, false);
+        RunnerForTest(1, AiPlanRules.Base2, false);
+        RunnerForTest(2, AiPlanRules.Base3, false);
+        _ballState = AiGameSourceBehaviour.BallHeld;
+        _ballHolder = 21;
+        _ballPosition = mound;
+        DecideAt(100.0);
+        Assert.AreEqual(AiPlanRules.Role1B, CoverOfBaseForTest(AiPlanRules.Base1), "waiting for the pitch");
+        Assert.AreEqual(AiPlanRules.Role2B, CoverOfBaseForTest(AiPlanRules.Base2), "no batter in the box: the second baseman");
+        Assert.AreEqual(AiPlanRules.Role3B, CoverOfBaseForTest(AiPlanRules.Base3));
+        Assert.IsTrue((RowToForTest(AiPlanRules.Role1B) - _basePoints[AiPlanRules.Base1]).magnitude < 0.001f, "on the bag");
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)));
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)));
+        // The pitch is released: everybody to their station.
+        _ballState = AiGameSourceBehaviour.BallPitch;
+        _ballHolder = 0;
+        _ballSerial++;
+        DecideAt(110.0);
+        for (int role = FirstRole; role <= LastRole; role++)
+            Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(role)), "the pitch is on its way");
+        // The catcher has it (no contact): back to the bags at once.
+        HeldByForTest(AiPlanRules.RoleC);
+        DecideAt(110.5);
+        Assert.AreEqual(AiPlanRules.Role1B, CoverOfBaseForTest(AiPlanRules.Base1), "no contact: held on again");
+        Assert.AreEqual(AiPlanRules.Role2B, CoverOfBaseForTest(AiPlanRules.Base2));
+        Assert.AreEqual(AiPlanRules.Role3B, CoverOfBaseForTest(AiPlanRules.Base3));
+        Assert.AreEqual(-1, CoverOfBaseForTest(AiPlanRules.BaseHome), "the catcher does not step on the plate");
+        // A player in the base's role is left to it: no AI stands in.
+        ResetForTest();
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, mound);
+        viewFielders[AiPlanRules.Role1B] = 22;
+        RunnerForTest(0, AiPlanRules.Base1, false);
+        _ballState = AiGameSourceBehaviour.BallHeld;
+        _ballHolder = 21;
+        _ballPosition = mound;
+        DecideAt(200.0);
+        Assert.AreEqual(-1, CoverOfBaseForTest(AiPlanRules.Base1));
+    }
+
+    [TsukimiTest]
+    public void WithNobodyInScoringPositionTheCatcherStaysBehindThePlateOnAHit()
+    {
+        Mimic.Join();
+        ResetForTest();
+        DecideAt(100.0);
+        // Nobody on: the catcher stays behind the plate.
+        RunnerForTest(0, 0, true);
+        GrounderForTest(_stationPoints[AiPlanRules.RoleSS], 25f);
+        DecideAt(110.0);
+        DecideAt(112.0);
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)), "no play at home with nobody on (#28)");
+        // A runner on first only: the same.
+        ResetForTest();
+        DecideAt(120.0);
+        RunnerForTest(0, 0, true);
+        RunnerForTest(1, AiPlanRules.Base1, true);
+        GrounderForTest(_stationPoints[AiPlanRules.RoleSS], 25f);
+        DecideAt(130.0);
+        DecideAt(132.0);
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)));
+    }
+
+    [TsukimiTest]
+    public void TheCatcherCoversHomeOnlyForARunnerWhoCanScoreAndNotAtOnce()
+    {
+        Mimic.Join();
+        // A runner on third: the catcher goes to the plate 1.5 s after the hit.
+        ResetForTest();
+        DecideAt(140.0);
+        RunnerForTest(0, 0, true);
+        RunnerForTest(1, AiPlanRules.Base3, false);
+        GrounderForTest(_stationPoints[AiPlanRules.RoleSS], 25f);
+        DecideAt(150.0);
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)), "not at once");
+        AdvancePathForTest(1.4f);
+        DecideAt(151.4);
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)));
+        DecideAt(151.55);
+        Assert.AreEqual(AiPlanRules.RoleC, CoverOfBaseForTest(AiPlanRules.BaseHome), "1.5 s after the hit");
+        Assert.IsTrue((RowToForTest(AiPlanRules.RoleC) - _basePoints[AiPlanRules.BaseHome]).magnitude < 0.001f, "on the plate, for the force");
+    }
+
+    [TsukimiTest]
+    public void TheCatcherGoesForABallInFrontOfThePlateAfterItsOwnReactionTime()
+    {
+        Mimic.Join();
+        ResetForTest();
+        DecideAt(100.0);
+        RunnerForTest(0, 0, true);
+        // A bunt that stops four metres in front of the plate.
+        HardGrounderForTest(0f, 6f, 4f);
+        DecideAt(110.0);
+        Assert.AreEqual(AiPlanRules.RoleC, GetChaseRole());
+        Assert.AreEqual(AiPlanRules.KindField, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)));
+        Assert.IsTrue(System.Math.Abs(AiPlanRules.Delta(110.0, GetRowStart(AiPlanRules.RoleC - FirstRole)) - 0.6) < 0.0001, "0.6 s after the hit (#28)");
+    }
+
+    [TsukimiTest]
+    public void AnAiFielderReactsLaterAndRunsALittleSlowerThanAPlayer()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Assert.IsTrue(Mathf.Abs(reactionSeconds - 0.45f) < 0.0001f, "the reaction time (#31)");
+        Assert.IsTrue(Mathf.Abs(maximumSpeed - 7.2f) < 0.0001f, "90% of a player's maximum speed");
+        Assert.IsTrue(Mathf.Abs(acceleration - 6.24f) < 0.0001f && Mathf.Abs(initialSpeed - 3f) < 0.0001f, "unchanged");
+        // From rest, by the time since the hit.
+        Assert.IsTrue(Mathf.Abs(AiPlanRules.RunDistance(1f - reactionSeconds, maximumSpeed, acceleration, initialSpeed) - 2.1f) < 0.1f);
+        Assert.IsTrue(Mathf.Abs(AiPlanRules.RunDistance(2f - reactionSeconds, maximumSpeed, acceleration, initialSpeed) - 7.6f) < 0.1f);
+        Assert.IsTrue(Mathf.Abs(AiPlanRules.RunDistance(3f - reactionSeconds, maximumSpeed, acceleration, initialSpeed) - 14.0f) < 0.1f);
+        DecideAt(100.0);
+        GrounderForTest(_stationPoints[AiPlanRules.RoleSS], 25f);
+        DecideAt(110.0);
+        int ss = AiPlanRules.RoleSS - FirstRole;
+        Assert.IsTrue(System.Math.Abs(AiPlanRules.Delta(110.0, GetRowStart(ss)) - 0.45) < 0.0001, "nobody moves for 0.45 s after the hit");
+        Assert.IsTrue((RowFeet(ss, 110.44) - _stationPoints[AiPlanRules.RoleSS]).magnitude < 0.001f);
+        Assert.IsTrue((RowFeet(ss, 110.6) - _stationPoints[AiPlanRules.RoleSS]).magnitude > 0.3f);
+    }
+
+    // The centre fielder stands at (0, depth) and fetches a ball at (0, ball); a virtual runner is forced from first to second.
+    private void CentreFielderFetchesForTest(float depth, float ball, double now)
+    {
+        ResetForTest();
+        _stationPoints[AiPlanRules.RoleCF] = new Vector3(0f, 0f, depth);
+        DecideAt(now);
+        RunnerForTest(0, AiPlanRules.Base1, true);
+        FetchedByForTest(AiPlanRules.RoleCF, new Vector3(0f, 0f, ball), now + 1.0);
+    }
+
+    [TsukimiTest]
+    public void AnOutfieldersThrowGoesThroughTheRelayManUnlessTheBaseIsNear()
+    {
+        Mimic.Join();
+        Vector3 second = _basePoints[AiPlanRules.Base2];
+        // Forty metres from second with time to make the out: through the relay man all the same.
+        CentreFielderFetchesForTest(97.5f, 2f * BaseLineForTest + 40f, 100.0);
+        second = _basePoints[AiPlanRules.Base2];
+        DecideAt(112.0);
+        Assert.IsTrue(_optionPlay, "the force at second can be made");
+        int relay = RoleOfKindForTest(AiPlanRules.KindRelay);
+        Assert.IsTrue(relay >= 0, "a relay man is out");
+        DecideAt(112.0 + transferSeconds + 0.01);
+        Assert.AreEqual(1, releaseRequests);
+        Assert.IsTrue(Flat(_execTarget, RowToForTest(relay)) < 0.01f, "more than 30 m: to the relay man (#29)");
+        // Twenty-eight metres from second, but five metres deeper than its station: the relay man.
+        CentreFielderFetchesForTest(61.8f, 2f * BaseLineForTest + 28f, 200.0);
+        DecideAt(212.0);
+        Assert.IsTrue(_optionPlay);
+        relay = RoleOfKindForTest(AiPlanRules.KindRelay);
+        Assert.IsTrue(relay >= 0);
+        DecideAt(212.0 + transferSeconds + 0.01);
+        Assert.AreEqual(1, releaseRequests);
+        Assert.IsTrue(Flat(_execTarget, RowToForTest(relay)) < 0.01f, "caught deep: to the relay man");
+        // Twenty-five metres from second, at its own depth: straight to the base.
+        CentreFielderFetchesForTest(62f, 2f * BaseLineForTest + 25f, 300.0);
+        DecideAt(312.0);
+        Assert.IsTrue(_optionPlay);
+        DecideAt(312.0 + transferSeconds + 0.01);
+        Assert.AreEqual(1, releaseRequests);
+        Assert.IsTrue((_execTarget - (second + Vector3.up * throwHeight)).magnitude < 0.001f, "a short throw with the out in time goes straight");
+    }
+
+    [TsukimiTest]
+    public void TheOutfielderWaitsForTheRelayManAtMostTwoSecondsAndTheRelayStandsWithinFortyMetres()
+    {
+        Mimic.Join();
+        ResetForTest();
+        DecideAt(100.0);
+        // A fly caught by the centre fielder where it stands: the relay man starts only now.
+        RunnerForTest(0, AiPlanRules.Base1, true);
+        HeldAtForTest(AiPlanRules.RoleCF, _stationPoints[AiPlanRules.RoleCF]);
+        DecideAt(110.0);
+        int relay = RoleOfKindForTest(AiPlanRules.KindRelay);
+        Assert.IsTrue(relay >= 0);
+        Assert.IsTrue(Flat(RowToForTest(relay), _stationPoints[AiPlanRules.RoleCF]) < 40.01f, "no farther than 40 m from the outfielder (#29)");
+        DecideAt(110.0 + transferSeconds + 0.01);
+        DecideAt(111.9);
+        Assert.AreEqual(0, releaseRequests, "it waits for the relay man");
+        DecideAt(112.01);
+        Assert.AreEqual(1, releaseRequests, "two seconds after the catch at the latest");
+        Assert.IsTrue((_execTarget - (_basePoints[AiPlanRules.Base2] + Vector3.up * throwHeight)).magnitude < 0.001f, "he is not there: straight to the base");
+    }
+
+    [TsukimiTest]
+    public void TheCatcherThrowsBehindALeadingRunnerOrKeepsTheBallAndNeverRunsAfterThem()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Vector3 mound = _stationPoints[AiPlanRules.RoleP];
+        Vector3 home = _basePoints[AiPlanRules.BaseHome];
+        Vector3 third = _basePoints[AiPlanRules.Base3];
+        Vector3 toHome = (home - third).normalized;
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, mound);
+        // Nobody plays third or short: no receiver at third.
+        viewFielders[AiPlanRules.Role3B] = 0;
+        viewFielders[AiPlanRules.RoleSS] = 0;
+        PlayerRunnerForTest(0, 31, AiPlanRules.Base3, false, third + toHome * 3f);
+        DecideAt(100.0);
+        _ballState = AiGameSourceBehaviour.BallPitch;
+        _ballSerial++;
+        DecideAt(100.5);
+        HeldAtForTest(AiPlanRules.RoleC, _stationPoints[AiPlanRules.RoleC]);
+        DecideAt(101.0);
+        Assert.AreNotEqual(AiPlanRules.KindChase, GetOptionKind(), "a lead of three metres: the catcher does not run at the runner (#33)");
+        Assert.IsFalse(_optionPlay, "no play: the ball goes back to the pitcher");
+        Assert.AreEqual(AiPlanRules.ThrowToPitcher, GetOptionArg());
+        Assert.AreNotEqual(AiPlanRules.KindChase, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleC)));
+        // The runner is three metres from the plate: a tag play at home, as before.
+        _runnerAt[0] = home - toHome * 3f;
+        _runnerVelocity[0] = toHome * 5f;
+        DecideAt(101.1);
+        Assert.AreEqual(AiPlanRules.KindChase, GetOptionKind());
+        // The third baseman holds the runner on; the runner is caught twelve metres off the bag: a throw behind them.
+        ResetForTest();
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, mound);
+        PlayerRunnerForTest(0, 31, AiPlanRules.Base3, false, third);
+        _ballState = AiGameSourceBehaviour.BallHeld;
+        _ballHolder = 21;
+        _ballPosition = mound;
+        DecideAt(200.0);
+        _ballState = AiGameSourceBehaviour.BallPitch;
+        _ballHolder = 0;
+        _ballSerial++;
+        DecideAt(210.0);
+        _runnerAt[0] = third + toHome * 12f;
+        _runnerVelocity[0] = Vector3.zero;
+        HeldAtForTest(AiPlanRules.RoleC, _stationPoints[AiPlanRules.RoleC]);
+        DecideAt(210.5);
+        Assert.AreEqual(AiPlanRules.Role3B, CoverOfBaseForTest(AiPlanRules.Base3));
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind(), "far off the bag with a fielder on it: thrown out");
+        Assert.AreEqual(AiPlanRules.Base3, GetOptionArg());
+        Assert.IsTrue(_optionPlay);
+    }
+
+    [TsukimiTest]
+    public void TheReturnToThePitcherWaitsTwoSecondsFromTheMomentThePitcherIsOnTheMound()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Vector3 mound = _stationPoints[AiPlanRules.RoleP];
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, new Vector3(30f, 0f, 0f));
+        DecideAt(100.0);
+        GrounderForTest(_stationPoints[AiPlanRules.RoleSS], 25f);
+        DecideAt(110.0);
+        HeldByForTest(AiPlanRules.RoleSS);
+        DecideAt(112.0);
+        Assert.IsFalse(_optionPlay);
+        Assert.AreEqual(AiPlanRules.KindHold, GetOptionKind(), "the pitcher is away: kept in the infield");
+        // Three seconds later the pitcher steps on the mound: two more seconds (#36).
+        _fielderAt[AiPlanRules.RoleP] = mound;
+        DecideAt(115.0);
+        Assert.AreEqual(0, releaseRequests, "not the moment the pitcher arrives");
+        Assert.AreEqual(AiPlanRules.KindThrow, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)));
+        Assert.IsTrue(Mathf.Abs(GetRowFloat(AiPlanRules.RoleSS - FirstRole, AiPlanRules.FActionDelay) - playReturnSeconds) < 0.0001f, "the release time is in the plan");
+        // The pitcher leaves a second later and comes back: counted again.
+        _fielderAt[AiPlanRules.RoleP] = new Vector3(30f, 0f, 0f);
+        DecideAt(116.0);
+        Assert.AreEqual(AiPlanRules.KindHold, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)));
+        _fielderAt[AiPlanRules.RoleP] = mound;
+        DecideAt(116.5);
+        DecideAt(117.1);
+        Assert.AreEqual(0, releaseRequests, "two seconds after the first arrival is too early");
+        DecideAt(118.4);
+        Assert.AreEqual(0, releaseRequests);
+        DecideAt(118.51);
+        Assert.AreEqual(1, releaseRequests);
+        Assert.IsFalse(_execDrop);
+        Assert.IsTrue((_execTarget - (mound + Vector3.up * 1.6f)).magnitude < 0.001f, "1.6 m above the pitcher's feet (#35)");
+    }
+
+    [TsukimiTest]
+    public void ARunThatWouldCrossAFenceEndsHalfAMetreShortOfIt()
+    {
+        Vector3 from = new Vector3(0f, 0f, 80f);
+        Vector3 to = new Vector3(0f, 0f, 110f);
+        // The fence is 20 m along the line: the run ends at 19.5 m (#30).
+        Vector3 stop = AiPlanRules.FenceStop(from, to, 20f, 0.5f);
+        Assert.IsTrue((stop - new Vector3(0f, 0f, 99.5f)).magnitude < 0.001f);
+        // A fielder already against the fence stays where it is; it never backs away from it.
+        stop = AiPlanRules.FenceStop(from, to, 0.3f, 0.5f);
+        Assert.IsTrue((stop - from).magnitude < 0.001f);
+        // The height of the target is kept, the line may be at any angle.
+        stop = AiPlanRules.FenceStop(new Vector3(10f, 0f, 10f), new Vector3(40f, 0.2f, 50f), 25f, 0.5f);
+        Assert.IsTrue(Flat(stop, new Vector3(10f, 0f, 10f)) > 24.49f && Flat(stop, new Vector3(10f, 0f, 10f)) < 24.51f);
+        Assert.IsTrue(Mathf.Abs((stop.x - 10f) * 40f - (stop.z - 10f) * 30f) < 0.01f, "on the same line");
+    }
+
+    [TsukimiTest]
+    public void TheCatcherStandsAndCatchesBehindThePlateOnTheLineFromSecond()
+    {
+        Vector3 home = new Vector3(0f, 0f, 0f);
+        Vector3 second = new Vector3(0f, 0f, 38.8f);
+        // Feet 2.44 m behind the centre of the plate, the catch 1.9 m behind it (#27).
+        Assert.IsTrue((AiPlanRules.BehindPlate(home, second, 2.44f) - new Vector3(0f, 0f, -2.44f)).magnitude < 0.001f);
+        Assert.IsTrue((AiPlanRules.BehindPlate(home, second, 1.9f) - new Vector3(0f, 0f, -1.9f)).magnitude < 0.001f);
+        Assert.IsTrue(Mathf.Abs(catcherStationDepth - 2.44f) < 0.0001f);
+        Assert.IsTrue(Mathf.Abs(catcherCatchDepth - 1.9f) < 0.0001f);
+        // A diamond turned in the scene: still on the line from second through the plate.
+        Vector3 behind = AiPlanRules.BehindPlate(new Vector3(5f, 1f, 5f), new Vector3(35f, 1f, 45f), 2.5f);
+        Assert.IsTrue((behind - new Vector3(3.5f, 1f, 3f)).magnitude < 0.001f);
+    }
+
+    [TsukimiTest]
+    public void ALeftHandedBatterPutsTheShortstopOnSecondToHoldTheRunner()
+    {
+        Mimic.Join();
+        ResetForTest();
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, _stationPoints[AiPlanRules.RoleP]);
+        RunnerForTest(0, AiPlanRules.Base2, false);
+        // The batter stands on the first base side of the plate.
+        _batterHere = true;
+        _batterAt = _basePoints[AiPlanRules.BaseHome] + (_basePoints[AiPlanRules.Base1] - _basePoints[AiPlanRules.Base3]).normalized * 0.9f;
+        Assert.IsTrue(BatterLeftHanded());
+        DecideAt(100.0);
+        Assert.AreEqual(AiPlanRules.RoleSS, CoverOfBaseForTest(AiPlanRules.Base2), "the shortstop holds the runner");
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.Role2B)));
+        // On the third base side (right-handed), and with no batter known: the second baseman.
+        _batterAt = _basePoints[AiPlanRules.BaseHome] - (_basePoints[AiPlanRules.Base1] - _basePoints[AiPlanRules.Base3]).normalized * 0.9f;
+        Assert.IsFalse(BatterLeftHanded());
+        DecideAt(100.5);
+        Assert.AreEqual(AiPlanRules.Role2B, CoverOfBaseForTest(AiPlanRules.Base2));
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleSS)));
+        _batterHere = false;
+        Assert.IsFalse(BatterLeftHanded());
+    }
+
+    [TsukimiTest]
+    public void TheIconOfAThrowNamesItsTargetAndAHoldForThePitcherShowsTheWait()
+    {
+        Assert.AreEqual(AiPlanRules.IconThrow, AiPlanRules.IconState(AiPlanRules.KindThrow, AiPlanRules.Base2));
+        Assert.AreEqual(AiPlanRules.IconWait, AiPlanRules.IconState(AiPlanRules.KindThrow, AiPlanRules.ThrowToPitcher), "the return to the pitcher is a wait until it leaves");
+        Assert.AreEqual(AiPlanRules.IconWait, AiPlanRules.IconState(AiPlanRules.KindHold, AiPlanRules.HoldForPitcher));
+        Assert.AreEqual(AiPlanRules.IconBall, AiPlanRules.IconState(AiPlanRules.KindHold, 0), "holding for a play: the ball");
+        Assert.AreEqual(AiPlanRules.IconBall, AiPlanRules.IconState(AiPlanRules.KindCarry, AiPlanRules.Base1));
+        Assert.AreEqual(AiPlanRules.IconBall, AiPlanRules.IconState(AiPlanRules.KindChase, 0));
+        Assert.AreEqual(AiPlanRules.IconNone, AiPlanRules.IconState(AiPlanRules.KindStation, 0));
+        Assert.AreEqual(AiPlanRules.IconNone, AiPlanRules.IconState(AiPlanRules.KindField, 0));
+        Assert.AreEqual(AiPlanRules.IconNone, AiPlanRules.IconState(AiPlanRules.KindCover, AiPlanRules.Base1));
+        Assert.AreEqual("1", AiPlanRules.IconLabel(AiPlanRules.IconTargetCell(AiPlanRules.Base1)));
+        Assert.AreEqual("3", AiPlanRules.IconLabel(AiPlanRules.IconTargetCell(AiPlanRules.Base3)));
+        Assert.AreEqual("H", AiPlanRules.IconLabel(AiPlanRules.IconTargetCell(AiPlanRules.BaseHome)));
+        Assert.AreEqual("P", AiPlanRules.IconLabel(AiPlanRules.IconTargetCell(AiPlanRules.ThrowToPitcher)));
+        Assert.AreEqual("SS", AiPlanRules.IconLabel(AiPlanRules.IconTargetCell(AiPlanRules.ThrowToRole + AiPlanRules.RoleSS)), "the relay man");
+        Assert.AreEqual("2", AiPlanRules.IconLabel(AiPlanRules.IconTargetCell(AiPlanRules.Base2)));
     }
 }

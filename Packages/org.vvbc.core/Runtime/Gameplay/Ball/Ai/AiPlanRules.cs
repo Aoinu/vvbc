@@ -47,6 +47,10 @@ public static class AiPlanRules
     public const int KindCount = 11;
     public const int NoBase = 15;
     public const int ThrowToPitcher = 15;
+    // KindThrow: arg = ThrowToRole + role, a throw to the fielder of that role (the relay man).
+    public const int ThrowToRole = 16;
+    // KindHold: the holder waits to give the ball back to the pitcher (arg 0: any other hold).
+    public const int HoldForPitcher = 32;
 
     // One packed int per row: slot + 1 (bits 0-5, 0 = free), kind (6-9), arg (10-17), the action
     // time exists (18). A time value never says whether a time exists (server-time.md).
@@ -169,5 +173,73 @@ public static class AiPlanRules
         if (y <= shoulder) return flat <= radius * radius;
         float up = y - shoulder;
         return flat + up * up <= radius * radius;
+    }
+
+    // ---- Places ----
+
+    // The point `depth` metres behind the plate's origin, on the line from second base through home.
+    public static Vector3 BehindPlate(Vector3 home, Vector3 second, float depth)
+    {
+        Vector3 axis = second - home;
+        axis.y = 0f;
+        axis = axis.sqrMagnitude > 0.0001f ? axis.normalized : Vector3.forward;
+        return home - axis * depth;
+    }
+
+    // Where a run from `from` toward `to` ends when a fence is hit `hitDistance` metres along it:
+    // `margin` short of the fence (never behind `from`); `to` itself when the fence is beyond it.
+    public static Vector3 FenceStop(Vector3 from, Vector3 to, float hitDistance, float margin)
+    {
+        float x = to.x - from.x;
+        float z = to.z - from.z;
+        float length = Mathf.Sqrt(x * x + z * z);
+        float stop = Mathf.Max(0f, hitDistance - margin);
+        if (!(length > 0.0001f) || stop >= length) return to;
+        float k = stop / length;
+        return new Vector3(from.x + x * k, to.y, from.z + z * k);
+    }
+
+    // ---- Overhead icons (what a row shows above its actor) ----
+
+    public const int IconNone = 0;
+    public const int IconBall = 1;    // holds the ball (deciding, carrying it, going for a tag)
+    public const int IconThrow = 2;   // ball, arrow, the throw's target
+    public const int IconWait = 3;    // ball, clock, P: waits to give the ball back to the pitcher
+
+    public static int IconState(int kind, int arg)
+    {
+        if (kind == KindThrow) return arg == ThrowToPitcher ? IconWait : IconThrow;
+        if (kind == KindHold) return arg == HoldForPitcher ? IconWait : IconBall;
+        if (kind == KindCarry || kind == KindChase) return IconBall;
+        return IconNone;
+    }
+
+    // The icon atlas cell of a throw's target: 0 ball, 1 arrow, 2 clock, 3..5 first to third
+    // base, 6 home, 7 + role for P .. RF.
+    public static int IconTargetCell(int arg)
+    {
+        if (arg == ThrowToPitcher) return 7;
+        if (arg >= ThrowToRole && arg <= ThrowToRole + RoleRF) return 7 + arg - ThrowToRole;
+        if (arg >= Base1 && arg <= Base3) return 2 + arg;
+        return 6;
+    }
+
+    // The text that stands for a target cell until the atlas exists.
+    public static string IconLabel(int cell)
+    {
+        if (cell == 3) return "1";
+        if (cell == 4) return "2";
+        if (cell == 5) return "3";
+        if (cell == 6) return "H";
+        if (cell == 7) return "P";
+        if (cell == 8) return "C";
+        if (cell == 9) return "1B";
+        if (cell == 10) return "2B";
+        if (cell == 11) return "3B";
+        if (cell == 12) return "SS";
+        if (cell == 13) return "LF";
+        if (cell == 14) return "CF";
+        if (cell == 15) return "RF";
+        return "";
     }
 }

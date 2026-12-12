@@ -218,6 +218,21 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
         director.viewActive = known && (practice || live);
         director.viewOuts = outs;
         director.viewRunnerCount = runners;
+        // The batter up (for the side they bat from) and whether this client is on the defense
+        // (the overhead icons are theirs): in a match by team, in practice everybody but the
+        // batter and the runners.
+        int batter = ready ? match.AdjBatterId() : 0;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        int me = Utilities.IsValid(local) ? local.playerId : 0;
+        bool defends = known && me > 0;
+        if (defends && practice)
+        {
+            if (me == batter) defends = false;
+            for (int i = 0; i < runners; i++) if (runnerPlayer[i] == me) defends = false;
+        }
+        else if (defends) defends = rosterReady && roster.GetTeamOfPlayer(me) == defense;
+        director.viewBatter = batter > 0 ? batter : 0;
+        director.viewLocalDefends = defends;
         director._OnGameViewChanged();
     }
 
