@@ -169,7 +169,8 @@ namespace VVBC.Simulation
                 var body = bodies[10 + role];
                 Assert.That(body && body.gameObject.activeInHierarchy, $"the body of Home's role {role} is shown");
                 var feet = body.transform.position;
-                float off = Vector3.Distance(Flat(feet), Flat(stations[role].position));
+                // The director's own station: the catcher's is derived from the plate (catcherStationDepth).
+                float off = Vector3.Distance(Flat(feet), Flat((Vector3)Call(aiDirector, "GetStation", role)));
                 var layers = (LayerMask)((UdonBehaviour)body).GetProgramVariable("groundLayers");
                 bool ground = Physics.Raycast(feet + Vector3.up * 3f, Vector3.down, out var hit, 6f, layers, QueryTriggerInteraction.Ignore);
                 Record($"AI role {role} at its station, on the ground", "within 0.5 m, 0.05 m", $"{off:0.00} m, {(ground ? Mathf.Abs(hit.point.y - feet.y).ToString("0.000") + " m" : "no ground")}");
