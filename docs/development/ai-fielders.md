@@ -568,6 +568,19 @@ section are still not built.
   `receiverRadius`, toward the point where it catches them up at full speed (0.3 to 2 s ahead: a
   point that stays put while the runner keeps their course, so the row is not sent again),
   looked at again every `replanSeconds`.
+- **Tag time and the AI's tag (issue #32, agreed 2026-12-12).** The engine judges every tag, a
+  player's or an AI's, at the time it was made; the correction by the runner's display delay is
+  off by default ([automatic umpire](automatic-umpire.md#tag-time)). The delay is still handed
+  over with the tag and logged (`umpire.tag`). Two changes on the AI's side belong to the same
+  agreement and are **not built yet** (they live in the director, `Gameplay/Ball/Ai/`):
+  1. *Position.* The AI tags when the runner's estimated real position (shown position + shown
+     velocity × display delay) is within `tagReach` (0.9 m, unchanged) of the holder's feet; the
+     shown position is used when the delay is not known.
+  2. *Wait.* The AI does not tag until it has held the ball for 0.3 s (a setting); a runner in
+     reach at that moment is tagged then.
+  Until they are built an AI still tags the avatar the host shows, at once, so with the engine's
+  new basis an AI's tag on a running runner is about the display delay late (in the runner's
+  favour).
 - **A late tag is still a tag.** A runner who reached the base before the ball and stands within
   reach of the holder is tagged; the engine calls them safe, as for a player's late tag.
 

@@ -533,7 +533,11 @@ public partial class UmpireEngineBehaviour
             if (bestSlot < 0) return;
             int runnerId = _p[RunnerRules.At(bestSlot, RunnerRules.Id)];
             int player = _p[RunnerRules.At(bestSlot, RunnerRules.Player)];
-            if (bestEvent >= 0) _evDecided[bestEvent] = true;
+            if (bestEvent >= 0)
+            {
+                _evDecided[bestEvent] = true;
+                if (_evType[bestEvent] == ContactRules.TypeTagContactEnter) LogTag(bestEvent, player, bestKind == CandRuling ? bestCode : 0);
+            }
             if (bestKind == CandRuling)
             {
                 // A ruling the rules refuse (it contradicts one already applied, e.g. a force
@@ -874,8 +878,38 @@ public partial class UmpireEngineBehaviour
         for (int i = 0; i < _evCount; i++) if (_evSource[i] == player || _evTarget[i] == player) _evNeeded[i] = true;
     }
 
-    // A tag's server time, moved back by how late the fielder's client showed the runner (when
-    // enabled and measured). Only the time is corrected; the contact itself is never moved.
+    // One line per decided tag (docs/development/automatic-umpire.md#tag-time): the time it was
+    // judged at, the raw time, the display delay the fielder's client measured, the runner's
+    // nearest base contact change (which, where, how long before (-) or after (+) the tag) and
+    // the ruling (0 = none: safe). The device log shows how large the delay really is.
+    private void LogTag(int tag, int player, int ruling)
+    {
+        double time = CorrectedTagTime(tag);
+        int near = -1;
+        double gap = 1e9, nearest = 1e9;
+        for (int i = 0; i < _evCount; i++)
+        {
+            if (_evSource[i] != player || !ContactRules.IsBaseType(_evType[i])) continue;
+            double d = _evTime[i] - time;
+            if (d >= ServerTimeRules.HalfPeriod) d -= ServerTimeRules.Period; else if (d < -ServerTimeRules.HalfPeriod) d += ServerTimeRules.Period;
+            double a = d < 0.0 ? -d : d;
+            if (a < nearest) { nearest = a; gap = d; near = i; }
+        }
+        _lastTagDelayMs = _evArg[tag];
+        _lastTagGap = gap;
+        _lastTagRuling = ruling;
+        _tagDecisions++;
+        if (!_evtOn) return;
+        Evt("umpire", "tag", "\"play\":" + _playId + ",\"fielder\":" + _evSource[tag] + ",\"runner\":" + player
+            + ",\"t\":" + EvtFixed(time) + ",\"raw\":" + EvtFixed(_evTime[tag]) + ",\"delay_ms\":" + _evArg[tag]
+            + (near >= 0 ? ",\"near\":\"" + (_evType[near] == ContactRules.TypeBaseTouchEnter ? "touch" : "leave") + "\",\"base\":\"" + BaseName(_evBase[near])
+                + "\",\"gap\":" + EvtFixed(gap) : "")
+            + ",\"ruling\":" + ruling + ",\"result\":\"" + (ruling != 0 ? "out" : "safe") + "\"");
+    }
+
+    // A tag's server time. By default the time the tag was made (applyTagTimeCorrection off);
+    // with the option on, moved back by how late the fielder's client showed the runner (when
+    // measured). Only the time is corrected; the contact itself is never moved.
     private double CorrectedTagTime(int index)
     {
         double time = _evTime[index];

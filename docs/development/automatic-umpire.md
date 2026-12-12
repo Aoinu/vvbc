@@ -470,11 +470,23 @@ list of at most `MaxRefused` 8 players), so it is not decided and sent again. No
 the commit; the umpire can still rule the runner by hand. A refused ruling seen on a device or in
 the simulation is a defect to fix at its cause, not a state to handle.
 
-**Tag.** A tag accepted by the receiver (hold verified) at its server time, corrected (optional,
-`applyTagTimeCorrection`) by the runner's display delay the fielder's client measured
-(`realtimeSinceStartup − SimulationTime(runner)`, at most `maxTagCorrectionSeconds` 0.5). Only the
-time used for the decision moves; positions are never moved. The raw and corrected times are kept
-(`GetLastTagRawTime`, `GetLastTagCorrectedTime`, `GetLastTagCorrection`). At that time:
+<a id="tag-time"></a>
+
+**Tag.** A tag accepted by the receiver (hold verified) is judged at the server time it was made
+(issue #32, agreed 2026-12-12), the same basis as a force play: the fielder's and the runner's
+clients each time their own contact. The fielder's client shows the runner about 0.3 s late, so the
+fielder has to tag a running runner early (about 2 m ahead of the avatar shown at full speed), and
+a tag made while waiting on the base loses a close play; in return the runner and the spectators
+see the ruling they saw happen. The former basis (the fielder's screen: the tag time moved back by
+the runner's display delay the fielder's client measured, `realtimeSinceStartup −
+SimulationTime(runner)`, at most `maxTagCorrectionSeconds` 0.5) made the runner out for a tag that
+reached them up to about 0.6 s after their touch as they saw it; it stays as the option
+`applyTagTimeCorrection` (default off). The delay is still sent with every tag and only logged:
+each decided tag writes `umpire.tag` (the time judged at, the raw time, `delay_ms`, the runner's
+nearest touch / leave with its signed gap to the tag, the ruling), also kept as
+`GetLastTagDelayMs`, `GetLastTagGap`, `GetLastTagRuling`, `GetTagDecisionCount` beside
+`GetLastTagRawTime`, `GetLastTagCorrectedTime`, `GetLastTagCorrection`. A touch or leave closer
+than `contestedMarginSeconds` (0.05) to the tag is the runner's (safe). At the tag time:
 
 | Runner | Ruling |
 |---|---|
@@ -854,7 +866,7 @@ Tsukimi tests (default path):
   too close to order, foul tip for strike three, foul with two strikes, undecidable batted balls,
   force at first (on the base then the catch; runner first; tie; contested), double play, force at
   home, bases-loaded force safe with the run, a force removed by an out behind, steal / tags on and
-  off the base, out-of-order arrival, contested tag, tag time correction on / off, a runner already
+  off the base, out-of-order arrival, contested tag, a tag judged at its own time (correction off by default, on as an option), a runner already
   out, advances and runs, a skipped base advancing (also the force base in passing), the batter-runner's
   plate (touched again: nothing; tagged on it: out), an overrun of first (safe or out), force third out with a run before it, tag third out after a
   run, the three-out dead ball, a refused ruling dropped and logged, runners waiting for

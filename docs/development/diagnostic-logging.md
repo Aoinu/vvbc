@@ -101,6 +101,7 @@
 | `umpire.pitch` | 投球をボール履歴で見つけたとき | 投手、投球番号、公式 / 練習、扱う / 読み飛ばす。読み飛ばす理由（`NotDefenseP`、`BeforePlay`、`Older`） |
 | `umpire.ruling` | 判定を適用・拒否したとき | 判定名、対象（走者・打者）、根拠の事象と時刻、結果 |
 | `umpire.default` / `umpire.dropped` | 観測できなかった・前後を決められなかった場面を既定の判定で裁いたとき（default）、適用できない判定や投球を捨てたとき（dropped）。プレーごとに同じ内容は 1 回 | `note`（`NoPitchResult`、`SwingUnknown`、`RulingRefused` など）、`code`、`play`、`t`、投球（`pitcher`、`pitch`）または対象のプレイヤー。既定の判定の一覧は [automatic-umpire.md](automatic-umpire.md#default-rulings) |
+| `umpire.tag` | タッグを 1 件判定するごと（issue #32） | `play`、`fielder`、`runner`、`t`（判定に使った時刻。既定はタッグの実際の時刻）、`raw`（タッグの実際の時刻）、`delay_ms`（野手のクライアントが測った走者の表示の遅れ。0 以下は未計測）、`near`（直近の `touch` / `leave`）と `base`、`gap`（その触塁・離塁とタッグの時間差。負はタッグより前）、`ruling`（判定コード。0 は判定なし）、`result`（`out` / `safe`） |
 | `umpire.passing` | 前の走者を追い越す位置の触塁を無視したとき（アウトにはしない。手動判定の根拠にする） | `runner`、`from`（いまの塁）、`touched`（触れた塁）、`ahead`（前の走者）、`aheadBase`、`play`、`t` |
 | `events.accept`（`BaseTouchEnter` / `BaseTouchExit`） | 受け付けた触塁・離塁のすべて | `source`（プレイヤー）、`base`、`t`（事象の時刻）、`play`、`seq`。触塁の順序をログから復元できる |
 | `umpire.timeout` | 待ち時間切れで判断を打ち切ったとき | 何を待っていたか（投球結果、打球の確定、着地…）、経過時間 |

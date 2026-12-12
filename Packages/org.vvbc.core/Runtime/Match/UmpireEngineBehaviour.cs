@@ -186,8 +186,8 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public float settleSeconds = 0.6f;
 
     [Header("Runners")]
-    [Tooltip("Correct a tag's time by how late the fielder's client showed the runner (SimulationTime), for the decision only; positions are never moved.")]
-    public bool applyTagTimeCorrection = true;
+    [Tooltip("Off (default): a tag is judged at the time it was made, like a force play. On: its time is moved back by how late the fielder's client showed the runner (the fielder's screen decides). The delay is logged either way.")]
+    public bool applyTagTimeCorrection = false;
     [Tooltip("Largest tag time correction, in seconds. Default 0.5.")]
     public float maxTagCorrectionSeconds = 0.5f;
     [Tooltip("A batter-runner tagged off first base within this long after leaving it may be returning from an overrun: no out. Default 4.")]
@@ -328,6 +328,13 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private double _lastTagRawTime;
     private double _lastTagCorrectedTime;
     private float _lastTagCorrection;
+    // The last tag decided (LogTag): the display delay the fielder's client measured (ms, <= 0
+    // not measured), the runner's nearest base contact change relative to the tag time (seconds,
+    // negative = before the tag; 1e9 = none) and the ruling (0 = none: safe).
+    private int _lastTagDelayMs;
+    private double _lastTagGap;
+    private int _lastTagRuling;
+    private int _tagDecisions;
     private int _rerunCount;
     private int _incompleteDispatchCount;
 
@@ -386,6 +393,10 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public double GetLastTagRawTime() { return _lastTagRawTime; }
     public double GetLastTagCorrectedTime() { return _lastTagCorrectedTime; }
     public float GetLastTagCorrection() { return _lastTagCorrection; }
+    public int GetLastTagDelayMs() { return _lastTagDelayMs; }
+    public double GetLastTagGap() { return _lastTagGap; }
+    public int GetLastTagRuling() { return _lastTagRuling; }
+    public int GetTagDecisionCount() { return _tagDecisions; }
     // Notifications that arrived during a pass and ran as a pass after it.
     public int GetRerunCount() { return _rerunCount; }
     // Passes whose outputs were not all sent (a ruling the controller did not settle).
