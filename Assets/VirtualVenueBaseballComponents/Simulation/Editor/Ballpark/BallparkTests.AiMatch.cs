@@ -631,6 +631,9 @@ namespace VVBC.Simulation
             // The runner's lead, then off on the pitch.
             Go(a2, Vector3.Lerp(bagGround[1], bagGround[2], 0.6f), 3f);
             yield return Reach("#9 the runner leads off first", a2);
+            // Waiting for the pitch with a runner on first: the AI first baseman holds them on the bag (#34).
+            yield return Await("#9 the AI first baseman holds the runner on first", () => Flat(AiFeet(TeamHome, Role1B) - bagGround[1]).magnitude < 1f,
+                () => $"AI 1B {AiFeet(TeamHome, Role1B)}, first base {bagGround[1]}, plan {AiPlan(LocalId)}", 15);
             yield return Deliver("#9 A-LF pitch 1", false, false, null, _ => { });
             // Most of the way to second when the catcher decides (a runner nearer first is
             // thrown behind).

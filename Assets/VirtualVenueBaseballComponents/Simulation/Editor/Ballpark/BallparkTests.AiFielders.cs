@@ -77,6 +77,9 @@ namespace VVBC.Simulation
         // The master's Home bodies' Animators by role, and the "role:State" pairs they were seen in.
         Dictionary<int, Animator> aiAnimators;
         HashSet<string> aiStates;
+        // By role: whether the Animator was in Throw at the last sample, and how often it entered it (#38).
+        readonly Dictionary<int, bool> aiInThrow = new Dictionary<int, bool>();
+        readonly Dictionary<int, int> aiThrowEntries = new Dictionary<int, int>();
         static readonly string[] AiStateNames = { "Ready", "Catch", "Throw" };
 
         void SampleAiStates()
@@ -86,6 +89,14 @@ namespace VVBC.Simulation
             {
                 if (!kv.Value.isActiveAndEnabled) continue;
                 var info = kv.Value.GetCurrentAnimatorStateInfo(0);
+                bool throwing = info.IsName("Throw");
+                aiInThrow.TryGetValue(kv.Key, out bool wasThrowing);
+                if (throwing && !wasThrowing)
+                {
+                    aiThrowEntries.TryGetValue(kv.Key, out int entries);
+                    aiThrowEntries[kv.Key] = entries + 1;
+                }
+                aiInThrow[kv.Key] = throwing;
                 foreach (var state in AiStateNames)
                     if (info.IsName(state) && aiStates.Add(kv.Key + ":" + state))
                         Record("the master sees an AI fielder's animation", "-", $"role {kv.Key} {state} at {Networking.GetServerTimeInSeconds():0.000}");
@@ -278,6 +289,7 @@ namespace VVBC.Simulation
             yield return EnterBox(batterId);
             aiHolders = Clients.ToDictionary(id => id, id => new List<int>());
             aiThrows = Clients.ToDictionary(id => id, id => new HashSet<int>());
+            aiThrowEntries.Clear();
             var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
             ResetFlight();
             yield return MachinePitch(1);
@@ -303,6 +315,10 @@ namespace VVBC.Simulation
                 string[] expected = { "1:Catch", thrower + ":Catch", thrower + ":Throw", "2:Catch", "2:Ready" };
                 Record("the fielders' animations on the master", string.Join(", ", expected), string.Join(", ", aiStates.OrderBy(x => x)));
                 foreach (var state in expected) Assert.That(aiStates.Contains(state), $"the master never saw the animation {state}: {string.Join(", ", aiStates.OrderBy(x => x))}");
+                // One throw, one throwing motion (#38).
+                aiThrowEntries.TryGetValue(thrower, out int throwEntries);
+                Record("the thrower's Animator entered Throw", "1 time", throwEntries + " time(s)");
+                Assert.AreEqual(1, throwEntries, $"the thrower (role {thrower}) started the throwing motion {throwEntries} times for one throw");
             }
             aiThrows = null;
             MovePlayer(LocalId, FielderBench, home);
