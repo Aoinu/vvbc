@@ -263,7 +263,7 @@ VRChat の Udon 送信の帯域上限（送信側 1 クライアントあたり�
 - 受信者ごと（`receivers`）の 1 秒窓と 10 秒窓のピーク、時刻、内訳（送信者と GameObject ごと）、ケース全体の平均 B/s、受信回数、参加時の受信回数と B。判定には使わない。
 - ピーク窓の内訳：GameObject ごとの送信回数と B、その窓で送信を要求した Behaviour。失敗したとき、どこを直すかがわかるようにする。
 - 1 プレー（ステップ）あたりの送信者ごとの B（ケースが `steps` に次の 1 行を書くまでの送信を、その行に数える）。テストは人より短い間隔で操作を進めるため平均はテストの進め方に左右されるが、1 球の直後に集中する送信は試合のイベントが起こすので、判定にはピークを使い、プレーあたりの量は比較に使う。
-- ケース開始時の同期オブジェクトごとの 1 回の送信の大きさ（× 1.1）と、Behaviour・変数ごとの内訳。判定には使わない。
+- ケース開始時の同期オブジェクトごとの 1 回の送信の大きさ（× 1.1）と、Behaviour・変数ごとの内訳。判定には使わない。2026-12-12（#40）から MatchController、PracticeGameState、MatchEventReceiver、PlayEventLogSync、PlayerEventCollector は表そのものではなく 0 と未使用スロットを除いた `_wire...` 配列を同期する（[packed sync](match-state.md#packed-sync)）。送信の大きさは送信時点の中身で変わるため、ケース開始時（表が空）の値は最小値で、窓の集計は送信ごとの実際の大きさを使う。1 回の送信の見積もり（× 1.1 前、通常のプレー中）：MatchController 2580 → 464 B、PracticeGameState 1949 → 259 B、MatchEventReceiver 2090 → 356 B、PlayEventLogSync 986 → 154 B（送信間隔は 1 秒 → 3 秒とプレー終了時の 1 回）、PlayerEventCollector 1046 → 190 B。
 
 **制約**：
 

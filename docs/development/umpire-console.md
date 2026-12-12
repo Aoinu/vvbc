@@ -232,8 +232,11 @@ PITCH, in `warningColor`), the ball's accepted glove possessions
 (catches) at or after the play's start, and a home-run award of the play (`HOMER`, target BALL, at
 the exit time), each with its own server time. Entries are sorted by server time (oldest first), copies are
 dropped, at most the console's row count. A change marks the log dirty; one send follows when
-`sendIntervalSeconds` (≥ 1 s, default 1) has passed since the last and since the live start, and
-`Networking.IsClogged` is false (rechecked every 0.25 s); nothing is sent without a change.
+`sendIntervalSeconds` (≥ 3 s, default 3) has passed since the last and since the live start, and
+`Networking.IsClogged` is false (rechecked every 0.25 s); nothing is sent without a change. When
+the play ends (live to not live) with entries not yet sent, one send follows at once, without
+waiting for the interval, so the finished play's log is complete on every client. Only the
+entries in use are sent ([packed sync](match-state.md#packed-sync)).
 A new live play: the previous play's unsent entries are set aside locally (`GetStashCount`, never
 sent) and the log starts over for the new play; an event of another play is dropped; a reset (new
 match serial) clears it. The console shows the log only when its play is the live play (or, during
@@ -297,7 +300,7 @@ half), `MatchControllerBehaviour.Tests.cs` (1 changed: a batter on base starts w
 `UmpireEngineBehaviour.Tests.cs` (+1: a virtual runner is never ruled),
 `ProductionMatchOperatorAuthorityBehaviour.Tests.cs` (Ownership: initial, claim, generation),
 `MatchTeamMetadataBehaviour.Tests.cs` (2), `PlayEventLogSyncBehaviour.Tests.cs` (5: order, other
-plays, capacity, ≥ 1 s dirty sends and delivery, the new play's stash), `MatchPresentationBehaviour.Tests.cs`
+plays, capacity, ≥ 3 s dirty sends and delivery, the send at the play's end, the packed log, the new play's stash), `MatchPresentationBehaviour.Tests.cs`
 (1), `UmpireCallBehaviour.Tests.cs` (+1: no overlap), `UmpireConsoleBehaviour.Tests.cs` (3: one request
 at a time on the answered revision, a full queue, labels). Reverting the generation check and the
 engine's virtual-runner guard turned their tests red.
@@ -326,7 +329,8 @@ AudioSource playback, rendering and fonts.
    pickoffs not; an Owner change keeps them.
 9. One player alone: register in one row, PLAY, hit, run: the runner becomes virtual and the player
    bats again; walks push virtual runners; TIME, then correct runners from the console.
-10. Event log: touches / tags / catches appear within about 1 s on every client; a new PLAY clears
+10. Event log: touches / tags / catches appear within about 3 s on every client, and all of them
+    when the play ends; a new PLAY clears
     it; nothing of the old play appears after.
 11. Reset: everything listed resets, names and order stay; late joiners see the same.
 12. Field mode (menu Practice / Settings): PRACTICE -> MATCH hides and stops the main batting pitcher or knock on every client; PLAY is refused

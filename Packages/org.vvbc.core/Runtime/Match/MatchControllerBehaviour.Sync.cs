@@ -72,6 +72,7 @@ public partial class MatchControllerBehaviour
     {
         _sendKey++;
         _serializedKey = _sendKey;
+        PackWire();
     }
 
 #if VVBC_PROFILING
@@ -145,11 +146,16 @@ public partial class MatchControllerBehaviour
     public override void OnDeserialization()
 #endif
     {
-        if (!ReceivedShapeValid())
+        if (!UnpackWire())
         {
             _match = MatchRules.NewState();
             _play = PlayRules.NewPlay();
             _playTimes = PlayRules.NewTimes();
+            System.Array.Clear(_history, 0, _history.Length);
+            System.Array.Clear(_historyTimes, 0, _historyTimes.Length);
+            System.Array.Clear(_corrections, 0, _corrections.Length);
+            System.Array.Clear(_correctionTimes, 0, _correctionTimes.Length);
+            System.Array.Clear(_pitchCounts, 0, _pitchCounts.Length);
             _stateKnown = false;
             _playConsistent = false;
             return;
@@ -166,15 +172,269 @@ public partial class MatchControllerBehaviour
         NotifyChanged();
     }
 
-    private bool ReceivedShapeValid()
+    // Where each table starts among the packed positions of its kind (ints, then times).
+    private const int WirePlay = MatchRules.Length;
+    private const int WireHistory = WirePlay + PlayRules.Length;
+    private const int WireCorrections = WireHistory + MaxHistoryPlays * HistoryStride;
+    private const int WirePitchCounts = WireCorrections + MaxCorrections * CorrectionStride;
+    private const int PackIntCapacity = WirePitchCounts + PitchCountRules.Length;
+    private const int WireHistoryTimes = PlayRules.TimesLength;
+    private const int WireCorrectionTimes = WireHistoryTimes + MaxHistoryPlays * PlayEvents.MaxLog;
+    private const int PackTimeCapacity = WireCorrectionTimes + MaxCorrections;
+
+    // The play times go first, so the time base is the play's start while a play is live.
+    private void PackWire()
     {
-        return _match != null && _match.Length == MatchRules.Length && _play != null && _play.Length == PlayRules.Length
-            && _playTimes != null && _playTimes.Length == PlayRules.TimesLength
-            && _corrections != null && _corrections.Length == MaxCorrections * CorrectionStride
-            && _correctionTimes != null && _correctionTimes.Length == MaxCorrections
-            && _history != null && _history.Length == MaxHistoryPlays * HistoryStride
-            && _historyTimes != null && _historyTimes.Length == MaxHistoryPlays * PlayEvents.MaxLog
-            && _pitchCounts != null && _pitchCounts.Length == PitchCountRules.Length;
+        PackBegin();
+        PackInts(_match, MatchRules.Length, 0);
+        PackInts(_play, PlayRules.Length, WirePlay);
+        PackInts(_history, MaxHistoryPlays * HistoryStride, WireHistory);
+        PackInts(_corrections, MaxCorrections * CorrectionStride, WireCorrections);
+        PackInts(_pitchCounts, PitchCountRules.Length, WirePitchCounts);
+        PackTimes(_playTimes, PlayRules.TimesLength, 0);
+        PackTimes(_historyTimes, MaxHistoryPlays * PlayEvents.MaxLog, WireHistoryTimes);
+        PackTimes(_correctionTimes, MaxCorrections, WireCorrectionTimes);
+        PackEnd();
+    }
+
+    // False when what arrived does not fit the tables (they then hold nothing to be used).
+    private bool UnpackWire()
+    {
+        if (!UnpackBegin()) return false;
+        UnpackInts(_match, 0);
+        UnpackInts(_play, WirePlay);
+        UnpackInts(_history, WireHistory);
+        UnpackInts(_corrections, WireCorrections);
+        UnpackInts(_pitchCounts, WirePitchCounts);
+        UnpackTimes(_playTimes, 0);
+        UnpackTimes(_historyTimes, WireHistoryTimes);
+        UnpackTimes(_correctionTimes, WireCorrectionTimes);
+        return UnpackEnd();
+    }
+
+    // ---- Packed sync (docs/development/match-state.md#packed-sync) ----
+    // The tables stay as they are in memory. What is sent is their non-zero elements only, each as a
+    // position and a value: ints that fit 16 bits and those that do not apart; server times as float
+    // offsets from _wireTimeBase (the first time packed) while that keeps them within 0.1 ms (closer
+    // than PackNearSeconds, the result a valid server time), else as they are. A position
+    // counts through the tables of its kind in the order they are packed. Packed in OnPreSerialization,
+    // unpacked at the top of OnDeserialization; a list that does not fit the tables makes the received
+    // state invalid. T# cannot share a helper type across module folders, so every packed Behaviour
+    // carries this block; keep the copies alike.
+    [UdonSynced] private ushort[] _wireAt = new ushort[0];
+    [UdonSynced] private short[] _wireShort = new short[0];
+    [UdonSynced] private ushort[] _wireWideAt = new ushort[0];
+    [UdonSynced] private int[] _wireWide = new int[0];
+    [UdonSynced] private double _wireTimeBase;
+    [UdonSynced] private ushort[] _wireTimeAt = new ushort[0];
+    [UdonSynced] private float[] _wireTime = new float[0];
+    [UdonSynced] private ushort[] _wireFarAt = new ushort[0];
+    [UdonSynced] private double[] _wireFar = new double[0];
+    private const double PackNearSeconds = 1000.0;
+    private const double PackTimeLimit = 2147483.648;
+    private readonly ushort[] _packAt = new ushort[PackIntCapacity];
+    private readonly short[] _packShort = new short[PackIntCapacity];
+    private readonly ushort[] _packWideAt = new ushort[PackIntCapacity];
+    private readonly int[] _packWide = new int[PackIntCapacity];
+    private readonly ushort[] _packTimeAt = new ushort[PackTimeCapacity];
+    private readonly float[] _packTime = new float[PackTimeCapacity];
+    private readonly ushort[] _packFarAt = new ushort[PackTimeCapacity];
+    private readonly double[] _packFar = new double[PackTimeCapacity];
+    private int _packCount;
+    private int _packWideCount;
+    private int _packTimeCount;
+    private int _packFarCount;
+    private bool _packHasBase;
+    private double _packBase;
+    private int _unpackNext;
+    private int _unpackWideNext;
+    private int _unpackTimeNext;
+    private int _unpackFarNext;
+
+    private void PackBegin()
+    {
+        _packCount = 0;
+        _packWideCount = 0;
+        _packTimeCount = 0;
+        _packFarCount = 0;
+        _packHasBase = false;
+        _packBase = 0.0;
+    }
+
+    // The first count elements of the table (the part in use; the rest is zero). Hot loop: locals
+    // only, no calls.
+    private void PackInts(int[] source, int count, int offset)
+    {
+        ushort[] at = _packAt;
+        short[] values = _packShort;
+        ushort[] wideAt = _packWideAt;
+        int[] wide = _packWide;
+        int n = _packCount;
+        int w = _packWideCount;
+        for (int i = 0; i < count; i++)
+        {
+            int v = source[i];
+            if (v == 0) continue;
+            if (v >= -32768 && v <= 32767)
+            {
+                at[n] = (ushort)(offset + i);
+                values[n] = (short)v;
+                n++;
+            }
+            else
+            {
+                wideAt[w] = (ushort)(offset + i);
+                wide[w] = v;
+                w++;
+            }
+        }
+        _packCount = n;
+        _packWideCount = w;
+    }
+
+    private void PackTimes(double[] source, int count, int offset)
+    {
+        int n = _packTimeCount;
+        int m = _packFarCount;
+        bool hasBase = _packHasBase;
+        double origin = _packBase;
+        for (int i = 0; i < count; i++)
+        {
+            double t = source[i];
+            if (t == 0.0) continue;
+            if (!hasBase)
+            {
+                hasBase = true;
+                origin = t;
+            }
+            double d = t - origin;
+            float f = (float)d;
+            double back = origin + (double)f;
+            if (d > -PackNearSeconds && d < PackNearSeconds && back >= -PackTimeLimit && back < PackTimeLimit)
+            {
+                _packTimeAt[n] = (ushort)(offset + i);
+                _packTime[n] = f;
+                n++;
+            }
+            else
+            {
+                _packFarAt[m] = (ushort)(offset + i);
+                _packFar[m] = t;
+                m++;
+            }
+        }
+        _packTimeCount = n;
+        _packFarCount = m;
+        _packHasBase = hasBase;
+        _packBase = origin;
+    }
+    private void PackEnd()
+    {
+        int n = _packCount;
+        _wireAt = new ushort[n];
+        _wireShort = new short[n];
+        System.Array.Copy(_packAt, _wireAt, n);
+        System.Array.Copy(_packShort, _wireShort, n);
+        n = _packWideCount;
+        _wireWideAt = new ushort[n];
+        _wireWide = new int[n];
+        System.Array.Copy(_packWideAt, _wireWideAt, n);
+        System.Array.Copy(_packWide, _wireWide, n);
+        _wireTimeBase = _packBase;
+        n = _packTimeCount;
+        _wireTimeAt = new ushort[n];
+        _wireTime = new float[n];
+        System.Array.Copy(_packTimeAt, _wireTimeAt, n);
+        System.Array.Copy(_packTime, _wireTime, n);
+        n = _packFarCount;
+        _wireFarAt = new ushort[n];
+        _wireFar = new double[n];
+        System.Array.Copy(_packFarAt, _wireFarAt, n);
+        System.Array.Copy(_packFar, _wireFar, n);
+    }
+
+    // False when the lists cannot be read at all (a missing list, or lists of a pair of different lengths).
+    private bool UnpackBegin()
+    {
+        _unpackNext = 0;
+        _unpackWideNext = 0;
+        _unpackTimeNext = 0;
+        _unpackFarNext = 0;
+        return _wireAt != null && _wireShort != null && _wireAt.Length == _wireShort.Length
+            && _wireWideAt != null && _wireWide != null && _wireWideAt.Length == _wireWide.Length
+            && _wireTimeAt != null && _wireTime != null && _wireTimeAt.Length == _wireTime.Length
+            && _wireFarAt != null && _wireFar != null && _wireFarAt.Length == _wireFar.Length;
+    }
+
+    // Clears the table, then writes the elements sent for it. The lists are in the order of the
+    // positions; an element outside the table stays unread and UnpackEnd reports it.
+    private void UnpackInts(int[] target, int offset)
+    {
+        int length = target.Length;
+        System.Array.Clear(target, 0, length);
+        int end = offset + length;
+        ushort[] at = _wireAt;
+        short[] values = _wireShort;
+        int n = at.Length;
+        int i = _unpackNext;
+        while (i < n)
+        {
+            int p = at[i];
+            if (p >= end || p < offset) break;
+            target[p - offset] = values[i];
+            i++;
+        }
+        _unpackNext = i;
+        at = _wireWideAt;
+        int[] wide = _wireWide;
+        n = at.Length;
+        i = _unpackWideNext;
+        while (i < n)
+        {
+            int p = at[i];
+            if (p >= end || p < offset) break;
+            target[p - offset] = wide[i];
+            i++;
+        }
+        _unpackWideNext = i;
+    }
+
+    private void UnpackTimes(double[] target, int offset)
+    {
+        int length = target.Length;
+        System.Array.Clear(target, 0, length);
+        int end = offset + length;
+        double origin = _wireTimeBase;
+        ushort[] at = _wireTimeAt;
+        float[] near = _wireTime;
+        int n = at.Length;
+        int i = _unpackTimeNext;
+        while (i < n)
+        {
+            int p = at[i];
+            if (p >= end || p < offset) break;
+            target[p - offset] = origin + (double)near[i];
+            i++;
+        }
+        _unpackTimeNext = i;
+        at = _wireFarAt;
+        double[] far = _wireFar;
+        n = at.Length;
+        i = _unpackFarNext;
+        while (i < n)
+        {
+            int p = at[i];
+            if (p >= end || p < offset) break;
+            target[p - offset] = far[i];
+            i++;
+        }
+        _unpackFarNext = i;
+    }
+    // True when every element sent was read into a table.
+    private bool UnpackEnd()
+    {
+        return _unpackNext == _wireAt.Length && _unpackWideNext == _wireWideAt.Length
+            && _unpackTimeNext == _wireTimeAt.Length && _unpackFarNext == _wireFarAt.Length;
     }
 
     // ---- Owner recovery (instance start and every Ownership change) ----

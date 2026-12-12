@@ -116,7 +116,9 @@ Settled means received and checked, **not ruled**.
 Manual sync on its own child of the MatchManager, so its sends never carry the controller's state
 ([sync groups](match-state.md#sync-groups-and-send-priority)). It acts as the Owner only while this
 client owns both its object and the MatchManager; it never takes or needs any Ownership of the
-PlayerObjects. Its table sends are deferred: at most one per `SendIntervalSeconds` (1 s), none in
+PlayerObjects. Its tables and the collectors' rings are sent [packed](match-state.md#packed-sync)
+(non-zero elements only; a usual receiver send about 0.4 KB instead of 2.3 KB, a collector's ring
+with three events about 0.2 KB instead of 1.15 KB). Its table sends are deferred: at most one per `SendIntervalSeconds` (1 s), none in
 the first `SendIntervalSeconds` after a live start, held while `Networking.IsClogged`; its local
 notifications (announcements, feedback) are not delayed.
 

@@ -222,4 +222,88 @@ public partial class PlayerEventCollectorBehaviour
         Assert.AreEqual(2, GetTouchMask(), "1B is touched now");
         Assert.AreEqual(1, GetRecordField(0, ContactRules.RecSeq), "the history is data, not a replay");
     }
+
+    // ---- Packed sync (issue #40, docs/development/match-state.md#packed-sync) ----
+
+    // What one send of this Behaviour weighs by the simulation's estimate
+    // (docs/development/clientsim-simulation.md: 4 B per Behaviour, each synced variable by its
+    // type's width, an array 2 B and its elements), before the 1.1 factor.
+    private int SentBytesForTest()
+    {
+        return 4 + 3 * 4 + 8 + (2 + _wireAt.Length * 2) + (2 + _wireShort.Length * 2) + (2 + _wireWideAt.Length * 2) + (2 + _wireWide.Length * 4)
+            + (2 + _wireTimeAt.Length * 2) + (2 + _wireTime.Length * 4) + (2 + _wireFarAt.Length * 2) + (2 + _wireFar.Length * 8)
+            + (2 + _wireVectorAt.Length * 2) + (2 + _wireVector.Length * 12);
+    }
+
+    // The same estimate for the ring sent whole, as before issue #40.
+    private int UnpackedBytesForTest()
+    {
+        return 4 + 3 * 4 + 3 * 2 + PackIntCapacity * 4 + PackTimeCapacity * 8 + PackVectorCapacity * 12;
+    }
+
+    // How many elements of the ring differ from the kept ones: ints and positions exactly, times
+    // by more than tolerance seconds.
+    private int RingDifferencesForTest(int[] ints, double[] times, Vector3[] positions, double tolerance)
+    {
+        int differences = 0;
+        for (int i = 0; i < _events.Length; i++) if (ints[i] != _events[i]) differences++;
+        for (int i = 0; i < Capacity; i++)
+        {
+            if (!(System.Math.Abs(times[i] - _eventTimes[i]) <= tolerance)) differences++;
+            if (positions[i] != _eventPositions[i]) differences++;
+        }
+        return differences;
+    }
+
+    // Owner packs, another client unpacks the same ring (times within 0.1 ms, exact when far from
+    // the first); a late joiner the same; lists that do not fit are an empty ring.
+    [TsukimiTest]
+    public void ThePackedRingReachesOthersAndLateJoiners()
+    {
+        int[] ints = new int[PackIntCapacity];
+        double[] times = new double[Capacity];
+        Vector3[] positions = new Vector3[Capacity];
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        Mimic.Become(owner);
+        ResetCollectorForTest(owner.playerId);
+        RecordAt(ContactRules.TypeBaseTouchEnter, 0, 1, ContactRules.PartLeftFoot, Here, 0, 0, 0, -2137381.0, 1073741829, -2137400.0);
+        int tag = RecordAt(ContactRules.TypeTagContactEnter, 11, ContactRules.NoBase, ContactRules.PartCapsule, Here, ContactRules.HoldGlove, 4, 21, -2137379.875, 1073741829, -2137400.0);
+        RecordAt(ContactRules.TypeBaseTouchEnter, 0, 1, ContactRules.PartLeftFoot, Here, 0, 0, 0, -2136000.5, 1073741829, -2137400.0);
+        System.Array.Copy(_events, ints, PackIntCapacity);
+        System.Array.Copy(_eventTimes, times, Capacity);
+        System.Array.Copy(_eventPositions, positions, Capacity);
+        RequestSerialization();
+        Mimic.Deliver();
+        Assert.AreEqual(1046, UnpackedBytesForTest(), "the ring sent whole, as before");
+        Assert.AreEqual(190, SentBytesForTest(), "bytes of one send (a change here is a change of the sync size)");
+        Mimic.Become(other);
+        Assert.AreEqual(0, RingDifferencesForTest(ints, times, positions, 0.0001), "another client");
+        Assert.AreEqual(1073741829, GetRecordField(tag, ContactRules.RecPlay), "a play id that does not fit 16 bits");
+        Assert.AreEqual(-2137381.0, GetRecordTimes()[0], "the first time is the base: exact");
+        Assert.AreEqual(-2136000.5, GetRecordTimes()[2], "over 1000 s from the base: sent as it is");
+        Assert.IsTrue(GetRecordPositions()[tag] == Here);
+        VRCPlayerApi late = Mimic.Join();
+        Mimic.Become(late);
+        Assert.AreEqual(0, RingDifferencesForTest(ints, times, positions, 0.0001), "a late joiner");
+        _wireVectorAt[0] = (ushort)Capacity;
+        OnDeserialization();
+        Assert.AreEqual(0, GetRecordField(0, ContactRules.RecSeq), "lists that do not fit the ring: nothing is read");
+        Assert.AreEqual(0, GetTouchMask());
+    }
+
+    // Packing and unpacking a ring with three events each stay far below 0.5 ms (the limit
+    // includes recording them).
+    [CostLimit(milliseconds: 0.6)]
+    [TsukimiTest]
+    public void PackingAndUnpackingAUsualRingIsCheap()
+    {
+        Mimic.Join();
+        ResetCollectorForTest(1);
+        Touch(5, 101.0);
+        Tag(5, 102.5);
+        Touch(5, 103.25);
+        PackWire();
+        Assert.IsTrue(UnpackWire());
+    }
 }

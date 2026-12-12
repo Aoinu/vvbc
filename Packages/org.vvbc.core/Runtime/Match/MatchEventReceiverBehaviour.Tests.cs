@@ -705,4 +705,323 @@ public partial class MatchEventReceiverBehaviour
         Assert.AreEqual(RejectedSource, SubmitAiTag(HomePitcher, AwayRunner, -1, at, 108.0));
         Assert.AreEqual(PendingNotReady, SubmitAiTag(actor, AwayRunner, -1, at, 108.0), "no live play is known");
     }
+
+    // ---- Packed sync (issue #40) ----
+
+    // What one send of this Behaviour weighs by the simulation's estimate
+    // (docs/development/clientsim-simulation.md: 4 B per Behaviour, each synced variable by its
+    // type's width, an array 2 B and its elements), before the 1.1 factor.
+    private int SentBytesForTest()
+    {
+        return 4 + 5 * 4 + 8 + (2 + _wireAt.Length * 2) + (2 + _wireShort.Length * 2) + (2 + _wireWideAt.Length * 2) + (2 + _wireWide.Length * 4)
+            + (2 + _wireTimeAt.Length * 2) + (2 + _wireTime.Length * 4) + (2 + _wireFarAt.Length * 2) + (2 + _wireFar.Length * 8)
+            + (2 + _wireVectorAt.Length * 2) + (2 + _wireVector.Length * 12);
+    }
+
+    // Three accepted events of two sources (a usual table during a play): the size of one send.
+    [TsukimiTest]
+    public void AUsualTableIsSentWithoutItsZerosAndFreeSlots()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetReceiverForTest();
+        PutTouch(0, 1, 101.0);
+        PutTag(1, 2, AwayRunner, 7);
+        Read(HomePitcher);
+        ClearRecords();
+        PutTouch(0, 1, 102.0);
+        Read(AwayRunner);
+        Assert.AreEqual(3, GetInboxCount());
+        RequestSerialization();
+        Mimic.Deliver();
+        Assert.AreEqual(2090, 4 + 5 * 4 + 7 * 2 + PackIntCapacity * 4 + PackTimeCapacity * 8 + PackVectorCapacity * 12, "the tables sent whole, as before");
+        Assert.AreEqual(356, SentBytesForTest(), "bytes of one send (a change here is a change of the sync size)");
+    }
+
+    // A copy of every table, kept in arrays the test holds (a field would be the acting client's own).
+    private void KeepTablesForTest(int[] _wireCopyInts, double[] _wireCopyTimes, Vector3[] _wireCopyVectors)
+    {
+        System.Array.Copy(_acks, 0, _wireCopyInts, 0, _acks.Length);
+        System.Array.Copy(_log, 0, _wireCopyInts, WireLog, _log.Length);
+        System.Array.Copy(_inbox, 0, _wireCopyInts, WireInbox, _inbox.Length);
+        System.Array.Copy(_logTimes, 0, _wireCopyTimes, 0, MaxLog);
+        System.Array.Copy(_inboxTimes, 0, _wireCopyTimes, MaxLog, MaxInbox);
+        System.Array.Copy(_logPositions, 0, _wireCopyVectors, 0, MaxLog);
+        System.Array.Copy(_inboxPositions, 0, _wireCopyVectors, MaxLog, MaxInbox);
+    }
+
+    // How many elements differ from the kept ones: ints and positions exactly, times by more
+    // than tolerance seconds.
+    private int TableDifferencesForTest(int[] _wireCopyInts, double[] _wireCopyTimes, Vector3[] _wireCopyVectors, double tolerance)
+    {
+        int differences = 0;
+        for (int i = 0; i < _acks.Length; i++) if (_wireCopyInts[i] != _acks[i]) differences++;
+        for (int i = 0; i < _log.Length; i++) if (_wireCopyInts[WireLog + i] != _log[i]) differences++;
+        for (int i = 0; i < _inbox.Length; i++) if (_wireCopyInts[WireInbox + i] != _inbox[i]) differences++;
+        for (int i = 0; i < MaxLog; i++)
+        {
+            if (!(System.Math.Abs(_wireCopyTimes[i] - _logTimes[i]) <= tolerance)) differences++;
+            if (_wireCopyVectors[i] != _logPositions[i]) differences++;
+        }
+        for (int i = 0; i < MaxInbox; i++)
+        {
+            if (!(System.Math.Abs(_wireCopyTimes[MaxLog + i] - _inboxTimes[i]) <= tolerance)) differences++;
+            if (_wireCopyVectors[MaxLog + i] != _inboxPositions[i]) differences++;
+        }
+        return differences;
+    }
+
+    private void ScrambleTablesForTest()
+    {
+        for (int i = 0; i < _acks.Length; i++) _acks[i] = 77;
+        for (int i = 0; i < _log.Length; i++) _log[i] = 77;
+        for (int i = 0; i < _inbox.Length; i++) _inbox[i] = 77;
+        for (int i = 0; i < MaxLog; i++) { _logTimes[i] = 7.0; _logPositions[i] = Vector3.one; }
+        for (int i = 0; i < MaxInbox; i++) { _inboxTimes[i] = 7.0; _inboxPositions[i] = Vector3.one; }
+    }
+
+    // Packing loses nothing: values of any size and sign, every position of a full table, and an
+    // empty table, come back as they were (times within 0.1 ms, or exactly when far from the base).
+    [TsukimiTest(maxSteps: 4000000)]
+    public void PackedTablesComeBackAsTheyWere()
+    {
+        int[] keptInts = new int[PackIntCapacity];
+        double[] keptTimes = new double[PackTimeCapacity];
+        Vector3[] keptVectors = new Vector3[PackVectorCapacity];
+        // Empty.
+        PackWire();
+        Assert.AreEqual(0, _wireAt.Length + _wireWideAt.Length + _wireTimeAt.Length + _wireFarAt.Length + _wireVectorAt.Length, "nothing is sent for empty tables");
+        KeepTablesForTest(keptInts, keptTimes, keptVectors);
+        ScrambleTablesForTest();
+        Assert.IsTrue(UnpackWire());
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, keptVectors, 0.0), "empty");
+        // Small, negative, the 16-bit edges and beyond them, player and play ids that do not fit 16 bits.
+        _acks[0] = ContactEvents.MaxSources;
+        _logTotal = MaxLog;
+        _inboxCount = MaxInbox;
+        _acks[1] = 1073741923;
+        _acks[3] = -2147483648;
+        _acks[4] = 32767;
+        _acks[5] = 32768;
+        _acks[6] = -32768;
+        _acks[7] = -32769;
+        _acks[ContactEvents.TableLength - 1] = -1;
+        _log[0] = 2147483647;
+        _log[MaxLog * LogStride - 1] = 65536;
+        _inbox[0] = -5;
+        _inbox[MaxInbox * InboxStride - 1] = 40000;
+        // Times: near the base on both sides (negative server times, across zero), exactly 1000 s
+        // away and beyond (sent as they are), and across the wrap.
+        _logTimes[0] = -2137381.25;
+        _logTimes[1] = -2137381.2499;
+        _logTimes[2] = -2137380.123456;
+        _logTimes[3] = -2136381.25;
+        _logTimes[4] = -2138381.2501;
+        _logTimes[5] = 2147483.647;
+        _logTimes[7] = -2137381.25 + 999.99987;
+        _inboxTimes[0] = -2137381.25 - 999.99987;
+        _inboxTimes[MaxInbox - 1] = 0.001;
+        _logPositions[0] = new Vector3(0.001f, -12.3456f, 98.7654f);
+        _logPositions[MaxLog - 1] = new Vector3(0f, 0f, -0.0001f);
+        _inboxPositions[MaxInbox - 1] = new Vector3(1e6f, 2e-6f, -3f);
+        PackWire();
+        Assert.AreEqual(5, _wireAt.Length, "values that fit 16 bits");
+        Assert.AreEqual(7, _wireWideAt.Length, "values that do not");
+        Assert.AreEqual(5, _wireTimeAt.Length, "times within 1000 s of the first");
+        Assert.AreEqual(4, _wireFarAt.Length, "times sent as they are");
+        Assert.AreEqual(3, _wireVectorAt.Length);
+        KeepTablesForTest(keptInts, keptTimes, keptVectors);
+        ScrambleTablesForTest();
+        Assert.IsTrue(UnpackWire());
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, keptVectors, 0.0001), "mixed");
+        Assert.AreEqual(-2137381.25, _logTimes[0], "the base itself is exact");
+        Assert.AreEqual(-2136381.25, _logTimes[3], "1000 s away: exact");
+        Assert.AreEqual(-2138381.2501, _logTimes[4]);
+        Assert.AreEqual(2147483.647, _logTimes[5], "across the wrap: exact");
+        Assert.AreEqual(0.001, _inboxTimes[MaxInbox - 1]);
+        Assert.IsTrue(System.Math.Abs(_logTimes[2] - -2137380.123456) < 0.00001, "near the base: well within 0.1 ms");
+        // Packing what was received again sends the same values (a new Owner sends what it holds).
+        KeepTablesForTest(keptInts, keptTimes, keptVectors);
+        PackWire();
+        ScrambleTablesForTest();
+        Assert.IsTrue(UnpackWire());
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, keptVectors, 0.0), "sent again by a new Owner: unchanged");
+        // Full: every element set.
+        for (int i = 1; i < _acks.Length; i++) _acks[i] = i % 3 == 0 ? 100000 + i : -i - 1;
+        for (int i = 0; i < _log.Length; i++) _log[i] = i + 1;
+        for (int i = 0; i < _inbox.Length; i++) _inbox[i] = i % 5 == 0 ? -70000 - i : i + 1;
+        for (int i = 0; i < MaxLog; i++) { _logTimes[i] = 500.0 + i * 0.37; _logPositions[i] = new Vector3(i + 1f, 0.5f, -i); }
+        for (int i = 0; i < MaxInbox; i++) { _inboxTimes[i] = 400.0 + i * 1.01; _inboxPositions[i] = new Vector3(-i - 1f, 0.25f, i); }
+        PackWire();
+        Assert.AreEqual(PackIntCapacity, _wireAt.Length + _wireWideAt.Length, "every int is sent");
+        // Only the part in use is read: what lies beyond the counts is not sent.
+        _acks[0] = 1;
+        _logTotal = 2;
+        _inboxCount = 3;
+        PackWire();
+        Assert.AreEqual(1 + ContactEvents.SourceStride + 2 * LogStride + 3 * InboxStride, _wireAt.Length + _wireWideAt.Length);
+        Assert.AreEqual(5, _wireTimeAt.Length + _wireFarAt.Length);
+        Assert.AreEqual(5, _wireVectorAt.Length);
+        _acks[0] = ContactEvents.MaxSources;
+        _logTotal = MaxLog;
+        _inboxCount = MaxInbox;
+        PackWire();
+        Assert.AreEqual(PackTimeCapacity, _wireTimeAt.Length);
+        Assert.AreEqual(PackVectorCapacity, _wireVectorAt.Length);
+        KeepTablesForTest(keptInts, keptTimes, keptVectors);
+        ScrambleTablesForTest();
+        Assert.IsTrue(UnpackWire());
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, keptVectors, 0.0001), "full");
+    }
+
+    // Received lists that do not fit the tables are refused whole, never read past a table.
+    [TsukimiTest]
+    public void PackedListsThatDoNotFitAreInvalid()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        ResetReceiverForTest();
+        PutTouch(0, 1, 101.0);
+        Read(AwayRunner);
+        RequestSerialization();
+        Mimic.Deliver();
+        Mimic.Become(other);
+        Assert.AreEqual(1, GetInboxCount());
+        Assert.AreEqual(0, GetInvalidReceivedCount());
+        // A position beyond the last table.
+        _wireAt[_wireAt.Length - 1] = (ushort)PackIntCapacity;
+        OnDeserialization();
+        Assert.AreEqual(1, GetInvalidReceivedCount(), "position outside the tables");
+        Assert.AreEqual(0, GetInboxCount());
+        Assert.AreEqual(0, GetAckPlayId());
+        // Positions out of order (an earlier table after a later one).
+        _wireAt = new ushort[2];
+        _wireShort = new short[2];
+        _wireAt[0] = (ushort)WireInbox;
+        _wireAt[1] = 3;
+        _wireShort[0] = 1;
+        _wireShort[1] = 1;
+        OnDeserialization();
+        Assert.AreEqual(2, GetInvalidReceivedCount(), "positions out of order");
+        // Lists of a pair with different lengths.
+        _wireAt = new ushort[0];
+        _wireShort = new short[1];
+        OnDeserialization();
+        Assert.AreEqual(3, GetInvalidReceivedCount(), "positions and values differ in number");
+        _wireShort = new short[0];
+        _wireVectorAt = new ushort[1];
+        _wireVectorAt[0] = (ushort)PackVectorCapacity;
+        _wireVector = new Vector3[1];
+        OnDeserialization();
+        Assert.AreEqual(4, GetInvalidReceivedCount(), "a position (Vector3) outside the tables");
+    }
+
+    // Owner packs, the other client unpacks: the same state. Then a late joiner, then the other
+    // client as the new Owner sends what it received and the first Owner reads the same.
+    [TsukimiTest(maxSteps: 4000000)]
+    public void ThePackedStateReachesOthersLateJoinersAndComesBackFromANewOwner()
+    {
+        int[] keptInts = new int[PackIntCapacity];
+        double[] keptTimes = new double[PackTimeCapacity];
+        Vector3[] keptVectors = new Vector3[PackVectorCapacity];
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        ResetReceiverForTest();
+        PutTouch(0, 1, 101.0);
+        PutTag(1, 2, AwayRunner, 7);
+        Read(HomePitcher);
+        ClearRecords();
+        PutTouch(0, 1, 102.5);
+        PutTouch(1, 2, 80.0);
+        Read(AwayRunner);
+        Assert.AreEqual(RejectedTime, GetLastResult());
+        KeepTablesForTest(keptInts, keptTimes, keptVectors);
+        RequestSerialization();
+        Mimic.Deliver();
+        Mimic.Become(other);
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, keptVectors, 0.0001), "another client");
+        Assert.AreEqual(5, GetAckPlayId());
+        Assert.AreEqual(3, GetInboxCount());
+        Assert.AreEqual(4, GetLogTotal());
+        Assert.AreEqual(RejectedTime, GetLogEntry(0, LogResult));
+        Assert.IsTrue(IsSettled(5, HomePitcher, 2));
+        Assert.IsTrue(IsSettled(5, AwayRunner, 2), "a rejected event is settled too");
+        Assert.IsTrue(System.Math.Abs(GetInboxTime(2) - 102.5) < 0.0001);
+        Assert.IsTrue(GetInboxPosition(2) == new Vector3(20f, 0.1f, 20f));
+        VRCPlayerApi late = Mimic.Join();
+        Mimic.Become(late);
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, keptVectors, 0.0001), "a late joiner");
+        Assert.AreEqual(3, GetInboxCount());
+        Assert.AreEqual(0, GetInvalidReceivedCount());
+        // The other client becomes the Owner and sends what it holds.
+        Mimic.Become(other);
+        KeepTablesForTest(keptInts, keptTimes, keptVectors);
+        Networking.SetOwner(other, gameObject);
+        _revision++;
+        RequestSerialization();
+        Mimic.Deliver();
+        Mimic.Become(owner);
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, keptVectors, 0.0), "from the new Owner: exactly what it held");
+        Assert.AreEqual(3, GetInboxCount());
+        Assert.AreEqual(0, GetInvalidReceivedCount());
+    }
+
+    private void UsualTableForTest()
+    {
+        _ackPlayId = 5;
+        _acks[0] = 2;
+        for (int i = 1; i <= 6; i++) _acks[i] = 10 + i;
+        for (int i = 0; i < 4 * LogStride; i++) _log[i] = i + 1;
+        for (int i = 0; i < 4 * InboxStride; i++) _inbox[i] = i + 1;
+        for (int i = 0; i < 4; i++)
+        {
+            _logTimes[i] = 100.5 + i;
+            _inboxTimes[i] = 100.5 + i;
+            _logPositions[i] = Vector3.one;
+            _inboxPositions[i] = Vector3.one;
+        }
+        _logNext = 4;
+        _logTotal = 4;
+        _inboxCount = 4;
+    }
+
+    // Packing and unpacking stay far below 0.5 ms (issue #40): a usual table (four log entries,
+    // four waiting events; the limits include building it, about 0.07 ms) and a full one.
+    [CostLimit(milliseconds: 0.5)]
+    [TsukimiTest]
+    public void PackingAUsualTableIsCheap()
+    {
+        UsualTableForTest();
+        PackWire();
+    }
+
+    [CostLimit(milliseconds: 0.5)]
+    [TsukimiTest]
+    public void PackingAndUnpackingAUsualTableIsCheap()
+    {
+        UsualTableForTest();
+        PackWire();
+        Assert.IsTrue(UnpackWire());
+    }
+
+    private void FullTableForTest()
+    {
+        _acks[0] = ContactEvents.MaxSources;
+        for (int i = 1; i < _acks.Length; i++) _acks[i] = i;
+        for (int i = 0; i < _log.Length; i++) _log[i] = i + 1;
+        for (int i = 0; i < _inbox.Length; i++) _inbox[i] = i + 1;
+        for (int i = 0; i < MaxLog; i++) { _logTimes[i] = 500.0 + i; _logPositions[i] = Vector3.one; }
+        for (int i = 0; i < MaxInbox; i++) { _inboxTimes[i] = 400.0 + i; _inboxPositions[i] = Vector3.one; }
+        _logTotal = MaxLog;
+        _inboxCount = MaxInbox;
+    }
+
+    // The worst case (every source, log entry and inbox slot in use; building it is 0.15 ms of the limit).
+    [CostLimit(milliseconds: 1.3)]
+    [TsukimiTest]
+    public void PackingAndUnpackingAFullTable()
+    {
+        FullTableForTest();
+        PackWire();
+        Assert.IsTrue(UnpackWire());
+    }
 }

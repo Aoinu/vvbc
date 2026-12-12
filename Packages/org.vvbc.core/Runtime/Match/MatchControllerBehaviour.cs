@@ -237,14 +237,16 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public int maximumRecoveryRounds = 3;
 
     // ---- Synced: one consistent set ----
-    [UdonSynced] private int[] _match = new int[MatchRules.Length];
-    [UdonSynced] private int[] _play = new int[PlayRules.Length];
-    [UdonSynced] private double[] _playTimes = new double[PlayRules.TimesLength];
+    // The scalars are synced as they are; the tables (these, the history and the pitch counts) are
+    // sent packed in one serialization (_wire*, MatchControllerBehaviour.Sync.cs).
+    private int[] _match = new int[MatchRules.Length];
+    private int[] _play = new int[PlayRules.Length];
+    private double[] _playTimes = new double[PlayRules.TimesLength];
     // Highest play id handed out (live start preparation), so play ids are never reused.
     [UdonSynced] private int _issuedPlayId;
     // Recent manual corrections: MaxCorrections x (operator, revision before, revision after, reason).
-    [UdonSynced] private int[] _corrections = new int[MaxCorrections * CorrectionStride];
-    [UdonSynced] private double[] _correctionTimes = new double[MaxCorrections];
+    private int[] _corrections = new int[MaxCorrections * CorrectionStride];
+    private double[] _correctionTimes = new double[MaxCorrections];
     [UdonSynced] private int _correctionNext;
 
     public const int MaxCorrections = 4;

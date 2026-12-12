@@ -391,4 +391,134 @@ public partial class PracticeGameStateBehaviour
         Assert.IsTrue(PlayRules.IsDefensiveFielder(_play, _m, 21), "and so does every player who neither bats nor runs");
         for (int i = 0; i < _aiRoles.Length; i++) _aiRoles[i] = 0;
     }
+
+    // ---- Packed sync (issue #40, docs/development/match-state.md#packed-sync) ----
+
+    // What one send of this Behaviour weighs by the simulation's estimate
+    // (docs/development/clientsim-simulation.md: 4 B per Behaviour, each synced variable by its
+    // type's width, an array 2 B and its elements), before the 1.1 factor.
+    private int SentBytesForTest()
+    {
+        return 4 + 5 * 4 + 8 + 1 + 8 + (2 + _wireAt.Length * 2) + (2 + _wireShort.Length * 2) + (2 + _wireWideAt.Length * 2) + (2 + _wireWide.Length * 4)
+            + (2 + _wireTimeAt.Length * 2) + (2 + _wireTime.Length * 4) + (2 + _wireFarAt.Length * 2) + (2 + _wireFar.Length * 8);
+    }
+
+    // The same estimate for the tables sent whole, as before issue #40.
+    private int UnpackedBytesForTest()
+    {
+        return 4 + 5 * 4 + 8 + 1 + 6 * 2 + PackIntCapacity * 4 + PackTimeCapacity * 8;
+    }
+
+    private void KeepTablesForTest(int[] ints, double[] times)
+    {
+        System.Array.Copy(_counts, 0, ints, 0, 3);
+        System.Array.Copy(_bases, 0, ints, WireBases, 3);
+        System.Array.Copy(_play, 0, ints, WirePlay, _play.Length);
+        System.Array.Copy(_previous, 0, ints, WirePrevious, _previous.Length);
+        System.Array.Copy(_playTimes, 0, times, 0, _playTimes.Length);
+        System.Array.Copy(_previousTimes, 0, times, PlayRules.TimesLength, _previousTimes.Length);
+    }
+
+    // How many elements differ from the kept ones: ints exactly, times by more than tolerance seconds.
+    private int TableDifferencesForTest(int[] ints, double[] times, double tolerance)
+    {
+        int differences = 0;
+        for (int i = 0; i < 3; i++) if (ints[i] != _counts[i]) differences++;
+        for (int i = 0; i < 3; i++) if (ints[WireBases + i] != _bases[i]) differences++;
+        for (int i = 0; i < _play.Length; i++) if (ints[WirePlay + i] != _play[i]) differences++;
+        for (int i = 0; i < _previous.Length; i++) if (ints[WirePrevious + i] != _previous[i]) differences++;
+        for (int i = 0; i < _playTimes.Length; i++) if (!(System.Math.Abs(times[i] - _playTimes[i]) <= tolerance)) differences++;
+        for (int i = 0; i < _previousTimes.Length; i++) if (!(System.Math.Abs(times[PlayRules.TimesLength + i] - _previousTimes[i]) <= tolerance)) differences++;
+        return differences;
+    }
+
+    // A practice count, a runner, the previous play's log and a live play with one ball, on a
+    // real instance's negative server time.
+    private void UsualPracticeForTest(double start)
+    {
+        ResetForTest();
+        _counts[CountStrikes] = 1;
+        _bases[0] = 1073741911;
+        // The rulings go through the rules directly: ApplyRuling stamps the server time, which a test cannot read.
+        StartForPitch(5, 1, start, 12);
+        PlayRules.Apply(_play, _playTimes, Base(), PlayRules.JudgeCalledStrike, 0, 0, 7, 1, start + 1.25, false);
+        StartForPitch(5, 2, start + 12.5, 12);
+        PlayRules.Apply(_play, _playTimes, Base(), PlayRules.JudgeBall, 0, 0, 7, 1, start + 13.75, false);
+        _revision++;
+        RequestSerialization();
+    }
+
+    [TsukimiTest]
+    public void AUsualPracticeStateIsSentWithoutItsZeros()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        UsualPracticeForTest(-2137381.0);
+        Mimic.Deliver();
+        Assert.IsTrue(IsLive());
+        Assert.AreEqual(1949, UnpackedBytesForTest(), "the tables sent whole, as before");
+        Assert.AreEqual(259, SentBytesForTest(), "bytes of one send (a change here is a change of the sync size)");
+    }
+
+    // Owner packs, another client unpacks: the same count, bases, play and previous play (times
+    // within 0.1 ms); a late joiner the same; what was received is sent again unchanged.
+    [TsukimiTest(maxSteps: 4000000)]
+    public void ThePackedStateReachesOthersAndLateJoinersAndIsSentAgainUnchanged()
+    {
+        int[] keptInts = new int[PackIntCapacity];
+        double[] keptTimes = new double[PackTimeCapacity];
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        UsualPracticeForTest(-2137381.0);
+        KeepTablesForTest(keptInts, keptTimes);
+        Mimic.Deliver();
+        Mimic.Become(other);
+        _activeForTest = true;
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, 0.0001), "another client");
+        Assert.IsTrue(IsLive(), "the practice play is live on the other client");
+        Assert.AreEqual(1, GetShownBalls());
+        Assert.AreEqual(1073741911, GetShownRunner(1), "an id that does not fit 16 bits");
+        Assert.AreEqual(-2137381.0 + 12.5, _playTimes[PlayRules.TimeStart], "the play's start is the base: exact");
+        Assert.AreEqual(0, GetInvalidReceivedCount());
+        VRCPlayerApi late = Mimic.Join();
+        Mimic.Become(late);
+        _activeForTest = true;
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, 0.0001), "a late joiner");
+        Assert.IsTrue(IsLive());
+        Mimic.Become(other);
+        KeepTablesForTest(keptInts, keptTimes);
+        PackWire();
+        for (int i = 0; i < _play.Length; i++) _play[i] = 77;
+        for (int i = 0; i < _playTimes.Length; i++) _playTimes[i] = 7.0;
+        for (int i = 0; i < _previous.Length; i++) _previous[i] = 77;
+        for (int i = 0; i < _previousTimes.Length; i++) _previousTimes[i] = 7.0;
+        Assert.IsTrue(UnpackWire());
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, 0.0), "sent again: exactly what it held");
+        // Lists that do not fit the tables: nothing of them is used.
+        _wireAt[_wireAt.Length - 1] = (ushort)PackIntCapacity;
+        OnDeserialization();
+        Assert.AreEqual(1, GetInvalidReceivedCount());
+        Assert.IsFalse(IsLive());
+        Assert.AreEqual(0, GetShownRunner(1));
+    }
+
+    // Packing (the Owner, once per send) and unpacking (every other client, once per receive)
+    // each stay below 0.5 ms (issue #40). Building the state is 0.72 ms of each limit.
+    [CostLimit(milliseconds: 1.22)]
+    [TsukimiTest]
+    public void PackingAUsualPracticeStateIsCheap()
+    {
+        Mimic.Join();
+        UsualPracticeForTest(-2137381.0);
+        PackWire();
+    }
+
+    [CostLimit(milliseconds: 1.72)]
+    [TsukimiTest]
+    public void PackingAndUnpackingAUsualPracticeStateIsCheap()
+    {
+        Mimic.Join();
+        UsualPracticeForTest(-2137381.0);
+        PackWire();
+        Assert.IsTrue(UnpackWire());
+    }
 }
