@@ -292,8 +292,11 @@ namespace VVBC.Simulation
                 o.effects = new[] { (EffectOut, batter) };
                 WantOut();
             }
-            if (moves.Count > 0) yield return Reach($"{name}: the runners reach their bases", moves.Select(m => m.player).ToArray());
+            // The return comes playReturnSeconds after the catch, also while a walked batter is
+            // still on the way to first: the P takes it first (its hands rest 1.2 m up after the
+            // pitch, below the return throw's 1.6 m, so an unwatched return goes by).
             yield return Receive($"{name}: P takes the AI catcher's return", pitcher, _ => { });
+            if (moves.Count > 0) yield return Reach($"{name}: the runners reach their bases", moves.Select(m => m.player).ToArray());
             ExpectHolders(name, "the AI catcher, then P", h => h == aiCatcher, h => h == pitcher);
             // The AI catcher neither steps onto the plate nor runs after a leading runner (#27, #33).
             float catcherOff = Flat(AiFeet(Defense, RoleC) - home).magnitude;
@@ -529,7 +532,10 @@ namespace VVBC.Simulation
             int fetched = heldBy;
             yield return Reach("#4 the batter-runner and the first baseman arrive", h1, LocalId);
             yield return Receive("#4 P takes the return", pitcher, _ => { }, 25);
-            ExpectHolders("#4", "the AI infielder, the AI who fetched the throw, P", h => h == fielder, h => h == fetched, h => h == pitcher);
+            // A ball fetched more than 29 m from the mound (the foul ground behind first) comes in
+            // by the AI covering the base ahead of the runner (#26); from the infield it goes
+            // straight to the P. Only AI fielders in between, the fetcher among them.
+            ExpectChain("#4", "the AI infielder, the AI who fetched the throw, (the AI covering second,) P", h => h == fielder, h => h == pitcher, fetched);
             ExpectKind("#4", "an AI fielder back first up", AiKindBackup, Role2B, Role3B, RoleSS, RoleCF, RoleRF);
             WantBases(h1, 0, 0);
             yield return CloseStep("#4 H-P safe at first: the throw went by, the back-up fetched it", w, new StepOutcome { calls = new[] { FieldedFair(fielded) } });
