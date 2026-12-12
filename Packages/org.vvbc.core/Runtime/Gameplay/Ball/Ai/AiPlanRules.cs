@@ -186,6 +186,14 @@ public static class AiPlanRules
         return home - axis * depth;
     }
 
+    // Where a player shown at `shown` with `velocity` really is by now, when this client shows
+    // them `delay` seconds late; `shown` itself when the delay is not known (0 or less).
+    public static Vector3 Ahead(Vector3 shown, Vector3 velocity, float delay)
+    {
+        if (!(delay > 0f)) return shown;
+        return shown + velocity * delay;
+    }
+
     // Where a run from `from` toward `to` ends when a fence is hit `hitDistance` metres along it:
     // `margin` short of the fence (never behind `from`); `to` itself when the fence is beyond it.
     public static Vector3 FenceStop(Vector3 from, Vector3 to, float hitDistance, float margin)

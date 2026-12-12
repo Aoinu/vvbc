@@ -1088,6 +1088,9 @@ public partial class AiDirectorBehaviour
 
     // ---- Tags ----
 
+    // The longest display delay a runner's position is read ahead by, in seconds.
+    private const float MaxTagDelay = 0.5f;
+
     // Whether runner i came within reach of the holder's feet just now: one tag per contact.
     private bool TagTouch(int i, Vector3 feet, Vector3 at)
     {
@@ -1105,6 +1108,17 @@ public partial class AiDirectorBehaviour
         if (gap > reach * reach || up < -2f || up > 2f) return false;
         _tagTouching[i] = true;
         return true;
+    }
+
+    // Whether the holder tags runner i now (shown: where this client shows the runner, with the
+    // velocity it shows and the runner's display delay in seconds, 0 when not known).
+    // The engine judges a tag at the time it is made, so the AI tags where the runner really is
+    // by now (AiPlanRules.Ahead), and not before it has held the ball for tagWaitSeconds: a
+    // runner in reach when the wait ends is tagged then.
+    private bool TagDue(int i, Vector3 feet, Vector3 shown, Vector3 velocity, float delay, double now)
+    {
+        if (AiPlanRules.Delta(_holdSince, now) < tagWaitSeconds) return false;
+        return TagTouch(i, feet, AiPlanRules.Ahead(shown, velocity, delay));
     }
 
     // The tag check runs every frame while an AI holds the ball and a player runs the bases.
@@ -1144,6 +1158,8 @@ public partial class AiDirectorBehaviour
             return;
         }
         Vector3 feet = actorFeet[slot];
+        double now = Networking.GetServerTimeInSeconds();
+        float real = Time.realtimeSinceStartup;
         _tagIndex = -1;
         for (int i = 0; i < viewRunnerCount && i < 4 && _tagIndex < 0; i++)
         {
@@ -1153,7 +1169,13 @@ public partial class AiDirectorBehaviour
             VRCPlayerApi api = VRCPlayerApi.GetPlayerById(id);
             if (!Utilities.IsValid(api)) continue;
             Vector3 at = api.GetPosition();
-            if (!TagTouch(i, feet, at)) continue;
+            // The runner's display delay on this client; not known (0) outside 0 to 2 s, and no
+            // more than MaxTagDelay is read ahead.
+            float delay = real - Networking.SimulationTime(api);
+            if (delay < 0f || delay > 2f) delay = 0f;
+            else if (delay > MaxTagDelay) delay = MaxTagDelay;
+            if (!TagDue(i, feet, at, api.GetVelocity(), delay, now)) continue;
+            at = AiPlanRules.Ahead(at, api.GetVelocity(), delay);
             _tagIndex = i;
             _tagAt = new Vector3((at.x + feet.x) * 0.5f, feet.y + 1f, (at.z + feet.z) * 0.5f);
         }

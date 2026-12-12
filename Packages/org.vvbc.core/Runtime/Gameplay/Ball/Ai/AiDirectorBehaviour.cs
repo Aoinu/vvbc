@@ -206,6 +206,7 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
 
     [Header("Tags, relays, back-ups")]
     [Tooltip("A runner this close to the feet of the AI that holds the ball is tagged, in metres. Default 0.9.")] public float tagReach = 0.9f;
+    [Tooltip("An AI does not tag before it has held the ball this long, in seconds; a runner in reach at that moment is tagged then. Default 0.3.")] public float tagWaitSeconds = 0.3f;
     [Tooltip("The holder goes at a runner off their base who is this close, in metres. Default 4.")] public float chaseDistance = 4f;
     [Tooltip("The infield: within this distance of the P station, in metres. A ball held farther out is thrown in at once. Default 29.")] public float infieldRadius = 29f;
     [Tooltip("A ball played in the outfield farther than this from the base a throw is expected at gets a relay man, and an outfielder's throw longer than this goes to him, in metres. 0 = never. Default 30.")] public float relayDistance = 30f;

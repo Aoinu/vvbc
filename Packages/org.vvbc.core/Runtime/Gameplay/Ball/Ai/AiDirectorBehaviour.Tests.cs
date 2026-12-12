@@ -1991,4 +1991,26 @@ public partial class AiDirectorBehaviour
         Assert.AreEqual("SS", AiPlanRules.IconLabel(AiPlanRules.IconTargetCell(AiPlanRules.ThrowToRole + AiPlanRules.RoleSS)), "the relay man");
         Assert.AreEqual("2", AiPlanRules.IconLabel(AiPlanRules.IconTargetCell(AiPlanRules.Base2)));
     }
+
+    [TsukimiTest]
+    public void AnAiTagsWhereTheRunnerReallyIsAndNotBeforeItHasHeldTheBallForItsTagWait()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Vector3 feet = _stationPoints[AiPlanRules.Role2B];
+        _holdSince = 100.0;
+        // The runner stands within reach, the ball was caught 0.1 s ago: no tag yet (#32).
+        Assert.IsFalse(TagDue(0, feet, feet + new Vector3(0.5f, 0f, 0f), Vector3.zero, 0f, 100.1), "not before the tag wait");
+        Assert.IsFalse(TagDue(0, feet, feet + new Vector3(0.5f, 0f, 0f), Vector3.zero, 0f, 100.29));
+        // Still there once 0.3 s have passed: tagged then, once.
+        Assert.IsTrue(TagDue(0, feet, feet + new Vector3(0.5f, 0f, 0f), Vector3.zero, 0f, 100.31), "tagged when the wait is over");
+        Assert.IsFalse(TagDue(0, feet, feet + new Vector3(0.5f, 0f, 0f), Vector3.zero, 0f, 100.4), "the same contact");
+        // Shown 2.4 m away, running at the holder at 6 m/s, shown 0.3 s late: really 0.6 m away.
+        Assert.IsTrue(TagDue(1, feet, feet + new Vector3(2.4f, 0f, 0f), new Vector3(-6f, 0f, 0f), 0.3f, 101.0), "the estimated position is within reach");
+        // Shown within reach but really past the holder by now: no tag.
+        Assert.IsFalse(TagDue(2, feet, feet + new Vector3(0.5f, 0f, 0f), new Vector3(6f, 0f, 0f), 0.3f, 101.0), "the runner is 2.3 m away by now");
+        // The delay is not known: the shown position.
+        Assert.IsTrue(TagDue(2, feet, feet + new Vector3(0.5f, 0f, 0f), new Vector3(6f, 0f, 0f), 0f, 101.1));
+        Assert.IsTrue(Mathf.Abs(tagReach - 0.9f) < 0.0001f, "the reach is unchanged");
+    }
 }
