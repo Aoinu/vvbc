@@ -829,7 +829,7 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe), "a tie goes to the runner");
 
-        // Too close to tell: the umpire.
+        // Too close to tell: safe.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
         GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
@@ -837,9 +837,23 @@ public partial class UmpireEngineBehaviour
         EnterForTest(T1B, 1, hit + 2.0);
         EnterForTest(11, 1, hit + 2.02);
         PassForTest(hit + 3.0);
-        Assert.IsTrue(ReviewedForTest(ReviewForceContested));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe), "within the margin: the runner's");
         Assert.AreEqual(0, OutsForTest());
-        Assert.AreEqual(0, BaseOfForTest(11), "nothing ruled for the runner");
+        Assert.AreEqual(1, BaseOfForTest(11));
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteForceContested), "the default is logged");
+
+        // The runner a moment before the force: safe as well.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
+        CatchForTest(1, T1B, hit + 1.0, FieldPoint(20f, 2f));
+        EnterForTest(11, 1, hit + 2.0);
+        EnterForTest(T1B, 1, hit + 2.02);
+        PassForTest(hit + 3.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe));
+        Assert.AreEqual(1, BaseOfForTest(11));
+        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -947,8 +961,10 @@ public partial class UmpireEngineBehaviour
         EnterForTest(11, 2, 104.02);
         TagForTest(T2B, 11, 104.0, -1);
         PassForTest(105.0);
-        Assert.IsTrue(ReviewedForTest(ReviewTagContested), "tag and touch within the margin");
-        Assert.AreEqual(0, OutsForTest());
+        Assert.AreEqual(0, OutsForTest(), "tag and touch within the margin: safe");
+        Assert.AreEqual(2, BaseOfForTest(11), "and the touch is the runner's advance");
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteTagContested), "the default is logged");
 
         // The fielder saw the runner 0.3 s late: the tag is placed before the runner's touch.
         NewGameWithRunnersForTest(11, 0, 0);
@@ -1110,23 +1126,62 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void ARunnerTheUmpireTookOverIsNotRuledAgain()
+    public void ARunnerRuledByADefaultStaysTheEngines()
     {
         NewGameWithRunnersForTest(11, 0, 0);
         ExitForTest(11, 1, 101.0);
         EnterForTest(11, 2, 104.02);
         TagForTest(T2B, 11, 104.0, -1);
         PassForTest(105.0);
-        Assert.IsTrue(IsDeferred(11));
+        Assert.IsFalse(IsDeferred(11), "a close tag takes no runner away from the engine");
+        Assert.AreEqual(2, BaseOfForTest(11));
+        ExitForTest(11, 2, 106.0);
         EnterForTest(11, 3, 107.0);
         PassForTest(108.0);
-        Assert.AreEqual(1, BaseOfForTest(11), "nothing more is ruled for the runner");
+        Assert.AreEqual(3, BaseOfForTest(11), "the runner is ruled on as usual");
         Assert.AreEqual(0, OutsForTest());
-        // A new Owner keeps the deferral (synced with the reviews).
-        ResetLocal();
-        BeginPlay(1);
-        Assert.IsTrue(IsDeferred(11));
-        Assert.IsTrue(HasOpenAdjudication(), "the review flags the commit");
+        Assert.IsFalse(HasOpenAdjudication(), "nothing flags the commit");
+    }
+
+    [TsukimiTest]
+    public void ARunnerNeverPassesTheRunnerAhead()
+    {
+        // The runner from first touches third while the runner ahead still holds second: the
+        // touch is ignored (no advance, no out).
+        NewGameWithRunnersForTest(11, 12, 0);
+        ExitForTest(11, 1, 101.0);
+        EnterForTest(11, 3, 104.0);
+        PassForTest(105.0);
+        Assert.AreEqual(1, BaseOfForTest(11), "no advance past the runner ahead");
+        Assert.AreEqual(2, BaseOfForTest(12));
+        Assert.AreEqual(0, OutsForTest(), "passing is never an automatic out");
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsFalse(IsDeferred(11));
+        Assert.IsTrue(NotedForTest(NotePassing), "the ignored touch is logged");
+        // The runner ahead goes on; the runner behind is ruled on as usual afterwards.
+        ExitForTest(12, 2, 105.5);
+        EnterForTest(12, 3, 106.0);
+        ExitForTest(11, 3, 106.2);
+        EnterForTest(11, 2, 107.0);
+        PassForTest(108.0);
+        Assert.AreEqual(3, BaseOfForTest(12));
+        Assert.AreEqual(2, BaseOfForTest(11));
+    }
+
+    [TsukimiTest]
+    public void ATaggedRunnerOnAnotherBaseIsSafe()
+    {
+        // The runner from second stands on first (neither their base nor the next) when tagged.
+        NewGameWithRunnersForTest(0, 12, 0);
+        ExitForTest(12, 2, 101.0);
+        EnterForTest(12, 1, 103.0);
+        TagForTest(T1B, 12, 104.0, -1);
+        PassForTest(105.0);
+        Assert.AreEqual(0, OutsForTest(), "no out");
+        Assert.AreEqual(2, BaseOfForTest(12), "nothing ruled");
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsFalse(IsDeferred(12));
+        Assert.IsTrue(NotedForTest(NoteRunnerConflict));
     }
 
     [TsukimiTest]

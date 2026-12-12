@@ -795,8 +795,11 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         _logNext = (index + 1) % MaxLog;
         _logTotal++;
         int type = r[at + ContactRules.RecType];
-        if (_evtOn && (result < 0 || type == ContactRules.TypePitchResult))
+        // Rejections, pitch results and every base touch (enter and exit, with the event's own
+        // time): the order runners touched the bases in can be read back from the log.
+        if (_evtOn && (result < 0 || type == ContactRules.TypePitchResult || type == ContactRules.TypeBaseTouchEnter || type == ContactRules.TypeBaseTouchExit))
             Evt("events", result < 0 ? "reject" : "accept", "\"type\":\"" + TypeName(type) + "\",\"source\":" + source
+                + ",\"t\":" + EvtFixed(time)
                 + ",\"play\":" + r[at + ContactRules.RecPlay] + ",\"seq\":" + r[at + ContactRules.RecSeq]
                 + ",\"target\":" + r[at + ContactRules.RecTarget] + ",\"base\":" + r[at + ContactRules.RecBase]
                 + ",\"arg\":" + r[at + ContactRules.RecArg] + ",\"result\":\"" + ResultName(result) + "\""

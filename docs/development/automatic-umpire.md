@@ -226,6 +226,12 @@ pitch or the player) and kept for diagnostics and the simulation (the newest `Ma
 | `OutOfPlay` | the batted ball left the field: first seen inside a zone; the ground contact within the tolerance of the exit; a possession within the tolerance before to `decisionDelaySeconds` after the exit | left where first seen; the ground first (two bases, not a home run); the catch stands |
 | `GroundUnknown` (exit) | the ground contact before the exit not known | none: a fly |
 | `RunnerConflict` (award) | a runner ruled after the exit, or already past the award | left as they are; the others get their bases |
+| `ForceContested` | a force play within `contestedMarginSeconds`, or the runner touching the base at the force before a recorded arrival | safe |
+| `TouchUnknown` | a base contact of the runner or the fielder not known: at a force (safe when the runner's arrival is recorded, else out), at a tag (safe), at the catch (the runner was on the base), at an appeal (no out) | the runner's favour |
+| `TagContested` | a base contact of the runner changing within the margin of a tag; an appeal tag within the margin of the retouch | safe (no ruling) |
+| `RetouchContested` | the runner's contact with the base changing within the margin of the catch; a fielder stepping on the base within the margin of the retouch | the runner's favour (a legal start; the retouch stands) |
+| `Passing` | a touch that would pass the runner ahead | the touch is ignored: no advance, no out (`umpire.passing`) |
+| `RunnerConflict` | a tagged runner standing on a base that is neither theirs nor the next | safe (no ruling) |
 | `RulingRefused` | the rules refuse the ruling | dropped |
 
 A third strike still waiting for its catch when the next pitch is released is settled at once from
@@ -450,8 +456,9 @@ known, the force lies somewhere in [lo, hi] (hi unbounded without a known touch)
 |---|---|
 | runner's touch first (≤ lo), or the same time | awards the base (no second advance), ruled at the touch's time but only once the play at the base comes: the hold on it after the touch, `JudgeForceSafe` (SAFE is called then, and the base lights then); without such a play `JudgeForceAdvance` (the same award, no call), `forceSafeWaitSeconds` (5) after the touch while a defensive fielder holds the ball (`DefenseHoldsBall`: the newest possession history entry is a defensive fielder's, or a throw in flight from one: a throw is no loose ball, its catch on the base is a play), with the ball not held by the defense (still in play, loose) at once after the touch |
 | force known at f, runner's touch ≥ f + `contestedMarginSeconds` (0.05), runner known off the base at f | `JudgeForceOut` at f |
-| within the margin | review "Force play contested" |
-| force time not bounded, runner's touch inside [lo, hi], or the runner's contact at f unknown | review "Base contact unknown" |
+| within the margin (either side of f) | safe: `JudgeForceSafe` at the runner's touch (default `ForceContested`) |
+| force time not bounded (the fielder's contact not known), or the runner's touch inside [lo, hi] or within the margin after hi | safe at the runner's touch when one is recorded (`JudgeForceSafe`); with no arrival recorded `JudgeForceOut` at lo (default `TouchUnknown`) |
+| the runner's contact with the base at f unknown, or the runner touching it at f before a recorded arrival | safe: `JudgeForceSafe` at f (defaults `TouchUnknown`, `ForceContested`) |
 
 Home: the runner's touch of home, the catcher on home. A force whose events arrive after a later
 ruling already removed it (the out behind ruled first) is refused by `PlayRules` as a contradiction:
@@ -468,10 +475,10 @@ time used for the decision moves; positions are never moved. The raw and correct
 |---|---|
 | touching the awarded base, or the next base reached first | none (protected; the advance is ruled from the touch) |
 | touching no base (every base known) | `JudgeTagOut` |
-| a base contact at that time unknown (not protected otherwise) | review "Base contact unknown" (never read as off the base) |
-| a base contact change within `contestedMarginSeconds` | review |
+| a base contact at that time unknown (not protected otherwise) | none: safe (default `TouchUnknown`; never read as off the base) |
+| a base contact change within `contestedMarginSeconds` | none: safe (default `TagContested`) |
 | forced and on the start base (lost its right to it) | `JudgeTagOut` |
-| on another base it does not hold | review |
+| on another base it does not hold | none: safe (default `RunnerConflict`) |
 | batter-runner before first, standing on home plate | `JudgeTagOut` (the plate protects nothing: the batter-runner's contact with it is not read) |
 | batter-runner off first within `overrunWindowSeconds` (4) of leaving it, having left it within that of reaching it (an overrun, not a lead-off from the bag), not toward second | none (safe, OBR 5.09(b)(4) exception); otherwise `JudgeTagOut`. Never reviewed: a doubtful one is corrected by hand from the event log |
 | after a caught fly | see [Retouch after a caught fly](#retouch-after-a-caught-fly) |
@@ -479,8 +486,13 @@ time used for the decision moves; positions are never moved. The raw and correct
 
 **Advance and runs.** The touch of the next base (`JudgeRunnerAdvance`), of home from third
 (`JudgeRunScored`); a base still held by a runner ahead waits in `PlayRules`' pending list (virtual runners
-on the way are pushed instead, forced or not, [umpire console](umpire-console.md#virtual-runners)); passing
-→ review (never sent as a contradiction). A touch beyond the next base reached first advances the
+on the way are pushed instead, forced or not, [umpire console](umpire-console.md#virtual-runners)); a touch
+that would pass a runner ahead is ignored (no advance, never an automatic out, never sent as a
+contradiction; default `Passing`, with one `umpire.passing` line: the runner, the base they hold,
+the base touched, the runner ahead and their base, the time), so the umpire can rule the out by
+hand. Every accepted base touch and leave is in the log with its own time (`events.accept`,
+`BaseTouchEnter` / `BaseTouchExit`, `source`, `base`, `t`), so the order the bases were touched in
+can be read back. A touch beyond the next base reached first advances the
 runner to that base (home scores) at its time: the bases skipped count as passed. A missed base is
 an appeal play (OBR 5.09(c)(2)); without one the advance stands, so the engine never looks for it
 and the umpire rules an appeal out by hand from the touch history (TOUCH / LEAVE in the console's
@@ -504,10 +516,12 @@ appeals put a runner out.
   the way out need not be touched again in reverse order (a base missed on the way back is not
   looked for).
   - A change of the runner's contact with the start base within `contestedMarginSeconds` (0.05) of
-    `Tc`: review "Retouch contested".
-  - The start base's contact at `Tc` unknown (Contact timelines): review "Base contact unknown".
+    `Tc`: the runner's favour, on the base at `Tc` (a legal start, no retouch needed; default
+    `RetouchContested`).
+  - The start base's contact at `Tc` unknown (Contact timelines): on the base at `Tc` (default
+    `TouchUnknown`).
 - **A retouched runner** is ruled as any runner from the retouch on: the touch of the next base
-  advances (home scores), a tag off a base is out, a base passed is reviewed. Base touches from
+  advances (home scores), a tag off a base is out. Base touches from
   before the retouch never count (a runner who left early and came back advances again from the
   start base).
 - **A runner who left early** (off the start base at `Tc`, not back since) is *liable*: the touches
@@ -516,8 +530,10 @@ appeals put a runner out.
   - **Appeal out** (automatic, OUT call and effect on the runner): before the retouch, a defensive
     fielder holding the ball touches the start base (the fielder's timeline and the possession
     history, as a force is made), or the runner is tagged anywhere (no base protects a liable
-    runner). Ruled at the appeal's time with the force's / tag's margins and unknown-contact
-    reviews.
+    runner). Ruled at the appeal's time. The runner's favour: an appeal within
+    `contestedMarginSeconds` of the retouch, or with the fielder's or the runner's base contact
+    not known, is no out (a tag is decided without a ruling, a hold on the base is passed over;
+    defaults `TagContested`, `RetouchContested`, `TouchUnknown`).
   - **No appeal**: at the next pitch's release or the end of the live period (Time, a dead ball, the
     commit), whichever comes first, the held touches are ruled in their order and at their times
     (`JudgeRunnerAdvance` / `JudgeRunScored`): the advance stands, as an unappealed early start does
@@ -526,15 +542,14 @@ appeals put a runner out.
 - **Runs:** an appeal out is not a force: as for any other out, runs scored before it count, also
   when it is the third out (a time play); the appealed runner's own run never counted (held).
 - **Codes:** `PlayRules.JudgeAppealOut` (arg = the base; out kind `ScoringRules.OutOther`, so runs
-  before it count), review "Retouch contested" (`ReviewRetouchContested`). Practice plays follow
-  the same rules.
+  before it count). Practice plays follow the same rules.
 - **Implementation:** `UmpireEngineBehaviour.Runners` (`NextRunnerDecision`, `DecideAppeal`). A
   runner is subject while their last ruling is older than the catch and they hold base 1-3 (the
   base at the catch; `StartBase` is only set by a fair ball). A held runner keeps nothing open (no
   `AttentionUnresolvedRuling`); `MatchControllerBehaviour.EndLive` calls
   `UmpireEngineBehaviour._SettleHeldRunners` first, and the third out's `DeadThreeOuts` waits one
   pass for the same settlement. After the settlement only the retouch is still looked for (no more
-  appeals or reviews).
+  appeals).
 
 **Third out.** `ScoringRules` decides which runs count (force / batter-runner before first: none;
 otherwise runs at or before the third out's time, also when their ruling arrives later). When the

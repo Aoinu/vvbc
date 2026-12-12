@@ -149,14 +149,16 @@ public partial class UmpireEngineBehaviour
     public void ContactsAtAPastTimeComeFromTheTimelineNotTheCurrentBits()
     {
         // The current bits disagree with the runner's last event (an Enter still on the way):
-        // after that event the contact is not known, so the tag is the umpire's.
+        // after that event the contact is not known, so the tagged runner is safe.
         NewGameWithRunnersForTest(11, 0, 0);
         ExitForTest(11, 1, 101.0);
         MaskForTest(11, 1 << 1);
         TagForTest(T1B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest(), "never read as off the base");
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown));
+        Assert.AreEqual(0, _reviewCount, "safe, nothing waits for the umpire");
+        Assert.IsFalse(IsDeferred(11));
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown), "the default is logged");
 
         // No collector for the runner: not known.
         NewGameWithRunnersForTest(11, 0, 0);
@@ -164,7 +166,8 @@ public partial class UmpireEngineBehaviour
         TagForTest(T1B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest());
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown), "an unknown contact is not 'not touching'");
+        Assert.AreEqual(0, _reviewCount, "an unknown contact is not 'not touching': safe");
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown));
 
         // Off the base by the play's snapshot and no event since: tagged out.
         NewGameWithRunnersForTest(11, 0, 0);
@@ -183,7 +186,8 @@ public partial class UmpireEngineBehaviour
         TagForTest(T1B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest());
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown), "not inferred from the current bits");
+        Assert.AreEqual(0, _reviewCount, "not inferred from the current bits: safe");
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown));
     }
 
     [TsukimiTest]
@@ -196,7 +200,8 @@ public partial class UmpireEngineBehaviour
         TagForTest(T2B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest(), "events the previous Owner handed back may be missing");
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown));
+        Assert.AreEqual(0, _reviewCount, "safe, nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown));
     }
 
     [TsukimiTest(maxSteps: 5000000)]
@@ -280,10 +285,10 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void AForceWithTheFieldersContactUnknownIsNotRuled()
+    public void AForceWithTheFieldersContactUnknownIsSafeForARunnerWhoArrived()
     {
         // The first baseman holds the ball; whether he stood on the base is not known (his bits
-        // disagree with the snapshot, no event): the force out is not ruled.
+        // disagree with the snapshot, no event): the runner who reached the base is safe.
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
         GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
@@ -293,7 +298,21 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall));
         Assert.AreEqual(0, OutsForTest(), "no force out on an unknown contact");
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe), "the runner's arrival is recorded: safe");
+        Assert.AreEqual(1, BaseOfForTest(11));
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown), "the default is logged");
+
+        // No arrival of the runner recorded at all: out.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
+        MaskForTest(T1B, 1 << 1);
+        CatchForTest(1, T1B, hit + 1.0, FieldPoint(27f, 0.5f));
+        PassForTest(hit + 3.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceOut), "the runner never reached the base: out");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _reviewCount);
 
         // The runner reached the base before the hold began: safe whatever the contact.
         NewGameForTest();

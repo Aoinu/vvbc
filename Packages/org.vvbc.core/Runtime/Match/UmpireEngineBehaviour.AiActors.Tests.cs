@@ -102,7 +102,7 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void WithoutTheAiContactsAForceByAnAiIsNotRuledOut()
+    public void WithoutTheAiContactsARunnerWhoArrivedIsSafe()
     {
         NewGameWithAiFirstBasemanForTest(false);
         double hit = HitPitchForTest(1, 101.0);
@@ -111,7 +111,8 @@ public partial class UmpireEngineBehaviour
         EnterForTest(11, 1, hit + 2.0);
         PassForTest(hit + 3.0);
         Assert.AreEqual(0, OutsForTest(), "no force out on an unknown contact");
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe), "the runner's arrival is recorded: safe");
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
     }
 
     [TsukimiTest]

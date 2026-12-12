@@ -10,11 +10,9 @@ public partial class UmpireEngineBehaviour
     private const int CandNone = 0;
     private const int CandRuling = 1;
     private const int CandNoRuling = 2;   // decided: nothing to rule (a tag on a protected runner)
-    private const int CandReview = 3;
     private int _candKind;
     private int _candCode;
     private int _candArg;
-    private int _candReview;
     private int _candEvent;
     private double _candTime;
 
@@ -521,7 +519,7 @@ public partial class UmpireEngineBehaviour
         for (int guard = 0; guard < 12 && !_endsLive; guard++)
         {
             int bestSlot = -1;
-            int bestKind = CandNone, bestCode = 0, bestArg = 0, bestReview = 0, bestEvent = -1;
+            int bestKind = CandNone, bestCode = 0, bestArg = 0, bestEvent = -1;
             double bestTime = 0.0;
             for (int s = 0; s < RunnerRules.SlotCount; s++)
             {
@@ -530,7 +528,7 @@ public partial class UmpireEngineBehaviour
                 if (_candKind == CandNone) continue;
                 if (bestSlot >= 0 && !ServerTimeRules.Before(_candTime, bestTime)) continue;
                 bestSlot = s; bestKind = _candKind; bestCode = _candCode; bestArg = _candArg;
-                bestReview = _candReview; bestEvent = _candEvent; bestTime = _candTime;
+                bestEvent = _candEvent; bestTime = _candTime;
             }
             if (bestSlot < 0) return;
             int runnerId = _p[RunnerRules.At(bestSlot, RunnerRules.Id)];
@@ -543,12 +541,7 @@ public partial class UmpireEngineBehaviour
                 // the runner over, so the same candidate is not sent again.
                 if (Rule(bestCode, runnerId, bestArg, bestTime) == PlayRules.RejectedContradiction) Defer(player);
             }
-            else if (bestKind == CandReview)
-            {
-                // The umpire takes this runner over for the rest of the play.
-                Review(bestReview, player, bestArg, bestTime);
-                Defer(player);
-            }
+            // CandNoRuling: the event is decided and nothing is ruled (the runner is safe).
         }
     }
 
@@ -559,7 +552,6 @@ public partial class UmpireEngineBehaviour
     {
         _candKind = CandNone;
         _candEvent = -1;
-        _candReview = 0;
         int player = _p[RunnerRules.At(slot, RunnerRules.Player)];
         int runnerId = _p[RunnerRules.At(slot, RunnerRules.Id)];
         int baseIndex = _p[RunnerRules.At(slot, RunnerRules.Base)];
@@ -576,7 +568,7 @@ public partial class UmpireEngineBehaviour
         double fly = _flyCatchTime;
         if (flyKnown && ServerTimeRules.Before(since, fly) && baseIndex >= 1 && baseIndex <= 3)
         {
-            // Once settled nothing more is appealed or reviewed: only the retouch is looked for.
+            // Once settled nothing more is appealed: only the retouch is looked for.
             bool settled = FlySettled(fly);
             int atCatch = TouchAt(player, baseIndex, fly);
             if (!settled)
@@ -584,8 +576,19 @@ public partial class UmpireEngineBehaviour
                 MarkPlayerEventsNeeded(player);
                 if (ServerTimeRules.Delta(fly, _now) < decisionDelaySeconds) { _open = true; return; }
                 _candTime = fly;
-                if (atCatch == TouchUnknown) { SetReview(ReviewTouchUnknown, baseIndex, -1); return; }
-                if (NearestBaseChange(player, baseIndex, fly) < contestedMarginSeconds) { SetReview(ReviewRetouchContested, baseIndex, -1); return; }
+            }
+            // The runner's favour: a contact with the base not known at the catch is a runner on
+            // it, and one that changed within contestedMarginSeconds of the catch is a legal
+            // start (no retouch needed either way).
+            if (atCatch == TouchUnknown)
+            {
+                if (!settled) Note(NoteTouchUnknown, player, baseIndex, fly);
+                atCatch = TouchYes;
+            }
+            else if (NearestBaseChange(player, baseIndex, fly) < contestedMarginSeconds)
+            {
+                if (!settled) Note(NoteRetouchContested, player, baseIndex, fly);
+                atCatch = TouchYes;
             }
             bool retouched = true;
             double retouch = fly;
@@ -663,12 +666,13 @@ public partial class UmpireEngineBehaviour
         }
         _candTime = next;
         if (what == 1) { DecideTag(slot, player, tag, tagTime, forceable); return; }
-        if (what == 2) { DecideForceOut(slot, player, target, forceLo, forceHi, forceHiKnown, arrived, arrivalTime); return; }
+        if (what == 2) { DecideForceOut(slot, player, target, forceLo, forceHi, forceHiKnown, arrived, arrivalTime, reach == target ? arrival : -1); return; }
         // Arrival at the target base.
         if (forceable && ForcedAt(slot, arrivalTime))
         {
+            // The runner first, however close: safe (logged when within contestedMarginSeconds).
             double margin = force ? ServerTimeRules.Delta(arrivalTime, forceLo) : 1e9;
-            if (margin >= 0.0 && margin < contestedMarginSeconds && margin > 0.0) { SetReview(ReviewForceContested, target, arrival); return; }
+            if (margin > 0.0 && margin < contestedMarginSeconds) Note(NoteForceContested, player, target, arrivalTime);
             // Safe is called when the play at the base comes (the hold on it after the runner's
             // touch), or forceSafeWaitSeconds after the touch without one while a fielder of the
             // defense has the ball; with nobody holding it no play is coming: at once.
@@ -686,7 +690,14 @@ public partial class UmpireEngineBehaviour
             return;
         }
         int check = RunnerRules.CanAdvance(_p, slot, reach);
-        if (check == RunnerRules.AdvancePassing) { SetReview(ReviewPassing, reach, arrival); return; }
+        if (check == RunnerRules.AdvancePassing)
+        {
+            // It would pass the runner ahead: the touch is ignored (no advance, never an
+            // automatic out; the umpire can rule one by hand from the log).
+            LogPassing(slot, player, reach, arrivalTime);
+            SetNoRuling(arrival);
+            return;
+        }
         if (check == RunnerRules.AdvanceInvalid) { SetNoRuling(arrival); return; }
         SetRuling(reach == RunnerRules.Scored ? PlayRules.JudgeRunScored : PlayRules.JudgeRunnerAdvance, reach, arrival);
     }
@@ -720,20 +731,60 @@ public partial class UmpireEngineBehaviour
         return best;
     }
 
-    // The force made (by a hold on the base) before the runner reached it: out at the time the
-    // force is certainly made. Unknown contacts (the fielder's, or whether the runner had reached
-    // the base) and a runner within contestedMarginSeconds go to the umpire.
-    private void DecideForceOut(int slot, int player, int target, double lo, double hi, bool hiKnown, bool arrived, double arrivalTime)
+    // The touch of base `reach` by the runner in slot would pass a runner ahead: one log line with
+    // the runner, the base, the runner ahead and where they are, and the time (once per play
+    // for the same runner and base).
+    private void LogPassing(int slot, int player, int reach, double time)
     {
-        if (!hiKnown) { SetReview(ReviewTouchUnknown, target, -1); return; }
-        if (arrived && ServerTimeRules.Delta(hi, arrivalTime) < contestedMarginSeconds)
+        bool fresh = !HasNote(NotePassing, player, reach);
+        Note(NotePassing, player, reach, time);
+        if (!fresh || !_evtOn) return;
+        int current = _p[RunnerRules.At(slot, RunnerRules.Base)];
+        int ahead = 0, aheadBase = 0;
+        for (int s = 0; s < RunnerRules.SlotCount; s++)
         {
-            SetReview(ServerTimeRules.Before(lo, hi) ? ReviewTouchUnknown : ReviewForceContested, target, -1);
+            if (s == slot || !RunnerRules.IsActive(_p, s)) continue;
+            int other = _p[RunnerRules.At(s, RunnerRules.Base)];
+            if (other <= current || other >= reach || (ahead != 0 && other >= aheadBase)) continue;
+            ahead = _p[RunnerRules.At(s, RunnerRules.Player)];
+            aheadBase = other;
+        }
+        Evt("umpire", "passing", "\"runner\":" + player + ",\"from\":\"" + BaseName(current) + "\",\"touched\":\"" + BaseName(reach)
+            + "\",\"ahead\":" + ahead + ",\"aheadBase\":\"" + BaseName(aheadBase) + "\",\"play\":" + _playId + ",\"t\":" + EvtFixed(time));
+    }
+
+    // The force made (by a hold on the base) before the runner reached it: out at the time the
+    // force is certainly made. Everything else is the runner's: with the fielder's contact time
+    // not known, or the runner's arrival within contestedMarginSeconds of it, a runner whose
+    // arrival is recorded is safe (without one: out); a runner whose own contact with the base
+    // at the force is not known, or who was already touching it, is safe.
+    private void DecideForceOut(int slot, int player, int target, double lo, double hi, bool hiKnown, bool arrived, double arrivalTime, int arrival)
+    {
+        if (!hiKnown || (arrived && ServerTimeRules.Delta(hi, arrivalTime) < contestedMarginSeconds))
+        {
+            int note = !hiKnown || ServerTimeRules.Before(lo, hi) ? NoteTouchUnknown : NoteForceContested;
+            if (arrived)
+            {
+                if (ServerTimeRules.Delta(arrivalTime, _now) < decisionDelaySeconds) { _open = true; return; }
+                Note(note, player, target, arrivalTime);
+                _candTime = arrivalTime;
+                SetRuling(PlayRules.JudgeForceSafe, target, arrival);
+                return;
+            }
+            // No arrival recorded: the force stands at the earliest it can have been made.
+            Note(note, player, target, lo);
+            _candTime = lo;
+            SetRuling(PlayRules.JudgeForceOut, target, -1);
             return;
         }
         int runner = TouchAt(player, TouchBase(target), hi);
-        if (runner == TouchUnknown) { SetReview(ReviewTouchUnknown, target, -1); return; }
-        if (runner == TouchYes) { SetReview(ReviewForceContested, target, -1); return; }
+        if (runner != TouchNo)
+        {
+            Note(runner == TouchUnknown ? NoteTouchUnknown : NoteForceContested, player, target, hi);
+            _candTime = hi;
+            SetRuling(PlayRules.JudgeForceSafe, target, -1);
+            return;
+        }
         if (ServerTimeRules.Before(lo, hi) && ServerTimeRules.Delta(hi, _now) < decisionDelaySeconds) { _open = true; return; }
         _candTime = hi;
         SetRuling(PlayRules.JudgeForceOut, target, -1);
@@ -742,7 +793,8 @@ public partial class UmpireEngineBehaviour
     // A runner who left the base before the catch (liable, until the retouch if retouched) is out on
     // appeal: tagged anywhere, or a fielder of the defense holding the ball touches the base
     // (as a force is made, ForceHoldTime), before the retouch. Too close to the retouch, or a
-    // contact not known, goes to the umpire. True when it filled the candidate or waits for it.
+    // contact not known, is the runner's: no out (a tag is decided without a ruling, a hold on
+    // the base is passed over). True when it filled the candidate or waits for it.
     private bool DecideAppeal(int player, int baseIndex, double fly, bool retouched, double retouch)
     {
         double until = retouched ? ServerTimeRules.Add(retouch, contestedMarginSeconds) : 0.0;
@@ -772,14 +824,28 @@ public partial class UmpireEngineBehaviour
         _candTime = time;
         if (byTag)
         {
-            if (retouched && ServerTimeRules.Delta(tagTime, retouch) < contestedMarginSeconds) { SetReview(ReviewTagContested, 0, tag); return true; }
-            if (TouchAt(player, baseIndex, tagTime) != TouchNo) { SetReview(ReviewTouchUnknown, baseIndex, tag); return true; }
+            if (retouched && ServerTimeRules.Delta(tagTime, retouch) < contestedMarginSeconds)
+            {
+                Note(NoteTagContested, player, baseIndex, tagTime);
+                SetNoRuling(tag);
+                return true;
+            }
+            if (TouchAt(player, baseIndex, tagTime) != TouchNo)
+            {
+                Note(NoteTouchUnknown, player, baseIndex, tagTime);
+                SetNoRuling(tag);
+                return true;
+            }
             SetRuling(PlayRules.JudgeAppealOut, baseIndex, tag);
             return true;
         }
-        if (!hiKnown) { SetReview(ReviewTouchUnknown, baseIndex, -1); return true; }
-        if (retouched && ServerTimeRules.Delta(hi, retouch) < contestedMarginSeconds) { SetReview(ServerTimeRules.Before(lo, hi) ? ReviewTouchUnknown : ReviewRetouchContested, baseIndex, -1); return true; }
-        if (TouchAt(player, baseIndex, hi) != TouchNo) { SetReview(ReviewTouchUnknown, baseIndex, -1); return true; }
+        if (!hiKnown) { Note(NoteTouchUnknown, player, baseIndex, lo); return false; }
+        if (retouched && ServerTimeRules.Delta(hi, retouch) < contestedMarginSeconds)
+        {
+            Note(ServerTimeRules.Before(lo, hi) ? NoteTouchUnknown : NoteRetouchContested, player, baseIndex, hi);
+            return false;
+        }
+        if (TouchAt(player, baseIndex, hi) != TouchNo) { Note(NoteTouchUnknown, player, baseIndex, hi); return false; }
         if (ServerTimeRules.Before(lo, hi) && ServerTimeRules.Delta(hi, _now) < decisionDelaySeconds) { _open = true; return true; }
         _candTime = hi;
         SetRuling(PlayRules.JudgeAppealOut, baseIndex, -1);
@@ -800,7 +866,6 @@ public partial class UmpireEngineBehaviour
     }
 
     private void SetRuling(int code, int arg, int eventIndex) { _candKind = CandRuling; _candCode = code; _candArg = arg; _candEvent = eventIndex; }
-    private void SetReview(int review, int arg, int eventIndex) { _candKind = CandReview; _candReview = review; _candArg = arg; _candEvent = eventIndex; }
     private void SetNoRuling(int eventIndex) { _candKind = CandNoRuling; _candEvent = eventIndex; }
 
     private void MarkPlayerEventsNeeded(int player)
@@ -820,8 +885,9 @@ public partial class UmpireEngineBehaviour
 
     // A tag at time: out when the runner touched no base they are entitled to (OBR 5.09(b)(4)),
     // nothing when they were on their base or had reached the next one, or when a batter-runner was
-    // returning from an overrun of first base (5.09(b)(4) exception); the umpire when the touch and
-    // the tag are too close to order, or when the runner stood on a base they do not hold. A
+    // returning from an overrun of first base (5.09(b)(4) exception); safe (nothing, logged) when
+    // a contact is not known, when the touch and the tag are too close to order, or when the
+    // runner stood on a base they do not hold. A
     // batter-runner's own plate protects nothing: their contact with it is not read.
     private void DecideTag(int slot, int player, int tag, double time, bool forced)
     {
@@ -852,10 +918,18 @@ public partial class UmpireEngineBehaviour
             SetNoRuling(tag);
             return;
         }
-        // On or off a base not known (never read as off): the umpire.
-        if (unknown != 0) { SetReview(ReviewTouchUnknown, 0, tag); return; }
-        if (NearestContactChange(player, time, ignored) < contestedMarginSeconds) { SetReview(ReviewTagContested, 0, tag); return; }
-        if (mask != 0 && !(forcedThen && (mask & (1 << start)) != 0)) { SetReview(ReviewRunnerConflict, 0, tag); return; }
+        // On or off a base not known (never read as off), a contact changing too close to the
+        // tag to order, or standing on a base they do not hold: safe.
+        int safe = 0;
+        if (unknown != 0) safe = NoteTouchUnknown;
+        else if (NearestContactChange(player, time, ignored) < contestedMarginSeconds) safe = NoteTagContested;
+        else if (mask != 0 && !(forcedThen && (mask & (1 << start)) != 0)) safe = NoteRunnerConflict;
+        if (safe != 0)
+        {
+            Note(safe, player, 0, time);
+            SetNoRuling(tag);
+            return;
+        }
         if (start == RunnerRules.HomePlate && baseIndex == 1)
         {
             // Overrunning: off first within overrunWindowSeconds of reaching it, tagged within that

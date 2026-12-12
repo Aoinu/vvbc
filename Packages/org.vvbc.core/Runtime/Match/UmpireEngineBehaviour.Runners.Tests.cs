@@ -139,14 +139,67 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void ARetouchTooCloseToTheCatchGoesToTheUmpire()
+    public void ARetouchTooCloseToTheCatchIsTheRunners()
     {
+        // Left the base within the margin of the catch: a legal start.
         NewGameWithRunnersForTest(0, 0, 13);
         double caught = CaughtFlyForTest();
         ExitForTest(13, 3, caught + 0.02);
         EnterForTest(13, 0, caught + 3.0);
         PassForTest(caught + 4.0);
-        Assert.IsTrue(ReviewedForTest(ReviewRetouchContested));
-        Assert.AreEqual(0, _p[PlayRules.DRuns]);
+        Assert.AreEqual(1, _p[PlayRules.DRuns], "the run scores");
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsTrue(NotedForTest(NoteRetouchContested), "the default is logged");
+
+        // Left a moment before the catch: the same.
+        NewGameWithRunnersForTest(0, 0, 13);
+        caught = CaughtFlyForTest();
+        ExitForTest(13, 3, caught - 0.02);
+        EnterForTest(13, 0, caught + 3.0);
+        PassForTest(caught + 4.0);
+        Assert.AreEqual(1, _p[PlayRules.DRuns]);
+        Assert.AreEqual(0, _reviewCount);
+    }
+
+    [TsukimiTest]
+    public void AnAppealTooCloseToTheRetouchIsTheRunners()
+    {
+        // Left early, tagged within the margin of the retouch: safe.
+        NewGameWithRunnersForTest(0, 12, 0);
+        double caught = CaughtFlyForTest();
+        ExitForTest(12, 2, caught - 1.5);
+        EnterForTest(12, 2, caught + 2.0);
+        TagForTest(T2B, 12, caught + 1.98, -1);
+        PassForTest(caught + 3.0);
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeAppealOut), "no appeal out within the margin");
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeTagOut));
+        Assert.AreEqual(2, BaseOfForTest(12));
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+
+        // The fielder with the ball steps on the base within the margin of the retouch: safe.
+        NewGameWithRunnersForTest(0, 12, 0);
+        caught = CaughtFlyForTest();
+        ExitForTest(12, 2, caught - 1.5);
+        CatchForTest(1, T2B, caught + 1.0, FieldPoint(19.4f, 19.4f));
+        EnterForTest(T2B, 2, caught + 1.98);
+        EnterForTest(12, 2, caught + 2.0);
+        PassForTest(caught + 3.0);
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeAppealOut), "no appeal out within the margin");
+        Assert.AreEqual(2, BaseOfForTest(12));
+        Assert.AreEqual(0, _reviewCount);
+    }
+
+    [TsukimiTest]
+    public void ABaseContactNotKnownAtTheCatchIsARunnerOnTheBase()
+    {
+        // The runner's contacts are not known (no collector): on the base at the catch, no retouch needed.
+        NewGameWithRunnersForTest(0, 0, 13);
+        MaskForTest(13, -1);
+        double caught = CaughtFlyForTest();
+        EnterForTest(13, 0, caught + 3.0);
+        PassForTest(caught + 4.0);
+        Assert.AreEqual(1, _p[PlayRules.DRuns], "the run scores");
+        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
+        Assert.IsFalse(IsDeferred(13));
     }
 }
