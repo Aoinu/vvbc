@@ -429,7 +429,9 @@ throw). So:
   batter is the calling player). A receiver handles it as the Hit snapshot it is, by the rules
   above: a catch of that pitch is cancelled, and a client that owns the ball republishes the Hit as
   its own state. A Hit this client already knows is ignored. A knock (no pitch lineage) and a
-  LocalRig ball send no event;
+  LocalRig ball send no event. A Hit snapshot of the accepted Hit's pitch by its batter is that Hit
+  again whatever its values (one pitch is hit once; the two paths need not carry bit-identical
+  values), so it is accepted without starting the flight or its contact sound again;
 - a client that saw itself as the owner when the event arrived and still does
   `HitOwnerCheckSeconds` (0.3 s) later answers the batter with one event (`HitAnswer`). In ordinary
   play the batter's ownership has arrived by then and nothing is sent. On `split` the batter

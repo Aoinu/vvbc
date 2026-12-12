@@ -157,6 +157,44 @@ public partial class BallBehaviour
         Assert.IsFalse(OwnerAnswersTheHitEvent());
     }
 
+    // The Hit event came first, and the batter's snapshot of that Hit (here its republish, one
+    // sequence higher) carries values that went through another path: the transport may round
+    // them differently (ClientSim Net sends synced doubles as 15-digit text and event values as
+    // they are). It is the same Hit, so the flight and its contact sound are not started again.
+    [TsukimiTest]
+    public void TheSnapshotOfAHitKnownFromItsEventIsThatHitAgain()
+    {
+        VRCPlayerApi pitcher = Mimic.Join();
+        VRCPlayerApi batter = Mimic.Join();
+        VRCPlayerApi observer = Mimic.Join();
+        Networking.SetOwner(pitcher, gameObject);
+        Mimic.Become(observer);
+        pitchCatchHitWaitSeconds = 0f;
+        AcceptedPitchForTest(pitcher.playerId, pitcher.playerId, 7);
+        Assert.IsTrue(HitEventArrives(batter.playerId, 10.2, 10.0, pitcher.playerId, 7, 2));
+        Assert.AreEqual(HitState, _acceptedKind);
+        Networking.SetOwner(batter, gameObject);
+        _sequence = 3;
+        _kind = (byte)HitState;
+        _position = new Vector3(0f, 1f, 0f);
+        _velocity = new Vector3(0f, 10f, 30f);
+        _spin = Vector3.right;
+        _serverTime = 10.000000000000002;
+        _batterOrHolderId = -1;
+        _hitStrengthOrWakeCoefficient = 0.8000001f;
+        _hold = (byte)HoldFree;
+        _publisherId = batter.playerId;
+        _pitchPitcher = pitcher.playerId;
+        _pitchNumber = 7;
+        Assert.IsTrue(SameAsAccepted(), "one pitch is hit once: the Hit of the accepted Hit's pitch is that Hit");
+        _pitchNumber = 8;
+        Assert.IsFalse(SameAsAccepted(), "a Hit of another pitch is another Hit");
+        _pitchNumber = 7;
+        ReceiveSnapshot();
+        Assert.AreEqual(3, _acceptedSequence, "the owner's snapshot is still accepted");
+        Assert.AreEqual(batter.playerId, _acceptedPublisherId);
+    }
+
     [TsukimiTest]
     public void OnlyAHitOfAPitchIsAnnounced()
     {

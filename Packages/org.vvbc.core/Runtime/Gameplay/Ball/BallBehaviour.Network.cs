@@ -1233,8 +1233,13 @@ public partial class BallBehaviour
 
     // The received snapshot describes the accepted state: every field that gives it meaning
     // matches. Sequence and publisher are not compared; they only order the streams.
+    // A Hit of the accepted Hit's pitch by its batter is that Hit whatever its values: one pitch is
+    // hit once, and the Hit event and the snapshot bring the same Hit over two paths whose values
+    // need not match to the last bit (issue #19).
     private bool SameAsAccepted()
     {
+        if (_acceptedSequence > 0 && _kind == HitState && _acceptedKind == HitState && _batterOrHolderId == _acceptedBatterId &&
+            _pitchPitcher > 0 && _pitchNumber > 0 && _acceptedLineage.SamePitch(_pitchPitcher, _pitchNumber)) return true;
         return _acceptedSequence > 0 && _kind == _acceptedKind && _serverTime == _acceptedServerTime &&
             _position == _acceptedPosition && _velocity == _acceptedVelocity && _spin == _acceptedSpin &&
             SyncedBatterId() == _acceptedBatterId && SyncedHitStrength() == _acceptedHitStrength &&
@@ -1245,6 +1250,9 @@ public partial class BallBehaviour
     // The candidate in the slot describes the accepted state (the fields SameAsAccepted compares).
     private bool CandidateSameAsAccepted(int slot)
     {
+        if (_acceptedSequence > 0 && _candidateKind[slot] == HitState && _acceptedKind == HitState &&
+            _candidateBatterId[slot] == _acceptedBatterId && _candidateLineage[slot].IsPitch() &&
+            SameLineage(_candidateLineage[slot], _acceptedLineage)) return true;
         return _acceptedSequence > 0 && _candidateKind[slot] == _acceptedKind && _candidateServerTime[slot] == _acceptedServerTime &&
             _candidatePosition[slot] == _acceptedPosition && _candidateVelocity[slot] == _acceptedVelocity &&
             _candidateSpin[slot] == _acceptedSpin && _candidateBatterId[slot] == _acceptedBatterId &&
