@@ -567,7 +567,9 @@ section are still not built.
 - **Chasing (kind Chase).** The holder runs at a player runner who is off their base by more than
   `receiverRadius`, toward the point where it catches them up at full speed (0.3 to 2 s ahead: a
   point that stays put while the runner keeps their course, so the row is not sent again),
-  looked at again every `replanSeconds`.
+  looked at again every `replanSeconds`. A new point that lies ahead on the line the body
+  already runs along (within 0.75 m of it), while more than 1.2 replans of running are left to
+  the old point, is not sent (2026-12-12: a straight chase sent the table every 0.3 s).
 - **Tag time and the AI's tag (issue #32, agreed 2026-12-12).** The engine judges every tag, a
   player's or an AI's, at the time it was made; the correction by the runner's display delay is
   off by default ([automatic umpire](automatic-umpire.md#tag-time)). The delay is still handed

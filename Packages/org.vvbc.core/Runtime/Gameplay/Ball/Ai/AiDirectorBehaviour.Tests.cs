@@ -2013,4 +2013,34 @@ public partial class AiDirectorBehaviour
         Assert.IsTrue(TagDue(2, feet, feet + new Vector3(0.5f, 0f, 0f), new Vector3(6f, 0f, 0f), 0f, 101.1));
         Assert.IsTrue(Mathf.Abs(tagReach - 0.9f) < 0.0001f, "the reach is unchanged");
     }
+
+    [TsukimiTest]
+    public void AChaseAlongTheSameLineIsNotSentAgainUntilItsPointIsNear()
+    {
+        Mimic.Join();
+        ResetForTest();
+        DecideAt(100.0);
+        Vector3 feet = _stationPoints[AiPlanRules.Role2B];
+        PlayerRunnerForTest(0, 31, AiPlanRules.Base1, false, feet + new Vector3(3f, 0f, 0f));
+        _runnerVelocity[0] = new Vector3(5f, 0f, 0f);
+        HeldByForTest(AiPlanRules.Role2B);
+        _ballPosition = feet;
+        DecideAt(101.0);
+        Assert.AreEqual(AiPlanRules.KindChase, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.Role2B)));
+        int revision = _revision;
+        Vector3 to = RowToForTest(AiPlanRules.Role2B);
+        // 0.3 s later the runner is 1.5 m further on the same course: the point where the
+        // holder catches them up is further along the same line. The body is already running
+        // there, so nothing is sent.
+        _runnerAt[0] = feet + new Vector3(4.5f, 0f, 0f);
+        DecideAt(101.3);
+        Assert.AreEqual(AiPlanRules.KindChase, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.Role2B)));
+        Assert.AreEqual(revision, _revision, "the same line: not sent again");
+        Assert.IsTrue(Flat(RowToForTest(AiPlanRules.Role2B), to) < 0.001f);
+        // The runner turns off that line: a new row.
+        _runnerAt[0] = feet + new Vector3(4.5f, 0f, 3f);
+        _runnerVelocity[0] = new Vector3(0f, 0f, 5f);
+        DecideAt(101.6);
+        Assert.IsTrue(_revision > revision, "off the line: sent");
+    }
 }

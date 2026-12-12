@@ -1590,6 +1590,24 @@ public partial class AiDirectorBehaviour
                 float tolerance = kind == AiPlanRules.KindField || kind == AiPlanRules.KindChase ? 0.75f
                     : kind == AiPlanRules.KindRelay || kind == AiPlanRules.KindBackup ? 1.5f : 0.05f;
                 if (dx * dx + dz * dz <= tolerance * tolerance) continue;
+                // A chase whose new point lies ahead on the line the body already runs along, with
+                // more than a replan's run left to the old point: the body is on its way there,
+                // so the row is not sent again (the tag itself is checked every frame).
+                if (kind == AiPlanRules.KindChase)
+                {
+                    Vector3 here = RowFeet(r, now);
+                    float lineX = _rowFloats[at + AiPlanRules.FToX] - here.x;
+                    float lineZ = _rowFloats[at + AiPlanRules.FToZ] - here.z;
+                    float left = Mathf.Sqrt(lineX * lineX + lineZ * lineZ);
+                    if (left > maximumSpeed * replanSeconds * 1.2f)
+                    {
+                        float aheadX = to.x - here.x;
+                        float aheadZ = to.z - here.z;
+                        float along = (aheadX * lineX + aheadZ * lineZ) / left;
+                        float across = (aheadX * lineZ - aheadZ * lineX) / left;
+                        if (along > 0f && across * across <= tolerance * tolerance) continue;
+                    }
+                }
             }
             Vector3 from = placed ? RowFeet(r, now) : StationPoint(role);
             _sentKnown[r] = true;
