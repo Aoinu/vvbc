@@ -16,6 +16,7 @@ Source: `Packages/org.vvbc.core/Runtime/Gameplay/Menu/`.
 | `MainMenuBehaviour.cs` | VVBC Main Menu: start pose, summon, Reset Position, Close, pickup, throw, flight and the reset after it |
 | `UnifiedMenuNavigationBehaviour.cs` | Categories and pages: selection, the last page per category, showing / hiding the page views |
 | `BattingInfoPageBehaviour.cs` | Batting Info page: keeps and draws the latest batting result |
+| `BattingPanelSettingsBehaviour.cs` | RESULT PANEL / SHOW ON MISS settings of the [batting result panel](batting-result-panel.md#settings-main-menu) (PlayerData); its page row and Logic object are not built yet |
 | `Editor/MenuBuilder.cs` | Builds the two prefabs from `black.kit.vrcui` parts and places the menu in the open scene |
 | `Editor/UnifiedMenuBuilder.cs` | Builds the menu's categories, tabs and pages; connects them in the open scene and retires the old world UIs |
 

@@ -350,7 +350,7 @@ public partial class BattingFeedbackBehaviour
         double time = _bestTime;
         if (!SampleCandidate(motion, time) || !CandidateWidthValid(motion)) return;
         _time = time;
-        _batPosition = motion.contactSampleRootPosition; _batRotation = _candidateBatRotation; _ballPosition = _candidateBall;
+        resultBatPosition = motion.contactSampleRootPosition; resultBatRotation = _candidateBatRotation; resultBallPosition = _candidateBall;
         _ballRotationValid = flight.TrySampleFeedbackRotation(time, contact.maxExtrapolation);
         if (_ballRotationValid) _ballRotation = flight.sampledRotation;
         _speed = motion.contactSampleReferenceVelocity.magnitude;
@@ -362,14 +362,16 @@ public partial class BattingFeedbackBehaviour
         _planeX = _candidateX; _planeY = _candidateYValue;
         _normalizedX = motion.NormalizedContactXAtLocalY(motion.ContactPlaneDistanceToLocalY(_candidateX));
         _normalizedY = _candidateYValue / _candidateWidth;
-        _yaw = TimingYaw(_candidateAxis, contact.CenterDirection());
+        timingYaw = TimingYaw(_candidateAxis, contact.CenterDirection());
     }
 
     private void FinalizeMiss(double now)
     {
         if (_hasResult || !_hasClosest || _speed < missSwingSpeed) return;
-        _isContact = false; _hasResult = true; _shown = false;
+        resultIsContact = false; _hasResult = true; _shown = false;
         _metricsDirty = true;
         _showAt = now + Mathf.Max(0f, displayDelay);
+        _panelNotice = PanelNoticeMiss;
+        SendCustomEventDelayedFrames(nameof(NotifyPanel), 0);
     }
 }

@@ -10,6 +10,12 @@ one value per slot; values a result does not have stay empty and show `—`). Me
 depend on the menu. The world `Metrics Display` and its `metrics` text were deleted; the page is
 the only display of the values.
 
+**Batting result panel.** With `resultPanel` set, the feedback also tells the
+[batting result panel](batting-result-panel.md) of each accepted contact, each swing and miss
+(after `Scan`) and of the next pitch while the panel is shown or waiting. The panel reads the
+result through the public fields `resultIsContact`, `resultBatPosition`, `resultBatRotation`,
+`resultBallPosition` and `timingYaw`; nothing else about the feedback changes.
+
 ## Development setup
 
 1. Configure Bat Contact, the pitcher, BallBehaviour and strike observer as in

@@ -24,10 +24,25 @@ public partial class BattingFeedbackBehaviour
         Assert.IsFalse(_hasResult);
         _speed = 5f;
         FinalizeMiss(10f);
-        Assert.IsTrue(_hasResult && !_isContact && !_shown);
+        Assert.IsTrue(_hasResult && !resultIsContact && !_shown);
         Assert.IsTrue(Mathf.Abs((float)(_showAt - 11f)) < 0.0001f);
         ResetForSequence(17);
         Assert.IsTrue(_sequence == 17 && !_hasResult && !_hasClosest && !_shown);
+    }
+
+    [TsukimiTest]
+    public void AMissIsToldToThePanelAfterTheScanAndResetDropsIt()
+    {
+        resultPanel = null;
+        _hasClosest = true; _speed = 6f;
+        FinalizeMiss(10f);
+        Assert.IsTrue(_panelNotice == PanelNoticeMiss, "the panel is told after Scan, not inside it");
+        NotifyPanel();
+        Assert.IsTrue(_panelNotice == PanelNoticeNone);
+        _hasResult = false;
+        FinalizeMiss(10f);
+        ResetForSequence(18);
+        Assert.IsTrue(_panelNotice == PanelNoticeNone, "a new pitch drops a result not yet told");
     }
 
     [TsukimiTest]
