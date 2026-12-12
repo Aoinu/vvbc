@@ -32,6 +32,39 @@ public partial class UmpireEngineBehaviour
     // catch-up stopped: the real contact can then be anywhere since the release or the hit.
     private const double CatchUpGroundSeconds = 0.1;
 
+    // ---- What this client's own PitchCrossing saw of the newest pitches (every client) ----
+    // The pitch's flight is replayed from the same pitch data on every client, so this client's
+    // crossing (zone, bounce, no crossing) stands in when the batter's pitch result never arrives
+    // (UmpirePitchReporterBehaviour, through the controller). The swing is the batter's alone.
+    private const int MaxOwnPitches = 4;
+    private readonly int[] _ownPitcher = new int[MaxOwnPitches];
+    private readonly int[] _ownNumber = new int[MaxOwnPitches];
+    private readonly int[] _ownFlags = new int[MaxOwnPitches];
+    private int _ownNext;
+
+    public void ObservePitchOutcome(int pitcher, int number, int flags)
+    {
+        if (pitcher <= 0 || number <= 0) return;
+        int at = -1;
+        for (int i = 0; i < MaxOwnPitches; i++) if (_ownPitcher[i] == pitcher) at = i;
+        if (at < 0)
+        {
+            at = _ownNext;
+            _ownNext = (_ownNext + 1) % MaxOwnPitches;
+        }
+        _ownPitcher[at] = pitcher;
+        _ownNumber[at] = number;
+        _ownFlags[at] = flags & (ContactRules.PitchFlagZoneStrike | ContactRules.PitchFlagBounced | ContactRules.PitchFlagNoCrossing);
+    }
+
+    // The flags this client saw for the pitch, -1 when it saw nothing of it.
+    private int OwnPitchFlags(int pitcher, int number)
+    {
+        for (int i = 0; i < MaxOwnPitches; i++)
+            if (_ownPitcher[i] == pitcher && _ownNumber[i] == number) return _ownFlags[i];
+        return -1;
+    }
+
     // GroundRelation answers.
     public const int GroundNotBefore = 1;   // confirmed: no ground contact before that time
     public const int GroundBefore = 2;      // confirmed: the first ground contact was before it
@@ -56,6 +89,12 @@ public partial class UmpireEngineBehaviour
     // The decision came from this client's copy passing a base: a fielder's touch before the
     // bases, still on its way, may yet decide instead (decisionDelaySeconds).
     private bool _bbByPass;
+    // The decision came from the ball touching a fence, wall or net at _bbDecisionTime: the flight
+    // ended there (a later catch is no fly caught); a fielder's touch before it still decides.
+    private bool _bbByObstacle;
+    // Early foul: the ball has been rolling foul with no way back to the line since _bbEarlyFoulStart.
+    private double _bbEarlyFoulStart;
+    private bool _bbEarlyFoulActive;
     // The play's last batted ball caught on the fly, and the catch's time: runners must retouch
     // (UmpireEngineBehaviour.Runners). _settleHeld: the touches held for runners who left early
     // are ruled now (the controller ends the live period, or the third out's dead ball is due).
@@ -65,7 +104,7 @@ public partial class UmpireEngineBehaviour
     private bool _settleHeld;
     // The last pass held a runner who left early after a caught fly.
     private bool _liableRunners;
-    // Something waits for a timer (a review deadline, the third-out dead ball), apart from _open.
+    // Something waits for a timer (a default's deadline, the third-out dead ball), apart from _open.
     private bool _wantPass;
 
     private void ResetLocal()
@@ -98,6 +137,8 @@ public partial class UmpireEngineBehaviour
         _bbHasPrevious = false;
         _bbSettleActive = false;
         _bbByPass = false;
+        _bbByObstacle = false;
+        _bbEarlyFoulActive = false;
         ResetExit();
     }
 
@@ -254,17 +295,19 @@ public partial class UmpireEngineBehaviour
 
     private static bool PitchStageDone(int stage, bool strikeoutOpen)
     {
-        if ((stage & PlayRules.PhysStageReview) != 0) return true;
+        if ((stage & PlayRules.PhysStageDropped) != 0) return true;
         if ((stage & PlayRules.PhysStageCall) == 0) return false;
         return !strikeoutOpen || (stage & PlayRules.PhysStageStrikeout) != 0;
     }
 
-    private void HandToUmpire(int review, int pitcher, int number, double time)
+    // The pitch (or its batted ball) is dropped: nothing more is ruled for it, and the drop is
+    // logged. A knock shot is dropped silently.
+    private void DropPitch(int note, int pitcher, int number, double time)
     {
-        // A knock shot is never reviewed: what the engine cannot call is dropped silently.
-        if (pitcher != PlayRules.KnockPitcher) Review(review, pitcher, number, time);
+        if (pitcher != PlayRules.KnockPitcher) Note(note, pitcher, number, time);
         Mark(pitcher, number, PlayRules.PhysStageAll);
     }
+
 
     // A new knock shot: the previous shot's flight (same key) is forgotten on this client.
     private void ForgetKnockFlight()
@@ -316,10 +359,17 @@ public partial class UmpireEngineBehaviour
         if (_p[PlayRules.PhysPitcher] == pitcher && number < _p[PlayRules.PhysPitchNumber]) return;
         if (_pcNumber > 0 && (_pcPitcher != pitcher || _pcNumber != number))
         {
-            // A new pitch while the previous one is still open: the previous one is never ruled.
+            // A new pitch while the previous one is still open: a third strike still waiting for
+            // its catch is settled now from what is known (it never blocks the pitches after it);
+            // a pitch without its call is dropped, never called late.
             int previous = PlayRules.PhysicalStage(_p, _pcPitcher, _pcNumber);
-            bool stillOpen = !PitchStageDone(previous, false) && (_p[PlayRules.PhysPitcher] != pitcher || _p[PlayRules.PhysPitchNumber] != number);
-            if (stillOpen && !ServerTimeRules.Before(_pcRelease, _t[PlayRules.TimeStart])) Review(ReviewPitchOverlap, _pcPitcher, _pcNumber, release);
+            bool unmarked = _p[PlayRules.PhysPitcher] != pitcher || _p[PlayRules.PhysPitchNumber] != number;
+            if (unmarked && !ServerTimeRules.Before(_pcRelease, _t[PlayRules.TimeStart]))
+            {
+                if ((previous & PlayRules.PhysStageCall) != 0 && (previous & (PlayRules.PhysStageStrikeout | PlayRules.PhysStageDropped)) == 0 && _p[PlayRules.PendingStrikeout] == 1)
+                    DecideStrikeout(FindPitchResult(_pcPitcher, _pcNumber), _pcPitcher, _pcNumber, _pcRelease, true);
+                else if (!PitchStageDone(previous, false)) Note(NotePitchOverlap, _pcPitcher, _pcNumber, release);
+            }
             // The previous pitch's batted ball only: the new one's may already be tracked.
             if (_bbPitcher == _pcPitcher && _bbNumber == _pcNumber) ResetBatted(0, 0);
         }
@@ -343,7 +393,7 @@ public partial class UmpireEngineBehaviour
         if ((stage & PlayRules.PhysStageCall) == 0)
         {
             // A pitch ruling at or after the release that the engine did not make: the umpire
-            // ruled this pitch by hand, and the engine stands aside for all of it (no review).
+            // ruled this pitch by hand, and the engine stands aside for all of it.
             if (_p[PlayRules.PitchSeq] > 0 && !ServerTimeRules.Before(_t[PlayRules.TimeLastPitch], release))
             {
                 Mark(pitcher, number, PlayRules.PhysStageAll);
@@ -357,76 +407,74 @@ public partial class UmpireEngineBehaviour
             }
             if (result >= 0)
             {
-                DecideCall(result, pitcher, number);
+                CallPitch(result, pitcher, number, _evParts[result], _evTime[result]);
                 return;
             }
             if (ServerTimeRules.Delta(release, _now) > pitchResultTimeoutSeconds)
             {
-                HandToUmpire(ReviewNoPitchResult, pitcher, number, _now);
+                // The batter's result never arrived: what this client's own crossing saw of the
+                // pitch decides (no swing: nobody measured one); nothing seen is no crossing.
+                int own = OwnPitchFlags(pitcher, number);
+                Note(NoteNoPitchResult, pitcher, number, _now);
+                CallPitch(-1, pitcher, number, own >= 0 ? own : ContactRules.PitchFlagNoCrossing, _now);
                 return;
             }
             _open = true;
             return;
         }
-        if (_p[PlayRules.PendingStrikeout] == 1) DecideStrikeout(result, pitcher, number, release);
+        if (_p[PlayRules.PendingStrikeout] == 1) DecideStrikeout(result, pitcher, number, release, false);
     }
 
-    // Ball, called strike or swinging strike from the batter's pitch result.
-    private void DecideCall(int result, int pitcher, int number)
+    // Ball, called strike or swinging strike from the pitch's flags (the batter's pitch result
+    // at index result, or this client's own crossing with result -1). Every pitch is called: what
+    // was not observed did not happen (docs/development/automatic-umpire.md#default-rulings).
+    private void CallPitch(int result, int pitcher, int number, int flags, double time)
     {
-        int flags = _evParts[result];
-        double time = _evTime[result];
         if ((flags & ContactRules.PitchFlagContact) != 0)
         {
-            // The batter's client took a contact, but the ball has no accepted hit (yet): a local
-            // contact the network did not take is never a batted ball.
+            // The batter's client took a contact, but the ball has no accepted hit (yet): it waits
+            // for the hit, then the pitch is a swing without a batted ball.
             if (ServerTimeRules.Delta(time, _now) < hitConfirmSeconds) { _open = true; return; }
-            HandToUmpire(ReviewContactUnconfirmed, pitcher, number, time);
-            _evDecided[result] = true;
-            return;
+            Note(NoteContactUnconfirmed, pitcher, number, time);
         }
-        if ((flags & ContactRules.PitchFlagSwingUnknown) != 0)
-        {
-            // The batter's bat could not be measured well enough: never a ball or a called
-            // strike by default.
-            HandToUmpire(ReviewSwingUnknown, pitcher, number, time);
-            _evDecided[result] = true;
-            return;
-        }
-        if ((flags & ContactRules.PitchFlagNoCrossing) != 0 && (flags & ContactRules.PitchFlagSwing) == 0)
-        {
-            HandToUmpire(ReviewNoCrossing, pitcher, number, time);
-            _evDecided[result] = true;
-            return;
-        }
+        else if ((flags & ContactRules.PitchFlagSwingUnknown) != 0) Note(NoteSwingUnknown, pitcher, number, time);
+        else if ((flags & ContactRules.PitchFlagNoCrossing) != 0 && (flags & ContactRules.PitchFlagSwing) == 0) Note(NoteNoCrossing, pitcher, number, time);
+        if (result >= 0) _evDecided[result] = true;
         if (!PlayRules.AcceptingPitch(_p, _m))
         {
-            HandToUmpire(ReviewPitchNotAccepted, pitcher, number, time);
-            _evDecided[result] = true;
+            // No pitch can be taken (not live, a batter-runner on the way, the half over): ignored.
+            Note(NotePitchNotAccepted, pitcher, number, time);
+            Mark(pitcher, number, PlayRules.PhysStageAll);
             return;
         }
-        int code = CallCode(flags);
-        int applied = Rule(code, 0, 0, time);
-        _evDecided[result] = true;
+        int applied = Rule(CallCode(flags), 0, 0, time);
         if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageCall);
-        else HandToUmpire(ReviewRulingRefused, pitcher, number, time);
+        else
+        {
+            Note(NoteRulingRefused, pitcher, number, time);
+            Mark(pitcher, number, PlayRules.PhysStageAll);
+        }
     }
 
-    // The call of a pitch without contact (OBR 5.04 / Definitions): a swing is a strike; without
-    // one, a ball the zone snapshot of the pitch contained is a called strike, unless it touched
-    // the ground before the plate; everything else is a ball. 0 when the swing is unknown.
+    // The call of a pitch without a batted ball (OBR 5.04 / Definitions): a swing is a strike,
+    // and a pitch reported with bat contact is always a swing; without one (a swing that could
+    // not be measured is none), a ball the zone snapshot of the pitch contained is a called
+    // strike, unless it touched the ground before the plate; everything else (no crossing
+    // found included) is a ball.
     public static int CallCode(int flags)
     {
-        if ((flags & ContactRules.PitchFlagSwingUnknown) != 0) return 0;
-        if ((flags & ContactRules.PitchFlagSwing) != 0) return PlayRules.JudgeSwingingStrike;
+        if ((flags & (ContactRules.PitchFlagSwing | ContactRules.PitchFlagContact)) != 0) return PlayRules.JudgeSwingingStrike;
         if ((flags & ContactRules.PitchFlagZoneStrike) != 0 && (flags & ContactRules.PitchFlagBounced) == 0) return PlayRules.JudgeCalledStrike;
         return PlayRules.JudgeBall;
     }
 
     // Third strike: legally caught by the catcher (before the ball touched the ground) is a
     // strikeout; otherwise PlayRules decides (out with 1B occupied and fewer than two out, else the
-    // batter runs). A catch and a ground contact too close to order go to the umpire.
-    private void DecideStrikeout(int result, int pitcher, int number, double release)
+    // batter runs). A catch stands unless the ground contact is known to be first (too close to
+    // order, or the flight not seen from its start: caught); with neither a catch nor a ground
+    // contact after thirdStrikeWaitSeconds it is not caught. force: settle now from what is known
+    // (the next pitch was released).
+    private void DecideStrikeout(int result, int pitcher, int number, double release, bool force)
     {
         double strike = _t[PlayRules.TimeLastPitch];
         int catcher = DefenseRole(RosterRules.RoleC);
@@ -435,6 +483,7 @@ public partial class UmpireEngineBehaviour
         bool grounded = ObservedGround(ObsPitch, pitcher, number);
         double groundTime = grounded ? _obsGroundTime[ObsPitch] : 0.0;
         int code = 0;
+        int note = 0;
         double time = strike;
         if (bounced)
         {
@@ -443,24 +492,17 @@ public partial class UmpireEngineBehaviour
         }
         else if (c >= 0)
         {
-            // A catch counts only when this client saw the pitch's flight not touching the
-            // ground before it; not having seen the contact is not enough.
             int relation = GroundRelation(ObsPitch, pitcher, number, release, _histTimes[c], _histPositions[c].y);
-            if (relation == GroundNotBefore)
-            {
-                code = PlayRules.JudgeStrikeoutCaught;
-                time = ServerTimeRules.Later(strike, _histTimes[c]);
-            }
-            else if (relation == GroundBefore)
+            if (relation == GroundBefore)
             {
                 code = PlayRules.JudgeThirdStrikeUncaught;
                 time = ServerTimeRules.Later(strike, groundTime);
             }
             else
             {
-                Review(relation == GroundTooClose ? ReviewCatchGroundOrder : ReviewGroundUnknown, pitcher, number, _histTimes[c]);
-                Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview);
-                return;
+                code = PlayRules.JudgeStrikeoutCaught;
+                time = ServerTimeRules.Later(strike, _histTimes[c]);
+                if (relation != GroundNotBefore) note = relation == GroundTooClose ? NoteCatchGroundOrder : NoteGroundUnknown;
             }
         }
         else if (grounded)
@@ -470,22 +512,18 @@ public partial class UmpireEngineBehaviour
         }
         if (code == 0)
         {
-            if (ServerTimeRules.Delta(strike, _now) > thirdStrikeWaitSeconds)
-            {
-                Review(ReviewThirdStrikeUnknown, pitcher, number, _now);
-                Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview);
-                return;
-            }
-            _open = true;
-            return;
+            if (!force && ServerTimeRules.Delta(strike, _now) <= thirdStrikeWaitSeconds) { _open = true; return; }
+            code = PlayRules.JudgeThirdStrikeUncaught;
+            note = NoteThirdStrikeUnknown;
         }
-        if (ServerTimeRules.Delta(time, _now) < decisionDelaySeconds) { _open = true; return; }
+        else if (!force && ServerTimeRules.Delta(time, _now) < decisionDelaySeconds) { _open = true; return; }
+        if (note != 0) Note(note, pitcher, number, time);
         int applied = Rule(code, 0, 0, time);
         if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageStrikeout);
         else
         {
-            Review(ReviewRulingRefused, pitcher, number, time);
-            Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview);
+            Note(NoteRulingRefused, pitcher, number, time);
+            Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageDropped);
         }
     }
 
@@ -495,33 +533,37 @@ public partial class UmpireEngineBehaviour
     {
         double hitTime = _histTimes[hit];
         int batter = HistField(hit, MatchBallQueryBehaviour.HistoryBatter);
+        // The ball names another batter than the one at the plate: the engine assumes a regular
+        // play (a batting-order mistake is an appeal, ruled by hand) and goes on with the batted
+        // ball as the plate appearance's.
         if (batter != PlayRules.PaBatter(_p, _m))
         {
-            HandToUmpire(ReviewHitMismatch, batter, number, hitTime);
-            return;
+            if (pitcher == PlayRules.KnockPitcher) { Mark(pitcher, number, PlayRules.PhysStageAll); return; }
+            Note(NoteHitMismatch, batter, number, hitTime);
         }
         if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);
         _bbBunt = HistField(hit, MatchBallQueryBehaviour.HistoryBunt) == 1;
         int c = FindCatch(pitcher, number, hitTime, 0);
         // A possession and an exit of the field: the first decides; too close to order (a catch
-        // reaching over the fence) is the umpire's.
-        int order = c >= 0 ? CatchExitOrder(c) : CatchFirst;
-        if (order == CatchExitClose)
-        {
-            ExitToUmpire(ReviewOutOfPlay, pitcher, number);
-            return;
-        }
-        if (order == ExitFirst) c = -1;
+        // reaching over the fence), the catch stands.
+        if (c >= 0 && CatchExitOrder(c, pitcher, number) == ExitFirst) c = -1;
         if (c >= 0)
         {
             double caught = _histTimes[c];
-            // A catch is a fly caught only when this client saw the batted flight from the hit
-            // and it had not touched the ground before the catch (GroundRelation); a ground
-            // contact that was simply not seen never makes an out.
+            // A catch is a fly caught unless this client saw the batted ball touch the ground
+            // before it (GroundRelation). What was not observed did not happen, and an order
+            // that cannot be told is the catch's: a contact too close to the catch, or a flight
+            // not seen from the hit, leaves the catch standing (logged).
             int relation = GroundRelation(ObsBatted, pitcher, number, hitTime, caught, _histPositions[c].y);
-            if (relation == GroundNotBefore)
+            // A fence, wall or net the ball touched before the catch (by more than the tolerance)
+            // ended its flight as the ground does: no fly caught, the contact's decision stands.
+            if (relation != GroundBefore && _bbByObstacle && ServerTimeRules.Delta(_bbDecisionTime, caught) > catchGroundToleranceSeconds)
+                relation = GroundBefore;
+            if (relation != GroundBefore)
             {
                 // Caught before it touched the ground: a fly (fair or foul) caught, or a foul tip.
+                if (relation != GroundNotBefore && pitcher != PlayRules.KnockPitcher)
+                    Note(relation == GroundTooClose ? NoteCatchGroundOrder : NoteGroundUnknown, pitcher, number, caught);
                 int code = IsFoulTip(c, hitTime) ? PlayRules.JudgeFoulTip : PlayRules.JudgeCatch;
                 int applied = Rule(code, 0, 0, caught);
                 if (applied == PlayRules.ResultApplied)
@@ -533,32 +575,34 @@ public partial class UmpireEngineBehaviour
                         _settleHeld = false;
                     }
                 }
-                else HandToUmpire(ReviewRulingRefused, pitcher, number, caught);
-                return;
-            }
-            if (relation == GroundTooClose)
-            {
-                HandToUmpire(ReviewCatchGroundOrder, pitcher, number, caught);
-                return;
-            }
-            if (relation == GroundUnknown)
-            {
-                HandToUmpire(ReviewGroundUnknown, pitcher, number, caught);
+                else DropPitch(NoteRulingRefused, pitcher, number, caught);
                 return;
             }
             // Fielded after the ground: where the fielder first touched it decides, if nothing has,
             // or if only this client's copy passing a base has and the touch was before the bases
-            // (the fielder's copy runs behind this one: its touch arrives after the pass).
-            if (_frameValid && (_bbDecision == FairFoulRules.Undecided || (_bbByPass && !FairFoulRules.PastBase(_frame, _histPositions[c]))))
+            // (the fielder's copy runs behind this one: its touch arrives after the pass), or if only
+            // a fence this client's copy reached after that touch has.
+            if (_frameValid && (_bbDecision == FairFoulRules.Undecided || (_bbByPass && !FairFoulRules.PastBase(_frame, _histPositions[c]))
+                || (_bbByObstacle && ServerTimeRules.Before(caught, _bbDecisionTime))))
             {
                 _bbDecision = FairFoulRules.Undecided;
                 _bbByPass = false;
+                _bbByObstacle = false;
                 SetBattedDecision(FairFoulRules.Territory(_frame, _histPositions[c], field != null ? field.ballRadius : 0.037f), caught);
             }
         }
         if (!_frameValid)
         {
-            HandToUmpire(ReviewFairFoulUnknown, pitcher, number, hitTime);
+            // No field geometry (home and the bases could not be read): a set-up fault, logged
+            // once; an uncaught batted ball is then a foul.
+            if (pitcher == PlayRules.KnockPitcher) { Mark(pitcher, number, PlayRules.PhysStageAll); return; }
+            if (!_frameFaultLogged)
+            {
+                _frameFaultLogged = true;
+                if (_evtOn) Evt("umpire", "config", "\"fault\":\"NoFieldGeometry\",\"field\":" + (field != null ? "true" : "false"));
+            }
+            Note(NoteFairFoulUnknown, pitcher, number, hitTime);
+            RuleFoul(pitcher, number, hitTime, hitTime);
             return;
         }
         if (_exitKind != OutOfPlayRules.ExitNone)
@@ -585,7 +629,7 @@ public partial class UmpireEngineBehaviour
             }
             int applied = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);
             if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
-            else HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            else DropPitch(NoteRulingRefused, pitcher, number, hitTime);
             return;
         }
         if (_bbDecision == FairFoulRules.Foul)
@@ -595,11 +639,35 @@ public partial class UmpireEngineBehaviour
         }
         if (ServerTimeRules.Delta(hitTime, _now) > battedBallTimeoutSeconds)
         {
-            HandToUmpire(ReviewFairFoulUnknown, pitcher, number, _now);
+            // Nothing decided in time (no landing past a base, bag, pass, rest or touch seen):
+            // where this client last saw the ball decides (its last sample, else its landing);
+            // never seen at all, it is a foul. The next pass rules it.
+            if (pitcher == PlayRules.KnockPitcher) { Mark(pitcher, number, PlayRules.PhysStageAll); return; }
+            Note(NoteFairFoulUnknown, pitcher, number, _now);
+            float radius = field != null ? field.ballRadius : 0.037f;
+            int territory = FairFoulRules.Foul;
+            if (_bbHasPrevious) territory = FairFoulRules.Territory(_frame, _bbPrevious, radius);
+            else if (_bbGrounded) territory = FairFoulRules.Territory(_frame, _bbGroundPosition, radius);
+            SetBattedDecision(territory, _now);
+            RuleTimedOut(pitcher, number, hitTime);
             return;
         }
         _open = true;
     }
+
+    // The batted ball whose fair / foul was decided by the timeout default.
+    private void RuleTimedOut(int pitcher, int number, double hitTime)
+    {
+        if (_bbDecision == FairFoulRules.Foul)
+        {
+            RuleFoul(pitcher, number, hitTime, _now);
+            return;
+        }
+        int applied = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);
+        if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
+        else DropPitch(NoteRulingRefused, pitcher, number, hitTime);
+    }
+    private bool _frameFaultLogged;
 
     // An uncaught foul (a bunt's with two strikes is strike three), then its dead ball at deadTime.
     private void RuleFoul(int pitcher, int number, double hitTime, double deadTime)
@@ -607,7 +675,7 @@ public partial class UmpireEngineBehaviour
         int applied = Rule(PlayRules.JudgeFoul, 0, _bbBunt ? PlayRules.FoulArgBunt : 0, hitTime);
         if (applied != PlayRules.ResultApplied && applied != PlayRules.ResultEndsLive)
         {
-            HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            DropPitch(NoteRulingRefused, pitcher, number, hitTime);
             return;
         }
         Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
@@ -726,6 +794,40 @@ public partial class UmpireEngineBehaviour
         ClassifyLanding(position, time);
     }
 
+    // The batted ball this client simulates touched something that is not the ground (a fence, a
+    // wall, a net) while fair / foul is open: the place decides (OBR: a batted ball touching an
+    // object other than the ground over foul territory is foul). Over foul ground it is foul there;
+    // over fair ground past first or third base (the outfield fence) it is fair; over fair ground
+    // before the bases nothing stands to be touched, so that decides nothing.
+    public void ObstacleContact(bool batted, int pitcher, int number, Vector3 position, double time)
+    {
+        if (!batted || pitcher <= 0 || number <= 0) return;
+        if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);
+        if (_bbDecision != FairFoulRules.Undecided || _exitKind != OutOfPlayRules.ExitNone || !FrameReady()) return;
+        float radius = field != null ? field.ballRadius : 0.037f;
+        if (!FairFoulRules.InFairTerritory(_frame, position, radius)) SetBattedDecision(FairFoulRules.Foul, time);
+        else if (FairFoulRules.PastBase(_frame, position)) SetBattedDecision(FairFoulRules.Fair, time);
+        _bbByObstacle = _bbDecision != FairFoulRules.Undecided;
+    }
+
+    // Early foul: before the bases, a ball rolling (on the ground, not bouncing) at least
+    // earlyFoulLineDistance on the foul side of a line that cannot come back to it
+    // (FairFoulRules.CannotReachFair) for earlyFoulSeconds is foul without waiting for it to stop.
+    private void TrackEarlyFoul(Vector3 position, Vector3 velocity, double time, float radius)
+    {
+        bool hold = earlyFoulSeconds > 0f && position.y - _groundY <= radius + rollMaxHeight
+            && velocity.y <= rollMaxVerticalSpeed && velocity.y >= -rollMaxVerticalSpeed
+            && !FairFoulRules.PastBase(_frame, position)
+            && FairFoulRules.CannotReachFair(_frame, position, velocity, radius, earlyFoulLineDistance, rollingDecayPerSecond);
+        if (!hold)
+        {
+            _bbEarlyFoulActive = false;
+            return;
+        }
+        if (!_bbEarlyFoulActive) { _bbEarlyFoulStart = time; _bbEarlyFoulActive = true; }
+        else if (ServerTimeRules.Delta(_bbEarlyFoulStart, time) >= earlyFoulSeconds) SetBattedDecision(FairFoulRules.Foul, time);
+    }
+
     // The first landing: past first or third base it decides; the bags themselves are fair.
     private void ClassifyLanding(Vector3 position, double time)
     {
@@ -785,6 +887,7 @@ public partial class UmpireEngineBehaviour
                 }
                 else _bbSettleActive = false;
             }
+            if (_bbDecision == FairFoulRules.Undecided) TrackEarlyFoul(position, velocity, time, radius);
         }
         RememberSample(position, time);
     }
@@ -813,7 +916,7 @@ public partial class UmpireEngineBehaviour
     {
         if (_pcNumber <= 0) return false;
         int stage = PlayRules.PhysicalStage(_p, _pcPitcher, _pcNumber);
-        if ((stage & PlayRules.PhysStageReview) != 0) return false;
+        if ((stage & PlayRules.PhysStageDropped) != 0) return false;
         // The ball left the field: nothing a runner does from here is ruled before the exit is.
         if (_exitKind != OutOfPlayRules.ExitNone && _bbPitcher == _pcPitcher && _bbNumber == _pcNumber) return true;
         if ((stage & PlayRules.PhysStageBattedBall) != 0) return false;

@@ -2,6 +2,24 @@ using UnityEngine;
 
 public partial class BallBehaviour
 {
+    [Header("Ground Bounce")]
+    [Tooltip("Vertical speed kept at a ground bounce computed by script, when the ground collider has no PhysicMaterial (a collider with one gives its bounciness). Also the AI's path prediction. Default 0.3.")]
+    public float groundRestitution = 0.3f;
+    [Tooltip("Friction at a ground bounce computed by script, when the ground collider has no PhysicMaterial (a collider with one gives its dynamic friction). Also the AI's path prediction. Default 0.35.")]
+    public float groundFriction = 0.35f;
+    [Tooltip("A ground contact closing faster than this is computed by script from the state before it, in m/s; a slower one (rolling, the last small hops) is left to the physics engine. 0 or less = never by script. Default 1.")]
+    public float scriptedBounceMinSpeed = 1f;
+    [Tooltip("A flight that falls this far below where it started is stopped where it is (a ball that left through the stands), in metres. 0 = never. Default 30.")]
+    public float fallStopDepth = 30f;
+    // The bounce PrepareGroundBounce computed, applied by ApplyGroundBounce(true).
+    private Vector3 _bounceVelocity, _bounceSpin;
+    // The height below which the flight is stopped (StartFlight).
+    private float _fallStopY = float.NegativeInfinity;
+    // Contacts with something that is not the ground told to the listeners in this flight.
+    private const int MaxObstacleNotices = 8;
+    private int _obstacleFlight = -1;
+    private int _obstacleNotices;
+
     private void ConfigureBody()
     {
         if (body == null) return;
@@ -129,6 +147,7 @@ public partial class BallBehaviour
         // A non-pitch caller that knows the origin (hit, throw) sets it after this.
         _flightOrigin = pitch ? PitchState : FlightOriginUnknown;
         _flightFromPitch = pitch;
+        _fallStopY = fallStopDepth > 0f ? position.y - fallStopDepth : float.NegativeInfinity;
         flying = true;
         SetPresentation(true);
         BeginFlight(pitch);
@@ -179,8 +198,16 @@ public partial class BallBehaviour
         }
         if (!flying) return;
         if (_diagFlightStep >= 0) FlightDiagStep();
-        RecordMotion(Time.fixedTimeAsDouble, body.position, body.velocity, body.angularVelocity);
-        if (!contactConsumed && motionObserver != null) motionObserver.AcceptSample(Time.fixedTimeAsDouble, body.position, body.velocity);
+        Vector3 position = body.position;
+        // A ball that left the field through the stands falls on below them: it is stopped there
+        // (on every client by its own copy; nothing is sent).
+        if (position.y < _fallStopY)
+        {
+            StopFlightForHold();
+            return;
+        }
+        RecordMotion(Time.fixedTimeAsDouble, position, body.velocity, body.angularVelocity);
+        if (!contactConsumed && motionObserver != null) motionObserver.AcceptSample(Time.fixedTimeAsDouble, position, body.velocity);
         Vector3 velocity = body.velocity;
         Vector3 acceleration = BallFlightModel.AerodynamicAcceleration(velocity, body.angularVelocity,
             dragCoefficient, magnusCoefficient);
@@ -211,18 +238,21 @@ public partial class BallBehaviour
         // A protected object (a player, an avatar, a user's Item) reports no GameObject; reading
         // its layer would halt this Behaviour.
         if (collision == null || !VRC.SDKBase.Utilities.IsValid(collision.gameObject)) return;
-        if (flying && body != null && collision != null && !body.isKinematic && (groundLayers.value & (1 << collision.gameObject.layer)) != 0)
+        bool ground = (groundLayers.value & (1 << collision.gameObject.layer)) != 0;
+        if (flying && body != null && !body.isKinematic && ground)
         {
             // The ground contact a catch-up already applied (ApplyGroundAtStart) is not counted twice.
             bool applied = _groundAtStartFlight == flightSequence && Time.fixedTimeAsDouble <= _groundAtStartTime + 2f * Time.fixedDeltaTime;
             _groundAtStartFlight = -1;
-            if (!applied) ApplyGroundBounce();
+            if (!applied) ApplyGroundBounce(PrepareCollisionBounce(collision, wake));
         }
+        // Anything else a batted ball touches (a fence, a wall, a net) is a fact for the umpire.
+        else if (flying && !ground && _flightOrigin == HitState) NoteObstacleContact();
         PlayImpact(collision);
         if (contactConsumed) return;
         if (!flying || body == null || ballCollider == null || motionObserver == null ||
             collision == null || collision.contactCount == 0 || _sampleCount == 0) return;
-        if ((groundLayers.value & (1 << collision.gameObject.layer)) == 0) return;
+        if (!ground) return;
         int last = (_nextSample - 1 + HistoryCapacity) % HistoryCapacity;
         Vector3 velocity = _velocities[last];
         Vector3 spin = _angularVelocities[last];
@@ -242,14 +272,87 @@ public partial class BallBehaviour
     }
 
     // A ground bounce of the flight: it ends the pitch's wake (walls and fences do not), kills most
-    // of the spin, and angularDrag then also acts as rolling resistance.
-    private void ApplyGroundBounce()
+    // of the spin, and angularDrag then also acts as rolling resistance. scripted: the velocity
+    // and spin after it are the ones PrepareGroundBounce computed, whatever the physics engine
+    // made of the contact; otherwise the engine's result stands and only the spin is cut.
+    private void ApplyGroundBounce(bool scripted)
     {
         ClearWake();
         _flightGrounded = true;
-        body.angularVelocity *= bounceSpinRetention;
+        if (scripted)
+        {
+            body.velocity = _bounceVelocity;
+            body.angularVelocity = _bounceSpin;
+        }
+        else body.angularVelocity *= bounceSpinRetention;
         body.angularDrag = rollingAngularDrag;
         NotifyGroundContactListeners();
+    }
+
+    // The scripted ground bounce (issue #41, docs/development/ball-flight-model.md#ground-bounce).
+    // PhysX resolves a ground contact in two ways: a ball that reaches the ground within one step
+    // is stopped by continuous collision detection, which applies no friction at all; a step that
+    // starts within the contact offset is solved as a contact, with friction. Which one a bounce
+    // gets depends on the step phase, so the result is not taken from the engine: it is computed
+    // from the motion sample recorded before the step that met the ground, which every client
+    // has alike on the shared step grid (velocity and spin; `acceleration` is gravity plus the
+    // aerodynamic acceleration of that sample, integrated over the step as PhysX does before it
+    // resolves the contact). The engine only detects the contact and keeps the ball out of the
+    // ground. False (nothing computed) when the ball closes on the ground slower than
+    // scriptedBounceMinSpeed: rolling and the last small hops stay with the engine.
+    private bool PrepareGroundBounce(Vector3 velocity, Vector3 spin, Vector3 acceleration, float step,
+        Vector3 normal, float radius, float restitution, float friction)
+    {
+        if (!(scriptedBounceMinSpeed > 0f)) return false;
+        Vector3 incoming = velocity + acceleration * step;
+        if (!(-Vector3.Dot(incoming, normal) >= scriptedBounceMinSpeed) || !FiniteVector(incoming) || !FiniteVector(spin)) return false;
+        BallFlightState state = new BallFlightState();
+        state.velocity = incoming;
+        state.spin = spin;
+        state = BallFlightModel.GroundBounce(state, normal, radius, Mathf.Clamp01(restitution), Mathf.Max(0f, friction), bounceSpinRetention);
+        _bounceVelocity = state.velocity;
+        _bounceSpin = state.spin;
+        return true;
+    }
+
+    // The bounce of a collision with the ground: the newest motion sample, the contact's normal
+    // and the ground collider's own PhysicMaterial (artificial turf, the mound), or the Ball's
+    // groundRestitution and groundFriction for a collider without one.
+    private bool PrepareCollisionBounce(Collision collision, BallWake wake)
+    {
+        if (_sampleCount == 0 || collision.contactCount == 0) return false;
+        int last = (_nextSample - 1 + HistoryCapacity) % HistoryCapacity;
+        Vector3 velocity = _velocities[last];
+        Vector3 spin = _angularVelocities[last];
+        ContactPoint contact = collision.GetContact(0);
+        Vector3 normal = contact.normal;
+        if (Vector3.Dot(body.position - contact.point, normal) < 0f) normal = -normal;
+        float restitution = groundRestitution;
+        float friction = groundFriction;
+        Collider surface = collision.collider;
+        PhysicMaterial material = surface != null ? surface.sharedMaterial : null;
+        if (material != null)
+        {
+            restitution = material.bounciness;
+            friction = material.dynamicFriction;
+        }
+        return PrepareGroundBounce(velocity, spin, Physics.gravity + BallFlightModel.AerodynamicAcceleration(velocity, spin,
+            dragCoefficient, magnusCoefficient, wake, _wakeSampleTime), Time.fixedDeltaTime, normal, BallRadius(), restitution, friction);
+    }
+
+    // A batted ball touched a collider that is not on groundLayers. Listeners (the umpire engine)
+    // read where the ball is; at most MaxObstacleNotices per flight.
+    private void NoteObstacleContact()
+    {
+        if (_obstacleFlight != flightSequence)
+        {
+            _obstacleFlight = flightSequence;
+            _obstacleNotices = 0;
+        }
+        if (_obstacleNotices >= MaxObstacleNotices) return;
+        _obstacleNotices++;
+        for (int i = 0; i < _presentationListeners.Length; i++)
+            if (_presentationListeners[i] != null) _presentationListeners[i].SendCustomEvent("_OnBallObstacleContact");
     }
 
     // A received flight whose catch-up stopped at its first ground contact starts on the ground.
@@ -262,7 +365,11 @@ public partial class BallBehaviour
     private void ApplyGroundAtStart()
     {
         if (!flying || body == null || body.isKinematic) return;
-        ApplyGroundBounce();
+        // The state the flight starts with is the state before this contact: its bounce is
+        // computed from it on level ground (a ball moving away from the ground has bounced
+        // already and keeps what the physics engine gave it).
+        ApplyGroundBounce(PrepareGroundBounce(body.velocity, body.angularVelocity, Vector3.zero, 0f,
+            Vector3.up, BallRadius(), groundRestitution, groundFriction));
         _groundAtStartFlight = flightSequence;
         _groundAtStartTime = Time.fixedTimeAsDouble;
     }
@@ -310,6 +417,8 @@ public partial class BallBehaviour
         if (Time.fixedTimeAsDouble >= time) ApplyPendingContact(Time.fixedTimeAsDouble);
         double eventTime = FoldServerTime(VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.timeAsDouble - time));
         QueueHit(position, velocity, spin, eventTime, batterId, strength, bunt);
+        // The same Hit once more over a path that needs no ownership (issue #19).
+        AnnounceHit(position, velocity, spin, eventTime, HitSoundCode(strength, bunt));
         return true;
     }
 

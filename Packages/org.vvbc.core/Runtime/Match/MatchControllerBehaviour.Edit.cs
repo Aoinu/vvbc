@@ -31,7 +31,7 @@ public partial class MatchControllerBehaviour
     public const int CorrectionReasonEditBase = 100;   // correction reason of an edit: base + op
 
     // Pitches per pitcher (PitchCountRules), one table per match.
-    [UdonSynced] private int[] _pitchCounts = new int[PitchCountRules.Length];
+    private int[] _pitchCounts = new int[PitchCountRules.Length];
 
     // Owner: the last decided sequence per caller (duplicates).
     private const int MaxEditCallers = 8;

@@ -134,7 +134,7 @@ error or a fielder's choice): the umpire enters them (console ±, or the existin
 slot (its own runner id, base, start base, status) whose player is `-1`; two virtual runners are told
 apart by runner id. They take part in occupancy, forces, walk / hit-by-pitch awards, advances, runs,
 outs and the end of the half like anyone. Nothing physical is read for them: Time skips their
-position (`TimeRules.Check`), the umpire engine neither rules nor reviews them
+position (`TimeRules.Check`), the umpire engine does not rule them
 (`UmpireEngineBehaviour.NextRunnerDecision`), contacts and tags never name them. They are ruled by
 the umpire (TIME, then the console), with one exception (issue #16, decided 2026-12-11): they never
 stand in the way of a runner behind them.
@@ -232,8 +232,11 @@ PITCH, in `warningColor`), the ball's accepted glove possessions
 (catches) at or after the play's start, and a home-run award of the play (`HOMER`, target BALL, at
 the exit time), each with its own server time. Entries are sorted by server time (oldest first), copies are
 dropped, at most the console's row count. A change marks the log dirty; one send follows when
-`sendIntervalSeconds` (≥ 1 s, default 1) has passed since the last and since the live start, and
-`Networking.IsClogged` is false (rechecked every 0.25 s); nothing is sent without a change.
+`sendIntervalSeconds` (≥ 3 s, default 3) has passed since the last and since the live start, and
+`Networking.IsClogged` is false (rechecked every 0.25 s); nothing is sent without a change. When
+the play ends (live to not live) with entries not yet sent, one send follows at once, without
+waiting for the interval, so the finished play's log is complete on every client. Only the
+entries in use are sent ([packed sync](match-state.md#packed-sync)).
 A new live play: the previous play's unsent entries are set aside locally (`GetStashCount`, never
 sent) and the log starts over for the new play; an event of another play is dropped; a reset (new
 match serial) clears it. The console shows the log only when its play is the live play (or, during
@@ -251,18 +254,16 @@ same time keeps this order, so a touch comes before the ruling it made):
   FOUL, TIP, HBP, WALK, K OUT, K DROP, FAIR, CAUGHT, NO CATCH, OUT, SAFE, ADV, RUN, DEAD, AWARD and
   the umpire's ADV / OUT / H / E, by the player ruled, target the base named. Base-touch rulings
   are the TOUCH rows already and are not repeated;
-- the engine's reviews of the play (`REVIEW`, by the player, target the review's name; the console
-  listens to the engine's changes);
 - once committed, `END` with the reason (TIME, THREE OUTS, FOUL, …) after everything else.
 
 When there are more rows than fit, the newest that fit are shown.
 
 **Redraw (issue #12).** A change heard from another Behaviour (match, authority, roster, team
-names, event log, engine reviews) only marks the console dirty and queues one `_Redraw` for the next
-frame (`RequestRedraw`), so several changes of one frame — a ruling changes the match, the log and
-the reviews at once — draw once. A press on the console still draws at once. The rows are read in
+names, event log) only marks the console dirty and queues one `_Redraw` for the next
+frame (`RequestRedraw`), so several changes of one frame — a ruling changes the match and the log
+at once — draw once. A press on the console still draws at once. The rows are read in
 bulk, one call per source instead of one per field (`PlayEventLogSyncBehaviour.CopyEntries`,
-`MatchControllerBehaviour.CopyHistoryEntries`, `UmpireEngineBehaviour.CopyReviews`), practice mode
+`MatchControllerBehaviour.CopyHistoryEntries`), practice mode
 is read once per draw, and the button groups are walked only when their shown state changes.
 
 The status line carries two warnings, also derived on every client without sync of its own:
@@ -273,9 +274,10 @@ pushed by `MatchBatterBoxBehaviour` through `SetBatterWarning` ([batter box](bat
 Neither refuses anything: PLAY always queues the live start while dead.
 
 Columns: ServerTime (25 %, seconds, two decimals), Event (15 %, colour per kind: TOUCH, LEAVE, TAG,
-CATCH, HOMER; rulings `rulingColor`, reviews `reviewColor`, PLAY `playColor`, END `timeColor`), By
-(30 %), Target (30 %: base, tagged runner, BALL, review name). Names auto-size to the column. The
-console's `engine` field is linked by the menu's Connect (`UnifiedMenuBuilder`).
+CATCH, HOMER; rulings `rulingColor`, PLAY `playColor`, END `timeColor`), By
+(30 %), Target (30 %: base, tagged runner, BALL). Names auto-size to the column. The
+console's `engine` field is unused since the review rows were removed (issue #24; kept so placed
+instances keep their object indices); the menu's Connect (`UnifiedMenuBuilder`) may still link it.
 
 ## Reset
 
@@ -295,10 +297,10 @@ only while live, P-only correction, counts to late joiners and in the snapshot, 
 `MatchControllerBehaviour.Rules.Tests.cs` (+3 and 2 changed: virtual runners in forces, walks, runs
 and outs; Time skipping virtual runners; HBP no BB; one-batter loop; runs kept past the reached
 half), `MatchControllerBehaviour.Tests.cs` (1 changed: a batter on base starts with a virtual runner),
-`UmpireEngineBehaviour.Tests.cs` (+1: a virtual runner is never ruled or reviewed),
+`UmpireEngineBehaviour.Tests.cs` (+1: a virtual runner is never ruled),
 `ProductionMatchOperatorAuthorityBehaviour.Tests.cs` (Ownership: initial, claim, generation),
 `MatchTeamMetadataBehaviour.Tests.cs` (2), `PlayEventLogSyncBehaviour.Tests.cs` (5: order, other
-plays, capacity, ≥ 1 s dirty sends and delivery, the new play's stash), `MatchPresentationBehaviour.Tests.cs`
+plays, capacity, ≥ 3 s dirty sends and delivery, the send at the play's end, the packed log, the new play's stash), `MatchPresentationBehaviour.Tests.cs`
 (1), `UmpireCallBehaviour.Tests.cs` (+1: no overlap), `UmpireConsoleBehaviour.Tests.cs` (3: one request
 at a time on the answered revision, a full queue, labels). Reverting the generation check and the
 engine's virtual-runner guard turned their tests red.
@@ -327,7 +329,8 @@ AudioSource playback, rendering and fonts.
    pickoffs not; an Owner change keeps them.
 9. One player alone: register in one row, PLAY, hit, run: the runner becomes virtual and the player
    bats again; walks push virtual runners; TIME, then correct runners from the console.
-10. Event log: touches / tags / catches appear within about 1 s on every client; a new PLAY clears
+10. Event log: touches / tags / catches appear within about 3 s on every client, and all of them
+    when the play ends; a new PLAY clears
     it; nothing of the old play appears after.
 11. Reset: everything listed resets, names and order stay; late joiners see the same.
 12. Field mode (menu Practice / Settings): PRACTICE -> MATCH hides and stops the main batting pitcher or knock on every client; PLAY is refused

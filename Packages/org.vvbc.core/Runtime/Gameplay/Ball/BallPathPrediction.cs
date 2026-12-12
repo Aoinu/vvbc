@@ -1,10 +1,12 @@
 using UnityEngine;
 
-// Where a free ball goes (docs/development/ai-fielders.md): the flight model in the air, a simple
-// bounce and roll on a level floor. An estimate after the first bounce; its reader plans a ball
-// on the ground again as it goes.
+// Where a free ball goes (docs/development/ai-fielders.md): the flight model in the air, the
+// ball's own ground bounce (BallFlightModel.GroundBounce) and a roll on a level floor. An estimate
+// after the first bounce; its reader plans a ball on the ground again as it goes.
 public static class BallPathPrediction
 {
+    private const float BallRadius = 0.0366f;
+
     // points[i] = the ball centre i * step seconds from `state`. Returns the number filled
     // (it ends early once the ball has all but stopped).
     public static int Fill(Vector3[] points, float step, Vector3 gravity, BallFlightState state, float floor, float drag, float magnus, float spinHalfLife,
@@ -28,22 +30,14 @@ public static class BallPathPrediction
             }
             state = BallFlightModel.AdvanceDecayingSpin(state, state.spin, gravity, drag, magnus, step, step * 0.5f, spinHalfLife);
             if (state.position.y > floor || state.velocity.y >= 0f) continue;
-            // A bounce: the vertical speed turns, friction takes from the horizontal one.
-            float down = -state.velocity.y;
-            Vector3 flat = state.velocity;
-            flat.y = 0f;
-            float speed = flat.magnitude;
-            float loss = friction * (1f + restitution) * down;
-            if (speed > 0.0001f) flat *= Mathf.Max(0f, speed - loss) / speed;
-            float up = restitution * down;
+            // A bounce, as the Ball computes it (the floor is one ball radius above the ground).
+            state = BallFlightModel.GroundBounce(state, Vector3.up, BallRadius, restitution, friction, spinRetention);
             state.position.y = floor;
-            state.spin *= spinRetention;
-            if (up < rollBelowSpeed)
+            if (state.velocity.y < rollBelowSpeed)
             {
                 rolling = true;
-                up = 0f;
+                state.velocity.y = 0f;
             }
-            state.velocity = new Vector3(flat.x, up, flat.z);
         }
         return count;
     }

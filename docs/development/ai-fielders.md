@@ -158,7 +158,7 @@ duty, a Field mode for P or DH and mode 3. The Main Menu's umpire pages show the
 table.
 
 AI ability settings (VVBC config, `AiFielding` section): maximum speed, acceleration, initial speed
-(fielder profile values), reaction time 0.217 s, reach envelope (radius 1 m up to 1.5 m, a
+(fielder profile values; since 2026-12-12 maximum speed 7.2 m/s), reaction time 0.45 s (0.217 s until 2026-12-12), reach envelope (radius 1 m up to 1.5 m, a
 hemisphere to 2.5 m, as the balance report), transfer time (catch to release, 0.8 s), throw speed
 80–140 km/h by distance (below), tag reach (P2).
 
@@ -567,7 +567,22 @@ section are still not built.
 - **Chasing (kind Chase).** The holder runs at a player runner who is off their base by more than
   `receiverRadius`, toward the point where it catches them up at full speed (0.3 to 2 s ahead: a
   point that stays put while the runner keeps their course, so the row is not sent again),
-  looked at again every `replanSeconds`.
+  looked at again every `replanSeconds`. A new point that lies ahead on the line the body
+  already runs along (within 0.75 m of it), while more than 1.2 replans of running are left to
+  the old point, is not sent (2026-12-12: a straight chase sent the table every 0.3 s).
+- **Tag time and the AI's tag (issue #32, agreed 2026-12-12).** The engine judges every tag, a
+  player's or an AI's, at the time it was made; the correction by the runner's display delay is
+  off by default ([automatic umpire](automatic-umpire.md#tag-time)). The delay is still handed
+  over with the tag and logged (`umpire.tag`). Two rules on the AI's side belong to the same
+  agreement (in the director, `TagDue`):
+  1. *Position.* The AI tags when the runner's estimated real position (shown position + shown
+     velocity x display delay, `AiPlanRules.Ahead`) is within `tagReach` (0.9 m, unchanged) of
+     the holder's feet. The delay is the host's `Time.realtimeSinceStartup` less
+     `Networking.SimulationTime` of the runner; outside 0 to 2 s it counts as not known and the
+     shown position is used, and no more than 0.5 s is read ahead. The tag's position handed to
+     the engine is taken from the estimated position.
+  2. *Wait.* The AI does not tag until it has held the ball for `tagWaitSeconds` (0.3 s); a
+     runner in reach at that moment is tagged then.
 - **A late tag is still a tag.** A runner who reached the base before the ball and stands within
   reach of the holder is tagged; the engine calls them safe, as for a player's late tag.
 
@@ -600,6 +615,9 @@ who left after the catch is not one of them. The engine rules the appeal as befo
 base, or a tag).
 
 ### Relays (kind Relay)
+
+Amended on 2026-12-12 (when the relay man goes out, where he stands, when the outfielder throws
+to him): see [Device test fixes](#device-test-fixes-2026-12-12).
 
 - **When.** A ball played (met by the chase, or held) more than `relayDistance` (45 m) from the
   base a throw is expected at: second with no runner beyond the batter-runner, third with the
@@ -650,7 +668,9 @@ base, or a tag).
 
 Unchanged ([Returning the ball](#returning-the-ball)), with two additions:
 
-- From the outfield the ball comes back to the pitcher through the relay man.
+- From the outfield the ball comes back to the pitcher through the relay man. (Amended on
+  2026-12-12: an outfielder throws in at once and the return waits from the moment the pitcher
+  can take it; see [Device test fixes](#device-test-fixes-2026-12-12).)
 - **The return waits for the play to be over (asked for on 2026-12-11).** In a match the ball
   goes back `playReturnSeconds` (2 s) after the moment a holder first had no play left since the
   last pitch or batted ball, whoever holds it then (the relay man does not wait again). A taken
@@ -702,7 +722,7 @@ The older paragraphs describe the intent; this table is what the code does.
 | Kinds | Station, Move, Field, Cover, Hold, Throw, Carry (run to a base with the ball), and from P2 Backup, Relay, Chase. Hold is also the wait before giving the ball back and the wait on the bag for a runner. |
 | Decisions read positions | From the plan table (`RowFeet`), the same closed form the bodies run; the bodies write their feet into one shared array only for the Ball's catch gate. |
 | Timer | `replanSeconds` 0.3 s while a ball is on the ground, a throw waits for its release or a ball is carried; a fly is planned once until it lands. |
-| Grounders | `BallPathPrediction.Fill`: the flight model in the air, then restitution 0.5 / friction 0.35 at a bounce and an exponential roll (0.23 /s) on the level of home plate. An estimate, corrected by the re-plans. |
+| Grounders | `BallPathPrediction.Fill`: the flight model in the air, then the Ball's own ground bounce ([ground bounce](ball-flight-model.md#ground-bounce): the Ball's `groundRestitution` 0.3 / `groundFriction` 0.35, grip included; the adapter's own two fields are no longer read) and an exponential roll (0.23 /s) on the level of home plate. An estimate, corrected by the re-plans. |
 | Who goes | The AI with the earliest intercept (every second path sample; at the same sample the nearest to it; the current chaser is kept unless another is 0.3 s earlier). A player of the defense who reaches the path earlier is left the ball, unless the ball has been slow on the ground for more than 3 s. |
 | Covers | 1B: the first baseman, else the second baseman when the first baseman fields. 2B: the second baseman when the ball is played on the left side, else the shortstop. 3B: the third baseman, else the shortstop. Home: the catcher. An AI leaves a base to a player who is the first choice for it. The side is that of the point where the chase meets the ball (a batted ball is still at the plate at the first decision), or of the ball when nobody chases it. |
 | A ball just out of reach | See [A ball just out of reach](#a-ball-just-out-of-reach-2026-12-11): `attemptRange` 3 m (0 = never), a serialized field of the director; the nearest point is searched on every second path sample. |
@@ -729,3 +749,112 @@ The older paragraphs describe the intent; this table is what the code does.
 6. Scene placement (Ballpark), the settings table in the Main Menu, simulation flows, bandwidth. (Scene, table and flow F7 done 2026-12-11.)
 7. Throws taken by their receiver only, covers kept while a throw is in the air. (Done 2026-12-11.)
 8. P2: tags and rundowns, retouch plays, relays, back-ups, covers around a player who holds the ball. (Done 2026-12-11: `AiDirectorBehaviour.Tests.cs`, `MatchEventReceiverBehaviour.Tests.cs`, `UmpireEngineBehaviour.AiActors.Tests.cs`, simulation F8.)
+
+## Device test fixes (2026-12-12)
+
+Issues #26 to #38 (parent #25), agreed on 2026-12-12. Where this section differs from the text
+above, this section holds. All new values are settings of `AiDirectorBehaviour` /
+`AiActorBehaviour` with these defaults.
+
+"Outfield" means more than `infieldRadius` (29 m) from the pitcher's station, measured flat.
+
+### Ability (#31)
+
+| Setting | Before | Now |
+|---|---|---|
+| `reactionSeconds` | 0.217 s | 0.45 s |
+| `maximumSpeed` | 8 m/s | 7.2 m/s (90% of a player) |
+| `initialSpeed`, `acceleration`, turn rule | 3 m/s, 6.24 m/s² | unchanged |
+
+From rest a fielder covers about 2.1 m, 7.6 m and 14.0 m in 1 s, 2 s and 3 s after the hit.
+
+### Catcher (#27, #28, #33)
+
+- **Station.** The feet are `catcherStationDepth` (2.44 m) behind the centre of the plate on the
+  line from second base through it; the `C` station object is not read unless the setting is 0.
+  The pitch catch plane is `catcherCatchDepth` 1.9 m behind the plate (was 1.2 m): pitches
+  within about 0.84 m of the plate's centre line are in reach (catch radius 1 m).
+- **Cover of home on a hit.** Only when a runner is on second or third, and not before
+  `catcherCoverSeconds` (1.5 s) after the hit. Otherwise the catcher stays at its station.
+- **A batted ball.** The catcher goes for one it reaches first like any fielder, but starts
+  `catcherReactionSeconds` (0.6 s) after the hit instead of `reactionSeconds`.
+- **A runner off a base while the catcher holds the ball.** The catcher runs at a runner only
+  within `chaseDistance` (4 m) of the plate. A runner coming home is waited for on the plate.
+  A runner heading for another base is thrown behind when somebody receives there and the
+  throw is in time (the unchanged rule: throw time no more than the runner's time + 0.4 s);
+  otherwise the catcher has no play and the ball goes back to the pitcher.
+
+### Holding runners (#34)
+
+Waiting for the pitch (the ball is dead, or a player pitcher holds it within `moundRadius` of
+the pitcher's station) and after a pitch without contact (from the catch of a pitch until the
+next pitch or batted ball), the AI fielder of each base a runner holds stands on the bag as
+`Cover`: first base the first baseman, third base the third baseman, second base the second
+baseman, or the shortstop when the batter stands on the first base side of the plate
+(left-handed; a batter not within 3 m of the plate counts as right-handed). During the pitch
+itself (ball state Pitch) they go back to their stations. Nothing else is covered in these
+phases, no relay man or back-up goes out, and no stand-in covers for a player in that role.
+The runners are known only while the play is live. Cost: two more plan sends per pitch with
+runners on (one table send is about 320 bytes), far below the 11 KB/s budget.
+
+### Throwing the ball in and back (#26, #29, #35, #36)
+
+- **No play left, holder in the outfield (match).** The ball comes in after `transferSeconds`:
+  to the base ahead of the lead runner (second with nobody on; the base after the lead
+  runner's otherwise) when somebody receives there or a relay man is out. It never waits in
+  the outfield for the pitcher. With neither, the old rule applies (pitcher, or hold).
+- **Relay man.** Goes out for every ball played in the outfield more than `relayDistance`
+  (30 m, was 45 m) from the expected base, to the middle of the line from the ball to that
+  base, no farther than `relayMaxLeg` (40 m) from the ball. Roles and target base unchanged.
+- **Outfielder's target.** Straight to the base only when an out is in time there, the base is
+  within `relayDistance`, and the ball was not caught `relayDeep` (3 m) or more deeper than
+  the outfielder's station (distance from home). In every other case the throw goes to the
+  relay man (plan row `Throw`, arg `16 + role`). The throw waits until the relay man is on his
+  point before the ball, `relayWaitSeconds` (2 s, the transfer time included) after the catch
+  at most; after that it goes straight to the base. Practice keeps the old relay rule for the
+  return to the pitcher (direct throw longer than 45 m).
+- **Return to the pitcher.** In a match the throw leaves `playReturnSeconds` (2 s) after the
+  moment the ball can first go back: no play left, the holder not in the outfield (or nobody
+  to throw in to), and the pitcher on the mound. The wait starts again when the pitcher
+  leaves the mound. A taken pitch is the same case (2 s after the catch with the pitcher on
+  the mound). A holder waiting for the pitcher writes `Hold` with arg 32.
+- **Height.** The return throw aims `returnThrowHeight` (1.6 m) above the pitcher's feet
+  (was `throwHeight` − 0.3 m = 1.2 m).
+
+### Fences (#30)
+
+When the host writes a row, it casts a ray from the row's start to its target, `fenceProbeHeight`
+(1 m) above the ground, against `fenceLayers`. On a hit the target becomes the point
+`fenceMargin` (0.5 m) short of the fence (`AiPlanRules.FenceStop`); a target inside the fence
+is not changed, so a ball lying against the fence is still reached (catch radius 1 m). The
+rule applies to every kind of row. The host keeps the uncut target to compare the next
+decision with, so a cut row is not sent again every tick. `fenceLayers` 0 (the default)
+switches the check off: the scene must set it to the layers of the fences, walls and backstop.
+The ball's path prediction does not model the bounce.
+
+### Overhead icons
+
+Each body may carry a child `Icon` (TextMeshPro + `VRCBillboard`, about 2.4 m above the
+feet), wired to `AiActorBehaviour.iconText`; `Tools > VVBC > AI > Place In Open Scene` adds
+and wires it. The icon follows the body's plan row, so it needs no sync of its own:
+
+| Row | Icon |
+|---|---|
+| `Hold` (a play), `Carry`, `Chase` | ball (`iconBallLabel`) |
+| `Throw` to a base or a relay man | arrow and the target: `1` `2` `3` `H`, or the role (`SS`) |
+| `Throw` to the pitcher before its release, `Hold` with arg 32 | wait (`iconWaitLabel`) |
+| anything else, and after the release | hidden |
+
+Only clients whose player fields see them (`viewLocalDefends` from the adapter: the defense's
+team in a match; in practice everybody but the batter and the runners), and only with
+`showIcons` on. The labels are text until an icon atlas exists (`AiPlanRules.IconTargetCell`
+already numbers the cells); the size does not scale with distance yet.
+
+### Throwing motion (#38)
+
+The Animator's `Throw` state is entered by the trigger `throwStartTrigger` (`ThrowStart`), not
+by the `Action` parameter. The body sets it once per throw, `throwWindupSeconds` (0.7 s, the
+clip's release time) before the plan's release time, or at once when less is left. A plan
+rewritten with the same release time (±0.05 s) does not start it again. The ball stays in the
+hand socket until the release. A throw that waits (relay, return to the pitcher) therefore
+plays the motion once, at its end.

@@ -30,10 +30,16 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
     // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
     // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    // Manual Sync Behaviours also write each send into the send history of the scene's FrameRateProfilerBehaviour
+    // (its sendLog and sendObjects arrays, read once; no call crosses Behaviours per send) for the CLOG lines.
     private string[] _vvbcNames = { "MatchControllerBehaviour", "manual" };
     private double[] _vvbcStats = new double[14];
     private int _vvbcDepth;
     private double _vvbcWeight;
+    private VRC.Udon.UdonBehaviour _vvbcSink;
+    private bool _vvbcSinkSought;
+    private double[] _vvbcSendLog;
+    private int _vvbcSendSource;
     // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
     private double VvbcBegin(bool sampled)
     {
@@ -79,6 +85,46 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
         _vvbcStats[6] += bytes;
         if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+        if (!_vvbcSinkSought) VvbcFindSink();
+        if (_vvbcSendLog == null || bytes <= 0) return;
+        VvbcLogSend(Time.realtimeSinceStartupAsDouble, bytes);
+        if (VRC.SDKBase.Networking.IsClogged) _vvbcSink.SendCustomEventDelayedFrames("_VvbcClogged", 0);
+    }
+    // Looks the profiler up once (it is absent outside development scenes) and registers this GameObject as a sender.
+    private void VvbcFindSink()
+    {
+        _vvbcSinkSought = true;
+        GameObject vvbcSink = GameObject.Find("VVBC Frame Rate Profiler");
+        if (vvbcSink == null) return;
+        _vvbcSink = (VRC.Udon.UdonBehaviour)vvbcSink.GetComponent(typeof(VRC.Udon.UdonBehaviour));
+        if (_vvbcSink == null) return;
+        double[] vvbcLog = (double[])_vvbcSink.GetProgramVariable("sendLog");
+        GameObject[] vvbcSenders = (GameObject[])_vvbcSink.GetProgramVariable("sendObjects");
+        if (vvbcLog == null || vvbcSenders == null) return;
+        int vvbcCount = (int)vvbcLog[2];
+        int vvbcSource = 0;
+        while (vvbcSource < vvbcCount && vvbcSenders[vvbcSource] != gameObject) vvbcSource++;
+        if (vvbcSource == vvbcCount)
+        {
+            if (vvbcCount < vvbcSenders.Length)
+            {
+                vvbcSenders[vvbcCount] = gameObject;
+                vvbcLog[2] = vvbcCount + 1;
+            }
+            else vvbcSource = vvbcSenders.Length - 1;
+        }
+        _vvbcSendSource = vvbcSource;
+        _vvbcSendLog = vvbcLog;
+    }
+    // sendLog: [0] next slot, [1] sends written, [2] senders registered, then per slot: time, bytes, sender index.
+    private void VvbcLogSend(double now, int bytes)
+    {
+        int vvbcAt = 3 + 3 * (int)_vvbcSendLog[0];
+        _vvbcSendLog[vvbcAt] = now;
+        _vvbcSendLog[vvbcAt + 1] = bytes;
+        _vvbcSendLog[vvbcAt + 2] = _vvbcSendSource;
+        _vvbcSendLog[0] = vvbcAt + 3 < _vvbcSendLog.Length ? vvbcAt / 3 : 0;
+        _vvbcSendLog[1] += 1.0;
     }
     // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
@@ -191,14 +237,16 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public int maximumRecoveryRounds = 3;
 
     // ---- Synced: one consistent set ----
-    [UdonSynced] private int[] _match = new int[MatchRules.Length];
-    [UdonSynced] private int[] _play = new int[PlayRules.Length];
-    [UdonSynced] private double[] _playTimes = new double[PlayRules.TimesLength];
+    // The scalars are synced as they are; the tables (these, the history and the pitch counts) are
+    // sent packed in one serialization (_wire*, MatchControllerBehaviour.Sync.cs).
+    private int[] _match = new int[MatchRules.Length];
+    private int[] _play = new int[PlayRules.Length];
+    private double[] _playTimes = new double[PlayRules.TimesLength];
     // Highest play id handed out (live start preparation), so play ids are never reused.
     [UdonSynced] private int _issuedPlayId;
     // Recent manual corrections: MaxCorrections x (operator, revision before, revision after, reason).
-    [UdonSynced] private int[] _corrections = new int[MaxCorrections * CorrectionStride];
-    [UdonSynced] private double[] _correctionTimes = new double[MaxCorrections];
+    private int[] _corrections = new int[MaxCorrections * CorrectionStride];
+    private double[] _correctionTimes = new double[MaxCorrections];
     [UdonSynced] private int _correctionNext;
 
     public const int MaxCorrections = 4;
@@ -427,6 +475,13 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     // an engine with open adjudications flags the play (AttentionUnresolvedRuling).
     private UmpireEngineBehaviour _engine;
     public void AttachUmpireEngine(UmpireEngineBehaviour engine) { _engine = engine; }
+
+    // A HomePlate's pitch reporter (every client): what this client's own crossing saw of a pitch
+    // (ContactRules.PitchFlag*), kept by this client's engine for a pitch result that never arrives.
+    public void ObservePitchOutcome(int pitcher, int number, int flags)
+    {
+        if (_engine != null) _engine.ObservePitchOutcome(pitcher, number, flags);
+    }
 
     // Recent manual corrections, newest first: field 0 operator, 1 revision before, 2 after, 3 reason.
     public int GetCorrectionEntry(int index, int field)

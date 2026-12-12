@@ -45,7 +45,9 @@ public partial class UmpireEngineBehaviour
     // CatchExitOrder answers.
     private const int CatchFirst = 0;
     private const int ExitFirst = 1;
-    private const int CatchExitClose = 2;
+    // The exit was first seen inside its zone (where the ball left the field is where it was
+    // first seen): logged when the exit is ruled.
+    private bool _exitFirstSeenInside;
 
     public int GetExitKind() { return _exitKind; }
     public double GetExitTime() { return _exitTime; }
@@ -54,6 +56,7 @@ public partial class UmpireEngineBehaviour
     private void ResetExit()
     {
         _exitKind = OutOfPlayRules.ExitNone;
+        _exitFirstSeenInside = false;
         _exitTime = 0.0;
         _exitPoint = Vector3.zero;
         _bbPreviousTime = 0.0;
@@ -125,13 +128,19 @@ public partial class UmpireEngineBehaviour
         float radius = _zoneBallRadius;
         if (!_bbHasPrevious)
         {
+            // First seen already inside a zone (a flight shown late, a new Owner): it left the
+            // field where it was first seen, through that zone.
+            int inside = OutOfPlayRules.ExitNone;
             for (int i = 0; i < _zoneCount; i++)
             {
                 if (!OutOfPlayRules.InsideBox(position, _zoneCenter[i], _zoneAxisX[i], _zoneAxisY[i], _zoneAxisZ[i], _zoneHalf[i], radius)) continue;
-                RecordExit(OutOfPlayRules.ExitUnknownEntry, time, position);
-                return true;
+                // Inside overlapping zones: the general one, never a home run from an overlap.
+                if (inside == OutOfPlayRules.ExitNone || _zoneKind[i] != OutOfPlayRules.ExitHomeRunBoundary) inside = _zoneKind[i];
             }
-            return false;
+            if (inside == OutOfPlayRules.ExitNone) return false;
+            RecordExit(inside, time, position);
+            _exitFirstSeenInside = true;
+            return true;
         }
         float best = 2f;
         int kind = OutOfPlayRules.ExitNone;
@@ -139,7 +148,7 @@ public partial class UmpireEngineBehaviour
         {
             float f = OutOfPlayRules.BoxEntry(_bbPrevious, position, _zoneCenter[i], _zoneAxisX[i], _zoneAxisY[i], _zoneAxisZ[i], _zoneHalf[i], radius);
             int k = _zoneKind[i];
-            if (f == OutOfPlayRules.AlreadyInside) { f = 0f; k = OutOfPlayRules.ExitUnknownEntry; }
+            if (f == OutOfPlayRules.AlreadyInside) f = 0f;
             if (f < 0f) continue;
             // Entries within a millimetre of each other are the same point (rounding of boxes
             // that share a face).
@@ -193,29 +202,27 @@ public partial class UmpireEngineBehaviour
 
     // ---- Decisions ----
 
-    // A possession of the batted ball against its exit: well before it, the ball was fielded and
-    // the exit is this client's flight going on until the possession arrived (dropped); after the
-    // exit but within decisionDelaySeconds (a catch reaching over the fence, a catch in the
-    // stands) the umpire decides; later, the ball was dead already and the possession changes
-    // nothing.
-    private int CatchExitOrder(int c)
+    // A possession of the batted ball against its exit: before it, the ball was fielded and the
+    // exit is this client's flight going on until the possession arrived (dropped). The same
+    // when the possession is within decisionDelaySeconds after the exit (a catch reaching over
+    // the fence, a catch in the stands): the order cannot be told, so the catch stands (logged).
+    // Later, the ball was dead already and the possession changes nothing.
+    private int CatchExitOrder(int c, int pitcher, int number)
     {
         if (_exitKind == OutOfPlayRules.ExitNone) return CatchFirst;
         double caught = _histTimes[c];
         double after = ServerTimeRules.Delta(_exitTime, caught);
-        if (after < -catchGroundToleranceSeconds)
-        {
-            ResetExit();
-            return CatchFirst;
-        }
-        return after <= decisionDelaySeconds ? CatchExitClose : ExitFirst;
+        if (after > decisionDelaySeconds) return ExitFirst;
+        if (after >= -catchGroundToleranceSeconds && pitcher != PlayRules.KnockPitcher) Note(NoteOutOfPlay, pitcher, number, caught);
+        ResetExit();
+        return CatchFirst;
     }
 
     // The fair ball of this pitch was ruled by the engine and it is the plate appearance the play
     // ended last (not caught, not a strikeout reached): its exit can still award bases.
     private bool FairRuledFor(int pitcher, int number, int stage)
     {
-        if ((stage & PlayRules.PhysStageReview) != 0 || (stage & PlayRules.PhysStageBattedBall) == 0) return false;
+        if ((stage & PlayRules.PhysStageDropped) != 0 || (stage & PlayRules.PhysStageBattedBall) == 0) return false;
         return _p[PlayRules.BattedBall] == 1 && _p[PlayRules.DLastPaResult] == PlayRules.PaInPlay && _bbPitcher == pitcher && _bbNumber == number;
     }
 
@@ -226,49 +233,46 @@ public partial class UmpireEngineBehaviour
         if (hit < 0) return;
         double hitTime = _histTimes[hit];
         int c = FindCatch(pitcher, number, hitTime, 0);
-        int order = c >= 0 ? CatchExitOrder(c) : ExitFirst;
-        if (order == CatchExitClose) { ExitToUmpire(ReviewOutOfPlay, pitcher, number); return; }
-        if (_exitKind == OutOfPlayRules.ExitNone) return;
+        // A possession before the exit, or too close to it to order: the ball was fielded in play.
+        if (c >= 0 && CatchExitOrder(c, pitcher, number) == CatchFirst) return;
         DecideExit(pitcher, number, hitTime, true);
     }
 
     // The exit of the batted ball (fair already ruled, or fair / foul still open): once nothing
     // earlier can still arrive, the rules (OutOfPlayRules.Outcome) on what this client saw of the
     // flight. A home run or two bases is the fair ball first (unless ruled already) and then one
-    // award that moves every runner, scores every run and ends the live period at once.
+    // award that moves every runner, scores every run and ends the live period at once. Every
+    // exit is ruled (docs/development/automatic-umpire.md#default-rulings): a ground contact
+    // before the exit that was not observed did not happen (a fly), and one too close to the
+    // exit to order was first (two bases rather than a home run).
     private void DecideExit(int pitcher, int number, double hitTime, bool fairRuled)
     {
         if (ServerTimeRules.Delta(_exitTime, _now) < decisionDelaySeconds) { _open = true; return; }
-        if (_exitKind == OutOfPlayRules.ExitUnknownEntry || _exitKind == OutOfPlayRules.ExitDistance)
-        {
-            ExitToUmpire(ReviewOutOfPlay, pitcher, number);
-            return;
-        }
+        bool knock = pitcher == PlayRules.KnockPitcher;
         int relation = GroundRelation(ObsBatted, pitcher, number, hitTime, _exitTime);
-        if (relation == GroundUnknown) { ExitToUmpire(ReviewGroundUnknown, pitcher, number); return; }
-        if (relation == GroundTooClose) { ExitToUmpire(ReviewOutOfPlay, pitcher, number); return; }
-        bool grounded = relation == GroundBefore;
+        bool grounded = relation == GroundBefore || relation == GroundTooClose;
+        if (!knock)
+        {
+            if (_exitFirstSeenInside) Note(NoteOutOfPlay, pitcher, number, _exitTime);
+            if (relation == GroundUnknown) Note(NoteGroundUnknown, pitcher, number, _exitTime);
+            else if (relation == GroundTooClose) Note(NoteOutOfPlay, pitcher, number, _exitTime);
+        }
         // Fair / foul as known before the exit; a landing in the stands after it is not one.
         int prior = fairRuled ? FairFoulRules.Fair : (ServerTimeRules.AtOrBefore(_bbDecisionTime, _exitTime) ? _bbDecision : FairFoulRules.Undecided);
         bool fairAt = FairFoulRules.InFairTerritory(_frame, _exitPoint, _zoneBallRadius);
-        int outcome = OutOfPlayRules.Outcome(_exitKind, grounded, prior, fairAt, FairFoulRules.PastBase(_frame, _exitPoint));
+        int outcome = OutOfPlayRules.Outcome(_exitKind, grounded, prior, fairAt);
         if (outcome == OutOfPlayRules.OutcomeFoul)
         {
             RuleFoul(pitcher, number, hitTime, ServerTimeRules.Later(_exitTime, hitTime));
             return;
         }
-        if (outcome == OutOfPlayRules.OutcomeReview)
-        {
-            ExitToUmpire(ReviewOutOfPlay, pitcher, number);
-            return;
-        }
         int bases = outcome == OutOfPlayRules.OutcomeHomeRun ? RunnerRules.Scored : 2;
-        if (pitcher == PlayRules.KnockPitcher)
+        if (knock)
         {
             // A knock shot: a home run only (no FAIR first, no runners); two bases is not ruled.
-            if (bases != RunnerRules.Scored) { HandToUmpire(ReviewOutOfPlay, pitcher, number, _exitTime); return; }
+            if (bases != RunnerRules.Scored) { Mark(pitcher, number, PlayRules.PhysStageAll); return; }
             int homeRun = Rule(PlayRules.JudgeOutOfPlayAward, 0, bases, ServerTimeRules.Later(_exitTime, hitTime));
-            if (homeRun != PlayRules.ResultEndsLive) HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+            if (homeRun != PlayRules.ResultEndsLive) Mark(pitcher, number, PlayRules.PhysStageAll);
             return;
         }
         if (!fairRuled)
@@ -276,20 +280,16 @@ public partial class UmpireEngineBehaviour
             int fair = Rule(PlayRules.JudgeFairBall, 0, 0, hitTime);
             if (fair != PlayRules.ResultApplied)
             {
-                HandToUmpire(ReviewRulingRefused, pitcher, number, hitTime);
+                DropPitch(NoteRulingRefused, pitcher, number, hitTime);
                 return;
             }
             Mark(pitcher, number, PlayRules.PhysStageCall | PlayRules.PhysStageBattedBall);
         }
-        // A runner ruled after the ball left the field, or already past the award, cannot be
-        // put right automatically.
-        if (!AwardFits(bases))
-        {
-            ExitToUmpire(ReviewOutOfPlay, pitcher, number);
-            return;
-        }
+        // A runner ruled after the ball left the field, or already past the award, is left as
+        // they are by the award (PlayRules.OutOfPlayAward); the others get their bases.
+        if (!AwardFits(bases)) Note(NoteRunnerConflict, pitcher, number, _exitTime);
         int award = Rule(PlayRules.JudgeOutOfPlayAward, 0, bases, ServerTimeRules.Later(_exitTime, hitTime));
-        if (award != PlayRules.ResultEndsLive) ExitToUmpire(ReviewRulingRefused, pitcher, number);
+        if (award != PlayRules.ResultEndsLive) DropPitch(NoteRulingRefused, pitcher, number, _exitTime);
     }
 
     private bool AwardFits(int bases)
@@ -304,18 +304,5 @@ public partial class UmpireEngineBehaviour
             if (_p[RunnerRules.At(s, RunnerRules.Base)] > (target > RunnerRules.Scored ? RunnerRules.Scored : target)) return false;
         }
         return true;
-    }
-
-    // The exit goes to the umpire, with the pitch and every runner: the ball is dead, so nothing
-    // a runner does from here is ruled automatically.
-    private void ExitToUmpire(int review, int pitcher, int number)
-    {
-        HandToUmpire(review, pitcher, number, _exitKind != OutOfPlayRules.ExitNone ? _exitTime : _now);
-        for (int s = 0; s < RunnerRules.SlotCount; s++)
-        {
-            if (!RunnerRules.IsActive(_p, s)) continue;
-            int player = _p[RunnerRules.At(s, RunnerRules.Player)];
-            if (player > 0) Defer(player);
-        }
     }
 }

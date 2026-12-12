@@ -13,20 +13,27 @@ namespace VVBC.Simulation
     // (docs/development/clientsim-simulation.md#通信量全-ballpark-ケース共通):
     // ClientSim Net logs one message per Behaviour and per recipient, VRChat sends every synced
     // Behaviour of a GameObject together and once whoever receives it. Sizes are ClientSim Net's
-    // estimate times Factor, the peak over a sliding one-second window is compared with Limit.
+    // estimate times Factor. Per sender, the peak over a sliding one-second window is compared with Limit
+    // (bursts) and the peak over a sliding ten-second window with LongLimit (chronic traffic). What each
+    // client receives from all the others is recorded over the same two windows and not judged (issue #39).
     public sealed class BandwidthMeter : IDisposable
     {
         internal const double Factor = 1.1;
         internal const int Limit = 11 * 1024;
-        const double Window = 1.0;
+        // Average B/s over any ten seconds: the issue #39 target for the host, the busiest sender.
+        internal const int LongLimit = 1024;
+        const double Window = 1.0, LongWindow = 10.0;
 
         [Serializable] public class Report
         {
-            public int limitBytesPerSecond = Limit;
+            public int limitBytesPerSecond = Limit, limit10BytesPerSecond = LongLimit;
             public double factor = Factor, seconds;
-            public bool exceeded;
+            // exceeded = either window of a sender is over its limit.
+            public bool exceeded, exceeded1, exceeded10;
             public string verdict;
             public List<SenderReport> senders = new List<SenderReport>();
+            // Recorded only: what each client receives from all the others.
+            public List<ReceiverReport> receivers = new List<ReceiverReport>();
             public int allClientsPeakBytesPerSecond;
             public List<StepReport> steps = new List<StepReport>();
             public List<ObjectSize> objects = new List<ObjectSize>();
@@ -39,8 +46,28 @@ namespace VVBC.Simulation
             public int peakBytesPerSecond, sends, totalBytes;
             public double peakStart, averageBytesPerSecond;
             public List<WindowEntry> peakWindow = new List<WindowEntry>();
+            // The ten-second window: its bytes / 10, rounded up.
+            public int peak10BytesPerSecond;
+            public double peak10Start;
+            public List<WindowEntry> peak10Window = new List<WindowEntry>();
             // What this client sent to players joining (late-join), left out of the verdict.
             public int joinSends, joinBytes;
+        }
+
+        // What one client receives from all the others, by the time of the send. Not judged.
+        [Serializable] public class ReceiverReport
+        {
+            public int playerId;
+            public string name;
+            public int peakBytesPerSecond, receives, totalBytes;
+            public double peakStart, averageBytesPerSecond;
+            // Entries name the sender before the target.
+            public List<WindowEntry> peakWindow = new List<WindowEntry>();
+            public int peak10BytesPerSecond;
+            public double peak10Start;
+            public List<WindowEntry> peak10Window = new List<WindowEntry>();
+            // What this client received as a joining player (late-join), left out of the windows.
+            public int joinReceives, joinBytes;
         }
 
         [Serializable] public class WindowEntry
@@ -213,19 +240,42 @@ namespace VVBC.Simulation
                 })
                 .OrderByDescending(o => o.bytes).ToList();
 
-        // Peak of the bytes sent in [t, t + Window) over every window starting at a send.
-        static (int bytes, int first, int end) Peak(IReadOnlyList<Send> ordered)
+        // Peak of the bytes sent in [t, t + window) over every window starting at a send.
+        static (int bytes, int first, int end) Peak(IReadOnlyList<Send> ordered, double window)
         {
             (int bytes, int first, int end) best = (0, 0, 0);
             int sum = 0, end = 0;
             for (int i = 0; i < ordered.Count; i++)
             {
-                while (end < ordered.Count && ordered[end].time < ordered[i].time + Window) sum += ordered[end++].bytes;
+                while (end < ordered.Count && ordered[end].time < ordered[i].time + window) sum += ordered[end++].bytes;
                 if (sum > best.bytes) best = (sum, i, end);
                 sum -= ordered[i].bytes;
             }
             return best;
         }
+
+        // The sends of a peak window by target (for a receiver: by sender and target), largest first.
+        List<WindowEntry> Entries(IReadOnlyList<Send> ordered, (int bytes, int first, int end) peak, bool bySender) =>
+            ordered.Skip(peak.first).Take(peak.end - peak.first)
+                .GroupBy(s => (s.kind, target: bySender ? net.PlainName(s.from) + " " + s.target : s.target))
+                .Select(w => new WindowEntry
+                {
+                    kind = w.Key.kind,
+                    target = w.Key.target,
+                    sends = w.Count(),
+                    bytes = w.Sum(s => s.bytes),
+                    requestedBy = w.SelectMany(s => s.requestedBy).GroupBy(r => r)
+                        .OrderByDescending(r => r.Count()).Select(r => r.Key + " x" + r.Count()).ToList(),
+                }).OrderByDescending(w => w.bytes).ToList();
+
+        static double StartOf(IReadOnlyList<Send> ordered, (int bytes, int first, int end) peak, double started) =>
+            ordered.Count > 0 ? ordered[peak.first].time - started : 0;
+
+        // Average B/s of a ten-second window, rounded up.
+        static int PerSecond10(int bytes) => (bytes + 9) / 10;
+
+        static string Top(List<WindowEntry> window) =>
+            string.Join(", ", window.Take(3).Select(w => $"{w.target} {w.sends}x {w.bytes} B"));
 
         internal Report Close(IReadOnlyList<string> stepLines)
         {
@@ -238,31 +288,51 @@ namespace VVBC.Simulation
             {
                 var ordered = bySender.Where(s => !s.join).OrderBy(s => s.time).ToList();
                 var joins = bySender.Where(s => s.join).ToList();
-                var peak = Peak(ordered);
-                var window = ordered.Skip(peak.first).Take(peak.end - peak.first);
+                var peak = Peak(ordered, Window);
+                var peak10 = Peak(ordered, LongWindow);
                 report.senders.Add(new SenderReport
                 {
                     playerId = bySender.Key,
                     name = net.PlainName(bySender.Key),
                     peakBytesPerSecond = peak.bytes,
-                    peakStart = ordered.Count > 0 ? ordered[peak.first].time - started : 0,
+                    peakStart = StartOf(ordered, peak, started),
                     sends = ordered.Count,
                     totalBytes = ordered.Sum(s => s.bytes),
                     averageBytesPerSecond = ordered.Sum(s => s.bytes) / seconds,
-                    peakWindow = window.GroupBy(s => (s.kind, s.target)).Select(w => new WindowEntry
-                    {
-                        kind = w.Key.kind,
-                        target = w.Key.target,
-                        sends = w.Count(),
-                        bytes = w.Sum(s => s.bytes),
-                        requestedBy = w.SelectMany(s => s.requestedBy).GroupBy(r => r)
-                            .OrderByDescending(r => r.Count()).Select(r => r.Key + " x" + r.Count()).ToList(),
-                    }).OrderByDescending(w => w.bytes).ToList(),
+                    peakWindow = Entries(ordered, peak, false),
+                    peak10BytesPerSecond = PerSecond10(peak10.bytes),
+                    peak10Start = StartOf(ordered, peak10, started),
+                    peak10Window = Entries(ordered, peak10, false),
                     joinSends = joins.Count,
                     joinBytes = joins.Sum(s => s.bytes),
                 });
             }
-            report.allClientsPeakBytesPerSecond = Peak(judged.OrderBy(s => s.time).ToList()).bytes;
+            // A send reaches every client ClientSim Net logged it for; the sender's own copy is not received.
+            foreach (int to in sends.SelectMany(s => s.perRecipient.Keys).Distinct().OrderBy(id => id))
+            {
+                var received = sends.Where(s => s.from != to && s.perRecipient.ContainsKey(to)).ToList();
+                var ordered = received.Where(s => !s.join).OrderBy(s => s.time).ToList();
+                var joins = received.Where(s => s.join).ToList();
+                var peak = Peak(ordered, Window);
+                var peak10 = Peak(ordered, LongWindow);
+                report.receivers.Add(new ReceiverReport
+                {
+                    playerId = to,
+                    name = net.PlainName(to),
+                    peakBytesPerSecond = peak.bytes,
+                    peakStart = StartOf(ordered, peak, started),
+                    receives = ordered.Count,
+                    totalBytes = ordered.Sum(s => s.bytes),
+                    averageBytesPerSecond = ordered.Sum(s => s.bytes) / seconds,
+                    peakWindow = Entries(ordered, peak, true),
+                    peak10BytesPerSecond = PerSecond10(peak10.bytes),
+                    peak10Start = StartOf(ordered, peak10, started),
+                    peak10Window = Entries(ordered, peak10, true),
+                    joinReceives = joins.Count,
+                    joinBytes = joins.Sum(s => s.bytes),
+                });
+            }
+            report.allClientsPeakBytesPerSecond = Peak(judged.OrderBy(s => s.time).ToList(), Window).bytes;
             foreach (var step in judged.GroupBy(s => s.step).OrderBy(s => s.Key))
                 report.steps.Add(new StepReport
                 {
@@ -270,13 +340,30 @@ namespace VVBC.Simulation
                     bytesBySender = step.GroupBy(s => s.from).OrderBy(s => s.Key)
                         .Select(s => net.PlainName(s.Key) + " " + s.Sum(x => x.bytes) + " B").ToList(),
                 });
-            var worst = report.senders.Where(s => s.sends > 0).OrderByDescending(s => s.peakBytesPerSecond).FirstOrDefault();
-            report.exceeded = worst != null && worst.peakBytesPerSecond > Limit;
-            report.verdict = worst == null
-                ? $"bandwidth: no Udon sends (limit {Limit} B/s)"
-                : $"bandwidth {(report.exceeded ? "FAIL" : "pass")}: peak {worst.peakBytesPerSecond} B/s by {worst.name} " +
-                  $"at +{worst.peakStart:0.0} s (limit {Limit} B/s, sizes x{Factor}); " +
-                  string.Join(", ", worst.peakWindow.Take(3).Select(w => $"{w.target} {w.sends}x {w.bytes} B"));
+            var active = report.senders.Where(s => s.sends > 0).ToList();
+            var worst = active.OrderByDescending(s => s.peakBytesPerSecond).FirstOrDefault();
+            var worst10 = active.OrderByDescending(s => s.peak10BytesPerSecond).FirstOrDefault();
+            report.exceeded1 = worst != null && worst.peakBytesPerSecond > Limit;
+            report.exceeded10 = worst10 != null && worst10.peak10BytesPerSecond > LongLimit;
+            report.exceeded = report.exceeded1 || report.exceeded10;
+            if (worst == null)
+            {
+                report.verdict = $"bandwidth: no Udon sends (limits {Limit} B/s over 1 s, {LongLimit} B/s over 10 s)";
+                return report;
+            }
+            var loaded = report.receivers.Where(r => r.receives > 0).ToList();
+            var busiest = loaded.OrderByDescending(r => r.peakBytesPerSecond).FirstOrDefault();
+            var busiest10 = loaded.OrderByDescending(r => r.peak10BytesPerSecond).FirstOrDefault();
+            report.verdict =
+                $"bandwidth {(report.exceeded ? "FAIL" : "pass")} (sizes x{Factor}): " +
+                $"1 s {(report.exceeded1 ? "FAIL" : "pass")} peak {worst.peakBytesPerSecond} B/s by {worst.name} " +
+                $"at +{worst.peakStart:0.0} s (limit {Limit} B/s; {Top(worst.peakWindow)}); " +
+                $"10 s {(report.exceeded10 ? "FAIL" : "pass")} peak {worst10.peak10BytesPerSecond} B/s by {worst10.name} " +
+                $"at +{worst10.peak10Start:0.0} s (limit {LongLimit} B/s; {Top(worst10.peak10Window)})" +
+                (busiest == null ? "" :
+                    $"; received, not judged: 1 s peak {busiest.peakBytesPerSecond} B/s by {busiest.name} " +
+                    $"at +{busiest.peakStart:0.0} s ({Top(busiest.peakWindow)}), " +
+                    $"10 s peak {busiest10.peak10BytesPerSecond} B/s by {busiest10.name} at +{busiest10.peak10Start:0.0} s");
             return report;
         }
     }

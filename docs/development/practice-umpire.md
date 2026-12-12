@@ -55,8 +55,8 @@ profile (`PlayRules.Knock` = 1). It has no batter, no runners and no count:
 - **home run**: an exit the out-of-play rules make a home run (a home-run boundary or a foul pole in
   flight) is a home run: no call, the [home run presentation](umpire-console.md#calls-and-effects)
   (cheer, event log entry, `_OnHomeRun`) and the end of the knock play (`DeadHomeRun`);
-- nothing else is ruled or called: no FAIR, no two-base award, no review (an outcome that would be
-  a review is dropped silently), no forces or tags;
+- nothing else is ruled or called: no FAIR, no two-base award, no forces or tags (an outcome the
+  engine cannot rule is dropped silently);
 - its commit changes nothing: B / S / O and the bases stay as they were (a FOUL never adds a strike).
 
 This also makes the knock a tool for checking a field's foul lines, foul poles and dead-ball zones.
@@ -82,7 +82,9 @@ acceptance is kept unchanged.
 **No bat, no swing.** The batter's reporter reads the swing from Bat Motion; a batter who held no bat
 in hand (`BatMotionBehaviour.IsLocallyHeld`) at the crossing nor at the report cannot have swung, so
 that pitch is reported as no swing (`UmpirePitchReporterBehaviour.SwingWithBat`) and called by the
-zone. A held bat whose motion cannot be measured stays *swing unknown* (the umpire's), as before.
+zone. A held bat whose motion cannot be measured is reported *swing unknown* and ruled as no swing
+(the zone decides; [default rulings](automatic-umpire.md#default-rulings)); a pitch the bat made
+contact with is always a swing.
 
 ## The practice play
 
@@ -103,7 +105,7 @@ Practice profile (`PlayRules.Practice` = 1, official plays 0):
   are not kept;
 - a plate appearance that ends starts no next one (the next pitch's play takes the batter in the box);
 - virtual runners only make forces: `RunnerRules.CanAdvance` ignores them, a real runner can stand on
-  their base (the real one is the one on it), the engine never rules or reviews them (no call);
+  their base (the real one is the one on it), the engine never rules them (no call);
 - anyone who is neither the batter nor a runner fields (`IsDefensiveFielder`, the receiver's tag check,
   the tag detector): practice never reads the roster.
 
@@ -164,7 +166,7 @@ ClientSim, TestStadium, one client (2026-11-29): the player in the main batter's
 machine shown and started. Before the match: the machine's pitches carried lineage `1000000001` / 1, 2,
 3 from release to the receiver's acceptance, each began its practice play (1000001...), the reporter
 reported each, and the engine called STRIKE, STRIKE, STRIKE THREE then OUT; S went 1, 2, then B / S
-back to 0-0 with O 0; no review. PLAY on the console (Away batter registered): the official umpire
+back to 0-0 with O 0. PLAY on the console (Away batter registered): the official umpire
 took the machine's pitches (S 1, 2, strike three on the official play), practice idle; TIME committed the
 MatchState (revision + 1, TIME called); End match: practice resumed and the next pitch was called
 STRIKE on the practice count. Machine shared Ball, reporter, crossing and ball query were one Ball at

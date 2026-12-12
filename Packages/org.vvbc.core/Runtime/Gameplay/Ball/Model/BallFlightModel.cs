@@ -59,6 +59,36 @@ public static class BallFlightModel
         return state;
     }
 
+    // A bounce on the ground (docs/development/ball-flight-model.md#ground-bounce). state is the
+    // ball just before the contact, the result the ball right after it (position and time
+    // unchanged); normal is the ground's unit normal, pointing away from it. Along the normal the
+    // closing speed turns and keeps `restitution` of itself. Along the ground, friction acts on the
+    // slip of the contact point (the centre's velocity and the spin together): its impulse is at
+    // most friction x (1 + restitution) x the closing speed, and never more than what ends the slip
+    // (2/7 of it for a solid sphere), where the ball grips and leaves rolling. What the centre
+    // loses becomes spin; spinRetention then scales the whole spin. A state moving away from the
+    // ground is returned unchanged. The Ball and the AI's path prediction share this function.
+    public static BallFlightState GroundBounce(BallFlightState state, Vector3 normal, float radius,
+        float restitution, float friction, float spinRetention)
+    {
+        float closing = -Vector3.Dot(state.velocity, normal);
+        if (!(closing > 0f)) return state;
+        Vector3 along = state.velocity + normal * closing;
+        Vector3 spin = state.spin;
+        Vector3 slip = along - Vector3.Cross(spin, normal) * radius;
+        float slipSpeed = slip.magnitude;
+        float impulse = Mathf.Min(friction * (1f + restitution) * closing, slipSpeed * (2f / 7f));
+        if (slipSpeed > 0.0001f && impulse > 0f)
+        {
+            Vector3 direction = slip / slipSpeed;
+            along -= direction * impulse;
+            if (radius > 0f) spin += Vector3.Cross(normal, direction) * (2.5f * impulse / radius);
+        }
+        state.velocity = along + normal * (restitution * closing);
+        state.spin = spin * spinRetention;
+        return state;
+    }
+
     // Rigidbody.angularDrag that halves the spin every halfLife seconds; 0 means no damping.
     public static float AngularDragForHalfLife(float halfLife)
     {

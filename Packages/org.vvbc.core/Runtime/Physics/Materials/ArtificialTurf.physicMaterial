@@ -9,6 +9,6 @@ PhysicMaterial:
   m_Name: ArtificialTurf
   dynamicFriction: 0.35
   staticFriction: 0.45
-  bounciness: 0.45
+  bounciness: 0.3
   frictionCombine: 0
   bounceCombine: 1

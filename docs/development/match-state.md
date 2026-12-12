@@ -64,12 +64,12 @@ Since 2026-12-09 the Behaviours that send for different reasons sit on their own
 the live start, which every client waits for, is the smallest send and never shares its moment with
 a send that can wait:
 
-| Object | Behaviours | Size (x1.1) | Priority |
-|---|---|---|---|
-| `MatchManager` (root) | MatchController, UmpireEngine, MatchTeamMetadata, operator authority | about 3.1 KB | **immediate**: live start, rulings, commits, corrections |
-| `MatchManager/PracticeState` | PracticeGameState | about 2.4 KB | **immediate**: practice play start (a pitch), rulings, commits |
-| `MatchManager/EventReceiver` | MatchEventReceiver | about 2.5 KB | **deferred**: at most one send per `sendIntervalSeconds` (1 s) |
-| `MatchManager/EventLog` | PlayEventLogSync | about 1.2 KB | **deferred**: at most one send per `sendIntervalSeconds` (1 s) |
+| Object | Behaviours | Size (x1.1), sent whole until 2026-12-12 | Size (x1.1), [packed](#packed-sync), a usual play | Priority |
+|---|---|---|---|---|
+| `MatchManager` (root) | MatchController, UmpireEngine, MatchTeamMetadata, operator authority | about 3.1 KB | about 0.8 KB (the controller's part 2.8 KB to 0.5 KB) | **immediate**: live start, rulings, commits, corrections |
+| `MatchManager/PracticeState` | PracticeGameState | about 2.4 KB | about 0.5 KB (its tables 2.1 KB to 0.3 KB) | **immediate**: practice play start (a pitch), rulings, commits |
+| `MatchManager/EventReceiver` | MatchEventReceiver | about 2.5 KB (2.3 KB by the estimate) | about 0.4 KB | **deferred**: at most one send per `sendIntervalSeconds` (1 s) |
+| `MatchManager/EventLog` | PlayEventLogSync | about 1.2 KB (1.1 KB by the estimate) | about 0.2 KB | **deferred**: at most one send per `sendIntervalSeconds` (3 s), and once when the play ends |
 
 - **Same Owner.** Nobody calls `SetOwner` on the MatchManager or its children: VRChat gives all of
   them to the master and moves them together when the master leaves. Each object's Ownership moves
@@ -95,6 +95,58 @@ a send that can wait:
   event, one more hop when the umpire is not the master. Moving the MatchManager's Ownership with
   the umpire would remove it but touches the authority design ([umpire authority](umpire-authority.md));
   it is a separate task. The live start's delay is checked on devices (Validation).
+
+### Packed sync
+
+Since 2026-12-12 (issue #40) the tables of MatchController, PracticeGameState, MatchEventReceiver,
+PlayEventLogSync and PlayerEventCollector are no longer synced variables themselves. Every send
+still carries the whole state (a late joiner and a new Owner get everything from one send), but
+without its zeros and unused slots:
+
+- **In memory nothing changes.** The Owner packs the tables into the synced `_wire...` arrays in
+  `OnPreSerialization`; a receiver unpacks them into the same tables at the top of
+  `OnDeserialization`, before any other check. The synced scalars (revisions, counts, play ids)
+  stay as they were.
+- **Ints**: only the non-zero elements, each as a position (`ushort`) and a value. Values that fit
+  16 bits go to `_wireAt` / `_wireShort`, the others (play ids, packed records) to `_wireWideAt` /
+  `_wireWide`. A position counts through the Behaviour's int tables in the order they are packed.
+  Tables with a count (the receiver's log and inbox, the event log) are packed only up to it.
+- **Server times**: only the non-zero ones. `_wireTimeBase` is the first non-zero time packed (the
+  play's start while a play is live). A time closer than 1000 s to the base whose offset, added
+  back, is a valid server time is sent as a `float` offset (`_wireTimeAt` / `_wireTime`); any
+  other time, including one on the other side of the server-time wrap, is sent as it is
+  (`_wireFarAt` / `_wireFar`). A float offset below 1000 s is exact to 0.03 ms (float spacing
+  0.06 ms at 1000 s), inside the 0.1 ms agreed for issue #40: event times come from frames
+  (11 ms apart at 90 Hz), so an order of two events is not changed by it. No modular arithmetic is
+  used, so a negative or wrapping server time ([server time](server-time.md)) needs no special
+  case. The Owner keeps its own exact doubles; a received offset packs again to the same value.
+- **Positions** (`Vector3`, receiver and collector): only the non-zero ones, unrounded.
+- **No bit packing.** Arrays of `ushort`, `short`, `int`, `float`, `double` and `Vector3` only.
+- **Validation.** The arrays have variable lengths, so a receiver checks them: paired lists of the
+  same length, at most the tables' capacity, positions ascending and inside the tables. Lists that
+  do not fit make the whole received state invalid (the Behaviour's existing invalid-state path:
+  nothing of it is shown), never a partly filled table.
+- **Cost** (tests with `[CostLimit]`, Udon time by the test runner's estimate): a usual state packs
+  in 0.1 to 0.4 ms on the Owner (the controller 0.38 ms) and unpacks in 0.06 to 0.12 ms on a
+  receiver; a full receiver table unpacks in 0.45 ms. The limit is 0.5 ms per receive.
+- T# cannot share a helper type across module folders, so each of the five Behaviours carries the
+  same block of pack / unpack methods; keep the copies alike.
+
+Estimated bytes of one send (before the 1.1 factor, the Behaviour alone, pinned by the tests named
+`...IsSentWithoutItsZeros` / `ThePacked...`): MatchController 2580 to 464 (a play with two rulings,
+one committed play in the history), PracticeGameState 1949 to 259, MatchEventReceiver 2090 to 356
+(three accepted events of two sources), PlayEventLogSync 986 to 154 (six entries),
+PlayerEventCollector 1046 to 190 (three events). A table that is full of non-zero values costs
+2 B per element more than before; the tables of a play never are. The AI director's plan table
+(about 300 B) is still sent whole.
+
+Late in a match the controller's tables are dense (full ruling logs of the play and of the
+committed play, every role and batter taken): 1476 B per send by the test
+`ABusyMatchStateIsSentWithoutItsZerosAndComesBack`, about 1.4 KB in the 2026-12-12 Ballpark
+match runs (the receiver and the event log about 0.5 KB each). The provisional 10 s window of
+1,024 B/s is not met by the match cases with this size; sending runs of consecutive elements
+(a start, a count and the values without positions) is the next lossless step and is not
+implemented.
 
 The umpire authority syncs `_umpireId` and `_revision` itself. The roster syncs its tables plus the
 lock (`_lockPlayId`, `_lockHighPlayId`, `_lockGeneration`).
@@ -504,7 +556,7 @@ MatchManager object) rules through `ApplyRuling` / `ReportDeadBall` (a new cause
 `DeadThreeOuts` ends the live period after a settled third out), marks handled physical pitches
 with `MarkPhysicalPitch`, reads the play with `CopyPlayState` / `CopyBaseMatchState` /
 `GetLastPlateAppearanceResult`, and attaches itself with `AttachUmpireEngine`: a commit while the
-engine has open adjudications or review items is flagged `AttentionUnresolvedRuling`.
+engine has open adjudications (decisions still waiting for events) is flagged `AttentionUnresolvedRuling`.
 
 - **UmpireEngine** runs on the controller's Owner and calls `ApplyRuling(playId, EngineSourceId(),
   seq, serverTime, ...)` / `ReportDeadBall`, numbering its rulings from 1 per play; it never touches

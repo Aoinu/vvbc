@@ -160,4 +160,31 @@ public partial class BallBehaviour
         Assert.IsTrue(Mathf.Abs(points[count - 1].z - 5f) < 0.0001f && points[count - 1].x > 3f && points[count - 1].x < 3.6f, "3 m/s decaying at 2 /s rolls about 1.5 m");
         Assert.IsTrue(points[2].x - points[1].x < points[1].x - points[0].x, "slowing");
     }
+
+    // Issue #41: the predicted bounce is the ball's own ground bounce. Friction takes at most
+    // friction x (1 + restitution) x the closing speed from the forward speed, and never more than
+    // what makes the ball grip (2/7 of the slip of a ball without spin).
+    [TsukimiTest]
+    public void APredictedBounceLosesNoMoreForwardSpeedThanGripAllows()
+    {
+        Vector3[] points = new Vector3[8];
+        Vector3 gravity = new Vector3(0f, -9.81f, 0f);
+        BallFlightState state = new BallFlightState();
+        state.position = new Vector3(0f, 0.2f, 0f);
+        // A long hit coming down: 25 m/s forward, 20 m/s down (20.49 at the ground).
+        state.velocity = new Vector3(0f, -20f, 25f);
+        state.spin = Vector3.zero;
+        int count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false);
+        Assert.AreEqual(8, count);
+        Assert.IsTrue(points[1].y <= 0.0366f + 0.0001f, "the first step lands");
+        float forward = (points[2].z - points[1].z) / 0.05f;
+        Assert.IsTrue(Mathf.Abs(forward - 25f * 5f / 7f) < 0.02f, "the ball grips: 5/7 of 25 m/s is left, not 25 - 0.35 x 1.3 x 20.49");
+        float rise = points[2].y - points[1].y;
+        Assert.IsTrue(rise > 0.27f && rise < 0.30f, "restitution 0.3: 6.15 m/s up");
+        // A liner: 30 m/s forward, 8 m/s down (8.49 at the ground). The friction limit is reached first.
+        state.velocity = new Vector3(0f, -8f, 30f);
+        count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false);
+        forward = (points[2].z - points[1].z) / 0.05f;
+        Assert.IsTrue(Mathf.Abs(forward - (30f - 0.35f * 1.3f * 8.4905f)) < 0.02f, "sliding: the friction limit");
+    }
 }

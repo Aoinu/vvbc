@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using TsukimiCode.UdonTools.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using VRC.Udon;
 using Object = UnityEngine.Object;
@@ -158,6 +160,43 @@ namespace VVBC.Editor
             return go.transform;
         }
 
+        // The overhead icon of a body (docs/development/ai-fielders.md#overhead-icons): a text
+        // above the head that always faces the viewer, hidden until the body shows one. An icon
+        // that exists keeps its place and look.
+        private const string IconName = "Icon";
+        private const float IconHeight = 2.4f;
+
+        private static TextMeshPro Icon(Transform body)
+        {
+            Transform icon = Child(body, IconName, out bool created);
+            var text = icon.GetComponent<TextMeshPro>();
+            if (text == null) text = Undo.AddComponent<TextMeshPro>(icon.gameObject);
+            icon = text.transform;      // adding the text replaced the Transform by a RectTransform
+            if (created || icon.localPosition == Vector3.zero)
+            {
+                icon.localPosition = new Vector3(0f, IconHeight, 0f);
+                text.font = VVBCFonts.Default;
+                text.text = "";
+                text.fontSize = 5f;
+                text.fontStyle = FontStyles.Bold;
+                text.color = Color.white;
+                text.alignment = TextAlignmentOptions.Center;
+                text.enableWordWrapping = false;
+                text.rectTransform.sizeDelta = new Vector2(2f, 0.8f);
+                var renderer = icon.GetComponent<MeshRenderer>();
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+            // VRCBillboard turns the icon to each viewer without a script of ours.
+            Type billboard = null;
+            foreach (Type type in TypeCache.GetTypesDerivedFrom<MonoBehaviour>())
+                if (type.FullName == "VRC.SDK3.Components.VRCBillboard") billboard = type;
+            if (billboard != null && icon.GetComponent(billboard) == null) Undo.AddComponent(icon.gameObject, billboard);
+            else if (billboard == null) Debug.LogWarning("[VVBC] VRCBillboard was not found: the AI icons do not turn to the viewer");
+            icon.gameObject.SetActive(false);
+            return text;
+        }
+
         private static Vector3 OnGround(Vector3 point, int layers, float fallback)
         {
             return Physics.Raycast(point + Vector3.up * 5f, Vector3.down, out RaycastHit hit, 20f, layers, QueryTriggerInteraction.Ignore)
@@ -268,7 +307,7 @@ namespace VVBC.Editor
                 if (!created) continue;
                 Vector3 point = origin - forward * 6f;                                  // DH: never fields
                 if (role == 0) point = origin + forward * 18.44f;                       // the pitcher's plate
-                else if (role == 1) point = origin - forward * 1.6f;                    // the catcher's box
+                else if (role == 1) point = origin - forward * 2.44f;                   // the catcher's box (the director stands it by catcherStationDepth)
                 else
                     foreach (var spot in FieldingCoverage.Positions)
                     {
@@ -299,6 +338,7 @@ namespace VVBC.Editor
                     UdonBehaviour actor = Program(body.gameObject, "AiActorBehaviour");
                     if (actor == null) throw new InvalidOperationException(body.name + " has no AiActorBehaviour");
                     Set(actor, "groundLayers", (LayerMask)groundLayers);
+                    Set(actor, "iconText", Icon(body));
                     bodies[team * RoleNames.Length + role] = actor;
                 }
             }
@@ -308,6 +348,8 @@ namespace VVBC.Editor
             Set(director, "bodies", bodies);
             Set(director, "stations", stations);
             Set(director, "bases", bases);
+            // Fences and walls stand on the Default layer in VVBC scenes (the ground has its own); a mask set by hand is kept.
+            if (UdonFields.Read<LayerMask>(director, "fenceLayers").value == 0) Set(director, "fenceLayers", (LayerMask)1);
             Set(adapter, "match", match);
             if (roster != null) Set(adapter, "roster", roster);
             if (ball != null) Set(adapter, "ball", ball);

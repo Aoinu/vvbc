@@ -77,6 +77,9 @@ namespace VVBC.Simulation
         // The master's Home bodies' Animators by role, and the "role:State" pairs they were seen in.
         Dictionary<int, Animator> aiAnimators;
         HashSet<string> aiStates;
+        // By role: whether the Animator was in Throw at the last sample, and how often it entered it (#38).
+        readonly Dictionary<int, bool> aiInThrow = new Dictionary<int, bool>();
+        readonly Dictionary<int, int> aiThrowEntries = new Dictionary<int, int>();
         static readonly string[] AiStateNames = { "Ready", "Catch", "Throw" };
 
         void SampleAiStates()
@@ -86,6 +89,14 @@ namespace VVBC.Simulation
             {
                 if (!kv.Value.isActiveAndEnabled) continue;
                 var info = kv.Value.GetCurrentAnimatorStateInfo(0);
+                bool throwing = info.IsName("Throw");
+                aiInThrow.TryGetValue(kv.Key, out bool wasThrowing);
+                if (throwing && !wasThrowing)
+                {
+                    aiThrowEntries.TryGetValue(kv.Key, out int entries);
+                    aiThrowEntries[kv.Key] = entries + 1;
+                }
+                aiInThrow[kv.Key] = throwing;
                 foreach (var state in AiStateNames)
                     if (info.IsName(state) && aiStates.Add(kv.Key + ":" + state))
                         Record("the master sees an AI fielder's animation", "-", $"role {kv.Key} {state} at {Networking.GetServerTimeInSeconds():0.000}");
@@ -152,7 +163,7 @@ namespace VVBC.Simulation
             aiDirector = SceneProgram("AiDirectorBehaviour");
             MovePlayer(LocalId, FielderBench, home);
             MovePlayer(RemoteId, FielderBench + Vector3.right * 1.5f, home);
-            var reviews = Clients.ToDictionary(id => id, id => (int)Call(UmpireEngine(id), "GetReviewTotal"));
+            var reviews = Clients.ToDictionary(id => id, id => (int)Call(UmpireEngine(id), "GetNoteTotal"));
 
             // 1. The plan.
             Record("director host", "player " + LocalId, Clients.Where(id => (bool)Call(AiDirector(id), "IsHost")).Select(id => "player " + id).DefaultIfEmpty("nobody").Aggregate((a, b) => a + ", " + b));
@@ -169,7 +180,8 @@ namespace VVBC.Simulation
                 var body = bodies[10 + role];
                 Assert.That(body && body.gameObject.activeInHierarchy, $"the body of Home's role {role} is shown");
                 var feet = body.transform.position;
-                float off = Vector3.Distance(Flat(feet), Flat(stations[role].position));
+                // The director's own station: the catcher's is derived from the plate (catcherStationDepth).
+                float off = Vector3.Distance(Flat(feet), Flat((Vector3)Call(aiDirector, "GetStation", role)));
                 var layers = (LayerMask)((UdonBehaviour)body).GetProgramVariable("groundLayers");
                 bool ground = Physics.Raycast(feet + Vector3.up * 3f, Vector3.down, out var hit, 6f, layers, QueryTriggerInteraction.Ignore);
                 Record($"AI role {role} at its station, on the ground", "within 0.5 m, 0.05 m", $"{off:0.00} m, {(ground ? Mathf.Abs(hit.point.y - feet.y).ToString("0.000") + " m" : "no ground")}");
@@ -277,6 +289,7 @@ namespace VVBC.Simulation
             yield return EnterBox(batterId);
             aiHolders = Clients.ToDictionary(id => id, id => new List<int>());
             aiThrows = Clients.ToDictionary(id => id, id => new HashSet<int>());
+            aiThrowEntries.Clear();
             var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
             ResetFlight();
             yield return MachinePitch(1);
@@ -302,6 +315,10 @@ namespace VVBC.Simulation
                 string[] expected = { "1:Catch", thrower + ":Catch", thrower + ":Throw", "2:Catch", "2:Ready" };
                 Record("the fielders' animations on the master", string.Join(", ", expected), string.Join(", ", aiStates.OrderBy(x => x)));
                 foreach (var state in expected) Assert.That(aiStates.Contains(state), $"the master never saw the animation {state}: {string.Join(", ", aiStates.OrderBy(x => x))}");
+                // One throw, one throwing motion (#38).
+                aiThrowEntries.TryGetValue(thrower, out int throwEntries);
+                Record("the thrower's Animator entered Throw", "1 time", throwEntries + " time(s)");
+                Assert.AreEqual(1, throwEntries, $"the thrower (role {thrower}) started the throwing motion {throwEntries} times for one throw");
             }
             aiThrows = null;
             MovePlayer(LocalId, FielderBench, home);
@@ -315,11 +332,11 @@ namespace VVBC.Simulation
             {
                 int decisions = (int)AiDirector(id).GetProgramVariable("decisions");
                 int catches = (int)MainBall(id).GetProgramVariable("aiCatchCount");
-                int raised = (int)Call(UmpireEngine(id), "GetReviewTotal") - reviews[id];
+                int raised = (int)Call(UmpireEngine(id), "GetNoteTotal") - reviews[id];
                 bool host = id == LocalId;
                 Record($"player {id} decisions / AI catches / reviews", host ? $">0 / >={AiPitches + AiShots + 3} / 0" : "0 / 0 / 0", $"{decisions} / {catches} / {raised}");
                 Assert.That(host ? decisions > 0 && catches >= AiPitches + AiShots + 3 : decisions == 0 && catches == 0, $"only the host decides and catches (player {id}: {decisions} decisions, {catches} catches)");
-                Assert.AreEqual(0, raised, $"engine reviews on player {id}: {ReviewsSince(id, reviews[id])}");
+                Assert.AreEqual(0, raised, $"engine notes on player {id}: {ReviewsSince(id, reviews[id])}");
             }
             Pass();
         }

@@ -116,7 +116,9 @@ Settled means received and checked, **not ruled**.
 Manual sync on its own child of the MatchManager, so its sends never carry the controller's state
 ([sync groups](match-state.md#sync-groups-and-send-priority)). It acts as the Owner only while this
 client owns both its object and the MatchManager; it never takes or needs any Ownership of the
-PlayerObjects. Its table sends are deferred: at most one per `SendIntervalSeconds` (1 s), none in
+PlayerObjects. Its tables and the collectors' rings are sent [packed](match-state.md#packed-sync)
+(non-zero elements only; a usual receiver send about 0.4 KB instead of 2.3 KB, a collector's ring
+with three events about 0.2 KB instead of 1.15 KB). Its table sends are deferred: at most one per `SendIntervalSeconds` (1 s), none in
 the first `SendIntervalSeconds` after a live start, held while `Networking.IsClogged`; its local
 notifications (announcements, feedback) are not delayed.
 
@@ -381,7 +383,8 @@ the record field `RecArg` (records are 11 ints) and the inbox field `InboxArg` (
 tag's runner display delay in ms, measured by the fielder's client for the engine's optional tag
 time correction), and `GetPlayerTouchMask(player)` (-1 when the player has no collector: not known,
 never "no contact"). The engine is the inbox consumer. The pitch result's flags include
-`PitchFlagSwingUnknown` (the bat could not be measured well enough to tell a swing).
+`PitchFlagSwingUnknown` (the bat could not be measured well enough to tell a swing; the engine rules
+no swing). A result with `PitchFlagContact` always carries `PitchFlagSwing`.
 
 The engine builds each player's base contact at a past time from that player's events of the play
 and the contact bits it read at its first pass of the play (its snapshot), and uses the current bits

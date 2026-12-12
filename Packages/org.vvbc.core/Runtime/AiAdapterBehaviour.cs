@@ -103,8 +103,8 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
     public UmpireEngineBehaviour engine;
 
     [Header("Ground model of the predicted path")]
-    [Tooltip("Vertical speed kept at a ground bounce. Default 0.5.")] public float groundRestitution = 0.5f;
-    [Tooltip("Friction at a ground bounce. Default 0.35.")] public float groundFriction = 0.35f;
+    [Tooltip("Not read any more (issue #41): the prediction uses the Ball's groundRestitution.")] public float groundRestitution = 0.5f;
+    [Tooltip("Not read any more (issue #41): the prediction uses the Ball's groundFriction.")] public float groundFriction = 0.35f;
     [Tooltip("Share of its speed a rolling ball loses per second. Default 0.23.")] public float rollingDecay = 0.23f;
     [Tooltip("Vertical speed below which a bounce becomes a roll, in m/s. Default 0.8.")] public float rollBelowSpeed = 0.8f;
     [Tooltip("Backspin of an AI throw, in rpm. Default 1500.")] public float throwSpinRpm = 1500f;
@@ -218,6 +218,21 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
         director.viewActive = known && (practice || live);
         director.viewOuts = outs;
         director.viewRunnerCount = runners;
+        // The batter up (for the side they bat from) and whether this client is on the defense
+        // (the overhead icons are theirs): in a match by team, in practice everybody but the
+        // batter and the runners.
+        int batter = ready ? match.AdjBatterId() : 0;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        int me = Utilities.IsValid(local) ? local.playerId : 0;
+        bool defends = known && me > 0;
+        if (defends && practice)
+        {
+            if (me == batter) defends = false;
+            for (int i = 0; i < runners; i++) if (runnerPlayer[i] == me) defends = false;
+        }
+        else if (defends) defends = rosterReady && roster.GetTeamOfPlayer(me) == defense;
+        director.viewBatter = batter > 0 ? batter : 0;
+        director.viewLocalDefends = defends;
         director._OnGameViewChanged();
     }
 
@@ -254,8 +269,8 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
         else ballState = BallLoose;
     }
 
-    // The path from the ball's state now: its flight model in the air, a simple bounce and roll
-    // on the ground plane of home plate. An estimate after the first bounce; the director plans
+    // The path from the ball's state now: its flight model in the air, the Ball's own ground bounce
+    // (its groundRestitution and groundFriction) and a roll on the ground plane of home plate. An estimate after the first bounce; the director plans
     // a ball on the ground again as it goes.
 #if VVBC_PROFILING
     public override void PredictPath()
@@ -281,7 +296,7 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
         state.spin = body.angularVelocity;
         pathCount = BallPathPrediction.Fill(pathPoints, PathStep, Physics.gravity, state, ground + 0.0366f, ball.dragCoefficient, ball.magnusCoefficient,
             ball.BattedFlight() ? ball.battedSpinHalfLife : ThrowSpinHalfLife, ball.bounceSpinRetention,
-            groundRestitution, groundFriction, rollingDecay, rollBelowSpeed, ball.FlightGrounded() && state.velocity.y * state.velocity.y < rollBelowSpeed * rollBelowSpeed
+            ball.groundRestitution, ball.groundFriction, rollingDecay, rollBelowSpeed, ball.FlightGrounded() && state.velocity.y * state.velocity.y < rollBelowSpeed * rollBelowSpeed
                 && state.position.y < ground + 0.2f);
     }
 

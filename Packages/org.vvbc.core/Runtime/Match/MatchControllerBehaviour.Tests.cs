@@ -467,7 +467,7 @@ public partial class MatchControllerBehaviour
         _match[MatchRules.Revision] = 4;
         PlayRules.TakeRoster(_play, _snapRoles, _snapBatters);
         PlayRules.Begin(_play, _playTimes, _match, 3, -2137381.0, 1, 1, 9);
-        OnDeserialization();
+        ReceiveOwnTablesForTest();
         Assert.IsTrue(IsStateKnown());
         Assert.IsTrue(IsLive(), "begun at a negative server time");
     }
@@ -505,7 +505,7 @@ public partial class MatchControllerBehaviour
         PlayRules.TakeRoster(_play, _snapRoles, _snapBatters);
         PlayRules.Begin(_play, _playTimes, _match, 3, start, 1, 1, 9);
         PlayRules.Apply(_play, _playTimes, _match, PlayRules.JudgeBall, 0, 0, 5, 1, ballTime, true);
-        OnDeserialization();
+        ReceiveOwnTablesForTest();
     }
 
     [TsukimiTest]
@@ -548,7 +548,7 @@ public partial class MatchControllerBehaviour
         Mimic.Become(late);
         _stateKnown = false;
         _match = MatchRules.NewState();
-        OnDeserialization();
+        ReceiveOwnTablesForTest();
         Assert.IsFalse(IsMatchReady(), "revision 0 is not a match");
         Assert.IsFalse(CopyEffectiveState(MatchRules.NewState()));
     }
@@ -565,14 +565,14 @@ public partial class MatchControllerBehaviour
         PlayRules.TakeRoster(_play, _snapRoles, _snapBatters);
         PlayRules.Begin(_play, _playTimes, _match, 3, 100.0, 1, 1, 9);
         _match[MatchRules.Revision] = 5;
-        OnDeserialization();
+        ReceiveOwnTablesForTest();
         Assert.IsTrue(IsStateKnown());
         Assert.IsFalse(IsLive(), "based on revision 4, paired with 5");
         _play[PlayRules.BaseMatchRevision] = 5;
-        OnDeserialization();
+        ReceiveOwnTablesForTest();
         Assert.IsTrue(IsLive());
         _match[MatchRules.LastCommittedPlayId] = 3;
-        OnDeserialization();
+        ReceiveOwnTablesForTest();
         Assert.IsFalse(IsLive(), "a play already committed");
     }
 
@@ -697,5 +697,303 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(1, GetBalls(), "the retry carried the change made meanwhile");
         OnPostSerialization(failure);
         Assert.IsFalse(_retryScheduled, "a client that does not own the object does not resend");
+    }
+
+    // ---- Packed sync (issue #40, docs/development/match-state.md#packed-sync) ----
+
+    // The tables this client holds arrive here as another client would receive them: packed as
+    // the Owner sends them, then unpacked and checked by OnDeserialization.
+    private void ReceiveOwnTablesForTest()
+    {
+        PackWire();
+        OnDeserialization();
+    }
+
+    // What one send of this Behaviour weighs by the simulation's estimate
+    // (docs/development/clientsim-simulation.md: 4 B per Behaviour, each synced variable by its
+    // type's width, an array 2 B and its elements), before the 1.1 factor.
+    private int SentBytesForTest()
+    {
+        return 4 + 4 * 4 + 8 + (2 + _wireAt.Length * 2) + (2 + _wireShort.Length * 2) + (2 + _wireWideAt.Length * 2) + (2 + _wireWide.Length * 4)
+            + (2 + _wireTimeAt.Length * 2) + (2 + _wireTime.Length * 4) + (2 + _wireFarAt.Length * 2) + (2 + _wireFar.Length * 8);
+    }
+
+    // The same estimate for the tables sent whole, as before issue #40.
+    private int UnpackedBytesForTest()
+    {
+        return 4 + 4 * 4 + 8 * 2 + PackIntCapacity * 4 + PackTimeCapacity * 8;
+    }
+
+    private void KeepTablesForTest(int[] ints, double[] times)
+    {
+        System.Array.Copy(_match, 0, ints, 0, _match.Length);
+        System.Array.Copy(_play, 0, ints, WirePlay, _play.Length);
+        System.Array.Copy(_history, 0, ints, WireHistory, _history.Length);
+        System.Array.Copy(_corrections, 0, ints, WireCorrections, _corrections.Length);
+        System.Array.Copy(_pitchCounts, 0, ints, WirePitchCounts, _pitchCounts.Length);
+        System.Array.Copy(_playTimes, 0, times, 0, _playTimes.Length);
+        System.Array.Copy(_historyTimes, 0, times, WireHistoryTimes, _historyTimes.Length);
+        System.Array.Copy(_correctionTimes, 0, times, WireCorrectionTimes, _correctionTimes.Length);
+    }
+
+    // How many elements differ from the kept ones: ints exactly, times by more than tolerance seconds.
+    private int TableDifferencesForTest(int[] ints, double[] times, double tolerance)
+    {
+        int differences = 0;
+        for (int i = 0; i < _match.Length; i++) if (ints[i] != _match[i]) differences++;
+        for (int i = 0; i < _play.Length; i++) if (ints[WirePlay + i] != _play[i]) differences++;
+        for (int i = 0; i < _history.Length; i++) if (ints[WireHistory + i] != _history[i]) differences++;
+        for (int i = 0; i < _corrections.Length; i++) if (ints[WireCorrections + i] != _corrections[i]) differences++;
+        for (int i = 0; i < _pitchCounts.Length; i++) if (ints[WirePitchCounts + i] != _pitchCounts[i]) differences++;
+        for (int i = 0; i < _playTimes.Length; i++) if (!(System.Math.Abs(times[i] - _playTimes[i]) <= tolerance)) differences++;
+        for (int i = 0; i < _historyTimes.Length; i++) if (!(System.Math.Abs(times[WireHistoryTimes + i] - _historyTimes[i]) <= tolerance)) differences++;
+        for (int i = 0; i < _correctionTimes.Length; i++) if (!(System.Math.Abs(times[WireCorrectionTimes + i] - _correctionTimes[i]) <= tolerance)) differences++;
+        return differences;
+    }
+
+    private void ScrambleTablesForTest()
+    {
+        for (int i = 0; i < _match.Length; i++) _match[i] = 77;
+        for (int i = 0; i < _play.Length; i++) _play[i] = 77;
+        for (int i = 0; i < _history.Length; i++) _history[i] = 77;
+        for (int i = 0; i < _corrections.Length; i++) _corrections[i] = 77;
+        for (int i = 0; i < _pitchCounts.Length; i++) _pitchCounts[i] = 77;
+        for (int i = 0; i < _playTimes.Length; i++) _playTimes[i] = 7.0;
+        for (int i = 0; i < _historyTimes.Length; i++) _historyTimes[i] = 7.0;
+        for (int i = 0; i < _correctionTimes.Length; i++) _correctionTimes[i] = 7.0;
+    }
+
+    // A play in the history and a second play live with a ball and a strike, written as the
+    // Owner's rules write them (the Owner's own path reads the server time, which a test cannot).
+    private void UsualMatchForTest(double start)
+    {
+        ResetControllerForTest();
+        _match[MatchRules.Revision] = 4;
+        _match[MatchRules.LastCommittedPlayId] = 1;
+        PlayRules.TakeRoster(_play, _snapRoles, _snapBatters);
+        PlayRules.Begin(_play, _playTimes, _match, 2, start + 20.125, 1, 1, 9);
+        PlayRules.Apply(_play, _playTimes, _match, PlayRules.JudgeBall, 0, 0, 5, 1, start + 25.5, true);
+        PlayRules.Apply(_play, _playTimes, _match, PlayRules.JudgeCalledStrike, 0, 0, 5, 2, start + 31.75, true);
+        _issuedPlayId = 2;
+        _history[HistoryPlayId] = 1;
+        _history[HistoryEndReason] = 1;
+        _history[HistoryLogTotal] = 2;
+        _history[HistoryLogNext] = 2;
+        _history[HistoryPitches] = 1;
+        for (int i = 0; i < 2 * PlayEvents.LogStride; i++) _history[HistoryHeader + i] = i % PlayEvents.LogStride + 1;
+        _historyTimes[0] = start + 4.25;
+        _historyTimes[1] = start + 9.5;
+        _historyCount = 1;
+    }
+
+    // The Owner sends the tables without their zeros: well under half of the whole tables.
+    [TsukimiTest]
+    public void AUsualMatchStateIsSentWithoutItsZeros()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        UsualMatchForTest(-2137381.0);
+        RequestSerialization();
+        Mimic.Deliver();
+        Assert.AreEqual(2580, UnpackedBytesForTest(), "the tables sent whole, as before");
+        Assert.AreEqual(464, SentBytesForTest(), "bytes of one send (a change here is a change of the sync size)");
+    }
+
+    // Owner packs, another client unpacks: the same MatchState, PlayState, history, corrections
+    // and pitch counts (times within 0.1 ms), live there; a late joiner the same; and what a
+    // client received goes out again unchanged when it sends it as the new Owner.
+    [TsukimiTest(maxSteps: 4000000)]
+    public void ThePackedStateReachesOthersAndLateJoinersAndIsSentAgainUnchanged()
+    {
+        int[] keptInts = new int[PackIntCapacity];
+        double[] keptTimes = new double[PackTimeCapacity];
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        UsualMatchForTest(-2137381.0);
+        _corrections[0] = 1073741900;
+        _corrections[1] = 3;
+        _corrections[2] = 4;
+        _corrections[3] = CorrectionReasonEditBase + 2;
+        _correctionTimes[0] = -2137390.5;
+        _correctionNext = 1;
+        _pitchCounts[PitchCountRules.Player] = 1073741901;
+        _pitchCounts[PitchCountRules.Count] = 37;
+        _pitchCounts[PitchCountRules.LastNumber] = 2;
+        KeepTablesForTest(keptInts, keptTimes);
+        RequestSerialization();
+        Mimic.Deliver();
+        Mimic.Become(other);
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, 0.0001), "another client");
+        Assert.IsTrue(IsStateKnown());
+        Assert.IsTrue(IsLive(), "the play is live on the other client");
+        Assert.AreEqual(2, GetPlayId());
+        Assert.AreEqual(1, GetBalls());
+        Assert.AreEqual(1, GetStrikes());
+        Assert.AreEqual(0, GetInvalidReceivedCount());
+        Assert.AreEqual(-2137381.0 + 20.125, _playTimes[PlayRules.TimeStart], "the play's start is the base: exact");
+        Assert.AreEqual(1073741900, _corrections[0], "an id that does not fit 16 bits");
+        Assert.AreEqual(-2137390.5, _correctionTimes[0]);
+        VRCPlayerApi late = Mimic.Join();
+        Mimic.Become(late);
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, 0.0001), "a late joiner");
+        Assert.IsTrue(IsLive());
+        Assert.AreEqual(1, GetStrikes());
+        // What was received is packed again to the same values (a new Owner publishes what it holds).
+        Mimic.Become(other);
+        KeepTablesForTest(keptInts, keptTimes);
+        PackWire();
+        ScrambleTablesForTest();
+        Assert.IsTrue(UnpackWire());
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, 0.0), "sent again: exactly what it held");
+    }
+
+    // A play far from its start (over 1000 s) and one across the server-time wrap keep their times.
+    [TsukimiTest(maxSteps: 4000000)]
+    public void PackedTimesFarFromTheStartAndAcrossTheWrapAreExact()
+    {
+        int[] keptInts = new int[PackIntCapacity];
+        double[] keptTimes = new double[PackTimeCapacity];
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        ResetControllerForTest();
+        _match[MatchRules.Revision] = 4;
+        PlayRules.TakeRoster(_play, _snapRoles, _snapBatters);
+        PlayRules.Begin(_play, _playTimes, _match, 3, 2147483.0, 1, 1, 9);
+        PlayRules.Apply(_play, _playTimes, _match, PlayRules.JudgeBall, 0, 0, 5, 1, 2147483.5, true);
+        PlayRules.Apply(_play, _playTimes, _match, PlayRules.JudgeBall, 0, 0, 5, 2, -2147483.148, true);
+        PlayRules.Apply(_play, _playTimes, _match, PlayRules.JudgeCalledStrike, 0, 0, 5, 3, -2146000.25, true);
+        KeepTablesForTest(keptInts, keptTimes);
+        RequestSerialization();
+        Mimic.Deliver();
+        Mimic.Become(other);
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, 0.0001));
+        Assert.IsTrue(IsLive(), "live across the wrap");
+        Assert.AreEqual(2, GetBalls());
+        Assert.AreEqual(1, GetStrikes());
+        Assert.AreEqual(-2147483.148, _playTimes[PlayRules.TimeLog + 1], "after the wrap: sent as it is");
+        Assert.AreEqual(-2146000.25, _playTimes[PlayRules.TimeLastPitch], "far from the start: sent as it is");
+    }
+
+    // A play late in a match: every role and batter taken, runners on, six sources, a full ruling
+    // log (engine and collector sources) and a full log of the committed play, four pitchers.
+    private void BusyMatchForTest(double start)
+    {
+        UsualMatchForTest(start);
+        for (int i = 0; i < 20; i++) _play[PlayRules.SnapRoles + i] = i % 10 == 0 ? 0 : 3 + i;
+        for (int i = 0; i < 18; i++) _play[PlayRules.SnapBatters + i] = 4 + i;
+        for (int i = 0; i < 24; i++) _play[PlayRules.RunnerSlots + i] = i % 4 == 3 ? 0 : 1 + i % 7;
+        for (int i = 0; i < 6; i++)
+        {
+            _play[PlayRules.Sources + i * PlayEvents.SourceStride] = i < 2 ? PlayEvents.SourceEngineBase + i : 3 + i;
+            _play[PlayRules.Sources + i * PlayEvents.SourceStride + 1] = i;
+            _play[PlayRules.Sources + i * PlayEvents.SourceStride + 2] = 0x3FF0FFF >> i;
+        }
+        _play[PlayRules.SourceCount] = 6;
+        for (int e = 0; e < PlayEvents.MaxLog; e++)
+        {
+            int at = e * PlayEvents.LogStride;
+            for (int copy = 0; copy < 2; copy++)
+            {
+                int[] log = copy == 0 ? _play : _history;
+                int origin = (copy == 0 ? PlayRules.Log : HistoryHeader) + at;
+                log[origin + PlayEvents.LogCode] = PlayRules.JudgeForceOut + e % 5;
+                log[origin + PlayEvents.LogSource] = e % 2 == 0 ? PlayEvents.SourceEngineBase + 1 : 4 + e;
+                log[origin + PlayEvents.LogSeq] = 1 + e;
+                log[origin + PlayEvents.LogRunner] = e % 3;
+                log[origin + PlayEvents.LogArg] = e % 4;
+                log[origin + PlayEvents.LogResult] = PlayRules.ResultApplied;
+                log[origin + PlayEvents.LogPitch] = 1 + e / 6;
+                log[origin + PlayEvents.LogOutcome] = e % 2 * 2;
+                log[origin + PlayEvents.LogPlayer] = 5 + e;
+            }
+            _playTimes[PlayRules.TimeLog + e] = start + 33.0 + e * 0.75;
+            _historyTimes[e] = start + 4.25 + e * 0.5;
+        }
+        _play[PlayRules.LogNext] = 0;
+        _play[PlayRules.LogTotal] = 14;
+        _history[HistoryLogTotal] = PlayEvents.MaxLog;
+        _history[HistoryLogNext] = 0;
+        for (int i = 0; i < 4; i++) _playTimes[PlayRules.TimeRunner + i] = start + 30.0 + i;
+        for (int i = 0; i < 4; i++)
+        {
+            _pitchCounts[i * PitchCountRules.Stride + PitchCountRules.Player] = 3 + i;
+            _pitchCounts[i * PitchCountRules.Stride + PitchCountRules.Count] = 20 + i;
+            _pitchCounts[i * PitchCountRules.Stride + PitchCountRules.LastNumber] = 70 + i;
+        }
+        for (int i = 0; i < 6; i++) _match[MatchRules.InningRuns + i] = i % 3;
+        _match[MatchRules.Inning] = 3;
+    }
+
+    // The size of one send late in a match (the 2026-12-12 Ballpark runs had the controller near
+    // 1.4 KB per send: full logs are dense, and every element is a position and a value), and the
+    // same tables back.
+    [TsukimiTest]
+    public void ABusyMatchStateIsSentWithoutItsZerosAndComesBack()
+    {
+        int[] keptInts = new int[PackIntCapacity];
+        double[] keptTimes = new double[PackTimeCapacity];
+        VRCPlayerApi owner = Mimic.Join();
+        BusyMatchForTest(-2137381.0);
+        KeepTablesForTest(keptInts, keptTimes);
+        PackWire();
+        Assert.AreEqual(1476, SentBytesForTest(), "bytes of one send (a change here is a change of the sync size)");
+        ScrambleTablesForTest();
+        Assert.IsTrue(UnpackWire());
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, 0.0001));
+    }
+
+    // Lists that do not fit the tables are refused whole: nothing is shown.
+    [TsukimiTest]
+    public void PackedListsThatDoNotFitAreNotShown()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        UsualMatchForTest(100.0);
+        RequestSerialization();
+        Mimic.Deliver();
+        Mimic.Become(other);
+        Assert.IsTrue(IsLive());
+        _wireAt[_wireAt.Length - 1] = (ushort)PackIntCapacity;
+        OnDeserialization();
+        Assert.IsFalse(IsStateKnown(), "a position outside the tables");
+        Assert.IsFalse(IsLive());
+        _wireAt = new ushort[1];
+        _wireShort = new short[0];
+        OnDeserialization();
+        Assert.IsFalse(IsStateKnown(), "positions and values differ in number");
+        _wireAt = new ushort[0];
+        _wireFarAt = new ushort[1];
+        _wireFarAt[0] = (ushort)PackTimeCapacity;
+        _wireFar = new double[1];
+        OnDeserialization();
+        Assert.IsFalse(IsStateKnown(), "a time outside the tables");
+        // The next valid state is shown again.
+        Mimic.Become(owner);
+        PlayRules.Apply(_play, _playTimes, _match, PlayRules.JudgeBall, 0, 0, 5, 3, 140.0, true);
+        RequestSerialization();
+        Mimic.Deliver();
+        Mimic.Become(other);
+        Assert.IsTrue(IsLive());
+        Assert.AreEqual(2, GetBalls());
+    }
+
+    // Packing (the Owner, once per send) and unpacking (every other client, once per receive)
+    // each stay below 0.5 ms (issue #40). Building the state is 0.30 ms of each limit.
+    [CostLimit(milliseconds: 0.8)]
+    [TsukimiTest]
+    public void PackingAUsualMatchStateIsCheap()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        UsualMatchForTest(-2137381.0);
+        PackWire();
+    }
+
+    [CostLimit(milliseconds: 1.3)]
+    [TsukimiTest]
+    public void PackingAndUnpackingAUsualMatchStateIsCheap()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        UsualMatchForTest(-2137381.0);
+        PackWire();
+        Assert.IsTrue(UnpackWire());
     }
 }

@@ -15,8 +15,10 @@ using VRC.Udon;
 // match mode, the practice or knock play in practice mode: AdjLive / AdjPlayId), and a home run
 // award of that play; an event of another play is dropped. Entries are
 // kept in server time order, at most the capacity the console can show. A change only marks the
-// log dirty; one send follows at most every sendIntervalSeconds (1 s or more), never per event,
-// so the match state's own sync is never held up by it.
+// log dirty; one send follows at most every sendIntervalSeconds (3 s or more), never per event,
+// so the match state's own sync is never held up by it, and once more when the play ends, so
+// its last entries are not left for the next interval. Only the entries in use are sent, packed
+// (match-state.md#packed-sync).
 //
 // The log belongs to one play (play id) of one match (match serial). When a new live play
 // starts, what the previous play's log had not sent yet is set aside locally (never sent and
@@ -32,10 +34,16 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
     // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
     // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    // Manual Sync Behaviours also write each send into the send history of the scene's FrameRateProfilerBehaviour
+    // (its sendLog and sendObjects arrays, read once; no call crosses Behaviours per send) for the CLOG lines.
     private string[] _vvbcNames = { "PlayEventLogSyncBehaviour", "manual" };
     private double[] _vvbcStats = new double[14];
     private int _vvbcDepth;
     private double _vvbcWeight;
+    private VRC.Udon.UdonBehaviour _vvbcSink;
+    private bool _vvbcSinkSought;
+    private double[] _vvbcSendLog;
+    private int _vvbcSendSource;
     // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
     private double VvbcBegin(bool sampled)
     {
@@ -81,6 +89,46 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         if (success) _vvbcStats[4] += 1.0; else _vvbcStats[5] += 1.0;
         _vvbcStats[6] += bytes;
         if (bytes > _vvbcStats[7]) _vvbcStats[7] = bytes;
+        if (!_vvbcSinkSought) VvbcFindSink();
+        if (_vvbcSendLog == null || bytes <= 0) return;
+        VvbcLogSend(Time.realtimeSinceStartupAsDouble, bytes);
+        if (VRC.SDKBase.Networking.IsClogged) _vvbcSink.SendCustomEventDelayedFrames("_VvbcClogged", 0);
+    }
+    // Looks the profiler up once (it is absent outside development scenes) and registers this GameObject as a sender.
+    private void VvbcFindSink()
+    {
+        _vvbcSinkSought = true;
+        GameObject vvbcSink = GameObject.Find("VVBC Frame Rate Profiler");
+        if (vvbcSink == null) return;
+        _vvbcSink = (VRC.Udon.UdonBehaviour)vvbcSink.GetComponent(typeof(VRC.Udon.UdonBehaviour));
+        if (_vvbcSink == null) return;
+        double[] vvbcLog = (double[])_vvbcSink.GetProgramVariable("sendLog");
+        GameObject[] vvbcSenders = (GameObject[])_vvbcSink.GetProgramVariable("sendObjects");
+        if (vvbcLog == null || vvbcSenders == null) return;
+        int vvbcCount = (int)vvbcLog[2];
+        int vvbcSource = 0;
+        while (vvbcSource < vvbcCount && vvbcSenders[vvbcSource] != gameObject) vvbcSource++;
+        if (vvbcSource == vvbcCount)
+        {
+            if (vvbcCount < vvbcSenders.Length)
+            {
+                vvbcSenders[vvbcCount] = gameObject;
+                vvbcLog[2] = vvbcCount + 1;
+            }
+            else vvbcSource = vvbcSenders.Length - 1;
+        }
+        _vvbcSendSource = vvbcSource;
+        _vvbcSendLog = vvbcLog;
+    }
+    // sendLog: [0] next slot, [1] sends written, [2] senders registered, then per slot: time, bytes, sender index.
+    private void VvbcLogSend(double now, int bytes)
+    {
+        int vvbcAt = 3 + 3 * (int)_vvbcSendLog[0];
+        _vvbcSendLog[vvbcAt] = now;
+        _vvbcSendLog[vvbcAt + 1] = bytes;
+        _vvbcSendLog[vvbcAt + 2] = _vvbcSendSource;
+        _vvbcSendLog[0] = vvbcAt + 3 < _vvbcSendLog.Length ? vvbcAt / 3 : 0;
+        _vvbcSendLog[1] += 1.0;
     }
     // Writes one CPU line for the component (and one NET line), then starts the next period.
     public void _VvbcFlush()
@@ -142,17 +190,271 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public MatchEventReceiverBehaviour receiver;
     [Tooltip("The match ball (catches from its accepted possessions).")]
     public MatchBallQueryBehaviour ballQuery;
-    [Tooltip("Shortest time between two sends, in seconds (1 or more). Default 1.")]
-    public float sendIntervalSeconds = 1f;
+    [Tooltip("Shortest time between two sends, in seconds (3 or more; a smaller value counts as 3). Default 3.")]
+    public float sendIntervalSeconds = 3f;
+    public const float MinimumSendIntervalSeconds = 3f;
 
+    // Synced: the scalars as they are, the entries in use packed (_wire*, below).
     [UdonSynced] private int _serial;
     [UdonSynced] private int _playId;
     [UdonSynced] private int _count;
-    [UdonSynced] private int[] _kinds = new int[MaxEntries];
-    [UdonSynced] private int[] _actors = new int[MaxEntries];
-    [UdonSynced] private int[] _targets = new int[MaxEntries];
-    [UdonSynced] private int[] _bases = new int[MaxEntries];
-    [UdonSynced] private double[] _times = new double[MaxEntries];
+    private int[] _kinds = new int[MaxEntries];
+    private int[] _actors = new int[MaxEntries];
+    private int[] _targets = new int[MaxEntries];
+    private int[] _bases = new int[MaxEntries];
+    private double[] _times = new double[MaxEntries];
+
+    private const int PackIntCapacity = MaxEntries * 4;
+    private const int PackTimeCapacity = MaxEntries;
+
+    // Only the entries in use are read (the rest is not part of the log).
+    private void PackWire()
+    {
+        int count = _count < 0 ? 0 : _count > MaxEntries ? MaxEntries : _count;
+        PackBegin();
+        PackInts(_kinds, count, 0);
+        PackInts(_actors, count, MaxEntries);
+        PackInts(_targets, count, MaxEntries * 2);
+        PackInts(_bases, count, MaxEntries * 3);
+        PackTimes(_times, count, 0);
+        PackEnd();
+    }
+
+    private bool UnpackWire()
+    {
+        if (!UnpackBegin()) return false;
+        UnpackInts(_kinds, 0);
+        UnpackInts(_actors, MaxEntries);
+        UnpackInts(_targets, MaxEntries * 2);
+        UnpackInts(_bases, MaxEntries * 3);
+        UnpackTimes(_times, 0);
+        return UnpackEnd();
+    }
+
+    // ---- Packed sync (docs/development/match-state.md#packed-sync) ----
+    // The tables stay as they are in memory. What is sent is their non-zero elements only, each as a
+    // position and a value: ints that fit 16 bits and those that do not apart; server times as float
+    // offsets from _wireTimeBase (the first time packed) while that keeps them within 0.1 ms (closer
+    // than PackNearSeconds, the result a valid server time), else as they are. A position
+    // counts through the tables of its kind in the order they are packed. Packed in OnPreSerialization,
+    // unpacked at the top of OnDeserialization; a list that does not fit the tables makes the received
+    // state invalid. T# cannot share a helper type across module folders, so every packed Behaviour
+    // carries this block; keep the copies alike.
+    [UdonSynced] private ushort[] _wireAt = new ushort[0];
+    [UdonSynced] private short[] _wireShort = new short[0];
+    [UdonSynced] private ushort[] _wireWideAt = new ushort[0];
+    [UdonSynced] private int[] _wireWide = new int[0];
+    [UdonSynced] private double _wireTimeBase;
+    [UdonSynced] private ushort[] _wireTimeAt = new ushort[0];
+    [UdonSynced] private float[] _wireTime = new float[0];
+    [UdonSynced] private ushort[] _wireFarAt = new ushort[0];
+    [UdonSynced] private double[] _wireFar = new double[0];
+    private const double PackNearSeconds = 1000.0;
+    private const double PackTimeLimit = 2147483.648;
+    private readonly ushort[] _packAt = new ushort[PackIntCapacity];
+    private readonly short[] _packShort = new short[PackIntCapacity];
+    private readonly ushort[] _packWideAt = new ushort[PackIntCapacity];
+    private readonly int[] _packWide = new int[PackIntCapacity];
+    private readonly ushort[] _packTimeAt = new ushort[PackTimeCapacity];
+    private readonly float[] _packTime = new float[PackTimeCapacity];
+    private readonly ushort[] _packFarAt = new ushort[PackTimeCapacity];
+    private readonly double[] _packFar = new double[PackTimeCapacity];
+    private int _packCount;
+    private int _packWideCount;
+    private int _packTimeCount;
+    private int _packFarCount;
+    private bool _packHasBase;
+    private double _packBase;
+    private int _unpackNext;
+    private int _unpackWideNext;
+    private int _unpackTimeNext;
+    private int _unpackFarNext;
+
+    private void PackBegin()
+    {
+        _packCount = 0;
+        _packWideCount = 0;
+        _packTimeCount = 0;
+        _packFarCount = 0;
+        _packHasBase = false;
+        _packBase = 0.0;
+    }
+
+    // The first count elements of the table (the part in use; the rest is zero). Hot loop: locals
+    // only, no calls.
+    private void PackInts(int[] source, int count, int offset)
+    {
+        ushort[] at = _packAt;
+        short[] values = _packShort;
+        ushort[] wideAt = _packWideAt;
+        int[] wide = _packWide;
+        int n = _packCount;
+        int w = _packWideCount;
+        for (int i = 0; i < count; i++)
+        {
+            int v = source[i];
+            if (v == 0) continue;
+            if (v >= -32768 && v <= 32767)
+            {
+                at[n] = (ushort)(offset + i);
+                values[n] = (short)v;
+                n++;
+            }
+            else
+            {
+                wideAt[w] = (ushort)(offset + i);
+                wide[w] = v;
+                w++;
+            }
+        }
+        _packCount = n;
+        _packWideCount = w;
+    }
+
+    private void PackTimes(double[] source, int count, int offset)
+    {
+        int n = _packTimeCount;
+        int m = _packFarCount;
+        bool hasBase = _packHasBase;
+        double origin = _packBase;
+        for (int i = 0; i < count; i++)
+        {
+            double t = source[i];
+            if (t == 0.0) continue;
+            if (!hasBase)
+            {
+                hasBase = true;
+                origin = t;
+            }
+            double d = t - origin;
+            float f = (float)d;
+            double back = origin + (double)f;
+            if (d > -PackNearSeconds && d < PackNearSeconds && back >= -PackTimeLimit && back < PackTimeLimit)
+            {
+                _packTimeAt[n] = (ushort)(offset + i);
+                _packTime[n] = f;
+                n++;
+            }
+            else
+            {
+                _packFarAt[m] = (ushort)(offset + i);
+                _packFar[m] = t;
+                m++;
+            }
+        }
+        _packTimeCount = n;
+        _packFarCount = m;
+        _packHasBase = hasBase;
+        _packBase = origin;
+    }
+    private void PackEnd()
+    {
+        int n = _packCount;
+        _wireAt = new ushort[n];
+        _wireShort = new short[n];
+        System.Array.Copy(_packAt, _wireAt, n);
+        System.Array.Copy(_packShort, _wireShort, n);
+        n = _packWideCount;
+        _wireWideAt = new ushort[n];
+        _wireWide = new int[n];
+        System.Array.Copy(_packWideAt, _wireWideAt, n);
+        System.Array.Copy(_packWide, _wireWide, n);
+        _wireTimeBase = _packBase;
+        n = _packTimeCount;
+        _wireTimeAt = new ushort[n];
+        _wireTime = new float[n];
+        System.Array.Copy(_packTimeAt, _wireTimeAt, n);
+        System.Array.Copy(_packTime, _wireTime, n);
+        n = _packFarCount;
+        _wireFarAt = new ushort[n];
+        _wireFar = new double[n];
+        System.Array.Copy(_packFarAt, _wireFarAt, n);
+        System.Array.Copy(_packFar, _wireFar, n);
+    }
+
+    // False when the lists cannot be read at all (a missing list, or lists of a pair of different lengths).
+    private bool UnpackBegin()
+    {
+        _unpackNext = 0;
+        _unpackWideNext = 0;
+        _unpackTimeNext = 0;
+        _unpackFarNext = 0;
+        return _wireAt != null && _wireShort != null && _wireAt.Length == _wireShort.Length
+            && _wireWideAt != null && _wireWide != null && _wireWideAt.Length == _wireWide.Length
+            && _wireTimeAt != null && _wireTime != null && _wireTimeAt.Length == _wireTime.Length
+            && _wireFarAt != null && _wireFar != null && _wireFarAt.Length == _wireFar.Length;
+    }
+
+    // Clears the table, then writes the elements sent for it. The lists are in the order of the
+    // positions; an element outside the table stays unread and UnpackEnd reports it.
+    private void UnpackInts(int[] target, int offset)
+    {
+        int length = target.Length;
+        System.Array.Clear(target, 0, length);
+        int end = offset + length;
+        ushort[] at = _wireAt;
+        short[] values = _wireShort;
+        int n = at.Length;
+        int i = _unpackNext;
+        while (i < n)
+        {
+            int p = at[i];
+            if (p >= end || p < offset) break;
+            target[p - offset] = values[i];
+            i++;
+        }
+        _unpackNext = i;
+        at = _wireWideAt;
+        int[] wide = _wireWide;
+        n = at.Length;
+        i = _unpackWideNext;
+        while (i < n)
+        {
+            int p = at[i];
+            if (p >= end || p < offset) break;
+            target[p - offset] = wide[i];
+            i++;
+        }
+        _unpackWideNext = i;
+    }
+
+    private void UnpackTimes(double[] target, int offset)
+    {
+        int length = target.Length;
+        System.Array.Clear(target, 0, length);
+        int end = offset + length;
+        double origin = _wireTimeBase;
+        ushort[] at = _wireTimeAt;
+        float[] near = _wireTime;
+        int n = at.Length;
+        int i = _unpackTimeNext;
+        while (i < n)
+        {
+            int p = at[i];
+            if (p >= end || p < offset) break;
+            target[p - offset] = origin + (double)near[i];
+            i++;
+        }
+        _unpackTimeNext = i;
+        at = _wireFarAt;
+        double[] far = _wireFar;
+        n = at.Length;
+        i = _unpackFarNext;
+        while (i < n)
+        {
+            int p = at[i];
+            if (p >= end || p < offset) break;
+            target[p - offset] = far[i];
+            i++;
+        }
+        _unpackFarNext = i;
+    }
+    // True when every element sent was read into a table.
+    private bool UnpackEnd()
+    {
+        return _unpackNext == _wireAt.Length && _unpackWideNext == _wireWideAt.Length
+            && _unpackTimeNext == _wireTimeAt.Length && _unpackFarNext == _wireFarAt.Length;
+    }
 
     private int _capacity = MaxEntries;
     private bool _dirty;
@@ -245,7 +547,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     // The rows the console can show; the log keeps no more (every client sets the same).
     public void SetCapacity(int rows) { _capacity = Mathf.Clamp(rows, 1, MaxEntries); }
 
-    public static float SendInterval(float configured) { return Mathf.Max(1f, configured); }
+    public static float SendInterval(float configured) { return Mathf.Max(MinimumSendIntervalSeconds, configured); }
 
     public void AddChangeListener(UdonBehaviour listener)
     {
@@ -276,8 +578,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public override void OnDeserialization()
 #endif
     {
-        if (_kinds == null || _kinds.Length != MaxEntries || _actors == null || _actors.Length != MaxEntries || _targets == null
-            || _targets.Length != MaxEntries || _bases == null || _bases.Length != MaxEntries || _times == null || _times.Length != MaxEntries)
+        if (!UnpackWire())
         {
             _kinds = new int[MaxEntries];
             _actors = new int[MaxEntries];
@@ -305,8 +606,25 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
 #endif
     {
         if (!IsAuthority() || match == null || !match.IsMatchReady()) return;
-        FollowPlay(match.GetMatchSerial(), match.AdjLive() ? match.AdjPlayId() : 0, Time.time);
+        bool live = match.AdjLive();
+        FollowPlay(match.GetMatchSerial(), live ? match.AdjPlayId() : 0, Time.time);
         FollowHomeRun();
+        FollowPlayEnd(live, Time.time);
+    }
+
+    // The play of the log is no longer live: what it has not sent goes out now, once, without
+    // waiting for the interval (the next play would set it aside unsent).
+    private bool _wasLive;
+    private bool _sendNow;
+
+    public void FollowPlayEnd(bool live, float now)
+    {
+        bool ended = _wasLive && !live;
+        _wasLive = live;
+        if (!ended || !_dirty) return;
+        _sendNow = true;
+        _flushScheduled = true;
+        SendCustomEventDelayedSeconds(nameof(_Flush), 0.05f);
     }
 
     // A home run award ends its play at once: it is found among the rulings of the log's play,
@@ -568,8 +886,12 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public bool FlushAt(float now, bool clogged)
     {
         _flushScheduled = false;
-        if (!_dirty || !IsAuthority()) return false;
-        float wait = SendWait(now);
+        if (!_dirty || !IsAuthority())
+        {
+            _sendNow = false;
+            return false;
+        }
+        float wait = _sendNow ? 0f : SendWait(now);
         if (wait > 0.05f || clogged)
         {
             if (wait <= 0.05f && _cloggedSince < 0f)
@@ -587,10 +909,26 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
             _cloggedSince = -1f;
         }
         _dirty = false;
+        _sendNow = false;
         _lastSendTime = now;
         _sendCount++;
         RequestSerialization();
         return true;
+    }
+
+#if VVBC_PROFILING
+    public override void OnPreSerialization()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_OnPreSerialization();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_OnPreSerialization()
+#else
+    public override void OnPreSerialization()
+#endif
+    {
+        PackWire();
     }
 
     // A failed send: the log is still to be sent, so it is marked again and takes the next flush.
@@ -630,6 +968,7 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
         _receiverSeen = receiver != null ? receiver.GetLogTotal() : 0;
         _flushScheduled = false;
         _dirty = false;
+        _sendNow = false;
         _cloggedSince = -1f;
     }
 

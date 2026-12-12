@@ -130,12 +130,14 @@ first bounce was placed under the field and fell out of sight.
 A free flight (Hit, Throw, automatic knock) runs on one fixed-step grid on every
 client: the batter advances its flight from the contact by whole fixed steps (up to
 half a step early or late), and a receiver catches up by the snapshot's age rounded
-to whole steps and stops at the last step before the ground contact. The physics
-engine then resolves that bounce from the state the publisher's bounce started
-from. This matters because PhysX gives a bounce friction (and spin) only when the
-step starts with the ball already within its contact offset of the ground; a step
-that starts higher is resolved by continuous collision detection without friction,
-and grounders that took different branches came to rest about 9 m apart. The ground
+to whole steps and stops at the last step before the ground contact. The bounce is
+then computed by script from that state, the one the publisher's bounce started from
+([ground bounce](ball-flight-model.md#ground-bounce), issue #41), so its velocity and
+spin do not depend on how PhysX resolved the contact: PhysX gives a bounce friction
+(and spin) only when the step starts with the ball already within its contact offset
+of the ground; a step that starts higher is resolved by continuous collision detection
+without friction, and grounders that took different branches came to rest about 9 m
+apart. Contacts slower than 1 m/s (rolling) are still the engine's. The ground
 bounce (spin retention, rolling drag, ground notification) is applied when physics
 reports the contact; a ball that already touched the same collider before the
 catch-up reports none, so a bounce still missing two steps later is applied then.
@@ -177,7 +179,9 @@ kept unpublished and its release (`hold own pitch catch`, `release own pitch
 catch`), the accepted state published again against an ignored owner
 (`reassert accepted`, [fielding](fielding-system.md#a-pitch-catch-against-a-hit-of-the-same-pitch)), and every
 application (Stage, launch with the simulated time and whether it stopped at the
-ground, or a stopped stale pitch). With it off the only cost is one boolean test
+ground, or a stopped stale pitch), and the Hit event path (`hit event send`,
+`hit event receive` with the event's age, `hit answer send`, `hit answer receive`,
+`refuse late hit`, `hit expired`). With it off the only cost is one boolean test
 per event; nothing runs per frame and nothing more is sent.
 
 Ownership view (with `networkDiagnostics` on only). A client whose view of the
@@ -193,6 +197,14 @@ diagnostics on). A receiver that sees another owner (`split`), or that has seen
 less while nothing arrived for 3 s (`behind`), logs `[VVBC-EVT]` `ball.ownerView`
 as a warning. One line right after a transfer can be the transfer still on its
 way; repeated lines are a split. This only reports: nothing is recovered.
+
+A Hit of a pitch does not depend on that view (issue #19): the batter also sends
+it as one network event per Hit (`HitEvent`), the client that sees itself as the
+owner answers when the views are split (`HitAnswer`, sent only then) and the
+batter takes the ball back and sends the Hit again; a Hit that arrives later than
+2 s after its contact (`HitAcceptSeconds`) is discarded with a warning (`a hit was
+discarded`) and the batter follows the catch side. This runs with diagnostics off.
+See [fielding](fielding-system.md#a-pitch-catch-against-a-hit-of-the-same-pitch).
 
 Ownership transfer and
 network delivery can fail or be delayed. A transfer still pending after one

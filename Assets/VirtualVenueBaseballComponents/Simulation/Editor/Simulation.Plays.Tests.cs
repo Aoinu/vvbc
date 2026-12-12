@@ -67,7 +67,7 @@ namespace VVBC.Simulation
             yield return Await($"both play logs contain ruling {code} runner {runner} base {baseIndex}", () =>
                 HasRuling(state, code, runner, baseIndex) && HasRuling(Other(state), code, runner, baseIndex),
                 () => $"owner {HasRuling(state, code, runner, baseIndex)}, peer {HasRuling(Other(state), code, runner, baseIndex)}, " +
-                    $"reviews {Call(umpire, "GetReviewCount")}, first review {Call(umpire, "GetReviewField", 0, 0)}; " +
+                    $"notes {Call(umpire, "GetNoteCount")}, newest note {Call(umpire, "GetNoteField", 0, 0)}; " +
                     $"history {umpire.GetProgramVariable("_histCount")}, contacts {Call(umpire, "GetEventLogCount")}, " +
                     $"open {Call(umpire, "HasOpenAdjudication")}, exit {umpire.GetProgramVariable("_exitKind")}, " +
                     $"engine play {DescribeEnginePlay(umpire)}", 8);

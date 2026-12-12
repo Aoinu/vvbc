@@ -292,9 +292,16 @@ namespace VVBC.Simulation
                 o.effects = new[] { (EffectOut, batter) };
                 WantOut();
             }
-            if (moves.Count > 0) yield return Reach($"{name}: the runners reach their bases", moves.Select(m => m.player).ToArray());
+            // The return comes playReturnSeconds after the catch, also while a walked batter is
+            // still on the way to first: the P takes it first (its hands rest 1.2 m up after the
+            // pitch, below the return throw's 1.6 m, so an unwatched return goes by).
             yield return Receive($"{name}: P takes the AI catcher's return", pitcher, _ => { });
+            if (moves.Count > 0) yield return Reach($"{name}: the runners reach their bases", moves.Select(m => m.player).ToArray());
             ExpectHolders(name, "the AI catcher, then P", h => h == aiCatcher, h => h == pitcher);
+            // The AI catcher neither steps onto the plate nor runs after a leading runner (#27, #33).
+            float catcherOff = Flat(AiFeet(Defense, RoleC) - home).magnitude;
+            Record($"{name}: the AI catcher after the pitch", "between 1.5 m and 4 m from the plate", $"{catcherOff:0.00} m");
+            if (catcherOff < 1.5f || catcherOff > 4f) playFindings.Add($"{name}: the AI catcher is {catcherOff:0.00} m from the plate after a taken pitch");
             yield return CloseStep(name, w, o);
         }
 
@@ -325,7 +332,8 @@ namespace VVBC.Simulation
             centerAt = Ground(home + CenterField * 52f);
             leftAt = Ground(home + (CenterField * 0.5f + Flat(third - home).normalized).normalized * 62f);
             aiDirector = SceneProgram("AiDirectorBehaviour");
-            aiStations = ((Transform[])aiDirector.GetProgramVariable("stations")).Select(t => t ? Ground(t.position) : Vector3.zero).ToArray();
+            // The director's own stations (the catcher's is derived from the plate).
+            aiStations = Enumerable.Range(0, ((Transform[])aiDirector.GetProgramVariable("stations")).Length).Select(r => Ground((Vector3)Call(aiDirector, "GetStation", r))).ToArray();
             var shortBetween = Vector3.Lerp(bagGround[2], bagGround[3], 0.45f);
             shortAt = Ground(shortBetween + Flat(shortBetween - home).normalized * 3f);
             Record("field", "-", $"mound {moundAt}, 1B {firstAt}, SS {shortAt}, LF {leftAt}, CF {centerAt}; AI stations 3B {aiStations[Role3B]}, 2B {aiStations[Role2B]}, RF {aiStations[RoleRF]}");
@@ -524,7 +532,10 @@ namespace VVBC.Simulation
             int fetched = heldBy;
             yield return Reach("#4 the batter-runner and the first baseman arrive", h1, LocalId);
             yield return Receive("#4 P takes the return", pitcher, _ => { }, 25);
-            ExpectHolders("#4", "the AI infielder, the AI who fetched the throw, P", h => h == fielder, h => h == fetched, h => h == pitcher);
+            // A ball fetched more than 29 m from the mound (the foul ground behind first) comes in
+            // by the AI covering the base ahead of the runner (#26); from the infield it goes
+            // straight to the P. Only AI fielders in between, the fetcher among them.
+            ExpectChain("#4", "the AI infielder, the AI who fetched the throw, (the AI covering second,) P", h => h == fielder, h => h == pitcher, fetched);
             ExpectKind("#4", "an AI fielder back first up", AiKindBackup, Role2B, Role3B, RoleSS, RoleCF, RoleRF);
             WantBases(h1, 0, 0);
             yield return CloseStep("#4 H-P safe at first: the throw went by, the back-up fetched it", w, new StepOutcome { calls = new[] { FieldedFair(fielded) } });
@@ -626,6 +637,9 @@ namespace VVBC.Simulation
             // The runner's lead, then off on the pitch.
             Go(a2, Vector3.Lerp(bagGround[1], bagGround[2], 0.6f), 3f);
             yield return Reach("#9 the runner leads off first", a2);
+            // Waiting for the pitch with a runner on first: the AI first baseman holds them on the bag (#34).
+            yield return Await("#9 the AI first baseman holds the runner on first", () => Flat(AiFeet(TeamHome, Role1B) - bagGround[1]).magnitude < 1f,
+                () => $"AI 1B {AiFeet(TeamHome, Role1B)}, first base {bagGround[1]}, plan {AiPlan(LocalId)}", 15);
             yield return Deliver("#9 A-LF pitch 1", false, false, null, _ => { });
             // Most of the way to second when the catcher decides (a runner nearer first is
             // thrown behind).
@@ -702,7 +716,7 @@ namespace VVBC.Simulation
             yield return AwaitFair(number);
             yield return AwaitHeld($"{number} the AI right fielder fields the ball", h => h == aiRF, 30);
             var fieldedAt = AiFeet(TeamHome, RoleRF);
-            Record($"{number} fielded", "more than 45 m from second", $"{Flat(fieldedAt - bagGround[2]).magnitude:0.0} m from second, {Flat(fieldedAt - home).magnitude:0.0} m from home");
+            Record($"{number} fielded", "in the outfield, more than 30 m from second", $"{Flat(fieldedAt - bagGround[2]).magnitude:0.0} m from second, {Flat(fieldedAt - home).magnitude:0.0} m from home");
             yield return AwaitHeld($"{number} the AI relay man holds the outfielder's throw", h => h == aiRelay, 25);
             var relayAt = AiFeet(TeamHome, Role2B);
             Record($"{number} the relay man", "between the ball and second", $"{Flat(relayAt - fieldedAt).magnitude:0.0} m from the outfielder, {Flat(relayAt - bagGround[2]).magnitude:0.0} m from second");

@@ -110,7 +110,7 @@ public partial class BallBehaviour
         _possessionHistoryRevision++;
         if (_acceptedKind == HitState && _acceptedLineage.IsPitch())
         {
-            NoteHit(_acceptedLineage);
+            NoteHit(_acceptedLineage, _acceptedServerTime);
             WithdrawCatchesOfHitPitch();
         }
     }

@@ -21,8 +21,8 @@ public partial class MatchControllerBehaviour
     public const int HistoryLogNext = 4;
     public const int HistoryPitches = 5;
 
-    [UdonSynced] private int[] _history = new int[MaxHistoryPlays * HistoryStride];
-    [UdonSynced] private double[] _historyTimes = new double[MaxHistoryPlays * PlayEvents.MaxLog];
+    private int[] _history = new int[MaxHistoryPlays * HistoryStride];
+    private double[] _historyTimes = new double[MaxHistoryPlays * PlayEvents.MaxLog];
     [UdonSynced] private int _historyNext;
     [UdonSynced] private int _historyCount;
 

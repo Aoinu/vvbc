@@ -1,3 +1,4 @@
+using TMPro;
 using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
@@ -12,7 +13,7 @@ using VRC.Udon;
 // never active takes no call); while its slot fields nothing its children are inactive and it
 // does not update. It updates only while it moves, turns or holds the ball.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
-public class AiActorBehaviour : TsukimiBehaviour
+public partial class AiActorBehaviour : TsukimiBehaviour
 {
 #if VVBC_PROFILING
     // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
@@ -123,8 +124,19 @@ public class AiActorBehaviour : TsukimiBehaviour
     public string catchHeightParameter = "";
     [Tooltip("Trigger parameter set when the body throws the ball.")]
     public string throwTrigger = "";
+    [Tooltip("Trigger parameter set when the throwing motion starts: throwWindupSeconds before the plan's release time, or at once when less is left.")]
+    public string throwStartTrigger = "";
+    [Tooltip("Time from the start of the throwing motion to its release, in seconds (the throw clip's release time). Default 0.7.")]
+    public float throwWindupSeconds = 0.7f;
     [Tooltip("Optional listener: receives OnAiAction after aiActionKind was written to it (catch = -1, throw = -2, else the new plan kind).")]
     public UdonBehaviour actionListener;
+
+    [Header("Overhead icon (shown to the defense only; empty = none)")]
+    [Tooltip("A TextMeshPro on a direct child of this object (about 2.3 m above the feet, with a VRCBillboard): the text that stands for the icons. Its object is shown only while there is something to show.")]
+    public TextMeshPro iconText;
+    [Tooltip("Text for the ball icon.")] public string iconBallLabel = "(O)";
+    [Tooltip("Text for the arrow between the ball and a throw's target.")] public string iconArrowLabel = " > ";
+    [Tooltip("Text for the clock between the ball and the pitcher.")] public string iconWaitLabel = " .. ";
 
     public const int ActionCatch = -1;
     public const int ActionThrow = -2;
@@ -138,6 +150,10 @@ public class AiActorBehaviour : TsukimiBehaviour
     [HideInInspector] public float planMaxSpeed = 8f;
     [HideInInspector] public float planAcceleration = 6.24f;
     [HideInInspector] public int planKind;
+    [HideInInspector] public int planArg;
+    [HideInInspector] public bool planAction;         // the plan has an action time (a throw's release)
+    [HideInInspector] public double planActionLocal;  // Time.timeAsDouble of that action
+    [HideInInspector] public bool iconEnabled;        // this client's player is on the defense and icons are on
     // Shared with the director and the Ball: feet positions by slot (the director's array).
     [HideInInspector] public Vector3[] sharedFeet;
     [HideInInspector] public int slot = -1;
@@ -155,6 +171,12 @@ public class AiActorBehaviour : TsukimiBehaviour
     private bool _shown = true;
     // The ball is in the throwing hand (a throw past its hand-over time), else in the glove.
     private bool _inHand;
+    // The throwing motion of the plan's throw was started (once per release time), and when.
+    private bool _windupSent;
+    private bool _windupKnown;
+    private double _windupRelease;
+    private double _windupAt;
+    private string _iconShown = "";
 
 #if VVBC_PROFILING
     private void Start()
@@ -169,6 +191,7 @@ public class AiActorBehaviour : TsukimiBehaviour
 #endif
     {
         Resolve();
+        if (iconText != null) iconText.gameObject.SetActive(false);
         // Nothing to show or do until the director hands over a plan.
         if (planKind == 0)
         {
@@ -182,7 +205,12 @@ public class AiActorBehaviour : TsukimiBehaviour
     {
         if (_shown == shown) return;
         _shown = shown;
-        for (int i = 0; i < transform.childCount; i++) transform.GetChild(i).gameObject.SetActive(shown);
+        for (int i = 0; i < transform.childCount; i++)
+        {
+            // The icon is switched by what it shows (_RefreshIcon).
+            if (iconText != null && transform.GetChild(i) == iconText.transform) continue;
+            transform.GetChild(i).gameObject.SetActive(shown);
+        }
     }
 
     private void Resolve()
@@ -215,6 +243,16 @@ public class AiActorBehaviour : TsukimiBehaviour
         _length = d.magnitude;
         _direction = _length > 0.0001f ? d / _length : Vector3.zero;
         _arrived = false;
+        // A new release time is a new throw: its motion starts once.
+        bool throwing = planKind == AiPlanRules.KindThrow && planAction;
+        double moved = planActionLocal - _windupRelease;
+        if (!throwing || !_windupKnown || moved > 0.05 || moved < -0.05)
+        {
+            _windupSent = false;
+            _windupKnown = throwing;
+            _windupRelease = planActionLocal;
+        }
+        _RefreshIcon();
         if (_shownKind != planKind)
         {
             _shownKind = planKind;
@@ -241,6 +279,9 @@ public class AiActorBehaviour : TsukimiBehaviour
         planKind = 0;
         _shownKind = -1;
         _groundKnown = false;
+        _windupSent = false;
+        _windupKnown = false;
+        _RefreshIcon();
         ShowChildren(false);
         if (_ball == null) enabled = false;
     }
@@ -291,18 +332,58 @@ public class AiActorBehaviour : TsukimiBehaviour
         transform.SetPositionAndRotation(feet, rotation);
         if (animator != null && speedParameter != "")
             animator.SetFloat(speedParameter, arrived ? 0f : AiPlanRules.RunSpeed(elapsed, planMaxSpeed, planAcceleration, planStartSpeed));
+        double nowLocal = Time.timeAsDouble;
+        if (ThrowStartDue(nowLocal))
+        {
+            if (animator != null && throwStartTrigger != "") animator.SetTrigger(throwStartTrigger);
+        }
         if (_ball != null)
         {
-            _inHand = planKind == AiPlanRules.KindThrow && elapsed >= handOverSeconds;
+            _inHand = _windupSent && nowLocal - _windupAt >= handOverSeconds;
             _ball.position = SocketPosition();
         }
         if (arrived)
         {
-            // Turned to its facing and holding nothing: nothing changes until the next plan.
-            if (_arrived && _ball == null && (face.sqrMagnitude <= 0.0001f || Quaternion.Angle(rotation, Quaternion.LookRotation(face, Vector3.up)) < 0.5f))
+            // Turned to its facing, holding nothing and with no throw to start: nothing changes until the next plan.
+            if (_arrived && _ball == null && !(_windupKnown && !_windupSent) && (face.sqrMagnitude <= 0.0001f || Quaternion.Angle(rotation, Quaternion.LookRotation(face, Vector3.up)) < 0.5f))
                 enabled = false;
             _arrived = true;
         }
+    }
+
+    // Whether the throwing motion starts now: once per throw, throwWindupSeconds before the
+    // plan's release time (at once when less is left).
+    public bool ThrowStartDue(double nowLocal)
+    {
+        if (_windupSent || !_windupKnown || planKind != AiPlanRules.KindThrow || !planAction) return false;
+        if (nowLocal < planActionLocal - throwWindupSeconds) return false;
+        _windupSent = true;
+        _windupAt = nowLocal;
+        return true;
+    }
+
+    // ---- Overhead icon ----
+
+    // What the plan shows above the body on this client ("" = nothing).
+    public string IconText()
+    {
+        if (!iconEnabled) return "";
+        int state = AiPlanRules.IconState(planKind, planArg);
+        if (state == AiPlanRules.IconNone) return "";
+        if (state == AiPlanRules.IconBall) return iconBallLabel;
+        if (state == AiPlanRules.IconWait) return iconBallLabel + iconWaitLabel + AiPlanRules.IconLabel(7);
+        return iconBallLabel + iconArrowLabel + AiPlanRules.IconLabel(AiPlanRules.IconTargetCell(planArg));
+    }
+
+    // Public and small: SetActive can run other code on the spot.
+    public void _RefreshIcon()
+    {
+        if (iconText == null) return;
+        string text = IconText();
+        if (text == _iconShown) return;
+        _iconShown = text;
+        if (text != "") iconText.text = text;
+        iconText.gameObject.SetActive(text != "");
     }
 
     public Vector3 SocketPosition()

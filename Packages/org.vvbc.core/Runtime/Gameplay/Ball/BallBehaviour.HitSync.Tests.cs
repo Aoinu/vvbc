@@ -94,7 +94,7 @@ public partial class BallBehaviour
     [TsukimiTest]
     public void AHitOfThePitchVoidsItsCatchWhateverTheStamps()
     {
-        NoteHit(LineageForTest(2, 7));
+        NoteHit(LineageForTest(2, 7), 10.0);
         Assert.IsTrue(CatchOfAHitPitch(PossessionState, true, LineageForTest(2, 7)), "a catch of the hit pitch");
         Assert.IsTrue(CatchOfAHitPitch(ThrowState, true, LineageForTest(2, 7)), "a throw of that catch");
         Assert.IsFalse(CatchOfAHitPitch(PossessionState, false, LineageForTest(2, 7)), "a catch of the batted ball");

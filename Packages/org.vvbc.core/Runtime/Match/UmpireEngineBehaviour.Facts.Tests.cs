@@ -11,7 +11,7 @@ public partial class UmpireEngineBehaviour
     // ---- Ground contact of the batted ball ----
 
     [TsukimiTest]
-    public void AFlyIsCaughtOnlyWhenTheFlightWasSeenFromTheHit()
+    public void AFlyCatchStandsWhenTheFlightWasNotSeenFromTheHit()
     {
         // Seen from the hit, no ground contact before the catch: out.
         NewGameForTest();
@@ -27,10 +27,9 @@ public partial class UmpireEngineBehaviour
         HistForTest(MatchBallQueryBehaviour.KindHit, 1, 0, 11, 101.45, Vector3.zero);
         CatchForTest(1, TSS, 103.95, FieldPoint(30f, 30f));
         PassForTest(105.0);
-        Assert.IsFalse(RuledForTest(PlayRules.JudgeCatch), "no ground contact seen is no proof of none");
-        Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown));
-        Assert.AreEqual(0, OutsForTest());
-        Assert.AreEqual(PlayRules.PhysStageAll, PlayRules.PhysicalStage(_p, TP, 1), "the batted ball is the umpire's");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "a ground contact that was not observed did not happen: caught");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.IsTrue(NotedForTest(NoteGroundUnknown), "the default is logged");
 
         // Seen starting longer after the hit than the ball can catch up: not known either.
         NewGameForTest();
@@ -40,7 +39,7 @@ public partial class UmpireEngineBehaviour
         ObserveStart(ObsBatted, TP, 1, 101.45 + flightCatchUpSeconds + 0.5);
         CatchForTest(1, TSS, 106.0, FieldPoint(30f, 30f));
         PassForTest(107.0);
-        Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown), "a flight shown from the catch-up window only");
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "a flight shown from the catch-up window only: caught");
     }
 
     [TsukimiTest]
@@ -74,16 +73,16 @@ public partial class UmpireEngineBehaviour
         GroundForTest(true, TP, 1, FieldPoint(8f, 8f), 101.97);
         CatchForTest(1, TP, 101.8, FieldPoint(8f, 8f));
         PassForTest(103.0);
-        Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown), "a short hop caught before this client's late flight landed");
-        Assert.AreEqual(0, OutsForTest());
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "the order is not known: the catch stands");
+        Assert.AreEqual(1, OutsForTest());
 
-        // Catch and ground within the tolerance: the umpire (as before).
+        // Catch and ground within the tolerance: the catch stands.
         NewGameForTest();
         hit = HitPitchForTest(1, 101.0);
         GroundForTest(true, TP, 1, FieldPoint(20f, 20f), hit + 2.0);
         CatchForTest(1, TSS, hit + 2.03, FieldPoint(20f, 20f));
         PassForTest(hit + 3.0);
-        Assert.IsTrue(ReviewedForTest(ReviewCatchGroundOrder));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch));
     }
 
     [TsukimiTest]
@@ -124,7 +123,7 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void AThirdStrikeIsCaughtOnlyWhenThePitchWasSeen()
+    public void AThirdStrikeCatchStandsWhenThePitchWasNotSeen()
     {
         NewGameForTest();
         CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
@@ -135,9 +134,9 @@ public partial class UmpireEngineBehaviour
         PassForTest(110.0);
         CatchForTest(3, TC, 109.6, Vector3.zero);
         PassForTest(111.0);
-        Assert.IsFalse(RuledForTest(PlayRules.JudgeStrikeoutCaught), "a catch with the pitch's ground unknown");
-        Assert.IsTrue(ReviewedForTest(ReviewGroundUnknown));
-        Assert.AreEqual(0, OutsForTest());
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught), "a catch with the pitch's ground unknown stands");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _p[PlayRules.PendingStrikeout]);
     }
 
     // ---- Base contacts at a past time ----
@@ -146,14 +145,15 @@ public partial class UmpireEngineBehaviour
     public void ContactsAtAPastTimeComeFromTheTimelineNotTheCurrentBits()
     {
         // The current bits disagree with the runner's last event (an Enter still on the way):
-        // after that event the contact is not known, so the tag is the umpire's.
+        // after that event the contact is not known, so the tagged runner is safe.
         NewGameWithRunnersForTest(11, 0, 0);
         ExitForTest(11, 1, 101.0);
         MaskForTest(11, 1 << 1);
         TagForTest(T1B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest(), "never read as off the base");
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown));
+        Assert.IsFalse(IsRefused(11));
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown), "the default is logged");
 
         // No collector for the runner: not known.
         NewGameWithRunnersForTest(11, 0, 0);
@@ -161,7 +161,7 @@ public partial class UmpireEngineBehaviour
         TagForTest(T1B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest());
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown), "an unknown contact is not 'not touching'");
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown));
 
         // Off the base by the play's snapshot and no event since: tagged out.
         NewGameWithRunnersForTest(11, 0, 0);
@@ -180,7 +180,7 @@ public partial class UmpireEngineBehaviour
         TagForTest(T1B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest());
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown), "not inferred from the current bits");
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown));
     }
 
     [TsukimiTest]
@@ -193,7 +193,7 @@ public partial class UmpireEngineBehaviour
         TagForTest(T2B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest(), "events the previous Owner handed back may be missing");
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown));
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown));
     }
 
     [TsukimiTest(maxSteps: 5000000)]
@@ -255,7 +255,7 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void AnOlderForceArrivingAfterALaterRulingGoesToTheUmpire()
+    public void AnOlderForceArrivingAfterALaterRulingIsDroppedAndLogged()
     {
         // The second baseman's contact arrives after the out at first (T3) was ruled, before the
         // runner's arrival is decided. At T2 the runner was forced: that is a force out, but the
@@ -269,18 +269,19 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 3.5);
         Assert.AreEqual(1, OutsForTest(), "never rewound");
         Assert.AreEqual(1, BaseOfForTest(11), "not advanced past a force that was made");
-        Assert.IsTrue(ReviewedForTest(ReviewRulingRefused), "the umpire decides");
-        Assert.IsTrue(IsDeferred(11), "and takes the runner over");
+        Assert.IsTrue(NotedForTest(NoteRulingRefused), "it is dropped and logged");
+        Assert.IsFalse(HasOpenAdjudication(), "and flags nothing at the commit");
         int seq = _seq;
         PassForTest(hit + 5.0);
-        Assert.AreEqual(seq, _seq, "nothing more ruled for the runner");
+        Assert.AreEqual(seq, _seq, "the refused ruling is not sent again");
+        Assert.AreEqual(1, BaseOfForTest(11));
     }
 
     [TsukimiTest]
-    public void AForceWithTheFieldersContactUnknownIsNotRuled()
+    public void AForceWithTheFieldersContactUnknownIsSafeForARunnerWhoArrived()
     {
         // The first baseman holds the ball; whether he stood on the base is not known (his bits
-        // disagree with the snapshot, no event): the force out is not ruled.
+        // disagree with the snapshot, no event): the runner who reached the base is safe.
         NewGameForTest();
         double hit = HitPitchForTest(1, 101.0);
         GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
@@ -290,7 +291,19 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall));
         Assert.AreEqual(0, OutsForTest(), "no force out on an unknown contact");
-        Assert.IsTrue(ReviewedForTest(ReviewTouchUnknown));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe), "the runner's arrival is recorded: safe");
+        Assert.AreEqual(1, BaseOfForTest(11));
+        Assert.IsTrue(NotedForTest(NoteTouchUnknown), "the default is logged");
+
+        // No arrival of the runner recorded at all: out.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(10f, 10f), hit + 0.4);
+        MaskForTest(T1B, 1 << 1);
+        CatchForTest(1, T1B, hit + 1.0, FieldPoint(27f, 0.5f));
+        PassForTest(hit + 3.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceOut), "the runner never reached the base: out");
+        Assert.AreEqual(1, OutsForTest());
 
         // The runner reached the base before the hold began: safe whatever the contact.
         NewGameForTest();
@@ -324,15 +337,23 @@ public partial class UmpireEngineBehaviour
     // ---- The swing ----
 
     [TsukimiTest]
-    public void ASwingNotMeasuredIsNeverABallOrACalledStrike()
+    public void ASwingNotMeasuredIsNoSwingUnlessTheBatMadeContact()
     {
         NewGameForTest();
         CallPitchForTest(1, ContactRules.PitchFlagSwingUnknown, 101.0);
-        Assert.AreEqual(0, _lastOutRulings, "outside: not a ball by default");
-        Assert.IsTrue(ReviewedForTest(ReviewSwingUnknown));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "outside, swing not known: a ball");
         CallPitchForTest(2, ContactRules.PitchFlagSwingUnknown | ContactRules.PitchFlagZoneStrike, 105.0);
-        Assert.AreEqual(0, _lastOutRulings, "in the zone: not a called strike by default");
-        Assert.AreEqual(0, BallsForTest() + StrikesForTest());
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCalledStrike), "in the zone, swing not known: a called strike");
+        Assert.AreEqual(1, BallsForTest());
+        Assert.AreEqual(1, StrikesForTest());
+        // Contact reported, the swing not measured and no hit accepted: a swinging strike.
+        PitchForTest(3, 109.0);
+        ResultForTest(11, 3, ContactRules.PitchFlagContact | ContactRules.PitchFlagSwingUnknown, 109.45);
+        PassForTest(110.0);
+        Assert.AreEqual(0, _lastOutRulings, "waits for the hit");
+        PassForTest(112.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeSwingingStrike), "a pitch reported with contact is always a swing");
+        Assert.AreEqual(2, StrikesForTest());
     }
 
     [TsukimiTest]

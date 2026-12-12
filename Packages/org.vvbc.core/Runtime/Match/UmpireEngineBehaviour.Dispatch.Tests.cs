@@ -130,7 +130,6 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(1, _ctlRulings, "one ball");
         Assert.AreEqual(1, CtlBalls());
         Assert.IsTrue((PlayRules.PhysicalStage(_ctlP, TP, 1) & PlayRules.PhysStageCall) != 0, "the call's mark reached the controller");
-        Assert.AreEqual(0, _reviewCount, "no review at all");
         Assert.IsTrue(_ctlMatchNotices >= 2, "the controller notified during the sends");
         Assert.IsTrue(GetRerunCount() >= 1, "and the notifications ran as a pass afterwards");
         Assert.AreEqual(0, _ctlAcks, "the result of the current pitch stays (a third strike reads it)");
@@ -165,7 +164,6 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(3, CtlWatermark(), "sequences 1..3, no hole");
         Assert.AreEqual(3, _seq);
         Assert.AreEqual(0, _ctlDuplicates);
-        Assert.AreEqual(0, _reviewCount);
         RunForTest(hit + 5.0);
         Assert.AreEqual(3, _ctlRulings, "the next pass adds nothing");
     }

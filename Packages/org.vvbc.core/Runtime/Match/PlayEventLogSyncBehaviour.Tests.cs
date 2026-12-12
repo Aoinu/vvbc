@@ -82,7 +82,7 @@ public partial class PlayEventLogSyncBehaviour
         VRCPlayerApi owner = Mimic.Join();
         ResetForTest(5);
         sendIntervalSeconds = 0.2f;
-        Assert.AreEqual(1f, SendInterval(sendIntervalSeconds), "at least one second");
+        Assert.AreEqual(3f, SendInterval(sendIntervalSeconds), "at least three seconds");
         Assert.IsFalse(FlushAt(10f, false), "nothing changed: nothing is sent");
         Add(5, 5, KindTouch, 11, 0, 1, 1.0);
         _dirty = true;
@@ -90,8 +90,9 @@ public partial class PlayEventLogSyncBehaviour
         Assert.AreEqual(1, GetSendCount());
         _dirty = true;
         Assert.IsFalse(FlushAt(10.5f, false), "half a second later: waits");
+        Assert.IsFalse(FlushAt(12.9f, false), "the one-second interval of before issue #40 is not enough");
         Assert.IsTrue(IsDirty());
-        Assert.IsTrue(FlushAt(11f, false), "a second later it goes");
+        Assert.IsTrue(FlushAt(13f, false), "three seconds later it goes");
         Assert.AreEqual(2, GetSendCount());
         Mimic.Deliver();
         VRCPlayerApi other = Mimic.Join();
@@ -132,8 +133,8 @@ public partial class PlayEventLogSyncBehaviour
         Assert.IsTrue(FollowPlay(0, 6, 20f), "PLAY: the log starts over");
         Assert.IsTrue(IsDirty());
         Assert.IsFalse(FlushAt(20.1f, false), "the controller's live start goes out alone");
-        Assert.IsFalse(FlushAt(20.9f, false), "still within a second of the live start");
-        Assert.IsTrue(FlushAt(21f, false), "a second after it");
+        Assert.IsFalse(FlushAt(22.9f, false), "still within the interval of the live start");
+        Assert.IsTrue(FlushAt(23f, false), "an interval after it");
     }
 
     [TsukimiTest]
@@ -151,5 +152,133 @@ public partial class PlayEventLogSyncBehaviour
         Assert.IsTrue(FlushAt(10.5f, false), "sent once the network clears");
         Assert.AreEqual(-1f, _cloggedSince);
         Assert.AreEqual(1, GetSendCount());
+    }
+
+    // ---- Play end and packed sync (issue #40, docs/development/match-state.md#packed-sync) ----
+
+    // The play ends within the interval of the last send: its unsent entries go out at once, once.
+    [TsukimiTest]
+    public void ThePlaysLastEntriesAreSentWhenItEnds()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetForTest(5);
+        FollowPlayEnd(true, 9f);
+        Add(5, 5, KindTouch, 11, 0, 1, 1.0);
+        _dirty = true;
+        Assert.IsTrue(FlushAt(10f, false));
+        Add(5, 5, KindCatch, 22, 0, -1, 3.0);
+        _dirty = true;
+        Assert.IsFalse(FlushAt(10.5f, false), "within the interval: waits");
+        FollowPlayEnd(true, 10.6f);
+        Assert.IsFalse(FlushAt(10.7f, false), "still live: still waits");
+        FollowPlayEnd(false, 11f);
+        Assert.IsTrue(FlushAt(11.05f, false), "the play ended: sent without waiting for the interval");
+        Assert.AreEqual(2, GetSendCount());
+        Assert.IsFalse(IsDirty());
+        FollowPlayEnd(false, 11.5f);
+        Add(5, 5, KindTouch, 12, 0, 2, 4.0);
+        _dirty = true;
+        Assert.IsFalse(FlushAt(11.6f, false), "only once: a later entry takes the interval again");
+        Assert.IsTrue(FlushAt(14.05f, false));
+        // Nothing unsent at the end: nothing is sent.
+        FollowPlayEnd(true, 15f);
+        FollowPlayEnd(false, 16f);
+        Assert.IsFalse(FlushAt(16.05f, false));
+        Assert.AreEqual(3, GetSendCount());
+    }
+
+    // What one send of this Behaviour weighs by the simulation's estimate
+    // (docs/development/clientsim-simulation.md: 4 B per Behaviour, each synced variable by its
+    // type's width, an array 2 B and its elements), before the 1.1 factor.
+    private int SentBytesForTest()
+    {
+        return 4 + 3 * 4 + 8 + (2 + _wireAt.Length * 2) + (2 + _wireShort.Length * 2) + (2 + _wireWideAt.Length * 2) + (2 + _wireWide.Length * 4)
+            + (2 + _wireTimeAt.Length * 2) + (2 + _wireTime.Length * 4) + (2 + _wireFarAt.Length * 2) + (2 + _wireFar.Length * 8);
+    }
+
+    // The same estimate for the tables sent whole, as before issue #40.
+    private int UnpackedBytesForTest()
+    {
+        return 4 + 3 * 4 + 5 * 2 + PackIntCapacity * 4 + PackTimeCapacity * 8;
+    }
+
+    // Six entries of a play (touches, a tag, a catch) on a real instance's negative server time.
+    private void UsualLogForTest(double start)
+    {
+        ResetForTest(5);
+        Add(5, 5, KindTouch, 11, 0, 1, start + 1.25);
+        Add(5, 5, KindRelease, 11, 0, 1, start + 2.5);
+        Add(5, 5, KindCatch, 1073741922, 0, -1, start + 3.0);
+        Add(5, 5, KindTag, 22, 11, -1, start + 4.75);
+        Add(5, 5, KindTouch, 12, 0, 2, start + 5.125);
+        Add(5, 5, KindTouch, 13, 0, 0, start + 1200.5);
+    }
+
+    // Owner packs, another client unpacks the same entries (times within 0.1 ms, exact when far
+    // from the first); a late joiner the same; what was received is sent again unchanged; lists
+    // that do not fit are an empty log.
+    [TsukimiTest]
+    public void ThePackedLogReachesOthersAndLateJoinersAndIsSentAgainUnchanged()
+    {
+        int[] kinds = new int[MaxEntries];
+        int[] actors = new int[MaxEntries];
+        int[] targets = new int[MaxEntries];
+        int[] bases = new int[MaxEntries];
+        double[] times = new double[MaxEntries];
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        UsualLogForTest(-2137381.0);
+        Assert.AreEqual(6, CopyEntries(kinds, actors, targets, bases, times));
+        RequestSerialization();
+        Mimic.Deliver();
+        Assert.AreEqual(986, UnpackedBytesForTest(), "the tables sent whole, as before");
+        Assert.AreEqual(154, SentBytesForTest(), "bytes of one send (a change here is a change of the sync size)");
+        Mimic.Become(other);
+        Assert.AreEqual(6, GetCount());
+        Assert.AreEqual(5, GetPlayId());
+        int differences = 0;
+        for (int i = 0; i < 6; i++)
+        {
+            if (kinds[i] != GetKind(i) || actors[i] != GetActor(i) || targets[i] != GetTarget(i) || bases[i] != GetBase(i)) differences++;
+            if (!(System.Math.Abs(times[i] - GetTime(i)) <= 0.0001)) differences++;
+        }
+        Assert.AreEqual(0, differences, "another client");
+        Assert.AreEqual(-2137381.0 + 1.25, GetTime(0), "the first time is the base: exact");
+        Assert.AreEqual(-2137381.0 + 1200.5, GetTime(5), "over 1000 s from the base: sent as it is");
+        Assert.AreEqual(1073741922, GetActor(2), "an id that does not fit 16 bits");
+        Assert.AreEqual(-1, GetBase(2));
+        VRCPlayerApi late = Mimic.Join();
+        Mimic.Become(late);
+        Assert.AreEqual(6, GetCount());
+        differences = 0;
+        for (int i = 0; i < 6; i++)
+        {
+            if (kinds[i] != GetKind(i) || actors[i] != GetActor(i) || targets[i] != GetTarget(i) || bases[i] != GetBase(i)) differences++;
+            if (!(System.Math.Abs(times[i] - GetTime(i)) <= 0.0001)) differences++;
+        }
+        Assert.AreEqual(0, differences, "a late joiner");
+        Mimic.Become(other);
+        CopyEntries(kinds, actors, targets, bases, times);
+        PackWire();
+        for (int i = 0; i < MaxEntries; i++) { _kinds[i] = 77; _actors[i] = 77; _targets[i] = 77; _bases[i] = 77; _times[i] = 7.0; }
+        Assert.IsTrue(UnpackWire());
+        differences = 0;
+        for (int i = 0; i < 6; i++)
+            if (kinds[i] != _kinds[i] || actors[i] != _actors[i] || targets[i] != _targets[i] || bases[i] != _bases[i] || times[i] != _times[i]) differences++;
+        for (int i = 6; i < MaxEntries; i++) if (_kinds[i] != 0 || _actors[i] != 0 || _targets[i] != 0 || _bases[i] != 0 || _times[i] != 0.0) differences++;
+        Assert.AreEqual(0, differences, "sent again: exactly what it held");
+        _wireAt[_wireAt.Length - 1] = (ushort)PackIntCapacity;
+        OnDeserialization();
+        Assert.AreEqual(0, GetCount(), "lists that do not fit the tables: an empty log");
+    }
+
+    // Packing and unpacking a usual log each stay far below 0.5 ms (the limit includes building it).
+    [CostLimit(milliseconds: 0.5)]
+    [TsukimiTest]
+    public void PackingAndUnpackingAUsualLogIsCheap()
+    {
+        UsualLogForTest(-2137381.0);
+        PackWire();
+        Assert.IsTrue(UnpackWire());
     }
 }

@@ -24,7 +24,7 @@ see both `Ball/` / `Bat/` and `Match/`).
 | `Ball/BallBehaviour.PossessionHistory.cs` | Physical events | (changed) the local history keeps kind, PitchLineage, batter and position of each accepted state, 16 entries |
 | `Runtime/MatchBallQueryAdapterBehaviour.cs`, `Match/MatchBallQueryBehaviour.cs` | Physical events | (changed) history fields, the ball's local flight, ball presentation events for the engine |
 | `Match/ContactRules.cs`, `PlayerEventCollectorBehaviour.cs`, `MatchEventReceiverBehaviour.cs`, `TagContactDetectorBehaviour.cs` | Event collection | (changed) `TypePitchResult`, the record's `RecArg`, the inbox's `InboxArg`, a tag's display delay |
-| `Match/UmpireEngineBehaviour*.cs` | Adjudication | The engine on the MatchManager Owner: pitch calls, strikeouts, fair / foul, catches, forces, tags, advances, runs, the three-out dead ball, review items |
+| `Match/UmpireEngineBehaviour*.cs` | Adjudication | The engine on the MatchManager Owner: pitch calls, strikeouts, fair / foul, catches, forces, tags, advances, runs, the three-out dead ball, default rulings (notes) |
 | `Match/FairFoulRules.cs`, `FairFoulFieldGeometryBehaviour.cs` | Adjudication | Fair / foul territory of one field, its dead-ball zones and foul poles |
 | `Match/DeadBallZoneBehaviour.cs`, `OutOfPlayRules.cs`, `UmpireEngineBehaviour.OutOfPlay.cs` | Adjudication | Out of play: zones (trigger boxes), the swept exit of a batted ball, foul / home run / two bases ([Out of play](#out-of-play)) |
 | `Match/PlayRules.cs`, `MatchControllerBehaviour*.cs` | State | (changed) the physical pitch handled (`PhysPitcher/Number/Stage`), `DeadThreeOuts`, engine queries, the commit flag for open adjudications |
@@ -45,7 +45,7 @@ see both `Ball/` / `Bat/` and `Match/`).
 The physical pitch ID and PitchSeq are different on purpose: one pitch can lead to several rulings
 (a third strike and its catch, a foul and its dead ball) and a pitch nobody rules adds nothing.
 The PlayState records the physical pitch the engine handled last and which stages of it are done
-(`PhysStageCall`, `PhysStageStrikeout`, `PhysStageBattedBall`, `PhysStageReview`; synced and
+(`PhysStageCall`, `PhysStageStrikeout`, `PhysStageBattedBall`, `PhysStageDropped`; synced and
 recovered with the play, checked by `FindViolation`). A second release notification, a resend of
 the batter's result or a new Owner's engine therefore never calls the same pitch twice.
 
@@ -97,13 +97,28 @@ plate's middle (`plateReached`, `plateTime`, `platePoint`) or a bat contact ends
 (`contactEnded`). The reporter measures the swing around that time; when the ball never reaches the
 plate within `bouncePlateTimeoutSeconds` (1) it measures from before the bounce until then. Either
 way one event per pitch, flagged bounced: no swing → ball, swing → swinging strike, contact → the
-ball's hit decides (a batted ball), swing not measurable → the umpire.
+ball's hit decides (a batted ball), swing not measurable → no swing.
+
+**The bat's history over the whole pitch.** Bat Motion records the bat only while a contact listener
+is active, and the lane's contact zone stops listening when the pitch stops (a catch right behind
+the plate, an AI catcher's included), before the swing window is over: the swing was then not
+measurable. The reporter is a presentation listener of its ball and, on `_OnBallPitchReleased`
+while the local player holds their bat, registers itself as an active contact listener of the
+player's Bat Motion until the pitch's report (at most `HistoryHoldSeconds` 4), so the history
+covers the window. It handles no contact pose event.
+
+**This client's own crossing (every client).** On `_OnPitchCrossingResult` every client's reporter
+also hands the outcome its own crossing saw (zone, bounced, no crossing; never a swing or a contact)
+to its engine (`MatchControllerBehaviour.ObservePitchOutcome` → `UmpireEngineBehaviour.ObservePitchOutcome`,
+the newest pitch of up to four pitchers, local). The pitch is replayed from the same pitch data on
+every client, so the MatchManager Owner's copy stands in when the batter's result never arrives
+([default rulings](#default-rulings)).
 
 | Flag | Meaning |
 |---|---|
 | `PitchFlagZoneStrike` | the zone snapshot contained the ball |
 | `PitchFlagBounced` | the pitch touched the ground before the plate |
-| `PitchFlagSwing` | a swing was recognized |
+| `PitchFlagSwing` | a swing was recognized; always set with `PitchFlagContact` (a pitch the bat made contact with is a swing, whatever was measured) |
 | `PitchFlagContact` | this client's bat contact took the pitch (local; confirmed only by the ball's Hit), also a late contact whose batted flight of this pitch is already flying when the report is made |
 | `PitchFlagNoCrossing` | no crossing could be found |
 | `PitchFlagSwingUnknown` | the bat could not be measured well enough to tell a swing (never with `PitchFlagSwing`) |
@@ -125,8 +140,8 @@ the rule: speeds below a threshold over a speed history covering the window (`me
 forward motion hold, no swing when they do not over poses at the window's own ends
 (`contactOldestTime` / `contactLatestTime`), otherwise unknown; no Bat Motion, no samples, a speed
 history that misses part of the window, or fast motion with no poses → unknown (a fast bat is never a
-swing by speed alone). Unknown is sent as `PitchFlagSwingUnknown`; the engine never turns it into a
-ball or a called strike (review "Swing unknown").
+swing by speed alone). Unknown is sent as `PitchFlagSwingUnknown` (never together with a contact);
+the engine rules it as no swing (the zone decides) and logs the default (`SwingUnknown`).
 
 ## Event collection
 
@@ -174,7 +189,7 @@ Each pass:
    (`EngineSourceId()`, sequence per play from 1, above the PlayState's watermark of that source), so
    later decisions of the pass see its effect (a force removed by an out);
 3. send the outputs in the order they were decided (`ApplyRuling`, `MarkPhysicalPitch`,
-   `ReportDeadBall`, review items, ACKs). A ruling the controller does not settle (not ready, roster
+   `ReportDeadBall`, notes, ACKs). A ruling the controller does not settle (not ready, roster
    lock lost) stops the rest: what the pass marked as decided in its event log is restored
    (`_evDecidedBefore`), the unsent outputs are decided again by a scheduled pass from the
    controller's state, and their sequences continue from the PlayState's watermark of the engine
@@ -183,7 +198,45 @@ Each pass:
 
 Arrival order never orders anything: every decision uses server times, waits
 `decisionDelaySeconds` (0.5 s) past the event's time for earlier events still on the way, and never
-guesses. What cannot be decided becomes a **review item** for the umpire (below).
+guesses. What was not observed did not happen, and what cannot be ordered is ruled by a fixed
+default ([default rulings](#default-rulings)); the engine never stops a play to ask the umpire.
+
+### Default rulings
+
+The engine raises no review (2026-12-12). Every situation it cannot observe or order has one fixed
+ruling, and a ruling that cannot be applied is dropped; play goes on and the umpire can still rule
+or correct by hand. Each default or drop is a **note**: local to the deciding engine (never synced),
+written once per play as `umpire.default` / `umpire.dropped` (`note`, `code`, `play`, `t`, the
+pitch or the player) and kept for diagnostics and the simulation (the newest `MaxNotes` 16;
+`GetNoteTotal`, `GetNoteCount`, `GetNoteField`). The simulation fails on any note.
+
+| Note | Situation | Ruling |
+|---|---|---|
+| `NoPitchResult` | no pitch result within `pitchResultTimeoutSeconds` (5) | called from what this client's own crossing saw of the pitch (zone → called strike, else ball); nothing seen → ball. Never a swing: only the batter's client measures one |
+| `ContactUnconfirmed` | result with a contact, no accepted Hit within `hitConfirmSeconds` (2) | swinging strike (a contact is always a swing; a contact the network did not take is never a batted ball) |
+| `SwingUnknown` | the swing could not be measured | no swing: the zone decides |
+| `NoCrossing` | no plate crossing found, no swing | ball |
+| `PitchNotAccepted` | the state takes no pitch (not live, a batter-runner on the way, the half over) | dropped |
+| `PitchOverlap` | the next pitch was released before this one was called | dropped (never called late) |
+| `ThirdStrikeUnknown` | strike three, neither a catch nor a ground contact within `thirdStrikeWaitSeconds` (3) | not caught (`JudgeThirdStrikeUncaught`) |
+| `CatchGroundOrder` | a catch (of the pitch or the batted ball) and the ground contact within the tolerance | caught |
+| `GroundUnknown` | a catch, the ground contact before it not known (the flight not seen from its start here) | caught |
+| `HitMismatch` | the ball's hit names another batter than the one at the plate | the batted ball goes on as the plate appearance's |
+| `FairFoulUnknown` | fair / foul undecided after `battedBallTimeoutSeconds` (15), or no field geometry | where the ball was last seen (fair ground: fair, else foul); no geometry: foul |
+| `OutOfPlay` | the batted ball left the field: first seen inside a zone; the ground contact within the tolerance of the exit; a possession within the tolerance before to `decisionDelaySeconds` after the exit | left where first seen; the ground first (two bases, not a home run); the catch stands |
+| `GroundUnknown` (exit) | the ground contact before the exit not known | none: a fly |
+| `RunnerConflict` (award) | a runner ruled after the exit, or already past the award | left as they are; the others get their bases |
+| `ForceContested` | a force play within `contestedMarginSeconds`, or the runner touching the base at the force before a recorded arrival | safe |
+| `TouchUnknown` | a base contact of the runner or the fielder not known: at a force (safe when the runner's arrival is recorded, else out), at a tag (safe), at the catch (the runner was on the base), at an appeal (no out) | the runner's favour |
+| `TagContested` | a base contact of the runner changing within the margin of a tag; an appeal tag within the margin of the retouch | safe (no ruling) |
+| `RetouchContested` | the runner's contact with the base changing within the margin of the catch; a fielder stepping on the base within the margin of the retouch | the runner's favour (a legal start; the retouch stands) |
+| `Passing` | a touch that would pass the runner ahead | the touch is ignored: no advance, no out (`umpire.passing`) |
+| `RunnerConflict` | a tagged runner standing on a base that is neither theirs nor the next | safe (no ruling) |
+| `RulingRefused` | the rules refuse the ruling | dropped |
+
+A third strike still waiting for its catch when the next pitch is released is settled at once from
+what is known (a catch not known to be after the ground: caught; else not caught), so it never
+blocks the pitches after it.
 
 ### Pitch call
 
@@ -196,8 +249,11 @@ The newest `KindHandPitch` of the defense's P after the play start is the pitch.
 | result: swing, no contact | `JudgeSwingingStrike` |
 | result: zone strike, not bounced, no swing | `JudgeCalledStrike` |
 | result: otherwise | `JudgeBall` (four balls walk by `PlayRules`) |
-| result with local contact but no Hit within `hitConfirmSeconds` (2) | review (a contact the network did not take is never a batted ball) |
-| no crossing, not accepting a pitch, no result within `pitchResultTimeoutSeconds` (5) | review |
+| result: contact (always a swing), no Hit within `hitConfirmSeconds` (2) | `JudgeSwingingStrike` (default `ContactUnconfirmed`) |
+| result: swing unknown | no swing: the rows above (default `SwingUnknown`) |
+| result: no crossing, no swing | `JudgeBall` (default `NoCrossing`) |
+| no result within `pitchResultTimeoutSeconds` (5) | this client's own crossing: zone strike not bounced → `JudgeCalledStrike`, otherwise or nothing seen → `JudgeBall` (default `NoPitchResult`) |
+| the state takes no pitch, or the next pitch is released first | dropped (`PitchNotAccepted`, `PitchOverlap`) |
 | a pitch ruling at / after the release that the engine did not make | the umpire ruled it: the engine stands aside for the whole pitch |
 
 Times: the crossing's server time. Hit by pitch is not detected automatically: VRChat players do not
@@ -207,14 +263,15 @@ pass reliably, so it stays the umpire's (`JudgeHitByPitch` by hand).
 ### Third strike
 
 After the call made strike three (`PendingStrikeout`): caught (the catcher's possession of the
-pitch, and this client saw the pitch's flight from its release without a ground contact before it,
-see [Ground contact of a flight](#ground-contact-of-a-flight)) → `JudgeStrikeoutCaught`; the ground
-contact unknown → review "Ground contact unknown"; bounced before the plate, or the ground first →
-`JudgeThirdStrikeUncaught`
+pitch, unless this client saw the pitch touch the ground before it, see
+[Ground contact of a flight](#ground-contact-of-a-flight)) → `JudgeStrikeoutCaught`, also when the
+ground contact is unknown or within the tolerance of the catch (defaults `GroundUnknown`,
+`CatchGroundOrder`); bounced before the plate, or the ground first → `JudgeThirdStrikeUncaught`
 (`PlayRules`: out with 1B occupied and fewer than two out, else the batter-runner, forces apply —
-the uncaught-third-strike force play then runs like any force); catch and ground within the
-tolerance, or nothing within `thirdStrikeWaitSeconds` (3) → review. A foul tip caught for strike
-three resolves the same way.
+the uncaught-third-strike force play then runs like any force); neither a catch nor a ground
+contact within `thirdStrikeWaitSeconds` (3) → `JudgeThirdStrikeUncaught` (default
+`ThirdStrikeUnknown`). The next pitch released first settles it at once. A foul tip caught for
+strike three resolves the same way.
 
 ### Fair / foul
 
@@ -225,23 +282,57 @@ contacts from the ball, samples every `trackIntervalSeconds` 0.05 only until dec
 
 | Situation | Decision |
 |---|---|
-| caught, and seen not touching the ground before (above) | `JudgeCatch` (fly out, fair or foul; a catch beats the foul dead ball) |
-| caught, the ground contact before it not known | review (never an out) |
+| the ball's hit names another batter than the one at the plate | goes on as the plate appearance's batted ball (default `HitMismatch`; a batting-order mistake is an appeal, ruled by hand) |
+| caught, not seen touching the ground before (above) | `JudgeCatch` (fly out, fair or foul; a catch beats the foul dead ball) |
+| caught, the ground contact before it not known | `JudgeCatch` (default `GroundUnknown`: a contact that was not observed did not happen) |
 | … by the catcher within `foulTipMaxSeconds` (0.3) and `foulTipMaxDistance` (3 m) of home | `JudgeFoulTip` |
-| catch and ground within tolerance | review |
+| catch and ground within tolerance | `JudgeCatch` (default `CatchGroundOrder`) |
 | first landing past first / third base | by the landing point* |
+| touches a fence, wall or net (anything but the ground) while open | by where it touched*: over foul ground foul there; over fair ground past first / third base fair; over fair ground before the bases nothing |
+| before the bases: rolling foul with no way back to the line for `earlyFoulSeconds` (0.3) | foul* ([early foul](#fence-contact-and-early-foul)) |
 | a first or third base bag touched | fair* |
 | before the bases: passing a base (interpolated between samples) | by the point where it passes* |
 | before the bases: settles (< `settleSpeed` 0.5 m/s for `settleSeconds` 0.6) | by where it settles* |
 | first touched by a fielder after a bounce | by the touch (catch) position (also over a pass still waiting, when the touch was before the bases) |
 | leaves the field (a dead-ball zone, a foul pole above the fence) | [Out of play](#out-of-play) |
-| beyond `outOfPlayDistance` (a field without zones only) | review |
-| no geometry, or undecided after `battedBallTimeoutSeconds` (15) | review |
+| beyond `outOfPlayDistance` (a field without zones only) | [Out of play](#out-of-play) |
+| undecided after `battedBallTimeoutSeconds` (15) | by where this client last saw the ball: its last sample, else its landing; fair over fair ground, otherwise (never seen included) foul (default `FairFoulUnknown`) |
+| no geometry (home and the bases could not be read) | foul (default `FairFoulUnknown`); a set-up fault, logged once as `umpire.config` `NoFieldGeometry` |
 
 \* Decided from the Owner's own copy of the ball: ruled once `decisionDelaySeconds` (0.5) have
 passed since, so a fielder's touch or catch that arrives meanwhile decides instead. The fielder's
 copy runs behind the Owner's: a grounder fielded before the bases there can have passed them here,
 and a fly caught there can land here first (the Ballpark match simulation, #8).
+
+### Fence contact and early foul
+
+Issue #41 (agreed 2026-12-12).
+
+**Fence contact.** OBR: a batted ball that touches an object other than the ground over foul
+territory is foul. The Ball tells its presentation listeners `_OnBallObstacleContact` when a
+batted flight collides with a collider that is not on its `groundLayers` (at most 8 per flight);
+the Owner's engine reads where its copy of the ball is (`ObstacleContact`). While fair / foul is
+open: over foul ground the ball is foul at that time (before or past the bases; a fly off the
+foul-side fence that drops over fair ground is foul); over fair ground past first or third base
+(the outfield fence) it is fair; over fair ground before the bases nothing stands to be touched
+and nothing is decided. A ball already decided, or one that left the field, is not changed. The
+contact ends the flight as the ground does: a possession later than it by more than
+`catchGroundToleranceSeconds` is no fly caught (off the wall the ball is in play, off a foul fence
+it is a foul); within the tolerance the catch stands. A fielder's touch after the ground that is
+earlier than the contact (the fielder's copy runs behind the Owner's) decides instead. Fences must
+not be on a `groundLayers` layer, and every collider a batted ball can strike over foul ground
+counts.
+
+**Early foul.** Before the bases a slow ball (a bunt) used to stay open until it stopped. Each
+tracking sample (`TrackEarlyFoul`) now asks whether the ball is rolling (its surface no higher
+than `rollMaxHeight` 0.05 m above the field's ground height and its vertical speed within
+`rollMaxVerticalSpeed` 0.5 m/s: not bouncing), at least `earlyFoulLineDistance` (0.5 m) on the
+foul side of a foul line, and unable to come back to that line
+(`FairFoulRules.CannotReachFair`): moving away from or along it, or with less roll left than the
+way to it. The roll left is the speed toward the line divided by `rollingDecayPerSecond` (0.23:
+0.29 x the Ball's `rollingAngularDrag` 0.8; keep the two together). Held for `earlyFoulSeconds`
+(0.3; 0 = off) without a break, the ball is foul. Settling (`settleSpeed` for `settleSeconds`)
+still decides as before. Behind home both lines count: out of reach of either is enough.
 
 ### Ground contact of a flight
 
@@ -265,8 +356,8 @@ catch at time c:
 | a contact at g, c < g − tolerance | not before c: a catch (also a contact after the catch: this client's copy flew on until the possession arrived) |
 | a contact at g, c > g + tolerance | before c: no catch |
 | within the tolerance, the catch held higher above the contact's height than a rebound could have climbed since g − tolerance (`reboundSpeedLimit`, 20 m/s) | not before c: a catch |
-| within the tolerance otherwise | review "Catch / ground order" |
-| the flight never seen starting here, started later than the catch-up window, or a contact right (≤ 0.1 s) after a late start with c before it | review "Ground contact unknown" |
+| within the tolerance otherwise | too close: the catch stands (default `CatchGroundOrder`) |
+| the flight never seen starting here, started later than the catch-up window, or a contact right (≤ 0.1 s) after a late start with c before it | unknown: the catch stands (default `GroundUnknown`) |
 | another lineage's record | not this flight's (unknown unless this flight was seen) |
 
 The tracker's own bookkeeping of a batted ball (fair / foul) is kept when the engine first notices a
@@ -303,33 +394,38 @@ equal entry (within 1 mm) is the general zone, never an automatic home run. One 
 later samples, triggers or bounces change nothing. A zone's trigger only asks the Owner's engine for a
 sample at once (`_OnDeadBallZoneEntered`, only for the match ball's Rigidbody, `BallBody`); the order
 triggers arrive in never orders anything. Throws, pitches and held balls are never batted flights, so
-they never make an exit. A ball first seen already inside a zone (a new Owner, zones loaded late) left
-the field at an unknown point: review.
+they never make an exit. A ball first seen already inside a zone (a flight shown late, a new Owner,
+zones loaded late) left the field where it was first seen, through that zone (inside overlapping
+zones the general one), and is ruled as usual (default `OutOfPlay`).
 
 **Ruling** (`OutOfPlayRules.Outcome`), `decisionDelaySeconds` after the exit, with the ground contact
-before it from what this client saw (`GroundRelation`: unknown is review "Ground contact unknown",
-too close is review "Out of play") and fair / foul as known before the exit:
+before it from what this client saw (`GroundRelation`: unknown is no contact, a fly, default
+`GroundUnknown`; too close to the exit is the ground first, default `OutOfPlay`) and fair / foul as
+known before the exit. Every exit is ruled: only a fair ball leaving in flight over a home-run
+boundary or off a foul pole is a home run; every other fair ball leaving the field is two bases:
 
 | Before the exit | Exit | Ruling |
 |---|---|---|
 | foul already (landing) | any | `JudgeFoul` + `DeadFoul` |
 | not decided, no ground | over foul ground | `JudgeFoul` + `DeadFoul` (no strike at two strikes) |
 | not decided, no ground | home-run boundary over fair ground, or a foul pole above the fence | home run |
-| not decided, no ground | general zone over fair ground | review (not a home-run boundary) |
+| not decided, no ground | general zone over fair ground | two bases (not a home-run boundary) |
 | not decided, ground | over foul ground (a grounder rolling out before the bases) | `JudgeFoul` + `DeadFoul` |
-| not decided, ground | over fair ground past a base | two bases; before the bases: review |
+| not decided, ground | over fair ground (past a base or before the bases) | two bases |
+| any but foul | a foul pole after the ground | two bases |
 | fair (landing, passing a base, or ruled) | ground before | two bases (also into foul stands or a dugout: never foul) |
-| fair | no ground | home-run boundary: home run; general: review |
-| first seen inside; legacy distance | any | review |
+| fair | no ground | home-run boundary: home run; general: two bases |
+| any | the legacy distance (a field without zones), a zone type not known | as a general zone |
 
 A possession of the batted ball against the exit: before it (by more than
 `catchGroundToleranceSeconds`) the ball was fielded and the exit is dropped (this client's flight went
-on until the possession arrived; a fly caught at the fence stays a catch); within
-`decisionDelaySeconds` after it (a catch reaching over the fence, in the stands) review; later, the
-ball was dead first. Gloves have no physical collider, so a fielder touches the ball only by an
-accepted possession: there is no unrecorded deflection to miss. A review of an exit also takes every
-runner over (deferred): the ball is dead, nothing they do is ruled automatically. While an exit waits
-for its ruling no runner is ruled.
+on until the possession arrived; a fly caught at the fence stays a catch); within the tolerance
+before it up to `decisionDelaySeconds` after it (a catch reaching over the fence, in the stands) the
+order cannot be told and the catch stands the same way (default `OutOfPlay`; after a fair ball was
+ruled the possession is a ball fielded in play and the exit is dropped); later, the ball was dead
+first. Gloves have no physical collider, so a fielder touches the ball only by an accepted
+possession: there is no unrecorded deflection to miss. No exit takes a runner away from the engine.
+While an exit waits for its ruling no runner is ruled.
 
 **Award** (`PlayRules.JudgeOutOfPlayAward`, arg 4 = home run, 2 = two bases). A home run or two bases
 is first `JudgeFairBall` at the hit time (unless the engine ruled it already: then the batter-runner,
@@ -340,8 +436,8 @@ the base they started it from (the bases at the pitch: batter to 2B / home, 1B t
 rulings; closes the batted ball (`BattedBall` 0, so it is never applied twice); and returns
 `ResultEndsLive`, so the controller commits at once with `PlayRules.EndCause`: `DeadHomeRun` (new
 cause 8) or `DeadOutOfPlay`. Touching the bases is not waited for. A runner ruled at a later time than
-the exit, or already past the award, refuses it (contradiction; the engine checks first and reviews
-instead). A walk-off decides the game after all of the award's runs (`CountRun` per run); at the
+the exit, or already past the award, is left as they are (never moved back, a run never taken away;
+the engine logs the default `RunnerConflict`); the others get their bases. A walk-off decides the game after all of the award's runs (`CountRun` per run); at the
 commit a `DeadHomeRun` play is not flagged `AttentionGameEndReview` for a lead of more than one run
 (every run of a ball out of the park counts). The hit of a home run or two-base award is counted
 automatically; every other H is still the umpire's.
@@ -353,7 +449,8 @@ samples never enter it.
 **Owner change.** The award ends the live period in the same call, so no second Owner can apply it
 again; before that, the new Owner keeps its own flight observations (start, ground), tracks a ball
 still in batted flight from its next sample, and the fair ball it finds in the PlayState is not
-ruled again. An exit it did not see from outside the zone is reviewed.
+ruled again. An exit it first sees inside a zone is ruled by that zone's kind (the general
+boundary when zones overlap; [default rulings](#default-rulings)).
 
 ### Runners
 
@@ -392,28 +489,45 @@ known, the force lies somewhere in [lo, hi] (hi unbounded without a known touch)
 |---|---|
 | runner's touch first (≤ lo), or the same time | awards the base (no second advance), ruled at the touch's time but only once the play at the base comes: the hold on it after the touch, `JudgeForceSafe` (SAFE is called then, and the base lights then); without such a play `JudgeForceAdvance` (the same award, no call), `forceSafeWaitSeconds` (5) after the touch while a defensive fielder holds the ball (`DefenseHoldsBall`: the newest possession history entry is a defensive fielder's, or a throw in flight from one: a throw is no loose ball, its catch on the base is a play), with the ball not held by the defense (still in play, loose) at once after the touch |
 | force known at f, runner's touch ≥ f + `contestedMarginSeconds` (0.05), runner known off the base at f | `JudgeForceOut` at f |
-| within the margin | review "Force play contested" |
-| force time not bounded, runner's touch inside [lo, hi], or the runner's contact at f unknown | review "Base contact unknown" |
+| within the margin (either side of f) | safe: `JudgeForceSafe` at the runner's touch (default `ForceContested`) |
+| force time not bounded (the fielder's contact not known), or the runner's touch inside [lo, hi] or within the margin after hi | safe at the runner's touch when one is recorded (`JudgeForceSafe`); with no arrival recorded `JudgeForceOut` at lo (default `TouchUnknown`) |
+| the runner's contact with the base at f unknown, or the runner touching it at f before a recorded arrival | safe: `JudgeForceSafe` at f (defaults `TouchUnknown`, `ForceContested`) |
 
 Home: the runner's touch of home, the catcher on home. A force whose events arrive after a later
 ruling already removed it (the out behind ruled first) is refused by `PlayRules` as a contradiction:
-the state is never rewound, the runner gets no advance from it, and the umpire takes the runner over
-(review "Ruling refused"; any refused runner ruling now defers that runner, so it is not sent again).
+the state is never rewound and the runner gets no advance from it. The ruling is dropped and logged
+(`umpire.dropped`, note `RulingRefused`: the runner's player, the refused ruling's code, its time and
+the reason `Contradiction`), and the engine rules nothing more for that runner in the play (a local
+list of at most `MaxRefused` 8 players), so it is not decided and sent again. Nothing is flagged at
+the commit; the umpire can still rule the runner by hand. A refused ruling seen on a device or in
+the simulation is a defect to fix at its cause, not a state to handle.
 
-**Tag.** A tag accepted by the receiver (hold verified) at its server time, corrected (optional,
-`applyTagTimeCorrection`) by the runner's display delay the fielder's client measured
-(`realtimeSinceStartup − SimulationTime(runner)`, at most `maxTagCorrectionSeconds` 0.5). Only the
-time used for the decision moves; positions are never moved. The raw and corrected times are kept
-(`GetLastTagRawTime`, `GetLastTagCorrectedTime`, `GetLastTagCorrection`). At that time:
+<a id="tag-time"></a>
+
+**Tag.** A tag accepted by the receiver (hold verified) is judged at the server time it was made
+(issue #32, agreed 2026-12-12), the same basis as a force play: the fielder's and the runner's
+clients each time their own contact. The fielder's client shows the runner about 0.3 s late, so the
+fielder has to tag a running runner early (about 2 m ahead of the avatar shown at full speed), and
+a tag made while waiting on the base loses a close play; in return the runner and the spectators
+see the ruling they saw happen. The former basis (the fielder's screen: the tag time moved back by
+the runner's display delay the fielder's client measured, `realtimeSinceStartup −
+SimulationTime(runner)`, at most `maxTagCorrectionSeconds` 0.5) made the runner out for a tag that
+reached them up to about 0.6 s after their touch as they saw it; it stays as the option
+`applyTagTimeCorrection` (default off). The delay is still sent with every tag and only logged:
+each decided tag writes `umpire.tag` (the time judged at, the raw time, `delay_ms`, the runner's
+nearest touch / leave with its signed gap to the tag, the ruling), also kept as
+`GetLastTagDelayMs`, `GetLastTagGap`, `GetLastTagRuling`, `GetTagDecisionCount` beside
+`GetLastTagRawTime`, `GetLastTagCorrectedTime`, `GetLastTagCorrection`. A touch or leave closer
+than `contestedMarginSeconds` (0.05) to the tag is the runner's (safe). At the tag time:
 
 | Runner | Ruling |
 |---|---|
 | touching the awarded base, or the next base reached first | none (protected; the advance is ruled from the touch) |
 | touching no base (every base known) | `JudgeTagOut` |
-| a base contact at that time unknown (not protected otherwise) | review "Base contact unknown" (never read as off the base) |
-| a base contact change within `contestedMarginSeconds` | review |
+| a base contact at that time unknown (not protected otherwise) | none: safe (default `TouchUnknown`; never read as off the base) |
+| a base contact change within `contestedMarginSeconds` | none: safe (default `TagContested`) |
 | forced and on the start base (lost its right to it) | `JudgeTagOut` |
-| on another base it does not hold | review |
+| on another base it does not hold | none: safe (default `RunnerConflict`) |
 | batter-runner before first, standing on home plate | `JudgeTagOut` (the plate protects nothing: the batter-runner's contact with it is not read) |
 | batter-runner off first within `overrunWindowSeconds` (4) of leaving it, having left it within that of reaching it (an overrun, not a lead-off from the bag), not toward second | none (safe, OBR 5.09(b)(4) exception); otherwise `JudgeTagOut`. Never reviewed: a doubtful one is corrected by hand from the event log |
 | after a caught fly | see [Retouch after a caught fly](#retouch-after-a-caught-fly) |
@@ -421,14 +535,19 @@ time used for the decision moves; positions are never moved. The raw and correct
 
 **Advance and runs.** The touch of the next base (`JudgeRunnerAdvance`), of home from third
 (`JudgeRunScored`); a base still held by a runner ahead waits in `PlayRules`' pending list (virtual runners
-on the way are pushed instead, forced or not, [umpire console](umpire-console.md#virtual-runners)); passing
-→ review (never sent as a contradiction). A touch beyond the next base reached first advances the
+on the way are pushed instead, forced or not, [umpire console](umpire-console.md#virtual-runners)); a touch
+that would pass a runner ahead is ignored (no advance, never an automatic out, never sent as a
+contradiction; default `Passing`, with one `umpire.passing` line: the runner, the base they hold,
+the base touched, the runner ahead and their base, the time), so the umpire can rule the out by
+hand. Every accepted base touch and leave is in the log with its own time (`events.accept`,
+`BaseTouchEnter` / `BaseTouchExit`, `source`, `base`, `t`), so the order the bases were touched in
+can be read back. A touch beyond the next base reached first advances the
 runner to that base (home scores) at its time: the bases skipped count as passed. A missed base is
 an appeal play (OBR 5.09(c)(2)); without one the advance stands, so the engine never looks for it
 and the umpire rules an appeal out by hand from the touch history (TOUCH / LEAVE in the console's
 event log). A forced runner who skips the force base is awarded it in passing (`JudgeForceAdvance`,
 or the force out when the base was held first) and goes on from the same touch. The batter-runner's
-contact with home plate before first means nothing (no run, no review). After a caught fly runner
+contact with home plate before first means nothing (no run). After a caught fly runner
 advances follow [Retouch after a caught fly](#retouch-after-a-caught-fly).
 
 #### Retouch after a caught fly
@@ -446,10 +565,12 @@ appeals put a runner out.
   the way out need not be touched again in reverse order (a base missed on the way back is not
   looked for).
   - A change of the runner's contact with the start base within `contestedMarginSeconds` (0.05) of
-    `Tc`: review "Retouch contested".
-  - The start base's contact at `Tc` unknown (Contact timelines): review "Base contact unknown".
+    `Tc`: the runner's favour, on the base at `Tc` (a legal start, no retouch needed; default
+    `RetouchContested`).
+  - The start base's contact at `Tc` unknown (Contact timelines): on the base at `Tc` (default
+    `TouchUnknown`).
 - **A retouched runner** is ruled as any runner from the retouch on: the touch of the next base
-  advances (home scores), a tag off a base is out, a base passed is reviewed. Base touches from
+  advances (home scores), a tag off a base is out. Base touches from
   before the retouch never count (a runner who left early and came back advances again from the
   start base).
 - **A runner who left early** (off the start base at `Tc`, not back since) is *liable*: the touches
@@ -458,8 +579,10 @@ appeals put a runner out.
   - **Appeal out** (automatic, OUT call and effect on the runner): before the retouch, a defensive
     fielder holding the ball touches the start base (the fielder's timeline and the possession
     history, as a force is made), or the runner is tagged anywhere (no base protects a liable
-    runner). Ruled at the appeal's time with the force's / tag's margins and unknown-contact
-    reviews.
+    runner). Ruled at the appeal's time. The runner's favour: an appeal within
+    `contestedMarginSeconds` of the retouch, or with the fielder's or the runner's base contact
+    not known, is no out (a tag is decided without a ruling, a hold on the base is passed over;
+    defaults `TagContested`, `RetouchContested`, `TouchUnknown`).
   - **No appeal**: at the next pitch's release or the end of the live period (Time, a dead ball, the
     commit), whichever comes first, the held touches are ruled in their order and at their times
     (`JudgeRunnerAdvance` / `JudgeRunScored`): the advance stands, as an unappealed early start does
@@ -468,59 +591,49 @@ appeals put a runner out.
 - **Runs:** an appeal out is not a force: as for any other out, runs scored before it count, also
   when it is the third out (a time play); the appealed runner's own run never counted (held).
 - **Codes:** `PlayRules.JudgeAppealOut` (arg = the base; out kind `ScoringRules.OutOther`, so runs
-  before it count), review "Retouch contested" (`ReviewRetouchContested`). Practice plays follow
-  the same rules.
+  before it count). Practice plays follow the same rules.
 - **Implementation:** `UmpireEngineBehaviour.Runners` (`NextRunnerDecision`, `DecideAppeal`). A
   runner is subject while their last ruling is older than the catch and they hold base 1-3 (the
   base at the catch; `StartBase` is only set by a fair ball). A held runner keeps nothing open (no
   `AttentionUnresolvedRuling`); `MatchControllerBehaviour.EndLive` calls
   `UmpireEngineBehaviour._SettleHeldRunners` first, and the third out's `DeadThreeOuts` waits one
   pass for the same settlement. After the settlement only the retouch is still looked for (no more
-  appeals or reviews).
+  appeals).
 
 **Third out.** `ScoringRules` decides which runs count (force / batter-runner before first: none;
 otherwise runs at or before the third out's time, also when their ruling arrives later). When the
 half is over and nothing is open for `thirdOutDeadBallSeconds` (2) the engine reports
 `DeadThreeOuts`: the existing commit changes sides and the roster-driven glove equipment follows.
 
-### Review items, manual rulings and corrections
+<a id="review-items-manual-rulings-and-corrections"></a>
 
-A review item (code, player, arg, time; last 8 of the play, synced on the engine; no page shows the
-list since the game control panel was deleted) is raised instead of guessing. A runner with a review is taken over by the umpire for the
-rest of the play (synced, a new Owner keeps it); a pitch handed over is marked `PhysStageReview`.
-While items exist (or anything is open), the commit is flagged `AttentionUnresolvedRuling`, which
-the next live start refuses until the umpire corrects or clears it. `UmpireEngineBehaviour._SubmitClearReviews`
-(umpire only) clears the list without ruling anything; no page offers it since the game control
-panel was deleted. The umpire's manual rulings and corrections work as before;
-the engine checks the state before every ruling (a runner already out or advanced is not ruled
-again) and stands aside for a pitch ruled by hand (no review; a diagnostic line `pitch byHand`), so
-automatic and manual rulings never apply twice.
+### Manual rulings and corrections
 
-Codes: no pitch result, contact not confirmed, no plate crossing, pitch not accepted, third strike
-unknown, catch / ground order, fair / foul unknown, out of play, force contested, tag contested,
-passing, retouch contested, runner on another's base, ruling refused, pitch not resolved, hit by
-another batter, ground contact unknown, base contact unknown, swing unknown. Retired codes stay
-unused so an old synced item is never read as another: 9 hold unverifiable, 12 missed base, 14
-runner after caught fly, 15 first base overrun, 17 decision timed out, 18 pitch ruled by hand.
+The review mechanism is gone (2026-12-12, issue #24): the engine has no review list, no synced
+field of its own, no deferral of runners to the umpire, no review rows on the console and no review
+beep. What used to be a review is a [default ruling](#default-rulings) or a dropped ruling, both
+only logged. A commit is flagged `AttentionUnresolvedRuling` only while a decision of the play is
+still open (waiting for late events), never for a note.
 
-What the engine could not observe always becomes one of these, never an out, a safe, a ball or a
-strike: an unknown ground contact, base contact or swing is the umpire's.
+The umpire's manual rulings and corrections work as before; the engine checks the state before
+every ruling (a runner already out or advanced is not ruled again) and stands aside for a pitch
+ruled by hand (a diagnostic line `pitch byHand`), so automatic and manual rulings never apply twice.
 
-**Review beep.** Every client plays a short beep (2D, `umpireReviewClip` / `umpireReviewVolume` of
-the [common config](config-system.md); the package's `Runtime/Sounds/UmpireReviewBeep.wav`, two
-0.1 s tones of 1.6 kHz with a 0.05 s gap) when a review item is raised:
-`MatchPresentationBehaviour` listens to the engine (`AddChangeListener` at `Start`) and plays it
-once whenever the synced `_reviewTotal` grows past the total it last saw. The first total a client
-sees (its join, or the engine's own start) only sets the baseline, and a total that goes down (a new
-Owner) resets it, so a resync never beeps. The beep is a one-shot on the presentation's channel:
-it does not stop a crowd effect, and a crowd effect started later stops it. Practice raises no
-reviews, so it never beeps.
+Removed with it: the synced `_reviewPlayId`, `_reviews`, `_reviewTimes`, `_reviewCount`,
+`_reviewTotal`, `_deferred` and `_revision` (the engine keeps `BehaviourSyncMode.Manual` with no
+synced field, so nothing of it is serialized), `Review` / `Defer`, `_SubmitClearReviews` /
+`RequestClearReviews`, the engine's change listeners, `UmpireReviewNames`, the console's `REVIEW`
+rows and `reviewColor`, and the presentation's beep. Three object references stay as unused fields
+so that the variable tables of placed instances keep their object indices:
+`UmpireEngineBehaviour.changeListeners`, `MatchPresentationBehaviour.umpireEngine` and
+`UmpireConsoleBehaviour.engine`. The config entries `umpireReviewClip` / `umpireReviewVolume` are
+no longer read.
 
 ### Owner change
 
 The new Owner's engine starts from the synced PlayState (applied rulings, handled pitch stages,
-pending rulings), the receiver's synced inbox, its own ball history (states it received) and the
-synced review list. It never repeats a pitch call; runner rulings are idempotent because the state
+pending rulings), the receiver's synced inbox and its own ball history (states it received). Notes
+and the refused-runner list are local and start empty. It never repeats a pitch call; runner rulings are idempotent because the state
 is checked first. Holds older than its history are unverifiable (a force then waits or times out
 to the umpire); local tracking of a batted ball in flight restarts from the next samples. What its
 own client saw of the flights (start, first ground contact) is kept, so a catch after the change is
@@ -728,7 +841,7 @@ background colour never changed. Not covered: several clients, a real Owner chan
   prefab cannot reference the scene's MatchManager). The sample `Match.unity` has no pitching lane,
   so it holds no HomePlate; a world with one sets it there.
 - Sample `Match.unity`: a `FieldGeometry` object (FairFoulFieldGeometryBehaviour with the bases),
-  the engine's field reference, the three display prefabs, the panel's review text and button, and
+  the engine's field reference, the three display prefabs, and
   the `VVBCConfigRoot` (package default config).
 
 ## Network load
@@ -737,14 +850,14 @@ background colour never changed. Not covered: several clients, a real Owner chan
 |---|---|---|
 | Batter's pitch result | one collector event per manual pitch (resent until settled) | the collector ring: records grew 10 → 11 ints (+64 B) |
 | Receiver inbox | per batch / ACK, as before | +24 ints (InboxArg) |
-| Engine review list | only when a review is raised or cleared | 24 + 8 ints, 8 doubles (~160 B) |
+| Engine | nothing (no synced field since the review list was removed, issue #24) | — |
 | PlayState | per ruling, as before | 3 ints formerly reserved (PhysPitcher/Number/Stage); +12 ints for the log outcome (`LogStride` 8, 262 ints) |
 | Play history | per commit, as before | +48 ints (408) |
 | Calls, displays | nothing | — |
 
 Nothing is sent per frame. The engine's work is counted (`GetPassCount`, `GetRulingCount`,
-`GetRulingRefusedCount`, `GetReviewRaisedCount`, `GetAckCount`, `GetEarlyAckCount`,
-`GetLogOverflowCount`, `GetRerunCount`, `GetIncompleteDispatchCount`, send / failure / bytes). Real
+`GetRulingRefusedCount`, `GetNoteTotal`, `GetAckCount`, `GetEarlyAckCount`,
+`GetLogOverflowCount`, `GetRerunCount`, `GetIncompleteDispatchCount`). Real
 sizes must be read on VRChat clients.
 
 CPU: a pass whose sends notify (any ruling, mark or ACK) is followed by one more pass, coalesced (at
@@ -758,7 +871,7 @@ step on the batter's client until it passes the plate, is hit or the pitch ends 
 ## Not implemented (umpire's)
 
 Hit by pitch detection, local ground rules beyond the zones (a ball lodged in the fence, a fair fly
-over a general boundary: review), appeal plays other than retouch after a caught fly, infield fly, interference / obstruction,
+over a general boundary: two bases by default), appeal plays other than retouch after a caught fly, infield fly, interference / obstruction,
 balks, batting out of order, runner passing (detected, not ruled), first-base overrun intent,
 batting-pitcher pitches in a game (no lineage; not counted), rewinding a ruling that a late older
 event contradicts (the umpire corrects it).
@@ -773,23 +886,22 @@ Tsukimi tests (default path):
   slam: 4), the pole above / below the fence, two bases after a bounce over the fence (1B, 2B: 1 run,
   2B and 3B) and a fair ball into the dugout after `JudgeFairBall` (one batter-runner, one plate
   appearance, one hit), a fair ball into the foul stands (not foul), a grounder into the dugout before
-  the base (foul), reviews (fair fly over a general zone, catch over the fence, flight not seen),
+  the base (foul), defaults (fair fly over a general zone, catch over the fence, flight not seen),
   catch before the exit, overlapping zones in either order and at the same point, one exit ruled
-  once, throws and an older pitch's flight, a new Owner (award once; first seen inside: review), a
-  walk-off home run (every run, no game-end review) and refused awards.
+  once, throws and an older pitch's flight, a new Owner (award once; first seen inside: that zone's kind), a
+  walk-off home run (every run, no game-end review) and awards that cannot place a runner.
 - `UmpireEngineBehaviour.Tests.cs` (32): calls from the batter's result (inside / outside, swing /
   no swing, bounced), a pitch never called twice (resend, new Owner), walk, caught strikeout,
   uncaught third strike and the batter-runner safe at first, unknown / unordered third strikes,
-  missing / unconfirmed results, a pitch ruled by hand (no review), infield fair / foul by settling and passing
+  missing / unconfirmed results, a pitch ruled by hand, infield fair / foul by settling and passing
   first, landing past the bases (line included), first touch, catches before / after the ground and
   too close to order, foul tip for strike three, foul with two strikes, undecidable batted balls,
   force at first (on the base then the catch; runner first; tie; contested), double play, force at
   home, bases-loaded force safe with the run, a force removed by an out behind, steal / tags on and
-  off the base, out-of-order arrival, contested tag, tag time correction on / off, a runner already
+  off the base, out-of-order arrival, contested tag, a tag judged at its own time (correction off by default, on as an option), a runner already
   out, advances and runs, a skipped base advancing (also the force base in passing), the batter-runner's
-  plate (touched again: nothing; tagged on it: out), an overrun of first (safe or out, never
-  reviewed), force third out with a run before it, tag third out after a
-  run, the three-out dead ball, deferral to the umpire across an Owner change, runners waiting for
+  plate (touched again: nothing; tagged on it: out), an overrun of first (safe or out), force third out with a run before it, tag third out after a
+  run, the three-out dead ball, a refused ruling dropped and logged, runners waiting for
   fair / foul. Reverting three of the rules (force timing, tag correction, catch / ground order)
   turned their tests red.
 - `MatchEventReceiverBehaviour.Tests.cs` (+1: pitch results from the batter only),
@@ -851,8 +963,8 @@ devices: everything in the checklist below, the new items included.
 6. Runner on first, ground ball: force at second, double play; runner stealing tagged / safe.
 7. Runner scores before / after a third out (force and tag).
 8. Three outs: the dead ball comes by itself, sides change, gloves switch.
-9. MatchManager Owner leaves mid-play: no pitch is called twice; reviews remain.
-10. A review item refuses the next live start; a correction on the Umpire page; the scoreboard follows.
+9. MatchManager Owner leaves mid-play: no pitch is called twice; the new Owner rules on from the synced state.
+10. No `umpire.dropped` line in a normal game; a correction on the Umpire page; the scoreboard follows.
 11. Late joiner: scoreboard, count, bases right; no past calls played.
 12. Sizes and counts: collector, receiver, engine sends; nothing per frame.
 13. Rulings neither doubled nor stalled: a walk, a double play and a foul each give their rulings and
@@ -861,13 +973,13 @@ devices: everything in the checklist below, the new items included.
 14. A pitch in the dirt: no swing → ball; a full swing after the bounce at the plate → swinging strike;
     a check swing → ball; a bounced pitch hit → batted ball; a pitch dying before the plate → ball.
 15. A batted ball caught on one bounce (no out) and a low liner caught clean (out), on an Owner that
-    is a fielder and on one far from the play; a short hop to the pitcher (review expected only when
-    the Owner's flight started late).
+    is a fielder and on one far from the play; a short hop to the pitcher (a `GroundUnknown` note
+    expected only when the Owner's flight started late).
 16. Delayed contacts: a runner standing on first then stealing; a fielder stepping on the bag just
-    before the catch; with network lag added, an Enter arriving late must give a review, never an out.
+    before the catch; with network lag added, an Enter arriving late must never give an out (safe by default).
 17. Force removed: runner on first, the batter-runner out at first before the throw to second
     (tag needed) and after the force at second (double play).
 18. Several calls at once: a late joiner and a client recovering from a hitch hear nothing old; a
     client that receives four balls together hears BALL ×3 and BALL FOUR in order.
 19. Owner change mid-play: no ruling twice, a fly in the air still caught, contacts of the previous
-    Owner's handled events reviewed rather than guessed.
+    Owner's handled events ruled for the runner (safe), never as an out.

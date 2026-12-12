@@ -295,7 +295,7 @@ namespace VVBC.Simulation
             {
                 heard = Clients.ToDictionary(id => id, id => heard[id].Count),
                 effects = Clients.ToDictionary(id => id, id => effectsShown[id].Count),
-                reviews = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetReviewTotal")),
+                reviews = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetNoteTotal")),
                 feedback = Clients.ToDictionary(id => id, id => tagFeedback[id].Count),
                 countLamps = lamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count),
                 baseLamps = baseLamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count),
@@ -345,7 +345,7 @@ namespace VVBC.Simulation
             foreach (var id in Clients)
             {
                 string reviews = ReviewsSince(id, w.reviews[id]);
-                if (reviews.Length > 0) verdicts.Add($"player {id} engine reviews {reviews}");
+                if (reviews.Length > 0) verdicts.Add($"player {id} engine notes {reviews}");
             }
 
             double reference = e.calls.Length > 0 ? e.calls[0].deciding : e.tag;

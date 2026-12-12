@@ -98,6 +98,24 @@ public static class FairFoulRules
         return best;
     }
 
+    // A ball on the ground at p moving at v that cannot come back to fair territory: at least
+    // minDistance on the foul side of a foul line and either not moving toward that line, or with
+    // less roll left than the way to it. A rolling ball loses `decay` of its speed per second, so
+    // it still rolls (speed toward the line) / decay; the ball touching the line (radius) is fair.
+    public static bool CannotReachFair(float[] f, Vector3 p, Vector3 v, float radius, float minDistance, float decay)
+    {
+        return LineOutOfReach(FirstLineDistance(f, p), v.x * f[N1X] + v.z * f[N1Z], radius, minDistance, decay)
+            || LineOutOfReach(ThirdLineDistance(f, p), v.x * f[N3X] + v.z * f[N3Z], radius, minDistance, decay);
+    }
+
+    private static bool LineOutOfReach(float distance, float approach, float radius, float minDistance, float decay)
+    {
+        if (distance > -minDistance) return false;
+        if (approach <= 0f) return true;
+        if (!(decay > 0f)) return false;
+        return approach / decay < -distance - radius;
+    }
+
     // Horizontal distance from home.
     public static float DistanceFromHome(float[] f, Vector3 p)
     {
