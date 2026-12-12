@@ -873,6 +873,74 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(-2146000.25, _playTimes[PlayRules.TimeLastPitch], "far from the start: sent as it is");
     }
 
+    // A play late in a match: every role and batter taken, runners on, six sources, a full ruling
+    // log (engine and collector sources) and a full log of the committed play, four pitchers.
+    private void BusyMatchForTest(double start)
+    {
+        UsualMatchForTest(start);
+        for (int i = 0; i < 20; i++) _play[PlayRules.SnapRoles + i] = i % 10 == 0 ? 0 : 3 + i;
+        for (int i = 0; i < 18; i++) _play[PlayRules.SnapBatters + i] = 4 + i;
+        for (int i = 0; i < 24; i++) _play[PlayRules.RunnerSlots + i] = i % 4 == 3 ? 0 : 1 + i % 7;
+        for (int i = 0; i < 6; i++)
+        {
+            _play[PlayRules.Sources + i * PlayEvents.SourceStride] = i < 2 ? PlayEvents.SourceEngineBase + i : 3 + i;
+            _play[PlayRules.Sources + i * PlayEvents.SourceStride + 1] = i;
+            _play[PlayRules.Sources + i * PlayEvents.SourceStride + 2] = 0x3FF0FFF >> i;
+        }
+        _play[PlayRules.SourceCount] = 6;
+        for (int e = 0; e < PlayEvents.MaxLog; e++)
+        {
+            int at = e * PlayEvents.LogStride;
+            for (int copy = 0; copy < 2; copy++)
+            {
+                int[] log = copy == 0 ? _play : _history;
+                int origin = (copy == 0 ? PlayRules.Log : HistoryHeader) + at;
+                log[origin + PlayEvents.LogCode] = PlayRules.JudgeForceOut + e % 5;
+                log[origin + PlayEvents.LogSource] = e % 2 == 0 ? PlayEvents.SourceEngineBase + 1 : 4 + e;
+                log[origin + PlayEvents.LogSeq] = 1 + e;
+                log[origin + PlayEvents.LogRunner] = e % 3;
+                log[origin + PlayEvents.LogArg] = e % 4;
+                log[origin + PlayEvents.LogResult] = PlayRules.ResultApplied;
+                log[origin + PlayEvents.LogPitch] = 1 + e / 6;
+                log[origin + PlayEvents.LogOutcome] = e % 2 * 2;
+                log[origin + PlayEvents.LogPlayer] = 5 + e;
+            }
+            _playTimes[PlayRules.TimeLog + e] = start + 33.0 + e * 0.75;
+            _historyTimes[e] = start + 4.25 + e * 0.5;
+        }
+        _play[PlayRules.LogNext] = 0;
+        _play[PlayRules.LogTotal] = 14;
+        _history[HistoryLogTotal] = PlayEvents.MaxLog;
+        _history[HistoryLogNext] = 0;
+        for (int i = 0; i < 4; i++) _playTimes[PlayRules.TimeRunner + i] = start + 30.0 + i;
+        for (int i = 0; i < 4; i++)
+        {
+            _pitchCounts[i * PitchCountRules.Stride + PitchCountRules.Player] = 3 + i;
+            _pitchCounts[i * PitchCountRules.Stride + PitchCountRules.Count] = 20 + i;
+            _pitchCounts[i * PitchCountRules.Stride + PitchCountRules.LastNumber] = 70 + i;
+        }
+        for (int i = 0; i < 6; i++) _match[MatchRules.InningRuns + i] = i % 3;
+        _match[MatchRules.Inning] = 3;
+    }
+
+    // The size of one send late in a match (the 2026-12-12 Ballpark runs had the controller near
+    // 1.4 KB per send: full logs are dense, and every element is a position and a value), and the
+    // same tables back.
+    [TsukimiTest]
+    public void ABusyMatchStateIsSentWithoutItsZerosAndComesBack()
+    {
+        int[] keptInts = new int[PackIntCapacity];
+        double[] keptTimes = new double[PackTimeCapacity];
+        VRCPlayerApi owner = Mimic.Join();
+        BusyMatchForTest(-2137381.0);
+        KeepTablesForTest(keptInts, keptTimes);
+        PackWire();
+        Assert.AreEqual(1476, SentBytesForTest(), "bytes of one send (a change here is a change of the sync size)");
+        ScrambleTablesForTest();
+        Assert.IsTrue(UnpackWire());
+        Assert.AreEqual(0, TableDifferencesForTest(keptInts, keptTimes, 0.0001));
+    }
+
     // Lists that do not fit the tables are refused whole: nothing is shown.
     [TsukimiTest]
     public void PackedListsThatDoNotFitAreNotShown()

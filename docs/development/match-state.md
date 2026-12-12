@@ -140,6 +140,14 @@ PlayerEventCollector 1046 to 190 (three events). A table that is full of non-zer
 2 B per element more than before; the tables of a play never are. The AI director's plan table
 (about 300 B) is still sent whole.
 
+Late in a match the controller's tables are dense (full ruling logs of the play and of the
+committed play, every role and batter taken): 1476 B per send by the test
+`ABusyMatchStateIsSentWithoutItsZerosAndComesBack`, about 1.4 KB in the 2026-12-12 Ballpark
+match runs (the receiver and the event log about 0.5 KB each). The provisional 10 s window of
+1,024 B/s is not met by the match cases with this size; sending runs of consecutive elements
+(a start, a count and the values without positions) is the next lossless step and is not
+implemented.
+
 The umpire authority syncs `_umpireId` and `_revision` itself. The roster syncs its tables plus the
 lock (`_lockPlayId`, `_lockHighPlayId`, `_lockGeneration`).
 
