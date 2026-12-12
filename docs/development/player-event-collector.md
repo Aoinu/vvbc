@@ -267,6 +267,18 @@ the local player's position with the bases and enables per-frame sampling within
 Touching never changes a runner's awarded base or the RunnerState; leaving a base keeps a runner
 on it.
 
+### Local touch feedback in Ballpark
+
+An AudioSource on a base's TouchBox enables local feedback for that base. Each
+local BaseTouchEnter plays the source's clip once as 3D audio at the base, even
+when the collector is unavailable. The clip references the development WAV, which
+is kept outside Git. When the clip is missing, audio is skipped.
+
+In VR the contact parts on the enter determine the controller pulse: a hand or
+foot uses its own side, both sides pulse when they touch together, and a
+capsule-only contact pulses both. A region change during contact produces no
+additional feedback. There is no roster or live-play filter on this feedback.
+
 ### Highlight
 
 Every collector syncs its current contact bits (`_touchMask`) apart from the event history.

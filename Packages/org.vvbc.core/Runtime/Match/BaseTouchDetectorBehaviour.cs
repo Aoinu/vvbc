@@ -120,6 +120,8 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
     [Tooltip("A capsule still reported inside is cleared once the player is this far outside the box horizontally, in metres. Default 1.")]
     public float capsuleReleaseMargin = 1f;
 
+    // An AudioSource on the TouchBox opts that base into local feedback, even with no clip.
+    private readonly AudioSource[] _touchAudio = new AudioSource[ContactRules.BaseCount];
     private readonly Vector3[] _center = new Vector3[ContactRules.BaseCount];
     private readonly Quaternion[] _rotation = new Quaternion[ContactRules.BaseCount];
     private readonly Vector3[] _half = new Vector3[ContactRules.BaseCount];
@@ -190,6 +192,7 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
         for (int b = 0; b < ContactRules.BaseCount; b++)
         {
             BaseZoneBehaviour zone = zones != null && b < zones.Length ? zones[b] : null;
+            _touchAudio[b] = zone != null ? (AudioSource)zone.GetComponent(typeof(AudioSource)) : null;
             if (zone == null)
             {
                 _hasBase[b] = false;
@@ -311,7 +314,7 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
         }
         Vector3 position = local.GetPosition();
         Evaluate(position);
-        Flush();
+        Flush(local);
         if (_touchMask == 0 && !ShouldTrack(position)) enabled = false;
     }
 
@@ -415,12 +418,36 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
 
     public int GetQueuedCount() { return _queued; }
 
+    private static int TouchHapticHands(int parts)
+    {
+        int hands = 0;
+        if ((parts & (ContactRules.PartLeftHand | ContactRules.PartLeftFoot)) != 0) hands |= 1;
+        if ((parts & (ContactRules.PartRightHand | ContactRules.PartRightFoot)) != 0) hands |= 2;
+        return hands == 0 ? 3 : hands;
+    }
+
+    private void PlayTouchFeedback(VRCPlayerApi local, int baseIndex, int parts)
+    {
+        AudioSource source = _touchAudio[baseIndex];
+        if (source == null) return;
+        AudioClip clip = source.clip;
+        if (clip != null) source.PlayOneShot(clip, 1f);
+
+        if (!local.IsUserInVR()) return;
+        int hands = TouchHapticHands(parts);
+        if ((hands & 1) != 0) local.PlayHapticEventInHand(VRC_Pickup.PickupHand.Left, 0.05f, 0.25f, 0.5f);
+        if ((hands & 2) != 0) local.PlayHapticEventInHand(VRC_Pickup.PickupHand.Right, 0.05f, 0.25f, 0.5f);
+    }
+
     // ---- Collector (thin wrappers; the local PlayerObject) ----
 
     // The queued transitions in detection order, then the contact bits when they changed.
-    private void Flush()
+    private void Flush(VRCPlayerApi local)
     {
         if (_queued == 0 && _touchMask == _publishedMask) return;
+        for (int i = 0; i < _queued; i++)
+            if (_queuedType[i] == ContactRules.TypeBaseTouchEnter) PlayTouchFeedback(local, _queuedBase[i], _queuedParts[i]);
+
         PlayerEventCollectorBehaviour collector = LocalCollector();
         if (collector == null)
         {
