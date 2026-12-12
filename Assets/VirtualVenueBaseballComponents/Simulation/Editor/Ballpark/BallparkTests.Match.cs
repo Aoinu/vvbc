@@ -682,7 +682,7 @@ namespace VVBC.Simulation
             opened = Networking.GetServerTimeInSeconds(),
             heard = Clients.ToDictionary(id => id, id => heard[id].Count),
             effects = Clients.ToDictionary(id => id, id => effectsShown[id].Count),
-            reviews = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetReviewTotal")),
+            reviews = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetNoteTotal")),
             tags = Clients.ToDictionary(id => id, id => tagShown[id].Count),
             presented = Clients.ToDictionary(id => id, id => presentations[id].Count),
         };
@@ -728,7 +728,7 @@ namespace VVBC.Simulation
                     if (count != kv.Value) verdicts.Add($"player {id} counts {count} pitches for P {kv.Key}, thrown {kv.Value}");
                 }
                 string reviews = ReviewsSince(id, w.reviews[id]);
-                if (reviews.Length > 0) verdicts.Add($"player {id} engine reviews {reviews}");
+                if (reviews.Length > 0) verdicts.Add($"player {id} engine notes {reviews}");
             }
             verdicts.AddRange(playFindings);
             playFindings.Clear();

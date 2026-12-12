@@ -104,7 +104,6 @@ public partial class UmpireConsoleBehaviour
         _OnMatchChanged();
         _OnEventLogChanged();
         _OnRosterChanged();
-        _OnUmpireChanged();
         _OnAuthorityChanged();
         Assert.AreEqual(draws, GetDrawCount(), "nothing is drawn inside the events");
         _Redraw();

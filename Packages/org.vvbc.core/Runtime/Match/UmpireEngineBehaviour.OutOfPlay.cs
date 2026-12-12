@@ -222,7 +222,7 @@ public partial class UmpireEngineBehaviour
     // ended last (not caught, not a strikeout reached): its exit can still award bases.
     private bool FairRuledFor(int pitcher, int number, int stage)
     {
-        if ((stage & PlayRules.PhysStageReview) != 0 || (stage & PlayRules.PhysStageBattedBall) == 0) return false;
+        if ((stage & PlayRules.PhysStageDropped) != 0 || (stage & PlayRules.PhysStageBattedBall) == 0) return false;
         return _p[PlayRules.BattedBall] == 1 && _p[PlayRules.DLastPaResult] == PlayRules.PaInPlay && _bbPitcher == pitcher && _bbNumber == number;
     }
 

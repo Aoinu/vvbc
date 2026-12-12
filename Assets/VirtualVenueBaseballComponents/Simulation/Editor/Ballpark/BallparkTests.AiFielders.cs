@@ -152,7 +152,7 @@ namespace VVBC.Simulation
             aiDirector = SceneProgram("AiDirectorBehaviour");
             MovePlayer(LocalId, FielderBench, home);
             MovePlayer(RemoteId, FielderBench + Vector3.right * 1.5f, home);
-            var reviews = Clients.ToDictionary(id => id, id => (int)Call(UmpireEngine(id), "GetReviewTotal"));
+            var reviews = Clients.ToDictionary(id => id, id => (int)Call(UmpireEngine(id), "GetNoteTotal"));
 
             // 1. The plan.
             Record("director host", "player " + LocalId, Clients.Where(id => (bool)Call(AiDirector(id), "IsHost")).Select(id => "player " + id).DefaultIfEmpty("nobody").Aggregate((a, b) => a + ", " + b));
@@ -316,11 +316,11 @@ namespace VVBC.Simulation
             {
                 int decisions = (int)AiDirector(id).GetProgramVariable("decisions");
                 int catches = (int)MainBall(id).GetProgramVariable("aiCatchCount");
-                int raised = (int)Call(UmpireEngine(id), "GetReviewTotal") - reviews[id];
+                int raised = (int)Call(UmpireEngine(id), "GetNoteTotal") - reviews[id];
                 bool host = id == LocalId;
                 Record($"player {id} decisions / AI catches / reviews", host ? $">0 / >={AiPitches + AiShots + 3} / 0" : "0 / 0 / 0", $"{decisions} / {catches} / {raised}");
                 Assert.That(host ? decisions > 0 && catches >= AiPitches + AiShots + 3 : decisions == 0 && catches == 0, $"only the host decides and catches (player {id}: {decisions} decisions, {catches} catches)");
-                Assert.AreEqual(0, raised, $"engine reviews on player {id}: {ReviewsSince(id, reviews[id])}");
+                Assert.AreEqual(0, raised, $"engine notes on player {id}: {ReviewsSince(id, reviews[id])}");
             }
             Pass();
         }

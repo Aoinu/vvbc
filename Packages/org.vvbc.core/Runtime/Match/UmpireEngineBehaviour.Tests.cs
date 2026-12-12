@@ -49,10 +49,9 @@ public partial class UmpireEngineBehaviour
         TakeSnapshot(AtForTest(100.0));
         _obsPitcher[ObsPitch] = 0; _obsPitcher[ObsBatted] = 0;
         _testSink = null; _processing = false; _rerunRequested = false;
-        _reviewPlayId = 0; _reviewCount = 0;
+        _refusedPlayId = 0; _refusedCount = 0;
         _noteCount = 0;
         for (int i = 0; i < MaxOwnPitches; i++) _ownPitcher[i] = 0;
-        for (int i = 0; i < MaxDeferred; i++) _deferred[i] = 0;
         float d = 27.43f * 0.70710678f;
         _frameValid = FairFoulRules.BuildFrame(Vector3.zero, new Vector3(d, 0f, d), new Vector3(-d, 0f, d), _frame);
         _groundY = 0f;
@@ -178,11 +177,6 @@ public partial class UmpireEngineBehaviour
         for (int i = 0; i < _outCount; i++)
         {
             if (_outKind[i] == OutRuling) { _seq = _outSeq[i]; _lastOutCodes[_lastOutRulings++] = _outCode[i]; }
-            else if (_outKind[i] == OutReview)
-            {
-                if (_outCode[i] != 0) StoreReview(_outCode[i], _outRunner[i], _outArg[i], _outTime[i]);
-                if (_outExtra[i] == 1) StoreDeferral(_outRunner[i]);
-            }
             else if (_outKind[i] == OutNote) StoreNote(_outCode[i], _outRunner[i], _outArg[i], _outTime[i]);
             else if (_outKind[i] == OutAck) _evAcked[_outExtra[i]] = true;
         }
@@ -197,13 +191,6 @@ public partial class UmpireEngineBehaviour
     private bool RuledForTest(int code)
     {
         for (int i = 0; i < _lastOutRulings; i++) if (_lastOutCodes[i] == code) return true;
-        return false;
-    }
-
-    private bool ReviewedForTest(int code)
-    {
-        if (_reviewPlayId != _playId) return false;
-        for (int i = 0; i < _reviewCount; i++) if (_reviews[i * ReviewStride] == code) return true;
         return false;
     }
 
@@ -460,7 +447,6 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "no pitch result in time and no crossing seen: ball");
         Assert.AreEqual(1, BallsForTest());
         Assert.IsTrue(NotedForTest(NoteNoPitchResult));
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
 
         // A local contact the ball never accepted as a hit: a pitch reported with contact is a swing.
         PitchForTest(2, 110.0);
@@ -505,7 +491,6 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(1, StrikesForTest());
         Assert.AreEqual(0, BallsForTest(), "the dropped pitch is never called");
         Assert.IsTrue(NotedForTest(NotePitchOverlap), "the drop is logged");
-        Assert.AreEqual(0, _reviewCount, "and nothing waits for the umpire");
     }
 
     // A pitch the state cannot take (here: a batter-runner is on the way) is ignored.
@@ -522,7 +507,6 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(0, StrikesForTest());
         Assert.AreEqual(PlayRules.PhysStageAll, PlayRules.PhysicalStage(_p, TP, 2), "never looked at again");
         Assert.IsTrue(NotedForTest(NotePitchNotAccepted), "the drop is logged");
-        Assert.AreEqual(0, _reviewCount, "and nothing waits for the umpire");
     }
 
     [TsukimiTest]
@@ -535,7 +519,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(103.0);
         Assert.AreEqual(1, BallsForTest(), "the umpire's ball stands");
         Assert.AreEqual(0, StrikesForTest(), "the engine does not call the same pitch again");
-        Assert.AreEqual(0, _reviewCount, "the engine stands aside without a review");
     }
 
     // ---- Fair / foul ----
@@ -686,7 +669,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "too close to order: the catch stands");
         Assert.AreEqual(1, OutsForTest());
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
         Assert.IsTrue(NotedForTest(NoteCatchGroundOrder), "the default is logged");
     }
 
@@ -704,7 +686,6 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "the fly is caught as the batter's");
         Assert.AreEqual(1, OutsForTest());
         Assert.AreEqual(12, BatterForTest(), "the next batter is up");
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
         Assert.IsTrue(NotedForTest(NoteHitMismatch), "the mismatch is logged");
 
         NewGameForTest();
@@ -756,7 +737,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 2.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "no field geometry: foul");
         Assert.AreEqual(1, StrikesForTest());
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
         Assert.IsTrue(NotedForTest(NoteFairFoulUnknown), "the default is logged");
 
         // Nothing decided within the timeout: where the ball was last seen decides.
@@ -768,7 +748,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 20.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "timed out over fair ground: fair");
         Assert.AreEqual(0, BaseOfForTest(11), "the batter-runner");
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
         Assert.IsTrue(NotedForTest(NoteFairFoulUnknown), "the default is logged");
 
         // The last sample is over foul ground: foul.
@@ -779,7 +758,6 @@ public partial class UmpireEngineBehaviour
         TrackSample(true, true, TP, 1, FieldPoint(10f, -3f), new Vector3(3f, 0f, 0f), hit + 1.0);
         PassForTest(hit + 20.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "timed out over foul ground: foul");
-        Assert.AreEqual(0, _reviewCount);
 
         // Never seen at all: foul.
         NewGameForTest();
@@ -787,7 +765,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 20.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "timed out with nothing seen: foul");
         Assert.AreEqual(11, BatterForTest(), "the batter stays at the plate");
-        Assert.AreEqual(0, _reviewCount);
     }
 
     // ---- Force plays ----
@@ -840,7 +817,6 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe), "within the margin: the runner's");
         Assert.AreEqual(0, OutsForTest());
         Assert.AreEqual(1, BaseOfForTest(11));
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
         Assert.IsTrue(NotedForTest(NoteForceContested), "the default is logged");
 
         // The runner a moment before the force: safe as well.
@@ -853,7 +829,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe));
         Assert.AreEqual(1, BaseOfForTest(11));
-        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -963,7 +938,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest(), "tag and touch within the margin: safe");
         Assert.AreEqual(2, BaseOfForTest(11), "and the touch is the runner's advance");
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
         Assert.IsTrue(NotedForTest(NoteTagContested), "the default is logged");
 
         // The fielder saw the runner 0.3 s late: the tag is placed before the runner's touch.
@@ -1012,7 +986,6 @@ public partial class UmpireEngineBehaviour
         EnterForTest(12, 0, 105.0);
         PassForTest(106.0);
         Assert.AreEqual(1, _p[PlayRules.DRuns], "scored past third");
-        Assert.AreEqual(0, _reviewCount, "no review");
     }
 
     [TsukimiTest]
@@ -1029,7 +1002,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 8.0);
         Assert.AreEqual(3, BaseOfForTest(11), "second awarded in passing, then third");
         Assert.AreEqual(14, OnBaseForTest(1));
-        Assert.AreEqual(0, _reviewCount, "no review");
     }
 
     [TsukimiTest]
@@ -1045,7 +1017,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 6.0);
         Assert.AreEqual(1, BaseOfForTest(11), "safe at first");
         Assert.AreEqual(0, _p[PlayRules.DRuns], "the plate is no run");
-        Assert.AreEqual(0, _reviewCount, "no review");
 
         // Tagged while standing on the plate: out.
         NewGameForTest();
@@ -1057,7 +1028,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 3.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeTagOut), "the plate does not protect the batter-runner");
         Assert.AreEqual(1, OutsForTest());
-        Assert.AreEqual(0, _reviewCount, "no review");
     }
 
     [TsukimiTest]
@@ -1074,7 +1044,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 10.0);
         Assert.AreEqual(0, OutsForTest(), "returning from an overrun");
         Assert.AreEqual(1, BaseOfForTest(11));
-        Assert.AreEqual(0, _reviewCount, "no review");
 
         // Off first long after reaching it (a lead, not an overrun): tagged out.
         NewGameForTest();
@@ -1086,7 +1055,6 @@ public partial class UmpireEngineBehaviour
         TagForTest(T1B, 11, hit + 9.5, -1);
         PassForTest(hit + 11.0);
         Assert.AreEqual(1, OutsForTest(), "tagged off the base");
-        Assert.AreEqual(0, _reviewCount, "no review");
     }
 
     [TsukimiTest]
@@ -1133,7 +1101,7 @@ public partial class UmpireEngineBehaviour
         EnterForTest(11, 2, 104.02);
         TagForTest(T2B, 11, 104.0, -1);
         PassForTest(105.0);
-        Assert.IsFalse(IsDeferred(11), "a close tag takes no runner away from the engine");
+        Assert.IsFalse(IsRefused(11), "a close tag takes no runner away from the engine");
         Assert.AreEqual(2, BaseOfForTest(11));
         ExitForTest(11, 2, 106.0);
         EnterForTest(11, 3, 107.0);
@@ -1155,8 +1123,7 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(1, BaseOfForTest(11), "no advance past the runner ahead");
         Assert.AreEqual(2, BaseOfForTest(12));
         Assert.AreEqual(0, OutsForTest(), "passing is never an automatic out");
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
-        Assert.IsFalse(IsDeferred(11));
+        Assert.IsFalse(IsRefused(11));
         Assert.IsTrue(NotedForTest(NotePassing), "the ignored touch is logged");
         // The runner ahead goes on; the runner behind is ruled on as usual afterwards.
         ExitForTest(12, 2, 105.5);
@@ -1179,8 +1146,7 @@ public partial class UmpireEngineBehaviour
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest(), "no out");
         Assert.AreEqual(2, BaseOfForTest(12), "nothing ruled");
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
-        Assert.IsFalse(IsDeferred(12));
+        Assert.IsFalse(IsRefused(12));
         Assert.IsTrue(NotedForTest(NoteRunnerConflict));
     }
 
@@ -1215,12 +1181,12 @@ public partial class UmpireEngineBehaviour
     }
 
     // A virtual runner (umpire console) has no body: nothing physical is read for them, so the
-    // engine neither rules nor reviews them; the batter-runner behind is ruled as usual.
+    // engine does not rule them; the batter-runner behind is ruled as usual.
     [TsukimiTest]
     public void AVirtualRunnerIsNeverRuledFromPhysicalEvents()
     {
         NewGameWithRunnersForTest(MatchRules.VirtualRunner, 0, 0);
-        int reviews = _reviewCount;
+        int notes = _noteTotal;
         double hit = HitPitchForTest(1, 101.0);
         GroundForTest(true, TP, 1, FieldPoint(12f, 12f), hit + 0.4);
         CatchForTest(1, TSS, hit + 1.0, FieldPoint(14f, 14f));
@@ -1231,7 +1197,7 @@ public partial class UmpireEngineBehaviour
         EnterForTest(14, 1, hit + 2.7);
         PassForTest(hit + 3.5);
         Assert.AreEqual(MatchRules.VirtualRunner, RunnerRules.PlayerOnBase(_p, 1), "left on 1B for the umpire");
-        Assert.AreEqual(reviews, _reviewCount, "and no review raised for them");
+        Assert.AreEqual(notes, _noteTotal, "and nothing is noted for them");
         Assert.AreEqual(1, OutsForTest(), "only the batter-runner is ruled (force out at first)");
     }
 

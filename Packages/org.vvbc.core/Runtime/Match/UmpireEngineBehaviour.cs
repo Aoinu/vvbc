@@ -22,8 +22,9 @@ using VRC.Udon.Common;
 // (PlayRules.Apply) so later decisions of the pass see their effect, and then sends exactly those
 // rulings to the controller with the engine's event ids (EngineSourceId, sequence per play). A
 // fact that cannot be decided yet waits (decisionDelaySeconds lets late events arrive); a fact
-// that cannot be decided at all is never guessed: it goes to the umpire as a review item (synced,
-// shown on the panel) and the play is flagged at its commit.
+// that was not observed or cannot be ordered is ruled by a default, and a ruling the rules refuse
+// is dropped (docs/development/automatic-umpire.md#default-rulings). Both are written to the event
+// log; nothing is handed to the umpire and nothing of the engine is synced.
 //
 // Nothing runs per frame: passes run on change notifications, and a timer runs only while
 // something is open; the batted-ball tracker samples the ball only until fair / foul is decided
@@ -132,8 +133,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         base.RequestSerialization();
     }
 #endif
-    public const string ChangedEventName = "_OnUmpireChanged";
-
     [Header("References")]
     [Tooltip("MatchController on this MatchManager object.")]
     public MatchControllerBehaviour match;
@@ -141,35 +140,35 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public MatchEventReceiverBehaviour receiver;
     [Tooltip("Ball query (MatchManager/BallQuery): the ball's accepted states and its local flight.")]
     public MatchBallQueryBehaviour ballQuery;
-    [Tooltip("The field's fair / foul geometry. Unset = every batted ball goes to the umpire.")]
+    [Tooltip("The field's fair / foul geometry. Unset = every batted ball is a foul (logged as umpire.config).")]
     public FairFoulFieldGeometryBehaviour field;
-    [Tooltip("Behaviours that receive _OnUmpireChanged (review list changes). Panels also register themselves.")]
+    [Tooltip("Unused (the review list is gone). Kept so the variable tables of placed instances keep their object indices.")]
     public UdonBehaviour[] changeListeners = new UdonBehaviour[0];
 
     [Header("Engine")]
-    [Tooltip("Rule automatically. Off: the engine only watches (no ruling, no review); the umpire rules by hand.")]
+    [Tooltip("Rule automatically. Off: the engine only watches (no ruling); the umpire rules by hand.")]
     public bool engineEnabled = true;
 
     [Header("Timing (seconds)")]
     [Tooltip("Wait after an event's server time before deciding with it, so earlier events still on the way can arrive. Default 0.5.")]
     public float decisionDelaySeconds = 0.5f;
-    [Tooltip("An open runner decision older than this goes to the umpire. Default 8.")]
+    [Tooltip("Unused. Default 8.")]
     public float pendingTimeoutSeconds = 8f;
-    [Tooltip("A manual pitch without the batter's pitch result after this goes to the umpire. Default 5.")]
+    [Tooltip("A manual pitch without the batter's pitch result after this is called from this client's own plate crossing. Default 5.")]
     public float pitchResultTimeoutSeconds = 5f;
     [Tooltip("A pitch result reporting bat contact waits this long for the ball's accepted hit. Default 2.")]
     public float hitConfirmSeconds = 2f;
     [Tooltip("A third strike waits this long for the catch or the ground contact of the pitch. Default 3.")]
     public float thirdStrikeWaitSeconds = 3f;
-    [Tooltip("Catch and ground contact closer than this cannot be ordered: the umpire decides. Default 0.08.")]
+    [Tooltip("Catch and ground contact closer than this cannot be ordered: the catch stands. Default 0.08.")]
     public float catchGroundToleranceSeconds = 0.08f;
     [Tooltip("A flight this client started flying later than this after its release or hit is not known from its start (keep it at the Ball's maximumCatchupSeconds). Default 3.")]
     public float flightCatchUpSeconds = 3f;
-    [Tooltip("A batted ball still undecided after this goes to the umpire. Default 15.")]
+    [Tooltip("A batted ball still undecided after this is ruled by where it was last seen. Default 15.")]
     public float battedBallTimeoutSeconds = 15f;
     [Tooltip("Interval of the batted-ball tracker while fair / foul is open. Default 0.05.")]
     public float trackIntervalSeconds = 0.05f;
-    [Tooltip("Tag or force and a base contact closer than this are contested: the umpire decides. Default 0.05.")]
+    [Tooltip("Tag or force and a base contact closer than this are contested: the runner is safe. Default 0.05.")]
     public float contestedMarginSeconds = 0.05f;
     [Tooltip("After the third out, the live period ends this long after the last open decision (0 = never; Time is then needed). Default 2.")]
     public float thirdOutDeadBallSeconds = 2f;
@@ -191,42 +190,18 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public bool applyTagTimeCorrection = true;
     [Tooltip("Largest tag time correction, in seconds. Default 0.5.")]
     public float maxTagCorrectionSeconds = 0.5f;
-    [Tooltip("A batter-runner tagged off first base within this long after leaving it may be returning from an overrun: the umpire decides. Default 4.")]
+    [Tooltip("A batter-runner tagged off first base within this long after leaving it may be returning from an overrun: no out. Default 4.")]
     public float overrunWindowSeconds = 4f;
     [Tooltip("A batter-runner (or forced runner) who reaches the force base before the play there is called SAFE when the ball is held on that base, or this long after the touch without such a play, in seconds. Default 5.")]
     public float forceSafeWaitSeconds = 5f;
     [Tooltip("Fastest rebound from the ground assumed when a catch and the ground contact are within catchGroundToleranceSeconds, in m/s: a catch held higher above that contact than a rebound could climb since it came first. Default 20.")]
     public float reboundSpeedLimit = 20f;
 
-    // ---- Review items (synced to every client for the umpire's panel) ----
-    // Retired codes stay unused so an old synced item is never read as another: 9 hold
-    // unverifiable, 12 missed base, 14 runner after caught fly, 15 first base overrun, 17 decision
-    // timed out, 18 pitch ruled by hand.
-    public const int ReviewNoPitchResult = 1;
-    public const int ReviewContactUnconfirmed = 2;
-    public const int ReviewNoCrossing = 3;
-    public const int ReviewPitchNotAccepted = 4;
-    public const int ReviewThirdStrikeUnknown = 5;
-    public const int ReviewCatchGroundOrder = 6;
-    public const int ReviewFairFoulUnknown = 7;
-    public const int ReviewOutOfPlay = 8;
-    public const int ReviewForceContested = 10;
-    public const int ReviewTagContested = 11;
-    public const int ReviewPassing = 13;
-    public const int ReviewRunnerConflict = 16;
-    public const int ReviewRulingRefused = 19;
-    public const int ReviewPitchOverlap = 20;
-    public const int ReviewHitMismatch = 21;
-    public const int ReviewGroundUnknown = 22;     // whether the ball touched the ground before a catch is not known
-    public const int ReviewTouchUnknown = 23;      // a runner's or fielder's base contact at that time is not known
-    public const int ReviewSwingUnknown = 24;      // the batter's swing could not be measured
-    public const int ReviewRetouchContested = 25;  // a runner's contact with their base changed too close to a catch (or an appeal) to order
-
     // ---- Notes (local, never synced): default rulings and dropped rulings ----
     // docs/development/automatic-umpire.md#default-rulings. What the engine could not observe or
     // order is ruled by a default, and a ruling that cannot be applied is dropped; each is written
     // to the event log and kept here (the newest MaxNotes) for diagnostics and the simulation.
-    // The codes are the retired review codes (9, 12, 14, 15, 17, 18 stay unused).
+    // The codes are those of the retired review items (9, 12, 14, 15, 17, 18 stay unused).
     public const int NoteNoPitchResult = 1;       // no pitch result arrived: called from this client's own crossing
     public const int NoteContactUnconfirmed = 2;  // contact reported, no accepted hit in time: a swinging strike
     public const int NoteNoCrossing = 3;          // no plate crossing found, no swing: a ball
@@ -254,17 +229,12 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private int _noteCount;
     private int _noteTotal;
 
-    public const int MaxReviews = 8;
-    public const int ReviewStride = 3;   // code, player, arg
-    [UdonSynced] private int _reviewPlayId;
-    [UdonSynced] private int[] _reviews = new int[MaxReviews * ReviewStride];
-    [UdonSynced] private double[] _reviewTimes = new double[MaxReviews];
-    [UdonSynced] private int _reviewCount;
-    [UdonSynced] private int _reviewTotal;
-    // Runners the umpire took over in the review play: the engine rules nothing more for them.
-    public const int MaxDeferred = 8;
-    [UdonSynced] private int[] _deferred = new int[MaxDeferred];
-    [UdonSynced] private int _revision;
+    // Players whose ruling the rules refused in the play (local): the engine rules nothing more
+    // for them in it, so the refused ruling is not decided and sent again.
+    public const int MaxRefused = 8;
+    private readonly int[] _refused = new int[MaxRefused];
+    private int _refusedCount;
+    private int _refusedPlayId;
 
     // ---- Context of a pass (copied from the controller, the receiver and the ball) ----
     private readonly int[] _p = new int[PlayRules.Length];
@@ -312,7 +282,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private const int OutRuling = 1;
     private const int OutMark = 2;
     private const int OutDeadBall = 3;
-    private const int OutReview = 4;
     private const int OutAck = 5;
     private const int OutNote = 6;
     private const int MaxOut = 48;
@@ -346,14 +315,11 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private bool _trackScheduled;
     private bool _open;
     private bool _listening;
-    // Registered at Start; grows by one per new listener, with no limit (none is ever dropped).
-    private UdonBehaviour[] _runtimeListeners = new UdonBehaviour[0];
 
     // ---- Diagnostics (Owner) ----
     private int _passCount;
     private int _rulingCount;
     private int _rulingRefused;
-    private int _reviewRaised;
     private int _ackCount;
     private int _ackEarly;
     private int _logOverflow;
@@ -362,9 +328,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private double _lastTagRawTime;
     private double _lastTagCorrectedTime;
     private float _lastTagCorrection;
-    private int _sendCount;
-    private int _sendFailures;
-    private int _lastBytes;
     private int _rerunCount;
     private int _incompleteDispatchCount;
 
@@ -402,30 +365,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 
     // ---- Queries (any client) ----
 
-    public int GetReviewPlayId() { return _reviewPlayId; }
-    public int GetReviewCount() { return _reviewCount; }
-    public int GetReviewTotal() { return _reviewTotal; }
-    // Newest first; field 0 code, 1 player, 2 arg.
-    public int GetReviewField(int index, int field)
-    {
-        if (index < 0 || index >= _reviewCount || field < 0 || field >= ReviewStride) return 0;
-        return _reviews[(_reviewCount - 1 - index) * ReviewStride + field];
-    }
-    public double GetReviewTime(int index) { return index >= 0 && index < _reviewCount ? _reviewTimes[_reviewCount - 1 - index] : 0.0; }
-    // Every review in one call, oldest first (ReviewStride fields each: code, player, arg), for
-    // a view that draws them all. Returns the count copied.
-    public int CopyReviews(int[] fields, double[] times)
-    {
-        int count = _reviewCount;
-        if (count * ReviewStride > fields.Length) count = fields.Length / ReviewStride;
-        if (count > times.Length) count = times.Length;
-        if (count <= 0) return 0;
-        System.Array.Copy(_reviews, fields, count * ReviewStride);
-        System.Array.Copy(_reviewTimes, times, count);
-        return count;
-    }
-    public int GetRevision() { return _revision; }
-
     // Notes of this client's engine (the Owner's), newest first; field 0 code, 1 player, 2 arg, 3 play id.
     public int GetNoteCount() { return _noteCount; }
     public int GetNoteTotal() { return _noteTotal; }
@@ -438,7 +377,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public int GetPassCount() { return _passCount; }
     public int GetRulingCount() { return _rulingCount; }
     public int GetRulingRefusedCount() { return _rulingRefused; }
-    public int GetReviewRaisedCount() { return _reviewRaised; }
     public int GetAckCount() { return _ackCount; }
     public int GetEarlyAckCount() { return _ackEarly; }
     public int GetLogOverflowCount() { return _logOverflow; }
@@ -448,43 +386,15 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public double GetLastTagRawTime() { return _lastTagRawTime; }
     public double GetLastTagCorrectedTime() { return _lastTagCorrectedTime; }
     public float GetLastTagCorrection() { return _lastTagCorrection; }
-    public int GetSendCount() { return _sendCount; }
-    public int GetSendFailureCount() { return _sendFailures; }
-    public int GetLastSerializationBytes() { return _lastBytes; }
     // Notifications that arrived during a pass and ran as a pass after it.
     public int GetRerunCount() { return _rerunCount; }
     // Passes whose outputs were not all sent (a ruling the controller did not settle).
     public int GetIncompleteDispatchCount() { return _incompleteDispatchCount; }
 
-    public static string ReviewName(int code) { return UmpireReviewNames.Name(code); }
-
-    // The controller asks at a commit: something of the play is still open or waits for the umpire.
+    // The controller asks at a commit: something of the play is still open.
     public bool HasOpenAdjudication()
     {
-        if (!engineEnabled) return false;
-        bool reviews = _reviewCount > 0 && _reviewPlayId == (match != null ? match.AdjPlayId() : _playId);
-        return _open || reviews;
-    }
-
-    // ---- Listeners ----
-
-    public void AddChangeListener(UdonBehaviour listener)
-    {
-        if (listener == null) return;
-        int count = _runtimeListeners.Length;
-        for (int i = 0; i < count; i++) if (_runtimeListeners[i] == listener) return;
-        UdonBehaviour[] next = new UdonBehaviour[count + 1];
-        for (int i = 0; i < count; i++) next[i] = _runtimeListeners[i];
-        next[count] = listener;
-        _runtimeListeners = next;
-    }
-
-    private void NotifyChanged()
-    {
-        for (int i = 0; i < changeListeners.Length; i++)
-            if (changeListeners[i] != null) changeListeners[i].SendCustomEvent(ChangedEventName);
-        for (int i = 0; i < _runtimeListeners.Length; i++)
-            if (_runtimeListeners[i] != null) _runtimeListeners[i].SendCustomEvent(ChangedEventName);
+        return engineEnabled && _open;
     }
 
     // ---- Triggers (every client; only the Owner adjudicates) ----
@@ -813,7 +723,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     // live period (a ruling that ends it, a dead ball) also stops the rest, which is complete.
     private bool Dispatch()
     {
-        bool reviewChanged = false;
         bool complete = true;
         int count = _outCount;
         for (int i = 0; i < count; i++)
@@ -839,11 +748,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             {
                 if (SendDeadBall(i)) break;
             }
-            else if (kind == OutReview)
-            {
-                if (_outCode[i] != 0) reviewChanged |= StoreReview(_outCode[i], _outRunner[i], _outArg[i], _outTime[i]);
-                if (_outExtra[i] == 1) reviewChanged |= StoreDeferral(_outRunner[i]);
-            }
             else if (kind == OutNote) StoreNote(_outCode[i], _outRunner[i], _outArg[i], _outTime[i]);
             else if (kind == OutAck) AckEvent(_outExtra[i]);
         }
@@ -853,7 +757,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             _incompleteDispatchCount++;
             for (int i = 0; i < _evCount; i++) _evDecided[i] = _evDecidedBefore[i];
         }
-        if (reviewChanged) PublishReviews();
         return complete;
     }
 
@@ -918,7 +821,8 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _outTime[at] = time;
         _seqNext++;
         if (result == PlayRules.ResultEndsLive) _endsLive = true;
-        if (result == PlayRules.RejectedContradiction) Review(ReviewRulingRefused, RunnerPlayer(runnerId), code, time);
+        // Refused by the rules (it contradicts what the state already holds): dropped and logged.
+        if (result == PlayRules.RejectedContradiction) Note(NoteRulingRefused, RunnerPlayer(runnerId), code, time);
         return result;
     }
 
@@ -940,20 +844,6 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _outCode[at] = cause;
         _outTime[at] = time;
         _endsLive = true;
-    }
-
-    private void Review(int code, int player, int arg, double time)
-    {
-        if (_outCount >= MaxOut || HasReview(code, player, arg)) return;
-        for (int i = 0; i < _outCount; i++)
-            if (_outKind[i] == OutReview && _outCode[i] == code && _outRunner[i] == player && _outArg[i] == arg) return;
-        int at = _outCount++;
-        _outKind[at] = OutReview;
-        _outCode[at] = code;
-        _outRunner[at] = player;
-        _outArg[at] = arg;
-        _outExtra[at] = 0;
-        _outTime[at] = time;
     }
 
     // A default ruling or a dropped ruling, written to the log when the pass is sent (once per
@@ -999,8 +889,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _noteTimes[_noteCount] = time;
         _noteCount++;
         _noteTotal++;
+        if (code == NoteRulingRefused) StoreRefused(player);
         if (_evtOn) Evt("umpire", NoteDropped(code) ? "dropped" : "default", "\"note\":\"" + NoteName(code) + "\",\"code\":" + code + ",\"play\":" + _playId
-            + ",\"t\":" + EvtFixed(time) + "," + ReviewFields(code, player, arg));
+            + ",\"t\":" + EvtFixed(time) + "," + NoteFields(code, player, arg));
     }
 
     // A note of a ruling that was dropped (the others are default rulings).
@@ -1051,186 +942,25 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         return slot < 0 ? 0 : _p[RunnerRules.At(slot, RunnerRules.Player)];
     }
 
-    // ---- Review list ----
+    // ---- Refused rulings ----
 
-    public bool IsDeferred(int player)
+    // A ruling of this player was refused in the play (stored, or noted by this pass).
+    private bool IsRefused(int player)
     {
         if (player <= 0) return false;
-        for (int i = 0; i < _outCount; i++) if (_outKind[i] == OutReview && _outExtra[i] == 1 && _outRunner[i] == player) return true;
-        if (_reviewPlayId != _playId) return false;
-        for (int i = 0; i < MaxDeferred; i++) if (_deferred[i] == player) return true;
+        for (int i = 0; i < _outCount; i++)
+            if (_outKind[i] == OutNote && _outCode[i] == NoteRulingRefused && _outRunner[i] == player) return true;
+        if (_refusedPlayId != _playId) return false;
+        for (int i = 0; i < _refusedCount; i++) if (_refused[i] == player) return true;
         return false;
     }
 
-    // The review just queued also takes its runner over (stored with it at dispatch).
-    private void Defer(int player)
+    private void StoreRefused(int player)
     {
-        for (int i = _outCount - 1; i >= 0; i--)
-            if (_outKind[i] == OutReview && _outRunner[i] == player) { _outExtra[i] = 1; return; }
-        // Already reviewed earlier in the play: queue a deferral of its own.
-        if (_outCount >= MaxOut || IsDeferred(player)) return;
-        int at = _outCount++;
-        _outKind[at] = OutReview;
-        _outCode[at] = 0;
-        _outRunner[at] = player;
-        _outExtra[at] = 1;
-        _outTime[at] = _now;
-    }
-
-    private bool StoreDeferral(int player)
-    {
-        if (player <= 0) return false;
-        for (int i = 0; i < MaxDeferred; i++) if (_deferred[i] == player) return false;
-        for (int i = 0; i < MaxDeferred; i++)
-        {
-            if (_deferred[i] != 0) continue;
-            _deferred[i] = player;
-            return true;
-        }
-        return false;
-    }
-
-    private bool HasReview(int code, int player, int arg)
-    {
-        if (_reviewPlayId != _playId) return false;
-        for (int i = 0; i < _reviewCount; i++)
-        {
-            int at = i * ReviewStride;
-            if (_reviews[at] == code && _reviews[at + 1] == player && _reviews[at + 2] == arg) return true;
-        }
-        return false;
-    }
-
-    private bool StoreReview(int code, int player, int arg, double time)
-    {
-        NewReviewPlay();
-        if (HasReview(code, player, arg)) return false;
-        if (_reviewCount >= MaxReviews)
-        {
-            for (int i = 0; i < (MaxReviews - 1) * ReviewStride; i++) _reviews[i] = _reviews[i + ReviewStride];
-            for (int i = 0; i < MaxReviews - 1; i++) _reviewTimes[i] = _reviewTimes[i + 1];
-            _reviewCount = MaxReviews - 1;
-        }
-        int at = _reviewCount * ReviewStride;
-        _reviews[at] = code;
-        _reviews[at + 1] = player;
-        _reviews[at + 2] = arg;
-        _reviewTimes[_reviewCount] = time;
-        _reviewCount++;
-        _reviewTotal++;
-        _reviewRaised++;
-        if (_evtOn) Evt("umpire", "review", "\"review\":\"" + ReviewName(code) + "\",\"code\":" + code + ",\"play\":" + _playId + "," + ReviewFields(code, player, arg));
-        return true;
-    }
-
-    private void NewReviewPlay()
-    {
-        if (_reviewPlayId == _playId) return;
-        _reviewPlayId = _playId;
-        _reviewCount = 0;
-        for (int i = 0; i < MaxDeferred; i++) _deferred[i] = 0;
-    }
-
-    private void PublishReviews()
-    {
-        _revision++;
-        RequestSerialization();
-        NotifyChanged();
-    }
-
-    // The umpire has looked at the review items of the play (panel): they are cleared, so the
-    // commit is not flagged for them. Nothing is ruled by it.
-    public void _SubmitClearReviews()
-    {
-        SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, nameof(RequestClearReviews), _reviewPlayId);
-    }
-
-    [NetworkCallable(maxEventsPerSecond: 5)]
-#if VVBC_PROFILING
-    public void RequestClearReviews(int playId)
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_RequestClearReviews(playId);
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_RequestClearReviews(int playId)
-#else
-    public void RequestClearReviews(int playId)
-#endif
-    {
-        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
-        if (!Networking.IsOwner(gameObject) || match == null || !Utilities.IsValid(caller) || !match.IsUmpire(caller.playerId)) return;
-        if (ClearReviews(playId)) PublishReviews();
-    }
-
-    public bool ClearReviews(int playId)
-    {
-        if (playId != _reviewPlayId || _reviewCount == 0) return false;
-        _reviewCount = 0;
-        for (int i = 0; i < _reviews.Length; i++) _reviews[i] = 0;
-        for (int i = 0; i < MaxReviews; i++) _reviewTimes[i] = 0.0;
-        return true;
-    }
-
-#if VVBC_PROFILING
-    public override void OnPostSerialization(SerializationResult result)
-    {
-        VvbcSerialized(result.success, result.byteCount);
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnPostSerialization(result);
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_OnPostSerialization(SerializationResult result)
-#else
-    public override void OnPostSerialization(SerializationResult result)
-#endif
-    {
-        if (!result.success)
-        {
-            _sendFailures++;
-            if (Networking.IsOwner(gameObject)) SendCustomEventDelayedSeconds(nameof(_RetrySerialization), 1f);
-            return;
-        }
-        _sendCount++;
-        _lastBytes = result.byteCount;
-    }
-
-#if VVBC_PROFILING
-    public void _RetrySerialization()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_RetrySerialization();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_RetrySerialization()
-#else
-    public void _RetrySerialization()
-#endif
-    {
-        if (Networking.IsOwner(gameObject)) RequestSerialization();
-    }
-
-#if VVBC_PROFILING
-    public override void OnDeserialization()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnDeserialization();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_OnDeserialization()
-#else
-    public override void OnDeserialization()
-#endif
-    {
-        if (_reviews == null || _reviews.Length != MaxReviews * ReviewStride || _reviewTimes == null || _reviewTimes.Length != MaxReviews
-            || _reviewCount < 0 || _reviewCount > MaxReviews || _deferred == null || _deferred.Length != MaxDeferred)
-        {
-            _reviews = new int[MaxReviews * ReviewStride];
-            _reviewTimes = new double[MaxReviews];
-            _reviewCount = 0;
-            _deferred = new int[MaxDeferred];
-        }
-        NotifyChanged();
+        if (player <= 0) return;
+        if (_refusedPlayId != _playId) { _refusedPlayId = _playId; _refusedCount = 0; }
+        for (int i = 0; i < _refusedCount; i++) if (_refused[i] == player) return;
+        if (_refusedCount < MaxRefused) _refused[_refusedCount++] = player;
     }
 
     // ---- Diagnostic log (docs/development/diagnostic-logging.md) ----
@@ -1259,24 +989,27 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 
-    // A review's player and argument under their meaning.
-    public static string ReviewFields(int code, int player, int arg)
+    // A note's player and argument under their meaning.
+    public static string NoteFields(int code, int player, int arg)
     {
         switch (code)
         {
-            case ReviewHitMismatch:
+            case NoteRulingRefused:
+                // The refused ruling: its code and target; the reason is always the rules' contradiction.
+                return "\"player\":" + player + ",\"ruling\":" + arg + ",\"reason\":\"Contradiction\"";
+            case NoteHitMismatch:
                 return "\"batter\":" + player + ",\"pitch\":" + arg;
-            case ReviewNoPitchResult:
-            case ReviewContactUnconfirmed:
-            case ReviewNoCrossing:
-            case ReviewPitchNotAccepted:
-            case ReviewThirdStrikeUnknown:
-            case ReviewCatchGroundOrder:
-            case ReviewFairFoulUnknown:
-            case ReviewOutOfPlay:
-            case ReviewPitchOverlap:
-            case ReviewGroundUnknown:
-            case ReviewSwingUnknown:
+            case NoteNoPitchResult:
+            case NoteContactUnconfirmed:
+            case NoteNoCrossing:
+            case NotePitchNotAccepted:
+            case NoteThirdStrikeUnknown:
+            case NoteCatchGroundOrder:
+            case NoteFairFoulUnknown:
+            case NoteOutOfPlay:
+            case NotePitchOverlap:
+            case NoteGroundUnknown:
+            case NoteSwingUnknown:
                 return "\"pitcher\":" + player + ",\"pitch\":" + arg;
         }
         return "\"player\":" + player + ",\"arg\":" + arg;

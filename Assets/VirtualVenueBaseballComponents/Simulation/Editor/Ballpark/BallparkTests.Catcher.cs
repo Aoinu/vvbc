@@ -489,7 +489,7 @@ namespace VVBC.Simulation
             var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
             var lampsBefore = lamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
             var effectsBefore = Clients.ToDictionary(id => id, id => effectsShown[id].Count);
-            var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetReviewTotal"));
+            var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetNoteTotal"));
             var soundsBefore = Clients.ToDictionary(id => id, id => contactSounds[id].Count);
             var presentationsBefore = Clients.ToDictionary(id => id, id => presentations[id].Count);
             var baseLampsBefore = baseLamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
@@ -580,7 +580,7 @@ namespace VVBC.Simulation
             foreach (var id in Clients)
             {
                 string reviews = ReviewsSince(id, reviewsBefore[id]);
-                if (reviews.Length > 0) verdicts.Add($"player {id} engine reviews {reviews}");
+                if (reviews.Length > 0) verdicts.Add($"player {id} engine notes {reviews}");
             }
 
             string Timed(Dictionary<int, double> shown, int id) => shown.TryGetValue(id, out var t) ? (t - deciding).ToString("+0.000;-0.000") : "-";
@@ -715,7 +715,7 @@ namespace VVBC.Simulation
             MovePlayer(catcherId, catcherSpot, catcherSpot + (home - catcherSpot));
             Hands(catcherId, catcherHands);
             var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
-            var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetReviewTotal"));
+            var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetNoteTotal"));
             stepFindings.Clear();
             contactServerTime = 0;
             hitShown = new Dictionary<int, double>();
@@ -799,7 +799,7 @@ namespace VVBC.Simulation
             foreach (var id in Clients)
             {
                 string reviews = ReviewsSince(id, reviewsBefore[id]);
-                if (reviews.Length > 0) verdicts.Add($"player {id} engine reviews {reviews}");
+                if (reviews.Length > 0) verdicts.Add($"player {id} engine notes {reviews}");
             }
 
             string Timed(Dictionary<int, double> shown, int id) => shown.TryGetValue(id, out var t) ? (t - contactServerTime).ToString("+0.000;-0.000") : "-";

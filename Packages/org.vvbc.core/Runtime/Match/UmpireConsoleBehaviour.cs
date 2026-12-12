@@ -138,7 +138,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public MatchTeamMetadataBehaviour teamNames;
     public PlayEventLogSyncBehaviour eventLog;
     public MatchPresentationBehaviour presentation;
-    [Tooltip("The umpire engine (its reviews of the play join the event log).")]
+    [Tooltip("Unused (the review rows are gone). Kept so the variable tables of placed instances keep their object indices.")]
     public UmpireEngineBehaviour engine;
 
     [Header("Behaviour")]
@@ -171,7 +171,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public Color tagColor = new Color(1f, 0.45f, 0.40f, 1f);
     public Color catchColor = new Color(0.45f, 0.75f, 1f, 1f);
     public Color rulingColor = new Color(0.95f, 0.95f, 0.95f, 1f);
-    public Color reviewColor = new Color(0.95f, 0.45f, 0.95f, 1f);
     public Color warningColor = new Color(1f, 0.25f, 0.25f, 1f);
 
     [Header("Scoreboard (set by the prefab)")]
@@ -353,7 +352,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         if (roster != null) roster.AddChangeListener(self);
         if (teamNames != null) teamNames.AddChangeListener(self);
         if (eventLog != null) eventLog.AddChangeListener(self);
-        if (engine != null) engine.AddChangeListener(self);
     }
 
 #if VVBC_PROFILING
@@ -417,11 +415,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public void _OnEventLogChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnEventLogChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnEventLogChanged() { RequestRedraw(DirtyLog); }
 #else
     public void _OnEventLogChanged() { RequestRedraw(DirtyLog); }
-#endif
-#if VVBC_PROFILING
-    public void _OnUmpireChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnUmpireChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnUmpireChanged() { RequestRedraw(DirtyLog); }
-#else
-    public void _OnUmpireChanged() { RequestRedraw(DirtyLog); }
 #endif
 
     // The main field's batter box (MatchBatterBoxBehaviour, every client): the wrong batter in the
@@ -1277,10 +1270,10 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     }
 
     // The rows of the play shown, merged on this client from what is synced already (no sync of
-    // its own): the event log's touches, tags and catches, the play's applied rulings, the engine's
-    // reviews of the play, its PLAY and (once committed) the reason it ended. Sorted by server time;
+    // its own): the event log's touches, tags and catches, the play's applied rulings,
+    // its PLAY and (once committed) the reason it ended. Sorted by server time;
     // a row of the same time keeps the order of the sources (a touch before the ruling it made).
-    private const int MaxMergedRows = PlayEventLogSyncBehaviour.MaxEntries + PlayEvents.MaxLog + UmpireEngineBehaviour.MaxReviews + 2;
+    private const int MaxMergedRows = PlayEventLogSyncBehaviour.MaxEntries + PlayEvents.MaxLog + 2;
     private readonly double[] _rowTimes = new double[MaxMergedRows];
     // False for a row without a time of its own (the END row): its time cell stays empty.
     private readonly bool[] _rowTimed = new bool[MaxMergedRows];
@@ -1298,8 +1291,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     private readonly double[] _logEntryTimes = new double[PlayEventLogSyncBehaviour.MaxEntries];
     private readonly int[] _rulingFields = new int[PlayEvents.MaxLog * PlayEvents.LogStride];
     private readonly double[] _rulingTimes = new double[PlayEvents.MaxLog];
-    private readonly int[] _reviewFields = new int[UmpireEngineBehaviour.MaxReviews * UmpireEngineBehaviour.ReviewStride];
-    private readonly double[] _reviewTimes = new double[UmpireEngineBehaviour.MaxReviews];
     private double _rowLast, _rowSince;
     private bool _rowHasLast;
 
@@ -1375,14 +1366,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
                 AddRow(time, label, rulingColor, Name(_rulingFields[at + PlayEvents.LogPlayer]),
                     RulingTarget(code, _rulingFields[at + PlayEvents.LogArg]));
             }
-        }
-        if (engine != null && engine.GetReviewPlayId() == shownPlay)
-        {
-            // Oldest first, as the getters' newest-first index was walked backwards.
-            int reviews = engine.CopyReviews(_reviewFields, _reviewTimes);
-            for (int i = 0; i < reviews; i++)
-                AddRow(_reviewTimes[i], "REVIEW", reviewColor, Name(_reviewFields[i * UmpireEngineBehaviour.ReviewStride + 1]),
-                    UmpireReviewNames.Name(_reviewFields[i * UmpireEngineBehaviour.ReviewStride]));
         }
         if (!live && index >= 0)
         {

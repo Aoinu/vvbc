@@ -304,7 +304,7 @@ public partial class UmpireEngineBehaviour
         return best;
     }
 
-    // The same, skipping touches already decided (one that led to a review or to nothing).
+    // The same, skipping touches already decided (one that led to a ruling or to nothing).
     private int FirstOpenEnter(int player, int baseIndex, double after)
     {
         int best = -1;
@@ -537,9 +537,10 @@ public partial class UmpireEngineBehaviour
             if (bestKind == CandRuling)
             {
                 // A ruling the rules refuse (it contradicts one already applied, e.g. a force
-                // whose events came after a later out) is reviewed by Rule; the umpire then takes
-                // the runner over, so the same candidate is not sent again.
-                if (Rule(bestCode, runnerId, bestArg, bestTime) == PlayRules.RejectedContradiction) Defer(player);
+                // whose events came after a later out) is dropped and logged by Rule; the engine
+                // then rules nothing more for that runner in the play (IsRefused), so the same
+                // candidate is not sent again.
+                Rule(bestCode, runnerId, bestArg, bestTime);
             }
             // CandNoRuling: the event is decided and nothing is ruled (the runner is safe).
         }
@@ -557,8 +558,8 @@ public partial class UmpireEngineBehaviour
         int baseIndex = _p[RunnerRules.At(slot, RunnerRules.Base)];
         double since = _t[PlayRules.TimeRunner + slot];
         // A virtual runner (MatchRules.VirtualRunner) has no body, no contacts and no tags: nothing
-        // about them is observed, so they are ruled by hand only (no ruling, no review).
-        if (player < 0 || HasPendingFor(runnerId) || IsDeferred(player)) return;
+        // about them is observed, so they are ruled by hand only (no ruling).
+        if (player < 0 || HasPendingFor(runnerId) || IsRefused(player)) return;
 
         // After a caught fly a runner who held a base at the catch must retouch it
         // (docs/development/automatic-umpire.md#retouch-after-a-caught-fly): only touches from the

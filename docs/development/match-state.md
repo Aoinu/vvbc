@@ -504,7 +504,7 @@ MatchManager object) rules through `ApplyRuling` / `ReportDeadBall` (a new cause
 `DeadThreeOuts` ends the live period after a settled third out), marks handled physical pitches
 with `MarkPhysicalPitch`, reads the play with `CopyPlayState` / `CopyBaseMatchState` /
 `GetLastPlateAppearanceResult`, and attaches itself with `AttachUmpireEngine`: a commit while the
-engine has open adjudications or review items is flagged `AttentionUnresolvedRuling`.
+engine has open adjudications (decisions still waiting for events) is flagged `AttentionUnresolvedRuling`.
 
 - **UmpireEngine** runs on the controller's Owner and calls `ApplyRuling(playId, EngineSourceId(),
   seq, serverTime, ...)` / `ReportDeadBall`, numbering its rulings from 1 per play; it never touches

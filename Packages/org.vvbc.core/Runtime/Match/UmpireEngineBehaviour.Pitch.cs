@@ -98,7 +98,7 @@ public partial class UmpireEngineBehaviour
     private bool _settleHeld;
     // The last pass held a runner who left early after a caught fly.
     private bool _liableRunners;
-    // Something waits for a timer (a review deadline, the third-out dead ball), apart from _open.
+    // Something waits for a timer (a default's deadline, the third-out dead ball), apart from _open.
     private bool _wantPass;
 
     private void ResetLocal()
@@ -287,7 +287,7 @@ public partial class UmpireEngineBehaviour
 
     private static bool PitchStageDone(int stage, bool strikeoutOpen)
     {
-        if ((stage & PlayRules.PhysStageReview) != 0) return true;
+        if ((stage & PlayRules.PhysStageDropped) != 0) return true;
         if ((stage & PlayRules.PhysStageCall) == 0) return false;
         return !strikeoutOpen || (stage & PlayRules.PhysStageStrikeout) != 0;
     }
@@ -358,7 +358,7 @@ public partial class UmpireEngineBehaviour
             bool unmarked = _p[PlayRules.PhysPitcher] != pitcher || _p[PlayRules.PhysPitchNumber] != number;
             if (unmarked && !ServerTimeRules.Before(_pcRelease, _t[PlayRules.TimeStart]))
             {
-                if ((previous & PlayRules.PhysStageCall) != 0 && (previous & (PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview)) == 0 && _p[PlayRules.PendingStrikeout] == 1)
+                if ((previous & PlayRules.PhysStageCall) != 0 && (previous & (PlayRules.PhysStageStrikeout | PlayRules.PhysStageDropped)) == 0 && _p[PlayRules.PendingStrikeout] == 1)
                     DecideStrikeout(FindPitchResult(_pcPitcher, _pcNumber), _pcPitcher, _pcNumber, _pcRelease, true);
                 else if (!PitchStageDone(previous, false)) Note(NotePitchOverlap, _pcPitcher, _pcNumber, release);
             }
@@ -385,7 +385,7 @@ public partial class UmpireEngineBehaviour
         if ((stage & PlayRules.PhysStageCall) == 0)
         {
             // A pitch ruling at or after the release that the engine did not make: the umpire
-            // ruled this pitch by hand, and the engine stands aside for all of it (no review).
+            // ruled this pitch by hand, and the engine stands aside for all of it.
             if (_p[PlayRules.PitchSeq] > 0 && !ServerTimeRules.Before(_t[PlayRules.TimeLastPitch], release))
             {
                 Mark(pitcher, number, PlayRules.PhysStageAll);
@@ -515,7 +515,7 @@ public partial class UmpireEngineBehaviour
         else
         {
             Note(NoteRulingRefused, pitcher, number, time);
-            Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageReview);
+            Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageDropped);
         }
     }
 
@@ -866,7 +866,7 @@ public partial class UmpireEngineBehaviour
     {
         if (_pcNumber <= 0) return false;
         int stage = PlayRules.PhysicalStage(_p, _pcPitcher, _pcNumber);
-        if ((stage & PlayRules.PhysStageReview) != 0) return false;
+        if ((stage & PlayRules.PhysStageDropped) != 0) return false;
         // The ball left the field: nothing a runner does from here is ruled before the exit is.
         if (_exitKind != OutOfPlayRules.ExitNone && _bbPitcher == _pcPitcher && _bbNumber == _pcNumber) return true;
         if ((stage & PlayRules.PhysStageBattedBall) != 0) return false;

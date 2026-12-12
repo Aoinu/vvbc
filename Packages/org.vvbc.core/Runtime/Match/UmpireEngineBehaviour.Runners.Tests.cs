@@ -30,7 +30,6 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeRunScored), "tagged up: the run scores");
         Assert.AreEqual(1, _p[PlayRules.DRuns]);
         Assert.AreEqual(1, OutsForTest());
-        Assert.AreEqual(0, _reviewCount, "no review");
     }
 
     [TsukimiTest]
@@ -45,7 +44,6 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(3, BaseOfForTest(13));
         Assert.IsTrue(_liableRunners);
         Assert.IsFalse(_open, "a held runner keeps nothing open");
-        Assert.AreEqual(0, _reviewCount);
         // The third baseman holds the ball on third: out on appeal, not a force.
         EnterForTest(T3B, 3, caught + 3.3);
         CatchForTest(1, T3B, caught + 3.5, FieldPoint(-0.5f, 27f));
@@ -53,7 +51,6 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeAppealOut), "appeal at the base");
         Assert.AreEqual(2, OutsForTest());
         Assert.AreEqual(0, _p[PlayRules.DRuns], "the appealed runner's run never counts");
-        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -67,7 +64,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(caught + 2.5);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeAppealOut), "no base protects a runner who did not retouch");
         Assert.AreEqual(2, OutsForTest());
-        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -81,7 +77,6 @@ public partial class UmpireEngineBehaviour
         EnterForTest(12, 2, caught + 1.5);
         PassForTest(caught + 2.5);
         Assert.AreEqual(2, BaseOfForTest(12), "the touch of third before the retouch does not count");
-        Assert.AreEqual(0, _reviewCount);
         ExitForTest(12, 2, caught + 2.7);
         EnterForTest(12, 3, caught + 5.0);
         PassForTest(caught + 6.0);
@@ -115,7 +110,6 @@ public partial class UmpireEngineBehaviour
         _settleHeld = true;
         PassForTest(caught + 3.0);
         Assert.AreEqual(1, _p[PlayRules.DRuns]);
-        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -148,7 +142,6 @@ public partial class UmpireEngineBehaviour
         EnterForTest(13, 0, caught + 3.0);
         PassForTest(caught + 4.0);
         Assert.AreEqual(1, _p[PlayRules.DRuns], "the run scores");
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
         Assert.IsTrue(NotedForTest(NoteRetouchContested), "the default is logged");
 
         // Left a moment before the catch: the same.
@@ -158,7 +151,6 @@ public partial class UmpireEngineBehaviour
         EnterForTest(13, 0, caught + 3.0);
         PassForTest(caught + 4.0);
         Assert.AreEqual(1, _p[PlayRules.DRuns]);
-        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -174,7 +166,6 @@ public partial class UmpireEngineBehaviour
         Assert.IsFalse(RuledForTest(PlayRules.JudgeAppealOut), "no appeal out within the margin");
         Assert.IsFalse(RuledForTest(PlayRules.JudgeTagOut));
         Assert.AreEqual(2, BaseOfForTest(12));
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
 
         // The fielder with the ball steps on the base within the margin of the retouch: safe.
         NewGameWithRunnersForTest(0, 12, 0);
@@ -186,7 +177,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(caught + 3.0);
         Assert.IsFalse(RuledForTest(PlayRules.JudgeAppealOut), "no appeal out within the margin");
         Assert.AreEqual(2, BaseOfForTest(12));
-        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -199,7 +189,6 @@ public partial class UmpireEngineBehaviour
         EnterForTest(13, 0, caught + 3.0);
         PassForTest(caught + 4.0);
         Assert.AreEqual(1, _p[PlayRules.DRuns], "the run scores");
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
-        Assert.IsFalse(IsDeferred(13));
+        Assert.IsFalse(IsRefused(13));
     }
 }

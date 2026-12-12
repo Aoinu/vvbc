@@ -100,7 +100,7 @@ public static class PlayRules
     public const int PhysStageCall = 1;        // the pitch's own call (ball, strike, foul, fair ball, catch) is ruled
     public const int PhysStageStrikeout = 2;   // its third strike is resolved (caught or not)
     public const int PhysStageBattedBall = 4;  // its batted ball is resolved (fair, foul, caught)
-    public const int PhysStageReview = 8;      // handed to the umpire: never ruled automatically
+    public const int PhysStageDropped = 8;     // dropped by the engine (or ruled by hand): never ruled automatically
     public const int PhysStageAll = 15;
 
     // Server times.

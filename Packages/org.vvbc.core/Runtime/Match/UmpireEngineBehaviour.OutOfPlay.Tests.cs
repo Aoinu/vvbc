@@ -271,8 +271,7 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(3, BaseOfForTest(11), "the runner from first");
         Assert.AreEqual(2, BaseOfForTest(batter), "the batter-runner");
         Assert.AreEqual(0, RunsForTest());
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
-        Assert.IsFalse(IsDeferred(11), "the runners stay the engine's");
+        Assert.IsFalse(IsRefused(11), "the runners stay the engine's");
 
         // A catch reaching over the fence right after the ball entered the stands: the catch stands.
         NewGameForTest();
@@ -284,7 +283,6 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "catch and exit too close: caught");
         Assert.AreEqual(1, OutsForTest());
         Assert.IsFalse(RuledForTest(PlayRules.JudgeOutOfPlayAward));
-        Assert.AreEqual(0, _reviewCount);
 
         // The flight was not seen from the hit here: a ground contact not observed did not happen (a fly).
         NewGameForTest();
@@ -295,7 +293,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 5.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward), "a home run");
         Assert.AreEqual(1, RunsForTest());
-        Assert.AreEqual(0, _reviewCount);
 
         // The ground contact and the exit too close to order: the ground first (two bases).
         NewGameForTest();
@@ -307,7 +304,6 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward));
         Assert.AreEqual(2, BaseOfForTest(11), "two bases, not a home run");
         Assert.AreEqual(0, RunsForTest());
-        Assert.AreEqual(0, _reviewCount);
 
         // A field without zones: past the legacy distance is a general exit (a fair fly: two bases).
         NewGameForTest();
@@ -318,7 +314,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 5.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward));
         Assert.AreEqual(2, BaseOfForTest(11));
-        Assert.AreEqual(0, _reviewCount);
     }
 
     [TsukimiTest]
@@ -445,7 +440,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 5.5);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward), "ruled as usual: a fair fly into the outfield stands");
         Assert.AreEqual(1, RunsForTest());
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
     }
 
     // ---- The award in the PlayState ----

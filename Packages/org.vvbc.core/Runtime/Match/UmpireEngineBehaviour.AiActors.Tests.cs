@@ -44,7 +44,7 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall));
         Assert.IsTrue(RuledForTest(PlayRules.JudgeForceOut), "on the base with the ball before the runner");
         Assert.AreEqual(1, OutsForTest());
-        Assert.IsFalse(ReviewedForTest(ReviewTouchUnknown), "an AI's contact is never unknown");
+        Assert.IsFalse(NotedForTest(NoteTouchUnknown), "an AI's contact is never unknown");
 
         // The runner first: safe.
         NewGameWithAiFirstBasemanForTest(true);
@@ -112,7 +112,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(hit + 3.0);
         Assert.AreEqual(0, OutsForTest(), "no force out on an unknown contact");
         Assert.IsTrue(RuledForTest(PlayRules.JudgeForceSafe), "the runner's arrival is recorded: safe");
-        Assert.AreEqual(0, _reviewCount, "nothing waits for the umpire");
     }
 
     [TsukimiTest]
@@ -132,7 +131,6 @@ public partial class UmpireEngineBehaviour
         PassForTest(105.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeTagOut), "tagged between the bases");
         Assert.AreEqual(1, OutsForTest());
-        Assert.AreEqual(0, _reviewCount);
 
         // On the base: nothing, as for a player's tag.
         NewGameWithRunnersForTest(11, 0, 0);
@@ -141,6 +139,5 @@ public partial class UmpireEngineBehaviour
         PassForTest(105.0);
         Assert.IsFalse(RuledForTest(PlayRules.JudgeTagOut));
         Assert.AreEqual(0, OutsForTest());
-        Assert.AreEqual(0, _reviewCount);
     }
 }

@@ -128,35 +128,36 @@ namespace VVBC.Simulation
         UdonBehaviour Engine(int id) => At("MatchManager", "UmpireEngineBehaviour", id);
         UdonBehaviour Presentation(int id) => At("MatchManager/Presentation", "MatchPresentationBehaviour", id);
 
-        // UmpireEngineBehaviour.Review* codes, for the step lines.
+        // UmpireEngineBehaviour.Note* codes (default rulings and dropped rulings), for the step lines.
         static readonly string[] ReviewNames = { "", "NoPitchResult", "ContactUnconfirmed", "NoCrossing", "PitchNotAccepted",
             "ThirdStrikeUnknown", "CatchGroundOrder", "FairFoulUnknown", "OutOfPlay", "HoldUnverifiable", "ForceContested",
             "TagContested", "MissedBase", "Passing", "AfterCaughtFly", "Overrun", "RunnerConflict", "PendingTimeout",
-            "ManualPitchRuling", "RulingRefused", "PitchOverlap", "HitMismatch", "GroundUnknown", "TouchUnknown", "SwingUnknown" };
+            "ManualPitchRuling", "RulingRefused", "PitchOverlap", "HitMismatch", "GroundUnknown", "TouchUnknown", "SwingUnknown", "RetouchContested" };
 
-        // The reviews the engine raised on a client since 'total' (its running review total).
+        // The notes the engine wrote on a client since 'total' (its running note total): every default
+        // ruling and every dropped ruling. Any of them fails the scenario.
         string ReviewsSince(int id, int total)
         {
             var engine = Engine(id);
-            int raised = (int)Call(engine, "GetReviewTotal") - total;
-            int shown = Math.Min(raised, (int)Call(engine, "GetReviewCount"));
+            int raised = (int)Call(engine, "GetNoteTotal") - total;
+            int shown = Math.Min(raised, (int)Call(engine, "GetNoteCount"));
             return string.Join(" ", Enumerable.Range(0, shown).Reverse().Select(i =>
             {
-                int code = (int)Call(engine, "GetReviewField", i, 0);
-                return $"{(code > 0 && code < ReviewNames.Length ? ReviewNames[code] : code.ToString())}({Call(engine, "GetReviewField", i, 1)},{Call(engine, "GetReviewField", i, 2)})";
+                int code = (int)Call(engine, "GetNoteField", i, 0);
+                return $"{(code > 0 && code < ReviewNames.Length ? ReviewNames[code] : code.ToString())}({Call(engine, "GetNoteField", i, 1)},{Call(engine, "GetNoteField", i, 2)})";
             }));
         }
-        // Diagnostics (information only) for a NoPitchResult review: where the batter's pitch result went.
+        // Diagnostics (information only) for a NoPitchResult note: where the batter's pitch result went.
         string PitchEventDiag(int id, int total)
         {
             var engine = Engine(id);
-            int raised = (int)Call(engine, "GetReviewTotal") - total;
-            int shown = Math.Min(raised, (int)Call(engine, "GetReviewCount"));
+            int raised = (int)Call(engine, "GetNoteTotal") - total;
+            int shown = Math.Min(raised, (int)Call(engine, "GetNoteCount"));
             var parts = new List<string>();
             foreach (int i in Enumerable.Range(0, shown))
             {
-                if ((int)Call(engine, "GetReviewField", i, 0) != 1) continue;
-                int pitcher = (int)Call(engine, "GetReviewField", i, 1), number = (int)Call(engine, "GetReviewField", i, 2);
+                if ((int)Call(engine, "GetNoteField", i, 0) != 1) continue;
+                int pitcher = (int)Call(engine, "GetNoteField", i, 1), number = (int)Call(engine, "GetNoteField", i, 2);
                 var reporter = At(MainRig + "/HomePlate/UmpirePitchReporter", "UmpirePitchReporterBehaviour", batterId);
                 parts.Add($"diag {pitcher},{number}: reporter reports {reporter.GetProgramVariable("_reports")} unrecorded {reporter.GetProgramVariable("_unrecorded")} last {reporter.GetProgramVariable("_reportedPitcher")},{reporter.GetProgramVariable("_reportedNumber")}");
                 var collector = In(PlayerProgram(Player(batterId), "PlayerEventCollectorBehaviour"), batterId);
@@ -865,7 +866,7 @@ namespace VVBC.Simulation
             var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
             var lampsBefore = lamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
             var effectsBefore = Clients.ToDictionary(id => id, id => effectsShown[id].Count);
-            var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetReviewTotal"));
+            var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetNoteTotal"));
             var soundsBefore = Clients.ToDictionary(id => id, id => contactSounds[id].Count);
             var presentationsBefore = Clients.ToDictionary(id => id, id => presentations[id].Count);
             var baseLampsBefore = baseLamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
@@ -919,7 +920,7 @@ namespace VVBC.Simulation
             foreach (var id in Clients)
             {
                 string reviews = ReviewsSince(id, reviewsBefore[id]);
-                if (reviews.Length > 0) verdicts.Add($"player {id} engine reviews {reviews}");
+                if (reviews.Length > 0) verdicts.Add($"player {id} engine notes {reviews}");
                 if (reviews.Contains("NoPitchResult")) verdicts.Add(PitchEventDiag(id, reviewsBefore[id]));
             }
 

@@ -134,7 +134,7 @@ error or a fielder's choice): the umpire enters them (console ±, or the existin
 slot (its own runner id, base, start base, status) whose player is `-1`; two virtual runners are told
 apart by runner id. They take part in occupancy, forces, walk / hit-by-pitch awards, advances, runs,
 outs and the end of the half like anyone. Nothing physical is read for them: Time skips their
-position (`TimeRules.Check`), the umpire engine neither rules nor reviews them
+position (`TimeRules.Check`), the umpire engine does not rule them
 (`UmpireEngineBehaviour.NextRunnerDecision`), contacts and tags never name them. They are ruled by
 the umpire (TIME, then the console), with one exception (issue #16, decided 2026-12-11): they never
 stand in the way of a runner behind them.
@@ -251,18 +251,16 @@ same time keeps this order, so a touch comes before the ruling it made):
   FOUL, TIP, HBP, WALK, K OUT, K DROP, FAIR, CAUGHT, NO CATCH, OUT, SAFE, ADV, RUN, DEAD, AWARD and
   the umpire's ADV / OUT / H / E, by the player ruled, target the base named. Base-touch rulings
   are the TOUCH rows already and are not repeated;
-- the engine's reviews of the play (`REVIEW`, by the player, target the review's name; the console
-  listens to the engine's changes);
 - once committed, `END` with the reason (TIME, THREE OUTS, FOUL, …) after everything else.
 
 When there are more rows than fit, the newest that fit are shown.
 
 **Redraw (issue #12).** A change heard from another Behaviour (match, authority, roster, team
-names, event log, engine reviews) only marks the console dirty and queues one `_Redraw` for the next
-frame (`RequestRedraw`), so several changes of one frame — a ruling changes the match, the log and
-the reviews at once — draw once. A press on the console still draws at once. The rows are read in
+names, event log) only marks the console dirty and queues one `_Redraw` for the next
+frame (`RequestRedraw`), so several changes of one frame — a ruling changes the match and the log
+at once — draw once. A press on the console still draws at once. The rows are read in
 bulk, one call per source instead of one per field (`PlayEventLogSyncBehaviour.CopyEntries`,
-`MatchControllerBehaviour.CopyHistoryEntries`, `UmpireEngineBehaviour.CopyReviews`), practice mode
+`MatchControllerBehaviour.CopyHistoryEntries`), practice mode
 is read once per draw, and the button groups are walked only when their shown state changes.
 
 The status line carries two warnings, also derived on every client without sync of its own:
@@ -273,9 +271,10 @@ pushed by `MatchBatterBoxBehaviour` through `SetBatterWarning` ([batter box](bat
 Neither refuses anything: PLAY always queues the live start while dead.
 
 Columns: ServerTime (25 %, seconds, two decimals), Event (15 %, colour per kind: TOUCH, LEAVE, TAG,
-CATCH, HOMER; rulings `rulingColor`, reviews `reviewColor`, PLAY `playColor`, END `timeColor`), By
-(30 %), Target (30 %: base, tagged runner, BALL, review name). Names auto-size to the column. The
-console's `engine` field is linked by the menu's Connect (`UnifiedMenuBuilder`).
+CATCH, HOMER; rulings `rulingColor`, PLAY `playColor`, END `timeColor`), By
+(30 %), Target (30 %: base, tagged runner, BALL). Names auto-size to the column. The
+console's `engine` field is unused since the review rows were removed (issue #24; kept so placed
+instances keep their object indices); the menu's Connect (`UnifiedMenuBuilder`) may still link it.
 
 ## Reset
 
@@ -295,7 +294,7 @@ only while live, P-only correction, counts to late joiners and in the snapshot, 
 `MatchControllerBehaviour.Rules.Tests.cs` (+3 and 2 changed: virtual runners in forces, walks, runs
 and outs; Time skipping virtual runners; HBP no BB; one-batter loop; runs kept past the reached
 half), `MatchControllerBehaviour.Tests.cs` (1 changed: a batter on base starts with a virtual runner),
-`UmpireEngineBehaviour.Tests.cs` (+1: a virtual runner is never ruled or reviewed),
+`UmpireEngineBehaviour.Tests.cs` (+1: a virtual runner is never ruled),
 `ProductionMatchOperatorAuthorityBehaviour.Tests.cs` (Ownership: initial, claim, generation),
 `MatchTeamMetadataBehaviour.Tests.cs` (2), `PlayEventLogSyncBehaviour.Tests.cs` (5: order, other
 plays, capacity, ≥ 1 s dirty sends and delivery, the new play's stash), `MatchPresentationBehaviour.Tests.cs`
