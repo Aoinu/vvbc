@@ -75,6 +75,7 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("FieldModeMenuBehaviour", MatchFolder);
             UmpireConsoleBuilder.EnsureProgram("PerkPageBehaviour", PerkFolder);
             foreach (var name in BallPrograms) UmpireConsoleBuilder.EnsureProgram(name, BallFolder);
+            BattingResultPanelBuilder.CreatePrograms();
         }
 
         private static readonly string[] BallPrograms =
@@ -124,6 +125,8 @@ namespace VVBC.Editor
             var pitch = Logic("ManualPitchPanel", "ManualPitchPanelBehaviour", BallFolder);
             var glove = Logic("GloveLocker", "GloveLockerBehaviour", FieldingFolder);
             var batting = Logic("BattingInfo", "BattingInfoPageBehaviour", MenuFolder);
+            // Read by every batting result panel (set by Connect).
+            var panelSettings = Logic(VVBC.Menu.BattingPanelSettingsBehaviour.SettingsName, BattingResultPanelBuilder.SettingsProgram, MenuFolder);
             var fieldMode = Logic("FieldModeMenu", "FieldModeMenuBehaviour", MatchFolder);
             var equipment = Logic("PracticeEquipment", "PracticeEquipmentToggleBehaviour", BallFolder);
             var knockPanel = Logic("KnockPanel", "AutomaticKnockPanelBehaviour", BallFolder);
@@ -185,7 +188,7 @@ namespace VVBC.Editor
             pages[0] = BuildUmpirePage(pageHost);
             pages[1] = BuildRosterPage(pageHost, roster, mainMenu);
             pages[2] = BuildFieldingPage(pageHost, pitch, glove, fielding);
-            pages[3] = BuildBattingPage(pageHost, batting);
+            pages[3] = BuildBattingPage(pageHost, batting, panelSettings);
             pages[4] = BuildPracticeSettingsPage(pageHost, fieldMode);
             pages[5] = BuildBattingPitcherPage(pageHost, equipment);
             pages[6] = BuildKnockPage(pageHost, knockPanel, equipment);
@@ -221,8 +224,8 @@ namespace VVBC.Editor
             Set(navigation, "pages", pages);
             Set(navigation, "pageViews", views);
             // The Fielding page's other sections.
-            Set(navigation, "extraViews", new[] { glove, fielding });
-            Set(navigation, "extraViewPages", new[] { 2, 2 });
+            Set(navigation, "extraViews", new[] { glove, fielding, panelSettings });
+            Set(navigation, "extraViewPages", new[] { 2, 2, 3 });
             Set(navigation, "pageToggles", pageToggles);
             Set(navigation, "categoryToggles", categoryToggles);
             Set(navigation, "categoryTabBars", tabBars);
@@ -1337,11 +1340,25 @@ namespace VVBC.Editor
 
         // ---- Batting Info page: the latest result, in three groups ----
 
-        private static GameObject BuildBattingPage(RectTransform host, UdonBehaviour batting)
+        private static GameObject BuildBattingPage(RectTransform host, UdonBehaviour batting, UdonBehaviour panelSettings)
         {
             var page = Page(host, "BattingInfoPage");
-            var status = Label(page, "Status", 0f, 0f, InnerW, 48f, "", FontNormal, MutedText);
+            const float settingsW = 860f;
+            var status = Label(page, "Status", 0f, 0f, InnerW - settingsW, 48f, "", FontNormal, MutedText);
             status.alignment = TextAlignmentOptions.MidlineLeft;
+            // The batting result panel settings (BattingPanelSettingsBehaviour), on the status line.
+            Toggle PanelSwitch(string name, float x, string title, string eventName)
+            {
+                Label(page, name + "Title", x, 0f, 270f, 48f, title, FontSmall, TextColor).alignment = TextAlignmentOptions.MidlineRight;
+                var rect = Part("Atoms/Toggles/SlideSwitch", page, name + "Switch", x + 285f, 0f, 120f, 48f);
+                var toggle = rect.GetComponent<Toggle>();
+                toggle.navigation = new Navigation { mode = Navigation.Mode.None };
+                toggle.SetIsOnWithoutNotify(true);
+                UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, panelSettings.SendCustomEvent, eventName);
+                return toggle;
+            }
+            Set(panelSettings, "panelToggle", PanelSwitch("ResultPanel", InnerW - settingsW, "RESULT PANEL", "_PanelToggled"));
+            Set(panelSettings, "missToggle", PanelSwitch("ShowOnMiss", InnerW - settingsW / 2f, "SHOW ON MISS", "_MissToggled"));
             var values = new TextMeshProUGUI[VVBC.Menu.BattingInfoPageBehaviour.SlotCount];
             const float top = 64f, gap = 16f;
             float colW = (InnerW - 2f * gap) / 3f;
@@ -1515,6 +1532,18 @@ namespace VVBC.Editor
             var batting = InMenu("BattingInfoPageBehaviour");
             if (batting != null)
                 foreach (var feedback in Outside("BattingFeedbackBehaviour")) SetInScene(feedback, "infoPage", batting);
+            // Each feedback's batting result panel (its BattingFeedback prefab child) and the player's panel settings.
+            var panelSettings = InMenu(BattingResultPanelBuilder.SettingsProgram);
+            foreach (var feedback in Outside("BattingFeedbackBehaviour"))
+            {
+                UdonBehaviour panel = null;
+                foreach (var u in feedback.GetComponentsInChildren<UdonBehaviour>(true))
+                    if (u.programSource != null && u.programSource.name == BattingResultPanelBuilder.PanelProgram) panel = u;
+                if (panel == null) { Debug.LogWarning("[VVBC] menu: no batting result panel under " + PathOf(feedback.transform)); continue; }
+                SetInScene(feedback, "resultPanel", panel);
+                SetInScene(panel, "feedback", feedback);
+                if (panelSettings != null) SetInScene(panel, "settings", panelSettings);
+            }
 
             // ---- Retire the world UIs ----
             int removed = 0, hidden = 0;

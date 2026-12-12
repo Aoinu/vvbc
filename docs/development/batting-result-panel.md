@@ -62,12 +62,14 @@ Ball ───────OnFlightStarted─────▶        │  result f
     `resultIsContact`, `resultBatPosition`, `resultBatRotation`, `resultBallPosition`,
     `timingYaw` (today `_isContact`, `_batPosition`, `_batRotation`, `_ballPosition`, `_yaw`). Both
     the contact and the miss path already fill them, so timing is computed in one place.
-  - New optional field `resultPanel`, and three forwarded calls at the end of small methods:
-    `OnContactConfirmed` (accepted contact) → `resultPanel._OnContact()`; `FinalizeMiss` (a miss
-    result was made) → `resultPanel._OnMiss()`; `OnFlightStarted` → `resultPanel._OnPitch()`,
-    only if `resultPanel.shown` or `resultPanel.pending` (field reads first, so an ordinary pitch
-    costs no call). The miss is found inside `Scan`, so `FinalizeMiss` only sets a flag and
-    `Update` calls the small public `NotifyMissPanel` after `Scan` returns.
+  - New optional field `resultPanel`. No large method calls the panel: a call into another
+    Behaviour saves every local of the method that makes it. `OnContactConfirmed` (accepted
+    contact) and `FinalizeMiss` (a miss result was made) record the result in `_panelNotice` and
+    send `NotifyPanel` one frame later (`SendCustomEventDelayedFrames`), which calls
+    `resultPanel._OnContact()` or `_OnMiss()`. `OnFlightStarted` sends `NotifyPanelPitch`
+    (`resultPanel._OnPitch()`) the same way, only if `resultPanel.shown` or `resultPanel.pending`
+    (field reads first, so an ordinary pitch costs no call). A new sequence drops a notice not yet
+    sent.
   - The 3D trail, ball phantom and contact marker are unchanged.
 - **BattingResultPanelBehaviour** (new, `Runtime/Gameplay/BattingResultPanelBehaviour.cs`, beside
   the feedback): reads, formats, places, shows and hides. It changes no contact, Ball, strike, menu
