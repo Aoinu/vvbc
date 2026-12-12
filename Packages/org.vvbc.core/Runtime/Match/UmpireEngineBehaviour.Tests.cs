@@ -637,6 +637,169 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "the pass over fair ground stands");
     }
 
+    // ---- A fence, wall or net touched before fair / foul is decided (issue #41) ----
+
+    private void FenceForTest(int number, Vector3 position, double time) { ObstacleContact(true, TP, number, position, AtForTest(time)); }
+
+    [TsukimiTest]
+    public void ABallTouchingAFenceOverFoulGroundIsFoulThere()
+    {
+        // A grounder before first base runs foul into the fence: foul at the contact, not when it stops.
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(8f, 1f), hit + 0.4);
+        FenceForTest(1, FieldPoint(18f, -12f), hit + 1.2);
+        PassForTest(hit + 1.3);
+        Assert.AreEqual(0, _lastOutRulings, "a fielder's touch may still decide for decisionDelaySeconds");
+        PassForTest(hit + 1.8);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "foul where it touched the fence");
+        Assert.IsTrue(_deadForTest && _deadCauseForTest == PlayRules.DeadFoul);
+        Assert.AreEqual(0, _noteCount, "a fact, no default");
+
+        // A fly past first base strikes the fence on the foul side and drops over fair ground: foul.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        FenceForTest(1, FieldPoint(60f, -8f), hit + 2.5);
+        GroundForTest(true, TP, 1, FieldPoint(58f, 1f), hit + 2.9);
+        PassForTest(hit + 3.6);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "the fence over foul ground decided, not the landing");
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeFairBall));
+
+        // The fielder's touch before the fence (its copy runs behind this one) still decides.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(8f, 1f), hit + 0.4);
+        FenceForTest(1, FieldPoint(18f, -12f), hit + 1.2);
+        CatchForTest(1, T1B, hit + 1.0, FieldPoint(14f, 0.5f));
+        PassForTest(hit + 1.8);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "fielded over fair ground before it reached the fence");
+    }
+
+    [TsukimiTest]
+    public void ABallTouchingAFenceOverFairGroundIsFairOnlyPastTheBases()
+    {
+        // Off the outfield fence on the fly: fair.
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        FenceForTest(1, FieldPoint(70f, 60f), hit + 3.0);
+        PassForTest(hit + 3.6);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "the outfield fence is fair ground past the bases");
+        Assert.AreEqual(0, BaseOfForTest(11), "the batter-runner");
+
+        // Something touched over fair ground before the bases decides nothing.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(6f, 6f), hit + 0.3);
+        FenceForTest(1, FieldPoint(10f, 10f), hit + 0.6);
+        PassForTest(hit + 2.0);
+        Assert.AreEqual(0, _lastOutRulings, "still open before the bases");
+
+        // A ball already fair stays fair whatever it touches afterwards.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(60f, 2f), hit + 2.0);
+        FenceForTest(1, FieldPoint(75f, -6f), hit + 2.6);
+        PassForTest(hit + 3.2);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFairBall), "landed fair past first base");
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeFoul));
+    }
+
+    [TsukimiTest]
+    public void ABallCaughtOffAFenceIsNotAFlyCaught()
+    {
+        // Off the fence over foul ground, then caught before it touched the ground: a foul, no out.
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        FenceForTest(1, FieldPoint(40f, -10f), hit + 2.0);
+        CatchForTest(1, T1B, hit + 2.6, FieldPoint(38f, -8f));
+        PassForTest(hit + 3.2);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "the fence ended the flight");
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeCatch));
+        Assert.AreEqual(0, OutsForTest());
+
+        // Fence and catch closer than the tolerance: the catch stands.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        FenceForTest(1, FieldPoint(40f, -10f), hit + 2.0);
+        CatchForTest(1, T1B, hit + 2.03, FieldPoint(40f, -9.8f));
+        PassForTest(hit + 3.2);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeCatch), "too close to order: the catch stands");
+        Assert.AreEqual(1, OutsForTest());
+    }
+
+    // ---- Early foul (issue #41) ----
+
+    // A point on the ground (the ball's centre one radius up), along the first- and third-base lines.
+    private static Vector3 RollPoint(float alongFirst, float alongThird) { return FieldPoint(alongFirst, alongThird) + Vector3.up * 0.037f; }
+
+    // Samples every 0.05 s of a ball moving at velocity from start, from time on.
+    private void RollForTest(Vector3 start, Vector3 velocity, double from, int samples)
+    {
+        for (int i = 0; i < samples; i++)
+            TrackSample(true, true, TP, 1, start + velocity * (0.05f * i), velocity, AtForTest(from + 0.05 * i));
+    }
+
+    [TsukimiTest]
+    public void ARollerThatCannotComeBackToTheLineIsFoulEarly()
+    {
+        float s = 0.70710678f;
+        Vector3 alongFirst = new Vector3(s, 0f, s);
+        Vector3 towardFair = new Vector3(-s, 0f, s);
+        // 1 m outside the first-base line, rolling along it at 2 m/s: foul after 0.3 s, long before it stops.
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(3f, 0.5f), hit + 0.3);
+        RollForTest(RollPoint(5f, -1f), alongFirst * 2f, hit + 1.0, 6);
+        Assert.AreEqual(FairFoulRules.Undecided, _bbDecision, "0.25 s is not enough");
+        RollForTest(RollPoint(5.6f, -1f), alongFirst * 2f, hit + 1.3, 2);
+        Assert.AreEqual(FairFoulRules.Foul, _bbDecision, "rolling foul with no way back for 0.3 s");
+        PassForTest(hit + 2.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul));
+        Assert.IsTrue(_deadForTest && _deadCauseForTest == PlayRules.DeadFoul);
+        Assert.AreEqual(0, _noteCount, "a fact, no default");
+
+        // Rolling toward the line fast enough to reach it: open (it can still roll fair).
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(3f, 0.5f), hit + 0.3);
+        RollForTest(RollPoint(5f, -1f), towardFair * 1f, hit + 1.0, 10);
+        Assert.AreEqual(FairFoulRules.Undecided, _bbDecision, "1 m/s rolls 4.3 m: it reaches the line 0.96 m away");
+
+        // Toward the line too slowly to reach it (0.15 m/s rolls 0.65 m): foul.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(3f, 0.5f), hit + 0.3);
+        RollForTest(RollPoint(5f, -1f), alongFirst * 1f + towardFair * 0.15f, hit + 1.0, 8);
+        Assert.AreEqual(FairFoulRules.Foul, _bbDecision, "the roll left is shorter than the way to the line");
+
+        // Closer than 0.5 m to the line: open.
+        NewGameForTest();
+        hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(3f, 0.5f), hit + 0.3);
+        RollForTest(RollPoint(5f, -0.3f), alongFirst * 2f, hit + 1.0, 10);
+        Assert.AreEqual(FairFoulRules.Undecided, _bbDecision, "within 0.5 m of the line");
+    }
+
+    [TsukimiTest]
+    public void ABouncingBallIsNeverFoulEarly()
+    {
+        float s = 0.70710678f;
+        Vector3 alongFirst = new Vector3(s, 0f, s);
+        NewGameForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(3f, 0.5f), hit + 0.3);
+        // In the air between bounces, then at a bounce (on the ground but moving up fast).
+        RollForTest(RollPoint(5f, -1f) + Vector3.up * 0.4f, alongFirst * 2f, hit + 1.0, 5);
+        RollForTest(RollPoint(5.5f, -1f), alongFirst * 2f + Vector3.up * 2.5f, hit + 1.25, 1);
+        RollForTest(RollPoint(5.6f, -1f) + Vector3.up * 0.3f, alongFirst * 2f, hit + 1.3, 5);
+        Assert.AreEqual(FairFoulRules.Undecided, _bbDecision, "bouncing");
+        // Rolling from here: the 0.3 s start now.
+        RollForTest(RollPoint(6.1f, -1f), alongFirst * 2f, hit + 1.55, 6);
+        Assert.AreEqual(FairFoulRules.Undecided, _bbDecision, "0.25 s of rolling");
+        RollForTest(RollPoint(6.7f, -1f), alongFirst * 2f, hit + 1.85, 2);
+        Assert.AreEqual(FairFoulRules.Foul, _bbDecision);
+    }
+
     [TsukimiTest]
     public void CatchesBeforeTheGroundAreOutsAndAfterItAreNot()
     {

@@ -230,6 +230,16 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public float settleSpeed = 0.5f;
     [Tooltip("Settling for this long decides fair / foul by where the ball is. Default 0.6.")]
     public float settleSeconds = 0.6f;
+    [Tooltip("Early foul: before the bases, a ball rolling at least this far on the foul side of a foul line, in metres. Default 0.5.")]
+    public float earlyFoulLineDistance = 0.5f;
+    [Tooltip("Early foul: rolling foul with no way back to the line for this long is a foul (0 = off, only settling decides). Default 0.3.")]
+    public float earlyFoulSeconds = 0.3f;
+    [Tooltip("Share of its speed a rolling ball loses per second (0.29 x the Ball's rollingAngularDrag): the roll left is speed / this. Default 0.23.")]
+    public float rollingDecayPerSecond = 0.23f;
+    [Tooltip("Early foul: a ball is rolling while its surface is no higher than this above the ground, in metres. Default 0.05.")]
+    public float rollMaxHeight = 0.05f;
+    [Tooltip("Early foul: a ball is rolling while its vertical speed is below this, in m/s. Default 0.5.")]
+    public float rollMaxVerticalSpeed = 0.5f;
 
     [Header("Runners")]
     [Tooltip("Off (default): a tag is judged at the time it was made, like a force play. On: its time is moved back by how late the fielder's client showed the runner (the fielder's screen decides). The delay is logged either way.")]
@@ -544,6 +554,27 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             return;
         }
         GroundContact(batted, pitcher, number, ballQuery.BallPosition(), now);
+        Run();
+    }
+
+    // The ball touched a collider that is not the ground (a fence, a wall, a net). Only the
+    // Owner's copy of a batted ball matters: where it touched decides an open fair / foul.
+#if VVBC_PROFILING
+    public void _OnBallObstacleContact()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnBallObstacleContact();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnBallObstacleContact()
+#else
+    public void _OnBallObstacleContact()
+#endif
+    {
+        if (ballQuery == null || !Networking.IsOwner(gameObject) || !ballQuery.BallBattedFlight()) return;
+        int pitcher = ballQuery.BallLineagePitcher();
+        int number = pitcher > 0 ? ballQuery.BallLineageNumber() : PlayRules.KnockNumber;
+        ObstacleContact(true, pitcher > 0 ? pitcher : PlayRules.KnockPitcher, number, ballQuery.BallPosition(), Networking.GetServerTimeInSeconds());
         Run();
     }
 

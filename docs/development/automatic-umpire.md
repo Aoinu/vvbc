@@ -288,6 +288,8 @@ contacts from the ball, samples every `trackIntervalSeconds` 0.05 only until dec
 | … by the catcher within `foulTipMaxSeconds` (0.3) and `foulTipMaxDistance` (3 m) of home | `JudgeFoulTip` |
 | catch and ground within tolerance | `JudgeCatch` (default `CatchGroundOrder`) |
 | first landing past first / third base | by the landing point* |
+| touches a fence, wall or net (anything but the ground) while open | by where it touched*: over foul ground foul there; over fair ground past first / third base fair; over fair ground before the bases nothing |
+| before the bases: rolling foul with no way back to the line for `earlyFoulSeconds` (0.3) | foul* ([early foul](#fence-contact-and-early-foul)) |
 | a first or third base bag touched | fair* |
 | before the bases: passing a base (interpolated between samples) | by the point where it passes* |
 | before the bases: settles (< `settleSpeed` 0.5 m/s for `settleSeconds` 0.6) | by where it settles* |
@@ -301,6 +303,36 @@ contacts from the ball, samples every `trackIntervalSeconds` 0.05 only until dec
 passed since, so a fielder's touch or catch that arrives meanwhile decides instead. The fielder's
 copy runs behind the Owner's: a grounder fielded before the bases there can have passed them here,
 and a fly caught there can land here first (the Ballpark match simulation, #8).
+
+### Fence contact and early foul
+
+Issue #41 (agreed 2026-12-12).
+
+**Fence contact.** OBR: a batted ball that touches an object other than the ground over foul
+territory is foul. The Ball tells its presentation listeners `_OnBallObstacleContact` when a
+batted flight collides with a collider that is not on its `groundLayers` (at most 8 per flight);
+the Owner's engine reads where its copy of the ball is (`ObstacleContact`). While fair / foul is
+open: over foul ground the ball is foul at that time (before or past the bases; a fly off the
+foul-side fence that drops over fair ground is foul); over fair ground past first or third base
+(the outfield fence) it is fair; over fair ground before the bases nothing stands to be touched
+and nothing is decided. A ball already decided, or one that left the field, is not changed. The
+contact ends the flight as the ground does: a possession later than it by more than
+`catchGroundToleranceSeconds` is no fly caught (off the wall the ball is in play, off a foul fence
+it is a foul); within the tolerance the catch stands. A fielder's touch after the ground that is
+earlier than the contact (the fielder's copy runs behind the Owner's) decides instead. Fences must
+not be on a `groundLayers` layer, and every collider a batted ball can strike over foul ground
+counts.
+
+**Early foul.** Before the bases a slow ball (a bunt) used to stay open until it stopped. Each
+tracking sample (`TrackEarlyFoul`) now asks whether the ball is rolling (its surface no higher
+than `rollMaxHeight` 0.05 m above the field's ground height and its vertical speed within
+`rollMaxVerticalSpeed` 0.5 m/s: not bouncing), at least `earlyFoulLineDistance` (0.5 m) on the
+foul side of a foul line, and unable to come back to that line
+(`FairFoulRules.CannotReachFair`): moving away from or along it, or with less roll left than the
+way to it. The roll left is the speed toward the line divided by `rollingDecayPerSecond` (0.23:
+0.29 x the Ball's `rollingAngularDrag` 0.8; keep the two together). Held for `earlyFoulSeconds`
+(0.3; 0 = off) without a break, the ball is foul. Settling (`settleSpeed` for `settleSeconds`)
+still decides as before. Behind home both lines count: out of reach of either is enough.
 
 ### Ground contact of a flight
 

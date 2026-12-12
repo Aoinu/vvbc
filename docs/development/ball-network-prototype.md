@@ -130,12 +130,14 @@ first bounce was placed under the field and fell out of sight.
 A free flight (Hit, Throw, automatic knock) runs on one fixed-step grid on every
 client: the batter advances its flight from the contact by whole fixed steps (up to
 half a step early or late), and a receiver catches up by the snapshot's age rounded
-to whole steps and stops at the last step before the ground contact. The physics
-engine then resolves that bounce from the state the publisher's bounce started
-from. This matters because PhysX gives a bounce friction (and spin) only when the
-step starts with the ball already within its contact offset of the ground; a step
-that starts higher is resolved by continuous collision detection without friction,
-and grounders that took different branches came to rest about 9 m apart. The ground
+to whole steps and stops at the last step before the ground contact. The bounce is
+then computed by script from that state, the one the publisher's bounce started from
+([ground bounce](ball-flight-model.md#ground-bounce), issue #41), so its velocity and
+spin do not depend on how PhysX resolved the contact: PhysX gives a bounce friction
+(and spin) only when the step starts with the ball already within its contact offset
+of the ground; a step that starts higher is resolved by continuous collision detection
+without friction, and grounders that took different branches came to rest about 9 m
+apart. Contacts slower than 1 m/s (rolling) are still the engine's. The ground
 bounce (spin retention, rolling drag, ground notification) is applied when physics
 reports the contact; a ball that already touched the same collider before the
 catch-up reports none, so a bounce still missing two steps later is applied then.

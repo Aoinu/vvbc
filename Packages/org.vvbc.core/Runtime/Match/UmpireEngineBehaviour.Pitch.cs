@@ -89,6 +89,12 @@ public partial class UmpireEngineBehaviour
     // The decision came from this client's copy passing a base: a fielder's touch before the
     // bases, still on its way, may yet decide instead (decisionDelaySeconds).
     private bool _bbByPass;
+    // The decision came from the ball touching a fence, wall or net at _bbDecisionTime: the flight
+    // ended there (a later catch is no fly caught); a fielder's touch before it still decides.
+    private bool _bbByObstacle;
+    // Early foul: the ball has been rolling foul with no way back to the line since _bbEarlyFoulStart.
+    private double _bbEarlyFoulStart;
+    private bool _bbEarlyFoulActive;
     // The play's last batted ball caught on the fly, and the catch's time: runners must retouch
     // (UmpireEngineBehaviour.Runners). _settleHeld: the touches held for runners who left early
     // are ruled now (the controller ends the live period, or the third out's dead ball is due).
@@ -131,6 +137,8 @@ public partial class UmpireEngineBehaviour
         _bbHasPrevious = false;
         _bbSettleActive = false;
         _bbByPass = false;
+        _bbByObstacle = false;
+        _bbEarlyFoulActive = false;
         ResetExit();
     }
 
@@ -547,6 +555,10 @@ public partial class UmpireEngineBehaviour
             // that cannot be told is the catch's: a contact too close to the catch, or a flight
             // not seen from the hit, leaves the catch standing (logged).
             int relation = GroundRelation(ObsBatted, pitcher, number, hitTime, caught, _histPositions[c].y);
+            // A fence, wall or net the ball touched before the catch (by more than the tolerance)
+            // ended its flight as the ground does: no fly caught, the contact's decision stands.
+            if (relation != GroundBefore && _bbByObstacle && ServerTimeRules.Delta(_bbDecisionTime, caught) > catchGroundToleranceSeconds)
+                relation = GroundBefore;
             if (relation != GroundBefore)
             {
                 // Caught before it touched the ground: a fly (fair or foul) caught, or a foul tip.
@@ -568,11 +580,14 @@ public partial class UmpireEngineBehaviour
             }
             // Fielded after the ground: where the fielder first touched it decides, if nothing has,
             // or if only this client's copy passing a base has and the touch was before the bases
-            // (the fielder's copy runs behind this one: its touch arrives after the pass).
-            if (_frameValid && (_bbDecision == FairFoulRules.Undecided || (_bbByPass && !FairFoulRules.PastBase(_frame, _histPositions[c]))))
+            // (the fielder's copy runs behind this one: its touch arrives after the pass), or if only
+            // a fence this client's copy reached after that touch has.
+            if (_frameValid && (_bbDecision == FairFoulRules.Undecided || (_bbByPass && !FairFoulRules.PastBase(_frame, _histPositions[c]))
+                || (_bbByObstacle && ServerTimeRules.Before(caught, _bbDecisionTime))))
             {
                 _bbDecision = FairFoulRules.Undecided;
                 _bbByPass = false;
+                _bbByObstacle = false;
                 SetBattedDecision(FairFoulRules.Territory(_frame, _histPositions[c], field != null ? field.ballRadius : 0.037f), caught);
             }
         }
@@ -779,6 +794,40 @@ public partial class UmpireEngineBehaviour
         ClassifyLanding(position, time);
     }
 
+    // The batted ball this client simulates touched something that is not the ground (a fence, a
+    // wall, a net) while fair / foul is open: the place decides (OBR: a batted ball touching an
+    // object other than the ground over foul territory is foul). Over foul ground it is foul there;
+    // over fair ground past first or third base (the outfield fence) it is fair; over fair ground
+    // before the bases nothing stands to be touched, so that decides nothing.
+    public void ObstacleContact(bool batted, int pitcher, int number, Vector3 position, double time)
+    {
+        if (!batted || pitcher <= 0 || number <= 0) return;
+        if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);
+        if (_bbDecision != FairFoulRules.Undecided || _exitKind != OutOfPlayRules.ExitNone || !FrameReady()) return;
+        float radius = field != null ? field.ballRadius : 0.037f;
+        if (!FairFoulRules.InFairTerritory(_frame, position, radius)) SetBattedDecision(FairFoulRules.Foul, time);
+        else if (FairFoulRules.PastBase(_frame, position)) SetBattedDecision(FairFoulRules.Fair, time);
+        _bbByObstacle = _bbDecision != FairFoulRules.Undecided;
+    }
+
+    // Early foul: before the bases, a ball rolling (on the ground, not bouncing) at least
+    // earlyFoulLineDistance on the foul side of a line that cannot come back to it
+    // (FairFoulRules.CannotReachFair) for earlyFoulSeconds is foul without waiting for it to stop.
+    private void TrackEarlyFoul(Vector3 position, Vector3 velocity, double time, float radius)
+    {
+        bool hold = earlyFoulSeconds > 0f && position.y - _groundY <= radius + rollMaxHeight
+            && velocity.y <= rollMaxVerticalSpeed && velocity.y >= -rollMaxVerticalSpeed
+            && !FairFoulRules.PastBase(_frame, position)
+            && FairFoulRules.CannotReachFair(_frame, position, velocity, radius, earlyFoulLineDistance, rollingDecayPerSecond);
+        if (!hold)
+        {
+            _bbEarlyFoulActive = false;
+            return;
+        }
+        if (!_bbEarlyFoulActive) { _bbEarlyFoulStart = time; _bbEarlyFoulActive = true; }
+        else if (ServerTimeRules.Delta(_bbEarlyFoulStart, time) >= earlyFoulSeconds) SetBattedDecision(FairFoulRules.Foul, time);
+    }
+
     // The first landing: past first or third base it decides; the bags themselves are fair.
     private void ClassifyLanding(Vector3 position, double time)
     {
@@ -838,6 +887,7 @@ public partial class UmpireEngineBehaviour
                 }
                 else _bbSettleActive = false;
             }
+            if (_bbDecision == FairFoulRules.Undecided) TrackEarlyFoul(position, velocity, time, radius);
         }
         RememberSample(position, time);
     }

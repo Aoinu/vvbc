@@ -107,6 +107,65 @@ ground-contact reconstruction read. The batting
 feedback trail (`BattingFeedbackBehaviour.PredictTrailExit`) still predicts the incoming
 pitch through the zone without the wake (visual only, a few centimetres at most).
 
+## Ground bounce
+
+Issue #41 (agreed 2026-12-12). A ground bounce is computed by script
+(`BallFlightModel.GroundBounce`, pure), not taken from the physics engine. PhysX resolves a
+ground contact in two ways: a ball that reaches the ground within one step is stopped by
+continuous collision detection with **no friction at all** (measured: the forward speed of a fly
+or a fast grounder did not change at its first bounce, and the effective restitution was the
+smaller of the Ball's 0.58 and the turf's 0.45), while a step that starts within the contact
+offset is solved as a contact with friction. Which one a bounce gets depends on the step phase.
+
+```text
+closing = -v . n                       (n: ground normal, away from the ground)
+slip    = (v + closing n) - r (w x n)  (velocity of the contact point along the ground)
+J       = min(friction (1 + restitution) closing, 2/7 |slip|)
+v'      = v + closing n - J slipHat + restitution closing n
+w'      = (w + 2.5 J / r (n x slipHat)) spinRetention
+```
+
+Along the normal the closing speed keeps `restitution` of itself. Along the ground friction takes
+at most `friction x (1 + restitution) x closing` from the forward speed and never more than what
+ends the slip (a solid sphere: 2/7 of it), where the ball grips and leaves rolling; what the centre
+loses becomes forward spin. `bounceSpinRetention` (0.4) still scales the spin after the bounce, as
+before. With restitution 0.30 and friction 0.35, no spin: 25 m/s forward / 20 m/s down leaves
+17.9 forward and 6 up (1.8 m high, about 22 m to the next landing; before: 25 forward, 4.3 m high,
+47 m); 30 / 8 leaves 26.4 forward and 2.4 up.
+
+**In the Ball** (`BallBehaviour.Flight.cs`). On `OnCollisionEnter` with a `groundLayers` collider
+`PrepareCollisionBounce` reads the newest motion sample (recorded in `FixedUpdate` before the step
+that met the ground), adds one step of gravity and aerodynamic acceleration as PhysX integrates it
+before resolving the contact, and bounces that state on the contact's normal. `ApplyGroundBounce`
+writes the result to the Rigidbody in place of whatever PhysX produced. The engine only detects
+the contact and keeps the ball out of the ground; the position is left to it. The restitution and
+friction are the ground collider's own `PhysicMaterial` (`bounciness`, `dynamicFriction`: the
+turf, the mound), or the Ball's `groundRestitution` (0.3) and `groundFriction` (0.35) for a
+collider without one. `Physics/Materials/ArtificialTurf` is 0.30 (was 0.45).
+
+Only a contact closing at `scriptedBounceMinSpeed` (1 m/s) or faster is computed; a slower one
+(rolling, the last small hops) and every collision with a fence or wall stay with the engine. A
+received flight that starts touching the ground and moving into it (`ApplyGroundAtStart`) is
+bounced from its own start state on level ground with the Ball's two values. A bounce PhysX
+resolved without reporting a collision (`ApplyExpectedGround`) keeps the engine's result.
+
+**Remote agreement.** The bounce depends only on the state before the contact. Every client holds
+that state on the same step grid ([ball network](ball-network-prototype.md#limits)), so the
+velocity and spin after each bounce agree whichever PhysX branch a client took. Acceptance
+(simulation, latency 0 / 100 / 300 ms and a join in mid-flight): at every ground bounce every
+remote ball within 0.1 m of the sender's at the same flight time and within 0.5 m/s right after
+the bounce. Unit tests cover the function and the equal result for a sender and a receiver of one
+snapshot; the simulation criterion has not been run yet. If it is not met, the fallback is one
+snapshot of the first bounce from the sender (not built; it adds traffic and needs approval).
+
+The AI's path prediction (`BallPathPrediction.Fill`) calls the same function with the Ball's
+`groundRestitution` and `groundFriction` on the level of home plate.
+
+**Leaving through the stands.** A flight that falls `fallStopDepth` (30 m) below where it started
+is stopped where it is (`StopFlightForHold`, on every client by its own copy, nothing is sent): a
+ball that passed through the stands' player-only colliders does not keep the flight step running
+until the next reset. 0 switches it off.
+
 ## Pitch types
 
 Ten pitch types (`PitchType`: 0 4-Seam, 1 2-Seam, 2 Sinker, 3 Cutter, 4 Slider, 5 Sweeper,
