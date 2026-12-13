@@ -139,7 +139,7 @@ F1 と同じ検査（コール列とタイミング、カウント、CountDispla
 - 守備はプレーの前の TIME 中に、ロースターパネルの役割変更（`_Role<N>`）とテレポートで必要な位置へ動かす（例：SS → CF）。役割変更の同期（ロースター revision、自動グローブ装着、次のライブ開始時のスナップショット）も検査対象とする。
 - 投手は毎回置く。捕手は、捕球（見逃し三振、振り逃げ、返球）または本塁でのプレーに関わるときだけ本塁後方に置く。
 
-**操作の入口**：フィールドモードはメインメニューの FieldModeMenu、ロースターは RosterPanel、審判の操作（PLAY、TIME、Ball to P、H/E/BB、イニングの修正）はメインメニュー Umpire ページの UmpireConsole のボタン入口から行う。投手自身のボール回収はマウンドの ManualPitchPanel（Ball → Glove）から行う。打撃は F1 と同じく打者のクライアントで `ApplyContactResult` を与える。守備・送球・触塁・タッグは F4 と同じ方法（ScenarioPose の手と足、VRCPickup の Grab/Drop、腕振り送球）とする。
+**操作の入口**：フィールドモードはメインメニューの FieldModeMenu、ロースターは RosterPanel、審判の操作（PLAY、TIME、Ball to P、H/E/BB、イニングの修正）はメインメニュー Umpire ページの UmpireConsole のボタン入口から行う。投手自身のボール回収はマウンドの Recall Ball ワールドスイッチ（`ManualPitchMound/RecallSwitch`、Ball → Glove）から行う。打撃は F1 と同じく打者のクライアントで `ApplyContactResult` を与える。守備・送球・触塁・タッグは F4 と同じ方法（ScenarioPose の手と足、VRCPickup の Grab/Drop、腕振り送球）とする。
 
 **移動**：
 
@@ -153,7 +153,7 @@ F1 と同じ検査（コール列とタイミング、カウント、CountDispla
 
 1. ボールを持っている野手（捕手の返球、アウト後の内野手）が投手へ送球し、投手がグラブで捕る。
 2. 審判が TIME 中に Ball to P を押す（審判の recall ball）。ボールは P のグラブに入る。
-3. 投手が ManualPitchPanel の Ball → Glove を押す（投手の recall ball）。投手モード（マウンド上、VR、グローブ装着）が条件で、ライブ中でも使える。
+3. 投手がマウンドの Recall Ball ワールドスイッチ（Ball → Glove）を押す（投手の recall ball）。投手モード（マウンド上、VR、グローブ装着）が条件で、ライブ中でも使える。
 
 検査：全クライアントで P が保持者（`ConfirmedHolderId`）になること。送球や回収が投球数に数えられないこと。投手の回収ではプレーが止まらないこと。審判の回収は TIME 中だけで、その後の PLAY で続行できること。
 

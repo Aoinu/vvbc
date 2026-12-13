@@ -21,7 +21,7 @@ namespace VVBC.Simulation
     //
     // Operation as players do it: the roster through the Main Menu's RosterPanel, the field mode
     // through FieldModeMenu, the umpire's PLAY, TIME, Ball to P, H+1 and inning through the
-    // UmpireConsole's buttons, the pitcher's own recall through the ManualPitchPanel (pitcher mode:
+    // UmpireConsole's buttons, the pitcher's own recall through the mound's Recall Ball switch (pitcher mode:
     // the mound trigger and the VR flag are supplied for the puppet). A pitch is the Ball's hand
     // pitch API from P's own client, 140 km/h from about 17 m and 1.8 m; the API refuses a held
     // ball, so P lets the ball go from a still hand just before it (a test bridge, not checked).
@@ -80,6 +80,7 @@ namespace VVBC.Simulation
         UdonBehaviour UmpireConsole(int id) => At("VVBCMainMenu/Menu/Logic/UmpireConsole", "UmpireConsoleBehaviour", id);
         UdonBehaviour MoundOf(int id) => At("ManualPitchMound", "ManualPitchBehaviour", id);
         UdonBehaviour PitchPanel(int id) => At("VVBCMainMenu/Menu/Logic/ManualPitchPanel", "ManualPitchPanelBehaviour", id);
+        UdonBehaviour RecallSwitch(int id) => At("ManualPitchMound/RecallSwitch", "MoundRecallSwitchBehaviour", id);
         Transform Plate => (Transform)Call(MainZone(LocalId), "PlateTransform");
 
         static UdonBehaviour[] Scoreboards() => SceneManager.GetActiveScene().GetRootGameObjects()
@@ -934,16 +935,14 @@ namespace VVBC.Simulation
             yield return CloseStep(name, w, new StepOutcome());
         }
 
-        // ③ P's own Ball → Glove on the Manual Pitch page, in pitcher mode; the play is not stopped.
+        // ③ P's own Ball → Glove with the mound's Recall Ball world switch, in pitcher mode; the play
+        // is not stopped.
         IEnumerator ReturnByRecall(string name)
         {
             var w = OpenStep();
             if (MoundState(pitcher) == ManualInactive) yield return TakeMound(pitcher);
-            var panel = PitchPanel(pitcher);
-            Call(panel, "_OnPageShown");
-            Call(panel, "RecallBall");
+            Call(RecallSwitch(pitcher), "_interact");
             yield return Await($"{name}: P's recall puts the ball in P's glove", () => Clients.All(c => Holder(c) == pitcher), Holders, Settle(condition));
-            Call(panel, "_OnPageHidden");
             yield return CloseStep(name, w, new StepOutcome());
         }
 

@@ -36385,6 +36385,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7283893681524813266, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
         type: 3}
+      propertyPath: _syncMethod
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283893681524813266, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
+        type: 3}
       propertyPath: serializedProgramAsset
       value: 
       objectReference: {fileID: 11400000, guid: 4bf0cfafb3d29ab4b87b39203ccae286,
@@ -66068,7 +66073,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: c4a510ea406c20e4aacff656dd8f7ca3, type: 3}
   - {fileID: 8300000, guid: 082d2c493c8fae64695d81379d01910a, type: 3}
   - {fileID: 8300000, guid: 35aac47bea8714a46aa034e22590401e, type: 3}
-  - {fileID: 8300000, guid: 247d1d5617da45f485b9c9f4526c9bad, type: 3}
+  - {fileID: 8300000, guid: d9b99c80a90b2654c83df8a66f3ddb42, type: 3}
   publicVariablesSerializationDataFormat: 0
 --- !u!4 &1269960270
 Transform:
