@@ -21,7 +21,8 @@ namespace VVBC.Simulation
         internal const double Factor = 1.1;
         internal const int Limit = 11 * 1024;
         // Average B/s over any ten seconds for the busiest sender: twice the issue #39 host target
-        // since 2026-12-13 (a device session with up to 10 players stayed unclogged above it).
+        // since 2026-12-13 (a device session with up to 10 players stayed unclogged above it): the
+        // provisional value recalibrated once; as a rule the limits are not loosened.
         internal const int LongLimit = 2048;
         const double Window = 1.0, LongWindow = 10.0;
 
