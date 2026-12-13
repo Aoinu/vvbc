@@ -6,6 +6,23 @@ using UnityEngine;
 // base toward +X.
 public partial class BattingResultPanelBehaviour
 {
+    [TsukimiTest]
+    public void GaugeColourByShownPercent()
+    {
+        Assert.IsTrue(SameColor(GaugeColor(0), redColor));
+        Assert.IsTrue(SameColor(GaugeColor(50), redColor), "50 % is red");
+        Assert.IsTrue(SameColor(GaugeColor(51), orangeColor));
+        Assert.IsTrue(SameColor(GaugeColor(80), orangeColor), "80 % is orange");
+        Assert.IsTrue(SameColor(GaugeColor(81), onTimeColor));
+        Assert.IsTrue(SameColor(GaugeColor(100), onTimeColor));
+    }
+
+    // Color == is not modelled by the test runner.
+    private static bool SameColor(Color a, Color b)
+    {
+        return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
+    }
+
     private bool PrepareFrame()
     {
         if (_observer == null || _observer.zone == null) return false;

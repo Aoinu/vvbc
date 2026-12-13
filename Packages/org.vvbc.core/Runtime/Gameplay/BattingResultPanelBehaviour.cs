@@ -199,6 +199,10 @@ public partial class BattingResultPanelBehaviour : TsukimiBehaviour
     public Color onTimeColor = new Color(0.30f, 0.85f, 0.35f, 1f);
     public Color yellowColor = new Color(1f, 0.85f, 0.20f, 1f);
     public Color redColor = new Color(1f, 0.30f, 0.25f, 1f);
+    [Tooltip("Quality and power gauges above gaugeRedPercent up to gaugeOrangePercent; red at or below gaugeRedPercent, onTimeColor above gaugeOrangePercent.")]
+    public Color orangeColor = new Color(1f, 0.55f, 0.15f, 1f);
+    public int gaugeRedPercent = 50;
+    public int gaugeOrangePercent = 80;
 
     // Read by the feedback (field reads): the panel is shown, or a show is waiting.
     [HideInInspector] public bool shown;
@@ -585,6 +589,13 @@ public partial class BattingResultPanelBehaviour : TsukimiBehaviour
         return rating;
     }
 
+    // By the shown percentage: red to gaugeRedPercent, orange to gaugeOrangePercent, green above.
+    private Color GaugeColor(int percent)
+    {
+        if (percent <= gaugeRedPercent) return redColor;
+        return percent <= gaugeOrangePercent ? orangeColor : onTimeColor;
+    }
+
     private Color BandColor(int band)
     {
         return band == 0 ? onTimeColor : (band == 1 ? yellowColor : redColor);
@@ -638,10 +649,20 @@ public partial class BattingResultPanelBehaviour : TsukimiBehaviour
         if (ratingText != null) ratingText.text = _ratingText;
         if (exitText != null) exitText.text = _exitText;
         if (launchText != null) launchText.text = _launchText;
-        if (qualityFill != null) qualityFill.fillAmount = Mathf.Clamp01(_quality);
-        if (powerFill != null) powerFill.fillAmount = Mathf.Clamp01(_power);
-        if (qualityText != null) qualityText.text = Mathf.RoundToInt(Mathf.Clamp01(_quality) * 100f).ToString() + "%";
-        if (powerText != null) powerText.text = Mathf.RoundToInt(Mathf.Clamp01(_power) * 100f).ToString() + "%";
+        int qualityPercent = Mathf.RoundToInt(Mathf.Clamp01(_quality) * 100f);
+        int powerPercent = Mathf.RoundToInt(Mathf.Clamp01(_power) * 100f);
+        if (qualityFill != null)
+        {
+            qualityFill.fillAmount = Mathf.Clamp01(_quality);
+            qualityFill.color = GaugeColor(qualityPercent);
+        }
+        if (powerFill != null)
+        {
+            powerFill.fillAmount = Mathf.Clamp01(_power);
+            powerFill.color = GaugeColor(powerPercent);
+        }
+        if (qualityText != null) qualityText.text = qualityPercent.ToString() + "%";
+        if (powerText != null) powerText.text = powerPercent.ToString() + "%";
     }
 
     // A radial fill about the image's local up, halfDegrees to each side.
