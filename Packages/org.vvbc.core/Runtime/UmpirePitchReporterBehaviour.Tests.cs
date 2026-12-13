@@ -144,4 +144,28 @@ public partial class UmpirePitchReporterBehaviour
         Assert.AreEqual(swing | ContactRules.PitchFlagContact, contact);
         Assert.AreEqual(ContactRules.PitchFlagZoneStrike, SwingFlags(OutcomeFlags(true, true, false, false), SwingRules.SwingNo));
     }
+
+    [TsukimiTest]
+    public void LeavingTheBoxDuringAPitchKeepsMeasuring()
+    {
+        // No zone, no local occupant: _OnSwingAccess sees the batter leave.
+        strikeZone = null;
+        _inBox = true;
+        _waiting = true;
+        SampleSwing(1.0, -60f, -0.54f);
+        _OnSwingAccess();
+        Assert.IsFalse(_inBox);
+        Assert.IsFalse(_missing, "walking off during the pitch is not a gap");
+        SampleSwing(1.1, 75f, -0.54f);
+        Assert.IsTrue(SampleSwing(1.2, 115f, -0.54f), "the stroke goes on");
+
+        // Between pitches leaving the box ends the stroke.
+        _waiting = false;
+        _inBox = true;
+        SampleSwing(2.0, -60f, -0.54f);
+        _OnSwingAccess();
+        SampleSwing(2.1, 75f, -0.54f);
+        Assert.IsFalse(SampleSwing(2.2, 115f, -0.54f));
+        Assert.AreEqual(1, _stroke.serial);
+    }
 }

@@ -223,6 +223,10 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     {
         bool before = _inBox;
         _inBox = strikeZone != null && strikeZone.IsLocalOccupant();
+        // A pitch being judged keeps its plate, its stroke and the pose stream until it closes
+        // (SealTrace catches up with the box): a batter walking off on ball four or running on
+        // an uncaught third strike is still measured, not unknown.
+        if (_waiting || _tail) return;
         if (_inBox)
         {
             int side = _side;
@@ -233,7 +237,6 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         else if (before)
         {
             _stroke.BreakTrack();
-            if (_waiting) _missing = true;
             UnbindSwing();
         }
     }

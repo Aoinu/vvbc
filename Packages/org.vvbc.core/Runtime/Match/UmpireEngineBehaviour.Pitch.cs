@@ -805,6 +805,9 @@ public partial class UmpireEngineBehaviour
         if (_bbPitcher != pitcher || _bbNumber != number) ResetBatted(pitcher, number);
         if (_bbDecision != FairFoulRules.Undecided || _exitKind != OutOfPlayRules.ExitNone || !FrameReady()) return;
         float radius = field != null ? field.ballRadius : 0.037f;
+        // The foul pole itself (OBR: a fair ball off the pole above the fence is a home run): the
+        // swept samples miss a touch that turned the ball away between two of them.
+        if (!_bbGrounded && PoleContact(position, radius, time)) return;
         if (!FairFoulRules.InFairTerritory(_frame, position, radius)) SetBattedDecision(FairFoulRules.Foul, time);
         else if (FairFoulRules.PastBase(_frame, position)) SetBattedDecision(FairFoulRules.Fair, time);
         _bbByObstacle = _bbDecision != FairFoulRules.Undecided;

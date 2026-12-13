@@ -101,7 +101,9 @@ valid held pose is published once after the owner solve in PostLateUpdate. The f
 available immediately. This subscription survives a catch. Losing access, a changed grip or a new
 contact-history revision breaks the current attempt. A reporter can also observe the known live
 batter for the duration of a pitch. It releases that subscription once the pitch closes outside the
-box. No pose is sent to another client.
+box. Leaving or entering the box while a pitch is judged changes nothing for that pitch (walking off on
+ball four, running on an uncaught third strike): its plate, stroke and stream stay until it closes,
+then follow the box as it is. No pose is sent to another client.
 
 **This client's own crossing (every client).** On `_OnPitchCrossingResult` every client's reporter
 also hands the outcome its own crossing saw (zone, bounced, no crossing; never a swing or a contact)
@@ -410,6 +412,12 @@ triggers arrive in never orders anything. Throws, pitches and held balls are nev
 they never make an exit. A ball first seen already inside a zone (a flight shown late, a new Owner,
 zones loaded late) left the field where it was first seen, through that zone (inside overlapping
 zones the general one), and is ruled as usual (default `OutOfPlay`).
+
+**A touch at the pole.** A touch the Ball reports (`ObstacleContact`) before the first ground contact
+within the pole's radius plus the ball radius plus 0.35 m (one physics step past the touch) of a pole
+axis, between `foulPoleFenceHeight` and `foulPoleHeight`, is the pole exit there: the touch that turned
+the ball away can fall between two samples, where the sweep misses it. Place each pole zone
+(`DeadBallZones/FoulPole_*`) on the axis of the visible pole.
 
 **Ruling** (`OutOfPlayRules.Outcome`), `decisionDelaySeconds` after the exit, with the ground contact
 before it from what this client saw (`GroundRelation`: unknown is no contact, a fly, default

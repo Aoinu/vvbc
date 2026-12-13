@@ -172,7 +172,16 @@ public partial class UmpirePitchReporterBehaviour
     private void SealTrace()
     {
         _tail = false;
+        // The box as it is now (_OnSwingAccess left it to the pitch): out of it, the stream ends;
+        // in it, the plate side it was entered on and the stream.
         if (!_inBox) UnbindSwing();
+        else
+        {
+            int side = _side;
+            PreparePlate();
+            if (side != _side) _stroke.BreakTrack();
+            BindSwing();
+        }
         if (_slot >= 0 && _frameData[_slot * Columns + 2] == 0 && _previousHeld) _invalid++;
         _sealedAt = Time.timeAsDouble;
         _queued++;
