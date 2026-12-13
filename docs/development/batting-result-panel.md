@@ -103,7 +103,8 @@ own UI objects. The crossing is `flight.motionObserver`, the zone snapshot
 
 ## Placement
 
-Plate frame from the pitch's zone snapshot: `origin` = plate centre, `forward` = toward the
+Plate frame from the pitch's zone snapshot: `origin` = the plate transform (in Ballpark the
+plate's back point; "plate centre" below means this origin), `forward` = toward the
 pitcher, `right` = plate +X (the first-base side in catcher's view). The right-handed batter's
 box is on the `-right` side (third base), the left-handed batter's box on `+right`.
 
@@ -165,23 +166,28 @@ result band along the bottom.
 ### R1 Swing timing (left)
 
 - Top-down, catcher's view (pitcher at the top, first base on the right), drawn on a dirt
-  background with the batter's box chalk lines. The view is centred 0.10 m in front of the plate
-  centre at 200 units / m, so the plate sits just below the middle of the figure and the whole fan
-  (up to 0.86 m from the hands) stays inside it.
+  background with the batter's box chalk lines. The view is centred 0.72 m in front of the plate
+  origin at 200 units / m (set by the builder as `timingViewAhead`), so it runs from just behind
+  the plate to the front of the BatContact zone (0.5 m ahead, 1.2 m deep each way) and the plate
+  sits in the lower part of the figure.
 - The **Bat phantom** is a bar from the feedback result's Bat root along its axis (`rotation *
   up`) for `batLength`, projected to the ground: the real position, side and angle at contact or
   at the closest approach of a miss, with the ball dot at the result ball position.
 - The **timing fan** is pivoted at the Bat root and centred on the perpendicular to
   `CenterDirection()`, from -40° to +40°: green within `yellowDegrees`, yellow to `redDegrees`,
-  red beyond, drawn over the plate (translucent). Filled-radial Images; only pivot, rotation and
-  mirror (batter side) change per show.
+  red beyond, drawn over the plate (translucent). One generated gradient image (the mockup's
+  colours, continuous by angle; band edges read from the BattingFeedback prefab when the panel is
+  built) shown through a Radial360 fill (`fanRed`; `fanYellow` and `fanGreen` unset); only pivot,
+  rotation and mirror (batter side) change per show. The fan is a ring: nothing is drawn over the
+  grip (the inner 10 / 34 of the radius, the Bat sprite's grip).
 - Label under the plate: **EARLY** (positive yaw), **LATE** (negative), **ON TIME** (`|yaw| <=
   yellowDegrees`) with degrees, in the band colour. A Bunt shows **BUNT**.
 
 ### R2 Pitch (right)
 
 - **Zone** in catcher's view from the pitch's zone snapshot (width, bottom, top): outline and
-  3 x 3 grid at 260 units / m. The ball circle (to scale) at the result crossing, `x = Dot(c -
+  3 x 3 grid at 420 units / m (set by the builder; the zone fills most of the figure, and the ball
+  and its label are kept within `pitchMin` / `pitchMax`, about 0.2 m around the zone). The ball circle (to scale) at the result crossing, `x = Dot(c -
   origin, right)`, `y = c.y - origin.y`, the frame of `StrikeZoneGeometry.ContainsBall`. A bounced
   pitch (`crossing.bounced`) shows its front crossing with a `BOUNCE` tag; no crossing hides the
   circle and its label.
@@ -295,8 +301,16 @@ row above the existing result list.
   whole table, `resultPanel` is set there too.
 - The settings object and the Batting page row are added by the menu builder
   (`Editor/UnifiedMenuBuilder.cs`, vrcui toggles); re-run Connect after Build Menu Prefabs.
-- Sprites (square, circle, plate pentagon, Bat silhouette) are new textures in `org.vvbc.core`
-  (`org.vvbc.assets` unchanged). TextMeshPro with the existing font (English only).
+- Sprites are PNGs in `Runtime/Textures` (`Editor/BattingResultPanelImages.cs`):
+  - the swing timing field is a top-down capture of Ballpark's home plate (VVBC/Batting/Capture
+    Timing Field From Open Scene; only the `Ballpark` stadium renderers, 80 % brightness, rounded
+    corners), framed like the figure: 200 / m, centred `timingViewAhead` (0.72 m) in front of the
+    plate transform with the pitcher up, so the Bat and ball points land on the real plate and
+    boxes. Re-capture it when the plate area of the stadium changes;
+  - a drawn top-down Bat silhouette (knob left, stretched to the shown length) for the timing Bat
+    and the Bat strip, and a white square for the bars (drawn by the panel builder);
+  - the ball dots use the built-in circle. `org.vvbc.assets` unchanged. TextMeshPro with the
+    existing font (English only).
 - HomePlateSet Local Mode rigs have no BattingFeedback today, so they get no panel.
 
 ## Tests
