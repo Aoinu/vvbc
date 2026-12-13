@@ -5,16 +5,15 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// Calibration panel of a mound. Display and buttons only: every decision, computation and save
-// is in ManualPitchBehaviour, which calls OnManualPitchChanged.
+// The Pitcher row of the VVBC Main Menu's Fielding page. Display and one button only: every
+// decision, computation and save is in ManualPitchBehaviour, which calls OnManualPitchChanged.
 //
-// Two uses. The world-space panel beside one mound (`pitcher` set, legacy Text). The Manual
-// Pitch page of the VVBC Main Menu, which serves every mound in `mounds`: when the page is shown
-// it takes the mound the local player is pitching on (pitcher mode), else the nearest one, and
-// the player can step through them; the selected mound notifies this panel (its
-// statusListener). The page also carries the player's own timing cap
-// (ManualPitchPlayerSettingsBehaviour, the same on every mound). While the page is hidden nothing
-// is drawn; the mound itself never depends on the panel.
+// The calibration is the player's own, shared by every mound (ManualPitchPlayerSettingsBehaviour
+// hands a saved one to the others), so the page has no mound selection: Start Calibration opens
+// it on the mound the local player is pitching on (pitcher mode), Stop cancels it (the previous
+// calibration is kept). The row shows where the release plate stands (P0 after the release range,
+// not the raw calibration) on that mound, else the nearest. While the page is hidden nothing is
+// drawn; the mounds never depend on the panel.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
 {
@@ -98,29 +97,18 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    public ManualPitchBehaviour pitcher;
-    public Text statusLabel;
-    [Tooltip("Text showing the last release's result: pitch or throw, speed and course miss.")]
-    public Text resultLabel;
-    [Tooltip("Text showing the last release's analysis: arm motion and form, launch point, speed, spin and SSW, aim.")]
-    public Text detailLabel;
-
-    [Header("Menu page (optional)")]
-    [Tooltip("Every mound the page serves. Empty for a panel beside one mound.")]
+    [Tooltip("Every mound of the scene (wired by the menu's Connect). They share one calibration.")]
     public ManualPitchBehaviour[] mounds = new ManualPitchBehaviour[0];
-    public TextMeshProUGUI statusText;
-    public TextMeshProUGUI resultText;
-    public TextMeshProUGUI detailText;
-    [Tooltip("Name of the selected mound and its position in the list.")]
-    public TextMeshProUGUI moundText;
-    [Tooltip("The local player's pitching settings (timing cap).")]
-    public ManualPitchPlayerSettingsBehaviour playerSettings;
-    [Tooltip("The player's timing cap (sends _CapChanged).")]
-    public Slider capSlider;
-    public TextMeshProUGUI capText;
+    [Tooltip("The release plate's position: height above the mound, side and extension from the pitcher's plate.")]
+    public TextMeshProUGUI releaseText;
+    [Tooltip("Short guidance: what is missing to start, or what to do while calibrating.")]
+    public TextMeshProUGUI guideText;
+    [Tooltip("Start Calibration / Stop Calibration.")]
+    public Button calibrateButton;
+    public TextMeshProUGUI calibrateText;
 
-    private int _selected = -1;
     private bool _visible = true;
+    private bool _listening;
 
 #if VVBC_PROFILING
     private void Start()
@@ -134,12 +122,10 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     private void Start()
 #endif
     {
-        if (playerSettings != null) playerSettings.changeListener = (UdonBehaviour)(Component)this;
-        if (mounds.Length > 0 && pitcher == null) Select(PreferredMound());
+        Listen();
         Refresh();
     }
 
-    public int SelectedMound() { return _selected; }
     public bool IsVisible() { return _visible; }
 
 #if VVBC_PROFILING
@@ -162,7 +148,7 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public void _OnPageShown()
     {
         _visible = true;
-        if (mounds.Length > 0) Select(PreferredMound());
+        Listen();
         Refresh();
     }
 
@@ -172,7 +158,7 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     }
 
     // Any press on the menu (category, tab) is also a trigger press: like this panel's own
-    // buttons, it must not record a calibration or toggle the course lock.
+    // button, it must not record a calibration or toggle the course lock.
 #if VVBC_PROFILING
     public void _OnMenuClick()
     {
@@ -185,147 +171,98 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public void _OnMenuClick()
 #endif
     {
-        if (pitcher != null) pitcher.CancelTriggerPress();
+        ManualPitchBehaviour mound = PitchingMound();
+        if (mound != null) mound.CancelTriggerPress();
     }
 
-#if VVBC_PROFILING
-    public void _NextMound() { double vvbcStart = VvbcBegin(false); VvbcBodyU_NextMound(); VvbcEnd(vvbcStart); } private void VvbcBodyU_NextMound() { if (Clicked()) Step(1); }
-#else
-    public void _NextMound() { if (Clicked()) Step(1); }
-#endif
-#if VVBC_PROFILING
-    public void _PrevMound() { double vvbcStart = VvbcBegin(false); VvbcBodyU_PrevMound(); VvbcEnd(vvbcStart); } private void VvbcBodyU_PrevMound() { if (Clicked()) Step(-1); }
-#else
-    public void _PrevMound() { if (Clicked()) Step(-1); }
-#endif
-
-    private void Step(int direction)
+    // Every mound tells this page when its state changes (pitcher mode, calibration).
+    private void Listen()
     {
-        if (mounds.Length == 0) return;
-        Select(NextIndex(_selected, direction, mounds.Length));
-        Refresh();
+        if (_listening) return;
+        _listening = true;
+        UdonBehaviour self = (UdonBehaviour)(Component)this;
+        for (int i = 0; i < mounds.Length; i++)
+            if (mounds[i] != null) mounds[i].statusListener = self;
     }
 
-    public static int NextIndex(int current, int direction, int count)
-    {
-        if (count <= 0) return -1;
-        if (current < 0) return 0;
-        return ((current + direction) % count + count) % count;
-    }
-
-    // The mound in pitcher mode for the local player, else the nearest, else the first.
-    private int PreferredMound()
+    // The mound the local player is pitching on (pitcher mode), or null.
+    public ManualPitchBehaviour PitchingMound()
     {
         for (int i = 0; i < mounds.Length; i++)
-            if (mounds[i] != null && mounds[i].state != ManualPitchBehaviour.StateInactive) return i;
+            if (mounds[i] != null && mounds[i].state != ManualPitchBehaviour.StateInactive) return mounds[i];
+        return null;
+    }
+
+    // The mound whose release plate is shown: the pitching one, else the nearest, else the first.
+    private ManualPitchBehaviour ShownMound(ManualPitchBehaviour pitching)
+    {
+        if (pitching != null) return pitching;
         VRCPlayerApi local = Networking.LocalPlayer;
-        if (!Utilities.IsValid(local)) return _selected >= 0 ? _selected : 0;
-        Vector3 at = local.GetPosition();
-        int best = -1;
+        Vector3 at = Utilities.IsValid(local) ? local.GetPosition() : Vector3.zero;
+        ManualPitchBehaviour best = null;
         float bestDistance = float.MaxValue;
         for (int i = 0; i < mounds.Length; i++)
         {
-            if (mounds[i] == null) continue;
-            float distance = (mounds[i].transform.position - at).sqrMagnitude;
-            if (distance < bestDistance) { bestDistance = distance; best = i; }
+            ManualPitchBehaviour mound = mounds[i];
+            if (mound == null) continue;
+            float distance = (mound.transform.position - at).sqrMagnitude;
+            if (distance < bestDistance) { bestDistance = distance; best = mound; }
         }
-        return best >= 0 ? best : 0;
+        return best;
     }
 
-    // The page follows this mound: it becomes the mound's listener.
-    public void Select(int index)
+    // ---- Button ----
+
+    // Start on the mound in pitcher mode, or Stop (cancel: the previous calibration is kept).
+    // The click first cancels the trigger press that made it, so it never records a calibration
+    // and undoes a course-lock toggle made by that press.
+#if VVBC_PROFILING
+    public void ToggleCalibration() { double vvbcStart = VvbcBegin(false); VvbcBody_ToggleCalibration(); VvbcEnd(vvbcStart); } private void VvbcBody_ToggleCalibration() { ToggleOn(PitchingMound()); }
+#else
+    public void ToggleCalibration() { ToggleOn(PitchingMound()); }
+#endif
+
+    private void ToggleOn(ManualPitchBehaviour mound)
     {
-        if (index < 0 || index >= mounds.Length || mounds[index] == null) return;
-        _selected = index;
-        pitcher = mounds[index];
-        pitcher.statusListener = (UdonBehaviour)(Component)this;
+        if (mound == null)
+        {
+            Refresh();
+            return;
+        }
+        mound.CancelTriggerPress();
+        if (mound.Calibrating()) mound.CancelCalibration();
+        else mound.BeginCalibration();
     }
 
-    // Timing cap slider (On Value Changed): the player's own, for every mound.
-#if VVBC_PROFILING
-    public void _CapChanged()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_CapChanged();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_CapChanged()
-#else
-    public void _CapChanged()
-#endif
-    {
-        if (capSlider == null || playerSettings == null) return;
-        playerSettings.SetTimingCap(capSlider.value);
-        Refresh();
-    }
-
-    // ---- Buttons ----
-
-    // Every click first cancels the trigger press that made it, so clicking a button never
-    // records a calibration and undoes a course-lock toggle made by that press.
-#if VVBC_PROFILING
-    public void StartCalibration() { double vvbcStart = VvbcBegin(false); VvbcBody_StartCalibration(); VvbcEnd(vvbcStart); } private void VvbcBody_StartCalibration() { if (Clicked()) pitcher.BeginCalibration(); }
-#else
-    public void StartCalibration() { if (Clicked()) pitcher.BeginCalibration(); }
-#endif
-#if VVBC_PROFILING
-    public void CancelCalibration() { double vvbcStart = VvbcBegin(false); VvbcBody_CancelCalibration(); VvbcEnd(vvbcStart); } private void VvbcBody_CancelCalibration() { if (Clicked()) pitcher.CancelCalibration(); }
-#else
-    public void CancelCalibration() { if (Clicked()) pitcher.CancelCalibration(); }
-#endif
-#if VVBC_PROFILING
-    public void RecallBall() { double vvbcStart = VvbcBegin(false); VvbcBody_RecallBall(); VvbcEnd(vvbcStart); } private void VvbcBody_RecallBall() { if (Clicked()) pitcher.RecallBall(); }
-#else
-    public void RecallBall() { if (Clicked()) pitcher.RecallBall(); }
-#endif
-    // Records the throwing hand's twist as the selected type's ideal after a short countdown.
-#if VVBC_PROFILING
-    public void RecordPose() { double vvbcStart = VvbcBegin(false); VvbcBody_RecordPose(); VvbcEnd(vvbcStart); } private void VvbcBody_RecordPose() { if (Clicked()) pitcher.RecordIdealTwist(); }
-#else
-    public void RecordPose() { if (Clicked()) pitcher.RecordIdealTwist(); }
-#endif
-
-    private bool Clicked()
-    {
-        if (pitcher == null) return false;
-        pitcher.CancelTriggerPress();
-        return true;
-    }
+    // ---- Drawing ----
 
     public void Refresh()
     {
         if (!_visible) return;
-        if (pitcher == null)
-        {
-            if (statusText != null) statusText.text = "No mound connected.";
-            return;
-        }
-        string status = StatusText();
-        if (statusLabel != null) statusLabel.text = status;
-        if (resultLabel != null) resultLabel.text = pitcher.releaseResultText;
-        if (detailLabel != null) detailLabel.text = pitcher.releaseDetailText;
-        if (statusText != null) statusText.text = status;
-        if (resultText != null) resultText.text = pitcher.releaseResultText.Length > 0 ? pitcher.releaseResultText : "—";
-        if (detailText != null) detailText.text = pitcher.releaseDetailText;
-        if (moundText != null)
-            moundText.text = pitcher.gameObject.name + (mounds.Length > 1 ? "  (" + (_selected + 1) + " / " + mounds.Length + ")" : "");
-        ManualPitchPlayerSettingsBehaviour settings = playerSettings;
-        if (capSlider != null)
-        {
-            capSlider.interactable = settings != null;
-            if (settings != null) capSlider.SetValueWithoutNotify(settings.TimingCap());
-        }
-        if (capText != null) capText.text = settings != null ? settings.CapLabel() : "Timing cap: —";
+        ManualPitchBehaviour pitching = PitchingMound();
+        bool calibrating = pitching != null && pitching.Calibrating();
+        ManualPitchBehaviour shown = ShownMound(pitching);
+        string release = "Release plate: —";
+        if (shown != null && shown.ResolveReleasePlate()) release = ReleaseText(shown.releasePlateFromRubber);
+        if (releaseText != null) releaseText.text = release;
+        if (calibrateText != null) calibrateText.text = calibrating ? "Stop Calibration" : "Start Calibration";
+        if (calibrateButton != null && calibrateButton.interactable != (pitching != null)) calibrateButton.interactable = pitching != null;
+        if (guideText != null) guideText.text = GuideText(pitching != null, shown != null ? shown.statusText : "");
     }
 
-    public string StatusText()
+    // "Height 1.62 m  ·  Right 0.31 m  ·  Forward 0.52 m": x side, y height, z extension.
+    public static string ReleaseText(Vector3 fromRubber)
     {
-        string calibration = pitcher.HasCalibration()
-            ? (pitcher.CalibratedHand() == GloveBehaviour.HandLeft ? "saved (left hand)" : "saved (right hand)")
-            : "none";
-        string text = pitcher.SelectedPitchTypeName() + "  |  " + ManualPitchMath.StateName(pitcher.state) + "  |  Calibration: " + calibration;
-        if (pitcher.Calibrating()) text += "\nCALIBRATING";
-        if (pitcher.statusText.Length > 0) text += "\n" + pitcher.statusText;
-        return text;
+        return "Height " + fromRubber.y.ToString("F2") + " m   " +
+            (fromRubber.x < 0f ? "Left " : "Right ") + Mathf.Abs(fromRubber.x).ToString("F2") + " m   " +
+            (fromRubber.z < 0f ? "Back " : "Forward ") + Mathf.Abs(fromRubber.z).ToString("F2") + " m";
+    }
+
+    // The first line of the mound's message; the start condition when nobody pitches here.
+    public static string GuideText(bool pitching, string message)
+    {
+        if (!pitching && message != "Left the mound: calibration cancelled.") return "Stand on a mound in VR with the glove on to calibrate.";
+        int end = message.IndexOf('\n');
+        return end >= 0 ? message.Substring(0, end) : message;
     }
 }

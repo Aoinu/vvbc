@@ -350,6 +350,14 @@ public partial class GloveBehaviour : TsukimiBehaviour
     public float DraftScale() { return _activeScale; }
     public float DraftOffsetDistance() { return _activePosition.magnitude; }
 
+    // The draft differs from the saved fitting (hand, position, rotation or scale).
+    public bool DraftChanged()
+    {
+        Quaternion a = _activeRotation, b = offsetRotation;
+        return _calibrating && (_activeHand != throwHand || _activePosition != offsetPosition || _activeScale != gloveScale ||
+            a.x != b.x || a.y != b.y || a.z != b.z || a.w != b.w);
+    }
+
     public bool DraftValid()
     {
         return FieldingMath.FittingValid(_activePosition, _activeScale, maxOffsetDistance, minScale, maxScale) &&

@@ -153,7 +153,7 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | FeedbackImpactAudioBehaviour | None | PlayRemoteImpact, PlayRemoteContact, OnCollisionEnter |
 | FenceJumpZoneBehaviour | None | OnPlayerTriggerEnter, OnPlayerTriggerExit, OnDisable |
 | GloveBehaviour | Manual | Start, OnDeserialization, OnOwnershipTransferred, PostLateUpdate*, CancelCalibration, OnPlayerRestored |
-| GloveLockerBehaviour | None | Start, ToggleEquip, ToggleCatchVolume, BeginAdjust, ToggleThrowHand, ScaleDown, ScaleUp, ConfirmAdjust, CancelAdjust |
+| GloveLockerBehaviour | None | Start, ToggleEquip, ToggleCatchVolume, BeginAdjust, SetLeftHand, SetRightHand, ScaleDown, ScaleUp, ConfirmAdjust, CancelAdjust, _AutosaveTick |
 | HomePlateSetBehaviour | Manual | Start, OnDeserialization, OnPostSerialization, _RetrySerialization |
 | InningScoreboardBehaviour | None | Start, _OnTeamNamesChanged, _OnMatchChanged |
 | LandingIndicatorBehaviour | None | Start, OnDisable, _OnPerksChanged, _OnBallBattedFlightStarted, _OnBallGroundContact, _OnBallPresentationChanged, _OnBallPitchReleased, Update* |
@@ -163,7 +163,7 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | MainMenuSummonBehaviour | None | Start, InputLookVertical*, Update* |
 | ManualPitchBehaviour | None | CancelCalibration, OnPlayerRestored, Start, OnPlayerTriggerEnter, OnPlayerTriggerExit, PostLateUpdate*, _OnPerksChanged, InputUse, ApplyLeftPress, ApplyRightPress, RecallBall, HideReleaseDebug, InputLookVertical*, _RecordIdealTwistNow |
 | ManualPitchControlSettingsBehaviour | Manual | Start, _CapChanged, OnDeserialization |
-| ManualPitchPanelBehaviour | None | Start, OnManualPitchChanged, _OnMenuClick, _NextMound, _PrevMound, _CapChanged, StartCalibration, CancelCalibration, RecallBall, RecordPose |
+| ManualPitchPanelBehaviour | None | Start, OnManualPitchChanged, _OnMenuClick, ToggleCalibration |
 | MatchControllerBehaviour | Manual | Start, RequestInitializeMatch, RequestStartMatch, RequestEndMatch, RequestStartLive, RequestTime, RequestForceTime, RequestCorrection, RequestRuling, CommandAnswer, RequestEdit, EditAnswered, BallToPitcher, _OnBallPitchReleased, _PrepareCheck, _OnRosterChanged, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, _RecoveryCheck, RequestRecoveryReset, OwnerNeedsState, ProvideState, ReportNoState, OnOwnershipTransferred |
 | MatchEventReceiverBehaviour | Manual | Start, _OnMatchChanged, OnOwnershipTransferred, OnPostSerialization, _RetrySerialization, OnDeserialization, TagContactConfirmed |
 | MatchPresentationBehaviour | NoVariableSync | Start, PlayEffect |

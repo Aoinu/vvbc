@@ -9,11 +9,12 @@ from the mound's fixed release point `P0`, the point the solver aimed from, neve
 ball or the player's body. Phase 2 pitches every type with its default build: no pitch builder,
 abilities or choice of 3-4 registered types yet.
 
-**VVBC Main Menu.** The Pitcher section of the [Main Menu](menu.md#unified-menu)'s Fielding page is a
-`ManualPitchPanelBehaviour` that serves every mound in `mounds` (the one the local player pitches
-on, else the nearest; arrows to switch), becoming that mound's `statusListener`. It carries the
-buttons and the player's own timing cap ([player settings](#player-settings)). Mounds have no world
-panel: the menu is their only UI.
+**VVBC Main Menu.** The Pitcher row of the [Main Menu](menu.md#pages)'s Fielding page is a
+`ManualPitchPanelBehaviour` that serves every mound in `mounds` (each one's `statusListener`): the
+release plate's position (`ResolveReleasePlate`: `P0` after the release range, seen from the
+pitcher's plate) and Start / Stop Calibration on the mound in pitcher mode. Mounds have no world
+panel; Recall Ball is the mound's world switch. The timing cap stays the player's own
+([player settings](#player-settings)) but is not on the menu.
 
 T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 
@@ -28,7 +29,7 @@ T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 | `Ball/ManualPitchBehaviour.cs` | Mound component (local, no sync of its own; see [manual pitch sync](manual-pitch-sync.md)): mound trigger, pitcher-mode state, fixed release point and release plate, throwing-controller sampling and crossing, auto release, cursor, glove-hand lock, solver, release resolution, control, feedback, debug. |
 | `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap (PlayerData) and sharing a saved calibration with every mound. |
 | `Ball/ManualPitchBehaviour.Calibration.cs` | Calibration draft, commit, PlayerData persistence. |
-| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher section (Fielding page): buttons and status text only. |
+| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher row (Fielding page): release plate position, guide and Start / Stop Calibration only. |
 | `Ball/BallBehaviour.Fielding.cs` | Single release gate (Pickup Use / Drop / the mound's auto release, `AutoReleaseHand`), pitch-or-throw branch, launch (a pitch from the mound's `releasePosition`, `P0`), release re-assertion. |
 | `Ball/BallBehaviour.Network.cs` | `HandPitch` snapshot kind. |
 | `Ball/Fielding/FieldingMath.cs` | `SampleMotion` / `EstimateArmMotion`: the arm sampler (no speed rejection, gap restart; weighted speed and direction of the newest three segments) shared by ThrowAim (throws) and the mound (pitches), both from the throwing controller. |
@@ -118,14 +119,16 @@ that key; it is never read nor deleted, and the rest of the data (version 1, sam
 as it is, so no player has to calibrate again (`ARightHandedCalibrationIsSavedAndRestored`,
 `AnyFiniteStoredCalibrationIsRestored`). A calibration saved now simply has no rotation key.
 
-Flow (the menu's Pitcher section): **Start Calibration** (only in pitcher
-mode; course locking is off meanwhile) → put the ball down and hold the **empty throwing
+Flow (the menu's Pitcher row): **Start Calibration** (only in pitcher
+mode, on the mound the player pitches on; course locking is off meanwhile) → put the ball down and hold the **empty throwing
 hand** where it releases the ball → pull and release the **throwing-hand trigger**. That one
 press records the position (taken when the trigger goes down), saves it to PlayerData and ends
 calibration and hands it to every other mound of the scene at once
 (`ManualPitchPlayerSettingsBehaviour.ShareCalibration` → `AdoptCalibration`: the same values, no
 PlayerData write), so one calibration serves every mound; the page then shows what was saved (release offset, arm-slot angle and form, spin
-axis, break direction). **Cancel** leaves without recording. While the throwing hand holds the
+axis, break direction; the menu shows its first line). **Stop Calibration** leaves without
+recording, and so does leaving the mound (`Left the mound: calibration cancelled.`); the previous
+calibration stays. While the throwing hand holds the
 ball, its trigger is the ball's release and records nothing (the panel asks to put the ball
 down). The glove-hand trigger does nothing while calibrating.
 
@@ -323,7 +326,7 @@ aim is only approximate, see [Aim for the quality](#aim-for-the-quality); the
 | Cutter | -20 | Change | +30 |
 | Slider | -45 | Knuckle | 0 |
 
-**Record Pose** (panel, for tuning): after `recordPoseDelaySeconds` (3) to take the pose, the
+**Record Pose** (for tuning; `RecordIdealTwist`, no menu button since issue #46): after `recordPoseDelaySeconds` (3) to take the pose, the
 throwing hand's twist (rounded to a degree) becomes the selected type's ideal for this session
 (the guide follows at once), and the status and the log give `idealTwistAngles[<id>] = <value>`
 to copy into the Inspector. Nothing is saved to PlayerData or synced; refused outside pitcher
@@ -870,11 +873,9 @@ judgement.
 ## Recalling the ball
 
 The lane has one shared Ball; there is no separate pitching ball and no automatic respawn.
-The panel's **Ball → Glove** button (`ManualPitchPanelBehaviour.RecallBall` →
-`ManualPitchBehaviour.RecallBall` → `BallBehaviour.RecallToLocalGlove`) puts that Ball into
-the pitcher's glove, from where the throwing hand takes it as after any catch.
-
-Every mound also has a **Recall Ball** switch in the world: `RecallSwitch`, a child of the
+`ManualPitchBehaviour.RecallBall` → `BallBehaviour.RecallToLocalGlove` puts that Ball into the
+pitcher's glove, from where the throwing hand takes it as after any catch. The menu has no recall
+button (issue #46); every mound has a **Recall Ball** switch in the world: `RecallSwitch`, a child of the
 `ManualPitchMound` prefab (the `BatSpawnSwitch` look: a 10 cm `MT_InteractSwitch` cube on the
 Interactive layer with a trigger collider, interact text `Recall Ball`, proximity 2), placed 0.5 m
 behind the pitcher's plate (away from home) at 1 m above the mound. `MoundRecallSwitchBehaviour`

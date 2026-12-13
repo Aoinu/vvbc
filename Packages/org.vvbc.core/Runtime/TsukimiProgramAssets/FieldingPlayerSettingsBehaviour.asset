@@ -3650,7 +3650,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 48ddb6bb845cc8d40becb08e386fa419, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 7d9b0d517addfc8f8fa5a2a94ab0fab7b1d53f3213c133f820669244d8800148
+  sourceFingerprint: 7c98b2de12ac032d532b60bf9f45cb808898d20efedabcf6ea92918c9647e56b
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -3684,7 +3684,7 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: barrierToggle
     header: 
-    tooltip: OUT / SAFE barrier (sends _BarrierToggled).
+    tooltip: OUT / SAFE barrier (sends _BarrierToggled). Optional.
     hidden: 0
     space: 0
     hasRange: 0

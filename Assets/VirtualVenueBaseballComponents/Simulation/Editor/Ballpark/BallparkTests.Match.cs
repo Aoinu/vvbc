@@ -617,7 +617,7 @@ namespace VVBC.Simulation
         }
 
         // The defense's P takes the mound: the previous P leaves it, the new one enters pitcher
-        // mode, calibrates once through the Pitcher page (Start Calibration, then the empty
+        // mode, calibrates once through the Fielding page (Start Calibration, then the empty
         // throwing hand's trigger) and waits for its default course (the zone's centre).
         IEnumerator TakeMound(int id)
         {
@@ -629,7 +629,7 @@ namespace VVBC.Simulation
             {
                 var panel = PitchPanel(id);
                 Call(panel, "_OnPageShown");
-                Call(panel, "StartCalibration");
+                Call(panel, "ToggleCalibration");
                 yield return Await($"player {id} starts calibration", () => Equals(mound.GetProgramVariable("_calibrating"), true),
                     () => $"status {mound.GetProgramVariable("statusText")}", 5);
                 var forward = MoundForward;

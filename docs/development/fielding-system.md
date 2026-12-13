@@ -167,14 +167,18 @@ catching for that frame. No automatic per-avatar correction is done.
 
 ### Calibration
 
-1. The locker's Adjust button starts calibration (and equips the glove).
+1. The menu's Adjust button starts calibration (and equips the glove); the adjust panel opens.
 2. Bone following continues. The handle becomes pickupable.
 3. A VR pickup by the glove hand is dropped immediately. Desktop has no hand
    restriction.
 4. While held, `Mount` = handle pose and the draft offset is continuously
    `inverse(bone) * handle`. Moving the glove hand does not move the held glove.
 5. On release, `Mount` returns to bone following with the last draft offset.
-6. Save validates and commits; Cancel restores the committed fitting.
+6. Save validates and commits; Cancel restores the committed fitting. The menu also saves by
+   itself ([menu](menu.md#pages), Glove): when the page hides, and after a quiet wait with the
+   glove released, only a valid change (`DraftChanged`, `DraftValid`) with the handle not held.
+   Every path calls `_ConfirmCalibration`, which leaves calibration, so one adjustment is saved
+   at most once.
 
 Limits (Inspector): maximum offset distance 0.30 m, scale 0.8–1.2 in steps of
 0.05. Save is refused while the draft is outside the limits. Changing the
@@ -217,7 +221,7 @@ During a match `RosterGloveEquipmentBehaviour` decides who wears the glove
 active `SetEquipped` (the locker) is refused, unequipping waits while the ball is in the glove or
 calibration is open and is applied by `_ReleaseBall` / the end of calibration, and `BeginCalibration`
 is allowed only when the automatic control allows it (a fielder of the defense with the ball dead).
-Saved fittings are untouched. The locker shows `Equipment: Automatic (...)` or `Manual`.
+Saved fittings are untouched. The menu's Glove row shows `Roster: <reason>` or `Manual`.
 
 ## Ball possession
 
@@ -538,9 +542,9 @@ the defaults):
 
 | Setting | Key | Default | Effect |
 |---|---|---|---|
-| Throw target: grip for bases | `vvbc.throw.invertTarget` (bool) | off | ThrowAim's `invertTargetMode` ([player targets](#player-targets)). VR only. |
-| Release with the trigger | `vvbc.throw.triggerRelease` (bool) | on | Off: ThrowAim's `triggerReleaseDisabled`, read by every Ball at `OnPickupUseDown` (pitches and throws; VR only). The mound's own trigger uses (course lock, calibration) stay. |
-| OUT / SAFE barrier | `vvbc.view.umpireBarrier` (bool) | on | Off: `UmpireCallEffectBehaviour` plays only the OUT / SAFE text of a call, not the barrier, shards, sparks or motes ([automatic umpire](automatic-umpire.md#call-effects)). The call voice is not affected. |
+| Glove grip throws to: Players / Bases | `vvbc.throw.invertTarget` (bool) | off (Players) | ThrowAim's `invertTargetMode` ([player targets](#player-targets)). VR only. |
+| Release the ball with: Trigger / Grip | `vvbc.throw.triggerRelease` (bool) | on (Trigger: the trigger or the grip) | Off: ThrowAim's `triggerReleaseDisabled`, read by every Ball at `OnPickupUseDown` (pitches and throws; VR only). The mound's own trigger uses (course lock, calibration) stay. |
+| OUT / SAFE barrier (not on the menu since #46) | `vvbc.view.umpireBarrier` (bool) | on | Off: `UmpireCallEffectBehaviour` plays only the OUT / SAFE text of a call, not the barrier, shards, sparks or motes ([automatic umpire](automatic-umpire.md#call-effects)). The call voice is not affected. |
 
 The settings write the two ThrowAim fields on every change (the scene's ThrowAim: assigned
 `throwAim`, else the Tracker under the active object named `ThrowAim`, as the Ball finds it);

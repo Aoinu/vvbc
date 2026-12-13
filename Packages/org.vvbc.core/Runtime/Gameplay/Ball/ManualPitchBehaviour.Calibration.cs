@@ -77,7 +77,7 @@ public partial class ManualPitchBehaviour
         _calibrating = true;
         _draftHasPosition = false;
         _draftHasRelease = false;
-        statusText = "Put the ball down. Put the empty throwing hand where you release the ball, then pull and release its trigger to record and save.";
+        statusText = "Empty throwing hand at your release point: pull and release its trigger.";
         Notify();
     }
 

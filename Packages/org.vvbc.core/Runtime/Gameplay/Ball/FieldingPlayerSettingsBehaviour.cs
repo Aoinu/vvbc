@@ -115,7 +115,7 @@ public partial class FieldingPlayerSettingsBehaviour : TsukimiBehaviour
     public Toggle invertTargetToggle;
     [Tooltip("Release with the trigger (sends _TriggerReleaseToggled).")]
     public Toggle triggerReleaseToggle;
-    [Tooltip("OUT / SAFE barrier (sends _BarrierToggled).")]
+    [Tooltip("OUT / SAFE barrier (sends _BarrierToggled). Optional.")]
     public Toggle barrierToggle;
 
     // Read by UmpireCallEffectBehaviour (GetProgramVariable, by name): the barrier is shown.

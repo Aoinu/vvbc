@@ -778,6 +778,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             if (state != StateInactive) Unlock();
             else
             {
+                statusText = "";
                 BindPerks();
                 state = StateTargeting;
                 _hasCursor = false;
@@ -786,6 +787,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         }
         else
         {
+            if (_calibrating) statusText = "Left the mound: calibration cancelled.";
             EndCalibration();
             state = StateInactive;
             _rayValid = false;
@@ -1200,6 +1202,27 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     {
         Vector3 offset = CalibrationUsable() && _calHasRelease ? _calReleaseOffset : Vector3.zero;
         return ManualPitchMath.FixedReleasePoint(centre, anchor, plate, offset, _activeHand == GloveBehaviour.HandLeft, ReleaseRange());
+    }
+
+    // The release plate (P0, limited to the release range) of the hand this player pitches
+    // with, seen from the pitcher's plate (ManualPitchMath.FromRubber): written to
+    // releasePlateFromRubber. False when it cannot be placed (no anchor, plate or direction).
+    // The hand: the current one in pitcher mode, else the glove's, else the calibrated one.
+    [HideInInspector] public Vector3 releasePlateFromRubber;
+
+    public bool ResolveReleasePlate()
+    {
+        if (releaseAnchor == null || strikeZone == null) return false;
+        int hand = state != StateInactive ? _activeHand : _glove != null ? _glove.throwHand : _hasCalibration ? _calHand : GloveBehaviour.HandRight;
+        Transform centre = moundCenter != null ? moundCenter : transform;
+        Vector3 c = centre.position;
+        Vector3 plate = strikeZone.PlateTransform().position;
+        if (ManualPitchMath.HorizontalDirection(c, plate) == Vector3.zero) return false;
+        bool usable = _hasCalibration && _calHand == hand && _calHasRelease;
+        Vector3 point = ManualPitchMath.FixedReleasePoint(c, releaseAnchor.position, plate, usable ? _calReleaseOffset : Vector3.zero,
+            hand == GloveBehaviour.HandLeft, ReleaseRange());
+        releasePlateFromRubber = ManualPitchMath.FromRubber(c, plate, point);
+        return true;
     }
 
     public ReleaseRange ReleaseRange()

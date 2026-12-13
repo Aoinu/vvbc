@@ -35,6 +35,7 @@ public partial class GloveBehaviour
     [TsukimiTest]
     public void SaveCommitsTheDraftAndSendsIt()
     {
+        _listener = null; // the menu row is tested on its own (GloveLockerBehaviour)
         Mimic.Join();
         VRCPlayerApi other = Mimic.Join();
         Start();
@@ -55,6 +56,7 @@ public partial class GloveBehaviour
     [TsukimiTest]
     public void CancelRestoresTheCommittedFitting()
     {
+        _listener = null; // the menu row is tested on its own (GloveLockerBehaviour)
         Mimic.Join();
         Start();
         _BeginCalibration();
@@ -67,6 +69,26 @@ public partial class GloveBehaviour
         Assert.AreEqual(1f, DraftScale());
         Assert.AreEqual(HandRight, DraftThrowHand());
         Assert.AreEqual(HandRight, throwHand);
+    }
+
+    [TsukimiTest]
+    public void ADraftCountsAsChangedOnlyWhenItDiffersFromTheFitting()
+    {
+        _listener = null; // the menu row is tested on its own (GloveLockerBehaviour)
+        Mimic.Join();
+        Start();
+        Assert.IsFalse(DraftChanged(), "not adjusting");
+        _BeginCalibration();
+        Assert.IsFalse(DraftChanged(), "the draft starts as the fitting");
+        StepDraftScale(1);
+        Assert.IsTrue(DraftChanged());
+        StepDraftScale(-1);
+        Assert.IsFalse(DraftChanged(), "back to the saved size");
+        SetDraftThrowHand(HandLeft);
+        Assert.IsTrue(DraftChanged());
+        Assert.IsTrue(CommitDraft());
+        Assert.IsFalse(DraftChanged(), "saved");
+        Assert.IsFalse(CommitDraft(), "a second save of the same adjustment finds nothing");
     }
 
     [TsukimiTest]
@@ -86,6 +108,7 @@ public partial class GloveBehaviour
     [TsukimiTest]
     public void SwitchingTheThrowingHandStartsFromTheDefaults()
     {
+        _listener = null; // the menu row is tested on its own (GloveLockerBehaviour)
         Mimic.Join();
         defaultOffsetPosition = new Vector3(0f, 0.02f, 0.05f);
         Start();
