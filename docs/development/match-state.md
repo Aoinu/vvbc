@@ -143,8 +143,9 @@ PlayerEventCollector 1046 to 190 (three events). A table that is full of non-zer
 Late in a match the controller's tables are dense (full ruling logs of the play and of the
 committed play, every role and batter taken): 1476 B per send by the test
 `ABusyMatchStateIsSentWithoutItsZerosAndComesBack`, about 1.4 KB in the 2026-12-12 Ballpark
-match runs (the receiver and the event log about 0.5 KB each). The provisional 10 s window of
-1,024 B/s is not met by the match cases with this size; sending runs of consecutive elements
+match runs (the receiver and the event log about 0.5 KB each). The first 10 s window of
+1,024 B/s was not met by the match cases with this size (the check allows 2,048 B/s since
+2026-12-13); sending runs of consecutive elements
 (a start, a count and the values without positions) is the next lossless step and is not
 implemented.
 
