@@ -103,7 +103,7 @@ public partial class MatchControllerBehaviour
     public int SubmitEdit(int op, int a, int b, int c, int expectedRevision)
     {
         _editSequence++;
-        LogRequest(CommandEdit, "\"op\":" + op + ",\"a\":" + a + ",\"b\":" + b + ",\"c\":" + c + ",\"gen\":" + GetAuthorityGeneration() + ",\"seq\":" + _editSequence);
+        LogRequest(CommandEdit, "\"op\":" + op + ",\"a\":" + a + ",\"b\":" + b + ",\"c\":" + c + ",\"gen\":" + GetAuthorityGeneration() + ",\"seq\":" + _editSequence + ",\"expected\":" + expectedRevision);
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestEdit), op, a, b, c, GetAuthorityGeneration(), expectedRevision, _editSequence);
         return _editSequence;
     }
@@ -123,8 +123,13 @@ public partial class MatchControllerBehaviour
     {
         int caller = CallerId();
         if (caller <= 0) return;
+        BeginManual(caller, CommandEdit, "\"op\":" + op + ",\"a\":" + a + ",\"b\":" + b + ",\"c\":" + c
+            + ",\"seq\":" + sequence + ",\"gen\":" + generation + ",\"expected\":" + expectedRevision,
+            op == MatchEditRules.OpPitchCount ? TeamPitcher(a) : 0);
         int result = DecideEdit(caller, IsUmpire(caller), op, a, b, c, generation, expectedRevision, sequence,
             Networking.GetServerTimeInSeconds(), Time.time);
+        EndManual(CommandEdit, result, MatchEditRules.IsStateEdit(op) || op == MatchEditRules.OpPitchCount,
+            op == MatchEditRules.OpSetCount || op == MatchEditRules.OpSetRunner || op == MatchEditRules.OpClearPlayerBases);
         AnswerEdit(caller, sequence, result);
     }
 
@@ -321,6 +326,7 @@ public partial class MatchControllerBehaviour
         int before = _match[MatchRules.Revision];
         PublishMatch();
         MatchRules.Copy(_match, _correctionAfter);
+        AuditFields();
         _hasCorrectionRecord = true;
         int at = _correctionNext * CorrectionStride;
         _corrections[at] = requester;

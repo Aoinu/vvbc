@@ -33,16 +33,15 @@ was met, contact quality and final Bat power, exit velocity, launch angle and a 
 | R4 | Exit velocity | `contact.resultVelocity` |
 | R5 | Launch angle | `contact.resultVelocity` |
 | R6 | Barrel badge | R4 and R5 (below) |
-| R7 | Shown on the batter's client only, after a contact or a swing and miss | `OnContactConfirmed` (hitting client only); the feedback's miss result (`FinalizeMiss`, local) |
+| R7 | Shown on the batter's client only, after a contact or a swing and miss | `OnContactConfirmed` (hitting client only); the local reporter’s `ConfirmSwingMiss` or an independent lane’s `FinalizeMiss` |
 | R8 | Hidden at the next pitch or 5 s after it appears | `OnFlightStarted` (pitches only) and a delayed event |
 | R9 | Per-player settings on the Main Menu, saved in PlayerData | new settings store (below) |
 
-All values exist on the batter's client when the result is known. The Ball tells its strike
-observer (`PitchCrossingBehaviour.NotifyContact`, which predicts where the incoming pitch would
-have crossed) inside `ApplyContactResult`, before Bat Contact sends `OnContactConfirmed`; on a
-miss the pitch crosses the plate on its own. **No synced field, ownership or network event is
-added.** A taken pitch (no swing: the feedback's `missSwingSpeed`, 5 m/s) shows nothing. The Main
-Menu Batting Info page keeps showing every result as now.
+The batter's client uses [the umpire's swing window](automatic-umpire.md#swing) in games and
+main-field practice. A check, a take or an unknown motion cannot request MISS. A late swing or a
+wide pitch can have no measured closest approach. In that case `resultTimingMissing` hides the
+timing bat, fan and ball, shows “—” for timing and keeps the course information that was observed.
+The independent lanes retain `missSwingSpeed`. All panel decisions are local.
 
 ## Responsibilities
 
@@ -64,13 +63,15 @@ Ball ───────OnFlightStarted─────▶        │  result f
     the contact and the miss path already fill them, so timing is computed in one place.
   - New optional field `resultPanel`. No large method calls the panel: a call into another
     Behaviour saves every local of the method that makes it. `OnContactConfirmed` (accepted
-    contact) and `FinalizeMiss` (a miss result was made) record the result in `_panelNotice` and
+    contact) and `FinalizeMiss` (independent lanes) record the result in `_panelNotice` and
     send `NotifyPanel` one frame later (`SendCustomEventDelayedFrames`), which calls
     `resultPanel._OnContact()` or `_OnMiss()`. `OnFlightStarted` sends `NotifyPanelPitch`
     (`resultPanel._OnPitch()`) the same way, only if `resultPanel.shown` or `resultPanel.pending`
     (field reads first, so an ordinary pitch costs no call). A new sequence drops a notice not yet
     sent.
-  - The 3D trail, ball phantom and contact marker are unchanged.
+  - For an adjudicated delivery, `ConfirmSwingMiss` checks the pitcher and number and consumes a
+    single notification. It calls `_OnMiss` directly after the deadline or catch. It preserves
+    available geometry even if the catch already advanced the Ball sequence.
 - **BattingResultPanelBehaviour** (new, `Runtime/Gameplay/BattingResultPanelBehaviour.cs`, beside
   the feedback): reads, formats, places, shows and hides. It changes no contact, Ball, strike, menu
   or synced state. `[UdonBehaviourSyncMode(None)]`.

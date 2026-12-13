@@ -1,0 +1,147 @@
+using Tsukimi;
+using UnityEngine;
+
+public partial class UmpirePitchReporterBehaviour
+{
+    private bool SampleSwing(double time, float yaw, float x)
+    {
+        float radians = yaw * Mathf.Deg2Rad;
+        Vector3 axis = new Vector3(Mathf.Cos(radians), 0f, Mathf.Sin(radians));
+        return _stroke.Observe(time, new Vector3(x, 1f, 0.2159f), axis, 0.2159f + 0.68f * axis.z,
+            0.855f, new Vector2(0.4275f, 0.855f), 0.4318f, 0.4318f);
+    }
+
+    [TsukimiTest]
+    public void SwingAtThirtyFpsAndRearmForDrySwing()
+    {
+        Assert.IsFalse(SampleSwing(1, -75f, -0.54f));
+        Assert.IsFalse(SampleSwing(1.033, -40f, -0.54f));
+        Assert.IsFalse(SampleSwing(1.066, 0f, -0.54f));
+        Assert.AreEqual(SwingRules.Direct, _stroke.pass);
+        Assert.IsFalse(SampleSwing(1.099, 50f, -0.54f));
+        Assert.IsFalse(SampleSwing(1.132, 73f, -0.54f), "too early to distinguish a check");
+        Assert.IsTrue(SampleSwing(1.165, 108f, -0.54f));
+        Assert.IsFalse(SampleSwing(1.198, 115f, -0.54f));
+        Assert.AreEqual(1, _stroke.serial);
+        SampleSwing(1.25, 10f, -0.54f);
+        SampleSwing(1.30, -60f, -0.54f);
+        SampleSwing(1.40, 75f, -0.54f);
+        Assert.IsTrue(SampleSwing(1.50, 115f, -0.54f));
+        Assert.AreEqual(2, _stroke.serial);
+    }
+
+    [TsukimiTest]
+    public void TenFpsPassNeedsIndependentFollowThrough()
+    {
+        SampleSwing(0, -60f, -0.54f);
+        Assert.IsFalse(SampleSwing(0.1, 75f, -0.54f));
+        Assert.AreEqual(SwingRules.Bracket, _stroke.pass);
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
+        Assert.IsTrue(SampleSwing(0.2, 115f, -0.54f));
+        Assert.AreEqual(SwingStroke.Through, _stroke.reason);
+    }
+
+    [TsukimiTest]
+    public void CheckedAndFrozenPosesCannotBecomeStrikes()
+    {
+        SampleSwing(0, -60f, -0.54f);
+        SampleSwing(0.1, 75f, -0.54f);
+        Assert.IsFalse(SampleSwing(0.2, 60f, -0.54f));
+        Assert.AreEqual(SwingStroke.Check, _stroke.reason);
+        Assert.IsFalse(SampleSwing(0.3, 95f, -0.54f));
+        SampleSwing(0.4, -50f, -0.54f);
+        SampleSwing(0.5, 70f, -0.54f);
+        Assert.IsFalse(SampleSwing(0.6, 70f, -0.54f));
+        Assert.IsFalse(SampleSwing(0.7, 70f, -0.54f));
+        Assert.IsFalse(SampleSwing(0.8, 70f, -0.54f));
+        Assert.IsFalse(SampleSwing(0.9, 80f, -0.54f));
+        Assert.AreEqual(SwingStroke.Inconclusive, _stroke.reason);
+        Assert.AreEqual(0, _stroke.serial);
+    }
+
+    [TsukimiTest]
+    public void BrokenTrackingAndUnprovenCrossings()
+    {
+        SampleSwing(0, -60f, -0.54f);
+        SampleSwing(0.1, 75f, -0.54f);
+        Assert.IsFalse(SampleSwing(0.26, 120f, -0.54f));
+        Assert.AreEqual(SwingStroke.Broken, _stroke.reason);
+        SampleSwing(0.40, -60f, -0.54f);
+        SampleSwing(0.53, 75f, -0.54f);
+        Assert.IsFalse(SampleSwing(0.63, 115f, -0.54f), "130 ms is too long to infer a pass");
+        Assert.AreEqual(SwingStroke.Inconclusive, _stroke.reason);
+        SampleSwing(0.8, -60f, -1.2f);
+        SampleSwing(0.9, 75f, -1.2f);
+        Assert.IsFalse(SampleSwing(1.0, 115f, -1.2f));
+        Assert.AreEqual(SwingStroke.Outside, _stroke.reason);
+        SampleSwing(1.3, -60f, -0.54f);
+        SampleSwing(1.4, 75f, -0.54f);
+        _stroke.BreakTrack();
+        Assert.IsFalse(SampleSwing(1.5, 110f, -0.54f));
+        Assert.AreEqual(0, _stroke.serial);
+    }
+
+    [TsukimiTest]
+    public void OnlyTheBarrelInsideThePhysicalPentagonCounts()
+    {
+        Vector2 barrel = new Vector2(0.4275f, 0.855f);
+        Assert.IsTrue(SwingRules.Crosses(new Vector3(-0.54f, 0.04f, 0.11f), Vector3.right, barrel, 0.4318f, 0.4318f));
+        Assert.IsTrue(SwingRules.Crosses(new Vector3(-0.54f, 2f, 0.25f), Vector3.right, barrel, 0.4318f, 0.4318f));
+        Assert.IsFalse(SwingRules.Crosses(new Vector3(-0.1f, 1f, 0.25f), Vector3.right, barrel, 0.4318f, 0.4318f), "handle only");
+        Assert.IsFalse(SwingRules.Crosses(new Vector3(-0.54f, 1f, 0f), Vector3.right, barrel, 0.4318f, 0.4318f), "rear point");
+        Assert.IsFalse(SwingRules.Crosses(new Vector3(-0.54f, 0f, 0.25f), Vector3.right, barrel, 0.4318f, 0.4318f));
+        Assert.IsFalse(SwingRules.Crosses(new Vector3(-0.54f, 1f, 0.4318f), Vector3.right, barrel, 0.4318f, 0.4318f));
+    }
+
+    [TsukimiTest]
+    public void ExpiredOnsetStillAllowsANewOnTimeStroke()
+    {
+        SampleSwing(1.0, -90f, -0.54f);
+        SampleSwing(1.1, -55f, -0.54f);
+        SampleSwing(1.2, -55f, -0.54f);
+        SampleSwing(1.3, -55f, -0.54f);
+        SampleSwing(1.4, 70f, -0.54f);
+        Assert.IsTrue(SampleSwing(1.5, 110f, -0.54f));
+        Assert.IsTrue(SwingRules.Eligible(_stroke.motionAt, _stroke.startedAt, _stroke.lastAt, 1.0, 1.4));
+        Assert.IsFalse(SwingRules.Eligible(_stroke.motionAt, _stroke.startedAt, _stroke.lastAt, 1.0, 1.35));
+    }
+
+    [TsukimiTest]
+    public void CatchDeadlineAndPreDeadlineMotion()
+    {
+        double close = SwingRules.Close(1.0, -1, 1.08, 1);
+        Assert.IsTrue(System.Math.Abs(close - 1.33) < 0.00001);
+        Assert.IsTrue(SwingRules.Eligible(-1, close, close + 0.2, 0.75, close));
+        Assert.IsFalse(SwingRules.Eligible(-1, close + 0.001, close + 0.12, 0.75, close));
+        Assert.IsTrue(SwingRules.Eligible(1.30, 1.40, 1.51, 0.75, close));
+        Assert.IsFalse(SwingRules.Eligible(1.30, 1.40, 1.531, 0.75, close));
+        Assert.IsFalse(SwingRules.Eligible(1.30, 1.501, 1.51, 0.75, close));
+        Assert.IsFalse(SwingRules.Eligible(-1, 0.74, 0.87, 0.75, close));
+        Assert.IsTrue(SwingRules.Close(1.0, -1, 1.501, 1) == 1.5);
+        Assert.IsTrue(SwingRules.Close(1.0, -1, 1.5, 1) == 1.75);
+        SampleSwing(1.2, -80f, -0.54f);
+        SampleSwing(1.3, -55f, -0.54f);
+        Assert.IsTrue(_stroke.Deadline(0.75, close) > 1.49);
+        SampleSwing(1.4, 65f, -0.54f);
+        Assert.IsTrue(_stroke.Deadline(0.75, close) > 1.52);
+        Assert.IsTrue(SampleSwing(1.5, 110f, -0.54f));
+        Assert.IsTrue(SwingRules.Eligible(_stroke.motionAt, _stroke.startedAt, _stroke.lastAt, 0.75, close));
+    }
+
+    [TsukimiTest]
+    public void BounceWithoutCrossingPreservesSwingAndContactOverridesUnknown()
+    {
+        Assert.IsTrue(SwingRules.Open(0.3, 1.2, 0.5, -1, 0.25) == 0.5);
+        Assert.IsTrue(SwingRules.Open(0.3, -1, 0.5, 0.65, 0.25) < 0.41);
+        Assert.IsTrue(SwingRules.Close(-1, 0.5, -1, 1) == 1.5);
+        Assert.IsTrue(SwingRules.Close(-1, -1, 1.0, 1) == 1.25);
+        int bounced = OutcomeFlags(false, false, true, false);
+        int swing = SwingFlags(bounced, SwingRules.SwingYes);
+        Assert.AreEqual(ContactRules.PitchFlagBounced | ContactRules.PitchFlagNoCrossing | ContactRules.PitchFlagSwing, swing);
+        int unknown = SwingFlags(bounced, SwingRules.SwingUnknown);
+        Assert.AreEqual(bounced | ContactRules.PitchFlagSwingUnknown, unknown);
+        int contact = SwingFlags(unknown | ContactRules.PitchFlagContact, SwingRules.SwingUnknown);
+        Assert.AreEqual(swing | ContactRules.PitchFlagContact, contact);
+        Assert.AreEqual(ContactRules.PitchFlagZoneStrike, SwingFlags(OutcomeFlags(true, true, false, false), SwingRules.SwingNo));
+    }
+}

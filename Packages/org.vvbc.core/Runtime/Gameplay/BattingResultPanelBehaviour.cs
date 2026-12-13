@@ -211,6 +211,7 @@ public partial class BattingResultPanelBehaviour : TsukimiBehaviour
     // The result, copied when it arrives.
     private bool _contact, _bunt;
     private Vector3 _batPosition, _batAxis, _ballPosition;
+    private bool _missingTiming;
     private float _yaw, _yellow, _red;
     private float _quality, _power, _planeX, _normalizedX, _normalizedY, _vertical, _batLength, _sweetSpot;
     private Vector3 _exitVelocity;
@@ -331,10 +332,11 @@ public partial class BattingResultPanelBehaviour : TsukimiBehaviour
         if (ball == null) return false;
         BatContactBehaviour c = f.contact;
         _contact = contactResult;
-        _batPosition = f.resultBatPosition;
-        _batAxis = f.resultBatRotation * Vector3.up;
-        _ballPosition = f.resultBallPosition;
-        _yaw = f.timingYaw;
+        _missingTiming = !contactResult && f.resultTimingMissing;
+        _batPosition = _missingTiming ? Vector3.zero : f.resultBatPosition;
+        _batAxis = _missingTiming ? Vector3.up : f.resultBatRotation * Vector3.up;
+        _ballPosition = _missingTiming ? Vector3.zero : f.resultBallPosition;
+        _yaw = _missingTiming ? 0f : f.timingYaw;
         _yellow = f.yellowDegrees;
         _red = f.redDegrees;
         _observer = ball.motionObserver;
@@ -431,6 +433,9 @@ public partial class BattingResultPanelBehaviour : TsukimiBehaviour
         if (pitchBall != null) pitchBall.gameObject.SetActive(_showBall);
         if (pitchLabel != null) pitchLabel.gameObject.SetActive(_showBall);
         if (bounceTag != null) bounceTag.SetActive(_showBounce);
+        if (timingBat != null) timingBat.gameObject.SetActive(!_missingTiming);
+        if (timingBall != null) timingBall.gameObject.SetActive(!_missingTiming);
+        if (timingFan != null) timingFan.gameObject.SetActive(!_missingTiming);
         if (batStrip != null) batStrip.SetActive(_contact);
         if (contactBand != null) contactBand.SetActive(_contact);
         if (missBand != null) missBand.SetActive(!_contact);
@@ -452,7 +457,8 @@ public partial class BattingResultPanelBehaviour : TsukimiBehaviour
         Vector3 origin = zone.snapshotOrigin, forward = zone.snapshotForward, right = zone.snapshotRight;
         if (forward.sqrMagnitude < 0.5f || right.sqrMagnitude < 0.5f) return false;
         ComposePlacement(origin, forward, right, head, headValid);
-        ComposeTiming(origin, forward, right);
+        if (_missingTiming) { _timingText = "—"; _timingBand = 0; }
+        else ComposeTiming(origin, forward, right);
         bool hasCrossing = observer.hasResult;
         Vector3 crossing = observer.resultCrossing;
         bool bounced = hasCrossing && observer.bounced;

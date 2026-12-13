@@ -18,14 +18,16 @@ MonoBehaviour:
     null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
     %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
     null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    ObjectName:
-    %SystemString, \"VVBCConfigRoot\"\n    batContactClip: %UnityEngineAudioClip,
-    null\n    .export batContactClip\n    batContactMinVolume: %SystemSingle, 0\n   
-    .export batContactMinVolume\n    batContactMaxVolume: %SystemSingle, 0\n    .export
-    batContactMaxVolume\n    batContactMinPitch: %SystemSingle, 0\n    .export batContactMinPitch\n   
-    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batBuntContactClip:
-    %UnityEngineAudioClip, null\n    .export batBuntContactClip\n    batCriticalContactClip:
-    %UnityEngineAudioClip, null\n    .export batCriticalContactClip\n    batCriticalContactSpeedKmh:
-    %SystemSingle, 0\n    .export batCriticalContactSpeedKmh\n    batDropClip: %UnityEngineAudioClip,
+    %SystemString, \"VVBCConfigRoot\"\n    batSwingClip: %UnityEngineAudioClip, null\n   
+    .export batSwingClip\n    batSwingVolume: %SystemSingle, 0\n    .export batSwingVolume\n   
+    batContactClip: %UnityEngineAudioClip, null\n    .export batContactClip\n   
+    batContactMinVolume: %SystemSingle, 0\n    .export batContactMinVolume\n    batContactMaxVolume:
+    %SystemSingle, 0\n    .export batContactMaxVolume\n    batContactMinPitch: %SystemSingle,
+    0\n    .export batContactMinPitch\n    batContactMaxPitch: %SystemSingle, 0\n   
+    .export batContactMaxPitch\n    batBuntContactClip: %UnityEngineAudioClip, null\n   
+    .export batBuntContactClip\n    batCriticalContactClip: %UnityEngineAudioClip,
+    null\n    .export batCriticalContactClip\n    batCriticalContactSpeedKmh: %SystemSingle,
+    0\n    .export batCriticalContactSpeedKmh\n    batDropClip: %UnityEngineAudioClip,
     null\n    .export batDropClip\n    batDropMinimumSpeed: %SystemSingle, 0\n   
     .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle, 0\n    .export
     batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle, 0\n    .export
@@ -116,13 +118,21 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: f77432a3663ead247ad83104e7b95ea6, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 4ab762a1afe7d9bb28c28a761643037b6d4fd73bc05c0b9683540e6957ccd601
+  sourceFingerprint: 275263e75c717cb83782e34930e9607fd6d8ed5596a5ae3feddf4001dfed9511
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
   generatedGpuMaterials: []
   declaredBehaviourSyncMode: 1
   fieldLabels:
+  - symbol: batSwingClip
+    header: Local bat swing
+    tooltip: 
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
   - symbol: batContactClip
     header: Bat contact
     tooltip: 
@@ -228,6 +238,8 @@ MonoBehaviour:
     rangeMin: 0
     rangeMax: 0
   inspectorFields:
+  - batSwingClip
+  - batSwingVolume
   - batContactClip
   - batContactMinVolume
   - batContactMaxVolume
@@ -427,18 +439,22 @@ MonoBehaviour:
   - 
   - 
   - 
+  - 
+  - 
   optBeforeUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
     null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
     %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
     null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    ObjectName:
-    %SystemString, \"VVBCConfigRoot\"\n    batContactClip: %UnityEngineAudioClip,
-    null\n    .export batContactClip\n    batContactMinVolume: %SystemSingle, 0\n   
-    .export batContactMinVolume\n    batContactMaxVolume: %SystemSingle, 0\n    .export
-    batContactMaxVolume\n    batContactMinPitch: %SystemSingle, 0\n    .export batContactMinPitch\n   
-    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batBuntContactClip:
-    %UnityEngineAudioClip, null\n    .export batBuntContactClip\n    batCriticalContactClip:
-    %UnityEngineAudioClip, null\n    .export batCriticalContactClip\n    batCriticalContactSpeedKmh:
-    %SystemSingle, 0\n    .export batCriticalContactSpeedKmh\n    batDropClip: %UnityEngineAudioClip,
+    %SystemString, \"VVBCConfigRoot\"\n    batSwingClip: %UnityEngineAudioClip, null\n   
+    .export batSwingClip\n    batSwingVolume: %SystemSingle, 0\n    .export batSwingVolume\n   
+    batContactClip: %UnityEngineAudioClip, null\n    .export batContactClip\n   
+    batContactMinVolume: %SystemSingle, 0\n    .export batContactMinVolume\n    batContactMaxVolume:
+    %SystemSingle, 0\n    .export batContactMaxVolume\n    batContactMinPitch: %SystemSingle,
+    0\n    .export batContactMinPitch\n    batContactMaxPitch: %SystemSingle, 0\n   
+    .export batContactMaxPitch\n    batBuntContactClip: %UnityEngineAudioClip, null\n   
+    .export batBuntContactClip\n    batCriticalContactClip: %UnityEngineAudioClip,
+    null\n    .export batCriticalContactClip\n    batCriticalContactSpeedKmh: %SystemSingle,
+    0\n    .export batCriticalContactSpeedKmh\n    batDropClip: %UnityEngineAudioClip,
     null\n    .export batDropClip\n    batDropMinimumSpeed: %SystemSingle, 0\n   
     .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle, 0\n    .export
     batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle, 0\n    .export
@@ -530,14 +546,16 @@ MonoBehaviour:
     null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
     %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
     null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    ObjectName:
-    %SystemString, \"VVBCConfigRoot\"\n    batContactClip: %UnityEngineAudioClip,
-    null\n    .export batContactClip\n    batContactMinVolume: %SystemSingle, 0\n   
-    .export batContactMinVolume\n    batContactMaxVolume: %SystemSingle, 0\n    .export
-    batContactMaxVolume\n    batContactMinPitch: %SystemSingle, 0\n    .export batContactMinPitch\n   
-    batContactMaxPitch: %SystemSingle, 0\n    .export batContactMaxPitch\n    batBuntContactClip:
-    %UnityEngineAudioClip, null\n    .export batBuntContactClip\n    batCriticalContactClip:
-    %UnityEngineAudioClip, null\n    .export batCriticalContactClip\n    batCriticalContactSpeedKmh:
-    %SystemSingle, 0\n    .export batCriticalContactSpeedKmh\n    batDropClip: %UnityEngineAudioClip,
+    %SystemString, \"VVBCConfigRoot\"\n    batSwingClip: %UnityEngineAudioClip, null\n   
+    .export batSwingClip\n    batSwingVolume: %SystemSingle, 0\n    .export batSwingVolume\n   
+    batContactClip: %UnityEngineAudioClip, null\n    .export batContactClip\n   
+    batContactMinVolume: %SystemSingle, 0\n    .export batContactMinVolume\n    batContactMaxVolume:
+    %SystemSingle, 0\n    .export batContactMaxVolume\n    batContactMinPitch: %SystemSingle,
+    0\n    .export batContactMinPitch\n    batContactMaxPitch: %SystemSingle, 0\n   
+    .export batContactMaxPitch\n    batBuntContactClip: %UnityEngineAudioClip, null\n   
+    .export batBuntContactClip\n    batCriticalContactClip: %UnityEngineAudioClip,
+    null\n    .export batCriticalContactClip\n    batCriticalContactSpeedKmh: %SystemSingle,
+    0\n    .export batCriticalContactSpeedKmh\n    batDropClip: %UnityEngineAudioClip,
     null\n    .export batDropClip\n    batDropMinimumSpeed: %SystemSingle, 0\n   
     .export batDropMinimumSpeed\n    batDropMaximumSpeed: %SystemSingle, 0\n    .export
     batDropMaximumSpeed\n    batDropMinimumVolume: %SystemSingle, 0\n    .export

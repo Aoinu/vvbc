@@ -74,6 +74,7 @@ Remote sounds are unchanged: each client plays them with its own copy of the sce
 
 | Setting | Root fields | Reader |
 |---|---|---|
+| `bat.swing` | `batSwingClip`, `batSwingVolume` (0.55) | `UmpirePitchReporterBehaviour` on HomePlate, local 2D |
 | `bat.contact` | `batContactClip`, `batContactMin/MaxVolume`, `batContactMin/MaxPitch` | `FeedbackImpactAudioBehaviour` (Bat) |
 | `bat.buntContact`, `bat.criticalContact` | `batBuntContactClip`, `batCriticalContactClip`, `batCriticalContactSpeedKmh` | same |
 | `bat.drop` | `batDropClip`, `batDropMinimum/MaximumSpeed`, `batDropMinimum/MaximumVolume`, `batDropPitch` | same |

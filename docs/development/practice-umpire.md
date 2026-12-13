@@ -79,12 +79,10 @@ Batting-pitcher pitches are not counted as pitches of a pitcher. Since the field
 pitcher runs in practice mode only, so the official umpire no longer receives machine pitches; the
 acceptance is kept unchanged.
 
-**No bat, no swing.** The batter's reporter reads the swing from Bat Motion; a batter who held no bat
-in hand (`BatMotionBehaviour.IsLocallyHeld`) at the crossing nor at the report cannot have swung, so
-that pitch is reported as no swing (`UmpirePitchReporterBehaviour.SwingWithBat`) and called by the
-zone. A held bat whose motion cannot be measured is reported *swing unknown* and ruled as no swing
-(the zone decides; [default rulings](automatic-umpire.md#default-rulings)); a pitch the bat made
-contact with is always a swing.
+**Bat observation.** The [same swing rules](automatic-umpire.md#swing) apply throughout the
+main-field practice window, including after a bounce or a catch. With no bat held the zone decides.
+Insufficient tracking gives SwingUnknown and the umpire uses the zone. An accepted contact counts
+as a swing. The report, MISS and the local swing sound share the same stroke evidence.
 
 ## The practice play
 

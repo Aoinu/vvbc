@@ -104,6 +104,50 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     public BattingResultPanelBehaviour resultPanel;
     public float displayDelay = 1f;
     public float missSwingSpeed = 5f;
+
+    // An adjudicated pitch can outlive flightSequence (a catch increments it).
+    // Copy the best geometry as it is measured, even on the last frame before a hold.
+    [HideInInspector] public bool resultTimingMissing;
+    private int _swingPitcher, _swingNumber;
+    private bool _adjudicated, _savedClosest, _swingDelivered;
+    private Vector3 _savedRoot, _savedBall;
+    private Quaternion _savedBatRotation;
+    private float _savedYaw;
+
+    public void BeginSwingPitch(int pitcher, int number)
+    {
+        _swingPitcher = pitcher;
+        _swingNumber = number;
+        _adjudicated = true;
+        _savedClosest = false;
+        _swingDelivered = false;
+    }
+
+    public bool ConfirmSwingMiss(int pitcher, int number)
+    {
+        if (!_adjudicated || _swingDelivered || pitcher != _swingPitcher || number != _swingNumber) return false;
+        _swingDelivered = true;
+        resultIsContact = false;
+        resultTimingMissing = !_savedClosest;
+        if (_savedClosest)
+        {
+            resultBatPosition = _savedRoot;
+            resultBallPosition = _savedBall;
+            resultBatRotation = _savedBatRotation;
+            timingYaw = _savedYaw;
+            // Keep the existing trail and metrics when their sequence is still current.
+            if (flight != null && _sequence == flight.flightSequence && _hasClosest)
+            {
+                _hasResult = true;
+                _shown = false;
+                _metricsDirty = true;
+                _showAt = Time.timeAsDouble + Mathf.Max(0f, displayDelay);
+            }
+        }
+        if (resultPanel == null) return false;
+        resultPanel._OnMiss();
+        return resultPanel.pending;
+    }
     public float peakBeforeEntry = 0.3f;
     public float peakAfterExit = 0.1f;
     public float yellowDegrees = 15f;
@@ -196,6 +240,8 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
 #endif
     {
         StopFeedbackSampling();
+        _adjudicated = false;
+        resultTimingMissing = false;
         if (flight != null) ResetForSequence(flight.flightSequence);
         if (resultPanel != null && (resultPanel.shown || resultPanel.pending))
             SendCustomEventDelayedFrames(nameof(NotifyPanelPitch), 0);
@@ -342,6 +388,8 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
             contact.contactPitchSequence != flight.flightSequence) return;
         if (_sequence != flight.flightSequence) ResetForSequence(flight.flightSequence);
         if (_hasResult && resultIsContact) return;
+        _swingDelivered = true;
+        resultTimingMissing = false;
         _hasResult = true; resultIsContact = true; _shown = false;
         _metricsDirty = true;
         _time = contact.contactTime;

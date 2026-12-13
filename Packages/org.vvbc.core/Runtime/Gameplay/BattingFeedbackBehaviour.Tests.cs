@@ -210,4 +210,27 @@ public partial class BattingFeedbackBehaviour
             Assert.AreEqual(linear, FirstPoseAtOrAfter(t));
         }
     }
+
+    [TsukimiTest]
+    public void AdjudicatedMissIsKeyedAndSurvivesACatch()
+    {
+        resultPanel = null;
+        BeginSwingPitch(3, 9);
+        _hasClosest = true;
+        _speed = 100f;
+        FinalizeMiss(2);
+        Assert.IsFalse(_hasResult, "speed alone cannot cause an adjudicated miss");
+        _savedClosest = true;
+        ResetForSequence(21);
+        Assert.IsTrue(_savedClosest && _adjudicated);
+        Assert.IsFalse(ConfirmSwingMiss(3, 8));
+        Assert.IsFalse(_swingDelivered);
+        ConfirmSwingMiss(3, 9);
+        Assert.IsTrue(_swingDelivered);
+        Assert.IsFalse(ConfirmSwingMiss(3, 9));
+        BeginSwingPitch(3, 10);
+        Assert.IsFalse(_savedClosest || _swingDelivered);
+        Assert.IsFalse(ConfirmSwingMiss(3, 9));
+        Assert.IsFalse(_swingDelivered);
+    }
 }

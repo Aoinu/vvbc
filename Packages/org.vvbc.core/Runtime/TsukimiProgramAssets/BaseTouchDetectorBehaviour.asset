@@ -35,52 +35,96 @@ MonoBehaviour:
     _exits: %SystemInt32Array, null\n    _lastEventType: %SystemInt32, 0\n    _lastEventBase:
     %SystemInt32, -1\n    _lastEventParts: %SystemInt32, 0\n    _lastEventPosition:
     %UnityEngineVector3, null\n    _unrecorded: %SystemInt32, 0\n    _missedCapsuleExits:
-    %SystemInt32, 0\n    _samples: %SystemInt32, 0\n    __refl_typeid: %SystemInt64,
-    null\n    __refl_typename: %SystemString, \"BaseTouchDetectorBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
-    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now:
-    %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n    ___VvbcFlush_calls:
-    %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n    ___VvbcFlush___t0:
-    %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32, 0\n    ___VvbcFlush___t2:
-    %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray, null\n   
-    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
-    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
-    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __GetTouchMask_ret: %SystemInt32, 0\n    .export __GetTouchMask_ret\n   
-    __GetTouchMask_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetParts__SystemInt32_p_0:
-    %SystemInt32, 0\n    __GetParts__SystemInt32___t0: %SystemInt32, 0\n    __GetParts__SystemInt32_ret:
-    %SystemInt32, 0\n    .export __GetParts__SystemInt32_ret\n    __GetParts__SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __GetCapsule__SystemInt32_p_0: %SystemInt32, 0\n   
-    __GetCapsule__SystemInt32___t0: %SystemBoolean, null\n    __GetCapsule__SystemInt32___inl1__baseIndex:
-    %SystemInt32, 0\n    __GetCapsule__SystemInt32___inl1____t0: %SystemBoolean,
-    null\n    __GetCapsule__SystemInt32_ret: %SystemBoolean, null\n    .export __GetCapsule__SystemInt32_ret\n   
-    __GetCapsule__SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetEnterCount__SystemInt32_p_0:
-    %SystemInt32, 0\n    __GetEnterCount__SystemInt32___t0: %SystemInt32, 0\n   
-    __GetEnterCount__SystemInt32_ret: %SystemInt32, 0\n    .export __GetEnterCount__SystemInt32_ret\n   
-    __GetEnterCount__SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetExitCount__SystemInt32_p_0:
-    %SystemInt32, 0\n    __GetExitCount__SystemInt32___t0: %SystemInt32, 0\n    __GetExitCount__SystemInt32_ret:
+    %SystemInt32, 0\n    _samples: %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__readyAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__motionAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__startedAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__passAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__deepAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__lastAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__angle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__forward:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__peak:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__retreat:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___root:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___axis:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___readyZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___deepAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___baseAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___baseZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___baseAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___previous:
+    %SystemBoolean, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__phase:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__reason:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__pass:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__serial:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__readyAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__motionAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__startedAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__passAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__deepAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__lastAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__angle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__forward:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__peak:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__retreat:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___root:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___axis:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___readyZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___deepAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___previous:
+    %SystemBoolean, null\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
+    %SystemString, \"BaseTouchDetectorBehaviour\"\n    __refl_typeids: %SystemInt64Array,
+    null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
+    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
+    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
+    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
+    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
+    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
+    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __GetTouchMask_ret: %SystemInt32, 0\n    .export
+    __GetTouchMask_ret\n    __GetTouchMask_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __GetParts__SystemInt32_p_0: %SystemInt32, 0\n    __GetParts__SystemInt32___t0:
+    %SystemInt32, 0\n    __GetParts__SystemInt32_ret: %SystemInt32, 0\n    .export
+    __GetParts__SystemInt32_ret\n    __GetParts__SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetCapsule__SystemInt32_p_0: %SystemInt32, 0\n    __GetCapsule__SystemInt32___t0:
+    %SystemBoolean, null\n    __GetCapsule__SystemInt32___inl1__baseIndex: %SystemInt32,
+    0\n    __GetCapsule__SystemInt32___inl1____t0: %SystemBoolean, null\n    __GetCapsule__SystemInt32_ret:
+    %SystemBoolean, null\n    .export __GetCapsule__SystemInt32_ret\n    __GetCapsule__SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __GetEnterCount__SystemInt32_p_0: %SystemInt32,
+    0\n    __GetEnterCount__SystemInt32___t0: %SystemInt32, 0\n    __GetEnterCount__SystemInt32_ret:
+    %SystemInt32, 0\n    .export __GetEnterCount__SystemInt32_ret\n    __GetEnterCount__SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __GetExitCount__SystemInt32_p_0: %SystemInt32,
+    0\n    __GetExitCount__SystemInt32___t0: %SystemInt32, 0\n    __GetExitCount__SystemInt32_ret:
     %SystemInt32, 0\n    .export __GetExitCount__SystemInt32_ret\n    __GetExitCount__SystemInt32_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __GetLastEventType_ret: %SystemInt32, 0\n    .export
     __GetLastEventType_ret\n    __GetLastEventType_retjump: %SystemUInt32, 0xFFFFFFFC\n   
@@ -5788,7 +5832,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: c7b39f055e1844446afffc4bb3e5c16d, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 45d5bec12334b378d3620280909e9995e1bd5deddccaa03dda72c19874f3bff6
+  sourceFingerprint: 5a5442ef0aa20b50fae535b73c18001ac1668d0ac05df28eae158952ad8da3d4
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -5883,52 +5927,96 @@ MonoBehaviour:
     _exits: %SystemInt32Array, null\n    _lastEventType: %SystemInt32, 0\n    _lastEventBase:
     %SystemInt32, -1\n    _lastEventParts: %SystemInt32, 0\n    _lastEventPosition:
     %UnityEngineVector3, null\n    _unrecorded: %SystemInt32, 0\n    _missedCapsuleExits:
-    %SystemInt32, 0\n    _samples: %SystemInt32, 0\n    __refl_typeid: %SystemInt64,
-    null\n    __refl_typename: %SystemString, \"BaseTouchDetectorBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
-    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now:
-    %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n    ___VvbcFlush_calls:
-    %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n    ___VvbcFlush___t0:
-    %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32, 0\n    ___VvbcFlush___t2:
-    %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray, null\n   
-    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
-    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
-    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __GetTouchMask_ret: %SystemInt32, 0\n    .export __GetTouchMask_ret\n   
-    __GetTouchMask_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetParts__SystemInt32_p_0:
-    %SystemInt32, 0\n    __GetParts__SystemInt32___t0: %SystemInt32, 0\n    __GetParts__SystemInt32_ret:
-    %SystemInt32, 0\n    .export __GetParts__SystemInt32_ret\n    __GetParts__SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __GetCapsule__SystemInt32_p_0: %SystemInt32, 0\n   
-    __GetCapsule__SystemInt32___t0: %SystemBoolean, null\n    __GetCapsule__SystemInt32___inl1__baseIndex:
-    %SystemInt32, 0\n    __GetCapsule__SystemInt32___inl1____t0: %SystemBoolean,
-    null\n    __GetCapsule__SystemInt32_ret: %SystemBoolean, null\n    .export __GetCapsule__SystemInt32_ret\n   
-    __GetCapsule__SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetEnterCount__SystemInt32_p_0:
-    %SystemInt32, 0\n    __GetEnterCount__SystemInt32___t0: %SystemInt32, 0\n   
-    __GetEnterCount__SystemInt32_ret: %SystemInt32, 0\n    .export __GetEnterCount__SystemInt32_ret\n   
-    __GetEnterCount__SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetExitCount__SystemInt32_p_0:
-    %SystemInt32, 0\n    __GetExitCount__SystemInt32___t0: %SystemInt32, 0\n    __GetExitCount__SystemInt32_ret:
+    %SystemInt32, 0\n    _samples: %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__readyAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__motionAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__startedAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__passAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__deepAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__lastAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__angle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__forward:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__peak:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__retreat:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___root:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___axis:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___readyZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___deepAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___baseAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___baseZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___baseAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___previous:
+    %SystemBoolean, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__phase:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__reason:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__pass:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__serial:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__readyAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__motionAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__startedAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__passAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__deepAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__lastAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__angle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__forward:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__peak:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__retreat:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___root:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___axis:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___readyZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___deepAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___previous:
+    %SystemBoolean, null\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
+    %SystemString, \"BaseTouchDetectorBehaviour\"\n    __refl_typeids: %SystemInt64Array,
+    null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
+    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
+    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
+    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
+    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
+    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
+    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __GetTouchMask_ret: %SystemInt32, 0\n    .export
+    __GetTouchMask_ret\n    __GetTouchMask_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __GetParts__SystemInt32_p_0: %SystemInt32, 0\n    __GetParts__SystemInt32___t0:
+    %SystemInt32, 0\n    __GetParts__SystemInt32_ret: %SystemInt32, 0\n    .export
+    __GetParts__SystemInt32_ret\n    __GetParts__SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetCapsule__SystemInt32_p_0: %SystemInt32, 0\n    __GetCapsule__SystemInt32___t0:
+    %SystemBoolean, null\n    __GetCapsule__SystemInt32___inl1__baseIndex: %SystemInt32,
+    0\n    __GetCapsule__SystemInt32___inl1____t0: %SystemBoolean, null\n    __GetCapsule__SystemInt32_ret:
+    %SystemBoolean, null\n    .export __GetCapsule__SystemInt32_ret\n    __GetCapsule__SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __GetEnterCount__SystemInt32_p_0: %SystemInt32,
+    0\n    __GetEnterCount__SystemInt32___t0: %SystemInt32, 0\n    __GetEnterCount__SystemInt32_ret:
+    %SystemInt32, 0\n    .export __GetEnterCount__SystemInt32_ret\n    __GetEnterCount__SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __GetExitCount__SystemInt32_p_0: %SystemInt32,
+    0\n    __GetExitCount__SystemInt32___t0: %SystemInt32, 0\n    __GetExitCount__SystemInt32_ret:
     %SystemInt32, 0\n    .export __GetExitCount__SystemInt32_ret\n    __GetExitCount__SystemInt32_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __GetLastEventType_ret: %SystemInt32, 0\n    .export
     __GetLastEventType_ret\n    __GetLastEventType_retjump: %SystemUInt32, 0xFFFFFFFC\n   
@@ -11654,52 +11742,96 @@ MonoBehaviour:
     _exits: %SystemInt32Array, null\n    _lastEventType: %SystemInt32, 0\n    _lastEventBase:
     %SystemInt32, -1\n    _lastEventParts: %SystemInt32, 0\n    _lastEventPosition:
     %UnityEngineVector3, null\n    _unrecorded: %SystemInt32, 0\n    _missedCapsuleExits:
-    %SystemInt32, 0\n    _samples: %SystemInt32, 0\n    __refl_typeid: %SystemInt64,
-    null\n    __refl_typename: %SystemString, \"BaseTouchDetectorBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
-    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now:
-    %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n    ___VvbcFlush_calls:
-    %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n    ___VvbcFlush___t0:
-    %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32, 0\n    ___VvbcFlush___t2:
-    %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray, null\n   
-    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
-    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
-    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __GetTouchMask_ret: %SystemInt32, 0\n    .export __GetTouchMask_ret\n   
-    __GetTouchMask_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetParts__SystemInt32_p_0:
-    %SystemInt32, 0\n    __GetParts__SystemInt32___t0: %SystemInt32, 0\n    __GetParts__SystemInt32_ret:
-    %SystemInt32, 0\n    .export __GetParts__SystemInt32_ret\n    __GetParts__SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __GetCapsule__SystemInt32_p_0: %SystemInt32, 0\n   
-    __GetCapsule__SystemInt32___t0: %SystemBoolean, null\n    __GetCapsule__SystemInt32___inl1__baseIndex:
-    %SystemInt32, 0\n    __GetCapsule__SystemInt32___inl1____t0: %SystemBoolean,
-    null\n    __GetCapsule__SystemInt32_ret: %SystemBoolean, null\n    .export __GetCapsule__SystemInt32_ret\n   
-    __GetCapsule__SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetEnterCount__SystemInt32_p_0:
-    %SystemInt32, 0\n    __GetEnterCount__SystemInt32___t0: %SystemInt32, 0\n   
-    __GetEnterCount__SystemInt32_ret: %SystemInt32, 0\n    .export __GetEnterCount__SystemInt32_ret\n   
-    __GetEnterCount__SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetExitCount__SystemInt32_p_0:
-    %SystemInt32, 0\n    __GetExitCount__SystemInt32___t0: %SystemInt32, 0\n    __GetExitCount__SystemInt32_ret:
+    %SystemInt32, 0\n    _samples: %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__readyAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__motionAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__startedAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__passAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__deepAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__lastAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__angle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__forward:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__peak:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__retreat:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___root:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___axis:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___readyZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___deepAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___baseAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___baseZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___baseAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack___previous:
+    %SystemBoolean, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__phase:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__reason:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__pass:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__serial:
+    %SystemInt32, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__readyAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__motionAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__startedAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__passAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__deepAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__lastAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__angle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__forward:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__peak:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe__retreat:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___root:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___axis:
+    %UnityEngineVector3, null\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___readyZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___deepAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseAngle:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseZ:
+    %SystemSingle, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseAt:
+    %SystemDouble, 0\n    __thisout__G11zSwingStroke2z22P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__Observe___previous:
+    %SystemBoolean, null\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
+    %SystemString, \"BaseTouchDetectorBehaviour\"\n    __refl_typeids: %SystemInt64Array,
+    null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
+    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
+    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
+    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
+    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
+    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
+    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __GetTouchMask_ret: %SystemInt32, 0\n    .export
+    __GetTouchMask_ret\n    __GetTouchMask_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __GetParts__SystemInt32_p_0: %SystemInt32, 0\n    __GetParts__SystemInt32___t0:
+    %SystemInt32, 0\n    __GetParts__SystemInt32_ret: %SystemInt32, 0\n    .export
+    __GetParts__SystemInt32_ret\n    __GetParts__SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetCapsule__SystemInt32_p_0: %SystemInt32, 0\n    __GetCapsule__SystemInt32___t0:
+    %SystemBoolean, null\n    __GetCapsule__SystemInt32___inl1__baseIndex: %SystemInt32,
+    0\n    __GetCapsule__SystemInt32___inl1____t0: %SystemBoolean, null\n    __GetCapsule__SystemInt32_ret:
+    %SystemBoolean, null\n    .export __GetCapsule__SystemInt32_ret\n    __GetCapsule__SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __GetEnterCount__SystemInt32_p_0: %SystemInt32,
+    0\n    __GetEnterCount__SystemInt32___t0: %SystemInt32, 0\n    __GetEnterCount__SystemInt32_ret:
+    %SystemInt32, 0\n    .export __GetEnterCount__SystemInt32_ret\n    __GetEnterCount__SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __GetExitCount__SystemInt32_p_0: %SystemInt32,
+    0\n    __GetExitCount__SystemInt32___t0: %SystemInt32, 0\n    __GetExitCount__SystemInt32_ret:
     %SystemInt32, 0\n    .export __GetExitCount__SystemInt32_ret\n    __GetExitCount__SystemInt32_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __GetLastEventType_ret: %SystemInt32, 0\n    .export
     __GetLastEventType_ret\n    __GetLastEventType_retjump: %SystemUInt32, 0xFFFFFFFC\n   

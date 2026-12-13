@@ -348,6 +348,8 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private readonly int[] _outSeq = new int[MaxOut];
     private readonly int[] _outExtra = new int[MaxOut];
     private readonly double[] _outTime = new double[MaxOut];
+    private readonly int[] _outPitcher = new int[MaxOut], _outPitch = new int[MaxOut];
+    private readonly double[] _outRelease = new double[MaxOut];
     private int _outCount;
     // Engine rulings are numbered per play from 1; _seq is the last one the controller settled.
     private int _seq;
@@ -851,7 +853,12 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private int SendRuling(int i)
     {
         if (_testSink != null) return SendToTest(i);
-        return match.AdjApplyRuling(_playId, _source, _outSeq[i], _outTime[i], _outCode[i], _outRunner[i], _outArg[i], false);
+        string before = _evtOn ? match.AuditCounts() : "";
+        int result = match.AdjApplyRuling(_playId, _source, _outSeq[i], _outTime[i], _outCode[i], _outRunner[i], _outArg[i], false);
+        if (_evtOn) match.AuditAutomatic(_outPitcher[i], _outPitch[i], _playId, _outCode[i], result, before,
+            ",\"seq\":" + _outSeq[i] + ",\"runner\":" + _outRunner[i] + ",\"arg\":" + _outArg[i]
+            + ",\"releaseSt\":" + EvtFixed(_outRelease[i]) + ",\"eventSt\":" + EvtFixed(_outTime[i]));
+        return result;
     }
 
     private void SendMark(int i)
@@ -902,6 +909,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         if (!SettledOrDuplicate(result)) return result;
         int at = _outCount++;
         _outKind[at] = OutRuling;
+        _outPitcher[at] = _pcPitcher;
+        _outPitch[at] = _pcNumber;
+        _outRelease[at] = _pcRelease;
         _outCode[at] = code;
         _outRunner[at] = runnerId;
         _outArg[at] = arg;

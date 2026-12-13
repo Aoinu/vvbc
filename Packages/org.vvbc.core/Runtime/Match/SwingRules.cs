@@ -1,71 +1,237 @@
 using UnityEngine;
 
-// Swing recognition for the batter's pitch result (docs/development/automatic-umpire.md#swing).
-// Pure: the batter's client measures its own bat around the pitch's plate crossing from the bat's
-// existing motion history and hands the numbers in; nothing here reads a Behaviour or a clock.
-// A swing is independent of contact: a check swing that stays slow, short or never comes forward
-// is not one, and a bat swung with no pitch in the air is never reported at all.
-//
-// Three answers. A missing measurement never loosens the rule (a fast bat whose sweep was not
-// seen is not a swing by speed alone) and never becomes "no swing" by default either: a no swing
-// needs a measurement that rules the swing out, a swing one that shows every condition.
+// All distances are metres in a plate frame: x goes from the batter across the
+// plate, z towards the pitcher, y up. The physical pentagon is independent of ABS.
 public static class SwingRules
 {
     public const int SwingNo = 0;
     public const int SwingYes = 1;
     public const int SwingUnknown = 2;
+    public const int Direct = 1;
+    public const int Bracket = 2;
+    public const double Gap = 0.150001;
+    public const double StartLimit = 0.220001;
+    public const double StrokeLimit = 0.300001;
+    public const double ConfirmLimit = 0.200001;
+    public const double CatchWait = 0.50;
+    public const double AfterCatch = 0.25;
+    public const float Shake = 10f;
 
-    // A bat history this close to the window's ends still covers it (one sample apart), seconds.
-    public const float CoverageSlackSeconds = 0.05f;
-
-    // A swing: the sweet spot fast enough, the bat turning fast enough, a sweep of the bat's
-    // horizontal direction at least minSweepDegrees within the window, and (when asked) the sweet
-    // spot moving toward the pitcher by at least minForward metres.
-    //   - speeds below a threshold over a history covering the window: no swing (whatever the poses);
-    //   - speeds met and the poses at both ends known: swing or no swing by the sweep and forward
-    //     motion, but a short sweep over a window the poses did not cover is not known;
-    //   - otherwise (no bat, no history, a window not covered): not known.
-    public static int Classify(SwingMeasure m, float minSpeed, float minAngularSpeed, float minSweepDegrees, float minForward, bool requireForward)
+    public static double Open(double release, double plate, double ground, double caught, double before)
     {
-        if (!m.measured) return SwingUnknown;
-        bool fastEnough = m.peakSpeed >= minSpeed && m.peakAngularSpeed >= minAngularSpeed;
-        if (!fastEnough) return m.speedCovers ? SwingNo : SwingUnknown;
-        if (!m.poseKnown) return SwingUnknown;
-        bool swept = SweepDegrees(m.axisStart, m.axisEnd) >= minSweepDegrees;
-        bool forward = !requireForward || Vector3.Dot(m.sweetEnd - m.sweetStart, Flat(m.towardPitcher)) >= minForward;
-        if (swept && forward) return SwingYes;
-        return m.poseCovers ? SwingNo : SwingUnknown;
+        double anchor = plate >= 0 ? plate : caught;
+        double first = anchor >= 0 ? anchor - before : ground;
+        if (ground >= 0 && ground < first) first = ground;
+        return System.Math.Max(release, first);
     }
 
-    // Whether a history from oldest to latest covers [start, end].
-    public static bool Covers(double oldest, double latest, double start, double end)
+    public static double Close(double plate, double ground, double caught, double bounceWait)
     {
-        return latest > oldest && oldest <= start + CoverageSlackSeconds && latest >= end - CoverageSlackSeconds;
+        double limit = plate >= 0 ? plate + CatchWait : ground >= 0 ? ground + bounceWait : caught;
+        return caught >= 0 && caught <= limit ? caught + AfterCatch : limit;
     }
 
-    // The angle between two bat axes on the horizontal plane, in degrees (0 when either is vertical).
-    public static float SweepDegrees(Vector3 a, Vector3 b)
+    // Clip the interval of positions along the bat against slope * u < remaining.
+    private static Vector2 Clip(Vector2 span, float slope, float remaining)
     {
-        Vector3 fa = Flat(a), fb = Flat(b);
-        if (fa.sqrMagnitude < 0.0001f || fb.sqrMagnitude < 0.0001f) return 0f;
-        return Vector3.Angle(fa, fb);
+        if (Mathf.Abs(slope) < 0.000001f) return remaining > 0f ? span : Vector2.zero;
+        float edge = remaining / slope;
+        // Return a new value. Component writes on a Vector2 argument can be
+        // lost on the optimized Udon path.
+        if (slope > 0f) return new Vector2(span.x, Mathf.Min(span.y, edge));
+        return new Vector2(Mathf.Max(span.x, edge), span.y);
     }
 
-    private static Vector3 Flat(Vector3 v) { return new Vector3(v.x, 0f, v.z); }
+    public static Vector2 Inside(Vector3 root, Vector3 axis, Vector2 barrel, float width, float depth, float inset)
+    {
+        float side = width * 0.5f - inset;
+        float k = depth / width;
+        float corner = root.z - inset * Mathf.Sqrt(1f + k * k);
+        Vector2 span = Clip(barrel, axis.x, side - root.x);
+        span = Clip(span, -axis.x, side + root.x);
+        span = Clip(span, axis.z, depth - inset - root.z);
+        span = Clip(span, k * axis.x - axis.z, corner - k * root.x);
+        span = Clip(span, -k * axis.x - axis.z, corner + k * root.x);
+        return Clip(span, -axis.y, root.y - inset);
+    }
+
+    public static bool Crosses(Vector3 root, Vector3 axis, Vector2 barrel, float width, float depth)
+    {
+        Vector2 part = Inside(root, axis, barrel, width, depth, 0f);
+        return part.y - part.x > 0.0001f;
+    }
+
+    // Only the same lengthwise piece of barrel reaching the inset plate in both
+    // zero-yaw projections can bridge a short gap. Never synthesize a deep pose.
+    public static bool Spans(Vector3 b0, Vector3 a0, Vector3 b1, Vector3 a1, Vector2 barrel, float width, float depth)
+    {
+        Vector3 flat0 = new Vector3(Mathf.Sqrt(a0.x * a0.x + a0.z * a0.z), a0.y, 0f);
+        Vector3 flat1 = new Vector3(Mathf.Sqrt(a1.x * a1.x + a1.z * a1.z), a1.y, 0f);
+        Vector2 part = Inside(b0, flat0, barrel, width, depth, 0.02f);
+        if (part.y <= part.x) return false;
+        part = Inside(b1, flat1, part, width, depth, 0.02f);
+        return part.y - part.x > 0.0001f;
+    }
+
+    // An observed onset can carry exactly this attempt past the deadline.
+    public static bool Eligible(double motion, double start, double finish, double open, double close)
+    {
+        if (start < open || finish < start || finish > close + ConfirmLimit || finish - start > StrokeLimit) return false;
+        return start <= close || (motion >= open && motion <= close && start - motion <= ConfirmLimit);
+    }
 }
 
-// What the batter's client measured of its bat around one pitch's crossing.
-public partial struct SwingMeasure
+// Independent of the ball. A complete stroke is also local feedback during dry swings.
+public struct SwingStroke
 {
-    public bool measured;          // the bat's motion history had samples in the window
-    public bool speedCovers;       // ... and covered the whole window (the peaks are the window's)
-    public float peakSpeed;        // sweet spot, m/s
-    public float peakAngularSpeed; // degrees per second
-    public bool poseKnown;         // the bat poses at the window's start and end were sampled
-    public bool poseCovers;        // ... at the window's own ends (not a shorter part of it)
-    public Vector3 axisStart;      // bat axis (root to tip) at the start of the window
-    public Vector3 axisEnd;
-    public Vector3 sweetStart;     // sweet spot position at the start of the window
-    public Vector3 sweetEnd;
-    public Vector3 towardPitcher;  // horizontal direction from the plate toward the pitcher
+    public const int Idle = 0, Ready = 1, Started = 2, Deep = 3, Finished = 4;
+    public const int Normal = 0, Check = 1, Broken = 2, Outside = 3, Inconclusive = 4, Through = 5;
+    public int phase, reason, pass, serial;
+    public double readyAt, motionAt, startedAt, passAt, deepAt, lastAt;
+    public float angle, forward, peak, retreat;
+    private Vector3 _root, _axis;
+    private float _readyZ, _deepAngle, _baseAngle, _baseZ;
+    private double _baseAt;
+    private bool _previous;
+
+    public void BreakTrack()
+    {
+        phase = Idle;
+        pass = 0;
+        reason = Broken;
+        motionAt = -1;
+        _previous = false;
+    }
+
+    // Returns true exactly once until a new ready pose has been observed.
+    public bool Observe(double time, Vector3 root, Vector3 axis, float sweetZ, float length,
+        Vector2 barrel, float width, float depth)
+    {
+        reason = Normal;
+        retreat = 0f;
+        bool valid = time >= 0 && root.sqrMagnitude < float.MaxValue && axis.sqrMagnitude < float.MaxValue &&
+            Mathf.Abs(sweetZ) < float.MaxValue && axis.x * axis.x + axis.z * axis.z >= 0.16f &&
+            width > 0f && depth > 0f && length > 0f && barrel.x < barrel.y;
+        float yaw = valid ? Mathf.Atan2(axis.z, axis.x) * Mathf.Rad2Deg : 0f;
+        double dt = time - lastAt;
+        float turn = yaw - angle;
+        if (!valid || (_previous && (dt <= 0 || dt > SwingRules.Gap || Mathf.Abs(turn) > 155f ||
+            (root - _root).sqrMagnitude > length * length * 0.25f)))
+        {
+            // T# cannot call a mutating struct method on this.
+            phase = Idle;
+            pass = 0;
+            reason = Broken;
+            motionAt = -1;
+            _previous = false;
+            if (!valid) return false;
+        }
+        bool advances = _previous && turn > 0f && sweetZ > forward;
+        if (phase == Finished) phase = Idle;
+        if ((phase == Started || phase == Deep) && time - startedAt > SwingRules.StrokeLimit)
+        {
+            reason = phase == Deep ? Inconclusive : Check;
+            phase = Idle;
+        }
+        // Expiring an optional onset only removes the late-start grace.
+        // A fresh ready pose can still qualify directly before the deadline.
+        if (phase == Ready && motionAt >= 0 && time - motionAt > SwingRules.ConfirmLimit) motionAt = -1;
+        if (phase >= Started || (phase == Ready && motionAt >= 0))
+        {
+            peak = Mathf.Max(peak, yaw);
+            retreat = peak - yaw;
+            if (retreat > SwingRules.Shake)
+            {
+                phase = Idle;
+                reason = Check;
+            }
+        }
+        if (phase == Idle)
+        {
+            motionAt = -1;
+            pass = 0;
+        }
+        if (phase == Ready && motionAt < 0)
+        {
+            if (time - _baseAt > 0.120001)
+            {
+                _baseAt = readyAt;
+                _baseAngle = angle;
+                _baseZ = forward;
+            }
+            if (time - _baseAt <= 0.120001 && yaw - _baseAngle >= 12f && sweetZ - _baseZ >= 0.05f * length)
+            {
+                motionAt = time;
+                peak = yaw;
+            }
+        }
+        if (yaw >= -115f && yaw <= -25f)
+        {
+            if (phase != Ready || yaw <= _baseAngle)
+            {
+                _baseAt = time;
+                _baseAngle = yaw;
+                _baseZ = sweetZ;
+            }
+            if (phase != Ready) motionAt = -1;
+            phase = Ready;
+            readyAt = time;
+            _readyZ = sweetZ;
+            pass = 0;
+        }
+        else if (phase == Ready || phase == Started)
+        {
+            if (advances && pass == 0)
+            {
+                if (SwingRules.Crosses(root, axis, barrel, width, depth) ||
+                    SwingRules.Crosses(_root, _axis, barrel, width, depth)) pass = SwingRules.Direct;
+                else if (angle < 0 && yaw > 0 && dt <= 0.110001 &&
+                    SwingRules.Spans(_root, _axis, root, axis, barrel, width, depth)) pass = SwingRules.Bracket;
+                if (pass != 0) passAt = time;
+            }
+            if (phase == Ready && yaw >= -10f && yaw <= 155f)
+            {
+                if (time - readyAt <= SwingRules.StartLimit)
+                {
+                    startedAt = time;
+                    peak = yaw;
+                    phase = Started;
+                }
+                else { phase = Idle; reason = Check; }
+            }
+            if (phase == Started && yaw >= 45f && yaw <= 155f && sweetZ - _readyZ >= 0.2f * length)
+            {
+                phase = Deep;
+                deepAt = time;
+                _deepAngle = yaw;
+            }
+        }
+        else if (phase == Deep && time - deepAt >= 0.049999 && yaw >= 60f && yaw <= 155f && yaw - _deepAngle >= 5f)
+        {
+            phase = Finished;
+            if (pass > 0)
+            {
+                serial++;
+                reason = Through;
+            }
+            else reason = Mathf.Max(root.x, _root.x) + barrel.y < -width * 0.5f ? Outside : Inconclusive;
+        }
+        _root = root;
+        _axis = axis;
+        angle = yaw;
+        forward = sweetZ;
+        _previous = true;
+        lastAt = time;
+        return reason == Through;
+    }
+
+    public double Deadline(double open, double close)
+    {
+        if (phase == Ready && motionAt >= open && motionAt <= close)
+            return System.Math.Max(close, motionAt + SwingRules.ConfirmLimit);
+        if ((phase == Started || phase == Deep) &&
+            SwingRules.Eligible(motionAt, startedAt, startedAt, open, close))
+            return System.Math.Max(close, System.Math.Min(startedAt + SwingRules.StrokeLimit, close + SwingRules.ConfirmLimit));
+        return close;
+    }
 }

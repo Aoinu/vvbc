@@ -11,10 +11,11 @@ depend on the menu. The world `Metrics Display` and its `metrics` text were dele
 the only display of the values.
 
 **Batting result panel.** With `resultPanel` set, the feedback also tells the
-[batting result panel](batting-result-panel.md) of each accepted contact, each swing and miss
-(after `Scan`) and of the next pitch while the panel is shown or waiting. The panel reads the
-result through the public fields `resultIsContact`, `resultBatPosition`, `resultBatRotation`,
-`resultBallPosition` and `timingYaw`; nothing else about the feedback changes.
+[batting result panel](batting-result-panel.md) about each accepted contact, confirmed miss and
+new pitch. On an adjudicated pitch the reporter calls `BeginSwingPitch` at release and
+`ConfirmSwingMiss` only for a recognized miss of the same pitch. The closest measured geometry
+survives a catch. Without that measurement the panel still shows MISS and leaves timing blank.
+Independent lanes keep `FinalizeMiss` and their existing speed threshold.
 
 ## Development setup
 
@@ -160,9 +161,15 @@ clients, which play the sound on that player's Bat; no extra position stream or
 network event is used. Practice feedback is optional. See the
 [network prototype](ball-network-prototype.md) for freshness and client checks.
 
-The existing wind follows **ball flight speed**, not bat swing speed: it starts
+The local batter hears `bat.swing` on a completed [stroke](automatic-umpire.md#swing) in a box.
+The HomePlate reporter uses a dedicated 2D AudioSource with Play On Awake and Loop off. The
+generated `BatSwing.wav` is 220 ms of mono PCM. A new ready pose rearms the sound. Dry swings
+and a full stroke after contact work without any pitch report. A bunt alone makes no swing sound.
+Leaving the clip empty or setting the volume to zero silences it without affecting measurement.
+
+The separate wind sound follows **ball flight speed**. It starts
 at `ballWindStartSpeed` 20 m/s and reaches `ballWindMaxVolume` at `ballWindMaxSpeed` 40 m/s.
-No new swing event is introduced. It is a one-shot and does not restart until
+The wind plays once and does not restart until
 reset clears its clip. Contact volume and pitch interpolate using
 `Clamp01(finalBatPower * contactQuality)`. Impact uses the absolute normal
 component of relative collision velocity, interpolating from minimum to maximum

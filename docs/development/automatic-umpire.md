@@ -64,13 +64,11 @@ A local contact or catch prediction is never a fact: only the ball's accepted st
 
 ### Pitch result (batter's client)
 
-`UmpirePitchReporterBehaviour` on the HomePlate acts when the local player is the batter of the
-plate appearance in progress, a play is live and the flight has a PitchLineage (manual pitches
-only; batting-pitcher pitches have none and never reach the game — the official game counts manual
-pitches only). `PitchCrossingBehaviour` tells it once per pitch when the outcome is known on this
-client: the crossing of the zone snapshot the pitch was released with (dimensions, the batter's
-height adjustment, the ball radius and the plate reference unchanged), a ground contact first, or
-the bat contact. After `swingWindowAfterSeconds` it measures the swing and records one event.
+The HomePlate's `UmpirePitchReporterBehaviour` observes the batter's bat from the local display of
+the release. The Ball object, pitcher ID and pitch number identify one delivery. The practice umpire
+accepts both machine and manual lineages. The official game checks for the defense pitcher's delivery.
+The reporter combines the zone snapshot, first ground contact, plate crossing, visible catch and
+accepted contact, then records a single `PitchResult` for the adjudicator.
 A pitch launched part-way into its flight (a network catch-up of a late snapshot) can start past
 the zone: its crossing, in the stretch the catch-up skipped, is then predicted from the release with
 the flight model (`PitchCrossingBehaviour.PredictSkippedCrossing`, dated back from the launch) and
@@ -86,26 +84,24 @@ event is recorded at once with the crossing time; a play not known yet is the co
 (the play that started no later than the event). Only a live play with no batter up (the plate
 appearance ended in it, e.g. ball four) is the previous pitch's play: the event then waits
 (`recordRetrySeconds` 0.2) up to `playWaitSeconds` (3) for the next play and is recorded either
-way. `pitch.report` carries the live flag and the batter up this client saw; `pitch.drop` remains
-only for `NoCollector` / `CollectorRefused` and the reasons before the swing is measured.
+way. This wait is also capped at release plus 4.5 seconds on the server clock. The event retains
+its physical timestamp. `pitch.report` carries the live flag and batter this client saw. See
+[diagnostics](diagnostic-logging.md) for missing lineages, cancellations and collector refusals.
 
 **A pitch in the dirt.** A ground contact before the zone makes the pitch bounced (the displayed
 result, the phantom and the batting pitcher's zone display are unchanged), but it does not end the
 pitch for the batter: with a listener attached, `PitchCrossingBehaviour` keeps watching the flight
 after the bounce and tells the listener once more (`_OnPitchPlateReached`) when the ball crosses the
 plate's middle (`plateReached`, `plateTime`, `platePoint`) or a bat contact ends it first
-(`contactEnded`). The reporter measures the swing around that time; when the ball never reaches the
-plate within `bouncePlateTimeoutSeconds` (1) it measures from before the bounce until then. Either
-way one event per pitch, flagged bounced: no swing → ball, swing → swinging strike, contact → the
-ball's hit decides (a batted ball), swing not measurable → no swing.
+(`contactEnded`). The first bounce opens the opportunity even if the flight never reaches the
+plate. A miss counts as a swinging strike. The existing uncaught-third-strike rules still apply.
 
-**The bat's history over the whole pitch.** Bat Motion records the bat only while a contact listener
-is active, and the lane's contact zone stops listening when the pitch stops (a catch right behind
-the plate, an AI catcher's included), before the swing window is over: the swing was then not
-measurable. The reporter is a presentation listener of its ball and, on `_OnBallPitchReleased`
-while the local player holds their bat, registers itself as an active contact listener of the
-player's Bat Motion until the pitch's report (at most `HistoryHoldSeconds` 4), so the history
-covers the window. It handles no contact pose event.
+**Local pose stream.** Occupying a box subscribes the reporter to the player's Bat Motion. Each
+valid held pose is published once after the owner solve in PostLateUpdate. The first sample is
+available immediately. This subscription survives a catch. Losing access, a changed grip or a new
+contact-history revision breaks the current attempt. A reporter can also observe the known live
+batter for the duration of a pitch. It releases that subscription once the pitch closes outside the
+box. No pose is sent to another client.
 
 **This client's own crossing (every client).** On `_OnPitchCrossingResult` every client's reporter
 also hands the outcome its own crossing saw (zone, bounced, no crossing; never a swing or a contact)
@@ -125,23 +121,40 @@ every client, so the MatchManager Owner's copy stands in when the batter's resul
 
 ### Swing
 
-From the bat's existing motion history (Bat Motion's measured speeds and contact poses, recorded
-during the pitch), over [crossing − `swingWindowBeforeSeconds` 0.25, crossing +
-`swingWindowAfterSeconds` 0.12]: peak sweet-spot speed ≥ `swingMinSpeed` (9 m/s), peak angular
-speed ≥ `swingMinAngularSpeed` (360 °/s), the bat's horizontal direction turning ≥
-`swingMinSweepDegrees` (45°) and, with `swingRequireForward`, the sweet spot moving toward the pitcher
-≥ `swingMinForward` (0.1 m). Independent of contact. `PitchCrossingBehaviour.NotifySwing()` is only
-told afterwards (the phantom's swing display); it never makes a swing. A bat swung without a pitch
-is never reported. Every threshold is an Inspector field of the reporter.
+The physical plate is a pentagon in the plate's frame, independent of the ABS zone. Its origin is
+the rear tip, +Z goes toward the pitcher and +X in the detector points across the plate from the
+batter. Width defaults to 0.4318 m. Depth comes from the plate. Clip the tip half of the active
+contact interval against the five edges and the ground. More than 0.1 mm inside qualifies at any
+height. Contact geometry and the zone remain unchanged.
 
-`SwingRules.Classify` answers swing, no swing or **unknown**, and a missing measurement never loosens
-the rule: speeds below a threshold over a speed history covering the window (`measuredOldestTime` /
-`measuredLatestTime`) → no swing; speeds met and both poses known → swing when the sweep and the
-forward motion hold, no swing when they do not over poses at the window's own ends
-(`contactOldestTime` / `contactLatestTime`), otherwise unknown; no Bat Motion, no samples, a speed
-history that misses part of the window, or fast motion with no poses → unknown (a fast bat is never a
-swing by speed alone). Unknown is sent as `PitchFlagSwingUnknown` (never together with a contact);
-the engine rules it as no swing (the zone decides) and logs the default (`SwingUnknown`).
+`SwingStroke` tracks the following evidence in constant space. Yaw is atan2(axis.z, axis.x).
+
+| Evidence | Rule version 1 |
+|---|---|
+| A | Latest measured ready yaw in [−115°, −25°]. |
+| M | Optional onset. Advance ≥12° and ≥5% bat length toward the pitcher within 120 ms of a ready pose. |
+| S | First yaw in [−10°, 155°] within 220 ms of A. |
+| P | While yaw and sweet spot both advance between A and D, at least one endpoint intersects the plate. A strict zero crossing in ≤110 ms may bridge a gap if both zero-yaw projections share a barrel interval 20 mm inside the edges and above the ground. |
+| D | Yaw in [45°, 155°] and sweet spot ≥20% bat length farther forward than A. |
+| Q | A separate observation ≥50 ms after D, at least 5° farther and in [60°, 155°], within 300 ms of S. |
+
+A retreat of more than 10° from the peak before Q cancels that attempt. A gap over 150 ms,
+a non-increasing sample time, a root jump over half a bat length, a yaw jump over 155° or a
+horizontal axis shorter than 0.4 breaks continuity. The detector needs a fresh A after completion.
+A single deep observation cannot prove follow-through. A completed A/S/P/D/Q plays one local
+[bat swing sound](batting-feedback.md) for the holder in the box, including between pitches.
+
+Use the batter's local clock. Start accepting S at most 250 ms before the plate crossing, or at an
+earlier first bounce, bounded by the release. With no crossing, use the bounce or 250 ms before
+a visible catch, whichever is earlier. Wait up to 500 ms after the crossing or 1 s after a bounce
+without a crossing. The first visible catch within that wait gives 250 ms from the catch. Without
+a catch the wait limit itself closes admission. A qualifying M by the deadline allows the same
+attempt up to 200 ms from M to reach S. Q has at most 200 ms past the deadline. The reporter
+checks the preceding PostLateUpdate in the next Update and caps the observation at 4 s.
+
+Accepted bat contact sets both Contact and Swing. Otherwise only a completed stroke inside this
+window sets Swing and requests MISS. No bat held gives no swing. Insufficient evidence sets
+`PitchFlagSwingUnknown`, so the umpire uses the zone and bounce. Peak speeds are diagnostic.
 
 ## Event collection
 

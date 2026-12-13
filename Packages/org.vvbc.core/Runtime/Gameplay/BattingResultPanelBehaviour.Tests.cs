@@ -244,4 +244,17 @@ public partial class BattingResultPanelBehaviour
         ShowWithHead(Vector3.zero, false);
         Assert.IsTrue(shown);
     }
+
+    [TsukimiTest]
+    public void LateMissWithoutGeometryHasNoTimingOrContactBadge()
+    {
+        Assert.IsTrue(PrepareFrame());
+        PrepareContact();
+        _timingText = "EARLY";
+        _contact = false;
+        _missingTiming = true;
+        Assert.IsTrue(Compose(new Vector3(-0.9f, 1.6f, -0.1f), true));
+        Assert.IsTrue(_timingText == "—");
+        Assert.IsFalse(_barrel || _showBall);
+    }
 }

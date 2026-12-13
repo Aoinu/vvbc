@@ -1,4 +1,5 @@
 using UnityEngine;
+using VRC.Udon;
 
 public partial class BallBehaviour
 {
@@ -73,8 +74,22 @@ public partial class BallBehaviour
     // releaseVelocity are the pitch's own state at flight time 0 (equal to position and
     // velocity when elapsed is 0). pitcher is the pitch's lineage pitcher (a player, a machine
     // pitcher ID, or 0 for none), handed to the listeners as releasedPitchPitcher.
+    [HideInInspector] public int releasedPitchNumber;
+    [HideInInspector] public double releasedPitchServerTime;
+    [HideInInspector] public UdonBehaviour pitchFactListener;
+    [HideInInspector] public int factPitcher, factNumber;
+    [HideInInspector] public Vector3 pitchFactPoint;
+    private void PitchFact(string notice, Vector3 position)
+    {
+        if (pitchFactListener == null || !_lineage.SamePitch(releasedPitchPitcher, releasedPitchNumber) && releasedPitchNumber > 0) return;
+        factPitcher = _lineage.pitcher;
+        factNumber = _lineage.number;
+        pitchFactPoint = position;
+        pitchFactListener.SendCustomEvent(notice);
+    }
+
     private void LaunchPitch(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 position, Vector3 velocity,
-        Vector3 angularVelocity, WakeProfile wake, float elapsed, int pitcher)
+        Vector3 angularVelocity, WakeProfile wake, float elapsed, int pitcher, int number, double releaseServerTime)
     {
         StartFlight(position, velocity, angularVelocity, true);
         if (body == null) return;
@@ -94,6 +109,8 @@ public partial class BallBehaviour
         // A catch-up start past the strike zone: the crossing it skipped is predicted from the release.
         if (elapsed > 0f && motionObserver != null && ballCollider != null) motionObserver.PredictSkippedCrossing(releasePosition, releaseVelocity, angularVelocity, elapsed);
         releasedPitchPitcher = pitcher;
+        releasedPitchNumber = number;
+        releasedPitchServerTime = releaseServerTime;
         RecordReleasedPitch(releasePosition, releaseVelocity, angularVelocity, wake);
     }
 
@@ -413,6 +430,7 @@ public partial class BallBehaviour
         _pendingPosition = position;
         _pendingVelocity = velocity;
         _pendingSpin = spin;
+        PitchFact("_OnPitchContact", position);
         if (motionObserver != null) motionObserver.NotifyContact(time, position, incomingVelocity, incomingSpin);
         if (Time.fixedTimeAsDouble >= time) ApplyPendingContact(Time.fixedTimeAsDouble);
         double eventTime = FoldServerTime(VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.timeAsDouble - time));

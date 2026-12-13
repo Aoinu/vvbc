@@ -16,6 +16,10 @@ namespace VVBC.Editor
         [Tooltip("Scenes baked from this asset instead of the package default. A scene may be listed by one asset only. Ignored on the package default asset.")]
         public SceneAsset[] scenes = new SceneAsset[0];
 
+        [Header("Local bat swing (including practice swings)")]
+        public AudioClip batSwingClip;
+        [Range(0f, 1f)] public float batSwingVolume = 0.55f;
+
         [Header("Bat contact (hit and automatic knock)")]
         [Tooltip("Played at the contact point. Empty: no contact sound.")]
         public AudioClip batContactClip;

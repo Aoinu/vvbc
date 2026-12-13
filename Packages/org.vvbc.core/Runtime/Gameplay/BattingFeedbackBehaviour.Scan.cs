@@ -363,11 +363,19 @@ public partial class BattingFeedbackBehaviour
         _normalizedX = motion.NormalizedContactXAtLocalY(motion.ContactPlaneDistanceToLocalY(_candidateX));
         _normalizedY = _candidateYValue / _candidateWidth;
         timingYaw = TimingYaw(_candidateAxis, contact.CenterDirection());
+        if (_adjudicated)
+        {
+            _savedClosest = true;
+            _savedRoot = resultBatPosition;
+            _savedBall = resultBallPosition;
+            _savedBatRotation = resultBatRotation;
+            _savedYaw = timingYaw;
+        }
     }
 
     private void FinalizeMiss(double now)
     {
-        if (_hasResult || !_hasClosest || _speed < missSwingSpeed) return;
+        if (_adjudicated || _hasResult || !_hasClosest || _speed < missSwingSpeed) return;
         resultIsContact = false; _hasResult = true; _shown = false;
         _metricsDirty = true;
         _showAt = now + Mathf.Max(0f, displayDelay);

@@ -288,9 +288,10 @@ public partial class BallBehaviour
         BallFlightState state = AdvanceToGround(_acceptedPosition, _acceptedVelocity, _acceptedSpin,
             BallAerodynamics.PrepareWake(_acceptedWake, _acceptedSpin), duration, Time.fixedDeltaTime, 0f, false);
         LaunchPitch(_acceptedPosition, _acceptedVelocity, state.position, state.velocity, _acceptedSpin, _acceptedWake, state.time,
-            _acceptedLineage.pitcher);
+            _acceptedLineage.pitcher, _acceptedLineage.number, _acceptedServerTime);
         if (stale)
         {
+            if (pitchFactListener != null) pitchFactListener.SendCustomEvent("_OnPitchAborted");
             contactConsumed = true;
             if (motionObserver != null) motionObserver.CancelPitch();
         }

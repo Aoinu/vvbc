@@ -69,6 +69,7 @@ public partial class MatchControllerBehaviour
         switch (result)
         {
             case Applied: return "Applied";
+            case EditUnchanged: return "Unchanged";
             case RejectedNotReady: return "NotReady";
             case RejectedDenied: return "Denied";
             case RejectedStale: return "Stale";
@@ -98,6 +99,10 @@ public partial class MatchControllerBehaviour
     {
         switch (result)
         {
+            case PlayRules.ResultDuplicate: return "Duplicate";
+            case PlayRules.ResultEndsLive: return "EndsLive";
+            case PlayRules.ResultStashed: return "Stashed";
+            case PlayRules.ResultSuperseded: return "Superseded";
             case PlayRules.RejectedNotLive: return "NotLive";
             case PlayRules.RejectedWrongPlay: return "WrongPlay";
             case PlayRules.RejectedBeforePlay: return "BeforePlay";
@@ -139,6 +144,7 @@ public partial class MatchControllerBehaviour
     private void LogRequest(int command, string fields)
     {
         if (!_evtOn) return;
+        if (command == CommandEdit || command == CommandCorrection || command == CommandRuling) fields += PitchLink();
         Evt("match", "request", "\"cmd\":\"" + CommandName(command) + "\",\"rev\":" + _match[MatchRules.Revision]
             + ",\"play\":" + _play[PlayRules.PlayId] + (fields.Length > 0 ? "," + fields : ""));
     }
@@ -147,6 +153,8 @@ public partial class MatchControllerBehaviour
     private void LogResult(int requester, int command, int result, string fields)
     {
         if (!_evtOn) return;
+        // EndManual already emitted the result with the pre-operation pitch context.
+        if (command == CommandEdit || command == CommandCorrection || command == CommandRuling) return;
         Evt("match", "result", "\"cmd\":\"" + CommandName(command) + "\",\"by\":" + requester + ",\"result\":\"" + ResultName(command, result)
             + "\",\"code\":" + result + ",\"attention\":" + _match[MatchRules.Attention] + (fields.Length > 0 ? "," + fields : ""));
     }

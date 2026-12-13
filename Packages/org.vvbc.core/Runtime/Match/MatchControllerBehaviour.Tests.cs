@@ -48,7 +48,7 @@ public partial class MatchControllerBehaviour
     private int RulingForTest(int code, int runnerId, int arg)
     {
         _rseq++;
-        return ApplyRuling(GetPlayId(), 5, _rseq, 100.0 + _rseq, code, runnerId, arg, true);
+        return ApplyRulingAt(GetPlayId(), 5, _rseq, 100.0 + _rseq, code, runnerId, arg, true, 100.0 + _rseq);
     }
 
     private int RulingForTest(int code) { return RulingForTest(code, 0, 0); }
@@ -285,12 +285,12 @@ public partial class MatchControllerBehaviour
         DecideForceTime(true, playId, 150.0);
         int[] committed = MatchRules.NewState();
         CopyMatchState(committed);
-        Assert.AreEqual(PlayRules.RejectedNotLive, ApplyRuling(playId, 5, 99, 140.0, PlayRules.JudgeBall, 0, 0, true));
+        Assert.AreEqual(PlayRules.RejectedNotLive, ApplyRulingAt(playId, 5, 99, 140.0, PlayRules.JudgeBall, 0, 0, true, 140.0));
         Assert.AreEqual(1, GetLateEventCount(), "recorded for diagnostics");
         Assert.AreEqual(playId, GetLastLateEventPlayId());
         Assert.IsTrue(MatchRules.SameState(committed, _match), "never applied to the committed state");
         StartLiveForTest();
-        Assert.AreEqual(PlayRules.RejectedWrongPlay, ApplyRuling(playId, 5, 100, 160.0, PlayRules.JudgeBall, 0, 0, true), "nor to the next play");
+        Assert.AreEqual(PlayRules.RejectedWrongPlay, ApplyRulingAt(playId, 5, 100, 160.0, PlayRules.JudgeBall, 0, 0, true, 160.0), "nor to the next play");
         Assert.AreEqual(0, GetBalls());
     }
 
@@ -640,7 +640,7 @@ public partial class MatchControllerBehaviour
         _recovering = true;
         _hasBest = false;
         _noStateCount = 0;
-        Assert.AreEqual(PlayRules.RejectedNotReady, ApplyRuling(1, 5, 1, 1.0, PlayRules.JudgeBall, 0, 0, true), "nothing is decided while recovering");
+        Assert.AreEqual(PlayRules.RejectedNotReady, ApplyRulingAt(1, 5, 1, 1.0, PlayRules.JudgeBall, 0, 0, true, 1.0), "nothing is decided while recovering");
         Assert.AreEqual(RejectedNotReady, DecideStartLive(true, 1, 0f));
         RecordNoState(2);
         Assert.IsFalse(ConcludeRecoveryRound(3), "one player has not answered: stay not ready");
@@ -671,7 +671,7 @@ public partial class MatchControllerBehaviour
         Assert.IsTrue(IsLive());
         Assert.AreEqual(playId, GetPlayId());
         Assert.AreEqual(2, GetBalls());
-        Assert.AreEqual(PlayRules.ResultApplied, ApplyRuling(playId, 5, 3, 200.0, PlayRules.JudgeBall, 0, 0, true), "rulings are taken again");
+        Assert.AreEqual(PlayRules.ResultApplied, ApplyRulingAt(playId, 5, 3, 200.0, PlayRules.JudgeBall, 0, 0, true, 200.0), "rulings are taken again");
         Assert.AreEqual(3, GetBalls());
     }
 
@@ -995,5 +995,30 @@ public partial class MatchControllerBehaviour
         UsualMatchForTest(-2137381.0);
         PackWire();
         Assert.IsTrue(UnpackWire());
+    }
+
+    [TsukimiTest]
+    public void RulingHistoryUsesTheDecisionTime()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetControllerForTest();
+        StartLiveForTest();
+        Assert.AreEqual(PlayRules.ResultApplied, ApplyRulingAt(GetPlayId(), 7, 1, 101.0,
+            PlayRules.JudgeSwingingStrike, 0, 0, false, 101.5));
+        Assert.IsTrue(GetHistoryEntryTime(0, 0) == 101.5);
+        Assert.IsTrue(_playTimes[PlayRules.TimeLastPitch] == 101.0);
+    }
+
+    [TsukimiTest]
+    public void OnlyAppliedRulingsCountAsChanges()
+    {
+        Assert.IsTrue(RulingApplied(PlayRules.ResultApplied));
+        Assert.IsTrue(RulingApplied(PlayRules.ResultEndsLive));
+        Assert.IsFalse(RulingApplied(PlayRules.ResultStashed));
+        Assert.IsFalse(RulingApplied(PlayRules.ResultDuplicate));
+        Assert.IsFalse(RulingApplied(PlayRules.ResultSuperseded));
+        Assert.IsFalse(RulingApplied(PlayRules.RejectedNotReady));
+        Assert.IsTrue(ResultName(CommandEdit, EditUnchanged) == "Unchanged");
+        Assert.IsTrue(ResultName(CommandRuling, PlayRules.ResultDuplicate) == "Duplicate");
     }
 }

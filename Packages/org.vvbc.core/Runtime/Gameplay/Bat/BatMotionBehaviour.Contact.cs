@@ -88,7 +88,7 @@ public partial class BatMotionBehaviour
         {
             if (_contactListeners[i] != listener) continue;
             _contactListenerActive[i] = active;
-            if (!wasActive && HasActiveContactListener()) ResetContactHistory();
+            if (!wasActive && swingPoseListener == null && HasActiveContactListener()) ResetContactHistory();
             return;
         }
         UdonBehaviour[] listeners = new UdonBehaviour[_contactListeners.Length + 1];
@@ -102,7 +102,7 @@ public partial class BatMotionBehaviour
         activeStates[activeStates.Length - 1] = active;
         _contactListeners = listeners;
         _contactListenerActive = activeStates;
-        if (!wasActive && HasActiveContactListener()) ResetContactHistory();
+        if (!wasActive && swingPoseListener == null && HasActiveContactListener()) ResetContactHistory();
     }
 
     // A listener that goes away (a LocalRig ending) is removed, together with destroyed ones.
@@ -133,7 +133,7 @@ public partial class BatMotionBehaviour
         bool wasActive = HasActiveContactListener();
         for (int i = 0; i < _contactListeners.Length; i++)
             if (_contactListeners[i] == listener) _contactListenerActive[i] = active;
-        if (!wasActive && HasActiveContactListener()) ResetContactHistory();
+        if (!wasActive && swingPoseListener == null && HasActiveContactListener()) ResetContactHistory();
     }
 
     private bool HasActiveContactListener()
@@ -166,6 +166,21 @@ public partial class BatMotionBehaviour
         contactLatestTime = 0f;
         contactPreviousTime = 0f;
         contactOldestTime = 0f;
+    }
+
+    // The occupied plate is the sole consumer of this exact frame. Unlike the
+    // interpolator scratch fields these are not changed by collision queries.
+    [HideInInspector] public UdonBehaviour swingPoseListener;
+    [HideInInspector] public Vector3 swingRoot, swingSweet, swingLeft, swingRight;
+    [HideInInspector] public Quaternion swingRotation, swingLeftRotation, swingRightRotation;
+    [HideInInspector] public int swingGrip, swingHands;
+    private void PublishSwingPose(int slot)
+    {
+        swingRoot = _contactPositions[slot];
+        swingRotation = _contactRotations[slot];
+        swingSweet = _contactReferencePositions[slot];
+        swingGrip = gripState * 100 + lowerHand * 10 + upperHand;
+        swingPoseListener.SendCustomEvent("_OnSwingPose");
     }
 
     private void RecordContactPose(double time)
@@ -229,15 +244,27 @@ public partial class BatMotionBehaviour
         _contactReferencePositions[_contactNext] = reference;
         _contactReferenceVelocities[_contactNext] = referenceVelocity;
         _contactHandsValid[_contactNext] = false;
+        swingHands = 0;
         _contactHandDistances[_contactNext] = _poseHandDistance;
         if (_owner != null)
         {
             VRCPlayerApi.TrackingData left = _owner.GetTrackingData(VRCPlayerApi.TrackingDataType.LeftHand);
             VRCPlayerApi.TrackingData right = _owner.GetTrackingData(VRCPlayerApi.TrackingDataType.RightHand);
-            if (ContactFiniteVector(left.position) && ContactFiniteVector(right.position) &&
-                ContactFinite(left.rotation.x) && ContactFinite(left.rotation.y) && ContactFinite(left.rotation.z) && ContactFinite(left.rotation.w) &&
-                ContactFinite(right.rotation.x) && ContactFinite(right.rotation.y) && ContactFinite(right.rotation.z) && ContactFinite(right.rotation.w) &&
-                Quaternion.Dot(left.rotation, left.rotation) > 0.0001f && Quaternion.Dot(right.rotation, right.rotation) > 0.0001f)
+            if (ContactFiniteVector(left.position) && ContactFinite(left.rotation.x) && ContactFinite(left.rotation.y) &&
+                ContactFinite(left.rotation.z) && ContactFinite(left.rotation.w) && Quaternion.Dot(left.rotation, left.rotation) > 0.0001f)
+            {
+                swingHands = 1;
+                swingLeft = left.position;
+                swingLeftRotation = left.rotation;
+            }
+            if (ContactFiniteVector(right.position) && ContactFinite(right.rotation.x) && ContactFinite(right.rotation.y) &&
+                ContactFinite(right.rotation.z) && ContactFinite(right.rotation.w) && Quaternion.Dot(right.rotation, right.rotation) > 0.0001f)
+            {
+                swingHands |= 2;
+                swingRight = right.position;
+                swingRightRotation = right.rotation;
+            }
+            if (swingHands == 3)
             {
                 _contactLeftPositions[_contactNext] = left.position;
                 _contactRightPositions[_contactNext] = right.position;
@@ -251,6 +278,7 @@ public partial class BatMotionBehaviour
         _contactNext = (_contactNext + 1) % ContactHistoryCapacity;
         if (_contactCount < ContactHistoryCapacity) _contactCount++;
         contactOldestTime = _contactTimes[(_contactNext - _contactCount + ContactHistoryCapacity) % ContactHistoryCapacity];
+        if (swingPoseListener != null) PublishSwingPose((_contactNext + ContactHistoryCapacity - 1) % ContactHistoryCapacity);
         if (_contactCount >= 2)
             for (int i = 0; i < _contactListeners.Length; i++)
                 if (_contactListenerActive[i] && _contactListeners[i] != null)

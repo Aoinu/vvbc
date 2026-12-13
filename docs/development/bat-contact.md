@@ -35,9 +35,11 @@ HomePlate owner can use its Contact and `occupantOnlyObjects`. Assign only local
 presentation or controls to that array, never HomePlate, a BatterBox or Ball.
 The local Bat is resolved from the local player's PlayerObject when occupying;
 a missing or ambiguous PlayerObject is retried. The listener runs after the
-local held Bat's `PostLateUpdate` pose only during its Ball's pitch. The first
-active listener starts fresh pose history, so entering mid-pitch cannot scan an
-earlier swing. A confirmed hit deactivates Contact; Feedback takes over only
+local held Bat's `PostLateUpdate` pose only during its Ball's pitch. When a box already
+observes [swings](automatic-umpire.md#swing), Motion keeps the same pose history across pitch
+start and catch. Contact starts its scan at or after `_activationTime` even if earlier poses
+remain available. The first active contact listener starts fresh history when there is no swing
+listener. A confirmed hit deactivates Contact. Feedback takes over only
 long enough to collect its trail and peak-speed window. Losing occupancy or
 staging the Ball also stops that feedback sampling. Bat pose following and
 visual correction continue independently of contact sampling.
