@@ -101,6 +101,32 @@ public partial class CatcherLeadBehaviour
     }
 
     [TsukimiTest]
+    public void TheCatcherChoosesOnlyFromThePitchersRepertoire()
+    {
+        Alone();
+        int[] types = { PitchType.FourSeam, PitchType.Cutter, PitchType.Split };
+        SetLeadRepertoire(types, 3);
+        Assert.IsTrue(TypeSelectInput(-0.8f));
+        Assert.AreEqual(PitchType.Cutter, CatcherType(), "down: the pitcher's next slot");
+        TypeSelectInput(0f);
+        Assert.IsTrue(TypeSelectInput(-0.8f));
+        Assert.AreEqual(PitchType.Split, CatcherType());
+        TypeSelectInput(0f);
+        Assert.IsTrue(TypeSelectInput(-0.8f));
+        Assert.AreEqual(PitchType.FourSeam, CatcherType(), "wraps to slot 1");
+        TypeSelectInput(0f);
+        Assert.IsTrue(TypeSelectInput(0.8f));
+        Assert.AreEqual(PitchType.Split, CatcherType(), "up wraps to the last slot");
+        int[] fewer = { PitchType.FourSeam, PitchType.Cutter };
+        SetLeadRepertoire(fewer, 2);
+        Assert.AreEqual(PitchType.FourSeam, CatcherType(), "a type the pitcher dropped goes back to 4-Seam");
+        int[] single = { PitchType.FourSeam };
+        SetLeadRepertoire(single, 1);
+        TypeSelectInput(0f);
+        Assert.IsFalse(TypeSelectInput(-0.8f), "one type: nothing to switch");
+    }
+
+    [TsukimiTest]
     public void ALeadNeedsAFreePitcherAndARayAndWaitsForTheAnswer()
     {
         Alone();

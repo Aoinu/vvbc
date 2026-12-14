@@ -5,10 +5,13 @@ combine any perks and check the ability values and their effect in play. Later i
 work refers to this document for the perk definitions.
 
 Not implemented on purpose (do not add them ahead of the design): point costs, point balance,
-earning or spending points, slot limits, a limit on the number of perks or buffs, locking edits
-while on the roster, PlayerData persistence, the final perk builder UI, the pitch type builder,
-the ability builder, and any effect whose meaning or mapping is not defined. The menu's Perks pages
-are the selection UI of this balance-test stage, not that final builder.
+earning or spending points, perk slot limits, a limit on the number of perks or buffs, locking
+edits while on the roster, PlayerData persistence, the final perk builder UI, the pitch type
+(breaking ball) builder, the ability builder, and any effect whose meaning or mapping is not
+defined. The menu's Perks pages are the selection UI of this balance-test stage, not that final
+builder. The only slots that exist are the pitch type slots of the
+[Pitch Repertoire](#pitch-repertoire-pitching-ids-2061--2071-2073) perk; they limit pitch types,
+not perks.
 
 Source: `Packages/org.vvbc.core/Runtime/Gameplay/Ball/Perk/` and `Runtime/Gameplay/PerkEffectsBehaviour.cs`.
 
@@ -245,6 +248,54 @@ world without the perk system the mound's `controlSigmaMeters` (0.90 m, the same
 used. The mound's debug text shows the score, the sigma, the sigma at score 0 and its Control
 stage (Standard without a perk).
 
+### Pitch Repertoire (Pitching, ids 2061 / 2071-2073)
+
+Decided and implemented 2026-12-14 (device check pending). A pitcher pitches by hand only the pitch types of
+their **repertoire**, chosen in advance; the perk sets how many types (slots) it holds.
+
+| Stage | Id | Slots |
+|---|---:|---:|
+| Debuff | 2061 | 1 (4-Seam only) |
+| std (no perk) | - | 2 |
+| I | 2071 | 3 |
+| II | 2072 | 4 |
+| III | 2073 | 6 |
+
+- Ability `AbilityPitchSlots` (new), kind Level, value = the slot count; series
+  `GroupPitchRepertoire` (I-III) and `GroupPitchRepertoireDebuff`. The existing selection rules
+  apply unchanged (one stage per series, buff against debuff).
+- **The 4-Seam is always slot 1 and counts as one type.** It cannot be removed or replaced, so a
+  repertoire is never empty and the Debuff's repertoire is the 4-Seam alone.
+- **Repertoire.** An ordered list of pitch type ids (`PitchType`), at most the slot count, no type
+  twice, 4-Seam first. Slots may stay empty. The order is the order the types were added (slot 1,
+  2, ...); it is the order shown and the order the right stick cycles through. There is no
+  reordering: remove a type and add it again to move it to the end.
+- **Initial repertoire** of a new PlayerObject: 4-Seam, Slider (the standard's 2 slots).
+- **Fewer slots** (a stage change down, e.g. III → std, or taking the Debuff): the types beyond the
+  new count are removed from the end, in the same commit and sync as the perk change, so no client
+  ever sees the new perk with the old, too long repertoire. The page's status line names the
+  removed types. **More slots**: the new slots stay empty (nothing is added automatically).
+- **Where it applies**: every mound with a `ManualPitchBehaviour` (main mounds, bullpens, every
+  field mode, practice included), for the local player's hand pitches. In a world without the
+  perk system every type stays selectable (as before). The batting pitcher (machine), each type's
+  flight and its build (default build, A/B/C 0.5) are unchanged.
+- **Builds**: the breaking ball builder is neither designed nor implemented; a slot holds a type
+  id only.
+
+API on `PlayerPerkBehaviour` (owner only for edits, `PerkRules` result codes, the change event
+`_OnPerksChanged` as for perks): `TryAddPitchType(type)` (to the first empty slot),
+`TryRemovePitchType(type)`, `GetPitchSlotCount()`, `GetRepertoireCount()`,
+`GetRepertoireType(i)`, `HasPitchType(type)`. New result codes after the existing ones:
+`PitchTypeFixed` (removing the 4-Seam), `PitchTypeDuplicate`, `PitchSlotsFull`, `UnknownPitchType`,
+`PitchTypeNotSelected`; `NotEditable` as for perks; `CheckAddPitchType(type)` checks an add
+without changing anything, `CopyRepertoire(into)` copies it for the mound and the catcher, and
+`GetLastTrimmed()` names the types the last commit removed. The pure rules are in the static
+`PitchRepertoire` (`Perk/PitchRepertoire.cs`: `SlotsFor`, `Initial`, `CheckAdd`, `CheckRemove`,
+`Sanitize`, `Step`, `TypeName`); trimming is `PlayerPerkBehaviour.TrimRepertoire`, run at the
+start of every commit. `PitchRepertoire` repeats the `PitchType` ids and names, because the Perk
+folder's programs cannot see `Ball/PitchType`; `ManualPitchBehaviour.Perks.Tests.cs` checks that
+they match.
+
 ### New batting perks (Batting, normal swing only)
 
 | Id | Perk | Value |
@@ -402,6 +453,7 @@ catch are never changed afterwards; the next one uses the new value.
 | Batted Ball Speed, Sweet Spot, Contact Range, Timing | `BatMotionBehaviour.SetBattedBallSpeed / SetSpeedQualityGamma / SetContactWidthOffset / SetTimingTolerance` | neutral (0 / 0, 1, 0, 0 / 0) |
 | Pitch speed limit, Spin, Control | each `ManualPitchBehaviour` finds the local `PlayerPerkBehaviour` when pitcher mode starts (`PerkLookup`), reads the limit, Spin stage and control sigma (`SetPerkAbilities`), registers for `_OnPerksChanged` (courses solved again) and reports them for the panel | 120 km/h, standard profile, sigmaAtZero 0.90 |
 | Throw speed limit | the releasing `BallBehaviour` gives `ThrowAimBehaviour.perkMaxThrowSpeedKmh` per throw | 120 km/h |
+| Pitch Repertoire | each `ManualPitchBehaviour` copies the repertoire into its own array with the other pitching abilities (`SetPerkAbilities`, at pitcher mode start and on `_OnPerksChanged`); the right stick cycles only through it ([manual pitching](manual-pitching.md#selection-and-label)). The `CatcherLeadBehaviour` reads the lead-holding pitcher's repertoire ([catcher lead](catcher-lead.md#the-catcher)) | 4-Seam, Slider |
 
 `ResetBattingSettings()` is never called: only the perk-managed fields change. Only the local
 Locomotion (local by design) and the local Bat and Glove are written; no other player's settings.
@@ -432,8 +484,14 @@ mound or plate, and nothing of another player's pitching is changed.
 - Other clients take a received selection only when its revision is newer than the one held,
   and rebuild it with the same rules (`PerkRules.Sanitize`: unknown, unimplemented, duplicate or
   conflicting ids are dropped). They never apply it.
+- The pitch type repertoire travels in the same sync: `_syncedRepertoire` (type ids, exact
+  length, at most 6) with the same revision. Receivers rebuild it with
+  `PitchRepertoire.Sanitize` (unknown and duplicate ids dropped, the 4-Seam first, trimmed
+  to the slot count of the sanitized perks). It is synced because the catcher's client needs the
+  pitcher's repertoire; it is applied only on the owner's client.
 - Late joiners receive the current selection by Manual sync. A new PlayerObject (join, rejoin,
-  new instance) starts empty with revision 0; leaving destroys it. Nothing is persisted.
+  new instance) starts with no perks, the initial repertoire (4-Seam, Slider) and revision 0;
+  leaving destroys it. Nothing is persisted.
 - Results of a perk (a batted ball, a catch) travel through the existing synchronization.
 
 ## Menu pages
@@ -445,7 +503,7 @@ Logic object (`Logic/Perks<Category>`, Sync None). Each finds the local player's
 itself (retrying once a second for 60 s after Start) and registers for `_OnPerksChanged`.
 
 - **Cards.** One card per series in catalog order (`FillCardPerks`: a series' buff stages and its
-  debuff together; Batting 6, Pitching 3, Running 3, Fielding 1, Visual Aids 2). A card shows the
+  debuff together; Batting 6, Pitching 4 (with Pitch Repertoire), Running 3, Fielding 1, Visual Aids 2). A card shows the
   ability's icon, its name, the selected stage's effect (`Homing II: 50%`, else `Standard (no
   perk)` or `Off`), and the description (the debuff's own when it is selected).
 - **Stage selector.** A vrcui SelectButton per stage the series has, in fixed columns DEBUFF / STD
@@ -468,6 +526,30 @@ itself (retrying once a second for 60 s after Start) and registers for `_OnPerks
 - A page draws only while it is shown: on `_OnPageShown`, a press, `_OnPerksChanged` and
   `_OnPerkStatsChanged`. Nothing runs per frame. All rules stay in `PlayerPerkBehaviour`.
 
+The Pitch Repertoire perk has its card on the Pitching tab like any series (DEBUFF / STD / I / II
+/ III); the Pitching abilities on the right add `Pitch slots 2 -> 4`. The types themselves are
+chosen on the menu's **Pitch** category, not on a Perks page ([Pitch page](#pitch-page)).
+
+### Pitch page
+
+The VVBC Main Menu gets a new category **Pitch** (category id 5, shown after Perks: Match,
+Practice, Player, Perks, Pitch, Config) with one tab, **Repertoire** (page id 13), drawn by
+`PitchRepertoirePageBehaviour` (`Runtime/Gameplay/Ball/Perk/`, on `Logic/PitchRepertoire`, Sync
+None). Like the Perks pages it finds the local player's `Perks` by itself, registers for
+`_OnPerksChanged` and draws only while shown; all rules stay in `PlayerPerkBehaviour`.
+
+- **Slots** (left): one row per slot of the current stage (1-6): the slot number and the type
+  name, `4-Seam (fixed)` in slot 1, `Empty` for an empty slot. A filled row other than slot 1 has
+  a REMOVE button. Above the rows: `Slots 2 / 2 (Pitch Repertoire: Standard)`.
+- **Types** (right): the ten types as vrcui toggle buttons in `PitchType` order. A selected type is
+  on (amber), pressing an unselected one adds it to the first empty slot, pressing a selected one
+  removes it; the 4-Seam is on and not interactable; with every slot filled the unselected types
+  are not interactable.
+- **Status line**: the last result or rejection (`Pitch slots are full: remove a type first or
+  raise Pitch Repertoire.`), and the types removed by a stage change.
+- Only the owner can press (every button is not interactable elsewhere). The summon routes never
+  open this page.
+
 ## Scene setup
 
 1. Use the updated `VVBCPlayerObjectTemplate` (children `Perks` and `PerkEffects`). Check that
@@ -485,9 +567,11 @@ itself (retrying once a second for 60 s after Start) and registers for `_OnPerks
 
 ## Future: cost and slots
 
-The catalog keeps no cost or slot fields yet. Adding them means: a cost and slot value per id in
-`PerkCatalog`, a points/slots check in `PerkRules.CheckAdd` (new result codes after the existing
-ones), and the budget shown in the panel. Selection, sync and application need no change.
+Decided 2026-12-14, not implemented yet: [Perk build](perk-build.md) (points earned by debuffs and
+spent on buffs, 4 buff slots, per-instance BAN and free grants set by the umpire, the Ball Speed
+split into Pitch Speed and Throw Speed, Pitch Fade as one stage). This document is revised from it
+when it is implemented; until then the catalog keeps no cost or perk slot fields (the pitch type
+slots above are a perk's effect, not a perk slot limit).
 
 ## Validation
 
@@ -552,6 +636,16 @@ ones), and the budget shown in the panel. Selection, sync and application need n
   I; the mound (bound to the local perks by hand: pitcher mode needs VR) reading 160 km/h, Spin
   II and sigma 0.60 m, the panel's pitching block; Jump I: impulse 3.28 outside, 5.04 after a
   teleport into the fence zone, 3.28 after leaving, 3.00 after Clear All.
+
+Pitch Repertoire (implemented 2026-12-14): `PlayerPerkBehaviour.Tests.cs` (the
+initial repertoire, add / remove / fixed 4-Seam / duplicate / full / unknown, trimming from the
+end in one commit with a stage change down, empty slots after a stage up, `Sanitize`,
+`Mimic` delivery, late join and stale revisions); `ManualPitchBehaviour.Perks.Tests.cs` (the stick
+cycling only through the repertoire in slot order, the Debuff's single type, a removed selected
+type going to the 4-Seam with the lock solved again, a fixed release unchanged, all ten types
+without the perk system, the label); `CatcherLeadBehaviour.Tests.cs` (the catcher cycling through
+the holder's repertoire, a lead outside it refused); `PerkPageBehaviour.Tests.cs` /
+`PitchRepertoirePageBehaviour.Tests.cs` (the new card, slot rows, toggles, status lines).
 
 **Not verified** (needs VR / real clients): an actual hand pitch with each limit, spin profile and
 control stage (the arrival spread); an actual throw with a limit; real swings with the batting

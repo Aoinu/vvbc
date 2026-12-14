@@ -37,7 +37,10 @@ public partial class PerkPageBehaviour
     public void CardsFollowTheCatalogSeries()
     {
         Assert.AreEqual(6, CardCount(PerkCatalog.CategoryBatting));
-        Assert.AreEqual(3, CardCount(PerkCatalog.CategoryPitching));
+        Assert.AreEqual(4, CardCount(PerkCatalog.CategoryPitching));
+        Assert.AreEqual(PerkCatalog.PitchRepertoireDebuff, CardPerk(PerkCatalog.CategoryPitching, 3, SlotDebuff));
+        Assert.AreEqual(PerkCatalog.PitchRepertoireIII, CardPerk(PerkCatalog.CategoryPitching, 3, SlotIII));
+        Assert.AreEqual("PitchRepertoire", IconName(PerkCatalog.PitchRepertoireI));
         Assert.AreEqual(3, CardCount(PerkCatalog.CategoryRunning));
         Assert.AreEqual(1, CardCount(PerkCatalog.CategoryFielding));
         Assert.AreEqual(2, CardCount(PerkCatalog.CategoryVisual));

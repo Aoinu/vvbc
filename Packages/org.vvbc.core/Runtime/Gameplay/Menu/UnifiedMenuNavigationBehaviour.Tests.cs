@@ -58,6 +58,8 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksRunning));
             Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksFielding));
             Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksVisual));
+            Assert.AreEqual(CategoryPitch, CategoryOfPage(PagePitchRepertoire));
+            Assert.AreEqual(PagePitchRepertoire, FirstPageOf(CategoryPitch));
             Assert.AreEqual(PagePerksBatting, FirstPageOf(CategoryPerks));
             Assert.IsTrue(SelectCategory(CategoryPerks));
             Assert.AreEqual(PagePerksBatting, CurrentPage());

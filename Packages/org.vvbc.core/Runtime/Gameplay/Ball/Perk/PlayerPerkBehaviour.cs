@@ -16,6 +16,11 @@ using VRC.Udon;
 //
 // A new PlayerObject starts empty; nothing is persisted, so a rejoin starts empty again.
 //
+// The pitch type repertoire (Pitch Repertoire perk, PitchRepertoire) is kept and synced here too,
+// with the same revision: the 4-Seam first, at most the slot count of the selected stage, the
+// initial one 4-Seam and Slider. A perk change that lowers the slot count trims it from the end
+// in the same commit. It is synced because the catcher's client reads the pitcher's repertoire.
+//
 // Listeners: the custom event `_OnPerksChanged` goes to every Behaviour in changeListeners and to
 // those registered with AddChangeListener, after each local commit and each accepted selection.
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
@@ -192,10 +197,17 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
 
     [UdonSynced] private int[] _syncedPerks = new int[0];
     [UdonSynced] private int _syncedRevision;
+    [UdonSynced] private int[] _syncedRepertoire = new int[0];
 
     private int[] _selected = new int[PerkRules.MaxSelected];
     private int _count;
     private int _revision;
+
+    // The pitch type repertoire (PitchRepertoire.MaxSlots entries, _repertoireCount used).
+    private int[] _repertoire = { PitchRepertoire.FourSeam, PitchRepertoire.Slider, 0, 0, 0, 0 };
+    private int _repertoireCount = 2;
+    // The types the last commit removed because the slot count went down ("" for none).
+    private string _lastTrimmed = "";
 
     // Ability values of the current selection, recomputed only when it changes (index = ability).
     private float[] _factor = new float[PerkCatalog.AbilityCount + 1];
@@ -290,10 +302,14 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
 
     private void Commit()
     {
+        TrimRepertoire();
         _revision++;
         int[] ids = new int[_count];
         for (int i = 0; i < _count; i++) ids[i] = _selected[i];
         _syncedPerks = ids;
+        int[] types = new int[_repertoireCount];
+        for (int i = 0; i < _repertoireCount; i++) types[i] = _repertoire[i];
+        _syncedRepertoire = types;
         _syncedRevision = _revision;
         RequestSerialization();
         Recalculate();
@@ -315,19 +331,99 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
 #endif
     {
         if (Networking.IsOwner(gameObject)) return;
-        ReceiveSelection(_syncedPerks, _syncedRevision);
+        ReceiveState(_syncedPerks, _syncedRepertoire, _syncedRevision);
     }
 
-    // Accepts a selection newer than the held one. Returns whether it was taken.
+    // Accepts a selection newer than the held one, keeping the held repertoire (trimmed to the
+    // new slot count). Returns whether it was taken.
     public bool ReceiveSelection(int[] ids, int revision)
+    {
+        int[] held = new int[_repertoireCount];
+        for (int i = 0; i < _repertoireCount; i++) held[i] = _repertoire[i];
+        return ReceiveState(ids, held, revision);
+    }
+
+    // Accepts a selection and repertoire newer than the held ones, rebuilt with the local rules
+    // (PerkRules.Sanitize, then PitchRepertoire.Sanitize for the received perks' slot count).
+    public bool ReceiveState(int[] ids, int[] types, int revision)
     {
         if (revision <= _revision) return false;
         _count = PerkRules.Sanitize(ids, _selected);
         for (int i = _count; i < _selected.Length; i++) _selected[i] = 0;
+        _repertoireCount = PitchRepertoire.Sanitize(types, types == null ? 0 : types.Length, SlotsOfSelection(), _repertoire);
         _revision = revision;
         Recalculate();
         Notify();
         return true;
+    }
+
+    // ---- Pitch type repertoire (Pitch Repertoire) ----
+
+    // Adds a type to the first empty slot. PerkRules result; the repertoire changes only on Ok.
+    public int TryAddPitchType(int type)
+    {
+        if (!CanEdit()) return PerkRules.NotEditable;
+        int result = PitchRepertoire.CheckAdd(_repertoire, _repertoireCount, SlotsOfSelection(), type);
+        if (result != PerkRules.Ok) return result;
+        _repertoire[_repertoireCount] = type;
+        _repertoireCount++;
+        Commit();
+        return PerkRules.Ok;
+    }
+
+    // Removes a type; the later slots move up. The 4-Seam cannot be removed.
+    public int TryRemovePitchType(int type)
+    {
+        if (!CanEdit()) return PerkRules.NotEditable;
+        int result = PitchRepertoire.CheckRemove(_repertoire, _repertoireCount, type);
+        if (result != PerkRules.Ok) return result;
+        int index = PitchRepertoire.IndexOf(_repertoire, _repertoireCount, type);
+        for (int i = index; i < _repertoireCount - 1; i++) _repertoire[i] = _repertoire[i + 1];
+        _repertoireCount--;
+        _repertoire[_repertoireCount] = 0;
+        Commit();
+        return PerkRules.Ok;
+    }
+
+    // What TryAddPitchType would answer now for the rules (not for edit rights).
+    public int CheckAddPitchType(int type) { return PitchRepertoire.CheckAdd(_repertoire, _repertoireCount, SlotsOfSelection(), type); }
+
+    // Slots of the selected Pitch Repertoire stage (2 without one).
+    public int GetPitchSlotCount() { return SlotsOfSelection(); }
+    public int GetRepertoireCount() { return _repertoireCount; }
+    public int GetRepertoireType(int index) { return index >= 0 && index < _repertoireCount ? _repertoire[index] : -1; }
+    public bool HasPitchType(int type) { return PitchRepertoire.IndexOf(_repertoire, _repertoireCount, type) >= 0; }
+    // The types removed by the last commit's trim, "" for none.
+    public string GetLastTrimmed() { return _lastTrimmed; }
+
+    // Copies the repertoire into `into` (one call for a reader on another Behaviour); returns the
+    // number copied.
+    public int CopyRepertoire(int[] into)
+    {
+        if (into == null) return 0;
+        int count = _repertoireCount < into.Length ? _repertoireCount : into.Length;
+        for (int i = 0; i < count; i++) into[i] = _repertoire[i];
+        return count;
+    }
+
+    private int SlotsOfSelection()
+    {
+        int ability = PerkCatalog.AbilityPitchSlots;
+        return PitchRepertoire.SlotsFor(PerkStats.HasEffect(_selected, _count, ability), PerkStats.EffectValue(_selected, _count, ability));
+    }
+
+    // Drops the types beyond the selection's slot count, from the end, and remembers them.
+    private void TrimRepertoire()
+    {
+        _lastTrimmed = "";
+        int slots = SlotsOfSelection();
+        if (_repertoireCount <= slots) return;
+        for (int i = slots; i < _repertoireCount; i++)
+        {
+            _lastTrimmed += (i == slots ? "" : ", ") + PitchRepertoire.TypeName(_repertoire[i]);
+            _repertoire[i] = 0;
+        }
+        _repertoireCount = slots;
     }
 
     // ---- Queries ----

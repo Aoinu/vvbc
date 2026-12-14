@@ -23,7 +23,7 @@ T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 | `Ball/ManualPitchMath.cs` | Pure math: pitching frame, the fixed release point `P0` (`FixedReleasePoint`), the fixed 4-Seam axis, the smoothstep, arm direction, control direction, HMD ray and smoothing, and written-out quaternion helpers (the T# test runner does not model Unity's quaternion externs). |
 | `Ball/ManualPitchQuality.cs` | Pure functions of the types: ideal flight per hand, common failure mode, arm slot (form display) and slot axis, twist about the slot axis, pose and final quality, blend (Knuckle wake included); `PitchQuality` (one release's quality) and `ManualPitchCourse` (a solved course with its type). |
 | `Ball/ManualPitchBehaviour.PoseFeedback.cs` | The pose guide at the release plate, the last pitch's palm laid over it, and the live twist diagnostic. |
-| `Ball/ManualPitchBehaviour.PitchTypes.cs` | The mound's type selection (right stick), label above the plate, per-type builds and quality settings, courses per type. |
+| `Ball/ManualPitchBehaviour.PitchTypes.cs` | The mound's type selection (right stick; refused while a course is locked), the type tooltip beside the course cursor, per-type builds and quality settings, courses per type. |
 | `Ball/PitchPropertiesCalculator.cs` | The physical definition of every type (shared with the batting pitcher): also `SpeedMultiplier` and `MirrorForLeftHand`. |
 | `Ball/ReleasePlateMath.cs` | Pure math of the release plate: plate frame, segment crossing, early-release prediction, position score, binary timing cap, maximum and random control error. |
 | `Ball/ManualPitchBehaviour.cs` | Mound component (local, no sync of its own; see [manual pitch sync](manual-pitch-sync.md)): mound trigger, pitcher-mode state, fixed release point and release plate, throwing-controller sampling and crossing, auto release, cursor, glove-hand lock, solver, release resolution, control, feedback, debug. |
@@ -144,7 +144,7 @@ texts were removed. A release straight above or in front of the chest has slot 0
 
 **Marker while calibrating.** `Feedback/IdealMarker` follows the throwing controller every
 frame while calibrating (local only, whatever `showReleaseFeedback`), in one colour; the release
-plate and the type label are hidden meanwhile. Outside calibration the marker is hidden and the
+plate and the type tooltip are hidden meanwhile. Outside calibration the marker is hidden and the
 release plate marks `P0` (see [Release plate](#release-plate)). Starting calibration forgets any
 crossing and its auto release, and a release while calibrating is a throw (`calibrating`).
 
@@ -158,7 +158,9 @@ taken with; changing the glove's throwing hand makes it unusable instead of mirr
 All ten types of [Ball flight model: pitch types](ball-flight-model.md#pitch-types) are pitched
 by hand, each with its **default build** (A, B, C = 0.5; `ManualPitchBehaviour.BuildFor`, kept
 per type in the playlist's packed form so a later ability builder can replace a build without
-touching the selection). Choosing 3-4 registered types is not implemented yet.
+touching the selection). With the perk system, only the types of the pitcher's repertoire can be
+selected ([Pitch Repertoire](player-perks.md#pitch-repertoire-pitching-ids-2061--2071-2073);
+implemented 2026-12-14).
 
 | ID | Type | Default build | Speed x 4-Seam |
 |---|---|---|---|
@@ -173,7 +175,7 @@ touching the selection). Choosing 3-4 registered types is not implemented yet.
 | 8 | Change | A 0.5, B 0.5 | 0.805 |
 | 9 | Knuckle | A, B, C 0.5 | 0.65 |
 
-### Selection and label
+### Selection and type tooltip
 
 The **right stick up and down** (`InputLookVertical`, whichever the throwing hand) selects the
 type: up the previous, down the next, wrapping between the 4-Seam and the Knuckle
@@ -184,12 +186,83 @@ VR, glove worn) and not while calibrating; the ball need not be held. The input 
 the mound never changes VRChat's locomotion, jump or camera settings. The selection is local,
 starts at the 4-Seam, is kept across pitches and is never synced.
 
-The selected name is shown above the release plate (`Feedback/PitchTypeLabel`, TextMeshPro, no
-collider): centred, `pitchTypeLabelOffset` (0.06 m) above the plate's top edge, facing the
-pitcher like the plate, `pitchTypeLabelFontSize` (1). It is placed with the plate (pitcher mode,
-hand change, calibration) and rewritten at each switch, hidden while calibrating or outside
-pitcher mode (`showPitchTypeLabel`). The type of the last pitch is shown separately, in the panel's
-result (`PITCH  <type>`), `TYPE` line and debug label.
+**No switch while a course is locked** (decided 2026-12-14, not implemented yet). In `Solving`
+and `LockedReady` the stick changes nothing: the type is the one the course was locked with
+(the pitcher's own or a [catcher lead](catcher-lead.md)'s) until the lock ends (glove-hand
+trigger, a release, the catcher's cancel). A deflection is still consumed (the next one needs the
+stick back to neutral) and flashes the tooltip red (see below); nothing is solved. To pitch
+another type the pitcher unlocks, switches and locks again. Difference from the earlier
+specification (changed on purpose): a switch while locked solved the same target again for the
+new type (see [Lock and solver](#lock-and-solver)).
+
+**Repertoire** (implemented 2026-12-14, device check pending). With the perk system
+the stick cycles only through the local player's repertoire, in its slot order, wrapping; with a
+single type (the Pitch Repertoire Debuff) the stick changes nothing. The mound copies the
+repertoire into its own array when it reads the perks (`ReadPerks` → `CopyRepertoire`, at pitcher
+mode start and on `_OnPerksChanged`), so a switch reads only its own fields. When the selected
+type leaves the repertoire, the selection goes to the 4-Seam (`KeepSelectionInRepertoire`, first
+in `OnPerksChangedAt`, before the courses are solved again; a lock keeps its target); a release
+whose type is already fixed is not changed.
+This forced switch is the only way a locked course changes its type (the stick cannot, above).
+A lead whose type is not in the repertoire is refused (`LockToLeadAt` returns false; see
+[catcher lead](catcher-lead.md)). Without the perk system all ten types stay selectable. The
+tooltip adds the position in the repertoire after the code: `SL 2/4` (the code alone without the
+perk system). Until the tooltip is implemented, the plate label shows it after the name
+(`Slider  2/4`, `PitchTypeLabelText`).
+
+#### Type tooltip
+
+Decided 2026-12-14, not implemented yet (design images: course plane from the pitcher's and the
+catcher's view). The selected type is shown where the pitcher aims, by a **type tooltip** on the
+course plane just above the course cursor, and no longer above the release plate:
+`Feedback/PitchTypeLabel` and its fields (`showPitchTypeLabel`, `pitchTypeLabel`,
+`pitchTypeLabelFontSize`, `pitchTypeLabelOffset`) are removed. The release plate keeps only the
+pose guide. Local only, never synced; other players see nothing.
+
+- **Text**: the type code of the [batting result panel](batting-result-panel.md#pitch-type-estimation)
+  (4SFB, 2SFB, SNK, CUT, SL, SWP, CB, SPL, CH, KN), plus the repertoire position with the perk
+  system (`SL 2/4`, the position at 60 % of the code's size). The codes move to `PitchType.Code`
+  (`Ball/PitchType.cs`, a `switch`, no new static array); `PitchTypeEstimator.Code` returns it, as
+  the Ball folder cannot read the estimator's folder.
+- **Object**: `Cursor/TypeTooltip`, a child of the cursor root, so it moves and turns with the
+  cursor (`PlaceCursor`) at no extra per-frame cost, faces the pitcher like the reticle and is shown
+  and hidden with it. Children: `Border` and `Fill` (Unity Quads with the generated
+  `type_tooltip.png`, a white rounded rectangle with a downward tail; `Fill` inset so `Border`
+  reads as a frame; `MT_TypeTooltip`, `VVBC/Unlit Transparent`), `Lock` (Quad, generated
+  `tooltip_lock.png` padlock, same material), `Text` (TextMeshPro, LiberationSans SDF, bold,
+  centred). No colliders, Default layer; a ball passes through it.
+- **Size** (set on the children in the prefab, like ThrowAim's markers; they scale with
+  `cursorSize`, 1.0 in the prefab and every instance): panel 0.22 m high and one fixed width,
+  about 0.62 m, that fits the longest text `4SFB 4/4` (Udon cannot measure TextMeshPro, so nothing
+  is sized at run time); code cap height 0.13 m (about 0.4° from the mound, close to the result
+  panel's 0.5°); tail 0.05 m, its tip 0.03 m above the reticle's top tick. To be tuned on devices.
+- **States**, written by one small method (`ApplyTypeTooltip`) only when the type, the lock state,
+  the repertoire or the denial changes, never per frame: colours with a `MaterialPropertyBlock`
+  on `Fill`, `Border` and `Lock`, the text colour on the TextMeshPro.
+
+| State | Fill | Border | Text | Lock |
+|---|---|---|---|---|
+| FREE (`Targeting`) | `tooltipFillColor` (0.055, 0.07, 0.10, 0.84) | (1, 1, 1, 0.75) | white | hidden |
+| Locked (`Solving`, `LockedReady`) | `lockedCursorColor` (the cursor's) | (1, 0.95, 0.69, 1) | (0.10, 0.08, 0.03, 1) | shown |
+| Denied (stick while locked) | `tooltipDeniedColor` (1, 0.3, 0.3, 1) | (1, 0.82, 0.82, 1) | white | shown |
+
+Denied lasts `tooltipDeniedSeconds` (0.3 s) and returns to Locked by one delayed event; a denial
+counter makes an earlier event stale, so a second deflection restarts it. `Solving` looks like
+`LockedReady` (it lasts a few frames). `showTypeTooltip` (on) hides the tooltip. Its objects are
+also found at `Start` by path, as the other feedback objects are (instances override the Udon
+table; see [Prefab and scene setup](#prefab-and-scene-setup)).
+
+Tests to change with it (`ManualPitchBehaviour.PitchTypes.Tests.cs`):
+`TheLabelSitsAboveThePlateAndFollowsItsSize` becomes a tooltip test (code and repertoire text,
+the three states and their colours, shown only with the cursor, hidden while calibrating and with
+`showTypeTooltip` off); a new test that the stick changes neither the type nor the lock in
+`Solving` and `LockedReady` and starts a denial; `ASwitchSolvesTheLockAgainAndTheAimFollowsTheQuality`
+reaches the other type by unlock, switch and lock (the aim still follows the quality), and the
+repertoire's forced 4-Seam keeps the lock and solves it again. `PitchType.Code` gets the code
+test that `BattingResultPanelBehaviour.Rules.Tests.cs` has now.
+
+The type of the last pitch is shown separately, in the panel's result (`PITCH  <type>`), `TYPE`
+line and debug label.
 
 ### Type of a release
 
@@ -403,6 +476,16 @@ The cursor is a separate instance of the ThrowAim reticle (`Runtime/Prefabs/Manu
 in front of the plane, `cursorSize` (0.12 m), coloured with a MaterialPropertyBlock
 (`cursorColor`, `lockedCursorColor`). ThrowAim's own markers are unchanged.
 
+**Outline** (decided 2026-12-14, not implemented yet). `reticle.png` gets a dark outline baked in,
+so the cursor reads against the sky, the stands, the grass and the dirt: the white ring, ticks
+and centre dot keep their shapes, with an outline of (0.03, 0.04, 0.06, 0.9) about 0.7 x the line
+width outside every stroke. `VVBC/Unlit Transparent` multiplies the texture by `_Color`, so the
+white body still takes `cursorColor` / `lockedCursorColor` and the outline stays dark in every
+state; no code, material or colour changes. The texture is shared, so ThrowAim's markers, the
+[catcher lead](catcher-lead.md#display-local)'s cursor and the debug `MT_ThrowAimPoint` get the
+same outline ([fielding: aim markers](fielding-system.md#aim-markers)). The selected type is shown
+by the [type tooltip](#type-tooltip) attached to the cursor.
+
 ## Triggers and panel clicks
 
 Either trigger also clicks the panel, and VRChat does not promise where the click falls against
@@ -453,12 +536,16 @@ The solver is never run at the release. After the ideal solve the lock is ready 
 target is solved for the failure flight (see [Aim for the quality](#aim-for-the-quality)); the
 default course waits for it, and unlocking drops it.
 
-**Switching the type** while `Solving` or `LockedReady` solves the same target and `P0` again for
-the new type (`Solving`, the lock kept); the default course is marked stale and solved again once
-no lock is being solved. Each course keeps the type it was solved for, and a release uses only a
-course of its own type (see [Type of a release](#type-of-a-release)), so no release mixes one
-type's solve with another type's flight; a release during that re-solve is a throw (`not locked`).
-Nothing is solved per frame or at the release.
+**The type of a lock** (changed 2026-12-14, not implemented yet) is the type selected when it was
+locked, and the stick cannot change it while `Solving` or `LockedReady` (see
+[Selection](#selection-and-type-tooltip)); a switch in `Targeting` marks the default course stale,
+which is solved again for the new type. The one remaining switch of a locked type is the
+repertoire's forced return to the 4-Seam, which solves the same target and `P0` again (`Solving`,
+the lock kept). Each course keeps the type it was solved for, and a release uses only a course of
+its own type (see [Type of a release](#type-of-a-release)), so no release mixes one type's solve
+with another type's flight; a release during a re-solve is a throw (`not locked`). Nothing is
+solved per frame or at the release. Before: a stick switch while locked solved the lock again for
+the new type.
 
 ### Default course (no course locked)
 
@@ -934,14 +1021,17 @@ pitching with the lane's batting pitcher **stopped**, or on a lane without one.
 ManualPitchMound (ManualPitchBehaviour, BoxCollider trigger 3 x 2.5 x 3 m; Default layer)
 ├── AimSolver (BallAimSolverBehaviour)
 ├── Cursor (inactive until used)
-│   └── Reticle (Quad, MT_ThrowAimReticle)
+│   ├── Reticle (Quad, MT_ThrowAimReticle; outlined reticle.png)
+│   └── TypeTooltip (planned: the type tooltip, see Pitch types)
+│       ├── Border, Fill, Lock (Quads, MT_TypeTooltip)
+│       └── Text (TextMeshPro, no collider)
 ├── Feedback (no colliders)
 │   ├── IdealMarker (calibration preview: follows the controller while calibrating)
 │   ├── ReleasePlate (Reticle: MT_PitchReticle quad)
 │   ├── CrossingMarker (0.01 m sphere)
 │   ├── HandTrail (LineRenderer)
 │   ├── PredictionLine (LineRenderer)
-│   ├── PitchTypeLabel (TextMeshPro, no collider: the selected type above the plate)
+│   ├── PitchTypeLabel (TextMeshPro: the selected type above the plate; removed with the type tooltip)
 │   ├── IdealPalm, GoodAngleRing, GoodAngleEdge, BadAngleRing, BadAngleEdge, SlotAxis (LineRenderers): pose guide at the plate
 │   ├── ActualPalm (LineRenderer), PoseLabel (TextMeshPro): the last pitch's palm over the guide
 │   ├── LivePalm, LiveIdealPalm, LiveAxisX/Y/Z (LineRenderers), LivePoseLabel (TextMeshPro): showLivePalm diagnostics
@@ -963,7 +1053,11 @@ in the instance when the root stands below a raised mound), and assign `strikeZo
 [Batting pitcher](#batting-pitcher)). The instances override the mound's Udon variables, and a
 prefab instance stores them as one table, so references added to the prefab later do not reach
 it by themselves: `moundCenter`, `releaseAnchor`, the feedback objects (`Feedback/ReleasePlate`,
-`CrossingMarker`, `HandTrail`, `PredictionLine`) are therefore also found at `Start`.
+`CrossingMarker`, `HandTrail`, `PredictionLine`) are therefore also found at `Start`, and so will
+the type tooltip's parts (`Cursor/TypeTooltip/...`). Removing `pitchTypeLabel` and adding the
+tooltip's references changes the prefab's Udon object list, which can re-point the instances'
+tables by index: after the change, check every mound instance's references in the Ballpark,
+TestStadium, `Bullpen.unity` and `PracticeSpace.unity` against the prefab.
 `playerSettings` is wired by the menu's Connect. Value fields not in an instance table take the program's defaults (the release range). `armSpeedCurve` has no program default and is set in the prefab's table **and** in every
 instance's table.
 
@@ -1005,8 +1099,10 @@ the palm normal in VRChat's hand tracking rotation on each headset
 https://note.com/hoatu86/n/n5497d08185f8; confirmed on a real client for the palm direction);
 the band about the ideal arc (270 deg, the downward snap unlimited), the snap limit and the plate's pose guide (readability of the bands
 from the pitcher's eye, the label's place); the provisional ideal twists, angles,
-`qualityTimingCap` and `failureSpinRatio` (game balance); the label's size and readability; a
-remote client's view of every type (Knuckle included).
+`qualityTimingCap` and `failureSpinRatio` (game balance); a
+remote client's view of every type (Knuckle included). Type tooltip and outline (when
+implemented): the tooltip's size, place above the cursor and readability from the mound (how much
+of the zone it covers), the denial flash, and the reticle outline's width on Quest at a distance.
 
 Not verified on real clients: whether `OnPickupUseDown`/`Up` fire with `AutoHold = No` on
 every controller and with the VRChat Pickup behaviour of the current client, their order

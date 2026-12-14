@@ -23,6 +23,9 @@ public partial class PlayerPerkBehaviour
         _revision = 0;
         _syncedPerks = new int[0];
         _syncedRevision = 0;
+        _repertoireCount = PitchRepertoire.Initial(_repertoire);
+        _syncedRepertoire = new int[0];
+        _lastTrimmed = "";
         Recalculate();
     }
 
@@ -73,7 +76,7 @@ public partial class PlayerPerkBehaviour
     [TsukimiTest]
     public void NewBattingPerksAreCatalogued()
     {
-        Assert.AreEqual(43, PerkCatalog.PerkCount, "32 before + 11 batting perks");
+        Assert.AreEqual(47, PerkCatalog.PerkCount, "32 before + 11 batting perks + 4 Pitch Repertoire");
         int[] ids = { 1021, 1031, 1032, 1033, 1041, 1051, 1052, 1053, 1061, 1071, 1081 };
         for (int i = 0; i < ids.Length; i++)
         {
@@ -608,6 +611,164 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(1f, GetFactor(PerkCatalog.AbilityCatchRadius));
         Assert.AreEqual(0f, GetHomingRate());
         Assert.IsFalse(HasEffect(PerkCatalog.AbilityBunt));
+    }
+
+    // ---- Pitch Repertoire ----
+
+    [TsukimiTest]
+    public void PitchRepertoirePerksAreCatalogued()
+    {
+        int[] ids = { 2061, 2071, 2072, 2073 };
+        float[] slots = { 1f, 3f, 4f, 6f };
+        for (int i = 0; i < ids.Length; i++)
+        {
+            Assert.IsTrue(PerkCatalog.IsKnown(ids[i]));
+            Assert.AreEqual(PerkCatalog.CategoryPitching, PerkCatalog.Category(ids[i]));
+            Assert.AreEqual(PerkCatalog.AbilityPitchSlots, PerkCatalog.EffectAbility(ids[i], 0));
+            Assert.AreEqual(slots[i], PerkCatalog.EffectValue(ids[i], 0));
+        }
+        Assert.AreEqual("Pitch Repertoire Debuff", PerkCatalog.Name(PerkCatalog.PitchRepertoireDebuff));
+        Assert.AreEqual("Pitch Repertoire III", PerkCatalog.Name(PerkCatalog.PitchRepertoireIII));
+        Assert.AreEqual(PerkCatalog.KindLevel, PerkCatalog.AbilityKind(PerkCatalog.AbilityPitchSlots));
+        Assert.AreEqual(2f, PerkCatalog.Standard(PerkCatalog.AbilityPitchSlots));
+        Assert.IsTrue(PerkRules.OppositeOnSameAbility(PerkCatalog.PitchRepertoireDebuff, PerkCatalog.PitchRepertoireI));
+        Assert.IsFalse(PerkRules.OppositeOnSameAbility(PerkCatalog.PitchRepertoireDebuff, PerkCatalog.SpinI));
+    }
+
+    [TsukimiTest]
+    public void SlotCountsFollowTheStage()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Assert.AreEqual(2, GetPitchSlotCount(), "standard");
+        TryAddPerk(PerkCatalog.PitchRepertoireDebuff);
+        Assert.AreEqual(1, GetPitchSlotCount());
+        TryReplacePerk(PerkCatalog.PitchRepertoireDebuff, PerkCatalog.PitchRepertoireI);
+        Assert.AreEqual(3, GetPitchSlotCount());
+        TryReplacePerk(PerkCatalog.PitchRepertoireI, PerkCatalog.PitchRepertoireII);
+        Assert.AreEqual(4, GetPitchSlotCount());
+        TryReplacePerk(PerkCatalog.PitchRepertoireII, PerkCatalog.PitchRepertoireIII);
+        Assert.AreEqual(6, GetPitchSlotCount());
+        Assert.AreEqual(2, PitchRepertoire.SlotsFor(false, 6f), "no perk: standard");
+        Assert.AreEqual(2, PitchRepertoire.SlotsFor(true, float.NaN), "a non-finite value: standard");
+    }
+
+    [TsukimiTest]
+    public void TheInitialRepertoireIsFourSeamAndSlider()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Assert.AreEqual(2, GetRepertoireCount());
+        Assert.AreEqual(PitchRepertoire.FourSeam, GetRepertoireType(0));
+        Assert.AreEqual(PitchRepertoire.Slider, GetRepertoireType(1));
+        Assert.AreEqual(-1, GetRepertoireType(2), "an empty slot");
+        Assert.AreEqual(PerkRules.PitchSlotsFull, TryAddPitchType(6), "the standard's 2 slots are full");
+    }
+
+    [TsukimiTest]
+    public void TypesAreAddedAndRemovedByTheRules()
+    {
+        Mimic.Join();
+        ResetForTest();
+        TryAddPerk(PerkCatalog.PitchRepertoireII);
+        int revision = GetRevision();
+        Assert.AreEqual(PerkRules.Ok, TryAddPitchType(6));
+        Assert.AreEqual(PerkRules.Ok, TryAddPitchType(8));
+        Assert.AreEqual(revision + 2, GetRevision(), "one commit per edit");
+        Assert.AreEqual(PerkRules.PitchSlotsFull, TryAddPitchType(7), "4 slots");
+        Assert.AreEqual(PerkRules.PitchTypeDuplicate, TryAddPitchType(6));
+        Assert.AreEqual(PerkRules.UnknownPitchType, TryAddPitchType(10));
+        Assert.AreEqual(PerkRules.UnknownPitchType, TryAddPitchType(-1));
+        Assert.AreEqual(PerkRules.PitchTypeFixed, TryRemovePitchType(PitchRepertoire.FourSeam));
+        Assert.AreEqual(PerkRules.PitchTypeNotSelected, TryRemovePitchType(9));
+        Assert.AreEqual(revision + 2, GetRevision(), "a rejection commits nothing");
+        Assert.AreEqual(PerkRules.Ok, TryRemovePitchType(PitchRepertoire.Slider));
+        Assert.AreEqual(3, GetRepertoireCount());
+        Assert.AreEqual(PitchRepertoire.FourSeam, GetRepertoireType(0));
+        Assert.AreEqual(6, GetRepertoireType(1), "later slots move up");
+        Assert.AreEqual(8, GetRepertoireType(2));
+        Assert.AreEqual(PerkRules.Ok, TryAddPitchType(PitchRepertoire.Slider));
+        Assert.AreEqual(PitchRepertoire.Slider, GetRepertoireType(3), "added again at the end");
+        Assert.IsTrue(HasPitchType(8));
+        Assert.IsFalse(HasPitchType(9));
+        int[] copy = new int[PitchRepertoire.MaxSlots];
+        Assert.AreEqual(4, CopyRepertoire(copy));
+        Assert.AreEqual(8, copy[2]);
+    }
+
+    [TsukimiTest]
+    public void FewerSlotsTrimFromTheEndInTheSameCommit()
+    {
+        Mimic.Join();
+        ResetForTest();
+        TryAddPerk(PerkCatalog.PitchRepertoireIII);
+        TryAddPitchType(6);
+        TryAddPitchType(7);
+        TryAddPitchType(8);
+        Assert.AreEqual(5, GetRepertoireCount());
+        int revision = GetRevision();
+        Assert.AreEqual(PerkRules.Ok, TryRemovePerk(PerkCatalog.PitchRepertoireIII));
+        Assert.AreEqual(revision + 1, GetRevision(), "the perk and the trim are one commit");
+        Assert.AreEqual(2, GetRepertoireCount());
+        Assert.AreEqual(PitchRepertoire.Slider, GetRepertoireType(1));
+        Assert.AreEqual("Curve, Split, Change", GetLastTrimmed());
+        Assert.AreEqual(2, _syncedRepertoire.Length, "the synced repertoire is the trimmed one");
+        Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.PitchRepertoireDebuff));
+        Assert.AreEqual(1, GetRepertoireCount(), "the Debuff keeps the 4-Seam alone");
+        Assert.AreEqual(PitchRepertoire.FourSeam, GetRepertoireType(0));
+        Assert.AreEqual("Slider", GetLastTrimmed());
+        TryReplacePerk(PerkCatalog.PitchRepertoireDebuff, PerkCatalog.PitchRepertoireI);
+        Assert.AreEqual(1, GetRepertoireCount(), "more slots stay empty");
+        Assert.AreEqual("", GetLastTrimmed());
+        TryAddPitchType(3);
+        TryAddPitchType(5);
+        _ClearPerks();
+        Assert.AreEqual(2, GetRepertoireCount(), "Clear All goes back to the standard's 2 slots");
+        Assert.AreEqual(3, GetRepertoireType(1));
+    }
+
+    [TsukimiTest]
+    public void ReceivedRepertoiresAreSanitized()
+    {
+        Mimic.Join();
+        ResetForTest();
+        int[] perks = { PerkCatalog.PitchRepertoireII };
+        int[] types = { 6, 6, 12, PitchRepertoire.FourSeam, 7, 8, 9 };
+        Assert.IsTrue(ReceiveState(perks, types, 3));
+        Assert.AreEqual(4, GetRepertoireCount(), "4 slots");
+        Assert.AreEqual(PitchRepertoire.FourSeam, GetRepertoireType(0), "the 4-Seam first");
+        Assert.AreEqual(6, GetRepertoireType(1));
+        Assert.AreEqual(7, GetRepertoireType(2));
+        Assert.AreEqual(8, GetRepertoireType(3));
+        Assert.IsTrue(ReceiveState(new int[0], null, 4));
+        Assert.AreEqual(1, GetRepertoireCount(), "a missing repertoire is the 4-Seam alone");
+        Assert.IsTrue(ReceiveSelection(perks, 5));
+        Assert.AreEqual(1, GetRepertoireCount(), "a selection alone keeps the held repertoire");
+    }
+
+    [TsukimiTest]
+    public void RepertoireReachesOtherPlayersAndLateJoiners()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        ResetForTest();
+        TryAddPerk(PerkCatalog.PitchRepertoireI);
+        TryAddPitchType(9);
+        Mimic.Deliver();
+        Mimic.Become(other);
+        Assert.AreEqual(3, GetRepertoireCount());
+        Assert.AreEqual(9, GetRepertoireType(2));
+        Assert.AreEqual(PerkRules.NotEditable, TryAddPitchType(6));
+        Assert.AreEqual(PerkRules.NotEditable, TryRemovePitchType(9));
+        Mimic.Become(owner);
+        TryRemovePerk(PerkCatalog.PitchRepertoireI);
+        Mimic.Deliver();
+        VRCPlayerApi late = Mimic.Join();
+        Mimic.Become(late);
+        Assert.AreEqual(2, GetRepertoireCount());
+        Assert.AreEqual(PitchRepertoire.Slider, GetRepertoireType(1));
+        Mimic.Become(other);
+        Assert.AreEqual(2, GetRepertoireCount());
     }
 
     [TsukimiTest]

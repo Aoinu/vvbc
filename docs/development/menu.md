@@ -401,6 +401,20 @@ One tab per perk category (Batting, Pitching, Running, Fielding, Visual Aids), e
 own `PerkPageBehaviour`: ability cards with a stage selector, the category's abilities and CLEAR
 ALL with a confirmation. See [player perks](player-perks.md#menu-pages).
 
+### Pitch
+
+Implemented 2026-12-14 (device check pending). Category **Pitch** (id 5, shown after Perks), one tab
+**Repertoire** (page id 13, `PitchRepertoirePageBehaviour` on `Logic/PitchRepertoire`): the local
+player's pitch type slots and the type selection. See
+[player perks: Pitch page](player-perks.md#pitch-page). No summon route opens it.
+
+### Perk Rules (decided, not implemented)
+
+Decided 2026-12-14: a third Match tab **Perk Rules** (page id 14, after Umpire and Roster,
+`PerkRulesPageBehaviour` on `Logic/PerkRules`): the instance's perk BAN and free grant lists, shown
+to everyone and edited by the umpire only. See [perk build](perk-build.md#62-match--perk-rules-ページ新規).
+No summon route opens it.
+
 ### Old world UIs
 
 **VVBC > Menu > Connect Unified Menu In Open Scene** connects the menu in the open scene (match,

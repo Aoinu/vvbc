@@ -64,6 +64,11 @@ public partial class ManualPitchBehaviour
     };
     // The stick must come back to neutral before the next switch.
     private bool _selectArmed = true;
+    // The local player's pitch type repertoire (Pitch Repertoire perk), copied with the other
+    // perk abilities (ReadPerks; tests: SetPerkRepertoire). Inactive (no perk system): all types.
+    private bool _repertoireActive;
+    private int[] _repertoire = new int[PitchRepertoire.MaxSlots];
+    private int _repertoireCount;
     // Seed of the Knuckle's Rotating-wake phases, drawn once at Start (as the batting pitcher's).
     private int _phaseSeed = 54321;
     // The type of the hold's plate crossing and the course it had then (when one was ready).
@@ -117,8 +122,48 @@ public partial class ManualPitchBehaviour
         if (state == StateInactive || _calibrating) return false;
         int step = value > 0f ? -1 : 1;
         if (invertPitchSelect) step = -step;
-        SelectPitchType((_selectedType + step + PitchType.Count) % PitchType.Count);
+        int next = _repertoireActive ? PitchRepertoire.Step(_repertoire, _repertoireCount, _selectedType, step)
+            : (_selectedType + step + PitchType.Count) % PitchType.Count;
+        if (next == _selectedType) return false;
+        SelectPitchType(next);
         return true;
+    }
+
+    // ---- Repertoire (Pitch Repertoire perk) ----
+
+    // The repertoire the stick cycles through, in slot order (tests; ReadPerks copies it from the
+    // perks). The 4-Seam is always kept first, as PlayerPerkBehaviour keeps it.
+    public void SetPerkRepertoire(int[] types, int count)
+    {
+        _repertoireActive = true;
+        _repertoireCount = PitchRepertoire.Sanitize(types, count, PitchRepertoire.MaxSlots, _repertoire);
+    }
+
+    // Whether the stick or a lead may select the type: always without the perk system.
+    public bool PitchTypeSelectable(int type)
+    {
+        if (!PitchType.IsValid(type)) return false;
+        return !_repertoireActive || PitchRepertoire.IndexOf(_repertoire, _repertoireCount, type) >= 0;
+    }
+
+    public bool RepertoireActive() { return _repertoireActive; }
+    public int RepertoireCount() { return _repertoireActive ? _repertoireCount : PitchType.Count; }
+
+    // A selected type that left the repertoire goes back to the 4-Seam (the caller solves the
+    // courses again; a release already fixed keeps its type).
+    private void KeepSelectionInRepertoire()
+    {
+        if (PitchTypeSelectable(_selectedType)) return;
+        _selectedType = PitchType.FourSeam;
+        ShowPlateLabelAndGuide();
+    }
+
+    // The plate label: the type, and with a repertoire its slot and the slot count ("Slider  2/4").
+    public string PitchTypeLabelText()
+    {
+        if (!_repertoireActive) return SelectedPitchTypeName();
+        int index = PitchRepertoire.IndexOf(_repertoire, _repertoireCount, _selectedType);
+        return SelectedPitchTypeName() + "  " + (index + 1) + "/" + _repertoireCount;
     }
 
     // A new type: the label follows at once, and every course solved for the previous type is
@@ -165,7 +210,7 @@ public partial class ManualPitchBehaviour
         {
             pitchTypeLabel.transform.SetPositionAndRotation(PitchTypeLabelPosition(), Quaternion.LookRotation(_plate.normal, Vector3.up));
             pitchTypeLabel.fontSize = Mathf.Max(0.01f, pitchTypeLabelFontSize);
-            pitchTypeLabel.text = SelectedPitchTypeName();
+            pitchTypeLabel.text = PitchTypeLabelText();
         }
         if (pitchTypeLabel.gameObject.activeSelf != shown) pitchTypeLabel.gameObject.SetActive(shown);
     }

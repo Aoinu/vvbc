@@ -17,6 +17,12 @@ public static class PerkRules
     public const int NotEditable = 6;
     public const int NotSelected = 7;
     public const int Full = 8;
+    // Pitch Repertoire (PitchRepertoire): the repertoire's own results.
+    public const int PitchTypeFixed = 9;
+    public const int PitchTypeDuplicate = 10;
+    public const int PitchSlotsFull = 11;
+    public const int UnknownPitchType = 12;
+    public const int PitchTypeNotSelected = 13;
 
     // Technical array size, not a game rule (more than one perk per series is never allowed).
     public const int MaxSelected = 32;
@@ -117,6 +123,11 @@ public static class PerkRules
             case NotEditable: return "Only the player who owns these perks can change them.";
             case NotSelected: return name + " is not selected.";
             case Full: return "The selection array is full.";
+            case PitchTypeFixed: return "The 4-Seam is always in the repertoire.";
+            case PitchTypeDuplicate: return PitchRepertoire.TypeName(id) + " is already in the repertoire.";
+            case PitchSlotsFull: return "Pitch slots are full: remove a type first or raise Pitch Repertoire.";
+            case UnknownPitchType: return "Unknown pitch type " + id + ".";
+            case PitchTypeNotSelected: return PitchRepertoire.TypeName(id) + " is not in the repertoire.";
         }
         return "Rejected (" + result + ").";
     }

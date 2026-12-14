@@ -13,10 +13,14 @@ the release mark in `EndRelease`, the click forwarded by `CancelTriggerPress`). 
 
 - **FREE**: no course is locked. The pitcher aims with the head cursor as before; the catcher may
   lead. A FREE release pitches to the centre (the default course); the selected type stays.
-- **LOCKED**: the mound's lock is solving or ready. The pitcher may change the type or unlock at
-  any time (glove-hand trigger, right stick). A lead arriving now is refused. The catcher may take
-  back a lock that is still exactly their own lead (see [Cancel](#cancel)), and then lead again;
-  a lock the pitcher made or changed is not theirs to end.
+- **LOCKED**: the mound's lock is solving or ready. The pitcher may unlock at any time (glove-hand
+  trigger) but cannot change the type while locked (the right stick is refused, decided
+  2026-12-14, not implemented yet; see
+  [manual pitching](manual-pitching.md#selection-and-type-tooltip)): to pitch another type than the
+  lead's, the pitcher unlocks, switches and locks again. A lead arriving now is refused. The
+  catcher may take back a lock that is still exactly their own lead (see [Cancel](#cancel)), and
+  then lead again; a lock the pitcher made or changed is not theirs to end. A lead's lock now
+  changes only through the repertoire's forced return to the 4-Seam.
 - Any release (a pitch, a pickoff, any other throw from the mound) frees the lock; the pitcher's
   selected type stays, the catcher's goes back to 4-Seam.
 
@@ -44,9 +48,17 @@ Catcher mode:
   rectangle clamps it and its cursor smoothing steadies it. Without a hit the last cursor stays,
   but no lead is sent. The ray itself is not drawn.
 - **Type**: right stick up and down, one switch per deflection (back to neutral first), wrapping.
-  The selection is local and not synced, and every type is selectable. It starts at 4-Seam and
-  goes back to 4-Seam at every release the catcher's client sees (`ReleaseSeen`): the catcher
-  chooses anew for each pitch. The pitcher's own selection is not touched.
+  The selection is local and not synced. It starts at 4-Seam and goes back to 4-Seam at every
+  release the catcher's client sees (`ReleaseSeen`): the catcher chooses anew for each pitch. The
+  pitcher's own selection is not touched.
+- **Repertoire** (implemented 2026-12-14, device check pending): with the perk system the catcher
+  selects only from the repertoire of the pitcher who holds the lead's authority (the
+  CatcherLead's Owner), cycling in its slot order, read from that player's synced `Perks`
+  ([Pitch Repertoire](player-perks.md#pitch-repertoire-pitching-ids-2061--2071-2073)). The
+  catcher's client finds it when the holder changes and follows its `_OnPerksChanged`; a selected
+  type that leaves the repertoire goes back to 4-Seam (always in it). Without a holder or without
+  the perk system every type is selectable as before. The Owner refuses a lead whose type is not
+  in the pitcher's repertoire (a stale view), as a refused lead (REJECTED).
 - **Lead**: the glove-hand trigger, while FREE, with a valid ray and the ball not held by this
   player, sends the course and the type (one network event to the Owner). The catcher sees it
   LOCKED at once; the next published state corrects that view.
@@ -81,14 +93,37 @@ trigger takes it back instead of leading:
 
 | Who | FREE | LOCKED |
 | --- | --- | --- |
-| Pitcher | the mound's head cursor | the mound's orange cursor, and the type name above it |
-| Catcher (behind the plate) | in catcher mode: the ray cursor (white) and the selected type above it | the orange cursor (`lockedCursorColor`, the mound's colour) and the type above it |
+| Pitcher | the mound's head cursor and its type tooltip | the mound's orange cursor and its locked type tooltip |
+| Catcher (behind the plate) | in catcher mode: the ray cursor (white) and the selected type's tooltip | the orange cursor (`lockedCursorColor`, the mound's colour) and the locked type tooltip |
 | Anybody else | nothing | nothing |
 
-The cursor and the label lie on the course plane, facing their viewer. **REJECTED** replaces the
-catcher's label for `rejectedSeconds` (1.5 s) once per lead when the pitcher changes or unlocks a
+The cursor and the tooltip lie on the course plane, facing their viewer. **REJECTED** replaces the
+catcher's tooltip for `rejectedSeconds` (1.5 s) once per lead when the pitcher changes or unlocks a
 lock that was exactly the catcher's lead; a release or the pitcher leaving is no rejection, and a
-new lead clears it.
+new lead clears it. Since the stick cannot change a locked type, a change is only the
+repertoire's forced 4-Seam; in practice REJECTED follows an unlock.
+
+**Tooltip and outline** (decided 2026-12-14, not implemented yet; replaces the plain `typeLabel`
+text). The catcher's display uses the pitcher's parts
+([type tooltip](manual-pitching.md#type-tooltip), outlined reticle):
+
+- The CatcherLead's `cursor` is a copy of the mound's `Cursor` **with its `TypeTooltip`**, so the
+  tooltip is a child of the catcher's cursor and moves, turns and hides with it. It scales with the
+  CatcherLead's `cursorSize` (0.12): about 0.07 x 0.03 m, a code cap height of about 1.6 cm, read
+  from 1 to 1.5 m (about 0.6-0.9°). To be tuned on devices.
+- The same texts (code, `REJECTED`) and colours: FREE preview as the pitcher's FREE, LOCKED as the
+  pitcher's Locked (padlock shown), **REJECTED** a red panel (0.78, 0.16, 0.16, 1) with white text
+  and no padlock, the panel stretched to fit the word (a second fixed width on `Border` and `Fill`,
+  set only when REJECTED starts or ends). No Denied state: the catcher's stick has no lock to
+  refuse.
+- Written only when the shown state, type or REJECTED changes, as `Show` does now; `labelOffset`
+  and `labelFontSize` are removed (the prefab sets size and place). `typeLabel` becomes the
+  tooltip's references, also found under `cursor` at `Start` by path.
+- The pitcher's side of the CatcherLead shows nothing any more: a lead's lock is the mound's
+  lock, and the mound's own tooltip shows its type, on the main mound and on bullpens alike.
+  `Show` drops the pitcher's branch (`pitcher` hides everything).
+- The reticle's outline comes with the shared `reticle.png` (see
+  [manual pitching: course](manual-pitching.md#course)).
 
 ## Sync
 
@@ -125,7 +160,8 @@ Diagnostics (`[VVBC-EVT]`, component `lead`): `lead.lead` and `lead.cancel` with
 
 The Ballpark's main mound has a `CatcherLead` child: `manualPitch` = the mound, `catcherSource` =
 the scene's CatcherAdapter, `cursor` / `cursorRenderer` = a copy of the mound's cursor, `typeLabel`
-= a TextMeshPro. **VVBC > Menu > Connect Unified Menu In Open Scene** wires the Main Menu summon's
+= a TextMeshPro (planned: the copy includes the mound cursor's `TypeTooltip`, which replaces
+`typeLabel`; see [Display](#display-local)). **VVBC > Menu > Connect Unified Menu In Open Scene** wires the Main Menu summon's
 `stickUsers` with every mound and every CatcherLead.
 
 ## Tests
@@ -135,4 +171,6 @@ release, the catcher area, the type stick, the lead's preconditions, the cancel 
 Owner side), every release publishing a new state and resetting the catcher's type (two clients),
 the menu click window, and the first pitcher keeping the authority (two clients). `ManualPitchBehaviour.Tests.cs`
 (`ACatcherLeadLocksAFreeMoundOnItsCourseAndType`): the mound's lock on a lead. The ray, the
-display and the network event need Unity (ClientSim) and devices.
+display and the network event need Unity (ClientSim) and devices. With the tooltip change: a test
+that the pitcher's stick keeps a lead's lock and type (no REJECTED), and the rejection tests reach
+REJECTED by an unlock.

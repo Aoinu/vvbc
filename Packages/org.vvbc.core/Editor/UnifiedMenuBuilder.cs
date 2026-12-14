@@ -14,9 +14,9 @@ using Object = UnityEngine.Object;
 namespace VVBC.Editor
 {
     // Builds the content of the VVBC Main Menu (docs/development/menu.md, "Unified menu"): the
-    // category column (Match, Practice, Player, Perks, Config), the sub tabs and the pages (Umpire,
-    // Roster; Practice Settings, Batting Pitcher, Knock; Fielding (Pitcher, Throwing, Glove, Feedback),
-    // Batting; the five perk categories; Ball), all made of
+    // category column (Match, Practice, Player, Perks, Pitch, Config), the sub tabs and the pages
+    // (Umpire, Roster; Practice Settings, Batting Pitcher, Knock; Fielding (Pitcher, Throwing, Glove,
+    // Feedback), Batting; the five perk categories; Pitch Repertoire; Ball), all made of
     // black.kit.vrcui parts (nested prefab instances, never copied), plus the Behaviours that draw
     // them, on an always-active Logic object, and the field-mode overlays.
     //
@@ -74,6 +74,7 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("GloveLockerBehaviour", FieldingFolder);
             UmpireConsoleBuilder.EnsureProgram("FieldModeMenuBehaviour", MatchFolder);
             UmpireConsoleBuilder.EnsureProgram("PerkPageBehaviour", PerkFolder);
+            UmpireConsoleBuilder.EnsureProgram("PitchRepertoirePageBehaviour", PerkFolder);
             foreach (var name in BallPrograms) UmpireConsoleBuilder.EnsureProgram(name, BallFolder);
             BattingResultPanelBuilder.CreatePrograms();
         }
@@ -143,6 +144,7 @@ namespace VVBC.Editor
                 perkViews[k] = Logic("Perks" + PerkCatalog.CategoryName(k).Replace(" ", ""), "PerkPageBehaviour", PerkFolder);
                 Set(perkViews[k], "category", k);
             }
+            var repertoire = Logic("PitchRepertoire", "PitchRepertoirePageBehaviour", PerkFolder);
 
             // Category column (left) and content host (right).
             var categories = Area(screen, "CategoryNavigation", 0f, HeaderH, CategoryW, H - HeaderH);
@@ -154,18 +156,18 @@ namespace VVBC.Editor
             var pageHost = Area(host, "PageHost", 0f, TabH, ContentW, PageH);
             Part("Atoms/Panels/PanelWithBorder", pageHost, "Background", 0f, 0f, ContentW, PageH).GetComponent<Image>().raycastTarget = false;
 
-            const int pageCount = 13;
-            var categoryToggles = new Toggle[5];
-            var tabBars = new GameObject[5];
+            const int pageCount = 14;
+            var categoryToggles = new Toggle[6];
+            var tabBars = new GameObject[6];
             var pageToggles = new Toggle[pageCount];
             var pages = new GameObject[pageCount];
             var views = new UdonBehaviour[pageCount];
-            // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3, Perks 4).
-            int[] categoryIds = { 0, 2, 1, 4, 3 };
-            string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Config" };
+            // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3, Perks 4, Pitch 5).
+            int[] categoryIds = { 0, 2, 1, 4, 5, 3 };
+            string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Pitch", "Config" };
             string[][] pageNames = { new[] { "Umpire", "Roster" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Fielding", "Batting" },
-                new[] { "Batting", "Pitching", "Running", "Fielding", "Visual Aids" }, new[] { "Ball" } };
-            int[][] pageIds = { new[] { 0, 1 }, new[] { 4, 5, 6 }, new[] { 2, 3 }, new[] { 8, 9, 10, 11, 12 }, new[] { 7 } };
+                new[] { "Batting", "Pitching", "Running", "Fielding", "Visual Aids" }, new[] { "Repertoire" }, new[] { "Ball" } };
+            int[][] pageIds = { new[] { 0, 1 }, new[] { 4, 5, 6 }, new[] { 2, 3 }, new[] { 8, 9, 10, 11, 12 }, new[] { 13 }, new[] { 7 } };
             for (int slot = 0; slot < categoryIds.Length; slot++)
             {
                 int c = categoryIds[slot];
@@ -197,6 +199,8 @@ namespace VVBC.Editor
                 pages[8 + k] = BuildPerkPage(pageHost, perkViews[k], k);
                 views[8 + k] = perkViews[k];
             }
+            pages[13] = BuildPitchRepertoirePage(pageHost, repertoire);
+            views[13] = repertoire;
             for (int p = 1; p < pageCount; p++) pages[p].SetActive(false);
             views[0] = _console; views[1] = roster; views[2] = pitch; views[3] = batting;
             views[4] = fieldMode; views[5] = equipment; views[6] = knockPanel; views[7] = visibility;
@@ -431,6 +435,75 @@ namespace VVBC.Editor
             Set(view, "clearButton", clear);
             Set(view, "confirmModal", modal);
             Set(view, "debuffMark", _down);
+            return page.gameObject;
+        }
+
+        // The local player's pitch type repertoire (docs/development/player-perks.md, "Pitch
+        // Repertoire"): the stage's slots on the left (slot 1 the fixed 4-Seam, a REMOVE on every
+        // other), one toggle per pitch type on the right, the header and the last result.
+        private const float RepertoireSlotsW = 860f, RepertoireRowH = 96f, RepertoireRowGap = 10f;
+        private const float RepertoireTypeW = 300f, RepertoireTypeH = 80f, RepertoireTypeGap = 16f;
+
+        private static GameObject BuildPitchRepertoirePage(RectTransform host, UdonBehaviour view)
+        {
+            var page = Page(host, "PitchRepertoirePage");
+            var header = Label(page, "Header", 0f, 0f, InnerW, 64f, "", FontNormal, MutedText);
+            header.alignment = TextAlignmentOptions.MidlineLeft;
+
+            int rows = PitchRepertoirePageBehaviour.RowCount;
+            var rowObjects = new GameObject[rows];
+            var typeTexts = new TextMeshProUGUI[rows];
+            var removes = new Button[rows];
+            for (int i = 0; i < rows; i++)
+            {
+                float y = PerkTop + i * (RepertoireRowH + RepertoireRowGap);
+                var row = Area(page, "Slot" + (i + 1), 0f, y, RepertoireSlotsW, RepertoireRowH);
+                Part("Atoms/Panels/PanelWithBorder", row, "Panel", 0f, 0f, RepertoireSlotsW, RepertoireRowH).GetComponent<Image>().raycastTarget = false;
+                Label(row, "Number", 24f, 0f, 140f, RepertoireRowH, "SLOT " + (i + 1), FontNormal, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
+                typeTexts[i] = Label(row, "Type", 180f, 0f, RepertoireSlotsW - 180f - 260f, RepertoireRowH, "", FontLarge, TextColor);
+                typeTexts[i].alignment = TextAlignmentOptions.MidlineLeft;
+                if (i > 0)
+                    removes[i] = MenuButton(row, "Remove", RepertoireSlotsW - 236f, 16f, 212f, RepertoireRowH - 32f, "REMOVE", FontNormal, view,
+                        "_RemoveSlot" + (i + 1), out _);
+                rowObjects[i] = row.gameObject;
+            }
+
+            float typesX = RepertoireSlotsW + 48f;
+            Label(page, "TypesHeading", typesX, PerkTop, InnerW - typesX, 44f, "PITCH TYPES", FontNormal, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var toggles = new Toggle[PitchRepertoire.TypeCount];
+            for (int type = 0; type < toggles.Length; type++)
+            {
+                float x = typesX + (type % 2) * (RepertoireTypeW + RepertoireTypeGap);
+                float y = PerkTop + 56f + (type / 2) * (RepertoireTypeH + RepertoireTypeGap);
+                string name = PitchRepertoire.TypeName(type);
+                var rect = Part(StageTogglePart, page, "Type" + name.Replace("-", "").Replace(" ", ""), x, y, RepertoireTypeW, RepertoireTypeH);
+                var text = rect.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (text != null)
+                {
+                    text.text = name;
+                    text.enableAutoSizing = false;
+                    text.fontSize = FontNormal / PartScale;
+                    text.enableWordWrapping = false;
+                }
+                toggles[type] = SetUpToggle(rect.GetComponent<Toggle>(), null, view, "_OnTypeToggle", false);
+            }
+
+            float noteY = PerkTop + 56f + 5 * (RepertoireTypeH + RepertoireTypeGap) + 8f;
+            var note = Label(page, "Explain", typesX, noteY, InnerW - typesX, 120f,
+                "Only these types can be pitched (bullpens and practice too), and a catcher leads only from them. The 4-Seam is always in; " +
+                "the Pitch Repertoire perk (Perks > Pitching) sets the slots.", FontSmall, MutedText);
+            note.alignment = TextAlignmentOptions.TopLeft;
+            note.enableWordWrapping = true;
+            var status = Label(page, "Status", typesX, noteY + 130f, InnerW - typesX, 116f, "", FontSmall, AccentText);
+            status.alignment = TextAlignmentOptions.TopLeft;
+            status.enableWordWrapping = true;
+
+            Set(view, "slotRows", rowObjects);
+            Set(view, "slotTypeTexts", typeTexts);
+            Set(view, "slotRemoveButtons", removes);
+            Set(view, "typeToggles", toggles);
+            Set(view, "headerText", header);
+            Set(view, "statusText", status);
             return page.gameObject;
         }
 

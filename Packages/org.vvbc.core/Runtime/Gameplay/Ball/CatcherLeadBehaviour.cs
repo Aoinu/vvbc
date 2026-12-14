@@ -3,6 +3,7 @@ using Tsukimi;
 using UnityEngine;
 using VRC.SDK3.UdonNetworkCalling;
 using VRC.SDKBase;
+using VRC.Udon;
 using VRC.Udon.Common;
 using VRC.Udon.Common.Interfaces;
 
@@ -254,6 +255,14 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     private int _gloveHand;
     private int _catcherType = PitchType.FourSeam;
     private bool _selectArmed = true;
+    // The lead-holding pitcher's repertoire (Pitch Repertoire perk), read from their synced Perks
+    // when the holder changes and on each of its changes. Inactive (no perk system, no holder's
+    // Perks found): every type.
+    private PlayerPerkBehaviour _leadPerks;
+    private int _leadPerksOwner = -1;
+    private bool _leadRepertoireActive;
+    private int[] _leadRepertoire = new int[PitchRepertoire.MaxSlots];
+    private int _leadRepertoireCount;
     private bool _hasCursor, _rayValid;
     private float _cursorH, _cursorV;
     private bool _optimistic;
@@ -596,6 +605,7 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         }
         bool mode = viewer && glove != null && glove.equipped;
         if (mode) _gloveHand = glove.throwHand == GloveBehaviour.HandLeft ? GloveBehaviour.HandRight : GloveBehaviour.HandLeft;
+        if (mode) BindLeadPerks();
         if (viewer == _viewer && mode == _catcherMode) return;
         _viewer = viewer;
         if (mode != _catcherMode)
@@ -739,11 +749,69 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         _selectArmed = false;
         int step = value > 0f ? -1 : 1;
         if (invertTypeSelect) step = -step;
-        _catcherType = (_catcherType + step + PitchType.Count) % PitchType.Count;
+        int next = _leadRepertoireActive ? PitchRepertoire.Step(_leadRepertoire, _leadRepertoireCount, _catcherType, step)
+            : (_catcherType + step + PitchType.Count) % PitchType.Count;
+        if (next == _catcherType) return false;
+        _catcherType = next;
         return true;
     }
 
     public int CatcherType() { return _catcherType; }
+
+    // ---- The lead-holding pitcher's repertoire ----
+
+    // Finds the Perks of the CatcherLead's Owner (the pitcher holding the lead) when the Owner
+    // changed, and follows its changes; not found yet: tried again at the next check.
+    private void BindLeadPerks()
+    {
+        VRCPlayerApi owner = Networking.GetOwner(gameObject);
+        int id = Utilities.IsValid(owner) ? owner.playerId : -1;
+        if (id == _leadPerksOwner) return;
+        _leadPerks = PerkLookup.ForPlayer(owner);
+        _leadPerksOwner = _leadPerks != null ? id : -1;
+        if (_leadPerks != null) _leadPerks.AddChangeListener((UdonBehaviour)(Component)this);
+        ReadLeadRepertoire();
+    }
+
+    private void ReadLeadRepertoire()
+    {
+        if (_leadPerks == null)
+        {
+            _leadRepertoireActive = false;
+            return;
+        }
+        _leadRepertoireCount = _leadPerks.CopyRepertoire(_leadRepertoire);
+        _leadRepertoireActive = _leadRepertoireCount > 0;
+        KeepCatcherTypeInRepertoire();
+    }
+
+    // The holder's Perks changed (any Perks this Behaviour listens to: the current holder's is
+    // read again).
+#if VVBC_PROFILING
+    public void _OnPerksChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnPerksChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnPerksChanged()
+#else
+    public void _OnPerksChanged()
+#endif
+    {
+        if (_leadPerks == null) return;
+        ReadLeadRepertoire();
+        Show();
+    }
+
+    // The repertoire the catcher's stick cycles through (tests; read from the holder's Perks).
+    public void SetLeadRepertoire(int[] types, int count)
+    {
+        _leadRepertoireActive = true;
+        _leadRepertoireCount = PitchRepertoire.Sanitize(types, count, PitchRepertoire.MaxSlots, _leadRepertoire);
+        KeepCatcherTypeInRepertoire();
+    }
+
+    // A selected type the pitcher no longer has goes back to the 4-Seam (always in it).
+    private void KeepCatcherTypeInRepertoire()
+    {
+        if (!_leadRepertoireActive || PitchRepertoire.IndexOf(_leadRepertoire, _leadRepertoireCount, _catcherType) >= 0) return;
+        _catcherType = PitchType.FourSeam;
+    }
 
 #if VVBC_PROFILING
     public override void InputUse(bool value, UdonInputEventArgs args)

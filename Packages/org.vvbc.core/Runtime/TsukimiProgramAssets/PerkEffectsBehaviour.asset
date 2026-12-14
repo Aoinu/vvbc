@@ -778,7 +778,8 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X11zPerkCatalog__m__Standard_intnl_10: %SystemBoolean,
     null\n    __X11zPerkCatalog__m__Standard_intnl_11: %SystemBoolean, null\n   
     __const_165: %SystemSingle, 30\n    __X11zPerkCatalog__m__Standard_intnl_12:
-    %SystemBoolean, null\n    __retaddr_44: %SystemUInt32, 0x000DA4D8\n    __X9zPerkStats__m__Factor_intnl_0:
+    %SystemBoolean, null\n    __const_166: %SystemInt32, 20\n    __X11zPerkCatalog__m__Standard_intnl_13:
+    %SystemBoolean, null\n    __retaddr_44: %SystemUInt32, 0x000DA52C\n    __X9zPerkStats__m__Factor_intnl_0:
     %SystemBoolean, null\n    __X9zPerkStats__m__Factor_intnl_1: %SystemSingle, 0\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
     PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -49939,79 +49940,85 @@ MonoBehaviour:
     PUSH, __X11zPerkCatalog__m__Standard_intnl_0\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L2\n   
     __X11zPerkCatalog__m__Standard_L1:\n        PUSH, __const_158\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L2:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L2:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_131\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_1\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_1\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L4\n   
     __X11zPerkCatalog__m__Standard_L3:\n        PUSH, __const_159\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L4:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L4:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_4\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_2\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_2\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L6\n   
     __X11zPerkCatalog__m__Standard_L5:\n        PUSH, __const_160\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L6:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L6:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_147\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_3\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_3\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L8\n   
     __X11zPerkCatalog__m__Standard_L7:\n        PUSH, __const_160\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L8:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L8:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_130\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_4\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L10\n   
     __X11zPerkCatalog__m__Standard_L9:\n        PUSH, __const_161\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L10:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L10:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_2\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_5\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_5\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L12\n   
     __X11zPerkCatalog__m__Standard_L11:\n        PUSH, __const_162\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L12:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L12:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_8\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_6\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_6\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L14\n   
     __X11zPerkCatalog__m__Standard_L13:\n        PUSH, __const_163\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L14:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L14:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_9\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_7\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L16\n   
     __X11zPerkCatalog__m__Standard_L15:\n        PUSH, __const_163\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L16:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L16:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_5\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_8\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_8\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L18\n   
     __X11zPerkCatalog__m__Standard_L17:\n        PUSH, __const_164\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L18:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L18:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_76\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_9\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_9\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L20\n   
     __X11zPerkCatalog__m__Standard_L19:\n        PUSH, __const_56\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L20:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L20:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_77\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_10\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_10\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L22\n   
     __X11zPerkCatalog__m__Standard_L21:\n        PUSH, __const_54\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L22:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L22:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_78\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_11\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_11\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L24\n   
     __X11zPerkCatalog__m__Standard_L23:\n        PUSH, __const_165\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L24:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L24:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_105\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_12\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_12\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L26\n   
     __X11zPerkCatalog__m__Standard_L25:\n        PUSH, __const_165\n        PUSH,
+    __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L26:\n       
+    PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_166\n       
+    PUSH, __X11zPerkCatalog__m__Standard_intnl_13\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X11zPerkCatalog__m__Standard_intnl_13\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L28\n   
+    __X11zPerkCatalog__m__Standard_L27:\n        PUSH, __const_157\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n   
-    __X11zPerkCatalog__m__Standard_L26:\n        PUSH, __const_54\n        PUSH,
+    __X11zPerkCatalog__m__Standard_L28:\n        PUSH, __const_54\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
     JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n    X9zPerkStats__m__Finite:\n       
     PUSH, __X9zPerkStats__m__Finite_p_0\n        PUSH, __const_151\n        PUSH,
@@ -50036,7 +50043,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: b5332b7ee7d63b245bb4c50b66054496, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: efe13f38e5f044f2218d93fdbcef602de88ea75fb1eab13d7ab8ed69a0ed5c57
+  sourceFingerprint: 5c74761cc771f5a52d7c94418a6102edae33bf47730e3a44e22cedac5c10a27b
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -50878,9 +50885,10 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X11zPerkCatalog__m__Standard_intnl_10: %SystemBoolean,
     null\n    __X11zPerkCatalog__m__Standard_intnl_11: %SystemBoolean, null\n   
     __const_165: %SystemSingle, 30\n    __X11zPerkCatalog__m__Standard_intnl_12:
+    %SystemBoolean, null\n    __const_166: %SystemInt32, 20\n    __X11zPerkCatalog__m__Standard_intnl_13:
     %SystemBoolean, null\n    __X9zPerkStats__m__Finite_intnl_0: %SystemBoolean,
     null\n    __X9zPerkStats__m__Finite_intnl_1: %SystemBoolean, null\n    __retaddr_44:
-    %SystemUInt32, 0x000DAF8C\n    __X9zPerkStats__m__Factor_intnl_0: %SystemBoolean,
+    %SystemUInt32, 0x000DAFE0\n    __X9zPerkStats__m__Factor_intnl_0: %SystemBoolean,
     null\n    __X9zPerkStats__m__Factor_intnl_1: %SystemSingle, 0\n    __X9zPerkStats__m__Factor_intnl_2:
     %SystemSingle, 0\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
@@ -100366,79 +100374,85 @@ MonoBehaviour:
     PUSH, __X11zPerkCatalog__m__Standard_intnl_0\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L2\n   
     __X11zPerkCatalog__m__Standard_L1:\n        PUSH, __const_158\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L2:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L2:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_131\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_1\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_1\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L4\n   
     __X11zPerkCatalog__m__Standard_L3:\n        PUSH, __const_159\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L4:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L4:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_4\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_2\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_2\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L6\n   
     __X11zPerkCatalog__m__Standard_L5:\n        PUSH, __const_160\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L6:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L6:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_147\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_3\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_3\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L8\n   
     __X11zPerkCatalog__m__Standard_L7:\n        PUSH, __const_160\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L8:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L8:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_130\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_4\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L10\n   
     __X11zPerkCatalog__m__Standard_L9:\n        PUSH, __const_161\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L10:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L10:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_2\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_5\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_5\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L12\n   
     __X11zPerkCatalog__m__Standard_L11:\n        PUSH, __const_162\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L12:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L12:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_8\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_6\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_6\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L14\n   
     __X11zPerkCatalog__m__Standard_L13:\n        PUSH, __const_163\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L14:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L14:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_9\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_7\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L16\n   
     __X11zPerkCatalog__m__Standard_L15:\n        PUSH, __const_163\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L16:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L16:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_5\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_8\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_8\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L18\n   
     __X11zPerkCatalog__m__Standard_L17:\n        PUSH, __const_164\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L18:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L18:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_76\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_9\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_9\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L20\n   
     __X11zPerkCatalog__m__Standard_L19:\n        PUSH, __const_56\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L20:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L20:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_77\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_10\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_10\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L22\n   
     __X11zPerkCatalog__m__Standard_L21:\n        PUSH, __const_54\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L22:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L22:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_78\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_11\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_11\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L24\n   
     __X11zPerkCatalog__m__Standard_L23:\n        PUSH, __const_165\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L24:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L24:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_105\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_12\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_12\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L26\n   
     __X11zPerkCatalog__m__Standard_L25:\n        PUSH, __const_165\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L26:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L26:\n       
+    PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_166\n       
+    PUSH, __X11zPerkCatalog__m__Standard_intnl_13\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X11zPerkCatalog__m__Standard_intnl_13\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L28\n   
+    __X11zPerkCatalog__m__Standard_L27:\n        PUSH, __const_157\n        PUSH,
+    __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L28:\n       
     PUSH, __const_54\n        PUSH, __X11zPerkCatalog__m__Standard_ret\n        COPY\n       
     JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n        JUMP_INDIRECT,
     __X11zPerkCatalog__m__Standard_retjump\n    X9zPerkStats__m__Finite:\n       
@@ -101231,7 +101245,8 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X11zPerkCatalog__m__Standard_intnl_10: %SystemBoolean,
     null\n    __X11zPerkCatalog__m__Standard_intnl_11: %SystemBoolean, null\n   
     __const_165: %SystemSingle, 30\n    __X11zPerkCatalog__m__Standard_intnl_12:
-    %SystemBoolean, null\n    __retaddr_44: %SystemUInt32, 0x000DA4D8\n    __X9zPerkStats__m__Factor_intnl_0:
+    %SystemBoolean, null\n    __const_166: %SystemInt32, 20\n    __X11zPerkCatalog__m__Standard_intnl_13:
+    %SystemBoolean, null\n    __retaddr_44: %SystemUInt32, 0x000DA52C\n    __X9zPerkStats__m__Factor_intnl_0:
     %SystemBoolean, null\n    __X9zPerkStats__m__Factor_intnl_1: %SystemSingle, 0\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
     PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -150392,79 +150407,85 @@ MonoBehaviour:
     PUSH, __X11zPerkCatalog__m__Standard_intnl_0\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L2\n   
     __X11zPerkCatalog__m__Standard_L1:\n        PUSH, __const_158\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L2:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L2:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_131\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_1\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_1\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L4\n   
     __X11zPerkCatalog__m__Standard_L3:\n        PUSH, __const_159\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L4:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L4:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_4\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_2\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_2\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L6\n   
     __X11zPerkCatalog__m__Standard_L5:\n        PUSH, __const_160\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L6:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L6:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_147\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_3\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_3\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L8\n   
     __X11zPerkCatalog__m__Standard_L7:\n        PUSH, __const_160\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L8:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L8:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_130\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_4\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L10\n   
     __X11zPerkCatalog__m__Standard_L9:\n        PUSH, __const_161\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L10:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L10:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_2\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_5\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_5\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L12\n   
     __X11zPerkCatalog__m__Standard_L11:\n        PUSH, __const_162\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L12:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L12:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_8\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_6\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_6\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L14\n   
     __X11zPerkCatalog__m__Standard_L13:\n        PUSH, __const_163\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L14:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L14:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_9\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_7\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L16\n   
     __X11zPerkCatalog__m__Standard_L15:\n        PUSH, __const_163\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L16:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L16:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_5\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_8\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_8\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L18\n   
     __X11zPerkCatalog__m__Standard_L17:\n        PUSH, __const_164\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L18:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L18:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_76\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_9\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_9\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L20\n   
     __X11zPerkCatalog__m__Standard_L19:\n        PUSH, __const_56\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L20:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L20:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_77\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_10\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_10\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L22\n   
     __X11zPerkCatalog__m__Standard_L21:\n        PUSH, __const_54\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L22:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L22:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_78\n        PUSH,
     __X11zPerkCatalog__m__Standard_intnl_11\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_11\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L24\n   
     __X11zPerkCatalog__m__Standard_L23:\n        PUSH, __const_165\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
-    JUMP, __X11zPerkCatalog__m__Standard_L26\n    __X11zPerkCatalog__m__Standard_L24:\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L24:\n       
     PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_105\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_12\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zPerkCatalog__m__Standard_intnl_12\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L26\n   
     __X11zPerkCatalog__m__Standard_L25:\n        PUSH, __const_165\n        PUSH,
+    __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
+    JUMP, __X11zPerkCatalog__m__Standard_L28\n    __X11zPerkCatalog__m__Standard_L26:\n       
+    PUSH, __X11zPerkCatalog__m__Standard_p_0\n        PUSH, __const_166\n       
+    PUSH, __X11zPerkCatalog__m__Standard_intnl_13\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X11zPerkCatalog__m__Standard_intnl_13\n        JUMP_IF_FALSE, __X11zPerkCatalog__m__Standard_L28\n   
+    __X11zPerkCatalog__m__Standard_L27:\n        PUSH, __const_157\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n   
-    __X11zPerkCatalog__m__Standard_L26:\n        PUSH, __const_54\n        PUSH,
+    __X11zPerkCatalog__m__Standard_L28:\n        PUSH, __const_54\n        PUSH,
     __X11zPerkCatalog__m__Standard_ret\n        COPY\n        JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n       
     JUMP_INDIRECT, __X11zPerkCatalog__m__Standard_retjump\n    X9zPerkStats__m__Finite:\n       
     PUSH, __X9zPerkStats__m__Finite_p_0\n        PUSH, __const_151\n        PUSH,
@@ -150569,10 +150590,10 @@ MonoBehaviour:
   - "=__const_152\tPrimConst\t=SystemSingle\t0\tSingle:=1E+30\t\t\t\t"
   - "=__recStack_SystemInt32\tArrayAlloc\t=SystemInt32Array\t1024\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 27485
-  optExternAfter: 27485
-  optInsnBefore: 112518
-  optInsnAfter: 112103
-  optBytesBefore: 897088
-  optBytesAfter: 894308
+  optExternBefore: 27486
+  optExternAfter: 27486
+  optInsnBefore: 112529
+  optInsnAfter: 112114
+  optBytesBefore: 897172
+  optBytesAfter: 894392
   optStage: ran

@@ -835,6 +835,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (perks == null) return;
         perks.AddChangeListener(GetComponent<UdonBehaviour>());
         ReadPerks();
+        KeepSelectionInRepertoire();
         ReportPerkStats();
     }
 
@@ -844,6 +845,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         SetPerkAbilities(_perks.GetValueOrStandard(PerkCatalog.AbilityPitchSpeedCap), _perks.GetStage(PerkCatalog.AbilitySpin),
             _perks.GetControlSigmaAtZero());
         _perkControlStage = _perks.GetStage(PerkCatalog.AbilityControl);
+        _repertoireCount = _perks.CopyRepertoire(_repertoire);
+        _repertoireActive = true;
     }
 
     // The pitcher's 4-Seam speed limit (km/h), Spin stage and control sigma at score 0 (m).
@@ -878,6 +881,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     public void OnPerksChangedAt(Vector3 gravity, float fixedStep)
     {
+        KeepSelectionInRepertoire();
         InvalidateDefaultCourse();
         if (state == StateSolving || state == StateLockedReady) RestartLockSolve(gravity, fixedStep);
         ReportPerkStats();
@@ -1480,6 +1484,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // The same with the release, the plane, the gravity and the step given (tests).
     public bool LockToLeadAt(float h, float v, int type, Vector3 release, Vector3 planePoint, Vector3 planeNormal, Vector3 gravity, float fixedStep)
     {
+        // A type outside the pitcher's repertoire (the catcher's view was stale) is refused.
+        if (!PitchTypeSelectable(type)) return false;
         if (!LockAllowed(release)) return false;
         SelectPitchTypeAt(type, Vector3.zero, 0f);
         return BeginLockOn(Mathf.Clamp(h, horizontalMin, horizontalMax), Mathf.Clamp(v, verticalMin, verticalMax),

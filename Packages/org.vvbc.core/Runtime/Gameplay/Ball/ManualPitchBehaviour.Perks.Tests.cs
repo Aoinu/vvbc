@@ -88,6 +88,122 @@ public partial class ManualPitchBehaviour
         Assert.IsFalse(CourseFor(_selectedType).ready);
     }
 
+    // ---- Pitch Repertoire ----
+
+    [TsukimiTest]
+    public void RepertoireTypeIdsAndNamesMatchPitchType()
+    {
+        Assert.AreEqual(PitchType.Count, PitchRepertoire.TypeCount);
+        Assert.AreEqual(PitchType.FourSeam, PitchRepertoire.FourSeam);
+        Assert.AreEqual(PitchType.Slider, PitchRepertoire.Slider);
+        for (int type = 0; type < PitchType.Count; type++)
+            Assert.AreEqual(PitchType.Name(type), PitchRepertoire.TypeName(type));
+    }
+
+    [TsukimiTest]
+    public void TheStickCyclesOnlyThroughTheRepertoire()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        int[] types = { PitchType.FourSeam, PitchType.Curve, PitchType.Change };
+        SetPerkRepertoire(types, 3);
+        Assert.AreEqual("4-Seam  1/3", PitchTypeLabelText());
+        Assert.IsTrue(PitchSelectInput(-1f));
+        Assert.AreEqual(PitchType.Curve, SelectedPitchType(), "down: the next slot");
+        PitchSelectInput(0f);
+        Assert.IsTrue(PitchSelectInput(-1f));
+        Assert.AreEqual(PitchType.Change, SelectedPitchType());
+        Assert.AreEqual("Change  3/3", PitchTypeLabelText());
+        PitchSelectInput(0f);
+        Assert.IsTrue(PitchSelectInput(-1f));
+        Assert.AreEqual(PitchType.FourSeam, SelectedPitchType(), "past the last slot back to the 4-Seam");
+        PitchSelectInput(0f);
+        Assert.IsTrue(PitchSelectInput(1f));
+        Assert.AreEqual(PitchType.Change, SelectedPitchType(), "up from slot 1 wraps to the last");
+        Assert.IsTrue(PitchTypeSelectable(PitchType.Curve));
+        Assert.IsFalse(PitchTypeSelectable(PitchType.Slider));
+    }
+
+    [TsukimiTest]
+    public void TheDebuffRepertoireNeverSwitches()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        int[] types = { PitchType.FourSeam };
+        SetPerkRepertoire(types, 1);
+        Assert.IsFalse(PitchSelectInput(-1f), "one type: the stick changes nothing");
+        PitchSelectInput(0f);
+        Assert.IsFalse(PitchSelectInput(1f));
+        Assert.AreEqual(PitchType.FourSeam, SelectedPitchType());
+        Assert.AreEqual("4-Seam  1/1", PitchTypeLabelText());
+    }
+
+    [TsukimiTest]
+    public void WithoutThePerkSystemEveryTypeIsSelectable()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsFalse(RepertoireActive());
+        Assert.AreEqual(PitchType.Count, RepertoireCount());
+        for (int type = 0; type < PitchType.Count; type++) Assert.IsTrue(PitchTypeSelectable(type));
+        Assert.IsFalse(PitchTypeSelectable(PitchType.Count));
+        Assert.AreEqual("4-Seam", PitchTypeLabelText(), "the name alone");
+    }
+
+    [TsukimiTest]
+    public void ATypeLeavingTheRepertoireGoesBackToTheFourSeam()
+    {
+        Mimic.Join();
+        Assert.IsTrue(PerkPitcherForTest());
+        SetPerkAbilities(120f, 0, 0.9f);
+        int[] wide = { PitchType.FourSeam, PitchType.Slider, PitchType.Curve };
+        SetPerkRepertoire(wide, 3);
+        SelectPitchTypeAt(PitchType.Curve, Vector3.zero, 0f);
+        LockForTest(new Vector3(0f, 0.75f, 0f));
+        Assert.IsTrue(CourseFor(PitchType.Curve).ready);
+        int[] narrow = { PitchType.FourSeam, PitchType.Slider };
+        SetPerkRepertoire(narrow, 2);
+        OnPerksChangedAt(TestGravity, 0.02f);
+        Assert.AreEqual(PitchType.FourSeam, SelectedPitchType());
+        Assert.IsFalse(CourseFor(PitchType.Curve).ready, "no course of the removed type is left");
+        Assert.IsFalse(state == StateLockedReady, "the lock is solved again (or dropped without a solver)");
+        SelectPitchTypeAt(PitchType.Slider, Vector3.zero, 0f);
+        OnPerksChangedAt(Vector3.zero, 0f);
+        Assert.AreEqual(PitchType.Slider, SelectedPitchType(), "a type still in the repertoire stays");
+    }
+
+    [TsukimiTest]
+    public void AReleaseFixedBeforeTheChangeKeepsItsType()
+    {
+        Mimic.Join();
+        Assert.IsTrue(PlateReadyForTest());
+        int[] wide = { PitchType.FourSeam, PitchType.Slider };
+        SetPerkRepertoire(wide, 2);
+        SelectPitchTypeAt(PitchType.Slider, TestGravity, 0.02f);
+        LockForTest(new Vector3(0.1f, 0.8f, 0f));
+        Assert.IsTrue(SwingForTest(Vector2.zero, 10f, 0.05f, 3, 31) >= 0, "crossed");
+        int[] narrow = { PitchType.FourSeam };
+        SetPerkRepertoire(narrow, 1);
+        OnPerksChangedAt(TestGravity, 0.02f);
+        Assert.AreEqual(PitchType.FourSeam, SelectedPitchType());
+        Assert.AreEqual(PitchType.Slider, _crossType, "the crossing's type is not touched");
+    }
+
+    [TsukimiTest]
+    public void ALeadOutsideTheRepertoireIsRefused()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        int[] types = { PitchType.FourSeam, PitchType.Slider };
+        SetPerkRepertoire(types, 2);
+        Assert.IsFalse(LockToLeadAt(0f, 0.6f, PitchType.Curve, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f));
+        Assert.AreEqual(PitchType.FourSeam, SelectedPitchType(), "nothing changes");
+        Assert.AreEqual(StateTargeting, state);
+        Assert.IsTrue(LockToLeadAt(0f, 0.6f, PitchType.Slider, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f));
+        Assert.AreEqual(PitchType.Slider, SelectedPitchType());
+    }
+
     // ---- Spin ----
 
     [TsukimiTest]

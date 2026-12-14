@@ -289,7 +289,7 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         else if (action == ActionRemove) result = _perks.TryRemovePerk(current);
         else if (action == ActionReplace) result = _perks.TryReplacePerk(current, target);
         int other = result == PerkRules.SeriesConflict || result == PerkRules.BuffDebuffConflict ? _perks.ConflictingPerk(target) : 0;
-        _status = StatusText(action, result, current, target, other);
+        _status = StatusText(action, result, current, target, other) + TrimmedText(result == PerkRules.Ok && action != ActionNone ? _perks.GetLastTrimmed() : "");
         Refresh();
     }
 
@@ -335,7 +335,7 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     {
         if (_perks == null) return;
         int result = _perks._ClearPerks();
-        _status = result == PerkRules.Ok ? "All perks removed." : PerkRules.ResultText(result, 0, 0);
+        _status = result == PerkRules.Ok ? "All perks removed." + TrimmedText(_perks.GetLastTrimmed()) : PerkRules.ResultText(result, 0, 0);
         Refresh();
     }
 
@@ -559,6 +559,12 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         return PerkCatalog.Name(target) + " selected (was " + PerkCatalog.Name(current) + ").";
     }
 
+    // " Removed from the repertoire: Curve, Split." after a change that lowered the pitch slots.
+    public static string TrimmedText(string trimmed)
+    {
+        return trimmed == "" ? "" : " Removed from the repertoire: " + trimmed + ".";
+    }
+
     // The category's abilities as they are used now (applied values where a system reports them).
     public static string StatsText(PlayerPerkBehaviour perks, int category)
     {
@@ -646,7 +652,16 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         int state = perks.GetStatState(PerkCatalog.AbilityControl);
         if (state == PlayerPerkBehaviour.StatApplied) text += "\n  last mound: applied";
         else text += "\n  not used on a mound yet";
-        return text;
+        return text + "\n" + PitchSlotsLine(perks);
+    }
+
+    // "Pitch slots: 2 -> 4 (4-Seam, Slider; choose on the Pitch page)".
+    public static string PitchSlotsLine(PlayerPerkBehaviour perks)
+    {
+        int count = perks.GetRepertoireCount();
+        string types = "";
+        for (int i = 0; i < count; i++) types += (i == 0 ? "" : ", ") + PitchRepertoire.TypeName(perks.GetRepertoireType(i));
+        return "Pitch slots: " + PitchRepertoire.StandardSlots + " -> " + perks.GetPitchSlotCount() + " (" + types + "; choose on the Pitch page)";
     }
 
     public static string SpinLine(int stage)

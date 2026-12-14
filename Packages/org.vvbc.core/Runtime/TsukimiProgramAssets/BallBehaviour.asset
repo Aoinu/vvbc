@@ -2851,16 +2851,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch___t1:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_ret:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __X10zPerkLookup__m__Local_player: %VRCSDKBaseVRCPlayerApi,
-    null\n    __X10zPerkLookup__m__Local_objects: %UnityEngineGameObjectArray, null\n   
-    __X10zPerkLookup__m__Local_found: %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__Local_i:
-    %SystemInt32, 0\n    __X10zPerkLookup__m__Local_candidate: %VRCUdonUdonBehaviour,
-    null\n    __X10zPerkLookup__m__Local___t0: %UnityEngineGameObject, null\n   
-    __X10zPerkLookup__m__Local___t1: %UnityEngineTransform, null\n    __X10zPerkLookup__m__Local___t2:
-    %UnityEngineComponentArray, null\n    __X10zPerkLookup__m__Local___t3: %VRCUdonUdonBehaviour,
-    null\n    __X10zPerkLookup__m__Local___t4: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_ret:
-    %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__Local_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __X11zAiPlanRules__m__ActorId_p_0: %SystemInt32, 0\n    __X11zAiPlanRules__m__ActorId_ret:
+    %SystemUInt32, 0xFFFFFFFC\n    __X10zPerkLookup__m__Local_ret: %VRCUdonUdonBehaviour,
+    null\n    __X10zPerkLookup__m__Local_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __X11zAiPlanRules__m__ActorId_p_0: %SystemInt32, 0\n    __X11zAiPlanRules__m__ActorId_ret:
     %SystemInt32, 0\n    __X11zAiPlanRules__m__ActorId_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __X11zAiPlanRules__m__InReach_p_0: %UnityEngineVector3, null\n    __X11zAiPlanRules__m__InReach_p_1:
     %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_p_2: %SystemSingle, 0\n   
@@ -3094,20 +3087,29 @@ MonoBehaviour:
     __X16zBallAerodynamics__m__WakeAcceleration_angle: %SystemSingle, 0\n    __X16zBallAerodynamics__m__WakeAcceleration___t1:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__WakeAcceleration_ret:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__WakeAcceleration_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __X12zFieldingMath__m__Finite_p_0: %SystemSingle,
-    0\n    __X12zFieldingMath__m__Finite___t0: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite___t1:
-    %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_ret: %SystemBoolean,
-    null\n    __X12zFieldingMath__m__Finite_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __X12zFieldingMath__m__ValidRotation_p_0: %UnityEngineQuaternion, null\n    __X12zFieldingMath__m__ValidRotation_lengthSquared:
-    %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation___t0: %SystemBoolean,
-    null\n    __X12zFieldingMath__m__ValidRotation___t1: %SystemBoolean, null\n   
-    __X12zFieldingMath__m__ValidRotation_ret: %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __X16zBallAerodynamics__m__Acceleration_p_0: %UnityEngineVector3,
-    null\n    __X16zBallAerodynamics__m__Acceleration_p_1: %UnityEngineVector3, null\n   
-    __X16zBallAerodynamics__m__Acceleration_p_2: %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration_p_3:
-    %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration_ret: %UnityEngineVector3,
-    null\n    __X16zBallAerodynamics__m__Acceleration_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_0:
+    %SystemUInt32, 0xFFFFFFFC\n    __X10zPerkLookup__m__ForPlayer_p_0: %VRCSDKBaseVRCPlayerApi,
+    null\n    __X10zPerkLookup__m__ForPlayer_objects: %UnityEngineGameObjectArray,
+    null\n    __X10zPerkLookup__m__ForPlayer_found: %VRCUdonUdonBehaviour, null\n   
+    __X10zPerkLookup__m__ForPlayer_i: %SystemInt32, 0\n    __X10zPerkLookup__m__ForPlayer_candidate:
+    %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__ForPlayer___t0: %UnityEngineGameObject,
+    null\n    __X10zPerkLookup__m__ForPlayer___t1: %UnityEngineTransform, null\n   
+    __X10zPerkLookup__m__ForPlayer___t2: %UnityEngineComponentArray, null\n    __X10zPerkLookup__m__ForPlayer___t3:
+    %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__ForPlayer___t4: %SystemBoolean,
+    null\n    __X10zPerkLookup__m__ForPlayer_ret: %VRCUdonUdonBehaviour, null\n   
+    __X10zPerkLookup__m__ForPlayer_retjump: %SystemUInt32, 0xFFFFFFFC\n    __X12zFieldingMath__m__Finite_p_0:
+    %SystemSingle, 0\n    __X12zFieldingMath__m__Finite___t0: %SystemBoolean, null\n   
+    __X12zFieldingMath__m__Finite___t1: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_ret:
+    %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __X12zFieldingMath__m__ValidRotation_p_0: %UnityEngineQuaternion,
+    null\n    __X12zFieldingMath__m__ValidRotation_lengthSquared: %SystemSingle,
+    0\n    __X12zFieldingMath__m__ValidRotation___t0: %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation___t1:
+    %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation_ret: %SystemBoolean,
+    null\n    __X12zFieldingMath__m__ValidRotation_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __X16zBallAerodynamics__m__Acceleration_p_0: %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_p_1:
+    %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_p_2: %SystemSingle,
+    0\n    __X16zBallAerodynamics__m__Acceleration_p_3: %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration_ret:
+    %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_0:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_1:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_2:
     %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_3:
@@ -6713,20 +6715,10 @@ MonoBehaviour:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_intnl_1:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_intnl_2:
     %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_0: %VRCSDKBaseVRCPlayerApi,
-    null\n    __X10zPerkLookup__m__Local_intnl_1: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_2:
-    %UnityEngineGameObjectArray, null\n    __X10zPerkLookup__m__Local_intnl_3: %SystemBoolean,
-    null\n    __X10zPerkLookup__m__Local_intnl_4: %SystemInt32, 0\n    __X10zPerkLookup__m__Local_intnl_5:
-    %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_6: %UnityEngineGameObject,
-    null\n    __X10zPerkLookup__m__Local_intnl_7: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_8:
-    %UnityEngineGameObject, null\n    __X10zPerkLookup__m__Local_intnl_9: %UnityEngineTransform,
-    null\n    __X10zPerkLookup__m__Local_intnl_10: %UnityEngineComponentArray, null\n   
-    __const_473: %SystemInt64, null\n    __retaddr_863: %SystemUInt32, 0x00116828\n   
-    __X10zPerkLookup__m__Local_intnl_11: %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__Local_intnl_12:
-    %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_13: %SystemBoolean,
-    null\n    __X10zPerkLookup__m__Local_intnl_14: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_15:
-    %SystemInt32, 0\n    __const_474: %SystemInt32, 3000000\n    __X11zAiPlanRules__m__ActorId_intnl_0:
+    null\n    __retaddr_863: %SystemUInt32, 0x001165BC\n    __X10zPerkLookup__m__Local_intnl_1:
+    %VRCUdonUdonBehaviour, null\n    __const_473: %SystemInt32, 3000000\n    __X11zAiPlanRules__m__ActorId_intnl_0:
     %SystemInt32, 0\n    __X11zAiPlanRules__m__InReach_intnl_0: %SystemSingle, 0\n   
-    __const_475: %SystemSingle, -0.25\n    __X11zAiPlanRules__m__InReach_intnl_1:
+    __const_474: %SystemSingle, -0.25\n    __X11zAiPlanRules__m__InReach_intnl_1:
     %SystemBoolean, null\n    __X11zAiPlanRules__m__InReach_intnl_2: %SystemSingle,
     0\n    __X11zAiPlanRules__m__InReach_intnl_3: %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_4:
     %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_5: %SystemSingle, 0\n   
@@ -6737,8 +6729,8 @@ MonoBehaviour:
     0\n    __X11zAiPlanRules__m__InReach_intnl_12: %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_13:
     %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_14: %SystemBoolean,
     null\n    __X11zAiPlanRules__m__IsAiActor_intnl_0: %SystemBoolean, null\n   
-    __const_476: %SystemInt32, 3000020\n    __X11zAiPlanRules__m__IsAiActor_intnl_1:
-    %SystemBoolean, null\n    __retaddr_864: %SystemUInt32, 0x00116D6C\n    __X11zAiPlanRules__m__SlotOf_intnl_0:
+    __const_475: %SystemInt32, 3000020\n    __X11zAiPlanRules__m__IsAiActor_intnl_1:
+    %SystemBoolean, null\n    __retaddr_864: %SystemUInt32, 0x001169AC\n    __X11zAiPlanRules__m__SlotOf_intnl_0:
     %SystemBoolean, null\n    __X11zAiPlanRules__m__SlotOf_intnl_1: %SystemInt32,
     0\n    __X12zFieldingMath__m__CatchBroadPhase_intnl_0: %SystemSingle, 0\n   
     __X12zFieldingMath__m__CatchBroadPhase_intnl_1: %SystemSingle, 0\n    __X12zFieldingMath__m__CatchBroadPhase_intnl_2:
@@ -6748,7 +6740,7 @@ MonoBehaviour:
     __X12zFieldingMath__m__CatchFraction_intnl_1: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__CatchFraction_intnl_2: %SystemSingle, 0\n    __X12zFieldingMath__m__CatchFraction_intnl_3:
     %SystemSingle, 0\n    __X12zFieldingMath__m__CatchFraction_intnl_4: %SystemSingle,
-    0\n    __const_477: %SystemSingle, 0.0000001\n    __X12zFieldingMath__m__CatchFraction_intnl_5:
+    0\n    __const_476: %SystemSingle, 0.0000001\n    __X12zFieldingMath__m__CatchFraction_intnl_5:
     %SystemBoolean, null\n    __X12zFieldingMath__m__CatchFraction_intnl_6: %SystemBoolean,
     null\n    __X12zFieldingMath__m__CatchFraction_intnl_7: %SystemSingle, 0\n   
     __X12zFieldingMath__m__CatchFraction_intnl_8: %SystemSingle, 0\n    __X12zFieldingMath__m__CatchFraction_intnl_9:
@@ -6782,7 +6774,7 @@ MonoBehaviour:
     __X12zFieldingMath__m__LaunchDirection_intnl_3: %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_4:
     %SystemBoolean, null\n    __X12zFieldingMath__m__LaunchDirection_intnl_5: %UnityEngineVector3,
     null\n    __X12zFieldingMath__m__LaunchDirection_intnl_6: %UnityEngineVector3,
-    null\n    __const_478: %SystemSingle, 0.017453292\n    __X12zFieldingMath__m__LaunchDirection_intnl_7:
+    null\n    __const_477: %SystemSingle, 0.017453292\n    __X12zFieldingMath__m__LaunchDirection_intnl_7:
     %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_8: %SystemSingle,
     0\n    __X12zFieldingMath__m__LaunchDirection_intnl_9: %SystemSingle, 0\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_10: %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_11:
@@ -6799,30 +6791,30 @@ MonoBehaviour:
     __X12zFieldingMath__m__LaunchDirection_intnl_24: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_25: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_0: %SystemSingle, 0\n    __retaddr_865:
-    %SystemUInt32, 0x00117A48\n    __X12zFieldingMath__m__ValidPose_intnl_1: %SystemBoolean,
+    %SystemUInt32, 0x00117688\n    __X12zFieldingMath__m__ValidPose_intnl_1: %SystemBoolean,
     null\n    __X12zFieldingMath__m__ValidPose_intnl_2: %SystemBoolean, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_3: %SystemSingle, 0\n    __retaddr_866:
-    %SystemUInt32, 0x00117AE8\n    __X12zFieldingMath__m__ValidPose_intnl_4: %SystemBoolean,
+    %SystemUInt32, 0x00117728\n    __X12zFieldingMath__m__ValidPose_intnl_4: %SystemBoolean,
     null\n    __X12zFieldingMath__m__ValidPose_intnl_5: %SystemBoolean, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_6: %SystemSingle, 0\n    __retaddr_867:
-    %SystemUInt32, 0x00117B9C\n    __X12zFieldingMath__m__ValidPose_intnl_7: %SystemBoolean,
+    %SystemUInt32, 0x001177DC\n    __X12zFieldingMath__m__ValidPose_intnl_7: %SystemBoolean,
     null\n    __X12zFieldingMath__m__ValidPose_intnl_8: %SystemBoolean, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_9: %SystemSingle, 0\n    __X12zFieldingMath__m__ValidPose_intnl_10:
-    %SystemBoolean, null\n    __retaddr_868: %SystemUInt32, 0x00117C9C\n    __X12zFieldingMath__m__ValidPose_intnl_11:
-    %SystemBoolean, null\n    __retaddr_869: %SystemUInt32, 0x00117F84\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_0:
+    %SystemBoolean, null\n    __retaddr_868: %SystemUInt32, 0x001178DC\n    __X12zFieldingMath__m__ValidPose_intnl_11:
+    %SystemBoolean, null\n    __retaddr_869: %SystemUInt32, 0x00117BC4\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_870: %SystemUInt32, 0x00118320\n    __retaddr_871:
-    %SystemUInt32, 0x00118418\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_870: %SystemUInt32, 0x00117F60\n    __retaddr_871:
+    %SystemUInt32, 0x00118058\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_872: %SystemUInt32, 0x001187B4\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_4:
-    %SystemSingle, 0\n    __retaddr_873: %SystemUInt32, 0x00118970\n    __X15zBallFlightModel__m__AerodynamicAcceleration_intnl_0:
-    %UnityEngineVector3, null\n    __retaddr_874: %SystemUInt32, 0x00118AB4\n   
+    %SystemSingle, 0\n    __retaddr_872: %SystemUInt32, 0x001183F4\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_873: %SystemUInt32, 0x001185B0\n    __X15zBallFlightModel__m__AerodynamicAcceleration_intnl_0:
+    %UnityEngineVector3, null\n    __retaddr_874: %SystemUInt32, 0x001186F4\n   
     __X15zBallFlightModel__m__AerodynamicAcceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__AngularDragForHalfLife_intnl_0:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AngularDragForHalfLife_intnl_1:
@@ -6841,7 +6833,7 @@ MonoBehaviour:
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_8: %SystemSingle, 0\n   
     __X15zBallFlightModel__m__GroundBounce_intnl_9: %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_10:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_11: %SystemSingle,
-    0\n    __const_479: %SystemSingle, 0.2857143\n    __X15zBallFlightModel__m__GroundBounce_intnl_12:
+    0\n    __const_478: %SystemSingle, 0.2857143\n    __X15zBallFlightModel__m__GroundBounce_intnl_12:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_13: %SystemSingle,
     0\n    __X15zBallFlightModel__m__GroundBounce_intnl_14: %SystemBoolean, null\n   
     __X15zBallFlightModel__m__GroundBounce_intnl_15: %SystemBoolean, null\n    __X15zBallFlightModel__m__GroundBounce_intnl_16:
@@ -6856,10 +6848,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_26: %UnityEngineVector3,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_27: %UnityEngineVector3,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_28: %UnityEngineVector3,
-    null\n    __retaddr_875: %SystemUInt32, 0x00119300\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
+    null\n    __retaddr_875: %SystemUInt32, 0x00118F40\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2:
-    %UnityEngineVector3, null\n    __retaddr_876: %SystemUInt32, 0x00119450\n   
+    %UnityEngineVector3, null\n    __retaddr_876: %SystemUInt32, 0x00119090\n   
     __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_5:
@@ -6870,21 +6862,21 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_10:
     %SystemSingle, 0\n    __X16zBallAerodynamics__m__PrepareWake_intnl_0: %SystemBoolean,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_1: %SystemBoolean, null\n   
-    __retaddr_877: %SystemUInt32, 0x001198A8\n    __X16zBallAerodynamics__m__PrepareWake_intnl_2:
+    __retaddr_877: %SystemUInt32, 0x001194E8\n    __X16zBallAerodynamics__m__PrepareWake_intnl_2:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_3: %SystemBoolean,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_4: %SystemBoolean, null\n   
-    __const_480: %SystemSingle, 0.055\n    __X16zBallAerodynamics__m__PrepareWake_intnl_5:
+    __const_479: %SystemSingle, 0.055\n    __X16zBallAerodynamics__m__PrepareWake_intnl_5:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_6: %SystemSingle,
     0\n    __X16zBallAerodynamics__m__PrepareWake_intnl_7: %SystemBoolean, null\n   
-    __const_481: %SystemSingle, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_8:
+    __const_480: %SystemSingle, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_8:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_9: %UnityEngineVector3,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_10: %SystemBoolean, null\n   
     __X16zBallAerodynamics__m__PrepareWake_intnl_11: %SystemSingle, 0\n    __retaddr_878:
-    %SystemUInt32, 0x00119D04\n    __X16zBallAerodynamics__m__PrepareWake_intnl_12:
+    %SystemUInt32, 0x00119944\n    __X16zBallAerodynamics__m__PrepareWake_intnl_12:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_13: %SystemBoolean,
-    null\n    __retaddr_879: %SystemUInt32, 0x00119D8C\n    __X16zBallAerodynamics__m__PrepareWake_intnl_14:
+    null\n    __retaddr_879: %SystemUInt32, 0x001199CC\n    __X16zBallAerodynamics__m__PrepareWake_intnl_14:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_15: %SystemBoolean,
-    null\n    __retaddr_880: %SystemUInt32, 0x00119E28\n    __X16zBallAerodynamics__m__PrepareWake_intnl_16:
+    null\n    __retaddr_880: %SystemUInt32, 0x00119A68\n    __X16zBallAerodynamics__m__PrepareWake_intnl_16:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_17: %SystemBoolean,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_18: %UnityEngineVector3,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_19: %UnityEngineVector3,
@@ -6918,7 +6910,19 @@ MonoBehaviour:
     __X16zBallAerodynamics__m__WakeAcceleration_intnl_18: %UnityEngineVector3, null\n   
     __X16zBallAerodynamics__m__WakeAcceleration_intnl_19: %UnityEngineVector3, null\n   
     __X16zBallAerodynamics__m__WakeAcceleration_intnl_20: %UnityEngineVector3, null\n   
-    __X12zFieldingMath__m__Finite_intnl_0: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_1:
+    __X10zPerkLookup__m__ForPlayer_intnl_0: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_1:
+    %UnityEngineGameObjectArray, null\n    __X10zPerkLookup__m__ForPlayer_intnl_2:
+    %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_3: %SystemInt32,
+    0\n    __X10zPerkLookup__m__ForPlayer_intnl_4: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_5:
+    %UnityEngineGameObject, null\n    __X10zPerkLookup__m__ForPlayer_intnl_6: %SystemBoolean,
+    null\n    __X10zPerkLookup__m__ForPlayer_intnl_7: %UnityEngineGameObject, null\n   
+    __X10zPerkLookup__m__ForPlayer_intnl_8: %UnityEngineTransform, null\n    __X10zPerkLookup__m__ForPlayer_intnl_9:
+    %UnityEngineComponentArray, null\n    __const_481: %SystemInt64, null\n    __retaddr_881:
+    %SystemUInt32, 0x0011A468\n    __X10zPerkLookup__m__ForPlayer_intnl_10: %VRCUdonUdonBehaviour,
+    null\n    __X10zPerkLookup__m__ForPlayer_intnl_11: %SystemBoolean, null\n   
+    __X10zPerkLookup__m__ForPlayer_intnl_12: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_13:
+    %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_14: %SystemInt32,
+    0\n    __X12zFieldingMath__m__Finite_intnl_0: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_1:
     %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_2: %SystemBoolean,
     null\n    __X12zFieldingMath__m__Finite_intnl_3: %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation_intnl_0:
     %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_1: %SystemSingle,
@@ -6930,8 +6934,8 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_10: %SystemSingle,
     0\n    __X12zFieldingMath__m__ValidRotation_intnl_11: %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_12:
     %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_13: %SystemSingle,
-    0\n    __X12zFieldingMath__m__ValidRotation_intnl_14: %SystemSingle, 0\n    __retaddr_881:
-    %SystemUInt32, 0x0011A888\n    __X12zFieldingMath__m__ValidRotation_intnl_15:
+    0\n    __X12zFieldingMath__m__ValidRotation_intnl_14: %SystemSingle, 0\n    __retaddr_882:
+    %SystemUInt32, 0x0011A8DC\n    __X12zFieldingMath__m__ValidRotation_intnl_15:
     %SystemBoolean, null\n    __const_482: %SystemSingle, 0.81\n    __X12zFieldingMath__m__ValidRotation_intnl_16:
     %SystemBoolean, null\n    __const_483: %SystemSingle, 1.21\n    __X12zFieldingMath__m__ValidRotation_intnl_17:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_0: %SystemSingle,
@@ -6940,11 +6944,11 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_4:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_5:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_6:
-    %UnityEngineVector3, null\n    __retaddr_882: %SystemUInt32, 0x0011AAD0\n   
+    %UnityEngineVector3, null\n    __retaddr_883: %SystemUInt32, 0x0011AB24\n   
     __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2:
-    %UnityEngineVector3, null\n    __retaddr_883: %SystemUInt32, 0x0011AC20\n   
+    %UnityEngineVector3, null\n    __retaddr_884: %SystemUInt32, 0x0011AC74\n   
     __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Finite_intnl_0: %SystemBoolean,
@@ -6961,7 +6965,7 @@ MonoBehaviour:
     ____typeid__has_intnl_12: %SystemBoolean, null\n    ____typeid__has_intnl_13:
     %SystemBoolean, null\n    ____typeid__first_intnl_0: %SystemInt32, 0\n    ____typeid__first_intnl_1:
     %SystemBoolean, null\n    ____typeid__first_intnl_2: %UnityEngineComponent, null\n   
-    __retaddr_884: %SystemUInt32, 0x0011B1CC\n    ____typeid__first_intnl_3: %SystemBoolean,
+    __retaddr_885: %SystemUInt32, 0x0011B220\n    ____typeid__first_intnl_3: %SystemBoolean,
     null\n    ____typeid__first_intnl_4: %SystemInt32, 0\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
     COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
@@ -75304,77 +75308,13 @@ MonoBehaviour:
     JUMP_INDIRECT, __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_retjump\n   
     X10zPerkLookup__m__Local:\n        PUSH, __X10zPerkLookup__m__Local_intnl_0\n       
     EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_0\n        PUSH, __X10zPerkLookup__m__Local_player\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local_player\n        PUSH, __X10zPerkLookup__m__Local_intnl_1\n       
-    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_1\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L0\n       
-    JUMP, __X10zPerkLookup__m__Local_L1\n    __X10zPerkLookup__m__Local_L0:\n       
-    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n       
-    JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n    __X10zPerkLookup__m__Local_L1:\n       
-    PUSH, __X10zPerkLookup__m__Local_player\n        PUSH, __X10zPerkLookup__m__Local_intnl_2\n       
-    EXTERN, \"VRCSDKBaseNetworking.__GetPlayerObjects__VRCSDKBaseVRCPlayerApi__UnityEngineGameObjectArray\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_2\n        PUSH, __X10zPerkLookup__m__Local_objects\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __const_23\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_3\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_3\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L3\n       
-    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n       
-    JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n    __X10zPerkLookup__m__Local_L3:\n       
-    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__Local_found\n        COPY\n       
-    PUSH, __const_12\n        PUSH, __X10zPerkLookup__m__Local_i\n        COPY\n       
-    ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n    __X10zPerkLookup__m__Local_L4:\n       
-    PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __X10zPerkLookup__m__Local_intnl_4\n       
-    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_4\n        PUSH, __X10zPerkLookup__m__Local_intnl_5\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_5\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L5\n       
-    PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_6\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_6\n        PUSH, __const_27\n        PUSH,
-    __X10zPerkLookup__m__Local_intnl_7\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_7\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L7\n       
-    JUMP, __X10zPerkLookup__m__Local_L8\n    __X10zPerkLookup__m__Local_L7:\n       
-    PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_8\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_8\n        PUSH, __X10zPerkLookup__m__Local___t0\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t0\n        PUSH, __X10zPerkLookup__m__Local_intnl_9\n       
-    EXTERN, \"UnityEngineGameObject.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_9\n        PUSH, __X10zPerkLookup__m__Local___t1\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t1\n        PUSH, __const_28\n       
-    PUSH, __const_25\n        PUSH, __X10zPerkLookup__m__Local_intnl_10\n       
-    EXTERN, \"UnityEngineComponent.__GetComponentsInChildren__SystemType_SystemBoolean__UnityEngineComponentArray\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_10\n        PUSH, __X10zPerkLookup__m__Local___t2\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t2\n        PUSH, ____typeid__first_p_0\n       
-    COPY\n        PUSH, __const_473\n        PUSH, ____typeid__first_p_1\n       
-    COPY\n        PUSH, __const_69\n        PUSH, ____typeid__first_p_2\n       
-    COPY\n        PUSH, __retaddr_863\n        PUSH, ____typeid__first_retjump\n       
-    COPY\n        JUMP, __typeid__first\n        PUSH, ____typeid__first_ret\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_11\n        COPY\n        PUSH, __X10zPerkLookup__m__Local_intnl_11\n       
-    PUSH, __X10zPerkLookup__m__Local___t3\n        COPY\n        PUSH, __X10zPerkLookup__m__Local___t3\n       
-    PUSH, __X10zPerkLookup__m__Local_candidate\n        COPY\n        PUSH, __X10zPerkLookup__m__Local_candidate\n       
-    PUSH, __const_27\n        PUSH, __X10zPerkLookup__m__Local_intnl_12\n       
-    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_12\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L10\n       
-    JUMP, __X10zPerkLookup__m__Local_L8\n    __X10zPerkLookup__m__Local_L10:\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        PUSH, __const_27\n        PUSH,
-    __X10zPerkLookup__m__Local_intnl_13\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_13\n        PUSH, __X10zPerkLookup__m__Local___t4\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t4\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L12\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        PUSH, __X10zPerkLookup__m__Local_candidate\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_14\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_14\n        PUSH, __X10zPerkLookup__m__Local___t4\n       
-    COPY\n    __X10zPerkLookup__m__Local_L12:\n        PUSH, __X10zPerkLookup__m__Local___t4\n       
-    JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L14\n        PUSH, __const_67\n       
-    PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n   
-    __X10zPerkLookup__m__Local_L14:\n        PUSH, __X10zPerkLookup__m__Local_candidate\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        COPY\n    __X10zPerkLookup__m__Local_L8:\n       
-    PUSH, __X10zPerkLookup__m__Local_i\n        PUSH, __const_0\n        PUSH, __X10zPerkLookup__m__Local_intnl_15\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_15\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    COPY\n        JUMP, __X10zPerkLookup__m__Local_L4\n    __X10zPerkLookup__m__Local_L5:\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        PUSH, __X10zPerkLookup__m__Local_ret\n       
-    COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n        JUMP_INDIRECT,
-    __X10zPerkLookup__m__Local_retjump\n    X11zAiPlanRules__m__ActorId:\n       
-    PUSH, __const_474\n        PUSH, __X11zAiPlanRules__m__ActorId_p_0\n        PUSH,
+    PUSH, __X10zPerkLookup__m__Local_intnl_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_p_0\n       
+    COPY\n        PUSH, __retaddr_863\n        PUSH, __X10zPerkLookup__m__ForPlayer_retjump\n       
+    COPY\n        JUMP, X10zPerkLookup__m__ForPlayer\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n       
+    PUSH, __X10zPerkLookup__m__Local_intnl_1\n        COPY\n        PUSH, __X10zPerkLookup__m__Local_intnl_1\n       
+    PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n    X11zAiPlanRules__m__ActorId:\n       
+    PUSH, __const_473\n        PUSH, __X11zAiPlanRules__m__ActorId_p_0\n        PUSH,
     __X11zAiPlanRules__m__ActorId_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X11zAiPlanRules__m__ActorId_intnl_0\n        PUSH, __X11zAiPlanRules__m__ActorId_ret\n       
     COPY\n        JUMP_INDIRECT, __X11zAiPlanRules__m__ActorId_retjump\n        JUMP_INDIRECT,
@@ -75382,7 +75322,7 @@ MonoBehaviour:
     PUSH, __X11zAiPlanRules__m__InReach_p_0\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_0\n       
     EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_0\n       
     PUSH, __X11zAiPlanRules__m__InReach_y\n        COPY\n        PUSH, __X11zAiPlanRules__m__InReach_y\n       
-    PUSH, __const_475\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_1\n       
+    PUSH, __const_474\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_1\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X11zAiPlanRules__m__InReach_intnl_1\n        JUMP_IF_FALSE, __X11zAiPlanRules__m__InReach_L1\n       
     PUSH, __const_69\n        PUSH, __X11zAiPlanRules__m__InReach_ret\n        COPY\n       
@@ -75422,12 +75362,12 @@ MonoBehaviour:
     PUSH, __X11zAiPlanRules__m__InReach_intnl_14\n        PUSH, __X11zAiPlanRules__m__InReach_ret\n       
     COPY\n        JUMP_INDIRECT, __X11zAiPlanRules__m__InReach_retjump\n        JUMP_INDIRECT,
     __X11zAiPlanRules__m__InReach_retjump\n    X11zAiPlanRules__m__IsAiActor:\n       
-    PUSH, __X11zAiPlanRules__m__IsAiActor_p_0\n        PUSH, __const_474\n       
+    PUSH, __X11zAiPlanRules__m__IsAiActor_p_0\n        PUSH, __const_473\n       
     PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_0\n        EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_0\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n       
     COPY\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n        JUMP_IF_FALSE,
     __X11zAiPlanRules__m__IsAiActor_L1\n        PUSH, __X11zAiPlanRules__m__IsAiActor_p_0\n       
-    PUSH, __const_476\n        PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_1\n       
+    PUSH, __const_475\n        PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_1\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_1\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n       
     COPY\n    __X11zAiPlanRules__m__IsAiActor_L1:\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n       
@@ -75439,7 +75379,7 @@ MonoBehaviour:
     PUSH, __X11zAiPlanRules__m__IsAiActor_ret\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_0\n       
     COPY\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_0\n        JUMP_IF_FALSE,
     __X11zAiPlanRules__m__SlotOf_L0\n        PUSH, __X11zAiPlanRules__m__SlotOf_p_0\n       
-    PUSH, __const_474\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_1\n       
+    PUSH, __const_473\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X11zAiPlanRules__m__SlotOf_intnl_1\n        PUSH, __X11zAiPlanRules__m__SlotOf___t0\n       
     COPY\n        JUMP, __X11zAiPlanRules__m__SlotOf_L1\n    __X11zAiPlanRules__m__SlotOf_L0:\n       
@@ -75480,10 +75420,10 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_4\n        PUSH, __X12zFieldingMath__m__CatchFraction_f\n       
     COPY\n        PUSH, __const_85\n        PUSH, __X12zFieldingMath__m__CatchFraction_s\n       
     COPY\n        PUSH, __const_85\n        PUSH, __X12zFieldingMath__m__CatchFraction_t\n       
-    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_a\n        PUSH, __const_477\n       
+    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_a\n        PUSH, __const_476\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_5\n        EXTERN, \"SystemSingle.__op_LessThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_5\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L0\n       
-    PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_477\n       
+    PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_476\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_6\n        EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_6\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L3\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_f\n        PUSH, __X12zFieldingMath__m__CatchFraction_e\n       
@@ -75496,7 +75436,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__CatchFraction_r\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_9\n       
     EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_9\n        PUSH, __X12zFieldingMath__m__CatchFraction_c\n       
-    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_477\n       
+    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_476\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_10\n        EXTERN, \"SystemSingle.__op_LessThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_10\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L4\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_c\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_11\n       
@@ -75518,7 +75458,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_17\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_17\n        PUSH, __X12zFieldingMath__m__CatchFraction_denominator\n       
     COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_denominator\n       
-    PUSH, __const_477\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_18\n       
+    PUSH, __const_476\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_18\n       
     EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_18\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L7\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_b\n        PUSH, __X12zFieldingMath__m__CatchFraction_f\n       
@@ -75605,7 +75545,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_6\n        EXTERN, \"UnityEngineVector3.__get_normalized__UnityEngineVector3\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_6\n        PUSH, __X12zFieldingMath__m__LaunchDirection_flat\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_p_2\n        PUSH,
-    __const_478\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_7\n       
+    __const_477\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_7\n       
     EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_7\n        PUSH, __X12zFieldingMath__m__LaunchDirection_yaw\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_yaw\n        PUSH,
@@ -75638,7 +75578,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_18\n        PUSH, __X12zFieldingMath__m__LaunchDirection_flat\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_p_1\n        PUSH,
-    __const_478\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_19\n       
+    __const_477\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_19\n       
     EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_19\n        PUSH, __X12zFieldingMath__m__LaunchDirection_radians\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_radians\n        PUSH,
@@ -76142,7 +76082,7 @@ MonoBehaviour:
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_10\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_10\n        PUSH, __X15zBallFlightModel__m__GroundBounce_closing\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_11\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X15zBallFlightModel__m__GroundBounce_slipSpeed\n        PUSH, __const_479\n       
+    PUSH, __X15zBallFlightModel__m__GroundBounce_slipSpeed\n        PUSH, __const_478\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_12\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_11\n        PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_12\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_13\n        EXTERN, \"UnityEngineMathf.__Min__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -76364,10 +76304,10 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__PrepareWake_wake__rate\n        PUSH, __ret__X16zBallAerodynamics__m__PrepareWake__rate\n       
     COPY\n        JUMP_INDIRECT, __X16zBallAerodynamics__m__PrepareWake_retjump\n   
     __X16zBallAerodynamics__m__PrepareWake_L7:\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_coefficient\n       
-    PUSH, __const_480\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_5\n       
+    PUSH, __const_479\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_5\n       
     EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_5\n        JUMP_IF_FALSE,
-    __X16zBallAerodynamics__m__PrepareWake_L9\n        PUSH, __const_480\n       
+    __X16zBallAerodynamics__m__PrepareWake_L9\n        PUSH, __const_479\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_coefficient\n        COPY\n    __X16zBallAerodynamics__m__PrepareWake_L9:\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_p_2\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_6\n       
     EXTERN, \"UnityEngineVector3.__get_magnitude__SystemSingle\"\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_6\n       
@@ -76377,7 +76317,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_7\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n        JUMP_IF_FALSE,
     __X16zBallAerodynamics__m__PrepareWake_L11\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_length\n       
-    PUSH, __const_481\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_8\n       
+    PUSH, __const_480\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_8\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_8\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n       
     COPY\n    __X16zBallAerodynamics__m__PrepareWake_L11:\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n       
@@ -76534,7 +76474,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_3\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
     JUMP_IF_FALSE, __X16zBallAerodynamics__m__WakeAcceleration_L3\n        PUSH,
-    __X16zBallAerodynamics__m__WakeAcceleration_speed\n        PUSH, __const_481\n       
+    __X16zBallAerodynamics__m__WakeAcceleration_speed\n        PUSH, __const_480\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_4\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_4\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
     COPY\n    __X16zBallAerodynamics__m__WakeAcceleration_L3:\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
@@ -76584,7 +76524,78 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_20\n        EXTERN, \"UnityEngineVector3.__op_Multiply__SystemSingle_UnityEngineVector3__UnityEngineVector3\"\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_20\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration_ret\n       
     COPY\n        JUMP_INDIRECT, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n       
-    JUMP_INDIRECT, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n    X12zFieldingMath__m__Finite:\n       
+    JUMP_INDIRECT, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n    X10zPerkLookup__m__ForPlayer:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_p_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_0\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_0\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L0\n       
+    JUMP, __X10zPerkLookup__m__ForPlayer_L1\n    __X10zPerkLookup__m__ForPlayer_L0:\n       
+    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n        COPY\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n    __X10zPerkLookup__m__ForPlayer_L1:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_p_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_1\n       
+    EXTERN, \"VRCSDKBaseNetworking.__GetPlayerObjects__VRCSDKBaseVRCPlayerApi__UnityEngineGameObjectArray\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_1\n        PUSH, __X10zPerkLookup__m__ForPlayer_objects\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer_objects\n        PUSH, __const_23\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_2\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_2\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L3\n       
+    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n        COPY\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n    __X10zPerkLookup__m__ForPlayer_L3:\n       
+    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__ForPlayer_found\n       
+    COPY\n        PUSH, __const_12\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n   
+    __X10zPerkLookup__m__ForPlayer_L4:\n        PUSH, __X10zPerkLookup__m__ForPlayer_objects\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_3\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_i\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_3\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_4\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_4\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L5\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_objects\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_5\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_5\n        PUSH, __const_27\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_6\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_6\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L7\n       
+    JUMP, __X10zPerkLookup__m__ForPlayer_L8\n    __X10zPerkLookup__m__ForPlayer_L7:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_objects\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_7\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_7\n        PUSH, __X10zPerkLookup__m__ForPlayer___t0\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_8\n       
+    EXTERN, \"UnityEngineGameObject.__get_transform__UnityEngineTransform\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_8\n        PUSH, __X10zPerkLookup__m__ForPlayer___t1\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t1\n        PUSH, __const_28\n       
+    PUSH, __const_25\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_9\n       
+    EXTERN, \"UnityEngineComponent.__GetComponentsInChildren__SystemType_SystemBoolean__UnityEngineComponentArray\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_9\n        PUSH, __X10zPerkLookup__m__ForPlayer___t2\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t2\n        PUSH, ____typeid__first_p_0\n       
+    COPY\n        PUSH, __const_481\n        PUSH, ____typeid__first_p_1\n       
+    COPY\n        PUSH, __const_69\n        PUSH, ____typeid__first_p_2\n       
+    COPY\n        PUSH, __retaddr_881\n        PUSH, ____typeid__first_retjump\n       
+    COPY\n        JUMP, __typeid__first\n        PUSH, ____typeid__first_ret\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_10\n        COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_10\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer___t3\n        COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t3\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n        COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n       
+    PUSH, __const_27\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_11\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_11\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L10\n       
+    JUMP, __X10zPerkLookup__m__ForPlayer_L8\n    __X10zPerkLookup__m__ForPlayer_L10:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_found\n        PUSH, __const_27\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_12\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_12\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n        JUMP_IF_FALSE,
+    __X10zPerkLookup__m__ForPlayer_L12\n        PUSH, __X10zPerkLookup__m__ForPlayer_found\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_13\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_13\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n       
+    COPY\n    __X10zPerkLookup__m__ForPlayer_L12:\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n       
+    JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L14\n        PUSH, __const_67\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_ret\n        COPY\n        JUMP_INDIRECT,
+    __X10zPerkLookup__m__ForPlayer_retjump\n    __X10zPerkLookup__m__ForPlayer_L14:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n        PUSH, __X10zPerkLookup__m__ForPlayer_found\n       
+    COPY\n    __X10zPerkLookup__m__ForPlayer_L8:\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    PUSH, __const_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_14\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_14\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    COPY\n        JUMP, __X10zPerkLookup__m__ForPlayer_L4\n    __X10zPerkLookup__m__ForPlayer_L5:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_found\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n       
+    COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n    X12zFieldingMath__m__Finite:\n       
     PUSH, __X12zFieldingMath__m__Finite_p_0\n        PUSH, __X12zFieldingMath__m__Finite_intnl_0\n       
     EXTERN, \"SystemSingle.__IsNaN__SystemSingle__SystemBoolean\"\n        PUSH,
     __X12zFieldingMath__m__Finite_intnl_0\n        PUSH, __X12zFieldingMath__m__Finite_intnl_1\n       
@@ -76633,7 +76644,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__ValidRotation_intnl_14\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__ValidRotation_intnl_14\n        PUSH, __X12zFieldingMath__m__ValidRotation_lengthSquared\n       
     COPY\n        PUSH, __X12zFieldingMath__m__ValidRotation_lengthSquared\n       
-    PUSH, __X12zFieldingMath__m__Finite_p_0\n        COPY\n        PUSH, __retaddr_881\n       
+    PUSH, __X12zFieldingMath__m__Finite_p_0\n        COPY\n        PUSH, __retaddr_882\n       
     PUSH, __X12zFieldingMath__m__Finite_retjump\n        COPY\n        JUMP, X12zFieldingMath__m__Finite\n       
     PUSH, __X12zFieldingMath__m__Finite_ret\n        PUSH, __X12zFieldingMath__m__ValidRotation_intnl_15\n       
     COPY\n        PUSH, __X12zFieldingMath__m__ValidRotation_intnl_15\n        PUSH,
@@ -76676,7 +76687,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__Acceleration_p_2\n        COPY\n        PUSH,
     __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_3\n       
     PUSH, __X16zBallAerodynamics__m__Acceleration_p_3\n        COPY\n        PUSH,
-    __retaddr_882\n        PUSH, __X16zBallAerodynamics__m__Acceleration_retjump\n       
+    __retaddr_883\n        PUSH, __X16zBallAerodynamics__m__Acceleration_retjump\n       
     COPY\n        JUMP, X16zBallAerodynamics__m__Acceleration\n        PUSH, __X16zBallAerodynamics__m__Acceleration_ret\n       
     PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0\n       
@@ -76708,7 +76719,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_p_7\n        COPY\n       
     PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_11\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_p_8\n        COPY\n       
-    PUSH, __retaddr_883\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n       
+    PUSH, __retaddr_884\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n       
     COPY\n        JUMP, X16zBallAerodynamics__m__WakeAcceleration\n        PUSH,
     __X16zBallAerodynamics__m__WakeAcceleration_ret\n        PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2\n       
@@ -76805,7 +76816,7 @@ MonoBehaviour:
     COPY\n        PUSH, ____typeid__first_recv\n        PUSH, ____typeid__has_p_0\n       
     COPY\n        PUSH, ____typeid__first_p_1\n        PUSH, ____typeid__has_p_1\n       
     COPY\n        PUSH, ____typeid__first_p_2\n        PUSH, ____typeid__has_p_2\n       
-    COPY\n        PUSH, __retaddr_884\n        PUSH, ____typeid__has_retjump\n       
+    COPY\n        PUSH, __retaddr_885\n        PUSH, ____typeid__has_retjump\n       
     COPY\n        JUMP, __typeid__has\n        PUSH, ____typeid__has_ret\n       
     PUSH, ____typeid__first_intnl_3\n        COPY\n        PUSH, ____typeid__first_intnl_3\n       
     JUMP_IF_FALSE, ____typeid__first_L3\n        PUSH, ____typeid__first_recv\n       
@@ -76819,7 +76830,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 1f96da6856035b14cac5e1daf704aba0, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: e92dee00038a0555954225e7dcd2da289a18c2cc2438d952195d0845fcf72bcf
+  sourceFingerprint: bd615343ddd31945f1ac3ded0f08e2dfc207389b98c6f642917095f4c9742f52
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -80502,16 +80513,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch___t1:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_ret:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __X10zPerkLookup__m__Local_player: %VRCSDKBaseVRCPlayerApi,
-    null\n    __X10zPerkLookup__m__Local_objects: %UnityEngineGameObjectArray, null\n   
-    __X10zPerkLookup__m__Local_found: %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__Local_i:
-    %SystemInt32, 0\n    __X10zPerkLookup__m__Local_candidate: %VRCUdonUdonBehaviour,
-    null\n    __X10zPerkLookup__m__Local___t0: %UnityEngineGameObject, null\n   
-    __X10zPerkLookup__m__Local___t1: %UnityEngineTransform, null\n    __X10zPerkLookup__m__Local___t2:
-    %UnityEngineComponentArray, null\n    __X10zPerkLookup__m__Local___t3: %VRCUdonUdonBehaviour,
-    null\n    __X10zPerkLookup__m__Local___t4: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_ret:
-    %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__Local_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __X11zAiPlanRules__m__ActorId_p_0: %SystemInt32, 0\n    __X11zAiPlanRules__m__ActorId_ret:
+    %SystemUInt32, 0xFFFFFFFC\n    __X10zPerkLookup__m__Local_ret: %VRCUdonUdonBehaviour,
+    null\n    __X10zPerkLookup__m__Local_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __X11zAiPlanRules__m__ActorId_p_0: %SystemInt32, 0\n    __X11zAiPlanRules__m__ActorId_ret:
     %SystemInt32, 0\n    __X11zAiPlanRules__m__ActorId_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __X11zAiPlanRules__m__InReach_p_0: %UnityEngineVector3, null\n    __X11zAiPlanRules__m__InReach_p_1:
     %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_p_2: %SystemSingle, 0\n   
@@ -80745,20 +80749,29 @@ MonoBehaviour:
     __X16zBallAerodynamics__m__WakeAcceleration_angle: %SystemSingle, 0\n    __X16zBallAerodynamics__m__WakeAcceleration___t1:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__WakeAcceleration_ret:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__WakeAcceleration_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __X12zFieldingMath__m__Finite_p_0: %SystemSingle,
-    0\n    __X12zFieldingMath__m__Finite___t0: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite___t1:
-    %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_ret: %SystemBoolean,
-    null\n    __X12zFieldingMath__m__Finite_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __X12zFieldingMath__m__ValidRotation_p_0: %UnityEngineQuaternion, null\n    __X12zFieldingMath__m__ValidRotation_lengthSquared:
-    %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation___t0: %SystemBoolean,
-    null\n    __X12zFieldingMath__m__ValidRotation___t1: %SystemBoolean, null\n   
-    __X12zFieldingMath__m__ValidRotation_ret: %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __X16zBallAerodynamics__m__Acceleration_p_0: %UnityEngineVector3,
-    null\n    __X16zBallAerodynamics__m__Acceleration_p_1: %UnityEngineVector3, null\n   
-    __X16zBallAerodynamics__m__Acceleration_p_2: %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration_p_3:
-    %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration_ret: %UnityEngineVector3,
-    null\n    __X16zBallAerodynamics__m__Acceleration_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_0:
+    %SystemUInt32, 0xFFFFFFFC\n    __X10zPerkLookup__m__ForPlayer_p_0: %VRCSDKBaseVRCPlayerApi,
+    null\n    __X10zPerkLookup__m__ForPlayer_objects: %UnityEngineGameObjectArray,
+    null\n    __X10zPerkLookup__m__ForPlayer_found: %VRCUdonUdonBehaviour, null\n   
+    __X10zPerkLookup__m__ForPlayer_i: %SystemInt32, 0\n    __X10zPerkLookup__m__ForPlayer_candidate:
+    %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__ForPlayer___t0: %UnityEngineGameObject,
+    null\n    __X10zPerkLookup__m__ForPlayer___t1: %UnityEngineTransform, null\n   
+    __X10zPerkLookup__m__ForPlayer___t2: %UnityEngineComponentArray, null\n    __X10zPerkLookup__m__ForPlayer___t3:
+    %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__ForPlayer___t4: %SystemBoolean,
+    null\n    __X10zPerkLookup__m__ForPlayer_ret: %VRCUdonUdonBehaviour, null\n   
+    __X10zPerkLookup__m__ForPlayer_retjump: %SystemUInt32, 0xFFFFFFFC\n    __X12zFieldingMath__m__Finite_p_0:
+    %SystemSingle, 0\n    __X12zFieldingMath__m__Finite___t0: %SystemBoolean, null\n   
+    __X12zFieldingMath__m__Finite___t1: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_ret:
+    %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __X12zFieldingMath__m__ValidRotation_p_0: %UnityEngineQuaternion,
+    null\n    __X12zFieldingMath__m__ValidRotation_lengthSquared: %SystemSingle,
+    0\n    __X12zFieldingMath__m__ValidRotation___t0: %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation___t1:
+    %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation_ret: %SystemBoolean,
+    null\n    __X12zFieldingMath__m__ValidRotation_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __X16zBallAerodynamics__m__Acceleration_p_0: %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_p_1:
+    %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_p_2: %SystemSingle,
+    0\n    __X16zBallAerodynamics__m__Acceleration_p_3: %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration_ret:
+    %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_0:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_1:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_2:
     %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_3:
@@ -84364,20 +84377,10 @@ MonoBehaviour:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_intnl_1:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_intnl_2:
     %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_0: %VRCSDKBaseVRCPlayerApi,
-    null\n    __X10zPerkLookup__m__Local_intnl_1: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_2:
-    %UnityEngineGameObjectArray, null\n    __X10zPerkLookup__m__Local_intnl_3: %SystemBoolean,
-    null\n    __X10zPerkLookup__m__Local_intnl_4: %SystemInt32, 0\n    __X10zPerkLookup__m__Local_intnl_5:
-    %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_6: %UnityEngineGameObject,
-    null\n    __X10zPerkLookup__m__Local_intnl_7: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_8:
-    %UnityEngineGameObject, null\n    __X10zPerkLookup__m__Local_intnl_9: %UnityEngineTransform,
-    null\n    __X10zPerkLookup__m__Local_intnl_10: %UnityEngineComponentArray, null\n   
-    __const_473: %SystemInt64, null\n    __retaddr_863: %SystemUInt32, 0x00116828\n   
-    __X10zPerkLookup__m__Local_intnl_11: %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__Local_intnl_12:
-    %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_13: %SystemBoolean,
-    null\n    __X10zPerkLookup__m__Local_intnl_14: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_15:
-    %SystemInt32, 0\n    __const_474: %SystemInt32, 3000000\n    __X11zAiPlanRules__m__ActorId_intnl_0:
+    null\n    __retaddr_863: %SystemUInt32, 0x001165BC\n    __X10zPerkLookup__m__Local_intnl_1:
+    %VRCUdonUdonBehaviour, null\n    __const_473: %SystemInt32, 3000000\n    __X11zAiPlanRules__m__ActorId_intnl_0:
     %SystemInt32, 0\n    __X11zAiPlanRules__m__InReach_intnl_0: %SystemSingle, 0\n   
-    __const_475: %SystemSingle, -0.25\n    __X11zAiPlanRules__m__InReach_intnl_1:
+    __const_474: %SystemSingle, -0.25\n    __X11zAiPlanRules__m__InReach_intnl_1:
     %SystemBoolean, null\n    __X11zAiPlanRules__m__InReach_intnl_2: %SystemSingle,
     0\n    __X11zAiPlanRules__m__InReach_intnl_3: %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_4:
     %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_5: %SystemSingle, 0\n   
@@ -84388,8 +84391,8 @@ MonoBehaviour:
     0\n    __X11zAiPlanRules__m__InReach_intnl_12: %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_13:
     %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_14: %SystemBoolean,
     null\n    __X11zAiPlanRules__m__IsAiActor_intnl_0: %SystemBoolean, null\n   
-    __const_476: %SystemInt32, 3000020\n    __X11zAiPlanRules__m__IsAiActor_intnl_1:
-    %SystemBoolean, null\n    __retaddr_864: %SystemUInt32, 0x00116D6C\n    __X11zAiPlanRules__m__SlotOf_intnl_0:
+    __const_475: %SystemInt32, 3000020\n    __X11zAiPlanRules__m__IsAiActor_intnl_1:
+    %SystemBoolean, null\n    __retaddr_864: %SystemUInt32, 0x001169AC\n    __X11zAiPlanRules__m__SlotOf_intnl_0:
     %SystemBoolean, null\n    __X11zAiPlanRules__m__SlotOf_intnl_1: %SystemInt32,
     0\n    __X12zFieldingMath__m__CatchBroadPhase_intnl_0: %SystemSingle, 0\n   
     __X12zFieldingMath__m__CatchBroadPhase_intnl_1: %SystemSingle, 0\n    __X12zFieldingMath__m__CatchBroadPhase_intnl_2:
@@ -84399,7 +84402,7 @@ MonoBehaviour:
     __X12zFieldingMath__m__CatchFraction_intnl_1: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__CatchFraction_intnl_2: %SystemSingle, 0\n    __X12zFieldingMath__m__CatchFraction_intnl_3:
     %SystemSingle, 0\n    __X12zFieldingMath__m__CatchFraction_intnl_4: %SystemSingle,
-    0\n    __const_477: %SystemSingle, 0.0000001\n    __X12zFieldingMath__m__CatchFraction_intnl_5:
+    0\n    __const_476: %SystemSingle, 0.0000001\n    __X12zFieldingMath__m__CatchFraction_intnl_5:
     %SystemBoolean, null\n    __X12zFieldingMath__m__CatchFraction_intnl_6: %SystemBoolean,
     null\n    __X12zFieldingMath__m__CatchFraction_intnl_7: %SystemSingle, 0\n   
     __X12zFieldingMath__m__CatchFraction_intnl_8: %SystemSingle, 0\n    __X12zFieldingMath__m__CatchFraction_intnl_9:
@@ -84433,7 +84436,7 @@ MonoBehaviour:
     __X12zFieldingMath__m__LaunchDirection_intnl_3: %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_4:
     %SystemBoolean, null\n    __X12zFieldingMath__m__LaunchDirection_intnl_5: %UnityEngineVector3,
     null\n    __X12zFieldingMath__m__LaunchDirection_intnl_6: %UnityEngineVector3,
-    null\n    __const_478: %SystemSingle, 0.017453292\n    __X12zFieldingMath__m__LaunchDirection_intnl_7:
+    null\n    __const_477: %SystemSingle, 0.017453292\n    __X12zFieldingMath__m__LaunchDirection_intnl_7:
     %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_8: %SystemSingle,
     0\n    __X12zFieldingMath__m__LaunchDirection_intnl_9: %SystemSingle, 0\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_10: %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_11:
@@ -84450,30 +84453,30 @@ MonoBehaviour:
     __X12zFieldingMath__m__LaunchDirection_intnl_24: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_25: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_0: %SystemSingle, 0\n    __retaddr_865:
-    %SystemUInt32, 0x00117A48\n    __X12zFieldingMath__m__ValidPose_intnl_1: %SystemBoolean,
+    %SystemUInt32, 0x00117688\n    __X12zFieldingMath__m__ValidPose_intnl_1: %SystemBoolean,
     null\n    __X12zFieldingMath__m__ValidPose_intnl_2: %SystemBoolean, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_3: %SystemSingle, 0\n    __retaddr_866:
-    %SystemUInt32, 0x00117AE8\n    __X12zFieldingMath__m__ValidPose_intnl_4: %SystemBoolean,
+    %SystemUInt32, 0x00117728\n    __X12zFieldingMath__m__ValidPose_intnl_4: %SystemBoolean,
     null\n    __X12zFieldingMath__m__ValidPose_intnl_5: %SystemBoolean, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_6: %SystemSingle, 0\n    __retaddr_867:
-    %SystemUInt32, 0x00117B9C\n    __X12zFieldingMath__m__ValidPose_intnl_7: %SystemBoolean,
+    %SystemUInt32, 0x001177DC\n    __X12zFieldingMath__m__ValidPose_intnl_7: %SystemBoolean,
     null\n    __X12zFieldingMath__m__ValidPose_intnl_8: %SystemBoolean, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_9: %SystemSingle, 0\n    __X12zFieldingMath__m__ValidPose_intnl_10:
-    %SystemBoolean, null\n    __retaddr_868: %SystemUInt32, 0x00117C9C\n    __X12zFieldingMath__m__ValidPose_intnl_11:
-    %SystemBoolean, null\n    __retaddr_869: %SystemUInt32, 0x00117F84\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_0:
+    %SystemBoolean, null\n    __retaddr_868: %SystemUInt32, 0x001178DC\n    __X12zFieldingMath__m__ValidPose_intnl_11:
+    %SystemBoolean, null\n    __retaddr_869: %SystemUInt32, 0x00117BC4\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_870: %SystemUInt32, 0x00118320\n    __retaddr_871:
-    %SystemUInt32, 0x00118418\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_870: %SystemUInt32, 0x00117F60\n    __retaddr_871:
+    %SystemUInt32, 0x00118058\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_872: %SystemUInt32, 0x001187B4\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_4:
-    %SystemSingle, 0\n    __retaddr_873: %SystemUInt32, 0x00118970\n    __X15zBallFlightModel__m__AerodynamicAcceleration_intnl_0:
-    %UnityEngineVector3, null\n    __retaddr_874: %SystemUInt32, 0x00118AB4\n   
+    %SystemSingle, 0\n    __retaddr_872: %SystemUInt32, 0x001183F4\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_873: %SystemUInt32, 0x001185B0\n    __X15zBallFlightModel__m__AerodynamicAcceleration_intnl_0:
+    %UnityEngineVector3, null\n    __retaddr_874: %SystemUInt32, 0x001186F4\n   
     __X15zBallFlightModel__m__AerodynamicAcceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__AngularDragForHalfLife_intnl_0:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AngularDragForHalfLife_intnl_1:
@@ -84492,7 +84495,7 @@ MonoBehaviour:
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_8: %SystemSingle, 0\n   
     __X15zBallFlightModel__m__GroundBounce_intnl_9: %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_10:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_11: %SystemSingle,
-    0\n    __const_479: %SystemSingle, 0.2857143\n    __X15zBallFlightModel__m__GroundBounce_intnl_12:
+    0\n    __const_478: %SystemSingle, 0.2857143\n    __X15zBallFlightModel__m__GroundBounce_intnl_12:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_13: %SystemSingle,
     0\n    __X15zBallFlightModel__m__GroundBounce_intnl_14: %SystemBoolean, null\n   
     __X15zBallFlightModel__m__GroundBounce_intnl_15: %SystemBoolean, null\n    __X15zBallFlightModel__m__GroundBounce_intnl_16:
@@ -84507,10 +84510,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_26: %UnityEngineVector3,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_27: %UnityEngineVector3,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_28: %UnityEngineVector3,
-    null\n    __retaddr_875: %SystemUInt32, 0x00119300\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
+    null\n    __retaddr_875: %SystemUInt32, 0x00118F40\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2:
-    %UnityEngineVector3, null\n    __retaddr_876: %SystemUInt32, 0x00119450\n   
+    %UnityEngineVector3, null\n    __retaddr_876: %SystemUInt32, 0x00119090\n   
     __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_5:
@@ -84521,21 +84524,21 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_10:
     %SystemSingle, 0\n    __X16zBallAerodynamics__m__PrepareWake_intnl_0: %SystemBoolean,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_1: %SystemBoolean, null\n   
-    __retaddr_877: %SystemUInt32, 0x001198A8\n    __X16zBallAerodynamics__m__PrepareWake_intnl_2:
+    __retaddr_877: %SystemUInt32, 0x001194E8\n    __X16zBallAerodynamics__m__PrepareWake_intnl_2:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_3: %SystemBoolean,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_4: %SystemBoolean, null\n   
-    __const_480: %SystemSingle, 0.055\n    __X16zBallAerodynamics__m__PrepareWake_intnl_5:
+    __const_479: %SystemSingle, 0.055\n    __X16zBallAerodynamics__m__PrepareWake_intnl_5:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_6: %SystemSingle,
     0\n    __X16zBallAerodynamics__m__PrepareWake_intnl_7: %SystemBoolean, null\n   
-    __const_481: %SystemSingle, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_8:
+    __const_480: %SystemSingle, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_8:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_9: %UnityEngineVector3,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_10: %SystemBoolean, null\n   
     __X16zBallAerodynamics__m__PrepareWake_intnl_11: %SystemSingle, 0\n    __retaddr_878:
-    %SystemUInt32, 0x00119D04\n    __X16zBallAerodynamics__m__PrepareWake_intnl_12:
+    %SystemUInt32, 0x00119944\n    __X16zBallAerodynamics__m__PrepareWake_intnl_12:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_13: %SystemBoolean,
-    null\n    __retaddr_879: %SystemUInt32, 0x00119D8C\n    __X16zBallAerodynamics__m__PrepareWake_intnl_14:
+    null\n    __retaddr_879: %SystemUInt32, 0x001199CC\n    __X16zBallAerodynamics__m__PrepareWake_intnl_14:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_15: %SystemBoolean,
-    null\n    __retaddr_880: %SystemUInt32, 0x00119E28\n    __X16zBallAerodynamics__m__PrepareWake_intnl_16:
+    null\n    __retaddr_880: %SystemUInt32, 0x00119A68\n    __X16zBallAerodynamics__m__PrepareWake_intnl_16:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_17: %SystemBoolean,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_18: %UnityEngineVector3,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_19: %UnityEngineVector3,
@@ -84569,7 +84572,19 @@ MonoBehaviour:
     __X16zBallAerodynamics__m__WakeAcceleration_intnl_18: %UnityEngineVector3, null\n   
     __X16zBallAerodynamics__m__WakeAcceleration_intnl_19: %UnityEngineVector3, null\n   
     __X16zBallAerodynamics__m__WakeAcceleration_intnl_20: %UnityEngineVector3, null\n   
-    __X12zFieldingMath__m__Finite_intnl_0: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_1:
+    __X10zPerkLookup__m__ForPlayer_intnl_0: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_1:
+    %UnityEngineGameObjectArray, null\n    __X10zPerkLookup__m__ForPlayer_intnl_2:
+    %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_3: %SystemInt32,
+    0\n    __X10zPerkLookup__m__ForPlayer_intnl_4: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_5:
+    %UnityEngineGameObject, null\n    __X10zPerkLookup__m__ForPlayer_intnl_6: %SystemBoolean,
+    null\n    __X10zPerkLookup__m__ForPlayer_intnl_7: %UnityEngineGameObject, null\n   
+    __X10zPerkLookup__m__ForPlayer_intnl_8: %UnityEngineTransform, null\n    __X10zPerkLookup__m__ForPlayer_intnl_9:
+    %UnityEngineComponentArray, null\n    __const_481: %SystemInt64, null\n    __retaddr_881:
+    %SystemUInt32, 0x0011A468\n    __X10zPerkLookup__m__ForPlayer_intnl_10: %VRCUdonUdonBehaviour,
+    null\n    __X10zPerkLookup__m__ForPlayer_intnl_11: %SystemBoolean, null\n   
+    __X10zPerkLookup__m__ForPlayer_intnl_12: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_13:
+    %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_14: %SystemInt32,
+    0\n    __X12zFieldingMath__m__Finite_intnl_0: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_1:
     %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_2: %SystemBoolean,
     null\n    __X12zFieldingMath__m__Finite_intnl_3: %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation_intnl_0:
     %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_1: %SystemSingle,
@@ -84581,8 +84596,8 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_10: %SystemSingle,
     0\n    __X12zFieldingMath__m__ValidRotation_intnl_11: %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_12:
     %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_13: %SystemSingle,
-    0\n    __X12zFieldingMath__m__ValidRotation_intnl_14: %SystemSingle, 0\n    __retaddr_881:
-    %SystemUInt32, 0x0011A888\n    __X12zFieldingMath__m__ValidRotation_intnl_15:
+    0\n    __X12zFieldingMath__m__ValidRotation_intnl_14: %SystemSingle, 0\n    __retaddr_882:
+    %SystemUInt32, 0x0011A8DC\n    __X12zFieldingMath__m__ValidRotation_intnl_15:
     %SystemBoolean, null\n    __const_482: %SystemSingle, 0.81\n    __X12zFieldingMath__m__ValidRotation_intnl_16:
     %SystemBoolean, null\n    __const_483: %SystemSingle, 1.21\n    __X12zFieldingMath__m__ValidRotation_intnl_17:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_0: %SystemSingle,
@@ -84591,11 +84606,11 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_4:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_5:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_6:
-    %UnityEngineVector3, null\n    __retaddr_882: %SystemUInt32, 0x0011AAD0\n   
+    %UnityEngineVector3, null\n    __retaddr_883: %SystemUInt32, 0x0011AB24\n   
     __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2:
-    %UnityEngineVector3, null\n    __retaddr_883: %SystemUInt32, 0x0011AC20\n   
+    %UnityEngineVector3, null\n    __retaddr_884: %SystemUInt32, 0x0011AC74\n   
     __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Finite_intnl_0: %SystemBoolean,
@@ -84612,7 +84627,7 @@ MonoBehaviour:
     ____typeid__has_intnl_12: %SystemBoolean, null\n    ____typeid__has_intnl_13:
     %SystemBoolean, null\n    ____typeid__first_intnl_0: %SystemInt32, 0\n    ____typeid__first_intnl_1:
     %SystemBoolean, null\n    ____typeid__first_intnl_2: %UnityEngineComponent, null\n   
-    __retaddr_884: %SystemUInt32, 0x0011B1CC\n    ____typeid__first_intnl_3: %SystemBoolean,
+    __retaddr_885: %SystemUInt32, 0x0011B220\n    ____typeid__first_intnl_3: %SystemBoolean,
     null\n    ____typeid__first_intnl_4: %SystemInt32, 0\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
     COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
@@ -152955,77 +152970,13 @@ MonoBehaviour:
     JUMP_INDIRECT, __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_retjump\n   
     X10zPerkLookup__m__Local:\n        PUSH, __X10zPerkLookup__m__Local_intnl_0\n       
     EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_0\n        PUSH, __X10zPerkLookup__m__Local_player\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local_player\n        PUSH, __X10zPerkLookup__m__Local_intnl_1\n       
-    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_1\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L0\n       
-    JUMP, __X10zPerkLookup__m__Local_L1\n    __X10zPerkLookup__m__Local_L0:\n       
-    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n       
-    JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n    __X10zPerkLookup__m__Local_L1:\n       
-    PUSH, __X10zPerkLookup__m__Local_player\n        PUSH, __X10zPerkLookup__m__Local_intnl_2\n       
-    EXTERN, \"VRCSDKBaseNetworking.__GetPlayerObjects__VRCSDKBaseVRCPlayerApi__UnityEngineGameObjectArray\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_2\n        PUSH, __X10zPerkLookup__m__Local_objects\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __const_23\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_3\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_3\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L3\n       
-    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n       
-    JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n    __X10zPerkLookup__m__Local_L3:\n       
-    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__Local_found\n        COPY\n       
-    PUSH, __const_12\n        PUSH, __X10zPerkLookup__m__Local_i\n        COPY\n       
-    ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n    __X10zPerkLookup__m__Local_L4:\n       
-    PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __X10zPerkLookup__m__Local_intnl_4\n       
-    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_4\n        PUSH, __X10zPerkLookup__m__Local_intnl_5\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_5\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L5\n       
-    PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_6\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_6\n        PUSH, __const_27\n        PUSH,
-    __X10zPerkLookup__m__Local_intnl_7\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_7\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L7\n       
-    JUMP, __X10zPerkLookup__m__Local_L8\n    __X10zPerkLookup__m__Local_L7:\n       
-    PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_8\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_8\n        PUSH, __X10zPerkLookup__m__Local___t0\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t0\n        PUSH, __X10zPerkLookup__m__Local_intnl_9\n       
-    EXTERN, \"UnityEngineGameObject.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_9\n        PUSH, __X10zPerkLookup__m__Local___t1\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t1\n        PUSH, __const_28\n       
-    PUSH, __const_25\n        PUSH, __X10zPerkLookup__m__Local_intnl_10\n       
-    EXTERN, \"UnityEngineComponent.__GetComponentsInChildren__SystemType_SystemBoolean__UnityEngineComponentArray\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_10\n        PUSH, __X10zPerkLookup__m__Local___t2\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t2\n        PUSH, ____typeid__first_p_0\n       
-    COPY\n        PUSH, __const_473\n        PUSH, ____typeid__first_p_1\n       
-    COPY\n        PUSH, __const_69\n        PUSH, ____typeid__first_p_2\n       
-    COPY\n        PUSH, __retaddr_863\n        PUSH, ____typeid__first_retjump\n       
-    COPY\n        JUMP, __typeid__first\n        PUSH, ____typeid__first_ret\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_11\n        COPY\n        PUSH, __X10zPerkLookup__m__Local_intnl_11\n       
-    PUSH, __X10zPerkLookup__m__Local___t3\n        COPY\n        PUSH, __X10zPerkLookup__m__Local___t3\n       
-    PUSH, __X10zPerkLookup__m__Local_candidate\n        COPY\n        PUSH, __X10zPerkLookup__m__Local_candidate\n       
-    PUSH, __const_27\n        PUSH, __X10zPerkLookup__m__Local_intnl_12\n       
-    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_12\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L10\n       
-    JUMP, __X10zPerkLookup__m__Local_L8\n    __X10zPerkLookup__m__Local_L10:\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        PUSH, __const_27\n        PUSH,
-    __X10zPerkLookup__m__Local_intnl_13\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_13\n        PUSH, __X10zPerkLookup__m__Local___t4\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t4\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L12\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        PUSH, __X10zPerkLookup__m__Local_candidate\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_14\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_14\n        PUSH, __X10zPerkLookup__m__Local___t4\n       
-    COPY\n    __X10zPerkLookup__m__Local_L12:\n        PUSH, __X10zPerkLookup__m__Local___t4\n       
-    JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L14\n        PUSH, __const_67\n       
-    PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n   
-    __X10zPerkLookup__m__Local_L14:\n        PUSH, __X10zPerkLookup__m__Local_candidate\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        COPY\n    __X10zPerkLookup__m__Local_L8:\n       
-    PUSH, __X10zPerkLookup__m__Local_i\n        PUSH, __const_0\n        PUSH, __X10zPerkLookup__m__Local_intnl_15\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_15\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    COPY\n        JUMP, __X10zPerkLookup__m__Local_L4\n    __X10zPerkLookup__m__Local_L5:\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        PUSH, __X10zPerkLookup__m__Local_ret\n       
-    COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n        JUMP_INDIRECT,
-    __X10zPerkLookup__m__Local_retjump\n    X11zAiPlanRules__m__ActorId:\n       
-    PUSH, __const_474\n        PUSH, __X11zAiPlanRules__m__ActorId_p_0\n        PUSH,
+    PUSH, __X10zPerkLookup__m__Local_intnl_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_p_0\n       
+    COPY\n        PUSH, __retaddr_863\n        PUSH, __X10zPerkLookup__m__ForPlayer_retjump\n       
+    COPY\n        JUMP, X10zPerkLookup__m__ForPlayer\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n       
+    PUSH, __X10zPerkLookup__m__Local_intnl_1\n        COPY\n        PUSH, __X10zPerkLookup__m__Local_intnl_1\n       
+    PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n    X11zAiPlanRules__m__ActorId:\n       
+    PUSH, __const_473\n        PUSH, __X11zAiPlanRules__m__ActorId_p_0\n        PUSH,
     __X11zAiPlanRules__m__ActorId_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X11zAiPlanRules__m__ActorId_intnl_0\n        PUSH, __X11zAiPlanRules__m__ActorId_ret\n       
     COPY\n        JUMP_INDIRECT, __X11zAiPlanRules__m__ActorId_retjump\n        JUMP_INDIRECT,
@@ -153033,7 +152984,7 @@ MonoBehaviour:
     PUSH, __X11zAiPlanRules__m__InReach_p_0\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_0\n       
     EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_0\n       
     PUSH, __X11zAiPlanRules__m__InReach_y\n        COPY\n        PUSH, __X11zAiPlanRules__m__InReach_y\n       
-    PUSH, __const_475\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_1\n       
+    PUSH, __const_474\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_1\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X11zAiPlanRules__m__InReach_intnl_1\n        JUMP_IF_FALSE, __X11zAiPlanRules__m__InReach_L1\n       
     PUSH, __const_69\n        PUSH, __X11zAiPlanRules__m__InReach_ret\n        COPY\n       
@@ -153073,12 +153024,12 @@ MonoBehaviour:
     PUSH, __X11zAiPlanRules__m__InReach_intnl_14\n        PUSH, __X11zAiPlanRules__m__InReach_ret\n       
     COPY\n        JUMP_INDIRECT, __X11zAiPlanRules__m__InReach_retjump\n        JUMP_INDIRECT,
     __X11zAiPlanRules__m__InReach_retjump\n    X11zAiPlanRules__m__IsAiActor:\n       
-    PUSH, __X11zAiPlanRules__m__IsAiActor_p_0\n        PUSH, __const_474\n       
+    PUSH, __X11zAiPlanRules__m__IsAiActor_p_0\n        PUSH, __const_473\n       
     PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_0\n        EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_0\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n       
     COPY\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n        JUMP_IF_FALSE,
     __X11zAiPlanRules__m__IsAiActor_L1\n        PUSH, __X11zAiPlanRules__m__IsAiActor_p_0\n       
-    PUSH, __const_476\n        PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_1\n       
+    PUSH, __const_475\n        PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_1\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_1\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n       
     COPY\n    __X11zAiPlanRules__m__IsAiActor_L1:\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n       
@@ -153090,7 +153041,7 @@ MonoBehaviour:
     PUSH, __X11zAiPlanRules__m__IsAiActor_ret\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_0\n       
     COPY\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_0\n        JUMP_IF_FALSE,
     __X11zAiPlanRules__m__SlotOf_L0\n        PUSH, __X11zAiPlanRules__m__SlotOf_p_0\n       
-    PUSH, __const_474\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_1\n       
+    PUSH, __const_473\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X11zAiPlanRules__m__SlotOf_intnl_1\n        PUSH, __X11zAiPlanRules__m__SlotOf___t0\n       
     COPY\n        JUMP, __X11zAiPlanRules__m__SlotOf_L1\n    __X11zAiPlanRules__m__SlotOf_L0:\n       
@@ -153131,10 +153082,10 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_4\n        PUSH, __X12zFieldingMath__m__CatchFraction_f\n       
     COPY\n        PUSH, __const_85\n        PUSH, __X12zFieldingMath__m__CatchFraction_s\n       
     COPY\n        PUSH, __const_85\n        PUSH, __X12zFieldingMath__m__CatchFraction_t\n       
-    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_a\n        PUSH, __const_477\n       
+    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_a\n        PUSH, __const_476\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_5\n        EXTERN, \"SystemSingle.__op_LessThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_5\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L0\n       
-    PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_477\n       
+    PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_476\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_6\n        EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_6\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L3\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_f\n        PUSH, __X12zFieldingMath__m__CatchFraction_e\n       
@@ -153147,7 +153098,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__CatchFraction_r\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_9\n       
     EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_9\n        PUSH, __X12zFieldingMath__m__CatchFraction_c\n       
-    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_477\n       
+    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_476\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_10\n        EXTERN, \"SystemSingle.__op_LessThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_10\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L4\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_c\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_11\n       
@@ -153169,7 +153120,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_17\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_17\n        PUSH, __X12zFieldingMath__m__CatchFraction_denominator\n       
     COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_denominator\n       
-    PUSH, __const_477\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_18\n       
+    PUSH, __const_476\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_18\n       
     EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_18\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L7\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_b\n        PUSH, __X12zFieldingMath__m__CatchFraction_f\n       
@@ -153256,7 +153207,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_6\n        EXTERN, \"UnityEngineVector3.__get_normalized__UnityEngineVector3\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_6\n        PUSH, __X12zFieldingMath__m__LaunchDirection_flat\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_p_2\n        PUSH,
-    __const_478\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_7\n       
+    __const_477\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_7\n       
     EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_7\n        PUSH, __X12zFieldingMath__m__LaunchDirection_yaw\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_yaw\n        PUSH,
@@ -153289,7 +153240,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_18\n        PUSH, __X12zFieldingMath__m__LaunchDirection_flat\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_p_1\n        PUSH,
-    __const_478\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_19\n       
+    __const_477\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_19\n       
     EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_19\n        PUSH, __X12zFieldingMath__m__LaunchDirection_radians\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_radians\n        PUSH,
@@ -153793,7 +153744,7 @@ MonoBehaviour:
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_10\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_10\n        PUSH, __X15zBallFlightModel__m__GroundBounce_closing\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_11\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X15zBallFlightModel__m__GroundBounce_slipSpeed\n        PUSH, __const_479\n       
+    PUSH, __X15zBallFlightModel__m__GroundBounce_slipSpeed\n        PUSH, __const_478\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_12\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_11\n        PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_12\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_13\n        EXTERN, \"UnityEngineMathf.__Min__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -154015,10 +153966,10 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__PrepareWake_wake__rate\n        PUSH, __ret__X16zBallAerodynamics__m__PrepareWake__rate\n       
     COPY\n        JUMP_INDIRECT, __X16zBallAerodynamics__m__PrepareWake_retjump\n   
     __X16zBallAerodynamics__m__PrepareWake_L7:\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_coefficient\n       
-    PUSH, __const_480\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_5\n       
+    PUSH, __const_479\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_5\n       
     EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_5\n        JUMP_IF_FALSE,
-    __X16zBallAerodynamics__m__PrepareWake_L9\n        PUSH, __const_480\n       
+    __X16zBallAerodynamics__m__PrepareWake_L9\n        PUSH, __const_479\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_coefficient\n        COPY\n    __X16zBallAerodynamics__m__PrepareWake_L9:\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_p_2\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_6\n       
     EXTERN, \"UnityEngineVector3.__get_magnitude__SystemSingle\"\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_6\n       
@@ -154028,7 +153979,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_7\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n        JUMP_IF_FALSE,
     __X16zBallAerodynamics__m__PrepareWake_L11\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_length\n       
-    PUSH, __const_481\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_8\n       
+    PUSH, __const_480\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_8\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_8\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n       
     COPY\n    __X16zBallAerodynamics__m__PrepareWake_L11:\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n       
@@ -154185,7 +154136,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_3\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
     JUMP_IF_FALSE, __X16zBallAerodynamics__m__WakeAcceleration_L3\n        PUSH,
-    __X16zBallAerodynamics__m__WakeAcceleration_speed\n        PUSH, __const_481\n       
+    __X16zBallAerodynamics__m__WakeAcceleration_speed\n        PUSH, __const_480\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_4\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_4\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
     COPY\n    __X16zBallAerodynamics__m__WakeAcceleration_L3:\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
@@ -154235,7 +154186,78 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_20\n        EXTERN, \"UnityEngineVector3.__op_Multiply__SystemSingle_UnityEngineVector3__UnityEngineVector3\"\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_20\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration_ret\n       
     COPY\n        JUMP_INDIRECT, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n       
-    JUMP_INDIRECT, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n    X12zFieldingMath__m__Finite:\n       
+    JUMP_INDIRECT, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n    X10zPerkLookup__m__ForPlayer:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_p_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_0\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_0\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L0\n       
+    JUMP, __X10zPerkLookup__m__ForPlayer_L1\n    __X10zPerkLookup__m__ForPlayer_L0:\n       
+    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n        COPY\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n    __X10zPerkLookup__m__ForPlayer_L1:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_p_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_1\n       
+    EXTERN, \"VRCSDKBaseNetworking.__GetPlayerObjects__VRCSDKBaseVRCPlayerApi__UnityEngineGameObjectArray\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_1\n        PUSH, __X10zPerkLookup__m__ForPlayer_objects\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer_objects\n        PUSH, __const_23\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_2\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_2\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L3\n       
+    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n        COPY\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n    __X10zPerkLookup__m__ForPlayer_L3:\n       
+    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__ForPlayer_found\n       
+    COPY\n        PUSH, __const_12\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n   
+    __X10zPerkLookup__m__ForPlayer_L4:\n        PUSH, __X10zPerkLookup__m__ForPlayer_objects\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_3\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_i\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_3\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_4\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_4\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L5\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_objects\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_5\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_5\n        PUSH, __const_27\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_6\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_6\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L7\n       
+    JUMP, __X10zPerkLookup__m__ForPlayer_L8\n    __X10zPerkLookup__m__ForPlayer_L7:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_objects\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_7\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_7\n        PUSH, __X10zPerkLookup__m__ForPlayer___t0\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_8\n       
+    EXTERN, \"UnityEngineGameObject.__get_transform__UnityEngineTransform\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_8\n        PUSH, __X10zPerkLookup__m__ForPlayer___t1\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t1\n        PUSH, __const_28\n       
+    PUSH, __const_25\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_9\n       
+    EXTERN, \"UnityEngineComponent.__GetComponentsInChildren__SystemType_SystemBoolean__UnityEngineComponentArray\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_9\n        PUSH, __X10zPerkLookup__m__ForPlayer___t2\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t2\n        PUSH, ____typeid__first_p_0\n       
+    COPY\n        PUSH, __const_481\n        PUSH, ____typeid__first_p_1\n       
+    COPY\n        PUSH, __const_69\n        PUSH, ____typeid__first_p_2\n       
+    COPY\n        PUSH, __retaddr_881\n        PUSH, ____typeid__first_retjump\n       
+    COPY\n        JUMP, __typeid__first\n        PUSH, ____typeid__first_ret\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_10\n        COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_10\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer___t3\n        COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t3\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n        COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n       
+    PUSH, __const_27\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_11\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_11\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L10\n       
+    JUMP, __X10zPerkLookup__m__ForPlayer_L8\n    __X10zPerkLookup__m__ForPlayer_L10:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_found\n        PUSH, __const_27\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_12\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_12\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n        JUMP_IF_FALSE,
+    __X10zPerkLookup__m__ForPlayer_L12\n        PUSH, __X10zPerkLookup__m__ForPlayer_found\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_13\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_13\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n       
+    COPY\n    __X10zPerkLookup__m__ForPlayer_L12:\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n       
+    JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L14\n        PUSH, __const_67\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_ret\n        COPY\n        JUMP_INDIRECT,
+    __X10zPerkLookup__m__ForPlayer_retjump\n    __X10zPerkLookup__m__ForPlayer_L14:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n        PUSH, __X10zPerkLookup__m__ForPlayer_found\n       
+    COPY\n    __X10zPerkLookup__m__ForPlayer_L8:\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    PUSH, __const_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_14\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_14\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    COPY\n        JUMP, __X10zPerkLookup__m__ForPlayer_L4\n    __X10zPerkLookup__m__ForPlayer_L5:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_found\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n       
+    COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n    X12zFieldingMath__m__Finite:\n       
     PUSH, __X12zFieldingMath__m__Finite_p_0\n        PUSH, __X12zFieldingMath__m__Finite_intnl_0\n       
     EXTERN, \"SystemSingle.__IsNaN__SystemSingle__SystemBoolean\"\n        PUSH,
     __X12zFieldingMath__m__Finite_intnl_0\n        PUSH, __X12zFieldingMath__m__Finite_intnl_1\n       
@@ -154284,7 +154306,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__ValidRotation_intnl_14\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__ValidRotation_intnl_14\n        PUSH, __X12zFieldingMath__m__ValidRotation_lengthSquared\n       
     COPY\n        PUSH, __X12zFieldingMath__m__ValidRotation_lengthSquared\n       
-    PUSH, __X12zFieldingMath__m__Finite_p_0\n        COPY\n        PUSH, __retaddr_881\n       
+    PUSH, __X12zFieldingMath__m__Finite_p_0\n        COPY\n        PUSH, __retaddr_882\n       
     PUSH, __X12zFieldingMath__m__Finite_retjump\n        COPY\n        JUMP, X12zFieldingMath__m__Finite\n       
     PUSH, __X12zFieldingMath__m__Finite_ret\n        PUSH, __X12zFieldingMath__m__ValidRotation_intnl_15\n       
     COPY\n        PUSH, __X12zFieldingMath__m__ValidRotation_intnl_15\n        PUSH,
@@ -154327,7 +154349,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__Acceleration_p_2\n        COPY\n        PUSH,
     __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_3\n       
     PUSH, __X16zBallAerodynamics__m__Acceleration_p_3\n        COPY\n        PUSH,
-    __retaddr_882\n        PUSH, __X16zBallAerodynamics__m__Acceleration_retjump\n       
+    __retaddr_883\n        PUSH, __X16zBallAerodynamics__m__Acceleration_retjump\n       
     COPY\n        JUMP, X16zBallAerodynamics__m__Acceleration\n        PUSH, __X16zBallAerodynamics__m__Acceleration_ret\n       
     PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0\n       
@@ -154359,7 +154381,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_p_7\n        COPY\n       
     PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_11\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_p_8\n        COPY\n       
-    PUSH, __retaddr_883\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n       
+    PUSH, __retaddr_884\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n       
     COPY\n        JUMP, X16zBallAerodynamics__m__WakeAcceleration\n        PUSH,
     __X16zBallAerodynamics__m__WakeAcceleration_ret\n        PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2\n       
@@ -154456,7 +154478,7 @@ MonoBehaviour:
     COPY\n        PUSH, ____typeid__first_recv\n        PUSH, ____typeid__has_p_0\n       
     COPY\n        PUSH, ____typeid__first_p_1\n        PUSH, ____typeid__has_p_1\n       
     COPY\n        PUSH, ____typeid__first_p_2\n        PUSH, ____typeid__has_p_2\n       
-    COPY\n        PUSH, __retaddr_884\n        PUSH, ____typeid__has_retjump\n       
+    COPY\n        PUSH, __retaddr_885\n        PUSH, ____typeid__has_retjump\n       
     COPY\n        JUMP, __typeid__has\n        PUSH, ____typeid__has_ret\n       
     PUSH, ____typeid__first_intnl_3\n        COPY\n        PUSH, ____typeid__first_intnl_3\n       
     JUMP_IF_FALSE, ____typeid__first_L3\n        PUSH, ____typeid__first_recv\n       
@@ -157304,16 +157326,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch___t1:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_ret:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __X10zPerkLookup__m__Local_player: %VRCSDKBaseVRCPlayerApi,
-    null\n    __X10zPerkLookup__m__Local_objects: %UnityEngineGameObjectArray, null\n   
-    __X10zPerkLookup__m__Local_found: %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__Local_i:
-    %SystemInt32, 0\n    __X10zPerkLookup__m__Local_candidate: %VRCUdonUdonBehaviour,
-    null\n    __X10zPerkLookup__m__Local___t0: %UnityEngineGameObject, null\n   
-    __X10zPerkLookup__m__Local___t1: %UnityEngineTransform, null\n    __X10zPerkLookup__m__Local___t2:
-    %UnityEngineComponentArray, null\n    __X10zPerkLookup__m__Local___t3: %VRCUdonUdonBehaviour,
-    null\n    __X10zPerkLookup__m__Local___t4: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_ret:
-    %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__Local_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __X11zAiPlanRules__m__ActorId_p_0: %SystemInt32, 0\n    __X11zAiPlanRules__m__ActorId_ret:
+    %SystemUInt32, 0xFFFFFFFC\n    __X10zPerkLookup__m__Local_ret: %VRCUdonUdonBehaviour,
+    null\n    __X10zPerkLookup__m__Local_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __X11zAiPlanRules__m__ActorId_p_0: %SystemInt32, 0\n    __X11zAiPlanRules__m__ActorId_ret:
     %SystemInt32, 0\n    __X11zAiPlanRules__m__ActorId_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     __X11zAiPlanRules__m__InReach_p_0: %UnityEngineVector3, null\n    __X11zAiPlanRules__m__InReach_p_1:
     %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_p_2: %SystemSingle, 0\n   
@@ -157547,20 +157562,29 @@ MonoBehaviour:
     __X16zBallAerodynamics__m__WakeAcceleration_angle: %SystemSingle, 0\n    __X16zBallAerodynamics__m__WakeAcceleration___t1:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__WakeAcceleration_ret:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__WakeAcceleration_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __X12zFieldingMath__m__Finite_p_0: %SystemSingle,
-    0\n    __X12zFieldingMath__m__Finite___t0: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite___t1:
-    %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_ret: %SystemBoolean,
-    null\n    __X12zFieldingMath__m__Finite_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __X12zFieldingMath__m__ValidRotation_p_0: %UnityEngineQuaternion, null\n    __X12zFieldingMath__m__ValidRotation_lengthSquared:
-    %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation___t0: %SystemBoolean,
-    null\n    __X12zFieldingMath__m__ValidRotation___t1: %SystemBoolean, null\n   
-    __X12zFieldingMath__m__ValidRotation_ret: %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __X16zBallAerodynamics__m__Acceleration_p_0: %UnityEngineVector3,
-    null\n    __X16zBallAerodynamics__m__Acceleration_p_1: %UnityEngineVector3, null\n   
-    __X16zBallAerodynamics__m__Acceleration_p_2: %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration_p_3:
-    %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration_ret: %UnityEngineVector3,
-    null\n    __X16zBallAerodynamics__m__Acceleration_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_0:
+    %SystemUInt32, 0xFFFFFFFC\n    __X10zPerkLookup__m__ForPlayer_p_0: %VRCSDKBaseVRCPlayerApi,
+    null\n    __X10zPerkLookup__m__ForPlayer_objects: %UnityEngineGameObjectArray,
+    null\n    __X10zPerkLookup__m__ForPlayer_found: %VRCUdonUdonBehaviour, null\n   
+    __X10zPerkLookup__m__ForPlayer_i: %SystemInt32, 0\n    __X10zPerkLookup__m__ForPlayer_candidate:
+    %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__ForPlayer___t0: %UnityEngineGameObject,
+    null\n    __X10zPerkLookup__m__ForPlayer___t1: %UnityEngineTransform, null\n   
+    __X10zPerkLookup__m__ForPlayer___t2: %UnityEngineComponentArray, null\n    __X10zPerkLookup__m__ForPlayer___t3:
+    %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__ForPlayer___t4: %SystemBoolean,
+    null\n    __X10zPerkLookup__m__ForPlayer_ret: %VRCUdonUdonBehaviour, null\n   
+    __X10zPerkLookup__m__ForPlayer_retjump: %SystemUInt32, 0xFFFFFFFC\n    __X12zFieldingMath__m__Finite_p_0:
+    %SystemSingle, 0\n    __X12zFieldingMath__m__Finite___t0: %SystemBoolean, null\n   
+    __X12zFieldingMath__m__Finite___t1: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_ret:
+    %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __X12zFieldingMath__m__ValidRotation_p_0: %UnityEngineQuaternion,
+    null\n    __X12zFieldingMath__m__ValidRotation_lengthSquared: %SystemSingle,
+    0\n    __X12zFieldingMath__m__ValidRotation___t0: %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation___t1:
+    %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation_ret: %SystemBoolean,
+    null\n    __X12zFieldingMath__m__ValidRotation_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __X16zBallAerodynamics__m__Acceleration_p_0: %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_p_1:
+    %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_p_2: %SystemSingle,
+    0\n    __X16zBallAerodynamics__m__Acceleration_p_3: %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration_ret:
+    %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_0:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_1:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_2:
     %SystemSingle, 0\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_3:
@@ -161166,20 +161190,10 @@ MonoBehaviour:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_intnl_1:
     %SystemBoolean, null\n    __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_intnl_2:
     %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_0: %VRCSDKBaseVRCPlayerApi,
-    null\n    __X10zPerkLookup__m__Local_intnl_1: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_2:
-    %UnityEngineGameObjectArray, null\n    __X10zPerkLookup__m__Local_intnl_3: %SystemBoolean,
-    null\n    __X10zPerkLookup__m__Local_intnl_4: %SystemInt32, 0\n    __X10zPerkLookup__m__Local_intnl_5:
-    %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_6: %UnityEngineGameObject,
-    null\n    __X10zPerkLookup__m__Local_intnl_7: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_8:
-    %UnityEngineGameObject, null\n    __X10zPerkLookup__m__Local_intnl_9: %UnityEngineTransform,
-    null\n    __X10zPerkLookup__m__Local_intnl_10: %UnityEngineComponentArray, null\n   
-    __const_473: %SystemInt64, null\n    __retaddr_863: %SystemUInt32, 0x00116828\n   
-    __X10zPerkLookup__m__Local_intnl_11: %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__Local_intnl_12:
-    %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_13: %SystemBoolean,
-    null\n    __X10zPerkLookup__m__Local_intnl_14: %SystemBoolean, null\n    __X10zPerkLookup__m__Local_intnl_15:
-    %SystemInt32, 0\n    __const_474: %SystemInt32, 3000000\n    __X11zAiPlanRules__m__ActorId_intnl_0:
+    null\n    __retaddr_863: %SystemUInt32, 0x001165BC\n    __X10zPerkLookup__m__Local_intnl_1:
+    %VRCUdonUdonBehaviour, null\n    __const_473: %SystemInt32, 3000000\n    __X11zAiPlanRules__m__ActorId_intnl_0:
     %SystemInt32, 0\n    __X11zAiPlanRules__m__InReach_intnl_0: %SystemSingle, 0\n   
-    __const_475: %SystemSingle, -0.25\n    __X11zAiPlanRules__m__InReach_intnl_1:
+    __const_474: %SystemSingle, -0.25\n    __X11zAiPlanRules__m__InReach_intnl_1:
     %SystemBoolean, null\n    __X11zAiPlanRules__m__InReach_intnl_2: %SystemSingle,
     0\n    __X11zAiPlanRules__m__InReach_intnl_3: %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_4:
     %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_5: %SystemSingle, 0\n   
@@ -161190,8 +161204,8 @@ MonoBehaviour:
     0\n    __X11zAiPlanRules__m__InReach_intnl_12: %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_13:
     %SystemSingle, 0\n    __X11zAiPlanRules__m__InReach_intnl_14: %SystemBoolean,
     null\n    __X11zAiPlanRules__m__IsAiActor_intnl_0: %SystemBoolean, null\n   
-    __const_476: %SystemInt32, 3000020\n    __X11zAiPlanRules__m__IsAiActor_intnl_1:
-    %SystemBoolean, null\n    __retaddr_864: %SystemUInt32, 0x00116D6C\n    __X11zAiPlanRules__m__SlotOf_intnl_0:
+    __const_475: %SystemInt32, 3000020\n    __X11zAiPlanRules__m__IsAiActor_intnl_1:
+    %SystemBoolean, null\n    __retaddr_864: %SystemUInt32, 0x001169AC\n    __X11zAiPlanRules__m__SlotOf_intnl_0:
     %SystemBoolean, null\n    __X11zAiPlanRules__m__SlotOf_intnl_1: %SystemInt32,
     0\n    __X12zFieldingMath__m__CatchBroadPhase_intnl_0: %SystemSingle, 0\n   
     __X12zFieldingMath__m__CatchBroadPhase_intnl_1: %SystemSingle, 0\n    __X12zFieldingMath__m__CatchBroadPhase_intnl_2:
@@ -161201,7 +161215,7 @@ MonoBehaviour:
     __X12zFieldingMath__m__CatchFraction_intnl_1: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__CatchFraction_intnl_2: %SystemSingle, 0\n    __X12zFieldingMath__m__CatchFraction_intnl_3:
     %SystemSingle, 0\n    __X12zFieldingMath__m__CatchFraction_intnl_4: %SystemSingle,
-    0\n    __const_477: %SystemSingle, 0.0000001\n    __X12zFieldingMath__m__CatchFraction_intnl_5:
+    0\n    __const_476: %SystemSingle, 0.0000001\n    __X12zFieldingMath__m__CatchFraction_intnl_5:
     %SystemBoolean, null\n    __X12zFieldingMath__m__CatchFraction_intnl_6: %SystemBoolean,
     null\n    __X12zFieldingMath__m__CatchFraction_intnl_7: %SystemSingle, 0\n   
     __X12zFieldingMath__m__CatchFraction_intnl_8: %SystemSingle, 0\n    __X12zFieldingMath__m__CatchFraction_intnl_9:
@@ -161235,7 +161249,7 @@ MonoBehaviour:
     __X12zFieldingMath__m__LaunchDirection_intnl_3: %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_4:
     %SystemBoolean, null\n    __X12zFieldingMath__m__LaunchDirection_intnl_5: %UnityEngineVector3,
     null\n    __X12zFieldingMath__m__LaunchDirection_intnl_6: %UnityEngineVector3,
-    null\n    __const_478: %SystemSingle, 0.017453292\n    __X12zFieldingMath__m__LaunchDirection_intnl_7:
+    null\n    __const_477: %SystemSingle, 0.017453292\n    __X12zFieldingMath__m__LaunchDirection_intnl_7:
     %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_8: %SystemSingle,
     0\n    __X12zFieldingMath__m__LaunchDirection_intnl_9: %SystemSingle, 0\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_10: %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_11:
@@ -161252,30 +161266,30 @@ MonoBehaviour:
     __X12zFieldingMath__m__LaunchDirection_intnl_24: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_25: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_0: %SystemSingle, 0\n    __retaddr_865:
-    %SystemUInt32, 0x00117A48\n    __X12zFieldingMath__m__ValidPose_intnl_1: %SystemBoolean,
+    %SystemUInt32, 0x00117688\n    __X12zFieldingMath__m__ValidPose_intnl_1: %SystemBoolean,
     null\n    __X12zFieldingMath__m__ValidPose_intnl_2: %SystemBoolean, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_3: %SystemSingle, 0\n    __retaddr_866:
-    %SystemUInt32, 0x00117AE8\n    __X12zFieldingMath__m__ValidPose_intnl_4: %SystemBoolean,
+    %SystemUInt32, 0x00117728\n    __X12zFieldingMath__m__ValidPose_intnl_4: %SystemBoolean,
     null\n    __X12zFieldingMath__m__ValidPose_intnl_5: %SystemBoolean, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_6: %SystemSingle, 0\n    __retaddr_867:
-    %SystemUInt32, 0x00117B9C\n    __X12zFieldingMath__m__ValidPose_intnl_7: %SystemBoolean,
+    %SystemUInt32, 0x001177DC\n    __X12zFieldingMath__m__ValidPose_intnl_7: %SystemBoolean,
     null\n    __X12zFieldingMath__m__ValidPose_intnl_8: %SystemBoolean, null\n   
     __X12zFieldingMath__m__ValidPose_intnl_9: %SystemSingle, 0\n    __X12zFieldingMath__m__ValidPose_intnl_10:
-    %SystemBoolean, null\n    __retaddr_868: %SystemUInt32, 0x00117C9C\n    __X12zFieldingMath__m__ValidPose_intnl_11:
-    %SystemBoolean, null\n    __retaddr_869: %SystemUInt32, 0x00117F84\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_0:
+    %SystemBoolean, null\n    __retaddr_868: %SystemUInt32, 0x001178DC\n    __X12zFieldingMath__m__ValidPose_intnl_11:
+    %SystemBoolean, null\n    __retaddr_869: %SystemUInt32, 0x00117BC4\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_870: %SystemUInt32, 0x00118320\n    __retaddr_871:
-    %SystemUInt32, 0x00118418\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_870: %SystemUInt32, 0x00117F60\n    __retaddr_871:
+    %SystemUInt32, 0x00118058\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_872: %SystemUInt32, 0x001187B4\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_4:
-    %SystemSingle, 0\n    __retaddr_873: %SystemUInt32, 0x00118970\n    __X15zBallFlightModel__m__AerodynamicAcceleration_intnl_0:
-    %UnityEngineVector3, null\n    __retaddr_874: %SystemUInt32, 0x00118AB4\n   
+    %SystemSingle, 0\n    __retaddr_872: %SystemUInt32, 0x001183F4\n    __X15zBallFlightModel__m__Advance__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_873: %SystemUInt32, 0x001185B0\n    __X15zBallFlightModel__m__AerodynamicAcceleration_intnl_0:
+    %UnityEngineVector3, null\n    __retaddr_874: %SystemUInt32, 0x001186F4\n   
     __X15zBallFlightModel__m__AerodynamicAcceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__AngularDragForHalfLife_intnl_0:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AngularDragForHalfLife_intnl_1:
@@ -161294,7 +161308,7 @@ MonoBehaviour:
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_8: %SystemSingle, 0\n   
     __X15zBallFlightModel__m__GroundBounce_intnl_9: %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_10:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_11: %SystemSingle,
-    0\n    __const_479: %SystemSingle, 0.2857143\n    __X15zBallFlightModel__m__GroundBounce_intnl_12:
+    0\n    __const_478: %SystemSingle, 0.2857143\n    __X15zBallFlightModel__m__GroundBounce_intnl_12:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_13: %SystemSingle,
     0\n    __X15zBallFlightModel__m__GroundBounce_intnl_14: %SystemBoolean, null\n   
     __X15zBallFlightModel__m__GroundBounce_intnl_15: %SystemBoolean, null\n    __X15zBallFlightModel__m__GroundBounce_intnl_16:
@@ -161309,10 +161323,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_26: %UnityEngineVector3,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_27: %UnityEngineVector3,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_28: %UnityEngineVector3,
-    null\n    __retaddr_875: %SystemUInt32, 0x00119300\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
+    null\n    __retaddr_875: %SystemUInt32, 0x00118F40\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2:
-    %UnityEngineVector3, null\n    __retaddr_876: %SystemUInt32, 0x00119450\n   
+    %UnityEngineVector3, null\n    __retaddr_876: %SystemUInt32, 0x00119090\n   
     __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_5:
@@ -161323,21 +161337,21 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_10:
     %SystemSingle, 0\n    __X16zBallAerodynamics__m__PrepareWake_intnl_0: %SystemBoolean,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_1: %SystemBoolean, null\n   
-    __retaddr_877: %SystemUInt32, 0x001198A8\n    __X16zBallAerodynamics__m__PrepareWake_intnl_2:
+    __retaddr_877: %SystemUInt32, 0x001194E8\n    __X16zBallAerodynamics__m__PrepareWake_intnl_2:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_3: %SystemBoolean,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_4: %SystemBoolean, null\n   
-    __const_480: %SystemSingle, 0.055\n    __X16zBallAerodynamics__m__PrepareWake_intnl_5:
+    __const_479: %SystemSingle, 0.055\n    __X16zBallAerodynamics__m__PrepareWake_intnl_5:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_6: %SystemSingle,
     0\n    __X16zBallAerodynamics__m__PrepareWake_intnl_7: %SystemBoolean, null\n   
-    __const_481: %SystemSingle, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_8:
+    __const_480: %SystemSingle, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_8:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_9: %UnityEngineVector3,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_10: %SystemBoolean, null\n   
     __X16zBallAerodynamics__m__PrepareWake_intnl_11: %SystemSingle, 0\n    __retaddr_878:
-    %SystemUInt32, 0x00119D04\n    __X16zBallAerodynamics__m__PrepareWake_intnl_12:
+    %SystemUInt32, 0x00119944\n    __X16zBallAerodynamics__m__PrepareWake_intnl_12:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_13: %SystemBoolean,
-    null\n    __retaddr_879: %SystemUInt32, 0x00119D8C\n    __X16zBallAerodynamics__m__PrepareWake_intnl_14:
+    null\n    __retaddr_879: %SystemUInt32, 0x001199CC\n    __X16zBallAerodynamics__m__PrepareWake_intnl_14:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_15: %SystemBoolean,
-    null\n    __retaddr_880: %SystemUInt32, 0x00119E28\n    __X16zBallAerodynamics__m__PrepareWake_intnl_16:
+    null\n    __retaddr_880: %SystemUInt32, 0x00119A68\n    __X16zBallAerodynamics__m__PrepareWake_intnl_16:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_17: %SystemBoolean,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_18: %UnityEngineVector3,
     null\n    __X16zBallAerodynamics__m__PrepareWake_intnl_19: %UnityEngineVector3,
@@ -161371,7 +161385,19 @@ MonoBehaviour:
     __X16zBallAerodynamics__m__WakeAcceleration_intnl_18: %UnityEngineVector3, null\n   
     __X16zBallAerodynamics__m__WakeAcceleration_intnl_19: %UnityEngineVector3, null\n   
     __X16zBallAerodynamics__m__WakeAcceleration_intnl_20: %UnityEngineVector3, null\n   
-    __X12zFieldingMath__m__Finite_intnl_0: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_1:
+    __X10zPerkLookup__m__ForPlayer_intnl_0: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_1:
+    %UnityEngineGameObjectArray, null\n    __X10zPerkLookup__m__ForPlayer_intnl_2:
+    %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_3: %SystemInt32,
+    0\n    __X10zPerkLookup__m__ForPlayer_intnl_4: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_5:
+    %UnityEngineGameObject, null\n    __X10zPerkLookup__m__ForPlayer_intnl_6: %SystemBoolean,
+    null\n    __X10zPerkLookup__m__ForPlayer_intnl_7: %UnityEngineGameObject, null\n   
+    __X10zPerkLookup__m__ForPlayer_intnl_8: %UnityEngineTransform, null\n    __X10zPerkLookup__m__ForPlayer_intnl_9:
+    %UnityEngineComponentArray, null\n    __const_481: %SystemInt64, null\n    __retaddr_881:
+    %SystemUInt32, 0x0011A468\n    __X10zPerkLookup__m__ForPlayer_intnl_10: %VRCUdonUdonBehaviour,
+    null\n    __X10zPerkLookup__m__ForPlayer_intnl_11: %SystemBoolean, null\n   
+    __X10zPerkLookup__m__ForPlayer_intnl_12: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_13:
+    %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_14: %SystemInt32,
+    0\n    __X12zFieldingMath__m__Finite_intnl_0: %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_1:
     %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_2: %SystemBoolean,
     null\n    __X12zFieldingMath__m__Finite_intnl_3: %SystemBoolean, null\n    __X12zFieldingMath__m__ValidRotation_intnl_0:
     %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_1: %SystemSingle,
@@ -161383,8 +161409,8 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_10: %SystemSingle,
     0\n    __X12zFieldingMath__m__ValidRotation_intnl_11: %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_12:
     %SystemSingle, 0\n    __X12zFieldingMath__m__ValidRotation_intnl_13: %SystemSingle,
-    0\n    __X12zFieldingMath__m__ValidRotation_intnl_14: %SystemSingle, 0\n    __retaddr_881:
-    %SystemUInt32, 0x0011A888\n    __X12zFieldingMath__m__ValidRotation_intnl_15:
+    0\n    __X12zFieldingMath__m__ValidRotation_intnl_14: %SystemSingle, 0\n    __retaddr_882:
+    %SystemUInt32, 0x0011A8DC\n    __X12zFieldingMath__m__ValidRotation_intnl_15:
     %SystemBoolean, null\n    __const_482: %SystemSingle, 0.81\n    __X12zFieldingMath__m__ValidRotation_intnl_16:
     %SystemBoolean, null\n    __const_483: %SystemSingle, 1.21\n    __X12zFieldingMath__m__ValidRotation_intnl_17:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_0: %SystemSingle,
@@ -161393,11 +161419,11 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_4:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_5:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration_intnl_6:
-    %UnityEngineVector3, null\n    __retaddr_882: %SystemUInt32, 0x0011AAD0\n   
+    %UnityEngineVector3, null\n    __retaddr_883: %SystemUInt32, 0x0011AB24\n   
     __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2:
-    %UnityEngineVector3, null\n    __retaddr_883: %SystemUInt32, 0x0011AC20\n   
+    %UnityEngineVector3, null\n    __retaddr_884: %SystemUInt32, 0x0011AC74\n   
     __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X16zBallAerodynamics__m__Finite_intnl_0: %SystemBoolean,
@@ -161414,7 +161440,7 @@ MonoBehaviour:
     ____typeid__has_intnl_12: %SystemBoolean, null\n    ____typeid__has_intnl_13:
     %SystemBoolean, null\n    ____typeid__first_intnl_0: %SystemInt32, 0\n    ____typeid__first_intnl_1:
     %SystemBoolean, null\n    ____typeid__first_intnl_2: %UnityEngineComponent, null\n   
-    __retaddr_884: %SystemUInt32, 0x0011B1CC\n    ____typeid__first_intnl_3: %SystemBoolean,
+    __retaddr_885: %SystemUInt32, 0x0011B220\n    ____typeid__first_intnl_3: %SystemBoolean,
     null\n    ____typeid__first_intnl_4: %SystemInt32, 0\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
     COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
@@ -229757,77 +229783,13 @@ MonoBehaviour:
     JUMP_INDIRECT, __G12zPitchLineage1z2P11zSystemInt32P11zSystemInt32__m__SamePitch_retjump\n   
     X10zPerkLookup__m__Local:\n        PUSH, __X10zPerkLookup__m__Local_intnl_0\n       
     EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_0\n        PUSH, __X10zPerkLookup__m__Local_player\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local_player\n        PUSH, __X10zPerkLookup__m__Local_intnl_1\n       
-    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_1\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L0\n       
-    JUMP, __X10zPerkLookup__m__Local_L1\n    __X10zPerkLookup__m__Local_L0:\n       
-    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n       
-    JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n    __X10zPerkLookup__m__Local_L1:\n       
-    PUSH, __X10zPerkLookup__m__Local_player\n        PUSH, __X10zPerkLookup__m__Local_intnl_2\n       
-    EXTERN, \"VRCSDKBaseNetworking.__GetPlayerObjects__VRCSDKBaseVRCPlayerApi__UnityEngineGameObjectArray\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_2\n        PUSH, __X10zPerkLookup__m__Local_objects\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __const_23\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_3\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_3\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L3\n       
-    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n       
-    JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n    __X10zPerkLookup__m__Local_L3:\n       
-    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__Local_found\n        COPY\n       
-    PUSH, __const_12\n        PUSH, __X10zPerkLookup__m__Local_i\n        COPY\n       
-    ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n    __X10zPerkLookup__m__Local_L4:\n       
-    PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __X10zPerkLookup__m__Local_intnl_4\n       
-    EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_4\n        PUSH, __X10zPerkLookup__m__Local_intnl_5\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_5\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L5\n       
-    PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_6\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_6\n        PUSH, __const_27\n        PUSH,
-    __X10zPerkLookup__m__Local_intnl_7\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_7\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L7\n       
-    JUMP, __X10zPerkLookup__m__Local_L8\n    __X10zPerkLookup__m__Local_L7:\n       
-    PUSH, __X10zPerkLookup__m__Local_objects\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_8\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_8\n        PUSH, __X10zPerkLookup__m__Local___t0\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t0\n        PUSH, __X10zPerkLookup__m__Local_intnl_9\n       
-    EXTERN, \"UnityEngineGameObject.__get_transform__UnityEngineTransform\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_9\n        PUSH, __X10zPerkLookup__m__Local___t1\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t1\n        PUSH, __const_28\n       
-    PUSH, __const_25\n        PUSH, __X10zPerkLookup__m__Local_intnl_10\n       
-    EXTERN, \"UnityEngineComponent.__GetComponentsInChildren__SystemType_SystemBoolean__UnityEngineComponentArray\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_10\n        PUSH, __X10zPerkLookup__m__Local___t2\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t2\n        PUSH, ____typeid__first_p_0\n       
-    COPY\n        PUSH, __const_473\n        PUSH, ____typeid__first_p_1\n       
-    COPY\n        PUSH, __const_69\n        PUSH, ____typeid__first_p_2\n       
-    COPY\n        PUSH, __retaddr_863\n        PUSH, ____typeid__first_retjump\n       
-    COPY\n        JUMP, __typeid__first\n        PUSH, ____typeid__first_ret\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_11\n        COPY\n        PUSH, __X10zPerkLookup__m__Local_intnl_11\n       
-    PUSH, __X10zPerkLookup__m__Local___t3\n        COPY\n        PUSH, __X10zPerkLookup__m__Local___t3\n       
-    PUSH, __X10zPerkLookup__m__Local_candidate\n        COPY\n        PUSH, __X10zPerkLookup__m__Local_candidate\n       
-    PUSH, __const_27\n        PUSH, __X10zPerkLookup__m__Local_intnl_12\n       
-    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_12\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L10\n       
-    JUMP, __X10zPerkLookup__m__Local_L8\n    __X10zPerkLookup__m__Local_L10:\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        PUSH, __const_27\n        PUSH,
-    __X10zPerkLookup__m__Local_intnl_13\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_13\n        PUSH, __X10zPerkLookup__m__Local___t4\n       
-    COPY\n        PUSH, __X10zPerkLookup__m__Local___t4\n        JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L12\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        PUSH, __X10zPerkLookup__m__Local_candidate\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_14\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_14\n        PUSH, __X10zPerkLookup__m__Local___t4\n       
-    COPY\n    __X10zPerkLookup__m__Local_L12:\n        PUSH, __X10zPerkLookup__m__Local___t4\n       
-    JUMP_IF_FALSE, __X10zPerkLookup__m__Local_L14\n        PUSH, __const_67\n       
-    PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n   
-    __X10zPerkLookup__m__Local_L14:\n        PUSH, __X10zPerkLookup__m__Local_candidate\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        COPY\n    __X10zPerkLookup__m__Local_L8:\n       
-    PUSH, __X10zPerkLookup__m__Local_i\n        PUSH, __const_0\n        PUSH, __X10zPerkLookup__m__Local_intnl_15\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __X10zPerkLookup__m__Local_intnl_15\n        PUSH, __X10zPerkLookup__m__Local_i\n       
-    COPY\n        JUMP, __X10zPerkLookup__m__Local_L4\n    __X10zPerkLookup__m__Local_L5:\n       
-    PUSH, __X10zPerkLookup__m__Local_found\n        PUSH, __X10zPerkLookup__m__Local_ret\n       
-    COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n        JUMP_INDIRECT,
-    __X10zPerkLookup__m__Local_retjump\n    X11zAiPlanRules__m__ActorId:\n       
-    PUSH, __const_474\n        PUSH, __X11zAiPlanRules__m__ActorId_p_0\n        PUSH,
+    PUSH, __X10zPerkLookup__m__Local_intnl_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_p_0\n       
+    COPY\n        PUSH, __retaddr_863\n        PUSH, __X10zPerkLookup__m__ForPlayer_retjump\n       
+    COPY\n        JUMP, X10zPerkLookup__m__ForPlayer\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n       
+    PUSH, __X10zPerkLookup__m__Local_intnl_1\n        COPY\n        PUSH, __X10zPerkLookup__m__Local_intnl_1\n       
+    PUSH, __X10zPerkLookup__m__Local_ret\n        COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__Local_retjump\n    X11zAiPlanRules__m__ActorId:\n       
+    PUSH, __const_473\n        PUSH, __X11zAiPlanRules__m__ActorId_p_0\n        PUSH,
     __X11zAiPlanRules__m__ActorId_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X11zAiPlanRules__m__ActorId_intnl_0\n        PUSH, __X11zAiPlanRules__m__ActorId_ret\n       
     COPY\n        JUMP_INDIRECT, __X11zAiPlanRules__m__ActorId_retjump\n        JUMP_INDIRECT,
@@ -229835,7 +229797,7 @@ MonoBehaviour:
     PUSH, __X11zAiPlanRules__m__InReach_p_0\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_0\n       
     EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_0\n       
     PUSH, __X11zAiPlanRules__m__InReach_y\n        COPY\n        PUSH, __X11zAiPlanRules__m__InReach_y\n       
-    PUSH, __const_475\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_1\n       
+    PUSH, __const_474\n        PUSH, __X11zAiPlanRules__m__InReach_intnl_1\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X11zAiPlanRules__m__InReach_intnl_1\n        JUMP_IF_FALSE, __X11zAiPlanRules__m__InReach_L1\n       
     PUSH, __const_69\n        PUSH, __X11zAiPlanRules__m__InReach_ret\n        COPY\n       
@@ -229875,12 +229837,12 @@ MonoBehaviour:
     PUSH, __X11zAiPlanRules__m__InReach_intnl_14\n        PUSH, __X11zAiPlanRules__m__InReach_ret\n       
     COPY\n        JUMP_INDIRECT, __X11zAiPlanRules__m__InReach_retjump\n        JUMP_INDIRECT,
     __X11zAiPlanRules__m__InReach_retjump\n    X11zAiPlanRules__m__IsAiActor:\n       
-    PUSH, __X11zAiPlanRules__m__IsAiActor_p_0\n        PUSH, __const_474\n       
+    PUSH, __X11zAiPlanRules__m__IsAiActor_p_0\n        PUSH, __const_473\n       
     PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_0\n        EXTERN, \"SystemInt32.__op_GreaterThanOrEqual__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_0\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n       
     COPY\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n        JUMP_IF_FALSE,
     __X11zAiPlanRules__m__IsAiActor_L1\n        PUSH, __X11zAiPlanRules__m__IsAiActor_p_0\n       
-    PUSH, __const_476\n        PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_1\n       
+    PUSH, __const_475\n        PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_1\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __X11zAiPlanRules__m__IsAiActor_intnl_1\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n       
     COPY\n    __X11zAiPlanRules__m__IsAiActor_L1:\n        PUSH, __X11zAiPlanRules__m__IsAiActor___t0\n       
@@ -229892,7 +229854,7 @@ MonoBehaviour:
     PUSH, __X11zAiPlanRules__m__IsAiActor_ret\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_0\n       
     COPY\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_0\n        JUMP_IF_FALSE,
     __X11zAiPlanRules__m__SlotOf_L0\n        PUSH, __X11zAiPlanRules__m__SlotOf_p_0\n       
-    PUSH, __const_474\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_1\n       
+    PUSH, __const_473\n        PUSH, __X11zAiPlanRules__m__SlotOf_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X11zAiPlanRules__m__SlotOf_intnl_1\n        PUSH, __X11zAiPlanRules__m__SlotOf___t0\n       
     COPY\n        JUMP, __X11zAiPlanRules__m__SlotOf_L1\n    __X11zAiPlanRules__m__SlotOf_L0:\n       
@@ -229933,10 +229895,10 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_4\n        PUSH, __X12zFieldingMath__m__CatchFraction_f\n       
     COPY\n        PUSH, __const_85\n        PUSH, __X12zFieldingMath__m__CatchFraction_s\n       
     COPY\n        PUSH, __const_85\n        PUSH, __X12zFieldingMath__m__CatchFraction_t\n       
-    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_a\n        PUSH, __const_477\n       
+    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_a\n        PUSH, __const_476\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_5\n        EXTERN, \"SystemSingle.__op_LessThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_5\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L0\n       
-    PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_477\n       
+    PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_476\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_6\n        EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_6\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L3\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_f\n        PUSH, __X12zFieldingMath__m__CatchFraction_e\n       
@@ -229949,7 +229911,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__CatchFraction_r\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_9\n       
     EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_9\n        PUSH, __X12zFieldingMath__m__CatchFraction_c\n       
-    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_477\n       
+    COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_e\n        PUSH, __const_476\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_10\n        EXTERN, \"SystemSingle.__op_LessThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_10\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L4\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_c\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_11\n       
@@ -229971,7 +229933,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_17\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_17\n        PUSH, __X12zFieldingMath__m__CatchFraction_denominator\n       
     COPY\n        PUSH, __X12zFieldingMath__m__CatchFraction_denominator\n       
-    PUSH, __const_477\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_18\n       
+    PUSH, __const_476\n        PUSH, __X12zFieldingMath__m__CatchFraction_intnl_18\n       
     EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_intnl_18\n        JUMP_IF_FALSE, __X12zFieldingMath__m__CatchFraction_L7\n       
     PUSH, __X12zFieldingMath__m__CatchFraction_b\n        PUSH, __X12zFieldingMath__m__CatchFraction_f\n       
@@ -230058,7 +230020,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_6\n        EXTERN, \"UnityEngineVector3.__get_normalized__UnityEngineVector3\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_6\n        PUSH, __X12zFieldingMath__m__LaunchDirection_flat\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_p_2\n        PUSH,
-    __const_478\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_7\n       
+    __const_477\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_7\n       
     EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_7\n        PUSH, __X12zFieldingMath__m__LaunchDirection_yaw\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_yaw\n        PUSH,
@@ -230091,7 +230053,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_18\n        PUSH, __X12zFieldingMath__m__LaunchDirection_flat\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_p_1\n        PUSH,
-    __const_478\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_19\n       
+    __const_477\n        PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_19\n       
     EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__LaunchDirection_intnl_19\n        PUSH, __X12zFieldingMath__m__LaunchDirection_radians\n       
     COPY\n        PUSH, __X12zFieldingMath__m__LaunchDirection_radians\n        PUSH,
@@ -230595,7 +230557,7 @@ MonoBehaviour:
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_10\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_10\n        PUSH, __X15zBallFlightModel__m__GroundBounce_closing\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_11\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X15zBallFlightModel__m__GroundBounce_slipSpeed\n        PUSH, __const_479\n       
+    PUSH, __X15zBallFlightModel__m__GroundBounce_slipSpeed\n        PUSH, __const_478\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_12\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_11\n        PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_12\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_intnl_13\n        EXTERN, \"UnityEngineMathf.__Min__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -230817,10 +230779,10 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__PrepareWake_wake__rate\n        PUSH, __ret__X16zBallAerodynamics__m__PrepareWake__rate\n       
     COPY\n        JUMP_INDIRECT, __X16zBallAerodynamics__m__PrepareWake_retjump\n   
     __X16zBallAerodynamics__m__PrepareWake_L7:\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_coefficient\n       
-    PUSH, __const_480\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_5\n       
+    PUSH, __const_479\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_5\n       
     EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_5\n        JUMP_IF_FALSE,
-    __X16zBallAerodynamics__m__PrepareWake_L9\n        PUSH, __const_480\n       
+    __X16zBallAerodynamics__m__PrepareWake_L9\n        PUSH, __const_479\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_coefficient\n        COPY\n    __X16zBallAerodynamics__m__PrepareWake_L9:\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_p_2\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_6\n       
     EXTERN, \"UnityEngineVector3.__get_magnitude__SystemSingle\"\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_6\n       
@@ -230830,7 +230792,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_7\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n        JUMP_IF_FALSE,
     __X16zBallAerodynamics__m__PrepareWake_L11\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_length\n       
-    PUSH, __const_481\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_8\n       
+    PUSH, __const_480\n        PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_8\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X16zBallAerodynamics__m__PrepareWake_intnl_8\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n       
     COPY\n    __X16zBallAerodynamics__m__PrepareWake_L11:\n        PUSH, __X16zBallAerodynamics__m__PrepareWake___t3\n       
@@ -230987,7 +230949,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_3\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
     JUMP_IF_FALSE, __X16zBallAerodynamics__m__WakeAcceleration_L3\n        PUSH,
-    __X16zBallAerodynamics__m__WakeAcceleration_speed\n        PUSH, __const_481\n       
+    __X16zBallAerodynamics__m__WakeAcceleration_speed\n        PUSH, __const_480\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_4\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_4\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
     COPY\n    __X16zBallAerodynamics__m__WakeAcceleration_L3:\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration___t0\n       
@@ -231037,7 +230999,78 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_20\n        EXTERN, \"UnityEngineVector3.__op_Multiply__SystemSingle_UnityEngineVector3__UnityEngineVector3\"\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_intnl_20\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration_ret\n       
     COPY\n        JUMP_INDIRECT, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n       
-    JUMP_INDIRECT, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n    X12zFieldingMath__m__Finite:\n       
+    JUMP_INDIRECT, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n    X10zPerkLookup__m__ForPlayer:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_p_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_0\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_0\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L0\n       
+    JUMP, __X10zPerkLookup__m__ForPlayer_L1\n    __X10zPerkLookup__m__ForPlayer_L0:\n       
+    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n        COPY\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n    __X10zPerkLookup__m__ForPlayer_L1:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_p_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_1\n       
+    EXTERN, \"VRCSDKBaseNetworking.__GetPlayerObjects__VRCSDKBaseVRCPlayerApi__UnityEngineGameObjectArray\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_1\n        PUSH, __X10zPerkLookup__m__ForPlayer_objects\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer_objects\n        PUSH, __const_23\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_2\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_2\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L3\n       
+    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n        COPY\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n    __X10zPerkLookup__m__ForPlayer_L3:\n       
+    PUSH, __const_67\n        PUSH, __X10zPerkLookup__m__ForPlayer_found\n       
+    COPY\n        PUSH, __const_12\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n   
+    __X10zPerkLookup__m__ForPlayer_L4:\n        PUSH, __X10zPerkLookup__m__ForPlayer_objects\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_3\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_i\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_3\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_4\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_4\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L5\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_objects\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_5\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_5\n        PUSH, __const_27\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_6\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_6\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L7\n       
+    JUMP, __X10zPerkLookup__m__ForPlayer_L8\n    __X10zPerkLookup__m__ForPlayer_L7:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_objects\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_7\n        EXTERN, \"UnityEngineGameObjectArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_7\n        PUSH, __X10zPerkLookup__m__ForPlayer___t0\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_8\n       
+    EXTERN, \"UnityEngineGameObject.__get_transform__UnityEngineTransform\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_8\n        PUSH, __X10zPerkLookup__m__ForPlayer___t1\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t1\n        PUSH, __const_28\n       
+    PUSH, __const_25\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_9\n       
+    EXTERN, \"UnityEngineComponent.__GetComponentsInChildren__SystemType_SystemBoolean__UnityEngineComponentArray\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_9\n        PUSH, __X10zPerkLookup__m__ForPlayer___t2\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t2\n        PUSH, ____typeid__first_p_0\n       
+    COPY\n        PUSH, __const_481\n        PUSH, ____typeid__first_p_1\n       
+    COPY\n        PUSH, __const_69\n        PUSH, ____typeid__first_p_2\n       
+    COPY\n        PUSH, __retaddr_881\n        PUSH, ____typeid__first_retjump\n       
+    COPY\n        JUMP, __typeid__first\n        PUSH, ____typeid__first_ret\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_10\n        COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_10\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer___t3\n        COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t3\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n        COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n       
+    PUSH, __const_27\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_11\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_11\n        JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L10\n       
+    JUMP, __X10zPerkLookup__m__ForPlayer_L8\n    __X10zPerkLookup__m__ForPlayer_L10:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_found\n        PUSH, __const_27\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_12\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_12\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n       
+    COPY\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n        JUMP_IF_FALSE,
+    __X10zPerkLookup__m__ForPlayer_L12\n        PUSH, __X10zPerkLookup__m__ForPlayer_found\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_13\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_13\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n       
+    COPY\n    __X10zPerkLookup__m__ForPlayer_L12:\n        PUSH, __X10zPerkLookup__m__ForPlayer___t4\n       
+    JUMP_IF_FALSE, __X10zPerkLookup__m__ForPlayer_L14\n        PUSH, __const_67\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_ret\n        COPY\n        JUMP_INDIRECT,
+    __X10zPerkLookup__m__ForPlayer_retjump\n    __X10zPerkLookup__m__ForPlayer_L14:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_candidate\n        PUSH, __X10zPerkLookup__m__ForPlayer_found\n       
+    COPY\n    __X10zPerkLookup__m__ForPlayer_L8:\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    PUSH, __const_0\n        PUSH, __X10zPerkLookup__m__ForPlayer_intnl_14\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_intnl_14\n        PUSH, __X10zPerkLookup__m__ForPlayer_i\n       
+    COPY\n        JUMP, __X10zPerkLookup__m__ForPlayer_L4\n    __X10zPerkLookup__m__ForPlayer_L5:\n       
+    PUSH, __X10zPerkLookup__m__ForPlayer_found\n        PUSH, __X10zPerkLookup__m__ForPlayer_ret\n       
+    COPY\n        JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n       
+    JUMP_INDIRECT, __X10zPerkLookup__m__ForPlayer_retjump\n    X12zFieldingMath__m__Finite:\n       
     PUSH, __X12zFieldingMath__m__Finite_p_0\n        PUSH, __X12zFieldingMath__m__Finite_intnl_0\n       
     EXTERN, \"SystemSingle.__IsNaN__SystemSingle__SystemBoolean\"\n        PUSH,
     __X12zFieldingMath__m__Finite_intnl_0\n        PUSH, __X12zFieldingMath__m__Finite_intnl_1\n       
@@ -231086,7 +231119,7 @@ MonoBehaviour:
     PUSH, __X12zFieldingMath__m__ValidRotation_intnl_14\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X12zFieldingMath__m__ValidRotation_intnl_14\n        PUSH, __X12zFieldingMath__m__ValidRotation_lengthSquared\n       
     COPY\n        PUSH, __X12zFieldingMath__m__ValidRotation_lengthSquared\n       
-    PUSH, __X12zFieldingMath__m__Finite_p_0\n        COPY\n        PUSH, __retaddr_881\n       
+    PUSH, __X12zFieldingMath__m__Finite_p_0\n        COPY\n        PUSH, __retaddr_882\n       
     PUSH, __X12zFieldingMath__m__Finite_retjump\n        COPY\n        JUMP, X12zFieldingMath__m__Finite\n       
     PUSH, __X12zFieldingMath__m__Finite_ret\n        PUSH, __X12zFieldingMath__m__ValidRotation_intnl_15\n       
     COPY\n        PUSH, __X12zFieldingMath__m__ValidRotation_intnl_15\n        PUSH,
@@ -231129,7 +231162,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__Acceleration_p_2\n        COPY\n        PUSH,
     __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_3\n       
     PUSH, __X16zBallAerodynamics__m__Acceleration_p_3\n        COPY\n        PUSH,
-    __retaddr_882\n        PUSH, __X16zBallAerodynamics__m__Acceleration_retjump\n       
+    __retaddr_883\n        PUSH, __X16zBallAerodynamics__m__Acceleration_retjump\n       
     COPY\n        JUMP, X16zBallAerodynamics__m__Acceleration\n        PUSH, __X16zBallAerodynamics__m__Acceleration_ret\n       
     PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0\n       
@@ -231161,7 +231194,7 @@ MonoBehaviour:
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_p_7\n        COPY\n       
     PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_p_11\n       
     PUSH, __X16zBallAerodynamics__m__WakeAcceleration_p_8\n        COPY\n       
-    PUSH, __retaddr_883\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n       
+    PUSH, __retaddr_884\n        PUSH, __X16zBallAerodynamics__m__WakeAcceleration_retjump\n       
     COPY\n        JUMP, X16zBallAerodynamics__m__WakeAcceleration\n        PUSH,
     __X16zBallAerodynamics__m__WakeAcceleration_ret\n        PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3\n       
     COPY\n        PUSH, __X16zBallAerodynamics__m__Acceleration__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2\n       
@@ -231258,7 +231291,7 @@ MonoBehaviour:
     COPY\n        PUSH, ____typeid__first_recv\n        PUSH, ____typeid__has_p_0\n       
     COPY\n        PUSH, ____typeid__first_p_1\n        PUSH, ____typeid__has_p_1\n       
     COPY\n        PUSH, ____typeid__first_p_2\n        PUSH, ____typeid__has_p_2\n       
-    COPY\n        PUSH, __retaddr_884\n        PUSH, ____typeid__has_retjump\n       
+    COPY\n        PUSH, __retaddr_885\n        PUSH, ____typeid__has_retjump\n       
     COPY\n        JUMP, __typeid__has\n        PUSH, ____typeid__has_ret\n       
     PUSH, ____typeid__first_intnl_3\n        COPY\n        PUSH, ____typeid__first_intnl_3\n       
     JUMP_IF_FALSE, ____typeid__first_L3\n        PUSH, ____typeid__first_recv\n       
@@ -231411,8 +231444,8 @@ MonoBehaviour:
   - "=__const_412\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=19\x01Single:=23\x01Single:=29\t"
   - "=__const_467\tTypeConst\t=UnityEngineRenderer\t0\t\t\t\t\t"
   - "=__const_470\tPrimConst\t=SystemInt64\t0\tInt64:=1693112015307277197\t\t\t\t"
-  - "=__const_473\tPrimConst\t=SystemInt64\t0\tInt64:=1851116474962712808\t\t\t\t"
-  - "=__const_481\tPrimConst\t=SystemSingle\t0\tSingle:=Infinity\t\t\t\t"
+  - "=__const_480\tPrimConst\t=SystemSingle\t0\tSingle:=Infinity\t\t\t\t"
+  - "=__const_481\tPrimConst\t=SystemInt64\t0\tInt64:=1851116474962712808\t\t\t\t"
   optAfterInject:
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
@@ -231555,16 +231588,16 @@ MonoBehaviour:
   - "=__const_412\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=19\x01Single:=23\x01Single:=29\t"
   - "=__const_467\tTypeConst\t=UnityEngineRenderer\t0\t\t\t\t\t"
   - "=__const_470\tPrimConst\t=SystemInt64\t0\tInt64:=1693112015307277197\t\t\t\t"
-  - "=__const_473\tPrimConst\t=SystemInt64\t0\tInt64:=1851116474962712808\t\t\t\t"
-  - "=__const_481\tPrimConst\t=SystemSingle\t0\tSingle:=Infinity\t\t\t\t"
+  - "=__const_480\tPrimConst\t=SystemSingle\t0\tSingle:=Infinity\t\t\t\t"
+  - "=__const_481\tPrimConst\t=SystemInt64\t0\tInt64:=1851116474962712808\t\t\t\t"
   networkCallableSlots:
   - "DiagOwnerView\t__DiagOwnerView_p_0\t__DiagOwnerView_p_1"
   - "HitEvent\t__HitEvent_p_0\t__HitEvent_p_1\t__HitEvent_p_2\t__HitEvent_p_3\t__HitEvent_p_4\t__HitEvent_p_5\t__HitEvent_p_6\t__HitEvent_p_7"
   - "HitAnswer\t__HitAnswer_p_0\t__HitAnswer_p_1\t__HitAnswer_p_2\t__HitAnswer_p_3"
   optExternBefore: 30820
   optExternAfter: 30820
-  optInsnBefore: 148543
-  optInsnAfter: 148543
-  optBytesBefore: 1159788
-  optBytesAfter: 1159788
+  optInsnBefore: 148555
+  optInsnAfter: 148555
+  optBytesBefore: 1159872
+  optBytesAfter: 1159872
   optStage: ran
