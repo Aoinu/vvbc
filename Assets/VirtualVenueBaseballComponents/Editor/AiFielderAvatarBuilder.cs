@@ -12,20 +12,18 @@ namespace VVBC.Toolchain
     // The AI fielders' avatar for the Ballpark (docs/development/ai-fielders.md, "Avatar and
     // animations"): the Animator Controller that the body's hooks drive, the catcher's override
     // of it, the body prefab with the avatar below it, and the swap of the bodies in the open scene.
-    // The avatar model and the locomotion clips are licensed assets that stay outside the
-    // repository; the controller and the prefab only refer to them.
+    // Only the avatar prefab requires the local PUDDLE model.
     public static class AiFielderAvatarBuilder
     {
         const string CorePrefabPath = "Packages/org.vvbc.core/Runtime/Prefabs/AiActor.prefab";
-        const string LocomotionFolder = "Assets/Opsive/OmniAnimation/Packs/CoreLocomotion/Animations/Original/";
         public const string ControllerPath = AiFielderAnimationBuilder.ClipFolder + "/AiFielder.controller";
         public const string CatcherControllerPath = AiFielderAnimationBuilder.ClipFolder + "/AiFielder Catcher.overrideController";
         public const string PrefabPath = "Assets/VirtualVenueBaseballComponents/Scene/Prefabs/AiActor Puddle.prefab";
 
         // The model is 1.17 m tall; the fielders stand about as tall as a player.
         public const float AvatarScale = 1.4f;
-        // Speeds (m/s) at which the locomotion clips play unblended: the clips' own speeds times the scale.
-        const float RunSpeed = 3.9f * AvatarScale, SprintSpeed = 4.9f * AvatarScale + 1f;
+        // In-place cycles at the AI starting, running and maximum speeds (m/s).
+        const float JogSpeed = 3f, RunSpeed = 5.46f, SprintSpeed = 7.2f;
         // Heights of the ball above the feet (m) at which each catch clip plays unblended.
         const float LowCatch = 0.25f, MidCatch = 0.95f, HighCatch = 1.7f;
 
@@ -36,26 +34,85 @@ namespace VVBC.Toolchain
         // The bodies' names by role (AiFieldersBuilder finds them by these).
         static readonly string[] RoleNames = { "P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH" };
 
-        static AnimationClip Locomotion(string name)
-        {
-            var clip = AssetDatabase.LoadAllAssetsAtPath(LocomotionFolder + name + ".fbx").OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__"));
-            if (!clip) throw new InvalidOperationException("The locomotion clip is missing: " + LocomotionFolder + name + ".fbx");
-            return clip;
-        }
-
-        static AnimationClip Own(string name)
-        {
-            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(AiFielderAnimationBuilder.ClipFolder + "/AiFielder " + name + ".anim");
-            if (!clip) throw new InvalidOperationException("Build the fielder clips first: AiFielder " + name);
-            return clip;
-        }
-
         // ---------------------------------------------------------------- the controller
+
+        static ChildMotion Child(AnimationClip clip, float threshold)
+        {
+            return new ChildMotion { motion = clip, threshold = threshold, timeScale = 1f, directBlendParameter = "Blend" };
+        }
+
+        [MenuItem("Tools/VVBC/AI/Build Fielder Animator Controller", true)]
+        static bool CanBuildController() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         [MenuItem("Tools/VVBC/AI/Build Fielder Animator Controller")]
         public static void BuildController()
         {
-            AssetDatabase.DeleteAsset(ControllerPath);
+            if (!CanBuildController()) throw new InvalidOperationException("Stop Play Mode before rebuilding fielder controllers.");
+
+            // Resolve every input before editing either asset. Keep both controller GUIDs
+            // and the existing state machine so the prefab and scene references stay valid.
+            var clips = AiFielderAnimationBuilder.LoadClips();
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (!controller) controller = CreateController();
+
+            var states = controller.layers[0].stateMachine.states.ToDictionary(child => child.state.name, child => child.state);
+            var ready = states["Ready"];
+            var thrown = states["Throw"];
+            if (!(states["Move"].motion is BlendTree moveTree) || !(states["Catch"].motion is BlendTree catchTree))
+                throw new InvalidOperationException("Restore the Move and Catch blend trees in " + ControllerPath);
+
+            moveTree.blendType = BlendTreeType.Simple1D;
+            moveTree.blendParameter = Speed;
+            moveTree.useAutomaticThresholds = false;
+            moveTree.children = new[]
+            {
+                Child(clips["AiFielder Idle"], 0f),
+                Child(clips["AiFielder Jog"], JogSpeed),
+                Child(clips["AiFielder Run"], RunSpeed),
+                Child(clips["AiFielder Sprint"], SprintSpeed)
+            };
+            ready.motion = clips["AiFielder Ready"];
+            catchTree.blendType = BlendTreeType.Simple1D;
+            catchTree.blendParameter = CatchHeight;
+            catchTree.useAutomaticThresholds = false;
+            catchTree.children = new[]
+            {
+                Child(clips["AiFielder Catch Low"], LowCatch),
+                Child(clips["AiFielder Catch Mid"], MidCatch),
+                Child(clips["AiFielder Catch High"], HighCatch)
+            };
+            thrown.motion = clips["AiFielder Throw"];
+            EditorUtility.SetDirty(ready);
+            EditorUtility.SetDirty(thrown);
+            EditorUtility.SetDirty(moveTree);
+            EditorUtility.SetDirty(catchTree);
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssetIfDirty(controller);
+
+            // Reassigning runtimeAnimatorController can leave obsolete keys serialized, even
+            // when their source FBX is missing and GetOverrides no longer lists them.
+            var overrides = new AnimatorOverrideController(controller) { name = "AiFielder Catcher" };
+            overrides[clips["AiFielder Idle"]] = clips["AiFielder Catcher Squat"];
+            overrides[clips["AiFielder Ready"]] = clips["AiFielder Catcher Squat"];
+            overrides[clips["AiFielder Catch Low"]] = clips["AiFielder Catcher Catch"];
+            overrides[clips["AiFielder Catch Mid"]] = clips["AiFielder Catcher Catch"];
+
+            var catcher = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(CatcherControllerPath);
+            if (!catcher) AssetDatabase.CreateAsset(overrides, CatcherControllerPath);
+            else
+            {
+                try
+                {
+                    EditorUtility.CopySerializedIfDifferent(overrides, catcher);
+                    AssetDatabase.SaveAssetIfDirty(catcher);
+                }
+                finally { UnityEngine.Object.DestroyImmediate(overrides); }
+            }
+            Debug.Log("[VVBC] AI fielder controllers written: " + ControllerPath);
+        }
+
+        static AnimatorController CreateController()
+        {
             var controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             controller.AddParameter(Speed, AnimatorControllerParameterType.Float);
             controller.AddParameter(Action, AnimatorControllerParameterType.Int);
@@ -66,18 +123,11 @@ namespace VVBC.Toolchain
             var machine = controller.layers[0].stateMachine;
 
             // Standing and running: the body turns to where it runs, so only forward clips.
-            var move = controller.CreateBlendTreeInController("Move", out BlendTree moveTree);
-            moveTree.blendType = BlendTreeType.Simple1D;
-            moveTree.blendParameter = Speed;
-            moveTree.useAutomaticThresholds = false;
-            moveTree.AddChild(Locomotion("Idle"), 0f);
-            moveTree.AddChild(Locomotion("RunForward"), RunSpeed);
-            moveTree.AddChild(Locomotion("SprintForward"), SprintSpeed);
+            var move = controller.CreateBlendTreeInController("Move", out _);
             machine.defaultState = move;
 
             // Waiting for the ball where it will come down or at a base.
             var ready = machine.AddState("Ready");
-            ready.motion = Own("Ready");
             foreach (int kind in new[] { KindField, KindCover, KindBackup, KindRelay })
             {
                 var enter = move.AddTransition(ready);
@@ -96,13 +146,7 @@ namespace VVBC.Toolchain
             relax.AddCondition(AnimatorConditionMode.NotEqual, KindRelay, Action);
 
             // The catch, by the height the ball was caught at.
-            var caught = controller.CreateBlendTreeInController("Catch", out BlendTree catchTree);
-            catchTree.blendType = BlendTreeType.Simple1D;
-            catchTree.blendParameter = CatchHeight;
-            catchTree.useAutomaticThresholds = false;
-            catchTree.AddChild(Own("Catch Low"), LowCatch);
-            catchTree.AddChild(Own("Catch Mid"), MidCatch);
-            catchTree.AddChild(Own("Catch High"), HighCatch);
+            var caught = controller.CreateBlendTreeInController("Catch", out _);
             var onCatch = machine.AddAnyStateTransition(caught);
             onCatch.hasExitTime = false; onCatch.duration = 0.06f; onCatch.canTransitionToSelf = true;
             onCatch.AddCondition(AnimatorConditionMode.If, 0f, Catch);
@@ -116,7 +160,6 @@ namespace VVBC.Toolchain
             // seconds before the plan's release time, so the arm comes through as the ball leaves
             // however long the fielder waited first (a relay man, the return to the pitcher).
             var thrown = machine.AddState("Throw");
-            thrown.motion = Own("Throw");
             var onThrow = machine.AddAnyStateTransition(thrown);
             onThrow.hasExitTime = false; onThrow.duration = 0.1f; onThrow.canTransitionToSelf = false;
             onThrow.AddCondition(AnimatorConditionMode.If, 0f, ThrowStart);
@@ -133,23 +176,7 @@ namespace VVBC.Toolchain
             off.AddCondition(AnimatorConditionMode.NotEqual, KindThrow, Action);
             off.AddCondition(AnimatorConditionMode.If, 0f, HasBall);
 
-            EditorUtility.SetDirty(controller);
-
-            // The catcher squats where the others stand or wait, and receives in the squat.
-            var catcher = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(CatcherControllerPath);
-            if (!catcher)
-            {
-                catcher = new AnimatorOverrideController(controller);
-                AssetDatabase.CreateAsset(catcher, CatcherControllerPath);
-            }
-            catcher.runtimeAnimatorController = controller;
-            catcher[Locomotion("Idle")] = Own("Catcher Squat");
-            catcher[Own("Ready")] = Own("Catcher Squat");
-            catcher[Own("Catch Low")] = Own("Catcher Catch");
-            catcher[Own("Catch Mid")] = Own("Catcher Catch");
-            EditorUtility.SetDirty(catcher);
-            AssetDatabase.SaveAssets();
-            Debug.Log("[VVBC] AI fielder controllers written: " + ControllerPath);
+            return controller;
         }
 
         // ---------------------------------------------------------------- the prefab
