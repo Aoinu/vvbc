@@ -206,6 +206,14 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
     public float snapshotBottom;
     public float snapshotTop;
 
+    // Local only. The reporter also listens between pitches for practice swings.
+    [HideInInspector] public UdonBehaviour swingListener;
+    public int LocalSwingSide()
+    {
+        if (!IsLocalOccupant() || _insideLeft == _insideRight) return 0;
+        return _insideLeft ? 1 : -1;
+    }
+
     private bool _insideLeft;
     private bool _insideRight;
     private bool _claimPending;
@@ -495,6 +503,7 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
             for (int i = 0; i < occupantOnlyObjects.Length; i++)
                 if (occupantOnlyObjects[i] != null) occupantOnlyObjects[i].SetActive(active);
         if (contactListener != null) contactListener.SendCustomEvent("OnOccupancyChanged");
+        if (swingListener != null) swingListener.SendCustomEvent("_OnSwingAccess");
         if (frame != null) frame.Refresh();
         if (occupantListener != null && occupantPlayerId != _occupantTold)
         {

@@ -16,6 +16,9 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
 {
     public const string ObjectName = "VVBCConfigRoot";
 
+    [Header("Local bat swing")]
+    public AudioClip batSwingClip;
+    public float batSwingVolume;
     [Header("Bat contact")]
     public AudioClip batContactClip;
     public float batContactMinVolume;

@@ -289,6 +289,7 @@ namespace VVBC.Simulation
             else
             {
                 o.calls = new[] { (CallStrikeThree, crossingTime, crossingTime), (CallOut, caught - 0.3, caught) };
+                o.strikeoutOut = true;
                 o.effects = new[] { (EffectOut, batter) };
                 WantOut();
             }

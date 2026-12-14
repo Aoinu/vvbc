@@ -106,7 +106,7 @@ public partial class BattingFeedbackBehaviour
         {
             // Do not substitute the batted ball's path or wait indefinitely for
             // a missing actual exit after a miss.
-            if (_isContact || (_exited && Time.timeAsDouble >= _exitTime + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f)))
+            if (resultIsContact || (_exited && Time.timeAsDouble >= _exitTime + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f)))
                 FreezeTrail();
             return;
         }

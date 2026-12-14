@@ -182,6 +182,13 @@ public partial class MatchControllerBehaviour
     // live period (PlayRules.EndCause).
     public int ApplyRuling(int playId, int source, int sequence, double serverTime, int code, int runnerId, int arg, bool umpire)
     {
+        return ApplyRulingAt(playId, source, sequence, serverTime, code, runnerId, arg, umpire, Networking.GetServerTimeInSeconds());
+    }
+
+    // Keep the time the physical event happened separate from the time the Owner ruled.
+    private int ApplyRulingAt(int playId, int source, int sequence, double serverTime, int code, int runnerId, int arg,
+        bool umpire, double ruledAt)
+    {
         if (!CanCommit()) return PlayRules.RejectedNotReady;
         if (!IsLive() || playId != _play[PlayRules.PlayId])
         {
@@ -197,7 +204,7 @@ public partial class MatchControllerBehaviour
         int logged = _play[PlayRules.LogTotal];
         int result = PlayRules.Apply(_play, _playTimes, _baseMatch, code, runnerId, arg, source, sequence, serverTime, umpire);
         LogRulingRefused(playId, code, source, result);
-        PlayEvents.StampRuled(_play, _playTimes, logged, Networking.GetServerTimeInSeconds());
+        PlayEvents.StampRuled(_play, _playTimes, logged, ruledAt);
         if (result == PlayRules.ResultEndsLive)
         {
             EndLive(PlayRules.EndCause(code, arg), serverTime);

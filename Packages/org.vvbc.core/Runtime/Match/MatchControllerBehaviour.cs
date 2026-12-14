@@ -683,7 +683,10 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
 #endif
     {
         int caller = CallerId();
-        Answer(caller, CommandCorrection, DecideCorrection(caller, IsUmpire(caller), proposed, reason, expectedRevision, Networking.GetServerTimeInSeconds()));
+        BeginManual(caller, CommandCorrection, "\"reason\":" + reason + ",\"expected\":" + expectedRevision, 0);
+        int result = DecideCorrection(caller, IsUmpire(caller), proposed, reason, expectedRevision, Networking.GetServerTimeInSeconds());
+        EndManual(CommandCorrection, result, true, false);
+        Answer(caller, CommandCorrection, result);
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
@@ -701,12 +704,15 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     {
         int caller = CallerId();
         if (caller <= 0) return;
+        BeginManual(caller, CommandRuling, "\"targetPlay\":" + playId + ",\"seq\":" + sequence + ",\"ruling\":" + code
+            + ",\"runner\":" + runnerId + ",\"arg\":" + arg + ",\"inputSt\":" + EvtFixed(serverTime), 0);
         bool umpire = IsUmpire(caller);
         int result;
         if (!umpire) result = PlayRules.RejectedDenied;
         else if (code < PlayRules.RulingAwardBase && !allowDevelopmentRulings) result = PlayRules.RejectedDenied;
         else result = ApplyRuling(playId, ManualSourceId(caller), sequence, serverTime, code, runnerId, arg, true);
         if (result <= 0 && !umpire) LogRulingRefused(playId, code, caller, result);
+        EndManual(CommandRuling, result, true, false);
         Answer(caller, CommandRuling, result);
     }
 

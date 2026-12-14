@@ -307,10 +307,10 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
             if (SolveOwnerPose())
             {
                 UpdateDropVelocity(Time.deltaTime);
-                if (HasActiveContactListener()) RecordContactPose(Time.timeAsDouble);
+                if (swingPoseListener != null || HasActiveContactListener()) RecordContactPose(Time.timeAsDouble);
                 if (_gripPoseRequest != GripPoseNone) UpdatePublishedGripPose();
             }
-            else if (HasActiveContactListener()) ResetContactHistory();
+            else if (swingPoseListener != null || HasActiveContactListener()) ResetContactHistory();
         }
         FollowAvailableProxy(_lowerProxy, lowerGrip);
         if (_mode == LocalHeld) FollowAvailableProxy(_upperProxy, upperGrip);

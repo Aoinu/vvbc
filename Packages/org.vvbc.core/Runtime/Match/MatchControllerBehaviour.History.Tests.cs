@@ -21,16 +21,16 @@ public partial class MatchControllerBehaviour
         ResetControllerForTest();
         StartLiveForTest();
         int playId = GetPlayId();
-        Assert.AreEqual(PlayRules.ResultApplied, ApplyRuling(playId, 7, 1, 101.0, PlayRules.JudgeBall, 0, 0, true));
+        Assert.AreEqual(PlayRules.ResultApplied, ApplyRulingAt(playId, 7, 1, 101.0, PlayRules.JudgeBall, 0, 0, true, 101.0));
         Mimic.Deliver();
         Mimic.Become(other);
         roster = null;
         Mimic.Leave(owner);
         Assert.IsTrue(IsLive(), "resumed");
-        Assert.AreEqual(PlayRules.ResultDuplicate, ApplyRuling(playId, 7, 1, 101.0, PlayRules.JudgeBall, 0, 0, true), "the event table came with the state");
+        Assert.AreEqual(PlayRules.ResultDuplicate, ApplyRulingAt(playId, 7, 1, 101.0, PlayRules.JudgeBall, 0, 0, true, 101.0), "the event table came with the state");
         Assert.AreEqual(1, GetBalls());
         Assert.AreEqual(1, GetEventWatermark(7));
-        Assert.AreEqual(PlayRules.ResultApplied, ApplyRuling(playId, 7, 2, 102.0, PlayRules.JudgeBall, 0, 0, true));
+        Assert.AreEqual(PlayRules.ResultApplied, ApplyRulingAt(playId, 7, 2, 102.0, PlayRules.JudgeBall, 0, 0, true, 102.0));
         Assert.AreEqual(2, GetBalls());
     }
 
@@ -51,7 +51,7 @@ public partial class MatchControllerBehaviour
         Assert.IsFalse(ConcludeRecoveryRound(1), "no valid candidate: it does not finish");
         Assert.IsTrue(IsRecoveryFailed());
         Assert.IsFalse(IsMatchReady(), "nothing is decided, nothing initialized");
-        Assert.AreEqual(PlayRules.RejectedNotReady, ApplyRuling(9, 7, 1, 101.0, PlayRules.JudgeBall, 0, 0, true));
+        Assert.AreEqual(PlayRules.RejectedNotReady, ApplyRulingAt(9, 7, 1, 101.0, PlayRules.JudgeBall, 0, 0, true, 101.0));
         Assert.AreEqual(RejectedDenied, DecideRecoveryReset(false), "only the umpire resets");
         // A valid state arriving later is still taken.
         Assert.IsTrue(ConsiderForTest(SnapshotForTest(3, true, 3, 1)));
@@ -222,8 +222,8 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(PlayEvents.MaxLog, GetHistoryEntryCount(0), "the log keeps its last entries");
         Assert.AreEqual(PlayEvents.MaxLog + 6, GetHistoryPlayField(0, HistoryLogTotal), "and counts the rest");
         Assert.AreEqual(1, GetPendingRulingCount(), "the waiting ruling is still there");
-        Assert.AreEqual(PlayRules.ResultDuplicate, ApplyRuling(GetPlayId(), 5, stashedSeq, 200.0, PlayRules.JudgeRunnerAdvance, a, 2, true), "and still a duplicate");
-        Assert.AreEqual(PlayRules.ResultDuplicate, ApplyRuling(GetPlayId(), 5, 1, 200.0, PlayRules.RulingHit, 0, 0, true));
+        Assert.AreEqual(PlayRules.ResultDuplicate, ApplyRulingAt(GetPlayId(), 5, stashedSeq, 200.0, PlayRules.JudgeRunnerAdvance, a, 2, true, 200.0), "and still a duplicate");
+        Assert.AreEqual(PlayRules.ResultDuplicate, ApplyRulingAt(GetPlayId(), 5, 1, 200.0, PlayRules.RulingHit, 0, 0, true, 200.0));
     }
 
     [TsukimiTest]

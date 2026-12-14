@@ -192,6 +192,38 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
+    public void ATouchAtThePoleBetweenSamplesIsThePole()
+    {
+        // The samples pass beside the pole (the touch turned the ball away between them); the
+        // touch is reported a step later on the foul side: the pole, a home run.
+        NewGameForTest();
+        StadiumForTest();
+        double hit = HitPitchForTest(1, 101.0);
+        FlyForTest(1, new Vector3(-69f, 11f, 69f), hit + 3.9, new Vector3(-71.5f, 10f, 70.6f), hit + 4.0, false);
+        Assert.AreEqual(OutOfPlayRules.ExitNone, _exitKind, "the sweep misses it");
+        FenceForTest(1, new Vector3(-71.1f, 10.5f, 70.71f), hit + 3.95);
+        Assert.AreEqual(OutOfPlayRules.ExitFoulPole, _exitKind);
+        PassForTest(hit + 5.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeOutOfPlayAward));
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeFoul));
+        Assert.AreEqual(1, RunsForTest());
+
+        // A metre from it, or at its foot: the stands over foul ground.
+        NewGameForTest();
+        StadiumForTest();
+        hit = HitPitchForTest(1, 101.0);
+        FenceForTest(1, new Vector3(-71.9f, 10.5f, 70.71f), hit + 3.95);
+        Assert.AreEqual(OutOfPlayRules.ExitNone, _exitKind);
+        PassForTest(hit + 5.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul));
+        NewGameForTest();
+        StadiumForTest();
+        hit = HitPitchForTest(1, 101.0);
+        FenceForTest(1, new Vector3(-71.1f, 1f, 70.71f), hit + 3.95);
+        Assert.AreEqual(OutOfPlayRules.ExitNone, _exitKind, "below the fence top");
+    }
+
+    [TsukimiTest]
     public void FairBallsLeavingAfterTheGroundAreTwoBases()
     {
         // Bounced over the outfield fence, runners on first and second: from where they started,

@@ -248,7 +248,7 @@ public partial class BallBehaviour
         _lineage = new PitchLineage();
         _lineage.pitcher = lineagePitcher;
         _lineage.number = lineageNumber;
-        LaunchPitch(position, velocity, state.position, state.velocity, spin, wake, state.time, lineagePitcher);
+        LaunchPitch(position, velocity, state.position, state.velocity, spin, wake, state.time, lineagePitcher, lineageNumber, releaseTime);
         _lineage.pitcher = lineagePitcher;
         _lineage.number = lineageNumber;
         _localPitchFlight = flightSequence;
@@ -784,7 +784,7 @@ public partial class BallBehaviour
         {
             if (!IsLocalPitch(_acceptedServerTime))
                 LaunchPitch(_acceptedPosition, _acceptedVelocity, _acceptedPosition, _acceptedVelocity, _acceptedSpin, _acceptedWake, 0f,
-                    _acceptedLineage.pitcher);
+                    _acceptedLineage.pitcher, _acceptedLineage.number, _acceptedServerTime);
         }
         if (networkDiagnostics) Diag("publish kind=" + _acceptedKind + " seq=" + _acceptedSequence + " time=" + _acceptedServerTime);
         if (pitchSyncDiagnostics && _acceptedLineage.IsPitch())
@@ -1518,7 +1518,7 @@ public partial class BallBehaviour
             else if (_catchUpBeforeGround) ExpectGroundBounce();
         }
         else LaunchPitch(_acceptedPosition, _acceptedVelocity, state.position, state.velocity, _acceptedSpin, _acceptedWake, state.time,
-            _acceptedLineage.pitcher);
+            _acceptedLineage.pitcher, _acceptedLineage.number, _acceptedServerTime);
         if (networkDiagnostics)
             Diag("apply kind=" + _acceptedKind + " seq=" + _acceptedSequence + "/" + _acceptedPublisherId + " age=" + elapsed +
                 " simulated=" + state.time + " groundStop=" + (state.time < duration - 0.0001f));
@@ -1941,6 +1941,7 @@ public partial class BallBehaviour
     {
         if (!flying || body == null || body.isKinematic || _flightOrigin != PitchState) return;
         if (!_lineage.SamePitch(lineage.pitcher, lineage.number)) return;
+        PitchFact("_OnPitchCaught", position);
         StopFlightForHold();
         body.position = position;
         transform.position = position;

@@ -24,10 +24,25 @@ public partial class BattingFeedbackBehaviour
         Assert.IsFalse(_hasResult);
         _speed = 5f;
         FinalizeMiss(10f);
-        Assert.IsTrue(_hasResult && !_isContact && !_shown);
+        Assert.IsTrue(_hasResult && !resultIsContact && !_shown);
         Assert.IsTrue(Mathf.Abs((float)(_showAt - 11f)) < 0.0001f);
         ResetForSequence(17);
         Assert.IsTrue(_sequence == 17 && !_hasResult && !_hasClosest && !_shown);
+    }
+
+    [TsukimiTest]
+    public void AMissIsToldToThePanelAfterTheScanAndResetDropsIt()
+    {
+        resultPanel = null;
+        _hasClosest = true; _speed = 6f;
+        FinalizeMiss(10f);
+        Assert.IsTrue(_panelNotice == PanelNoticeMiss, "the panel is told after Scan, not inside it");
+        NotifyPanel();
+        Assert.IsTrue(_panelNotice == PanelNoticeNone);
+        _hasResult = false;
+        FinalizeMiss(10f);
+        ResetForSequence(18);
+        Assert.IsTrue(_panelNotice == PanelNoticeNone, "a new pitch drops a result not yet told");
     }
 
     [TsukimiTest]
@@ -194,5 +209,28 @@ public partial class BattingFeedbackBehaviour
             while (t > _poseTimes[linear]) linear++;
             Assert.AreEqual(linear, FirstPoseAtOrAfter(t));
         }
+    }
+
+    [TsukimiTest]
+    public void AdjudicatedMissIsKeyedAndSurvivesACatch()
+    {
+        resultPanel = null;
+        BeginSwingPitch(3, 9);
+        _hasClosest = true;
+        _speed = 100f;
+        FinalizeMiss(2);
+        Assert.IsFalse(_hasResult, "speed alone cannot cause an adjudicated miss");
+        _savedClosest = true;
+        ResetForSequence(21);
+        Assert.IsTrue(_savedClosest && _adjudicated);
+        Assert.IsFalse(ConfirmSwingMiss(3, 8));
+        Assert.IsFalse(_swingDelivered);
+        ConfirmSwingMiss(3, 9);
+        Assert.IsTrue(_swingDelivered);
+        Assert.IsFalse(ConfirmSwingMiss(3, 9));
+        BeginSwingPitch(3, 10);
+        Assert.IsFalse(_savedClosest || _swingDelivered);
+        Assert.IsFalse(ConfirmSwingMiss(3, 9));
+        Assert.IsFalse(_swingDelivered);
     }
 }

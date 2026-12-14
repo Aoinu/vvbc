@@ -21,7 +21,7 @@ namespace VVBC.Simulation
     //
     // Operation as players do it: the roster through the Main Menu's RosterPanel, the field mode
     // through FieldModeMenu, the umpire's PLAY, TIME, Ball to P, H+1 and inning through the
-    // UmpireConsole's buttons, the pitcher's own recall through the ManualPitchPanel (pitcher mode:
+    // UmpireConsole's buttons, the pitcher's own recall through the mound's Recall Ball switch (pitcher mode:
     // the mound trigger and the VR flag are supplied for the puppet). A pitch is the Ball's hand
     // pitch API from P's own client, 140 km/h from about 17 m and 1.8 m; the API refuses a held
     // ball, so P lets the ball go from a still hand just before it (a test bridge, not checked).
@@ -80,6 +80,7 @@ namespace VVBC.Simulation
         UdonBehaviour UmpireConsole(int id) => At("VVBCMainMenu/Menu/Logic/UmpireConsole", "UmpireConsoleBehaviour", id);
         UdonBehaviour MoundOf(int id) => At("ManualPitchMound", "ManualPitchBehaviour", id);
         UdonBehaviour PitchPanel(int id) => At("VVBCMainMenu/Menu/Logic/ManualPitchPanel", "ManualPitchPanelBehaviour", id);
+        UdonBehaviour RecallSwitch(int id) => At("ManualPitchMound/RecallSwitch", "MoundRecallSwitchBehaviour", id);
         Transform Plate => (Transform)Call(MainZone(LocalId), "PlateTransform");
 
         static UdonBehaviour[] Scoreboards() => SceneManager.GetActiveScene().GetRootGameObjects()
@@ -617,7 +618,7 @@ namespace VVBC.Simulation
         }
 
         // The defense's P takes the mound: the previous P leaves it, the new one enters pitcher
-        // mode, calibrates once through the Pitcher page (Start Calibration, then the empty
+        // mode, calibrates once through the Fielding page (Start Calibration, then the empty
         // throwing hand's trigger) and waits for its default course (the zone's centre).
         IEnumerator TakeMound(int id)
         {
@@ -629,7 +630,7 @@ namespace VVBC.Simulation
             {
                 var panel = PitchPanel(id);
                 Call(panel, "_OnPageShown");
-                Call(panel, "StartCalibration");
+                Call(panel, "ToggleCalibration");
                 yield return Await($"player {id} starts calibration", () => Equals(mound.GetProgramVariable("_calibrating"), true),
                     () => $"status {mound.GetProgramVariable("statusText")}", 5);
                 var forward = MoundForward;
@@ -675,6 +676,10 @@ namespace VVBC.Simulation
             public bool homeRun;
             public double homeRunTime;
             public string expectedFailure;
+            // A caught strikeout: the OUT that follows its STRIKE THREE is said by that call when it
+            // is queued behind it (UmpireCallBehaviour.Enqueue), or played after it otherwise; its
+            // timing then follows the STRIKE THREE heard, not the catch.
+            public bool strikeoutOut;
         }
 
         StepWindow OpenStep() => new StepWindow
@@ -702,10 +707,12 @@ namespace VVBC.Simulation
         IEnumerator CloseStep(string name, StepWindow w, StepOutcome o)
         {
             string wantCalls = string.Join(" ", o.calls.Select(c => CallName(c.call)));
+            string foldedCalls = o.strikeoutOut ? string.Join(" ", o.calls.Take(o.calls.Length - 1).Select(c => CallName(c.call))) : wantCalls;
+            Func<int, bool> callsAsExpected = id => { string got = CallsSince(id, w); return got == wantCalls || got == foldedCalls; };
             string wantKey = StateKey(want);
             double last = o.calls.Select(c => c.deciding).Concat(o.tags).Concat(new[] { o.homeRunTime, w.opened }).Max();
             var players = teamOf.Keys.ToArray();
-            Func<bool> settled = () => Clients.All(id => CallsSince(id, w) == wantCalls && StateKey(StateOf(id)) == wantKey && Live(id) == wantLive &&
+            Func<bool> settled = () => Clients.All(id => callsAsExpected(id) && StateKey(StateOf(id)) == wantKey && Live(id) == wantLive &&
                 tagShown[id].Count - w.tags[id] >= o.tags.Length && players.All(p => GloveAsExpected(id, p, out _)) &&
                 pitchesThrown.All(kv => Equals(Call(Match(id), "GetPitchCount", kv.Key), kv.Value)));
             yield return SoftAwait(settled, last - Networking.GetServerTimeInSeconds() + Late(condition) + 5);
@@ -714,7 +721,7 @@ namespace VVBC.Simulation
             var verdicts = new List<string>();
             foreach (var id in Clients)
             {
-                if (CallsSince(id, w) != wantCalls) verdicts.Add($"player {id} called [{CallsSince(id, w)}]");
+                if (!callsAsExpected(id)) verdicts.Add($"player {id} called [{CallsSince(id, w)}]");
                 var state = StateOf(id);
                 if (StateKey(state) != wantKey) verdicts.Add($"player {id} state {StateKey(state)}");
                 if (Live(id) != wantLive) verdicts.Add($"player {id} {(Live(id) ? "live" : "dead")}");
@@ -732,7 +739,7 @@ namespace VVBC.Simulation
             }
             verdicts.AddRange(playFindings);
             playFindings.Clear();
-            verdicts.AddRange(CheckTimedCalls(o.calls, w.heard));
+            verdicts.AddRange(CheckTimedCalls(o.calls, w.heard, o.strikeoutOut));
             verdicts.AddRange(CheckEffects(o.effects, w.effects));
             verdicts.AddRange(CheckTags(o.tags, w.tags));
             verdicts.AddRange(CheckPresentation(o.homeRun, o.homeRunTime, o.homeRunTime, w.presented, out string presented));
@@ -760,7 +767,9 @@ namespace VVBC.Simulation
             if (Clients.Any(id => StateKey(StateOf(id)) != wantKey || Live(id) != wantLive)) yield return Recover(name);
         }
 
-        IEnumerable<string> CheckTimedCalls((int call, double earliest, double deciding)[] expected, Dictionary<int, int> before)
+        // strikeoutOut: the last call is a caught strikeout's OUT (StepOutcome.strikeoutOut), due
+        // within FollowingCallSeconds of the STRIKE THREE heard before it, or folded into it.
+        IEnumerable<string> CheckTimedCalls((int call, double earliest, double deciding)[] expected, Dictionary<int, int> before, bool strikeoutOut = false)
         {
             for (int i = 0; i < expected.Length; i++)
             {
@@ -773,7 +782,12 @@ namespace VVBC.Simulation
                     times.Add(t);
                     if (t < expected[i].earliest - EarlySlack)
                         yield return $"player {id} called {CallName(calls[i].value)} {expected[i].earliest - t:0.000} s before its event";
-                    if (t > expected[i].deciding + Late(condition))
+                    if (strikeoutOut && i == expected.Length - 1 && i > 0)
+                    {
+                        if (t - calls[i - 1].serverTime > FollowingCallSeconds)
+                            yield return $"player {id} called {CallName(calls[i].value)} {t - calls[i - 1].serverTime:0.000} s after {CallName(calls[i - 1].value)}";
+                    }
+                    else if (t > expected[i].deciding + Late(condition))
                         yield return $"player {id} called {CallName(calls[i].value)} {t - expected[i].deciding:0.000} s after its event";
                 }
                 if (times.Count > 1 && times.Max() - times.Min() > Spread(condition))
@@ -934,16 +948,14 @@ namespace VVBC.Simulation
             yield return CloseStep(name, w, new StepOutcome());
         }
 
-        // ③ P's own Ball → Glove on the Manual Pitch page, in pitcher mode; the play is not stopped.
+        // ③ P's own Ball → Glove with the mound's Recall Ball world switch, in pitcher mode; the play
+        // is not stopped.
         IEnumerator ReturnByRecall(string name)
         {
             var w = OpenStep();
             if (MoundState(pitcher) == ManualInactive) yield return TakeMound(pitcher);
-            var panel = PitchPanel(pitcher);
-            Call(panel, "_OnPageShown");
-            Call(panel, "RecallBall");
+            Call(RecallSwitch(pitcher), "_interact");
             yield return Await($"{name}: P's recall puts the ball in P's glove", () => Clients.All(c => Holder(c) == pitcher), Holders, Settle(condition));
-            Call(panel, "_OnPageHidden");
             yield return CloseStep(name, w, new StepOutcome());
         }
 
@@ -1440,6 +1452,7 @@ namespace VVBC.Simulation
             else
             {
                 o.calls = new[] { (CallStrikeThree, crossingTime, crossingTime), (CallOut, caught, caught) };
+                o.strikeoutOut = true;
                 o.effects = new[] { (EffectOut, batter) };
                 WantOut();
             }

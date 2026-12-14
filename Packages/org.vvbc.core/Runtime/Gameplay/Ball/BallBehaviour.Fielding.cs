@@ -411,6 +411,8 @@ public partial class BallBehaviour
         _pickupResolving = false;
         _useArmed = false;
         _releaseReassert = false;
+        if (hold == HoldGlove && flying && _flightOrigin == PitchState && body != null)
+            PitchFact("_OnPitchCaught", body.position);
         StopFlightForHold();
         _localHold = hold;
         _localHolderId = holderId;
@@ -865,7 +867,7 @@ public partial class BallBehaviour
         _catchBlockedUntil = now + Mathf.Max(0f, selfCatchDelay);
         if (pitched)
         {
-            LaunchPitch(position, velocity, position, velocity, spin, wake, 0f, _releaseLineage.pitcher);
+            LaunchPitch(position, velocity, position, velocity, spin, wake, 0f, _releaseLineage.pitcher, _releaseLineage.number, serverTime);
             _lineage = _releaseLineage;
             MarkHandPitchApplied(_lineage);
             if (pitchSyncDiagnostics) PitchDiagRelease(position, velocity, spin, wake, serverTime);

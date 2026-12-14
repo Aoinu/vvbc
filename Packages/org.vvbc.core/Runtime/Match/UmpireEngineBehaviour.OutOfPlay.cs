@@ -180,6 +180,26 @@ public partial class UmpireEngineBehaviour
         return true;
     }
 
+    // Where the ball is when a touch is reported: up to one physics step past the touch.
+    private const float PoleContactSlack = 0.35f;
+
+    // A touch reported at a pole above the fence: the pole exit there. False when no pole is near.
+    private bool PoleContact(Vector3 position, float radius, double time)
+    {
+        ZonesReady();
+        float reach = _poleRadius + radius + PoleContactSlack;
+        for (int i = 0; i < _poleCount; i++)
+        {
+            Vector3 pole = _polePosition[i];
+            if (position.y < pole.y + _poleBottom - radius || position.y > pole.y + _poleTop + radius) continue;
+            float dx = position.x - pole.x, dz = position.z - pole.z;
+            if (dx * dx + dz * dz > reach * reach) continue;
+            RecordExit(OutOfPlayRules.ExitFoulPole, time, position);
+            return true;
+        }
+        return false;
+    }
+
     private void RecordExit(int kind, double time, Vector3 point)
     {
         _exitKind = kind;

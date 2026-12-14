@@ -312,10 +312,11 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     public override void OnPlayerLeft(VRCPlayerApi player)
 #endif
     {
-        if (player == null) return;
-        int id = player.playerId;
+        // As on join, this session's log and owner observation begin at Start.
+        if (!_log) return;
+        int id = Utilities.IsValid(player) ? player.playerId : 0;
         if (id > 0 && id == _umpireId) _leftId = id;
-        Evt("session", "player", "\"player\":" + id + ",\"action\":\"leave\",\"umpire\":" + (id == _umpireId ? "true" : "false"));
+        Evt("session", "player", "\"player\":" + id + ",\"action\":\"leave\",\"umpire\":" + (id > 0 && id == _umpireId ? "true" : "false"));
         // The token may have moved before this event: look again.
         Observe();
     }

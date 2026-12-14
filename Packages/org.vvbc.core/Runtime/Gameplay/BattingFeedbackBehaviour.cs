@@ -100,8 +100,54 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     public Renderer contactPointRenderer;
     [Tooltip("Batting Info page of the VVBC Main Menu: receives the latest result's values. Optional.")]
     public VVBC.Menu.BattingInfoPageBehaviour infoPage;
+    [Tooltip("Batting result panel (docs/development/batting-result-panel.md): told of each contact, swing and miss and pitch. Optional.")]
+    public BattingResultPanelBehaviour resultPanel;
     public float displayDelay = 1f;
     public float missSwingSpeed = 5f;
+
+    // An adjudicated pitch can outlive flightSequence (a catch increments it).
+    // Copy the best geometry as it is measured, even on the last frame before a hold.
+    [HideInInspector] public bool resultTimingMissing;
+    private int _swingPitcher, _swingNumber;
+    private bool _adjudicated, _savedClosest, _swingDelivered;
+    private Vector3 _savedRoot, _savedBall;
+    private Quaternion _savedBatRotation;
+    private float _savedYaw;
+
+    public void BeginSwingPitch(int pitcher, int number)
+    {
+        _swingPitcher = pitcher;
+        _swingNumber = number;
+        _adjudicated = true;
+        _savedClosest = false;
+        _swingDelivered = false;
+    }
+
+    public bool ConfirmSwingMiss(int pitcher, int number)
+    {
+        if (!_adjudicated || _swingDelivered || pitcher != _swingPitcher || number != _swingNumber) return false;
+        _swingDelivered = true;
+        resultIsContact = false;
+        resultTimingMissing = !_savedClosest;
+        if (_savedClosest)
+        {
+            resultBatPosition = _savedRoot;
+            resultBallPosition = _savedBall;
+            resultBatRotation = _savedBatRotation;
+            timingYaw = _savedYaw;
+            // Keep the existing trail and metrics when their sequence is still current.
+            if (flight != null && _sequence == flight.flightSequence && _hasClosest)
+            {
+                _hasResult = true;
+                _shown = false;
+                _metricsDirty = true;
+                _showAt = Time.timeAsDouble + Mathf.Max(0f, displayDelay);
+            }
+        }
+        if (resultPanel == null) return false;
+        resultPanel._OnMiss();
+        return resultPanel.pending;
+    }
     public float peakBeforeEntry = 0.3f;
     public float peakAfterExit = 0.1f;
     public float yellowDegrees = 15f;
@@ -114,18 +160,30 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     public float contactPointDiameter = 0.03f;
 
     private int _sequence = -1;
-    private bool _entered, _exited, _hasClosest, _hasResult, _isContact, _shown, _metricsDirty;
+    private bool _entered, _exited, _hasClosest, _hasResult, _shown, _metricsDirty;
+    // The latest result, read by the result panel: contact (or swing and miss), the Bat root and
+    // rotation and the ball at contact or at the closest approach, and the timing yaw in degrees
+    // (positive = early). Written only by OnContactConfirmed and the Scan of a miss.
+    [HideInInspector] public bool resultIsContact;
+    [HideInInspector] public Vector3 resultBatPosition, resultBallPosition;
+    [HideInInspector] public Quaternion resultBatRotation;
+    [HideInInspector] public float timingYaw;
+    // A result the panel has not been told of yet. It is told at the start of the next Update, so
+    // no large method (OnContactConfirmed, Scan) holds the call: a call into another Behaviour saves
+    // every local of the method that makes it.
+    private const int PanelNoticeNone = 0, PanelNoticeContact = 1, PanelNoticeMiss = 2;
+    private int _panelNotice;
     private double _scanTime, _entryTime, _exitTime, _showAt;
     private float _distance = float.MaxValue;
-    private double _time; private float _speed, _angular, _rawPower, _powerCap, _power, _yaw, _planeX, _planeY, _normalizedX, _normalizedY;
+    private double _time; private float _speed, _angular, _rawPower, _powerCap, _power, _planeX, _planeY, _normalizedX, _normalizedY;
     private float _peakSpeed, _peakAngular, _quality;
     private int _capReason;
     // Bunt / Homing evaluation of the confirmed contact.
     private int _buntPattern;
     private bool _buntPulled;
     private float _homingRate, _buntCap;
-    private Vector3 _batPosition, _ballPosition, _resultVelocity, _resultSpin;
-    private Quaternion _batRotation, _ballRotation;
+    private Vector3 _resultVelocity, _resultSpin;
+    private Quaternion _ballRotation;
     private bool _ballRotationValid;
     private BatMotionBehaviour _feedbackMotion;
 
@@ -182,7 +240,11 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
 #endif
     {
         StopFeedbackSampling();
+        _adjudicated = false;
+        resultTimingMissing = false;
         if (flight != null) ResetForSequence(flight.flightSequence);
+        if (resultPanel != null && (resultPanel.shown || resultPanel.pending))
+            SendCustomEventDelayedFrames(nameof(NotifyPanelPitch), 0);
     }
 
 #if VVBC_PROFILING
@@ -254,7 +316,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         if (flight.flying && motion != null)
         {
             if (!flight.contactConsumed && !_exited) Scan(motion);
-            if (_isContact && _entered && !_exited && flight.body != null && contact.contactZone != null &&
+            if (resultIsContact && _entered && !_exited && flight.body != null && contact.contactZone != null &&
                 !InZone(flight.body.position)) { _exited = true; _exitTime = Time.timeAsDouble; }
             if (_entered && (!_exited || Time.timeAsDouble <= _exitTime + peakAfterExit)) UpdatePeaks(motion);
         }
@@ -269,12 +331,28 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         if (_hasResult && _metricsDirty) { UpdateMetrics(); _metricsDirty = false; }
     }
 
+    public void NotifyPanelPitch()
+    {
+        if (resultPanel != null) resultPanel._OnPitch();
+    }
+
+    // Small on purpose: the call into the panel saves only this method's locals.
+    public void NotifyPanel()
+    {
+        int notice = _panelNotice;
+        _panelNotice = PanelNoticeNone;
+        if (resultPanel == null) return;
+        if (notice == PanelNoticeContact) resultPanel._OnContact();
+        else if (notice == PanelNoticeMiss) resultPanel._OnMiss();
+    }
+
     private void ResetForSequence(int sequence)
     {
         StopFeedbackSampling();
         _sequence = sequence;
+        _panelNotice = PanelNoticeNone;
         _entered = false; _exited = false; _hasClosest = false; _hasResult = false;
-        _isContact = false; _shown = false; _distance = float.MaxValue;
+        resultIsContact = false; _shown = false; _distance = float.MaxValue;
         _metricsDirty = false;
         _scanTime = 0f; _peakSpeed = 0f; _peakAngular = 0f;
         _scanPoints = 0; _scanPending = false; _bestPending = false; _warmStage = 0;
@@ -309,14 +387,16 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         if (contact == null || flight == null || !contact.contactValid ||
             contact.contactPitchSequence != flight.flightSequence) return;
         if (_sequence != flight.flightSequence) ResetForSequence(flight.flightSequence);
-        if (_hasResult && _isContact) return;
-        _hasResult = true; _isContact = true; _shown = false;
+        if (_hasResult && resultIsContact) return;
+        _swingDelivered = true;
+        resultTimingMissing = false;
+        _hasResult = true; resultIsContact = true; _shown = false;
         _metricsDirty = true;
         _time = contact.contactTime;
         _showAt = Time.timeAsDouble + Mathf.Max(0f, displayDelay);
-        _batPosition = contact.snapshotBatRootPosition;
-        _batRotation = contact.snapshotBatRotation;
-        _ballPosition = contact.contactPosition;
+        resultBatPosition = contact.snapshotBatRootPosition;
+        resultBatRotation = contact.snapshotBatRotation;
+        resultBallPosition = contact.contactPosition;
         _ballRotation = contact.snapshotBallRotation;
         _ballRotationValid = contact.snapshotBallRotationValid;
         _speed = contact.snapshotReferenceSpeed;
@@ -327,7 +407,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         _homingRate = contact.snapshotHomingRate; _buntCap = contact.snapshotBuntPowerCap;
         _planeX = contact.snapshotPlaneX; _planeY = contact.snapshotPlaneY;
         _normalizedX = contact.snapshotNormalizedX; _normalizedY = contact.snapshotNormalizedY; _quality = contact.contactQuality;
-        _yaw = TimingYaw(contact.snapshotX, contact.CenterDirection());
+        timingYaw = TimingYaw(contact.snapshotX, contact.CenterDirection());
         _resultVelocity = contact.resultVelocity; _resultSpin = contact.resultSpin;
         _trailReady = false; _trailCount = 0; contact.feedbackTrailActive = true;
         _feedbackMotion = contact.motion;
@@ -336,6 +416,8 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         PredictTrailExit();
         contact.feedbackPoseWanted = _trailEntered;
         if (!_entered) { _entered = true; _entryTime = _time; }
+        _panelNotice = PanelNoticeContact;
+        SendCustomEventDelayedFrames(nameof(NotifyPanel), 0);
     }
 
     // Never move a transform that could move a Rigidbody or Collider, even if
@@ -365,18 +447,18 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
 
     private void ShowSnapshot()
     {
-        Color color = TimingColor(_yaw);
+        Color color = TimingColor(timingYaw);
         ShowBatTrail();
         if (ballRenderer != null && ballPhantom != null && _ballRotationValid && CanMoveVisual(ballPhantom))
         {
-            ballPhantom.SetPositionAndRotation(_ballPosition, _ballRotation);
+            ballPhantom.SetPositionAndRotation(resultBallPosition, _ballRotation);
             ballRenderer.material.color = color; ballRenderer.enabled = true;
         }
         if (contactPointRenderer != null && contactPoint != null && CanMoveVisual(contactPoint))
         {
-            contactPoint.position = _ballPosition;
+            contactPoint.position = resultBallPosition;
             contactPoint.localScale = Vector3.one * contactPointDiameter;
-            contactPointRenderer.material.color = _isContact ? contactPointColor : missPointColor;
+            contactPointRenderer.material.color = resultIsContact ? contactPointColor : missPointColor;
             contactPointRenderer.enabled = true;
         }
     }
@@ -404,7 +486,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
 
     private string AssistText()
     {
-        if (!_isContact) return "";
+        if (!resultIsContact) return "";
         if (_buntPattern == BattingAssist.BuntNone)
             return "\nType: Swing  Homing: " + (_homingRate * 100f).ToString("F0") + "%";
         string pattern = _buntPattern == BattingAssist.BuntPatternBoth ? "A+B" :
@@ -447,29 +529,29 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     {
         string none = "";
         string[] v = _infoValues;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotResult] = _isContact ? "Contact" : "Miss";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotResult] = resultIsContact ? "Contact" : "Miss";
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotBatSpeed] = _speed.ToString("F1") + " m/s";
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotPeakSpeed] = _peakSpeed.ToString("F1") + " m/s";
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotAngularSpeed] = _angular.ToString("F1") + " deg/s";
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotPeakAngular] = _peakAngular.ToString("F1") + " deg/s";
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotQuality] = _isContact ? (_quality * 100f).ToString("F1") + "%" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotSwingType] = _isContact ? AssistText().Trim() : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactPoint] = _isContact
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotQuality] = resultIsContact ? (_quality * 100f).ToString("F1") + "%" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotSwingType] = resultIsContact ? AssistText().Trim() : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactPoint] = resultIsContact
             ? "X " + (_planeX * 100f).ToString("F1") + " cm  Y " + (_planeY * 100f).ToString("F1") + " cm" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactNormalized] = _isContact
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactNormalized] = resultIsContact
             ? "X " + FormatNormalizedX(_normalizedX) + "  Y " + _normalizedY.ToString("F2") : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotTiming] = _isContact ? _yaw.ToString("F1") + "°" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotContactTime] = _isContact ? _time.ToString("F3") + " s" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotClosest] = _isContact ? none : (_distance * 100f).ToString("F1") + " cm";
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerRaw] = _isContact ? (_rawPower * 100f).ToString("F1") + "%" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerCap] = _isContact
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotTiming] = resultIsContact ? timingYaw.ToString("F1") + "°" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotContactTime] = resultIsContact ? _time.ToString("F3") + " s" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotClosest] = resultIsContact ? none : (_distance * 100f).ToString("F1") + " cm";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerRaw] = resultIsContact ? (_rawPower * 100f).ToString("F1") + "%" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerCap] = resultIsContact
             ? (_powerCap * 100f).ToString("F1") + "% (" + CapReason(_capReason) + ")" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerFinal] = _isContact ? (_power * 100f).ToString("F1") + "%" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotExitSpeed] = _isContact ? ExitKmh(_resultVelocity).ToString("F1") + " km/h" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotLaunchAngle] = _isContact ? LaunchAngle(_resultVelocity).ToString("F1") + "°" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotSprayAngle] = _isContact
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerFinal] = resultIsContact ? (_power * 100f).ToString("F1") + "%" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotExitSpeed] = resultIsContact ? ExitKmh(_resultVelocity).ToString("F1") + " km/h" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotLaunchAngle] = resultIsContact ? LaunchAngle(_resultVelocity).ToString("F1") + "°" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotSprayAngle] = resultIsContact
             ? SprayAngle(_resultVelocity, contact.CenterDirection()).ToString("F1") + "°" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotSpin] = _isContact ? SpinRpm(_resultSpin).ToString("F0") + " rpm" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotSpin] = resultIsContact ? SpinRpm(_resultSpin).ToString("F0") + " rpm" : none;
         infoPage.ShowResult(v);
     }
 }

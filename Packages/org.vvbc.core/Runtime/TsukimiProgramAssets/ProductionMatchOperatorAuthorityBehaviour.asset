@@ -155,24 +155,25 @@ MonoBehaviour:
     %SystemUInt32, 0xFFFFFFFC\n    onPlayerLeftPlayer: %VRCSDKBaseVRCPlayerApi, null\n   
     __OnPlayerLeft_vvbcStart: %SystemDouble, 0\n    __OnPlayerLeft___inl12__player:
     %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft___inl12__id: %SystemInt32,
-    0\n    __OnPlayerLeft___inl12____t0: %SystemBoolean, null\n    __OnPlayerLeft___inl12____t1:
-    %SystemString, null\n    __OnPlayerLeft___inl12____t2: %SystemString, null\n   
-    __OnPlayerLeft___inl25__component: %SystemString, null\n    __OnPlayerLeft___inl25__ev:
-    %SystemString, null\n    __OnPlayerLeft___inl25__fields: %SystemString, null\n   
-    __OnPlayerLeft___inl25____inl_t2: %SystemDouble, 0\n    __OnPlayerLeft___inl25____inl_t3:
-    %SystemDouble, 0\n    __OnPlayerLeft___inl25____inl_t4: %SystemInt32, 0\n   
-    __OnPlayerLeft___inl25____inl16__local: %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft___inl25____inl16____t0:
-    %SystemInt32, 0\n    __OnPlayerLeft_retjump: %SystemUInt32, 0xFFFFFFFC\n    onOwnershipTransferredPlayer:
-    %VRCSDKBaseVRCPlayerApi, null\n    __OnOwnershipTransferred_vvbcStart: %SystemDouble,
-    0\n    __OnOwnershipTransferred___inl14__player: %VRCSDKBaseVRCPlayerApi, null\n   
-    __OnOwnershipTransferred___inl14__valid: %SystemBoolean, null\n    __OnOwnershipTransferred___inl14____t0:
-    %SystemInt32, 0\n    __OnOwnershipTransferred___inl14____t1: %SystemString, null\n   
-    __OnOwnershipTransferred___inl14____t2: %SystemString, null\n    __OnOwnershipTransferred___inl27__component:
-    %SystemString, null\n    __OnOwnershipTransferred___inl27__ev: %SystemString,
-    null\n    __OnOwnershipTransferred___inl27__fields: %SystemString, null\n   
-    __OnOwnershipTransferred___inl27____inl_t2: %SystemDouble, 0\n    __OnOwnershipTransferred___inl27____inl_t3:
-    %SystemDouble, 0\n    __OnOwnershipTransferred___inl27____inl_t4: %SystemInt32,
-    0\n    __OnOwnershipTransferred___inl27____inl16__local: %VRCSDKBaseVRCPlayerApi,
+    0\n    __OnPlayerLeft___inl12____t0: %SystemInt32, 0\n    __OnPlayerLeft___inl12____t1:
+    %SystemBoolean, null\n    __OnPlayerLeft___inl12____t2: %SystemString, null\n   
+    __OnPlayerLeft___inl12____t3: %SystemBoolean, null\n    __OnPlayerLeft___inl12____t4:
+    %SystemString, null\n    __OnPlayerLeft___inl25__component: %SystemString, null\n   
+    __OnPlayerLeft___inl25__ev: %SystemString, null\n    __OnPlayerLeft___inl25__fields:
+    %SystemString, null\n    __OnPlayerLeft___inl25____inl_t2: %SystemDouble, 0\n   
+    __OnPlayerLeft___inl25____inl_t3: %SystemDouble, 0\n    __OnPlayerLeft___inl25____inl_t4:
+    %SystemInt32, 0\n    __OnPlayerLeft___inl25____inl16__local: %VRCSDKBaseVRCPlayerApi,
+    null\n    __OnPlayerLeft___inl25____inl16____t0: %SystemInt32, 0\n    __OnPlayerLeft_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    onOwnershipTransferredPlayer: %VRCSDKBaseVRCPlayerApi,
+    null\n    __OnOwnershipTransferred_vvbcStart: %SystemDouble, 0\n    __OnOwnershipTransferred___inl14__player:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnOwnershipTransferred___inl14__valid: %SystemBoolean,
+    null\n    __OnOwnershipTransferred___inl14____t0: %SystemInt32, 0\n    __OnOwnershipTransferred___inl14____t1:
+    %SystemString, null\n    __OnOwnershipTransferred___inl14____t2: %SystemString,
+    null\n    __OnOwnershipTransferred___inl27__component: %SystemString, null\n   
+    __OnOwnershipTransferred___inl27__ev: %SystemString, null\n    __OnOwnershipTransferred___inl27__fields:
+    %SystemString, null\n    __OnOwnershipTransferred___inl27____inl_t2: %SystemDouble,
+    0\n    __OnOwnershipTransferred___inl27____inl_t3: %SystemDouble, 0\n    __OnOwnershipTransferred___inl27____inl_t4:
+    %SystemInt32, 0\n    __OnOwnershipTransferred___inl27____inl16__local: %VRCSDKBaseVRCPlayerApi,
     null\n    __OnOwnershipTransferred___inl27____inl16____t0: %SystemInt32, 0\n   
     __OnOwnershipTransferred_retjump: %SystemUInt32, 0xFFFFFFFC\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1:
@@ -414,47 +415,47 @@ MonoBehaviour:
     %SystemString, null\n    __OnPlayerJoined_intnl_14: %SystemBoolean, null\n   
     __retaddr_29: %SystemUInt32, 0x0000C00C\n    __OnPlayerJoined_intnl_16: %SystemString,
     null\n    __retaddr_30: %SystemUInt32, 0x0000C04C\n    __retaddr_31: %SystemUInt32,
-    0x0000C0C4\n    __OnPlayerLeft_intnl_0: %SystemDouble, 0\n    __const_98: %SystemObject,
-    null\n    __OnPlayerLeft_intnl_1: %SystemBoolean, null\n    __OnPlayerLeft_intnl_2:
-    %SystemInt32, 0\n    __OnPlayerLeft_intnl_3: %SystemBoolean, null\n    __OnPlayerLeft_intnl_4:
-    %SystemBoolean, null\n    __OnPlayerLeft_intnl_5: %SystemString, null\n    __const_99:
-    %SystemString, null\n    __OnPlayerLeft_intnl_6: %SystemString, null\n    __OnPlayerLeft_intnl_7:
-    %SystemBoolean, null\n    __OnPlayerLeft_intnl_8: %SystemString, null\n    __OnPlayerLeft_intnl_9:
-    %SystemDouble, 0\n    __OnPlayerLeft_intnl_10: %SystemDouble, 0\n    __OnPlayerLeft_intnl_11:
-    %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_12: %SystemBoolean, null\n   
-    __OnPlayerLeft_intnl_13: %SystemInt32, 0\n    __retaddr_32: %SystemUInt32, 0x0000C4A4\n   
-    __OnPlayerLeft_intnl_14: %SystemString, null\n    __retaddr_33: %SystemUInt32,
-    0x0000CC64\n    __retaddr_34: %SystemUInt32, 0x0000D414\n    __retaddr_35: %SystemUInt32,
-    0x0000D44C\n    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __const_100:
+    0x0000C0C4\n    __OnPlayerLeft_intnl_0: %SystemDouble, 0\n    __OnPlayerLeft_intnl_1:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_2: %SystemInt32, 0\n    __OnPlayerLeft_intnl_3:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_4: %SystemBoolean, null\n    __OnPlayerLeft_intnl_5:
+    %SystemString, null\n    __const_98: %SystemString, null\n    __OnPlayerLeft_intnl_6:
+    %SystemString, null\n    __OnPlayerLeft_intnl_7: %SystemBoolean, null\n    __OnPlayerLeft_intnl_8:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_9: %SystemString, null\n    __OnPlayerLeft_intnl_10:
+    %SystemDouble, 0\n    __OnPlayerLeft_intnl_11: %SystemDouble, 0\n    __OnPlayerLeft_intnl_12:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_13: %SystemBoolean, null\n   
+    __OnPlayerLeft_intnl_14: %SystemInt32, 0\n    __retaddr_32: %SystemUInt32, 0x0000C52C\n   
+    __OnPlayerLeft_intnl_15: %SystemString, null\n    __retaddr_33: %SystemUInt32,
+    0x0000CDAC\n    __retaddr_34: %SystemUInt32, 0x0000D61C\n    __retaddr_35: %SystemUInt32,
+    0x0000D654\n    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __const_99:
     %SystemString, null\n    __OnOwnershipTransferred_intnl_3: %SystemString, null\n   
-    __const_101: %SystemString, \"owner\"\n    __OnOwnershipTransferred_intnl_6:
-    %SystemString, null\n    __retaddr_36: %SystemUInt32, 0x0000D5D0\n    __OnOwnershipTransferred_intnl_7:
+    __const_100: %SystemString, \"owner\"\n    __OnOwnershipTransferred_intnl_6:
+    %SystemString, null\n    __retaddr_36: %SystemUInt32, 0x0000D7D8\n    __OnOwnershipTransferred_intnl_7:
     %SystemString, null\n    __OnOwnershipTransferred_intnl_12: %SystemBoolean, null\n   
-    __retaddr_37: %SystemUInt32, 0x0000D720\n    __OnOwnershipTransferred_intnl_14:
-    %SystemString, null\n    __retaddr_38: %SystemUInt32, 0x0000D760\n    __const_102:
+    __retaddr_37: %SystemUInt32, 0x0000D928\n    __OnOwnershipTransferred_intnl_14:
+    %SystemString, null\n    __retaddr_38: %SystemUInt32, 0x0000D968\n    __const_101:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_0:
-    %SystemString, null\n    __const_103: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1:
+    %SystemString, null\n    __const_102: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_2:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_3:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_4:
-    %SystemString, null\n    __const_104: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5:
-    %SystemString, null\n    __retaddr_39: %SystemUInt32, 0x0000D86C\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_6:
+    %SystemString, null\n    __const_103: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5:
+    %SystemString, null\n    __retaddr_39: %SystemUInt32, 0x0000DA74\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_6:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_7:
-    %SystemString, null\n    __const_105: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8:
-    %SystemString, null\n    __retaddr_40: %SystemUInt32, 0x0000D8DC\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_9:
+    %SystemString, null\n    __const_104: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8:
+    %SystemString, null\n    __retaddr_40: %SystemUInt32, 0x0000DAE4\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_9:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_10:
-    %SystemString, null\n    __const_106: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11:
-    %SystemString, null\n    __const_107: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_14:
-    %SystemInt32, 0\n    __const_108: %SystemString, \",\"\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17:
-    %SystemString, null\n    __const_109: %SystemString, \"}\"\n    __JsonString__SystemString_intnl_0:
-    %SystemBoolean, null\n    __const_110: %SystemString, \"null\"\n    __const_111:
-    %SystemString, null\n    __const_112: %SystemString, null\n    __const_113: %SystemString,
-    null\n    __JsonString__SystemString_intnl_1: %SystemString, null\n    __const_114:
+    %SystemString, null\n    __const_105: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11:
+    %SystemString, null\n    __const_106: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_14:
+    %SystemInt32, 0\n    __const_107: %SystemString, \",\"\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17:
+    %SystemString, null\n    __const_108: %SystemString, \"}\"\n    __JsonString__SystemString_intnl_0:
+    %SystemBoolean, null\n    __const_109: %SystemString, \"null\"\n    __const_110:
+    %SystemString, null\n    __const_111: %SystemString, null\n    __const_112: %SystemString,
+    null\n    __JsonString__SystemString_intnl_1: %SystemString, null\n    __const_113:
     %SystemString, null\n    __JsonString__SystemString_intnl_2: %SystemString, null\n   
-    __const_115: %SystemString, \"\\n\"\n    __const_116: %SystemString, null\n   
-    __JsonString__SystemString_intnl_3: %SystemString, null\n    __const_117: %SystemString,
-    null\n    __const_118: %SystemString, null\n    __JsonString__SystemString_intnl_4:
-    %SystemString, null\n    __const_119: %SystemString, \"\t\"\n    __const_120:
+    __const_114: %SystemString, \"\\n\"\n    __const_115: %SystemString, null\n   
+    __JsonString__SystemString_intnl_3: %SystemString, null\n    __const_116: %SystemString,
+    null\n    __const_117: %SystemString, null\n    __JsonString__SystemString_intnl_4:
+    %SystemString, null\n    __const_118: %SystemString, \"\t\"\n    __const_119:
     %SystemString, null\n    __JsonString__SystemString_intnl_5: %SystemString, null\n   
     __JsonString__SystemString_intnl_6: %SystemString, null\n    __EvtFixed__SystemDouble_intnl_2:
     %SystemDouble, 0\n    __EvtFixed__SystemDouble_intnl_3: %SystemDouble, 0\n   
@@ -3287,54 +3288,63 @@ MonoBehaviour:
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerLeft_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerLeft_vvbcStart\n        COPY\n        PUSH, onPlayerLeftPlayer\n       
-    PUSH, __OnPlayerLeft___inl12__player\n        COPY\n        PUSH, onPlayerLeftPlayer\n       
-    PUSH, __const_98\n        PUSH, __OnPlayerLeft_intnl_1\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_1\n        JUMP_IF_FALSE, __OnPlayerLeft_L0\n       
-    JUMP, __OnPlayerLeft_L1\n    __OnPlayerLeft_L0:\n        PUSH, __OnPlayerLeft___inl12__player\n       
-    PUSH, __OnPlayerLeft_intnl_2\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n       
-    PUSH, __OnPlayerLeft_intnl_2\n        PUSH, __OnPlayerLeft___inl12__id\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_2\n        PUSH, __const_12\n       
+    PUSH, __OnPlayerLeft___inl12__player\n        COPY\n        PUSH, _log\n       
+    JUMP_IF_FALSE, __OnPlayerLeft_L0\n        PUSH, __OnPlayerLeft___inl12__player\n       
+    PUSH, __OnPlayerLeft_intnl_1\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnPlayerLeft_intnl_1\n        JUMP_IF_FALSE, __OnPlayerLeft_L2\n       
+    PUSH, __OnPlayerLeft___inl12__player\n        PUSH, __OnPlayerLeft_intnl_2\n       
+    EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        PUSH,
+    __OnPlayerLeft_intnl_2\n        PUSH, __OnPlayerLeft___inl12____t0\n        COPY\n       
+    JUMP, __OnPlayerLeft_L3\n    __OnPlayerLeft_L2:\n        PUSH, __const_12\n       
+    PUSH, __OnPlayerLeft___inl12____t0\n        COPY\n    __OnPlayerLeft_L3:\n       
+    PUSH, __OnPlayerLeft___inl12____t0\n        PUSH, __OnPlayerLeft___inl12__id\n       
+    COPY\n        PUSH, __OnPlayerLeft___inl12____t0\n        PUSH, __const_12\n       
     PUSH, __OnPlayerLeft_intnl_3\n        EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_3\n        PUSH, __OnPlayerLeft___inl12____t0\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_3\n        JUMP_IF_FALSE, __OnPlayerLeft_L3\n       
+    PUSH, __OnPlayerLeft_intnl_3\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_3\n        JUMP_IF_FALSE, __OnPlayerLeft_L5\n       
     PUSH, __OnPlayerLeft___inl12__id\n        PUSH, _umpireId\n        PUSH, __OnPlayerLeft_intnl_4\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_4\n        PUSH, __OnPlayerLeft___inl12____t0\n       
-    COPY\n    __OnPlayerLeft_L3:\n        PUSH, __OnPlayerLeft___inl12____t0\n       
-    JUMP_IF_FALSE, __OnPlayerLeft_L5\n        PUSH, __OnPlayerLeft___inl12__id\n       
-    PUSH, _leftId\n        COPY\n    __OnPlayerLeft_L5:\n        PUSH, __const_61\n       
+    PUSH, __OnPlayerLeft_intnl_4\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    COPY\n    __OnPlayerLeft_L5:\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    JUMP_IF_FALSE, __OnPlayerLeft_L7\n        PUSH, __OnPlayerLeft___inl12__id\n       
+    PUSH, _leftId\n        COPY\n    __OnPlayerLeft_L7:\n        PUSH, __const_61\n       
     PUSH, __OnPlayerLeft___inl12__id\n        PUSH, __OnPlayerLeft_intnl_5\n       
     EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __OnPlayerLeft_intnl_5\n        PUSH, __const_99\n        PUSH, __OnPlayerLeft_intnl_6\n       
+    PUSH, __OnPlayerLeft_intnl_5\n        PUSH, __const_98\n        PUSH, __OnPlayerLeft_intnl_6\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __OnPlayerLeft_intnl_6\n        PUSH, __OnPlayerLeft___inl12____t2\n       
-    COPY\n        PUSH, __OnPlayerLeft___inl12__id\n        PUSH, _umpireId\n       
-    PUSH, __OnPlayerLeft_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_7\n        JUMP_IF_FALSE, __OnPlayerLeft_L6\n       
-    PUSH, __const_64\n        PUSH, __OnPlayerLeft___inl12____t1\n        COPY\n       
-    JUMP, __OnPlayerLeft_L7\n    __OnPlayerLeft_L6:\n        PUSH, __const_65\n       
-    PUSH, __OnPlayerLeft___inl12____t1\n        COPY\n    __OnPlayerLeft_L7:\n       
+    PUSH, __OnPlayerLeft_intnl_6\n        PUSH, __OnPlayerLeft___inl12____t4\n       
+    COPY\n        PUSH, __OnPlayerLeft___inl12__id\n        PUSH, __const_12\n       
+    PUSH, __OnPlayerLeft_intnl_7\n        EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnPlayerLeft_intnl_7\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_7\n        JUMP_IF_FALSE, __OnPlayerLeft_L9\n       
+    PUSH, __OnPlayerLeft___inl12__id\n        PUSH, _umpireId\n        PUSH, __OnPlayerLeft_intnl_8\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnPlayerLeft_intnl_8\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    COPY\n    __OnPlayerLeft_L9:\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    JUMP_IF_FALSE, __OnPlayerLeft_L10\n        PUSH, __const_64\n        PUSH, __OnPlayerLeft___inl12____t2\n       
+    COPY\n        JUMP, __OnPlayerLeft_L11\n    __OnPlayerLeft_L10:\n        PUSH,
+    __const_65\n        PUSH, __OnPlayerLeft___inl12____t2\n        COPY\n    __OnPlayerLeft_L11:\n       
     PUSH, __const_67\n        PUSH, __OnPlayerLeft___inl25__component\n        COPY\n       
     PUSH, __const_96\n        PUSH, __OnPlayerLeft___inl25__ev\n        COPY\n       
-    PUSH, __OnPlayerLeft___inl12____t2\n        PUSH, __OnPlayerLeft___inl12____t1\n       
-    PUSH, __OnPlayerLeft_intnl_8\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __OnPlayerLeft_intnl_8\n        PUSH, __OnPlayerLeft___inl25__fields\n       
-    COPY\n        PUSH, _log\n        JUMP_IF_FALSE, __OnPlayerLeft_L8\n        PUSH,
-    __OnPlayerLeft_intnl_9\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
-    PUSH, __OnPlayerLeft_intnl_9\n        PUSH, __OnPlayerLeft___inl25____inl_t2\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_10\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
-    PUSH, __OnPlayerLeft_intnl_10\n        PUSH, __OnPlayerLeft___inl25____inl_t3\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_11\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnPlayerLeft_intnl_11\n        PUSH, __OnPlayerLeft___inl25____inl16__local\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_11\n        PUSH, __OnPlayerLeft_intnl_12\n       
+    PUSH, __OnPlayerLeft___inl12____t4\n        PUSH, __OnPlayerLeft___inl12____t2\n       
+    PUSH, __OnPlayerLeft_intnl_9\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    PUSH, __OnPlayerLeft_intnl_9\n        PUSH, __OnPlayerLeft___inl25__fields\n       
+    COPY\n        PUSH, _log\n        JUMP_IF_FALSE, __OnPlayerLeft_L12\n       
+    PUSH, __OnPlayerLeft_intnl_10\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
+    PUSH, __OnPlayerLeft_intnl_10\n        PUSH, __OnPlayerLeft___inl25____inl_t2\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_11\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
+    PUSH, __OnPlayerLeft_intnl_11\n        PUSH, __OnPlayerLeft___inl25____inl_t3\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_12\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnPlayerLeft_intnl_12\n        PUSH, __OnPlayerLeft___inl25____inl16__local\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_12\n        PUSH, __OnPlayerLeft_intnl_13\n       
     EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_12\n        JUMP_IF_FALSE, __OnPlayerLeft_L10\n       
-    PUSH, __OnPlayerLeft___inl25____inl16__local\n        PUSH, __OnPlayerLeft_intnl_13\n       
+    PUSH, __OnPlayerLeft_intnl_13\n        JUMP_IF_FALSE, __OnPlayerLeft_L14\n       
+    PUSH, __OnPlayerLeft___inl25____inl16__local\n        PUSH, __OnPlayerLeft_intnl_14\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        PUSH,
-    __OnPlayerLeft_intnl_13\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
-    COPY\n        JUMP, __OnPlayerLeft_L11\n    __OnPlayerLeft_L10:\n        PUSH,
+    __OnPlayerLeft_intnl_14\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
+    COPY\n        JUMP, __OnPlayerLeft_L15\n    __OnPlayerLeft_L14:\n        PUSH,
     __const_12\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n        COPY\n   
-    __OnPlayerLeft_L11:\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
+    __OnPlayerLeft_L15:\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
     PUSH, __OnPlayerLeft___inl25____inl_t4\n        COPY\n        PUSH, __OnPlayerLeft___inl25__component\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
     COPY\n        PUSH, __OnPlayerLeft___inl25__ev\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1\n       
@@ -3345,8 +3355,8 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_32\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
     COPY\n        JUMP, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
-    PUSH, __OnPlayerLeft_intnl_14\n        COPY\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
-    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n    __OnPlayerLeft_L8:\n       
+    PUSH, __OnPlayerLeft_intnl_15\n        COPY\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
+    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n    __OnPlayerLeft_L12:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerLeftPlayer\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3363,15 +3373,23 @@ MonoBehaviour:
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t2\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t2\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t4\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3467,9 +3485,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft_intnl_15\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __retaddr_33\n        PUSH, __Observe_retjump\n        COPY\n        JUMP,
     Observe\n        PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft_intnl_15\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft_intnl_14\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3540,15 +3565,21 @@ MonoBehaviour:
     PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl25__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t4\n       
+    EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t2\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
-    EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
-    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
+    PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12__id\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3559,7 +3590,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerLeftPlayer\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerLeft_L1:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerLeft_L0:\n       
     PUSH, __OnPlayerLeft_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
     COPY\n        PUSH, __retaddr_34\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnPlayerLeft_retjump\n   
@@ -3576,7 +3607,7 @@ MonoBehaviour:
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        JUMP,
     __OnOwnershipTransferred_L3\n    __OnOwnershipTransferred_L2:\n        PUSH,
     __const_12\n        PUSH, __OnOwnershipTransferred___inl14____t0\n        COPY\n   
-    __OnOwnershipTransferred_L3:\n        PUSH, __const_100\n        PUSH, __OnOwnershipTransferred___inl14____t0\n       
+    __OnOwnershipTransferred_L3:\n        PUSH, __const_99\n        PUSH, __OnOwnershipTransferred___inl14____t0\n       
     PUSH, __OnOwnershipTransferred_intnl_3\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
     PUSH, __OnOwnershipTransferred_intnl_3\n        PUSH, __const_87\n        PUSH,
     __OnOwnershipTransferred___inl14____t2\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
@@ -3586,7 +3617,7 @@ MonoBehaviour:
     __OnOwnershipTransferred_L5\n    __OnOwnershipTransferred_L4:\n        PUSH,
     __const_57\n        PUSH, __OnOwnershipTransferred___inl14____t1\n        COPY\n   
     __OnOwnershipTransferred_L5:\n        PUSH, __const_67\n        PUSH, __OnOwnershipTransferred___inl27__component\n       
-    COPY\n        PUSH, __const_101\n        PUSH, __OnOwnershipTransferred___inl27__ev\n       
+    COPY\n        PUSH, __const_100\n        PUSH, __OnOwnershipTransferred___inl27__ev\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl14____t2\n        PUSH, __OnOwnershipTransferred_intnl_6\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl14____t1\n        PUSH, __JsonString__SystemString_p_0\n       
     COPY\n        PUSH, __retaddr_36\n        PUSH, __JsonString__SystemString_retjump\n       
@@ -3625,11 +3656,11 @@ MonoBehaviour:
     EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString:\n       
     PUSH, __retaddr_end\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
     COPY\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body:\n       
-    PUSH, __const_102\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
+    PUSH, __const_101\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_0\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_0\n       
-    PUSH, __const_103\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1\n       
+    PUSH, __const_102\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
@@ -3643,7 +3674,7 @@ MonoBehaviour:
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_4\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_4\n       
-    PUSH, __const_104\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5\n       
+    PUSH, __const_103\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_2\n       
     PUSH, __EvtFixed__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_39\n       
@@ -3652,7 +3683,7 @@ MonoBehaviour:
     PUSH, __EvtFixed__SystemDouble_ret\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_7\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_7\n       
-    PUSH, __const_105\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8\n       
+    PUSH, __const_104\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_3\n       
     PUSH, __EvtFixed__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_40\n       
@@ -3661,14 +3692,14 @@ MonoBehaviour:
     PUSH, __EvtFixed__SystemDouble_ret\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_10\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_10\n       
-    PUSH, __const_106\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11\n       
+    PUSH, __const_105\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_4\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t2\n       
     EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
-    PUSH, __const_107\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
+    PUSH, __const_106\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
     EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
     JUMP_IF_FALSE, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L1\n       
@@ -3680,7 +3711,7 @@ MonoBehaviour:
     __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L1:\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
     JUMP_IF_FALSE, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L2\n       
-    PUSH, __const_108\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
+    PUSH, __const_107\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t0\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     JUMP, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L3\n   
@@ -3692,7 +3723,7 @@ MonoBehaviour:
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17\n       
-    PUSH, __const_109\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
+    PUSH, __const_108\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
@@ -3700,30 +3731,30 @@ MonoBehaviour:
     .export JsonString__SystemString\n    JsonString__SystemString:\n        PUSH,
     __retaddr_end\n        PUSH, __JsonString__SystemString_retjump\n        COPY\n   
     __JsonString__SystemString_body:\n        PUSH, __JsonString__SystemString_p_0\n       
-    PUSH, __const_107\n        PUSH, __JsonString__SystemString_intnl_0\n       
+    PUSH, __const_106\n        PUSH, __JsonString__SystemString_intnl_0\n       
     EXTERN, \"SystemString.__op_Equality__SystemString_SystemString__SystemBoolean\"\n       
     PUSH, __JsonString__SystemString_intnl_0\n        JUMP_IF_FALSE, __JsonString__SystemString_L1\n       
-    PUSH, __const_110\n        PUSH, __JsonString__SystemString_ret\n        COPY\n       
-    PUSH, __const_110\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
+    PUSH, __const_109\n        PUSH, __JsonString__SystemString_ret\n        COPY\n       
+    PUSH, __const_109\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
     __JsonString__SystemString_retjump\n    __JsonString__SystemString_L1:\n       
-    PUSH, __JsonString__SystemString_p_0\n        PUSH, __const_112\n        PUSH,
-    __const_113\n        PUSH, __JsonString__SystemString_intnl_1\n        EXTERN,
+    PUSH, __JsonString__SystemString_p_0\n        PUSH, __const_111\n        PUSH,
+    __const_112\n        PUSH, __JsonString__SystemString_intnl_1\n        EXTERN,
     \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_1\n        PUSH, __const_111\n       
-    PUSH, __const_114\n        PUSH, __JsonString__SystemString_intnl_2\n       
+    PUSH, __JsonString__SystemString_intnl_1\n        PUSH, __const_110\n       
+    PUSH, __const_113\n        PUSH, __JsonString__SystemString_intnl_2\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_2\n        PUSH, __const_115\n       
-    PUSH, __const_116\n        PUSH, __JsonString__SystemString_intnl_3\n       
+    PUSH, __JsonString__SystemString_intnl_2\n        PUSH, __const_114\n       
+    PUSH, __const_115\n        PUSH, __JsonString__SystemString_intnl_3\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_3\n        PUSH, __const_117\n       
-    PUSH, __const_118\n        PUSH, __JsonString__SystemString_intnl_4\n       
+    PUSH, __JsonString__SystemString_intnl_3\n        PUSH, __const_116\n       
+    PUSH, __const_117\n        PUSH, __JsonString__SystemString_intnl_4\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_4\n        PUSH, __const_119\n       
-    PUSH, __const_120\n        PUSH, __JsonString__SystemString_intnl_5\n       
+    PUSH, __JsonString__SystemString_intnl_4\n        PUSH, __const_118\n       
+    PUSH, __const_119\n        PUSH, __JsonString__SystemString_intnl_5\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __const_111\n        PUSH, __JsonString__SystemString_intnl_5\n       
+    PUSH, __const_110\n        PUSH, __JsonString__SystemString_intnl_5\n       
     PUSH, __JsonString__SystemString_intnl_6\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_6\n        PUSH, __const_111\n       
+    PUSH, __JsonString__SystemString_intnl_6\n        PUSH, __const_110\n       
     PUSH, __JsonString__SystemString_ret\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __JsonString__SystemString_ret\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __JsonString__SystemString_retjump\n        JUMP_INDIRECT, __JsonString__SystemString_retjump\n   
@@ -3799,7 +3830,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 6f2002e450601e1468aeada33028ae3a, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: db866e96d5c0839e0dff1e11c37b2d15fd5eedb1088dc40cd098870bd6662b3b
+  sourceFingerprint: 27f8ba4dfe61e3e6d79bec15e64f3b925535c82102f3f7f2949cef2e606f331f
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -3960,24 +3991,25 @@ MonoBehaviour:
     %SystemUInt32, 0xFFFFFFFC\n    onPlayerLeftPlayer: %VRCSDKBaseVRCPlayerApi, null\n   
     __OnPlayerLeft_vvbcStart: %SystemDouble, 0\n    __OnPlayerLeft___inl12__player:
     %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft___inl12__id: %SystemInt32,
-    0\n    __OnPlayerLeft___inl12____t0: %SystemBoolean, null\n    __OnPlayerLeft___inl12____t1:
-    %SystemString, null\n    __OnPlayerLeft___inl12____t2: %SystemString, null\n   
-    __OnPlayerLeft___inl25__component: %SystemString, null\n    __OnPlayerLeft___inl25__ev:
-    %SystemString, null\n    __OnPlayerLeft___inl25__fields: %SystemString, null\n   
-    __OnPlayerLeft___inl25____inl_t2: %SystemDouble, 0\n    __OnPlayerLeft___inl25____inl_t3:
-    %SystemDouble, 0\n    __OnPlayerLeft___inl25____inl_t4: %SystemInt32, 0\n   
-    __OnPlayerLeft___inl25____inl16__local: %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft___inl25____inl16____t0:
-    %SystemInt32, 0\n    __OnPlayerLeft_retjump: %SystemUInt32, 0xFFFFFFFC\n    onOwnershipTransferredPlayer:
-    %VRCSDKBaseVRCPlayerApi, null\n    __OnOwnershipTransferred_vvbcStart: %SystemDouble,
-    0\n    __OnOwnershipTransferred___inl14__player: %VRCSDKBaseVRCPlayerApi, null\n   
-    __OnOwnershipTransferred___inl14__valid: %SystemBoolean, null\n    __OnOwnershipTransferred___inl14____t0:
-    %SystemInt32, 0\n    __OnOwnershipTransferred___inl14____t1: %SystemString, null\n   
-    __OnOwnershipTransferred___inl14____t2: %SystemString, null\n    __OnOwnershipTransferred___inl27__component:
-    %SystemString, null\n    __OnOwnershipTransferred___inl27__ev: %SystemString,
-    null\n    __OnOwnershipTransferred___inl27__fields: %SystemString, null\n   
-    __OnOwnershipTransferred___inl27____inl_t2: %SystemDouble, 0\n    __OnOwnershipTransferred___inl27____inl_t3:
-    %SystemDouble, 0\n    __OnOwnershipTransferred___inl27____inl_t4: %SystemInt32,
-    0\n    __OnOwnershipTransferred___inl27____inl16__local: %VRCSDKBaseVRCPlayerApi,
+    0\n    __OnPlayerLeft___inl12____t0: %SystemInt32, 0\n    __OnPlayerLeft___inl12____t1:
+    %SystemBoolean, null\n    __OnPlayerLeft___inl12____t2: %SystemString, null\n   
+    __OnPlayerLeft___inl12____t3: %SystemBoolean, null\n    __OnPlayerLeft___inl12____t4:
+    %SystemString, null\n    __OnPlayerLeft___inl25__component: %SystemString, null\n   
+    __OnPlayerLeft___inl25__ev: %SystemString, null\n    __OnPlayerLeft___inl25__fields:
+    %SystemString, null\n    __OnPlayerLeft___inl25____inl_t2: %SystemDouble, 0\n   
+    __OnPlayerLeft___inl25____inl_t3: %SystemDouble, 0\n    __OnPlayerLeft___inl25____inl_t4:
+    %SystemInt32, 0\n    __OnPlayerLeft___inl25____inl16__local: %VRCSDKBaseVRCPlayerApi,
+    null\n    __OnPlayerLeft___inl25____inl16____t0: %SystemInt32, 0\n    __OnPlayerLeft_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    onOwnershipTransferredPlayer: %VRCSDKBaseVRCPlayerApi,
+    null\n    __OnOwnershipTransferred_vvbcStart: %SystemDouble, 0\n    __OnOwnershipTransferred___inl14__player:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnOwnershipTransferred___inl14__valid: %SystemBoolean,
+    null\n    __OnOwnershipTransferred___inl14____t0: %SystemInt32, 0\n    __OnOwnershipTransferred___inl14____t1:
+    %SystemString, null\n    __OnOwnershipTransferred___inl14____t2: %SystemString,
+    null\n    __OnOwnershipTransferred___inl27__component: %SystemString, null\n   
+    __OnOwnershipTransferred___inl27__ev: %SystemString, null\n    __OnOwnershipTransferred___inl27__fields:
+    %SystemString, null\n    __OnOwnershipTransferred___inl27____inl_t2: %SystemDouble,
+    0\n    __OnOwnershipTransferred___inl27____inl_t3: %SystemDouble, 0\n    __OnOwnershipTransferred___inl27____inl_t4:
+    %SystemInt32, 0\n    __OnOwnershipTransferred___inl27____inl16__local: %VRCSDKBaseVRCPlayerApi,
     null\n    __OnOwnershipTransferred___inl27____inl16____t0: %SystemInt32, 0\n   
     __OnOwnershipTransferred_retjump: %SystemUInt32, 0xFFFFFFFC\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1:
@@ -4258,57 +4290,57 @@ MonoBehaviour:
     null\n    __OnPlayerJoined_intnl_15: %SystemInt32, 0\n    __retaddr_29: %SystemUInt32,
     0x0000C884\n    __OnPlayerJoined_intnl_16: %SystemString, null\n    __retaddr_30:
     %SystemUInt32, 0x0000C8E0\n    __retaddr_31: %SystemUInt32, 0x0000C958\n    __OnPlayerLeft_intnl_0:
-    %SystemDouble, 0\n    __const_98: %SystemObject, null\n    __OnPlayerLeft_intnl_1:
-    %SystemBoolean, null\n    __OnPlayerLeft_intnl_2: %SystemInt32, 0\n    __OnPlayerLeft_intnl_3:
-    %SystemBoolean, null\n    __OnPlayerLeft_intnl_4: %SystemBoolean, null\n    __OnPlayerLeft_intnl_5:
-    %SystemString, null\n    __const_99: %SystemString, null\n    __OnPlayerLeft_intnl_6:
-    %SystemString, null\n    __OnPlayerLeft_intnl_7: %SystemBoolean, null\n    __OnPlayerLeft_intnl_8:
-    %SystemString, null\n    __OnPlayerLeft_intnl_9: %SystemDouble, 0\n    __OnPlayerLeft_intnl_10:
-    %SystemDouble, 0\n    __OnPlayerLeft_intnl_11: %VRCSDKBaseVRCPlayerApi, null\n   
-    __OnPlayerLeft_intnl_12: %SystemBoolean, null\n    __OnPlayerLeft_intnl_13: %SystemInt32,
-    0\n    __retaddr_32: %SystemUInt32, 0x0000CD38\n    __OnPlayerLeft_intnl_14:
-    %SystemString, null\n    __retaddr_33: %SystemUInt32, 0x0000D500\n    __retaddr_34:
-    %SystemUInt32, 0x0000DCB0\n    __retaddr_35: %SystemUInt32, 0x0000DCE8\n    __OnOwnershipTransferred_intnl_0:
+    %SystemDouble, 0\n    __OnPlayerLeft_intnl_1: %SystemBoolean, null\n    __OnPlayerLeft_intnl_2:
+    %SystemInt32, 0\n    __OnPlayerLeft_intnl_3: %SystemBoolean, null\n    __OnPlayerLeft_intnl_4:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_5: %SystemString, null\n    __const_98:
+    %SystemString, null\n    __OnPlayerLeft_intnl_6: %SystemString, null\n    __OnPlayerLeft_intnl_7:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_8: %SystemBoolean, null\n    __OnPlayerLeft_intnl_9:
+    %SystemString, null\n    __OnPlayerLeft_intnl_10: %SystemDouble, 0\n    __OnPlayerLeft_intnl_11:
+    %SystemDouble, 0\n    __OnPlayerLeft_intnl_12: %VRCSDKBaseVRCPlayerApi, null\n   
+    __OnPlayerLeft_intnl_13: %SystemBoolean, null\n    __OnPlayerLeft_intnl_14: %SystemInt32,
+    0\n    __retaddr_32: %SystemUInt32, 0x0000CDC0\n    __OnPlayerLeft_intnl_15:
+    %SystemString, null\n    __retaddr_33: %SystemUInt32, 0x0000D648\n    __retaddr_34:
+    %SystemUInt32, 0x0000DEC0\n    __retaddr_35: %SystemUInt32, 0x0000DEF8\n    __OnOwnershipTransferred_intnl_0:
     %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_1: %SystemBoolean, null\n   
-    __OnOwnershipTransferred_intnl_2: %SystemInt32, 0\n    __const_100: %SystemString,
+    __OnOwnershipTransferred_intnl_2: %SystemInt32, 0\n    __const_99: %SystemString,
     null\n    __OnOwnershipTransferred_intnl_3: %SystemString, null\n    __OnOwnershipTransferred_intnl_4:
     %SystemString, null\n    __OnOwnershipTransferred_intnl_5: %SystemString, null\n   
-    __const_101: %SystemString, \"owner\"\n    __OnOwnershipTransferred_intnl_6:
-    %SystemString, null\n    __retaddr_36: %SystemUInt32, 0x0000DED0\n    __OnOwnershipTransferred_intnl_7:
+    __const_100: %SystemString, \"owner\"\n    __OnOwnershipTransferred_intnl_6:
+    %SystemString, null\n    __retaddr_36: %SystemUInt32, 0x0000E0E0\n    __OnOwnershipTransferred_intnl_7:
     %SystemString, null\n    __OnOwnershipTransferred_intnl_8: %SystemString, null\n   
     __OnOwnershipTransferred_intnl_9: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_10:
     %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_11: %VRCSDKBaseVRCPlayerApi,
     null\n    __OnOwnershipTransferred_intnl_12: %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_13:
-    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x0000E0AC\n    __OnOwnershipTransferred_intnl_14:
-    %SystemString, null\n    __retaddr_38: %SystemUInt32, 0x0000E110\n    __const_102:
+    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x0000E2BC\n    __OnOwnershipTransferred_intnl_14:
+    %SystemString, null\n    __retaddr_38: %SystemUInt32, 0x0000E320\n    __const_101:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_0:
-    %SystemString, null\n    __const_103: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1:
+    %SystemString, null\n    __const_102: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_2:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_3:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_4:
-    %SystemString, null\n    __const_104: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5:
-    %SystemString, null\n    __retaddr_39: %SystemUInt32, 0x0000E224\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_6:
+    %SystemString, null\n    __const_103: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5:
+    %SystemString, null\n    __retaddr_39: %SystemUInt32, 0x0000E434\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_6:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_7:
-    %SystemString, null\n    __const_105: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8:
-    %SystemString, null\n    __retaddr_40: %SystemUInt32, 0x0000E2A8\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_9:
+    %SystemString, null\n    __const_104: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8:
+    %SystemString, null\n    __retaddr_40: %SystemUInt32, 0x0000E4B8\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_9:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_10:
-    %SystemString, null\n    __const_106: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11:
+    %SystemString, null\n    __const_105: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_12:
-    %SystemString, null\n    __const_107: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_13:
+    %SystemString, null\n    __const_106: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_13:
     %SystemBoolean, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_14:
     %SystemInt32, 0\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_15:
-    %SystemBoolean, null\n    __const_108: %SystemString, \",\"\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_16:
+    %SystemBoolean, null\n    __const_107: %SystemString, \",\"\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_16:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17:
-    %SystemString, null\n    __const_109: %SystemString, \"}\"\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_18:
+    %SystemString, null\n    __const_108: %SystemString, \"}\"\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_18:
     %SystemString, null\n    __JsonString__SystemString_intnl_0: %SystemBoolean,
-    null\n    __const_110: %SystemString, \"null\"\n    __const_111: %SystemString,
-    null\n    __const_112: %SystemString, null\n    __const_113: %SystemString, null\n   
-    __JsonString__SystemString_intnl_1: %SystemString, null\n    __const_114: %SystemString,
-    null\n    __JsonString__SystemString_intnl_2: %SystemString, null\n    __const_115:
-    %SystemString, \"\\n\"\n    __const_116: %SystemString, null\n    __JsonString__SystemString_intnl_3:
-    %SystemString, null\n    __const_117: %SystemString, null\n    __const_118: %SystemString,
-    null\n    __JsonString__SystemString_intnl_4: %SystemString, null\n    __const_119:
-    %SystemString, \"\t\"\n    __const_120: %SystemString, null\n    __JsonString__SystemString_intnl_5:
+    null\n    __const_109: %SystemString, \"null\"\n    __const_110: %SystemString,
+    null\n    __const_111: %SystemString, null\n    __const_112: %SystemString, null\n   
+    __JsonString__SystemString_intnl_1: %SystemString, null\n    __const_113: %SystemString,
+    null\n    __JsonString__SystemString_intnl_2: %SystemString, null\n    __const_114:
+    %SystemString, \"\\n\"\n    __const_115: %SystemString, null\n    __JsonString__SystemString_intnl_3:
+    %SystemString, null\n    __const_116: %SystemString, null\n    __const_117: %SystemString,
+    null\n    __JsonString__SystemString_intnl_4: %SystemString, null\n    __const_118:
+    %SystemString, \"\t\"\n    __const_119: %SystemString, null\n    __JsonString__SystemString_intnl_5:
     %SystemString, null\n    __JsonString__SystemString_intnl_6: %SystemString, null\n   
     __JsonString__SystemString_intnl_7: %SystemString, null\n    __EvtFixed__SystemDouble_intnl_0:
     %SystemBoolean, null\n    __EvtFixed__SystemDouble_intnl_1: %SystemDouble, 0\n   
@@ -7274,54 +7306,63 @@ MonoBehaviour:
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerLeft_intnl_0\n        COPY\n        PUSH, __OnPlayerLeft_intnl_0\n       
     PUSH, __OnPlayerLeft_vvbcStart\n        COPY\n        PUSH, onPlayerLeftPlayer\n       
-    PUSH, __OnPlayerLeft___inl12__player\n        COPY\n        PUSH, __OnPlayerLeft___inl12__player\n       
-    PUSH, __const_98\n        PUSH, __OnPlayerLeft_intnl_1\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_1\n        JUMP_IF_FALSE, __OnPlayerLeft_L0\n       
-    JUMP, __OnPlayerLeft_L1\n    __OnPlayerLeft_L0:\n        PUSH, __OnPlayerLeft___inl12__player\n       
-    PUSH, __OnPlayerLeft_intnl_2\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n       
-    PUSH, __OnPlayerLeft_intnl_2\n        PUSH, __OnPlayerLeft___inl12__id\n       
+    PUSH, __OnPlayerLeft___inl12__player\n        COPY\n        PUSH, _log\n       
+    JUMP_IF_FALSE, __OnPlayerLeft_L0\n        PUSH, __OnPlayerLeft___inl12__player\n       
+    PUSH, __OnPlayerLeft_intnl_1\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnPlayerLeft_intnl_1\n        JUMP_IF_FALSE, __OnPlayerLeft_L2\n       
+    PUSH, __OnPlayerLeft___inl12__player\n        PUSH, __OnPlayerLeft_intnl_2\n       
+    EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        PUSH,
+    __OnPlayerLeft_intnl_2\n        PUSH, __OnPlayerLeft___inl12____t0\n        COPY\n       
+    JUMP, __OnPlayerLeft_L3\n    __OnPlayerLeft_L2:\n        PUSH, __const_12\n       
+    PUSH, __OnPlayerLeft___inl12____t0\n        COPY\n    __OnPlayerLeft_L3:\n       
+    PUSH, __OnPlayerLeft___inl12____t0\n        PUSH, __OnPlayerLeft___inl12__id\n       
     COPY\n        PUSH, __OnPlayerLeft___inl12__id\n        PUSH, __const_12\n       
     PUSH, __OnPlayerLeft_intnl_3\n        EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_3\n        PUSH, __OnPlayerLeft___inl12____t0\n       
-    COPY\n        PUSH, __OnPlayerLeft___inl12____t0\n        JUMP_IF_FALSE, __OnPlayerLeft_L3\n       
+    PUSH, __OnPlayerLeft_intnl_3\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    COPY\n        PUSH, __OnPlayerLeft___inl12____t1\n        JUMP_IF_FALSE, __OnPlayerLeft_L5\n       
     PUSH, __OnPlayerLeft___inl12__id\n        PUSH, _umpireId\n        PUSH, __OnPlayerLeft_intnl_4\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_4\n        PUSH, __OnPlayerLeft___inl12____t0\n       
-    COPY\n    __OnPlayerLeft_L3:\n        PUSH, __OnPlayerLeft___inl12____t0\n       
-    JUMP_IF_FALSE, __OnPlayerLeft_L5\n        PUSH, __OnPlayerLeft___inl12__id\n       
-    PUSH, _leftId\n        COPY\n    __OnPlayerLeft_L5:\n        PUSH, __const_61\n       
+    PUSH, __OnPlayerLeft_intnl_4\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    COPY\n    __OnPlayerLeft_L5:\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    JUMP_IF_FALSE, __OnPlayerLeft_L7\n        PUSH, __OnPlayerLeft___inl12__id\n       
+    PUSH, _leftId\n        COPY\n    __OnPlayerLeft_L7:\n        PUSH, __const_61\n       
     PUSH, __OnPlayerLeft___inl12__id\n        PUSH, __OnPlayerLeft_intnl_5\n       
     EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __OnPlayerLeft_intnl_5\n        PUSH, __const_99\n        PUSH, __OnPlayerLeft_intnl_6\n       
+    PUSH, __OnPlayerLeft_intnl_5\n        PUSH, __const_98\n        PUSH, __OnPlayerLeft_intnl_6\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __OnPlayerLeft_intnl_6\n        PUSH, __OnPlayerLeft___inl12____t2\n       
-    COPY\n        PUSH, __OnPlayerLeft___inl12__id\n        PUSH, _umpireId\n       
-    PUSH, __OnPlayerLeft_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_7\n        JUMP_IF_FALSE, __OnPlayerLeft_L6\n       
-    PUSH, __const_64\n        PUSH, __OnPlayerLeft___inl12____t1\n        COPY\n       
-    JUMP, __OnPlayerLeft_L7\n    __OnPlayerLeft_L6:\n        PUSH, __const_65\n       
-    PUSH, __OnPlayerLeft___inl12____t1\n        COPY\n    __OnPlayerLeft_L7:\n       
+    PUSH, __OnPlayerLeft_intnl_6\n        PUSH, __OnPlayerLeft___inl12____t4\n       
+    COPY\n        PUSH, __OnPlayerLeft___inl12__id\n        PUSH, __const_12\n       
+    PUSH, __OnPlayerLeft_intnl_7\n        EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnPlayerLeft_intnl_7\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    COPY\n        PUSH, __OnPlayerLeft___inl12____t3\n        JUMP_IF_FALSE, __OnPlayerLeft_L9\n       
+    PUSH, __OnPlayerLeft___inl12__id\n        PUSH, _umpireId\n        PUSH, __OnPlayerLeft_intnl_8\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnPlayerLeft_intnl_8\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    COPY\n    __OnPlayerLeft_L9:\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    JUMP_IF_FALSE, __OnPlayerLeft_L10\n        PUSH, __const_64\n        PUSH, __OnPlayerLeft___inl12____t2\n       
+    COPY\n        JUMP, __OnPlayerLeft_L11\n    __OnPlayerLeft_L10:\n        PUSH,
+    __const_65\n        PUSH, __OnPlayerLeft___inl12____t2\n        COPY\n    __OnPlayerLeft_L11:\n       
     PUSH, __const_67\n        PUSH, __OnPlayerLeft___inl25__component\n        COPY\n       
     PUSH, __const_96\n        PUSH, __OnPlayerLeft___inl25__ev\n        COPY\n       
-    PUSH, __OnPlayerLeft___inl12____t2\n        PUSH, __OnPlayerLeft___inl12____t1\n       
-    PUSH, __OnPlayerLeft_intnl_8\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __OnPlayerLeft_intnl_8\n        PUSH, __OnPlayerLeft___inl25__fields\n       
-    COPY\n        PUSH, _log\n        JUMP_IF_FALSE, __OnPlayerLeft_L8\n        PUSH,
-    __OnPlayerLeft_intnl_9\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
-    PUSH, __OnPlayerLeft_intnl_9\n        PUSH, __OnPlayerLeft___inl25____inl_t2\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_10\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
-    PUSH, __OnPlayerLeft_intnl_10\n        PUSH, __OnPlayerLeft___inl25____inl_t3\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_11\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnPlayerLeft_intnl_11\n        PUSH, __OnPlayerLeft___inl25____inl16__local\n       
-    COPY\n        PUSH, __OnPlayerLeft___inl25____inl16__local\n        PUSH, __OnPlayerLeft_intnl_12\n       
+    PUSH, __OnPlayerLeft___inl12____t4\n        PUSH, __OnPlayerLeft___inl12____t2\n       
+    PUSH, __OnPlayerLeft_intnl_9\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    PUSH, __OnPlayerLeft_intnl_9\n        PUSH, __OnPlayerLeft___inl25__fields\n       
+    COPY\n        PUSH, _log\n        JUMP_IF_FALSE, __OnPlayerLeft_L12\n       
+    PUSH, __OnPlayerLeft_intnl_10\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
+    PUSH, __OnPlayerLeft_intnl_10\n        PUSH, __OnPlayerLeft___inl25____inl_t2\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_11\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
+    PUSH, __OnPlayerLeft_intnl_11\n        PUSH, __OnPlayerLeft___inl25____inl_t3\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_12\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnPlayerLeft_intnl_12\n        PUSH, __OnPlayerLeft___inl25____inl16__local\n       
+    COPY\n        PUSH, __OnPlayerLeft___inl25____inl16__local\n        PUSH, __OnPlayerLeft_intnl_13\n       
     EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_12\n        JUMP_IF_FALSE, __OnPlayerLeft_L10\n       
-    PUSH, __OnPlayerLeft___inl25____inl16__local\n        PUSH, __OnPlayerLeft_intnl_13\n       
+    PUSH, __OnPlayerLeft_intnl_13\n        JUMP_IF_FALSE, __OnPlayerLeft_L14\n       
+    PUSH, __OnPlayerLeft___inl25____inl16__local\n        PUSH, __OnPlayerLeft_intnl_14\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        PUSH,
-    __OnPlayerLeft_intnl_13\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
-    COPY\n        JUMP, __OnPlayerLeft_L11\n    __OnPlayerLeft_L10:\n        PUSH,
+    __OnPlayerLeft_intnl_14\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
+    COPY\n        JUMP, __OnPlayerLeft_L15\n    __OnPlayerLeft_L14:\n        PUSH,
     __const_12\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n        COPY\n   
-    __OnPlayerLeft_L11:\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
+    __OnPlayerLeft_L15:\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
     PUSH, __OnPlayerLeft___inl25____inl_t4\n        COPY\n        PUSH, __OnPlayerLeft___inl25__component\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
     COPY\n        PUSH, __OnPlayerLeft___inl25__ev\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1\n       
@@ -7332,9 +7373,9 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_32\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
     COPY\n        JUMP, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
-    PUSH, __OnPlayerLeft_intnl_14\n        COPY\n        PUSH, __OnPlayerLeft_intnl_14\n       
-    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n        JUMP, __OnPlayerLeft_L8\n   
-    __OnPlayerLeft_L8:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, __OnPlayerLeft_intnl_15\n        COPY\n        PUSH, __OnPlayerLeft_intnl_15\n       
+    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n        JUMP, __OnPlayerLeft_L12\n   
+    __OnPlayerLeft_L12:\n        PUSH, __recStack\n        PUSH, __recSp\n       
     PUSH, onPlayerLeftPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -7350,15 +7391,23 @@ MonoBehaviour:
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t2\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t2\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t4\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -7454,9 +7503,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft_intnl_15\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __retaddr_33\n        PUSH, __Observe_retjump\n        COPY\n        JUMP,
     Observe\n        PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft_intnl_15\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft_intnl_14\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -7527,15 +7583,21 @@ MonoBehaviour:
     PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl25__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t4\n       
+    EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t2\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
-    EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
-    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
+    PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12__id\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -7546,13 +7608,13 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerLeftPlayer\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerLeft_L1:\n       
-    PUSH, __OnPlayerLeft_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_34\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
-    COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnPlayerLeft_retjump\n   
-    .export _onOwnershipTransferred\n    _onOwnershipTransferred:\n        PUSH,
-    __const_59\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
-    PUSH, __retaddr_35\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        JUMP,
+    __OnPlayerLeft_L0\n    __OnPlayerLeft_L0:\n        PUSH, __OnPlayerLeft_vvbcStart\n       
+    PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_34\n       
+    PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
+    JUMP_INDIRECT, __OnPlayerLeft_retjump\n    .export _onOwnershipTransferred\n   
+    _onOwnershipTransferred:\n        PUSH, __const_59\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n       
+    COPY\n        PUSH, __retaddr_35\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnOwnershipTransferred_intnl_0\n        COPY\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
     PUSH, __OnOwnershipTransferred_vvbcStart\n        COPY\n        PUSH, onOwnershipTransferredPlayer\n       
@@ -7566,7 +7628,7 @@ MonoBehaviour:
     PUSH, __OnOwnershipTransferred_intnl_2\n        PUSH, __OnOwnershipTransferred___inl14____t0\n       
     COPY\n        JUMP, __OnOwnershipTransferred_L3\n    __OnOwnershipTransferred_L2:\n       
     PUSH, __const_12\n        PUSH, __OnOwnershipTransferred___inl14____t0\n       
-    COPY\n    __OnOwnershipTransferred_L3:\n        PUSH, __const_100\n        PUSH,
+    COPY\n    __OnOwnershipTransferred_L3:\n        PUSH, __const_99\n        PUSH,
     __OnOwnershipTransferred___inl14____t0\n        PUSH, __OnOwnershipTransferred_intnl_3\n       
     EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
     PUSH, __OnOwnershipTransferred_intnl_3\n        PUSH, __const_87\n        PUSH,
@@ -7579,7 +7641,7 @@ MonoBehaviour:
     COPY\n        JUMP, __OnOwnershipTransferred_L5\n    __OnOwnershipTransferred_L4:\n       
     PUSH, __const_57\n        PUSH, __OnOwnershipTransferred___inl14____t1\n       
     COPY\n    __OnOwnershipTransferred_L5:\n        PUSH, __const_67\n        PUSH,
-    __OnOwnershipTransferred___inl27__component\n        COPY\n        PUSH, __const_101\n       
+    __OnOwnershipTransferred___inl27__component\n        COPY\n        PUSH, __const_100\n       
     PUSH, __OnOwnershipTransferred___inl27__ev\n        COPY\n        PUSH, __OnOwnershipTransferred___inl14____t2\n       
     PUSH, __OnOwnershipTransferred_intnl_6\n        COPY\n        PUSH, __OnOwnershipTransferred___inl14____t1\n       
     PUSH, __JsonString__SystemString_p_0\n        COPY\n        PUSH, __retaddr_36\n       
@@ -7628,11 +7690,11 @@ MonoBehaviour:
     PUSH, __retaddr_end\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
     COPY\n        JUMP, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body\n   
     __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body:\n       
-    PUSH, __const_102\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
+    PUSH, __const_101\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_0\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_0\n       
-    PUSH, __const_103\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1\n       
+    PUSH, __const_102\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
@@ -7646,7 +7708,7 @@ MonoBehaviour:
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_4\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_4\n       
-    PUSH, __const_104\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5\n       
+    PUSH, __const_103\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_2\n       
     PUSH, __EvtFixed__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_39\n       
@@ -7657,7 +7719,7 @@ MonoBehaviour:
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_7\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_7\n       
-    PUSH, __const_105\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8\n       
+    PUSH, __const_104\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_3\n       
     PUSH, __EvtFixed__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_40\n       
@@ -7668,7 +7730,7 @@ MonoBehaviour:
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_10\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_10\n       
-    PUSH, __const_106\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11\n       
+    PUSH, __const_105\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_4\n       
@@ -7677,7 +7739,7 @@ MonoBehaviour:
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_12\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t2\n       
     COPY\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
-    PUSH, __const_107\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_13\n       
+    PUSH, __const_106\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_13\n       
     EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_13\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
@@ -7693,7 +7755,7 @@ MonoBehaviour:
     COPY\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L1:\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
     JUMP_IF_FALSE, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L2\n       
-    PUSH, __const_108\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
+    PUSH, __const_107\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_16\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_16\n       
@@ -7707,7 +7769,7 @@ MonoBehaviour:
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17\n       
-    PUSH, __const_109\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_18\n       
+    PUSH, __const_108\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_18\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_18\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
@@ -7717,30 +7779,30 @@ MonoBehaviour:
     .export JsonString__SystemString\n    JsonString__SystemString:\n        PUSH,
     __retaddr_end\n        PUSH, __JsonString__SystemString_retjump\n        COPY\n       
     JUMP, __JsonString__SystemString_body\n    __JsonString__SystemString_body:\n       
-    PUSH, __JsonString__SystemString_p_0\n        PUSH, __const_107\n        PUSH,
+    PUSH, __JsonString__SystemString_p_0\n        PUSH, __const_106\n        PUSH,
     __JsonString__SystemString_intnl_0\n        EXTERN, \"SystemString.__op_Equality__SystemString_SystemString__SystemBoolean\"\n       
     PUSH, __JsonString__SystemString_intnl_0\n        JUMP_IF_FALSE, __JsonString__SystemString_L1\n       
-    PUSH, __const_110\n        PUSH, __JsonString__SystemString_ret\n        COPY\n       
+    PUSH, __const_109\n        PUSH, __JsonString__SystemString_ret\n        COPY\n       
     PUSH, __JsonString__SystemString_ret\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __JsonString__SystemString_retjump\n    __JsonString__SystemString_L1:\n       
-    PUSH, __JsonString__SystemString_p_0\n        PUSH, __const_112\n        PUSH,
-    __const_113\n        PUSH, __JsonString__SystemString_intnl_1\n        EXTERN,
+    PUSH, __JsonString__SystemString_p_0\n        PUSH, __const_111\n        PUSH,
+    __const_112\n        PUSH, __JsonString__SystemString_intnl_1\n        EXTERN,
     \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_1\n        PUSH, __const_111\n       
-    PUSH, __const_114\n        PUSH, __JsonString__SystemString_intnl_2\n       
+    PUSH, __JsonString__SystemString_intnl_1\n        PUSH, __const_110\n       
+    PUSH, __const_113\n        PUSH, __JsonString__SystemString_intnl_2\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_2\n        PUSH, __const_115\n       
-    PUSH, __const_116\n        PUSH, __JsonString__SystemString_intnl_3\n       
+    PUSH, __JsonString__SystemString_intnl_2\n        PUSH, __const_114\n       
+    PUSH, __const_115\n        PUSH, __JsonString__SystemString_intnl_3\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_3\n        PUSH, __const_117\n       
-    PUSH, __const_118\n        PUSH, __JsonString__SystemString_intnl_4\n       
+    PUSH, __JsonString__SystemString_intnl_3\n        PUSH, __const_116\n       
+    PUSH, __const_117\n        PUSH, __JsonString__SystemString_intnl_4\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_4\n        PUSH, __const_119\n       
-    PUSH, __const_120\n        PUSH, __JsonString__SystemString_intnl_5\n       
+    PUSH, __JsonString__SystemString_intnl_4\n        PUSH, __const_118\n       
+    PUSH, __const_119\n        PUSH, __JsonString__SystemString_intnl_5\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __const_111\n        PUSH, __JsonString__SystemString_intnl_5\n       
+    PUSH, __const_110\n        PUSH, __JsonString__SystemString_intnl_5\n       
     PUSH, __JsonString__SystemString_intnl_6\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_6\n        PUSH, __const_111\n       
+    PUSH, __JsonString__SystemString_intnl_6\n        PUSH, __const_110\n       
     PUSH, __JsonString__SystemString_intnl_7\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __JsonString__SystemString_intnl_7\n        PUSH, __JsonString__SystemString_ret\n       
     COPY\n        PUSH, __JsonString__SystemString_ret\n        PUSH, __returnValue\n       
@@ -7967,24 +8029,25 @@ MonoBehaviour:
     %SystemUInt32, 0xFFFFFFFC\n    onPlayerLeftPlayer: %VRCSDKBaseVRCPlayerApi, null\n   
     __OnPlayerLeft_vvbcStart: %SystemDouble, 0\n    __OnPlayerLeft___inl12__player:
     %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft___inl12__id: %SystemInt32,
-    0\n    __OnPlayerLeft___inl12____t0: %SystemBoolean, null\n    __OnPlayerLeft___inl12____t1:
-    %SystemString, null\n    __OnPlayerLeft___inl12____t2: %SystemString, null\n   
-    __OnPlayerLeft___inl25__component: %SystemString, null\n    __OnPlayerLeft___inl25__ev:
-    %SystemString, null\n    __OnPlayerLeft___inl25__fields: %SystemString, null\n   
-    __OnPlayerLeft___inl25____inl_t2: %SystemDouble, 0\n    __OnPlayerLeft___inl25____inl_t3:
-    %SystemDouble, 0\n    __OnPlayerLeft___inl25____inl_t4: %SystemInt32, 0\n   
-    __OnPlayerLeft___inl25____inl16__local: %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft___inl25____inl16____t0:
-    %SystemInt32, 0\n    __OnPlayerLeft_retjump: %SystemUInt32, 0xFFFFFFFC\n    onOwnershipTransferredPlayer:
-    %VRCSDKBaseVRCPlayerApi, null\n    __OnOwnershipTransferred_vvbcStart: %SystemDouble,
-    0\n    __OnOwnershipTransferred___inl14__player: %VRCSDKBaseVRCPlayerApi, null\n   
-    __OnOwnershipTransferred___inl14__valid: %SystemBoolean, null\n    __OnOwnershipTransferred___inl14____t0:
-    %SystemInt32, 0\n    __OnOwnershipTransferred___inl14____t1: %SystemString, null\n   
-    __OnOwnershipTransferred___inl14____t2: %SystemString, null\n    __OnOwnershipTransferred___inl27__component:
-    %SystemString, null\n    __OnOwnershipTransferred___inl27__ev: %SystemString,
-    null\n    __OnOwnershipTransferred___inl27__fields: %SystemString, null\n   
-    __OnOwnershipTransferred___inl27____inl_t2: %SystemDouble, 0\n    __OnOwnershipTransferred___inl27____inl_t3:
-    %SystemDouble, 0\n    __OnOwnershipTransferred___inl27____inl_t4: %SystemInt32,
-    0\n    __OnOwnershipTransferred___inl27____inl16__local: %VRCSDKBaseVRCPlayerApi,
+    0\n    __OnPlayerLeft___inl12____t0: %SystemInt32, 0\n    __OnPlayerLeft___inl12____t1:
+    %SystemBoolean, null\n    __OnPlayerLeft___inl12____t2: %SystemString, null\n   
+    __OnPlayerLeft___inl12____t3: %SystemBoolean, null\n    __OnPlayerLeft___inl12____t4:
+    %SystemString, null\n    __OnPlayerLeft___inl25__component: %SystemString, null\n   
+    __OnPlayerLeft___inl25__ev: %SystemString, null\n    __OnPlayerLeft___inl25__fields:
+    %SystemString, null\n    __OnPlayerLeft___inl25____inl_t2: %SystemDouble, 0\n   
+    __OnPlayerLeft___inl25____inl_t3: %SystemDouble, 0\n    __OnPlayerLeft___inl25____inl_t4:
+    %SystemInt32, 0\n    __OnPlayerLeft___inl25____inl16__local: %VRCSDKBaseVRCPlayerApi,
+    null\n    __OnPlayerLeft___inl25____inl16____t0: %SystemInt32, 0\n    __OnPlayerLeft_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    onOwnershipTransferredPlayer: %VRCSDKBaseVRCPlayerApi,
+    null\n    __OnOwnershipTransferred_vvbcStart: %SystemDouble, 0\n    __OnOwnershipTransferred___inl14__player:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnOwnershipTransferred___inl14__valid: %SystemBoolean,
+    null\n    __OnOwnershipTransferred___inl14____t0: %SystemInt32, 0\n    __OnOwnershipTransferred___inl14____t1:
+    %SystemString, null\n    __OnOwnershipTransferred___inl14____t2: %SystemString,
+    null\n    __OnOwnershipTransferred___inl27__component: %SystemString, null\n   
+    __OnOwnershipTransferred___inl27__ev: %SystemString, null\n    __OnOwnershipTransferred___inl27__fields:
+    %SystemString, null\n    __OnOwnershipTransferred___inl27____inl_t2: %SystemDouble,
+    0\n    __OnOwnershipTransferred___inl27____inl_t3: %SystemDouble, 0\n    __OnOwnershipTransferred___inl27____inl_t4:
+    %SystemInt32, 0\n    __OnOwnershipTransferred___inl27____inl16__local: %VRCSDKBaseVRCPlayerApi,
     null\n    __OnOwnershipTransferred___inl27____inl16____t0: %SystemInt32, 0\n   
     __OnOwnershipTransferred_retjump: %SystemUInt32, 0xFFFFFFFC\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1:
@@ -8226,47 +8289,47 @@ MonoBehaviour:
     %SystemString, null\n    __OnPlayerJoined_intnl_14: %SystemBoolean, null\n   
     __retaddr_29: %SystemUInt32, 0x0000C00C\n    __OnPlayerJoined_intnl_16: %SystemString,
     null\n    __retaddr_30: %SystemUInt32, 0x0000C04C\n    __retaddr_31: %SystemUInt32,
-    0x0000C0C4\n    __OnPlayerLeft_intnl_0: %SystemDouble, 0\n    __const_98: %SystemObject,
-    null\n    __OnPlayerLeft_intnl_1: %SystemBoolean, null\n    __OnPlayerLeft_intnl_2:
-    %SystemInt32, 0\n    __OnPlayerLeft_intnl_3: %SystemBoolean, null\n    __OnPlayerLeft_intnl_4:
-    %SystemBoolean, null\n    __OnPlayerLeft_intnl_5: %SystemString, null\n    __const_99:
-    %SystemString, null\n    __OnPlayerLeft_intnl_6: %SystemString, null\n    __OnPlayerLeft_intnl_7:
-    %SystemBoolean, null\n    __OnPlayerLeft_intnl_8: %SystemString, null\n    __OnPlayerLeft_intnl_9:
-    %SystemDouble, 0\n    __OnPlayerLeft_intnl_10: %SystemDouble, 0\n    __OnPlayerLeft_intnl_11:
-    %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_12: %SystemBoolean, null\n   
-    __OnPlayerLeft_intnl_13: %SystemInt32, 0\n    __retaddr_32: %SystemUInt32, 0x0000C4A4\n   
-    __OnPlayerLeft_intnl_14: %SystemString, null\n    __retaddr_33: %SystemUInt32,
-    0x0000CC64\n    __retaddr_34: %SystemUInt32, 0x0000D414\n    __retaddr_35: %SystemUInt32,
-    0x0000D44C\n    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __const_100:
+    0x0000C0C4\n    __OnPlayerLeft_intnl_0: %SystemDouble, 0\n    __OnPlayerLeft_intnl_1:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_2: %SystemInt32, 0\n    __OnPlayerLeft_intnl_3:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_4: %SystemBoolean, null\n    __OnPlayerLeft_intnl_5:
+    %SystemString, null\n    __const_98: %SystemString, null\n    __OnPlayerLeft_intnl_6:
+    %SystemString, null\n    __OnPlayerLeft_intnl_7: %SystemBoolean, null\n    __OnPlayerLeft_intnl_8:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_9: %SystemString, null\n    __OnPlayerLeft_intnl_10:
+    %SystemDouble, 0\n    __OnPlayerLeft_intnl_11: %SystemDouble, 0\n    __OnPlayerLeft_intnl_12:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_13: %SystemBoolean, null\n   
+    __OnPlayerLeft_intnl_14: %SystemInt32, 0\n    __retaddr_32: %SystemUInt32, 0x0000C52C\n   
+    __OnPlayerLeft_intnl_15: %SystemString, null\n    __retaddr_33: %SystemUInt32,
+    0x0000CDAC\n    __retaddr_34: %SystemUInt32, 0x0000D61C\n    __retaddr_35: %SystemUInt32,
+    0x0000D654\n    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __const_99:
     %SystemString, null\n    __OnOwnershipTransferred_intnl_3: %SystemString, null\n   
-    __const_101: %SystemString, \"owner\"\n    __OnOwnershipTransferred_intnl_6:
-    %SystemString, null\n    __retaddr_36: %SystemUInt32, 0x0000D5D0\n    __OnOwnershipTransferred_intnl_7:
+    __const_100: %SystemString, \"owner\"\n    __OnOwnershipTransferred_intnl_6:
+    %SystemString, null\n    __retaddr_36: %SystemUInt32, 0x0000D7D8\n    __OnOwnershipTransferred_intnl_7:
     %SystemString, null\n    __OnOwnershipTransferred_intnl_12: %SystemBoolean, null\n   
-    __retaddr_37: %SystemUInt32, 0x0000D720\n    __OnOwnershipTransferred_intnl_14:
-    %SystemString, null\n    __retaddr_38: %SystemUInt32, 0x0000D760\n    __const_102:
+    __retaddr_37: %SystemUInt32, 0x0000D928\n    __OnOwnershipTransferred_intnl_14:
+    %SystemString, null\n    __retaddr_38: %SystemUInt32, 0x0000D968\n    __const_101:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_0:
-    %SystemString, null\n    __const_103: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1:
+    %SystemString, null\n    __const_102: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_2:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_3:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_4:
-    %SystemString, null\n    __const_104: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5:
-    %SystemString, null\n    __retaddr_39: %SystemUInt32, 0x0000D86C\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_6:
+    %SystemString, null\n    __const_103: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5:
+    %SystemString, null\n    __retaddr_39: %SystemUInt32, 0x0000DA74\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_6:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_7:
-    %SystemString, null\n    __const_105: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8:
-    %SystemString, null\n    __retaddr_40: %SystemUInt32, 0x0000D8DC\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_9:
+    %SystemString, null\n    __const_104: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8:
+    %SystemString, null\n    __retaddr_40: %SystemUInt32, 0x0000DAE4\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_9:
     %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_10:
-    %SystemString, null\n    __const_106: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11:
-    %SystemString, null\n    __const_107: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_14:
-    %SystemInt32, 0\n    __const_108: %SystemString, \",\"\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17:
-    %SystemString, null\n    __const_109: %SystemString, \"}\"\n    __JsonString__SystemString_intnl_0:
-    %SystemBoolean, null\n    __const_110: %SystemString, \"null\"\n    __const_111:
-    %SystemString, null\n    __const_112: %SystemString, null\n    __const_113: %SystemString,
-    null\n    __JsonString__SystemString_intnl_1: %SystemString, null\n    __const_114:
+    %SystemString, null\n    __const_105: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11:
+    %SystemString, null\n    __const_106: %SystemString, null\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_14:
+    %SystemInt32, 0\n    __const_107: %SystemString, \",\"\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17:
+    %SystemString, null\n    __const_108: %SystemString, \"}\"\n    __JsonString__SystemString_intnl_0:
+    %SystemBoolean, null\n    __const_109: %SystemString, \"null\"\n    __const_110:
+    %SystemString, null\n    __const_111: %SystemString, null\n    __const_112: %SystemString,
+    null\n    __JsonString__SystemString_intnl_1: %SystemString, null\n    __const_113:
     %SystemString, null\n    __JsonString__SystemString_intnl_2: %SystemString, null\n   
-    __const_115: %SystemString, \"\\n\"\n    __const_116: %SystemString, null\n   
-    __JsonString__SystemString_intnl_3: %SystemString, null\n    __const_117: %SystemString,
-    null\n    __const_118: %SystemString, null\n    __JsonString__SystemString_intnl_4:
-    %SystemString, null\n    __const_119: %SystemString, \"\t\"\n    __const_120:
+    __const_114: %SystemString, \"\\n\"\n    __const_115: %SystemString, null\n   
+    __JsonString__SystemString_intnl_3: %SystemString, null\n    __const_116: %SystemString,
+    null\n    __const_117: %SystemString, null\n    __JsonString__SystemString_intnl_4:
+    %SystemString, null\n    __const_118: %SystemString, \"\t\"\n    __const_119:
     %SystemString, null\n    __JsonString__SystemString_intnl_5: %SystemString, null\n   
     __JsonString__SystemString_intnl_6: %SystemString, null\n    __EvtFixed__SystemDouble_intnl_2:
     %SystemDouble, 0\n    __EvtFixed__SystemDouble_intnl_3: %SystemDouble, 0\n   
@@ -11099,54 +11162,63 @@ MonoBehaviour:
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerLeft_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerLeft_vvbcStart\n        COPY\n        PUSH, onPlayerLeftPlayer\n       
-    PUSH, __OnPlayerLeft___inl12__player\n        COPY\n        PUSH, onPlayerLeftPlayer\n       
-    PUSH, __const_98\n        PUSH, __OnPlayerLeft_intnl_1\n        EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_1\n        JUMP_IF_FALSE, __OnPlayerLeft_L0\n       
-    JUMP, __OnPlayerLeft_L1\n    __OnPlayerLeft_L0:\n        PUSH, __OnPlayerLeft___inl12__player\n       
-    PUSH, __OnPlayerLeft_intnl_2\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n       
-    PUSH, __OnPlayerLeft_intnl_2\n        PUSH, __OnPlayerLeft___inl12__id\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_2\n        PUSH, __const_12\n       
+    PUSH, __OnPlayerLeft___inl12__player\n        COPY\n        PUSH, _log\n       
+    JUMP_IF_FALSE, __OnPlayerLeft_L0\n        PUSH, __OnPlayerLeft___inl12__player\n       
+    PUSH, __OnPlayerLeft_intnl_1\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnPlayerLeft_intnl_1\n        JUMP_IF_FALSE, __OnPlayerLeft_L2\n       
+    PUSH, __OnPlayerLeft___inl12__player\n        PUSH, __OnPlayerLeft_intnl_2\n       
+    EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        PUSH,
+    __OnPlayerLeft_intnl_2\n        PUSH, __OnPlayerLeft___inl12____t0\n        COPY\n       
+    JUMP, __OnPlayerLeft_L3\n    __OnPlayerLeft_L2:\n        PUSH, __const_12\n       
+    PUSH, __OnPlayerLeft___inl12____t0\n        COPY\n    __OnPlayerLeft_L3:\n       
+    PUSH, __OnPlayerLeft___inl12____t0\n        PUSH, __OnPlayerLeft___inl12__id\n       
+    COPY\n        PUSH, __OnPlayerLeft___inl12____t0\n        PUSH, __const_12\n       
     PUSH, __OnPlayerLeft_intnl_3\n        EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_3\n        PUSH, __OnPlayerLeft___inl12____t0\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_3\n        JUMP_IF_FALSE, __OnPlayerLeft_L3\n       
+    PUSH, __OnPlayerLeft_intnl_3\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_3\n        JUMP_IF_FALSE, __OnPlayerLeft_L5\n       
     PUSH, __OnPlayerLeft___inl12__id\n        PUSH, _umpireId\n        PUSH, __OnPlayerLeft_intnl_4\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_4\n        PUSH, __OnPlayerLeft___inl12____t0\n       
-    COPY\n    __OnPlayerLeft_L3:\n        PUSH, __OnPlayerLeft___inl12____t0\n       
-    JUMP_IF_FALSE, __OnPlayerLeft_L5\n        PUSH, __OnPlayerLeft___inl12__id\n       
-    PUSH, _leftId\n        COPY\n    __OnPlayerLeft_L5:\n        PUSH, __const_61\n       
+    PUSH, __OnPlayerLeft_intnl_4\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    COPY\n    __OnPlayerLeft_L5:\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    JUMP_IF_FALSE, __OnPlayerLeft_L7\n        PUSH, __OnPlayerLeft___inl12__id\n       
+    PUSH, _leftId\n        COPY\n    __OnPlayerLeft_L7:\n        PUSH, __const_61\n       
     PUSH, __OnPlayerLeft___inl12__id\n        PUSH, __OnPlayerLeft_intnl_5\n       
     EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
-    PUSH, __OnPlayerLeft_intnl_5\n        PUSH, __const_99\n        PUSH, __OnPlayerLeft_intnl_6\n       
+    PUSH, __OnPlayerLeft_intnl_5\n        PUSH, __const_98\n        PUSH, __OnPlayerLeft_intnl_6\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __OnPlayerLeft_intnl_6\n        PUSH, __OnPlayerLeft___inl12____t2\n       
-    COPY\n        PUSH, __OnPlayerLeft___inl12__id\n        PUSH, _umpireId\n       
-    PUSH, __OnPlayerLeft_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_7\n        JUMP_IF_FALSE, __OnPlayerLeft_L6\n       
-    PUSH, __const_64\n        PUSH, __OnPlayerLeft___inl12____t1\n        COPY\n       
-    JUMP, __OnPlayerLeft_L7\n    __OnPlayerLeft_L6:\n        PUSH, __const_65\n       
-    PUSH, __OnPlayerLeft___inl12____t1\n        COPY\n    __OnPlayerLeft_L7:\n       
+    PUSH, __OnPlayerLeft_intnl_6\n        PUSH, __OnPlayerLeft___inl12____t4\n       
+    COPY\n        PUSH, __OnPlayerLeft___inl12__id\n        PUSH, __const_12\n       
+    PUSH, __OnPlayerLeft_intnl_7\n        EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnPlayerLeft_intnl_7\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_7\n        JUMP_IF_FALSE, __OnPlayerLeft_L9\n       
+    PUSH, __OnPlayerLeft___inl12__id\n        PUSH, _umpireId\n        PUSH, __OnPlayerLeft_intnl_8\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnPlayerLeft_intnl_8\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    COPY\n    __OnPlayerLeft_L9:\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    JUMP_IF_FALSE, __OnPlayerLeft_L10\n        PUSH, __const_64\n        PUSH, __OnPlayerLeft___inl12____t2\n       
+    COPY\n        JUMP, __OnPlayerLeft_L11\n    __OnPlayerLeft_L10:\n        PUSH,
+    __const_65\n        PUSH, __OnPlayerLeft___inl12____t2\n        COPY\n    __OnPlayerLeft_L11:\n       
     PUSH, __const_67\n        PUSH, __OnPlayerLeft___inl25__component\n        COPY\n       
     PUSH, __const_96\n        PUSH, __OnPlayerLeft___inl25__ev\n        COPY\n       
-    PUSH, __OnPlayerLeft___inl12____t2\n        PUSH, __OnPlayerLeft___inl12____t1\n       
-    PUSH, __OnPlayerLeft_intnl_8\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __OnPlayerLeft_intnl_8\n        PUSH, __OnPlayerLeft___inl25__fields\n       
-    COPY\n        PUSH, _log\n        JUMP_IF_FALSE, __OnPlayerLeft_L8\n        PUSH,
-    __OnPlayerLeft_intnl_9\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
-    PUSH, __OnPlayerLeft_intnl_9\n        PUSH, __OnPlayerLeft___inl25____inl_t2\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_10\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
-    PUSH, __OnPlayerLeft_intnl_10\n        PUSH, __OnPlayerLeft___inl25____inl_t3\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_11\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnPlayerLeft_intnl_11\n        PUSH, __OnPlayerLeft___inl25____inl16__local\n       
-    COPY\n        PUSH, __OnPlayerLeft_intnl_11\n        PUSH, __OnPlayerLeft_intnl_12\n       
+    PUSH, __OnPlayerLeft___inl12____t4\n        PUSH, __OnPlayerLeft___inl12____t2\n       
+    PUSH, __OnPlayerLeft_intnl_9\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    PUSH, __OnPlayerLeft_intnl_9\n        PUSH, __OnPlayerLeft___inl25__fields\n       
+    COPY\n        PUSH, _log\n        JUMP_IF_FALSE, __OnPlayerLeft_L12\n       
+    PUSH, __OnPlayerLeft_intnl_10\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
+    PUSH, __OnPlayerLeft_intnl_10\n        PUSH, __OnPlayerLeft___inl25____inl_t2\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_11\n        EXTERN, \"VRCSDKBaseNetworking.__GetServerTimeInSeconds__SystemDouble\"\n       
+    PUSH, __OnPlayerLeft_intnl_11\n        PUSH, __OnPlayerLeft___inl25____inl_t3\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_12\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnPlayerLeft_intnl_12\n        PUSH, __OnPlayerLeft___inl25____inl16__local\n       
+    COPY\n        PUSH, __OnPlayerLeft_intnl_12\n        PUSH, __OnPlayerLeft_intnl_13\n       
     EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerLeft_intnl_12\n        JUMP_IF_FALSE, __OnPlayerLeft_L10\n       
-    PUSH, __OnPlayerLeft___inl25____inl16__local\n        PUSH, __OnPlayerLeft_intnl_13\n       
+    PUSH, __OnPlayerLeft_intnl_13\n        JUMP_IF_FALSE, __OnPlayerLeft_L14\n       
+    PUSH, __OnPlayerLeft___inl25____inl16__local\n        PUSH, __OnPlayerLeft_intnl_14\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        PUSH,
-    __OnPlayerLeft_intnl_13\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
-    COPY\n        JUMP, __OnPlayerLeft_L11\n    __OnPlayerLeft_L10:\n        PUSH,
+    __OnPlayerLeft_intnl_14\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
+    COPY\n        JUMP, __OnPlayerLeft_L15\n    __OnPlayerLeft_L14:\n        PUSH,
     __const_12\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n        COPY\n   
-    __OnPlayerLeft_L11:\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
+    __OnPlayerLeft_L15:\n        PUSH, __OnPlayerLeft___inl25____inl16____t0\n       
     PUSH, __OnPlayerLeft___inl25____inl_t4\n        COPY\n        PUSH, __OnPlayerLeft___inl25__component\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
     COPY\n        PUSH, __OnPlayerLeft___inl25__ev\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_1\n       
@@ -11157,8 +11229,8 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_32\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
     COPY\n        JUMP, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
-    PUSH, __OnPlayerLeft_intnl_14\n        COPY\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
-    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n    __OnPlayerLeft_L8:\n       
+    PUSH, __OnPlayerLeft_intnl_15\n        COPY\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
+    EXTERN, \"UnityEngineDebug.__Log__SystemObject__SystemVoid\"\n    __OnPlayerLeft_L12:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerLeftPlayer\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -11175,15 +11247,23 @@ MonoBehaviour:
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t2\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t2\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t4\n       
     EXTERN, \"SystemStringArray.__Set__SystemInt32_SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -11279,9 +11359,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft_intnl_15\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __retaddr_33\n        PUSH, __Observe_retjump\n        COPY\n        JUMP,
     Observe\n        PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft_intnl_15\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft_intnl_14\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -11352,15 +11439,21 @@ MonoBehaviour:
     PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl25__component\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t4\n       
+    EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t3\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t2\n       
     EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemString\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
-    EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n        PUSH,
-    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t1\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12____t0\n       
+    EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
+    PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __OnPlayerLeft___inl12__id\n       
     EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n        PUSH, __recSp\n       
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -11371,7 +11464,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerLeftPlayer\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerLeft_L1:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerLeft_L0:\n       
     PUSH, __OnPlayerLeft_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
     COPY\n        PUSH, __retaddr_34\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnPlayerLeft_retjump\n   
@@ -11388,7 +11481,7 @@ MonoBehaviour:
     EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_playerId__SystemInt32\"\n        JUMP,
     __OnOwnershipTransferred_L3\n    __OnOwnershipTransferred_L2:\n        PUSH,
     __const_12\n        PUSH, __OnOwnershipTransferred___inl14____t0\n        COPY\n   
-    __OnOwnershipTransferred_L3:\n        PUSH, __const_100\n        PUSH, __OnOwnershipTransferred___inl14____t0\n       
+    __OnOwnershipTransferred_L3:\n        PUSH, __const_99\n        PUSH, __OnOwnershipTransferred___inl14____t0\n       
     PUSH, __OnOwnershipTransferred_intnl_3\n        EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
     PUSH, __OnOwnershipTransferred_intnl_3\n        PUSH, __const_87\n        PUSH,
     __OnOwnershipTransferred___inl14____t2\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
@@ -11398,7 +11491,7 @@ MonoBehaviour:
     __OnOwnershipTransferred_L5\n    __OnOwnershipTransferred_L4:\n        PUSH,
     __const_57\n        PUSH, __OnOwnershipTransferred___inl14____t1\n        COPY\n   
     __OnOwnershipTransferred_L5:\n        PUSH, __const_67\n        PUSH, __OnOwnershipTransferred___inl27__component\n       
-    COPY\n        PUSH, __const_101\n        PUSH, __OnOwnershipTransferred___inl27__ev\n       
+    COPY\n        PUSH, __const_100\n        PUSH, __OnOwnershipTransferred___inl27__ev\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl14____t2\n        PUSH, __OnOwnershipTransferred_intnl_6\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl14____t1\n        PUSH, __JsonString__SystemString_p_0\n       
     COPY\n        PUSH, __retaddr_36\n        PUSH, __JsonString__SystemString_retjump\n       
@@ -11437,11 +11530,11 @@ MonoBehaviour:
     EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString:\n       
     PUSH, __retaddr_end\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
     COPY\n    __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_body:\n       
-    PUSH, __const_102\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
+    PUSH, __const_101\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_0\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_0\n       
-    PUSH, __const_103\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1\n       
+    PUSH, __const_102\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_1\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_0\n       
@@ -11455,7 +11548,7 @@ MonoBehaviour:
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_4\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_4\n       
-    PUSH, __const_104\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5\n       
+    PUSH, __const_103\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_5\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_2\n       
     PUSH, __EvtFixed__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_39\n       
@@ -11464,7 +11557,7 @@ MonoBehaviour:
     PUSH, __EvtFixed__SystemDouble_ret\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_7\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_7\n       
-    PUSH, __const_105\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8\n       
+    PUSH, __const_104\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_8\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_3\n       
     PUSH, __EvtFixed__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_40\n       
@@ -11473,14 +11566,14 @@ MonoBehaviour:
     PUSH, __EvtFixed__SystemDouble_ret\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_10\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_10\n       
-    PUSH, __const_106\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11\n       
+    PUSH, __const_105\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_11\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_4\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t2\n       
     EXTERN, \"SystemString.__Concat__SystemObject_SystemObject__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
-    PUSH, __const_107\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
+    PUSH, __const_106\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
     EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
     JUMP_IF_FALSE, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L1\n       
@@ -11492,7 +11585,7 @@ MonoBehaviour:
     __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L1:\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t1\n       
     JUMP_IF_FALSE, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L2\n       
-    PUSH, __const_108\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
+    PUSH, __const_107\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_p_5\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString___t0\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     JUMP, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_L3\n   
@@ -11504,7 +11597,7 @@ MonoBehaviour:
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_intnl_17\n       
-    PUSH, __const_109\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
+    PUSH, __const_108\n        PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
     EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_ret\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __EvtLine__SystemString_SystemString_SystemDouble_SystemDouble_SystemInt32_SystemString_retjump\n       
@@ -11512,30 +11605,30 @@ MonoBehaviour:
     .export JsonString__SystemString\n    JsonString__SystemString:\n        PUSH,
     __retaddr_end\n        PUSH, __JsonString__SystemString_retjump\n        COPY\n   
     __JsonString__SystemString_body:\n        PUSH, __JsonString__SystemString_p_0\n       
-    PUSH, __const_107\n        PUSH, __JsonString__SystemString_intnl_0\n       
+    PUSH, __const_106\n        PUSH, __JsonString__SystemString_intnl_0\n       
     EXTERN, \"SystemString.__op_Equality__SystemString_SystemString__SystemBoolean\"\n       
     PUSH, __JsonString__SystemString_intnl_0\n        JUMP_IF_FALSE, __JsonString__SystemString_L1\n       
-    PUSH, __const_110\n        PUSH, __JsonString__SystemString_ret\n        COPY\n       
-    PUSH, __const_110\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
+    PUSH, __const_109\n        PUSH, __JsonString__SystemString_ret\n        COPY\n       
+    PUSH, __const_109\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
     __JsonString__SystemString_retjump\n    __JsonString__SystemString_L1:\n       
-    PUSH, __JsonString__SystemString_p_0\n        PUSH, __const_112\n        PUSH,
-    __const_113\n        PUSH, __JsonString__SystemString_intnl_1\n        EXTERN,
+    PUSH, __JsonString__SystemString_p_0\n        PUSH, __const_111\n        PUSH,
+    __const_112\n        PUSH, __JsonString__SystemString_intnl_1\n        EXTERN,
     \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_1\n        PUSH, __const_111\n       
-    PUSH, __const_114\n        PUSH, __JsonString__SystemString_intnl_2\n       
+    PUSH, __JsonString__SystemString_intnl_1\n        PUSH, __const_110\n       
+    PUSH, __const_113\n        PUSH, __JsonString__SystemString_intnl_2\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_2\n        PUSH, __const_115\n       
-    PUSH, __const_116\n        PUSH, __JsonString__SystemString_intnl_3\n       
+    PUSH, __JsonString__SystemString_intnl_2\n        PUSH, __const_114\n       
+    PUSH, __const_115\n        PUSH, __JsonString__SystemString_intnl_3\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_3\n        PUSH, __const_117\n       
-    PUSH, __const_118\n        PUSH, __JsonString__SystemString_intnl_4\n       
+    PUSH, __JsonString__SystemString_intnl_3\n        PUSH, __const_116\n       
+    PUSH, __const_117\n        PUSH, __JsonString__SystemString_intnl_4\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_4\n        PUSH, __const_119\n       
-    PUSH, __const_120\n        PUSH, __JsonString__SystemString_intnl_5\n       
+    PUSH, __JsonString__SystemString_intnl_4\n        PUSH, __const_118\n       
+    PUSH, __const_119\n        PUSH, __JsonString__SystemString_intnl_5\n       
     EXTERN, \"SystemString.__Replace__SystemString_SystemString__SystemString\"\n       
-    PUSH, __const_111\n        PUSH, __JsonString__SystemString_intnl_5\n       
+    PUSH, __const_110\n        PUSH, __JsonString__SystemString_intnl_5\n       
     PUSH, __JsonString__SystemString_intnl_6\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
-    PUSH, __JsonString__SystemString_intnl_6\n        PUSH, __const_111\n       
+    PUSH, __JsonString__SystemString_intnl_6\n        PUSH, __const_110\n       
     PUSH, __JsonString__SystemString_ret\n        EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
     PUSH, __JsonString__SystemString_ret\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __JsonString__SystemString_retjump\n        JUMP_INDIRECT, __JsonString__SystemString_retjump\n   
@@ -11661,21 +11754,21 @@ MonoBehaviour:
   - "=__const_91\tPrimConst\t=SystemString\t0\tString:=\"umpire\":\t\t\t\t"
   - "=__const_92\tPrimConst\t=SystemString\t0\tString:=,\"gen\":\t\t\t\t"
   - "=__const_97\tPrimConst\t=SystemString\t0\tString:=,\"action\":\"join\"\t\t\t\t"
-  - "=__const_99\tPrimConst\t=SystemString\t0\tString:=,\"action\":\"leave\",\"umpire\":\t\t\t\t"
-  - "=__const_100\tPrimConst\t=SystemString\t0\tString:=\"object\":\"MatchManager\",\"to\":\t\t\t\t"
-  - "=__const_102\tPrimConst\t=SystemString\t0\tString:=[VVBC-EVT] {\"fmt\":1,\"comp\":\"\t\t\t\t"
-  - "=__const_103\tPrimConst\t=SystemString\t0\tString:=\",\"ev\":\"\t\t\t\t"
-  - "=__const_104\tPrimConst\t=SystemString\t0\tString:=\",\"sv\":1,\"rt\":\t\t\t\t"
-  - "=__const_105\tPrimConst\t=SystemString\t0\tString:=,\"st\":\t\t\t\t"
-  - "=__const_106\tPrimConst\t=SystemString\t0\tString:=,\"obs\":\t\t\t\t"
-  - "=__const_111\tPrimConst\t=SystemString\t0\tString:=\"\t\t\t\t"
-  - "=__const_112\tPrimConst\t=SystemString\t0\tString:=\\\\\t\t\t\t"
-  - "=__const_113\tPrimConst\t=SystemString\t0\tString:=\\\\\\\\\t\t\t\t"
-  - "=__const_114\tPrimConst\t=SystemString\t0\tString:=\\\\\"\t\t\t\t"
-  - "=__const_116\tPrimConst\t=SystemString\t0\tString:=\\\\n\t\t\t\t"
-  - "=__const_117\tPrimConst\t=SystemString\t0\tString:=\\r\t\t\t\t"
-  - "=__const_118\tPrimConst\t=SystemString\t0\tString:=\\\\r\t\t\t\t"
-  - "=__const_120\tPrimConst\t=SystemString\t0\tString:=\\\\t\t\t\t\t"
+  - "=__const_98\tPrimConst\t=SystemString\t0\tString:=,\"action\":\"leave\",\"umpire\":\t\t\t\t"
+  - "=__const_99\tPrimConst\t=SystemString\t0\tString:=\"object\":\"MatchManager\",\"to\":\t\t\t\t"
+  - "=__const_101\tPrimConst\t=SystemString\t0\tString:=[VVBC-EVT] {\"fmt\":1,\"comp\":\"\t\t\t\t"
+  - "=__const_102\tPrimConst\t=SystemString\t0\tString:=\",\"ev\":\"\t\t\t\t"
+  - "=__const_103\tPrimConst\t=SystemString\t0\tString:=\",\"sv\":1,\"rt\":\t\t\t\t"
+  - "=__const_104\tPrimConst\t=SystemString\t0\tString:=,\"st\":\t\t\t\t"
+  - "=__const_105\tPrimConst\t=SystemString\t0\tString:=,\"obs\":\t\t\t\t"
+  - "=__const_110\tPrimConst\t=SystemString\t0\tString:=\"\t\t\t\t"
+  - "=__const_111\tPrimConst\t=SystemString\t0\tString:=\\\\\t\t\t\t"
+  - "=__const_112\tPrimConst\t=SystemString\t0\tString:=\\\\\\\\\t\t\t\t"
+  - "=__const_113\tPrimConst\t=SystemString\t0\tString:=\\\\\"\t\t\t\t"
+  - "=__const_115\tPrimConst\t=SystemString\t0\tString:=\\\\n\t\t\t\t"
+  - "=__const_116\tPrimConst\t=SystemString\t0\tString:=\\r\t\t\t\t"
+  - "=__const_117\tPrimConst\t=SystemString\t0\tString:=\\\\r\t\t\t\t"
+  - "=__const_119\tPrimConst\t=SystemString\t0\tString:=\\\\t\t\t\t\t"
   - "=__EvtFixed__SystemDouble_intnl_5\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__EvtFixed__SystemDouble_intnl_6\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__EvtFixed__SystemDouble_intnl_7\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
@@ -11735,21 +11828,21 @@ MonoBehaviour:
   - "=__const_91\tPrimConst\t=SystemString\t0\tString:=\"umpire\":\t\t\t\t"
   - "=__const_92\tPrimConst\t=SystemString\t0\tString:=,\"gen\":\t\t\t\t"
   - "=__const_97\tPrimConst\t=SystemString\t0\tString:=,\"action\":\"join\"\t\t\t\t"
-  - "=__const_99\tPrimConst\t=SystemString\t0\tString:=,\"action\":\"leave\",\"umpire\":\t\t\t\t"
-  - "=__const_100\tPrimConst\t=SystemString\t0\tString:=\"object\":\"MatchManager\",\"to\":\t\t\t\t"
-  - "=__const_102\tPrimConst\t=SystemString\t0\tString:=[VVBC-EVT] {\"fmt\":1,\"comp\":\"\t\t\t\t"
-  - "=__const_103\tPrimConst\t=SystemString\t0\tString:=\",\"ev\":\"\t\t\t\t"
-  - "=__const_104\tPrimConst\t=SystemString\t0\tString:=\",\"sv\":1,\"rt\":\t\t\t\t"
-  - "=__const_105\tPrimConst\t=SystemString\t0\tString:=,\"st\":\t\t\t\t"
-  - "=__const_106\tPrimConst\t=SystemString\t0\tString:=,\"obs\":\t\t\t\t"
-  - "=__const_111\tPrimConst\t=SystemString\t0\tString:=\"\t\t\t\t"
-  - "=__const_112\tPrimConst\t=SystemString\t0\tString:=\\\\\t\t\t\t"
-  - "=__const_113\tPrimConst\t=SystemString\t0\tString:=\\\\\\\\\t\t\t\t"
-  - "=__const_114\tPrimConst\t=SystemString\t0\tString:=\\\\\"\t\t\t\t"
-  - "=__const_116\tPrimConst\t=SystemString\t0\tString:=\\\\n\t\t\t\t"
-  - "=__const_117\tPrimConst\t=SystemString\t0\tString:=\\r\t\t\t\t"
-  - "=__const_118\tPrimConst\t=SystemString\t0\tString:=\\\\r\t\t\t\t"
-  - "=__const_120\tPrimConst\t=SystemString\t0\tString:=\\\\t\t\t\t\t"
+  - "=__const_98\tPrimConst\t=SystemString\t0\tString:=,\"action\":\"leave\",\"umpire\":\t\t\t\t"
+  - "=__const_99\tPrimConst\t=SystemString\t0\tString:=\"object\":\"MatchManager\",\"to\":\t\t\t\t"
+  - "=__const_101\tPrimConst\t=SystemString\t0\tString:=[VVBC-EVT] {\"fmt\":1,\"comp\":\"\t\t\t\t"
+  - "=__const_102\tPrimConst\t=SystemString\t0\tString:=\",\"ev\":\"\t\t\t\t"
+  - "=__const_103\tPrimConst\t=SystemString\t0\tString:=\",\"sv\":1,\"rt\":\t\t\t\t"
+  - "=__const_104\tPrimConst\t=SystemString\t0\tString:=,\"st\":\t\t\t\t"
+  - "=__const_105\tPrimConst\t=SystemString\t0\tString:=,\"obs\":\t\t\t\t"
+  - "=__const_110\tPrimConst\t=SystemString\t0\tString:=\"\t\t\t\t"
+  - "=__const_111\tPrimConst\t=SystemString\t0\tString:=\\\\\t\t\t\t"
+  - "=__const_112\tPrimConst\t=SystemString\t0\tString:=\\\\\\\\\t\t\t\t"
+  - "=__const_113\tPrimConst\t=SystemString\t0\tString:=\\\\\"\t\t\t\t"
+  - "=__const_115\tPrimConst\t=SystemString\t0\tString:=\\\\n\t\t\t\t"
+  - "=__const_116\tPrimConst\t=SystemString\t0\tString:=\\r\t\t\t\t"
+  - "=__const_117\tPrimConst\t=SystemString\t0\tString:=\\\\r\t\t\t\t"
+  - "=__const_119\tPrimConst\t=SystemString\t0\tString:=\\\\t\t\t\t\t"
   - "=__EvtFixed__SystemDouble_intnl_7\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__EvtFixed__SystemDouble_intnl_8\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__EvtFixed__SystemDouble_intnl_9\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
@@ -11757,10 +11850,10 @@ MonoBehaviour:
   - "=__EvtFixed__SystemDouble_intnl_16\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__EvtFixed__SystemDouble_intnl_17\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 1548
-  optExternAfter: 1548
-  optInsnBefore: 7754
-  optInsnAfter: 7331
-  optBytesBefore: 60164
-  optBytesAfter: 57312
+  optExternBefore: 1561
+  optExternAfter: 1561
+  optInsnBefore: 7822
+  optInsnAfter: 7398
+  optBytesBefore: 60692
+  optBytesAfter: 57832
   optStage: ran

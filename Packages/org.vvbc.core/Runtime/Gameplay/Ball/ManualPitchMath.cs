@@ -165,6 +165,17 @@ public static class ManualPitchMath
         return point;
     }
 
+    // A point seen from the pitcher's plate (centre, on the mound surface): x to the pitcher's
+    // right facing the plate, y up from the surface, z toward the plate. Zero without a direction.
+    public static Vector3 FromRubber(Vector3 centre, Vector3 plate, Vector3 point)
+    {
+        Vector3 forward = HorizontalDirection(centre, plate);
+        if (forward == Vector3.zero || !FiniteVector(point)) return Vector3.zero;
+        Vector3 d = point - centre;
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        return new Vector3(Vector3.Dot(d, right), d.y, Vector3.Dot(d, forward));
+    }
+
     // The anchor seen from the mound centre: x its extension along F, y its height.
     public static Vector2 AnchorFromCentre(Vector3 centre, Vector3 anchor, Vector3 forward)
     {

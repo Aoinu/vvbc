@@ -67,6 +67,18 @@ public partial class BaseTouchDetectorBehaviour
     }
 
     [TsukimiTest]
+    public void HapticsFollowTheTouchSide()
+    {
+        Assert.AreEqual(1, TouchHapticHands(ContactRules.PartLeftHand));
+        Assert.AreEqual(1, TouchHapticHands(ContactRules.PartLeftFoot));
+        Assert.AreEqual(2, TouchHapticHands(ContactRules.PartRightHand));
+        Assert.AreEqual(2, TouchHapticHands(ContactRules.PartRightFoot));
+        Assert.AreEqual(2, TouchHapticHands(ContactRules.PartCapsule | ContactRules.PartRightFoot | ContactRules.PartRightHand));
+        Assert.AreEqual(3, TouchHapticHands(ContactRules.PartLeftHand | ContactRules.PartRightFoot));
+        Assert.AreEqual(3, TouchHapticHands(ContactRules.PartCapsule));
+    }
+
+    [TsukimiTest]
     public void SeveralRegionsAreOneTouchAndSwappingRegionsSendsNothing()
     {
         ResetDetectorForTest();

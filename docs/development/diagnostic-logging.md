@@ -24,7 +24,7 @@
    黙って捨てる経路を残さない。
 2. **要求した側と決めた側の両方に出す。** 要求側は「送った」、決めた側（所有者）は「適用 / 拒否と理由」。
    要求番号で突き合わせる。
-3. **毎フレームや一定間隔のログは増やさない。** 出すのは事象が起きたときだけにする。既存の高頻度の診断
+3. **打撃処理中はフレームごとのログを書き込まない。** 投球中の追跡値はメモリに記録し、§3.7 の方法で後から出力する。既存の高頻度の診断
    （`FlightDiag`、`BallNetwork[diag]`、`PitchSync[diag]`、`[VVBC Locomotion] sample`）は対象外で、
    既存のスイッチのまま（§7）。
 4. **コードの数値ではなく名前で出す**（`RejectedNotBatter` → `"NotBatter"`、base 4 → `"home"`）。
@@ -80,6 +80,7 @@
 |---|---|---|
 | `match.request` | 要求側（モード切替、ライブ開始、TIME、判定入力、補正、初期化） | 要求番号、種類、引数 |
 | `match.result` | 決めた側（MatchManager の所有者） | 要求番号、送り手、`Applied` か拒否理由（`RejectedRoster`、`RejectedAttention` など）、残っている注意フラグ |
+| `match.correction` | 手動操作で状態を変更した所有者 | 入力者、操作、適用前後の表示値、変更した試合状態、関連する投球候補。拒否、重複、変化なしは `match.result` のみ |
 | `match.live` | 全クライアント（ライブ状態を受け取り、表示するか決めたとき） | プレー ID、採用 / 不採用、不採用なら `FindViolation` の理由。採用時は開始からの経過 `sinceStart`（PLAY 遅延の段階時間） |
 | `match.lock` | 決めた側（ライブ開始後のロスターロック） | `requested` / `retry`（保持されないまま `lockTimeoutSeconds` 経過、再要求と警告。TIME はかけない）/ `confirmed`。プレー ID、要求回数、開始からの経過、スナップショットと現在のロスター版 |
 | `match.commit` | 決めた側と受け取った各クライアント | プレー ID、終了理由（TIME、スリーアウト、デッドボール…）、カウントと得点 |
@@ -119,11 +120,65 @@
 
 | ev | いつ | 内容 |
 |---|---|---|
+| `pitch.swing` | 打者側の計測終了時 | 投球ごとの判定、動作、時刻、欠測、音、MISS 通知。受理やカウント反映とは別に記録 |
+| `pitch.traceEnd` | 詳細の出力完了または滞留による打ち切り | 保存フレーム数、出力数、欠落数と理由 |
+| `umpire.ruling` | 所有者が自動裁定を実行した直後 | 投球キー、裁定コード、処理結果、実際の適用有無と前後の B/S/O |
 | `pitch.report` | 投球結果を記録したとき | 投手、投球番号、フラグ名（ストライクゾーン、バウンド、スイング、コンタクト）、スイング測定値の要約 |
 | `pitch.drop` | 記録しなかったとき | 理由（`NotBatter`、`NoCollector`、`CollectorRefused`、`NoLineage` など）。2026-12-09 から打者側は常に送り、打者かどうかは受け手が決める（`OtherBattersPlay` / `PlayWaitTimeout` / `NotLive` は廃止）。`pitch.report` には自分が見たライブ状態と打者（`live`、`batterUp`）を載せる |
 
 今回、打者が送らなかったのか、受け手が拒否したのかを区別できなかった問題は、`pitch.drop` と
 `events.reject` で解消する。
+
+#### スイング詳細の読み方
+
+試合とメイン球場の練習で、打者側だけがリリースから判定終了まで記録する。接触で裁定を先に進めたときは
+動作が終わるまで追跡できる。投球のない素振りでは詳細を記録しない。バットと両手の姿勢はネットワークに送らない。
+
+```powershell
+python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py output_log_1.txt output_log_2.txt > events.jsonl
+python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt > poses.jsonl
+```
+
+出力は 1 行 1 件の JSON。ファイルごとに `session.start` で区切り、`obs / id / pitcher / pitch` で
+要約、詳細、終了を束ねる。`complete=false` は出力欠落や重複、終了行がない場合を含む。
+`valid` の欠測と区別する。端末間では球場、試合番号、練習区分、投手、投球番号、`releaseSt`、
+プレーの順に照合する。時刻差は `ServerTimeRules.Delta` に従う。異なる端末の行番号や `id` は照合に使わない。
+
+`pitch.swing` の `swing` は空振りの計測値。`flags` はゾーン内 1、先に接地 2、スイング 4、接触 8、
+未通過 16、不明 32 の和。接触で 4 と 8 が立つ場合がある。`miss` はパネルの予約、`sounds` はローカルでの再生要求数。
+`releaseSt` は投球のサーバー時刻、`viewSt` は打者に投球が現れたサーバー時刻。各 `Us` は表示開始からの
+マイクロ秒で、未観測は −1。`rules=1` の時刻と角度条件は [判定仕様](automatic-umpire.md#swing) 参照。
+`plateOrigin / zoneOrigin / zone / samplePoint` は 0.1 mm 単位。ゾーンの幅、下端、上端は順に `zone` に入る。
+`forward` の各成分は 10 万倍。`plateSize` は幅と奥行き、`bat` は実効長、打撃部の両端、芯の比率、実スケール。
+長さは m。`passFrame` は通過を検出した行の 0 始まりの番号で、推定時には直前の行も確認する。
+
+詳細は `[VVBC-TLM]` の `fmt=2, comp=batting, metric=swingTrace, sv=1, src=local`。
+`st` は投球の表示開始時刻、`rt` は書き出した時刻。`part` と `firstFrame` は 0 始まり。
+1 球 640 行の固定バッファを 3 枠使い、次球の計測中、振り込み中、60 ms 超のフレームを避けて、
+判定後のフレームごとに最大 4 行分を 1 レコードにまとめる。容量超過は要約の `dropped`、
+未出力のまま枠を再利用した場合は終了行の `Backlog` で区別できる。
+
+| フレーム列 | 内容 |
+|---|---|
+| 0〜4 | Unity フレーム番号、リリース表示からの µs、有効ビット（Bat 1、左手 2、右手 4）、握り（状態×100＋下手×10＋上手、未保持 0、解決待ち −1）、履歴世代 |
+| 5〜9 | 状態（待機 0、構え 1、振り込み 2、深い振り込み 3、完了 4）、通過（なし 0、実測 1、前後の実測から推定 2）、動作連番、理由（通常 0、チェック 1、切断 2、本塁外 3、根拠不足 4、成立 5）、打席の符号 |
+| 10〜13 | 観測点のビット（A 1、M 2、S 4、P 8、D 16、Q 32）、実効長（0.1 mm）、音の累計、前回間隔（µs） |
+| 14〜16 | 水平角（0.01°）、芯の投手方向位置（0.1 mm）、最大角からの戻り（0.01°） |
+| 17〜19 | バット根元、左手、右手。各列はワールド位置 xyz（0.1 mm）と回転 xyzw（10 万倍）。欠測は `null` |
+
+#### 手動操作と自動裁定を照合する
+
+`match.request` と `match.result` は入力側と適用側それぞれが見た投球候補を残す。
+`cmd`、要求者、世代、連番、プレーと状態版で照合する。連番のない補正は理由と時刻も確認する。
+`match.correction` の `before / after` は表示中の B/S/O、塁上の選手、打者、得点、打順、対象投手の球数。
+`fields` は `[MatchRules の添字, 変更前, 変更後]` の配列。練習での `committedBefore` は編集直前の
+確定見込みの B/S/O と一〜三塁。`op=4` はカウント編集で、項目 `a` を値 `b` に変更する。
+ボールを減らしてストライクを増やした場合は 2 件の記録を残す。
+
+`link=inferred` は同じ試合・練習区分で直前に観測した投球。`ambiguous` は打者、権限世代、直前の
+自動裁定のいずれかが競合する場合。`unlinked` は候補がない場合。入力側と適用側の候補が異なる場合も
+確定扱いにしない。`autoCode / autoSt` と `umpire.ruling` を照合し、`applied=1` の行で実際の反映を確認する。
+訂正だけからスイングの誤検出とは断定できない。
 
 ### 3.8 ボール（`ball`）
 

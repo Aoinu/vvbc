@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: VVBC Default Config
   m_EditorClassIdentifier: 
   scenes: []
+  batSwingClip: {fileID: 8300000, guid: 247d1d5617da45f485b9c9f4526c9bad, type: 3}
+  batSwingVolume: 0.55
   batContactClip: {fileID: 8300000, guid: 851b20a342294f3438f920a591165b83, type: 3}
   batContactMinVolume: 0.45
   batContactMaxVolume: 1

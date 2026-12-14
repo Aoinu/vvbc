@@ -75,6 +75,7 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("FieldModeMenuBehaviour", MatchFolder);
             UmpireConsoleBuilder.EnsureProgram("PerkPageBehaviour", PerkFolder);
             foreach (var name in BallPrograms) UmpireConsoleBuilder.EnsureProgram(name, BallFolder);
+            BattingResultPanelBuilder.CreatePrograms();
         }
 
         private static readonly string[] BallPrograms =
@@ -124,12 +125,13 @@ namespace VVBC.Editor
             var pitch = Logic("ManualPitchPanel", "ManualPitchPanelBehaviour", BallFolder);
             var glove = Logic("GloveLocker", "GloveLockerBehaviour", FieldingFolder);
             var batting = Logic("BattingInfo", "BattingInfoPageBehaviour", MenuFolder);
+            // Read by every batting result panel (set by Connect).
+            var panelSettings = Logic(VVBC.Menu.BattingPanelSettingsBehaviour.SettingsName, BattingResultPanelBuilder.SettingsProgram, MenuFolder);
             var fieldMode = Logic("FieldModeMenu", "FieldModeMenuBehaviour", MatchFolder);
             var equipment = Logic("PracticeEquipment", "PracticeEquipmentToggleBehaviour", BallFolder);
             var knockPanel = Logic("KnockPanel", "AutomaticKnockPanelBehaviour", BallFolder);
             var locationRoute = Logic("LocationRoute", "MenuLocationRouteBehaviour", BallFolder);
             var pitcherSettings = Logic("PitcherSettings", "ManualPitchPlayerSettingsBehaviour", BallFolder);
-            Set(pitch, "playerSettings", pitcherSettings);
             // Found by name (BallBehaviour.VisibilitySettingsName) by every ball and the roster glove equipment.
             var visibility = Logic("VVBCBallVisibility", "BallVisibilitySettingsBehaviour", BallFolder);
             // Found by name (UmpireCallEffectBehaviour.FieldingSettingsName) by the umpire's call effect.
@@ -185,7 +187,7 @@ namespace VVBC.Editor
             pages[0] = BuildUmpirePage(pageHost);
             pages[1] = BuildRosterPage(pageHost, roster, mainMenu);
             pages[2] = BuildFieldingPage(pageHost, pitch, glove, fielding);
-            pages[3] = BuildBattingPage(pageHost, batting);
+            pages[3] = BuildBattingPage(pageHost, batting, panelSettings);
             pages[4] = BuildPracticeSettingsPage(pageHost, fieldMode);
             pages[5] = BuildBattingPitcherPage(pageHost, equipment);
             pages[6] = BuildKnockPage(pageHost, knockPanel, equipment);
@@ -221,8 +223,8 @@ namespace VVBC.Editor
             Set(navigation, "pages", pages);
             Set(navigation, "pageViews", views);
             // The Fielding page's other sections.
-            Set(navigation, "extraViews", new[] { glove, fielding });
-            Set(navigation, "extraViewPages", new[] { 2, 2 });
+            Set(navigation, "extraViews", new[] { glove, fielding, panelSettings });
+            Set(navigation, "extraViewPages", new[] { 2, 2, 3 });
             Set(navigation, "pageToggles", pageToggles);
             Set(navigation, "categoryToggles", categoryToggles);
             Set(navigation, "categoryTabBars", tabBars);
@@ -1144,50 +1146,21 @@ namespace VVBC.Editor
             return page.gameObject;
         }
 
-        // ---- Fielding page: Pitcher, Throwing, Glove and Feedback sections in a vertical scroll view ----
+        // ---- Fielding page: Glove, Pitcher and Throwing sections on one screen, and the glove's adjust panel over them ----
 
-        private const float ScrollBarW = 24f, ScrollBarGap = 16f;
-        private const float SectionW = InnerW - ScrollBarW - ScrollBarGap;
-        private const float SectionHeadingH = 56f, SectionGap = 40f;
+        private const float SectionW = InnerW;
+        private const float SectionHeadingH = 56f, SectionGap = 32f, FieldingRowH = 120f;
+        private const string TextLSlideSwitchPart = "Molecules/Toggle/TextLSlideSwitch";
 
         private static GameObject BuildFieldingPage(RectTransform host, UdonBehaviour pitch, UdonBehaviour glove, UdonBehaviour fielding)
         {
             var page = Page(host, "FieldingPage");
-            // The viewport: the page's inner area, clipped, taking drags anywhere (an invisible image).
-            var viewport = Area(page, "Viewport", 0f, 0f, InnerW, InnerH);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var catcher = viewport.gameObject.AddComponent<Image>();
-            catcher.color = new Color(0f, 0f, 0f, 0f);
-            catcher.raycastTarget = true;
-            var content = Area(viewport, "Sections", 0f, 0f, SectionW, InnerH);
-
             float y = 0f;
-            y = BuildPitchSection(Section(content, "Pitcher", "PITCHER", y), pitch) + SectionGap;
-            y = BuildThrowingSection(Section(content, "Throwing", "THROWING", y), fielding) + SectionGap;
-            y = BuildGloveSection(Section(content, "Glove", "GLOVE", y), glove) + SectionGap;
-            y = BuildFeedbackSection(Section(content, "Feedback", "FEEDBACK", y), fielding);
-
-            // The content is anchored at the viewport's top, as tall as its sections.
-            content.anchorMin = content.anchorMax = new Vector2(0f, 1f);
-            content.pivot = new Vector2(0f, 1f);
-            content.sizeDelta = new Vector2(SectionW, y);
-            content.anchoredPosition = Vector2.zero;
-
-            var bar = Part("Atoms/Sliders/VScrollbar", page, "ScrollBar", InnerW - ScrollBarW, 0f, ScrollBarW, InnerH).GetComponent<Scrollbar>();
-            bar.navigation = new Navigation { mode = Navigation.Mode.None };
-            bar.direction = Scrollbar.Direction.BottomToTop;
-            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
-            scroll.content = content;
-            scroll.viewport = viewport;
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.inertia = true;
-            scroll.decelerationRate = 0.1f;
-            scroll.scrollSensitivity = 40f;
-            scroll.verticalScrollbar = bar;
-            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
-            scroll.verticalNormalizedPosition = 1f;
+            y = BuildGloveSection(Section(page, "Glove", "GLOVE", y), glove) + SectionGap;
+            y = BuildPitchSection(Section(page, "Pitcher", "PITCHER", y), pitch) + SectionGap;
+            y = BuildThrowingSection(Section(page, "Throwing", "THROWING", y), fielding);
+            if (y > InnerH) throw new InvalidOperationException("The Fielding page needs " + y + " of " + InnerH + " design units.");
+            BuildGloveAdjustPanel(page, glove);
             return page.gameObject;
         }
 
@@ -1209,139 +1182,201 @@ namespace VVBC.Editor
             return -section.anchoredPosition.y + height;
         }
 
-        private static float BuildPitchSection(RectTransform section, UdonBehaviour pitch)
+        // Glove (GloveLockerBehaviour): the worn state on the left, Equip / Unequip and Adjust, and
+        // a short hint when an action is not possible now.
+        private static float BuildGloveSection(RectTransform section, UdonBehaviour glove)
         {
-            const float top = SectionHeadingH;
-            MenuButton(section, "PrevMound", 0f, top, 96f, TabH, _prev, FontNormal, pitch, "_PrevMound", out _);
-            var mound = Label(section, "Mound", 108f, top, 760f, TabH, "", FontLarge, AccentText);
-            mound.alignment = TextAlignmentOptions.MidlineLeft;
-            AutoSize(mound);
-            MenuButton(section, "NextMound", 880f, top, 96f, TabH, _next, FontNormal, pitch, "_NextMound", out _);
-
-            const float statusY = top + TabH + 16f, statusH = 190f;
-            var statusBox = Part("Atoms/Panels/PanelWithBorder", section, "StatusPanel", 0f, statusY, SectionW, statusH);
-            statusBox.GetComponent<Image>().raycastTarget = false;
-            var status = Label(section, "Status", 20f, statusY + 10f, SectionW - 40f, statusH - 20f, "", FontNormal, TextColor);
-            status.alignment = TextAlignmentOptions.TopLeft;
-            status.enableWordWrapping = true;
-            AutoSize(status);
-
-            const float buttonsY = statusY + statusH + 16f, buttonH = 80f;
-            string[] labels = { "Start Calibration", "Cancel Calibration", "Record Pose", "Recall Ball" };
-            string[] events = { "StartCalibration", "CancelCalibration", "RecordPose", "RecallBall" };
-            float bw = (SectionW - 3f * 16f) / 4f;
-            for (int i = 0; i < 4; i++)
-                MenuButton(section, events[i], i * (bw + 16f), buttonsY, bw, buttonH, labels[i], FontNormal, pitch, events[i], out _);
-
-            const float capY = buttonsY + buttonH + 20f;
-            var capText = Label(section, "CapLabel", 0f, capY, 520f, 56f, "Timing cap", FontNormal, TextColor);
-            capText.alignment = TextAlignmentOptions.MidlineLeft;
-            var slider = Part("Atoms/Sliders/WideSlider", section, "CapSlider", 540f, capY + 10f, SectionW - 540f, 36f).GetComponent<Slider>();
-            slider.minValue = 0f;
-            slider.maxValue = 100f;
-            slider.wholeNumbers = false;
-            slider.navigation = new Navigation { mode = Navigation.Mode.None };
-            UnityEventTools.AddStringPersistentListener(slider.onValueChanged, pitch.SendCustomEvent, "_CapChanged");
-
-            const float resultY = capY + 76f, resultH = 360f;
-            var resultBox = Part("Atoms/Panels/PanelWithBorder", section, "ResultPanel", 0f, resultY, 560f, resultH);
-            resultBox.GetComponent<Image>().raycastTarget = false;
-            Label(section, "ResultHeading", 20f, resultY + 8f, 520f, 36f, "LAST RELEASE", FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
-            var result = Label(section, "Result", 20f, resultY + 48f, 520f, resultH - 60f, "", FontNormal, TextColor);
-            result.alignment = TextAlignmentOptions.TopLeft;
-            result.enableWordWrapping = true;
-            AutoSize(result);
-            var detailBox = Part("Atoms/Panels/PanelWithBorder", section, "DetailPanel", 576f, resultY, SectionW - 576f, resultH);
-            detailBox.GetComponent<Image>().raycastTarget = false;
-            Label(section, "DetailHeading", 596f, resultY + 8f, SectionW - 616f, 36f, "ANALYSIS", FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
-            var detail = Label(section, "Detail", 596f, resultY + 48f, SectionW - 616f, resultH - 60f, "", FontSmall, TextColor);
-            detail.alignment = TextAlignmentOptions.TopLeft;
-            detail.enableWordWrapping = true;
-            AutoSize(detail);
-
-            Set(pitch, "statusText", status);
-            Set(pitch, "resultText", result);
-            Set(pitch, "detailText", detail);
-            Set(pitch, "moundText", mound);
-            Set(pitch, "capSlider", slider);
-            Set(pitch, "capText", capText);
-            return SectionEnd(section, resultY + resultH);
+            const float top = SectionHeadingH, h = FieldingRowH, gap = 20f, stateW = 520f, buttonW = 360f;
+            Part("Atoms/Panels/PanelWithBorder", section, "StatePanel", 0f, top, stateW, h).GetComponent<Image>().raycastTarget = false;
+            var state = Label(section, "State", 24f, top + 8f, stateW - 48f, h - 16f, "Glove: —", FontNormal, TextColor);
+            state.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(state);
+            float x = stateW + gap;
+            var equip = MenuButton(section, "Equip", x, top, buttonW, h, "Equip", FontLarge, glove, "ToggleEquip", out var equipText);
+            x += buttonW + gap;
+            var adjust = MenuButton(section, "Adjust", x, top, buttonW, h, "Adjust", FontLarge, glove, "BeginAdjust", out _);
+            x += buttonW + gap;
+            var hint = Label(section, "Hint", x, top, SectionW - x, h, "", FontSmall, MutedText);
+            hint.alignment = TextAlignmentOptions.MidlineLeft;
+            hint.enableWordWrapping = true;
+            AutoSize(hint);
+            Set(glove, "stateTmp", state);
+            Set(glove, "equipTmp", equipText);
+            Set(glove, "hintTmp", hint);
+            Set(glove, "equipButton", equip);
+            Set(glove, "adjustButton", adjust);
+            return SectionEnd(section, top + h);
         }
 
-        // The local player's throw settings (FieldingPlayerSettingsBehaviour).
+        // Pitcher (ManualPitchPanelBehaviour): where the release plate stands, a short guide, and
+        // Start / Stop Calibration.
+        private static float BuildPitchSection(RectTransform section, UdonBehaviour pitch)
+        {
+            const float top = SectionHeadingH, h = FieldingRowH, gap = 20f, buttonW = 440f;
+            float panelW = SectionW - buttonW - gap;
+            Part("Atoms/Panels/PanelWithBorder", section, "ReleasePanel", 0f, top, panelW, h).GetComponent<Image>().raycastTarget = false;
+            var release = Label(section, "Release", 24f, top + 8f, panelW - 48f, 56f, "Release plate: —", FontLarge, TextColor);
+            release.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(release);
+            var guide = Label(section, "Guide", 24f, top + 66f, panelW - 48f, 44f, "", FontSmall, MutedText);
+            guide.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(guide);
+            var button = MenuButton(section, "Calibrate", panelW + gap, top, buttonW, h, "Start Calibration", FontLarge, pitch, "ToggleCalibration", out var buttonText);
+            Set(pitch, "releaseText", release);
+            Set(pitch, "guideText", guide);
+            Set(pitch, "calibrateButton", button);
+            Set(pitch, "calibrateText", buttonText);
+            return SectionEnd(section, top + h);
+        }
+
+        // Throwing (FieldingPlayerSettingsBehaviour): two vrcui TextLSlideSwitches, the setting's
+        // value inside each (Off / On texts, coloured by the switch's own animation).
         private static float BuildThrowingSection(RectTransform section, UdonBehaviour fielding)
         {
-            const float rowH = 110f, gap = 10f;
+            const float rowH = 110f, gap = 12f;
             float y = SectionHeadingH;
-            var invert = VisibilityRow(section, "InvertTarget", y, rowH, "THROW TARGET: GRIP FOR BASES",
-                "Off: holding the glove hand's grip aims at players. On: the ball aims at players and the grip at the bases (VR).",
-                fielding, "_InvertTargetToggled", SectionW);
+            var invert = TextSwitchRow(section, "InvertTarget", y, rowH, "GLOVE GRIP THROWS TO",
+                "Holding the glove hand's grip aims the throw at the players or at the bases (VR).",
+                "Players", "Bases", fielding, "_InvertTargetToggled");
             y += rowH + gap;
-            var trigger = VisibilityRow(section, "TriggerRelease", y, rowH, "RELEASE WITH THE TRIGGER",
-                "On: letting the trigger go also pitches or throws. Off: only letting the grip go does (VR).",
-                fielding, "_TriggerReleaseToggled", SectionW);
+            var trigger = TextSwitchRow(section, "TriggerRelease", y, rowH, "RELEASE THE BALL WITH",
+                "Trigger: letting the trigger (or the grip) go throws. Grip: only the grip (VR).",
+                "Grip", "Trigger", fielding, "_TriggerReleaseToggled");
             y += rowH;
             Set(fielding, "invertTargetToggle", invert);
             Set(fielding, "triggerReleaseToggle", trigger);
             return SectionEnd(section, y);
         }
 
-        private static float BuildGloveSection(RectTransform section, UdonBehaviour glove)
+        // A setting row: its name and description on the left, a TextLSlideSwitch on the right
+        // that shows the value inside it (offText while off, onText while on). The switch's own
+        // label is left empty: the row's title names the setting.
+        // vrcui moves the knob by animating its pivot around the body's centre, which reaches the
+        // ends only in the body's own proportions (SwitchBodyW x SwitchBodyH), so the switch keeps
+        // them and is enlarged as a whole; the values fit by auto-sizing (and wrapping) inside.
+        private const float SwitchBodyW = 44f, SwitchBodyH = 21f, SwitchH = 96f;
+        // vrcui's Off / On text areas reach under the knob (fine for "Off" / "On"); a longer value
+        // keeps this clearance on the knob's side (body units: the knob's inner edge plus a gap),
+        // and a smaller one at the body's rounded end.
+        private const float SwitchKnobClearance = 5.5f, SwitchEndClearance = 2f;
+
+        private static Toggle TextSwitchRow(RectTransform section, string name, float y, float h, string title, string description,
+            string offText, string onText, UdonBehaviour target, string eventName)
         {
-            const float top = SectionHeadingH, colGap = 32f, bh = 96f, gap = 18f;
-            float colW = (SectionW - colGap) / 2f;
-            float bodyH = 6f * (bh + gap) + 80f;
-            var statusBox = Part("Atoms/Panels/PanelWithBorder", section, "StatusPanel", 0f, top, colW, bodyH);
-            statusBox.GetComponent<Image>().raycastTarget = false;
-            Label(section, "StatusHeading", 20f, top + 10f, colW - 40f, 40f, "GLOVE", FontNormal, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
-            var status = Label(section, "Status", 20f, top + 60f, colW - 40f, bodyH - 80f, "", FontNormal, TextColor);
-            status.alignment = TextAlignmentOptions.TopLeft;
-            status.enableWordWrapping = true;
-            AutoSize(status);
-
-            float x = colW + colGap;
-            float half = (colW - gap) / 2f;
-            var equip = MenuButton(section, "Equip", x, top, colW, bh, "Equip", FontNormal, glove, "ToggleEquip", out var equipText);
-            MenuButton(section, "ThrowHand", x, top + bh + gap, colW, bh, "Throwing hand", FontNormal, glove, "ToggleThrowHand", out var handText);
-            MenuButton(section, "Adjust", x, top + 2f * (bh + gap), colW, bh, "Adjust position", FontNormal, glove, "BeginAdjust", out _);
-            MenuButton(section, "ScaleDown", x, top + 3f * (bh + gap), half, bh, "Size -", FontNormal, glove, "ScaleDown", out _);
-            MenuButton(section, "ScaleUp", x + half + gap, top + 3f * (bh + gap), half, bh, "Size +", FontNormal, glove, "ScaleUp", out _);
-            var save = MenuButton(section, "Save", x, top + 4f * (bh + gap), half, bh, "Save", FontNormal, glove, "ConfirmAdjust", out _);
-            var cancel = MenuButton(section, "Cancel", x + half + gap, top + 4f * (bh + gap), half, bh, "Cancel", FontNormal, glove, "CancelAdjust", out _);
-            MenuButton(section, "CatchArea", x, top + 5f * (bh + gap), colW, bh, "Catch area", FontNormal, glove, "ToggleCatchVolume", out var catchText);
-            var hint = Label(section, "Hint", x, top + 6f * (bh + gap), colW, 80f,
-                "Adjusting: grab the glove with your throwing hand, release it where it fits, then Save.", FontSmall, MutedText);
-            hint.alignment = TextAlignmentOptions.TopLeft;
-            hint.enableWordWrapping = true;
-
-            Set(glove, "statusTmp", status);
-            Set(glove, "equipTmp", equipText);
-            Set(glove, "handTmp", handText);
-            Set(glove, "catchVolumeTmp", catchText);
-            Set(glove, "equipButton", equip);
-            Set(glove, "saveButton", save);
-            Set(glove, "cancelButton", cancel);
-            return SectionEnd(section, top + bodyH);
+            const float scale = SwitchH / SwitchBodyH;
+            Part("Atoms/Panels/PanelWithBorder", section, name + "Panel", 0f, y, SectionW, h).GetComponent<Image>().raycastTarget = false;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(VrcUi + TextLSlideSwitchPart + ".prefab");
+            if (asset == null) throw new InvalidOperationException("black.kit.vrcui part missing: " + TextLSlideSwitchPart);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, section);
+            go.name = name + "Switch";
+            SetLayerRecursively(go, section.gameObject.layer);
+            var rect = (RectTransform)go.transform;
+            float spacing = rect.Find("SlideBody").GetComponent<HorizontalLayoutGroup>().spacing;
+            // The empty label takes no width: the row is exactly the spacing and the body.
+            float switchW = (SwitchBodyW + spacing) * scale;
+            Place(rect, SectionW - switchW - 32f, y + (h - SwitchH) / 2f, switchW, SwitchH, scale);
+            Label(section, name + "Title", 32f, y + 12f, SectionW - switchW - 96f, 44f, title, FontLarge, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+            var text = Label(section, name + "Description", 32f, y + 58f, SectionW - switchW - 96f, 40f, description, FontSmall, MutedText);
+            text.alignment = TextAlignmentOptions.TopLeft;
+            text.enableWordWrapping = true;
+            var toggle = rect.GetComponent<Toggle>();
+            toggle.navigation = new Navigation { mode = Navigation.Mode.None };
+            toggle.SetIsOnWithoutNotify(false);
+            UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, target.SendCustomEvent, eventName);
+            var label = rect.Find("SlideBody/Label");
+            var body = rect.Find("SlideBody/Body");
+            var off = rect.Find("SlideBody/Body/SlideSwitchBody/Off");
+            var on = rect.Find("SlideBody/Body/SlideSwitchBody/On");
+            if (label == null || body == null || off == null || on == null)
+                throw new InvalidOperationException("TextLSlideSwitch has no SlideBody/Label, Body or SlideSwitchBody/Off, On");
+            label.GetComponent<TextMeshProUGUI>().text = "";
+            SwitchText(off, offText, new Vector4(SwitchKnobClearance, 0f, SwitchEndClearance, 0f));
+            SwitchText(on, onText, new Vector4(SwitchEndClearance, 0f, SwitchKnobClearance, 0f));
+            return toggle;
         }
 
-        // The local player's call effect setting (FieldingPlayerSettingsBehaviour).
-        private static float BuildFeedbackSection(RectTransform section, UdonBehaviour fielding)
+        private static void SwitchText(Transform t, string value, Vector4 margin)
         {
-            const float rowH = 110f;
-            var barrier = VisibilityRow(section, "Barrier", SectionHeadingH, rowH, "OUT / SAFE BARRIER",
-                "The barrier around the player an OUT or SAFE is about. The OUT / SAFE text and the call are always shown.",
-                fielding, "_BarrierToggled", SectionW);
-            Set(fielding, "barrierToggle", barrier);
-            return SectionEnd(section, SectionHeadingH + rowH);
+            var tmp = t.GetComponent<TextMeshProUGUI>();
+            tmp.margin = margin;
+            if (_font != null) tmp.font = _font;
+            tmp.text = value;
+            // The prefab's size is the largest; a longer value shrinks, and wraps to two lines.
+            tmp.enableWordWrapping = true;
+            tmp.fontSizeMax = tmp.fontSize;
+            tmp.fontSizeMin = FontSmall / (SwitchH / SwitchBodyH);
+            tmp.enableAutoSizing = true;
+        }
+
+        // The glove's adjust panel (GloveLockerBehaviour.adjustPanel): over the whole Fielding page,
+        // inside the menu so the glove in the world stays visible; shown only while adjusting.
+        private static void BuildGloveAdjustPanel(RectTransform page, UdonBehaviour glove)
+        {
+            var panel = Area(page, "GloveAdjustPanel", 0f, 0f, InnerW, InnerH);
+            var back = Part("Atoms/Panels/PanelWithBorder", panel, "Background", 0f, 0f, InnerW, InnerH);
+            back.GetComponent<Image>().raycastTarget = true; // presses do not reach the page below
+            const float pad = 40f, labelW = 340f, bh = 120f, gap = 24f;
+            Label(panel, "Heading", pad, 24f, InnerW - 2f * pad, 52f, "ADJUST GLOVE", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var explain = Label(panel, "Explain", pad, 84f, InnerW - 2f * pad, 72f,
+                "Grab the glove in the world with your throwing hand to set its position and angle, and release it where it fits. " +
+                "A valid change saves by itself after a short wait with the glove released, or when the menu closes.",
+                FontSmall, MutedText);
+            explain.alignment = TextAlignmentOptions.TopLeft;
+            explain.enableWordWrapping = true;
+
+            float y = 190f;
+            float x = pad + labelW;
+            Label(panel, "HandLabel", pad, y, labelW, bh, "THROWING HAND", FontNormal, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+            var left = MenuButton(panel, "LeftHand", x, y, 320f, bh, "Left", FontLarge, glove, "SetLeftHand", out _);
+            var right = MenuButton(panel, "RightHand", x + 320f + gap, y, 320f, bh, "Right", FontLarge, glove, "SetRightHand", out _);
+
+            y += bh + 40f;
+            Label(panel, "SizeLabel", pad, y, labelW, bh, "SIZE", FontNormal, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+            MenuButton(panel, "ScaleDown", x, y, 160f, bh, "-", FontHuge, glove, "ScaleDown", out _);
+            var scale = Label(panel, "Scale", x + 160f + gap, y, 288f, bh, "100%", FontHuge, TextColor);
+            MenuButton(panel, "ScaleUp", x + 160f + 288f + 2f * gap, y, 160f, bh, "+", FontHuge, glove, "ScaleUp", out _);
+
+            y += bh + 40f;
+            var status = Label(panel, "Status", pad, y, InnerW - 2f * pad, 64f, "", FontLarge, AccentText);
+            status.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(status);
+
+            const float buttonW = 400f;
+            float by = InnerH - pad - bh;
+            var cancel = MenuButton(panel, "Cancel", InnerW - pad - buttonW, by, buttonW, bh, "Cancel", FontLarge, glove, "CancelAdjust", out _);
+            var save = MenuButton(panel, "Save", InnerW - pad - 2f * buttonW - gap, by, buttonW, bh, "Save", FontLarge, glove, "ConfirmAdjust", out _);
+
+            Set(glove, "adjustPanel", panel.gameObject);
+            Set(glove, "leftHandImage", Indicator(left, "Fill"));
+            Set(glove, "rightHandImage", Indicator(right, "Fill"));
+            Set(glove, "scaleTmp", scale);
+            Set(glove, "adjustStatusTmp", status);
+            Set(glove, "saveButton", save);
+            Set(glove, "cancelButton", cancel);
+            panel.gameObject.SetActive(false);
         }
 
         // ---- Batting Info page: the latest result, in three groups ----
 
-        private static GameObject BuildBattingPage(RectTransform host, UdonBehaviour batting)
+        private static GameObject BuildBattingPage(RectTransform host, UdonBehaviour batting, UdonBehaviour panelSettings)
         {
             var page = Page(host, "BattingInfoPage");
-            var status = Label(page, "Status", 0f, 0f, InnerW, 48f, "", FontNormal, MutedText);
+            const float settingsW = 860f;
+            var status = Label(page, "Status", 0f, 0f, InnerW - settingsW, 48f, "", FontNormal, MutedText);
             status.alignment = TextAlignmentOptions.MidlineLeft;
+            // The batting result panel settings (BattingPanelSettingsBehaviour), on the status line.
+            Toggle PanelSwitch(string name, float x, string title, string eventName)
+            {
+                Label(page, name + "Title", x, 0f, 270f, 48f, title, FontSmall, TextColor).alignment = TextAlignmentOptions.MidlineRight;
+                var rect = Part("Atoms/Toggles/SlideSwitch", page, name + "Switch", x + 285f, 0f, 120f, 48f);
+                var toggle = rect.GetComponent<Toggle>();
+                toggle.navigation = new Navigation { mode = Navigation.Mode.None };
+                toggle.SetIsOnWithoutNotify(true);
+                UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, panelSettings.SendCustomEvent, eventName);
+                return toggle;
+            }
+            Set(panelSettings, "panelToggle", PanelSwitch("ResultPanel", InnerW - settingsW, "RESULT PANEL", "_PanelToggled"));
+            Set(panelSettings, "missToggle", PanelSwitch("ShowOnMiss", InnerW - settingsW / 2f, "SHOW ON MISS", "_MissToggled"));
             var values = new TextMeshProUGUI[VVBC.Menu.BattingInfoPageBehaviour.SlotCount];
             const float top = 64f, gap = 16f;
             float colW = (InnerW - 2f * gap) / 3f;
@@ -1515,6 +1550,18 @@ namespace VVBC.Editor
             var batting = InMenu("BattingInfoPageBehaviour");
             if (batting != null)
                 foreach (var feedback in Outside("BattingFeedbackBehaviour")) SetInScene(feedback, "infoPage", batting);
+            // Each feedback's batting result panel (its BattingFeedback prefab child) and the player's panel settings.
+            var panelSettings = InMenu(BattingResultPanelBuilder.SettingsProgram);
+            foreach (var feedback in Outside("BattingFeedbackBehaviour"))
+            {
+                UdonBehaviour panel = null;
+                foreach (var u in feedback.GetComponentsInChildren<UdonBehaviour>(true))
+                    if (u.programSource != null && u.programSource.name == BattingResultPanelBuilder.PanelProgram) panel = u;
+                if (panel == null) { Debug.LogWarning("[VVBC] menu: no batting result panel under " + PathOf(feedback.transform)); continue; }
+                SetInScene(feedback, "resultPanel", panel);
+                SetInScene(panel, "feedback", feedback);
+                if (panelSettings != null) SetInScene(panel, "settings", panelSettings);
+            }
 
             // ---- Retire the world UIs ----
             int removed = 0, hidden = 0;

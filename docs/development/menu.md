@@ -16,6 +16,7 @@ Source: `Packages/org.vvbc.core/Runtime/Gameplay/Menu/`.
 | `MainMenuBehaviour.cs` | VVBC Main Menu: start pose, summon, Reset Position, Close, pickup, throw, flight and the reset after it |
 | `UnifiedMenuNavigationBehaviour.cs` | Categories and pages: selection, the last page per category, showing / hiding the page views |
 | `BattingInfoPageBehaviour.cs` | Batting Info page: keeps and draws the latest batting result |
+| `BattingPanelSettingsBehaviour.cs` | RESULT PANEL / SHOW ON MISS settings of the [batting result panel](batting-result-panel.md#settings-main-menu) (PlayerData); its page row and Logic object are not built yet |
 | `Editor/MenuBuilder.cs` | Builds the two prefabs from `black.kit.vrcui` parts and places the menu in the open scene |
 | `Editor/UnifiedMenuBuilder.cs` | Builds the menu's categories, tabs and pages; connects them in the open scene and retires the old world UIs |
 
@@ -282,32 +283,56 @@ unchanged. TP (the VRC Icons Join icon, `black.kit.launchpadicons`, in the label
 respawn the local player goes to their own team's dugout, whichever team the page shows and
 whether or not the menu is open (the panel's object is always active).
 
-**Fielding.** One page in sections, top to bottom: Pitcher, Throwing, Glove, Feedback. It is
-taller than the page area, so its sections sit in a vertical scroll view (a uGUI ScrollRect with a
-vrcui scrollbar on the right; the laser drags the content or the bar). Each section is a heading
-over what the old page of that name held; the Pitcher section keeps its own panels at a fixed
-height instead of filling the page. Throwing has two switches: **Throw target: grip for bases**
-(off: holding the glove hand's grip aims at players, as before; on: the ball aims at players and
-the grip aims at bases) and **Release with the trigger** (on, the default: letting the trigger go
-pitches or throws as before; off: only letting the grip go does, in VR). Feedback has one switch,
-**OUT / SAFE barrier** (on by default). All three are the local player's own, kept in PlayerData.
+**Fielding.** One page in three sections, top to bottom: Glove, Pitcher, Throwing (issue #46). All
+of it fits the page: no scroll view. Each section is a heading over one row of large buttons, for
+the VR laser and the desktop alike. The timing cap, the catch area and the OUT / SAFE barrier are
+not on the page; their settings and PlayerData keys are unchanged (`ManualPitchPlayerSettingsBehaviour`,
+`GloveBehaviour.showCatchVolume`, `FieldingPlayerSettingsBehaviour.barrierShown`), and whether they get
+a screen of their own is open.
 
-**Pitcher.** One section for every mound (`mounds`): shown, it takes the mound the local player is
-in pitcher mode on, else the nearest one; the arrows step through the mounds. It becomes that
-mound's status listener and shows its pitch type, state, calibration, status and the last
-release (result and analysis), with Start / Cancel Calibration, Record Pose and Recall Ball (each
-first cancels the trigger press that made the click), and the player's own timing cap (a vrcui
-WideSlider, `ManualPitchPlayerSettingsBehaviour`, kept in PlayerData and the same on every mound;
-[player settings](manual-pitching.md#player-settings)). A calibration saved on one mound applies to
-every mound at once. World objects of the mound (cursor, release plate, markers)
-stay in the world. Debug output and the batting pitcher's settings are not on the page.
+**Glove.** The glove locker's row (`GloveLockerBehaviour`): the worn state on the left (Equipped /
+Not equipped, and Manual or the roster's reason), **Equip / Unequip** (not while the roster equips
+automatically, while adjusting or while the ball is in a worn glove) and **Adjust**, with a short
+hint when an action is not possible now (release the ball, only as a fielder while the ball is
+dead, equipping once the ball is released). **Adjust** opens the adjust panel over the whole page
+only when adjusting could start: throwing hand **Left / Right**, size **− / value / +**, a status
+line and **Save / Cancel**. Position and angle are still set by grabbing the glove in the world;
+the panel stays inside the menu. Saving ([fielding system](fielding-system.md#calibration)):
 
-**Glove.** The glove locker's section: Equip / Unequip (not while the roster equips
-automatically or while adjusting), throwing hand, Adjust position, Size − / +, Save (only with a
-fitting inside the limits) / Cancel (only while adjusting), Catch area. The status names the
-state and every reason an operation is refused (automatic equipment, ball held, live play). The
-glove is still found once among the local PlayerObjects and the locker is its one listener; the
-glove's own rules decide every operation.
+- **Save** commits a valid draft; **Cancel** goes back to the fitting before adjusting.
+- Closing the menu or leaving the page (`_OnPageHidden`) saves a valid change if the glove is
+  released; held, out of range or unchanged, adjusting ends with the saved fitting.
+- **Autosave:** a valid change with the glove released saves itself after `autosaveSeconds` (15);
+  the last `countdownSeconds` (5) show `Saving in 5s`. Grabbing the glove stops the wait; releasing
+  it or changing the size or the hand starts it again.
+- A save made while the page was hidden shows `Glove saved` for `noticeSeconds` (3) the next time
+  the page opens (a Save or an autosave on the open page shows it at once).
+- Every path uses the glove's one validation and commit (`_ConfirmCalibration`), which leaves
+  adjusting: Cancel, the page hiding and the wait ending together save at most once. Losing the
+  right to adjust (live play, sides changing) cancels as before (`SetAutomaticEquipment`).
+
+The glove is still found once among the local PlayerObjects and the locker is its one listener;
+the glove's own rules decide every operation.
+
+**Pitcher.** One row (`ManualPitchPanelBehaviour`): where the release plate stands, a short guide
+and one **Start Calibration / Stop Calibration** button. The position is the plate the pitch
+leaves from (`P0`, after the release range, not the raw calibration): height above the mound
+surface, and left / right and forward / back from the pitcher's plate (`MoundCenter`), shown for
+the mound the local player pitches on, else the nearest; `Release plate: —` when it cannot be
+placed. The calibration is the player's own and every mound shares it
+([manual pitching](manual-pitching.md#calibration)), so there is no mound selection: Start opens
+it on the mound in pitcher mode (the button is off elsewhere and the guide says to stand on a
+mound in VR with the glove on); the empty throwing hand's trigger, pulled and released, saves and
+ends it as before; Stop, or leaving the mound, cancels it and keeps the previous calibration.
+Every mound tells the page when its state changes (`statusListener`). The button and any menu
+press first cancel the trigger press that made the click. Recall Ball is the mound's world switch
+behind the pitcher's plate; the last release, its analysis, Record Pose and the mound name are
+no longer on the menu.
+
+**Throwing.** Two vrcui `TextLSlideSwitch`es, the value inside each (its Off / On texts): **Glove grip throws to**
+Players / Bases (`vvbc.throw.invertTarget`, default Players) and **Release the ball with** Trigger
+/ Grip (`vvbc.throw.triggerRelease`, default Trigger: the trigger also throws; Grip: only the grip). Meanings, defaults and
+keys are unchanged ([player settings](fielding-system.md#player-settings)); both are VR settings.
 
 **Batting.** The latest result only, in three groups: Swing (bat speed, peak, angular, peak
 angular), Contact (result, quality, swing type / bunt, impact point, normalized point, timing

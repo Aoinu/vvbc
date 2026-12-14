@@ -184,6 +184,39 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
+    public void AnEventTheSnapshotHadNotReceivedFollowsIt()
+    {
+        // A fielder's Enter detected in the frame of the snapshot, whose bits do not have it yet:
+        // touching from then on, not unknown.
+        NewGameWithRunnersForTest(11, 0, 0);
+        MaskForTest(12, 0);
+        TakeSnapshot(AtForTest(102.0));
+        EnterForTest(12, 1, 102.0);
+        Assert.AreEqual(TouchYes, TouchAt(12, 1, AtForTest(103.0)));
+
+        // Still on its way at the snapshot (within decisionDelaySeconds before it): the same.
+        NewGameWithRunnersForTest(11, 0, 0);
+        MaskForTest(12, 0);
+        TakeSnapshot(AtForTest(102.0));
+        EnterForTest(12, 1, 102.0 - decisionDelaySeconds * 0.5);
+        Assert.AreEqual(TouchYes, TouchAt(12, 1, AtForTest(103.0)));
+
+        // The snapshot that already has it agrees too.
+        NewGameWithRunnersForTest(11, 0, 0);
+        MaskForTest(12, 1 << 1);
+        TakeSnapshot(AtForTest(102.0));
+        EnterForTest(12, 1, 102.0 - decisionDelaySeconds * 0.5);
+        Assert.AreEqual(TouchYes, TouchAt(12, 1, AtForTest(103.0)));
+
+        // Longer before it, the snapshot must have it: off then means an event is missing.
+        NewGameWithRunnersForTest(11, 0, 0);
+        MaskForTest(12, 0);
+        TakeSnapshot(AtForTest(102.0));
+        EnterForTest(12, 1, 102.0 - decisionDelaySeconds * 2.0);
+        Assert.AreEqual(TouchUnknown, TouchAt(12, 1, AtForTest(103.0)));
+    }
+
+    [TsukimiTest]
     public void ANewOwnersIncompleteLogIsNotGuessed()
     {
         NewGameWithRunnersForTest(11, 0, 0);
