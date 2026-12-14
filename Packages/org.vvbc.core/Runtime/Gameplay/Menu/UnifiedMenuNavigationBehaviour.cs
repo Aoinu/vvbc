@@ -126,16 +126,17 @@ namespace VVBC.Menu
         public const int PageBattingPitcher = 5;
         public const int PageKnock = 6;
         public const int PageBallVisibility = 7;
-        // Perks: one page per perk category (PerkCatalog's Batting .. Visual Aids, in that order).
-        public const int PagePerksBatting = 8;
-        public const int PagePerksPitching = 9;
-        public const int PagePerksRunning = 10;
-        public const int PagePerksFielding = 11;
-        public const int PagePerksVisual = 12;
+        // Perks (docs/development/perk-build.md 6.0): the Build, Perks and Players tabs. The Perks
+        // tab is one scrolling page of every perk category; the old per-category ids 9-12 are unused.
+        public const int PagePerks = 8;
         public const int PagePitchRepertoire = 13;
-        public const int PageCount = 14;
+        // Match: the umpire's per-instance BAN and free grants.
+        public const int PagePerkRules = 14;
+        public const int PagePerkBuild = 15;
+        public const int PagePerkPlayers = 16;
+        public const int PageCount = 17;
 
-        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks x5, Pitch Repertoire)")]
+        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks, -, -, -, -, Pitch Repertoire, Perk Rules, Perk Build, Perk Players)")]
         [Tooltip("The page objects; only the selected one is active.")]
         public GameObject[] pages = new GameObject[PageCount];
         [Tooltip("The Behaviour drawing each page (sent _OnPageShown / _OnPageHidden). Empty entries are allowed.")]
@@ -217,12 +218,11 @@ namespace VVBC.Menu
                 case PageBattingPitcher: return CategoryPractice;
                 case PageKnock: return CategoryPractice;
                 case PageBallVisibility: return CategoryConfig;
-                case PagePerksBatting: return CategoryPerks;
-                case PagePerksPitching: return CategoryPerks;
-                case PagePerksRunning: return CategoryPerks;
-                case PagePerksFielding: return CategoryPerks;
-                case PagePerksVisual: return CategoryPerks;
+                case PagePerks: return CategoryPerks;
                 case PagePitchRepertoire: return CategoryPitch;
+                case PagePerkRules: return CategoryMatch;
+                case PagePerkBuild: return CategoryPerks;
+                case PagePerkPlayers: return CategoryPerks;
             }
             return -1;
         }
@@ -243,9 +243,11 @@ namespace VVBC.Menu
             return -1;
         }
 
-        // The first page of a category, or -1 when it has none (a reserved category).
+        // The first page of a category (its first tab), or -1 when it has none (a reserved category).
         public static int FirstPageOf(int category)
         {
+            // Perks: Build is the first tab although its id is not the lowest.
+            if (category == CategoryPerks) return PagePerkBuild;
             for (int p = 0; p < PageCount; p++)
                 if (CategoryOfPage(p) == category) return p;
             return -1;
@@ -339,6 +341,8 @@ namespace VVBC.Menu
         public void _SelectRoster() { NotifyClick(); SelectPage(PageRoster); }
         public void _SelectFielding() { NotifyClick(); SelectPage(PageFielding); }
         public void _SelectBattingInfo() { NotifyClick(); SelectPage(PageBattingInfo); }
+        // The Perks tab (the Build tab's icons open it at a perk's section).
+        public void _SelectPerksTab() { NotifyClick(); SelectPage(PagePerks); }
 
         private void NotifyClick()
         {

@@ -75,6 +75,9 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("FieldModeMenuBehaviour", MatchFolder);
             UmpireConsoleBuilder.EnsureProgram("PerkPageBehaviour", PerkFolder);
             UmpireConsoleBuilder.EnsureProgram("PitchRepertoirePageBehaviour", PerkFolder);
+            UmpireConsoleBuilder.EnsureProgram("PerkBuildPageBehaviour", PerkFolder);
+            UmpireConsoleBuilder.EnsureProgram("PerkPlayersPageBehaviour", PerkFolder);
+            UmpireConsoleBuilder.EnsureProgram("PerkRulesPageBehaviour", PerkFolder);
             foreach (var name in BallPrograms) UmpireConsoleBuilder.EnsureProgram(name, BallFolder);
             BattingResultPanelBuilder.CreatePrograms();
         }
@@ -137,13 +140,11 @@ namespace VVBC.Editor
             var visibility = Logic("VVBCBallVisibility", "BallVisibilitySettingsBehaviour", BallFolder);
             // Found by name (UmpireCallEffectBehaviour.FieldingSettingsName) by the umpire's call effect.
             var fielding = Logic("VVBCFieldingSettings", "FieldingPlayerSettingsBehaviour", BallFolder);
-            // One view per perk category (PerkCatalog's order: Batting .. Visual Aids).
-            var perkViews = new UdonBehaviour[PerkCatalog.CategoryCount];
-            for (int k = 0; k < perkViews.Length; k++)
-            {
-                perkViews[k] = Logic("Perks" + PerkCatalog.CategoryName(k).Replace(" ", ""), "PerkPageBehaviour", PerkFolder);
-                Set(perkViews[k], "category", k);
-            }
+            // The Perks category's three tabs (perk-build.md 6.0) and Match / Perk Rules.
+            var perks = Logic("Perks", "PerkPageBehaviour", PerkFolder);
+            var perkBuild = Logic("PerkBuild", "PerkBuildPageBehaviour", PerkFolder);
+            var perkPlayers = Logic("PerkPlayers", "PerkPlayersPageBehaviour", PerkFolder);
+            var perkRules = Logic("PerkRules", "PerkRulesPageBehaviour", PerkFolder);
             var repertoire = Logic("PitchRepertoire", "PitchRepertoirePageBehaviour", PerkFolder);
 
             // Category column (left) and content host (right).
@@ -156,7 +157,7 @@ namespace VVBC.Editor
             var pageHost = Area(host, "PageHost", 0f, TabH, ContentW, PageH);
             Part("Atoms/Panels/PanelWithBorder", pageHost, "Background", 0f, 0f, ContentW, PageH).GetComponent<Image>().raycastTarget = false;
 
-            const int pageCount = 14;
+            const int pageCount = VVBC.Menu.UnifiedMenuNavigationBehaviour.PageCount;
             var categoryToggles = new Toggle[6];
             var tabBars = new GameObject[6];
             var pageToggles = new Toggle[pageCount];
@@ -165,9 +166,11 @@ namespace VVBC.Editor
             // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3, Perks 4, Pitch 5).
             int[] categoryIds = { 0, 2, 1, 4, 5, 3 };
             string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Pitch", "Config" };
-            string[][] pageNames = { new[] { "Umpire", "Roster" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Fielding", "Batting" },
-                new[] { "Batting", "Pitching", "Running", "Fielding", "Visual Aids" }, new[] { "Repertoire" }, new[] { "Ball" } };
-            int[][] pageIds = { new[] { 0, 1 }, new[] { 4, 5, 6 }, new[] { 2, 3 }, new[] { 8, 9, 10, 11, 12 }, new[] { 13 }, new[] { 7 } };
+            string[][] pageNames = { new[] { "Umpire", "Roster", "Perk Rules" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Fielding", "Batting" },
+                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball" } };
+            int[][] pageIds = { new[] { 0, 1, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules }, new[] { 4, 5, 6 }, new[] { 2, 3 },
+                new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkBuild, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerks, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkPlayers },
+                new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire }, new[] { 7 } };
             for (int slot = 0; slot < categoryIds.Length; slot++)
             {
                 int c = categoryIds[slot];
@@ -194,14 +197,19 @@ namespace VVBC.Editor
             pages[5] = BuildBattingPitcherPage(pageHost, equipment);
             pages[6] = BuildKnockPage(pageHost, knockPanel, equipment);
             pages[7] = BuildBallVisibilityPage(pageHost, visibility);
-            for (int k = 0; k < perkViews.Length; k++)
-            {
-                pages[8 + k] = BuildPerkPage(pageHost, perkViews[k], k);
-                views[8 + k] = perkViews[k];
-            }
-            pages[13] = BuildPitchRepertoirePage(pageHost, repertoire);
-            views[13] = repertoire;
-            for (int p = 1; p < pageCount; p++) pages[p].SetActive(false);
+            var cardSprites = CardSprites();
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerks] = BuildPerkPage(pageHost, perks);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerks] = perks;
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkBuild] = BuildPerkBuildPage(pageHost, perkBuild, navigation, perks, cardSprites);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkBuild] = perkBuild;
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkPlayers] = BuildPerkPlayersPage(pageHost, perkPlayers, cardSprites);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkPlayers] = perkPlayers;
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules] = BuildPerkRulesPage(pageHost, perkRules);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules] = perkRules;
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire] = BuildPitchRepertoirePage(pageHost, repertoire);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire] = repertoire;
+            // Ids 9-12 are unused (perk-build.md 6.0): no page.
+            for (int p = 1; p < pageCount; p++) if (pages[p] != null) pages[p].SetActive(false);
             views[0] = _console; views[1] = roster; views[2] = pitch; views[3] = batting;
             views[4] = fieldMode; views[5] = equipment; views[6] = knockPanel; views[7] = visibility;
 
@@ -339,57 +347,95 @@ namespace VVBC.Editor
 
         // ---- Perk pages ----
 
-        // One perk category (docs/development/player-perks.md, "Menu pages"): the selected count and
-        // CLEAR ALL on top, one card per series on the left (icon, name, the selected stage's
-        // effect, description, and a stage selector or an on/off switch), the category's
-        // abilities and the last result on the right, and the Clear All confirmation over it.
+        // The Perks tab (docs/development/perk-build.md 6.1): on top the build in edit (header), the
+        // section jump buttons and the last result; below, one scrolling column of every category's
+        // cards in sections (icon, name, the selected stage's effect, description, and a stage
+        // selector labelled with points / BAN / FREE, or an on/off switch); every category's
+        // abilities on the right.
         private const string StageTogglePart = "Molecules/ButtonTab/SelectButton";
+        private const string ScrollbarPart = "Atoms/Sliders/VScrollbar";
         private const float PerkCardsW = 1100f, PerkTop = 80f, PerkCardH = 134f, PerkCardGap = 10f;
         private const float StageW = 92f, StageGap = 8f, StageH = 64f;
+        private const float PerkScrollTop = 128f, ScrollbarW = 36f, ScrollbarGap = 8f;
+        private const float PerkSectionHeadingH = 56f, PerkSectionGap = 24f;
+        private const string EmptySlotIcon = MenuIconFolder + "EmptySlot.svg";
 
-        private static GameObject BuildPerkPage(RectTransform host, UdonBehaviour view, int category)
+        private static GameObject BuildPerkPage(RectTransform host, UdonBehaviour view)
         {
-            var page = Page(host, "Perks" + PerkCatalog.CategoryName(category).Replace(" ", "") + "Page");
-            var header = Label(page, "Header", 0f, 0f, InnerW - 300f, 64f, "", FontNormal, MutedText);
+            var page = Page(host, "PerksPage");
+            var header = Label(page, "Header", 0f, 0f, InnerW, 52f, "", FontNormal, MutedText);
             header.alignment = TextAlignmentOptions.MidlineLeft;
-            var clear = MenuButton(page, "ClearAll", InnerW - 260f, 0f, 260f, 64f, "CLEAR ALL", FontNormal, view, "_Clear", out _);
+            string[] jumps = { "_ShowBatting", "_ShowPitching", "_ShowRunning", "_ShowFielding", "_ShowVisual" };
+            for (int k = 0; k < PerkCatalog.CategoryCount; k++)
+                MenuButton(page, "Show" + PerkCatalog.CategoryName(k).Replace(" ", ""), k * 212f, 60f, 200f, 56f,
+                    PerkCatalog.CategoryName(k).ToUpperInvariant(), FontSmall, view, jumps[k], out _);
+            float statusX = PerkCatalog.CategoryCount * 212f + 16f;
+            var status = Label(page, "Status", statusX, 56f, InnerW - statusX, 68f, "", FontSmall, AccentText);
+            status.alignment = TextAlignmentOptions.TopLeft;
+            status.enableWordWrapping = true;
 
-            int[] table = new int[PerkPageBehaviour.CardMax * PerkPageBehaviour.SlotCount];
-            int cards = PerkPageBehaviour.FillCardPerks(category, table);
+            int[] table = new int[PerkCards.PageCardMax * PerkCards.SlotCount];
+            int[] cardCategories = new int[PerkCards.PageCardMax];
+            int cards = PerkCards.AllCards(table, cardCategories);
+            float scrollH = InnerH - PerkScrollTop;
+            float listW = PerkCardsW + ScrollbarGap + ScrollbarW;
+            // Section tops first: the content's height decides the scroll positions.
+            var sectionTops = new float[PerkCatalog.CategoryCount];
+            var cardTops = new float[cards];
+            float y = 0f;
+            for (int k = 0; k < PerkCatalog.CategoryCount; k++)
+            {
+                if (k > 0) y += PerkSectionGap;
+                sectionTops[k] = y;
+                y += PerkSectionHeadingH;
+                for (int card = PerkCards.FirstCardOf(k), end = card + PerkCards.CardCount(k); card < end; card++)
+                {
+                    cardTops[card] = y;
+                    y += PerkCardH + PerkCardGap;
+                }
+            }
+            float contentH = y;
+            var content = ScrollArea(page, "Cards", 0f, PerkScrollTop, listW, scrollH, contentH, out var scroll);
+            for (int k = 0; k < PerkCatalog.CategoryCount; k++)
+                Label(content, PerkCatalog.CategoryName(k).Replace(" ", "") + "Heading", 0f, sectionTops[k], PerkCardsW, PerkSectionHeadingH - 8f,
+                    PerkCatalog.CategoryName(k).ToUpperInvariant(), FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+
             var icons = new Image[cards];
             var badges = new TextMeshProUGUI[cards];
             var effects = new TextMeshProUGUI[cards];
             var descriptions = new TextMeshProUGUI[cards];
             var switches = new Toggle[cards];
-            var stages = new Toggle[cards * PerkPageBehaviour.SlotCount];
-            float stagesW = PerkPageBehaviour.SlotCount * StageW + (PerkPageBehaviour.SlotCount - 1) * StageGap;
+            var stages = new Toggle[cards * PerkCards.SlotCount];
+            var stageLabels = new TextMeshProUGUI[cards * PerkCards.SlotCount];
+            float stagesW = PerkCards.SlotCount * StageW + (PerkCards.SlotCount - 1) * StageGap;
             float stagesX = PerkCardsW - 24f - stagesW;
             float textX = 136f, textW = stagesX - textX - 24f;
             for (int card = 0; card < cards; card++)
             {
-                float y = PerkTop + card * (PerkCardH + PerkCardGap);
-                int first = table[card * PerkPageBehaviour.SlotCount + PerkPageBehaviour.SlotI];
-                if (first == 0) first = table[card * PerkPageBehaviour.SlotCount + PerkPageBehaviour.SlotDebuff];
+                y = cardTops[card];
+                int first = table[card * PerkCards.SlotCount + PerkCards.SlotI];
+                if (first == 0) first = table[card * PerkCards.SlotCount + PerkCards.SlotDebuff];
                 string key = PerkPageBehaviour.IconName(first);
-                Part("Atoms/Panels/PanelWithBorder", page, key + "Card", 0f, y, PerkCardsW, PerkCardH).GetComponent<Image>().raycastTarget = false;
-                Part("Atoms/Panels/Panel", page, key + "IconBox", 18f, y + 17f, 100f, 100f).GetComponent<Image>().raycastTarget = false;
-                icons[card] = IconImage(page, key + "Icon", 28f, y + 27f, 80f, MenuIconFolder + key + ".svg");
-                badges[card] = Label(page, key + "Badge", 70f, y + 84f, 46f, 30f, "", FontSmall, AccentText);
+                Part("Atoms/Panels/PanelWithBorder", content, key + "Card", 0f, y, PerkCardsW, PerkCardH).GetComponent<Image>().raycastTarget = false;
+                Part("Atoms/Panels/Panel", content, key + "IconBox", 18f, y + 17f, 100f, 100f).GetComponent<Image>().raycastTarget = false;
+                icons[card] = IconImage(content, key + "Icon", 28f, y + 27f, 80f, MenuIconFolder + key + ".svg");
+                badges[card] = Label(content, key + "Badge", 70f, y + 84f, 46f, 30f, "", FontSmall, AccentText);
                 badges[card].alignment = TextAlignmentOptions.MidlineRight;
                 badges[card].fontStyle = FontStyles.Bold;
-                Label(page, key + "Title", textX, y + 10f, textW, 42f, PerkCatalog.SeriesName(first).ToUpperInvariant(), FontLarge, TextColor)
+                Label(content, key + "Title", textX, y + 10f, textW, 42f, PerkCatalog.SeriesName(first).ToUpperInvariant(), FontLarge, TextColor)
                     .alignment = TextAlignmentOptions.MidlineLeft;
-                effects[card] = Label(page, key + "Effect", textX, y + 52f, textW, 32f, "", FontNormal, TextColor);
+                effects[card] = Label(content, key + "Effect", textX, y + 52f, textW, 32f, "", FontNormal, TextColor);
                 effects[card].alignment = TextAlignmentOptions.MidlineLeft;
                 AutoSize(effects[card]);
-                descriptions[card] = Label(page, key + "Description", textX, y + 84f, textW, 44f, PerkCatalog.Description(first), FontSmall, MutedText);
+                descriptions[card] = Label(content, key + "Description", textX, y + 84f, textW, 44f, PerkCatalog.Description(first), FontSmall, MutedText);
                 descriptions[card].alignment = TextAlignmentOptions.TopLeft;
                 descriptions[card].enableWordWrapping = true;
                 descriptions[card].overflowMode = TextOverflowModes.Ellipsis;
 
-                if (PerkPageBehaviour.CardIsFlag(category, card))
+                int local = card - PerkCards.FirstCardOf(cardCategories[card]);
+                if (PerkPageBehaviour.CardIsFlag(cardCategories[card], local))
                 {
-                    var rect = Part("Atoms/Toggles/SlideSwitch", page, key + "Switch", PerkCardsW - 24f - 180f, y + (PerkCardH - 72f) / 2f, 180f, 72f);
+                    var rect = Part("Atoms/Toggles/SlideSwitch", content, key + "Switch", PerkCardsW - 24f - 180f, y + (PerkCardH - 72f) / 2f, 180f, 72f);
                     var toggle = rect.GetComponent<Toggle>();
                     toggle.navigation = new Navigation { mode = Navigation.Mode.None };
                     toggle.SetIsOnWithoutNotify(false);
@@ -397,31 +443,34 @@ namespace VVBC.Editor
                     switches[card] = toggle;
                     continue;
                 }
-                var row = Area(page, key + "Stages", stagesX, y + (PerkCardH - StageH) / 2f, stagesW, StageH);
+                var row = Area(content, key + "Stages", stagesX, y + (PerkCardH - StageH) / 2f, stagesW, StageH);
                 var group = row.gameObject.AddComponent<ToggleGroup>();
                 group.allowSwitchOff = false;
-                for (int slot = 0; slot < PerkPageBehaviour.SlotCount; slot++)
+                for (int slot = 0; slot < PerkCards.SlotCount; slot++)
                 {
-                    if (slot != PerkPageBehaviour.SlotStandard && table[card * PerkPageBehaviour.SlotCount + slot] == 0) continue;
-                    stages[card * PerkPageBehaviour.SlotCount + slot] = StageToggle(row, key + PerkPageBehaviour.StageLabel(slot), slot * (StageW + StageGap), 0f,
-                        StageW, StageH, PerkPageBehaviour.StageLabel(slot), group, view, slot == PerkPageBehaviour.SlotStandard);
+                    int index = card * PerkCards.SlotCount + slot;
+                    int id = table[index];
+                    if (slot != PerkCards.SlotStandard && id == 0) continue;
+                    stages[index] = StageToggle(row, key + PerkCards.StageLabel(slot), slot * (StageW + StageGap), 0f,
+                        StageW, StageH, PerkCards.StageText(slot, id, false, false), group, view, slot == PerkCards.SlotStandard);
+                    stageLabels[index] = stages[index].GetComponentInChildren<TextMeshProUGUI>(true);
                 }
             }
 
-            float sideX = PerkCardsW + 24f, sideW = InnerW - sideX;
-            float sideH = cards > 0 ? Mathf.Max(6 * (PerkCardH + PerkCardGap) - PerkCardGap, 300f) : 300f;
-            Part("Atoms/Panels/PanelWithBorder", page, "AbilitiesPanel", sideX, PerkTop, sideW, sideH).GetComponent<Image>().raycastTarget = false;
-            var stats = Label(page, "Abilities", sideX + 24f, PerkTop + 20f, sideW - 48f, sideH - 180f, "", FontSmall, TextColor);
+            float sideX = listW + 24f, sideW = InnerW - sideX;
+            Part("Atoms/Panels/PanelWithBorder", page, "AbilitiesPanel", sideX, PerkScrollTop, sideW, scrollH).GetComponent<Image>().raycastTarget = false;
+            Label(page, "AbilitiesHeading", sideX + 24f, PerkScrollTop + 12f, sideW - 48f, 40f, "ABILITIES (base -> final)", FontNormal, AccentText)
+                .alignment = TextAlignmentOptions.MidlineLeft;
+            var stats = Label(page, "Abilities", sideX + 24f, PerkScrollTop + 60f, sideW - 48f, scrollH - 80f, "", FontSmall, TextColor);
             stats.alignment = TextAlignmentOptions.TopLeft;
             stats.enableWordWrapping = true;
-            stats.lineSpacing = 12f;
-            Part("Atoms/Panels/HorizontalLine", page, "StatusDivider", sideX + 24f, PerkTop + sideH - 150f, sideW - 48f, 4f);
-            var status = Label(page, "Status", sideX + 24f, PerkTop + sideH - 136f, sideW - 48f, 116f, "", FontSmall, AccentText);
-            status.alignment = TextAlignmentOptions.TopLeft;
-            status.enableWordWrapping = true;
+            stats.enableAutoSizing = true;
+            stats.fontSizeMin = 9f;
+            stats.fontSizeMax = FontSmall;
 
-            var modal = ConfirmModal(page, view, "CLEAR ALL PERKS", "Remove every selected perk (all categories)?", "CLEAR", "CANCEL",
-                "_ClearConfirmed", "_ClearCancelled");
+            float viewportH = scrollH;
+            var positions = new float[PerkCatalog.CategoryCount];
+            for (int k = 0; k < positions.Length; k++) positions[k] = SectionPosition(sectionTops[k], contentH, viewportH);
 
             Set(view, "cardIcons", icons);
             Set(view, "cardBadges", badges);
@@ -429,12 +478,347 @@ namespace VVBC.Editor
             Set(view, "cardDescriptions", descriptions);
             Set(view, "cardSwitches", switches);
             Set(view, "stageToggles", stages);
+            Set(view, "stageLabels", stageLabels);
+            Set(view, "scroll", scroll);
+            Set(view, "sectionPositions", positions);
             Set(view, "headerText", header);
             Set(view, "statusText", status);
             Set(view, "statsText", stats);
+            Set(view, "debuffMark", _down);
+            return page.gameObject;
+        }
+
+        // The vertical normalized position that puts a section's top at the viewport's top (1 =
+        // top of the content), clamped where the content ends first.
+        internal static float SectionPosition(float top, float contentH, float viewportH)
+        {
+            float range = contentH - viewportH;
+            if (range <= 0f) return 1f;
+            return Mathf.Clamp01(1f - top / range);
+        }
+
+        // A vertical scroll view (ScrollRect, a masked viewport that takes drags, a vrcui
+        // scrollbar on the right). Returns the content: top-left design coordinates, `contentH`
+        // high, growing down when its height changes.
+        private static RectTransform ScrollArea(RectTransform parent, string name, float x, float y, float w, float h, float contentH, out ScrollRect scroll)
+        {
+            var view = Area(parent, name, x, y, w, h);
+            float viewportW = w - ScrollbarGap - ScrollbarW;
+            var viewport = Area(view, "Viewport", 0f, 0f, viewportW, h);
+            var hit = viewport.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            hit.raycastTarget = true;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var content = Area(viewport, "Content", 0f, 0f, viewportW, contentH);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = new Vector2(viewportW / 2f, 0f);
+            scroll = view.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.inertia = true;
+            scroll.scrollSensitivity = 40f;
+            var bar = Part(ScrollbarPart, view, "Scrollbar", w - ScrollbarW, 0f, ScrollbarW, h);
+            var scrollbar = bar.GetComponent<Scrollbar>();
+            if (scrollbar != null)
+            {
+                scrollbar.navigation = new Navigation { mode = Navigation.Mode.None };
+                scrollbar.direction = Scrollbar.Direction.BottomToTop;
+                scroll.verticalScrollbar = scrollbar;
+                scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            }
+            return content;
+        }
+
+        // The Build tab (perk-build.md 11.5): the build toggles and CLEAR, the buff / grant /
+        // debuff icon rows (dashed frames where empty), the points and changed abilities on the
+        // right, the last result below them, and the Clear confirmation.
+        private const float BuildIconSide = 104f, BuildIconGap = 16f, BuildRowLabelW = 180f, BuildRowsTop = 104f;
+
+        private static GameObject BuildPerkBuildPage(RectTransform host, UdonBehaviour view, UdonBehaviour navigation, UdonBehaviour perksPage, Sprite[] cardSprites)
+        {
+            var page = Page(host, "PerkBuildPage");
+            var builds = new Toggle[PlayerPerkBehaviour.BuildCount];
+            for (int i = 0; i < builds.Length; i++)
+            {
+                var rect = Part(StageTogglePart, page, "Build" + (i + 1), i * 172f, 0f, 160f, 72f);
+                var text = rect.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (text != null)
+                {
+                    text.text = "BUILD " + (i + 1);
+                    text.enableAutoSizing = false;
+                    text.fontSize = FontNormal / PartScale;
+                    text.enableWordWrapping = false;
+                }
+                builds[i] = SetUpToggle(rect.GetComponent<Toggle>(), null, view, "_OnBuildToggle", i == 0);
+            }
+            var clear = MenuButton(page, "Clear", builds.Length * 172f + 16f, 0f, 200f, 72f, "CLEAR", FontNormal, view, "_Clear", out _);
+            float headerX = builds.Length * 172f + 240f;
+            var header = Label(page, "Header", headerX, 0f, InnerW - headerX, 72f, "", FontNormal, MutedText);
+            header.alignment = TextAlignmentOptions.MidlineRight;
+
+            var images = new Image[PerkBuildPageBehaviour.IconSlots];
+            var badges = new TextMeshProUGUI[PerkBuildPageBehaviour.IconSlots];
+            var presses = new Toggle[PerkBuildPageBehaviour.IconSlots];
+            float pitch = BuildIconSide + BuildIconGap;
+            float rowY = BuildRowsTop;
+            void Row(string label, int first, int count, int perRow, ref float top)
+            {
+                Label(page, label.Replace(" ", "") + "Label", 0f, top, BuildRowLabelW - 16f, BuildIconSide, label, FontNormal, AccentText)
+                    .alignment = TextAlignmentOptions.MidlineLeft;
+                for (int i = 0; i < count; i++)
+                {
+                    int slot = first + i;
+                    float x = BuildRowLabelW + (i % perRow) * pitch;
+                    float iy = top + (i / perRow) * pitch;
+                    presses[slot] = IconPress(page, "Icon" + slot, x, iy, BuildIconSide, view, "_OnIconToggle", out images[slot], out badges[slot]);
+                }
+                top += ((count + perRow - 1) / perRow) * pitch + 20f;
+            }
+            Row("BUFFS", PerkBuildPageBehaviour.BuffFirst, PerkBuildPageBehaviour.BuffSlots, PerkBuildPageBehaviour.BuffSlots, ref rowY);
+            Row("FREE", PerkBuildPageBehaviour.GrantFirst, PerkBuildPageBehaviour.GrantSlots, PerkBuildPageBehaviour.GrantSlots, ref rowY);
+            Row("DEBUFFS", PerkBuildPageBehaviour.DebuffFirst, PerkBuildPageBehaviour.DebuffSlots, 6, ref rowY);
+            if (rowY > InnerH) throw new InvalidOperationException("The Build page needs " + rowY + " of " + InnerH + " design units.");
+
+            float sideX = BuildRowLabelW + PerkBuildPageBehaviour.GrantSlots * pitch + 24f, sideW = InnerW - sideX;
+            float infoH = InnerH - BuildRowsTop - 200f;
+            Part("Atoms/Panels/PanelWithBorder", page, "InfoPanel", sideX, BuildRowsTop, sideW, infoH).GetComponent<Image>().raycastTarget = false;
+            var info = Label(page, "Info", sideX + 24f, BuildRowsTop + 20f, sideW - 48f, infoH - 40f, "", FontSmall, TextColor);
+            info.alignment = TextAlignmentOptions.TopLeft;
+            info.enableWordWrapping = true;
+            info.enableAutoSizing = true;
+            info.fontSizeMin = 9f;
+            info.fontSizeMax = FontSmall;
+            var status = Label(page, "Status", sideX, BuildRowsTop + infoH + 16f, sideW, 180f, "", FontSmall, AccentText);
+            status.alignment = TextAlignmentOptions.TopLeft;
+            status.enableWordWrapping = true;
+
+            var modal = ConfirmModal(page, view, "CLEAR BUILD", "Remove every perk of the build in use (free perks stay)?", "CLEAR", "CANCEL",
+                "_ClearConfirmed", "_ClearCancelled");
+
+            Set(view, "buildToggles", builds);
             Set(view, "clearButton", clear);
             Set(view, "confirmModal", modal);
+            Set(view, "iconImages", images);
+            Set(view, "iconBadges", badges);
+            Set(view, "iconToggles", presses);
+            Set(view, "cardSprites", cardSprites);
+            Set(view, "emptySprite", LoadIcon(EmptySlotIcon));
+            Set(view, "headerText", header);
+            Set(view, "statusText", status);
+            Set(view, "infoText", info);
+            Set(view, "navigation", navigation);
+            Set(view, "perksPage", perksPage);
             Set(view, "debuffMark", _down);
+            return page.gameObject;
+        }
+
+        // An icon that can be pressed: the image is the Toggle's target (no transition) and a
+        // stage badge sits at its lower right.
+        private static Toggle IconPress(Transform parent, string name, float x, float y, float side, UdonBehaviour view, string eventName,
+            out Image image, out TextMeshProUGUI badge)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Toggle));
+            go.layer = parent.gameObject.layer;
+            go.transform.SetParent(parent, false);
+            Place((RectTransform)go.transform, x, y, side, side, 1f);
+            image = go.GetComponent<Image>();
+            image.sprite = LoadIcon(EmptySlotIcon);
+            image.preserveAspect = true;
+            image.raycastTarget = true;
+            image.color = Color.clear;
+            var toggle = go.GetComponent<Toggle>();
+            toggle.transition = Selectable.Transition.None;
+            toggle.targetGraphic = image;
+            toggle.graphic = null;
+            toggle.interactable = false;
+            badge = IconBadge(go.transform, side);
+            return SetUpToggle(toggle, null, view, eventName, false);
+        }
+
+        private static TextMeshProUGUI IconBadge(Transform icon, float side)
+        {
+            var badge = Label(icon, "Badge", side * 0.4f, side * 0.68f, side * 0.6f, side * 0.32f, "", FontSmall, AccentText);
+            badge.alignment = TextAlignmentOptions.BottomRight;
+            badge.fontStyle = FontStyles.Bold;
+            badge.raycastTarget = false;
+            return badge;
+        }
+
+        // The icon of every card (PerkCards.AllCards order).
+        private static Sprite[] CardSprites()
+        {
+            int[] table = new int[PerkCards.PageCardMax * PerkCards.SlotCount];
+            int cards = PerkCards.AllCards(table, null);
+            var sprites = new Sprite[cards];
+            for (int card = 0; card < cards; card++)
+            {
+                int first = table[card * PerkCards.SlotCount + PerkCards.SlotI];
+                if (first == 0) first = table[card * PerkCards.SlotCount + PerkCards.SlotDebuff];
+                sprites[card] = LoadIcon(MenuIconFolder + PerkPageBehaviour.IconName(first) + ".svg");
+            }
+            return sprites;
+        }
+
+        // The Players tab (perk-build.md 12.2): one card per player in a scroll list, made up
+        // front for PlayerCardCount players and hidden until used.
+        internal const int PlayerCardCount = 40;
+        private const float PlayerCardH = 132f, PlayerCardGap = 10f, PlayerIconSide = 60f, PlayerIconGap = 8f;
+
+        private static GameObject BuildPerkPlayersPage(RectTransform host, UdonBehaviour view, Sprite[] cardSprites)
+        {
+            var page = Page(host, "PerkPlayersPage");
+            var header = Label(page, "Header", 0f, 0f, InnerW, 52f, "", FontNormal, MutedText);
+            header.alignment = TextAlignmentOptions.MidlineLeft;
+            Label(page, "Explain", 0f, 52f, InnerW, 36f, "Perks in force for every player (free perks included, banned ones left out).", FontSmall, MutedText)
+                .alignment = TextAlignmentOptions.MidlineLeft;
+            const float top = 96f;
+            float pitch = PlayerCardH + PlayerCardGap;
+            var content = ScrollArea(page, "Players", 0f, top, InnerW, InnerH - top, PlayerCardCount * pitch, out _);
+            float cardW = InnerW - ScrollbarGap - ScrollbarW;
+            int icons = PerkPlayersPageBehaviour.CardIcons;
+            var cards = new GameObject[PlayerCardCount];
+            var names = new TextMeshProUGUI[PlayerCardCount];
+            var points = new TextMeshProUGUI[PlayerCardCount];
+            var images = new Image[PlayerCardCount * icons];
+            var badges = new TextMeshProUGUI[PlayerCardCount * icons];
+            for (int c = 0; c < PlayerCardCount; c++)
+            {
+                var card = Area(content, "Player" + (c + 1), 0f, c * pitch, cardW, PlayerCardH);
+                Part("Atoms/Panels/PanelWithBorder", card, "Panel", 0f, 0f, cardW, PlayerCardH).GetComponent<Image>().raycastTarget = false;
+                names[c] = Label(card, "Name", 24f, 10f, 700f, 44f, "", FontNormal, TextColor);
+                names[c].alignment = TextAlignmentOptions.MidlineLeft;
+                names[c].overflowMode = TextOverflowModes.Ellipsis;
+                points[c] = Label(card, "Points", 740f, 10f, 320f, 44f, "", FontNormal, AccentText);
+                points[c].alignment = TextAlignmentOptions.MidlineLeft;
+                for (int i = 0; i < icons; i++)
+                {
+                    int slot = c * icons + i;
+                    var go = new GameObject("Icon" + i, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                    go.layer = card.gameObject.layer;
+                    go.transform.SetParent(card, false);
+                    Place((RectTransform)go.transform, 24f + i * (PlayerIconSide + PlayerIconGap), 60f, PlayerIconSide, PlayerIconSide, 1f);
+                    images[slot] = go.GetComponent<Image>();
+                    images[slot].sprite = LoadIcon(EmptySlotIcon);
+                    images[slot].preserveAspect = true;
+                    images[slot].raycastTarget = false;
+                    images[slot].color = Color.clear;
+                    badges[slot] = IconBadge(go.transform, PlayerIconSide);
+                }
+                cards[c] = card.gameObject;
+                card.gameObject.SetActive(false);
+            }
+
+            Set(view, "cards", cards);
+            Set(view, "cardNames", names);
+            Set(view, "cardPoints", points);
+            Set(view, "cardIcons", images);
+            Set(view, "cardBadges", badges);
+            Set(view, "cardSprites", cardSprites);
+            Set(view, "emptySprite", LoadIcon(EmptySlotIcon));
+            Set(view, "headerText", header);
+            Set(view, "listContent", content);
+            Set(view, "cardPitch", pitch);
+            Set(view, "debuffMark", _down);
+            return page.gameObject;
+        }
+
+        // The Match / Perk Rules page (perk-build.md 6.2): BAN / GRANT mode, who the umpire is,
+        // RESET TO DEFAULTS, the last result, and every series as a compact card with all its
+        // stages (STD included) in category sections.
+        private const float RuleCardH = 96f, RuleCardGap = 8f, RuleStageW = 104f;
+
+        private static GameObject BuildPerkRulesPage(RectTransform host, UdonBehaviour view)
+        {
+            var page = Page(host, "PerkRulesPage");
+            var modeGroup = Area(page, "Mode", 0f, 0f, 344f, 64f).gameObject.AddComponent<ToggleGroup>();
+            modeGroup.allowSwitchOff = false;
+            Toggle ModeToggle(string label, float x, bool on)
+            {
+                var rect = Part(StageTogglePart, modeGroup.transform, label, x, 0f, 160f, 64f);
+                var text = rect.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (text != null)
+                {
+                    text.text = label;
+                    text.enableAutoSizing = false;
+                    text.fontSize = FontNormal / PartScale;
+                    text.enableWordWrapping = false;
+                }
+                return SetUpToggle(rect.GetComponent<Toggle>(), modeGroup, view, "_OnModeToggle", on);
+            }
+            var ban = ModeToggle("BAN", 0f, true);
+            var grant = ModeToggle("GRANT", 172f, false);
+            var reset = MenuButton(page, "ResetToDefaults", InnerW - 380f, 0f, 380f, 64f, "RESET TO DEFAULTS", FontNormal, view, "_Reset", out _);
+            var umpire = Label(page, "Umpire", 368f, 0f, InnerW - 380f - 368f - 16f, 64f, "", FontSmall, MutedText);
+            umpire.alignment = TextAlignmentOptions.MidlineLeft;
+            umpire.enableWordWrapping = true;
+            var status = Label(page, "Status", 0f, 72f, InnerW, 44f, "", FontSmall, AccentText);
+            status.alignment = TextAlignmentOptions.MidlineLeft;
+
+            int[] table = new int[PerkCards.PageCardMax * PerkCards.SlotCount];
+            int cards = PerkCards.AllCards(table, null);
+            const float top = 124f;
+            float y = 0f;
+            var cardTops = new float[cards];
+            var headingTops = new float[PerkCatalog.CategoryCount];
+            for (int k = 0; k < PerkCatalog.CategoryCount; k++)
+            {
+                if (k > 0) y += PerkSectionGap;
+                headingTops[k] = y;
+                y += PerkSectionHeadingH;
+                for (int card = PerkCards.FirstCardOf(k), end = card + PerkCards.CardCount(k); card < end; card++)
+                {
+                    cardTops[card] = y;
+                    y += RuleCardH + RuleCardGap;
+                }
+            }
+            var content = ScrollArea(page, "Cards", 0f, top, InnerW, InnerH - top, y, out _);
+            float cardW = InnerW - ScrollbarGap - ScrollbarW;
+            for (int k = 0; k < PerkCatalog.CategoryCount; k++)
+                Label(content, PerkCatalog.CategoryName(k).Replace(" ", "") + "Heading", 0f, headingTops[k], cardW, PerkSectionHeadingH - 8f,
+                    PerkCatalog.CategoryName(k).ToUpperInvariant(), FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var stages = new Toggle[cards * PerkCards.SlotCount];
+            var stageLabels = new TextMeshProUGUI[cards * PerkCards.SlotCount];
+            var summaries = new TextMeshProUGUI[cards];
+            float stagesW = PerkCards.SlotCount * RuleStageW + (PerkCards.SlotCount - 1) * StageGap;
+            float stagesX = cardW - 20f - stagesW;
+            for (int card = 0; card < cards; card++)
+            {
+                y = cardTops[card];
+                int first = table[card * PerkCards.SlotCount + PerkCards.SlotI];
+                if (first == 0) first = table[card * PerkCards.SlotCount + PerkCards.SlotDebuff];
+                string key = PerkPageBehaviour.IconName(first);
+                Part("Atoms/Panels/PanelWithBorder", content, key + "Card", 0f, y, cardW, RuleCardH).GetComponent<Image>().raycastTarget = false;
+                IconImage(content, key + "Icon", 20f, y + 16f, 64f, MenuIconFolder + key + ".svg");
+                Label(content, key + "Title", 104f, y + 8f, stagesX - 128f, 44f, PerkCatalog.SeriesName(first).ToUpperInvariant(), FontNormal, TextColor)
+                    .alignment = TextAlignmentOptions.MidlineLeft;
+                summaries[card] = Label(content, key + "Summary", 104f, y + 50f, stagesX - 128f, 36f, "", FontSmall, MutedText);
+                summaries[card].alignment = TextAlignmentOptions.MidlineLeft;
+                var row = Area(content, key + "Stages", stagesX, y + (RuleCardH - StageH) / 2f, stagesW, StageH);
+                for (int slot = 0; slot < PerkCards.SlotCount; slot++)
+                {
+                    int index = card * PerkCards.SlotCount + slot;
+                    if (slot != PerkCards.SlotStandard && table[index] == 0) continue;
+                    stages[index] = StageToggle(row, key + PerkCards.StageLabel(slot), slot * (RuleStageW + StageGap), 0f, RuleStageW, StageH,
+                        PerkCards.StageLabel(slot), null, view, false);
+                    stageLabels[index] = stages[index].GetComponentInChildren<TextMeshProUGUI>(true);
+                }
+            }
+
+            var modal = ConfirmModal(page, view, "RESET PERK RULES", "Go back to the default bans and free perks for everyone?", "RESET", "CANCEL",
+                "_ResetConfirmed", "_ResetCancelled");
+
+            Set(view, "stageToggles", stages);
+            Set(view, "stageLabels", stageLabels);
+            Set(view, "cardSummaries", summaries);
+            Set(view, "banModeToggle", ban);
+            Set(view, "grantModeToggle", grant);
+            Set(view, "umpireText", umpire);
+            Set(view, "statusText", status);
+            Set(view, "resetButton", reset);
+            Set(view, "confirmModal", modal);
             return page.gameObject;
         }
 

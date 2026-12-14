@@ -22,10 +22,10 @@ public partial class ManualPitchBehaviour
         return CalibrateForTest(Overhand);
     }
 
-    // ---- Ball Speed ----
+    // ---- Pitch Speed ----
 
     [TsukimiTest]
-    public void TheBallSpeedPerkSetsTheFourSeamLimit()
+    public void ThePitchSpeedPerkSetsTheFourSeamLimit()
     {
         Mimic.Join();
         Assert.IsTrue(PerkPitcherForTest());

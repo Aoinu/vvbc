@@ -169,7 +169,11 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | MatchPresentationBehaviour | NoVariableSync | Start, PlayEffect |
 | MatchTeamMetadataBehaviour | Manual | Start, RequestName, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, OnOwnershipTransferred, _RecoveryCheck, OwnerNeedsState, ProvideState, ReportNoState |
 | PerkEffectsBehaviour | None | Start, _WaitForLocomotion, _OnPerksChanged |
-| PerkPageBehaviour | None | Start, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _OnStageToggle, _Clear, _ClearConfirmed |
+| PerkInstanceRulesBehaviour | Manual | OnDeserialization, OnOwnershipTransferred |
+| PerkPageBehaviour | None | Start, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _OnStageToggle |
+| PerkBuildPageBehaviour | None | Start, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _OnBuildToggle, _OnIconToggle, _Clear, _ClearConfirmed |
+| PerkPlayersPageBehaviour | None | _OnPageShown, OnPlayerJoined, OnPlayerLeft, _OnPerksChanged, _FindMissing |
+| PerkRulesPageBehaviour | None | Start, FindRules, _OnPerkRulesChanged, _OnStageToggle, _Reset, _ResetConfirmed |
 | PitchFadeBehaviour | None | Start, OnDisable, _OnPerksChanged, _OnBallPitchReleased, _OnBallGroundContact, _OnBallPresentationChanged, Update* |
 | PitchSettingsBehaviour | None (not declared) | Start, _OnPitcherStateChanged, OnPlayerLeft, Update*, _ToggleRunning, _ShowControls, _ShowEditor, _SetRandom, _SetSequence, _SetOnEvent, _SetOnTimer, _Commit, _Row0, _Row1, _Row2, _Row3, _Row4, _Row5, _Row6, _Row7, _Row8, _Row9, _Up0, _Up1, _Up2, _Up3, _Up4, _Up5, _Up6, _Up7, _Up8, _Down0, _Down1, _Down2, _Down3, _Down4, _Down5, _Down6, _Down7, _Down8, _Zone0, _Zone1, _Zone2, _Zone3, _Zone4, _Zone5, _Zone6, _Zone7, _Zone8, _SaveEdit |
 | PlayEventLogSyncBehaviour | Manual | Start, OnDeserialization, _OnMatchChanged, _OnContactsChanged, _OnBallPresentationChanged, _Flush, OnOwnershipTransferred |

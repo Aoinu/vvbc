@@ -4,21 +4,22 @@ Player perks change one player's abilities. This is the **balance-test foundatio
 combine any perks and check the ability values and their effect in play. Later implementation
 work refers to this document for the perk definitions.
 
-Not implemented on purpose (do not add them ahead of the design): point costs, point balance,
-earning or spending points, perk slot limits, a limit on the number of perks or buffs, locking
-edits while on the roster, PlayerData persistence, the final perk builder UI, the pitch type
-(breaking ball) builder, the ability builder, and any effect whose meaning or mapping is not
-defined. The menu's Perks pages are the selection UI of this balance-test stage, not that final
-builder. The only slots that exist are the pitch type slots of the
-[Pitch Repertoire](#pitch-repertoire-pitching-ids-2061--2071-2073) perk; they limit pitch types,
-not perks.
+Points, buff slots, per-instance BAN and free grants, and saved builds follow
+[Perk build](perk-build.md) (runtime implemented 2026-12-14; the menu's Build / Players / Perk
+Rules pages are not built yet, see [Cost, slots, rules and builds](#cost-slots-rules-and-builds)).
+Not implemented on purpose (do not add them ahead of the design): locking edits while on the
+roster, the pitch type (breaking ball) builder, the ability builder, and any effect whose meaning
+or mapping is not defined. The pitch type slots of the
+[Pitch Repertoire](#pitch-repertoire-pitching-ids-2061--2071-2073) perk limit pitch types, not
+perks; they are separate from the 4 buff slots.
 
 Source: `Packages/org.vvbc.core/Runtime/Gameplay/Ball/Perk/` and `Runtime/Gameplay/PerkEffectsBehaviour.cs`.
 
 | File | Responsibility |
 |---|---|
 | `PerkCatalog.cs` | Every perk: stable id, name, description, category, buff/debuff, stage, series (group), effects (ability, kind, value), implementation state. Switches only, no lookup arrays. |
-| `PerkRules.cs` | Selection rules, result codes and their messages, sanitizing a received selection. |
+| `PerkRules.cs` | Selection rules (points, buff slots, bans), result codes and their messages, sanitizing a received selection, the effective selection (paid + grants), build strings. |
+| `PerkInstanceRulesBehaviour.cs` | Per-instance BAN list and free grants, edited by the umpire (owner), Manual sync; defaults until the first edit. |
 | `PerkStats.cs` | Ability values from a selection and a base (composition rules below). |
 | `PerkLookup.cs` | The local player's `PlayerPerkBehaviour` among their PlayerObjects. |
 | `PlayerPerkBehaviour.cs` | One player's selection (PlayerObject `Perks`): edit API, Manual sync, cached ability values, change event, reported applied values. |
@@ -44,8 +45,7 @@ Values are the design values; "std" is the design standard without a perk.
 | 1011 | Homing I | Batting | Homing | Homing | level | rate 0.25 | implemented |
 | 1012 | Homing II | Batting | Homing | Homing | level | rate 0.50 | implemented |
 | 1013 | Homing III | Batting | Homing | Homing | level | rate 0.75 | implemented |
-| 5001 | Pitch Fade I | Visual Aids | Pitch Fade | Pitch Fade | level | 1 (2 rings) | implemented |
-| 5002 | Pitch Fade II | Visual Aids | Pitch Fade | Pitch Fade | level | 2 (4 rings) | implemented |
+| 5002 | Pitch Fade | Visual Aids | Pitch Fade | Pitch Fade | level | 2 (4 rings), one stage (5001 removed 2026-12-14) | implemented |
 | 5011 | Landing Indicator | Visual Aids | Landing Indicator | Landing Indicator | flag | on | implemented |
 
 ### Running, fielding, ball speed
@@ -57,11 +57,12 @@ Values are the design values; "std" is the design standard without a perk.
 | Acceleration (design units, std 10 = Locomotion's 6.24 m/s²), ids 3021 / 3031-3033 | 8.0 | 10.0 | 11.0 | 12.0 | 14.0 | implemented |
 | Acceleration: initial speed (m/s), same perks | 2.0 | 3.0 | 3.2 | 3.4 | 3.6 | implemented |
 | Catch Radius (cm), ids 4001 / 4011-4013 | 12 | 18 | 21 | 24 | 27 | implemented (1.5 × the first 8 / 12 / 14 / 16 / 18, so the multipliers are unchanged) |
-| Ball Speed: pitch cap (km/h), ids 2001 / 2011-2013 | 105 | 120 | 140 | 150 | 160 | implemented (below) |
-| Ball Speed: throw cap (km/h), same perks | 90 | 120 | 135 | 145 | 155 | implemented (below) |
+| Pitch Speed: pitch cap (km/h), ids 2001 / 2011-2013 (Pitching) | 105 | 120 | 140 | 150 | 160 | implemented (below) |
+| Throw Speed: throw cap (km/h), ids 4021 / 4031-4033 (Fielding) | 90 | 120 | 135 | 145 | 155 | implemented (below) |
 
-Ball Speed is one series with two effects (pitch cap and throw cap), so it is the multi-ability
-case of the buff/debuff rule. There is no throw accuracy perk (dropped in the earlier design).
+Pitch Speed and Throw Speed were one Ball Speed series with two effects until 2026-12-14; they are
+now two series ([Perk build §1.1](perk-build.md)). There is no throw accuracy perk (dropped in the
+earlier design).
 Max Speed and Acceleration values were retuned from the first design table (Max Speed 6.0 / 8.4 /
 9.0 / 9.6, Acceleration Debuff 6.0) to the running balance below.
 
@@ -173,12 +174,13 @@ teleports (trigger events) and respawns all take effect from the next jump.
 
 `PracticeSpace.unity` has one zone in front of the backstop (20 × 3 × 2 m at z -6.4).
 
-### Ball Speed (pitch and throw limits, one perk)
+### Pitch Speed and Throw Speed (pitch and throw limits)
 
 The player perk system's standard is **120 km/h** for both limits. With the perk system (a
 `PlayerPerkBehaviour` for the local player) every hand pitch and throw uses the perk's absolute
-value, never a ratio applied to the Inspector settings: no perk 120 / 120, Debuff 105 / 90, I
-140 / 135, II 150 / 145, III 160 / 155 km/h. **This replaces the Inspector limits**
+value, never a ratio applied to the Inspector settings: no perk 120 km/h; Pitch Speed Debuff /
+I / II / III 105 / 140 / 150 / 160 km/h; Throw Speed Debuff / I / II / III 90 / 135 / 145 /
+155 km/h. **This replaces the Inspector limits**
 (`ManualPitchBehaviour.maxPitchSpeedKmh`, `ThrowAimBehaviour.maxThrowSpeedKmh`) for players of
 a perk world. Those Inspector values are used only in a world without the perk system, and their
 defaults are the same 120 km/h standard (they were 140 and 145 before the perk system), so a
@@ -188,7 +190,7 @@ player without perks pitches and throws the same either way.
   the solver's `Vsolver = Vmax × solverSpeedRatio × type multiplier` (locked course, default
   course, every re-solve). Each course records the `Vmax` it was solved with
   (`ManualPitchCourse.maxSpeedKmh`) and its release uses that one, so the solver and the release
-  never read different limits. Every other type keeps its multiplier on top (a Curve at Ball Speed
+  never read different limits. Every other type keeps its multiplier on top (a Curve at Pitch Speed
   III is 160 × 0.735 km/h, not clamped to 160). The synced release velocity is the result.
 - **Throw**: `ThrowAimBehaviour.perkMaxThrowSpeedKmh`, given by the releasing client's Ball
   (`BallBehaviour.LocalThrowSpeedCapKmh`) before each throw, pitcher-mode pickoff throws
@@ -496,39 +498,41 @@ mound or plate, and nothing of another player's pitching is changed.
 
 ## Menu pages
 
-The perks are chosen in the VVBC Main Menu's **Perks** category ([menu](menu.md)); the earlier
-world panel (`PerkPanel.prefab`) is gone. One tab per perk category (Batting, Pitching, Running,
-Fielding, Visual Aids), each drawn by its own `PerkPageBehaviour` on the menu's always-active
-Logic object (`Logic/Perks<Category>`, Sync None). Each finds the local player's `Perks` by
-itself (retrying once a second for 60 s after Start) and registers for `_OnPerksChanged`.
+The perks are chosen in the VVBC Main Menu's **Perks** category ([menu](menu.md#perks)): three tabs,
+**Build** (first), **Perks** and **Players** ([perk build](perk-build.md#6-メニュー)); the instance
+rules are on Match / **Perk Rules**. Every page Behaviour sits on the menu's always-active Logic
+object (Sync None), finds what it shows by itself (the local `Perks`, retrying once a second for
+60 s) and registers for `_OnPerksChanged` (Perk Rules for `_OnPerkRulesChanged`). The cards are laid
+out the same way on every page (`PerkCards.AllCards`: categories in order, a series' stages
+together; Batting 6, Pitching 4, Running 3, Fielding 2, Visual Aids 2).
 
-- **Cards.** One card per series in catalog order (`FillCardPerks`: a series' buff stages and its
-  debuff together; Batting 6, Pitching 4 (with Pitch Repertoire), Running 3, Fielding 1, Visual Aids 2). A card shows the
-  ability's icon, its name, the selected stage's effect (`Homing II: 50%`, else `Standard (no
-  perk)` or `Off`), and the description (the debuff's own when it is selected).
-- **Stage selector.** A vrcui SelectButton per stage the series has, in fixed columns DEBUFF / STD
-  / I / II / III (missing stages leave their column empty), one ToggleGroup per card. STD is no
-  perk of the series. An on/off perk (Bunt, Landing Indicator) has a SlideSwitch instead.
-  Pressing a stage asks `PlayerPerkBehaviour` for exactly one change: from STD an add, to STD a
-  remove, between stages a `TryReplacePerk` (one commit, one sync). A rejection leaves the
-  selection as it was and the selector is drawn back from it. Only the owner can press (the
-  selectors are not interactable elsewhere).
-- **Icon colours.** White with no perk of the series, amber for a buff stage, red for the debuff;
-  a badge on the icon names the stage (I / II / III, the down mark for a debuff; none for an
-  on/off perk). Icons: [menu icons](menu.md#unified-menu).
-- **Right side.** The selected category's abilities as they are used (base -> final, with units;
-  the same lines as before: Batting's Homing, Bunt, batted ball speed, gamma, contact width and
-  yaw; Pitching's limits, spin profile and control; Running's speeds, jump and fence height;
-  Fielding's catch radius; Visual Aids'), then the last result or rejection reason.
-- **Top.** The number of selected perks in all categories, and CLEAR ALL (only with a selection),
-  which asks first in a vrcui ConfirmModal over the page (CLEAR / CANCEL; leaving the page
-  closes it).
-- A page draws only while it is shown: on `_OnPageShown`, a press, `_OnPerksChanged` and
-  `_OnPerkStatsChanged`. Nothing runs per frame. All rules stay in `PlayerPerkBehaviour`.
+- **Perks tab** (`PerkPageBehaviour`, `Logic/Perks`): one scrolling page with a section per
+  category and jump buttons; above it the build in edit (`EDITING BUILD 2   SLOTS 3 / 4   3 PT
+  LEFT`) and the last result. A card shows the ability's icon, its name, the selected stage's
+  effect (`Homing II: 50%`, else `Standard (no perk)` or `Off`) and the description.
+  - **Stage selector.** A vrcui SelectButton per stage the series has, in fixed columns DEBUFF /
+    STD / I / II / III, one ToggleGroup per card, each labelled with its points (`II -14`,
+    `DEBUFF +4`), `BAN` (not pressable) or `FREE` (the instance's grant). An on/off perk (Bunt,
+    Pitch Fade, Landing Indicator) has a SlideSwitch; its effect line shows the cost or `(banned)`.
+    Pressing a stage asks `PlayerPerkBehaviour` for exactly one change (add, remove or
+    `TryReplacePerk`, one commit and one sync); a granted card's STD opts out of the grant and the
+    granted stage opts back in. A rejection leaves the selection as it was and says why. Only the
+    owner can press, and only after the saved builds are restored ("Loading saved builds...").
+  - **Icon colours.** White with no perk of the series, green for a buff stage (paid or free), red
+    for the debuff; a badge names the stage (I / II / III, the down mark for a debuff).
+  - **Right side.** Every category's abilities as they are used (base -> final, with units).
+- **Build tab** (`PerkBuildPageBehaviour`, `Logic/PerkBuild`): the build toggles, CLEAR, the build
+  as icons and the changed abilities ([perk build](perk-build.md#115-build-タブ)).
+- **Players tab** (`PerkPlayersPageBehaviour`, `Logic/PerkPlayers`): every player's perks in force
+  ([perk build](perk-build.md#122-players-タブ)).
+- **Perk Rules** (`PerkRulesPageBehaviour`, `Logic/PerkRules`, Match): BAN / GRANT editing by the
+  umpire ([perk build](perk-build.md#62-match--perk-rules-ページ新規)).
+- A page draws only while it is shown: on `_OnPageShown`, a press and its change events. Nothing
+  runs per frame. All rules stay in `PlayerPerkBehaviour` and `PerkInstanceRulesBehaviour`.
 
-The Pitch Repertoire perk has its card on the Pitching tab like any series (DEBUFF / STD / I / II
-/ III); the Pitching abilities on the right add `Pitch slots 2 -> 4`. The types themselves are
-chosen on the menu's **Pitch** category, not on a Perks page ([Pitch page](#pitch-page)).
+The Pitch Repertoire perk has its card in the Pitching section like any series; the abilities add
+`Pitch slots 2 -> 4`. The types themselves are chosen on the menu's **Pitch** category
+([Pitch page](#pitch-page)).
 
 ### Pitch page
 
@@ -557,7 +561,9 @@ None). Like the Perks pages it finds the local player's `Perks` by itself, regis
    Glove (see [PlayerObject validation](bat-player-object.md)).
 2. On the template instance in the scene, set `PerkEffects/Locomotion` to the scene's
    `Locomotion` (a prefab cannot hold the scene reference). Without it running perks are
-   reported as not available.
+   reported as not available. Set `Perks/instanceRules` to the `PerkInstanceRulesBehaviour` on
+   the scene's `MatchManager/UmpireAuthority` (in `MatchManager.prefab`, Manual sync, next to the
+   umpire authority token); without it nothing is banned or granted.
 3. Place the VVBC Main Menu (**VVBC > Menu > Place Menus In Open Scene**, then **Connect Unified
    Menu In Open Scene**): its Perks category is the selection UI.
 4. Optional: place `FenceJumpZone.prefab` instances along fences, size their BoxCollider and set
@@ -565,13 +571,30 @@ None). Like the Perks pages it finds the local player's `Perks` by itself, regis
 
 `PracticeSpace.unity` is set up this way (fence zone in front of the backstop).
 
-## Future: cost and slots
+## Cost, slots, rules and builds
 
-Decided 2026-12-14, not implemented yet: [Perk build](perk-build.md) (points earned by debuffs and
-spent on buffs, 4 buff slots, per-instance BAN and free grants set by the umpire, the Ball Speed
-split into Pitch Speed and Throw Speed, Pitch Fade as one stage). This document is revised from it
-when it is implemented; until then the catalog keeps no cost or perk slot fields (the pitch type
-slots above are a perk's effect, not a perk slot limit).
+The design is [Perk build](perk-build.md); this section lists where it lives in the runtime.
+
+- **Points and slots** (`PerkCatalog.Points`, `PerkRules`): debuffs earn points, buffs spend them,
+  the balance stays at 0 or above; at most `PerkRules.SlotLimit` (4) buffs, debuffs take no slot.
+  `CheckAdd` rejects in the design order: unknown / not implemented, `Banned`, the combination
+  rules, `SlotsFull`, `InsufficientPoints` (buffs only). Removing a debuff that would leave the
+  balance negative is `InsufficientPoints`.
+- **Instance rules** (`PerkInstanceRulesBehaviour`, on the umpire authority object): the BAN list
+  and one free grant per series. Until the first edit (`revision` 0) the defaults hold (BAN Pitch
+  Speed II / III, grants Homing I and Catch Radius I). Only the owner edits; every edit is one
+  Manual-sync commit and notifies the registered `PlayerPerkBehaviour`s (`_OnPerkRulesChanged`).
+- **Effective selection** (`PerkRules.EffectivePaid`, `AddGrants`): the paid perks minus bans
+  (buffs dropped from the end while the balance is negative), then the grants that are not banned,
+  not opted out and not in conflict with a paid perk. Abilities are computed from it. A new ban
+  removes the paid perk on the owner in one commit and says so on the page.
+- **Opt-outs** (`TrySetOptOut(series, on)`): synced per player; an opted-out grant is not applied.
+- **Builds**: three builds in PlayerData (`vvbc.perks.active`, `vvbc.perks.build0-2`, string
+  `1|ids|optouts`); edits save the active build after `OnPlayerRestored`; loading drops banned or
+  unaffordable perks without rewriting the saved build and reports them in the status line.
+- Menu: Build / Perks / Players tabs and the Match Perk Rules page (2026-12-14, device check
+  pending). Menu connected in Ballpark, PracticeSpace and TestStadium; `instanceRules` wired in
+  Ballpark and TestStadium (PracticeSpace has no MatchManager: no bans or grants there).
 
 ## Validation
 

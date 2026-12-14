@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path fill="none" stroke="white" stroke-width="3" stroke-linecap="round" d="M14 4 h8 M28 4 h8 M42 4 h8 M14 60 h8 M28 60 h8 M42 60 h8 M4 14 v8 M4 28 v8 M4 42 v8 M60 14 v8 M60 28 v8 M60 42 v8 M4 8 a4 4 0 0 1 4 -4 M56 4 a4 4 0 0 1 4 4 M60 56 a4 4 0 0 1 -4 4 M8 60 a4 4 0 0 1 -4 -4"/>
+</svg>
