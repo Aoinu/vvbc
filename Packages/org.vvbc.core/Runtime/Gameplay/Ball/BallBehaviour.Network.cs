@@ -1853,6 +1853,21 @@ public partial class BallBehaviour
         AcceptSynced();
         ApplyAccepted();
         if (IsLocalOwner()) AdoptAcceptedState();
+        if (networkDiagnostics) _diagYieldSteps = YieldDiagSteps;
+    }
+
+    // Diagnostics (networkDiagnostics only): the ball on the fixed steps right after a yield to a
+    // hit, the Rigidbody beside the transform (device 2026-12-14: an AI catcher caught the ball
+    // again ~3 steps after the yield, by its glove, while the hit was applied near the plate).
+    private const int YieldDiagSteps = 4;
+    private int _diagYieldSteps;
+
+    private void YieldDiagStep()
+    {
+        _diagYieldSteps--;
+        Diag("after yield step " + (YieldDiagSteps - _diagYieldSteps) + " transform=" + transform.position +
+            " velocity=" + (body != null ? body.velocity.ToString() : "-") + " origin=" + _flightOrigin + " flight=" + flightSequence +
+            " holderActor=" + (_holderActor != null));
     }
 
     // This client published the accepted state (the Hit itself, or a later play such as a recall)

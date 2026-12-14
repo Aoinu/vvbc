@@ -156,6 +156,11 @@ public partial class BallBehaviour
         if (!pitch) body.angularDrag = BallFlightModel.AngularDragForHalfLife(spinHalfLife);
         body.maxAngularVelocity = Mathf.Max(body.maxAngularVelocity, angularVelocity.magnitude + 1f);
         body.position = position;
+        // The transform too: a transform written earlier this frame (an AI actor keeps the ball
+        // it holds in its glove every Update) is pushed to the Rigidbody before the next physics
+        // step and would start the flight there (device 2026-12-14: the batted ball left the AI
+        // catcher's glove and was caught again).
+        transform.position = position;
         body.isKinematic = false;
         body.velocity = velocity;
         body.angularVelocity = angularVelocity;
@@ -196,6 +201,7 @@ public partial class BallBehaviour
     public void FixedUpdate()
 #endif
     {
+        if (_diagYieldSteps > 0) YieldDiagStep();
         if (_releaseReassert) ReassertRelease();
         if (_catchDeferred) ResumeDeferredCatch();
         if (!flying || body == null || body.isKinematic) return;

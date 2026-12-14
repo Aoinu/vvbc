@@ -109,6 +109,10 @@ public partial class BallBehaviour
         int flight = flightSequence;
         int origin = _flightOrigin;
         aiCatchCount++;
+        if (networkDiagnostics)
+            Diag("ai catch slot=" + slot + " origin=" + origin + " flight=" + flight + " at=" + position + " transform=" + transform.position +
+                " previous=" + (_sampleCount > 0 ? _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity].ToString() : "-") +
+                " velocity=" + (body != null ? body.velocity.ToString() : "-"));
         _localFromPitch = _flightFromPitch && _lineage.IsPitch();
         if (body != null) body.position = position;
         EnterHold(HoldGlove, actor, Vector3.zero);
