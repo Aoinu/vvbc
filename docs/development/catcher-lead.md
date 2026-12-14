@@ -15,7 +15,7 @@ the release mark in `EndRelease`, the click forwarded by `CancelTriggerPress`). 
   lead. A FREE release pitches to the centre (the default course); the selected type stays.
 - **LOCKED**: the mound's lock is solving or ready. The pitcher may unlock at any time (glove-hand
   trigger) but cannot change the type while locked (the right stick is refused, decided
-  2026-12-14, not implemented yet; see
+  and implemented 2026-12-14; see
   [manual pitching](manual-pitching.md#selection-and-type-tooltip)): to pitch another type than the
   lead's, the pitcher unlocks, switches and locks again. A lead arriving now is refused. The
   catcher may take back a lock that is still exactly their own lead (see [Cancel](#cancel)), and
@@ -103,7 +103,8 @@ lock that was exactly the catcher's lead; a release or the pitcher leaving is no
 new lead clears it. Since the stick cannot change a locked type, a change is only the
 repertoire's forced 4-Seam; in practice REJECTED follows an unlock.
 
-**Tooltip and outline** (decided 2026-12-14, not implemented yet; replaces the plain `typeLabel`
+**Tooltip and outline** (decided and implemented 2026-12-14; scene leads get it from
+`VVBC/Manual Pitch/Add Type Tooltip To Catcher Leads In Open Scene`; replaces the plain `typeLabel`
 text). The catcher's display uses the pitcher's parts
 ([type tooltip](manual-pitching.md#type-tooltip), outlined reticle):
 
@@ -113,8 +114,10 @@ text). The catcher's display uses the pitcher's parts
   from 1 to 1.5 m (about 0.6-0.9°). To be tuned on devices.
 - The same texts (code, `REJECTED`) and colours: FREE preview as the pitcher's FREE, LOCKED as the
   pitcher's Locked (padlock shown), **REJECTED** a red panel (0.78, 0.16, 0.16, 1) with white text
-  and no padlock, the panel stretched to fit the word (a second fixed width on `Border` and `Fill`,
-  set only when REJECTED starts or ends). No Denied state: the catcher's stick has no lock to
+  and no padlock, the panel stretched to fit the word (`rejectedPanelWidth` 1.5 times the prefab
+  width on `Border` and `Fill`, set only when REJECTED starts or ends) and the text area widened to
+  that panel less 0.05 m on each side and centred (`RejectedTextWidth`; the prefab's area, right of
+  the padlock, comes back after it). No Denied state: the catcher's stick has no lock to
   refuse.
 - Written only when the shown state, type or REJECTED changes, as `Show` does now; `labelOffset`
   and `labelFontSize` are removed (the prefab sets size and place). `typeLabel` becomes the

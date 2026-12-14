@@ -186,7 +186,7 @@ VR, glove worn) and not while calibrating; the ball need not be held. The input 
 the mound never changes VRChat's locomotion, jump or camera settings. The selection is local,
 starts at the 4-Seam, is kept across pitches and is never synced.
 
-**No switch while a course is locked** (decided 2026-12-14, not implemented yet). In `Solving`
+**No switch while a course is locked** (decided and implemented 2026-12-14). In `Solving`
 and `LockedReady` the stick changes nothing: the type is the one the course was locked with
 (the pitcher's own or a [catcher lead](catcher-lead.md)'s) until the lock ends (glove-hand
 trigger, a release, the catcher's cancel). A deflection is still consumed (the next one needs the
@@ -203,16 +203,19 @@ mode start and on `_OnPerksChanged`), so a switch reads only its own fields. Whe
 type leaves the repertoire, the selection goes to the 4-Seam (`KeepSelectionInRepertoire`, first
 in `OnPerksChangedAt`, before the courses are solved again; a lock keeps its target); a release
 whose type is already fixed is not changed.
-This forced switch is the only way a locked course changes its type (the stick cannot, above).
+This forced switch is the only way a locked course changes its type (the stick cannot, above),
+and it keeps the lock (decided 2026-12-14): the course is solved again for the 4-Seam.
 A lead whose type is not in the repertoire is refused (`LockToLeadAt` returns false; see
 [catcher lead](catcher-lead.md)). Without the perk system all ten types stay selectable. The
 tooltip adds the position in the repertoire after the code: `SL 2/4` (the code alone without the
-perk system). Until the tooltip is implemented, the plate label shows it after the name
-(`Slider  2/4`, `PitchTypeLabelText`).
+perk system; `TypeTooltipText`, `SL <size=60%>2/4</size>`). The slot and the slot count are part
+of the tooltip's look key, and `KeepSelectionInRepertoire` refreshes it when the type is kept, so a
+changed slot count shows at once.
 
 #### Type tooltip
 
-Decided 2026-12-14, not implemented yet (design images: course plane from the pitcher's and the
+Decided and implemented 2026-12-14; the prefab objects, textures and materials are built by
+`VVBC/Manual Pitch/Build Type Tooltip And Aim Outlines` (`Editor/PitchTypeTooltipBuilder.cs`) (design images: course plane from the pitcher's and the
 catcher's view). The selected type is shown where the pitcher aims, by a **type tooltip** on the
 course plane just above the course cursor, and no longer above the release plate:
 `Feedback/PitchTypeLabel` and its fields (`showPitchTypeLabel`, `pitchTypeLabel`,
@@ -226,15 +229,22 @@ pose guide. Local only, never synced; other players see nothing.
   the Ball folder cannot read the estimator's folder.
 - **Object**: `Cursor/TypeTooltip`, a child of the cursor root, so it moves and turns with the
   cursor (`PlaceCursor`) at no extra per-frame cost, faces the pitcher like the reticle and is shown
-  and hidden with it. Children: `Border` and `Fill` (Unity Quads with the generated
-  `type_tooltip.png`, a white rounded rectangle with a downward tail; `Fill` inset so `Border`
-  reads as a frame; `MT_TypeTooltip`, `VVBC/Unlit Transparent`), `Lock` (Quad, generated
-  `tooltip_lock.png` padlock, same material), `Text` (TextMeshPro, LiberationSans SDF, bold,
-  centred). No colliders, Default layer; a ball passes through it.
+  and hidden with it. Children: `Border` and `Fill` (Unity Quads, `VVBC/Unlit Transparent`):
+  `Fill` uses `type_tooltip_fill.png` (the white rounded rectangle with its downward tail, eroded
+  18 px) and `MT_TypeTooltipFill`; `Border` uses `type_tooltip_border.png`, only the ring of the
+  same shape (its inner 8 px under the fill, so nothing of it shows through the translucent fill),
+  and `MT_TypeTooltipBorder`. `Lock` (Quad, generated `tooltip_lock.png` padlock,
+  `MT_TypeTooltipLock`), `Text` (TextMeshPro, LiberationSans SDF, bold, centred in the area right
+  of the padlock: 0.17 m from the left edge to 0.04 m from the right, 0.41 m wide, auto-sized from
+  the 0.13 m cap height down to 40 % so a code with its slot, such as `4SFB 6/6`, fits). The parts
+  share the transparent queue, where Unity sorts by distance to each renderer's centre, so their
+  `sortingOrder` is set: Border 0, Fill 1, Lock 2, Text 3. No colliders, Default layer; a ball
+  passes through it. The textures and the prefab objects are generated
+  (`Editor/PitchTypeTooltipBuilder.cs`).
 - **Size** (set on the children in the prefab, like ThrowAim's markers; they scale with
   `cursorSize`, 1.0 in the prefab and every instance): panel 0.22 m high and one fixed width,
-  about 0.62 m, that fits the longest text `4SFB 4/4` (Udon cannot measure TextMeshPro, so nothing
-  is sized at run time); code cap height 0.13 m (about 0.4° from the mound, close to the result
+  0.62 m (decided 2026-12-14; Udon cannot measure TextMeshPro, so the panel is not sized at run
+  time, and TextMeshPro's own auto-size fits the text); code cap height 0.13 m (about 0.4° from the mound, close to the result
   panel's 0.5°); tail 0.05 m, its tip 0.03 m above the reticle's top tick. To be tuned on devices.
 - **States**, written by one small method (`ApplyTypeTooltip`) only when the type, the lock state,
   the repertoire or the denial changes, never per frame: colours with a `MaterialPropertyBlock`
@@ -476,7 +486,7 @@ The cursor is a separate instance of the ThrowAim reticle (`Runtime/Prefabs/Manu
 in front of the plane, `cursorSize` (0.12 m), coloured with a MaterialPropertyBlock
 (`cursorColor`, `lockedCursorColor`). ThrowAim's own markers are unchanged.
 
-**Outline** (decided 2026-12-14, not implemented yet). `reticle.png` gets a dark outline baked in,
+**Outline** (decided and implemented 2026-12-14). `reticle.png` gets a dark outline baked in,
 so the cursor reads against the sky, the stands, the grass and the dirt: the white ring, ticks
 and centre dot keep their shapes, with an outline of (0.03, 0.04, 0.06, 0.9) about 0.7 x the line
 width outside every stroke. `VVBC/Unlit Transparent` multiplies the texture by `_Color`, so the
@@ -536,7 +546,7 @@ The solver is never run at the release. After the ideal solve the lock is ready 
 target is solved for the failure flight (see [Aim for the quality](#aim-for-the-quality)); the
 default course waits for it, and unlocking drops it.
 
-**The type of a lock** (changed 2026-12-14, not implemented yet) is the type selected when it was
+**The type of a lock** (changed and implemented 2026-12-14) is the type selected when it was
 locked, and the stick cannot change it while `Solving` or `LockedReady` (see
 [Selection](#selection-and-type-tooltip)); a switch in `Targeting` marks the default course stale,
 which is solved again for the new type. The one remaining switch of a locked type is the

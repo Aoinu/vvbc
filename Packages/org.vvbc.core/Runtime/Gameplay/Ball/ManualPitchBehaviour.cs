@@ -517,10 +517,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (moundCenter == null) moundCenter = transform;
         if (releaseAnchor == null) releaseAnchor = transform.Find("ReleaseAnchor");
         FindFeedbackChildren();
-        FindPitchTypeLabel();
+        FindTypeTooltip();
         _phaseSeed = Random.Range(1, int.MaxValue);
         if (cursor != null) cursor.gameObject.SetActive(false);
         ApplyMarkerStyle();
+        RefreshTypeTooltip();
         SetActive(idealMarker, false);
         SetActive(releasePlate, false);
         ClearReleaseFeedback();
@@ -662,7 +663,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             releasePlate.SetPositionAndRotation(_plate.centre, Quaternion.LookRotation(_plate.normal, Vector3.up));
         SetActive(releasePlate, shown);
         if (!_calibrating) SetActive(idealMarker, false);
-        ShowPlateLabelAndGuide();
+        ShowTypeGuideAndTooltip();
     }
 
     // One controller sample against the plate. session is the hold of the ball in the local
@@ -796,7 +797,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             SetActive(releasePlate, false);
             SetActive(trackingPointMarker, false);
             HideLivePalm();
-            ShowPlateLabelAndGuide();
+            ShowTypeGuideAndTooltip();
             _markerPlaced = false;
             ClearCrossing();
             ClearReleaseFeedback();
@@ -2127,7 +2128,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     {
         _markerPlaced = false;
         SetActive(releasePlate, false);
-        ShowPlateLabelAndGuide();
+        ShowTypeGuideAndTooltip();
         bool tracked = _frameValid && ManualPitchMath.FiniteVector(_frameController);
         if (tracked && idealMarker != null) idealMarker.position = _frameController;
         SetActive(idealMarker, tracked);
@@ -2587,6 +2588,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     private void Notify()
     {
+        RefreshTypeTooltip();
         rightStickInUse = state != StateInactive;
         if (_lead != null) _lead.PitcherChanged(state != StateInactive, state == StateSolving || state == StateLockedReady, _selectedType, _lockH, _lockV);
         if (statusListener != null) statusListener.SendCustomEvent("OnManualPitchChanged");

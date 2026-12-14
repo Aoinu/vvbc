@@ -726,7 +726,8 @@ gated pass, not every frame. This is a game cue, not the launch angle.
 
 **Marker prefab.** Each Marker Root holds `Reticle`, a Unity Quad with
 `MT_ThrowAimReticle` (`VVBC/Unlit Transparent`, `Runtime/Textures/reticle.png`:
-white ring with four ticks on a transparent background, no colour baked in,
+white ring with four ticks on a transparent background, no colour baked in
+(planned: with a dark outline, see Outline below),
 Cull Back, imported at 256 px), and `Label`, a 3D TextMeshPro above it (LiberationSans SDF from TMP
 Essentials, which VRChat projects include). Size and offset of reticle and
 label are set on those children in the prefab; replacing the texture keeps the
@@ -736,6 +737,28 @@ material is instantiated and one target's colour never changes another's. The
 label colour is the TextMeshPro's own and is independent of the reticle and of
 the debug highlight. Text and colours are applied once at the first hold. A
 hidden Marker Root hides both Reticle and Label.
+
+**Outline** (decided and implemented 2026-12-14). The reticle and the
+target name get a dark outline, so both read against the sky, the stands, the
+grass and the dirt; the colours (yellow bases, cyan players, white names) stay.
+No code changes:
+
+- **Reticle**: `reticle.png` is replaced by the same ring and ticks with a dark
+  outline baked in, (0.03, 0.04, 0.06, 0.9), about 0.7 x the line width outside
+  every stroke. The shader multiplies the texture by `_Color`, so the white body
+  takes `markerColor` / `receiverMarkerColor` as now and the outline stays dark.
+  The texture is shared with the [manual pitching](manual-pitching.md#course)
+  cursor and the [catcher lead](catcher-lead.md#display-local) cursor (same look
+  everywhere) and with the debug `MT_ThrowAimPoint`, which takes the outline too
+  (decided 2026-12-14; it uses the same texture, so nothing else changes).
+- **Label**: a font material `LiberationSans SDF - VVBC Outline` (a material
+  preset of the TMP Essentials font, saved under `Runtime/Materials`) with the
+  outline on: colour (0.03, 0.04, 0.06, 1), width about 0.2 and a small face
+  dilate so the glyphs keep their weight. Every `Label` of `ThrowAim.prefab`
+  (`Marker1B`, `Marker2B`, `Marker3B`, `MarkerHome` and the `PlayerMarker`
+  template, so every player marker copy) uses it; the text stays white.
+- Width and strength are to be checked on devices (Quest included) at the
+  marker distance.
 
 ### Release
 
@@ -1192,7 +1215,8 @@ only with the Tsukimi multi-client simulation, where notifications are called
 by hand), how a lost speculative throw looks when it is stopped, the
 `GameObject.Find` binding of ThrowAim in an uploaded world, the readability of
 the release feedback label in VR, the reticle and label size and readability
-on varied headsets, the reticle texture on Quest, the solver's CPU spike on
+on varied headsets, the reticle texture on Quest (and, once implemented, the
+outline of reticle and label), the solver's CPU spike on
 Quest, whether throws arrive at glove height in a real client (two clients:
 the remote client reproduces the synced release), and the catch volume display's transparency
 on the target platforms.

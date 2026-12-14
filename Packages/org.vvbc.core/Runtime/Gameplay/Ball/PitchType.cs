@@ -72,6 +72,26 @@ public static class PitchType
 
     public static string Name(int type) { return Names[Safe(type)]; }
 
+    // The short code shown by the batting result panel and the mound's type tooltip; "—" for an
+    // unknown id. A switch, so no static array enters the programs that use it.
+    public static string Code(int type)
+    {
+        switch (type)
+        {
+            case FourSeam: return "4SFB";
+            case TwoSeam: return "2SFB";
+            case Sinker: return "SNK";
+            case Cutter: return "CUT";
+            case Slider: return "SL";
+            case Sweeper: return "SWP";
+            case Curve: return "CB";
+            case Split: return "SPL";
+            case Change: return "CH";
+            case Knuckle: return "KN";
+        }
+        return "—";
+    }
+
     public static int ParameterCount(int type) { return ParameterCounts[Safe(type)]; }
 
     public static bool UsesParameter(int type, int parameter)

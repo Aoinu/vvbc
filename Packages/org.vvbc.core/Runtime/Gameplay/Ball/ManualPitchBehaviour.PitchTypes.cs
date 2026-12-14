@@ -3,10 +3,11 @@ using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon.Common;
 
-// Phase 2 pitch types of the mound: the local selection (right stick up and down), the label
-// above the release plate, each type's build and ideal palm, and the quality settings. The
-// selection is the pitcher's own and never synced; a release fixes its type (at the plate
-// crossing, or at an early release) and only its final flight reaches the network.
+// Phase 2 pitch types of the mound: the local selection (right stick up and down; refused while a
+// course is locked), the type tooltip beside the course cursor, each type's build and ideal palm,
+// and the quality settings. The selection is the pitcher's own and never synced; a release fixes
+// its type (at the plate crossing, or at an early release) and only its final flight reaches the
+// network.
 // See docs/development/manual-pitching.md.
 public partial class ManualPitchBehaviour
 {
@@ -17,14 +18,26 @@ public partial class ManualPitchBehaviour
     public float pitchSelectNeutral = 0.2f;
     [Tooltip("Off: up selects the previous type, down the next. On: the other way (if a client reports the stick inverted).")]
     public bool invertPitchSelect;
-    [Tooltip("Show the selected type's name above the release plate (local). Default on.")]
-    public bool showPitchTypeLabel = true;
-    [Tooltip("Text above the release plate. When empty, the child Feedback/PitchTypeLabel is used.")]
-    public TextMeshPro pitchTypeLabel;
-    [Tooltip("Font size of the type label (TextMeshPro). Default 1.")]
-    public float pitchTypeLabelFontSize = 1f;
-    [Tooltip("Gap between the plate's top edge and the label, in metres. Default 0.06.")]
-    public float pitchTypeLabelOffset = 0.06f;
+
+    [Header("Type tooltip (local; a child of the cursor, on the course plane)")]
+    [Tooltip("Show the selected type's code beside the course cursor. Default on.")]
+    public bool showTypeTooltip = true;
+    [Tooltip("Tooltip root under the cursor. When empty, the child Cursor/TypeTooltip is used.")]
+    public Transform typeTooltip;
+    [Tooltip("The type code. When empty, TypeTooltip/Text is used.")]
+    public TextMeshPro typeTooltipText;
+    [Tooltip("Panel fill quad. When empty, TypeTooltip/Fill is used.")]
+    public MeshRenderer typeTooltipFill;
+    [Tooltip("Panel frame quad. When empty, TypeTooltip/Border is used.")]
+    public MeshRenderer typeTooltipBorder;
+    [Tooltip("Padlock quad, shown while a course is locked. When empty, TypeTooltip/Lock is used.")]
+    public MeshRenderer typeTooltipLock;
+    [Tooltip("Panel fill while no course is locked (a locked course uses lockedCursorColor).")]
+    public Color tooltipFillColor = new Color(0.055f, 0.07f, 0.10f, 0.84f);
+    [Tooltip("Panel fill while the stick is refused because a course is locked.")]
+    public Color tooltipDeniedColor = new Color(1f, 0.3f, 0.3f, 1f);
+    [Tooltip("Seconds the refused-switch colour stays. Default 0.3.")]
+    public float tooltipDeniedSeconds = 0.3f;
 
     [Header("Pitch quality (each array is indexed by PitchType id: 0 4-Seam, 1 2-Seam, 2 Sinker, 3 Cutter, 4 Slider, 5 Sweeper, 6 Curve, 7 Split, 8 Change, 9 Knuckle)")]
     [Tooltip("Whether the type's forearm twist is evaluated, by PitchType id. Off: pose quality 1. Default: off for the 4-Seam, on for the others.")]
@@ -69,6 +82,16 @@ public partial class ManualPitchBehaviour
     private bool _repertoireActive;
     private int[] _repertoire = new int[PitchRepertoire.MaxSlots];
     private int _repertoireCount;
+    // The tooltip's last written look (type, locked, denied; -1: never written) and the refused
+    // switches whose end event is still to come.
+    private int _tooltipKey = -1;
+    private bool _tooltipDenied;
+    private int _tooltipDenialEvents;
+    private MaterialPropertyBlock _tooltipBlock;
+    private Color _tooltipFreeBorder = new Color(1f, 1f, 1f, 0.75f);
+    private Color _tooltipLockedBorder = new Color(1f, 0.95f, 0.69f, 1f);
+    private Color _tooltipDeniedBorder = new Color(1f, 0.82f, 0.82f, 1f);
+    private Color _tooltipLockedText = new Color(0.10f, 0.08f, 0.03f, 1f);
     // Seed of the Knuckle's Rotating-wake phases, drawn once at Start (as the batting pitcher's).
     private int _phaseSeed = 54321;
     // The type of the hold's plate crossing and the course it had then (when one was ready).
@@ -105,7 +128,9 @@ public partial class ManualPitchBehaviour
 
     // One switch per deflection: past the dead zone it switches once (up the previous type, down
     // the next, wrapping) and waits until the stick is back within neutral. Only in pitcher mode
-    // and not while calibrating; no ball needs to be held. Returns true when it switched.
+    // and not while calibrating; no ball needs to be held. While a course is locked the type stays
+    // the lock's: the deflection is used up and only flashes the tooltip. Returns true when it
+    // switched.
     public bool PitchSelectInput(float value)
     {
         if (!ManualPitchMath.Finite(value)) return false;
@@ -120,6 +145,11 @@ public partial class ManualPitchBehaviour
         if (!_selectArmed || size < dead) return false;
         _selectArmed = false;
         if (state == StateInactive || _calibrating) return false;
+        if (state == StateSolving || state == StateLockedReady)
+        {
+            DenyTypeSwitch();
+            return false;
+        }
         int step = value > 0f ? -1 : 1;
         if (invertPitchSelect) step = -step;
         int next = _repertoireActive ? PitchRepertoire.Step(_repertoire, _repertoireCount, _selectedType, step)
@@ -153,21 +183,19 @@ public partial class ManualPitchBehaviour
     // courses again; a release already fixed keeps its type).
     private void KeepSelectionInRepertoire()
     {
-        if (PitchTypeSelectable(_selectedType)) return;
+        if (PitchTypeSelectable(_selectedType))
+        {
+            // The slot or the slot count may have changed with the type kept.
+            RefreshTypeTooltip();
+            return;
+        }
         _selectedType = PitchType.FourSeam;
-        ShowPlateLabelAndGuide();
+        ShowTypeGuideAndTooltip();
     }
 
-    // The plate label: the type, and with a repertoire its slot and the slot count ("Slider  2/4").
-    public string PitchTypeLabelText()
-    {
-        if (!_repertoireActive) return SelectedPitchTypeName();
-        int index = PitchRepertoire.IndexOf(_repertoire, _repertoireCount, _selectedType);
-        return SelectedPitchTypeName() + "  " + (index + 1) + "/" + _repertoireCount;
-    }
-
-    // A new type: the label follows at once, and every course solved for the previous type is
-    // solved again for it (a lock keeps its target). A release already fixed is not touched.
+    // A new type: the tooltip and the guide follow at once, and every course solved for the
+    // previous type is solved again for it (a lock keeps its target: reached only by a lead in
+    // Targeting or a forced change, never by the stick). A release already fixed is not touched.
     public void SelectPitchType(int type)
     {
         bool locked = state == StateSolving || state == StateLockedReady;
@@ -180,46 +208,135 @@ public partial class ManualPitchBehaviour
         int safe = PitchType.Safe(type);
         if (safe == _selectedType) return;
         _selectedType = safe;
-        ShowPlateLabelAndGuide();
+        ShowTypeGuideAndTooltip();
         InvalidateDefaultCourse();
         if (state == StateSolving || state == StateLockedReady) RestartLockSolve(gravity, fixedStep);
         Notify();
     }
 
-    // ---- Label above the release plate ----
+    // ---- Type tooltip (a child of the cursor) ----
 
-    // Above the plate's top edge, centred, facing the pitcher (TextMeshPro reads along -Z).
-    public Vector3 PitchTypeLabelPosition()
+    // The stick was refused because a course is locked: the tooltip turns red for
+    // tooltipDeniedSeconds; a second refusal restarts it (the last end event ends it).
+    private void DenyTypeSwitch()
     {
-        return _plate.centre + Vector3.up * (_plate.halfHeight + Mathf.Max(0f, ManualPitchMath.Finite(pitchTypeLabelOffset) ? pitchTypeLabelOffset : 0f));
+        _tooltipDenied = true;
+        _tooltipDenialEvents++;
+        RefreshTypeTooltip();
+        SendCustomEventDelayedSeconds(nameof(_EndTypeTooltipDenial), Mathf.Max(0.05f, ManualPitchMath.Finite(tooltipDeniedSeconds) ? tooltipDeniedSeconds : 0.3f));
     }
 
-    public bool PitchTypeLabelShown()
+#if VVBC_PROFILING
+    public void _EndTypeTooltipDenial() { double vvbcStart = VvbcBegin(false); VvbcBodyU_EndTypeTooltipDenial(); VvbcEnd(vvbcStart); } private void VvbcBodyU_EndTypeTooltipDenial()
+#else
+    public void _EndTypeTooltipDenial()
+#endif
     {
-        return showPitchTypeLabel && !_calibrating && state != StateInactive && _plate.valid;
+        if (_tooltipDenialEvents > 0) _tooltipDenialEvents--;
+        if (_tooltipDenialEvents > 0) return;
+        _tooltipDenied = false;
+        RefreshTypeTooltip();
     }
 
-    // What the release plate shows of the selected type: its label and its pose guide. Called
-    // whenever the plate, the type, the mode, the hand or calibration changes.
-    private void ShowPlateLabelAndGuide()
+    public bool TypeTooltipShown()
+    {
+        return showTypeTooltip && !_calibrating && state != StateInactive;
+    }
+
+    public bool TypeTooltipDenied() { return _tooltipDenied && (state == StateSolving || state == StateLockedReady); }
+
+    // The text of the tooltip: the selected type's code.
+    // The code, and with a repertoire its slot and the slot count at 60 % size ("SL 2/4").
+    public string TypeTooltipText()
+    {
+        string code = PitchType.Code(_selectedType);
+        if (!_repertoireActive) return code;
+        int index = PitchRepertoire.IndexOf(_repertoire, _repertoireCount, _selectedType);
+        return code + " <size=60%>" + (index + 1) + "/" + _repertoireCount + "</size>";
+    }
+
+    // What the plate and the cursor show of the selected type: the pose guide and the tooltip.
+    // Called whenever the plate, the type, the mode, the hand or calibration changes.
+    private void ShowTypeGuideAndTooltip()
     {
         ShowPoseGuide();
-        if (pitchTypeLabel == null) return;
-        bool shown = PitchTypeLabelShown();
-        if (shown)
-        {
-            pitchTypeLabel.transform.SetPositionAndRotation(PitchTypeLabelPosition(), Quaternion.LookRotation(_plate.normal, Vector3.up));
-            pitchTypeLabel.fontSize = Mathf.Max(0.01f, pitchTypeLabelFontSize);
-            pitchTypeLabel.text = PitchTypeLabelText();
-        }
-        if (pitchTypeLabel.gameObject.activeSelf != shown) pitchTypeLabel.gameObject.SetActive(shown);
+        RefreshTypeTooltip();
     }
 
-    private void FindPitchTypeLabel()
+    // Writes the tooltip only when its look changed (type, shown, locked, denied): never per frame.
+    private void RefreshTypeTooltip()
     {
-        if (pitchTypeLabel != null) return;
-        Transform label = transform.Find("Feedback/PitchTypeLabel");
-        if (label != null) pitchTypeLabel = label.GetComponent<TextMeshPro>();
+        bool shown = TypeTooltipShown();
+        bool locked = state == StateSolving || state == StateLockedReady;
+        int slot = _repertoireActive ? PitchRepertoire.IndexOf(_repertoire, _repertoireCount, _selectedType) + 1 : 0;
+        int count = _repertoireActive ? _repertoireCount : 0;
+        int key = shown ? 64 | _selectedType | (locked ? 16 : 0) | (locked && _tooltipDenied ? 32 : 0) | (slot << 7) | (count << 11) : 0;
+        if (key == _tooltipKey) return;
+        _tooltipKey = key;
+        _ApplyTypeTooltip();
+    }
+
+    // The look of _tooltipKey, in one small method (SetActive and the renderer calls stay out of
+    // the callers).
+#if VVBC_PROFILING
+    public void _ApplyTypeTooltip() { double vvbcStart = VvbcBegin(false); VvbcBodyU_ApplyTypeTooltip(); VvbcEnd(vvbcStart); } private void VvbcBodyU_ApplyTypeTooltip()
+#else
+    public void _ApplyTypeTooltip()
+#endif
+    {
+        if (typeTooltip == null) return;
+        bool shown = (_tooltipKey & 64) != 0;
+        if (typeTooltip.gameObject.activeSelf != shown) typeTooltip.gameObject.SetActive(shown);
+        if (!shown) return;
+        bool locked = (_tooltipKey & 16) != 0;
+        bool denied = (_tooltipKey & 32) != 0;
+        if (_tooltipBlock == null) _tooltipBlock = new MaterialPropertyBlock();
+        if (typeTooltipFill != null)
+        {
+            _tooltipBlock.SetColor("_Color", denied ? tooltipDeniedColor : locked ? lockedCursorColor : tooltipFillColor);
+            typeTooltipFill.SetPropertyBlock(_tooltipBlock);
+        }
+        if (typeTooltipBorder != null)
+        {
+            _tooltipBlock.SetColor("_Color", denied ? _tooltipDeniedBorder : locked ? _tooltipLockedBorder : _tooltipFreeBorder);
+            typeTooltipBorder.SetPropertyBlock(_tooltipBlock);
+        }
+        Color text = locked && !denied ? _tooltipLockedText : Color.white;
+        if (typeTooltipLock != null)
+        {
+            _tooltipBlock.SetColor("_Color", text);
+            typeTooltipLock.SetPropertyBlock(_tooltipBlock);
+            if (typeTooltipLock.gameObject.activeSelf != locked) typeTooltipLock.gameObject.SetActive(locked);
+        }
+        if (typeTooltipText != null)
+        {
+            typeTooltipText.text = TypeTooltipText();
+            typeTooltipText.color = text;
+        }
+    }
+
+    // Scene instances that override the mound's variables keep their own table, without these
+    // fields: the cursor's own children are the ones.
+    private void FindTypeTooltip()
+    {
+        if (typeTooltip == null && cursor != null) typeTooltip = cursor.Find("TypeTooltip");
+        if (typeTooltip == null) return;
+        if (typeTooltipText == null) typeTooltipText = FindTooltipText(typeTooltip);
+        if (typeTooltipFill == null) typeTooltipFill = FindTooltipRenderer(typeTooltip, "Fill");
+        if (typeTooltipBorder == null) typeTooltipBorder = FindTooltipRenderer(typeTooltip, "Border");
+        if (typeTooltipLock == null) typeTooltipLock = FindTooltipRenderer(typeTooltip, "Lock");
+    }
+
+    private static TextMeshPro FindTooltipText(Transform root)
+    {
+        Transform child = root.Find("Text");
+        return child != null ? child.GetComponent<TextMeshPro>() : null;
+    }
+
+    private static MeshRenderer FindTooltipRenderer(Transform root, string name)
+    {
+        Transform child = root.Find(name);
+        return child != null ? child.GetComponent<MeshRenderer>() : null;
     }
 
     // ---- Ideal flight and course ----

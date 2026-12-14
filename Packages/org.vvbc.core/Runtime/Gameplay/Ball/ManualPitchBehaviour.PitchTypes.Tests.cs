@@ -1,8 +1,8 @@
 using Tsukimi;
 using UnityEngine;
 
-// Phase 2 pitch types on the mound: selection, the label above the plate, the type fixed by a
-// release, the palm quality with the arm slot and the hands, the failure mode, the solver.
+// Phase 2 pitch types on the mound: selection (refused while locked), the type tooltip, the type
+// fixed by a release, the palm quality with the arm slot and the hands, the failure mode, the solver.
 public partial class ManualPitchBehaviour
 {
     // The rotation taking e1 to `first` and e2 to `second` (orthonormal, pitching or local axes).
@@ -143,27 +143,69 @@ public partial class ManualPitchBehaviour
         Assert.AreEqual(PitchType.TwoSeam, SelectedPitchType());
     }
 
+    // The stick cannot change a locked course's type: the deflection is used up, nothing is solved,
+    // and the tooltip turns red until the last refusal's end event. Unlocked, it switches again.
     [TsukimiTest]
-    public void TheLabelSitsAboveThePlateAndFollowsItsSize()
+    public void TheStickCannotChangeALockedTypeAndFlashesTheTooltip()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
-        PlateForTest();
-        Assert.IsTrue(PitchTypeLabelShown());
-        Vector3 expected = TestP0() + Vector3.up * (0.25f + pitchTypeLabelOffset);
-        Assert.IsTrue(Vector3.Distance(PitchTypeLabelPosition(), expected) < 0.0001f, "centred above the top edge " + PitchTypeLabelPosition());
-        releasePlateHeight = 0.8f;
-        pitchTypeLabelOffset = 0.1f;
-        PlateForTest();
-        Assert.IsTrue(Vector3.Distance(PitchTypeLabelPosition(), TestP0() + Vector3.up * 0.5f) < 0.0001f, "a taller plate");
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        LockForTest(new Vector3(0f, 0.75f, 0f));
+        Notify();
+        Assert.IsFalse(PitchSelectInput(-1f), "refused while locked");
+        Assert.AreEqual(PitchType.FourSeam, SelectedPitchType());
+        Assert.AreEqual(StateLockedReady, state, "not solved again");
+        Assert.AreEqual(PitchType.FourSeam, _lockType);
+        Assert.IsTrue(TypeTooltipDenied());
+        Assert.AreEqual(64 | 16 | 32 | PitchType.FourSeam, _tooltipKey, "locked and denied");
+        Assert.IsFalse(PitchSelectInput(-1f), "the same deflection does nothing more");
+        PitchSelectInput(0f);
+        Assert.IsFalse(PitchSelectInput(1f), "a second refusal");
+        _EndTypeTooltipDenial();
+        Assert.IsTrue(TypeTooltipDenied(), "the second refusal's event is still to come");
+        _EndTypeTooltipDenial();
+        Assert.IsFalse(TypeTooltipDenied());
+        Assert.AreEqual(64 | 16 | PitchType.FourSeam, _tooltipKey, "locked again");
+        PitchSelectInput(0f);
+        Unlock();
+        Notify();
+        Assert.IsTrue(PitchSelectInput(-1f), "unlocked");
+        Assert.AreEqual(PitchType.TwoSeam, SelectedPitchType());
+        Assert.AreEqual(64 | PitchType.TwoSeam, _tooltipKey);
+    }
+
+    // The tooltip shows the selected type's code (the batting panel's), the lock, and only in
+    // pitcher mode outside calibration with showTypeTooltip on.
+    [TsukimiTest]
+    public void TheTooltipShowsTheCodeOnlyInPitcherModeOutsideCalibration()
+    {
+        Assert.AreEqual("4SFB", PitchType.Code(PitchType.FourSeam));
+        Assert.AreEqual("SWP", PitchType.Code(PitchType.Sweeper));
+        Assert.AreEqual("KN", PitchType.Code(PitchType.Knuckle));
+        Assert.AreEqual("—", PitchType.Code(PitchType.Count));
+        Mimic.Join();
+        Notify();
+        Assert.IsFalse(TypeTooltipShown(), "off the mound");
+        Assert.AreEqual(0, _tooltipKey);
+        ActiveForTest(GloveBehaviour.HandRight);
+        SelectPitchTypeAt(PitchType.Slider, TestGravity, 0.02f);
+        Assert.IsTrue(TypeTooltipShown());
+        Assert.AreEqual("SL", TypeTooltipText());
+        Assert.AreEqual(64 | PitchType.Slider, _tooltipKey, "free");
         BeginCalibration();
-        Assert.IsFalse(PitchTypeLabelShown(), "hidden while calibrating");
+        Assert.IsFalse(TypeTooltipShown(), "hidden while calibrating");
+        Assert.AreEqual(0, _tooltipKey);
         CancelCalibration();
-        showPitchTypeLabel = false;
-        Assert.IsFalse(PitchTypeLabelShown());
-        showPitchTypeLabel = true;
-        state = StateInactive;
-        Assert.IsFalse(PitchTypeLabelShown(), "off the mound");
+        Assert.AreEqual(64 | PitchType.Slider, _tooltipKey, "back after calibration");
+        showTypeTooltip = false;
+        Notify();
+        Assert.AreEqual(0, _tooltipKey);
+        showTypeTooltip = true;
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        LockForTest(new Vector3(0f, 0.75f, 0f));
+        Notify();
+        Assert.AreEqual(64 | 16 | PitchType.Slider, _tooltipKey, "locked");
     }
 
     // ---- Every type with its default build ----
@@ -656,8 +698,8 @@ public partial class ManualPitchBehaviour
         for (int i = 0; i < 200 && _lockFailureSolving; i++) AdvanceLockFailure();
     }
 
-    // Switching the type while locked solves the same target again for the new type, for its
-    // ideal and its failure flight. A failed pose changes the flight but not the course: the
+    // A switch while locked (only a lead or a forced change; the stick is refused) solves the same
+    // target again for the new type, for its ideal and its failure flight. A failed pose changes the flight but not the course: the
     // aim follows the quality (exact at 0 and 1). The diagnostic keeps the ideal flight.
     [TsukimiTest(maxSteps: 90000000)]
     public void ASwitchSolvesTheLockAgainAndTheAimFollowsTheQuality()

@@ -74,6 +74,27 @@ public partial class CatcherLeadBehaviour
         Assert.IsFalse(LeadRejected(Pack(OccupiedBit, 0, 0, 0, 3), Pack(OccupiedBit, 1, 0, 0, 3), 3), "never locked");
     }
 
+    // The catcher's tooltip: the code (the batting panel's), the lock, REJECTED on a wider panel.
+    [TsukimiTest]
+    public void TheCatchersTooltipShowsTheCodeOrRejectedOnAWiderPanel()
+    {
+        _tooltipKey = 64 | PitchType.Curve;
+        Assert.AreEqual("CB", TooltipText());
+        Assert.IsFalse(TooltipLocked());
+        _tooltipKey = 64 | 16 | PitchType.Sweeper;
+        Assert.AreEqual("SWP", TooltipText());
+        Assert.IsTrue(TooltipLocked());
+        _tooltipKey = 64 | 16 | 32 | PitchType.Sweeper;
+        Assert.AreEqual("REJECTED", TooltipText());
+        Vector3 prefab = new Vector3(0.62f, 0.22f, 1f);
+        Assert.AreEqual(prefab, TooltipScale(prefab, false));
+        Assert.AreEqual(new Vector3(0.62f * rejectedPanelWidth, 0.22f, 1f), TooltipScale(prefab, true));
+        Assert.IsTrue(Mathf.Abs(0.62f * rejectedPanelWidth - 0.1f - RejectedTextWidth(0.62f * rejectedPanelWidth)) < 0.0001f,
+            "REJECTED spans the widened panel less its margins");
+        rejectedPanelWidth = 0.5f;
+        Assert.AreEqual(prefab, TooltipScale(prefab, true), "never narrower");
+    }
+
     [TsukimiTest]
     public void TheCatcherAreaIsBehindThePlate()
     {

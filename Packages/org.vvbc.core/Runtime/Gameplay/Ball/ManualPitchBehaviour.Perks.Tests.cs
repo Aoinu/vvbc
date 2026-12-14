@@ -107,13 +107,13 @@ public partial class ManualPitchBehaviour
         ActiveForTest(GloveBehaviour.HandRight);
         int[] types = { PitchType.FourSeam, PitchType.Curve, PitchType.Change };
         SetPerkRepertoire(types, 3);
-        Assert.AreEqual("4-Seam  1/3", PitchTypeLabelText());
+        Assert.AreEqual("4SFB <size=60%>1/3</size>", TypeTooltipText());
         Assert.IsTrue(PitchSelectInput(-1f));
         Assert.AreEqual(PitchType.Curve, SelectedPitchType(), "down: the next slot");
         PitchSelectInput(0f);
         Assert.IsTrue(PitchSelectInput(-1f));
         Assert.AreEqual(PitchType.Change, SelectedPitchType());
-        Assert.AreEqual("Change  3/3", PitchTypeLabelText());
+        Assert.AreEqual("CH <size=60%>3/3</size>", TypeTooltipText());
         PitchSelectInput(0f);
         Assert.IsTrue(PitchSelectInput(-1f));
         Assert.AreEqual(PitchType.FourSeam, SelectedPitchType(), "past the last slot back to the 4-Seam");
@@ -135,7 +135,7 @@ public partial class ManualPitchBehaviour
         PitchSelectInput(0f);
         Assert.IsFalse(PitchSelectInput(1f));
         Assert.AreEqual(PitchType.FourSeam, SelectedPitchType());
-        Assert.AreEqual("4-Seam  1/1", PitchTypeLabelText());
+        Assert.AreEqual("4SFB <size=60%>1/1</size>", TypeTooltipText());
     }
 
     [TsukimiTest]
@@ -147,7 +147,7 @@ public partial class ManualPitchBehaviour
         Assert.AreEqual(PitchType.Count, RepertoireCount());
         for (int type = 0; type < PitchType.Count; type++) Assert.IsTrue(PitchTypeSelectable(type));
         Assert.IsFalse(PitchTypeSelectable(PitchType.Count));
-        Assert.AreEqual("4-Seam", PitchTypeLabelText(), "the name alone");
+        Assert.AreEqual("4SFB", TypeTooltipText(), "the code alone");
     }
 
     [TsukimiTest]

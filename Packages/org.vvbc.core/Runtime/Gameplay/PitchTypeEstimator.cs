@@ -24,23 +24,8 @@ public static class PitchTypeEstimator
     private const float WakeScale = 0.020f;
     private const float RpmWeight = 0.25f;
 
-    public static string Code(int type)
-    {
-        switch (type)
-        {
-            case PitchType.FourSeam: return "4SFB";
-            case PitchType.TwoSeam: return "2SFB";
-            case PitchType.Sinker: return "SNK";
-            case PitchType.Cutter: return "CUT";
-            case PitchType.Slider: return "SL";
-            case PitchType.Sweeper: return "SWP";
-            case PitchType.Curve: return "CB";
-            case PitchType.Split: return "SPL";
-            case PitchType.Change: return "CH";
-            case PitchType.Knuckle: return "KN";
-        }
-        return "—";
-    }
+    // The codes live with the types (PitchType.Code), where the mound's tooltip reads them too.
+    public static string Code(int type) { return PitchType.Code(type); }
 
     // The parameters (0 A, 1 B, 2 C) that change a type's spin axis, rate or wake; -1 = none. A
     // switch, so no static array enters the panel's program.
