@@ -442,7 +442,7 @@ catch are never changed afterwards; the next one uses the new value.
 |---|---|---|
 | Homing | `BatMotionBehaviour.SetHoming(rate > 0, rate)` | disabled, rate 0 |
 | Bunt | `BatMotionBehaviour.SetBuntEnabled(bool)` (bunt numbers unchanged) | off |
-| Max Speed | `LocomotionBehaviour.SetSpeedMultiplier(base multiplier × factor)`; Locomotion scales the maximum and the acceleration with it. Bases read once before the first change, Inspector `maximumSpeed` / `acceleration` untouched | base multiplier |
+| Max Speed | `LocomotionBehaviour.SetSpeedMultiplier(base multiplier × factor)`; Locomotion scales the maximum and the acceleration with it. Bases read once before the first change, Inspector `maximumSpeed` / `acceleration` untouched. The AI fielders' throw choice reads each runner's factor too ([AI fielders](ai-fielders.md), runner arrival) | base multiplier |
 | Acceleration | `SetAccelerationMultiplier(base multiplier × factor)` | base multiplier |
 | Initial Speed | `SetInitialSpeedMultiplier(factor)` and, with the Max Speed Debuff, `SetInitialSpeedCap(runner base × cap / standard)` (`PerkEffectsBehaviour.InitialSpeedMultiplierFor` / `InitialSpeedCapFor`); the Inspector initial speeds are untouched; the reported stat is the runner's (`GetRunnerInitialSpeed`) | multiplier 1, no cap |
 | Jump Height | `LocomotionBehaviour.SetJumpImpulse(base × √factor)` (height ∝ impulse²); base = `GetJumpImpulse()` before the first jump perk. Going through Locomotion keeps the jump lockout and landing cooldown | base impulse |

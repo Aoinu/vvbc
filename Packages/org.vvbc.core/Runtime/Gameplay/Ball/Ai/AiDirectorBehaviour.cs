@@ -193,7 +193,7 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [Tooltip("Distance up to which a throw is slow, in metres. Default 10.")] public float throwNearDistance = 10f;
     [Tooltip("Distance from which a throw is fast, in metres. Default 40.")] public float throwFarDistance = 40f;
     [Tooltip("Height a throw leaves from and is aimed at, above the feet, in metres. Default 1.5.")] public float throwHeight = 1.5f;
-    [Tooltip("Speed assumed for a runner, in m/s. Default 7.5.")] public float runnerSpeed = 7.5f;
+    [Tooltip("Top speed of a runner without Max Speed perks, in m/s, taken as reached at once; a runner's perk factor scales it. Default 8.0.")] public float runnerSpeed = 8f;
     [Tooltip("Height above the pitcher's feet the return throw is aimed at, in metres. Default 1.6.")] public float returnThrowHeight = 1.6f;
     [Tooltip("Distance behind the plate's origin of the plane the catcher catches a pitch on, in metres. Default 1.9.")] public float catcherCatchDepth = 1.9f;
     [Tooltip("Distance behind the plate's origin of the catcher's station (the back line of the catcher's box), in metres. 0 = the C station object. Default 2.44.")] public float catcherStationDepth = 2.44f;
@@ -245,6 +245,8 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [HideInInspector] public int[] viewRunnerPlayer = new int[4];
     [HideInInspector] public int[] viewRunnerBase = new int[4];
     [HideInInspector] public bool[] viewRunnerForced = new bool[4];
+    // Each runner's Max Speed perk factor (1 without perks; 0 or less counts as 1).
+    [HideInInspector] public float[] viewRunnerSpeedFactor = new float[4];
     // The batter up (a playerId, 0 = none), and whether this client's player fields (every client).
     [HideInInspector] public int viewBatter;
     [HideInInspector] public bool viewLocalDefends;

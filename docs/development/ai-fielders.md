@@ -599,8 +599,15 @@ base behind when they move back, and the nearer of the two when they stand.
    defense within `receiverRadius` of it) and the throw gets there no later than 0.4 s after the
    runner: throw to the heading base. Its receiver is then the holder and these rules apply to
    it, which makes a rundown: each holder runs the runner toward the other base and throws when
-   the runner is past it.
-3. Otherwise the P1 rule stays: a throw to the base ahead of the runner when somebody receives
+   the runner is past it. A throw too late for the runner is not made there (until 2026-12-14 a
+   runner moving forward was thrown at whatever the time).
+3. Otherwise, for a runner moving forward toward a base other than home (agreed 2026-12-14): a
+   throw to the base after the heading base when somebody receives there, unless the holder
+   stands within `receiverRadius` of it. In time for the runner or not, it stops them at the
+   heading base; so their time to that base (heading base time + 27.43 m at their speed) is not
+   needed. Only the lead runner off a base is looked at: a trailing runner going on meanwhile is
+   not played (accepted).
+4. Otherwise the P1 rule stays: a throw to the base ahead of the runner when somebody receives
    there, unless the holder itself stands within `receiverRadius` of that base. With nobody to
    throw to, the holder goes at the runner, which runs them back; once they are on a base no
    play is left and the ball goes to the pitcher.
@@ -730,7 +737,7 @@ The older paragraphs describe the intent; this table is what the code does.
 | Players' positions | Read once per decision (`ReadPlayers`: the defense's players by role, the runners) into fields; the decision itself reads no player, so it is a function of the view, the ball, the plan table and those fields. |
 | Late joiner | Receives the plan table as it is and shows every actor where its plan puts it. Base contacts of plans it never saw are not rebuilt: it is right from the next play on (accepted 2026-12-11). |
 | Host change | The new host has the table but none of the old host's private state: the fielder on the run goes on from where its plan has it (no jump), covers keep their plans, and a held ball is thrown after a fresh transfer time counted from the takeover (the short stall). |
-| Throw choice | With two outs the surest force; else the lead forced runner when its margin is positive; else the surest when better than -0.4 s; then the base ahead of an advancing runner; then the return rule. A base the holder reaches before a throw would is carried to. Runner arrival: `runnerSpeed` 7.5 m/s from where the runner is (a virtual runner: from its base at the hit). |
+| Throw choice | With two outs the surest force; else the lead forced runner when its margin is positive; else the surest when better than -0.4 s; then the lead runner off a base (below: their heading base when in time, else the base after it for a runner coming forward); then the return rule. A base the holder reaches before a throw would is carried to. Runner arrival (agreed 2026-12-14): at top speed from the start, `runnerSpeed` 8.0 m/s times the runner's Max Speed perk factor (the adapter's `viewRunnerSpeedFactor`; 1 for a virtual runner), from where the runner is (a virtual runner: from its base at the hit). Acceleration perks and the runner's velocity are not used: the estimate errs on the runner's side. |
 | Return rule | A player P within `moundRadius` of the P station gets a throw. Otherwise: practice, or nobody registered as P, drops the ball in place after `returnSeconds`; a match with a P who is away from the mound holds the ball until the P is back. |
 | AI catch | Host only, in the Ball's fixed step: each AI of the catch table against `AiPlanRules.InReach` (radius 1 m, shoulder 1.5 m) at its feet; a pitch only by the catcher at the catch plane. No catch sound (no glove). The thrower cannot catch its own throw for 1 s. |
 | Base contact | A circle of `baseTouchRadius` 0.3 m around the bag point instead of the base box. The director keeps contact intervals (64 entries) from the plans each client applied; the adapter hands the arrays to the engine once (`aiContact*`). The engine reads no contact that begins after its own time, and the host tells it (`_OnContactsChanged`) when a carried ball's contact began. A client that joined mid-play knows only the contacts of the plans it saw. |

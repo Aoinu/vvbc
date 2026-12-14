@@ -115,6 +115,9 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
     private readonly double[] _t = new double[PlayRules.TimesLength];
     private readonly int[] _m = new int[MatchRules.Length];
     private bool _registered;
+    // The perks found for each runner slot, and whose they are (0: none looked up).
+    private readonly int[] _runnerPerkId = new int[4];
+    private readonly PlayerPerkBehaviour[] _runnerPerks = new PlayerPerkBehaviour[4];
 
 #if VVBC_PROFILING
     private void Start()
@@ -233,7 +236,56 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
         else if (defends) defends = rosterReady && roster.GetTeamOfPlayer(me) == defense;
         director.viewBatter = batter > 0 ? batter : 0;
         director.viewLocalDefends = defends;
+        _ReadRunnerSpeeds();
         director._OnGameViewChanged();
+    }
+
+    // Each runner's Max Speed perk factor into the director's view (1 for a virtual runner and
+    // until the player's perks are found). Apart from RefreshView: a perk read can run other code
+    // on the spot. A perk changed during a play counts from the next match or roster change.
+    public void _ReadRunnerSpeeds()
+    {
+        int[] runnerPlayer = director.viewRunnerPlayer;
+        float[] factors = director.viewRunnerSpeedFactor;
+        int count = director.viewRunnerCount;
+        for (int i = 0; i < 4; i++)
+        {
+            int id = i < count ? runnerPlayer[i] : 0;
+            if (id <= 0)
+            {
+                _runnerPerkId[i] = 0;
+                _runnerPerks[i] = null;
+                factors[i] = 1f;
+                continue;
+            }
+            if (id != _runnerPerkId[i] || _runnerPerks[i] == null)
+            {
+                _runnerPerkId[i] = id;
+                _runnerPerks[i] = PerksOfPlayer(id);
+            }
+            PlayerPerkBehaviour perks = _runnerPerks[i];
+            factors[i] = perks != null ? perks.GetFactor(PerkCatalog.AbilityMaxSpeed) : 1f;
+        }
+    }
+
+    // The player's PlayerPerkBehaviour among their PlayerObjects (exactly one, else none), as
+    // PerkLookup finds the local player's.
+    private PlayerPerkBehaviour PerksOfPlayer(int id)
+    {
+        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(id);
+        if (!Utilities.IsValid(player)) return null;
+        GameObject[] objects = Networking.GetPlayerObjects(player);
+        if (objects == null) return null;
+        PlayerPerkBehaviour found = null;
+        for (int i = 0; i < objects.Length; i++)
+        {
+            if (objects[i] == null) continue;
+            PlayerPerkBehaviour candidate = objects[i].GetComponentInChildren<PlayerPerkBehaviour>(true);
+            if (candidate == null) continue;
+            if (found != null && found != candidate) return null;
+            found = candidate;
+        }
+        return found;
     }
 
     // ---- The ball ----
