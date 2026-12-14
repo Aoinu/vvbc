@@ -1182,8 +1182,11 @@ public partial class AiDirectorBehaviour
     {
         Mimic.Join();
         ResetForTest();
+        _stationPoints[AiPlanRules.RoleSS] = _basePoints[AiPlanRules.Base2] + new Vector3(-4f, 0f, 0f);
         DecideAt(100.0);
         // A player runner of first, not forced, fourteen metres toward second and running there.
+        // The shortstop plays four metres from second, so the throw there beats the runner (from its
+        // usual station the cover comes too late, and the second baseman would sooner run there).
         Vector3 toSecond = (_basePoints[AiPlanRules.Base2] - _basePoints[AiPlanRules.Base1]).normalized;
         PlayerRunnerForTest(0, 31, AiPlanRules.Base1, false, _basePoints[AiPlanRules.Base1] + toSecond * 14f);
         _runnerVelocity[0] = toSecond * 6f;

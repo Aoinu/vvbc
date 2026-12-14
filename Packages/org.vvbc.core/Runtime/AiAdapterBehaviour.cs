@@ -261,31 +261,11 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
             if (id != _runnerPerkId[i] || _runnerPerks[i] == null)
             {
                 _runnerPerkId[i] = id;
-                _runnerPerks[i] = PerksOfPlayer(id);
+                _runnerPerks[i] = PerkLookup.ForPlayer(VRCPlayerApi.GetPlayerById(id));
             }
             PlayerPerkBehaviour perks = _runnerPerks[i];
             factors[i] = perks != null ? perks.GetFactor(PerkCatalog.AbilityMaxSpeed) : 1f;
         }
-    }
-
-    // The player's PlayerPerkBehaviour among their PlayerObjects (exactly one, else none), as
-    // PerkLookup finds the local player's.
-    private PlayerPerkBehaviour PerksOfPlayer(int id)
-    {
-        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(id);
-        if (!Utilities.IsValid(player)) return null;
-        GameObject[] objects = Networking.GetPlayerObjects(player);
-        if (objects == null) return null;
-        PlayerPerkBehaviour found = null;
-        for (int i = 0; i < objects.Length; i++)
-        {
-            if (objects[i] == null) continue;
-            PlayerPerkBehaviour candidate = objects[i].GetComponentInChildren<PlayerPerkBehaviour>(true);
-            if (candidate == null) continue;
-            if (found != null && found != candidate) return null;
-            found = candidate;
-        }
-        return found;
     }
 
     // ---- The ball ----
