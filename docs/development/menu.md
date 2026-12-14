@@ -204,8 +204,8 @@ opens a Perks, Pitch or Perk Rules page.
   3. practice mode, or the field mode not known yet → the Practice page last shown this session
      (Settings at first);
   4. match mode and the local player is the umpire → Umpire;
-  5. match mode otherwise → Roster, on the tab of the player's registered team, else Away (the
-     team that bats first).
+  5. match mode otherwise → Roster, on its POSITIONS tab (the page opens there each time it is
+     shown).
 
   The menu asks two route objects, since Menu/ cannot see Ball/ or Match/: `locationRoute`
   (`MenuLocationRouteBehaviour`, the mounds and lanes) and `modeRoute`
@@ -267,9 +267,11 @@ unchanged; while the page is hidden the console keeps its listeners, its queue a
 and only skips drawing. Everyone sees the page; only the confirmed umpire can press (the
 console's existing rule). The menu has the scene's only console, so no request is sent twice.
 
-**Roster.** AWAY / HOME tabs switch the one panel between the teams (local); beside them only
-BATS FIRST / SECOND (the tabs name the team). Positions on the left (1080 wide) on a field image
-drawn for that space (`Editor/RosterFieldImage.cs` → `Runtime/Textures/MenuRosterField.png`,
+**Roster.** POSITIONS / BATTING ORDER tabs (local) switch what both teams' panels show: Away on
+the left and Home on the right (822 wide each, 32 apart), each with its heading in the top-left
+corner (a team-coloured chip and "AWAY · BATS FIRST" / "HOME · BATS SECOND"). Positions: each
+team's field image (806 x 736, at the bottom of its panel; the width sets the size, since the
+foul poles span about 1.19 fence radii) drawn for that space (`Editor/RosterFieldImage.cs` → `Runtime/Textures/MenuRosterField.png`,
 **VVBC > Menu > Generate Roster Field Image**; Build Menu Prefabs makes it again when the space
 changes size). It follows the Official Baseball Rules in feet: 90 ft base lines, the rubber's
 front 60.5 ft from home, the 18 ft mound centred 59 ft out, the infield arc 95 ft from the
@@ -280,11 +282,13 @@ infield keeps its true shape, 2B at half the fence radius) and the outfield beyo
 into the rest; the outfield grass is one colour. Each role's tag and TP over its Entry / name
 stand at a spot given in that shown space (`RoleSpots`: degrees from centre field and a fraction
 of the fence radius), near the fielding spot and about evenly apart without overlapping (C on
-home plate, DH level with C in foul ground; the image keeps only 0.09 of the radius below home). The batting order on the right (564 wide; 1-9: row, role, up / down), the status
-line at the bottom. The roster's own rules (pending request, live lock, DH / P, operator) are
+home plate, DH level with C in foul ground; the image keeps only 0.09 of the radius below home).
+Entry is 170 x 52 (room for the taller lines of the fallback fonts that draw Japanese names; the
+closest groups, 2B-RF and SS-LF, stay 7 apart). Batting order: each team's nine rows (row, name,
+role, up / down) in its panel. The status line at the bottom. The roster's own rules (pending request, live lock, DH / P, operator) are
 unchanged. TP (the VRC Icons Join icon, `black.kit.launchpadicons`, in the label's colour) closes the menu after the teleport. The points come from the per-team arrays
 (`teamTeleportPoints`, team x 10 + role) and the team respawn from `teamRespawnPoints`: after a
-respawn the local player goes to their own team's dugout, whichever team the page shows and
+respawn the local player goes to their own team's dugout, whichever tab the page shows and
 whether or not the menu is open (the panel's object is always active).
 
 **Fielding.** One page in three sections, top to bottom: Glove, Pitcher, Throwing (issue #46). All

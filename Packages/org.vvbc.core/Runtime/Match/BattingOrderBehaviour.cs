@@ -200,12 +200,16 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         int row = -1;
         if (match != null && roster != null && match.IsMatchReady() && roster.IsRosterReady())
         {
-            int batter = ActiveBatter(match.GetPhase(), match.GetOffenseTeam(), (int)team, match.GetShownBatterId());
-            if (batter > 0)
+            int displayTeam = (int)team;
+            int cursorRow = match.GetCursor(displayTeam);
+            int cursorBatter = RosterRules.ValidRow(cursorRow) ? roster.GetPlayerAtOrder(displayTeam, cursorRow + RosterRules.FirstOrder) : RosterRules.NoPlayer;
+            int batter = ActiveBatter(match.GetOffenseTeam(), displayTeam, match.GetShownBatterId(), cursorBatter);
+            if (batter > 0 && batter == cursorBatter) row = cursorRow;
+            else if (batter > 0)
             {
                 for (int order = RosterRules.FirstOrder; order <= RosterRules.LastOrder; order++)
                 {
-                    if (roster.GetPlayerAtOrder((int)team, order) != batter) continue;
+                    if (roster.GetPlayerAtOrder(displayTeam, order) != batter) continue;
                     row = order - RosterRules.FirstOrder;
                     break;
                 }
@@ -214,9 +218,14 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         ShowActiveRow(row);
     }
 
-    public static int ActiveBatter(int phase, int offenseTeam, int displayTeam, int batterId)
+    // The batter this team's board highlights, in every phase, live or not: the offense's shown
+    // batter while a plate appearance is in progress, otherwise the player in the team's order
+    // cursor row (the batter up or next up; the defense's leads off its next half-inning). An empty
+    // cursor row highlights nothing, so the umpire sees that the order needs closing up.
+    public static int ActiveBatter(int offenseTeam, int displayTeam, int shownBatterId, int cursorBatterId)
     {
-        return phase == MatchRules.PhaseInProgress && offenseTeam == displayTeam && batterId > 0 ? batterId : 0;
+        if (offenseTeam == displayTeam && shownBatterId > 0) return shownBatterId;
+        return cursorBatterId > 0 ? cursorBatterId : 0;
     }
 
     public static string DisplayTeamName(BattingOrderTeam displayTeam, string name)

@@ -26,20 +26,28 @@ public partial class RosterPanelBehaviour
     }
 
     [TsukimiTest]
-    public void TheMenuPageSwitchesTheTeamShown()
+    public void TheTabsSwitchWhatIsShownAndThePageOpensOnPositions()
     {
         manager = null;
-        team = RosterRules.TeamAway;
-        _ShowHome();
-        Assert.AreEqual(RosterRules.TeamHome, team);
-        SetTeam(5);
-        Assert.AreEqual(RosterRules.TeamHome, team, "an invalid team is ignored");
-        _ShowAway();
-        Assert.AreEqual(RosterRules.TeamAway, team);
+        Assert.AreEqual(TabPositions, GetTab());
+        ShowTab(TabOrder);
+        Assert.AreEqual(TabOrder, GetTab());
+        ShowTab(5);
+        Assert.AreEqual(TabOrder, GetTab(), "an invalid tab is ignored");
+        ShowTab(-1);
+        Assert.AreEqual(TabOrder, GetTab(), "an invalid tab is ignored");
         _OnPageHidden();
         Assert.IsFalse(IsVisible());
         _OnPageShown();
         Assert.IsTrue(IsVisible());
+        Assert.AreEqual(TabPositions, GetTab(), "the menu opens the roster on POSITIONS");
+    }
+
+    [TsukimiTest]
+    public void TeamHeadingsNameTheTeamAndItsTurn()
+    {
+        Assert.AreEqual("AWAY  ·  BATS FIRST", TeamHeading("AWAY", "BATS FIRST"));
+        Assert.AreEqual("HOME", TeamHeading("HOME", ""));
     }
 
     [TsukimiTest]

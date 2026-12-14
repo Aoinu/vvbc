@@ -3,15 +3,6 @@ using Tsukimi;
 public partial class FieldModeMenuBehaviour
 {
     [TsukimiTest]
-    public void TheRosterTabIsThePlayersTeamElseTheTeamBattingFirst()
-    {
-        Assert.AreEqual(RosterRules.TeamHome, RosterTeam(RosterRules.TeamHome));
-        Assert.AreEqual(RosterRules.TeamAway, RosterTeam(RosterRules.TeamAway));
-        Assert.AreEqual(RosterRules.TeamAway, RosterTeam(RosterRules.NotRegistered), "unregistered: the away team bats first");
-        Assert.AreEqual(RosterRules.TeamAway, RosterTeam(RosterRules.InvalidQuery));
-    }
-
-    [TsukimiTest]
     public void TheReasonSaysWhyTheModeCannotBeSwitched()
     {
         Assert.AreEqual("SYNCING...", ReasonText(false, true, false, false, ""));

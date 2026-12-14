@@ -352,7 +352,7 @@ namespace VVBC.Menu
         // ---- Summon (MainMenuBehaviour) ----
 
         // The summon gesture: the page for where the player is, else for the field mode. The
-        // mode route is asked only when no location applies (it also picks the roster's team).
+        // mode route is asked only when no location applies.
 #if VVBC_PROFILING
         public void _OnMenuSummoned()
         {
@@ -371,7 +371,7 @@ namespace VVBC.Menu
             if (page < 0) return;
             bool again = page == _shownView;
             SelectPage(page);
-            // The page was shown already: it draws again for the new situation (its mound, its team).
+            // The page was shown already: it draws again for the new situation (its mound; the roster on POSITIONS).
             if (again) SendToView(page, "_OnPageShown");
         }
 

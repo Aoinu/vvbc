@@ -1822,8 +1822,8 @@ namespace VVBC.Simulation
             var w = OpenStep();
             int revision = (int)Call(Roster(LocalId), "GetRevision");
             var panel = RosterPanel(id);
-            panel.SendCustomEvent(team == TeamHome ? "_ShowHome" : "_ShowAway");
-            panel.SendCustomEvent("_Role" + role);
+            // Both teams are on the page: the button of the team's role (team * 10 + role).
+            panel.SendCustomEvent("_Role" + (team * 10 + role));
             yield return Await($"{name}: every client has the new role", () => Clients.All(c =>
                 Equals(Call(Roster(c), "GetRoleOfPlayer", id), role) && (int)Call(Roster(c), "GetRevision") > revision),
                 () => string.Join(" | ", Clients.Select(c => $"{c}: role {Call(Roster(c), "GetRoleOfPlayer", id)} revision {Call(Roster(c), "GetRevision")}")), Settle(condition));
