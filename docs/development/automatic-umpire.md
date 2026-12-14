@@ -484,7 +484,9 @@ touching or **unknown**) comes from the player's own Enter / Exit events of the 
 contact snapshot (the bits the engine read at its first pass of the play), never from the current
 bits alone. Before the first event the state is what it implies (an exit: touching); a player with no
 event at a base kept the snapshot's contact; after the last known point the current bits must agree
-with it. Unknown: the events disagree with the snapshot, or the current bits with the last point (an
+with it. The snapshot holds only the bits received by its time, so an event up to
+`decisionDelaySeconds` before it (detected in the same frame, or still on its way) agrees with it
+either way. Unknown: the events disagree with the snapshot, or the current bits with the last point (an
 event still on the way, an inbox holding it back), no collector (-1), no snapshot, a time before the
 play's stream (start − `PlayRules.TimeSkew`), or a log that lost events — a new Owner mid-play (then a
 player's timeline counts only when the log has every sequence the receiver settled for them,

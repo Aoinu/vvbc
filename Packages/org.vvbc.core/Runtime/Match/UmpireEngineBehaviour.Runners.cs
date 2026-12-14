@@ -199,8 +199,11 @@ public partial class UmpireEngineBehaviour
             if (si >= 0 && _snapBits[si] >= 0) snapState = (_snapBits[si] & bit) != 0 ? TouchYes : TouchNo;
         }
         double snap = ServerTimeRules.Delta(time, _snapTime);
-        int first = -1, latest = -1, last = -1, atSnap = -1;
-        double firstD = 0.0, latestD = 0.0, lastD = 0.0, atSnapD = 0.0;
+        // The snapshot holds the bits received by its time: an event up to decisionDelaySeconds
+        // before it (detected in the same frame, or still on its way) may not be in them yet.
+        double seen = snap - decisionDelaySeconds;
+        int first = -1, latest = -1, last = -1, atSnap = -1, beforeSnap = -1;
+        double firstD = 0.0, latestD = 0.0, lastD = 0.0, atSnapD = 0.0, beforeSnapD = 0.0;
         for (int i = 0; i < _evCount; i++)
         {
             if (_evSource[i] != player || _evBase[i] != baseIndex || !ContactRules.IsBaseType(_evType[i])) continue;
@@ -211,14 +214,17 @@ public partial class UmpireEngineBehaviour
             if (last < 0 || d >= lastD) { last = i; lastD = d; }
             if (d <= 0.0 && (latest < 0 || d >= latestD)) { latest = i; latestD = d; }
             if (d <= snap && (atSnap < 0 || d >= atSnapD)) { atSnap = i; atSnapD = d; }
+            if (d <= seen && (beforeSnap < 0 || d >= beforeSnapD)) { beforeSnap = i; beforeSnapD = d; }
         }
         if (snapState >= 0 && first >= 0)
         {
-            // The events must say at the snapshot's time what the snapshot saw; otherwise one is
-            // missing and nothing of this base's timeline can be told.
-            int eventsAtSnap = atSnap >= 0 ? (_evType[atSnap] == ContactRules.TypeBaseTouchEnter ? TouchYes : TouchNo)
-                : (_evType[first] == ContactRules.TypeBaseTouchExit ? TouchYes : TouchNo);
-            if (eventsAtSnap != snapState) return TouchUnknown;
+            // The events must say at the snapshot's time what the snapshot saw, with or without
+            // the events just before it it may not have received; otherwise one is missing and
+            // nothing of this base's timeline can be told.
+            int beforeFirst = _evType[first] == ContactRules.TypeBaseTouchExit ? TouchYes : TouchNo;
+            int eventsAtSnap = atSnap >= 0 ? (_evType[atSnap] == ContactRules.TypeBaseTouchEnter ? TouchYes : TouchNo) : beforeFirst;
+            int eventsSeen = beforeSnap >= 0 ? (_evType[beforeSnap] == ContactRules.TypeBaseTouchEnter ? TouchYes : TouchNo) : beforeFirst;
+            if (eventsAtSnap != snapState && eventsSeen != snapState) return TouchUnknown;
         }
         int state;
         if (latest >= 0) state = _evType[latest] == ContactRules.TypeBaseTouchEnter ? TouchYes : TouchNo;
