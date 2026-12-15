@@ -193,6 +193,7 @@ namespace VVBC.Editor
                 if (type.FullName == "VRC.SDK3.Components.VRCBillboard") billboard = type;
             if (billboard != null && icon.GetComponent(billboard) == null) Undo.AddComponent(icon.gameObject, billboard);
             else if (billboard == null) Debug.LogWarning("[VVBC] VRCBillboard was not found: the AI icons do not turn to the viewer");
+            UploadReadiness.ApplySuperSampledUi(icon.gameObject);
             icon.gameObject.SetActive(false);
             return text;
         }

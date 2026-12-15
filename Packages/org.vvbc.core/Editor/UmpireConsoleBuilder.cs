@@ -158,6 +158,7 @@ namespace VVBC.Editor
                     var source = child.AddComponent<AudioSource>();
                     source.playOnAwake = false;
                     source.spatialBlend = 0f;
+                    UploadReadiness.AddSpatialAudio(source);
                     presentation = AddUdon(child, "MatchPresentationBehaviour");
                     Set(presentation, "audioSource", source);
                 }
@@ -196,7 +197,10 @@ namespace VVBC.Editor
                 Set(token, "authority", authority);
                 Set(authority, "token", token);
                 foreach (var source in root.GetComponentsInChildren<AudioSource>(true))
+                {
                     if (source.gameObject.name == "UmpireCall") source.spatialBlend = 0f;
+                    UploadReadiness.AddSpatialAudio(source);
+                }
                 PrefabUtility.SaveAsPrefabAsset(root, MatchManagerPath);
                 Debug.Log("[VVBC] MatchManager.prefab: team names, event log, presentation and umpire authority token added");
             }

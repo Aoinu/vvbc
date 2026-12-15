@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 2755669783797824437}
   - component: {fileID: 5897416033883518720}
   - component: {fileID: 5107504775841025458}
+  - component: {fileID: 4453046986174725187}
   m_Layer: 0
   m_Name: UmpireCall
   m_TagString: Untagged
@@ -280,6 +281,24 @@ MonoBehaviour:
   - {fileID: 3742394121408025107}
   - {fileID: 3400445481367830782}
   publicVariablesSerializationDataFormat: 0
+--- !u!114 &4453046986174725187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817107886870124151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -617992517, guid: 661092b4961be7145bfbe56e1e62337b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Gain: 10
+  Far: 40
+  Near: 0
+  VolumetricRadius: 0
+  EnableSpatialization: 0
+  UseAudioSourceVolumeCurve: 0
 --- !u!1 &3786683623138195108
 GameObject:
   m_ObjectHideFlags: 0
@@ -455,6 +474,7 @@ GameObject:
   - component: {fileID: 6946696942101261856}
   - component: {fileID: 3764282453017357658}
   - component: {fileID: 3742394121408025107}
+  - component: {fileID: 7461660772313019655}
   m_Layer: 0
   m_Name: Presentation
   m_TagString: Untagged
@@ -602,6 +622,24 @@ MonoBehaviour:
   - {fileID: 3764282453017357658}
   - {fileID: 4835027472890367219}
   publicVariablesSerializationDataFormat: 0
+--- !u!114 &7461660772313019655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4258289931147428620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -617992517, guid: 661092b4961be7145bfbe56e1e62337b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Gain: 10
+  Far: 40
+  Near: 0
+  VolumetricRadius: 0
+  EnableSpatialization: 0
+  UseAudioSourceVolumeCurve: 0
 --- !u!1 &4587497742047542686
 GameObject:
   m_ObjectHideFlags: 0

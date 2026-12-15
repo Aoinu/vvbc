@@ -59,6 +59,7 @@ namespace VVBC.Editor
             {
                 var panel = AddUdon(root, PanelProgram, GameplayFolder);
                 BuildVisual(root.transform, panel);
+                UploadReadiness.ApplySuperSampledUi(root);
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             }
             finally { Object.DestroyImmediate(root); }

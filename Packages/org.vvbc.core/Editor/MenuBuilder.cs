@@ -217,6 +217,7 @@ namespace VVBC.Editor
                 UmpireConsoleBuilder.Set(summon, "mainMenu", logic);
 
                 TriggerUiShapeColliders(root);
+                UploadReadiness.ApplySuperSampledUi(root);
                 PrefabUtility.SaveAsPrefabAsset(root, MainMenuPath);
             }
             finally { Object.DestroyImmediate(root); }
