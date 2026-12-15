@@ -74,13 +74,16 @@ the clean consumers start fresh Unity projects, so they are not run after every 
 **Milestones only** (before merging to main, and before real-device testing), and only
 after the user approves running them; until then report them as pending:
 
-6. Verify each Program Asset and its actual serialized UdonProgram by running the
+6. Run the [upload checks](upload-checks.md): the EditMode tests in the assembly
+   `VVBC.UploadChecks.Tests` (Unity Test Runner) must all pass. They open the Ballpark scene,
+   so save open scenes first; they take seconds and run before the heavy gates below.
+7. Verify each Program Asset and its actual serialized UdonProgram by running the
    development validator once with scope `package` (snippet below). A program whose asset
    already holds the program of its current sources is only verified; any other is compiled
    through the public API first, so do not run **TsukimiCode > Compile All Tsukimi Programs**
    before it. The report counts both (`reused`, `compiled`). Do not run other heavy jobs
    (Performance Budget, clean consumer) at the same time.
-7. Run the Python tooling tests and the clean consumer below (one run validates both scopes).
+8. Run the Python tooling tests and the clean consumer below (one run validates both scopes).
 
 ```powershell
 python Tools/VVBC.Toolchain/toolchain.py check                     # every task
@@ -92,7 +95,7 @@ isuzu-unity-cli call compile_status
 Wait for `isCompiling: false`, `succeeded: true`. Check error/warning Console
 logs on failure before adding diagnostics. Use the existing Editor connection.
 
-Step 6 runs this snippet with `isuzu-unity-cli call execute_code --file <file>` (create
+Step 7 runs this snippet with `isuzu-unity-cli call execute_code --file <file>` (create
 `Tools/VVBC.Toolchain/.state/` first if needed). It requires `success: true` and as many
 `udonPrograms` as `programEntries`:
 
