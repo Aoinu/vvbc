@@ -30,7 +30,16 @@ LocalPracticeLaneParts    partsPrefab — identity root, placed at the lane's or
 ```
 
 - Root: scale 1, yaw-only rotation (including parents), as for HomePlateSet. Every part is placed
-  relative to the plate; the mound stands 18.29 m out, facing home.
+  relative to the plate; the mound stands 18.40 m out, facing home, with its `MoundCenter` on the
+  pitcher's plate (0.264 m up, 0.041 m back: 18.44 m from the rear tip) and the `RecallSwitch` at
+  1.257 m, the same as the main field's ManualPitchMound, so the release range is the same.
+- A scene whose model already has the bullpen's mound (Ballpark) hides the lane's `Visual/Mound`;
+  the lane origin sits on the model plate's rear tip. The model has no bullpen batter boxes and its
+  bullpen plates face down (culled), so each lane carries a static `Visual/HomePlate` (the parts'
+  HomeBase and BatterBox meshes, no catcher box: it would reach past the catcher net), visible in
+  the editor too. `partsPrefab` is a scene variant
+  (`Assets/.../Scene/Prefabs/LocalPracticeLaneParts Ballpark.prefab`) that hides the parts'
+  `HomePlate/Visual` so the plate is not drawn twice.
 - The machine, HomePlate, Ball and mound are **not placed in the scene**. Each client instantiates
   `Runtime/Prefabs/LocalPracticeLaneParts.prefab` under the lane at Start
   (`LocalLaneBehaviour._CreateParts`). Their programs are Manual sync, and Tsukimi keeps a
