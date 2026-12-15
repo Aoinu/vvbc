@@ -24,30 +24,32 @@ MonoBehaviour:
     ballRenderer\n    meshDiameter: %SystemSingle, 1\n    .export meshDiameter\n   
     strikeColor: %UnityEngineColor, null\n    .export strikeColor\n    ballColor:
     %UnityEngineColor, null\n    .export ballColor\n    swingColor: %UnityEngineColor,
-    null\n    .export swingColor\n    visible: %SystemBoolean, null\n    .export
-    visible\n    swing: %SystemBoolean, null\n    .export swing\n    strike: %SystemBoolean,
-    null\n    .export strike\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"BallPhantomBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
-    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
-    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
-    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
-    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
-    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
-    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
-    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
-    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl1____t0:
+    null\n    .export swingColor\n    contactColor: %UnityEngineColor, null\n   
+    .export contactColor\n    visible: %SystemBoolean, null\n    .export visible\n   
+    swing: %SystemBoolean, null\n    .export swing\n    strike: %SystemBoolean, null\n   
+    .export strike\n    contact: %SystemBoolean, null\n    .export contact\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"BallPhantomBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n   
+    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n   
+    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32,
+    0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray,
+    null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
+    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
+    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl1____t0:
     %UnityEngineRenderer, null\n    __Start___inl2__start: %SystemDouble, 0\n   
     __Start___inl2____t0: %SystemInt32, 0\n    __Start___inl2__now: %SystemDouble,
     0\n    __Start___inl2__elapsed: %SystemDouble, 0\n    __Start___inl2____t1: %SystemDoubleArray,
@@ -68,13 +70,27 @@ MonoBehaviour:
     %UnityEngineMaterial, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean___t5:
     %UnityEngineColor, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean___t6:
     %UnityEngineRenderer, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __NotifySwing___t0: %SystemBoolean, null\n   
-    __NotifySwing___t1: %UnityEngineMaterial, null\n    __NotifySwing_retjump: %SystemUInt32,
+    %SystemUInt32, 0xFFFFFFFC\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_0:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_1:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_2:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t1:
+    %UnityEngineMaterial, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_0:
+    %SystemBoolean, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_1:
+    %SystemBoolean, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_2:
+    %SystemBoolean, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0:
+    %UnityEngineColor, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1:
+    %UnityEngineColor, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2:
+    %UnityEngineColor, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret:
+    %UnityEngineColor, null\n    .export __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump: %SystemUInt32,
     0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32,
-    0\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean,
-    null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
-    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
-    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    0\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
+    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
+    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
+    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
+    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -155,9 +171,11 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_6:
     %UnityEngineVector3, null\n    __const_49: %SystemBoolean, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7:
     %UnityEngineMaterial, null\n    __recStack_SystemBoolean: %SystemBooleanArray,
-    null\n    __recStack_SystemSingle: %SystemSingleArray, null\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
-    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    null\n    __recStack_SystemSingle: %SystemSingleArray, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_2:
+    %UnityEngineMaterial, null\n    __retaddr_6: %SystemUInt32, 0x00002908\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_3:
+    %UnityEngineColor, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -627,8 +645,9 @@ MonoBehaviour:
     EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
     PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_p_2\n        PUSH,
     strike\n        COPY\n        PUSH, __const_40\n        PUSH, swing\n       
-    COPY\n        PUSH, __const_49\n        PUSH, visible\n        COPY\n       
-    PUSH, ballRenderer\n        PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7\n       
+    COPY\n        PUSH, __const_40\n        PUSH, contact\n        COPY\n       
+    PUSH, __const_49\n        PUSH, visible\n        COPY\n        PUSH, ballRenderer\n       
+    PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7\n       
     EXTERN, \"UnityEngineRenderer.__get_material__UnityEngineMaterial\"\n       
     PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7\n       
     PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean___t4\n        COPY\n       
@@ -777,19 +796,65 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        JUMP_INDIRECT,
-    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_retjump\n    .export NotifySwing\n   
-    NotifySwing:\n        PUSH, __const_49\n        PUSH, swing\n        COPY\n       
-    PUSH, visible\n        PUSH, __NotifySwing___t0\n        COPY\n        PUSH,
-    visible\n        JUMP_IF_FALSE, __NotifySwing_L1\n        PUSH, ballRenderer\n       
-    PUSH, __const_41\n        PUSH, __NotifySwing___t0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n   
-    __NotifySwing_L1:\n        PUSH, __NotifySwing___t0\n        JUMP_IF_FALSE, __NotifySwing_L3\n       
-    PUSH, ballRenderer\n        PUSH, __NotifySwing___t1\n        EXTERN, \"UnityEngineRenderer.__get_material__UnityEngineMaterial\"\n       
-    PUSH, __NotifySwing___t1\n        PUSH, swingColor\n        EXTERN, \"UnityEngineMaterial.__set_color__UnityEngineColor__SystemVoid\"\n   
-    __NotifySwing_L3:\n        JUMP_INDIRECT, __NotifySwing_retjump\n.code_end\n"
+    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_retjump\n    .export ShowResult__SystemBoolean_SystemBoolean_SystemBoolean\n   
+    ShowResult__SystemBoolean_SystemBoolean_SystemBoolean:\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n       
+    PUSH, strike\n        COPY\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n       
+    PUSH, swing\n        COPY\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n       
+    PUSH, contact\n        COPY\n        PUSH, visible\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    COPY\n        PUSH, visible\n        JUMP_IF_FALSE, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L1\n       
+    PUSH, ballRenderer\n        PUSH, __const_41\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n   
+    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L1:\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    JUMP_IF_FALSE, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L3\n       
+    PUSH, ballRenderer\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    EXTERN, \"UnityEngineRenderer.__get_material__UnityEngineMaterial\"\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t1\n        PUSH,
+    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_2\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n        COPY\n       
+    PUSH, __retaddr_6\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_body\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_2\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n        EXTERN,
+    \"UnityEngineMaterial.__set_color__UnityEngineColor__SystemVoid\"\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L3:\n       
+    JUMP_INDIRECT, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n   
+    .export ResultColor__SystemBoolean_SystemBoolean_SystemBoolean\n    ResultColor__SystemBoolean_SystemBoolean_SystemBoolean:\n       
+    PUSH, __retaddr_end\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_body:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n        JUMP_IF_FALSE,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L0\n        PUSH, contactColor\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L1\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L0:\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n       
+    JUMP_IF_FALSE, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L2\n       
+    PUSH, strikeColor\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L3\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L2:\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n       
+    JUMP_IF_FALSE, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L4\n       
+    PUSH, swingColor\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L5\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L4:\n        PUSH, ballColor\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L5:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L3:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L1:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n        COPY\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n       
+    JUMP_INDIRECT, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 427b4f11c1abba9499731e5e1229b267, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 5159b0495b3784975c7202fceb5c271b4a3997e1175a9362c6fbacb60819284b
+  sourceFingerprint: ce013b06c82f1b9a335a7051ac515d3fa59114e25c17fd35b1e11f1b6f61f6b4
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -803,10 +868,14 @@ MonoBehaviour:
   - strikeColor
   - ballColor
   - swingColor
+  - contactColor
   - visible
   - swing
   - strike
+  - contact
   inspectorPaths:
+  - 
+  - 
   - 
   - 
   - 
@@ -826,30 +895,32 @@ MonoBehaviour:
     ballRenderer\n    meshDiameter: %SystemSingle, 1\n    .export meshDiameter\n   
     strikeColor: %UnityEngineColor, null\n    .export strikeColor\n    ballColor:
     %UnityEngineColor, null\n    .export ballColor\n    swingColor: %UnityEngineColor,
-    null\n    .export swingColor\n    visible: %SystemBoolean, null\n    .export
-    visible\n    swing: %SystemBoolean, null\n    .export swing\n    strike: %SystemBoolean,
-    null\n    .export strike\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"BallPhantomBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
-    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
-    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
-    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
-    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
-    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
-    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
-    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
-    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl1____t0:
+    null\n    .export swingColor\n    contactColor: %UnityEngineColor, null\n   
+    .export contactColor\n    visible: %SystemBoolean, null\n    .export visible\n   
+    swing: %SystemBoolean, null\n    .export swing\n    strike: %SystemBoolean, null\n   
+    .export strike\n    contact: %SystemBoolean, null\n    .export contact\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"BallPhantomBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n   
+    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n   
+    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32,
+    0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray,
+    null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
+    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
+    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl1____t0:
     %UnityEngineRenderer, null\n    __Start___inl2__start: %SystemDouble, 0\n   
     __Start___inl2____t0: %SystemInt32, 0\n    __Start___inl2__now: %SystemDouble,
     0\n    __Start___inl2__elapsed: %SystemDouble, 0\n    __Start___inl2____t1: %SystemDoubleArray,
@@ -870,12 +941,26 @@ MonoBehaviour:
     %UnityEngineMaterial, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean___t5:
     %UnityEngineColor, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean___t6:
     %UnityEngineRenderer, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __NotifySwing___t0: %SystemBoolean, null\n   
-    __NotifySwing___t1: %UnityEngineMaterial, null\n    __NotifySwing_retjump: %SystemUInt32,
+    %SystemUInt32, 0xFFFFFFFC\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_0:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_1:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_2:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t1:
+    %UnityEngineMaterial, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_0:
+    %SystemBoolean, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_1:
+    %SystemBoolean, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_2:
+    %SystemBoolean, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0:
+    %UnityEngineColor, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1:
+    %UnityEngineColor, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2:
+    %UnityEngineColor, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret:
+    %UnityEngineColor, null\n    .export __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump: %SystemUInt32,
     0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32,
-    0\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32,
-    0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1:
-    %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
+    0\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
+    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
     %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
     %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
     %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
@@ -972,11 +1057,14 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_6:
     %UnityEngineVector3, null\n    __const_49: %SystemBoolean, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7:
     %UnityEngineMaterial, null\n    __recStack_SystemBoolean: %SystemBooleanArray,
-    null\n    __recStack_SystemSingle: %SystemSingleArray, null\n    __NotifySwing_intnl_0:
-    %SystemBoolean, null\n    __NotifySwing_intnl_1: %UnityEngineMaterial, null\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
-    COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
-    PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    null\n    __recStack_SystemSingle: %SystemSingleArray, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_0:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_1:
+    %UnityEngineMaterial, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_2:
+    %UnityEngineMaterial, null\n    __retaddr_6: %SystemUInt32, 0x00002C24\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_3:
+    %UnityEngineColor, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
+    PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
+    __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -1486,8 +1574,9 @@ MonoBehaviour:
     \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
     PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_p_2\n        PUSH,
     strike\n        COPY\n        PUSH, __const_40\n        PUSH, swing\n       
-    COPY\n        PUSH, __const_49\n        PUSH, visible\n        COPY\n       
-    PUSH, ballRenderer\n        PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7\n       
+    COPY\n        PUSH, __const_40\n        PUSH, contact\n        COPY\n       
+    PUSH, __const_49\n        PUSH, visible\n        COPY\n        PUSH, ballRenderer\n       
+    PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7\n       
     EXTERN, \"UnityEngineRenderer.__get_material__UnityEngineMaterial\"\n       
     PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7\n       
     PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean___t4\n        COPY\n       
@@ -1636,17 +1725,70 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        JUMP_INDIRECT,
-    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_retjump\n    .export NotifySwing\n   
-    NotifySwing:\n        PUSH, __const_49\n        PUSH, swing\n        COPY\n       
-    PUSH, visible\n        PUSH, __NotifySwing___t0\n        COPY\n        PUSH,
-    __NotifySwing___t0\n        JUMP_IF_FALSE, __NotifySwing_L1\n        PUSH, ballRenderer\n       
-    PUSH, __const_41\n        PUSH, __NotifySwing_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __NotifySwing_intnl_0\n        PUSH, __NotifySwing___t0\n        COPY\n   
-    __NotifySwing_L1:\n        PUSH, __NotifySwing___t0\n        JUMP_IF_FALSE, __NotifySwing_L3\n       
-    PUSH, ballRenderer\n        PUSH, __NotifySwing_intnl_1\n        EXTERN, \"UnityEngineRenderer.__get_material__UnityEngineMaterial\"\n       
-    PUSH, __NotifySwing_intnl_1\n        PUSH, __NotifySwing___t1\n        COPY\n       
-    PUSH, __NotifySwing___t1\n        PUSH, swingColor\n        EXTERN, \"UnityEngineMaterial.__set_color__UnityEngineColor__SystemVoid\"\n   
-    __NotifySwing_L3:\n        JUMP_INDIRECT, __NotifySwing_retjump\n.code_end\n"
+    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_retjump\n    .export ShowResult__SystemBoolean_SystemBoolean_SystemBoolean\n   
+    ShowResult__SystemBoolean_SystemBoolean_SystemBoolean:\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n       
+    PUSH, strike\n        COPY\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n       
+    PUSH, swing\n        COPY\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n       
+    PUSH, contact\n        COPY\n        PUSH, visible\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    COPY\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    JUMP_IF_FALSE, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L1\n       
+    PUSH, ballRenderer\n        PUSH, __const_41\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_0\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_0\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n        COPY\n   
+    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L1:\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    JUMP_IF_FALSE, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L3\n       
+    PUSH, ballRenderer\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_1\n       
+    EXTERN, \"UnityEngineRenderer.__get_material__UnityEngineMaterial\"\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_1\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t1\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t1\n        PUSH,
+    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_2\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n        COPY\n       
+    PUSH, __retaddr_6\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_body\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n        PUSH,
+    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_3\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_2\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_3\n       
+    EXTERN, \"UnityEngineMaterial.__set_color__UnityEngineColor__SystemVoid\"\n   
+    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L3:\n        JUMP_INDIRECT,
+    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n    .export
+    ResultColor__SystemBoolean_SystemBoolean_SystemBoolean\n    ResultColor__SystemBoolean_SystemBoolean_SystemBoolean:\n       
+    PUSH, __retaddr_end\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_body\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_body:\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n        JUMP_IF_FALSE,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L0\n        PUSH, contactColor\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L1\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L0:\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n       
+    JUMP_IF_FALSE, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L2\n       
+    PUSH, strikeColor\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L3\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L2:\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n       
+    JUMP_IF_FALSE, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L4\n       
+    PUSH, swingColor\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L5\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L4:\n        PUSH, ballColor\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L5:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L3:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L1:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n        COPY\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n        PUSH,
+    __returnValue\n        COPY\n        JUMP_INDIRECT, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n       
+    JUMP_INDIRECT, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n.code_end\n"
   optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
     null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
     %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
@@ -1657,30 +1799,32 @@ MonoBehaviour:
     ballRenderer\n    meshDiameter: %SystemSingle, 1\n    .export meshDiameter\n   
     strikeColor: %UnityEngineColor, null\n    .export strikeColor\n    ballColor:
     %UnityEngineColor, null\n    .export ballColor\n    swingColor: %UnityEngineColor,
-    null\n    .export swingColor\n    visible: %SystemBoolean, null\n    .export
-    visible\n    swing: %SystemBoolean, null\n    .export swing\n    strike: %SystemBoolean,
-    null\n    .export strike\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"BallPhantomBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
-    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
-    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
-    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
-    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
-    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
-    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
-    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
-    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl1____t0:
+    null\n    .export swingColor\n    contactColor: %UnityEngineColor, null\n   
+    .export contactColor\n    visible: %SystemBoolean, null\n    .export visible\n   
+    swing: %SystemBoolean, null\n    .export swing\n    strike: %SystemBoolean, null\n   
+    .export strike\n    contact: %SystemBoolean, null\n    .export contact\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"BallPhantomBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n   
+    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n   
+    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32,
+    0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray,
+    null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
+    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
+    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl1____t0:
     %UnityEngineRenderer, null\n    __Start___inl2__start: %SystemDouble, 0\n   
     __Start___inl2____t0: %SystemInt32, 0\n    __Start___inl2__now: %SystemDouble,
     0\n    __Start___inl2__elapsed: %SystemDouble, 0\n    __Start___inl2____t1: %SystemDoubleArray,
@@ -1701,13 +1845,27 @@ MonoBehaviour:
     %UnityEngineMaterial, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean___t5:
     %UnityEngineColor, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean___t6:
     %UnityEngineRenderer, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __NotifySwing___t0: %SystemBoolean, null\n   
-    __NotifySwing___t1: %UnityEngineMaterial, null\n    __NotifySwing_retjump: %SystemUInt32,
+    %SystemUInt32, 0xFFFFFFFC\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_0:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_1:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_2:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0:
+    %SystemBoolean, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t1:
+    %UnityEngineMaterial, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_0:
+    %SystemBoolean, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_1:
+    %SystemBoolean, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_2:
+    %SystemBoolean, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0:
+    %UnityEngineColor, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1:
+    %UnityEngineColor, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2:
+    %UnityEngineColor, null\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret:
+    %UnityEngineColor, null\n    .export __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump: %SystemUInt32,
     0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32,
-    0\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean,
-    null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
-    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
-    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    0\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
+    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
+    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
+    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
+    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -1788,9 +1946,11 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_6:
     %UnityEngineVector3, null\n    __const_49: %SystemBoolean, null\n    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7:
     %UnityEngineMaterial, null\n    __recStack_SystemBoolean: %SystemBooleanArray,
-    null\n    __recStack_SystemSingle: %SystemSingleArray, null\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
-    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    null\n    __recStack_SystemSingle: %SystemSingleArray, null\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_2:
+    %UnityEngineMaterial, null\n    __retaddr_6: %SystemUInt32, 0x00002908\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_3:
+    %UnityEngineColor, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -2260,8 +2420,9 @@ MonoBehaviour:
     EXTERN, \"UnityEngineTransform.__set_localScale__UnityEngineVector3__SystemVoid\"\n       
     PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_p_2\n        PUSH,
     strike\n        COPY\n        PUSH, __const_40\n        PUSH, swing\n       
-    COPY\n        PUSH, __const_49\n        PUSH, visible\n        COPY\n       
-    PUSH, ballRenderer\n        PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7\n       
+    COPY\n        PUSH, __const_40\n        PUSH, contact\n        COPY\n       
+    PUSH, __const_49\n        PUSH, visible\n        COPY\n        PUSH, ballRenderer\n       
+    PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7\n       
     EXTERN, \"UnityEngineRenderer.__get_material__UnityEngineMaterial\"\n       
     PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_intnl_7\n       
     PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean___t4\n        COPY\n       
@@ -2410,15 +2571,61 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Show__UnityEngineVector3_SystemSingle_SystemBoolean_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        JUMP_INDIRECT,
-    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_retjump\n    .export NotifySwing\n   
-    NotifySwing:\n        PUSH, __const_49\n        PUSH, swing\n        COPY\n       
-    PUSH, visible\n        PUSH, __NotifySwing___t0\n        COPY\n        PUSH,
-    visible\n        JUMP_IF_FALSE, __NotifySwing_L1\n        PUSH, ballRenderer\n       
-    PUSH, __const_41\n        PUSH, __NotifySwing___t0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n   
-    __NotifySwing_L1:\n        PUSH, __NotifySwing___t0\n        JUMP_IF_FALSE, __NotifySwing_L3\n       
-    PUSH, ballRenderer\n        PUSH, __NotifySwing___t1\n        EXTERN, \"UnityEngineRenderer.__get_material__UnityEngineMaterial\"\n       
-    PUSH, __NotifySwing___t1\n        PUSH, swingColor\n        EXTERN, \"UnityEngineMaterial.__set_color__UnityEngineColor__SystemVoid\"\n   
-    __NotifySwing_L3:\n        JUMP_INDIRECT, __NotifySwing_retjump\n.code_end\n"
+    __Show__UnityEngineVector3_SystemSingle_SystemBoolean_retjump\n    .export ShowResult__SystemBoolean_SystemBoolean_SystemBoolean\n   
+    ShowResult__SystemBoolean_SystemBoolean_SystemBoolean:\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n       
+    PUSH, strike\n        COPY\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n       
+    PUSH, swing\n        COPY\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n       
+    PUSH, contact\n        COPY\n        PUSH, visible\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    COPY\n        PUSH, visible\n        JUMP_IF_FALSE, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L1\n       
+    PUSH, ballRenderer\n        PUSH, __const_41\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n   
+    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L1:\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    JUMP_IF_FALSE, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L3\n       
+    PUSH, ballRenderer\n        PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    EXTERN, \"UnityEngineRenderer.__get_material__UnityEngineMaterial\"\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean___t1\n        PUSH,
+    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_2\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n        COPY\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n        PUSH,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n        COPY\n       
+    PUSH, __retaddr_6\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_body\n       
+    PUSH, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_intnl_2\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n        EXTERN,
+    \"UnityEngineMaterial.__set_color__UnityEngineColor__SystemVoid\"\n    __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_L3:\n       
+    JUMP_INDIRECT, __ShowResult__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n   
+    .export ResultColor__SystemBoolean_SystemBoolean_SystemBoolean\n    ResultColor__SystemBoolean_SystemBoolean_SystemBoolean:\n       
+    PUSH, __retaddr_end\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_body:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_2\n        JUMP_IF_FALSE,
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L0\n        PUSH, contactColor\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L1\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L0:\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_0\n       
+    JUMP_IF_FALSE, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L2\n       
+    PUSH, strikeColor\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L3\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L2:\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_p_1\n       
+    JUMP_IF_FALSE, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L4\n       
+    PUSH, swingColor\n        PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2\n       
+    COPY\n        JUMP, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L5\n   
+    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L4:\n        PUSH, ballColor\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L5:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t2\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L3:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t1\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    COPY\n    __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_L1:\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_ret\n        COPY\n       
+    PUSH, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean___t0\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n       
+    JUMP_INDIRECT, __ResultColor__SystemBoolean_SystemBoolean_SystemBoolean_retjump\n.code_end\n"
   optBeforeInject:
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
@@ -2434,6 +2641,7 @@ MonoBehaviour:
   - "=strikeColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=1\x01Single:=1\x01Single:=0\x01Single:=0.5\t"
   - "=ballColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0\x01Single:=1\x01Single:=0\x01Single:=0.5\t"
   - "=swingColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=1\x01Single:=0.5\x01Single:=0\x01Single:=0.5\t"
+  - "=contactColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0.2\x01Single:=0.5\x01Single:=1\x01Single:=0.5\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-4685889095195788764\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-4685889095195788764"
   - "=__VvbcFixed__SystemDouble_SystemInt32_scale\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
@@ -2475,6 +2683,7 @@ MonoBehaviour:
   - "=strikeColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=1\x01Single:=1\x01Single:=0\x01Single:=0.5\t"
   - "=ballColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0\x01Single:=1\x01Single:=0\x01Single:=0.5\t"
   - "=swingColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=1\x01Single:=0.5\x01Single:=0\x01Single:=0.5\t"
+  - "=contactColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0.2\x01Single:=0.5\x01Single:=1\x01Single:=0.5\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-4685889095195788764\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-4685889095195788764"
   - "=__VvbcFixed__SystemDouble_SystemInt32_scale\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
@@ -2502,8 +2711,8 @@ MonoBehaviour:
   networkCallableSlots: []
   optExternBefore: 281
   optExternAfter: 281
-  optInsnBefore: 1442
-  optInsnAfter: 1323
-  optBytesBefore: 11164
-  optBytesAfter: 10368
+  optInsnBefore: 1509
+  optInsnAfter: 1386
+  optBytesBefore: 11628
+  optBytesAfter: 10804
   optStage: ran

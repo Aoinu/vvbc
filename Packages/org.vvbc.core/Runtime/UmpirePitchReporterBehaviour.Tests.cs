@@ -174,6 +174,37 @@ public partial class UmpirePitchReporterBehaviour
     }
 
     [TsukimiTest]
+    public void ACrossingPredictedForAnotherPlayersHitDoesNotStandIn()
+    {
+        bool own = StandsIn(true, true);
+        bool seen = StandsIn(false, false);
+        bool predicted = StandsIn(false, true);
+        Assert.IsTrue(own, "the batter's own pitch, hit");
+        Assert.IsTrue(seen, "another player's pitch, crossing seen");
+        Assert.IsFalse(predicted, "another player's pitch, hit before the crossing");
+    }
+
+    [TsukimiTest]
+    public void PhantomColourReadsTheBattersPitchResultOfThatPitch()
+    {
+        int[] records = new int[3 * ContactRules.Stride];
+        int at = ContactRules.Stride;
+        records[at + ContactRules.RecType] = ContactRules.TypePitchResult;
+        records[at + ContactRules.RecTarget] = 21;
+        records[at + ContactRules.RecArg] = 7;
+        records[at + ContactRules.RecParts] = ContactRules.PitchFlagSwing;
+        int found = ContactRules.FindPitchResult(records, 21, 7);
+        Assert.AreEqual(ContactRules.PitchFlagSwing, found);
+        int otherPitch = ContactRules.FindPitchResult(records, 21, 8);
+        Assert.AreEqual(-1, otherPitch);
+        int otherPitcher = ContactRules.FindPitchResult(records, 22, 7);
+        Assert.AreEqual(-1, otherPitcher);
+        records[at + ContactRules.RecFlags] = ContactRules.FlagInvalid;
+        int withdrawn = ContactRules.FindPitchResult(records, 21, 7);
+        Assert.AreEqual(-1, withdrawn);
+    }
+
+    [TsukimiTest]
     public void LeavingTheBoxDuringAPitchKeepsMeasuring()
     {
         // No zone, no local occupant: _OnSwingAccess sees the batter leave.

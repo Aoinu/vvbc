@@ -45,7 +45,8 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     private float _depth, _width, _bottom, _top, _radius;
     private double _previousTime;
     private Vector3 _previousPosition, _previousVelocity;
-    private bool _swingPending;
+    // The batter's pitch result for this pitch (ApplyResult), kept for a phantom not shown yet.
+    private bool _resultKnown, _resultStrike, _resultSwing, _resultContact;
     // Wake of the pitch being tracked: prediction continues it from the flight time at `time`.
     private WakeProfile _wakeProfile;
     private double _wakeStartTime; private float _wakeStartElapsed;
@@ -73,7 +74,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
         hasFrontCrossing = false;
         hasResult = false;
         bounced = false;
-        _swingPending = false;
+        _resultKnown = false;
         contactEnded = false;
         _resultNotified = false;
         _skippedPending = false;
@@ -219,14 +220,25 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     private void ShowResult()
     {
         if (phantom == null || !hasFrontCrossing) return;
-        phantom.Show(frontCrossing, _radius, isStrike);
-        if (_swingPending) phantom.NotifySwing();
+        _ShowPhantom();
     }
 
-    public void NotifySwing()
+    // Public and without locals: the calls into the phantom are not inlined into the sample path.
+    public void _ShowPhantom()
     {
-        _swingPending = true;
-        if (hasResult && phantom != null) phantom.NotifySwing();
+        phantom.Show(frontCrossing, _radius, isStrike);
+        if (_resultKnown) phantom.ShowResult(_resultStrike, _resultSwing, _resultContact);
+    }
+
+    // The batter's pitch result colours the phantom on every client: the batter's client tells its
+    // own, the others what they received of it. Until then the phantom shows this client's zone result.
+    public void ApplyResult(bool strike, bool swing, bool contact)
+    {
+        _resultKnown = true;
+        _resultStrike = strike;
+        _resultSwing = swing;
+        _resultContact = contact;
+        if (hasResult && hasFrontCrossing && phantom != null) phantom.ShowResult(strike, swing, contact);
     }
 
     // Input is the pre-impact state, never the post-contact Rigidbody velocity.

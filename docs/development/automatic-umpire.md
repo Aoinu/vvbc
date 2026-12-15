@@ -112,6 +112,35 @@ the newest pitch of up to four pitchers, local). The pitch is replayed from the 
 every client, so the MatchManager Owner's copy stands in when the batter's result never arrives
 ([default rulings](#default-rulings)).
 
+**Phantom colour (every client).** The ball phantom on the zone frame shows the batter's pitch
+result, the same on every client. Until that result is known a client shows its own crossing
+(yellow in the zone, green outside).
+
+| Batter's result | Colour (`BallPhantomBehaviour`) |
+|---|---|
+| contact, in or out of the zone | blue (`contactColor`) |
+| in the zone, swung at or not | yellow (`strikeColor`) |
+| outside the zone (or bounced), swing | orange (`swingColor`) |
+| outside the zone (or bounced), no swing or swing unknown | green (`ballColor`) |
+
+The batter's client paints with the flags it records (`PitchCrossingBehaviour.ApplyResult`). Every
+other client reads the same flags from the batter's collector, which already reaches it: on its own
+`_OnPitchCrossingResult` the reporter looks for the `PitchResult` of the pitch (pitcher and number)
+in the collector of the player in the lane's box (`StrikeZoneBehaviour.occupantPlayerId`). When it is not there yet, the reporter asks the event receiver to tell it
+(`pitchResultListener`, `_OnBatterEventsArrived`) when that player's events arrive, until the result
+is found or the lane's next pitch is released. Nothing is added to the synced data and nothing runs
+per frame. A result that arrives before the phantom is shown is kept and applied when it is. The
+phantom's position stays this client's own crossing. A result that never arrives leaves the local
+colour.
+
+A pitch hit before the zone has no crossing on the other clients: the batted flight replaces the
+pitch there. When the Hit of the pitch a client still tracks is applied
+(`BallBehaviour.LaunchAccepted`), its observer predicts the crossing from the pitch's last state
+(`PitchCrossingBehaviour.NotifyContact`, as on the batter's client at the contact), so the phantom
+is shown at the same point on every client and then takes the batter's colour. That predicted
+crossing is for the phantom only: it does not stand in for the batter's pitch result
+([default rulings](#default-rulings)).
+
 | Flag | Meaning |
 |---|---|
 | `PitchFlagZoneStrike` | the zone snapshot contained the ball |
