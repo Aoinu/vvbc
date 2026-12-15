@@ -70,15 +70,15 @@ VVBCMainMenu             container (the effect must not move with the menu)
 │   │       ├── CategoryNavigation   Match, Practice, Player, Perks, Config (VRCUI CategoryItem with
 │   │       │                        its icon, one ToggleGroup)
 │   │       └── ContentHost
-│   │           ├── TabNavigation    MatchTabs (Umpire, Roster), PracticeTabs (Settings, Batting
-│   │           │                    Pitcher, Knock), PlayerTabs (Fielding, Batting), PerksTabs
-│   │           │                    (Batting, Pitching, Running, Fielding, Visual Aids), ConfigTabs (Ball)
-│   │           └── PageHost         one page per page id (UmpirePage ... PerksVisualAidsPage)
+│   │           ├── TabNavigation    MatchTabs (Umpire, Roster, Perk Rules), PracticeTabs (Settings,
+│   │           │                    Batting Pitcher, Knock), PlayerTabs (Fielding, Batting), PerksTabs
+│   │           │                    (Build, Perks, Players), PitchTabs (Repertoire), ConfigTabs (Ball)
+│   │           └── PageHost         one page per page id in use (UmpirePage ... PerkPlayersPage)
 │   └── Logic            always active (outside Visual): Navigation, UmpireConsole, RosterPanel,
 │                        ManualPitchPanel, GloveLocker, BattingInfo, FieldModeMenu, PracticeEquipment,
 │                        KnockPanel, LocationRoute, PitcherSettings, VVBCBallVisibility,
-│                        VVBCFieldingSettings,
-│                        PerksBatting ... PerksVisualAids
+│                        VVBCFieldingSettings, Perks, PerkBuild, PerkPlayers, PerkRules,
+│                        PitchRepertoire
 └── DisappearEffect      VVBCMenuDisappearEffect.prefab
 ```
 
@@ -192,9 +192,10 @@ square viewport (`com.unity.vectorgraphics`, which core gets through its VPM dep
 `UnifiedMenuNavigationBehaviour` (local, Sync None). Category ids: Match 0, Player 1, Practice 2,
 Config 3 (the id once reserved as System), Perks 4; they are shown in the order Match, Practice,
 Player, Perks, Config. Page ids: Umpire 0, Roster 1 (Match), Fielding 2, Batting Info 3 (Player),
-Practice Settings 4, Batting Pitcher 5, Knock 6 (Practice), Ball Visibility 7 (Config), Perks
-Batting 8, Pitching 9, Running 10, Fielding 11, Visual Aids 12 (Perks). No summon route opens a
-Perks page.
+Practice Settings 4, Batting Pitcher 5, Knock 6 (Practice), Ball Visibility 7 (Config), Perks 8,
+Build 15, Players 16 (Perks; Build is its first tab), Pitch Repertoire 13 (Pitch), Perk Rules 14
+(Match, the third tab). Ids 9-12 are unused (the former per-category perk pages). No summon route
+opens a Perks, Pitch or Perk Rules page.
 
 - **The page it opens on** is chosen on every summon (`_OnMenuSummoned`, sent by the Main Menu
   before it is placed), never while it stays open, in this order:
@@ -203,8 +204,8 @@ Perks page.
   3. practice mode, or the field mode not known yet → the Practice page last shown this session
      (Settings at first);
   4. match mode and the local player is the umpire → Umpire;
-  5. match mode otherwise → Roster, on the tab of the player's registered team, else Away (the
-     team that bats first).
+  5. match mode otherwise → Roster, on its POSITIONS tab (the page opens there each time it is
+     shown).
 
   The menu asks two route objects, since Menu/ cannot see Ball/ or Match/: `locationRoute`
   (`MenuLocationRouteBehaviour`, the mounds and lanes) and `modeRoute`
@@ -244,7 +245,10 @@ mound the player is pitching on, as with the mound panel's own buttons.
 | Practice / BP | `PracticeEquipmentToggleBehaviour` + the nested `PitchSettingsPage` | [batting pitcher](home-plate-set.md#main-field) |
 | Practice / Knock | `AutomaticKnockPanelBehaviour` (+ `PracticeEquipmentToggleBehaviour`) | [automatic knock](automatic-knock.md) |
 | Config / Ball | `BallVisibilitySettingsBehaviour` (`Logic/VVBCBallVisibility`) | [ball visibility](ball-visibility.md) |
-| Perks / each category | `PerkPageBehaviour` (one per category, `Logic/Perks<Category>`) | [player perks](player-perks.md#menu-pages) |
+| Match / Perk Rules | `PerkRulesPageBehaviour` (`Logic/PerkRules`) | [perk build](perk-build.md#62-match--perk-rules-ページ新規) |
+| Perks / Build | `PerkBuildPageBehaviour` (`Logic/PerkBuild`) | [perk build](perk-build.md#115-build-タブ) |
+| Perks / Perks | `PerkPageBehaviour` (`Logic/Perks`) | [player perks](player-perks.md#menu-pages) |
+| Perks / Players | `PerkPlayersPageBehaviour` (`Logic/PerkPlayers`) | [perk build](perk-build.md#122-players-タブ) |
 
 **Umpire.** The umpire console's controls and data in vrcui parts: left the scoreboard (team
 names, 12 innings, R, H / E / BB with ±, bases, status, RESET), then the away order, the
@@ -263,9 +267,11 @@ unchanged; while the page is hidden the console keeps its listeners, its queue a
 and only skips drawing. Everyone sees the page; only the confirmed umpire can press (the
 console's existing rule). The menu has the scene's only console, so no request is sent twice.
 
-**Roster.** AWAY / HOME tabs switch the one panel between the teams (local); beside them only
-BATS FIRST / SECOND (the tabs name the team). Positions on the left (1080 wide) on a field image
-drawn for that space (`Editor/RosterFieldImage.cs` → `Runtime/Textures/MenuRosterField.png`,
+**Roster.** POSITIONS / BATTING ORDER tabs (local) switch what both teams' panels show: Away on
+the left and Home on the right (822 wide each, 32 apart), each with its heading in the top-left
+corner (a team-coloured chip and "AWAY · BATS FIRST" / "HOME · BATS SECOND"). Positions: each
+team's field image (806 x 736, at the bottom of its panel; the width sets the size, since the
+foul poles span about 1.19 fence radii) drawn for that space (`Editor/RosterFieldImage.cs` → `Runtime/Textures/MenuRosterField.png`,
 **VVBC > Menu > Generate Roster Field Image**; Build Menu Prefabs makes it again when the space
 changes size). It follows the Official Baseball Rules in feet: 90 ft base lines, the rubber's
 front 60.5 ft from home, the 18 ft mound centred 59 ft out, the infield arc 95 ft from the
@@ -276,11 +282,13 @@ infield keeps its true shape, 2B at half the fence radius) and the outfield beyo
 into the rest; the outfield grass is one colour. Each role's tag and TP over its Entry / name
 stand at a spot given in that shown space (`RoleSpots`: degrees from centre field and a fraction
 of the fence radius), near the fielding spot and about evenly apart without overlapping (C on
-home plate, DH level with C in foul ground; the image keeps only 0.09 of the radius below home). The batting order on the right (564 wide; 1-9: row, role, up / down), the status
-line at the bottom. The roster's own rules (pending request, live lock, DH / P, operator) are
+home plate, DH level with C in foul ground; the image keeps only 0.09 of the radius below home).
+Entry is 170 x 52 (room for the taller lines of the fallback fonts that draw Japanese names; the
+closest groups, 2B-RF and SS-LF, stay 7 apart). Batting order: each team's nine rows (row, name,
+role, up / down) in its panel. The status line at the bottom. The roster's own rules (pending request, live lock, DH / P, operator) are
 unchanged. TP (the VRC Icons Join icon, `black.kit.launchpadicons`, in the label's colour) closes the menu after the teleport. The points come from the per-team arrays
 (`teamTeleportPoints`, team x 10 + role) and the team respawn from `teamRespawnPoints`: after a
-respawn the local player goes to their own team's dugout, whichever team the page shows and
+respawn the local player goes to their own team's dugout, whichever tab the page shows and
 whether or not the menu is open (the panel's object is always active).
 
 **Fielding.** One page in three sections, top to bottom: Glove, Pitcher, Throwing (issue #46). All
@@ -397,9 +405,41 @@ field's Ball (the knock's) and the knock's waiting ball.
 
 ### Perks
 
-One tab per perk category (Batting, Pitching, Running, Fielding, Visual Aids), each drawn by its
-own `PerkPageBehaviour`: ability cards with a stage selector, the category's abilities and CLEAR
-ALL with a confirmation. See [player perks](player-perks.md#menu-pages).
+Implemented 2026-12-14 (device check pending; [perk build](perk-build.md#6-メニュー)). Three tabs:
+
+- **Build** (page id 15, first tab, `PerkBuildPageBehaviour`): BUILD 1 / 2 / 3 toggles and CLEAR
+  (confirmation), the build as icons (four buff slots with dashed empty frames, the free perks in
+  force, up to two rows of debuffs), the points earned / spent and the abilities the build changes.
+  Pressing an icon opens the Perks tab at that perk's section. The toggles and CLEAR wait for the
+  saved builds.
+- **Perks** (page id 8, `PerkPageBehaviour`): one vertical scroll view (`ScrollRect` built in code,
+  masked viewport, vrcui VScrollbar) with a section per category (Batting ... Visual Aids) and jump
+  buttons above it; the stage buttons show the points (`II -14`, `DEBUFF +4`), `BAN` or `FREE`.
+  Every category's abilities are on the right. The builder works out each section's scroll position
+  (`sectionPositions`).
+- **Players** (page id 16, `PerkPlayersPageBehaviour`): one card per player in PlayerID order (name,
+  points, the perks in force as icons), 40 cards made up front (the list's height follows the
+  players). It reads each player's PlayerPerkBehaviour and draws only while shown.
+
+The icons come from the same `MenuIcons` sprites (`EmptySlot.svg` is the dashed empty frame); the
+card order everywhere is `PerkCards.AllCards`.
+
+### Pitch
+
+Implemented 2026-12-14 (device check pending). Category **Pitch** (id 5, shown after Perks), one tab
+**Repertoire** (page id 13, `PitchRepertoirePageBehaviour` on `Logic/PitchRepertoire`): the local
+player's pitch type slots and the type selection. See
+[player perks: Pitch page](player-perks.md#pitch-page). No summon route opens it.
+
+### Perk Rules
+
+Implemented 2026-12-14 (device check pending). The third Match tab **Perk Rules** (page id 14,
+`PerkRulesPageBehaviour` on `Logic/PerkRules`): BAN / GRANT mode, every series as a compact card with
+all its stages (STD included; no ToggleGroup, the page keeps them exclusive), RESET TO DEFAULTS with a
+confirmation, the last result and the umpire's name. Everyone sees it; only the umpire (the owner of
+the rules Behaviour on `MatchManager/UmpireAuthority`, the same player `IsMatchOperator` answers) can
+press. It finds the rules through the local player's `PlayerPerkBehaviour.instanceRules`. See
+[perk build](perk-build.md#62-match--perk-rules-ページ新規).
 
 ### Old world UIs
 

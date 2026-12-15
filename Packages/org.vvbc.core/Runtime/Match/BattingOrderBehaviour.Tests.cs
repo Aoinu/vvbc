@@ -3,16 +3,26 @@ using Tsukimi;
 public partial class BattingOrderBehaviour
 {
     [TsukimiTest]
-    public void OnlyTheOffenseDisplaysTheConfirmedBatter()
+    public void TheOffenseShowsItsShownBatter()
     {
-        int phase = MatchRules.PhaseInProgress;
-        Assert.AreEqual(7, ActiveBatter(phase, RosterRules.TeamAway, RosterRules.TeamAway, 7));
-        Assert.AreEqual(0, ActiveBatter(phase, RosterRules.TeamAway, RosterRules.TeamHome, 7));
-        Assert.AreEqual(9, ActiveBatter(phase, RosterRules.TeamHome, RosterRules.TeamHome, 9));
-        Assert.AreEqual(0, ActiveBatter(phase, RosterRules.TeamHome, RosterRules.TeamAway, 9));
-        Assert.AreEqual(0, ActiveBatter(phase, RosterRules.TeamAway, RosterRules.TeamAway, 0),
-            "no confirmed batter, even if the cursor points to an occupied row");
-        Assert.AreEqual(0, ActiveBatter(MatchRules.PhaseEnded, RosterRules.TeamAway, RosterRules.TeamAway, 7));
+        Assert.AreEqual(7, ActiveBatter(RosterRules.TeamAway, RosterRules.TeamAway, 7, 4), "the plate appearance's batter, not the cursor");
+        Assert.AreEqual(9, ActiveBatter(RosterRules.TeamHome, RosterRules.TeamHome, 9, 9));
+    }
+
+    [TsukimiTest]
+    public void OutsideAPlateAppearanceTheCursorBatterIsShown()
+    {
+        Assert.AreEqual(4, ActiveBatter(RosterRules.TeamAway, RosterRules.TeamAway, 0, 4), "Time or between plate appearances: the batter up next");
+        Assert.AreEqual(5, ActiveBatter(RosterRules.TeamAway, RosterRules.TeamHome, 7, 5), "the defense: its next half-inning's leadoff, whoever bats now");
+        Assert.AreEqual(5, ActiveBatter(RosterRules.TeamHome, RosterRules.TeamAway, 0, 5));
+    }
+
+    [TsukimiTest]
+    public void AnEmptyCursorRowHighlightsNothing()
+    {
+        Assert.AreEqual(0, ActiveBatter(RosterRules.TeamAway, RosterRules.TeamAway, 0, RosterRules.NoPlayer));
+        Assert.AreEqual(0, ActiveBatter(RosterRules.TeamAway, RosterRules.TeamHome, 7, RosterRules.NoPlayer));
+        Assert.AreEqual(0, ActiveBatter(RosterRules.TeamAway, RosterRules.TeamAway, 0, -1), "no player id below zero is highlighted");
     }
 
     [TsukimiTest]

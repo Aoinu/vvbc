@@ -105,14 +105,16 @@ namespace VVBC.Menu
             return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
         }
 #endif
-        // Category ids (shown Match, Practice, Player, Perks, Config). Config takes the id that was
-        // reserved as System.
+        // Category ids (shown Match, Practice, Player, Perks, Pitch, Config). Config takes the id that
+        // was reserved as System.
         public const int CategoryMatch = 0;
         public const int CategoryPlayer = 1;
         public const int CategoryPractice = 2;
         public const int CategoryConfig = 3;
         public const int CategoryPerks = 4;
-        public const int CategoryCount = 5;
+        // Pitch: the local player's pitch type repertoire (Pitch Repertoire perk).
+        public const int CategoryPitch = 5;
+        public const int CategoryCount = 6;
 
         // Page ids.
         public const int PageUmpire = 0;
@@ -124,15 +126,17 @@ namespace VVBC.Menu
         public const int PageBattingPitcher = 5;
         public const int PageKnock = 6;
         public const int PageBallVisibility = 7;
-        // Perks: one page per perk category (PerkCatalog's Batting .. Visual Aids, in that order).
-        public const int PagePerksBatting = 8;
-        public const int PagePerksPitching = 9;
-        public const int PagePerksRunning = 10;
-        public const int PagePerksFielding = 11;
-        public const int PagePerksVisual = 12;
-        public const int PageCount = 13;
+        // Perks (docs/development/perk-build.md 6.0): the Build, Perks and Players tabs. The Perks
+        // tab is one scrolling page of every perk category; the old per-category ids 9-12 are unused.
+        public const int PagePerks = 8;
+        public const int PagePitchRepertoire = 13;
+        // Match: the umpire's per-instance BAN and free grants.
+        public const int PagePerkRules = 14;
+        public const int PagePerkBuild = 15;
+        public const int PagePerkPlayers = 16;
+        public const int PageCount = 17;
 
-        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks x5)")]
+        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks, -, -, -, -, Pitch Repertoire, Perk Rules, Perk Build, Perk Players)")]
         [Tooltip("The page objects; only the selected one is active.")]
         public GameObject[] pages = new GameObject[PageCount];
         [Tooltip("The Behaviour drawing each page (sent _OnPageShown / _OnPageHidden). Empty entries are allowed.")]
@@ -144,7 +148,7 @@ namespace VVBC.Menu
         [Tooltip("The sub tab of each page (in its category's tab bar).")]
         public Toggle[] pageToggles = new Toggle[PageCount];
 
-        [Header("Categories (by category id: Match, Player, Practice, Config, Perks)")]
+        [Header("Categories (by category id: Match, Player, Practice, Config, Perks, Pitch)")]
         [Tooltip("The category item of each category; empty for categories not shown.")]
         public Toggle[] categoryToggles = new Toggle[CategoryCount];
         [Tooltip("The tab bar of each category; only the selected category's is active.")]
@@ -214,11 +218,11 @@ namespace VVBC.Menu
                 case PageBattingPitcher: return CategoryPractice;
                 case PageKnock: return CategoryPractice;
                 case PageBallVisibility: return CategoryConfig;
-                case PagePerksBatting: return CategoryPerks;
-                case PagePerksPitching: return CategoryPerks;
-                case PagePerksRunning: return CategoryPerks;
-                case PagePerksFielding: return CategoryPerks;
-                case PagePerksVisual: return CategoryPerks;
+                case PagePerks: return CategoryPerks;
+                case PagePitchRepertoire: return CategoryPitch;
+                case PagePerkRules: return CategoryMatch;
+                case PagePerkBuild: return CategoryPerks;
+                case PagePerkPlayers: return CategoryPerks;
             }
             return -1;
         }
@@ -239,9 +243,11 @@ namespace VVBC.Menu
             return -1;
         }
 
-        // The first page of a category, or -1 when it has none (a reserved category).
+        // The first page of a category (its first tab), or -1 when it has none (a reserved category).
         public static int FirstPageOf(int category)
         {
+            // Perks: Build is the first tab although its id is not the lowest.
+            if (category == CategoryPerks) return PagePerkBuild;
             for (int p = 0; p < PageCount; p++)
                 if (CategoryOfPage(p) == category) return p;
             return -1;
@@ -327,6 +333,7 @@ namespace VVBC.Menu
         public void _SelectPractice() { NotifyClick(); SelectCategory(CategoryPractice); }
         public void _SelectConfig() { NotifyClick(); SelectCategory(CategoryConfig); }
         public void _SelectPerks() { NotifyClick(); SelectCategory(CategoryPerks); }
+        public void _SelectPitch() { NotifyClick(); SelectCategory(CategoryPitch); }
         public void _SelectPracticeSettings() { NotifyClick(); SelectPage(PagePracticeSettings); }
         public void _SelectBattingPitcher() { NotifyClick(); SelectPage(PageBattingPitcher); }
         public void _SelectKnock() { NotifyClick(); SelectPage(PageKnock); }
@@ -334,6 +341,8 @@ namespace VVBC.Menu
         public void _SelectRoster() { NotifyClick(); SelectPage(PageRoster); }
         public void _SelectFielding() { NotifyClick(); SelectPage(PageFielding); }
         public void _SelectBattingInfo() { NotifyClick(); SelectPage(PageBattingInfo); }
+        // The Perks tab (the Build tab's icons open it at a perk's section).
+        public void _SelectPerksTab() { NotifyClick(); SelectPage(PagePerks); }
 
         private void NotifyClick()
         {
@@ -343,7 +352,7 @@ namespace VVBC.Menu
         // ---- Summon (MainMenuBehaviour) ----
 
         // The summon gesture: the page for where the player is, else for the field mode. The
-        // mode route is asked only when no location applies (it also picks the roster's team).
+        // mode route is asked only when no location applies.
 #if VVBC_PROFILING
         public void _OnMenuSummoned()
         {
@@ -362,7 +371,7 @@ namespace VVBC.Menu
             if (page < 0) return;
             bool again = page == _shownView;
             SelectPage(page);
-            // The page was shown already: it draws again for the new situation (its mound, its team).
+            // The page was shown already: it draws again for the new situation (its mound; the roster on POSITIONS).
             if (again) SendToView(page, "_OnPageShown");
         }
 

@@ -419,38 +419,34 @@ A caught ball is shown at `gloveSocket` (empty: the humanoid left hand bone) and
 (0.25 s) into a Throw plan, at `ballSocket` (the throwing hand). Both are only where the ball is
 drawn: catches, throw origins and times come from the plan.
 
-### Avatar and animations (Ballpark, 2026-12-11)
+### Avatar and animations (Ballpark, 2026-12-14)
 
-The Ballpark's bodies are `AiActor Puddle.prefab` (a variant of the core prefab with the PUDDLE
-Baseball avatar below it at scale 1.4, right-handed, the glove on the left hand), driven by
-`Animations/AiFielder/AiFielder.controller`. The avatar model and the OmniAnimation locomotion
-clips are licensed assets outside the repository; the controller and the prefab refer to them, so
-a clone without them shows no body. The fielders' own clips are generated and tracked.
+The Ballpark uses `AiActor Puddle.prefab`, a variant of the core prefab with the right-handed
+PUDDLE Baseball avatar at scale 1.4 and a glove on the left hand. The model is licensed separately
+and stays outside the repository. Both controllers and all eleven humanoid clips live in
+`Assets/VirtualVenueBaseballComponents/Animations/AiFielder`. The controllers can be built
+without the model or any external motions.
 
 | State | Motion | Entered |
 |---|---|---|
-| Move (default) | 1D blend by `Speed`: OmniAnimation Idle, RunForward (5.5 m/s), SprintForward (7.9 m/s) | - |
-| Ready | `AiFielder Ready` (the infielder's ready position, loop) | plan kind Field or Cover and standing still |
-| Catch | 1D blend by `CatchHeight`: `Catch Low` (0.25 m, a grounder), `Catch Mid` (0.95 m), `Catch High` (1.7 m, a fly) | `Catch` trigger, from any state |
-| Throw | `AiFielder Throw` (overhand, release 0.7 s in) | plan kind Throw, from any state |
+| Move (default) | 1D blend by `Speed` between Idle (0 m/s), Jog (3 m/s), Run (5.46 m/s) and Sprint (7.2 m/s) | Default |
+| Ready | `AiFielder Ready` (loop) | Field, Cover, Backup or Relay while standing still |
+| Catch | 1D blend by `CatchHeight` between Catch Low (0.25 m), Catch Mid (0.95 m) and Catch High (1.7 m) | `Catch` trigger from any state |
+| Throw | `AiFielder Throw` (hand-over at frame 15 and release at frame 42 at 60 fps) | `ThrowStart` trigger from any state |
 
-The catchers use `AiFielder Catcher.overrideController`: Idle and Ready become `Catcher Squat`,
-the low and middle catches `Catcher Catch` (received in the squat).
+The catchers use `AiFielder Catcher.overrideController`. Idle and Ready become `Catcher Squat`,
+and the low and middle catches become `Catcher Catch`.
 
-The seven clips are humanoid muscle clips written by `Tools > VVBC > AI > Build Fielder Animation
-Clips` (`Assets/VirtualVenueBaseballComponents/Editor/AiFielderAnimationBuilder.cs`): each key pose
-is a set of numbers in the character's frame (hips, spine, head, feet on the ground with solved
-legs, arm directions, hand orientation, finger curl), posed on the model, read back as muscles and
-written with the body's place baked into the pose (no root motion). The key poses follow coaching
-and biomechanics material: the fielding position (feet wider than the shoulders, hips low, glove on
-the ground out in front, bare hand above, then funnelled to the belly), a fly caught above the
-forehead with both hands, the throw's phases (gather, pivot and stride, front foot contact with
-the glove to the target and the elbow at shoulder height bent about 90 degrees, maximum external
-rotation, release at three-quarter height, follow-through across the front knee) and the catcher's
-primary stance (toes out, hips low, mitt as a target, bare hand behind the leg). `RenderSheet` in
-the same file writes a contact sheet of a clip for review. To change a pose, edit its numbers and
-build again; `Build Fielder Animator Controller`, `Build Puddle Fielder Prefab` and `Use Puddle
-Fielders In Open Scene` (`AiFielderAvatarBuilder.cs`) rebuild the rest.
+Edit the tracked `.anim` files directly and keep their `.meta` files. Under `Tools > VVBC > AI`,
+`Build Fielder Animation Clips` now validates all eleven clips without writing them.
+`Build Fielder Animator Controller` checks the same inputs, then binds them to the existing
+states and rebuilds the catcher overrides in Edit Mode. It creates the state machine if the
+controller is absent. Restore missing tracked assets and their metadata from Git to retain
+the GUIDs referenced by the prefab and scene.
+
+With the local avatar installed, `AiFielderAnimationBuilder.Report` samples the authored keys
+and `RenderSheet` renders a contact sheet. `Build Puddle Fielder Prefab` and
+`Use Puddle Fielders In Open Scene` configure the avatar and scene bodies.
 
 Known limits: the catch clip starts at the catch (the plan does not tell a body when the ball will
 arrive, so the reach is the Ready position before it); a catch on the run plays with the feet
@@ -599,8 +595,15 @@ base behind when they move back, and the nearer of the two when they stand.
    defense within `receiverRadius` of it) and the throw gets there no later than 0.4 s after the
    runner: throw to the heading base. Its receiver is then the holder and these rules apply to
    it, which makes a rundown: each holder runs the runner toward the other base and throws when
-   the runner is past it.
-3. Otherwise the P1 rule stays: a throw to the base ahead of the runner when somebody receives
+   the runner is past it. A throw too late for the runner is not made there (until 2026-12-14 a
+   runner moving forward was thrown at whatever the time).
+3. Otherwise, for a runner moving forward toward a base other than home (agreed 2026-12-14): a
+   throw to the base after the heading base when somebody receives there, unless the holder
+   stands within `receiverRadius` of it. In time for the runner or not, it stops them at the
+   heading base; so their time to that base (heading base time + 27.43 m at their speed) is not
+   needed. Only the lead runner off a base is looked at: a trailing runner going on meanwhile is
+   not played (accepted).
+4. Otherwise the P1 rule stays: a throw to the base ahead of the runner when somebody receives
    there, unless the holder itself stands within `receiverRadius` of that base. With nobody to
    throw to, the holder goes at the runner, which runs them back; once they are on a base no
    play is left and the ball goes to the pitcher.
@@ -730,7 +733,7 @@ The older paragraphs describe the intent; this table is what the code does.
 | Players' positions | Read once per decision (`ReadPlayers`: the defense's players by role, the runners) into fields; the decision itself reads no player, so it is a function of the view, the ball, the plan table and those fields. |
 | Late joiner | Receives the plan table as it is and shows every actor where its plan puts it. Base contacts of plans it never saw are not rebuilt: it is right from the next play on (accepted 2026-12-11). |
 | Host change | The new host has the table but none of the old host's private state: the fielder on the run goes on from where its plan has it (no jump), covers keep their plans, and a held ball is thrown after a fresh transfer time counted from the takeover (the short stall). |
-| Throw choice | With two outs the surest force; else the lead forced runner when its margin is positive; else the surest when better than -0.4 s; then the base ahead of an advancing runner; then the return rule. A base the holder reaches before a throw would is carried to. Runner arrival: `runnerSpeed` 7.5 m/s from where the runner is (a virtual runner: from its base at the hit). |
+| Throw choice | With two outs the surest force; else the lead forced runner when its margin is positive; else the surest when better than -0.4 s; then the lead runner off a base (below: their heading base when in time, else the base after it for a runner coming forward); then the return rule. A base the holder reaches before a throw would is carried to. Runner arrival (agreed 2026-12-14): at top speed from the start, `runnerSpeed` 8.0 m/s times the runner's Max Speed perk factor (the adapter's `viewRunnerSpeedFactor`; 1 for a virtual runner), from where the runner is (a virtual runner: from its base at the hit). Acceleration perks and the runner's velocity are not used: the estimate errs on the runner's side. |
 | Return rule | A player P within `moundRadius` of the P station gets a throw. Otherwise: practice, or nobody registered as P, drops the ball in place after `returnSeconds`; a match with a P who is away from the mound holds the ball until the P is back. |
 | AI catch | Host only, in the Ball's fixed step: each AI of the catch table against `AiPlanRules.InReach` (radius 1 m, shoulder 1.5 m) at its feet; a pitch only by the catcher at the catch plane. No catch sound (no glove). The thrower cannot catch its own throw for 1 s. |
 | Base contact | A circle of `baseTouchRadius` 0.3 m around the bag point instead of the base box. The director keeps contact intervals (64 entries) from the plans each client applied; the adapter hands the arrays to the engine once (`aiContact*`). The engine reads no contact that begins after its own time, and the host tells it (`_OnContactsChanged`) when a carried ball's contact began. A client that joined mid-play knows only the contacts of the plans it saw. |

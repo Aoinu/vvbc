@@ -517,10 +517,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (moundCenter == null) moundCenter = transform;
         if (releaseAnchor == null) releaseAnchor = transform.Find("ReleaseAnchor");
         FindFeedbackChildren();
-        FindPitchTypeLabel();
+        FindTypeTooltip();
         _phaseSeed = Random.Range(1, int.MaxValue);
         if (cursor != null) cursor.gameObject.SetActive(false);
         ApplyMarkerStyle();
+        RefreshTypeTooltip();
         SetActive(idealMarker, false);
         SetActive(releasePlate, false);
         ClearReleaseFeedback();
@@ -662,7 +663,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             releasePlate.SetPositionAndRotation(_plate.centre, Quaternion.LookRotation(_plate.normal, Vector3.up));
         SetActive(releasePlate, shown);
         if (!_calibrating) SetActive(idealMarker, false);
-        ShowPlateLabelAndGuide();
+        ShowTypeGuideAndTooltip();
     }
 
     // One controller sample against the plate. session is the hold of the ball in the local
@@ -796,7 +797,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             SetActive(releasePlate, false);
             SetActive(trackingPointMarker, false);
             HideLivePalm();
-            ShowPlateLabelAndGuide();
+            ShowTypeGuideAndTooltip();
             _markerPlaced = false;
             ClearCrossing();
             ClearReleaseFeedback();
@@ -835,6 +836,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (perks == null) return;
         perks.AddChangeListener(GetComponent<UdonBehaviour>());
         ReadPerks();
+        KeepSelectionInRepertoire();
         ReportPerkStats();
     }
 
@@ -844,6 +846,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         SetPerkAbilities(_perks.GetValueOrStandard(PerkCatalog.AbilityPitchSpeedCap), _perks.GetStage(PerkCatalog.AbilitySpin),
             _perks.GetControlSigmaAtZero());
         _perkControlStage = _perks.GetStage(PerkCatalog.AbilityControl);
+        _repertoireCount = _perks.CopyRepertoire(_repertoire);
+        _repertoireActive = true;
     }
 
     // The pitcher's 4-Seam speed limit (km/h), Spin stage and control sigma at score 0 (m).
@@ -878,6 +882,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     public void OnPerksChangedAt(Vector3 gravity, float fixedStep)
     {
+        KeepSelectionInRepertoire();
         InvalidateDefaultCourse();
         if (state == StateSolving || state == StateLockedReady) RestartLockSolve(gravity, fixedStep);
         ReportPerkStats();
@@ -1480,6 +1485,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // The same with the release, the plane, the gravity and the step given (tests).
     public bool LockToLeadAt(float h, float v, int type, Vector3 release, Vector3 planePoint, Vector3 planeNormal, Vector3 gravity, float fixedStep)
     {
+        // A type outside the pitcher's repertoire (the catcher's view was stale) is refused.
+        if (!PitchTypeSelectable(type)) return false;
         if (!LockAllowed(release)) return false;
         SelectPitchTypeAt(type, Vector3.zero, 0f);
         return BeginLockOn(Mathf.Clamp(h, horizontalMin, horizontalMax), Mathf.Clamp(v, verticalMin, verticalMax),
@@ -2121,7 +2128,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     {
         _markerPlaced = false;
         SetActive(releasePlate, false);
-        ShowPlateLabelAndGuide();
+        ShowTypeGuideAndTooltip();
         bool tracked = _frameValid && ManualPitchMath.FiniteVector(_frameController);
         if (tracked && idealMarker != null) idealMarker.position = _frameController;
         SetActive(idealMarker, tracked);
@@ -2581,6 +2588,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     private void Notify()
     {
+        RefreshTypeTooltip();
         rightStickInUse = state != StateInactive;
         if (_lead != null) _lead.PitcherChanged(state != StateInactive, state == StateSolving || state == StateLockedReady, _selectedType, _lockH, _lockV);
         if (statusListener != null) statusListener.SendCustomEvent("OnManualPitchChanged");

@@ -3,6 +3,7 @@ using Tsukimi;
 using UnityEngine;
 using VRC.SDK3.UdonNetworkCalling;
 using VRC.SDKBase;
+using VRC.Udon;
 using VRC.Udon.Common;
 using VRC.Udon.Common.Interfaces;
 
@@ -175,8 +176,16 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     public Transform cursor;
     [Tooltip("Reticle renderer under the cursor; coloured with a MaterialPropertyBlock.")]
     public MeshRenderer cursorRenderer;
-    [Tooltip("Type name above the cursor, shown to the catcher and, while locked, to the pitcher.")]
-    public TextMeshPro typeLabel;
+    [Tooltip("Type tooltip root under the cursor (a copy of the mound cursor's). When empty, the cursor's child TypeTooltip is used.")]
+    public Transform typeTooltip;
+    [Tooltip("The type code or REJECTED. When empty, TypeTooltip/Text is used.")]
+    public TextMeshPro typeTooltipText;
+    [Tooltip("Panel fill quad. When empty, TypeTooltip/Fill is used.")]
+    public MeshRenderer typeTooltipFill;
+    [Tooltip("Panel frame quad. When empty, TypeTooltip/Border is used.")]
+    public MeshRenderer typeTooltipBorder;
+    [Tooltip("Padlock quad, shown while locked. When empty, TypeTooltip/Lock is used.")]
+    public MeshRenderer typeTooltipLock;
 
     [Header("Catcher (behind the main home plate, VR, glove worn)")]
     [Tooltip("Farthest a catcher may stand behind the plate's rear tip, in metres. Default 3.")]
@@ -200,10 +209,12 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     public float cursorOffset = 0.02f;
     public Color cursorColor = new Color(1f, 1f, 1f, 0.9f);
     public Color lockedCursorColor = new Color(1f, 0.85f, 0.2f, 1f);
-    [Tooltip("Font size of the type label (TextMeshPro). Default 1.")]
-    public float labelFontSize = 1f;
-    [Tooltip("Height of the type label above the cursor, in metres. Default 0.12.")]
-    public float labelOffset = 0.12f;
+    [Tooltip("Tooltip fill of the preview (no lock); a lock uses lockedCursorColor.")]
+    public Color tooltipFillColor = new Color(0.055f, 0.07f, 0.10f, 0.84f);
+    [Tooltip("Tooltip fill while REJECTED is shown.")]
+    public Color rejectedColor = new Color(0.78f, 0.16f, 0.16f, 1f);
+    [Tooltip("Width of the tooltip panel while REJECTED is shown, as a multiple of its prefab width. Default 1.5.")]
+    public float rejectedPanelWidth = 1.5f;
     [Tooltip("Seconds REJECTED stays shown to the catcher after the pitcher changes or releases their lead. Default 1.5.")]
     public float rejectedSeconds = 1.5f;
 
@@ -254,6 +265,14 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     private int _gloveHand;
     private int _catcherType = PitchType.FourSeam;
     private bool _selectArmed = true;
+    // The lead-holding pitcher's repertoire (Pitch Repertoire perk), read from their synced Perks
+    // when the holder changes and on each of its changes. Inactive (no perk system, no holder's
+    // Perks found): every type.
+    private PlayerPerkBehaviour _leadPerks;
+    private int _leadPerksOwner = -1;
+    private bool _leadRepertoireActive;
+    private int[] _leadRepertoire = new int[PitchRepertoire.MaxSlots];
+    private int _leadRepertoireCount;
     private bool _hasCursor, _rayValid;
     private float _cursorH, _cursorV;
     private bool _optimistic;
@@ -279,6 +298,19 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
     // The mound's course rectangle and cursor smoothing (its defaults until a plate is known).
     private float _hMin = -1.70f, _hMax = 1.70f, _vMin = 0f, _vMax = 2.50f, _smoothing = 0.08f;
     private MaterialPropertyBlock _cursorBlock;
+    // The tooltip's last written look (type, locked, REJECTED; -1 never written), its panel's
+    // prefab widths and its fixed colours.
+    private int _tooltipKey = -1;
+    private MaterialPropertyBlock _tooltipBlock;
+    private Vector3 _fillScale = Vector3.one, _borderScale = Vector3.one;
+    // The text area of the prefab (right of the padlock); REJECTED takes the widened panel's
+    // width, centred.
+    private Vector2 _textSize = Vector2.zero;
+    private Vector3 _textPosition = Vector3.zero;
+    private Color _tooltipFreeBorder = new Color(1f, 1f, 1f, 0.75f);
+    private Color _tooltipLockedBorder = new Color(1f, 0.95f, 0.69f, 1f);
+    private Color _tooltipRejectedBorder = new Color(1f, 0.7f, 0.7f, 1f);
+    private Color _tooltipLockedText = new Color(0.10f, 0.08f, 0.03f, 1f);
 
 #if VVBC_PROFILING
     private void Start() { double vvbcStart = VvbcBegin(false); VvbcBody_Start(); VvbcEnd(vvbcStart); } private void VvbcBody_Start()
@@ -294,7 +326,36 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
             _attached = true;
         }
         _evtOn = true;
+        FindTypeTooltip();
         Hide();
+    }
+
+    // The tooltip is part of the cursor copy; a scene table without these fields finds it there.
+    private void FindTypeTooltip()
+    {
+        if (typeTooltip == null && cursor != null) typeTooltip = cursor.Find("TypeTooltip");
+        if (typeTooltip == null) return;
+        if (typeTooltipText == null)
+        {
+            Transform text = typeTooltip.Find("Text");
+            if (text != null) typeTooltipText = text.GetComponent<TextMeshPro>();
+        }
+        if (typeTooltipFill == null) typeTooltipFill = TooltipRenderer("Fill");
+        if (typeTooltipBorder == null) typeTooltipBorder = TooltipRenderer("Border");
+        if (typeTooltipLock == null) typeTooltipLock = TooltipRenderer("Lock");
+        if (typeTooltipFill != null) _fillScale = typeTooltipFill.transform.localScale;
+        if (typeTooltipBorder != null) _borderScale = typeTooltipBorder.transform.localScale;
+        if (typeTooltipText != null)
+        {
+            _textSize = typeTooltipText.rectTransform.sizeDelta;
+            _textPosition = typeTooltipText.transform.localPosition;
+        }
+    }
+
+    private MeshRenderer TooltipRenderer(string name)
+    {
+        Transform child = typeTooltip.Find(name);
+        return child != null ? child.GetComponent<MeshRenderer>() : null;
     }
 
     // ---- Packing ----
@@ -596,6 +657,7 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         }
         bool mode = viewer && glove != null && glove.equipped;
         if (mode) _gloveHand = glove.throwHand == GloveBehaviour.HandLeft ? GloveBehaviour.HandRight : GloveBehaviour.HandLeft;
+        if (mode) BindLeadPerks();
         if (viewer == _viewer && mode == _catcherMode) return;
         _viewer = viewer;
         if (mode != _catcherMode)
@@ -739,11 +801,69 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         _selectArmed = false;
         int step = value > 0f ? -1 : 1;
         if (invertTypeSelect) step = -step;
-        _catcherType = (_catcherType + step + PitchType.Count) % PitchType.Count;
+        int next = _leadRepertoireActive ? PitchRepertoire.Step(_leadRepertoire, _leadRepertoireCount, _catcherType, step)
+            : (_catcherType + step + PitchType.Count) % PitchType.Count;
+        if (next == _catcherType) return false;
+        _catcherType = next;
         return true;
     }
 
     public int CatcherType() { return _catcherType; }
+
+    // ---- The lead-holding pitcher's repertoire ----
+
+    // Finds the Perks of the CatcherLead's Owner (the pitcher holding the lead) when the Owner
+    // changed, and follows its changes; not found yet: tried again at the next check.
+    private void BindLeadPerks()
+    {
+        VRCPlayerApi owner = Networking.GetOwner(gameObject);
+        int id = Utilities.IsValid(owner) ? owner.playerId : -1;
+        if (id == _leadPerksOwner) return;
+        _leadPerks = PerkLookup.ForPlayer(owner);
+        _leadPerksOwner = _leadPerks != null ? id : -1;
+        if (_leadPerks != null) _leadPerks.AddChangeListener((UdonBehaviour)(Component)this);
+        ReadLeadRepertoire();
+    }
+
+    private void ReadLeadRepertoire()
+    {
+        if (_leadPerks == null)
+        {
+            _leadRepertoireActive = false;
+            return;
+        }
+        _leadRepertoireCount = _leadPerks.CopyRepertoire(_leadRepertoire);
+        _leadRepertoireActive = _leadRepertoireCount > 0;
+        KeepCatcherTypeInRepertoire();
+    }
+
+    // The holder's Perks changed (any Perks this Behaviour listens to: the current holder's is
+    // read again).
+#if VVBC_PROFILING
+    public void _OnPerksChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnPerksChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnPerksChanged()
+#else
+    public void _OnPerksChanged()
+#endif
+    {
+        if (_leadPerks == null) return;
+        ReadLeadRepertoire();
+        Show();
+    }
+
+    // The repertoire the catcher's stick cycles through (tests; read from the holder's Perks).
+    public void SetLeadRepertoire(int[] types, int count)
+    {
+        _leadRepertoireActive = true;
+        _leadRepertoireCount = PitchRepertoire.Sanitize(types, count, PitchRepertoire.MaxSlots, _leadRepertoire);
+        KeepCatcherTypeInRepertoire();
+    }
+
+    // A selected type the pitcher no longer has goes back to the 4-Seam (always in it).
+    private void KeepCatcherTypeInRepertoire()
+    {
+        if (!_leadRepertoireActive || PitchRepertoire.IndexOf(_leadRepertoire, _leadRepertoireCount, _catcherType) >= 0) return;
+        _catcherType = PitchType.FourSeam;
+    }
 
 #if VVBC_PROFILING
     public override void InputUse(bool value, UdonInputEventArgs args)
@@ -864,8 +984,9 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         Show();
     }
 
-    // The pitcher sees the type above their own (mound) cursor while locked; the catcher near the
-    // plate sees the lead LOCKED (or their own optimistic one), else in catcher mode their preview.
+    // The catcher near the plate sees the lead LOCKED (or their own optimistic one), else in
+    // catcher mode their preview. The pitcher sees nothing of it here: a lead's lock is the
+    // mound's lock, shown by the mound's own cursor and tooltip.
     private void Show()
     {
         bool pitcher = _pitcherActive && HoldsAuthority();
@@ -873,7 +994,7 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         int shown = _optimistic ? (_optimisticLead | LockedBit | OccupiedBit)
             : _cancelSent && HoldsLead(_state, _sentLead) ? (_state & ~(LockedBit | FromCatcherBit)) : _state;
         bool locked = Occupied(shown) && Locked(shown);
-        if (!(pitcher ? locked : _viewer && (locked || _catcherMode && _hasCursor)) || !ResolvePlate())
+        if (pitcher || !(_viewer && (locked || _catcherMode && _hasCursor)) || !ResolvePlate())
         {
             Hide();
             return;
@@ -882,13 +1003,67 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         float h = locked ? HOf(shown) : _cursorH;
         float v = locked ? VOf(shown) : _cursorV;
         Vector3 position = PlanePoint(forward) + StrikeZoneGeometry.Right(forward) * h + Vector3.up * v;
-        // Toward the viewer: the pitcher is in front of the plane, the catcher behind it.
-        Vector3 toViewer = pitcher ? forward : -forward;
-        if (pitcher) SetActive(cursor, false);
-        else PlaceCursor(position, toViewer, locked);
-        string text = !pitcher && Time.time < _rejectedUntil ? "REJECTED" : PitchType.Name(locked ? TypeOf(shown) : _catcherType);
-        PlaceLabel(position + Vector3.up * Mathf.Max(0f, labelOffset), toViewer, text);
+        // The catcher is behind the plane.
+        PlaceCursor(position, -forward, locked);
+        int key = 64 | (locked ? TypeOf(shown) : _catcherType) | (locked ? 16 : 0) | (Time.time < _rejectedUntil ? 32 : 0);
+        if (key == _tooltipKey) return;
+        _tooltipKey = key;
+        _ApplyTypeTooltip();
     }
+
+    // The tooltip's text and colours for _tooltipKey, written only when it changed. It moves,
+    // turns and hides with the cursor (its child).
+#if VVBC_PROFILING
+    public void _ApplyTypeTooltip() { double vvbcStart = VvbcBegin(false); VvbcBodyU_ApplyTypeTooltip(); VvbcEnd(vvbcStart); } private void VvbcBodyU_ApplyTypeTooltip()
+#else
+    public void _ApplyTypeTooltip()
+#endif
+    {
+        bool locked = (_tooltipKey & 16) != 0;
+        bool rejected = (_tooltipKey & 32) != 0;
+        if (_tooltipBlock == null) _tooltipBlock = new MaterialPropertyBlock();
+        if (typeTooltipFill != null)
+        {
+            _tooltipBlock.SetColor("_Color", rejected ? rejectedColor : locked ? lockedCursorColor : tooltipFillColor);
+            typeTooltipFill.SetPropertyBlock(_tooltipBlock);
+            typeTooltipFill.transform.localScale = TooltipScale(_fillScale, rejected);
+        }
+        if (typeTooltipBorder != null)
+        {
+            _tooltipBlock.SetColor("_Color", rejected ? _tooltipRejectedBorder : locked ? _tooltipLockedBorder : _tooltipFreeBorder);
+            typeTooltipBorder.SetPropertyBlock(_tooltipBlock);
+            typeTooltipBorder.transform.localScale = TooltipScale(_borderScale, rejected);
+        }
+        bool padlock = locked && !rejected;
+        Color text = padlock ? _tooltipLockedText : Color.white;
+        if (typeTooltipLock != null)
+        {
+            _tooltipBlock.SetColor("_Color", text);
+            typeTooltipLock.SetPropertyBlock(_tooltipBlock);
+            if (typeTooltipLock.gameObject.activeSelf != padlock) typeTooltipLock.gameObject.SetActive(padlock);
+        }
+        if (typeTooltipText != null)
+        {
+            typeTooltipText.text = rejected ? "REJECTED" : PitchType.Code(_tooltipKey & 15);
+            typeTooltipText.color = text;
+            typeTooltipText.rectTransform.sizeDelta = rejected
+                ? new Vector2(RejectedTextWidth(TooltipScale(_fillScale, true).x), _textSize.y) : _textSize;
+            typeTooltipText.transform.localPosition = rejected ? new Vector3(0f, _textPosition.y, _textPosition.z) : _textPosition;
+        }
+    }
+
+    private Vector3 TooltipScale(Vector3 prefab, bool rejected)
+    {
+        float width = rejected && ManualPitchMath.Finite(rejectedPanelWidth) ? Mathf.Max(1f, rejectedPanelWidth) : 1f;
+        return new Vector3(prefab.x * width, prefab.y, prefab.z);
+    }
+
+    // REJECTED's text area: the widened panel less a margin on each side.
+    private static float RejectedTextWidth(float panelWidth) { return Mathf.Max(0f, panelWidth - 0.1f); }
+
+    // The text the catcher's tooltip shows now (tests): the code, or REJECTED.
+    public string TooltipText() { return (_tooltipKey & 32) != 0 ? "REJECTED" : PitchType.Code(_tooltipKey & 15); }
+    public bool TooltipLocked() { return (_tooltipKey & 16) != 0; }
 
     private void PlaceCursor(Vector3 position, Vector3 toViewer, bool locked)
     {
@@ -903,20 +1078,10 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         cursorRenderer.SetPropertyBlock(_cursorBlock);
     }
 
-    private void PlaceLabel(Vector3 position, Vector3 toViewer, string text)
-    {
-        if (typeLabel == null) return;
-        // TextMeshPro reads along -Z.
-        typeLabel.transform.SetPositionAndRotation(position + toViewer * cursorOffset, Quaternion.LookRotation(-toViewer, Vector3.up));
-        typeLabel.fontSize = Mathf.Max(0.01f, labelFontSize);
-        if (typeLabel.text != text) typeLabel.text = text;
-        SetActive(typeLabel.transform, true);
-    }
-
+    // The tooltip is the cursor's child and hides with it.
     private void Hide()
     {
         SetActive(cursor, false);
-        if (typeLabel != null) SetActive(typeLabel.transform, false);
     }
 
     private static void SetActive(Transform target, bool active)

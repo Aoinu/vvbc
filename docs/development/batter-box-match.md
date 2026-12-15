@@ -41,6 +41,11 @@ switches, the console).
   the order board (`BattingOrderBehaviour`) show it; the plate appearance, the order cursor and
   everything synced are unchanged. Without it the display called a forced runner back to the box
   before they had reached their base.
+- **Order board highlight** (`BattingOrderBehaviour.ActiveBatter`, decided 2026-12-14): each team's
+  board always highlights one batter, live or not and in every phase: the offense's shown batter
+  while a plate appearance is in progress, otherwise the player in that team's order cursor row
+  (the batter up next; for the defense, its next half-inning's leadoff). An empty cursor row
+  highlights nothing, which tells the umpire to close up the order by hand.
 - **Wrong batter**: someone is in the box (`occupantPlayerId`) who is not registered on either team,
   or who is not the expected batter. An empty box, or no batter to expect, is never wrong. While the
   roster is not known the occupant counts as registered (no warning on a guess).

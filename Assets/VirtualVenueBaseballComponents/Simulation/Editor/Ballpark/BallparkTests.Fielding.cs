@@ -223,13 +223,13 @@ namespace VVBC.Simulation
             StartObserving();
         }
 
-        // The roster panel's buttons on the player's own client: the team's page, then the role.
+        // The roster panel's button of the team's role on the player's own client.
         IEnumerator Register(int id, int team, int role)
         {
             var panel = RosterPanel(id);
             yield return Await($"player {id} roster ready", () => Clients.All(c => Equals(Call(Roster(c), "IsRosterReady"), true)), null, Settle(condition));
-            panel.SendCustomEvent(team == TeamHome ? "_ShowHome" : "_ShowAway");
-            panel.SendCustomEvent("_Role" + role);
+            // Both teams are on the page: the button of the team's role (team * 10 + role).
+            panel.SendCustomEvent("_Role" + (team * 10 + role));
             yield return Await($"player {id} registered as team {team} role {role} on every client",
                 () => Clients.All(c => Equals(Call(Roster(c), "GetPlayerAtRole", team, role), id)),
                 () => string.Join(" | ", Clients.Select(c => $"{c}: {Call(Roster(c), "GetPlayerAtRole", team, role)}")), Settle(condition));
@@ -477,7 +477,12 @@ namespace VVBC.Simulation
             if (holder == 0) yield break;
             yield return TakeInHand(holder, $"play {number}: the holder takes the ball in the hand to toss it away");
             // A still hand: the release is a drop at the feet (ThrowAim: arm speed below the throw minimum).
-            Hands(holder, PositionOf(holder) + Vector3.up * 1.0f);
+            // The hands are 1.5 m apart, across the glove capsule's axis (Mount's X): a ball let go
+            // where the glove is falls through its catch volume, and with the default Catch Radius I
+            // grant (2026-12-14) the glove caught it back.
+            Vector3 dropAt = PositionOf(holder) + Vector3.up * 1.0f;
+            pose.Set(Player(holder), HumanBodyBones.LeftHand, dropAt + Vector3.forward * 0.75f, Quaternion.identity);
+            pose.Set(Player(holder), HumanBodyBones.RightHand, dropAt - Vector3.forward * 0.75f, Quaternion.identity);
             yield return AwaitSeconds(0.4);
             Release(holder);
             yield return Await($"play {number}: the ball is free on every client", () =>

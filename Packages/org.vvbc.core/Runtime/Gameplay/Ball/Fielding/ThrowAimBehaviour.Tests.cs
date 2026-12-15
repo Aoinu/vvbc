@@ -907,7 +907,7 @@ public partial class ThrowAimBehaviour
     }
 
     [TsukimiTest]
-    public void TheBallSpeedPerkSetsTheThrowLimit()
+    public void TheThrowSpeedPerkSetsTheThrowLimit()
     {
         Assert.IsTrue(Mathf.Abs(ThrowSpeedKmhWith(0f, 0.4f) - 120f) < 0.05f, "no perk system: the Inspector 120 km/h, the same as the standard");
         float[] limits = { 90f, 120f, 135f, 145f, 155f };

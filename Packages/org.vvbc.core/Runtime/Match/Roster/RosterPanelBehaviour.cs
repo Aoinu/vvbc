@@ -5,24 +5,25 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// Local UI of the roster (the Roster page of the VVBC Main Menu): for the team shown, the field
-// with ten position buttons and their TP buttons, and the 1-9 batting order with up/down buttons
-// on each row. It also moves the local player to their team's dugout after a respawn.
+// Local UI of the roster (the Roster page of the VVBC Main Menu): both teams side by side, Away
+// (bats first) on the left and Home on the right, under two tabs: POSITIONS (each team's field
+// with ten position buttons and their TP buttons) and BATTING ORDER (each team's 1-9 order with
+// up/down buttons on each row). It also moves the local player to their team's dugout after a
+// respawn.
 //
 // Nothing here is synced. Presses become RosterManagerBehaviour submissions; the display is
 // rebuilt only from the manager's tables when it reports a change. The manager keeps the local
 // player's one outstanding request, so a pressed button shows Pending (and every button of both
-// panels waits) until the Owner's decision shows in the roster, a rejection arrives or the
+// teams waits) until the Owner's decision shows in the roster, a rejection arrives or the
 // request times out. Changes by other players do not end it.
 //
-// Batting order: a player gets a row automatically with their role. Tapping an empty row moves
-// their own row there; their own row cannot be released on its own.
+// Batting order: a player gets a row automatically with their role. Tapping an empty row of their
+// own team moves their own row there; their own row cannot be released on its own.
 //
-// One panel serves both teams: its AWAY / HOME tabs (teamToggles) switch the team shown, the
-// points come from the per-team arrays, the menu closes after a teleport, and the team respawn
-// follows the local player's own team. The menu tells it when the page is hidden (no drawing)
-// or shown (drawn once); the respawn does not depend on that, and the panel's object stays
-// active.
+// Buttons and points are indexed by team then role (RosterRules.RoleSlot) or team then row
+// (RosterRules.OrderSlot). The menu tells the panel when the page is hidden (no drawing) or shown
+// (POSITIONS, drawn once); the tab shown is local. The respawn does not depend on that, and the
+// panel's object stays active.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class RosterPanelBehaviour : TsukimiBehaviour
 {
@@ -113,26 +114,29 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public const int StateOtherOperable = 4;
     public const int StatePending = 5;
 
+    public const int TabPositions = 0;
+    public const int TabOrder = 1;
+    public const int TabCount = 2;
+
     public RosterManagerBehaviour manager;
-    [Tooltip("Team shown (AWAY / HOME tab): 0 = Away (bats first), 1 = Home.")]
-    public int team = RosterRules.TeamAway;
 
     [Header("Teleport")]
     [Tooltip("Both teams' position points (team * 10 + role; P, C, 1B, 2B, 3B, SS, LF, CF, RF, DH): where a TP button sends the local player.")]
     public Transform[] teamTeleportPoints = new Transform[0];
-    [Tooltip("Both teams' dugout spawns (by team). Registered players are moved to their own team's after a respawn, whichever team is shown. Leave empty to keep the VRChat spawn.")]
+    [Tooltip("Both teams' dugout spawns (by team). Registered players are moved to their own team's after a respawn. Leave empty to keep the VRChat spawn.")]
     public Transform[] teamRespawnPoints = new Transform[0];
     [Tooltip("Sent _Close after a teleport (the VVBC Main Menu). Optional.")]
     public UdonBehaviour closeAfterTeleport;
 
-    [Header("Team tabs (menu page)")]
-    [Tooltip("AWAY and HOME tabs (by team), toggles in one ToggleGroup sending _OnTeamToggle. Optional.")]
-    public Toggle[] teamToggles = new Toggle[0];
+    [Header("Tabs (menu page)")]
+    [Tooltip("POSITIONS and BATTING ORDER tabs (by tab), toggles in one ToggleGroup sending _OnTabToggle. Optional.")]
+    public Toggle[] tabToggles = new Toggle[0];
+    [Tooltip("Each tab's content (by tab): only the tab shown is active.")]
+    public GameObject[] tabRoots = new GameObject[0];
 
-    [Header("Header")]
-    public TextMeshProUGUI teamNameText;
-    public TextMeshProUGUI teamIndicatorText;
-    public Image teamIndicatorImage;
+    [Header("Team headings (by team)")]
+    public TextMeshProUGUI[] teamHeaderTexts = new TextMeshProUGUI[0];
+    public Image[] teamHeaderImages = new Image[0];
     public string awayName = "AWAY";
     public string homeName = "HOME";
     public string awayIndicator = "BATS FIRST";
@@ -140,12 +144,12 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public Color awayColor = new Color(0.86f, 0.33f, 0.27f, 1f);
     public Color homeColor = new Color(0.2f, 0.45f, 0.85f, 1f);
 
-    [Header("Positions (by role)")]
+    [Header("Positions (team * 10 + role)")]
     public Button[] roleButtons = new Button[0];
     public Image[] roleButtonImages = new Image[0];
     public TextMeshProUGUI[] roleNameTexts = new TextMeshProUGUI[0];
 
-    [Header("Batting order (rows 1-9)")]
+    [Header("Batting order (team * 9 + row)")]
     public Button[] orderButtons = new Button[0];
     public Image[] orderButtonImages = new Image[0];
     public TextMeshProUGUI[] orderNameTexts = new TextMeshProUGUI[0];
@@ -158,8 +162,8 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     [Header("Look")]
     public string entryText = "Entry";
-    public string pendingText = "Pending…";
-    public string syncingText = "Syncing…";
+    public string pendingText = "Pending\u2026";
+    public string syncingText = "Syncing\u2026";
     [Tooltip("Longest name shown before it is cut with an ellipsis; TMP auto-size shrinks it further.")]
     public int nameLimit = 18;
     public Color emptyColor = new Color(0.97f, 0.97f, 0.93f, 1f);
@@ -173,9 +177,11 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     private bool _registered;
     private bool _visible = true;
-    private bool _applyingTeam;
+    private int _tab = TabPositions;
+    private bool _applyingTab;
 
     public bool IsVisible() { return _visible; }
+    public int GetTab() { return _tab; }
 
 #if VVBC_PROFILING
     void Start()
@@ -190,7 +196,8 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 #endif
     {
         RegisterWithManager();
-        ApplyHeader();
+        ApplyHeaders();
+        ApplyTab();
         Refresh();
     }
 
@@ -218,11 +225,11 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     // ---- Menu page ----
 
+    // Every time the page is shown (the menu opened or summoned on it) it starts on POSITIONS.
     public void _OnPageShown()
     {
         _visible = true;
-        ApplyHeader();
-        Refresh();
+        ShowTab(TabPositions);
     }
 
     public void _OnPageHidden()
@@ -230,34 +237,43 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         _visible = false;
     }
 
-    // The team shown (AWAY / HOME tab). Local display only.
-    public void SetTeam(int shownTeam)
+    // The tab shown (POSITIONS / BATTING ORDER). Local display only.
+    public void ShowTab(int tab)
     {
-        if (shownTeam != RosterRules.TeamAway && shownTeam != RosterRules.TeamHome) return;
-        team = shownTeam;
-        ApplyHeader();
+        if (tab < 0 || tab >= TabCount) return;
+        _tab = tab;
+        ApplyTab();
         Refresh();
     }
 
-    public void _ShowAway() { SetTeam(RosterRules.TeamAway); }
-    public void _ShowHome() { SetTeam(RosterRules.TeamHome); }
-
 #if VVBC_PROFILING
-    public void _OnTeamToggle()
+    public void _OnTabToggle()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_OnTeamToggle();
+        VvbcBodyU_OnTabToggle();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBodyU_OnTeamToggle()
+    private void VvbcBodyU_OnTabToggle()
 #else
-    public void _OnTeamToggle()
+    public void _OnTabToggle()
 #endif
     {
-        if (_applyingTeam) return;
-        for (int t = 0; t < teamToggles.Length && t < RosterRules.TeamCount; t++)
-            if (teamToggles[t] != null && teamToggles[t].isOn && t != team) { SetTeam(t); return; }
-        ApplyHeader();
+        if (_applyingTab) return;
+        for (int t = 0; t < tabToggles.Length && t < TabCount; t++)
+            if (tabToggles[t] != null && tabToggles[t].isOn && t != _tab) { ShowTab(t); return; }
+        ApplyTab();
+    }
+
+    // The toggles and contents of the tab shown. Public so that it stays a small method of its own:
+    // setting isOn and SetActive can run other code on the spot.
+    public void ApplyTab()
+    {
+        _applyingTab = true;
+        for (int t = 0; t < tabToggles.Length && t < TabCount; t++)
+            if (tabToggles[t] != null && tabToggles[t].isOn != (t == _tab)) tabToggles[t].isOn = t == _tab;
+        for (int t = 0; t < tabRoots.Length && t < TabCount; t++)
+            if (tabRoots[t] != null && tabRoots[t].activeSelf != (t == _tab)) tabRoots[t].SetActive(t == _tab);
+        _applyingTab = false;
     }
 
     // ---- Manager notification ----
@@ -277,7 +293,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         Refresh();
     }
 
-    // ---- Buttons ----
+    // ---- Buttons (slot = team * 10 + role, or team * 9 + row) ----
 
 #if VVBC_PROFILING
     public void _Role0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role0() { PressRole(0); } public void _Role1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role1() { PressRole(1); } public void _Role2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role2() { PressRole(2); }
@@ -295,9 +311,24 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public void _Role6() { PressRole(6); } public void _Role7() { PressRole(7); } public void _Role8() { PressRole(8); }
 #endif
 #if VVBC_PROFILING
-    public void _Role9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role9() { PressRole(9); }
+    public void _Role9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role9() { PressRole(9); } public void _Role10() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role10(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role10() { PressRole(10); } public void _Role11() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role11(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role11() { PressRole(11); }
 #else
-    public void _Role9() { PressRole(9); }
+    public void _Role9() { PressRole(9); } public void _Role10() { PressRole(10); } public void _Role11() { PressRole(11); }
+#endif
+#if VVBC_PROFILING
+    public void _Role12() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role12(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role12() { PressRole(12); } public void _Role13() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role13(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role13() { PressRole(13); } public void _Role14() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role14(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role14() { PressRole(14); }
+#else
+    public void _Role12() { PressRole(12); } public void _Role13() { PressRole(13); } public void _Role14() { PressRole(14); }
+#endif
+#if VVBC_PROFILING
+    public void _Role15() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role15(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role15() { PressRole(15); } public void _Role16() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role16(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role16() { PressRole(16); } public void _Role17() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role17(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role17() { PressRole(17); }
+#else
+    public void _Role15() { PressRole(15); } public void _Role16() { PressRole(16); } public void _Role17() { PressRole(17); }
+#endif
+#if VVBC_PROFILING
+    public void _Role18() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role18(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role18() { PressRole(18); } public void _Role19() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role19(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role19() { PressRole(19); }
+#else
+    public void _Role18() { PressRole(18); } public void _Role19() { PressRole(19); }
 #endif
 
 #if VVBC_PROFILING
@@ -316,9 +347,24 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public void _Tp6() { Teleport(6); } public void _Tp7() { Teleport(7); } public void _Tp8() { Teleport(8); }
 #endif
 #if VVBC_PROFILING
-    public void _Tp9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp9() { Teleport(9); }
+    public void _Tp9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp9() { Teleport(9); } public void _Tp10() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp10(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp10() { Teleport(10); } public void _Tp11() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp11(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp11() { Teleport(11); }
 #else
-    public void _Tp9() { Teleport(9); }
+    public void _Tp9() { Teleport(9); } public void _Tp10() { Teleport(10); } public void _Tp11() { Teleport(11); }
+#endif
+#if VVBC_PROFILING
+    public void _Tp12() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp12(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp12() { Teleport(12); } public void _Tp13() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp13(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp13() { Teleport(13); } public void _Tp14() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp14(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp14() { Teleport(14); }
+#else
+    public void _Tp12() { Teleport(12); } public void _Tp13() { Teleport(13); } public void _Tp14() { Teleport(14); }
+#endif
+#if VVBC_PROFILING
+    public void _Tp15() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp15(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp15() { Teleport(15); } public void _Tp16() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp16(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp16() { Teleport(16); } public void _Tp17() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp17(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp17() { Teleport(17); }
+#else
+    public void _Tp15() { Teleport(15); } public void _Tp16() { Teleport(16); } public void _Tp17() { Teleport(17); }
+#endif
+#if VVBC_PROFILING
+    public void _Tp18() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp18(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp18() { Teleport(18); } public void _Tp19() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Tp19(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Tp19() { Teleport(19); }
+#else
+    public void _Tp18() { Teleport(18); } public void _Tp19() { Teleport(19); }
 #endif
 
 #if VVBC_PROFILING
@@ -336,6 +382,21 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 #else
     public void _Order6() { PressOrder(6); } public void _Order7() { PressOrder(7); } public void _Order8() { PressOrder(8); }
 #endif
+#if VVBC_PROFILING
+    public void _Order9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order9() { PressOrder(9); } public void _Order10() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order10(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order10() { PressOrder(10); } public void _Order11() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order11(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order11() { PressOrder(11); }
+#else
+    public void _Order9() { PressOrder(9); } public void _Order10() { PressOrder(10); } public void _Order11() { PressOrder(11); }
+#endif
+#if VVBC_PROFILING
+    public void _Order12() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order12(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order12() { PressOrder(12); } public void _Order13() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order13(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order13() { PressOrder(13); } public void _Order14() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order14(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order14() { PressOrder(14); }
+#else
+    public void _Order12() { PressOrder(12); } public void _Order13() { PressOrder(13); } public void _Order14() { PressOrder(14); }
+#endif
+#if VVBC_PROFILING
+    public void _Order15() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order15(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order15() { PressOrder(15); } public void _Order16() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order16(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order16() { PressOrder(16); } public void _Order17() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Order17(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Order17() { PressOrder(17); }
+#else
+    public void _Order15() { PressOrder(15); } public void _Order16() { PressOrder(16); } public void _Order17() { PressOrder(17); }
+#endif
 
 #if VVBC_PROFILING
     public void _Up0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up0() { PressMove(0, -1); } public void _Up1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up1() { PressMove(1, -1); } public void _Up2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up2() { PressMove(2, -1); }
@@ -351,6 +412,21 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public void _Up6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up6() { PressMove(6, -1); } public void _Up7() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up7(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up7() { PressMove(7, -1); } public void _Up8() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up8(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up8() { PressMove(8, -1); }
 #else
     public void _Up6() { PressMove(6, -1); } public void _Up7() { PressMove(7, -1); } public void _Up8() { PressMove(8, -1); }
+#endif
+#if VVBC_PROFILING
+    public void _Up9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up9() { PressMove(9, -1); } public void _Up10() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up10(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up10() { PressMove(10, -1); } public void _Up11() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up11(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up11() { PressMove(11, -1); }
+#else
+    public void _Up9() { PressMove(9, -1); } public void _Up10() { PressMove(10, -1); } public void _Up11() { PressMove(11, -1); }
+#endif
+#if VVBC_PROFILING
+    public void _Up12() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up12(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up12() { PressMove(12, -1); } public void _Up13() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up13(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up13() { PressMove(13, -1); } public void _Up14() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up14(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up14() { PressMove(14, -1); }
+#else
+    public void _Up12() { PressMove(12, -1); } public void _Up13() { PressMove(13, -1); } public void _Up14() { PressMove(14, -1); }
+#endif
+#if VVBC_PROFILING
+    public void _Up15() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up15(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up15() { PressMove(15, -1); } public void _Up16() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up16(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up16() { PressMove(16, -1); } public void _Up17() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Up17(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Up17() { PressMove(17, -1); }
+#else
+    public void _Up15() { PressMove(15, -1); } public void _Up16() { PressMove(16, -1); } public void _Up17() { PressMove(17, -1); }
 #endif
 
 #if VVBC_PROFILING
@@ -368,28 +444,50 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 #else
     public void _Down6() { PressMove(6, 1); } public void _Down7() { PressMove(7, 1); } public void _Down8() { PressMove(8, 1); }
 #endif
+#if VVBC_PROFILING
+    public void _Down9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down9() { PressMove(9, 1); } public void _Down10() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down10(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down10() { PressMove(10, 1); } public void _Down11() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down11(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down11() { PressMove(11, 1); }
+#else
+    public void _Down9() { PressMove(9, 1); } public void _Down10() { PressMove(10, 1); } public void _Down11() { PressMove(11, 1); }
+#endif
+#if VVBC_PROFILING
+    public void _Down12() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down12(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down12() { PressMove(12, 1); } public void _Down13() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down13(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down13() { PressMove(13, 1); } public void _Down14() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down14(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down14() { PressMove(14, 1); }
+#else
+    public void _Down12() { PressMove(12, 1); } public void _Down13() { PressMove(13, 1); } public void _Down14() { PressMove(14, 1); }
+#endif
+#if VVBC_PROFILING
+    public void _Down15() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down15(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down15() { PressMove(15, 1); } public void _Down16() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down16(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down16() { PressMove(16, 1); } public void _Down17() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Down17(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Down17() { PressMove(17, 1); }
+#else
+    public void _Down15() { PressMove(15, 1); } public void _Down16() { PressMove(16, 1); } public void _Down17() { PressMove(17, 1); }
+#endif
 
     // The manager refuses a submission while another request of this client is outstanding,
     // and reports the change (Pending) to every panel itself.
-    private void PressRole(int role)
+    private void PressRole(int slot)
     {
         if (manager == null || manager.HasPendingRequest() || manager.IsLiveLocked()) return;
-        int state =RoleState(manager.GetPlayerAtRole(team, role), LocalId(), manager.IsLocalOperator(), manager.IsRosterReady(), false);
+        int team = slot / RosterRules.RoleCount;
+        int role = slot - team * RosterRules.RoleCount;
+        int state = RoleState(manager.GetPlayerAtRole(team, role), LocalId(), manager.IsLocalOperator(), manager.IsRosterReady(), false);
         if (state != StateEmpty && state != StateMine && state != StateOtherOperable) return;
         manager.SubmitRole(team, role);
     }
 
-    private void PressOrder(int row)
+    private void PressOrder(int slot)
     {
         if (manager == null || manager.HasPendingRequest()) return;
+        int team = slot / RosterRules.OrderCount;
+        int row = slot - team * RosterRules.OrderCount;
         int localKey = manager.GetBattingKeyOf(team, LocalId());
-        if (!OrderPressAllowed(manager.GetBattingKeyAtOrder(team, row + RosterRules.FirstOrder), localKey, FindRow(localKey), manager.IsRosterReady())) return;
+        if (!OrderPressAllowed(manager.GetBattingKeyAtOrder(team, row + RosterRules.FirstOrder), localKey, FindRow(team, localKey), manager.IsRosterReady())) return;
         manager.SubmitOrder(team, row + RosterRules.FirstOrder);
     }
 
-    private void PressMove(int row, int direction)
+    private void PressMove(int slot, int direction)
     {
-        if (manager == null || manager.HasPendingRequest() || !RosterRules.ValidRow(row + direction)) return;
+        if (manager == null || manager.HasPendingRequest()) return;
+        int team = slot / RosterRules.OrderCount;
+        int row = slot - team * RosterRules.OrderCount;
+        if (!RosterRules.ValidRow(row + direction)) return;
         int order = row + RosterRules.FirstOrder;
         int rowKey = manager.GetBattingKeyAtOrder(team, order);
         int targetKey = manager.GetBattingKeyAtOrder(team, order + direction);
@@ -397,7 +495,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         manager.SubmitOrderMove(team, order, direction);
     }
 
-    private int FindRow(int key)
+    private int FindRow(int team, int key)
     {
         if (key == RosterRules.NoPlayer) return -1;
         for (int row = 0; row < RosterRules.OrderCount; row++)
@@ -406,20 +504,20 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     }
 
     // Moves the local player to the position's point. Registration and team are unchanged.
-    private void Teleport(int role)
+    private void Teleport(int slot)
     {
-        Transform point = TeleportPoint(role);
+        int team = slot / RosterRules.RoleCount;
+        Transform point = TeleportPoint(team, slot - team * RosterRules.RoleCount);
         VRCPlayerApi local = Networking.LocalPlayer;
         if (point == null || !Utilities.IsValid(local)) return;
         local.TeleportTo(point.position, point.rotation);
         if (closeAfterTeleport != null) closeAfterTeleport.SendCustomEvent("_Close");
     }
 
-    // The team shown's point for a role, or null when the per-team array does not cover it.
-    public Transform TeleportPoint(int role)
+    // A team's point for a role, or null when the per-team array does not cover it.
+    public Transform TeleportPoint(int pointTeam, int role)
     {
-        if (role < 0 || role >= RosterRules.RoleCount) return null;
-        int at = TeamPointIndex(team, role, teamTeleportPoints.Length);
+        int at = TeamPointIndex(pointTeam, role, teamTeleportPoints.Length);
         return at >= 0 ? teamTeleportPoints[at] : null;
     }
 
@@ -427,7 +525,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public static int TeamPointIndex(int pointTeam, int role, int length)
     {
         if (pointTeam < 0 || pointTeam >= RosterRules.TeamCount || role < 0 || role >= RosterRules.RoleCount) return -1;
-        int at = pointTeam * RosterRules.RoleCount + role;
+        int at = RosterRules.RoleSlot(pointTeam, role);
         return at < length ? at : -1;
     }
 
@@ -505,20 +603,26 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         return localKey != RosterRules.NoPlayer && rowKey == localKey;
     }
 
-    // ---- Display ----
-
-    private void ApplyHeader()
+    // A team's heading: its name and whether it bats first.
+    public static string TeamHeading(string name, string indicator)
     {
-        bool away = team == RosterRules.TeamAway;
-        _applyingTeam = true;
-        for (int t = 0; t < teamToggles.Length && t < RosterRules.TeamCount; t++)
-            if (teamToggles[t] != null && teamToggles[t].isOn != (t == team)) teamToggles[t].isOn = t == team;
-        _applyingTeam = false;
-        if (teamNameText != null) teamNameText.text = away ? awayName : homeName;
-        if (teamIndicatorText != null) teamIndicatorText.text = away ? awayIndicator : homeIndicator;
-        if (teamIndicatorImage != null) teamIndicatorImage.color = away ? awayColor : homeColor;
+        return string.IsNullOrEmpty(indicator) ? name : name + "  \u00b7  " + indicator;
     }
 
+    // ---- Display ----
+
+    private void ApplyHeaders()
+    {
+        for (int t = 0; t < RosterRules.TeamCount; t++)
+        {
+            bool away = t == RosterRules.TeamAway;
+            if (t < teamHeaderTexts.Length && teamHeaderTexts[t] != null)
+                teamHeaderTexts[t].text = TeamHeading(away ? awayName : homeName, away ? awayIndicator : homeIndicator);
+            if (t < teamHeaderImages.Length && teamHeaderImages[t] != null) teamHeaderImages[t].color = away ? awayColor : homeColor;
+        }
+    }
+
+    // Draws the tab shown for both teams, and the footer.
     private void Refresh()
     {
         if (manager == null || !_visible) return;
@@ -527,19 +631,29 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         bool isOperator = manager.IsLocalOperator();
         // While live play locks the roster nothing can be pressed (the Owner refuses it as well).
         bool busy = manager.HasPendingRequest() || manager.IsLiveLocked();
-        int pendingKind = busy && manager.GetPendingRequestTeam() == team ? manager.GetPendingRequestKind() : RosterRules.RequestNone;
+        int pendingTeam = busy ? manager.GetPendingRequestTeam() : -1;
+        int pendingKind = busy ? manager.GetPendingRequestKind() : RosterRules.RequestNone;
         int pendingIndex = manager.GetPendingRequestIndex();
-        for (int role = 0; role < RosterRules.RoleCount; role++)
-            ShowRole(role, ready, local, isOperator, busy, pendingKind == RosterRules.RequestRoleKind && pendingIndex == role);
-        int localKey = manager.GetBattingKeyOf(team, local);
-        int localRow = FindRow(localKey);
-        bool orderPending = pendingKind == RosterRules.RequestRowKind || pendingKind == RosterRules.RequestMoveKind;
-        for (int row = 0; row < RosterRules.OrderCount; row++)
-            ShowOrder(row, ready, localKey, localRow, isOperator, busy, orderPending && pendingIndex == row);
+        bool positions = _tab == TabPositions;
+        for (int team = 0; team < RosterRules.TeamCount; team++)
+        {
+            int teamKind = pendingTeam == team ? pendingKind : RosterRules.RequestNone;
+            if (positions)
+            {
+                for (int role = 0; role < RosterRules.RoleCount; role++)
+                    ShowRole(team, role, ready, local, isOperator, busy, teamKind == RosterRules.RequestRoleKind && pendingIndex == role);
+                continue;
+            }
+            int localKey = manager.GetBattingKeyOf(team, local);
+            int localRow = FindRow(team, localKey);
+            bool orderPending = teamKind == RosterRules.RequestRowKind || teamKind == RosterRules.RequestMoveKind;
+            for (int row = 0; row < RosterRules.OrderCount; row++)
+                ShowOrder(team, row, ready, localKey, localRow, isOperator, busy, orderPending && pendingIndex == row);
+        }
         ShowStatus(ready, local, isOperator, busy);
     }
 
-    private void ShowRole(int role, bool ready, int local, bool isOperator, bool busy, bool pending)
+    private void ShowRole(int team, int role, bool ready, int local, bool isOperator, bool busy, bool pending)
     {
         int occupant = manager.GetPlayerAtRole(team, role);
         int state = RoleState(occupant, local, isOperator, ready, pending);
@@ -553,13 +667,14 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
             text = RosterRules.ShortName(PlayerName(occupant), nameLimit);
             color = state == StateMine ? mineColor : state == StateOtherOperable ? operableColor : otherColor;
         }
-        if (role < roleNameTexts.Length && roleNameTexts[role] != null) roleNameTexts[role].text = text;
-        if (role < roleButtonImages.Length && roleButtonImages[role] != null) roleButtonImages[role].color = color;
-        if (role < roleButtons.Length && roleButtons[role] != null)
-            roleButtons[role].interactable = !busy && (state == StateEmpty || state == StateMine || state == StateOtherOperable);
+        int slot = RosterRules.RoleSlot(team, role);
+        if (slot < roleNameTexts.Length && roleNameTexts[slot] != null) roleNameTexts[slot].text = text;
+        if (slot < roleButtonImages.Length && roleButtonImages[slot] != null) roleButtonImages[slot].color = color;
+        if (slot < roleButtons.Length && roleButtons[slot] != null)
+            roleButtons[slot].interactable = !busy && (state == StateEmpty || state == StateMine || state == StateOtherOperable);
     }
 
-    private void ShowOrder(int row, bool ready, int localKey, int localRow, bool isOperator, bool busy, bool pending)
+    private void ShowOrder(int team, int row, bool ready, int localKey, int localRow, bool isOperator, bool busy, bool pending)
     {
         int order = row + RosterRules.FirstOrder;
         int key = manager.GetBattingKeyAtOrder(team, order);
@@ -577,36 +692,36 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
             if (key == RosterRules.SharedPdhKey) roleText = role == RosterRules.RoleDH ? "DH" : "P";
             if (key == localKey) color = mineColor;
         }
-        if (row < orderNameTexts.Length && orderNameTexts[row] != null) orderNameTexts[row].text = name;
-        if (row < orderRoleTexts.Length && orderRoleTexts[row] != null) orderRoleTexts[row].text = roleText;
-        if (row < orderButtonImages.Length && orderButtonImages[row] != null) orderButtonImages[row].color = color;
+        int slot = RosterRules.OrderSlot(team, row);
+        if (slot < orderNameTexts.Length && orderNameTexts[slot] != null) orderNameTexts[slot].text = name;
+        if (slot < orderRoleTexts.Length && orderRoleTexts[slot] != null) orderRoleTexts[slot].text = roleText;
+        if (slot < orderButtonImages.Length && orderButtonImages[slot] != null) orderButtonImages[slot].color = color;
         int above = row > 0 ? manager.GetBattingKeyAtOrder(team, order - 1) : RosterRules.NoPlayer;
         int below = row < RosterRules.OrderCount - 1 ? manager.GetBattingKeyAtOrder(team, order + 1) : RosterRules.NoPlayer;
-        if (row < orderButtons.Length && orderButtons[row] != null)
-            orderButtons[row].interactable = !busy && OrderPressAllowed(key, localKey, localRow, ready);
-        if (row < orderUpButtons.Length && orderUpButtons[row] != null)
-            orderUpButtons[row].interactable = !busy && MoveAllowed(row, -1, key, above, localKey, isOperator, ready);
-        if (row < orderDownButtons.Length && orderDownButtons[row] != null)
-            orderDownButtons[row].interactable = !busy && MoveAllowed(row, 1, key, below, localKey, isOperator, ready);
+        if (slot < orderButtons.Length && orderButtons[slot] != null)
+            orderButtons[slot].interactable = !busy && OrderPressAllowed(key, localKey, localRow, ready);
+        if (slot < orderUpButtons.Length && orderUpButtons[slot] != null)
+            orderUpButtons[slot].interactable = !busy && MoveAllowed(row, -1, key, above, localKey, isOperator, ready);
+        if (slot < orderDownButtons.Length && orderDownButtons[slot] != null)
+            orderDownButtons[slot].interactable = !busy && MoveAllowed(row, 1, key, below, localKey, isOperator, ready);
     }
 
     private void ShowStatus(bool ready, int local, bool isOperator, bool busy)
     {
         if (statusText == null) return;
         string text;
-        if (!ready) text = "Syncing roster…";
+        if (!ready) text = "Syncing roster\u2026";
         else if (manager.IsLiveLocked()) text = "Live play: the roster is locked until Time.";
-        else if (busy) text = "Waiting for the roster owner…";
+        else if (busy) text = "Waiting for the roster owner\u2026";
         else
         {
             int myTeam = manager.GetTeamOfPlayer(local);
-            if (myTeam == team)
+            if (RosterRules.ValidTeam(myTeam))
             {
                 int order = manager.GetOrderOfPlayer(local);
-                text = "You: " + RosterRules.RoleName(manager.GetRoleOfPlayer(local))
+                text = "You: " + (myTeam == RosterRules.TeamAway ? awayName : homeName) + " " + RosterRules.RoleName(manager.GetRoleOfPlayer(local))
                     + (order > 0 ? "  /  #" + order + "  -  tap an empty row to move" : "  /  the DH bats for you");
             }
-            else if (myTeam >= 0) text = "You are on the other team. Tap Entry here to transfer.";
             else text = "Tap Entry on a position to join. Your batting order is assigned.";
         }
         if (manager.GetSerializationFailureStreak() > 0) text += "  (roster send retrying)";

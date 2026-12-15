@@ -50,6 +50,7 @@ public partial class AiDirectorBehaviour
         viewPractice = false;
         viewOuts = 0;
         viewRunnerCount = 0;
+        for (int i = 0; i < 4; i++) viewRunnerSpeedFactor[i] = 1f;
         for (int role = 0; role < AiPlanRules.RoleCount; role++)
             viewFielders[role] = role >= FirstRole && role <= LastRole ? AiOfRoleForTest(role) : 0;
         _ballState = AiGameSourceBehaviour.BallNone;
@@ -1181,8 +1182,11 @@ public partial class AiDirectorBehaviour
     {
         Mimic.Join();
         ResetForTest();
+        _stationPoints[AiPlanRules.RoleSS] = _basePoints[AiPlanRules.Base2] + new Vector3(-4f, 0f, 0f);
         DecideAt(100.0);
         // A player runner of first, not forced, fourteen metres toward second and running there.
+        // The shortstop plays four metres from second, so the throw there beats the runner (from its
+        // usual station the cover comes too late, and the second baseman would sooner run there).
         Vector3 toSecond = (_basePoints[AiPlanRules.Base2] - _basePoints[AiPlanRules.Base1]).normalized;
         PlayerRunnerForTest(0, 31, AiPlanRules.Base1, false, _basePoints[AiPlanRules.Base1] + toSecond * 14f);
         _runnerVelocity[0] = toSecond * 6f;
@@ -1218,6 +1222,75 @@ public partial class AiDirectorBehaviour
         _runnerVelocity[0] = Vector3.zero;
         DecideAt(101.5);
         Assert.AreEqual(OptionDrop, GetOptionKind());
+    }
+
+    // The second baseman holds the ball at its station, a player shortstop stands on second and a
+    // player third baseman on third (both take a throw at once); a player runner of `fromBase`,
+    // `forced` or not, `metres` short of the next base and running there at 8 m/s, with Max Speed
+    // `factor`. Decides at the first moment of the hold.
+    private void RunnerShortOfTheNextBaseForTest(int fromBase, bool forced, float metres, float factor)
+    {
+        ResetForTest();
+        DecideAt(100.0);
+        PlayerFielderForTest(AiPlanRules.RoleSS, 22, _basePoints[AiPlanRules.Base2]);
+        PlayerFielderForTest(AiPlanRules.Role3B, 23, _basePoints[AiPlanRules.Base3]);
+        PlayerFielderForTest(AiPlanRules.RoleC, 24, _basePoints[AiPlanRules.BaseHome]);
+        Vector3 next = _basePoints[(fromBase + 1) & 3];
+        Vector3 toNext = (next - _basePoints[fromBase]).normalized;
+        PlayerRunnerForTest(0, 31, fromBase, forced, next - toNext * metres);
+        _runnerVelocity[0] = toNext * 8f;
+        viewRunnerSpeedFactor[0] = factor;
+        HeldByForTest(AiPlanRules.Role2B);
+        _ballPosition = _stationPoints[AiPlanRules.Role2B];
+        DecideAt(101.0);
+    }
+
+    // The second baseman's throw to second, from the catch: transfer and flight (on the test field).
+    private float ThrowToSecondForTest()
+    {
+        ResetForTest();
+        float distance = Flat(_stationPoints[AiPlanRules.Role2B], _basePoints[AiPlanRules.Base2]);
+        return transferSeconds + distance / (AiPlanRules.ThrowSpeed(distance, throwNearDistance, throwFarDistance, throwSlowKmh, throwFastKmh) * 0.92f);
+    }
+
+    [TsukimiTest]
+    public void ARunnersMaxSpeedPerkDecidesWhetherTheForceIsPlayed()
+    {
+        Mimic.Join();
+        // As far from second as 8.9 m/s covers in the throw time less 0.4 s: within the -0.4 s
+        // margin at 8.0 m/s, beyond it at 9.9 m/s (Max Speed III).
+        float metres = (ThrowToSecondForTest() - 0.4f) * 8.9f;
+        RunnerShortOfTheNextBaseForTest(AiPlanRules.Base1, true, metres, 1f);
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind(), "no perk: the force is played");
+        Assert.AreEqual(AiPlanRules.Base2, GetOptionArg());
+        Assert.IsTrue(_optionPlay);
+        RunnerShortOfTheNextBaseForTest(AiPlanRules.Base1, true, metres, 9.9f / 8f);
+        Assert.IsFalse(_optionPlay, "Max Speed III: no out to be made at second");
+        // Max Speed Debuff (7.5 m/s): played as well.
+        RunnerShortOfTheNextBaseForTest(AiPlanRules.Base1, true, metres, 7.5f / 8f);
+        Assert.AreEqual(AiPlanRules.Base2, GetOptionArg(), "the debuff: the force is played");
+        Assert.IsTrue(_optionPlay);
+    }
+
+    [TsukimiTest]
+    public void ARunnerPastFirstBeatingTheThrowToSecondIsStoppedWithAThrowToThird()
+    {
+        Mimic.Join();
+        float metres = (ThrowToSecondForTest() - 0.4f) * 8.9f;
+        RunnerShortOfTheNextBaseForTest(AiPlanRules.Base1, false, metres, 1f);
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind(), "no perk: the throw to second is in time");
+        Assert.AreEqual(AiPlanRules.Base2, GetOptionArg());
+        RunnerShortOfTheNextBaseForTest(AiPlanRules.Base1, false, metres, 9.9f / 8f);
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind());
+        Assert.AreEqual(AiPlanRules.Base3, GetOptionArg(), "Max Speed III beats it: the base after second");
+        // One metre short of second: no throw beats the runner anywhere; third stops them.
+        RunnerShortOfTheNextBaseForTest(AiPlanRules.Base1, false, 1f, 1f);
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind());
+        Assert.AreEqual(AiPlanRules.Base3, GetOptionArg(), "too late at second: third");
+        // A runner of third one metre short of home: home is the last base.
+        RunnerShortOfTheNextBaseForTest(AiPlanRules.Base3, false, 1f, 1f);
+        Assert.AreEqual(AiPlanRules.KindThrow, GetOptionKind());
+        Assert.AreEqual(AiPlanRules.BaseHome, GetOptionArg(), "nothing after home");
     }
 
     [TsukimiTest]

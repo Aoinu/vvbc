@@ -37,9 +37,15 @@ public partial class PerkPageBehaviour
     public void CardsFollowTheCatalogSeries()
     {
         Assert.AreEqual(6, CardCount(PerkCatalog.CategoryBatting));
-        Assert.AreEqual(3, CardCount(PerkCatalog.CategoryPitching));
+        Assert.AreEqual(4, CardCount(PerkCatalog.CategoryPitching));
+        Assert.AreEqual(PerkCatalog.PitchRepertoireDebuff, CardPerk(PerkCatalog.CategoryPitching, 3, SlotDebuff));
+        Assert.AreEqual(PerkCatalog.PitchRepertoireIII, CardPerk(PerkCatalog.CategoryPitching, 3, SlotIII));
+        Assert.AreEqual("PitchRepertoire", IconName(PerkCatalog.PitchRepertoireI));
         Assert.AreEqual(3, CardCount(PerkCatalog.CategoryRunning));
-        Assert.AreEqual(1, CardCount(PerkCatalog.CategoryFielding));
+        Assert.AreEqual(2, CardCount(PerkCatalog.CategoryFielding));
+        Assert.AreEqual(PerkCatalog.ThrowSpeedIII, CardPerk(PerkCatalog.CategoryFielding, 1, SlotIII));
+        Assert.AreEqual("ThrowSpeed", IconName(PerkCatalog.ThrowSpeedDebuff));
+        Assert.AreEqual("PitchSpeed", IconName(PerkCatalog.PitchSpeedI));
         Assert.AreEqual(2, CardCount(PerkCatalog.CategoryVisual));
         Assert.AreEqual("Bunt", CardTitle(PerkCatalog.CategoryBatting, 0));
         Assert.IsTrue(CardIsFlag(PerkCatalog.CategoryBatting, 0));
@@ -53,7 +59,9 @@ public partial class PerkPageBehaviour
         Assert.IsFalse(CardIsFlag(PerkCatalog.CategoryBatting, 5), "Timing I is a stage, not a switch");
         Assert.AreEqual(PerkCatalog.ControlDebuff, CardPerk(PerkCatalog.CategoryPitching, 2, SlotDebuff));
         Assert.AreEqual(PerkCatalog.JumpI, CardPerk(PerkCatalog.CategoryRunning, 2, SlotI));
-        Assert.AreEqual(PerkCatalog.PitchFadeII, CardPerk(PerkCatalog.CategoryVisual, 0, SlotII));
+        Assert.AreEqual(PerkCatalog.PitchFade, CardPerk(PerkCatalog.CategoryVisual, 0, SlotI));
+        Assert.IsTrue(CardIsFlag(PerkCatalog.CategoryVisual, 0), "Pitch Fade is a switch");
+        Assert.IsFalse(CardIsFlag(PerkCatalog.CategoryRunning, 2), "Jump I is a stage");
         Assert.IsTrue(CardIsFlag(PerkCatalog.CategoryVisual, 1));
         Assert.AreEqual("Landing Indicator", CardTitle(PerkCatalog.CategoryVisual, 1));
         Assert.AreEqual("BattedBallSpeed", IconName(PerkCatalog.BattedBallSpeedDebuff));
@@ -91,9 +99,14 @@ public partial class PerkPageBehaviour
         Assert.AreEqual("DEBUFF", StageLabel(SlotDebuff));
         Assert.AreEqual("STD", StageLabel(SlotStandard));
         Assert.AreEqual("III", StageLabel(SlotIII));
-        Assert.AreEqual("1 PERK SELECTED (ALL CATEGORIES)", HeaderText(true, 1));
-        Assert.AreEqual("3 PERKS SELECTED (ALL CATEGORIES)", HeaderText(true, 3));
-        Assert.AreEqual("WAITING FOR YOUR PLAYER OBJECT", HeaderText(false, 0));
+        Assert.AreEqual("EDITING BUILD 2   SLOTS 3 / 4   3 PT LEFT", HeaderText(true, 1, 3, 3));
+        Assert.AreEqual("WAITING FOR YOUR PLAYER OBJECT", HeaderText(false, 0, 0, 0));
+        Assert.AreEqual("", NoteText("", ""));
+        Assert.AreEqual("Removed by instance rules: Pitch Speed II (banned).", NoteText("", "Pitch Speed II (banned)"));
+        Assert.AreEqual("BUILD 2: Pitch Speed II (banned) removed. Editing saves the build without them.",
+            NoteText("BUILD 2: Pitch Speed II (banned) removed.", ""));
+        Assert.AreEqual("Homing I (free) declined.", OptOutText(PerkRules.Ok, PerkCatalog.HomingI, true));
+        Assert.AreEqual("Catch Radius I (free) taken again.", OptOutText(PerkRules.Ok, PerkCatalog.CatchRadiusI, false));
         Assert.AreEqual(PerkCatalog.BattedBallSpeedI, DescribedPerk(PerkCatalog.CategoryBatting, 2), "the buff describes the card");
     }
 
@@ -118,5 +131,41 @@ public partial class PerkPageBehaviour
         Assert.AreEqual("Batted Ball Speed: 162 km/h top (std)", BattedSpeedLine(162f));
         Assert.AreEqual("Spin: 4S 2200 rpm, breaking x1.00, Split 900, Change 1650 rpm, Knuckle SSW 0.040", SpinLine(0));
         Assert.AreEqual("Spin: 4S 2800 rpm, breaking x1.40, Split 180, Change 1350 rpm, Knuckle SSW 0.055", SpinLine(3));
+    }
+
+    [TsukimiTest(maxSteps: 5000000)]
+    public void OnePageHoldsEveryCategoryInSections()
+    {
+        int[] table = new int[PageCardMax * SlotCount];
+        int[] categories = new int[PageCardMax];
+        int cards = PerkCards.AllCards(table, categories);
+        Assert.AreEqual(17, cards, "6 + 4 + 3 + 2 + 2 cards");
+        Assert.IsTrue(cards <= PageCardMax);
+        Assert.AreEqual(0, PerkCards.FirstCardOf(PerkCatalog.CategoryBatting));
+        Assert.AreEqual(6, PerkCards.FirstCardOf(PerkCatalog.CategoryPitching));
+        Assert.AreEqual(10, PerkCards.FirstCardOf(PerkCatalog.CategoryRunning));
+        Assert.AreEqual(13, PerkCards.FirstCardOf(PerkCatalog.CategoryFielding));
+        Assert.AreEqual(15, PerkCards.FirstCardOf(PerkCatalog.CategoryVisual));
+        for (int category = 0; category < PerkCatalog.CategoryCount; category++)
+        {
+            int first = PerkCards.FirstCardOf(category);
+            int count = CardCount(category);
+            for (int card = 0; card < count; card++)
+            {
+                Assert.AreEqual(category, categories[first + card]);
+                for (int slot = 0; slot < SlotCount; slot++)
+                    Assert.AreEqual(CardPerk(category, card, slot), table[(first + card) * SlotCount + slot], "the same card as its category's");
+            }
+        }
+    }
+
+    [TsukimiTest]
+    public void StageLabelsShowPointsBanAndFree()
+    {
+        Assert.AreEqual("II\n-14", PerkCards.StageText(SlotII, PerkCatalog.PitchSpeedII, false, false));
+        Assert.AreEqual("DEBUFF\n+4", PerkCards.StageText(SlotDebuff, PerkCatalog.PitchSpeedDebuff, false, false));
+        Assert.AreEqual("STD", PerkCards.StageText(SlotStandard, 0, false, false));
+        Assert.AreEqual("II\nBAN", PerkCards.StageText(SlotII, PerkCatalog.PitchSpeedII, true, false), "a ban wins over the grant");
+        Assert.AreEqual("I\nFREE", PerkCards.StageText(SlotI, PerkCatalog.HomingI, false, true));
     }
 }

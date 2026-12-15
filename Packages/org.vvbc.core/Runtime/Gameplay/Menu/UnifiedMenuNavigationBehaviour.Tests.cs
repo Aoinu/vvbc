@@ -51,20 +51,26 @@ namespace VVBC.Menu
         }
 
         [TsukimiTest]
-        public void PerksCategoryHasOnePagePerPerkCategory()
+        public void PerksCategoryHasBuildPerksAndPlayersTabs()
         {
-            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksBatting));
-            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksPitching));
-            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksRunning));
-            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksFielding));
-            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerksVisual));
-            Assert.AreEqual(PagePerksBatting, FirstPageOf(CategoryPerks));
+            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerkBuild));
+            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerks));
+            Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerkPlayers));
+            for (int unused = 9; unused <= 12; unused++)
+                Assert.AreEqual(-1, CategoryOfPage(unused), "the old per-category pages are not used");
+            Assert.AreEqual(CategoryMatch, CategoryOfPage(PagePerkRules), "Perk Rules is a Match tab");
+            Assert.AreEqual(CategoryPitch, CategoryOfPage(PagePitchRepertoire));
+            Assert.AreEqual(PagePitchRepertoire, FirstPageOf(CategoryPitch));
+            Assert.AreEqual(PagePerkBuild, FirstPageOf(CategoryPerks), "Build is the first tab");
             Assert.IsTrue(SelectCategory(CategoryPerks));
-            Assert.AreEqual(PagePerksBatting, CurrentPage());
-            Assert.IsTrue(SelectPage(PagePerksVisual));
+            Assert.AreEqual(PagePerkBuild, CurrentPage());
+            _SelectPerksTab();
+            Assert.AreEqual(PagePerks, CurrentPage(), "a Build icon opens the Perks tab");
+            Assert.IsTrue(SelectPage(PagePerkPlayers));
             Assert.IsTrue(SelectCategory(CategoryMatch));
             Assert.IsTrue(SelectCategory(CategoryPerks));
-            Assert.AreEqual(PagePerksVisual, CurrentPage(), "the Perks tab last shown");
+            Assert.AreEqual(PagePerkPlayers, CurrentPage(), "the Perks tab last shown");
+            Assert.IsFalse(SelectPage(10));
         }
 
         [TsukimiTest]

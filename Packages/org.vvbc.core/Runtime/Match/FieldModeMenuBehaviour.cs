@@ -14,8 +14,7 @@ using VRC.Udon;
 // one frame later, so the console has taken the same change first.
 //
 // It is also the menu's mode route: on _UpdateMenuRoute it sets menuRouteKind (the kinds of
-// VVBC.Menu.MenuMath) from the field mode, and in match mode shows the roster tab of the local
-// player's team (else of the team that bats first) before the menu opens the Roster page.
+// VVBC.Menu.MenuMath) from the field mode; the Roster page opens on its POSITIONS tab by itself.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class FieldModeMenuBehaviour : TsukimiBehaviour
 {
@@ -108,8 +107,6 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     public MatchControllerBehaviour match;
     public ProductionMatchOperatorAuthorityBehaviour authority;
     public UmpireConsoleBehaviour console;
-    public RosterManagerBehaviour roster;
-    public RosterPanelBehaviour rosterPanel;
 
     [Header("Settings tab")]
     public Button practiceButton;
@@ -293,16 +290,6 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
             return;
         }
         menuRouteKind = RouteRoster;
-        VRCPlayerApi local = Networking.LocalPlayer;
-        int team = roster != null && Utilities.IsValid(local) ? roster.GetTeamOfPlayer(local.playerId) : RosterRules.NotRegistered;
-        if (rosterPanel != null) rosterPanel.SetTeam(RosterTeam(team));
-    }
-
-    // The roster tab shown in match mode: the player's team, else the team that bats first.
-    public static int RosterTeam(int registeredTeam)
-    {
-        if (registeredTeam == RosterRules.TeamAway || registeredTeam == RosterRules.TeamHome) return registeredTeam;
-        return RosterRules.TeamAway;
     }
 
     // ---- Display ----

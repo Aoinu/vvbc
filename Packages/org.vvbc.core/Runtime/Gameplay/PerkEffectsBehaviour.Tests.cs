@@ -10,10 +10,20 @@ public partial class PerkEffectsBehaviour
     // applied as on the owner's client. Mimic is not used: joining runs the Locomotion's
     // OnPlayerJoined, whose delayed activation the runner does not model. Who applies
     // (only the owner: AppliesHere = PlayerPerkBehaviour.CanEdit) is tested in PlayerPerk.
+    // The points come from a bank of pitching debuffs (17 pt; no ability applied here), and no
+    // instance rules are wired, so nothing is banned or granted.
     private void Select(int[] ids)
     {
         _testRevision++;
-        perks.ReceiveSelection(ids, _testRevision);
+        perks.instanceRules = null;
+        int[] banked = new int[ids.Length + 5];
+        for (int i = 0; i < ids.Length; i++) banked[i] = ids[i];
+        banked[ids.Length] = PerkCatalog.PitchSpeedDebuff;
+        banked[ids.Length + 1] = PerkCatalog.SpinDebuff;
+        banked[ids.Length + 2] = PerkCatalog.ControlDebuff;
+        banked[ids.Length + 3] = PerkCatalog.PitchRepertoireDebuff;
+        banked[ids.Length + 4] = PerkCatalog.ThrowSpeedDebuff;
+        perks.ReceiveSelection(banked, _testRevision);
         ApplyOwned(9.81f);
     }
 
@@ -29,8 +39,8 @@ public partial class PerkEffectsBehaviour
         batMotion.homingRate = 0.5f;
         batMotion.buntEnabled = true;
         batMotion.batLength = 0.9f;
-        ApplyOwned(9.81f);
-        Assert.IsFalse(batMotion.homingEnabled);
+        Select(new int[0]);
+        Assert.IsFalse(batMotion.homingEnabled, "no grant either: no rules are wired");
         Assert.AreEqual(0f, batMotion.EffectiveHomingRate());
         Assert.IsFalse(batMotion.buntEnabled);
         Assert.AreEqual(0.9f, batMotion.batLength, "other batting settings are not reset");
@@ -45,8 +55,8 @@ public partial class PerkEffectsBehaviour
         Assert.AreEqual(0.25f, batMotion.EffectiveHomingRate());
         Select(new int[] { PerkCatalog.HomingII });
         Assert.AreEqual(0.5f, batMotion.EffectiveHomingRate());
-        Select(new int[] { PerkCatalog.HomingIII });
-        Assert.AreEqual(0.75f, batMotion.EffectiveHomingRate());
+        Select(new int[] { PerkCatalog.HomingIII, PerkCatalog.CatchRadiusDebuff });
+        Assert.AreEqual(0.75f, batMotion.EffectiveHomingRate(), "18 pt: one more debuff on the bank");
         Assert.AreEqual(0.75f, perks.GetStatFinal(PerkCatalog.AbilityHoming));
         Select(new int[0]);
         Assert.IsFalse(batMotion.homingEnabled);
@@ -107,7 +117,7 @@ public partial class PerkEffectsBehaviour
         Assert.IsTrue(Near(2f, locomotion.GetEffectiveInitialSpeed(), 0.0001f));
         // Both series: Speed Multiplier also scales the acceleration; the Max Speed Debuff caps
         // the Acceleration III initial speed.
-        Select(new int[] { PerkCatalog.AccelerationIII, PerkCatalog.MaxSpeedII });
+        Select(new int[] { PerkCatalog.AccelerationIII, PerkCatalog.MaxSpeedII, PerkCatalog.CatchRadiusDebuff });
         Assert.IsTrue(Near(6.24f * 1.4f * 1.175f, locomotion.GetEffectiveAcceleration(), 0.0001f));
         Assert.IsTrue(Near(3.6f, locomotion.GetEffectiveInitialSpeed(), 0.0001f));
         Select(new int[] { PerkCatalog.AccelerationIII, PerkCatalog.MaxSpeedDebuff });
@@ -195,7 +205,7 @@ public partial class PerkEffectsBehaviour
     [TsukimiTest]
     public void BattingPerksSetTheBatsNormalSwingSettings()
     {
-        Select(new int[] { PerkCatalog.BattedBallSpeedII, PerkCatalog.SweetSpotI, PerkCatalog.ContactRangeI, PerkCatalog.TimingI });
+        Select(new int[] { PerkCatalog.BattedBallSpeedII, PerkCatalog.SweetSpotI, PerkCatalog.ContactRangeI, PerkCatalog.TimingI, PerkCatalog.MaxSpeedDebuff });
         Assert.AreEqual(185f, batMotion.battedSpeedBonusTopKmh);
         Assert.AreEqual(0f, batMotion.battedSpeedCapKmh);
         Assert.AreEqual(0.9f, batMotion.speedQualityGamma);

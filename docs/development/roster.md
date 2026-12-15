@@ -8,16 +8,17 @@ Source: `Packages/org.vvbc.core/Runtime/Match/Roster/` (below the match module, 
 roster types; see [match state](match-state.md)).
 
 **VVBC Main Menu.** The Roster page of the [Main Menu](menu.md#unified-menu) is one
-`RosterPanelBehaviour` for both teams: its AWAY / HOME tabs (`teamToggles`, `_OnTeamToggle`) set
-the team shown, `teamTeleportPoints` (team x 10 + role) and `teamRespawnPoints` (by team) give
-the points, a teleport sends `_Close` to `closeAfterTeleport`, and the team respawn
-uses the local player's own team. It stops drawing while its page is hidden.
+`RosterPanelBehaviour` for both teams, shown side by side (Away left, Home right) under its
+POSITIONS / BATTING ORDER tabs (`tabToggles`, `tabRoots`, `_OnTabToggle`); `teamTeleportPoints`
+(team x 10 + role) and `teamRespawnPoints` (by team) give the points, a teleport sends `_Close` to
+`closeAfterTeleport`, and the team respawn uses the local player's own team. It stops drawing
+while its page is hidden and opens on POSITIONS each time the page is shown.
 
 | File | Responsibility |
 |---|---|
 | `RosterRules.cs` | Constants, return conventions, the pure rules applied to the tables and the invariant check |
 | `RosterManagerBehaviour.cs` | The only authority of the shared state (Manual sync), request handling, Owner recovery, send retries, query API, change event, the local player's outstanding request |
-| `RosterPanelBehaviour.cs` | Local UI of one team, TP buttons, team respawn |
+| `RosterPanelBehaviour.cs` | Local UI of both teams, TP buttons, team respawn |
 | `MatchOperatorAuthorityBehaviour.cs` | Abstract adapter to the match operation authority |
 | `ProductionMatchOperatorAuthorityBehaviour.cs` | The production authority: the match umpire ([match state](match-state.md#umpire-authority)) |
 | `RosterTestOperatorAuthorityBehaviour.cs` | Development-only authority by display name (sample scene) |
@@ -269,28 +270,37 @@ While the match is live the roster is fixed (see [match state](match-state.md#ro
 
 ## UI (`RosterPanelBehaviour`, the Roster page)
 
-`RosterPanelBehaviour` draws the Roster page of the [VVBC Main Menu](menu.md#unified-menu): one
-panel, switched between the teams by its AWAY / HOME tabs (local), with the field and the batting
-order and a one-line status footer. The world `RosterPanel.prefab` (one canvas per team) was
+`RosterPanelBehaviour` draws the Roster page of the [VVBC Main Menu](menu.md#unified-menu): both
+teams at once, Away (bats first) on the left and Home on the right, each under a heading with its
+colour ("AWAY · BATS FIRST"), so a player sees which side they joined. Two local tabs switch what
+both panels show: POSITIONS (each team's field) and BATTING ORDER (each team's nine rows). Every
+time the page is shown it opens on POSITIONS (decided 2026-12-14). A one-line status footer names
+the local player's team, role and order. The world `RosterPanel.prefab` (one canvas per team) was
 deleted.
 
 - The field is the menu's field image; each role has a registration button (role label + `Entry` /
   player name) and a separate small `TP` button at its standard position; DH sits right of home,
-  in a different colour (layout: [menu](menu.md#unified-menu)).
-- The order panel has nine rows packed with no gaps; each row is the number, the name button
+  in a different colour (layout: [menu](menu.md#unified-menu)). Buttons are indexed by
+  `RosterRules.RoleSlot` (team x 10 + role): `_Role0..19`, `_Tp0..19`.
+- Each order panel has nine rows packed with no gaps; each row is the number, the name button
   (with the role tag) and `↑` `↓` on the right of the same row. An empty row reads `Entry` and is
-  operable only for a player of this team who bats (it moves their row there).
+  operable only for a player of that team who bats (it moves their row there). Rows are indexed by
+  `RosterRules.OrderSlot` (team x 9 + row): `_Order0..17`, `_Up0..17`, `_Down0..17`.
 - States: `Entry` (empty), own name (highlight colour), other's name (dimmed, not operable),
   other's name for an operator (warning colour, operable), `Pending` (the local request),
   `Syncing` (no roster yet, or the Owner is recovering).
 - Names longer than `nameLimit` are cut with an ellipsis, and TMP auto-size shrinks them to fit.
-  Japanese and other non-Latin names rely on the TMP fallback fonts the VRChat client provides;
-  the Editor's LiberationSans shows them as missing glyphs. No large font asset is bundled.
+  Japanese and other non-Latin names rely on the TMP fallback fonts the VRChat client provides
+  (keep the TMP Settings fallback list empty); the Editor's LiberationSans shows them as missing
+  glyphs. No large font asset is bundled. Those fallback fonts have taller lines: TMP draws
+  nothing at all when the first line does not fit the label's height, so a name label needs room
+  for about 1.5 em (the Entry buttons are 170 x 52 with 1-unit vertical label margins; at 48 high
+  Japanese names were blank on device, 2026-12-14).
 - Updates happen only on `_OnRosterChanged` and presses; nothing runs per frame.
 
 Inspector of the page's panel: `manager`, `teamTeleportPoints[20]` (Away then Home; P, C, 1B, 2B,
 3B, SS, LF, CF, RF, DH each, position and rotation are used), `teamRespawnPoints[2]`, colours and
-texts; Connect keeps the points the scene set. `team` is the team shown. `RosterManager` must exist once in the scene
+texts; Connect keeps the points the scene set. `RosterManager` must exist once in the scene
 (`RosterManager.prefab`).
 
 ## Teleport and respawn

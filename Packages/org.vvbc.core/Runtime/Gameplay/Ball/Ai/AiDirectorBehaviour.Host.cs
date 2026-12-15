@@ -1306,6 +1306,14 @@ public partial class AiDirectorBehaviour
         _ExecuteRelease();
     }
 
+    // Runner i's speed for an arrival time: at top speed from the start (runnerSpeed times their
+    // Max Speed perk factor), which errs on the runner's side.
+    private float RunnerSpeedOf(int i)
+    {
+        float factor = viewRunnerSpeedFactor[i];
+        return Mathf.Max(0.1f, runnerSpeed * (factor > 0f ? factor : 1f));
+    }
+
     // What the holder does: _optionKind (KindThrow, KindCarry, KindChase, KindHold or
     // OptionDrop), its base, runner or ThrowToPitcher in _optionArg, the point in _optionTo, and
     // whether an out is played for (_optionPlay). Forces and the bases of runners who have to
@@ -1349,7 +1357,7 @@ public partial class AiDirectorBehaviour
                 }
                 continue;
             }
-            float runnerTime = runnerDistance / Mathf.Max(0.1f, runnerSpeed);
+            float runnerTime = runnerDistance / RunnerSpeedOf(i);
             float distance = Flat(feet, point);
             float carryTime = AiPlanRules.RunTime(distance - 0.3f, maximumSpeed, acceleration, initialSpeed);
             float receiver = ReceiverDelay(target & 3, holderRole, now);
@@ -1407,7 +1415,7 @@ public partial class AiDirectorBehaviour
             bool forward = moving ? velocity.x * (next.x - behind.x) + velocity.z * (next.z - behind.z) > 0f : Flat(at, next) < Flat(at, behind);
             int headBase = (forward ? tagFrom + 1 : tagFrom) & 3;
             Vector3 head = forward ? next : behind;
-            float runnerTime = Flat(at, head) / Mathf.Max(0.1f, runnerSpeed);
+            float runnerTime = Flat(at, head) / RunnerSpeedOf(tag);
             float toHead = Flat(feet, head);
             float gap = Flat(feet, at);
             bool cut = AiPlanRules.RunTime(toHead - 0.3f, maximumSpeed, acceleration, initialSpeed) < runnerTime;
@@ -1462,12 +1470,26 @@ public partial class AiDirectorBehaviour
             else
             {
             float throwTime = Mathf.Max(receiver, wait + toHead / (AiPlanRules.ThrowSpeed(toHead, throwNearDistance, throwFarDistance, throwSlowKmh, throwFastKmh) * 0.92f));
-            if (forward || throwTime <= runnerTime + 0.4f)
+            if (throwTime <= runnerTime + 0.4f)
             {
                 _optionKind = AiPlanRules.KindThrow;
                 _optionArg = headBase;
                 _optionTo = head + Vector3.up * throwHeight;
                 return;
+            }
+            // Too late at the heading base: a runner coming forward goes on, so the base after it
+            // when somebody receives there (in time for them or not, it stops them there).
+            if (forward && headBase != AiPlanRules.BaseHome)
+            {
+                int farBase = (headBase + 1) & 3;
+                Vector3 far = BasePoint(farBase);
+                if (Flat(feet, far) > receiverRadius && ReceiverDelay(farBase, holderRole, now) < NoReceiver)
+                {
+                    _optionKind = AiPlanRules.KindThrow;
+                    _optionArg = farBase;
+                    _optionTo = far + Vector3.up * throwHeight;
+                    return;
+                }
             }
             // No play on the runner: the base ahead of them, unless the holder guards it already.
             int aheadBase = (tagFrom + 1) & 3;

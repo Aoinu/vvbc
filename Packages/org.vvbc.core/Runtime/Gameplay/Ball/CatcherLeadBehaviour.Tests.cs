@@ -74,6 +74,27 @@ public partial class CatcherLeadBehaviour
         Assert.IsFalse(LeadRejected(Pack(OccupiedBit, 0, 0, 0, 3), Pack(OccupiedBit, 1, 0, 0, 3), 3), "never locked");
     }
 
+    // The catcher's tooltip: the code (the batting panel's), the lock, REJECTED on a wider panel.
+    [TsukimiTest]
+    public void TheCatchersTooltipShowsTheCodeOrRejectedOnAWiderPanel()
+    {
+        _tooltipKey = 64 | PitchType.Curve;
+        Assert.AreEqual("CB", TooltipText());
+        Assert.IsFalse(TooltipLocked());
+        _tooltipKey = 64 | 16 | PitchType.Sweeper;
+        Assert.AreEqual("SWP", TooltipText());
+        Assert.IsTrue(TooltipLocked());
+        _tooltipKey = 64 | 16 | 32 | PitchType.Sweeper;
+        Assert.AreEqual("REJECTED", TooltipText());
+        Vector3 prefab = new Vector3(0.62f, 0.22f, 1f);
+        Assert.AreEqual(prefab, TooltipScale(prefab, false));
+        Assert.AreEqual(new Vector3(0.62f * rejectedPanelWidth, 0.22f, 1f), TooltipScale(prefab, true));
+        Assert.IsTrue(Mathf.Abs(0.62f * rejectedPanelWidth - 0.1f - RejectedTextWidth(0.62f * rejectedPanelWidth)) < 0.0001f,
+            "REJECTED spans the widened panel less its margins");
+        rejectedPanelWidth = 0.5f;
+        Assert.AreEqual(prefab, TooltipScale(prefab, true), "never narrower");
+    }
+
     [TsukimiTest]
     public void TheCatcherAreaIsBehindThePlate()
     {
@@ -98,6 +119,32 @@ public partial class CatcherLeadBehaviour
         Assert.IsTrue(TypeSelectInput(0.1f) == false);
         Assert.IsTrue(TypeSelectInput(0.8f));
         Assert.AreEqual(PitchType.Count - 1, CatcherType(), "up wraps to the last type");
+    }
+
+    [TsukimiTest]
+    public void TheCatcherChoosesOnlyFromThePitchersRepertoire()
+    {
+        Alone();
+        int[] types = { PitchType.FourSeam, PitchType.Cutter, PitchType.Split };
+        SetLeadRepertoire(types, 3);
+        Assert.IsTrue(TypeSelectInput(-0.8f));
+        Assert.AreEqual(PitchType.Cutter, CatcherType(), "down: the pitcher's next slot");
+        TypeSelectInput(0f);
+        Assert.IsTrue(TypeSelectInput(-0.8f));
+        Assert.AreEqual(PitchType.Split, CatcherType());
+        TypeSelectInput(0f);
+        Assert.IsTrue(TypeSelectInput(-0.8f));
+        Assert.AreEqual(PitchType.FourSeam, CatcherType(), "wraps to slot 1");
+        TypeSelectInput(0f);
+        Assert.IsTrue(TypeSelectInput(0.8f));
+        Assert.AreEqual(PitchType.Split, CatcherType(), "up wraps to the last slot");
+        int[] fewer = { PitchType.FourSeam, PitchType.Cutter };
+        SetLeadRepertoire(fewer, 2);
+        Assert.AreEqual(PitchType.FourSeam, CatcherType(), "a type the pitcher dropped goes back to 4-Seam");
+        int[] single = { PitchType.FourSeam };
+        SetLeadRepertoire(single, 1);
+        TypeSelectInput(0f);
+        Assert.IsFalse(TypeSelectInput(-0.8f), "one type: nothing to switch");
     }
 
     [TsukimiTest]
