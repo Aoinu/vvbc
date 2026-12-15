@@ -608,8 +608,10 @@ runner to that base (home scores) at its time: the bases skipped count as passed
 an appeal play (OBR 5.09(c)(2)); without one the advance stands, so the engine never looks for it
 and the umpire rules an appeal out by hand from the touch history (TOUCH / LEAVE in the console's
 event log). A forced runner who skips the force base is awarded it in passing (`JudgeForceAdvance`,
-or the force out when the base was held first) and goes on from the same touch. The batter-runner's
-contact with home plate before first means nothing (no run). After a caught fly runner
+or the force out when the base was held first) and goes on from the same touch. Home counts as a
+base ahead only from second or third: the batter-runner's contact with home plate before first means
+nothing (no run), nor does the plate touched by a batter walked to first (awarded first while still
+standing at it), nor a touch of the plate from first that missed both second and third. After a caught fly runner
 advances follow [Retouch after a caught fly](#retouch-after-a-caught-fly).
 
 #### Retouch after a caught fly
@@ -962,7 +964,8 @@ Tsukimi tests (default path):
   home, bases-loaded force safe with the run, a force removed by an out behind, steal / tags on and
   off the base, out-of-order arrival, contested tag, a tag judged at its own time (correction off by default, on as an option), a runner already
   out, advances and runs, a skipped base advancing (also the force base in passing), the batter-runner's
-  plate (touched again: nothing; tagged on it: out), an overrun of first (safe or out), force third out with a run before it, tag third out after a
+  plate (touched again: nothing; tagged on it: out), the plate touched by a batter walked to first
+  or from first past second and third (no run), an overrun of first (safe or out), force third out with a run before it, tag third out after a
   run, the three-out dead ball, a refused ruling dropped and logged, runners waiting for
   fair / foul. Reverting three of the rules (force timing, tag correction, catch / ground order)
   turned their tests red.

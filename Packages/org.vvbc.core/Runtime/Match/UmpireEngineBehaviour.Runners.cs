@@ -714,9 +714,11 @@ public partial class UmpireEngineBehaviour
     }
 
     // The earliest open touch of target or a base beyond it (up to home) at or after since: the
-    // base in _skipBase. The batter-runner's own plate is never a base ahead of them (they have
-    // not left it: stepping on it before first means nothing). A touch at since itself counts: a
-    // runner awarded the force base in passing goes on from the same touch.
+    // base in _skipBase. Home is a base ahead only from second or third: the batter-runner has
+    // not left the plate (stepping on it before first means nothing), a batter walked to first
+    // still stands at it, and from first a run that missed both second and third is no run
+    // around the bases. A touch at since itself counts: a runner awarded the force base in
+    // passing goes on from the same touch.
     private int _skipBase;
 
     private int FirstSkippedEnter(int player, int baseIndex, int target, double since)
@@ -724,7 +726,7 @@ public partial class UmpireEngineBehaviour
         int best = -1;
         double bestD = 0.0;
         _skipBase = 0;
-        int last = baseIndex == RunnerRules.HomePlate ? 3 : RunnerRules.Scored;
+        int last = baseIndex <= 1 ? 3 : RunnerRules.Scored;
         for (int b = target; b <= last; b++)
         {
             int touched = TouchBase(b);
