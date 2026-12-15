@@ -384,6 +384,100 @@ public partial class BallBehaviour
         Assert.AreEqual(HoldFree, LocalHoldState());
     }
 
+    // Holds the ball in the local hand with the given grab offset published, and starts the
+    // offset settle of that hand session (fields set directly: no delayed event in tests).
+    private void HoldWithOffsetSettle(VRCPlayerApi me, Vector3 published)
+    {
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        _handSession = 1;
+        EnterHold(HoldHand, me.playerId, published);
+        QueueSnapshot(PossessionState, Vector3.one, published, EncodeHandSession(1), 1.0, -1, 0f, HoldHand, me.playerId);
+        _offsetSettleSession = 1;
+        _offsetSamples = 0;
+        _offsetStable = 0;
+        _offsetLast = published;
+        _offsetPosition = Vector3.one;
+        _offsetTime = 1.0;
+    }
+
+    // The pickup moves the ball into the hand after OnPickup: the offset read there is the
+    // pre-grab one. Once the ball rests in the hand the settled offset is published again.
+    [TsukimiTest]
+    public void AGrabOffsetThatMovesAfterThePickupIsRepublishedOnceSettled()
+    {
+        VRCPlayerApi me = Mimic.Join();
+        HoldWithOffsetSettle(me, new Vector3(0.3f, 0f, 0f));
+        int sequence = _sequence;
+        Vector3 inHand = new Vector3(0.05f, 0.02f, 0f);
+        Assert.IsTrue(SampleHandOffset(new Vector3(0.15f, 0f, 0f), true), "still moving");
+        Assert.IsTrue(SampleHandOffset(inHand, true), "arrived");
+        Assert.IsTrue(SampleHandOffset(inHand, true), "stable 1");
+        Assert.IsTrue(SampleHandOffset(inHand, true), "stable 2");
+        Assert.AreEqual(sequence, _sequence, "nothing is sent while settling");
+        Assert.IsFalse(SampleHandOffset(inHand, true), "stable 3: settled");
+        Assert.AreEqual(sequence + 1, _sequence, "the possession is published again");
+        Vector3 sent = _velocity;
+        Assert.AreEqual(inHand, sent, "with the settled offset");
+        Assert.AreEqual(HoldHand, LocalHoldState());
+        Assert.AreEqual(me.playerId, LocalHolderId());
+        Assert.AreEqual(0, _offsetSettleSession);
+    }
+
+    [TsukimiTest]
+    public void AGrabOffsetThatWasAlreadyInTheHandIsNotSentAgain()
+    {
+        Vector3 inHand = new Vector3(0.05f, 0.02f, 0f);
+        HoldWithOffsetSettle(Mimic.Join(), inHand);
+        int sequence = _sequence;
+        Assert.IsTrue(SampleHandOffset(inHand + new Vector3(0.005f, 0f, 0f), true), "tracking noise resets the count");
+        Assert.IsTrue(SampleHandOffset(inHand + new Vector3(0.005f, 0f, 0f), true));
+        Assert.IsTrue(SampleHandOffset(inHand + new Vector3(0.005f, 0f, 0f), true));
+        Assert.IsFalse(SampleHandOffset(inHand + new Vector3(0.005f, 0f, 0f), true), "settled within the resend distance");
+        Assert.AreEqual(sequence, _sequence, "nothing is sent");
+    }
+
+    [TsukimiTest]
+    public void AGrabOffsetSettleEndsWithTheHold()
+    {
+        HoldWithOffsetSettle(Mimic.Join(), new Vector3(0.3f, 0f, 0f));
+        int sequence = _sequence;
+        Assert.IsTrue(SampleHandOffset(new Vector3(0.05f, 0f, 0f), true));
+        ExitHold();
+        Assert.IsFalse(SampleHandOffset(new Vector3(0.05f, 0f, 0f), true), "the hold ended (released or dropped)");
+        Assert.AreEqual(0, _offsetSettleSession);
+        Assert.AreEqual(sequence, _sequence, "a released ball's possession is never sent again");
+    }
+
+    [TsukimiTest]
+    public void AGrabOffsetSettleOfAnEarlierHandSessionEnds()
+    {
+        HoldWithOffsetSettle(Mimic.Join(), new Vector3(0.3f, 0f, 0f));
+        int sequence = _sequence;
+        _handSession = 2;
+        Assert.IsFalse(SampleHandOffset(new Vector3(0.05f, 0f, 0f), true));
+        Assert.AreEqual(sequence, _sequence);
+    }
+
+    [TsukimiTest]
+    public void AGrabOffsetThatNeverSettlesIsSentAtTheFrameLimit()
+    {
+        HoldWithOffsetSettle(Mimic.Join(), new Vector3(0.3f, 0f, 0f));
+        int sequence = _sequence;
+        bool again = true;
+        int samples = 0;
+        while (again && samples < 100)
+        {
+            samples++;
+            // Moves 1 cm every frame: never stable.
+            again = SampleHandOffset(new Vector3(0.01f * samples, 0f, 0f), true);
+        }
+        Assert.AreEqual(HandOffsetMaximumSamples, samples);
+        Assert.AreEqual(sequence + 1, _sequence, "the last sample is sent");
+        Vector3 sent = _velocity;
+        Assert.AreEqual(new Vector3(0.01f * samples, 0f, 0f), sent);
+    }
+
     [TsukimiTest]
     public void TheOwnerRepublishesAboveAConflictOnlyABoundedNumberOfTimes()
     {

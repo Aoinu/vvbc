@@ -267,7 +267,16 @@ are Throw flights.
 The Ball owns possession state. The holder's glove presents the held ball in
 its existing `PostLateUpdate`: at `BallSocket` for GloveHeld, and at the
 holder's throwing-hand bone plus the synced grab offset for a remote HandHeld.
-The local HandHeld ball is moved by VRCPickup only. The glove's Animator
+The local HandHeld ball is moved by VRCPickup only. VRChat moves a grabbed ball
+into the hand over a few frames after `OnPickup`, so the grab offset published
+with the Possession can still be the pre-grab position (reported on real clients:
+a remote pitcher's ball shown away from the hand for the whole hold; ClientSim
+places the pickup before `OnPickup`, so simulations do not show it). The holder therefore samples the
+offset once a frame until it changes by at most 2 mm for 3 frames in a row (at
+most 60 frames) and, when the settled offset differs from the published one by
+more than 1 cm, publishes the same Possession (event time, position, hand
+session) again with that offset. The sampling ends with the hand session or the
+local hand hold. The glove's Animator
 `Closed` is derived from possession (GloveHeld by the glove owner); no separate
 open/closed state is synced.
 

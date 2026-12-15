@@ -60,6 +60,19 @@ public partial class BallBehaviour
     private const string ThrowAimRootName = "ThrowAim";
     private const int MaxThrowAimSearches = 3;
     private int _throwAimSearches;
+    // The grab offset read at OnPickup can still hold the ball's pre-grab position: VRChat
+    // moves a grabbed pickup into the hand over a few frames. It is sampled once a frame
+    // until it stops changing (or the frame limit), then republished once if it moved.
+    private const int HandOffsetMaximumSamples = 60;
+    private const int HandOffsetStableSamples = 3;
+    private const float HandOffsetStableDistance = 0.002f;
+    private const float HandOffsetResendDistance = 0.01f;
+    private int _offsetSettleSession;
+    private int _offsetSamples;
+    private int _offsetStable;
+    private Vector3 _offsetLast;
+    private Vector3 _offsetPosition;
+    private double _offsetTime;
 
     // Scene instances saved before the pickup field existed still find the Ball's own pickup.
 #if VVBC_PROFILING
@@ -663,17 +676,89 @@ public partial class BallBehaviour
     {
         int local = player.playerId;
         Vector3 position = transform.position;
-        HumanBodyBones bone = LocalThrowHand() == GloveBehaviour.HandLeft ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand;
-        Vector3 bonePosition = player.GetBonePosition(bone);
-        Quaternion boneRotation = player.GetBoneRotation(bone);
-        Vector3 offset = FieldingMath.ValidPose(bonePosition, boneRotation)
-            ? Quaternion.Inverse(boneRotation) * (position - bonePosition) : Vector3.zero;
+        bool valid;
+        Vector3 offset = ThrowHandOffset(player, position, out valid);
+        if (!valid) offset = Vector3.zero;
         _handSession++;
         // A transfer from the own glove keeps where the ball came from; a pickup takes the flight's.
         if (!(HeldLocally() && _localHold == HoldGlove)) _localFromPitch = _flightFromPitch && _lineage.IsPitch();
         EnterHold(HoldHand, local, offset);
+        double serverTime = Networking.GetServerTimeInSeconds();
         QueueSnapshot(PossessionState, position, offset, EncodeHandSession(_handSession),
-            Networking.GetServerTimeInSeconds(), -1, 0f, HoldHand, local);
+            serverTime, -1, 0f, HoldHand, local);
+        BeginHandOffsetSettle(offset, position, serverTime);
+    }
+
+    // The ball's position in the local throwing-hand bone frame; valid is false without a bone pose.
+    private Vector3 ThrowHandOffset(VRCPlayerApi player, Vector3 position, out bool valid)
+    {
+        HumanBodyBones bone = LocalThrowHand() == GloveBehaviour.HandLeft ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand;
+        Vector3 bonePosition = player.GetBonePosition(bone);
+        Quaternion boneRotation = player.GetBoneRotation(bone);
+        valid = FieldingMath.ValidPose(bonePosition, boneRotation);
+        return valid ? Quaternion.Inverse(boneRotation) * (position - bonePosition) : Vector3.zero;
+    }
+
+    // Starts sampling the grab offset of the current hand session. A chain that is still
+    // scheduled (a quick drop and re-grab) carries on with the new session.
+    private void BeginHandOffsetSettle(Vector3 offset, Vector3 position, double serverTime)
+    {
+        bool running = _offsetSettleSession != 0;
+        _offsetSettleSession = _handSession;
+        _offsetSamples = 0;
+        _offsetStable = 0;
+        _offsetLast = offset;
+        _offsetPosition = position;
+        _offsetTime = serverTime;
+        if (!running) SendCustomEventDelayedFrames(nameof(_SettleHandOffset), 1);
+    }
+
+#if VVBC_PROFILING
+    public void _SettleHandOffset()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_SettleHandOffset();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_SettleHandOffset()
+#else
+    public void _SettleHandOffset()
+#endif
+    {
+        if (_offsetSettleSession == 0) return;
+        VRCPlayerApi player = Networking.LocalPlayer;
+        bool valid = false;
+        Vector3 offset = Vector3.zero;
+        if (Utilities.IsValid(player)) offset = ThrowHandOffset(player, transform.position, out valid);
+        if (SampleHandOffset(offset, valid)) SendCustomEventDelayedFrames(nameof(_SettleHandOffset), 1);
+    }
+
+    // One frame's sample; returns whether to sample again. The hold that started the session
+    // must still be the local hand hold: a release, drop, recall or lost contest ends it.
+    private bool SampleHandOffset(Vector3 offset, bool valid)
+    {
+        if (_offsetSettleSession != _handSession || _localHold != HoldHand || !HeldLocally())
+        {
+            _offsetSettleSession = 0;
+            return false;
+        }
+        _offsetSamples++;
+        if (valid)
+        {
+            if ((offset - _offsetLast).sqrMagnitude <= HandOffsetStableDistance * HandOffsetStableDistance) _offsetStable++;
+            else _offsetStable = 0;
+            _offsetLast = offset;
+        }
+        if (_offsetStable < HandOffsetStableSamples && _offsetSamples < HandOffsetMaximumSamples) return true;
+        _offsetSettleSession = 0;
+        if ((_offsetLast - _holdOffset).sqrMagnitude <= HandOffsetResendDistance * HandOffsetResendDistance) return false;
+        if (networkDiagnostics)
+            Diag("hand offset resent from=" + _holdOffset + " to=" + _offsetLast + " samples=" + _offsetSamples);
+        // The same possession (event time and position) with the settled offset.
+        _holdOffset = _offsetLast;
+        QueueSnapshot(PossessionState, _offsetPosition, _holdOffset, EncodeHandSession(_handSession),
+            _offsetTime, -1, 0f, HoldHand, _localHolderId);
+        return false;
     }
 
     // The wrong hand grabbed the ball: a ball from the local glove returns there; a
