@@ -12,7 +12,7 @@ decides, and the receiver of the batter's pitch result still checks the sender
   mode, only while the match is in progress (`MatchRules.PhaseInProgress`) and not in practice
   (`BatterBoxRules.MatchOn`). Before and after the game, in practice mode and in practice nothing is
   shown and nothing is blocked.
-- Bullpens, the LocalRig and practice HomePlates are not affected.
+- Bullpens, local practice lanes and practice HomePlates are not affected.
 
 ## Components
 

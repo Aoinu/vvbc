@@ -106,7 +106,9 @@ public partial class ManualPitchPlayerSettingsBehaviour : TsukimiBehaviour
     public UdonBehaviour changeListener;
 
     private float _timingCap = DefaultCap;
-    private bool _restored;
+    // The local player's PlayerData has been restored (this behaviour received OnPlayerRestored).
+    // A mound instantiated after that event reads it at Start and restores its own calibration.
+    [HideInInspector] public bool restored;
 
 #if VVBC_PROFILING
     private void Start()
@@ -133,7 +135,7 @@ public partial class ManualPitchPlayerSettingsBehaviour : TsukimiBehaviour
         if (next == _timingCap) return;
         _timingCap = next;
         PushTimingCap();
-        if (_restored) PlayerData.SetFloat(KeyTimingCap, next);
+        if (restored) PlayerData.SetFloat(KeyTimingCap, next);
         Notify();
     }
 
@@ -149,8 +151,8 @@ public partial class ManualPitchPlayerSettingsBehaviour : TsukimiBehaviour
     public override void OnPlayerRestored(VRCPlayerApi player)
 #endif
     {
-        if (!Utilities.IsValid(player) || !player.isLocal || _restored) return;
-        _restored = true;
+        if (!Utilities.IsValid(player) || !player.isLocal || restored) return;
+        restored = true;
         if (PlayerData.TryGetFloat(player, KeyTimingCap, out float stored))
         {
             _timingCap = Snap(stored, 0f, 100f, CapStep, DefaultCap);

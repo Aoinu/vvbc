@@ -72,8 +72,9 @@ nothing about it is synced, and the recognition itself is unchanged.
 Pitcher mode is on while all of these hold: the local player is inside the trigger
 (`OnPlayerTriggerEnter`/`Exit`), is in VR (read at enter), wears the glove
 (`GloveBehaviour.equipped`), the mound has a `strikeZone` whose `ball` is set, and pitching is not
-held. On the main field (`fieldMode`: the MatchManager's `FieldModeAdapterBehaviour`; empty on the
-bullpens) pitching is held while the live play has a batted ball whose batter-runner is not ruled
+held. On the main field (`fieldMode`: the MatchManager's `FieldModeAdapterBehaviour`; on a
+[local practice lane](local-practice-lane.md) the lane itself, which holds pitching unless the
+player turned Pitching on) pitching is held while the live play has a batted ball whose batter-runner is not ruled
 yet, safe or out (`PlayRules.BatterRunnerOpen`): the mound then acts as if its trigger were gone, so
 a release is an ordinary throw (home included) and never a pitch. The source tells the mound when
 this changes (`RegisterPitchingHeldListener`, `_OnPitchingHeldChanged`); nothing is polled. While the
@@ -149,8 +150,12 @@ release plate marks `P0` (see [Release plate](#release-plate)). Starting calibra
 crossing and its auto release, and a release while calibrating is a throw (`calibrating`).
 
 **Stored data.** Every stored calibration with a valid hand and a finite position is used
-again, including ones taken outside the former range. Saving is refused until
-`OnPlayerRestored` has run for the local player. A calibration is used only for the hand it was
+again, including ones taken outside the former range. Saving is refused until the stored
+calibration has been read for the local player (`_RestoreNow`, once). A mound reads it in
+`OnPlayerRestored`; a mound that starts after that event (a [local practice lane](local-practice-lane.md)'s,
+instantiated at the lane's Start) never receives it, so its Start reads it when its
+`playerSettings` has already been restored (`ManualPitchPlayerSettingsBehaviour.restored`,
+`_RestoreIfMissed`). Either order reads it exactly once. A calibration is used only for the hand it was
 taken with; changing the glove's throwing hand makes it unusable instead of mirroring it.
 
 ## Pitch types (Phase 2)
@@ -1057,10 +1062,14 @@ in the instance when the root stands below a raised mound), and assign `strikeZo
 (its height only moves where an uncalibrated `P0` sits; the height limits are above
 `MoundCenter`). Several mounds may target different plates.
 
-`Samples/Scenes/PracticeSpace.unity` has one instance, `ManualPitchMound`, as a scene root at
-(0, 0, 18.4) turned 180°, targeting `HomePlateSet/SharedRig/HomePlate`, with `showDebug` on;
-`Bullpen.unity` has three. Stop that lane's batting pitcher before pitching by hand (see
-[Batting pitcher](#batting-pitcher)). The instances override the mound's Udon variables, and a
+A [local practice lane](local-practice-lane.md) has its mound in its parts prefab
+(`LocalPracticeLaneParts.prefab`, `ManualPitchMound` at lane-local (0, 0, 18.293) turned 180°,
+targeting the parts' `HomePlate`, with `showDebug` on). Each client instantiates it at the lane's
+Start, which sets the lane as `fieldMode`, the menu's pitcher settings and page, and adds the mound
+to the menu's mound lists and `stickUsers`; no scene holds it. `Samples/Scenes/PracticeSpace.unity`
+has one such lane, the Ballpark bullpens four, and `Bullpen.unity` has three placed mounds. On a shared lane, stop that lane's batting pitcher before pitching by hand (see
+[Batting pitcher](#batting-pitcher)); a local lane holds its mound unless the player switches it
+to Pitching. The instances override the mound's Udon variables, and a
 prefab instance stores them as one table, so references added to the prefab later do not reach
 it by themselves: `moundCenter`, `releaseAnchor`, the feedback objects (`Feedback/ReleasePlate`,
 `CrossingMarker`, `HandTrail`, `PredictionLine`) are therefore also found at `Start`, and so will

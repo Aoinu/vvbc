@@ -1,0 +1,94 @@
+using Tsukimi;
+using UnityEngine;
+using VRC.Udon;
+
+public partial class LocalLaneBehaviour
+{
+    [TsukimiTest]
+    public void TheLaneStartsOffWithPitchingHeld()
+    {
+        Mimic.Join();
+        // No parts: the machine reads the server time; its own tests cover Suspend and Resume.
+        partsPrefab = null;
+        pitcher = null;
+        Start();
+        Assert.AreEqual(StateOff, State());
+        Assert.IsFalse(_machineActive, "the machine starts put away");
+        Assert.IsTrue(IsPitchingHeld(), "the mound waits for Pitching");
+        Assert.IsTrue(IsPracticeMode());
+        Assert.IsFalse(IsMatchMode());
+    }
+
+    [TsukimiTest]
+    public void EachSwitchTurnsItsStateOnAndBackOff()
+    {
+        Mimic.Join();
+        // No parts: the machine reads the server time; its own tests cover Suspend and Resume.
+        partsPrefab = null;
+        pitcher = null;
+        Start();
+        RequestState(StateBatting);
+        Assert.AreEqual(StateBatting, State());
+        Assert.IsTrue(IsPitchingHeld());
+        RequestState(StateBatting);
+        Assert.AreEqual(StateOff, State(), "the same switch again ends the practice");
+        RequestState(StatePitching);
+        Assert.AreEqual(StatePitching, State());
+        Assert.IsFalse(IsPitchingHeld(), "the mound pitches only in Pitching");
+        RequestState(StateBatting);
+        Assert.AreEqual(StateBatting, State(), "the other switch moves straight over");
+        Assert.IsTrue(IsPitchingHeld());
+    }
+
+    [TsukimiTest]
+    public void OnlyTheTwoPracticesCanBeRequested()
+    {
+        Mimic.Join();
+        // No parts: the machine reads the server time; its own tests cover Suspend and Resume.
+        partsPrefab = null;
+        pitcher = null;
+        Start();
+        RequestState(StateBatting);
+        RequestState(StateOff);
+        Assert.AreEqual(StateBatting, State(), "Off is reached through the switch that is on");
+        RequestState(7);
+        RequestState(-1);
+        Assert.AreEqual(StateBatting, State());
+    }
+
+    [TsukimiTest]
+    public void TheMachineIsOutOnlyInBatting()
+    {
+        Mimic.Join();
+        // No parts: the machine reads the server time; its own tests cover Suspend and Resume.
+        partsPrefab = null;
+        pitcher = null;
+        Start();
+        RequestState(StatePitching);
+        Assert.IsFalse(_machineActive);
+        RequestState(StateBatting);
+        Assert.IsTrue(_machineActive);
+        RequestState(StatePitching);
+        Assert.IsFalse(_machineActive, "leaving Batting puts the machine away");
+        RequestState(StatePitching);
+        Assert.IsFalse(_machineActive, "Pitching -> Off leaves it away");
+    }
+
+    [TsukimiTest]
+    public void APitchingHeldListenerIsKeptOnce()
+    {
+        UdonBehaviour self = (UdonBehaviour)(Component)this;
+        RegisterPitchingHeldListener(self);
+        RegisterPitchingHeldListener(self);
+        RegisterPitchingHeldListener(null);
+        Assert.AreEqual(1, _heldListeners.Length);
+    }
+
+    [TsukimiTest]
+    public void NobodyStandsInTheBatterBoxWithoutAPlate()
+    {
+        Mimic.Join();
+        homePlate = null;
+        Assert.IsFalse(IsLocalInBatterBox());
+    }
+}

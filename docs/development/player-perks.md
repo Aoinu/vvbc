@@ -29,7 +29,7 @@ Source: `Packages/org.vvbc.core/Runtime/Gameplay/Ball/Perk/` and `Runtime/Gamepl
 `PerkEffectsBehaviour` sits in `Runtime/` because it is the only place that sees the Bat, Ball
 and Locomotion types together (T# sees the own folder and below). The perk module sits under
 `Ball/` so that Pitch Fade and the Landing Indicator, which exist on every HomePlate including
-runtime LocalRigs, can follow the local player's perks themselves.
+local practice lanes, can follow the local player's perks themselves.
 
 ## Catalog
 

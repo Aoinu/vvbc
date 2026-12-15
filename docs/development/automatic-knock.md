@@ -296,7 +296,7 @@ first catch / bounce of the shot in play. Nothing is sent per frame.
 
 ## Main field: knock and batting pitcher
 
-The knock has no Local mode and no LocalRig: practice uses the shared knock only.
+The knock has no local copy: practice uses the shared knock only.
 `AutomaticKnockSetBehaviour` keeps no synced state; it holds the references (`knock`, `lane` = the
 main `HomePlateSetBehaviour`, `fieldMode` = the field-mode source) and applies the knocker's
 presentation on this client.

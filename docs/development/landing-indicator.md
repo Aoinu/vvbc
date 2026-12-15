@@ -6,8 +6,7 @@ the prediction, its radius follows the ball's height. It is a local visual only:
 the ball's flight, the strike judgment, contact, fielding or any synchronised state.
 
 `LandingIndicatorBehaviour` (`Runtime/Gameplay/Ball/LandingIndicatorBehaviour.cs`) sits on the
-`LandingIndicator` child of `HomePlate.prefab`, so every HomePlate (SharedRig and LocalRig of each
-HomePlateSet) has its own, bound to that HomePlate's `StrikeZoneBehaviour` and, through it, to
+`LandingIndicator` child of `HomePlate.prefab`, so every HomePlate (each HomePlateSet's SharedRig and each local practice lane's) has its own, bound to that HomePlate's `StrikeZoneBehaviour` and, through it, to
 its Ball. A lane's indicator therefore only ever follows its own Ball.
 
 An indicator without a HomePlate (`zone` empty) follows the Ball in its `ball` field instead.
@@ -66,7 +65,7 @@ Magnus coefficients, `battedSpinHalfLife`, `Physics.gravity` and `Time.fixedDelt
 - Everything clears on: the first ground contact of the batted flight (`_OnBallGroundContact`;
   that flight sequence is never shown again, a bounce of the pitch before the hit does not
   count), a catch or hold, Stage/reset/Suspend, a new pitch or any other new flight sequence,
-  the indicator turned off, and `OnDisable` (Shared/Local switch, LocalRig destroyed). With no
+  the indicator turned off, and `OnDisable`. With no
   flight tracked the behaviour disables itself; the Ball's events still reach it.
 
 ## Marker
@@ -131,4 +130,4 @@ swing the bat): the circle lies flat, round, white outline with a faint interior
 full 20 m diameter; the first prediction is placed directly; the predicted point matched where the
 ball crossed the ground height within a few centimetres; the first bounce hides it for good;
 Lanes B and C stay idle. Not verified: a real swing contact (`ApplyPendingContact`), a received Hit
-from another client, LocalRig, multiple VRChat clients, Quest.
+from another client, a local practice lane, multiple VRChat clients, Quest.

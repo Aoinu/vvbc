@@ -19,8 +19,9 @@ Every prefab below depends only on `org.vvbc.core`, `org.vvbc.assets` and the VR
   the clip changes, update both values and `ReleasePoint`; the clip carries no Animation Event.
 - `Runtime/Prefabs/HomePlateSet.prefab` is the complete lane: `HomePlate` (models under its
   `Visual`), `Ball`, `BattingPitcherMachine`, the two `BatSpawnSwitch` and a
-  `PitchSettingsPanel`, all wired, plus the optional Local practice mode. Placement, layout
-  and the Shared / Local modes are in [HomePlateSet](home-plate-set.md). The switches stay
+  `PitchSettingsPanel`, all wired: the shared lane. Placement and layout are in
+  [HomePlateSet](home-plate-set.md). `LocalPracticeLane.prefab` is the lane every player has to
+  themselves, with a local-only copy of the same machine ([Local practice lane](local-practice-lane.md)). The switches stay
   outside `HomePlate` because only the two batter-box triggers may be colliders under it.
 - `PitchSettingsPanel.prefab` (see [Pitch UI](#pitch-ui)) can also be placed on its own with
   its page's `pitcher` assigned. It is not part of the pitcher prefab because it also depends
@@ -287,8 +288,7 @@ buttons) and the right side with `CONTROLS` / `PITCH EDITOR` tabs and the `RANDO
   saved build; choosing another type loads that type's standard build (all 0.5). Rows show
   the type with its parameters in percent. `ADD PITCH` or the tab opens a new 4-Seam to zone
   5. The draft stays open until the Owner confirms the save; a full list, an interrupted save
-  or an unavailable state shows its reason and keeps the draft for another SAVE; switching the
-  page to another pitcher (Shared/Local) drops the draft.
+  or an unavailable state shows its reason and keeps the draft for another SAVE.
 - Next Pitch: `STOPPED`, `AWAITING CONTACT` (seconds to the fallback), `RESET IN PROGRESS`
   (seconds until the next pitch can be *prepared*, not the pitch itself), `BALL HELD`,
   `PREPARING` (elapsed time and a sweeping gauge), `PITCH SCHEDULED` (seconds to the

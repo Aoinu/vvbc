@@ -276,7 +276,9 @@ public partial class ManualPitchBehaviour
         _markerPlaced = false;
     }
 
-    // Read once for the local player; Save is refused until this has run.
+    // Read once for the local player; Save is refused until this has run. A mound instantiated
+    // after the event (a local practice lane's) never receives it: Start restores it instead when
+    // its playerSettings was already restored (_RestoreNow), so either order restores once.
 #if VVBC_PROFILING
     public override void OnPlayerRestored(VRCPlayerApi player)
     {
@@ -289,7 +291,23 @@ public partial class ManualPitchBehaviour
     public override void OnPlayerRestored(VRCPlayerApi player)
 #endif
     {
-        if (!Utilities.IsValid(player) || !player.isLocal || _restored) return;
+        if (!Utilities.IsValid(player) || !player.isLocal) return;
+        _RestoreNow();
+    }
+
+    // Start: a mound instantiated after the local player's PlayerData was restored never receives
+    // OnPlayerRestored, so it restores when its playerSettings already has.
+    public void _RestoreIfMissed()
+    {
+        if (playerSettings != null && playerSettings.restored) _RestoreNow();
+    }
+
+    // Restores the local player's stored calibration once; later calls do nothing.
+    public void _RestoreNow()
+    {
+        if (_restored) return;
+        VRCPlayerApi player = Networking.LocalPlayer;
+        if (!Utilities.IsValid(player)) return;
         _restored = true;
         if (PlayerData.TryGetInt(player, KeyVersion, out int version) &&
             PlayerData.TryGetInt(player, KeyHand, out int hand) &&

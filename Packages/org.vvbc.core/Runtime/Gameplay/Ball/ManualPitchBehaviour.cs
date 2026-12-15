@@ -526,6 +526,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         SetActive(releasePlate, false);
         ClearReleaseFeedback();
         ShowDebugText("");
+        _RestoreIfMissed();
     }
 
     // The release plate, the feedback and the control settings were added after scene

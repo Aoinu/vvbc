@@ -44,7 +44,8 @@ nothing left from an earlier flick can cancel a later one. The gesture follows t
 of SylanTroh's GMMenu (`GMMenuToggle`, MIT: down then up, -0.65 / 0.5, 0.75 s, Tab on desktop).
 A completed flick summons nothing while one of `stickUsers` holds the right stick (its
 `rightStickInUse`): every mound in pitcher mode and the [catcher lead](catcher-lead.md) in catcher
-mode, where the stick selects the pitch type. Connect Unified Menu In Open Scene wires the list.
+mode, where the stick selects the pitch type. Connect Unified Menu In Open Scene wires the list;
+a local practice lane adds its runtime mound at Start.
 
 **Desktop: `desktopKey` (Tab).** Udon has no input event for an arbitrary key, so `Update` polls
 `Input.GetKeyDown`; for a VR player `Update` returns at once. Whether the player is in VR is read

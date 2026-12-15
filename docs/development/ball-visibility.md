@@ -30,7 +30,7 @@ every ball by its own player's settings.
 
 **Which ball.** The four aids (flight path, enlargement, marker, outline) are drawn on the main
 field's ball only: the main HomePlateSet's shared Ball, which is also the knock's Ball. Bullpen and
-other lanes' balls and LocalRigs never draw them. The **unlit ball** applies to every ball
+other lanes' balls (local practice lanes included) never draw them. The **unlit ball** applies to every ball
 (`BallBehaviour`) and to the knock's waiting ball (`DisplayBall`), at all times.
 
 **When.** The aids are drawn while the ball is **flying** on this client: from `StartFlight`
@@ -64,7 +64,7 @@ local settings and the view of the Config page (the menu's views live on `Logic`
   `AutomaticKnockBehaviour` (`ball`, `displayBall`); `unlitBallMaterial` (`MT_BallUnlit`), set by
   the menu prefab builder.
 - `RegisterBall(BallBehaviour ball)`: every ball registers at its `Start` (and, if it had not yet,
-  at its first flight) and is pushed the current values at once. Destroyed balls (an ended LocalRig)
+  at its first flight) and is pushed the current values at once. Destroyed balls
   leave null entries that are skipped and reused.
 - Push: the main field's ball gets `ApplyVisibility(path, enlarge, marker, outline, enlargeDistance)`
   with the settings; every other ball gets all four off. Every ball gets `ApplyUnlit(material or null)`.

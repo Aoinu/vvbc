@@ -6,7 +6,7 @@ colour, the predicted strike/ball call. It is a local visual only: it never chan
 flight, the strike judgment, contact or any synchronised state.
 
 `PitchFadeBehaviour` (`Runtime/Gameplay/Ball/PitchFadeBehaviour.cs`) sits on the `PitchFade` child of
-`HomePlate.prefab`, so every HomePlate (SharedRig and LocalRig of each HomePlateSet) has its own,
+`HomePlate.prefab`, so every HomePlate (each HomePlateSet's SharedRig and each local practice lane's) has its own,
 bound to that HomePlate's `StrikeZoneBehaviour` and, through it, to its Ball.
 
 ## Levels
@@ -73,7 +73,7 @@ the boundary.
 ## Display
 
 - Only the local batter sees rings: on the SharedRig, the client that holds the batter's box
-  (`StrikeZoneBehaviour.IsLocalOccupant`); a LocalRig exists only on its practising client.
+  (`StrikeZoneBehaviour.IsLocalOccupant`); a local practice lane's HomePlate is local-only, so every client is its own batter there.
 - When the release arrives, a ring is shown only if the displayed ball has not reached it yet. Its
   start distance `d0` is the ball's remaining progress then, so a late launch still starts at
   full size.
@@ -83,7 +83,7 @@ the boundary.
   axis lets a ball that leaves the predicted path still pass its rings.
 - Everything clears on: a ring reached, a hit (`contactConsumed`) or any new flight sequence
   (remote hit, catch, throw, Stage, reset, Suspend), the first ground contact (`_OnBallGroundContact`),
-  the batter leaving the box, the fade turned off, and `OnDisable` (LocalRig destroyed).
+  the batter leaving the box, the fade turned off, and `OnDisable`.
   With no ring shown the behaviour disables itself; the Ball's events still reach it.
 
 Rings are four `LineRenderer` loops (32 points, diameter 1 in local XY, scaled to the diameter)
