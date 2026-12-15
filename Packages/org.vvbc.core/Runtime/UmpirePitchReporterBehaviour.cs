@@ -262,28 +262,40 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         Vector3 sweet = _motion.swingSweet;
         Vector3 axis = _motion.swingRotation * Vector3.up;
         if (_revision != revision || _grip != grip || _length <= 0f)
-        {
-            if (_waiting && _observed) _missing = true;
-            _stroke.BreakTrack();
-            _revision = revision;
-            _grip = grip;
-            float fraction = _motion.sweetSpotNormalized;
-            _sweetFraction = fraction;
-            _length = fraction > 0f ? Vector3.Dot(sweet - root, axis) / fraction : 0f;
-            _batScale = _motion.batLength > 0f ? _length / _motion.batLength : 0f;
-            _barrel = new Vector2(_length * Mathf.Max(0.5f, _motion.contactStartNormalized), _length * _motion.contactEndNormalized);
-        }
+            BindBat(revision, grip, Vector3.Dot(sweet - root, axis), _motion.sweetSpotNormalized, _motion.batLength,
+                _motion.contactStartNormalized, _motion.contactEndNormalized);
+        if (ObservePose(time, root, sweet, axis)) CompleteStroke(time);
+        if (_waiting || _tail) RecordFrame(time);
+    }
+
+    // A new grip or a reset history is another bat track: along is the sweet spot's distance from the root.
+    private void BindBat(int revision, int grip, float along, float fraction, float batLength, float contactStart, float contactEnd)
+    {
+        if (_waiting && _observed) _missing = true;
+        _stroke.BreakTrack();
+        _revision = revision;
+        _grip = grip;
+        _sweetFraction = fraction;
+        _length = fraction > 0f ? along / fraction : 0f;
+        _batScale = batLength > 0f ? _length / batLength : 0f;
+        _barrel = new Vector2(_length * Mathf.Max(0.5f, contactStart), _length * contactEnd);
+    }
+
+    // One solved pose in world space. True when it completes a stroke.
+    private bool ObservePose(double time, Vector3 root, Vector3 sweet, Vector3 axis)
+    {
         if (_side == 0)
         {
             float side = Vector3.Dot(root - _origin, _right);
             if (Mathf.Abs(side) > 0.1f) _side = side < 0f ? 1 : -1;
         }
-        bool complete = false;
-        if (_side == 0 || _depth <= 0f) _stroke.BreakTrack();
-        else complete = _stroke.Observe(time, LocalVector(root - _origin), LocalVector(axis),
+        if (_side == 0 || _depth <= 0f)
+        {
+            _stroke.BreakTrack();
+            return false;
+        }
+        return _stroke.Observe(time, LocalVector(root - _origin), LocalVector(axis),
             Vector3.Dot(sweet - _origin, _forward), _length, _barrel, plateWidth, _depth);
-        if (complete) CompleteStroke(time);
-        if (_waiting || _tail) RecordFrame(time);
     }
 
     private void CompleteStroke(double time)
@@ -476,20 +488,26 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 
     private void EvaluateWindow(double now)
     {
-        bool expired = now >= _release + HistoryHoldSeconds;
         if (!_contact && _plate < 0 && _ground < 0 && _caught < 0)
         {
-            if (expired) AbortPitch("NoOutcome");
+            if (now >= _release + HistoryHoldSeconds) AbortPitch("NoOutcome");
             return;
         }
+        if (JudgeWindow(now)) ReportWindow();
+    }
+
+    // False while the swing window of a pitch with an outcome is still open; then _lastSwing is the answer.
+    private bool JudgeWindow(double now)
+    {
+        bool expired = now >= _release + HistoryHoldSeconds;
         double due = _stroke.Deadline(_open, _close);
         bool yes = IsSwing();
-        if (!_contact && !(yes && _caught >= 0) && !expired && now <= due) return;
+        if (!_contact && !(yes && _caught >= 0) && !expired && now <= due) return false;
         bool unknown = _missing || (_previousHeld && _slot >= 0 && _frameData[_slot * Columns + 2] == 0) || (_held && (!_observed || _stroke.phase == SwingStroke.Deep ||
             _lastSample < System.Math.Min(_close, now) - SwingRules.Gap)) || (expired && now <= due);
         _lastSwing = yes ? SwingRules.SwingYes : unknown ? SwingRules.SwingUnknown : SwingRules.SwingNo;
         if (!_held && _motion != null && !_missing) _lastSwing = SwingRules.SwingNo;
-        ReportWindow();
+        return true;
     }
 
     private void AbortPitch(string reason)
