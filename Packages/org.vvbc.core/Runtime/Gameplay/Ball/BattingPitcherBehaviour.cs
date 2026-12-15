@@ -165,7 +165,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     [Tooltip("HomePlate to aim at. Its Ball is used for this pitcher.")]
     public StrikeZoneBehaviour strikeZone;
     public GameObject animationBall;
-    [Tooltip("Local practice copy (LocalRig): no Ownership, no serialization; reservations commit at once.")]
+    [Tooltip("Local practice lane copy (LocalLane): no Ownership, no serialization; reservations commit at once.")]
     public bool localOnly;
     [Range(0, 9), Tooltip("Which machine this is among the world's batting pitchers (part of its pitches' lineage, PitchLineage.MachineBase). Give each machine its own.")]
     public int lineageSlot;
@@ -269,7 +269,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // Owner-local seed of Rotating wake phases, drawn once at Start; advanced only when a pitch
     // with a Rotating wake (Knuckle) is prepared. Never synced: the phase itself is.
     private int _phaseSeed = 54321;
-    // Lane in Local Mode, lane machine hidden, or LocalRig ending: nothing is prepared, played or sent.
+    // Lane machine hidden or local lane out of Batting: nothing is prepared, played or sent.
     private bool _suspended;
     // The lane (HomePlateSet) does not run this pitcher: no new preparation even when the synced
     // Running flag is set. Local to each client; the lane's synced state decides it.
@@ -359,7 +359,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         _listeners = next;
     }
 
-    // Lane switched to Local Mode, or this LocalRig is ending. A forced stop, unlike Stop: the
+    // A local lane leaving Batting. A forced stop, unlike Stop: the
     // committed motion, an unsent reservation and the flight end now, and leftover delayed events
     // find their pitch already handled. Settings and the playlist are kept.
     public void _Suspend()
@@ -424,7 +424,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
 
     public bool IsSuspended() { return _suspended; }
 
-    // Hides the model while this client practises on a LocalRig in the same place.
+    // Hides the model while its lane puts the machine away.
     public void SetVisualHidden(bool hidden)
     {
         if (animator != null && animator.gameObject != gameObject) animator.gameObject.SetActive(!hidden);
@@ -864,7 +864,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         Sync();
         // With nobody else in the instance there is no receiver to confirm the send (ClientSim
         // never calls OnPostSerialization either), so the schedule is committed directly. A
-        // LocalRig never sends and always commits here.
+        // local lane's machine never sends and always commits here.
         if (localOnly || VRCPlayerApi.GetPlayerCount() <= 1) CommitReservation();
     }
 

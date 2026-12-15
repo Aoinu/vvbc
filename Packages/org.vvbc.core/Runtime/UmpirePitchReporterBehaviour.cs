@@ -262,28 +262,39 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         Vector3 sweet = _motion.swingSweet;
         Vector3 axis = _motion.swingRotation * Vector3.up;
         if (_revision != revision || _grip != grip || _length <= 0f)
-        {
-            if (_waiting && _observed) _missing = true;
-            _stroke.BreakTrack();
-            _revision = revision;
-            _grip = grip;
-            float fraction = _motion.sweetSpotNormalized;
-            _sweetFraction = fraction;
-            _length = fraction > 0f ? Vector3.Dot(sweet - root, axis) / fraction : 0f;
-            _batScale = _motion.batLength > 0f ? _length / _motion.batLength : 0f;
-            _barrel = new Vector2(_length * Mathf.Max(0.5f, _motion.contactStartNormalized), _length * _motion.contactEndNormalized);
-        }
+            BindBat(revision, grip, Vector3.Dot(sweet - root, axis), _motion.sweetSpotNormalized, _motion.batLength,
+                _motion.contactStartNormalized, _motion.contactEndNormalized);
+        if (ObservePose(time, root, sweet, axis)) CompleteStroke(time);
+        if (_waiting || _tail) RecordFrame(time);
+    }
+
+    // A new grip or a reset history only measures the bat again: along is the sweet spot's distance from the
+    // root. The stroke goes on, and its own continuity checks decide whether the pose still follows.
+    private void BindBat(int revision, int grip, float along, float fraction, float batLength, float contactStart, float contactEnd)
+    {
+        _revision = revision;
+        _grip = grip;
+        _sweetFraction = fraction;
+        _length = fraction > 0f ? along / fraction : 0f;
+        _batScale = batLength > 0f ? _length / batLength : 0f;
+        _barrel = new Vector2(_length * Mathf.Max(0.5f, contactStart), _length * contactEnd);
+    }
+
+    // One solved pose in world space. True when it completes a stroke.
+    private bool ObservePose(double time, Vector3 root, Vector3 sweet, Vector3 axis)
+    {
         if (_side == 0)
         {
             float side = Vector3.Dot(root - _origin, _right);
             if (Mathf.Abs(side) > 0.1f) _side = side < 0f ? 1 : -1;
         }
-        bool complete = false;
-        if (_side == 0 || _depth <= 0f) _stroke.BreakTrack();
-        else complete = _stroke.Observe(time, LocalVector(root - _origin), LocalVector(axis),
+        if (_side == 0 || _depth <= 0f)
+        {
+            _stroke.BreakTrack();
+            return false;
+        }
+        return _stroke.Observe(time, LocalVector(root - _origin), LocalVector(axis),
             Vector3.Dot(sweet - _origin, _forward), _length, _barrel, plateWidth, _depth);
-        if (complete) CompleteStroke(time);
-        if (_waiting || _tail) RecordFrame(time);
     }
 
     private void CompleteStroke(double time)
@@ -342,6 +353,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 
     public void _OnBallPitchReleased()
     {
+        if (_watchReceiver != null) _StopWatching();
         if (ball == null || match == null || strikeZone == null) return;
         int pitcher = ball.releasedPitchPitcher;
         int number = ball.releasedPitchNumber;
@@ -443,9 +455,18 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         int number = ball.CurrentLineageNumber();
         // Every client: what this client's crossing saw stands in on the MatchManager Owner when
         // the batter's pitch result never arrives (docs/development/automatic-umpire.md#default-rulings).
-        if (pitcher > 0 && number > 0)
+        if (pitcher > 0 && number > 0 && StandsIn(SamePitch(pitcher, number), crossing.contactEnded))
             match.ObservePitchOutcome(pitcher, number, OutcomeFlags(crossing.hasResult, crossing.isStrike, crossing.bounced, false));
-        if (!SamePitch(pitcher, number)) return;
+        if (!SamePitch(pitcher, number))
+        {
+            if (pitcher > 0 && number > 0 && crossing.hasResult)
+            {
+                _watchPitcher = pitcher;
+                _watchNumber = number;
+                _WatchResult();
+            }
+            return;
+        }
         _waitFlags = OutcomeFlags(crossing.hasResult, crossing.isStrike, crossing.bounced, crossing.contactEnded);
         _contact = _contact || crossing.contactEnded;
         if (_contact && _contactAt < 0) _contactAt = Time.timeAsDouble;
@@ -476,20 +497,26 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 
     private void EvaluateWindow(double now)
     {
-        bool expired = now >= _release + HistoryHoldSeconds;
         if (!_contact && _plate < 0 && _ground < 0 && _caught < 0)
         {
-            if (expired) AbortPitch("NoOutcome");
+            if (now >= _release + HistoryHoldSeconds) AbortPitch("NoOutcome");
             return;
         }
+        if (JudgeWindow(now)) ReportWindow();
+    }
+
+    // False while the swing window of a pitch with an outcome is still open; then _lastSwing is the answer.
+    private bool JudgeWindow(double now)
+    {
+        bool expired = now >= _release + HistoryHoldSeconds;
         double due = _stroke.Deadline(_open, _close);
         bool yes = IsSwing();
-        if (!_contact && !(yes && _caught >= 0) && !expired && now <= due) return;
+        if (!_contact && !(yes && _caught >= 0) && !expired && now <= due) return false;
         bool unknown = _missing || (_previousHeld && _slot >= 0 && _frameData[_slot * Columns + 2] == 0) || (_held && (!_observed || _stroke.phase == SwingStroke.Deep ||
             _lastSample < System.Math.Min(_close, now) - SwingRules.Gap)) || (expired && now <= due);
         _lastSwing = yes ? SwingRules.SwingYes : unknown ? SwingRules.SwingUnknown : SwingRules.SwingNo;
         if (!_held && _motion != null && !_missing) _lastSwing = SwingRules.SwingNo;
-        ReportWindow();
+        return true;
     }
 
     private void AbortPitch(string reason)
@@ -508,6 +535,13 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
             return (flags | ContactRules.PitchFlagSwing) & ~ContactRules.PitchFlagSwingUnknown;
         if (swing == SwingRules.SwingUnknown) return flags | ContactRules.PitchFlagSwingUnknown;
         return flags;
+    }
+
+    // Whether this client's crossing may stand in for the batter's pitch result: not a crossing
+    // predicted for a pitch another player hit, which is for the phantom only.
+    public static bool StandsIn(bool ownPitch, bool contactEnded)
+    {
+        return ownPitch || !contactEnded;
     }
 
     public static int OutcomeFlags(bool hasResult, bool isStrike, bool bounced, bool contact)
@@ -530,10 +564,11 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
             _peakAngular = _motion.measuredPeakAngularSpeed;
         }
         int flags = SwingFlags(_waitFlags | (_contact ? ContactRules.PitchFlagContact : 0), _lastSwing);
+        _paintFlags = flags;
+        if (crossing != null) _PaintPhantom();
         if ((flags & ContactRules.PitchFlagSwing) != 0)
         {
             _swings++;
-            if (crossing != null) crossing.NotifySwing();
             if (!_contact && _feedback != null) _miss = _feedback.ConfirmSwingMiss(_waitPitcher, _waitNumber);
         }
         else if (_lastSwing == SwingRules.SwingUnknown) _swingUnknown++;
@@ -559,6 +594,66 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         TryRecord();
         _tail = _contact && StillSwinging(_decision);
         if (!_tail) SealTrace();
+    }
+
+    // ---- Phantom colour (every client shows the batter's pitch result) ----
+    private MatchEventReceiverBehaviour _watchReceiver;
+    private PlayerEventCollectorBehaviour _watchFrom;
+    private int _watchPitcher, _watchNumber, _paintFlags;
+    private bool _painted;
+
+    // These are public and work on fields: calls into other Behaviours stay out of the large
+    // methods that need them (docs/development/tsharp-performance.md).
+    public void _PaintPhantom()
+    {
+        crossing.ApplyResult((_paintFlags & ContactRules.PitchFlagZoneStrike) != 0, (_paintFlags & ContactRules.PitchFlagSwing) != 0,
+            (_paintFlags & ContactRules.PitchFlagContact) != 0);
+    }
+
+    // Not this client's pitch to report: its phantom takes the colour of the batter's pitch result,
+    // read from the batter's collector now or when it arrives (the receiver tells this reporter).
+    // Only the player in this lane's box counts (a synced field: asking the match for the batter
+    // up costs far more code here).
+    // For pitch _watchPitcher/_watchNumber.
+    public void _WatchResult()
+    {
+        PlayerEventCollectorBehaviour local = Collector();
+        MatchEventReceiverBehaviour receiver = local != null ? local.receiver : null;
+        if (receiver == null) return;
+        int batter = strikeZone != null ? strikeZone.occupantPlayerId : 0;
+        if (batter <= 0) return;
+        _watchFrom = receiver.FindCollector(batter);
+        _PaintWatched();
+        if (_painted) return;
+        _watchReceiver = receiver;
+        receiver.pitchResultSource = batter;
+        receiver.pitchResultListener = _self;
+    }
+
+    // Reads _watchFrom; _painted tells whether it held the watched pitch's result.
+    public void _PaintWatched()
+    {
+        _painted = false;
+        if (_watchFrom == null) return;
+        int flags = ContactRules.FindPitchResult(_watchFrom.GetRecords(), _watchPitcher, _watchNumber);
+        if (flags < 0) return;
+        _paintFlags = flags;
+        _PaintPhantom();
+        _painted = true;
+    }
+
+    public void _StopWatching()
+    {
+        if (_watchReceiver.pitchResultListener == _self) _watchReceiver.pitchResultListener = null;
+        _watchReceiver = null;
+    }
+
+    public void _OnBatterEventsArrived()
+    {
+        if (_watchReceiver == null || crossing == null) return;
+        _watchFrom = _watchReceiver.arrivedCollector;
+        _PaintWatched();
+        if (_painted) _StopWatching();
     }
 
     // The local player may be the batter of this pitch: the batter of the live play this client

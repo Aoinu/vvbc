@@ -35,7 +35,7 @@ practice play without a commit; practice play ids start at `PracticeGameStateBeh
 receiver, engine and calls key everything by play id). The practice umpire is the main field only:
 its state follows the MatchManager's ball (`MatchBallQueryAdapterBehaviour.ball`) and only the
 HomePlate whose `UmpirePitchReporterBehaviour.practiceField` is on reports practice pitches. Bullpens,
-batting lanes, LocalRigs and practice spaces get nothing.
+batting lanes, local practice lanes and practice spaces get nothing.
 
 ## Knock shots
 

@@ -821,10 +821,36 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         if (_localCollector == collector) _localCollector = null;
     }
 
+    // ---- Pitch result watcher (any client) ----
+    // A lane's pitch reporter whose phantom waits for the batter's pitch result: told
+    // "_OnBatterEventsArrived" when the events of player pitchResultSource change here, with
+    // that collector in arrivedCollector. One watcher at a time; the reporter clears it.
+    [HideInInspector] public UdonBehaviour pitchResultListener;
+    [HideInInspector] public int pitchResultSource;
+    [HideInInspector] public PlayerEventCollectorBehaviour arrivedCollector;
+
+    public PlayerEventCollectorBehaviour FindCollector(int playerId)
+    {
+        for (int i = 0; i < _collectorCount; i++)
+            if (_collectors[i] != null && _collectors[i].GetSourceId() == playerId) return _collectors[i];
+        return null;
+    }
+
+    public void _TellPitchWatcher()
+    {
+        if (arrivedCollector.GetSourceId() == pitchResultSource) pitchResultListener.SendCustomEvent("_OnBatterEventsArrived");
+    }
+
     // A collector's events changed here (its owner recorded or resent, or they arrived).
     public void CollectorChanged(PlayerEventCollectorBehaviour collector)
     {
-        if (collector == null || !IsAuthority()) return;
+        if (collector == null) return;
+        if (pitchResultListener != null)
+        {
+            arrivedCollector = collector;
+            _TellPitchWatcher();
+        }
+        if (!IsAuthority()) return;
         if (!PrepareContext())
         {
             _scanPending = true;

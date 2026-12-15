@@ -1475,6 +1475,26 @@ public partial class BallBehaviour
             PlayRemoteHitAudio(_acceptedBatterId, _acceptedHitStrength, _acceptedVelocity, _acceptedPosition);
     }
 
+    // The accepted Hit was struck on the pitch this client still flies: its strike-zone observer
+    // has no crossing of it yet and would never get one.
+    private bool HitEndsTrackedPitch()
+    {
+        return _acceptedKind == HitState && flying && _flightOrigin == PitchState && _sampleCount > 0 &&
+            motionObserver != null && _lineage.pitcher == _acceptedLineage.pitcher && _lineage.number == _acceptedLineage.number;
+    }
+
+    // The observer predicts the crossing from the pitch's last state here, as on the batter's
+    // client at the contact, so every client shows the phantom of a pitch that was hit
+    // (docs/development/automatic-umpire.md#pitch-result-batters-client). Public and without locals: the call
+    // into the observer stays out of LaunchAccepted (docs/development/tsharp-performance.md).
+    public void _TellObserverHit()
+    {
+        motionObserver.NotifyContact(_times[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity],
+            _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity],
+            _velocities[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity],
+            _angularVelocities[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity]);
+    }
+
     // Starts the accepted flight where it is after elapsed seconds, or stops a stale pitch.
     private void LaunchAccepted(double elapsed)
     {
@@ -1503,6 +1523,7 @@ public partial class BallBehaviour
         _catchUpGlove = null;
         if (!pitch)
         {
+            if (HitEndsTrackedPitch()) _TellObserverHit();
             StartFlight(state.position, state.velocity, state.spin, false, spinHalfLife);
             _flightOrigin = _acceptedKind;
             _flightFromPitch = _acceptedKind == ThrowState && _acceptedFromPitch;

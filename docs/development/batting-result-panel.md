@@ -312,7 +312,7 @@ row above the existing result list.
     and the Bat strip, and a white square for the bars (drawn by the panel builder);
   - the ball dots use the built-in circle. `org.vvbc.assets` unchanged. TextMeshPro with the
     existing font (English only).
-- HomePlateSet Local Mode rigs have no BattingFeedback today, so they get no panel.
+- Local practice lanes ([LocalPracticeLane](local-practice-lane.md)) have no BattingFeedback today, so they get no panel.
 
 ## Tests
 

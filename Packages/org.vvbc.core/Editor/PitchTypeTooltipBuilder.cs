@@ -73,6 +73,7 @@ namespace VVBC.Editor
             importer.alphaIsTransparency = true;
             importer.alphaSource = TextureImporterAlphaSource.FromInput;
             importer.mipmapEnabled = true;
+            importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter;   // Box blurs at a distance (SDK alert)
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.maxTextureSize = 1024;
@@ -141,6 +142,7 @@ namespace VVBC.Editor
                 Quad(root.transform, "Fill", fill, new Vector3(0f, shapeY, -0.001f), new Vector3(Width, PanelHeight + TailHeight, 1f), 1);
                 Quad(root.transform, "Lock", padlock, new Vector3(-Width * 0.5f + LockCentreInset, panelY, -0.002f), new Vector3(LockSize, LockSize, 1f), 2);
                 Text(root.transform, new Vector3(TextCentreX, panelY, -0.002f));
+                UploadReadiness.ApplySuperSampledUi(contents);
                 PrefabUtility.SaveAsPrefabAsset(contents, MoundPrefabPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(contents); }
@@ -214,6 +216,7 @@ namespace VVBC.Editor
                     text.fontSharedMaterial = outline;
                     count++;
                 }
+                UploadReadiness.ApplySuperSampledUi(contents);
                 PrefabUtility.SaveAsPrefabAsset(contents, ThrowAimPrefabPath);
                 Debug.Log("[VVBC] outlined " + count + " ThrowAim labels");
             }

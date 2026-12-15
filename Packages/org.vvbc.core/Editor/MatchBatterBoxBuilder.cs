@@ -132,6 +132,7 @@ namespace VVBC.Editor
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            UploadReadiness.ApplySuperSampledUi(go);
             return tmp;
         }
 

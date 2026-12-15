@@ -91,20 +91,10 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     }
 #endif
     public BattingPitcherBehaviour pitcher;
-    [Tooltip("Optional lane (HomePlateSet). When set, the lane decides which pitcher this page edits.")]
+    [Tooltip("Optional shared lane (HomePlateSet). START / STOP then go through the lane.")]
     public HomePlateSetBehaviour lane;
-
-    [Header("Lane mode")]
-    public GameObject modeBar;
-    public TextMeshProUGUI modeText;
-    public TextMeshProUGUI modeButtonText;
-    public GameObject endPracticeButton;
-    public GameObject joinOverlay;
-    public GameObject confirmDialog;
-    public TextMeshProUGUI footerText;
-    [Tooltip("Footer shown in Local Mode; the Shared footer is the text authored on footerText.")]
-    public string localFooter = "Local practice: your pitcher, ball, playlist and settings stay on this client.";
-    private string _sharedFooter;
+    [Tooltip("Optional LocalLane. START / STOP then go through the lane.")]
+    public LocalLaneBehaviour localLane;
 
     [Header("Header")]
     public TextMeshProUGUI ownerText;
@@ -216,10 +206,6 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     private void Start()
 #endif
     {
-        if (footerText != null) _sharedFooter = footerText.text;
-        if (lane != null) pitcher = lane.ActivePitcher();
-        HideConfirm();
-        RefreshMode();
         applying = true;
         if (speedSlider != null) { speedSlider.minValue = BattingPitcherBehaviour.MinSpeedKmh; speedSlider.maxValue = BattingPitcherBehaviour.MaxSpeedKmh; }
         if (spinSlider != null) { spinSlider.minValue = BattingPitcherBehaviour.MinSpinRpm; spinSlider.maxValue = BattingPitcherBehaviour.MaxSpinRpm; }
@@ -232,76 +218,11 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         _OnPitcherStateChanged();
     }
 
-    // Points the page at another pitcher (Shared, a LocalRig's, or none). The old pitcher stops
-    // notifying this page, and drafts meant for it are dropped rather than sent to the new one.
-    public void SetPitcher(BattingPitcherBehaviour next)
-    {
-        if (next == pitcher) return;
-        UdonBehaviour self = GetComponent<UdonBehaviour>();
-        if (pitcher != null) pitcher.UnregisterSettingsListener(self);
-        pitcher = next;
-        commitScheduled = false;
-        saveToken = 0;
-        editing = false;
-        ShowEditorMessage("");
-        ShowEditor(false);
-        if (pitcher != null)
-        {
-            pitcher.RegisterSettingsListener(self);
-            _OnPitcherStateChanged();
-        }
-    }
-
-    // The lane mode or this client's LocalRig changed.
+    // The lane's state changed (the field mode, the knock, a LocalLane's state).
     public void _OnLaneChanged()
     {
-        if (lane == null) return;
-        SetPitcher(lane.ActivePitcher());
-        if (!lane.IsLocalMode()) HideConfirm();
-        RefreshMode();
         RefreshHeader();
     }
-
-    private void RefreshMode()
-    {
-        bool switching = lane != null && lane.allowModeSwitching;
-        bool local = lane != null && lane.IsLocalMode();
-        bool rig = lane != null && lane.HasLocalRig();
-        if (modeBar != null) modeBar.SetActive(switching);
-        if (modeText != null) modeText.text = local ? "LOCAL MODE" : "SHARED MODE";
-        if (modeButtonText != null) modeButtonText.text = local ? "SWITCH TO SHARED" : "SWITCH TO LOCAL";
-        if (endPracticeButton != null) endPracticeButton.SetActive(local && rig);
-        if (joinOverlay != null) joinOverlay.SetActive(local && !rig);
-        if (footerText != null && _sharedFooter != null) footerText.text = local ? localFooter : _sharedFooter;
-    }
-
-    private void HideConfirm()
-    {
-        if (confirmDialog != null) confirmDialog.SetActive(false);
-    }
-
-    // Shared -> Local at once; Local -> Shared asks first.
-    public void _ToggleMode()
-    {
-        if (lane == null || !lane.allowModeSwitching) return;
-        if (!lane.IsLocalMode())
-        {
-            lane._RequestLocalMode();
-            return;
-        }
-        if (confirmDialog != null) confirmDialog.SetActive(true);
-        else lane._RequestSharedMode();
-    }
-
-    public void _ConfirmShared()
-    {
-        HideConfirm();
-        if (lane != null) lane._RequestSharedMode();
-    }
-
-    public void _CancelShared() { HideConfirm(); }
-    public void _JoinPractice() { if (lane != null) lane._JoinPractice(); }
-    public void _EndPractice() { if (lane != null) lane._EndPractice(); }
 
     // Synced state, Ownership or the cycle changed. A pending local draft is not overwritten.
 #if VVBC_PROFILING
@@ -391,7 +312,8 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
 #endif
     {
         if (pitcher == null) return;
-        if (lane != null) lane.RequestMachineRunning(!pitcher.IsRunning());
+        if (localLane != null) localLane.RequestMachineRunning(!pitcher.IsRunning());
+        else if (lane != null) lane.RequestMachineRunning(!pitcher.IsRunning());
         else pitcher.RequestRunning(!pitcher.IsRunning());
     }
 

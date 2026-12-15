@@ -51,6 +51,34 @@ public partial class BallBehaviour
     }
 
     [TsukimiTest]
+    public void AHitOnTheTrackedPitchTellsTheStrikeZoneObserver()
+    {
+        flying = true;
+        _flightOrigin = PitchState;
+        _sampleCount = 1;
+        _lineage.pitcher = 7;
+        _lineage.number = 3;
+        _acceptedLineage.pitcher = 7;
+        _acceptedLineage.number = 3;
+        _acceptedKind = HitState;
+        bool wired = motionObserver != null;
+        bool hit = HitEndsTrackedPitch();
+        Assert.IsTrue(wired, "the observer is placed");
+        Assert.IsTrue(hit, "the hit of the pitch in flight");
+        _acceptedLineage.number = 2;
+        bool other = HitEndsTrackedPitch();
+        Assert.IsFalse(other, "a hit of another pitch");
+        _acceptedLineage.number = 3;
+        _acceptedKind = ThrowState;
+        bool thrown = HitEndsTrackedPitch();
+        Assert.IsFalse(thrown, "a throw");
+        _acceptedKind = HitState;
+        _flightOrigin = HitState;
+        bool batted = HitEndsTrackedPitch();
+        Assert.IsFalse(batted, "the pitch is no longer in flight");
+    }
+
+    [TsukimiTest]
     public void ResetWinsAnEqualSequenceRaceWithAnOldHit()
     {
         // The snapshots come from the current owner, a remote player.

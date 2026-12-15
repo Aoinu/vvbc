@@ -257,6 +257,7 @@ namespace VVBC.Editor
             velocity.y = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 2.4f, 0.05f, 0f, 0.08f, -0.9f, 0.11f, 0f, 1f, 0f));
             var renderer = ps.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.allowRoll = false;     // VRChat recommends billboards that do not roll with the head
             renderer.sharedMaterial = material;
             renderer.sortingFudge = -10f;
             return ps;
@@ -370,6 +371,7 @@ namespace VVBC.Editor
             velocity.z = new ParticleSystem.MinMaxCurve(0f, 0f);
             var renderer = ps.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.allowRoll = false;
             renderer.sharedMaterial = material;
             return ps;
         }
@@ -407,7 +409,8 @@ namespace VVBC.Editor
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             if (importer == null) throw new InvalidOperationException("No texture " + path);
             bool changed = importer.sRGBTexture || !importer.alphaIsTransparency || importer.wrapMode != TextureWrapMode.Clamp
-                || importer.textureCompression != TextureImporterCompression.CompressedHQ || !importer.mipmapEnabled;
+                || importer.textureCompression != TextureImporterCompression.CompressedHQ || !importer.mipmapEnabled
+                || importer.mipmapFilter != TextureImporterMipFilter.KaiserFilter;
             if (!changed) return;
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = false;
@@ -415,6 +418,7 @@ namespace VVBC.Editor
             importer.alphaIsTransparency = true;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.mipmapEnabled = true;
+            importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter;   // Box blurs distant text (SDK alert)
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             importer.SaveAndReimport();
         }

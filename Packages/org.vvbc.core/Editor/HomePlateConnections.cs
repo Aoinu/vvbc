@@ -15,7 +15,8 @@ namespace VVBC.Editor
         private static bool syncing;
         internal const string HomePlatePrefab = "Packages/org.vvbc.core/Runtime/Prefabs/HomePlate.prefab";
         internal const string HomePlateSetPrefab = "Packages/org.vvbc.core/Runtime/Prefabs/HomePlateSet.prefab";
-        internal const string LocalRigPrefab = "Packages/org.vvbc.core/Runtime/Prefabs/HomePlateLocalRig.prefab";
+        internal const string LocalLanePrefab = "Packages/org.vvbc.core/Runtime/Prefabs/LocalPracticeLane.prefab";
+        internal const string LocalLanePartsPrefab = "Packages/org.vvbc.core/Runtime/Prefabs/LocalPracticeLaneParts.prefab";
 
         internal static bool IsProgram(UdonBehaviour value, string program)
         {
@@ -43,6 +44,17 @@ namespace VVBC.Editor
             }
             return zone.transform.Find("ContactZone") != null || zone.transform.Find("PitchCrossing") != null ||
                 zone.transform.Find("BallPhantom") != null;
+        }
+
+        // Udon reads a stored null GameObject, Transform or UdonBehaviour as a reference to the
+        // behaviour's own object, so a reference set at runtime must be absent from the table.
+        internal static bool StoresNull(UdonBehaviour behaviour, params string[] symbols)
+        {
+            foreach (string symbol in symbols)
+                if (behaviour.publicVariables.TryGetVariableValue(symbol, out object value) &&
+                    (value == null || (value is UnityEngine.Object unityObject && unityObject == null)))
+                    return true;
+            return false;
         }
 
         internal static UdonBehaviour ReadReference(UdonBehaviour behaviour, string symbol)
@@ -122,8 +134,9 @@ namespace VVBC.Editor
         }
 
         // Every object reference held by a behaviour of this lane must stay inside the lane, so
-        // copies of the prefab never share a Ball, a pitcher or a UI.
-        internal static string CheckInsideRoot(Transform root, UdonBehaviour mainFieldSet = null)
+        // copies of the prefab never share a Ball, a pitcher or a UI. sceneWide lets the lane reach
+        // scene objects that belong to no other lane (the main field's match systems, the menu).
+        internal static string CheckInsideRoot(Transform root, bool sceneWide = false)
         {
             foreach (var behaviour in root.GetComponentsInChildren<UdonBehaviour>(true))
             foreach (var symbol in behaviour.publicVariables.VariableSymbols)
@@ -139,8 +152,9 @@ namespace VVBC.Editor
                         (EditorUtility.IsPersistent(root) && AssetDatabase.GetAssetPath(target) != AssetDatabase.GetAssetPath(root)))
                         continue;
                     // The main field's lane is wired to the field's match systems, the knock and the
-                    // menu; it must still never share another lane's objects.
-                    if (mainFieldSet != null && !target.IsChildOf(root) && !InsideOtherLane(target, root)) continue;
+                    // menu, a local lane's mound to the menu's pitcher settings; neither may share
+                    // another lane's objects.
+                    if (sceneWide && !target.IsChildOf(root) && !InsideOtherLane(target, root)) continue;
                     if (!target.IsChildOf(root))
                         return behaviour.name + "." + symbol + " points outside " + root.name + " (" + target.name + ").";
                 }
@@ -151,7 +165,8 @@ namespace VVBC.Editor
         private static bool InsideOtherLane(Transform target, Transform root)
         {
             for (var t = target; t != null; t = t.parent)
-                if (t != root && t.GetComponents<UdonBehaviour>().Any(b => IsProgram(b, "HomePlateSetBehaviour"))) return true;
+                if (t != root && t.GetComponents<UdonBehaviour>().Any(b =>
+                        IsProgram(b, "HomePlateSetBehaviour") || IsProgram(b, "LocalLaneBehaviour"))) return true;
             return false;
         }
 
@@ -171,20 +186,7 @@ namespace VVBC.Editor
             // The main field's lane (it has the knock) is shown from the main menu: its page is the
             // menu's Batting Pitcher tab, and it has no world panel or SHOW / HIDE switch.
             bool mainField = ReadReference(set, "knock") != null;
-            // A nested page keeps its Udon variables as one table: fields added to the page prefab
-            // must be present at every nesting level.
-            foreach (var symbol in new[] { "modeBar", "endPracticeButton", "joinOverlay", "confirmDialog" })
-            {
-                var target = UdonFields.Read<GameObject>(page, symbol);
-                if (target == null || !target.transform.IsChildOf(page.transform))
-                    return "PitchSettingsPage " + symbol + " is not connected to the page's own object.";
-            }
-            foreach (var symbol in new[] { "modeText", "modeButtonText", "footerText" })
-            {
-                var target = page.publicVariables.TryGetVariableValue(symbol, out object value) ? value as Component : null;
-                if (target == null || !target.transform.IsChildOf(page.transform))
-                    return "PitchSettingsPage " + symbol + " is not connected to the page's own object.";
-            }
+            if (ReadReference(page, "localLane") != null) return "A shared lane's page must not name a local lane.";
             string builderError = CheckPitchBuilder(page);
             if (builderError != null) return builderError;
             string machineError = mainField ? CheckMenuMachine(set, pitcher) : CheckMachineVisibility(set, page, pitcher);
@@ -194,17 +196,10 @@ namespace VVBC.Editor
             var ball = ReadReference(zone, "ball");
             if (ball == null) return "HomePlateSet HomePlate has no Ball.";
             if (UdonFields.Read(ball, "localOnly", false)) return "The shared Ball must not be local-only.";
-            var anchor = UdonFields.Read<Transform>(set, "localRigAnchor");
-            if (anchor == null || !anchor.IsChildOf(root)) return "LocalRig anchor must be inside the HomePlateSet.";
-            if (anchor.localScale != Vector3.one) return "LocalRig anchor must have unit scale.";
-            var rig = UdonFields.Read<GameObject>(set, "localRigPrefab");
-            if (rig == null || !EditorUtility.IsPersistent(rig)) return "LocalRig prefab asset is not assigned.";
-            string rigError = CheckLocalRig(rig);
-            if (rigError != null) return "LocalRig: " + rigError;
             var occupantObjects = UdonFields.Read<GameObject[]>(zone, "occupantOnlyObjects");
             if (occupantObjects != null && occupantObjects.Any(o => o == null || !o.transform.IsChildOf(root)))
                 return "The bat switches must belong to the lane.";
-            return CheckPitcher(pitcher) ?? Check(zone) ?? CheckInsideRoot(root, mainField ? set : null);
+            return CheckPitcher(pitcher) ?? Check(zone) ?? CheckInsideRoot(root, mainField);
         }
 
         // The main field's lane: no world panel and no switch of its own (the menu shows it).
@@ -271,32 +266,121 @@ namespace VVBC.Editor
             return null;
         }
 
-        internal static string CheckLocalRig(GameObject rig)
+        // A local practice lane (docs/development/local-practice-lane.md): every client has its own
+        // copy, nothing in it is synced, and its mound pitches only in the lane's Pitching state.
+        // The machine, HomePlate, Ball and mound are in the lane's parts prefab, instantiated at
+        // Start: placed in the scene, their Manual-sync programs would receive the instance owner's
+        // state when a player joins.
+        internal static string CheckLocalLane(UdonBehaviour lane)
         {
-            var behaviours = rig.GetComponentsInChildren<UdonBehaviour>(true);
-            var pitchers = behaviours.Where(b => IsProgram(b, "BattingPitcherBehaviour")).ToArray();
-            var zones = behaviours.Where(b => IsProgram(b, "StrikeZoneBehaviour")).ToArray();
-            var balls = behaviours.Where(b => IsProgram(b, "BallBehaviour")).ToArray();
-            if (pitchers.Length != 1 || zones.Length != 1 || balls.Length != 1)
-                return "needs exactly one pitcher, one HomePlate and one Ball.";
-            if (behaviours.Any(b => IsProgram(b, "HomePlateSetBehaviour") || IsProgram(b, "PitchSettingsBehaviour") ||
-                IsProgram(b, "BatSpawnSwitchBehaviour")))
-                return "must not contain a lane controller, UI or bat switches.";
-            if (rig.GetComponentsInChildren<Component>(true).Any(c => c != null && c.GetType().Name == "VRCObjectSync"))
-                return "must not contain VRCObjectSync.";
-            if (!UdonFields.Read(pitchers[0], "localOnly", false) || !UdonFields.Read(zones[0], "localOnly", false) ||
-                !UdonFields.Read(balls[0], "localOnly", false)) return "pitcher, HomePlate and Ball must be local-only.";
-            // Instantiate copies the prefab asset as stored; the Editor never fills the program in
-            // for it as it does for scene instances, and a missing program does not run.
-            foreach (var behaviour in behaviours)
+            if (!IsProgram(lane, "LocalLaneBehaviour")) return null;
+            var root = lane.transform;
+            if (lane.SyncMethod != VRC.SDKBase.Networking.SyncType.None) return "LocalLane must not sync.";
+            var behaviours = root.GetComponentsInChildren<UdonBehaviour>(true);
+            if (behaviours.Any(b => b != lane && (IsProgram(b, "LocalLaneBehaviour") || IsProgram(b, "HomePlateSetBehaviour"))))
+                return "LocalLane must not contain another lane.";
+            if (root.GetComponentsInChildren<Component>(true).Any(c => c != null && c.GetType().Name == "VRCObjectSync"))
+                return "LocalLane must not contain VRCObjectSync.";
+            if (behaviours.Any(b => IsPartProgram(b)))
+                return "The lane's machine, HomePlate, Ball and mound belong in its parts prefab: placed in the lane they would sync.";
+            var parts = UdonFields.Read<GameObject>(lane, "partsPrefab");
+            if (parts == null || !EditorUtility.IsPersistent(parts) || parts.transform.parent != null)
+                return "LocalLane partsPrefab must be a prefab asset.";
+            string partsError = CheckLaneParts(parts);
+            if (partsError != null) return "LocalLane parts: " + partsError;
+            var page = ReadReference(lane, "settingsPage");
+            if (!IsProgram(page, "PitchSettingsBehaviour") || !page.transform.IsChildOf(root) ||
+                behaviours.Count(b => IsProgram(b, "PitchSettingsBehaviour")) != 1)
+                return "LocalLane needs exactly one PitchSettingsPage, inside the lane.";
+            if (ReadReference(page, "localLane") != lane || ReadReference(page, "pitcher") != null || ReadReference(page, "lane") != null)
+                return "PitchSettingsPage must name only the local lane; the lane sets its machine at Start.";
+            if (StoresNull(lane, "pitcher", "homePlate", "mound") || StoresNull(page, "pitcher"))
+                return "The lane's pitcher, homePlate and mound and the page's pitcher are set at Start: leave them out of " +
+                    "the Udon table (a stored null reads as the behaviour itself).";
+            string builderError = CheckPitchBuilder(page);
+            if (builderError != null) return builderError;
+            var canvas = UdonFields.Read<Canvas>(lane, "settingsCanvas");
+            var collider = UdonFields.Read<Collider>(lane, "settingsCollider");
+            if (canvas == null || !page.transform.IsChildOf(canvas.transform) || !canvas.transform.IsChildOf(root))
+                return "LocalLane settingsCanvas must be the Canvas of its PitchSettingsPanel.";
+            if (collider == null || collider.gameObject != canvas.gameObject)
+                return "LocalLane settingsCollider must be the pointer collider of its PitchSettingsPanel.";
+            if (canvas.enabled || collider.enabled)
+                return "The PitchSettingsPanel must start hidden (Canvas and collider disabled); Batting shows it.";
+            var switches = behaviours.Where(b => IsProgram(b, "LocalLaneSwitchBehaviour")).ToArray();
+            var listed = lane.publicVariables.TryGetVariableValue("switches", out object listValue) ? listValue as Array : null;
+            if (listed == null || listed.Length != switches.Length || switches.Any(s => !listed.Cast<object>().Contains(s)))
+                return "LocalLane switches must list every switch of the lane.";
+            int batting = 0, pitching = 0;
+            foreach (var toggle in switches)
             {
-                var stored = new SerializedObject(behaviour).FindProperty("serializedProgramAsset").objectReferenceValue;
-                if (behaviour.programSource == null || stored == null || stored != (UnityEngine.Object)behaviour.programSource.SerializedProgramAsset)
-                    return behaviour.name + " does not store its serialized program.";
+                if (ReadReference(toggle, "lane") != lane) return "A lane switch must name its lane.";
+                if (toggle.transform.IsChildOf(canvas.transform)) return "The lane switches must stay outside the PitchSettingsPanel.";
+                if (!toggle.gameObject.activeSelf || toggle.SyncMethod != VRC.SDKBase.Networking.SyncType.None)
+                    return "A lane switch must be active and unsynced.";
+                var colliders = toggle.GetComponents<Collider>();
+                if (colliders.Length != 1 || !colliders[0].enabled) return "A lane switch needs one enabled collider.";
+                int state = UdonFields.Read(toggle, "state", 0);
+                if (state == 1) batting++;
+                else if (state == 2) pitching++;
+                else return "A lane switch must turn on Batting (1) or Pitching (2).";
             }
-            if (ReadReference(pitchers[0], "strikeZone") != zones[0] || ReadReference(zones[0], "ball") != balls[0])
-                return "pitcher, HomePlate and Ball are not connected.";
-            return CheckPitcher(pitchers[0]) ?? Check(zones[0]) ?? CheckInsideRoot(rig.transform);
+            if (batting != 1 || pitching != 1) return "LocalLane needs one Batting switch and one Pitching switch.";
+            var batSwitches = UdonFields.Read<GameObject[]>(lane, "batSwitches");
+            if (batSwitches == null || batSwitches.Length == 0 || batSwitches.Any(o => o == null || !o.transform.IsChildOf(root)))
+                return "LocalLane batSwitches must list the lane's bat switches.";
+            // The menu lists the instantiated mound: Connect wires the menu's parts to the lane.
+            if (!EditorUtility.IsPersistent(lane) && PrefabStageUtility.GetPrefabStage(lane.gameObject) == null)
+            {
+                var inScene = lane.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<UdonBehaviour>(true)).ToArray();
+                foreach (var (symbol, program) in new[] { ("pitchPanel", "ManualPitchPanelBehaviour"),
+                             ("pitcherSettings", "ManualPitchPlayerSettingsBehaviour"), ("locationRoute", "MenuLocationRouteBehaviour"),
+                             ("menuSummon", "MainMenuSummonBehaviour") })
+                    if (inScene.Any(b => IsProgram(b, program)) && !IsProgram(ReadReference(lane, symbol), program))
+                        return "LocalLane." + symbol + " is not wired: run Connect Unified Menu In Open Scene.";
+            }
+            // The menu's parts live outside the lane: the lane may reach scene objects no other lane owns.
+            return CheckInsideRoot(root, true);
+        }
+
+        private static bool IsPartProgram(UdonBehaviour b) => IsProgram(b, "BattingPitcherBehaviour") ||
+            IsProgram(b, "StrikeZoneBehaviour") || IsProgram(b, "BallBehaviour") || IsProgram(b, "ManualPitchBehaviour");
+
+        // The parts prefab a LocalLane instantiates: one local-only machine, HomePlate and Ball, and
+        // one mound, wired to each other only. The lane sets what leaves them at Start.
+        internal static string CheckLaneParts(GameObject parts)
+        {
+            var root = parts.transform;
+            if (root.localPosition != Vector3.zero || root.localRotation != Quaternion.identity || root.localScale != Vector3.one)
+                return "the parts root must have an identity transform (the lane places it).";
+            var behaviours = root.GetComponentsInChildren<UdonBehaviour>(true);
+            if (behaviours.Any(b => IsProgram(b, "LocalLaneBehaviour") || IsProgram(b, "HomePlateSetBehaviour") ||
+                    IsProgram(b, "PitchSettingsBehaviour") || IsProgram(b, "LocalLaneSwitchBehaviour")))
+                return "the parts must not contain a lane, its page or its switches.";
+            string[] programs = { "BattingPitcherBehaviour", "StrikeZoneBehaviour", "BallBehaviour", "ManualPitchBehaviour" };
+            if (programs.Any(p => behaviours.Count(b => IsProgram(b, p)) != 1))
+                return "the parts need exactly one machine, one HomePlate, one Ball and one mound.";
+            var pitcher = behaviours.First(b => IsProgram(b, "BattingPitcherBehaviour"));
+            var zone = behaviours.First(b => IsProgram(b, "StrikeZoneBehaviour"));
+            var ball = behaviours.First(b => IsProgram(b, "BallBehaviour"));
+            var mound = behaviours.First(b => IsProgram(b, "ManualPitchBehaviour"));
+            if (ReadReference(pitcher, "strikeZone") != zone) return "the machine must aim at the parts' HomePlate.";
+            if (ReadReference(zone, "ball") != ball) return "the HomePlate needs the parts' Ball.";
+            if (!UdonFields.Read(pitcher, "localOnly", false) || !UdonFields.Read(zone, "localOnly", false) ||
+                !UdonFields.Read(ball, "localOnly", false)) return "the machine, HomePlate and Ball must be local-only.";
+            var animator = UdonFields.Read<Animator>(pitcher, "animator");
+            if (animator == null || animator.gameObject == pitcher.gameObject || animator.gameObject.activeSelf)
+                return "the machine model must start inactive; Batting shows it.";
+            if (ReadReference(mound, "strikeZone") != zone) return "the mound must pitch to the parts' HomePlate.";
+            if (ReadReference(mound, "fieldMode") != null || ReadReference(mound, "playerSettings") != null)
+                return "the mound's fieldMode and playerSettings are set by the lane at Start; leave them empty.";
+            if (StoresNull(mound, "fieldMode", "playerSettings", "statusListener"))
+                return "the mound's fieldMode, playerSettings and statusListener must be left out of the Udon table " +
+                    "(a stored null reads as the mound itself until the lane sets them).";
+            var occupantObjects = UdonFields.Read<GameObject[]>(zone, "occupantOnlyObjects");
+            if (occupantObjects != null && occupantObjects.Length > 0)
+                return "the HomePlate's occupantOnlyObjects are the lane's bat switches, set at Start; leave them empty.";
+            return CheckPitcher(pitcher) ?? Check(zone) ?? CheckInsideRoot(root);
         }
 
         internal static void Synchronize(UdonBehaviour zone)
@@ -345,6 +429,17 @@ namespace VVBC.Editor
                         }
                         continue;
                     }
+                    if (IsProgram(zone, "LocalLaneBehaviour"))
+                    {
+                        count++;
+                        string laneError = CheckLocalLane(zone);
+                        if (laneError != null)
+                        {
+                            errors++;
+                            Debug.LogError("LocalLane " + zone.name + ": " + laneError, zone);
+                        }
+                        continue;
+                    }
                     if (IsProgram(zone, "BattingPitcherBehaviour"))
                     {
                         count++;
@@ -375,18 +470,21 @@ namespace VVBC.Editor
             Debug.Log("HomePlate validation: " + count + " checked, " + errors + " errors.");
         }
 
-        // The package prefabs themselves: the HomePlateSet source asset and its LocalRig.
+        // The package prefabs themselves: the shared HomePlateSet and the LocalPracticeLane.
         [MenuItem("Tools/VVBC/HomePlate/Validate Package Prefabs")]
         internal static string ValidatePackagePrefabs()
         {
             var set = AssetDatabase.LoadAssetAtPath<GameObject>(HomePlateSetPrefab);
-            var rig = AssetDatabase.LoadAssetAtPath<GameObject>(LocalRigPrefab);
+            var lane = AssetDatabase.LoadAssetAtPath<GameObject>(LocalLanePrefab);
             var controller = set == null ? null
                 : set.GetComponents<UdonBehaviour>().FirstOrDefault(b => IsProgram(b, "HomePlateSetBehaviour"));
+            var laneController = lane == null ? null
+                : lane.GetComponents<UdonBehaviour>().FirstOrDefault(b => IsProgram(b, "LocalLaneBehaviour"));
             string error = set == null ? "HomePlateSet.prefab is missing."
-                : rig == null ? "HomePlateLocalRig.prefab is missing."
+                : lane == null ? "LocalPracticeLane.prefab is missing."
                 : controller == null ? "HomePlateSet.prefab has no HomePlateSetBehaviour on its root."
-                : CheckSet(controller) ?? CheckLocalRig(rig);
+                : laneController == null ? "LocalPracticeLane.prefab has no LocalLaneBehaviour on its root."
+                : CheckSet(controller) ?? CheckLocalLane(laneController);
             if (error != null) Debug.LogError("HomePlate package prefabs: " + error);
             else Debug.Log("HomePlate package prefabs: valid.");
             return error;

@@ -89,7 +89,7 @@ public partial class MachineVisibilitySwitchBehaviour : TsukimiBehaviour
     }
 #endif
     public HomePlateSetBehaviour lane;
-    [Tooltip("Shows what the machine is doing now: HIDDEN, STOPPED, RUNNING or LOCAL MODE.")]
+    [Tooltip("Shows what the machine is doing now: HIDDEN, STOPPED or RUNNING.")]
     public TextMeshPro stateText;
     [Tooltip("Shows what pressing does: SHOW or HIDE.")]
     public TextMeshPro actionText;
@@ -138,9 +138,8 @@ public partial class MachineVisibilitySwitchBehaviour : TsukimiBehaviour
         int state = lane.MachineState();
         bool shown = state != HomePlateSetBehaviour.MachineHidden;
         bool running = state == HomePlateSetBehaviour.MachineOn;
-        bool local = lane.IsLocalMode();
         if (stateText != null)
-            stateText.text = !shown ? "HIDDEN" : local ? "LOCAL MODE" : running ? "RUNNING" : "STOPPED";
+            stateText.text = !shown ? "HIDDEN" : running ? "RUNNING" : "STOPPED";
         if (actionText != null) actionText.text = shown ? "HIDE" : "SHOW";
         InteractionText = shown ? "Hide Batting Machine" : "Show Batting Machine";
         if (lamp != null)

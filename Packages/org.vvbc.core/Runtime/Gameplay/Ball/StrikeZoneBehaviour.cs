@@ -178,7 +178,7 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
 
     [Header("Batter Occupancy")]
     public bool useBatterOccupancy;
-    [Tooltip("Local practice copy (LocalRig): standing in a box is enough; nothing is claimed or serialized.")]
+    [Tooltip("Local practice lane copy (LocalLane): standing in a box is enough; nothing is claimed or serialized.")]
     public bool localOnly;
     public UdonBehaviour contactListener;
     [Tooltip("Told (_OnBoxOccupantChanged) when the synced occupant changes on this client (the main field's batter box status).")]
@@ -219,9 +219,6 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
     private bool _claimPending;
     private bool _ownershipLost;
     private bool _confirmedLocal;
-    // Set by the lane while this client practises on a LocalRig: the occupant-only objects
-    // (the bat switches) stay available without claiming the shared plate.
-    private bool _occupantObjectsForced;
 
 #if VVBC_PROFILING
     public void Start()
@@ -498,7 +495,7 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
 
     private void UpdateLocalAccess()
     {
-        bool active = _occupantObjectsForced || IsLocalOccupant();
+        bool active = IsLocalOccupant();
         if (occupantOnlyObjects != null)
             for (int i = 0; i < occupantOnlyObjects.Length; i++)
                 if (occupantOnlyObjects[i] != null) occupantOnlyObjects[i].SetActive(active);
@@ -514,13 +511,6 @@ public partial class StrikeZoneBehaviour : TsukimiBehaviour
 
     // The occupant occupantListener was last told about.
     private int _occupantTold = -1;
-
-    public void SetOccupantObjectsForced(bool forced)
-    {
-        if (_occupantObjectsForced == forced) return;
-        _occupantObjectsForced = forced;
-        UpdateLocalAccess();
-    }
 
     public void _Snapshot()
     {

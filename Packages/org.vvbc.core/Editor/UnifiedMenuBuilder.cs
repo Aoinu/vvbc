@@ -1998,6 +1998,18 @@ namespace VVBC.Editor
             if (summon != null) SetInScene(summon, "stickUsers", stickUsers.ToArray());
             var lanes = Outside("HomePlateSetBehaviour");
             if (locationRoute != null) SetInScene(locationRoute, "lanes", lanes.ToArray());
+            // Local practice lanes (docs/development/local-practice-lane.md): their batter boxes route the menu too.
+            if (locationRoute != null) SetInScene(locationRoute, "localLanes", Outside("LocalLaneBehaviour").ToArray());
+            // A local lane instantiates its mound at Start and lists it in these itself.
+            foreach (var localLane in Outside("LocalLaneBehaviour"))
+            {
+                if (PrefabUtility.IsPartOfPrefabInstance(localLane))
+                    PrefabUtility.RevertObjectOverride(localLane, InteractionMode.UserAction);
+                if (pitch != null) SetInScene(localLane, "pitchPanel", pitch);
+                if (pitcherSettings != null) SetInScene(localLane, "pitcherSettings", pitcherSettings);
+                if (locationRoute != null) SetInScene(localLane, "locationRoute", locationRoute);
+                if (summon != null) SetInScene(localLane, "menuSummon", summon);
+            }
 
             // The main field's lane (the knock's): the menu's Batting Pitcher tab is its page.
             var knockSet = First("AutomaticKnockSetBehaviour");

@@ -11,6 +11,12 @@ public partial class UmpirePitchReporterBehaviour
             0.855f, new Vector2(0.4275f, 0.855f), 0.4318f, 0.4318f);
     }
 
+    private bool SampleUpright(double time)
+    {
+        return _stroke.Observe(time, new Vector3(-0.54f, 1f, 0.2159f), new Vector3(0.2f, 0.98f, 0f), 0.2159f,
+            0.855f, new Vector2(0.4275f, 0.855f), 0.4318f, 0.4318f);
+    }
+
     [TsukimiTest]
     public void SwingAtThirtyFpsAndRearmForDrySwing()
     {
@@ -19,8 +25,8 @@ public partial class UmpirePitchReporterBehaviour
         Assert.IsFalse(SampleSwing(1.066, 0f, -0.54f));
         Assert.AreEqual(SwingRules.Direct, _stroke.pass);
         Assert.IsFalse(SampleSwing(1.099, 50f, -0.54f));
-        Assert.IsFalse(SampleSwing(1.132, 73f, -0.54f), "too early to distinguish a check");
-        Assert.IsTrue(SampleSwing(1.165, 108f, -0.54f));
+        Assert.IsTrue(SampleSwing(1.132, 73f, -0.54f), "the next observation past the deep pose completes it");
+        Assert.IsFalse(SampleSwing(1.165, 108f, -0.54f));
         Assert.IsFalse(SampleSwing(1.198, 115f, -0.54f));
         Assert.AreEqual(1, _stroke.serial);
         SampleSwing(1.25, 10f, -0.54f);
@@ -82,6 +88,27 @@ public partial class UmpirePitchReporterBehaviour
     }
 
     [TsukimiTest]
+    public void FollowThroughPastTheHalfTurnAndAnUprightBat()
+    {
+        SampleSwing(0, -60f, -0.54f);
+        SampleSwing(0.03, 0f, -0.54f);
+        Assert.IsFalse(SampleSwing(0.06, 100f, -0.54f));
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
+        Assert.IsTrue(SampleSwing(0.09, -170f, -0.54f), "190 degrees on the continuous yaw");
+        Assert.AreEqual(1, _stroke.serial);
+
+        // An upright bat is observed, not lost: a take from that stance stays a plain no.
+        Assert.IsFalse(SampleUpright(0.2));
+        Assert.AreEqual(SwingStroke.Upright, _stroke.reason);
+        SampleSwing(0.3, -60f, -0.54f);
+        SampleSwing(0.33, 0f, -0.54f);
+        Assert.AreEqual(SwingStroke.Started, _stroke.phase);
+        Assert.IsFalse(SampleUpright(0.36));
+        Assert.AreEqual(SwingStroke.Check, _stroke.reason);
+        Assert.AreEqual(1, _stroke.serial);
+    }
+
+    [TsukimiTest]
     public void OnlyTheBarrelInsideThePhysicalPentagonCounts()
     {
         Vector2 barrel = new Vector2(0.4275f, 0.855f);
@@ -116,7 +143,8 @@ public partial class UmpirePitchReporterBehaviour
         Assert.IsTrue(SwingRules.Eligible(1.30, 1.40, 1.51, 0.75, close));
         Assert.IsFalse(SwingRules.Eligible(1.30, 1.40, 1.531, 0.75, close));
         Assert.IsFalse(SwingRules.Eligible(1.30, 1.501, 1.51, 0.75, close));
-        Assert.IsFalse(SwingRules.Eligible(-1, 0.74, 0.87, 0.75, close));
+        Assert.IsTrue(SwingRules.Eligible(-1, 0.74, 0.87, 0.75, close), "started just before the window, completed in it");
+        Assert.IsFalse(SwingRules.Eligible(-1, 0.60, 0.74, 0.75, close), "completed before the window");
         Assert.IsTrue(SwingRules.Close(1.0, -1, 1.501, 1) == 1.5);
         Assert.IsTrue(SwingRules.Close(1.0, -1, 1.5, 1) == 1.75);
         SampleSwing(1.2, -80f, -0.54f);
@@ -143,6 +171,37 @@ public partial class UmpirePitchReporterBehaviour
         int contact = SwingFlags(unknown | ContactRules.PitchFlagContact, SwingRules.SwingUnknown);
         Assert.AreEqual(swing | ContactRules.PitchFlagContact, contact);
         Assert.AreEqual(ContactRules.PitchFlagZoneStrike, SwingFlags(OutcomeFlags(true, true, false, false), SwingRules.SwingNo));
+    }
+
+    [TsukimiTest]
+    public void ACrossingPredictedForAnotherPlayersHitDoesNotStandIn()
+    {
+        bool own = StandsIn(true, true);
+        bool seen = StandsIn(false, false);
+        bool predicted = StandsIn(false, true);
+        Assert.IsTrue(own, "the batter's own pitch, hit");
+        Assert.IsTrue(seen, "another player's pitch, crossing seen");
+        Assert.IsFalse(predicted, "another player's pitch, hit before the crossing");
+    }
+
+    [TsukimiTest]
+    public void PhantomColourReadsTheBattersPitchResultOfThatPitch()
+    {
+        int[] records = new int[3 * ContactRules.Stride];
+        int at = ContactRules.Stride;
+        records[at + ContactRules.RecType] = ContactRules.TypePitchResult;
+        records[at + ContactRules.RecTarget] = 21;
+        records[at + ContactRules.RecArg] = 7;
+        records[at + ContactRules.RecParts] = ContactRules.PitchFlagSwing;
+        int found = ContactRules.FindPitchResult(records, 21, 7);
+        Assert.AreEqual(ContactRules.PitchFlagSwing, found);
+        int otherPitch = ContactRules.FindPitchResult(records, 21, 8);
+        Assert.AreEqual(-1, otherPitch);
+        int otherPitcher = ContactRules.FindPitchResult(records, 22, 7);
+        Assert.AreEqual(-1, otherPitcher);
+        records[at + ContactRules.RecFlags] = ContactRules.FlagInvalid;
+        int withdrawn = ContactRules.FindPitchResult(records, 21, 7);
+        Assert.AreEqual(-1, withdrawn);
     }
 
     [TsukimiTest]

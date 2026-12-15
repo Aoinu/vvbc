@@ -119,6 +119,19 @@ public static class ContactRules
         return "-";
     }
 
+    // The flags of the pitch result a collector's ring holds for this pitch, or -1.
+    public static int FindPitchResult(int[] records, int pitcher, int number)
+    {
+        if (records == null) return -1;
+        for (int at = 0; at + Stride <= records.Length; at += Stride)
+        {
+            if (records[at + RecType] != TypePitchResult || records[at + RecTarget] != pitcher ||
+                records[at + RecArg] != number || (records[at + RecFlags] & FlagInvalid) != 0) continue;
+            return records[at + RecParts];
+        }
+        return -1;
+    }
+
     public static string TypeName(int type)
     {
         switch (type)

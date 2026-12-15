@@ -91,9 +91,11 @@ public partial class BallPhantomBehaviour : TsukimiBehaviour
     public Color strikeColor = new Color(1f, 1f, 0f, 0.5f);
     public Color ballColor = new Color(0f, 1f, 0f, 0.5f);
     public Color swingColor = new Color(1f, 0.5f, 0f, 0.5f);
+    public Color contactColor = new Color(0.2f, 0.5f, 1f, 0.5f);
     public bool visible;
     public bool swing;
     public bool strike;
+    public bool contact;
 
 #if VVBC_PROFILING
     public void Start()
@@ -118,14 +120,24 @@ public partial class BallPhantomBehaviour : TsukimiBehaviour
         visual.localScale = Vector3.one * scale;
         strike = isStrike;
         swing = false;
+        contact = false;
         visible = true;
         ballRenderer.material.color = strike ? strikeColor : ballColor;
         ballRenderer.enabled = true;
     }
 
-    public void NotifySwing()
+    // The batter's pitch result, the same on every client: contact, else in the zone, else a
+    // swing at a pitch outside it, else a ball.
+    public void ShowResult(bool isStrike, bool swung, bool hit)
     {
-        swing = true;
-        if (visible && ballRenderer != null) ballRenderer.material.color = swingColor;
+        strike = isStrike;
+        swing = swung;
+        contact = hit;
+        if (visible && ballRenderer != null) ballRenderer.material.color = ResultColor(isStrike, swung, hit);
+    }
+
+    public Color ResultColor(bool isStrike, bool swung, bool hit)
+    {
+        return hit ? contactColor : isStrike ? strikeColor : swung ? swingColor : ballColor;
     }
 }

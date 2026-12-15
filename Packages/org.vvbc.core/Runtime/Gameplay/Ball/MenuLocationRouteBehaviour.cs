@@ -94,8 +94,10 @@ public partial class MenuLocationRouteBehaviour : TsukimiBehaviour
 
     [Tooltip("Every mound of the scene, field and bullpens (wired by the menu's Connect).")]
     public ManualPitchBehaviour[] mounds = new ManualPitchBehaviour[0];
-    [Tooltip("Every lane of the scene, field and bullpens (wired by the menu's Connect).")]
+    [Tooltip("Every shared lane of the scene (the main field) (wired by the menu's Connect).")]
     public HomePlateSetBehaviour[] lanes = new HomePlateSetBehaviour[0];
+    [Tooltip("Every LocalLane of the scene (the bullpens; wired by the menu's Connect).")]
+    public LocalLaneBehaviour[] localLanes = new LocalLaneBehaviour[0];
 
     [Header("Menu route (read by the menu)")]
     public int menuRouteKind;
@@ -121,6 +123,12 @@ public partial class MenuLocationRouteBehaviour : TsukimiBehaviour
             }
         for (int i = 0; i < lanes.Length; i++)
             if (lanes[i] != null && lanes[i].IsLocalInBatterBox())
+            {
+                menuRouteKind = RouteBatter;
+                return;
+            }
+        for (int i = 0; i < localLanes.Length; i++)
+            if (localLanes[i] != null && localLanes[i].IsLocalInBatterBox())
             {
                 menuRouteKind = RouteBatter;
                 return;

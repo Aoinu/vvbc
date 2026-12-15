@@ -27,12 +27,12 @@ public partial class BattingPitcherBehaviour
     }
 
     [TsukimiTest]
-    public void SuspendForLocalModeStillStagesAFreeBall()
+    public void SuspendForALocalLaneStillStagesAFreeBall()
     {
         WireBall();
         ball.flying = true;
         SuspendAt(50.0, true);
-        Assert.IsFalse(ball.flying, "Local Mode keeps its documented stage of a free ball");
+        Assert.IsFalse(ball.flying, "leaving Batting keeps its documented stage of a free ball");
     }
 
     [TsukimiTest]

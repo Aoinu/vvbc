@@ -136,12 +136,7 @@ public partial class UmpirePitchReporterBehaviour
     private void RecordFrame(double time)
     {
         if (_frameId != Time.frameCount) PrepareFrame(time);
-        _held = true;
-        _observed = true;
-        _lastSample = time;
-        if (_stroke.reason == SwingStroke.Broken || _stroke.reason == SwingStroke.Inconclusive) _missing = true;
-        if (_stroke.reason != SwingStroke.Normal) _endReason = _stroke.reason;
-        _valid++;
+        NoteSample(time);
         if (_slot < 0) return;
         int at = _slot * Columns;
         int p = _slot * 3;
@@ -167,6 +162,17 @@ public partial class UmpirePitchReporterBehaviour
         _positions[p + 2] = _motion.swingRight;
         _rotations[p + 2] = _motion.swingRightRotation;
         _angles[_slot] = new Vector3(_stroke.angle, _stroke.forward, _stroke.retreat);
+    }
+
+    // What a solved pose means to the pitch being judged, whether or not its trace row is kept.
+    private void NoteSample(double time)
+    {
+        _held = true;
+        _observed = true;
+        _lastSample = time;
+        if (_stroke.reason == SwingStroke.Broken || _stroke.reason == SwingStroke.Inconclusive) _missing = true;
+        if (_stroke.reason != SwingStroke.Normal && _stroke.reason != SwingStroke.Upright) _endReason = _stroke.reason;
+        _valid++;
     }
 
     private void SealTrace()

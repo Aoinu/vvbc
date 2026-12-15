@@ -112,6 +112,35 @@ the newest pitch of up to four pitchers, local). The pitch is replayed from the 
 every client, so the MatchManager Owner's copy stands in when the batter's result never arrives
 ([default rulings](#default-rulings)).
 
+**Phantom colour (every client).** The ball phantom on the zone frame shows the batter's pitch
+result, the same on every client. Until that result is known a client shows its own crossing
+(yellow in the zone, green outside).
+
+| Batter's result | Colour (`BallPhantomBehaviour`) |
+|---|---|
+| contact, in or out of the zone | blue (`contactColor`) |
+| in the zone, swung at or not | yellow (`strikeColor`) |
+| outside the zone (or bounced), swing | orange (`swingColor`) |
+| outside the zone (or bounced), no swing or swing unknown | green (`ballColor`) |
+
+The batter's client paints with the flags it records (`PitchCrossingBehaviour.ApplyResult`). Every
+other client reads the same flags from the batter's collector, which already reaches it: on its own
+`_OnPitchCrossingResult` the reporter looks for the `PitchResult` of the pitch (pitcher and number)
+in the collector of the player in the lane's box (`StrikeZoneBehaviour.occupantPlayerId`). When it is not there yet, the reporter asks the event receiver to tell it
+(`pitchResultListener`, `_OnBatterEventsArrived`) when that player's events arrive, until the result
+is found or the lane's next pitch is released. Nothing is added to the synced data and nothing runs
+per frame. A result that arrives before the phantom is shown is kept and applied when it is. The
+phantom's position stays this client's own crossing. A result that never arrives leaves the local
+colour.
+
+A pitch hit before the zone has no crossing on the other clients: the batted flight replaces the
+pitch there. When the Hit of the pitch a client still tracks is applied
+(`BallBehaviour.LaunchAccepted`), its observer predicts the crossing from the pitch's last state
+(`PitchCrossingBehaviour.NotifyContact`, as on the batter's client at the contact), so the phantom
+is shown at the same point on every client and then takes the batter's colour. That predicted
+crossing is for the phantom only: it does not stand in for the batter's pitch result
+([default rulings](#default-rulings)).
+
 | Flag | Meaning |
 |---|---|
 | `PitchFlagZoneStrike` | the zone snapshot contained the ball |
@@ -129,7 +158,9 @@ batter. Width defaults to 0.4318 m. Depth comes from the plate. Clip the tip hal
 contact interval against the five edges and the ground. More than 0.1 mm inside qualifies at any
 height. Contact geometry and the zone remain unchanged.
 
-`SwingStroke` tracks the following evidence in constant space. Yaw is atan2(axis.z, axis.x).
+`SwingStroke` tracks the following evidence in constant space. Yaw is atan2(axis.z, axis.x). From a
+ready pose to the end of the attempt it is continuous: each observation adds the shortest turn from
+the previous one, so a follow-through past the half turn keeps counting up (190°, not −170°).
 
 | Evidence | Rule version 1 |
 |---|---|
@@ -137,17 +168,25 @@ height. Contact geometry and the zone remain unchanged.
 | M | Optional onset. Advance ≥12° and ≥5% bat length toward the pitcher within 120 ms of a ready pose. |
 | S | First yaw in [−10°, 155°] within 220 ms of A. |
 | P | While yaw and sweet spot both advance between A and D, at least one endpoint intersects the plate. A strict zero crossing in ≤110 ms may bridge a gap if both zero-yaw projections share a barrel interval 20 mm inside the edges and above the ground. |
-| D | Yaw in [45°, 155°] and sweet spot ≥20% bat length farther forward than A. |
-| Q | A separate observation ≥50 ms after D, at least 5° farther and in [60°, 155°], within 300 ms of S. |
+| D | Yaw ≥45° and sweet spot ≥20% bat length farther forward than A. |
+| Q | A later observation than D, at least 5° farther and ≥60°, within 300 ms of S. |
 
 A retreat of more than 10° from the peak before Q cancels that attempt. A gap over 150 ms,
-a non-increasing sample time, a root jump over half a bat length, a yaw jump over 155° or a
-horizontal axis shorter than 0.4 breaks continuity. The detector needs a fresh A after completion.
-A single deep observation cannot prove follow-through. A completed A/S/P/D/Q plays one local
+a non-increasing sample time, a root jump over one bat length or a turn over 155° between two
+observations breaks continuity. The detector needs a fresh A after completion.
+A single deep observation cannot prove follow-through. Q has no minimum time after D: a fast swing
+leaves the measurable range within two or three frames. A completed A/S/P/D/Q plays one local
 [bat swing sound](batting-feedback.md) for the holder in the box, including between pitches.
 
-Use the batter's local clock. Start accepting S at most 250 ms before the plate crossing, or at an
-earlier first bounce, bounded by the release. With no crossing, use the bounce or 250 ms before
+A horizontal axis shorter than 0.4 is an upright bat. It is a measured pose without a yaw, not a
+gap: it ends the attempt (a check after S, inconclusive after D) and otherwise means no swing, so
+a take from an upright stance is a plain no swing. A grip change or a reset bat history only
+measures the bat length again. The attempt goes on while the pose passes the continuity checks,
+so a hand leaving the bat during the follow-through does not lose the swing.
+
+Use the batter's local clock. The window opens at most 250 ms before the plate crossing, or at an
+earlier first bounce, bounded by the release. Q has to fall inside it; S may be earlier, by at most
+the 300 ms a stroke can take, but not before the release. With no crossing, use the bounce or 250 ms before
 a visible catch, whichever is earlier. Wait up to 500 ms after the crossing or 1 s after a bounce
 without a crossing. The first visible catch within that wait gives 250 ms from the catch. Without
 a catch the wait limit itself closes admission. A qualifying M by the deadline allows the same
@@ -569,8 +608,10 @@ runner to that base (home scores) at its time: the bases skipped count as passed
 an appeal play (OBR 5.09(c)(2)); without one the advance stands, so the engine never looks for it
 and the umpire rules an appeal out by hand from the touch history (TOUCH / LEAVE in the console's
 event log). A forced runner who skips the force base is awarded it in passing (`JudgeForceAdvance`,
-or the force out when the base was held first) and goes on from the same touch. The batter-runner's
-contact with home plate before first means nothing (no run). After a caught fly runner
+or the force out when the base was held first) and goes on from the same touch. Home counts as a
+base ahead only from second or third: the batter-runner's contact with home plate before first means
+nothing (no run), nor does the plate touched by a batter walked to first (awarded first while still
+standing at it), nor a touch of the plate from first that missed both second and third. After a caught fly runner
 advances follow [Retouch after a caught fly](#retouch-after-a-caught-fly).
 
 #### Retouch after a caught fly
@@ -923,7 +964,8 @@ Tsukimi tests (default path):
   home, bases-loaded force safe with the run, a force removed by an out behind, steal / tags on and
   off the base, out-of-order arrival, contested tag, a tag judged at its own time (correction off by default, on as an option), a runner already
   out, advances and runs, a skipped base advancing (also the force base in passing), the batter-runner's
-  plate (touched again: nothing; tagged on it: out), an overrun of first (safe or out), force third out with a run before it, tag third out after a
+  plate (touched again: nothing; tagged on it: out), the plate touched by a batter walked to first
+  or from first past second and third (no run), an overrun of first (safe or out), force third out with a run before it, tag third out after a
   run, the three-out dead ball, a refused ruling dropped and logged, runners waiting for
   fair / foul. Reverting three of the rules (force timing, tag correction, catch / ground order)
   turned their tests red.

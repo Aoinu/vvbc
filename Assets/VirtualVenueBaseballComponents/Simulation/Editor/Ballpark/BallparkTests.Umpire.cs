@@ -910,6 +910,13 @@ namespace VVBC.Simulation
                 if (Count(id) != want) verdicts.Add($"player {id} count {Count(id)}");
                 if (Screens(id) != want) verdicts.Add($"player {id} screens {Screens(id)}");
             }
+            // The ball phantom on the zone frame shows the batter's pitch result on every client.
+            string phantomWant = step == Step.Strike ? "strike" : step == Step.Ball ? "ball" : "contact";
+            foreach (var id in Clients)
+                if (PhantomColour(id) != phantomWant) verdicts.Add($"player {id} phantom {PhantomColour(id)} (expected {phantomWant})");
+            // ... at the same point: every client replays the pitch from the same data.
+            float phantomSpread = Clients.Max(id => (PhantomPoint(id) - PhantomPoint(Clients.First())).magnitude);
+            if (!(phantomSpread <= 0.03f)) verdicts.Add($"phantom points {phantomSpread:F3} m apart");
             verdicts.AddRange(CheckCallTiming(earliest, deciding, heardBefore));
             verdicts.AddRange(CheckLamps(want, $"{balls}-{strikes}-0", earliest, deciding, lampsBefore));
             verdicts.AddRange(CheckEffect(expected.out_, effectsBefore));
@@ -926,7 +933,7 @@ namespace VVBC.Simulation
 
             string line = $"pitch {number} {step}{(outside ? " outside" : "")}{(lead != NormalLead ? $" lead {lead * 1000:0} ms" : "")}: " +
                 $"from {balls}-{strikes} expect [{expectedCalls}] {want}{(expected.out_ ? " + OUT effect" : "")}; " +
-                string.Join(" | ", Clients.Select(id => $"{id}: [{CallsTimed(id, heardBefore[id], deciding)}] count {Count(id)} screens {Screens(id)}")) +
+                string.Join(" | ", Clients.Select(id => $"{id}: [{CallsTimed(id, heardBefore[id], deciding)}] count {Count(id)} screens {Screens(id)} phantom {PhantomColour(id)}")) +
                 soundLine + presentationLine + (homeRun ? $"; exit {ExitName(exitKind)} at {exitPoint} (player {exitClient}'s engine)" : "") +
                 $"; deciding {deciding:0.000} -> " + (verdicts.Count == 0 ? "ok" : "FAIL " + string.Join("; ", verdicts));
             result.steps.Add(line);
@@ -964,6 +971,31 @@ namespace VVBC.Simulation
                 Clients.All(id => Equals(Call(MainBall(id), "ConfirmedHolderId"), 0) && !(bool)Call(MainBall(id), "IsHeld")),
                 () => string.Join(" | ", Clients.Select(id => $"{id}: {Call(MainBall(id), "ConfirmedHolderId")}")), Settle(condition));
             yield return AwaitSeconds(1.0);
+        }
+
+        UdonBehaviour Phantom(int id)
+        {
+            object value = MainCrossing(id).GetProgramVariable("phantom");
+            return value as UdonBehaviour ?? (value as Component)?.GetComponent<UdonBehaviour>();
+        }
+
+        // Relative to the plate's rig, so clients' worlds placed apart compare.
+        Vector3 PhantomPoint(int id)
+        {
+            var phantom = Phantom(id);
+            return phantom == null ? Vector3.one * float.NaN : MainCrossing(id).transform.InverseTransformPoint(phantom.transform.position);
+        }
+
+        // The main plate's ball phantom on one client, by the name of the colour it shows.
+        string PhantomColour(int id)
+        {
+            var phantom = Phantom(id);
+            if (phantom == null) return "none";
+            if (!(bool)phantom.GetProgramVariable("visible")) return "hidden";
+            Color shown = ((Renderer)phantom.GetProgramVariable("ballRenderer")).material.color;
+            foreach (var name in new[] { "strike", "ball", "swing", "contact" })
+                if ((Color)phantom.GetProgramVariable(name + "Color") == shown) return name;
+            return shown.ToString();
         }
 
         string CallsTimed(int id, int from, double deciding) =>

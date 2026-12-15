@@ -284,6 +284,47 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
+    public void AWalkedBatterSteppingOnThePlateScoresNoRun()
+    {
+        // Bases empty, four balls: the batter is awarded first but still stands at the plate.
+        // Stepping on it on the way to first is no run around the bases.
+        NewGameForTest();
+        for (int n = 1; n <= 4; n++) CallPitchForTest(n, 0, 100.0 + n * 4.0);
+        EnterForTest(11, 0, 118.0);
+        ExitForTest(11, 0, 118.4);
+        PassForTest(120.0);
+        Assert.AreEqual(0, _p[PlayRules.DRuns], "the plate before first is no run");
+        Assert.AreEqual(1, BaseOfForTest(11), "still on first");
+        EnterForTest(11, 1, 122.0);
+        PassForTest(124.0);
+        Assert.AreEqual(1, BaseOfForTest(11), "on first");
+
+        // Back across the plate after reaching first: still no run.
+        EnterForTest(11, 0, 126.0);
+        PassForTest(128.0);
+        Assert.AreEqual(0, _p[PlayRules.DRuns], "the plate from first is no run");
+        Assert.AreEqual(1, BaseOfForTest(11), "still on first");
+    }
+
+    [TsukimiTest]
+    public void ABasesLoadedWalkForcesInOneRun()
+    {
+        // The runner from third is forced home by the award; the batter's step on the plate adds
+        // nothing.
+        NewGameWithRunnersForTest(11, 12, 13);
+        for (int n = 1; n <= 4; n++) CallPitchForTest(n, 0, 100.0 + n * 4.0);
+        Assert.AreEqual(1, _p[PlayRules.DRuns], "one run forced in");
+        EnterForTest(14, 0, 118.0);
+        ExitForTest(14, 0, 118.4);
+        EnterForTest(14, 1, 122.0);
+        PassForTest(124.0);
+        Assert.AreEqual(1, _p[PlayRules.DRuns], "still one run");
+        Assert.AreEqual(14, OnBaseForTest(1));
+        Assert.AreEqual(11, OnBaseForTest(2));
+        Assert.AreEqual(12, OnBaseForTest(3));
+    }
+
+    [TsukimiTest]
     public void ACaughtThirdStrikeIsAStrikeout()
     {
         NewGameForTest();
@@ -1177,6 +1218,27 @@ public partial class UmpireEngineBehaviour
         EnterForTest(12, 0, 105.0);
         PassForTest(106.0);
         Assert.AreEqual(1, _p[PlayRules.DRuns], "scored past third");
+    }
+
+    [TsukimiTest]
+    public void ARunnerFromFirstScoresOnlyByWayOfAnotherBase()
+    {
+        // From first, second skipped: third counts, then home scores.
+        NewGameWithRunnersForTest(11, 0, 0);
+        ExitForTest(11, 1, 101.0);
+        EnterForTest(11, 3, 104.0);
+        ExitForTest(11, 3, 104.5);
+        EnterForTest(11, 0, 106.0);
+        PassForTest(108.0);
+        Assert.AreEqual(1, _p[PlayRules.DRuns], "third, then home");
+
+        // Straight from first to the plate (second and third both missing) is no base ahead.
+        NewGameWithRunnersForTest(11, 0, 0);
+        ExitForTest(11, 1, 101.0);
+        EnterForTest(11, 0, 104.0);
+        PassForTest(106.0);
+        Assert.AreEqual(0, _p[PlayRules.DRuns], "no run from first");
+        Assert.AreEqual(1, BaseOfForTest(11), "still on first");
     }
 
     [TsukimiTest]

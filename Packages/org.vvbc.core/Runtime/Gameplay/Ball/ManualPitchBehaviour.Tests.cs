@@ -184,6 +184,31 @@ public partial class ManualPitchBehaviour
         Assert.IsFalse(HasCalibration());
     }
 
+    // A mound instantiated after the local player's PlayerData was restored (a local practice
+    // lane's) never receives OnPlayerRestored: Start restores when the settings were restored.
+    // Reading PlayerData is not modelled here; ClientSimNet covers that order
+    // (L1_LocalLane_LateLaneRestoresCalibration).
+    [TsukimiTest]
+    public void AMoundStartedBeforeTheRestoreWaitsForTheEvent()
+    {
+        Mimic.Join();
+        playerSettings.restored = false;
+        _RestoreIfMissed();
+        Assert.IsFalse(_restored, "OnPlayerRestored is still coming");
+    }
+
+    [TsukimiTest]
+    public void TheCalibrationIsRestoredOnlyOnce()
+    {
+        Mimic.Join();
+        _restored = true;
+        _hasCalibration = false;
+        playerSettings.restored = true;
+        _RestoreIfMissed();
+        _RestoreNow();
+        Assert.IsFalse(_hasCalibration, "a second restore reads nothing");
+    }
+
     // The frame is built from the chest position and the plate only: there is no chest or head
     // rotation input, and a chest higher or lower does not tilt the frame.
     [TsukimiTest]

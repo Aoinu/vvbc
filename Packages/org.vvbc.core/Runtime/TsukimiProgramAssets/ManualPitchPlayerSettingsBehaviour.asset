@@ -23,39 +23,40 @@ MonoBehaviour:
     5\n    DefaultCap: %SystemSingle, 60\n    KeyTimingCap: %SystemString, \"vvbc.pitching.timingCap\"\n   
     mounds: %UnityEngineComponentArray, null\n    .export mounds\n    changeListener:
     %VRCUdonUdonBehaviour, null\n    .export changeListener\n    _timingCap: %SystemSingle,
-    60\n    _restored: %SystemBoolean, null\n    __refl_typeid: %SystemInt64, null\n   
-    __refl_typename: %SystemString, \"ManualPitchPlayerSettingsBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean,
-    null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
-    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
-    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
-    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
-    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
-    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
-    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl8__i:
-    %SystemInt32, 0\n    __Start___inl8____t0: %VRCUdonUdonBehaviour, null\n    __Start_retjump:
+    60\n    restored: %SystemBoolean, null\n    .export restored\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"ManualPitchPlayerSettingsBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
+    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now:
+    %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n    ___VvbcFlush_calls:
+    %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n    ___VvbcFlush___t0:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32, 0\n    ___VvbcFlush___t2:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray, null\n   
+    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
+    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
+    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl8__i: %SystemInt32,
+    0\n    __Start___inl8____t0: %VRCUdonUdonBehaviour, null\n    __Start_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __TimingCap_ret: %SystemSingle, 0\n    .export
     __TimingCap_ret\n    __TimingCap_retjump: %SystemUInt32, 0xFFFFFFFC\n    __SetTimingCap__SystemSingle_p_0:
     %SystemSingle, 0\n    __SetTimingCap__SystemSingle_next: %SystemSingle, 0\n   
@@ -739,7 +740,7 @@ MonoBehaviour:
     PUSH, __SetTimingCap__SystemSingle_intnl_7\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __SetTimingCap__SystemSingle_intnl_7\n        PUSH, __SetTimingCap__SystemSingle___inl2__i\n       
     COPY\n        JUMP, __SetTimingCap__SystemSingle_L2\n    __SetTimingCap__SystemSingle_L3:\n       
-    PUSH, _restored\n        JUMP_IF_FALSE, __SetTimingCap__SystemSingle_L7\n       
+    PUSH, restored\n        JUMP_IF_FALSE, __SetTimingCap__SystemSingle_L7\n       
     PUSH, __const_51\n        PUSH, __SetTimingCap__SystemSingle_next\n        EXTERN,
     \"VRCSDK3PersistencePlayerData.__SetFloat__SystemString_SystemSingle__SystemVoid\"\n   
     __SetTimingCap__SystemSingle_L7:\n        PUSH, changeListener\n        PUSH,
@@ -864,10 +865,10 @@ MonoBehaviour:
     COPY\n    __OnPlayerRestored_L1:\n        PUSH, __OnPlayerRestored___inl4____t1\n       
     PUSH, __OnPlayerRestored___inl4____t0\n        COPY\n        PUSH, __OnPlayerRestored___inl4____t1\n       
     JUMP_IF_FALSE, __OnPlayerRestored_L2\n        JUMP, __OnPlayerRestored_L3\n   
-    __OnPlayerRestored_L2:\n        PUSH, _restored\n        PUSH, __OnPlayerRestored___inl4____t0\n       
+    __OnPlayerRestored_L2:\n        PUSH, restored\n        PUSH, __OnPlayerRestored___inl4____t0\n       
     COPY\n    __OnPlayerRestored_L3:\n        PUSH, __OnPlayerRestored___inl4____t0\n       
     JUMP_IF_FALSE, __OnPlayerRestored_L4\n        JUMP, __OnPlayerRestored_L13\n   
-    __OnPlayerRestored_L4:\n        PUSH, __const_53\n        PUSH, _restored\n       
+    __OnPlayerRestored_L4:\n        PUSH, __const_53\n        PUSH, restored\n       
     COPY\n        PUSH, __OnPlayerRestored___inl4__player\n        PUSH, __const_51\n       
     PUSH, __OnPlayerRestored___inl4__stored\n        PUSH, __OnPlayerRestored_intnl_5\n       
     EXTERN, \"VRCSDK3PersistencePlayerData.__TryGetFloat__VRCSDKBaseVRCPlayerApi_SystemString_SystemSingleRef__SystemBoolean\"\n       
@@ -2722,7 +2723,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: ebf0837627beeec4d9cfbe7ad52105ad, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: f11d6c5119c0e3a45270217df091beaca93058d4853f96cb9b68d8762a680126
+  sourceFingerprint: 69142762b6a187bb4b44ebbbfe4295d02d13356c2c66a916594cb7dde9368306
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -2746,10 +2747,20 @@ MonoBehaviour:
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
+  - symbol: restored
+    header: 
+    tooltip: 
+    hidden: 1
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
   inspectorFields:
   - mounds
   - changeListener
+  - restored
   inspectorPaths:
+  - 
   - 
   - 
   optBeforeUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
@@ -2761,39 +2772,40 @@ MonoBehaviour:
     5\n    DefaultCap: %SystemSingle, 60\n    KeyTimingCap: %SystemString, \"vvbc.pitching.timingCap\"\n   
     mounds: %UnityEngineComponentArray, null\n    .export mounds\n    changeListener:
     %VRCUdonUdonBehaviour, null\n    .export changeListener\n    _timingCap: %SystemSingle,
-    60\n    _restored: %SystemBoolean, null\n    __refl_typeid: %SystemInt64, null\n   
-    __refl_typename: %SystemString, \"ManualPitchPlayerSettingsBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean,
-    null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
-    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
-    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
-    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
-    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
-    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
-    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl8__i:
-    %SystemInt32, 0\n    __Start___inl8____t0: %VRCUdonUdonBehaviour, null\n    __Start_retjump:
+    60\n    restored: %SystemBoolean, null\n    .export restored\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"ManualPitchPlayerSettingsBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
+    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now:
+    %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n    ___VvbcFlush_calls:
+    %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n    ___VvbcFlush___t0:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32, 0\n    ___VvbcFlush___t2:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray, null\n   
+    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
+    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
+    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl8__i: %SystemInt32,
+    0\n    __Start___inl8____t0: %VRCUdonUdonBehaviour, null\n    __Start_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __TimingCap_ret: %SystemSingle, 0\n    .export
     __TimingCap_ret\n    __TimingCap_retjump: %SystemUInt32, 0xFFFFFFFC\n    __SetTimingCap__SystemSingle_p_0:
     %SystemSingle, 0\n    __SetTimingCap__SystemSingle_next: %SystemSingle, 0\n   
@@ -3551,7 +3563,7 @@ MonoBehaviour:
     PUSH, __SetTimingCap__SystemSingle_intnl_7\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __SetTimingCap__SystemSingle_intnl_7\n        PUSH, __SetTimingCap__SystemSingle___inl2__i\n       
     COPY\n        JUMP, __SetTimingCap__SystemSingle_L2\n    __SetTimingCap__SystemSingle_L3:\n       
-    PUSH, _restored\n        JUMP_IF_FALSE, __SetTimingCap__SystemSingle_L7\n       
+    PUSH, restored\n        JUMP_IF_FALSE, __SetTimingCap__SystemSingle_L7\n       
     PUSH, __const_51\n        PUSH, __SetTimingCap__SystemSingle_next\n        EXTERN,
     \"VRCSDK3PersistencePlayerData.__SetFloat__SystemString_SystemSingle__SystemVoid\"\n   
     __SetTimingCap__SystemSingle_L7:\n        PUSH, changeListener\n        PUSH,
@@ -3676,10 +3688,10 @@ MonoBehaviour:
     COPY\n    __OnPlayerRestored_L1:\n        PUSH, __OnPlayerRestored___inl4____t1\n       
     PUSH, __OnPlayerRestored___inl4____t0\n        COPY\n        PUSH, __OnPlayerRestored___inl4____t0\n       
     JUMP_IF_FALSE, __OnPlayerRestored_L2\n        JUMP, __OnPlayerRestored_L3\n   
-    __OnPlayerRestored_L2:\n        PUSH, _restored\n        PUSH, __OnPlayerRestored___inl4____t0\n       
+    __OnPlayerRestored_L2:\n        PUSH, restored\n        PUSH, __OnPlayerRestored___inl4____t0\n       
     COPY\n    __OnPlayerRestored_L3:\n        PUSH, __OnPlayerRestored___inl4____t0\n       
     JUMP_IF_FALSE, __OnPlayerRestored_L4\n        JUMP, __OnPlayerRestored_L13\n   
-    __OnPlayerRestored_L4:\n        PUSH, __const_53\n        PUSH, _restored\n       
+    __OnPlayerRestored_L4:\n        PUSH, __const_53\n        PUSH, restored\n       
     COPY\n        PUSH, __OnPlayerRestored___inl4__player\n        PUSH, __const_51\n       
     PUSH, __OnPlayerRestored___inl4__stored\n        PUSH, __OnPlayerRestored_intnl_5\n       
     EXTERN, \"VRCSDK3PersistencePlayerData.__TryGetFloat__VRCSDKBaseVRCPlayerApi_SystemString_SystemSingleRef__SystemBoolean\"\n       
@@ -5558,39 +5570,40 @@ MonoBehaviour:
     5\n    DefaultCap: %SystemSingle, 60\n    KeyTimingCap: %SystemString, \"vvbc.pitching.timingCap\"\n   
     mounds: %UnityEngineComponentArray, null\n    .export mounds\n    changeListener:
     %VRCUdonUdonBehaviour, null\n    .export changeListener\n    _timingCap: %SystemSingle,
-    60\n    _restored: %SystemBoolean, null\n    __refl_typeid: %SystemInt64, null\n   
-    __refl_typename: %SystemString, \"ManualPitchPlayerSettingsBehaviour\"\n    __refl_typeids:
-    %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean,
-    null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3:
-    %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcEnd__SystemDouble_p_0:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0: %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3: %SystemDoubleArray, null\n   
-    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t5:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t8:
-    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9: %SystemDoubleArray,
-    null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
-    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
-    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
-    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
-    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
-    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
-    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl8__i:
-    %SystemInt32, 0\n    __Start___inl8____t0: %VRCUdonUdonBehaviour, null\n    __Start_retjump:
+    60\n    restored: %SystemBoolean, null\n    .export restored\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"ManualPitchPlayerSettingsBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
+    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcEnd__SystemDouble_p_0: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t0:
+    %SystemInt32, 0\n    __VvbcEnd__SystemDouble_now: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_elapsed:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t1: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t3:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t4: %SystemDouble, 0\n   
+    __VvbcEnd__SystemDouble___t5: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t6:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble___t7: %SystemDoubleArray, null\n   
+    __VvbcEnd__SystemDouble___t8: %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t9:
+    %SystemDoubleArray, null\n    __VvbcEnd__SystemDouble___t10: %SystemDoubleArray,
+    null\n    __VvbcEnd__SystemDouble_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now:
+    %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n    ___VvbcFlush_calls:
+    %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n    ___VvbcFlush___t0:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32, 0\n    ___VvbcFlush___t2:
+    %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray, null\n   
+    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
+    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
+    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
+    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl8__i: %SystemInt32,
+    0\n    __Start___inl8____t0: %VRCUdonUdonBehaviour, null\n    __Start_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __TimingCap_ret: %SystemSingle, 0\n    .export
     __TimingCap_ret\n    __TimingCap_retjump: %SystemUInt32, 0xFFFFFFFC\n    __SetTimingCap__SystemSingle_p_0:
     %SystemSingle, 0\n    __SetTimingCap__SystemSingle_next: %SystemSingle, 0\n   
@@ -6274,7 +6287,7 @@ MonoBehaviour:
     PUSH, __SetTimingCap__SystemSingle_intnl_7\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __SetTimingCap__SystemSingle_intnl_7\n        PUSH, __SetTimingCap__SystemSingle___inl2__i\n       
     COPY\n        JUMP, __SetTimingCap__SystemSingle_L2\n    __SetTimingCap__SystemSingle_L3:\n       
-    PUSH, _restored\n        JUMP_IF_FALSE, __SetTimingCap__SystemSingle_L7\n       
+    PUSH, restored\n        JUMP_IF_FALSE, __SetTimingCap__SystemSingle_L7\n       
     PUSH, __const_51\n        PUSH, __SetTimingCap__SystemSingle_next\n        EXTERN,
     \"VRCSDK3PersistencePlayerData.__SetFloat__SystemString_SystemSingle__SystemVoid\"\n   
     __SetTimingCap__SystemSingle_L7:\n        PUSH, changeListener\n        PUSH,
@@ -6399,10 +6412,10 @@ MonoBehaviour:
     COPY\n    __OnPlayerRestored_L1:\n        PUSH, __OnPlayerRestored___inl4____t1\n       
     PUSH, __OnPlayerRestored___inl4____t0\n        COPY\n        PUSH, __OnPlayerRestored___inl4____t1\n       
     JUMP_IF_FALSE, __OnPlayerRestored_L2\n        JUMP, __OnPlayerRestored_L3\n   
-    __OnPlayerRestored_L2:\n        PUSH, _restored\n        PUSH, __OnPlayerRestored___inl4____t0\n       
+    __OnPlayerRestored_L2:\n        PUSH, restored\n        PUSH, __OnPlayerRestored___inl4____t0\n       
     COPY\n    __OnPlayerRestored_L3:\n        PUSH, __OnPlayerRestored___inl4____t0\n       
     JUMP_IF_FALSE, __OnPlayerRestored_L4\n        JUMP, __OnPlayerRestored_L13\n   
-    __OnPlayerRestored_L4:\n        PUSH, __const_53\n        PUSH, _restored\n       
+    __OnPlayerRestored_L4:\n        PUSH, __const_53\n        PUSH, restored\n       
     COPY\n        PUSH, __OnPlayerRestored___inl4__player\n        PUSH, __const_51\n       
     PUSH, __OnPlayerRestored___inl4__stored\n        PUSH, __OnPlayerRestored_intnl_5\n       
     EXTERN, \"VRCSDK3PersistencePlayerData.__TryGetFloat__VRCSDKBaseVRCPlayerApi_SystemString_SystemSingleRef__SystemBoolean\"\n       
