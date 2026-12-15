@@ -171,7 +171,7 @@ public partial class UmpirePitchReporterBehaviour
         _observed = true;
         _lastSample = time;
         if (_stroke.reason == SwingStroke.Broken || _stroke.reason == SwingStroke.Inconclusive) _missing = true;
-        if (_stroke.reason != SwingStroke.Normal) _endReason = _stroke.reason;
+        if (_stroke.reason != SwingStroke.Normal && _stroke.reason != SwingStroke.Upright) _endReason = _stroke.reason;
         _valid++;
     }
 

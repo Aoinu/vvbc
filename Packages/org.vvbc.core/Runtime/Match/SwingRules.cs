@@ -73,10 +73,11 @@ public static class SwingRules
         return part.y - part.x > 0.0001f;
     }
 
+    // The stroke has to complete inside the window; it may have started up to StrokeLimit before it.
     // An observed onset can carry exactly this attempt past the deadline.
     public static bool Eligible(double motion, double start, double finish, double open, double close)
     {
-        if (start < open || finish < start || finish > close + ConfirmLimit || finish - start > StrokeLimit) return false;
+        if (finish < open || finish < start || finish > close + ConfirmLimit || finish - start > StrokeLimit) return false;
         return start <= close || (motion >= open && motion <= close && start - motion <= ConfirmLimit);
     }
 }
@@ -85,12 +86,12 @@ public static class SwingRules
 public struct SwingStroke
 {
     public const int Idle = 0, Ready = 1, Started = 2, Deep = 3, Finished = 4;
-    public const int Normal = 0, Check = 1, Broken = 2, Outside = 3, Inconclusive = 4, Through = 5;
+    public const int Normal = 0, Check = 1, Broken = 2, Outside = 3, Inconclusive = 4, Through = 5, Upright = 6;
     public int phase, reason, pass, serial;
     public double readyAt, motionAt, startedAt, passAt, deepAt, lastAt;
     public float angle, forward, peak, retreat;
     private Vector3 _root, _axis;
-    private float _readyZ, _deepAngle, _baseAngle, _baseZ;
+    private float _readyZ, _deepAngle, _baseAngle, _baseZ, _raw;
     private double _baseAt;
     private bool _previous;
 
@@ -109,14 +110,27 @@ public struct SwingStroke
     {
         reason = Normal;
         retreat = 0f;
+        float flat = axis.x * axis.x + axis.z * axis.z;
         bool valid = time >= 0 && root.sqrMagnitude < float.MaxValue && axis.sqrMagnitude < float.MaxValue &&
-            Mathf.Abs(sweetZ) < float.MaxValue && axis.x * axis.x + axis.z * axis.z >= 0.16f &&
-            width > 0f && depth > 0f && length > 0f && barrel.x < barrel.y;
-        float yaw = valid ? Mathf.Atan2(axis.z, axis.x) * Mathf.Rad2Deg : 0f;
+            Mathf.Abs(sweetZ) < float.MaxValue && width > 0f && depth > 0f && length > 0f && barrel.x < barrel.y;
+        if (valid && flat < 0.16f)
+        {
+            // An upright bat is a measured pose without a yaw: it ends the attempt, it is not a gap.
+            reason = phase == Deep ? Inconclusive : phase == Started ? Check : Upright;
+            phase = Idle;
+            pass = 0;
+            motionAt = -1;
+            _previous = false;
+            lastAt = time;
+            return false;
+        }
+        float raw = valid ? Mathf.Atan2(axis.z, axis.x) * Mathf.Rad2Deg : 0f;
         double dt = time - lastAt;
-        float turn = yaw - angle;
+        // The shortest turn from the last pose. An attempt keeps one continuous yaw across the half turn.
+        float turn = _previous ? Mathf.Repeat(raw - _raw + 180f, 360f) - 180f : 0f;
+        float yaw = _previous && phase >= Ready && phase <= Deep ? angle + turn : raw;
         if (!valid || (_previous && (dt <= 0 || dt > SwingRules.Gap || Mathf.Abs(turn) > 155f ||
-            (root - _root).sqrMagnitude > length * length * 0.25f)))
+            (root - _root).sqrMagnitude > length * length)))
         {
             // T# cannot call a mutating struct method on this.
             phase = Idle;
@@ -125,6 +139,7 @@ public struct SwingStroke
             motionAt = -1;
             _previous = false;
             if (!valid) return false;
+            yaw = raw;
         }
         bool advances = _previous && turn > 0f && sweetZ > forward;
         if (phase == Finished) phase = Idle;
@@ -165,8 +180,9 @@ public struct SwingStroke
                 peak = yaw;
             }
         }
-        if (yaw >= -115f && yaw <= -25f)
+        if (raw >= -115f && raw <= -25f)
         {
+            yaw = raw;
             if (phase != Ready || yaw <= _baseAngle)
             {
                 _baseAt = time;
@@ -199,14 +215,14 @@ public struct SwingStroke
                 }
                 else { phase = Idle; reason = Check; }
             }
-            if (phase == Started && yaw >= 45f && yaw <= 155f && sweetZ - _readyZ >= 0.2f * length)
+            if (phase == Started && yaw >= 45f && sweetZ - _readyZ >= 0.2f * length)
             {
                 phase = Deep;
                 deepAt = time;
                 _deepAngle = yaw;
             }
         }
-        else if (phase == Deep && time - deepAt >= 0.049999 && yaw >= 60f && yaw <= 155f && yaw - _deepAngle >= 5f)
+        else if (phase == Deep && yaw >= 60f && yaw - _deepAngle >= 5f)
         {
             phase = Finished;
             if (pass > 0)
@@ -218,6 +234,7 @@ public struct SwingStroke
         }
         _root = root;
         _axis = axis;
+        _raw = raw;
         angle = yaw;
         forward = sweetZ;
         _previous = true;

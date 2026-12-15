@@ -129,7 +129,9 @@ batter. Width defaults to 0.4318 m. Depth comes from the plate. Clip the tip hal
 contact interval against the five edges and the ground. More than 0.1 mm inside qualifies at any
 height. Contact geometry and the zone remain unchanged.
 
-`SwingStroke` tracks the following evidence in constant space. Yaw is atan2(axis.z, axis.x).
+`SwingStroke` tracks the following evidence in constant space. Yaw is atan2(axis.z, axis.x). From a
+ready pose to the end of the attempt it is continuous: each observation adds the shortest turn from
+the previous one, so a follow-through past the half turn keeps counting up (190°, not −170°).
 
 | Evidence | Rule version 1 |
 |---|---|
@@ -137,17 +139,25 @@ height. Contact geometry and the zone remain unchanged.
 | M | Optional onset. Advance ≥12° and ≥5% bat length toward the pitcher within 120 ms of a ready pose. |
 | S | First yaw in [−10°, 155°] within 220 ms of A. |
 | P | While yaw and sweet spot both advance between A and D, at least one endpoint intersects the plate. A strict zero crossing in ≤110 ms may bridge a gap if both zero-yaw projections share a barrel interval 20 mm inside the edges and above the ground. |
-| D | Yaw in [45°, 155°] and sweet spot ≥20% bat length farther forward than A. |
-| Q | A separate observation ≥50 ms after D, at least 5° farther and in [60°, 155°], within 300 ms of S. |
+| D | Yaw ≥45° and sweet spot ≥20% bat length farther forward than A. |
+| Q | A later observation than D, at least 5° farther and ≥60°, within 300 ms of S. |
 
 A retreat of more than 10° from the peak before Q cancels that attempt. A gap over 150 ms,
-a non-increasing sample time, a root jump over half a bat length, a yaw jump over 155° or a
-horizontal axis shorter than 0.4 breaks continuity. The detector needs a fresh A after completion.
-A single deep observation cannot prove follow-through. A completed A/S/P/D/Q plays one local
+a non-increasing sample time, a root jump over one bat length or a turn over 155° between two
+observations breaks continuity. The detector needs a fresh A after completion.
+A single deep observation cannot prove follow-through. Q has no minimum time after D: a fast swing
+leaves the measurable range within two or three frames. A completed A/S/P/D/Q plays one local
 [bat swing sound](batting-feedback.md) for the holder in the box, including between pitches.
 
-Use the batter's local clock. Start accepting S at most 250 ms before the plate crossing, or at an
-earlier first bounce, bounded by the release. With no crossing, use the bounce or 250 ms before
+A horizontal axis shorter than 0.4 is an upright bat. It is a measured pose without a yaw, not a
+gap: it ends the attempt (a check after S, inconclusive after D) and otherwise means no swing, so
+a take from an upright stance is a plain no swing. A grip change or a reset bat history only
+measures the bat length again. The attempt goes on while the pose passes the continuity checks,
+so a hand leaving the bat during the follow-through does not lose the swing.
+
+Use the batter's local clock. The window opens at most 250 ms before the plate crossing, or at an
+earlier first bounce, bounded by the release. Q has to fall inside it; S may be earlier, by at most
+the 300 ms a stroke can take, but not before the release. With no crossing, use the bounce or 250 ms before
 a visible catch, whichever is earlier. Wait up to 500 ms after the crossing or 1 s after a bounce
 without a crossing. The first visible catch within that wait gives 250 ms from the catch. Without
 a catch the wait limit itself closes admission. A qualifying M by the deadline allows the same

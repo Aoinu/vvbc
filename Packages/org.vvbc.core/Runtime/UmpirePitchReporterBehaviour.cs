@@ -268,11 +268,10 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         if (_waiting || _tail) RecordFrame(time);
     }
 
-    // A new grip or a reset history is another bat track: along is the sweet spot's distance from the root.
+    // A new grip or a reset history only measures the bat again: along is the sweet spot's distance from the
+    // root. The stroke goes on, and its own continuity checks decide whether the pose still follows.
     private void BindBat(int revision, int grip, float along, float fraction, float batLength, float contactStart, float contactEnd)
     {
-        if (_waiting && _observed) _missing = true;
-        _stroke.BreakTrack();
         _revision = revision;
         _grip = grip;
         _sweetFraction = fraction;
