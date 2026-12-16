@@ -164,9 +164,12 @@ Deviations from the draft (2026-12-16):
 - Inning label is ASCII TOP/BOT instead of ▲/▼ (font coverage).
 - Play over = the pitcher holds the ball at the pitching plate for 1 s, then the shot is held 2 s.
 - C6 stays at its catalogue position (behind the 3B-side net); moving it needs a measured spot.
-- The ball's distance enlargement scales the ball model itself, so the feed shows the enlarged
-  ball when the streamer is far from it (the room is ≥ 12 m from the field). Showing the plain
-  ball needs a second, broadcast-only model and a decision.
+- The ball's distance enlargement scales the ball model itself (for every camera), so it is
+  **suspended on the streamer's client while the broadcast runs** (decided 2026-12-16): the
+  director's start / stop calls `SuspendBallEnlargement` on the source, the adapter forwards it to
+  `BallBehaviour.SuspendEnlargement`, the model goes back to scale 1 at once, and the player's
+  setting is kept (a push from the settings store does not lift it). The outline needs nothing:
+  its shader sizes it per rendering camera (and it is on the UI layer).
 - Interactive canvases (PitchSettingsPanel ×5, the main menu) stay on their layer until the
   nested-canvas device check below.
 

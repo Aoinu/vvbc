@@ -42,6 +42,11 @@ model is at scale 1.
 apply. A flight is a pitch from its `StartFlight(pitch: true)` (machine, hand and batting pitcher
 pitches) until a hit on it begins a batted flight (`BeginFlight(false)`, local or remote) or the
 flight ends. A pitch nobody hits stays a pitch while it rolls on (a ball past the catcher).
+
+**Broadcast.** While the broadcast camera runs on this client the enlargement is suspended
+(`BallBehaviour.SuspendEnlargement`, from the broadcast director's start / stop): it scales the
+model for every camera, so the feed would show it. The player's setting is kept and applies again
+after the stop (docs/development/broadcast-camera.md).
 Throws, hits and knocks are not pitches.
 
 Batting phantoms (`BallPhantomBehaviour`), the bat swing trail of the batting feedback, the

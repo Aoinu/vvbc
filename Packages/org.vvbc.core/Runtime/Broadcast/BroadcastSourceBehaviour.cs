@@ -52,4 +52,7 @@ public abstract class BroadcastSourceBehaviour : TsukimiBehaviour
     public abstract Vector3 GetBattedVelocity();
     // The speed of the pitch just released, whole km/h; 0 when it was not a player's pitch.
     public abstract int GetPitchKmh();
+    // While the broadcast runs the ball's distance enlargement is suspended on this client (the
+    // enlarged model would show in the feed); the player's setting is kept.
+    public abstract void SuspendBallEnlargement(bool suspended);
 }

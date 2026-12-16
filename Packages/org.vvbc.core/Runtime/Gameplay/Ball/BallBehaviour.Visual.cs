@@ -31,6 +31,10 @@ public partial class BallBehaviour
     private bool _showMarker;
     private bool _showOutline;
     private bool _visibilityLookedUp;
+    // Set by the broadcast camera on the streamer's client while it runs: the enlargement scales
+    // the model for every camera, so the feed would show it (docs/development/broadcast-camera.md).
+    // Kept apart from _enlarge so a push from the settings store does not lift it.
+    private bool _enlargeSuspended;
     // The current flight is a pitch: no flight path and no enlargement (marker and outline still apply).
     private bool _pitchFlight;
     // The model's own material, read the first time the unlit material replaces it.
@@ -90,6 +94,17 @@ public partial class BallBehaviour
 
     public bool ShowsPath() { return _showPath; }
     public bool Enlarges() { return _enlarge; }
+    // The enlargement as applied: the player's setting, unless the broadcast suspends it.
+    public bool EnlargesNow() { return _enlarge && !_enlargeSuspended; }
+    public bool EnlargementSuspended() { return _enlargeSuspended; }
+
+    // From the broadcast (start: true, stop: false); the model goes back to scale 1 at once and the
+    // next flight sample enlarges it again after a stop.
+    public void SuspendEnlargement(bool suspended)
+    {
+        _enlargeSuspended = suspended;
+        if (suspended) ApplyScale(1f);
+    }
     public bool ShowsMarker() { return _showMarker; }
     public bool ShowsOutline() { return _showOutline; }
     public bool PitchFlight() { return _pitchFlight; }
@@ -180,7 +195,7 @@ public partial class BallBehaviour
             if (!showTrail) speedTrail.Clear();
         }
         AppendPath(position);
-        if (_enlarge && !_pitchFlight) UpdateEnlargement(position);
+        if (_enlarge && !_enlargeSuspended && !_pitchFlight) UpdateEnlargement(position);
     }
 
     private void UpdateEnlargement(Vector3 position)

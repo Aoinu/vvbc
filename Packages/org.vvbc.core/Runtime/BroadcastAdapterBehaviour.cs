@@ -127,6 +127,11 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
 
     public override bool IsBallHeld() { return ball != null && ball.IsHeld(); }
 
+    public override void SuspendBallEnlargement(bool suspended)
+    {
+        if (ball != null) ball.SuspendEnlargement(suspended);
+    }
+
     public override Vector3 GetBattedVelocity() { return ball != null ? ball.sampledVelocity : Vector3.zero; }
 
     public override int GetPitchKmh()

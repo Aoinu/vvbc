@@ -302,15 +302,23 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (source != null) MatchStep(now, source.matchReady, source.phase, source.inning, source.half, source.plateAppearance, source.live);
         Cut(ShotC1, now);
         Present(GraphicsBug);
+        SuspendBallEnlargement(true);
     }
 
     public void End()
     {
         running = false;
+        SuspendBallEnlargement(false);
         _phase = PhaseIdle;
         _action = ActNone;
         _pendingShot = -1;
         onAir = -1;
+    }
+
+    // Kept out of BeginAt: the call into the source can run other code.
+    public void SuspendBallEnlargement(bool suspended)
+    {
+        if (source != null) source.SuspendBallEnlargement(suspended);
     }
 
     // From the desk and the keys: CameraAuto, or a camera held until Auto is chosen.
