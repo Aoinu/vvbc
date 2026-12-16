@@ -8,7 +8,8 @@
 		"VRC.Udon.Editor",
 		"VRC.SDKBase.Editor.BuildPipeline",
 		"Unity.TextMeshPro",
-		"UnityEngine.UI"
+		"UnityEngine.UI",
+		"Cinemachine"
 	],
 	"includePlatforms": [
 		"Editor"

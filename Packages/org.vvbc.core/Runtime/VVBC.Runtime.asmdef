@@ -5,6 +5,7 @@
     "UdonSharp.Runtime",
     "VRC.Udon",
     "UnityEngine.UI",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "Cinemachine"
   ]
 }
