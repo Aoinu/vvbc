@@ -63,18 +63,19 @@ VVBCMainMenu             container (the effect must not move with the menu)
 │   │                    MainMenuBehaviour; origin = panel centre
 │   ├── FlightCollider   BoxCollider covering the panel, enabled only while flying
 │   ├── Visual           hidden while resetting
-│   │   └── Screen       World Space Canvas 2060 x 1143 units x 1.55/2060 (1.55 m x 0.86 m), layer
-│   │       │            Default, VRCUiShape, trigger BoxCollider, kinematic Rigidbody of its own
-│   │       ├── Background (VRCUI Panel)
-│   │       ├── Header   Title "VVBC", Subtitle "Main Menu", Reset Position, Close (VRCUI Buttons)
-│   │       ├── Divider  (VRCUI HorizontalLine)
-│   │       ├── CategoryNavigation   Match, Practice, Player, Perks, Config (VRCUI CategoryItem with
-│   │       │                        its icon, one ToggleGroup)
-│   │       └── ContentHost
-│   │           ├── TabNavigation    MatchTabs (Umpire, Roster, Perk Rules), PracticeTabs (Settings,
-│   │           │                    Batting Pitcher, Knock), PlayerTabs (Fielding, Batting), PerksTabs
-│   │           │                    (Build, Perks, Players), PitchTabs (Repertoire), ConfigTabs (Ball)
-│   │           └── PageHost         one page per page id in use (UmpirePage ... PerkPlayersPage)
+│   │   └── UiBody       kinematic Rigidbody (the desktop layout; in VR the Screen moves to Visual)
+│   │       └── Screen   World Space Canvas 2060 x 1143 units x 1.55/2060 (1.55 m x 0.86 m), layer
+│   │           │        Default, VRCUiShape, trigger BoxCollider
+│   │           ├── Background (VRCUI Panel)
+│   │           ├── Header   Title "VVBC", Subtitle "Main Menu", Reset Position, Close (VRCUI Buttons)
+│   │           ├── Divider  (VRCUI HorizontalLine)
+│   │           ├── CategoryNavigation   Match, Practice, Player, Perks, Config (VRCUI CategoryItem
+│   │           │                        with its icon, one ToggleGroup)
+│   │           └── ContentHost
+│   │               ├── TabNavigation    MatchTabs (Umpire, Roster, Perk Rules), PracticeTabs (Settings,
+│   │               │                    Batting Pitcher, Knock), PlayerTabs (Fielding, Batting), PerksTabs
+│   │               │                    (Build, Perks, Players), PitchTabs (Repertoire), ConfigTabs (Ball)
+│   │               └── PageHost         one page per page id in use (UmpirePage ... PerkPlayersPage)
 │   └── Logic            always active (outside Visual): Navigation, UmpireConsole, RosterPanel,
 │                        ManualPitchPanel, GloveLocker, BattingInfo, FieldModeMenu, PracticeEquipment,
 │                        KnockPanel, LocationRoute, PitcherSettings, VVBCBallVisibility,
@@ -83,10 +84,21 @@ VVBCMainMenu             container (the effect must not move with the menu)
 └── DisappearEffect      VVBCMenuDisappearEffect.prefab
 ```
 
-As with the umpire console, the Screen's own kinematic Rigidbody keeps its UI collider out of the
-pickup's grab shape: pointing at the panel presses buttons, and grabbing the menu anywhere (the
-grab collider covers the whole back of the panel and a little beyond its edges) picks it up. There
-is no separate handle bar. The pickup's `AutoHold` is **No**: the menu is held only while the grip
+How the panel is grabbed depends on the client, decided once at `Start` (`IsUserInVR`; a client
+does not switch during a session, and the summon input already follows the same split: the flick
+in VR, `desktopKey` on desktop):
+
+- **Desktop** (the layout as built): UiBody's kinematic Rigidbody keeps the Screen's UI colliders
+  out of the pickup's grab shape. The pointer ray stops at the UI collider in front, so a click on
+  the panel presses buttons, and the menu is picked up where the grab collider (the whole back of
+  the panel and a little beyond its edges) is reached: its rim.
+- **VR**: `MainMenuBehaviour` moves the Screen from UiBody to Visual (`uiScreen`, world pose
+  kept), so its UI colliders, the vrcui parts' own included, join the Menu Rigidbody's grab shape:
+  pointing anywhere at the panel, the trigger presses buttons and the grip picks the menu up.
+  Whether VRChat resolves the pickup through the hit collider's Rigidbody this way is checked on
+  the device; if not, the fallback is a wider rim or a grip grab of VVBC's own.
+
+There is no separate handle bar. The pickup's `AutoHold` is **No**: the menu is held only while the grip
 is held, and letting go of the grip drops it (VVBC pickups do not use `AutoHold` Yes, whose
 toggle-style hold is poor UX with Pickup 1.1). The flight collider exists only during a flight.
 Every collider under the Screen is a trigger: `VRC_UiShape` adds a solid BoxCollider at Awake to an
@@ -515,4 +527,6 @@ client. The following need Build & Test and an uploaded world, VR and desktop:
   flick summons and ordinary looking, snap turning and jumping do not;
 - the desktop key, and that it does not clash with a VRChat binding;
 - pickup on desktop and VR, the throw threshold with a real hand, the flight and the effect;
+- VR: the grip picks the menu up anywhere on the panel's face while the trigger still presses
+  buttons there; desktop: a click on the panel presses buttons, the rim picks it up;
 - that another player's copy does not move.

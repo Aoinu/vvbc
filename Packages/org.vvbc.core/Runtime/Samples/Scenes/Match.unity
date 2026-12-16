@@ -6531,6 +6531,12 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 6237229080205244544, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
+        type: 3}
+      propertyPath: serializationData.Prefab
+      value: 
+      objectReference: {fileID: 6237229080205244544, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
+        type: 3}
     - target: {fileID: 6299310877753864641, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
         type: 3}
       propertyPath: m_TextStyleHashCode
@@ -7023,6 +7029,17 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 7825775221155819253, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
+        type: 3}
+      propertyPath: _syncMethod
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7825775221155819253, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
+        type: 3}
+      propertyPath: serializedProgramAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 4bf0cfafb3d29ab4b87b39203ccae286,
+        type: 2}
     - target: {fileID: 7865887954515016176, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
         type: 3}
       propertyPath: m_fontColor32.rgba

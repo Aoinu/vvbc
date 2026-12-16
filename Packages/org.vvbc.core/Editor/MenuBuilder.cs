@@ -125,10 +125,11 @@ namespace VVBC.Editor
         // │   │                   MainMenuBehaviour; its origin is the panel centre
         // │   ├── FlightCollider  covers the panel, enabled only while flying
         // │   └── Visual          hidden while resetting
-        // │       └── Screen      World Space Canvas, VRCUiShape, kinematic Rigidbody of its own
-        // │           ├── Background, Header (Title, Subtitle, ResetPosition, Close), Divider
-        // │           ├── CategoryNavigation  Match / Player (UnifiedMenuBuilder)
-        // │           └── ContentHost         TabNavigation, PageHost (the five pages)
+        // │       └── UiBody      kinematic Rigidbody (desktop); in VR the Screen moves up to Visual
+        // │           └── Screen  World Space Canvas, VRCUiShape
+        // │               ├── Background, Header (Title, Subtitle, ResetPosition, Close), Divider
+        // │               ├── CategoryNavigation  Match / Player (UnifiedMenuBuilder)
+        // │               └── ContentHost         TabNavigation, PageHost (the five pages)
         // │   └── Logic           always active: navigation and the page views
         // └── DisappearEffect     VVBCMenuDisappearEffect.prefab
 
@@ -176,10 +177,17 @@ namespace VVBC.Editor
                 visual.layer = LayerPickup;
                 visual.transform.SetParent(menu.transform, false);
 
-                var screen = MakeCanvas(visual.transform, "Screen", MainW, MainH, MainScale, LayerDefault);
-                var screenBody = screen.gameObject.AddComponent<Rigidbody>();
-                screenBody.isKinematic = true;
-                screenBody.useGravity = false;
+                // UiBody's kinematic Rigidbody keeps the Screen's UI colliders out of the pickup's
+                // grab shape (desktop: a click presses buttons). In VR MainMenuBehaviour moves the
+                // Screen under Visual at Start, so the whole panel becomes grabbable (grip grabs,
+                // trigger presses).
+                var uiBody = new GameObject("UiBody");
+                uiBody.layer = LayerDefault;
+                uiBody.transform.SetParent(visual.transform, false);
+                var uiBodyRigidbody = uiBody.AddComponent<Rigidbody>();
+                uiBodyRigidbody.isKinematic = true;
+                uiBodyRigidbody.useGravity = false;
+                var screen = MakeCanvas(uiBody.transform, "Screen", MainW, MainH, MainScale, LayerDefault);
                 VrcUiPart("Atoms/Panels/Panel", screen, "Background");
 
                 var header = Area(screen, "Header", 0f, 1f, 1f, 1f, new Vector2(24f, -HeaderH), new Vector2(-24f, 0f));
@@ -207,6 +215,7 @@ namespace VVBC.Editor
                 UmpireConsoleBuilder.Set(logic, "flightCollider", flightBox);
                 UmpireConsoleBuilder.Set(logic, "visual", visual);
                 UmpireConsoleBuilder.Set(logic, "effectAnchor", screen);
+                UmpireConsoleBuilder.Set(logic, "uiScreen", screen);
                 UmpireConsoleBuilder.Set(logic, "disappearEffect", effect.GetComponent<ParticleSystem>());
                 OnClick(reset, logic, "_ResetPosition");
                 OnClick(close, logic, "_Close");

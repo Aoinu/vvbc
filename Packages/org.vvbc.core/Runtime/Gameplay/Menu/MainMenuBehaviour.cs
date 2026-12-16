@@ -127,6 +127,8 @@ namespace VVBC.Menu
         public GameObject visual;
         [Tooltip("Where the disappear effect plays (the panel's centre).")]
         public Transform effectAnchor;
+        [Tooltip("The Canvas. Built under a kinematic Rigidbody of its own (UiBody), which keeps its UI colliders out of the grab shape (desktop: a click presses buttons). In VR Start moves it under `visual`, so the whole panel is grabbable (grip grabs, trigger presses).")]
+        public Transform uiScreen;
         [Tooltip("The disappear effect: not a child of this object, so it keeps playing where the flight ended.")]
         public ParticleSystem disappearEffect;
         [Tooltip("Told when the panel is shown (_OnMenuShown) or hidden (_OnMenuHidden): the content stops drawing while hidden. Also told _OnMenuSummoned on the summon gesture (it picks the page).")]
@@ -187,8 +189,18 @@ namespace VVBC.Menu
 #endif
         {
             CaptureStart();
+            VRCPlayerApi player = Networking.LocalPlayer;
+            if (Utilities.IsValid(player) && player.IsUserInVR()) JoinScreenToGrab();
             ApplyPlaced();
             enabled = false;
+        }
+
+        // VR: the Screen's colliders join the pickup's grab shape (the Menu's Rigidbody). Once,
+        // at Start: a client is VR or desktop for the whole session. The world pose is kept.
+        private void JoinScreenToGrab()
+        {
+            if (uiScreen == null || visual == null) return;
+            uiScreen.SetParent(visual.transform, true);
         }
 
         // The world start pose, read once at world start (or the first time it is needed).
