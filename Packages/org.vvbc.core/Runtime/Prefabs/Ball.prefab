@@ -95,7 +95,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1347951456272062385}
   - component: {fileID: 3096852567210214872}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: SpeedTrail
   m_TagString: Untagged
   m_Icon: {fileID: 0}

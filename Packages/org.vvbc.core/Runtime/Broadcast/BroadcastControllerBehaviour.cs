@@ -133,6 +133,7 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
     private bool _checking;
     private Material _fitMaterial;
     private Material _screenMaterial;
+    private int _feedChecks;
 
 #if VVBC_PROFILING
     private void Start() { double vvbcStart = VvbcBegin(false); VvbcBody_Start(); VvbcEnd(vvbcStart); }
@@ -161,6 +162,8 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         if (director != null) director.Begin();
         ApplyOutputs();
         cameraInFrame = false;
+        _feedChecks = 0;
+        _LogFeed("start");
         if (!_checking)
         {
             _checking = true;
@@ -267,7 +270,30 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
             cameraInFrame = inFrame;
             if (desk != null) desk.Refresh();
         }
+        _feedChecks++;
+        if (_feedChecks % FeedLogChecks == 0) _LogFeed("check");
         SendCustomEventDelayedSeconds(nameof(_CheckCamera), CameraCheckSeconds);
+    }
+
+    // Device diagnostics for a black feed (VR client, 2026-12-17): whether the RenderTexture
+    // exists, both cameras render into it and every output samples it.
+    private const int FeedLogChecks = 10;
+
+    public void _LogFeed(string when)
+    {
+        string line = "[VVBC-BC] feed " + when + " frame=" + Time.frameCount + " vr=" + inVr
+            + " rig=" + (rig != null && rig.activeInHierarchy);
+        if (feed == null) line += " rt=null";
+        else line += " rt=" + feed.width + "x" + feed.height + " created=" + feed.IsCreated() + " aa=" + feed.antiAliasing;
+        if (programCamera == null) line += " program=null";
+        else line += " program=" + programCamera.enabled + "/" + programCamera.isActiveAndEnabled
+            + " target=" + (programCamera.targetTexture == feed) + " pos=" + programCamera.transform.position;
+        if (graphicsCamera == null) line += " graphics=null";
+        else line += " graphics=" + graphicsCamera.enabled + "/" + graphicsCamera.isActiveAndEnabled
+            + " target=" + (graphicsCamera.targetTexture == feed);
+        if (_fitMaterial != null) line += " fit=" + (_fitMaterial.GetTexture("_MainTex") == feed) + "/" + (fitRenderer != null && fitRenderer.enabled);
+        if (desk != null && desk.monitor != null) line += " monitor=" + (desk.monitor.texture == feed);
+        Debug.Log(line);
     }
 
     // ---- Output ----
@@ -317,10 +343,13 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         feed = null;
     }
 
-    // The fit renderer while started; the full-screen renderer while started on desktop with the
-    // setting on; the graphics camera while started with graphics on.
+    // The program camera and the fit renderer while started; the full-screen renderer while started
+    // on desktop with the setting on; the graphics camera while started with graphics on. Both
+    // cameras are switched here: the VRChat client turns the program camera's component off when the
+    // world loads (device log 2026-12-17), so activating the rig alone leaves it off.
     private void ApplyOutputs()
     {
+        if (programCamera != null) programCamera.enabled = started;
         if (graphicsCamera != null) graphicsCamera.enabled = started && graphicsOn;
         if (fitRenderer != null) fitRenderer.enabled = started;
         if (screenRenderer != null) screenRenderer.enabled = started && desktopFullScreen && !inVr;

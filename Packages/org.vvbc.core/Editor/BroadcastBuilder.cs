@@ -87,7 +87,8 @@ namespace VVBC.Editor
         private const int UiLayer = 5;
         private const float NearClip = 0.5f, FarClip = 2000f;
         // Never drawn by the broadcast: UI (aids), PlayerLocal, UiMenu, MirrorReflection, InternalUI.
-        private const int CullingMask = ~((1 << 5) | (1 << 10) | (1 << 12) | (1 << 18) | (1 << 19));
+        // MirrorReflection (18) stays in: it carries the local player's full avatar (PlayerLocal is headless).
+        private const int CullingMask = ~((1 << 5) | (1 << 10) | (1 << 12) | (1 << 19));
 
         // Desk layout (design units).
         private const float W = 2060f, H = 1143f, DeskWidthMetres = 1.55f;
@@ -139,6 +140,10 @@ namespace VVBC.Editor
             camera.allowMSAA = true;
             camera.allowHDR = false;
             camera.depth = -10f;
+            // Renders only into the program RenderTexture, never to an eye.
+            camera.stereoTargetEye = StereoTargetEyeMask.None;
+            // Switched by the controller (ApplyOutputs), like the graphics camera.
+            camera.enabled = false;
             var brain = brainObject.gameObject.AddComponent<CinemachineBrain>();
             brain.m_DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Style.Cut, 0f);
             brain.m_CustomBlends = Blends();
@@ -207,6 +212,7 @@ namespace VVBC.Editor
             graphicsCamera.clearFlags = CameraClearFlags.Depth;
             graphicsCamera.cullingMask = 1 << UiLayer;
             graphicsCamera.depth = -9f;
+            graphicsCamera.stereoTargetEye = StereoTargetEyeMask.None;
             graphicsCamera.allowMSAA = true;
             graphicsCamera.allowHDR = false;
             graphicsCamera.enabled = false;
@@ -570,7 +576,7 @@ namespace VVBC.Editor
             // The switch body lays out to the right of its rect: its right edge is set back by SwitchInset.
             var fullScreen = Switch(rect, "FullScreen", RightX + RightW - SwitchInset, y + 32f, "Off", "On", desk, "_FullScreenToggled");
 
-            var confirm = ConfirmModal(rect, desk);
+            var confirm = ConfirmModal(rect, desk, stop);
 
             Set(desk, "controller", controller);
             Set(desk, "director", director);
@@ -683,7 +689,7 @@ namespace VVBC.Editor
         }
 
         // STOP's confirmation over the whole desk, hidden.
-        private static GameObject ConfirmModal(RectTransform parent, UdonBehaviour desk)
+        private static GameObject ConfirmModal(RectTransform parent, UdonBehaviour desk, Button stop)
         {
             var rect = UnifiedMenuBuilder.Part("Organisms/Modal/ConfirmModal", parent, "StopConfirm", 0f, 0f, W, H);
             rect.SetAsLastSibling();
@@ -699,8 +705,20 @@ namespace VVBC.Editor
                 button.navigation = new Navigation { mode = Navigation.Mode.None };
                 UnifiedMenuBuilder.OnClick(button, desk, button.name == "OK" ? "_StopConfirmed" : "_StopCancelled");
             }
+            FadeInOnClick(stop, rect);
             rect.gameObject.SetActive(false);
             return rect.gameObject;
+        }
+
+        // The vrcui modal starts in its Idle state (transparent, not interactable) and opens on its
+        // FadeIn trigger: STOP activates it (_StopPressed, the first listener) and then fades it in.
+        internal static void FadeInOnClick(Button button, RectTransform modal)
+        {
+            foreach (var animator in modal.GetComponentsInChildren<Animator>(true))
+            {
+                if (animator.name != "ModalBG" && animator.name != "ModalPane") continue;
+                UnityEventTools.AddStringPersistentListener(button.onClick, new UnityEngine.Events.UnityAction<string>(animator.SetTrigger), "FadeIn");
+            }
         }
 
         // ---- Room ----

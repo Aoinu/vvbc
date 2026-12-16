@@ -116,7 +116,9 @@ VVBCBroadcast (active)
 │   │                (priority 100 = on air, else 0; standby update Never); C13 rides a
 │   │                CinemachineDollyCart on a smooth path, C14 a tracked dolly (auto dolly) on a
 │   │                looped track inside the base paths
-│   ├── GraphicsCamera  orthographic, UI layer only, depth-only clear, same RenderTexture
+│   ├── GraphicsCamera  orthographic, UI layer only, depth-only clear, same RenderTexture;
+│   │                both rig cameras Target Eye None and saved disabled: the controller enables
+│   │                them (the VRChat client turns a scene camera's component off at load)
 │   └── Keys         BroadcastKeysBehaviour (desktop only)
 ├── Room             12 m under the mound (floor y −12), closed 8 × 6 × 3.2 m box
 │   ├── Shell        floor, ceiling, walls (colliders, emissive MT_BroadcastRoom)
@@ -145,7 +147,8 @@ Streaming room (R7, D4): reached only by the Entry plate in the 1B dugout's back
 the room returns there). Its position is a builder constant (`EntryPoint`), so it can move.
 
 Aids (unit 6): **VVBC > Broadcast > Move Aids To UI Layer** (`Editor/BroadcastAidLayers.cs`) puts
-the aid renderers of HomePlate, Ball (outline, flight path/trail/marker), HomePlateSet (machine
+the aid renderers of HomePlate, Ball (outline, flight path, marker; the speed trail stays on Default
+and is part of the feed, 2026-12-17), HomePlateSet (machine
 switch), ThrowAim, ManualPitchMound (cursor, feedback), LocalPracticeLane (switches),
 BattingResultPanel and BattingFeedback on UI in the prefabs, and the scene's CatcherLead cursor
 in the open scene. BatSpawnSwitch and MoundRecallSwitch had renderer and collider on one object:
@@ -477,7 +480,7 @@ at desk height (top edge ≈1.3 m).
 |---|---|---|
 | Background | `PanelWithBorder` | — |
 | Title "BROADCAST", status texts | TextMeshPro in vrcui's font | status: ON AIR (red dot) / OFF, the resolution and AUTO / MANUAL |
-| START / STOP | `Button` | START starts at once; STOP opens a `ConfirmModal` ("Stop the broadcast?") so a stray press does not cut a live stream |
+| START / STOP | `Button` | START starts at once; STOP opens a `ConfirmModal` ("Stop the broadcast?") so a stray press does not cut a live stream; the modal starts transparent (vrcui Idle), so STOP also sends `FadeIn` to its ModalBG and ModalPane animators |
 | Dividers | `HorizontalLine` | — |
 | Program monitor | `Panel` with a RawImage showing the program RenderTexture | the actual output, score bug and captions included; "OFF" while stopped (no texture exists then) |
 | AUTO | `SelectButton` (wide, in the camera ToggleGroup) | on = Auto; pressing it returns to Auto |
@@ -600,7 +603,10 @@ Rules for the move:
   nested Canvas on UI; whether the UI pointer still reaches graphics in a nested canvas on UI is
   the first device check below.
 - Prefab-owned aids (VVBC prefabs) are changed in the prefabs, not as scene overrides.
-- Brain camera culling mask: everything except UI, UiMenu, InternalUI, PlayerLocal and MirrorReflection.
+- Brain camera culling mask: everything except UI, UiMenu, InternalUI and PlayerLocal. MirrorReflection
+  stays in (2026-12-17): the streamer's own avatar is drawn there in full (PlayerLocal is the
+  headless first-person copy), so excluding it left the streamer out of the feed. Ballpark has no
+  other renderers on it.
 - Broadcast graphics need no layer of their own: the graphics canvas sits alone in an isolated
   spot under the field (away from the streaming room), on UI; the graphics camera renders only UI
   with a short far clip that reaches nothing but the canvas, clearing depth only.
