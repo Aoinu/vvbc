@@ -1007,7 +1007,8 @@ nothing by itself; only an accepted catch queues one snapshot.
 ### Catch volume display (debug, local only)
 
 `GloveBehaviour.showCatchVolume` (default off; Inspector on the PlayerObject
-template's `Glove`, or `SetCatchVolumeVisible(bool)` for a future UI) shows
+template's `Glove`; the menu's Fielding page CATCH AREA switch calls
+`SetCatchVolumeVisible(bool)`, see [menu](menu.md)) shows
 `CatchTrigger/CatchVolume`, a translucent Unity capsule mesh (rotated 90° about
 X so that its length lies along the trigger's Z) without collider or Rigidbody,
 to the glove's owner while the glove is worn or calibrating; other players never

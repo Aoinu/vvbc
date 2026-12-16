@@ -104,6 +104,8 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     public Button equipButton;
     [Tooltip("Adjust: opens the adjust panel when adjusting can start.")]
     public Button adjustButton;
+    [Tooltip("CATCH AREA switch (sends _CatchVolumeToggled): shows the glove's catch volume to its owner only.")]
+    public Toggle catchVolumeToggle;
 
     [Header("Adjust panel (shown only while adjusting)")]
     public GameObject adjustPanel;
@@ -119,8 +121,6 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     [Tooltip("Save: interactable only with a fitting inside the limits.")]
     public Button saveButton;
     public Button cancelButton;
-    [Tooltip("Label of the catch volume switch (ToggleCatchVolume). Optional.")]
-    public TextMeshProUGUI catchVolumeTmp;
 
     [Header("Autosave")]
     [Tooltip("Seconds after the last change (with the glove released) before a valid fitting is saved.")]
@@ -133,6 +133,10 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     private GloveBehaviour _glove;
     private bool _visible = true;
     private bool _saveRejected;
+    // Set while the switch is moved to the glove's state, so its notification is not a press.
+    private bool _applying;
+    // The switch position Refresh asks for (applied by ShowCatchVolume, away from Refresh's locals).
+    private bool _catchVolumeOn;
     // Autosave: the time it saves (0 = not running) and the draft it was started for.
     private double _deadline;
     private bool _tickPending;
@@ -206,21 +210,23 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         Refresh();
     }
 
-    // Shows or hides the catch volume to the glove's owner (local display only; catching is unchanged).
+    // The CATCH AREA switch: shows or hides the catch volume to the glove's owner (local display
+    // only; catching is unchanged, and the setting is not saved). Without a glove the switch goes
+    // back to the glove's state at the next drawing.
 #if VVBC_PROFILING
-    public void ToggleCatchVolume()
+    public void _CatchVolumeToggled()
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_ToggleCatchVolume();
+        VvbcBodyU_CatchVolumeToggled();
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_ToggleCatchVolume()
+    private void VvbcBodyU_CatchVolumeToggled()
 #else
-    public void ToggleCatchVolume()
+    public void _CatchVolumeToggled()
 #endif
     {
-        if (!Bind()) return;
-        _glove.SetCatchVolumeVisible(!_glove.showCatchVolume);
+        if (_applying || catchVolumeToggle == null) return;
+        if (Bind()) _glove.SetCatchVolumeVisible(catchVolumeToggle.isOn);
         Refresh();
     }
 
@@ -528,6 +534,9 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
             SetText(hintTmp, _notice.Length > 0 ? _notice : "The glove appears once your player objects are ready.");
             SetInteractable(equipButton, false);
             SetInteractable(adjustButton, false);
+            SetInteractable(catchVolumeToggle, false);
+            _catchVolumeOn = false;
+            ShowCatchVolume();
             ShowAdjustPanel(false);
             return;
         }
@@ -550,6 +559,9 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
             else if (automatic) hint = "The roster equips the glove during a match.";
         }
         SetText(hintTmp, hint);
+        SetInteractable(catchVolumeToggle, true);
+        _catchVolumeOn = _glove.showCatchVolume;
+        ShowCatchVolume();
         ShowAdjustPanel(calibrating);
         if (!calibrating) return;
 
@@ -580,6 +592,16 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         if (adjustPanel != null && adjustPanel.activeSelf != on) adjustPanel.SetActive(on);
     }
 
+    // Moves the CATCH AREA switch to the glove's setting. Set with its notification, so the
+    // switch's own animation follows; _applying keeps the notification from coming back as a press.
+    public void ShowCatchVolume()
+    {
+        if (catchVolumeToggle == null || catchVolumeToggle.isOn == _catchVolumeOn) return;
+        _applying = true;
+        catchVolumeToggle.isOn = _catchVolumeOn;
+        _applying = false;
+    }
+
     private static void SetText(TextMeshProUGUI text, string value)
     {
         if (text != null) text.text = value;
@@ -593,5 +615,10 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     private static void SetInteractable(Button button, bool on)
     {
         if (button != null && button.interactable != on) button.interactable = on;
+    }
+
+    private static void SetInteractable(Toggle toggle, bool on)
+    {
+        if (toggle != null && toggle.interactable != on) toggle.interactable = on;
     }
 }

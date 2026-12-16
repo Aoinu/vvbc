@@ -197,6 +197,8 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
     public const int BuildCount = 3;
     public const string ActiveBuildKey = "vvbc.perks.active";
     public const string BuildKeyPrefix = "vvbc.perks.build";
+    // The pitch type repertoire, saved on its own (issue #53; PitchRepertoire.Encode).
+    public const string RepertoireKey = "vvbc.pitch.repertoire";
 
     [Tooltip("Behaviours that receive _OnPerksChanged (the PlayerObject's PerkEffects). Others register at runtime.")]
     public UdonBehaviour[] changeListeners = new UdonBehaviour[0];
@@ -231,14 +233,15 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
     // The instance lists read by the last Recalculate (null: none).
     private int[] _rulesBanned;
     private int[] _rulesGranted;
-    // The perks the last rules change removed from the paid selection ("" for none).
-    private string _lastRulesRemoved = "";
+    // The last Recalculate's judgement of the paid selection (PerkRules.Validate) and the perk it
+    // names (issue #52).
+    private int _validity;
+    private int _invalidPerk;
 
-    // The pitch type repertoire (PitchRepertoire.MaxSlots entries, _repertoireCount used).
+    // The pitch type repertoire: up to PitchRepertoire.MaxSlots types, _repertoireCount held; the
+    // first GetPitchSlotCount() are usable, the rest locked (issue #53: never trimmed).
     private int[] _repertoire = { PitchRepertoire.FourSeam, PitchRepertoire.Slider, 0, 0, 0, 0 };
     private int _repertoireCount = 2;
-    // The types the last commit removed because the slot count went down ("" for none).
-    private string _lastTrimmed = "";
 
     // Builds: the saved strings (PerkRules.EncodeBuild), the active one, and the PlayerData state.
     private string[] _builds = { "", "", "" };
@@ -246,8 +249,9 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
     private int _activeBuild;
     private bool _buildsRestored;
     private bool _writeQueued;
-    // What the last build load dropped ("" for nothing).
-    private string _lastBuildNote = "";
+    // The repertoire's PlayerData state: read once, then written after each edit.
+    private bool _repertoireRestored;
+    private bool _repertoireDirty;
 
     // Ability values of the effective selection, recomputed only when it changes (index = ability).
     private float[] _factor = new float[PerkCatalog.AbilityCount + 1];
@@ -287,7 +291,8 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         return Networking.IsOwner(gameObject);
     }
 
-    // PerkRules result; the selection changes only on Ok.
+    // PerkRules result; the selection changes only on Ok. Going over the budget is allowed (the
+    // build is then invalid until it fits; issue #52).
     public int TryAddPerk(int id)
     {
         if (!CanEdit()) return PerkRules.NotEditable;
@@ -315,7 +320,7 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
 
     // Swaps a selected perk for another (a stage change on the menu) as one change: one commit,
     // one sync, so no client ever holds the selection without either. The new perk is checked
-    // against the selection without the old one (points and slots included); on any rejection
+    // against the selection without the old one (slots included, points not); on any rejection
     // nothing changes.
     public int TryReplacePerk(int oldId, int newId)
     {
@@ -358,6 +363,41 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         return PerkRules.Ok;
     }
 
+    // Takes the grant of a series as it is (issue #52): the series' paid perk, if any, is dropped
+    // and an opt-out of it ends, as one commit. Pressing the granted stage never buys it.
+    // NothingChanged when the grant is already in use.
+    public int TryTakeGrant(int series)
+    {
+        if (!CanEdit()) return PerkRules.NotEditable;
+        if (!PerkCatalog.IsSeries(series)) return PerkRules.UnknownSeries;
+        bool changed = false;
+        int kept = 0;
+        for (int i = 0; i < _count; i++)
+        {
+            int id = _selected[i];
+            if (PerkCatalog.IsKnown(id) && PerkCatalog.Series(id) == series)
+            {
+                changed = true;
+                continue;
+            }
+            _selected[kept] = id;
+            kept++;
+        }
+        for (int i = kept; i < _count; i++) _selected[i] = 0;
+        _count = kept;
+        int index = PerkRules.IndexOf(_optOut, _optOutCount, series);
+        if (index >= 0)
+        {
+            for (int i = index; i < _optOutCount - 1; i++) _optOut[i] = _optOut[i + 1];
+            _optOutCount--;
+            _optOut[_optOutCount] = 0;
+            changed = true;
+        }
+        if (!changed) return PerkRules.NothingChanged;
+        Commit(true);
+        return PerkRules.Ok;
+    }
+
     // CLEAR: empties the active build (paid perks and opt-outs; grants stay).
     public int _ClearPerks()
     {
@@ -372,10 +412,10 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
     }
 
     // One commit and one sync for every change; `save` writes the result to the active build.
+    // The whole repertoire is sent, locked types included (issue #53).
     private void Commit(bool save)
     {
         Recalculate();
-        TrimRepertoire();
         _revision++;
         int[] ids = new int[_count];
         for (int i = 0; i < _count; i++) ids[i] = _selected[i];
@@ -394,8 +434,9 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
 
     // ---- Instance rules (PerkInstanceRulesBehaviour) ----
 
-    // The rules changed: recompute; the owner removes what the new bans took out (one commit,
-    // not saved to the build: a build is only rewritten by the player's own edit).
+    // The rules changed: every client recomputes the same effective selection from the synced
+    // selection and rules (issue #52). Nobody rewrites or resends the selection: lifting a ban, the
+    // build is in force again as it was.
 #if VVBC_PROFILING
     public void _OnPerkRulesChanged()
     {
@@ -409,15 +450,6 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
 #endif
     {
         Recalculate();
-        if (Networking.IsOwner(gameObject) && _effectivePaidCount != _count)
-        {
-            _lastRulesRemoved = RemovedNames(_selected, _count, _effective, _effectivePaidCount, _rulesBanned);
-            for (int i = 0; i < _effectivePaidCount; i++) _selected[i] = _effective[i];
-            for (int i = _effectivePaidCount; i < _count; i++) _selected[i] = 0;
-            _count = _effectivePaidCount;
-            Commit(false);
-            return;
-        }
         Notify();
     }
 
@@ -435,22 +467,10 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         _rulesGranted = defaults ? rules.defaultGrantedPerks : rules.granted;
     }
 
-    // "Pitch Speed II (banned), Homing III" for the ids of `source` that `kept` lacks.
-    public static string RemovedNames(int[] source, int sourceCount, int[] kept, int keptCount, int[] banned)
-    {
-        string text = "";
-        for (int i = 0; i < sourceCount; i++)
-        {
-            int id = source[i];
-            if (!PerkCatalog.IsKnown(id) || PerkRules.IndexOf(kept, keptCount, id) >= 0) continue;
-            text += (text == "" ? "" : ", ") + PerkCatalog.Name(id) + (PerkRules.Contains(banned, id) ? " (banned)" : "");
-        }
-        return text;
-    }
-
     // ---- Builds (perk-build.md 11) ----
 
-    // PlayerData arrives for the local player: read the three builds once and load the active one.
+    // PlayerData arrives for the local player: read the repertoire and the three builds once and
+    // load the active build; one sync for both when either changed.
 #if VVBC_PROFILING
     public override void OnPlayerRestored(VRCPlayerApi player)
     {
@@ -472,14 +492,40 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         if (!PlayerData.TryGetString(player, BuildKeyPrefix + "0", out b0)) b0 = "";
         if (!PlayerData.TryGetString(player, BuildKeyPrefix + "1", out b1)) b1 = "";
         if (!PlayerData.TryGetString(player, BuildKeyPrefix + "2", out b2)) b2 = "";
-        RestoreBuilds(saved, active, b0, b1, b2);
+        string types;
+        bool typesSaved = PlayerData.TryGetString(player, RepertoireKey, out types);
+        bool typesChanged = RestoreRepertoire(typesSaved, types);
+        if (!RestoreBuilds(saved, active, b0, b1, b2) && typesChanged) Commit(false);
+    }
+
+    // Takes the saved repertoire (once), Sanitized to MaxSlots and never cut to the slot count.
+    // Without saved data the held one stays. Returns whether the held repertoire changed (the
+    // caller commits it).
+    public bool RestoreRepertoire(bool saved, string text)
+    {
+        if (_repertoireRestored || !CanEdit()) return false;
+        _repertoireRestored = true;
+        if (!saved) return false;
+        int[] raw = new int[PitchRepertoire.TypeCount];
+        int rawCount = PitchRepertoire.Decode(text, raw);
+        int[] types = new int[PitchRepertoire.MaxSlots];
+        int count = PitchRepertoire.Sanitize(raw, rawCount, PitchRepertoire.MaxSlots, types);
+        bool changed = count != _repertoireCount;
+        for (int i = 0; i < types.Length; i++)
+        {
+            if (i < _repertoire.Length && _repertoire[i] != types[i]) changed = true;
+            if (i < _repertoire.Length) _repertoire[i] = types[i];
+        }
+        _repertoireCount = count;
+        return changed;
     }
 
     // Takes the saved builds (once). Without saved data the current selection becomes BUILD 1;
     // otherwise the active build is loaded as one commit, without rewriting what is stored.
-    public void RestoreBuilds(bool saved, int active, string build0, string build1, string build2)
+    // Returns whether it committed.
+    public bool RestoreBuilds(bool saved, int active, string build0, string build1, string build2)
     {
-        if (_buildsRestored || !CanEdit()) return;
+        if (_buildsRestored || !CanEdit()) return false;
         _buildsRestored = true;
         _builds[0] = build0 == null ? "" : build0;
         _builds[1] = build1 == null ? "" : build1;
@@ -490,9 +536,10 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         {
             SaveActiveBuild();
             Notify();
-            return;
+            return false;
         }
         LoadBuild(active);
+        return true;
     }
 
     // Switches to build `index` (0-2): one commit, one sync. The active build again: nothing.
@@ -508,22 +555,18 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         return PerkRules.Ok;
     }
 
+    // Loads a saved build as it is (only its form is checked; issue #52): Validate decides in
+    // Recalculate whether it is in force under the rules here.
     private void LoadBuild(int index)
     {
-        ReadRules();
         string text = _builds[index];
         int[] raw = new int[PerkRules.MaxSelected];
         int rawCount = PerkRules.DecodeBuildPerks(text, raw);
-        int[] source = new int[rawCount];
-        for (int i = 0; i < rawCount; i++) source[i] = raw[i];
-        _count = PerkRules.SanitizeBuild(source, _rulesBanned, _selected);
-        for (int i = _count; i < _selected.Length; i++) _selected[i] = 0;
+        _count = PerkRules.CopyIds(raw, rawCount, _selected);
         int[] series = new int[PerkRules.MaxOptOut];
         int seriesCount = PerkRules.DecodeBuildOptOuts(text, series);
         _optOutCount = PerkRules.SanitizeOptOut(series, seriesCount, _optOut);
         for (int i = _optOutCount; i < _optOut.Length; i++) _optOut[i] = 0;
-        string dropped = RemovedNames(source, rawCount, _selected, _count, _rulesBanned);
-        _lastBuildNote = dropped == "" ? "" : "BUILD " + (index + 1) + ": " + dropped + " removed.";
         Commit(false);
     }
 
@@ -535,7 +578,6 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         if (text == _builds[_activeBuild]) return;
         _builds[_activeBuild] = text;
         _buildDirty[_activeBuild] = true;
-        _lastBuildNote = "";
         QueueWrite();
     }
 
@@ -546,11 +588,26 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         SendCustomEventDelayedFrames(nameof(_WriteBuilds), 1);
     }
 
-    // One PlayerData write per frame at most, the owner's client only.
+    // Stores the whole repertoire, locked types included (written next frame).
+    private void SaveRepertoire()
+    {
+        if (!_repertoireRestored) return;
+        _repertoireDirty = true;
+        QueueWrite();
+    }
+
+    // One PlayerData write per frame at most, the owner's client only: the builds and the
+    // repertoire that changed.
     public void _WriteBuilds()
     {
         _writeQueued = false;
-        if (!_buildsRestored || !CanEdit()) return;
+        if (!CanEdit()) return;
+        if (_repertoireDirty && _repertoireRestored)
+        {
+            _repertoireDirty = false;
+            PlayerData.SetString(RepertoireKey, PitchRepertoire.Encode(_repertoire, _repertoireCount));
+        }
+        if (!_buildsRestored) return;
         PlayerData.SetInt(ActiveBuildKey, _activeBuild);
         for (int i = 0; i < BuildCount; i++)
         {
@@ -564,10 +621,7 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
     public int GetActiveBuild() { return _activeBuild; }
     // The stored string of a build (PerkRules.EncodeBuild), "" for an empty or unknown one.
     public string GetBuildText(int index) { return index >= 0 && index < BuildCount ? _builds[index] : ""; }
-    // What the last build load dropped, until the next saved edit ("" for nothing).
-    public string GetBuildNote() { return _lastBuildNote; }
-    // What the last rules change removed from the paid selection ("" for nothing).
-    public string GetRulesRemoved() { return _lastRulesRemoved; }
+    public bool IsRepertoireRestored() { return _repertoireRestored; }
 
     // ---- Receiving ----
 
@@ -587,8 +641,8 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         ReceiveState(_syncedPerks, _syncedRepertoire, _syncedOptOut, _syncedRevision);
     }
 
-    // Accepts a selection newer than the held one, keeping the held repertoire (trimmed to the
-    // new slot count) and opt-outs. Returns whether it was taken.
+    // Accepts a selection newer than the held one, keeping the held repertoire and opt-outs.
+    // Returns whether it was taken.
     public bool ReceiveSelection(int[] ids, int revision)
     {
         int[] held = new int[_repertoireCount];
@@ -602,18 +656,17 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         return ReceiveState(ids, types, CopyOptOut(), revision);
     }
 
-    // Accepts a state newer than the held one, rebuilt with the local rules (PerkRules.Sanitize
-    // and Limit without bans: the bans apply in the effective selection; SanitizeOptOut; then
-    // PitchRepertoire.Sanitize for the effective slot count).
+    // Accepts a state newer than the held one: the selection as sent (only its form is checked;
+    // Validate judges it in Recalculate, as on the owner), SanitizeOptOut, and the repertoire
+    // Sanitized to MaxSlots (never cut to the slot count; issue #53).
     public bool ReceiveState(int[] ids, int[] types, int[] optOut, int revision)
     {
         if (revision <= _revision) return false;
-        _count = PerkRules.SanitizeBuild(ids, null, _selected);
-        for (int i = _count; i < _selected.Length; i++) _selected[i] = 0;
+        _count = PerkRules.CopyIds(ids, ids == null ? 0 : ids.Length, _selected);
         _optOutCount = PerkRules.SanitizeOptOut(optOut, optOut == null ? 0 : optOut.Length, _optOut);
         for (int i = _optOutCount; i < _optOut.Length; i++) _optOut[i] = 0;
         Recalculate();
-        _repertoireCount = PitchRepertoire.Sanitize(types, types == null ? 0 : types.Length, SlotsOfSelection(), _repertoire);
+        _repertoireCount = PitchRepertoire.Sanitize(types, types == null ? 0 : types.Length, PitchRepertoire.MaxSlots, _repertoire);
         _revision = revision;
         Notify();
         return true;
@@ -628,22 +681,28 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
 
     // ---- Pitch type repertoire (Pitch Repertoire) ----
 
-    // Adds a type to the first empty slot. PerkRules result; the repertoire changes only on Ok.
+    // Adds a type to the first empty slot, only while it is a usable one (a locked slot takes
+    // none: PitchSlotsFull). PerkRules result; the repertoire changes only on Ok. Edits wait for
+    // the saved repertoire (NotRestored).
     public int TryAddPitchType(int type)
     {
         if (!CanEdit()) return PerkRules.NotEditable;
+        if (!_repertoireRestored) return PerkRules.NotRestored;
         int result = PitchRepertoire.CheckAdd(_repertoire, _repertoireCount, SlotsOfSelection(), type);
         if (result != PerkRules.Ok) return result;
         _repertoire[_repertoireCount] = type;
         _repertoireCount++;
         Commit(false);
+        SaveRepertoire();
         return PerkRules.Ok;
     }
 
-    // Removes a type; the later slots move up. The 4-Seam cannot be removed.
+    // Removes a type, a locked one too; the later slots move up (a locked type may become usable).
+    // The 4-Seam cannot be removed.
     public int TryRemovePitchType(int type)
     {
         if (!CanEdit()) return PerkRules.NotEditable;
+        if (!_repertoireRestored) return PerkRules.NotRestored;
         int result = PitchRepertoire.CheckRemove(_repertoire, _repertoireCount, type);
         if (result != PerkRules.Ok) return result;
         int index = PitchRepertoire.IndexOf(_repertoire, _repertoireCount, type);
@@ -651,26 +710,35 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         _repertoireCount--;
         _repertoire[_repertoireCount] = 0;
         Commit(false);
+        SaveRepertoire();
         return PerkRules.Ok;
     }
 
     // What TryAddPitchType would answer now for the rules (not for edit rights).
     public int CheckAddPitchType(int type) { return PitchRepertoire.CheckAdd(_repertoire, _repertoireCount, SlotsOfSelection(), type); }
 
-    // Slots of the effective Pitch Repertoire stage (2 without one).
+    // Slots of the effective Pitch Repertoire stage (2 without one): the usable slots.
     public int GetPitchSlotCount() { return SlotsOfSelection(); }
+    // Every held type, locked ones included.
     public int GetRepertoireCount() { return _repertoireCount; }
     public int GetRepertoireType(int index) { return index >= 0 && index < _repertoireCount ? _repertoire[index] : -1; }
     public bool HasPitchType(int type) { return PitchRepertoire.IndexOf(_repertoire, _repertoireCount, type) >= 0; }
-    // The types removed by the last commit's trim, "" for none.
-    public string GetLastTrimmed() { return _lastTrimmed; }
+    // The slot of a held type (from 0; at or past GetPitchSlotCount() it is locked), -1 if not held.
+    public int IndexOfPitchType(int type) { return PitchRepertoire.IndexOf(_repertoire, _repertoireCount, type); }
+    // The held types in usable slots.
+    public int GetUsableRepertoireCount()
+    {
+        int slots = SlotsOfSelection();
+        return _repertoireCount < slots ? _repertoireCount : slots;
+    }
 
-    // Copies the repertoire into `into` (one call for a reader on another Behaviour); returns the
-    // number copied.
+    // Copies the usable types (the first min(held, slots); locked ones are left out) into `into`,
+    // one call for a reader on another Behaviour; returns the number copied.
     public int CopyRepertoire(int[] into)
     {
         if (into == null) return 0;
-        int count = _repertoireCount < into.Length ? _repertoireCount : into.Length;
+        int count = GetUsableRepertoireCount();
+        if (count > into.Length) count = into.Length;
         for (int i = 0; i < count; i++) into[i] = _repertoire[i];
         return count;
     }
@@ -682,20 +750,6 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         return PitchRepertoire.SlotsFor(PerkStats.HasEffect(_effective, _effectiveCount, ability), PerkStats.EffectValue(_effective, _effectiveCount, ability));
     }
 
-    // Drops the types beyond the selection's slot count, from the end, and remembers them.
-    private void TrimRepertoire()
-    {
-        _lastTrimmed = "";
-        int slots = SlotsOfSelection();
-        if (_repertoireCount <= slots) return;
-        for (int i = slots; i < _repertoireCount; i++)
-        {
-            _lastTrimmed += (i == slots ? "" : ", ") + PitchRepertoire.TypeName(_repertoire[i]);
-            _repertoire[i] = 0;
-        }
-        _repertoireCount = slots;
-    }
-
     // ---- Queries ----
 
     // The paid selection (what the player chose and pays for).
@@ -704,6 +758,15 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
     public int GetSelectedPerk(int index) { return index >= 0 && index < _count ? _selected[index] : 0; }
     public int GetRevision() { return _revision; }
 
+    // Copies the paid selection into `into` (one call for a reader on another Behaviour).
+    public int CopySelected(int[] into)
+    {
+        if (into == null) return 0;
+        int count = _count < into.Length ? _count : into.Length;
+        for (int i = 0; i < count; i++) into[i] = _selected[i];
+        return count;
+    }
+
     public int[] GetSelectedPerks()
     {
         int[] ids = new int[_count];
@@ -711,11 +774,27 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         return ids;
     }
 
-    // Points and buff slots of the paid selection.
+    // Points and buff slots of the paid selection (used = spent, available = earned; issue #51).
     public int GetBalance() { return PerkRules.Balance(_selected, _count); }
     public int GetEarnedPoints() { return PerkRules.Earned(_selected, _count); }
     public int GetSpentPoints() { return PerkRules.Spent(_selected, _count); }
     public int GetBuffCount() { return PerkRules.BuffCount(_selected, _count); }
+
+    // The paid selection's judgement (PerkRules.Validate, issue #52): Ok when it is in force, else
+    // why only the grants are; the perk it names (PerkRules.InvalidPerk), 0 for none.
+    public int GetValidity()
+    {
+        if (!_calculated) Recalculate();
+        return _validity;
+    }
+    public int GetInvalidPerk()
+    {
+        if (!_calculated) Recalculate();
+        return _invalidPerk;
+    }
+    public bool IsBuildValid() { return GetValidity() == PerkRules.Ok; }
+    // "BUILD INVALID: over budget by 5 pt", "" while the build is in force.
+    public string GetInvalidText() { return PerkRules.InvalidText(GetValidity(), GetInvalidPerk(), GetBalance()); }
 
     // The effective selection: paid perks in force (0 .. GetEffectivePaidCount() - 1), then grants.
     public int GetEffectiveCount()
@@ -746,7 +825,7 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
             if (_effective[i] == id) return true;
         return false;
     }
-    // Whether `id` is in force (paid and not banned, or granted).
+    // Whether `id` is in force (paid in a valid build, or granted).
     public bool IsEffective(int id) { return PerkRules.IndexOf(_effective, GetEffectiveCount(), id) >= 0; }
     public bool IsOptedOut(int series) { return PerkRules.IndexOf(_optOut, _optOutCount, series) >= 0; }
     public int GetOptOutCount() { return _optOutCount; }
@@ -778,14 +857,20 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
 
     // ---- Abilities of the effective selection (cached; see PerkStats) ----
 
-    // One pass over the effective selection (same results as PerkStats.HasEffect, EffectValue and
-    // PercentFactor per ability: the first effect's value, the sum of the finite percent modifiers).
+    // Rules, then the selection, then Validate (issue #52): a valid paid selection is in force with
+    // the grants it leaves; an invalid one falls back to the empty build, the grants alone (its
+    // opt-outs left out too: they are part of the build). Then one pass over the effective selection
+    // (same results as PerkStats.HasEffect, EffectValue and PercentFactor per ability: the first
+    // effect's value, the sum of the finite percent modifiers).
     private void Recalculate()
     {
         _calculated = true;
         ReadRules();
+        _validity = PerkRules.Validate(_selected, _count, _rulesBanned);
+        _invalidPerk = PerkRules.InvalidPerk(_selected, _count, _rulesBanned, _validity);
         _effectivePaidCount = PerkRules.EffectivePaid(_selected, _count, _rulesBanned, _effective);
-        _effectiveCount = PerkRules.AddGrants(_effective, _effectivePaidCount, _optOut, _optOutCount, _rulesBanned, _rulesGranted);
+        bool valid = _validity == PerkRules.Ok;
+        _effectiveCount = PerkRules.AddGrants(_effective, _effectivePaidCount, _optOut, valid ? _optOutCount : 0, _rulesBanned, _rulesGranted);
         for (int i = _effectiveCount; i < _effective.Length; i++) _effective[i] = 0;
         for (int ability = 0; ability <= PerkCatalog.AbilityCount; ability++)
         {

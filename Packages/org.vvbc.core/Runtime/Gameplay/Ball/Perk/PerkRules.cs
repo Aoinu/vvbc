@@ -7,9 +7,13 @@
 //      several abilities conflicts on any of them);
 //   4. a perk banned by the instance rules cannot be selected;
 //   5. at most SlotLimit buffs (debuffs use no slot);
-//   6. the points (PerkCatalog.Points: debuffs earn, buffs spend) never go below 0.
-// Granted perks (instance rules) are not part of a paid selection: they cost no point and no slot
-// and are added on every client by Effective. MaxSelected is only the array size.
+//   6. the points (PerkCatalog.Points: debuffs earn, buffs spend) do not go below 0.
+// Rules 1-5 are checked when a perk is added; the points are not (issue #52: a buff may be chosen
+// before the debuffs that pay for it). Every client judges a whole selection with Validate (rules
+// first, then the player's selection, then this check): a selection that breaks any rule is
+// invalid, and in force is then only what the instance grants. A selection is never rewritten
+// by the rules. Granted perks are not part of a paid selection: they cost no point and no slot
+// and are added on every client by AddGrants. MaxSelected is only the array size.
 public static class PerkRules
 {
     public const int Ok = 0;
@@ -115,7 +119,8 @@ public static class PerkRules
     }
 
     // Result of adding `id` to a paid selection under the banned ids (null: none), in the order of
-    // perk-build.md 2.5. Nothing is changed.
+    // perk-build.md 2.5. The points are not checked: going over the budget makes the selection
+    // invalid (Validate) instead. Nothing is changed.
     public static int CheckAdd(int[] selected, int count, int id, int[] banned)
     {
         if (!PerkCatalog.IsKnown(id)) return UnknownPerk;
@@ -124,7 +129,6 @@ public static class PerkRules
         int result = CheckCombine(selected, count, id);
         if (result != Ok) return result;
         if (!PerkCatalog.IsDebuff(id) && BuffCount(selected, count) >= SlotLimit) return SlotsFull;
-        if (!PerkCatalog.IsDebuff(id) && Balance(selected, count) + PerkCatalog.Points(id) < 0) return InsufficientPoints;
         return Ok;
     }
 
@@ -141,12 +145,11 @@ public static class PerkRules
         return Ok;
     }
 
-    // Result of removing `id`: NotSelected, InsufficientPoints (a debuff whose points are spent)
-    // or Ok. Nothing is changed.
+    // Result of removing `id`: NotSelected or Ok (removing a debuff whose points are spent is
+    // allowed; the selection is then invalid until it fits again). Nothing is changed.
     public static int CheckRemove(int[] selected, int count, int id)
     {
         if (IndexOf(selected, count, id) < 0) return NotSelected;
-        if (Balance(selected, count) - PerkCatalog.Points(id) < 0) return InsufficientPoints;
         return Ok;
     }
 
@@ -176,100 +179,100 @@ public static class PerkRules
         return false;
     }
 
-    // ---- Rebuilding selections ----
+    // ---- Validity (issue #52) ----
 
-    // Rebuilds a received selection into `into` with the combination rules only (rules 1-3, in
-    // order): unknown, unimplemented, duplicate and conflicting ids are dropped. Returns the count.
-    public static int Sanitize(int[] source, int[] into)
+    // The selection as received or loaded, unchecked except for its form: at most `into`'s length,
+    // in order. Unknown ids, duplicates and conflicts stay: Validate judges them. Returns the count.
+    public static int CopyIds(int[] source, int sourceCount, int[] into)
     {
         int count = 0;
-        if (source == null) return 0;
-        for (int i = 0; i < source.Length; i++)
+        if (source != null)
         {
-            int id = source[i];
-            if (!PerkCatalog.IsKnown(id) || !PerkCatalog.IsImplemented(id)) continue;
-            if (CheckCombine(into, count, id) != Ok) continue;
-            into[count] = id;
-            count++;
+            int length = sourceCount < source.Length ? sourceCount : source.Length;
+            for (int i = 0; i < length && count < into.Length; i++)
+            {
+                into[count] = source[i];
+                count++;
+            }
         }
+        for (int i = count; i < into.Length; i++) into[i] = 0;
         return count;
     }
 
-    // Applies rules 4-6 to a selection in place (perk-build.md 3 step 1 and 11.3): drops the
-    // banned ids, then (with `slots`) the buffs past the slot limit, then buffs from the end while
-    // the balance is negative. Debuffs other than banned ones are always kept. Returns the count.
-    public static int Limit(int[] selected, int count, int[] banned, bool slots)
+    // Whether a paid selection may be in force under the banned ids (null: none): Ok, or the first
+    // rule it breaks, in this order: UnknownPerk, NotImplemented, Duplicate, SeriesConflict,
+    // BuffDebuffConflict, Banned, SlotsFull, InsufficientPoints (over budget), Full (a count past
+    // the array). Grants play no part. The same pure function on every client.
+    public static int Validate(int[] selected, int count, int[] banned)
     {
-        int kept = 0;
-        int buffs = 0;
+        if (count < 0 || count > selected.Length) return Full;
         for (int i = 0; i < count; i++)
         {
             int id = selected[i];
-            if (Contains(banned, id)) continue;
-            if (!PerkCatalog.IsDebuff(id))
-            {
-                if (slots && buffs >= SlotLimit) continue;
-                buffs++;
-            }
-            selected[kept] = id;
-            kept++;
+            if (!PerkCatalog.IsKnown(id)) return UnknownPerk;
+            if (!PerkCatalog.IsImplemented(id)) return NotImplemented;
         }
-        for (int i = kept; i < count; i++) selected[i] = 0;
-        int balance = Balance(selected, kept);
-        int end = kept - 1;
-        while (balance < 0 && end >= 0)
+        for (int i = 0; i < count; i++)
         {
-            int id = selected[end];
-            if (!PerkCatalog.IsDebuff(id))
+            int id = selected[i];
+            int group = PerkCatalog.Group(id);
+            for (int j = 0; j < i; j++)
             {
-                balance -= PerkCatalog.Points(id);
-                for (int i = end; i < kept - 1; i++) selected[i] = selected[i + 1];
-                kept--;
-                selected[kept] = 0;
+                if (selected[j] == id) return Duplicate;
+                if (PerkCatalog.Group(selected[j]) == group) return SeriesConflict;
+                if (OppositeOnSameAbility(selected[j], id)) return BuffDebuffConflict;
             }
-            end--;
         }
-        return kept;
+        for (int i = 0; i < count; i++)
+            if (Contains(banned, selected[i])) return Banned;
+        if (BuffCount(selected, count) > SlotLimit) return SlotsFull;
+        if (Balance(selected, count) < 0) return InsufficientPoints;
+        return Ok;
     }
 
-    // A saved build rebuilt with the current rules (perk-build.md 11.3): Sanitize, then Limit.
-    public static int SanitizeBuild(int[] source, int[] banned, int[] into)
+    // The perk a Validate result names (the first unknown, unimplemented or banned one, or the
+    // later of a duplicate or conflicting pair); 0 for a result without one.
+    public static int InvalidPerk(int[] selected, int count, int[] banned, int result)
     {
-        int count = Sanitize(source, into);
-        return Limit(into, count, banned, true);
+        if (count < 0 || count > selected.Length) return 0;
+        for (int i = 0; i < count; i++)
+        {
+            int id = selected[i];
+            if (result == UnknownPerk && !PerkCatalog.IsKnown(id)) return id;
+            if (result == NotImplemented && PerkCatalog.IsKnown(id) && !PerkCatalog.IsImplemented(id)) return id;
+            if (result == Banned && Contains(banned, id)) return id;
+            if (result != Duplicate && result != SeriesConflict && result != BuffDebuffConflict) continue;
+            for (int j = 0; j < i; j++)
+            {
+                if (result == Duplicate && selected[j] == id) return id;
+                if (result == SeriesConflict && selected[j] != id && PerkCatalog.Group(selected[j]) == PerkCatalog.Group(id)) return id;
+                if (result == BuffDebuffConflict && OppositeOnSameAbility(selected[j], id)) return id;
+            }
+        }
+        return 0;
     }
 
-    // Whether a paid selection obeys rules 1-3, 5 and 6 (used by tests and after receiving).
+    // Whether a paid selection obeys every rule but the bans (tests and builds without rules).
     public static bool IsValidSelection(int[] selected, int count)
     {
-        if (count < 0 || count > selected.Length) return false;
-        for (int i = 0; i < count; i++)
-        {
-            int id = selected[i];
-            if (!PerkCatalog.IsKnown(id) || !PerkCatalog.IsImplemented(id)) return false;
-            for (int j = i + 1; j < count; j++)
-            {
-                if (selected[j] == id) return false;
-                if (PerkCatalog.Group(selected[j]) == PerkCatalog.Group(id)) return false;
-                if (OppositeOnSameAbility(selected[j], id)) return false;
-            }
-        }
-        return BuffCount(selected, count) <= SlotLimit && Balance(selected, count) >= 0;
+        return Validate(selected, count, null) == Ok;
     }
 
     // ---- Effective selection (perk-build.md 3) ----
 
-    // Step 1: the paid selection without the banned perks, buffs dropped from the end while the
-    // balance is negative, written into `into`. Returns the count.
+    // Step 1: the paid selection when it is valid under the banned ids, else nothing (the build
+    // falls back to the grants alone), written into `into`. Returns the count.
     public static int EffectivePaid(int[] paid, int paidCount, int[] banned, int[] into)
     {
         int count = 0;
-        for (int i = 0; i < paidCount && count < into.Length; i++)
-        {
-            into[count] = paid[i];
-            count++;
-        }
-        return Limit(into, count, banned, false);
+        if (Validate(paid, paidCount, banned) == Ok)
+            for (int i = 0; i < paidCount && count < into.Length; i++)
+            {
+                into[count] = paid[i];
+                count++;
+            }
+        for (int i = count; i < into.Length; i++) into[i] = 0;
+        return count;
     }
 
     // Step 2: appends the granted perks after the first `count` entries of `into` (the effective
@@ -328,7 +331,7 @@ public static class PerkRules
         return text;
     }
 
-    // The paid perk ids of a build string into `into` (unchecked; SanitizeBuild them). A string of
+    // The paid perk ids of a build string into `into` (unchecked: Validate judges them). A string of
     // another version or of a broken form is an empty build. Returns the count.
     public static int DecodeBuildPerks(string text, int[] into)
     {
@@ -385,14 +388,33 @@ public static class PerkRules
             case PitchTypeNotSelected: return PitchRepertoire.TypeName(id) + " is not in the repertoire.";
             case Banned: return name + " is banned in this instance.";
             case SlotsFull: return "Cannot add " + name + ": all " + SlotLimit + " buff slots are used.";
-            case InsufficientPoints:
-                if (PerkCatalog.IsDebuff(id)) return "Cannot remove " + name + ": the balance would be " + (other - PerkCatalog.Points(id)) + " pt.";
-                return "Cannot add " + name + ": needs " + (-PerkCatalog.Points(id)) + " pt, " + other + " pt left.";
-            case NotRestored: return "Loading saved builds.";
+            case InsufficientPoints: return "Not enough points for " + name + ".";
+            case NotRestored: return "Loading saved data.";
             case UnknownBuild: return "Unknown build " + (id + 1) + ".";
             case UnknownSeries: return "Unknown perk series.";
             case NothingChanged: return "";
         }
         return "Rejected (" + result + ").";
+    }
+
+    // Why a selection is not in force (Validate result, InvalidPerk, Balance); "" when it is.
+    // "BUILD INVALID: over budget by 5 pt", "BUILD INVALID: Pitch Speed II is banned".
+    public static string InvalidText(int result, int id, int balance)
+    {
+        string head = "BUILD INVALID: ";
+        string name = PerkCatalog.Name(id);
+        switch (result)
+        {
+            case Ok: return "";
+            case InsufficientPoints: return head + "over budget by " + (-balance) + " pt";
+            case Banned: return head + name + " is banned";
+            case SlotsFull: return head + "more than " + SlotLimit + " buffs";
+            case UnknownPerk: return head + "unknown perk " + id;
+            case NotImplemented: return head + name + " is not implemented";
+            case Duplicate: return head + name + " is selected twice";
+            case SeriesConflict: return head + name + " conflicts with another stage of its series";
+            case BuffDebuffConflict: return head + name + " conflicts with a perk of the same ability";
+        }
+        return head + "rejected (" + result + ")";
     }
 }

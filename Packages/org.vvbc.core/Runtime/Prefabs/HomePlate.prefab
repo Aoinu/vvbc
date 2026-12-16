@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1831474759140339457}
   - component: {fileID: 1443535821628158637}
   - component: {fileID: 3472415638055928256}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: StrikeZoneFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -374,7 +374,7 @@ GameObject:
   m_Component:
   - component: {fileID: 127375752008667774}
   - component: {fileID: 1970141836552929309}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Ring0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -624,7 +624,7 @@ GameObject:
   - component: {fileID: 5037076216061079342}
   - component: {fileID: 8532800214310010959}
   - component: {fileID: 7933853832450797108}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: BallPhantom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -817,7 +817,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9209107382746671827}
   - component: {fileID: 3837655509210330326}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Ring1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -983,7 +983,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6104238469719140623}
   - component: {fileID: 1604888484033319044}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Ring2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1405,7 +1405,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2007331329599927610}
   - component: {fileID: 8004390391929204735}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Ring3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1572,7 +1572,7 @@ GameObject:
   - component: {fileID: 4508951763440425163}
   - component: {fileID: 5354960774507805725}
   - component: {fileID: 8689768726709221317}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Marker
   m_TagString: Untagged
   m_Icon: {fileID: 0}

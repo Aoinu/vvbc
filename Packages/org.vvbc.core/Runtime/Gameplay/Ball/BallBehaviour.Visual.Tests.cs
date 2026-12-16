@@ -40,6 +40,23 @@ public partial class BallBehaviour
     }
 
     [TsukimiTest]
+    public void TheBroadcastSuspendsTheEnlargementWithoutChangingTheSetting()
+    {
+        ApplyVisibility(true, true, false, false, 20f);
+        ApplyScale(2.5f);
+        SuspendEnlargement(true);
+        Assert.AreEqual(1f, _appliedScale, "back to scale 1 at once");
+        Assert.IsFalse(EnlargesNow());
+        Assert.IsTrue(Enlarges(), "the player's setting is kept");
+        // A push from the settings store does not lift the suspension.
+        ApplyVisibility(true, true, false, false, 20f);
+        Assert.IsFalse(EnlargesNow());
+        Assert.AreEqual(1f, _appliedScale);
+        SuspendEnlargement(false);
+        Assert.IsTrue(EnlargesNow(), "after the broadcast stops the setting applies again");
+    }
+
+    [TsukimiTest]
     public void WithoutASettingsStoreTheBallKeepsTodaysLook()
     {
         Assert.IsTrue(ShowsPath());

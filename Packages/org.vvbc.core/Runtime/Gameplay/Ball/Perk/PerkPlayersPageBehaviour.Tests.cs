@@ -25,7 +25,8 @@ public partial class PerkPlayersPageBehaviour
     [TsukimiTest]
     public void Texts()
     {
-        Assert.AreEqual("30 / 27 pt", PointsText(30, 27));
+        Assert.AreEqual("27 / 30 pt", PointsText(27, 30, true));
+        Assert.AreEqual("31 / 30 pt   <color=#FF7366>INVALID</color>", PointsText(31, 30, false));
         Assert.AreEqual("1 PLAYER", HeaderText(1));
         Assert.AreEqual("12 PLAYERS", HeaderText(12));
     }

@@ -337,12 +337,21 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
         if (perks != null)
         {
             if (card < cardPoints.Length && cardPoints[card] != null)
-                cardPoints[card].text = PointsText(perks.GetEarnedPoints(), perks.GetSpentPoints());
+            {
+                int used = perks.GetSpentPoints();
+                int available = perks.GetEarnedPoints();
+                cardPoints[card].text = PointsText(used, available, perks.IsBuildValid());
+                cardPoints[card].color = PerkCards.WithinBudget(used, available) ? buffColor : debuffColor;
+            }
             int count = perks.CopyEffective(_effective);
             int paid = perks.GetEffectivePaidCount();
             icons = OrderRow(_effective, count, paid, _row);
         }
-        else if (card < cardPoints.Length && cardPoints[card] != null) cardPoints[card].text = "Loading";
+        else if (card < cardPoints.Length && cardPoints[card] != null)
+        {
+            cardPoints[card].text = "Loading";
+            cardPoints[card].color = emptyColor;
+        }
         int first = card * CardIcons;
         for (int i = 0; i < CardIcons; i++)
         {
@@ -374,7 +383,8 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
 
     // ---- Pure helpers (tested) ----
 
-    // The icon row of an effective selection (paid perks in force first, then grants): paid
+    // The icon row of an effective selection (paid perks in force first, then grants; an invalid
+    // build has grants only): paid
     // buffs, grants, paid debuffs; at most row.Length. Returns the icons written.
     public static int OrderRow(int[] effective, int count, int paid, int[] row)
     {
@@ -401,9 +411,12 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
         return written;
     }
 
-    public static string PointsText(int earned, int spent)
+    // "27 / 30 pt" (used / available, issue #51), with INVALID in red for a build not in force
+    // (its card shows the grants alone, issue #52).
+    public static string PointsText(int used, int available, bool valid)
     {
-        return earned + " / " + spent + " pt";
+        string text = PerkCards.PointsText(used, available);
+        return valid ? text : text + "   " + PerkCards.InvalidColorTag + "INVALID</color>";
     }
 
     public static string HeaderText(int players)

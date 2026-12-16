@@ -14,45 +14,45 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serializedUdonProgramAsset: {fileID: 11400000, guid: b5b3184ed39891e4fbb073be09d5e1ae,
     type: 2}
-  udonAssembly: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    ball: %VRCUdonUdonBehaviour, null\n    .export ball\n   
-    crossing: %VRCUdonUdonBehaviour, null\n    .export crossing\n    strikeZone:
-    %VRCUdonUdonBehaviour, null\n    .export strikeZone\n    practiceField: %SystemBoolean,
-    null\n    .export practiceField\n    swingWindowBeforeSeconds: %SystemSingle,
-    0.25\n    .export swingWindowBeforeSeconds\n    plateWidth: %SystemSingle, 0.4318\n   
-    .export plateWidth\n    bouncePlateTimeoutSeconds: %SystemSingle, 1\n    .export
-    bouncePlateTimeoutSeconds\n    playWaitSeconds: %SystemSingle, 3\n    .export
-    playWaitSeconds\n    recordRetrySeconds: %SystemSingle, 0.2\n    .export recordRetrySeconds\n   
-    _motion: %VRCUdonUdonBehaviour, null\n    _collector: %VRCUdonUdonBehaviour,
-    null\n    _nextLookup: %SystemSingle, 0\n    _waiting: %SystemBoolean, null\n   
-    _waitPitcher: %SystemInt32, 0\n    _waitNumber: %SystemInt32, 0\n    _waitFlags:
-    %SystemInt32, 0\n    _waitServerTime: %SystemDouble, 0\n    _waitLocalTime: %SystemDouble,
-    0\n    _waitPosition: %UnityEngineVector3, null\n    _recPending: %SystemBoolean,
-    null\n    _recPitcher: %SystemInt32, 0\n    _recNumber: %SystemInt32, 0\n   
-    _recTraceId: %SystemInt32, 0\n    _recFlags: %SystemInt32, 0\n    _recServerTime:
-    %SystemDouble, 0\n    _recPosition: %UnityEngineVector3, null\n    _recDeadline:
-    %SystemDouble, 0\n    _recRetryScheduled: %SystemBoolean, null\n    _reports:
-    %SystemInt32, 0\n    _swings: %SystemInt32, 0\n    _unrecorded: %SystemInt32,
-    0\n    _swingUnknown: %SystemInt32, 0\n    _lastSwing: %SystemInt32, 0\n    _recordSwing:
-    %SystemInt32, 0\n    _peakSpeed: %SystemSingle, 0\n    _peakAngular: %SystemSingle,
-    0\n    _stroke__phase: %SystemInt32, 0\n    _stroke__reason: %SystemInt32, 0\n   
-    _stroke__pass: %SystemInt32, 0\n    _stroke__serial: %SystemInt32, 0\n    _stroke__readyAt:
-    %SystemDouble, 0\n    _stroke__motionAt: %SystemDouble, 0\n    _stroke__startedAt:
-    %SystemDouble, 0\n    _stroke__passAt: %SystemDouble, 0\n    _stroke__deepAt:
-    %SystemDouble, 0\n    _stroke__lastAt: %SystemDouble, 0\n    _stroke__angle:
-    %SystemSingle, 0\n    _stroke__forward: %SystemSingle, 0\n    _stroke__peak:
-    %SystemSingle, 0\n    _stroke__retreat: %SystemSingle, 0\n    _stroke___root:
-    %UnityEngineVector3, null\n    _stroke___axis: %UnityEngineVector3, null\n   
-    _stroke___readyZ: %SystemSingle, 0\n    _stroke___deepAngle: %SystemSingle, 0\n   
-    _stroke___baseAngle: %SystemSingle, 0\n    _stroke___baseZ: %SystemSingle, 0\n   
-    _stroke___raw: %SystemSingle, 0\n    _stroke___baseAt: %SystemDouble, 0\n   
-    _stroke___previous: %SystemBoolean, null\n    _side: %SystemInt32, 0\n    _revision:
-    %SystemInt32, 0\n    _grip: %SystemInt32, 0\n    _origin: %UnityEngineVector3,
+  udonAssembly: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    ball: %VRCUdonUdonBehaviour,
+    null\n    .export ball\n    crossing: %VRCUdonUdonBehaviour, null\n    .export
+    crossing\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n   
+    practiceField: %SystemBoolean, null\n    .export practiceField\n    swingWindowBeforeSeconds:
+    %SystemSingle, 0.25\n    .export swingWindowBeforeSeconds\n    plateWidth: %SystemSingle,
+    0.4318\n    .export plateWidth\n    bouncePlateTimeoutSeconds: %SystemSingle,
+    1\n    .export bouncePlateTimeoutSeconds\n    playWaitSeconds: %SystemSingle,
+    3\n    .export playWaitSeconds\n    recordRetrySeconds: %SystemSingle, 0.2\n   
+    .export recordRetrySeconds\n    _motion: %VRCUdonUdonBehaviour, null\n    _collector:
+    %VRCUdonUdonBehaviour, null\n    _nextLookup: %SystemSingle, 0\n    _waiting:
+    %SystemBoolean, null\n    _waitPitcher: %SystemInt32, 0\n    _waitNumber: %SystemInt32,
+    0\n    _waitFlags: %SystemInt32, 0\n    _waitServerTime: %SystemDouble, 0\n   
+    _waitLocalTime: %SystemDouble, 0\n    _waitPosition: %UnityEngineVector3, null\n   
+    _recPending: %SystemBoolean, null\n    _recPitcher: %SystemInt32, 0\n    _recNumber:
+    %SystemInt32, 0\n    _recTraceId: %SystemInt32, 0\n    _recFlags: %SystemInt32,
+    0\n    _recServerTime: %SystemDouble, 0\n    _recPosition: %UnityEngineVector3,
+    null\n    _recDeadline: %SystemDouble, 0\n    _recRetryScheduled: %SystemBoolean,
+    null\n    _reports: %SystemInt32, 0\n    _swings: %SystemInt32, 0\n    _unrecorded:
+    %SystemInt32, 0\n    _swingUnknown: %SystemInt32, 0\n    _lastSwing: %SystemInt32,
+    0\n    _recordSwing: %SystemInt32, 0\n    _peakSpeed: %SystemSingle, 0\n    _peakAngular:
+    %SystemSingle, 0\n    _stroke__phase: %SystemInt32, 0\n    _stroke__reason: %SystemInt32,
+    0\n    _stroke__pass: %SystemInt32, 0\n    _stroke__serial: %SystemInt32, 0\n   
+    _stroke__readyAt: %SystemDouble, 0\n    _stroke__motionAt: %SystemDouble, 0\n   
+    _stroke__startedAt: %SystemDouble, 0\n    _stroke__passAt: %SystemDouble, 0\n   
+    _stroke__deepAt: %SystemDouble, 0\n    _stroke__lastAt: %SystemDouble, 0\n   
+    _stroke__angle: %SystemSingle, 0\n    _stroke__forward: %SystemSingle, 0\n   
+    _stroke__peak: %SystemSingle, 0\n    _stroke__retreat: %SystemSingle, 0\n   
+    _stroke___root: %UnityEngineVector3, null\n    _stroke___axis: %UnityEngineVector3,
+    null\n    _stroke___readyZ: %SystemSingle, 0\n    _stroke___deepAngle: %SystemSingle,
+    0\n    _stroke___baseAngle: %SystemSingle, 0\n    _stroke___baseZ: %SystemSingle,
+    0\n    _stroke___raw: %SystemSingle, 0\n    _stroke___baseAt: %SystemDouble,
+    0\n    _stroke___previous: %SystemBoolean, null\n    _side: %SystemInt32, 0\n   
+    _revision: %SystemInt32, 0\n    _grip: %SystemInt32, 0\n    _origin: %UnityEngineVector3,
     null\n    _right: %UnityEngineVector3, null\n    _forward: %UnityEngineVector3,
     null\n    _depth: %SystemSingle, 0\n    _length: %SystemSingle, 0\n    _barrel:
     %UnityEngineVector2, null\n    _inBox: %SystemBoolean, null\n    _tickPending:
@@ -30118,7 +30118,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: a61654db22f10954782cb7eeb4f59f44, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: b4d3577ddc01afd56beaf4a4d0558ceafea885eac92517fc2b54427a994a4bc5
+  sourceFingerprint: fb725d7998e8233f23483dc20a01f28cfc1e29aa3a5edce86f53348b0ae9dafb
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -30209,45 +30209,45 @@ MonoBehaviour:
   - 
   - 
   - 
-  optBeforeUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    ball: %VRCUdonUdonBehaviour, null\n    .export ball\n   
-    crossing: %VRCUdonUdonBehaviour, null\n    .export crossing\n    strikeZone:
-    %VRCUdonUdonBehaviour, null\n    .export strikeZone\n    practiceField: %SystemBoolean,
-    null\n    .export practiceField\n    swingWindowBeforeSeconds: %SystemSingle,
-    0.25\n    .export swingWindowBeforeSeconds\n    plateWidth: %SystemSingle, 0.4318\n   
-    .export plateWidth\n    bouncePlateTimeoutSeconds: %SystemSingle, 1\n    .export
-    bouncePlateTimeoutSeconds\n    playWaitSeconds: %SystemSingle, 3\n    .export
-    playWaitSeconds\n    recordRetrySeconds: %SystemSingle, 0.2\n    .export recordRetrySeconds\n   
-    _motion: %VRCUdonUdonBehaviour, null\n    _collector: %VRCUdonUdonBehaviour,
-    null\n    _nextLookup: %SystemSingle, 0\n    _waiting: %SystemBoolean, null\n   
-    _waitPitcher: %SystemInt32, 0\n    _waitNumber: %SystemInt32, 0\n    _waitFlags:
-    %SystemInt32, 0\n    _waitServerTime: %SystemDouble, 0\n    _waitLocalTime: %SystemDouble,
-    0\n    _waitPosition: %UnityEngineVector3, null\n    _recPending: %SystemBoolean,
-    null\n    _recPitcher: %SystemInt32, 0\n    _recNumber: %SystemInt32, 0\n   
-    _recTraceId: %SystemInt32, 0\n    _recFlags: %SystemInt32, 0\n    _recServerTime:
-    %SystemDouble, 0\n    _recPosition: %UnityEngineVector3, null\n    _recDeadline:
-    %SystemDouble, 0\n    _recRetryScheduled: %SystemBoolean, null\n    _reports:
-    %SystemInt32, 0\n    _swings: %SystemInt32, 0\n    _unrecorded: %SystemInt32,
-    0\n    _swingUnknown: %SystemInt32, 0\n    _lastSwing: %SystemInt32, 0\n    _recordSwing:
-    %SystemInt32, 0\n    _peakSpeed: %SystemSingle, 0\n    _peakAngular: %SystemSingle,
-    0\n    _stroke__phase: %SystemInt32, 0\n    _stroke__reason: %SystemInt32, 0\n   
-    _stroke__pass: %SystemInt32, 0\n    _stroke__serial: %SystemInt32, 0\n    _stroke__readyAt:
-    %SystemDouble, 0\n    _stroke__motionAt: %SystemDouble, 0\n    _stroke__startedAt:
-    %SystemDouble, 0\n    _stroke__passAt: %SystemDouble, 0\n    _stroke__deepAt:
-    %SystemDouble, 0\n    _stroke__lastAt: %SystemDouble, 0\n    _stroke__angle:
-    %SystemSingle, 0\n    _stroke__forward: %SystemSingle, 0\n    _stroke__peak:
-    %SystemSingle, 0\n    _stroke__retreat: %SystemSingle, 0\n    _stroke___root:
-    %UnityEngineVector3, null\n    _stroke___axis: %UnityEngineVector3, null\n   
-    _stroke___readyZ: %SystemSingle, 0\n    _stroke___deepAngle: %SystemSingle, 0\n   
-    _stroke___baseAngle: %SystemSingle, 0\n    _stroke___baseZ: %SystemSingle, 0\n   
-    _stroke___raw: %SystemSingle, 0\n    _stroke___baseAt: %SystemDouble, 0\n   
-    _stroke___previous: %SystemBoolean, null\n    _side: %SystemInt32, 0\n    _revision:
-    %SystemInt32, 0\n    _grip: %SystemInt32, 0\n    _origin: %UnityEngineVector3,
+  optBeforeUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    ball: %VRCUdonUdonBehaviour,
+    null\n    .export ball\n    crossing: %VRCUdonUdonBehaviour, null\n    .export
+    crossing\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n   
+    practiceField: %SystemBoolean, null\n    .export practiceField\n    swingWindowBeforeSeconds:
+    %SystemSingle, 0.25\n    .export swingWindowBeforeSeconds\n    plateWidth: %SystemSingle,
+    0.4318\n    .export plateWidth\n    bouncePlateTimeoutSeconds: %SystemSingle,
+    1\n    .export bouncePlateTimeoutSeconds\n    playWaitSeconds: %SystemSingle,
+    3\n    .export playWaitSeconds\n    recordRetrySeconds: %SystemSingle, 0.2\n   
+    .export recordRetrySeconds\n    _motion: %VRCUdonUdonBehaviour, null\n    _collector:
+    %VRCUdonUdonBehaviour, null\n    _nextLookup: %SystemSingle, 0\n    _waiting:
+    %SystemBoolean, null\n    _waitPitcher: %SystemInt32, 0\n    _waitNumber: %SystemInt32,
+    0\n    _waitFlags: %SystemInt32, 0\n    _waitServerTime: %SystemDouble, 0\n   
+    _waitLocalTime: %SystemDouble, 0\n    _waitPosition: %UnityEngineVector3, null\n   
+    _recPending: %SystemBoolean, null\n    _recPitcher: %SystemInt32, 0\n    _recNumber:
+    %SystemInt32, 0\n    _recTraceId: %SystemInt32, 0\n    _recFlags: %SystemInt32,
+    0\n    _recServerTime: %SystemDouble, 0\n    _recPosition: %UnityEngineVector3,
+    null\n    _recDeadline: %SystemDouble, 0\n    _recRetryScheduled: %SystemBoolean,
+    null\n    _reports: %SystemInt32, 0\n    _swings: %SystemInt32, 0\n    _unrecorded:
+    %SystemInt32, 0\n    _swingUnknown: %SystemInt32, 0\n    _lastSwing: %SystemInt32,
+    0\n    _recordSwing: %SystemInt32, 0\n    _peakSpeed: %SystemSingle, 0\n    _peakAngular:
+    %SystemSingle, 0\n    _stroke__phase: %SystemInt32, 0\n    _stroke__reason: %SystemInt32,
+    0\n    _stroke__pass: %SystemInt32, 0\n    _stroke__serial: %SystemInt32, 0\n   
+    _stroke__readyAt: %SystemDouble, 0\n    _stroke__motionAt: %SystemDouble, 0\n   
+    _stroke__startedAt: %SystemDouble, 0\n    _stroke__passAt: %SystemDouble, 0\n   
+    _stroke__deepAt: %SystemDouble, 0\n    _stroke__lastAt: %SystemDouble, 0\n   
+    _stroke__angle: %SystemSingle, 0\n    _stroke__forward: %SystemSingle, 0\n   
+    _stroke__peak: %SystemSingle, 0\n    _stroke__retreat: %SystemSingle, 0\n   
+    _stroke___root: %UnityEngineVector3, null\n    _stroke___axis: %UnityEngineVector3,
+    null\n    _stroke___readyZ: %SystemSingle, 0\n    _stroke___deepAngle: %SystemSingle,
+    0\n    _stroke___baseAngle: %SystemSingle, 0\n    _stroke___baseZ: %SystemSingle,
+    0\n    _stroke___raw: %SystemSingle, 0\n    _stroke___baseAt: %SystemDouble,
+    0\n    _stroke___previous: %SystemBoolean, null\n    _side: %SystemInt32, 0\n   
+    _revision: %SystemInt32, 0\n    _grip: %SystemInt32, 0\n    _origin: %UnityEngineVector3,
     null\n    _right: %UnityEngineVector3, null\n    _forward: %UnityEngineVector3,
     null\n    _depth: %SystemSingle, 0\n    _length: %SystemSingle, 0\n    _barrel:
     %UnityEngineVector2, null\n    _inBox: %SystemBoolean, null\n    _tickPending:
@@ -61447,45 +61447,45 @@ MonoBehaviour:
     JUMP, ____typeid__first_L0\n    ____typeid__first_L1:\n        PUSH, __const_71\n       
     PUSH, ____typeid__first_ret\n        COPY\n        JUMP_INDIRECT, ____typeid__first_retjump\n       
     JUMP_INDIRECT, ____typeid__first_retjump\n.code_end\n"
-  optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    ball: %VRCUdonUdonBehaviour, null\n    .export ball\n   
-    crossing: %VRCUdonUdonBehaviour, null\n    .export crossing\n    strikeZone:
-    %VRCUdonUdonBehaviour, null\n    .export strikeZone\n    practiceField: %SystemBoolean,
-    null\n    .export practiceField\n    swingWindowBeforeSeconds: %SystemSingle,
-    0.25\n    .export swingWindowBeforeSeconds\n    plateWidth: %SystemSingle, 0.4318\n   
-    .export plateWidth\n    bouncePlateTimeoutSeconds: %SystemSingle, 1\n    .export
-    bouncePlateTimeoutSeconds\n    playWaitSeconds: %SystemSingle, 3\n    .export
-    playWaitSeconds\n    recordRetrySeconds: %SystemSingle, 0.2\n    .export recordRetrySeconds\n   
-    _motion: %VRCUdonUdonBehaviour, null\n    _collector: %VRCUdonUdonBehaviour,
-    null\n    _nextLookup: %SystemSingle, 0\n    _waiting: %SystemBoolean, null\n   
-    _waitPitcher: %SystemInt32, 0\n    _waitNumber: %SystemInt32, 0\n    _waitFlags:
-    %SystemInt32, 0\n    _waitServerTime: %SystemDouble, 0\n    _waitLocalTime: %SystemDouble,
-    0\n    _waitPosition: %UnityEngineVector3, null\n    _recPending: %SystemBoolean,
-    null\n    _recPitcher: %SystemInt32, 0\n    _recNumber: %SystemInt32, 0\n   
-    _recTraceId: %SystemInt32, 0\n    _recFlags: %SystemInt32, 0\n    _recServerTime:
-    %SystemDouble, 0\n    _recPosition: %UnityEngineVector3, null\n    _recDeadline:
-    %SystemDouble, 0\n    _recRetryScheduled: %SystemBoolean, null\n    _reports:
-    %SystemInt32, 0\n    _swings: %SystemInt32, 0\n    _unrecorded: %SystemInt32,
-    0\n    _swingUnknown: %SystemInt32, 0\n    _lastSwing: %SystemInt32, 0\n    _recordSwing:
-    %SystemInt32, 0\n    _peakSpeed: %SystemSingle, 0\n    _peakAngular: %SystemSingle,
-    0\n    _stroke__phase: %SystemInt32, 0\n    _stroke__reason: %SystemInt32, 0\n   
-    _stroke__pass: %SystemInt32, 0\n    _stroke__serial: %SystemInt32, 0\n    _stroke__readyAt:
-    %SystemDouble, 0\n    _stroke__motionAt: %SystemDouble, 0\n    _stroke__startedAt:
-    %SystemDouble, 0\n    _stroke__passAt: %SystemDouble, 0\n    _stroke__deepAt:
-    %SystemDouble, 0\n    _stroke__lastAt: %SystemDouble, 0\n    _stroke__angle:
-    %SystemSingle, 0\n    _stroke__forward: %SystemSingle, 0\n    _stroke__peak:
-    %SystemSingle, 0\n    _stroke__retreat: %SystemSingle, 0\n    _stroke___root:
-    %UnityEngineVector3, null\n    _stroke___axis: %UnityEngineVector3, null\n   
-    _stroke___readyZ: %SystemSingle, 0\n    _stroke___deepAngle: %SystemSingle, 0\n   
-    _stroke___baseAngle: %SystemSingle, 0\n    _stroke___baseZ: %SystemSingle, 0\n   
-    _stroke___raw: %SystemSingle, 0\n    _stroke___baseAt: %SystemDouble, 0\n   
-    _stroke___previous: %SystemBoolean, null\n    _side: %SystemInt32, 0\n    _revision:
-    %SystemInt32, 0\n    _grip: %SystemInt32, 0\n    _origin: %UnityEngineVector3,
+  optAfterUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    ball: %VRCUdonUdonBehaviour,
+    null\n    .export ball\n    crossing: %VRCUdonUdonBehaviour, null\n    .export
+    crossing\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n   
+    practiceField: %SystemBoolean, null\n    .export practiceField\n    swingWindowBeforeSeconds:
+    %SystemSingle, 0.25\n    .export swingWindowBeforeSeconds\n    plateWidth: %SystemSingle,
+    0.4318\n    .export plateWidth\n    bouncePlateTimeoutSeconds: %SystemSingle,
+    1\n    .export bouncePlateTimeoutSeconds\n    playWaitSeconds: %SystemSingle,
+    3\n    .export playWaitSeconds\n    recordRetrySeconds: %SystemSingle, 0.2\n   
+    .export recordRetrySeconds\n    _motion: %VRCUdonUdonBehaviour, null\n    _collector:
+    %VRCUdonUdonBehaviour, null\n    _nextLookup: %SystemSingle, 0\n    _waiting:
+    %SystemBoolean, null\n    _waitPitcher: %SystemInt32, 0\n    _waitNumber: %SystemInt32,
+    0\n    _waitFlags: %SystemInt32, 0\n    _waitServerTime: %SystemDouble, 0\n   
+    _waitLocalTime: %SystemDouble, 0\n    _waitPosition: %UnityEngineVector3, null\n   
+    _recPending: %SystemBoolean, null\n    _recPitcher: %SystemInt32, 0\n    _recNumber:
+    %SystemInt32, 0\n    _recTraceId: %SystemInt32, 0\n    _recFlags: %SystemInt32,
+    0\n    _recServerTime: %SystemDouble, 0\n    _recPosition: %UnityEngineVector3,
+    null\n    _recDeadline: %SystemDouble, 0\n    _recRetryScheduled: %SystemBoolean,
+    null\n    _reports: %SystemInt32, 0\n    _swings: %SystemInt32, 0\n    _unrecorded:
+    %SystemInt32, 0\n    _swingUnknown: %SystemInt32, 0\n    _lastSwing: %SystemInt32,
+    0\n    _recordSwing: %SystemInt32, 0\n    _peakSpeed: %SystemSingle, 0\n    _peakAngular:
+    %SystemSingle, 0\n    _stroke__phase: %SystemInt32, 0\n    _stroke__reason: %SystemInt32,
+    0\n    _stroke__pass: %SystemInt32, 0\n    _stroke__serial: %SystemInt32, 0\n   
+    _stroke__readyAt: %SystemDouble, 0\n    _stroke__motionAt: %SystemDouble, 0\n   
+    _stroke__startedAt: %SystemDouble, 0\n    _stroke__passAt: %SystemDouble, 0\n   
+    _stroke__deepAt: %SystemDouble, 0\n    _stroke__lastAt: %SystemDouble, 0\n   
+    _stroke__angle: %SystemSingle, 0\n    _stroke__forward: %SystemSingle, 0\n   
+    _stroke__peak: %SystemSingle, 0\n    _stroke__retreat: %SystemSingle, 0\n   
+    _stroke___root: %UnityEngineVector3, null\n    _stroke___axis: %UnityEngineVector3,
+    null\n    _stroke___readyZ: %SystemSingle, 0\n    _stroke___deepAngle: %SystemSingle,
+    0\n    _stroke___baseAngle: %SystemSingle, 0\n    _stroke___baseZ: %SystemSingle,
+    0\n    _stroke___raw: %SystemSingle, 0\n    _stroke___baseAt: %SystemDouble,
+    0\n    _stroke___previous: %SystemBoolean, null\n    _side: %SystemInt32, 0\n   
+    _revision: %SystemInt32, 0\n    _grip: %SystemInt32, 0\n    _origin: %UnityEngineVector3,
     null\n    _right: %UnityEngineVector3, null\n    _forward: %UnityEngineVector3,
     null\n    _depth: %SystemSingle, 0\n    _length: %SystemSingle, 0\n    _barrel:
     %UnityEngineVector2, null\n    _inBox: %SystemBoolean, null\n    _tickPending:
@@ -91549,6 +91549,7 @@ MonoBehaviour:
     PUSH, ____typeid__first_ret\n        COPY\n        JUMP_INDIRECT, ____typeid__first_retjump\n       
     JUMP_INDIRECT, ____typeid__first_retjump\n.code_end\n"
   optBeforeInject:
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
   - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
@@ -91706,6 +91707,7 @@ MonoBehaviour:
   - "=__const_338\tPrimConst\t=SystemDouble\t0\tDouble:=2147483.648\t\t\t\t"
   - "=__const_339\tPrimConst\t=SystemDouble\t0\tDouble:=4294967.296\t\t\t\t"
   optAfterInject:
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
   - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side

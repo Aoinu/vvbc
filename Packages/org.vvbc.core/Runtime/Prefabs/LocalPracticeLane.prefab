@@ -168,7 +168,7 @@ GameObject:
   - component: {fileID: 4297190843134372843}
   - component: {fileID: 6103886473502775242}
   - component: {fileID: 4971729972247118806}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -340,7 +340,7 @@ GameObject:
   - component: {fileID: 4081361589553065848}
   - component: {fileID: 4324249706274248692}
   - component: {fileID: 5319240012962712310}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Action
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -511,7 +511,7 @@ GameObject:
   - component: {fileID: 287997733892586376}
   - component: {fileID: 7258461936296695955}
   - component: {fileID: 7660185959373062385}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -594,7 +594,7 @@ GameObject:
   - component: {fileID: 6097690212002540604}
   - component: {fileID: 3505605269729425117}
   - component: {fileID: 8539737401838982987}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Action
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -765,7 +765,7 @@ GameObject:
   - component: {fileID: 2109172400638449678}
   - component: {fileID: 4069309476057318912}
   - component: {fileID: 4520958299366607087}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -936,7 +936,7 @@ GameObject:
   - component: {fileID: 8441031131655376191}
   - component: {fileID: 1226424250164385151}
   - component: {fileID: 6882768648472904612}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: State
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1107,7 +1107,7 @@ GameObject:
   - component: {fileID: 9106592210267180373}
   - component: {fileID: 864647691474006528}
   - component: {fileID: 8959381413369941271}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: State
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1347,7 +1347,7 @@ GameObject:
   - component: {fileID: 2675851277343330958}
   - component: {fileID: 1866592724698293433}
   - component: {fileID: 3940616933804200192}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
   m_Icon: {fileID: 0}

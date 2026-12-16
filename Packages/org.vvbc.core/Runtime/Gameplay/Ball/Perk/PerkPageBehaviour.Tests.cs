@@ -86,6 +86,19 @@ public partial class PerkPageBehaviour
     }
 
     [TsukimiTest]
+    public void GrantedStagesAreTakenNotBought()
+    {
+        // Issue #52: on a granted series the granted stage takes the grant, STD declines it, and
+        // any other stage is bought as usual.
+        Assert.AreEqual(GrantTake, GrantAction(false, PerkCatalog.HomingI, PerkCatalog.HomingI), "from a paid stage or a decline");
+        Assert.AreEqual(GrantTake, GrantAction(true, PerkCatalog.HomingI, PerkCatalog.HomingI), "already in use: idempotent");
+        Assert.AreEqual(GrantDecline, GrantAction(true, PerkCatalog.HomingI, 0));
+        Assert.AreEqual(GrantNone, GrantAction(false, PerkCatalog.HomingI, 0), "STD without the grant in use is a plain removal");
+        Assert.AreEqual(GrantNone, GrantAction(true, PerkCatalog.HomingI, PerkCatalog.HomingII), "an upgrade is bought");
+        Assert.AreEqual(GrantNone, GrantAction(false, 0, PerkCatalog.HomingI), "no grant");
+    }
+
+    [TsukimiTest]
     public void CardTexts()
     {
         Assert.AreEqual("Homing II: 50%", EffectLine(PerkCatalog.HomingII, false));
@@ -99,14 +112,16 @@ public partial class PerkPageBehaviour
         Assert.AreEqual("DEBUFF", StageLabel(SlotDebuff));
         Assert.AreEqual("STD", StageLabel(SlotStandard));
         Assert.AreEqual("III", StageLabel(SlotIII));
-        Assert.AreEqual("EDITING BUILD 2   SLOTS 3 / 4   3 PT LEFT", HeaderText(true, 1, 3, 3));
-        Assert.AreEqual("WAITING FOR YOUR PLAYER OBJECT", HeaderText(false, 0, 0, 0));
-        Assert.AreEqual("", NoteText("", ""));
-        Assert.AreEqual("Removed by instance rules: Pitch Speed II (banned).", NoteText("", "Pitch Speed II (banned)"));
-        Assert.AreEqual("BUILD 2: Pitch Speed II (banned) removed. Editing saves the build without them.",
-            NoteText("BUILD 2: Pitch Speed II (banned) removed.", ""));
+        Assert.AreEqual("EDITING BUILD 2   SLOTS 3 / 4", HeaderText(true, 1, 3, ""));
+        Assert.AreEqual("EDITING BUILD 1   SLOTS 5 / 4   <color=#FF7366>BUILD INVALID: more than 4 buffs</color>",
+            HeaderText(true, 0, 5, "BUILD INVALID: more than 4 buffs"));
+        Assert.AreEqual("WAITING FOR YOUR PLAYER OBJECT", HeaderText(false, 0, 0, ""));
         Assert.AreEqual("Homing I (free) declined.", OptOutText(PerkRules.Ok, PerkCatalog.HomingI, true));
-        Assert.AreEqual("Catch Radius I (free) taken again.", OptOutText(PerkRules.Ok, PerkCatalog.CatchRadiusI, false));
+        Assert.AreEqual("Catch Radius I (free) selected.", OptOutText(PerkRules.Ok, PerkCatalog.CatchRadiusI, false));
+        Assert.AreEqual("", OptOutText(PerkRules.NothingChanged, PerkCatalog.CatchRadiusI, false));
+        Assert.AreEqual("27 / 30 pt", PerkCards.PointsText(27, 30));
+        Assert.IsTrue(PerkCards.WithinBudget(30, 30));
+        Assert.IsFalse(PerkCards.WithinBudget(31, 30));
         Assert.AreEqual(PerkCatalog.BattedBallSpeedI, DescribedPerk(PerkCatalog.CategoryBatting, 2), "the buff describes the card");
     }
 

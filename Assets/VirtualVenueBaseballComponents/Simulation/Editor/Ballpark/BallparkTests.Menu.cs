@@ -13,7 +13,8 @@ namespace VVBC.Simulation
     // Behaviours through the scene's wiring). Everything runs on the operator's own client.
     public partial class BallparkTests
     {
-        protected const string MenuScreen = "VVBCMainMenu/Menu/Visual/Screen";
+        // ClientSim is a desktop client: the Screen stays under UiBody (in VR it moves to Visual).
+        protected const string MenuScreen = "VVBCMainMenu/Menu/Visual/UiBody/Screen";
         protected const string PracticeCategory = MenuScreen + "/CategoryNavigation/CategoryPractice";
         protected const string BattingPitcherTab = MenuScreen + "/ContentHost/TabNavigation/PracticeTabs/TabBattingPitcher";
         protected const string BattingPitcherPage = MenuScreen + "/ContentHost/PageHost/BattingPitcherPage/Content";

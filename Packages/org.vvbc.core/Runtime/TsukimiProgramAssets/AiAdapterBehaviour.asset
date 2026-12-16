@@ -14,22 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serializedUdonProgramAsset: {fileID: 11400000, guid: 3896dd2fd3065274596a82058510e15e,
     type: 2}
-  udonAssembly: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    roster: %VRCUdonUdonBehaviour, null\n    .export
-    roster\n    ball: %VRCUdonUdonBehaviour, null\n    .export ball\n    director:
-    %VRCUdonUdonBehaviour, null\n    .export director\n    engine: %VRCUdonUdonBehaviour,
-    null\n    .export engine\n    groundRestitution: %SystemSingle, 0.5\n    .export
-    groundRestitution\n    groundFriction: %SystemSingle, 0.35\n    .export groundFriction\n   
-    rollingDecay: %SystemSingle, 0.23\n    .export rollingDecay\n    rollBelowSpeed:
-    %SystemSingle, 0.8\n    .export rollBelowSpeed\n    throwSpinRpm: %SystemSingle,
-    1500\n    .export throwSpinRpm\n    maxLaunchElevation: %SystemSingle, 30\n   
-    .export maxLaunchElevation\n    ThrowSpinHalfLife: %SystemSingle, 1\n    _p:
-    %SystemInt32Array, null\n    _t: %SystemDoubleArray, null\n    _m: %SystemInt32Array,
+  udonAssembly: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    roster: %VRCUdonUdonBehaviour,
+    null\n    .export roster\n    ball: %VRCUdonUdonBehaviour, null\n    .export
+    ball\n    director: %VRCUdonUdonBehaviour, null\n    .export director\n    engine:
+    %VRCUdonUdonBehaviour, null\n    .export engine\n    groundRestitution: %SystemSingle,
+    0.5\n    .export groundRestitution\n    groundFriction: %SystemSingle, 0.35\n   
+    .export groundFriction\n    rollingDecay: %SystemSingle, 0.23\n    .export rollingDecay\n   
+    rollBelowSpeed: %SystemSingle, 0.8\n    .export rollBelowSpeed\n    throwSpinRpm:
+    %SystemSingle, 1500\n    .export throwSpinRpm\n    maxLaunchElevation: %SystemSingle,
+    30\n    .export maxLaunchElevation\n    ThrowSpinHalfLife: %SystemSingle, 1\n   
+    _p: %SystemInt32Array, null\n    _t: %SystemDoubleArray, null\n    _m: %SystemInt32Array,
     null\n    _registered: %SystemBoolean, null\n    _runnerPerkId: %SystemInt32Array,
     null\n    _runnerPerks: %UnityEngineComponentArray, null\n    BallNone: %SystemInt32,
     0\n    BallPitch: %SystemInt32, 1\n    BallBatted: %SystemInt32, 2\n    BallLoose:
@@ -35864,7 +35864,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 5d628f547d1007a468febc8e46ffc3d9, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: df352378d25bc9cdba8f9bed12d93da419969e86b9ca741572a57f7fa2448798
+  sourceFingerprint: 2af48e0ff735f9359d57103c020e5ed8e825d887ecf575a6019dd4a3f594a48f
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -36175,22 +36175,22 @@ MonoBehaviour:
   - 
   - 
   - 
-  optBeforeUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    roster: %VRCUdonUdonBehaviour, null\n    .export
-    roster\n    ball: %VRCUdonUdonBehaviour, null\n    .export ball\n    director:
-    %VRCUdonUdonBehaviour, null\n    .export director\n    engine: %VRCUdonUdonBehaviour,
-    null\n    .export engine\n    groundRestitution: %SystemSingle, 0.5\n    .export
-    groundRestitution\n    groundFriction: %SystemSingle, 0.35\n    .export groundFriction\n   
-    rollingDecay: %SystemSingle, 0.23\n    .export rollingDecay\n    rollBelowSpeed:
-    %SystemSingle, 0.8\n    .export rollBelowSpeed\n    throwSpinRpm: %SystemSingle,
-    1500\n    .export throwSpinRpm\n    maxLaunchElevation: %SystemSingle, 30\n   
-    .export maxLaunchElevation\n    ThrowSpinHalfLife: %SystemSingle, 1\n    _p:
-    %SystemInt32Array, null\n    _t: %SystemDoubleArray, null\n    _m: %SystemInt32Array,
+  optBeforeUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    roster: %VRCUdonUdonBehaviour,
+    null\n    .export roster\n    ball: %VRCUdonUdonBehaviour, null\n    .export
+    ball\n    director: %VRCUdonUdonBehaviour, null\n    .export director\n    engine:
+    %VRCUdonUdonBehaviour, null\n    .export engine\n    groundRestitution: %SystemSingle,
+    0.5\n    .export groundRestitution\n    groundFriction: %SystemSingle, 0.35\n   
+    .export groundFriction\n    rollingDecay: %SystemSingle, 0.23\n    .export rollingDecay\n   
+    rollBelowSpeed: %SystemSingle, 0.8\n    .export rollBelowSpeed\n    throwSpinRpm:
+    %SystemSingle, 1500\n    .export throwSpinRpm\n    maxLaunchElevation: %SystemSingle,
+    30\n    .export maxLaunchElevation\n    ThrowSpinHalfLife: %SystemSingle, 1\n   
+    _p: %SystemInt32Array, null\n    _t: %SystemDoubleArray, null\n    _m: %SystemInt32Array,
     null\n    _registered: %SystemBoolean, null\n    _runnerPerkId: %SystemInt32Array,
     null\n    _runnerPerks: %UnityEngineComponentArray, null\n    BallNone: %SystemInt32,
     0\n    BallPitch: %SystemInt32, 1\n    BallBatted: %SystemInt32, 2\n    BallLoose:
@@ -72686,22 +72686,22 @@ MonoBehaviour:
     JUMP, ____typeid__first_L0\n    ____typeid__first_L1:\n        PUSH, __const_116\n       
     PUSH, ____typeid__first_ret\n        COPY\n        JUMP_INDIRECT, ____typeid__first_retjump\n       
     JUMP_INDIRECT, ____typeid__first_retjump\n.code_end\n"
-  optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    roster: %VRCUdonUdonBehaviour, null\n    .export
-    roster\n    ball: %VRCUdonUdonBehaviour, null\n    .export ball\n    director:
-    %VRCUdonUdonBehaviour, null\n    .export director\n    engine: %VRCUdonUdonBehaviour,
-    null\n    .export engine\n    groundRestitution: %SystemSingle, 0.5\n    .export
-    groundRestitution\n    groundFriction: %SystemSingle, 0.35\n    .export groundFriction\n   
-    rollingDecay: %SystemSingle, 0.23\n    .export rollingDecay\n    rollBelowSpeed:
-    %SystemSingle, 0.8\n    .export rollBelowSpeed\n    throwSpinRpm: %SystemSingle,
-    1500\n    .export throwSpinRpm\n    maxLaunchElevation: %SystemSingle, 30\n   
-    .export maxLaunchElevation\n    ThrowSpinHalfLife: %SystemSingle, 1\n    _p:
-    %SystemInt32Array, null\n    _t: %SystemDoubleArray, null\n    _m: %SystemInt32Array,
+  optAfterUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    roster: %VRCUdonUdonBehaviour,
+    null\n    .export roster\n    ball: %VRCUdonUdonBehaviour, null\n    .export
+    ball\n    director: %VRCUdonUdonBehaviour, null\n    .export director\n    engine:
+    %VRCUdonUdonBehaviour, null\n    .export engine\n    groundRestitution: %SystemSingle,
+    0.5\n    .export groundRestitution\n    groundFriction: %SystemSingle, 0.35\n   
+    .export groundFriction\n    rollingDecay: %SystemSingle, 0.23\n    .export rollingDecay\n   
+    rollBelowSpeed: %SystemSingle, 0.8\n    .export rollBelowSpeed\n    throwSpinRpm:
+    %SystemSingle, 1500\n    .export throwSpinRpm\n    maxLaunchElevation: %SystemSingle,
+    30\n    .export maxLaunchElevation\n    ThrowSpinHalfLife: %SystemSingle, 1\n   
+    _p: %SystemInt32Array, null\n    _t: %SystemDoubleArray, null\n    _m: %SystemInt32Array,
     null\n    _registered: %SystemBoolean, null\n    _runnerPerkId: %SystemInt32Array,
     null\n    _runnerPerks: %UnityEngineComponentArray, null\n    BallNone: %SystemInt32,
     0\n    BallPitch: %SystemInt32, 1\n    BallBatted: %SystemInt32, 2\n    BallLoose:
@@ -108534,6 +108534,7 @@ MonoBehaviour:
     PUSH, ____typeid__first_ret\n        COPY\n        JUMP_INDIRECT, ____typeid__first_retjump\n       
     JUMP_INDIRECT, ____typeid__first_retjump\n.code_end\n"
   optBeforeInject:
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
   - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
@@ -108591,6 +108592,7 @@ MonoBehaviour:
   - "=__const_191\tPrimConst\t=SystemSingle\t0\tSingle:=-3.4028235E+38\t\t\t\t"
   - "=__const_198\tPrimConst\t=SystemSingle\t0\tSingle:=Infinity\t\t\t\t"
   optAfterInject:
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
   - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side

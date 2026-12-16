@@ -153,7 +153,7 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | FeedbackImpactAudioBehaviour | None | PlayRemoteImpact, PlayRemoteContact, OnCollisionEnter |
 | FenceJumpZoneBehaviour | None | OnPlayerTriggerEnter, OnPlayerTriggerExit, OnDisable |
 | GloveBehaviour | Manual | Start, OnDeserialization, OnOwnershipTransferred, PostLateUpdate*, CancelCalibration, OnPlayerRestored |
-| GloveLockerBehaviour | None | Start, ToggleEquip, ToggleCatchVolume, BeginAdjust, SetLeftHand, SetRightHand, ScaleDown, ScaleUp, ConfirmAdjust, CancelAdjust, _AutosaveTick |
+| GloveLockerBehaviour | None | Start, ToggleEquip, _CatchVolumeToggled, BeginAdjust, SetLeftHand, SetRightHand, ScaleDown, ScaleUp, ConfirmAdjust, CancelAdjust, _AutosaveTick |
 | HomePlateSetBehaviour | Manual | Start, OnDeserialization, OnPostSerialization, _RetrySerialization |
 | InningScoreboardBehaviour | None | Start, _OnTeamNamesChanged, _OnMatchChanged |
 | LandingIndicatorBehaviour | None | Start, OnDisable, _OnPerksChanged, _OnBallBattedFlightStarted, _OnBallGroundContact, _OnBallPresentationChanged, _OnBallPitchReleased, Update* |

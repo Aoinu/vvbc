@@ -24,7 +24,8 @@ public partial class PerkBuildPageBehaviour
         Assert.AreEqual("STD", StageName(0));
         Assert.AreEqual("Debuff", StageName(-1));
         Assert.AreEqual("II", StageName(2));
-        Assert.AreEqual("BUILD 2 IN USE   SLOTS 3 / 4   3 PT LEFT", HeaderText(1, 3, 3));
-        Assert.AreEqual("", TrimmedText(""));
+        Assert.AreEqual("BUILD 2 IN USE   SLOTS 3 / 4", HeaderText(1, 3, ""));
+        Assert.AreEqual("BUILD 2 IN USE   SLOTS 3 / 4\n<color=#FF7366>BUILD INVALID: over budget by 2 pt</color>",
+            HeaderText(1, 3, "BUILD INVALID: over budget by 2 pt"));
     }
 }

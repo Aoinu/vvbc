@@ -6,11 +6,13 @@ public partial class PitchRepertoirePageBehaviour
     [TsukimiTest]
     public void SlotAndHeaderTexts()
     {
-        Assert.AreEqual("4-Seam (fixed)", SlotText(0, PitchRepertoire.FourSeam));
-        Assert.AreEqual("Slider", SlotText(1, PitchRepertoire.Slider));
-        Assert.AreEqual("Empty", SlotText(2, -1));
-        Assert.AreEqual("Slots 2 / 4 (Pitch Repertoire: II)", HeaderText(2, 4, "II"));
-        Assert.AreEqual("Slots 1 / 1 (Pitch Repertoire: Debuff)", HeaderText(1, 1, "Debuff"));
+        Assert.AreEqual("4-Seam (fixed)", SlotText(0, PitchRepertoire.FourSeam, false));
+        Assert.AreEqual("Slider", SlotText(1, PitchRepertoire.Slider, false));
+        Assert.AreEqual("Slider", SlotText(4, PitchRepertoire.Slider, true), "a kept type in a locked slot");
+        Assert.AreEqual("Empty", SlotText(2, -1, false));
+        Assert.AreEqual("Locked", SlotText(5, -1, true));
+        Assert.AreEqual("Slots 2 / 4 (Pitch Repertoire: II)", HeaderText(2, 4, 0, "II"));
+        Assert.AreEqual("Slots 1 / 1 (+2 locked) (Pitch Repertoire: Debuff)", HeaderText(1, 1, 2, "Debuff"));
     }
 
     [TsukimiTest]

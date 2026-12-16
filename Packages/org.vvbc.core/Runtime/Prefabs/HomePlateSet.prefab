@@ -113,7 +113,7 @@ GameObject:
   - component: {fileID: 6316060686617489407}
   - component: {fileID: 451906955077021058}
   - component: {fileID: 6237643654574807072}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -196,7 +196,7 @@ GameObject:
   - component: {fileID: 8041358914708090166}
   - component: {fileID: 2447473300082581314}
   - component: {fileID: 7076361427190462804}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Action
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -401,7 +401,7 @@ GameObject:
   - component: {fileID: 2847304847254587665}
   - component: {fileID: 4368753065311650803}
   - component: {fileID: 1418854603352201432}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: State
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -661,7 +661,7 @@ GameObject:
   - component: {fileID: 1896671000426932427}
   - component: {fileID: 5710715400580558795}
   - component: {fileID: 8687318822069066906}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
   m_Icon: {fileID: 0}

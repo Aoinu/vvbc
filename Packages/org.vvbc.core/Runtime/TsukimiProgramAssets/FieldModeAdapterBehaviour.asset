@@ -14,17 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serializedUdonProgramAsset: {fileID: 11400000, guid: 42f0ccaca0d65394d853b38300517742,
     type: 2}
-  udonAssembly: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    _listeners: %UnityEngineComponentArray, null\n   
-    _heldListeners: %UnityEngineComponentArray, null\n    _heldShown: %SystemBoolean,
-    null\n    _listening: %SystemBoolean, null\n    _shown: %SystemInt32, -1\n   
-    FieldModeChangedEventName: %SystemString, \"_OnFieldModeChanged\"\n    PitchingHeldChangedEventName:
-    %SystemString, \"_OnPitchingHeldChanged\"\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+  udonAssembly: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    _listeners:
+    %UnityEngineComponentArray, null\n    _heldListeners: %UnityEngineComponentArray,
+    null\n    _heldShown: %SystemBoolean, null\n    _listening: %SystemBoolean, null\n   
+    _shown: %SystemInt32, -1\n    FieldModeChangedEventName: %SystemString, \"_OnFieldModeChanged\"\n   
+    PitchingHeldChangedEventName: %SystemString, \"_OnPitchingHeldChanged\"\n   
+    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -1945,7 +1946,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: d88eaae10d971e04e813268fcadbdba2, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 86d9422f18572b30fa233f132091c13d17be657a365ab532e8aa8edf7d7c1f5c
+  sourceFingerprint: d3239330f60693f26f3fa1ed7097aa8826f908f8caa6ad39c0b15fd4b10d9efa
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -1956,17 +1957,18 @@ MonoBehaviour:
   - match
   inspectorPaths:
   - 
-  optBeforeUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    _listeners: %UnityEngineComponentArray, null\n   
-    _heldListeners: %UnityEngineComponentArray, null\n    _heldShown: %SystemBoolean,
-    null\n    _listening: %SystemBoolean, null\n    _shown: %SystemInt32, -1\n   
-    FieldModeChangedEventName: %SystemString, \"_OnFieldModeChanged\"\n    PitchingHeldChangedEventName:
-    %SystemString, \"_OnPitchingHeldChanged\"\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+  optBeforeUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    _listeners:
+    %UnityEngineComponentArray, null\n    _heldListeners: %UnityEngineComponentArray,
+    null\n    _heldShown: %SystemBoolean, null\n    _listening: %SystemBoolean, null\n   
+    _shown: %SystemInt32, -1\n    FieldModeChangedEventName: %SystemString, \"_OnFieldModeChanged\"\n   
+    PitchingHeldChangedEventName: %SystemString, \"_OnPitchingHeldChanged\"\n   
+    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -4009,17 +4011,18 @@ MonoBehaviour:
     PUSH, ___OnMatchChanged_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
     COPY\n        PUSH, __retaddr_9\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, ___OnMatchChanged_retjump\n.code_end\n"
-  optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    _listeners: %UnityEngineComponentArray, null\n   
-    _heldListeners: %UnityEngineComponentArray, null\n    _heldShown: %SystemBoolean,
-    null\n    _listening: %SystemBoolean, null\n    _shown: %SystemInt32, -1\n   
-    FieldModeChangedEventName: %SystemString, \"_OnFieldModeChanged\"\n    PitchingHeldChangedEventName:
-    %SystemString, \"_OnPitchingHeldChanged\"\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+  optAfterUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    _listeners:
+    %UnityEngineComponentArray, null\n    _heldListeners: %UnityEngineComponentArray,
+    null\n    _heldShown: %SystemBoolean, null\n    _listening: %SystemBoolean, null\n   
+    _shown: %SystemInt32, -1\n    FieldModeChangedEventName: %SystemString, \"_OnFieldModeChanged\"\n   
+    PitchingHeldChangedEventName: %SystemString, \"_OnPitchingHeldChanged\"\n   
+    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z23P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -5938,6 +5941,7 @@ MonoBehaviour:
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
     JUMP_INDIRECT, ___OnMatchChanged_retjump\n.code_end\n"
   optBeforeInject:
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
   - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
@@ -5978,6 +5982,7 @@ MonoBehaviour:
   - "=__recStack_SystemInt32\tArrayAlloc\t=SystemInt32Array\t1024\t\t\t\t\t"
   - "=__recStack_SystemBoolean\tArrayAlloc\t=SystemBooleanArray\t1024\t\t\t\t\t"
   optAfterInject:
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
   - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side

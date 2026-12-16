@@ -1,0 +1,659 @@
+# Broadcast camera (draft)
+
+Status: **draft for review (2026-12-15). Nothing is implemented.** Decisions D1–D7 are settled;
+the first-build device check is open. Implementation waits for the user's go-ahead.
+
+A TV-style broadcast of a match: cameras placed around Ballpark and switched by an automatic
+director (or by hand) render into a RenderTexture, a score bug and batter captions are drawn on
+top, and the result is shown full-frame in the user's VRChat camera (any mode) or on the desktop
+screen, from where OBS or any other tool records or streams it.
+
+## Requirements (agreed 2026-12-15)
+
+| # | Requirement |
+|---|---|
+| R1 | Automatic director by default; a manual mode (desktop keyboard shortcuts + a switcher desk in the hidden room). |
+| R2 | Camera positions and shots modelled on NPB broadcasts (MLB conventions where NPB sources are silent), as complete as practical. |
+| R3 | Score bug (inning, score, B-S-O, runners, pitch count) and batter caption (batting order, position, name). Player display names shown; caption text English only, names in any script. Replay: not in v1. |
+| R4 | Usable by participating and non-participating players. **Off by default with zero runtime cost**; a streamer starts it, and it runs only on that client (local, no sync). |
+| R5 | Fit shader: a VRChat camera placed inside a designated volume shows the feed filling its frame, in every camera mode. On desktop, an additional mode fills the normal screen. |
+| R6 | 1920×1080 default; selectable 4K / 1080p / 720p; the RenderTexture is created dynamically (none while off). |
+| R7 | Audio: a hidden streaming room under the mound; the streamer's listener stays there (or the VRChat camera's *Audio from Camera*). Participating streamers fix their VRChat camera in the room and use *Audio from Camera* (D1). |
+| R8 | UI, menus, batting result panel, practice markers and switches never appear in the feed. |
+| R9 | Room for an in-world screen later (not v1). PC only. Ballpark only (TestStadium is no longer maintained). |
+| R10 | Cinemachine is added as a dependency of `org.vvbc.core` at implementation time. Implemented: Cinemachine 2.9.7 already comes with `com.vrchat.worlds`, so only the `Cinemachine` assembly reference was added to `VVBC.Runtime` and `VVBC.Editor` (2026-12-16). |
+
+## Research summary
+
+Broadcast practice (sources: Sun TV / Kobe Shimbun 2024, NiTRo 2015, Digi-C 2024, TV Technology
+"Directing Baseball", Slate 2009, SVG 2026):
+
+- NPB core: **center camera** (beside the back screen, mid height, ~100x telephoto), a **high
+  ball-follow camera** (1B side upper stand or behind home), and **low 1B / 3B dugout cameras**
+  that split batter and pitcher by the batter's side. 4 cameras for farm games, ~8 for a regular
+  Hanshin home game, up to ~15 for large OB vans.
+- Center camera offset: MLB parks mostly sit 10–15° toward left-center at 3–9 m, so the pitcher
+  does not hide batter and catcher; dead center needs ≥ ~14 m.
+- Low cameras: for a right-handed batter the 1B low camera takes the batter and the 3B low
+  camera the pitcher (mirrored for a left-handed batter); if both want the same subject the
+  batter wins. Runners are handed between the low cameras ("leapfrog").
+- During the pitch: center camera only. Batted ball: high follow camera, wide enough to keep the
+  diamond and runners; switching to the fielder close-up before the catch is a director's choice.
+  Plays at the plate: high-home or a low camera (directors disagree).
+- Cutaways (dugout, bullpen) only when the shot can be back on pitcher/batter before the next pitch.
+- Graphics: NPB shows the count as **BSO** since 2010; score bug in a top corner; pitch count
+  is broadcaster-dependent. No primary source on NPB caption timing; the usual practice (inferred)
+  is a lower-third caption on the batter close-up as the batter steps in, removed before the first pitch.
+
+VRChat (sources: creators.vrchat.com shader globals / VRCCameraSettings / camera dolly, VRChat
+patch notes 2020.4.1, 2021.3.2, 2024.4.1, 2025.1.3, feedback.vrchat.com, community gimmicks
+LiveDimensions ScreenSpace-CameraOverride, NickAcPT vrchat-3d-capture, lereldarion unity-shaders,
+VRChatCameraWorks, PZCameraSystem, FanCam):
+
+- Cinemachine was allowlisted for SDK3 worlds with Udon nodes (2020.4.1); the client ships 2.8.x.
+  It is missing from today's allowlist page (assumed an omission; to be verified on a test upload).
+  Community Udon code toggles `CinemachineVirtualCamera` GameObjects/`enabled`, sets `Priority`
+  and `LookAt`. **Whether T# (Tsukimi 0.10.x) can reference these types is unverified.**
+- Shader globals: `_VRChatCameraMode` (0 normal, 1 VR handheld, 2 desktop handheld,
+  3 screenshot), `_VRChatMirrorMode`, `_VRChatPhotoCameraPos/Rot`, `_VRChatScreenCameraPos/Rot`.
+  Known bugs: the mode set on the main camera in VR stream mode (status unclear), the mode reset
+  to 0 with Spout when the camera UI is closed (fix announced 2025-09). **A position test is
+  therefore the primary condition, the mode only a secondary one; mirrors must be excluded.**
+- `VRCCameraSettings.PhotoCamera` gives Udon the user's camera `Active`, position, rotation,
+  pixel size, aspect and FOV (null in ClientSim). Stream vs. photo is not distinguishable.
+- *Audio from Camera* exists for Stream / Drone / Spout since 2025.1.3, without a dolly.
+  Spout stream resolution is configurable 720p–4K.
+- Full-screen technique used by the community: a clip-space quad (`ZTest Always`, Overlay queue)
+  with bounds kept inside the view; aspect by `_ScreenParams` vs. the texture.
+  Desktop full-screen: a camera with a higher depth and Target Eye None, or a screen-space canvas.
+
+## Structure
+
+```
+BroadcastSystem (Ballpark, inactive by default)
+├── Rig
+│   ├── CinemachineBrain camera  → RenderTexture (program feed, no UI layers)
+│   ├── Graphics camera          → same RenderTexture, depth-only clear, UI layer only, short far clip
+│   └── Virtual cameras C1…Cn    (Cinemachine, Follow/LookAt targets set by the director)
+├── Director        (T#: chooses the shot; auto or manual)
+├── Graphics        (T#: score bug + batter caption on a world-space canvas in an isolated spot, UI layer)
+├── Output
+│   ├── FitVolume   (box mesh + fit shader, in the hidden room)
+│   └── DesktopOverlay (camera, Target Eye None, shows the feed full-screen on desktop)
+├── Controller      (T#: start/stop, resolution, mode, keyboard input)
+└── HiddenRoom      (under the mound: switcher desk, fit volume, start switch, spawn/teleport point)
+```
+
+Responsibilities:
+
+| Part | Responsibility | Runs |
+|---|---|---|
+| Controller | Start/stop, resolution switch (RenderTexture created and destroyed dynamically), output mode, keyboard shortcuts, the only entry point | `Update` only while started (keys) |
+| Director | Reads match and ball events, picks the active virtual camera and its targets; manual override | Event-driven + a light `Update` while started |
+| Graphics | Score bug and caption text, refreshed on match change | Event-driven only |
+| Fit shader | Draws the feed full-frame when the user's camera is inside the volume | GPU only |
+| Cinemachine | Smooth follow / aim of the active virtual camera | Native, only while the Brain is active |
+
+All state is local. Nothing is synced; no ownership is involved.
+
+### As built (units 1–8, 2026-12-16)
+
+Built into the open scene by **VVBC > Broadcast > Build In Open Scene** (`Editor/BroadcastBuilder.cs`;
+an existing `VVBCBroadcast` root is replaced):
+
+```
+VVBCBroadcast (active)
+├── Logic
+│   ├── Controller   BroadcastControllerBehaviour: START / STOP, RenderTexture, settings, outputs
+│   ├── Director     BroadcastDirectorBehaviour: shot choice, manual hold, 10 Hz follow tick
+│   └── Adapter      BroadcastAdapterBehaviour (Runtime/ root): ball, match, roster, team names
+├── Rig (inactive until START)
+│   ├── ProgramCamera   Camera + CinemachineBrain (default Cut; EaseInOut 1.2 s for
+│   │                   C2Wide→C2Follow, C5Wide→C5Follow, C3PlateWide→C3Plate)
+│   ├── Targets      Focus, Batter, Pitcher, Fielder, Runner, Plate, SkyAim (moved by the director)
+│   │                + target groups (Follow, Batter, Pitcher, Fielder, Plate, Runner)
+│   ├── Shots        24 virtual cameras in BroadcastDirectorBehaviour.Shot* order
+│   │                (priority 100 = on air, else 0; standby update Never); C13 rides a
+│   │                CinemachineDollyCart on a smooth path, C14 a tracked dolly (auto dolly) on a
+│   │                looped track inside the base paths
+│   ├── GraphicsCamera  orthographic, UI layer only, depth-only clear, same RenderTexture
+│   └── Keys         BroadcastKeysBehaviour (desktop only)
+├── Room             12 m under the mound (floor y −12), closed 8 × 6 × 3.2 m box
+│   ├── Shell        floor, ceiling, walls (colliders, emissive MT_BroadcastRoom)
+│   ├── FitVolume    fit quad (its transform is the volume) + translucent marker cube
+│   ├── DesktopFullScreen
+│   ├── Desk         BroadcastDeskBehaviour on the vrcui canvas
+│   └── Exit         TeleportGateBehaviour (interact) back to the 1B dugout passage
+├── Gates            Entry (interact plate in the 1B dugout back passage) + arrival points
+└── Graphics         BroadcastGraphicsBehaviour: world-space 1920 × 1080 canvas at (0, −200, 0), UI layer
+```
+
+Cinemachine from Udon: `Priority`, `LookAt`, `Follow`, `enabled`, path and dolly-cart members are
+exposed; `LensSettings.FieldOfView` is **not**, so zoom is never set from Udon: each zooming shot
+is its own virtual camera with a `CinemachineGroupComposer` (zoom only, FOV range per shot) and
+the zoom-in is a brain blend from the wide shot.
+
+Desk: 15 camera buttons (5 × 3, labelled with the desktop key; K = keypad), AUTO, resolution,
+GRAPHICS (on by default, saved as `vvbc.broadcast.graphics`) and desktop full screen.
+
+Graphics: score bug (teams' first three letters, runs, inning TOP/BOT n or FINAL, B-S-O dots,
+bases, current pitcher's pitch count, the last hand pitch's speed for 4 s), batter caption
+(order, position, name) and the full form (PLAY BALL / END OF … / FINAL with the score). Shown in
+a match only; drawn on match changes and director mode changes, never per frame.
+
+Streaming room (R7, D4): reached only by the Entry plate in the 1B dugout's back passage (Exit in
+the room returns there). Its position is a builder constant (`EntryPoint`), so it can move.
+
+Aids (unit 6): **VVBC > Broadcast > Move Aids To UI Layer** (`Editor/BroadcastAidLayers.cs`) puts
+the aid renderers of HomePlate, Ball (outline, flight path/trail/marker), HomePlateSet (machine
+switch), ThrowAim, ManualPitchMound (cursor, feedback), LocalPracticeLane (switches),
+BattingResultPanel and BattingFeedback on UI in the prefabs, and the scene's CatcherLead cursor
+in the open scene. BatSpawnSwitch and MoundRecallSwitch had renderer and collider on one object:
+their mesh moved to a `Visual` child on UI. Re-run it after a builder recreates an aid (the
+result panel, the type tooltips).
+
+Verified in ClientSim (Ballpark, 2026-12-16): every desk button puts its camera on air; the auto
+director cuts C1 on the pitch, C2Wide → C2Follow on contact, keeps the follow through the
+home-run stands phase and falls back to C1 without a batter-runner; the graphics are composited
+into the feed (score bug, caption, full form); the desk monitor shows the feed; both gates
+teleport; the aids are gone from the feed while the player camera still draws the UI layer.
+
+Deviations from the draft (2026-12-16):
+
+- The caption has no "today's results": play history keeps only the last play.
+- Inning label is ASCII TOP/BOT instead of ▲/▼ (font coverage).
+- Play over = the pitcher holds the ball at the pitching plate for 1 s, then the shot is held 2 s.
+- C6 stays at its catalogue position (behind the 3B-side net); moving it needs a measured spot.
+- The ball's distance enlargement scales the ball model itself (for every camera), so it is
+  **suspended on the streamer's client while the broadcast runs** (decided 2026-12-16): the
+  director's start / stop calls `SuspendBallEnlargement` on the source, the adapter forwards it to
+  `BallBehaviour.SuspendEnlargement`, the model goes back to scale 1 at once, and the player's
+  setting is kept (a push from the settings store does not lift it). The outline needs nothing:
+  its shader sizes it per rendering camera (and it is on the UI layer).
+- Interactive canvases (PitchSettingsPanel ×5, the main menu) stay on their layer until the
+  nested-canvas device check below.
+
+### Zero cost while off (R4)
+
+`BroadcastSystem` is inactive in the scene. Its Behaviours register their listeners only on
+the first start. `BallBehaviour.RegisterPresentationListener` and `MatchControllerBehaviour.AddChangeListener`
+have no removal, so after a stop the handlers return on their first line (D5).
+Before the first start the cost is exactly zero; after a stop it is one empty event call per
+ball/match notification.
+
+### Event sources
+
+Read only, through existing APIs (public fields preferred over getters, per T# performance rules):
+
+- Ball presentation listener: `_OnBallPitchReleased`, `_OnBallBattedFlightStarted`,
+  `_OnBallGroundContact`, `_OnBallObstacleContact`, `_OnBallPresentationChanged` (possession).
+  The director follows the **client-local visual ball** transform.
+- Match change listener `_OnMatchChanged`: inning, half, outs, count, runners, batter, score,
+  pitch count, phase (live / dead), plate appearance id.
+- Batter side: the `BatterBoxBehaviour.isLeft` of the box the batter stands in.
+- Names: roster player → `VRCPlayerApi.displayName`.
+
+No new cross-Behaviour API is planned.
+
+## Cameras (v1 catalogue)
+
+Ballpark coordinates (world): home plate at the origin, center field toward **−Z**, first base
+toward **−X** (1B (−19.07, 0, −19.40), 3B (19.07, 0, −19.40), 2B (0, 0, −38.79), pitching
+plate (0, 0.18, −18.52)), outfield fence 100 m at the poles and 120 m at center, back screen
+z −122…−131, camera wells beside the backstop at (±17.87, 0, 10.66), dugouts around (±27, 0, 2).
+
+A camera is a fixed body (position); a **shot** is a framing preset of a camera (aim point and
+vertical FOV). Values below were rendered in Ballpark on 2026-12-16 with the AI actors at their
+default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, not committed).
+"35 mm eq." is the full-frame focal length for that vertical FOV (24 mm sensor height).
+
+| Shot | Camera position (x, y, z) | Aim (x, y, z) | vFOV | 35 mm eq. | Use |
+|---|---|---|---|---|---|
+| 01 C1 Center: standard | (12.5, 6, −121) | (0.22, 1.43, −9.01) (rotation x 2.32°, y −6.26°) | 2.4° | ≈570 mm | every pitch. NPB composition (user reference, 2026-12-16): pitcher on the left vertical third line, batter on the right one, catcher and umpire between; pitcher's feet ≈13 % above the bottom edge. Solved by fitting pitcher feet (0.33, 0.13), pitcher head (0.35, 0.56), batter feet (0.69, 0.30), batter head (0.68, 0.64) in viewport coordinates (RMS error 0.011). The ≈5.9° offset toward left-center and the 6 m height produce the side-by-side spacing. A left-handed batter stands on the 1B side, left of the plate in this view, so he appears between the pitcher and the catcher (about 0.15 of the width right of the pitcher); the shot is unchanged, as in real broadcasts. |
+| 02 C1 Center: batter tight | same (12.5, 6, −121) | (0.9, 1.2, 0) | 0.9° | ≈1500 mm | batter over the pitcher's shoulder (follows the batter side) |
+| 03 C1W Center wide | same | (0, 0.5, −20) | 10° | ≈140 mm | steals, throws to 2B, plays up the middle |
+| 04 C2 High 1B: infield | (−45, 17.5, 24) | (−6, 0, −16) | 26° | ≈52 mm | batted-ball follow start, diamond with runners |
+| 05 C2 High 1B: follow | same | ball (dynamic) | 16° (dynamic 10–30°) | ≈85 mm | fly / line drive follow (preview aimed at LF) |
+| 06 C3 Low 1B: RHB batter | (−17.9, 1.6, 10.7) | (0.9, 1.3, −0.1) | 3.0° | ≈460 mm | right-handed batter, chest-up from the front |
+| 07 C3 Low 1B: pitcher (LHB) | same | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a left-handed batter is up |
+| 08 C3 Low 1B: play at the plate | same | (0, 1.0, −1) | 10° | ≈140 mm | runner coming home, slides, tags |
+| 09 C4 Low 3B: pitcher (RHB) | (17.9, 1.6, 10.7) | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a right-handed batter is up |
+| 10 C4 Low 3B: LHB batter | same | (−0.9, 1.3, −0.1) | 3.0° | ≈460 mm | left-handed batter (preview empty: no LHB placed) |
+| 11 C5 High home | (0, 17, 38) | (0, 0, −35) | 28° | ≈48 mm | whole diamond, alternative follow, pickoffs |
+| 12 C6 High 3B: fielder | (45, 17.5, 24) | fielder (dynamic) | 6° | ≈230 mm | fielder close-ups, pickoffs to 1B (preview: SS) |
+| 13 C7 LF stand | (62, 14, −112) | LF (dynamic) | 7° | ≈200 mm | LF catches, wall plays, home-run landing |
+| 14 C8 RF stand | (−62, 14, −112) | RF (dynamic) | 7° | ≈200 mm | mirror of C7 |
+| 15 C9 1B dugout | (−21.5, 2.2, −2.5) | (−28, 0.4, 2.5) | 35° | ≈38 mm | bench cutaway (dead ball only) |
+| 16 C10 3B dugout | (21.5, 2.2, −2.5) | (28, 0.4, 2.5) | 35° | ≈38 mm | mirror of C9 |
+| 17 C11 Wide stadium | (0, 40, 58) | (0, 0, −45) | 45° | ≈29 mm | opening, inning breaks, game end |
+| 18 C12 Dirt cam | (0, 0.12, −2.3) | (0.6, 1.0, 0.2) | 40° | ≈33 mm | batter walk-in, slides at home |
+| 19 C13 Sky cam | start (0, 28, 12), dolly over the infield | (0, 0, −35) | 50° | ≈26 mm | long fly balls, inning breaks |
+| 20 C14 Infield dolly | on a track inside the diamond, 1.6 m high (see *Home run*) | batter-runner's chest | ≈12–14° (dynamic 8–30°) | ≈100 mm | home-run trot, side to front |
+
+Notes from the previews:
+
+- The low cameras stand in the existing camera wells; at lens height 1.0 m the well edge
+  blocks the bottom of the frame, so the lens is at **1.6 m**.
+- C6 (high 3B) looks through the 3B-side net; it moves in front of the net when placed
+  (C2 on the 1B side is clear).
+- C7 / C8 see the fielder from behind with only grass around at 7°; whether they stay as
+  close-ups or widen to show the fence is tuned with a real home-run play.
+- Dynamic shots (05, 12, 13, 14, runner tracking on C3 / C4) keep the camera body fixed and
+  aim / zoom with Cinemachine at the ball or a player; the vFOV above is their default.
+- Batter side swaps C3 and C4 roles (06/09 for a right-handed batter, 07/10 for a left-handed one).
+
+Replay-only cameras (high speed) are out of scope.
+
+## Automatic director
+
+Draft 2026-12-16 for review. Shot numbers refer to the camera table above.
+
+### Inputs
+
+All are read on the streamer's client from existing state; nothing new is synced.
+
+| Input | Source | Used for |
+|---|---|---|
+| Pitch released | ball listener `_OnBallPitchReleased` | force C1 |
+| Batted flight started | `_OnBallBattedFlightStarted` + ball velocity at that moment | batted-ball class |
+| Ground / obstacle contact | `_OnBallGroundContact`, `_OnBallObstacleContact` | bounce, fence, stands |
+| Possession changed | `_OnBallPresentationChanged` + `IsHeld()` | caught / fielded / thrown |
+| Predicted landing point | the Landing Indicator's transform position (already computed for batted flights; read, not recomputed) | where a fly lands, fence |
+| Match state | `_OnMatchChanged`: phase, live / dead, half, outs, count, plate appearance id, batter, runners, runs | plate appearance, inning, scoring |
+| Batter side | `BatterBoxBehaviour.isLeft` of the box the batter is in | C3 / C4 roles |
+| Positions | ball transform; players by `VRCPlayerApi` (only the current shot's target); AI actors by transform | tracking, nearest fielder |
+
+The holder of a held ball is the fielder (player or AI) nearest to the ball.
+
+### Batted-ball class
+
+Computed once at `_OnBallBattedFlightStarted` from the ball's velocity **v** (home plate at the
+origin, center field −Z, first base −X):
+
+- exit speed `s = |v|`, launch angle `θ = asin(v.y / s)`;
+- spray angle `φ = atan2(−v.x, −v.z)` in degrees: 0 = center, +45 = first-base line, −45 = third-base line;
+- landing point and distance `D` from the Landing Indicator (first prediction, refreshed while flying).
+
+| Class | Condition | First follow shot |
+|---|---|---|
+| Foul back / side | `|φ| > 50°` or `v.z > 0` | 11 C5 High home, follow |
+| Ground ball | `θ < 10°` | 04 C2 High 1B, follow |
+| Line drive | `10° ≤ θ < 25°` | 04 C2 (D < 60 m) / 05 C2 follow (D ≥ 60 m) |
+| Fly ball | `25° ≤ θ < 50°` | 05 C2 follow |
+| Pop-up | `θ ≥ 50°` | 11 C5 High home, follow |
+| Bunt / weak contact | `s < 15 m/s` | 08 C3 Low 1B wide on the plate area (10°), follow |
+
+Thresholds are constants in the director, tuned on device.
+
+### Switching rules
+
+Hard cuts between camera bodies (as on TV). Only the aim and zoom of a dynamic shot move
+smoothly. A shot lasts at least **1.2 s**, except the forced cuts marked ★, which always happen at once.
+
+| # | Situation (condition) | Shot | Exit |
+|---|---|---|---|
+| 1 | **New plate appearance** (plate appearance id changed) | batter close-up from the batter-side low camera (06 RHB / 10 LHB), batter caption on | 3.0 s → 2 |
+| 2 | **Pitcher close-up** | 09 (RHB) / 07 (LHB) | rule 3 |
+| 3 | **Pitcher set**: the pitcher holds the ball within 1.5 m of the pitching plate for 1.0 s | 01 C1 standard (caption off at the first pitch of the appearance) | release |
+| 4 | ★ **Pitch released**, whatever is on air | 01 C1 | 5 or 6 |
+| 5 | **Pitch not hit** (caught by the catcher, or dead ball without contact) | stay on 01 for 1.5 s, then batter close-up 2.5 s, then pitcher close-up until rule 3 | 3 |
+| 6 | **Batted ball** | stay on 01 until **1.5 s after contact or the ball's first bounce (`_OnBallGroundContact`), whichever comes first**. A fence or stands hit before any bounce (`_OnBallObstacleContact`) does not count: the cut then waits for 1.5 s (decided 2026-12-16); then the class's follow shot, opening wide and zooming in (see *Entry zoom*). A batted ball is never cut away from before that | 7–10 |
+| 7 | **Fly to the outfield**: class fly / line drive, `D ≥ 60 m`, ball descending, 1.5 s before the predicted landing | fielder close-up from the side camera: 13 C7 (`φ < −15°`), 14 C8 (`φ > 15°`), else stay on 05 | catch → 9 |
+| 8 | **Home run** (`_OnHomeRun`) | the stands for 2 s, then the batter-runner on 20 C14 infield dolly to home (see *Home run*); full profile adds the batting-team dugout and the pitcher after he touches home | 1 |
+| 9 | **Caught or fielded, play continues** (a runner is still advancing) | follow shot framing the holder and the base the runners head to | throw → 10 |
+| 10 | **Throw** (ball leaves a fielder's hand) | follow the ball with its target base in frame; ★ when the target is home and the ball is within 25 m of home or a runner within 10 m of home: 08 C3 play at the plate | play ends → 11 |
+| 11 | **Play over** (dead ball, or the pitcher holds the ball on the mound) | hold the last shot 1.5 s; if runs scored: 15 / 16 batting-team dugout 2.5 s | new appearance → 1, same batter → 5 |
+| 12 | **Steal / throw to 2B** (the catcher throws toward 2B after a pitch) | 03 C1W center wide | play over → 11 |
+| 13 | **Pickoff** (the pitcher throws to a base) | 11 C5 High home framing pitcher and that base | play over → 11 |
+| 14 | **Third out / half inning ends** | hold 1.5 s, then 17 C11 wide 4 s (score bug in full form), then 19 C13 sky cam drift 6 s | next appearance → 1 |
+| 15 | **Game start / game end** | 17 C11 wide | — |
+| 16 | **Cutaway** (variety) | 15 / 16 dugout or 12 C6 on a fielder, only during rule 5 when the ball is not with the pitcher on the mound | rule 3 always wins |
+
+Practice mode (no match): rules 3–10 on ball events only; no captions.
+
+### Tracking (追い方)
+
+Each dynamic shot aims with a Cinemachine composer at a **target group** (Udon moves one proxy
+transform per target; the ball transform is used directly). Fixed shots (C1 standard, low-camera
+pitcher / batter, dugouts, wide) do not track except the close-ups below.
+
+| Shot | Targets (weight) | Dead zone / soft zone | Damping (h / v) | Look-ahead | Zoom |
+|---|---|---|---|---|---|
+| 04 / 05 C2 follow | ball (1.0) + focus (0.5) | 10 % / 60 % | 0.3 s / 0.5 s | 0.25 s | group fills 45 % of the frame height; vFOV 8–35°, zoom damping 0.8 s |
+| 11 C5 follow | ball (1.0) + focus (0.5) | 10 % / 60 % | 0.3 s / 0.5 s | 0.25 s | same, vFOV 10–40° |
+| 12 / 13 / 14 fielder close-up | fielder (1.0) + ball (1.0) | 15 % / 70 % | 0.4 s / 0.4 s | 0.1 s | group 60 % of height, vFOV 3–12°; ball out of frame for 0.5 s → back to the follow shot |
+| 03 C1W | ball (1.0) + target base (1.0) | 15 % / 70 % | 0.5 s / 0.5 s | 0 | vFOV 6–14° |
+| 08 play at the plate | home plate (1.0) + runner (0.7) + ball (0.7) | 20 % / 80 % | 0.3 s / 0.3 s | 0 | vFOV 6–14° |
+| runner (C3 / C4) | runner's head | 10 % / 50 % | 0.2 s / 0.6 s | 0.2 s | runner's body 50 % of the frame height |
+| batter / pitcher close-up (06, 07, 09, 10) | the player's head | 20 % / 80 % | 1.0 s / 1.0 s | 0 | fixed vFOV (table above), distance-corrected so the chest-up framing holds if the player moves |
+
+The **focus** of a follow shot is, in order: the predicted landing point while a batted ball
+flies (landing indicator), the nearest fielder to the ball on the ground, the target base of a throw.
+
+Look-ahead puts the ball behind the frame's center in its direction of travel, leaving room ahead.
+
+#### Home run (decided 2026-12-16)
+
+Both profiles. "Dolly" here is a Cinemachine tracked dolly of the world camera, not the
+VRChat Camera Dolly API.
+
+1. **Trigger**: `_OnHomeRun`, which `MatchPresentationBehaviour` already sends locally on every
+   client to its `homeRunReceivers` when the calls meet a home-run award. The director is added
+   to that list in Ballpark (scene wiring, no API change). Until then the follow shot keeps the ball.
+2. **Stands, 2.0 s** from the trigger: the follow camera stays on the ball's landing area in the
+   stands (the last ball position if the ball is gone).
+3. **Cut to 20 C14 infield dolly** following the **batter-runner only** (runners ahead are not followed):
+   - Track: a closed smooth path inside the diamond, the base square scaled by 0.6 toward the
+     diamond center (0, 0, −19.4): (0, −7.8) home side, (−11.4, −19.4) 1B side,
+     (0, −31.0) 2B side, (11.4, −19.4) 3B side, corners rounded (≈3 m), lens 1.6 m high.
+     It runs 5.5 m inside the base lines and ≥7 m from the mound center.
+   - Position on the track: the point nearest the runner plus **4 m lead** in the running
+     direction (home → 1B → 2B → 3B → home), damping 0.5 s. The camera is ahead of the runner
+     on the infield side, so it sees him from the side to the front, never from behind.
+     Ballpark preview: between 1B and 2B 70° from his running direction, approaching 3B 31°.
+   - Aim: the runner's chest; dead zone 10 %, damping 0.3 s; the runner on the trailing third
+     with room ahead.
+   - Zoom (寄り): his body fills 65 % of the frame height, vFOV = 2·atan(2.77 m / 2d)
+     (≈12–14° at the preview's 12 m), limits 8–30°.
+4. **End**: he touches home (within 1.5 m of the plate, or the run is recorded for him) → hold
+   1.5 s → C1 (full profile: dugout, pitcher). Fallback to C1 if he is not found (not a player,
+   left the instance) or has not reached home 40 s after the cut. **A pitch release (`_OnBallPitchReleased`) at any point of this sequence (stands, dolly or the hold) cuts to C1 at once** (rule 4 always wins).
+
+#### Entry zoom (decided 2026-12-16)
+
+A follow shot entered from C1 after a batted ball (rule 6) starts **wide** and then zooms in
+until the ball and the nearest fielder fill the frame:
+
+1. **Cut in wide**: the shot's widest vFOV (04 / 05 C2: 35°, 11 C5: 40°, 08 bunt: 14°), aimed at
+   the midpoint of the ball and its focus, so the whole play area around the ball is on screen.
+2. **Hold** the wide framing for 0.3 s.
+3. **Zoom in** over 1.2 s (ease in-out) to the group framing: the ball and the fielder nearest to
+   it (to the predicted landing point while a fly is in the air) fill 45 % of the frame height,
+   never below the shot's narrowest vFOV.
+4. From then on the normal group framing and damping apply; if the ball and the fielder move
+   apart the shot zooms out again (zoom damping 0.8 s).
+
+The nearest fielder is re-chosen at 10 Hz with a 2 m hysteresis, so the framing does not jump
+between two fielders at similar distances.
+
+### Composition (構図)
+
+| Shot | Rule |
+|---|---|
+| 01 C1 | pitcher on the left vertical third, right-handed batter on the right one, catcher and umpire between, pitcher's feet ≈13 % above the bottom (solved values in the camera table) |
+| Batter close-up 06 / 10 | chest-up; eyes on the upper third; the batter on the third line away from the pitcher, so he looks across the frame (RHB on C3: left third) |
+| Pitcher close-up 07 / 09 | waist-up; eyes on the upper third; the pitcher on the third line away from home |
+| Follow 04 / 05 / 11 | ball inside the central 60 %, ahead-room in its direction of travel; the focus (landing point / fielder / base) also in frame; horizon level (no roll) |
+| Fielder close-up 12–14 | fielder's whole body, ball entering from the open side |
+| 08 play at the plate | plate in the center of the lower third, the runner's path entering from the side |
+| Runner (C3 / C4) | runner on the trailing third, 2/3 of the width ahead of him |
+| 17 C11 wide | home plate at the center of the lower third, the whole field |
+
+### Cost
+
+The director decides on events and at **10 Hz** while a dynamic shot is on air (proxy target
+positions, the rules' distance checks); Cinemachine does the per-frame aiming natively. Player
+positions are read only for the targets of the current shot. Nothing runs while the broadcast is off.
+
+### Switching frequency: low profile first (decided 2026-12-16)
+
+The first version switches **little**, to see how it looks before adding cuts. The rules above
+are the full set; the low profile is the default and every extra cut is a director setting
+(on/off) that can be turned on later without code changes.
+
+| Rule | Low profile (v1 default) | Full (later) |
+|---|---|---|
+| Minimum shot length | **2.0 s** | 1.2 s |
+| 1 New plate appearance | batter close-up 3.0 s with caption, then **straight to C1** (no pitcher close-up) | batter → pitcher → C1 |
+| 2 / 3 Pitcher close-up, pitcher set | skipped; C1 stays on air between pitches | as above |
+| 5 Pitch not hit | **stay on C1** | C1 1.5 s → batter → pitcher → C1 |
+| 6 Batted ball | C1 until 1.5 s or the first bounce, then the follow shot with the entry zoom | same |
+| 7 Fielder close-up on outfield flies | **off**: stay on the follow shot | on |
+| 8 Home run | stands 2 s → **C14 dolly on the batter-runner** → C1 1.5 s after he touches home | + dugout, pitcher |
+| 9 / 10 Throws | **stay on the follow shot** (ball + target base); no cut to the play at the plate | cut to 08 near home |
+| 11 Play over | hold 2.0 s, then C1 (no dugout on runs) | dugout on runs |
+| 12 / 13 Steal, pickoff | **stay on C1** (zooming out is not a cut) | C1W / C5 |
+| 14 Half inning ends | C11 wide 4 s with the full score bug, then C1 (no sky cam) | C11 → C13 |
+| 15 Game start / end | C11 | same |
+| 16 Cutaways | **off** | allowed (frequency to be decided) |
+
+Per plate appearance this gives two cuts without a batted ball (into the batter close-up and
+back to C1) and four with one (plus C1 → follow → C1).
+
+## Manual mode
+
+- Desktop keys (active only while the broadcast is started; ignored otherwise):
+
+  | Key | Action |
+  |---|---|
+  | `1` C1 Center, `2` C2 High 1B, `3` C3 Low 1B, `4` C4 Low 3B, `5` C5 High home, `6` C6 High 3B, `7` C7 LF stand, `8` C8 RF stand, `9` C11 Wide stadium | cut to camera |
+  | `0` | back to Auto |
+  | Keypad `1` C1W, `2` C9, `3` C10, `4` C12, `5` C13, `6` C14 | cut to camera |
+  | Keypad `.` | desktop full screen on / off (the only way back from it without the desk) |
+
+  Number keys collide with nothing in VVBC today (to be rechecked against the menu and
+  desktop avatar gestures during implementation). The keys are polled in `Update` only while
+  the broadcast is started; a VR player's `Update` returns at once.
+- The switcher desk (below) has the same controls.
+- A manual cut **holds until Auto is selected**; the director keeps tracking state in the
+  background so Auto resumes with the right shot. A manually chosen dynamic camera still
+  aims and zooms by itself (same targets as in Auto).
+
+## Switcher desk UI (draft 2026-12-16)
+
+A world-space panel in the streaming room (during development: the 1B dugout passage behind the
+bench, around (−29.7, 0.6, 2.9)), beside the fit volume. Local only, nothing synced. Built by an
+editor builder (`BroadcastDeskBuilder`, **VVBC > Broadcast > Build Desk Prefab**) from
+**`black.kit.vrcui` parts, nested and never copied**, with the same conventions as the
+[unified menu](menu.md#unified-menu): parts laid out at 1 / 2.5 and scaled by 2.5, corner
+radii held by `FitCorners`, labels in vrcui's font, each `VRCUiShape` with a trigger BoxCollider,
+interactive roots on their current layer (the desk is underground, so it is never in a
+broadcast camera's view anyway).
+
+### Layout
+
+Canvas 2060 x 1143 design units (1.55 m x 0.86 m, the Main Menu's size), panel angled 15° back
+at desk height (top edge ≈1.3 m).
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│ BROADCAST                           [● ON AIR | OFF]  1080p · AUTO     [ START / STOP ] │  header 88
+├───────────────────────────────────────────────┬──────────────────────────────────────┤
+│                                               │ CAMERA                     [  AUTO  ] │
+│                                               │ [1 CENTER ] [K1 CENTER W] [2 HIGH 1B ]│
+│        PROGRAM MONITOR (16:9, 1152 x 648)     │ [3 LOW 1B ] [4 LOW 3B   ] [5 HIGH HOME]│
+│        the feed itself (RawImage of the RT)   │ [6 HIGH 3B] [7 LF STAND ] [8 RF STAND]│
+│        top-left: on-air camera name           │ [K2 DUG 1B] [K3 DUG 3B  ] [9 WIDE    ]│
+│        top-right: AUTO / MANUAL               │ [K4 DIRT  ] [K5 SKY     ] [K6 DOLLY  ]│
+│                                               ├──────────────────────────────────────┤
+│                                               │ OUTPUT                                │
+├───────────────────────────────────────────────┤ RESOLUTION  [ 720p ][ 1080p ][ 4K ]   │
+│ VRC CAMERA IN FRAME  ● YES / ○ NO             │ GRAPHICS            [ Off | On ]      │
+│ Keys: 1–9 cameras · 0 AUTO · keypad 1–6 · .   │ DESKTOP FULL SCREEN [ Off | On ]      │
+└───────────────────────────────────────────────┴──────────────────────────────────────┘
+```
+
+| Element | vrcui part | Behaviour |
+|---|---|---|
+| Background | `PanelWithBorder` | — |
+| Title "BROADCAST", status texts | TextMeshPro in vrcui's font | status: ON AIR (red dot) / OFF, the resolution and AUTO / MANUAL |
+| START / STOP | `Button` | START starts at once; STOP opens a `ConfirmModal` ("Stop the broadcast?") so a stray press does not cut a live stream |
+| Dividers | `HorizontalLine` | — |
+| Program monitor | `Panel` with a RawImage showing the program RenderTexture | the actual output, score bug and captions included; "OFF" while stopped (no texture exists then) |
+| AUTO | `SelectButton` (wide, in the camera ToggleGroup) | on = Auto; pressing it returns to Auto |
+| Camera buttons (15) | `SelectButton` in one ToggleGroup with AUTO | label = key + name; the on-air camera is lit (tally) in Auto and in manual; pressing one cuts to it and switches to manual. Buttons sent back by the controller like the menu's tabs, so two can never be on |
+| RESOLUTION | three `SelectButton`s in a ToggleGroup | 720p / 1080p / 4K; changes the RenderTexture at once (below) |
+| GRAPHICS | `TextLSlideSwitch` Off / On | score bug and captions |
+| DESKTOP FULL SCREEN | `TextLSlideSwitch` Off / On | desktop players only; disabled (greyed) in VR |
+| VRC CAMERA IN FRAME | TextMeshPro + dot | YES while `VRCCameraSettings.PhotoCamera` is active and inside the fit volume, so the streamer sees that the feed reaches the VRChat camera |
+| Key help | TextMeshPro | one line |
+
+The desk is a view in the menu's sense: `BroadcastDeskBehaviour` draws the controller's state
+and forwards presses; `BroadcastControllerBehaviour` decides. While the broadcast is off the desk
+shows OFF and only START, RESOLUTION, GRAPHICS and DESKTOP FULL SCREEN (preset for the next
+start) react; camera buttons are disabled. The desk is drawn only on changes (and the
+VRC CAMERA IN FRAME dot at 2 Hz while started), never every frame.
+
+Settings are **saved in PlayerData** (decided 2026-12-16), local to the player, restored in
+`OnPlayerRestored` before they are applied (no write before the restore, as the ball-visibility
+settings do): `vvbc.broadcast.resolution` (int: 0 = 720p, 1 = 1080p, 2 = 4K; default 1),
+`vvbc.broadcast.graphics` (bool, default true), `vvbc.broadcast.desktopFullScreen` (bool,
+default false). Whether the broadcast is running is never saved: it always starts off.
+
+**No Main Menu page** (decided 2026-12-16): the camera UI exists only on the desk. A
+participating streamer starts the broadcast and fixes the VRChat camera at the desk, then plays
+with the automatic director; a desktop streamer can still use the keys from anywhere.
+
+### RenderTexture (R6, decided 2026-12-16)
+
+Created **dynamically** by the controller; **no RenderTexture exists while the broadcast is off**.
+
+| Setting | Size | MSAA | Approx. VRAM (color + depth, MSAA) |
+|---|---|---|---|
+| 720p | 1280 x 720 | 2 | ≈15 MB |
+| 1080p (default) | 1920 x 1080 | 2 | ≈33 MB |
+| 4K | 3840 x 2160 | 2 | ≈133 MB |
+
+- `new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32)`, `antiAliasing = 2`, no mipmaps,
+  `Create()`; assigned to the brain camera, the graphics camera, the fit material, the desktop
+  full-screen material and the desk monitor. The fit and desktop materials receive the size for
+  the aspect fit. (T# accepts the constructor, `Create`, `Release` and `Object.Destroy` of a
+  RenderTexture: checked with `inspect` 2026-12-16.)
+- **Start**: create at the selected size. **Stop**: unassign everywhere, `Release()`, `Destroy`.
+- **Change while running**: create the new texture, reassign everything in the same frame, then
+  release and destroy the old one, so no frame renders into nothing.
+- 4K is offered as chosen by the user; its cost (a second scene render at 4x the pixels of
+  1080p, plus ≈133 MB) is measured on device before it is recommended.
+
+## Graphics
+
+On a world-space canvas on the UI layer in an isolated spot (see layers), rendered by the graphics camera into
+the feed only.
+
+- Score bug (top-left): team abbreviations + runs, inning with ▲/▼, B (3) S (2) O (2) dots,
+  runner diamond, pitch count (current pitcher), pitch speed shown briefly after each pitch.
+- Batter caption (lower third): batting order, position, name, today's results from play history.
+  English labels; the name uses the project fonts plus the VRChat CJK fallback, with a line height
+  that fits CJK (see the earlier small-label issue: labels must not clip CJK line height).
+
+## Output
+
+### Fit shader (R5)
+
+Mesh: the FitVolume box. The fragment draws the feed full-frame when all hold:
+
+1. `_VRChatMirrorMode == 0`;
+2. `_VRChatPhotoCameraPos` lies inside the volume (primary condition; immune to the mode bugs);
+3. the current camera is the photo camera: `_VRChatCameraMode != 0`, or, when the mode reads 0
+   because of the Spout bug, the rendering camera position equals `_VRChatPhotoCameraPos`.
+
+Vertex: clip-space full-screen quad, `ZTest Always`, Overlay queue; renderer bounds enlarged so
+the box is never culled. Aspect: the feed is letterboxed (or pillarboxed) by comparing
+`_ScreenParams` with the texture size (fill/crop as an option). The streamer's own head inside
+the volume does not trigger it (condition 2 uses the photo camera only).
+
+### Desktop full-screen
+
+A camera with depth above the main camera, Target Eye None, rendering only a quad of the feed
+(or a screen-space overlay of the RenderTexture), toggled locally. Desktop users only; it
+replaces their view, so it is meant for dedicated streamers in the hidden room.
+
+### Resolution (R6)
+
+See *Switcher desk UI → RenderTexture*: 720p / 1080p / 4K, created dynamically, default 1080p.
+
+## Layers and exclusion (R8)
+
+Goal: UI, panels, practice markers and switches are **absent from the broadcast feed, visible in
+the player's own view, and available to the ordinary VRChat camera**. Only the broadcast cameras'
+culling masks are ours to choose, so the split is done by layer.
+
+What VRChat documents (creators.vrchat.com/worlds/layers, checked 2026-12-15):
+
+| Layer | Main camera | VRChat camera | Interaction |
+|---|---|---|---|
+| UI (5) | yes | when the user enables "UI" in the camera | passthrough; the UI pointer ignores it unless the VRChat menu is open |
+| UiMenu (12), InternalUI (19) | menus / nameplates | | passthrough |
+| PlayerLocal (10) | local player | | passthrough |
+| MirrorReflection (18) | no (mirrors only) | | passthrough |
+| User 22–30 | not documented | not documented | blocks by default |
+
+**Decision (2026-12-15): aids go on the built-in UI layer (5); no user layer is added.** A
+photographer who wants them turns on "UI" in the VRChat camera. A user layer would add a project
+setup step and depend on VRChat's undocumented and changeable handling of user layers.
+
+Current Ballpark inventory (renderers by layer, 2026-12-15): almost every aid is on **Default**,
+mixed with stadium geometry, e.g. `Bullpens/*` (pitch settings panels, machines), `HomePlateSet`
+(SharedRig already has 7 renderers on UI; Visual, PermanentObjects), `ManualPitchMound/Feedback`,
+`Cursor`, `CatcherLead`, `RecallSwitch` (Interactive), `ThrowAim/Tracker` + label,
+`BattingFeedback`, `MatchManager/UmpireCallEffect`, `VVBCMainMenu`, `FpsViewer2`, `QvPen` (Pickup /
+Ignore Raycast canvases). Stadium boards (`BackScreenCanvas`, `BacknetScreenCanvas`) stay visible.
+
+Rules for the move:
+
+- Move **renderers only**. The UI layer is interaction passthrough and ignored by the UI pointer,
+  so anything that must be clicked or picked up (switch colliders, VRCUiShape canvases, pickups)
+  keeps its current layer. Where renderer and collider share a GameObject today, the visual is
+  split into a child on UI. Collision and interaction therefore do not change.
+- World-space canvases are culled by their Canvas GameObject's layer. An interactive canvas
+  keeps its root (VRCUiShape, collider, raycaster) on its current layer and draws through a
+  nested Canvas on UI; whether the UI pointer still reaches graphics in a nested canvas on UI is
+  the first device check below.
+- Prefab-owned aids (VVBC prefabs) are changed in the prefabs, not as scene overrides.
+- Brain camera culling mask: everything except UI, UiMenu, InternalUI, PlayerLocal and MirrorReflection.
+- Broadcast graphics need no layer of their own: the graphics canvas sits alone in an isolated
+  spot under the field (away from the streaming room), on UI; the graphics camera renders only UI
+  with a short far clip that reaches nothing but the canvas, clearing depth only.
+- Ball-visibility aids (distance enlargement, outline, marker) are client-local and tuned to the
+  player's view; the broadcast shows the plain ball (aid renderers on UI, enlargement inspected
+  during implementation).
+- The hidden room is below the field surface and never in a broadcast camera's view.
+
+First device check (in the first Ballpark test build, no separate test world): an interactive
+canvas whose root (VRCUiShape) stays on its layer with a nested Canvas on UI is still clickable in
+VR and desktop with the menu closed. If the UI-layer approach fails, the fallback is a user layer
+(accepted by the user, 2026-12-15).
+
+## Performance
+
+- Off: zero (inactive hierarchy, no listeners before the first start).
+- On: one extra scene render per frame at the chosen resolution (the main cost; 4K is roughly
+  a second full render at 4x the pixels), a graphics overlay render, the fit pass, and the
+  director's event handlers. Measured with the Performance Budget and in-client frame time
+  before and after; numbers reported in the implementation PR.
+- Director and graphics follow the T# performance rules: no cross-Behaviour calls in hot
+  methods, fields read directly, side effects in small public methods.
+
+## Validation plan
+
+- T# tests: director state transitions from synthetic event sequences; caption/score text
+  formatting; fit-volume inclusion maths (mirrored in C# for the shader).
+- ClientSim: start/stop, zero listeners before start, shot sequence over a simulated plate
+  appearance, resolution switch. `PhotoCamera` is null in ClientSim, so the fit shader is
+  checked in the Editor with a test camera and the globals set by hand.
+- Real device (required): VR and desktop handheld/stream camera, Spout, *Audio from Camera*,
+  mirrors present, OBS capture at 1080p and 4K, a participating streamer.
+
+## Decisions (2026-12-15)
+
+- **D1** Participating streamers fix their VRChat camera inside the fit volume in the streaming
+  room and use *Audio from Camera*. No personal volume, no dolly.
+- **D2** A manual cut holds until Auto is selected.
+- **D3** Number keys switch cameras (assignment above); keys are ignored while the broadcast is off.
+- **D4** The streaming room is reached by teleport; the entry is built at the final stage.
+  During development the room (desk, fit volume, start switch) sits in the passage behind a dugout.
+- **D5** Ball and match listener APIs stay as they are; after a stop the handlers return on
+  their first line.
+- **D6** T# supports what UdonSharp supports, so Cinemachine and `VRCCameraSettings` are used
+  directly (no feasibility probe).
+- **D7** `Runtime/Broadcast/`, reading Ball and Match through root adapters.
+
+## Open items
+
+- Unit 1 follows the ball's root transform (the physics transform). Whether a remote client's
+  ball root is smooth enough for the follow shot, or the client-local visual has to be followed,
+  is checked on device.
+
+- The first-build device check above (nested canvas interaction); fallback user layer.
+- Shown in the broadcast (2026-12-15): the umpire call effect, QvPen drawings and the bullpen
+  pitching machines stay on their layers.

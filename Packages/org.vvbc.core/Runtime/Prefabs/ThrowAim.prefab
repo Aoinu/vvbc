@@ -140,7 +140,7 @@ GameObject:
   - component: {fileID: 1688576171804461776}
   - component: {fileID: 5749859778859266717}
   - component: {fileID: 6092953893995600771}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Reticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -286,7 +286,7 @@ GameObject:
   - component: {fileID: 8598664836136366228}
   - component: {fileID: 2708215999568074906}
   - component: {fileID: 472665030316025410}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Reticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -370,7 +370,7 @@ GameObject:
   - component: {fileID: 7268919702129323505}
   - component: {fileID: 221702340056243190}
   - component: {fileID: 8067344259566399734}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -532,7 +532,7 @@ GameObject:
   - component: {fileID: 6385538622385098412}
   - component: {fileID: 3960990185569490346}
   - component: {fileID: 6803615985975525822}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -735,7 +735,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3905342017951228870}
   - component: {fileID: 2226100428246273044}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -859,7 +859,7 @@ GameObject:
   - component: {fileID: 8210938279890028378}
   - component: {fileID: 8373540700012412231}
   - component: {fileID: 3602615230711264325}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Reticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -942,7 +942,7 @@ GameObject:
   - component: {fileID: 4981719398693651981}
   - component: {fileID: 3588698854604649706}
   - component: {fileID: 7171916927866407073}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LaunchDirection
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1163,7 +1163,7 @@ GameObject:
   - component: {fileID: 6676281816205720573}
   - component: {fileID: 180582165333777003}
   - component: {fileID: 2478977465447286780}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1367,7 +1367,7 @@ GameObject:
   - component: {fileID: 4800130823101014344}
   - component: {fileID: 6274671967316582717}
   - component: {fileID: 8600149490602098023}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1538,7 +1538,7 @@ GameObject:
   - component: {fileID: 6045072822885057747}
   - component: {fileID: 554090072468776658}
   - component: {fileID: 5137200134857051243}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Reticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1654,7 +1654,7 @@ GameObject:
   - component: {fileID: 3293978785299307265}
   - component: {fileID: 6665510958521445135}
   - component: {fileID: 6379727083154892792}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: SelectedHighlight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1737,7 +1737,7 @@ GameObject:
   - component: {fileID: 6763149035671849335}
   - component: {fileID: 4377018262586085811}
   - component: {fileID: 6759041222198308433}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: AimPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1855,7 +1855,7 @@ GameObject:
   - component: {fileID: 6907975440851299243}
   - component: {fileID: 5199721509560784395}
   - component: {fileID: 5430535341556520173}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2026,7 +2026,7 @@ GameObject:
   - component: {fileID: 4788538221571149589}
   - component: {fileID: 2747874059313985352}
   - component: {fileID: 580613742108425900}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2197,7 +2197,7 @@ GameObject:
   - component: {fileID: 3808248057164346631}
   - component: {fileID: 25511958768025777}
   - component: {fileID: 4588684021388160817}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Reticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}

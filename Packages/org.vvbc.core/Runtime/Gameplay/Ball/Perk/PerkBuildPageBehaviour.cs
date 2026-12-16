@@ -126,6 +126,8 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
 
     [Header("Page")]
     public TextMeshProUGUI headerText;
+    [Tooltip("The points used / available (issue #51), green within the budget, red over it.")]
+    public TextMeshProUGUI pointsText;
     public TextMeshProUGUI statusText;
     public TextMeshProUGUI infoText;
     [Tooltip("The menu's UnifiedMenuNavigationBehaviour (_SelectPerksTab).")]
@@ -138,10 +140,15 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
     public Color buffColor = new Color(0.45f, 0.88f, 0.52f, 1f);
     public Color debuffColor = new Color(1f, 0.45f, 0.40f, 1f);
     public Color emptyColor = new Color(1f, 1f, 1f, 0.35f);
+    [Tooltip("A paid perk while the build is invalid (not in force).")]
+    public Color invalidColor = new Color(0.55f, 0.58f, 0.60f, 1f);
 
     private PlayerPerkBehaviour _perks;
     private int[] _seriesCards;
     private int[] _effective = new int[PerkRules.MaxSelected];
+    private int[] _paid = new int[PerkRules.MaxSelected];
+    // Whether ShowIcon draws a paid perk dimmed (the build is invalid).
+    private bool _dimPaid;
     private int[] _slotPerks = new int[IconSlots];
     private bool _shown;
     private bool _applying;
@@ -336,7 +343,7 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
     {
         if (_perks == null) return;
         int result = _perks._ClearPerks();
-        _status = result == PerkRules.Ok ? "BUILD " + (_perks.GetActiveBuild() + 1) + " cleared." + TrimmedText(_perks.GetLastTrimmed()) : PerkRules.ResultText(result, 0, 0);
+        _status = result == PerkRules.Ok ? "BUILD " + (_perks.GetActiveBuild() + 1) + " cleared." : PerkRules.ResultText(result, 0, 0);
         Refresh();
     }
 
@@ -355,9 +362,13 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
         bool found = _perks != null;
         bool ready = found && _perks.CanEdit() && _perks.AreBuildsRestored();
         int active = found ? _perks.GetActiveBuild() : -1;
+        // The paid selection as chosen (dimmed while the build is invalid, issue #52), and the
+        // grants in force after the effective paid perks.
         int count = found ? _perks.CopyEffective(_effective) : 0;
-        int paid = found ? _perks.GetEffectivePaidCount() : 0;
-        if (paid > count) paid = count;
+        int grantsFrom = found ? _perks.GetEffectivePaidCount() : 0;
+        if (grantsFrom > count) grantsFrom = count;
+        int paid = found ? _perks.CopySelected(_paid) : 0;
+        _dimPaid = found && !_perks.IsBuildValid();
         _applying = true;
         for (int i = 0; i < buildToggles.Length; i++)
         {
@@ -374,7 +385,7 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
         int debuffs = 0;
         for (int i = 0; i < paid; i++)
         {
-            int id = _effective[i];
+            int id = _paid[i];
             if (PerkCatalog.IsDebuff(id))
             {
                 if (debuffs < DebuffSlots) ShowIcon(DebuffFirst + debuffs, id, false);
@@ -387,12 +398,20 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
             }
         }
         for (int i = buffs; i < BuffSlots; i++) ShowIcon(BuffFirst + i, 0, true);
-        int grants = count - paid;
-        for (int i = 0; i < GrantSlots; i++) ShowIcon(GrantFirst + i, i < grants ? _effective[paid + i] : 0, i == 0 && grants == 0);
+        int grants = count - grantsFrom;
+        _dimPaid = false;
+        for (int i = 0; i < GrantSlots; i++) ShowIcon(GrantFirst + i, i < grants ? _effective[grantsFrom + i] : 0, i == 0 && grants == 0);
+        _dimPaid = found && !_perks.IsBuildValid();
         for (int i = debuffs; i < DebuffSlots; i++) ShowIcon(DebuffFirst + i, 0, i == 0);
-        if (headerText != null) headerText.text = found ? HeaderText(active, _perks.GetBuffCount(), _perks.GetBalance()) : "WAITING FOR YOUR PLAYER OBJECT";
+        if (headerText != null) headerText.text = found ? HeaderText(active, _perks.GetBuffCount(), _perks.GetInvalidText()) : "WAITING FOR YOUR PLAYER OBJECT";
+        if (pointsText != null)
+        {
+            int used = found ? _perks.GetSpentPoints() : 0;
+            int available = found ? _perks.GetEarnedPoints() : 0;
+            pointsText.text = found ? PerkCards.PointsText(used, available) : "";
+            pointsText.color = PerkCards.WithinBudget(used, available) ? buffColor : debuffColor;
+        }
         string note = found && !_perks.AreBuildsRestored() ? LoadingText : "";
-        if (found && _perks.GetBuildNote() != "") note += (note == "" ? "" : "\n") + _perks.GetBuildNote();
         if (statusText != null) statusText.text = _status == "" ? note : note == "" ? _status : _status + "\n" + note;
         if (infoText != null) infoText.text = found ? InfoText(_perks) : "";
     }
@@ -410,7 +429,7 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
                 int series = PerkCatalog.Series(id);
                 int card = series >= 0 && series < _seriesCards.Length ? _seriesCards[series] : -1;
                 image.sprite = card >= 0 && card < cardSprites.Length ? cardSprites[card] : emptySprite;
-                image.color = PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
+                image.color = _dimPaid ? invalidColor : PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
             }
             else
             {
@@ -421,35 +440,32 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
         if (slot < iconBadges.Length && iconBadges[slot] != null)
         {
             iconBadges[slot].text = PerkCards.BadgeText(id, debuffMark);
-            iconBadges[slot].color = PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
+            iconBadges[slot].color = _dimPaid ? invalidColor : PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
         }
         if (slot < iconToggles.Length && iconToggles[slot] != null) iconToggles[slot].interactable = id != 0;
     }
 
     // ---- Pure helpers (tested) ----
 
-    // "BUILD 2 IN USE   SLOTS 3 / 4   3 PT LEFT".
-    public static string HeaderText(int build, int buffs, int balance)
+    // "BUILD 2 IN USE   SLOTS 3 / 4", and on the next line the BUILD INVALID reason in red (the
+    // points have a display of their own, issue #51).
+    public static string HeaderText(int build, int buffs, string invalid)
     {
-        return "BUILD " + (build + 1) + " IN USE   SLOTS " + buffs + " / " + PerkRules.SlotLimit + "   " + balance + " PT LEFT";
+        string text = "BUILD " + (build + 1) + " IN USE   SLOTS " + buffs + " / " + PerkRules.SlotLimit;
+        return invalid == "" ? text : text + "\n" + PerkCards.InvalidColorTag + invalid + "</color>";
     }
 
-    public static string TrimmedText(string trimmed)
-    {
-        return trimmed == "" ? "" : " Removed from the repertoire: " + trimmed + ".";
-    }
-
-    // "30 / 27 pt (earned / spent)" and the abilities the build changes, in category order
-    // (perk-build.md 11.5): values of the effective selection, applied values where reported.
+    // The abilities the build changes, in category order (perk-build.md 11.5): values of the
+    // effective selection, applied values where reported. "Standard abilities" when none.
     public static string InfoText(PlayerPerkBehaviour perks)
     {
-        string text = perks.GetEarnedPoints() + " / " + perks.GetSpentPoints() + " pt (earned / spent)";
+        string text = "";
         for (int i = 0; i < PerkCatalog.AbilityCount; i++)
         {
             string line = AbilityLine(perks, AbilityAt(i));
-            if (line != "") text += "\n" + line;
+            if (line != "") text += (text == "" ? "" : "\n") + line;
         }
-        return text;
+        return text == "" ? "Standard abilities" : text;
     }
 
     // The abilities in category order (Batting, Pitching, Running, Fielding, Visual Aids).

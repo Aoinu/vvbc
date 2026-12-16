@@ -137,6 +137,8 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
 
     [Header("Page")]
     public TextMeshProUGUI headerText;
+    [Tooltip("The points used / available (issue #51), green within the budget, red over it.")]
+    public TextMeshProUGUI pointsText;
     public TextMeshProUGUI statusText;
     public TextMeshProUGUI statsText;
     [Tooltip("Badge of a selected debuff on its icon.")]
@@ -146,6 +148,8 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     public Color standardColor = new Color(0.93f, 0.95f, 0.96f, 1f);
     public Color buffColor = new Color(0.45f, 0.88f, 0.52f, 1f);
     public Color debuffColor = new Color(1f, 0.45f, 0.40f, 1f);
+    [Tooltip("A paid perk while the build is invalid (not in force).")]
+    public Color invalidColor = new Color(0.55f, 0.58f, 0.60f, 1f);
 
     private PlayerPerkBehaviour _perks;
     // The page's cards (AllCards), worked out once on first use.
@@ -313,18 +317,24 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     }
 
     // Changes one card from `current` (the shown perk: paid, or a grant in force) to `target`
-    // (0: standard / off).
+    // (0: standard / off). On a granted series (issue #52) the granted stage is idempotent: it
+    // ends up selected, free (a paid stage or debuff of the series is dropped, a declined grant
+    // taken back), and is never bought; STD on the shown grant declines it.
     public void Request(int current, int target)
     {
         if (_perks == null) return;
         int series = PerkCatalog.Series(current != 0 ? current : target);
         bool granted = current != 0 && _perks.IsGranted(current);
         int grant = _perks.GrantOf(series);
-        if ((granted && target == 0) || (current == 0 && target != 0 && target == grant && _perks.IsOptedOut(series)))
+        if (GrantAction(granted, grant, target) == GrantDecline)
         {
-            bool optOut = target == 0;
-            int optResult = _perks.TrySetOptOut(series, optOut);
-            _status = OptOutText(optResult, optOut ? current : target, optOut);
+            _status = OptOutText(_perks.TrySetOptOut(series, true), current, true);
+            Refresh();
+            return;
+        }
+        if (GrantAction(granted, grant, target) == GrantTake)
+        {
+            _status = OptOutText(_perks.TryTakeGrant(series), grant, false);
             Refresh();
             return;
         }
@@ -336,17 +346,28 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         else if (action == ActionReplace) result = _perks.TryReplacePerk(current, target);
         int other = 0;
         if (result == PerkRules.SeriesConflict || result == PerkRules.BuffDebuffConflict) other = _perks.ConflictingPerk(target);
-        else if (result == PerkRules.InsufficientPoints)
-            other = _perks.GetBalance() - (action == ActionReplace ? PerkCatalog.Points(current) : 0);
-        _status = StatusText(action, result, current, target, other) + TrimmedText(result == PerkRules.Ok && action != ActionNone ? _perks.GetLastTrimmed() : "");
+        _status = StatusText(action, result, current, target, other);
         Refresh();
+    }
+
+    // What a press does to a series' grant: nothing (a normal stage change), decline it (STD on
+    // the grant shown), or take it (its own stage, from any state).
+    public const int GrantNone = 0;
+    public const int GrantDecline = 1;
+    public const int GrantTake = 2;
+
+    public static int GrantAction(bool shownGranted, int grant, int target)
+    {
+        if (shownGranted && target == 0) return GrantDecline;
+        if (grant != 0 && target == grant) return GrantTake;
+        return GrantNone;
     }
 
     public static string OptOutText(int result, int id, bool optOut)
     {
         if (result == PerkRules.NothingChanged) return "";
         if (result != PerkRules.Ok) return PerkRules.ResultText(result, id, 0);
-        return optOut ? PerkCatalog.Name(id) + " (free) declined." : PerkCatalog.Name(id) + " (free) taken again.";
+        return optOut ? PerkCatalog.Name(id) + " (free) declined." : PerkCatalog.Name(id) + " (free) selected.";
     }
 
     // ---- Display ----
@@ -392,24 +413,33 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         if (!_shown) return;
         // Edits wait for the saved builds (perk-build.md 11.4: "Loading saved builds").
         bool editable = _perks != null && _perks.CanEdit() && _perks.AreBuildsRestored();
+        bool found = _perks != null;
+        bool valid = !found || _perks.IsBuildValid();
         int cards = Cards();
         _applying = true;
-        for (int card = 0; card < cards; card++) ShowCard(card, ShownPerk(card), editable);
+        for (int card = 0; card < cards; card++) ShowCard(card, ShownPerk(card), editable, valid);
         _applying = false;
-        bool found = _perks != null;
         if (headerText != null)
-            headerText.text = found ? HeaderText(true, _perks.GetActiveBuild(), _perks.GetBuffCount(), _perks.GetBalance()) : HeaderText(false, 0, 0, 0);
-        string note = found ? NoteText(_perks.GetBuildNote(), _perks.GetRulesRemoved()) : "";
-        if (found && !_perks.AreBuildsRestored()) note = LoadingText + (note == "" ? "" : "\n" + note);
+            headerText.text = found ? HeaderText(true, _perks.GetActiveBuild(), _perks.GetBuffCount(), _perks.GetInvalidText()) : HeaderText(false, 0, 0, "");
+        if (pointsText != null)
+        {
+            int used = found ? _perks.GetSpentPoints() : 0;
+            int available = found ? _perks.GetEarnedPoints() : 0;
+            pointsText.text = found ? PerkCards.PointsText(used, available) : "";
+            pointsText.color = PerkCards.WithinBudget(used, available) ? buffColor : debuffColor;
+        }
+        string note = found && !_perks.AreBuildsRestored() ? LoadingText : "";
         if (statusText != null) statusText.text = _status == "" ? note : note == "" ? _status : _status + "\n" + note;
         if (statsText != null) statsText.text = found ? AllStatsText(_perks) : "";
     }
 
     public const string LoadingText = "Loading saved builds...";
 
-    private void ShowCard(int card, int current, bool editable)
+    // `valid`: the build is in force; a paid perk of an invalid one is drawn dimmed.
+    private void ShowCard(int card, int current, bool editable, bool valid)
     {
-        Color color = current == 0 ? standardColor : PerkCatalog.IsDebuff(current) ? debuffColor : buffColor;
+        bool paidOut = current != 0 && !valid && _perks != null && !_perks.IsGranted(current);
+        Color color = current == 0 ? standardColor : paidOut ? invalidColor : PerkCatalog.IsDebuff(current) ? debuffColor : buffColor;
         if (card < cardIcons.Length && cardIcons[card] != null) cardIcons[card].color = color;
         if (card < cardBadges.Length && cardBadges[card] != null)
         {
@@ -567,19 +597,13 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         return PerkCards.BadgeText(current, debuffMark);
     }
 
-    // "EDITING BUILD 2   SLOTS 3 / 4   3 PT LEFT" (perk-build.md 6.1).
-    public static string HeaderText(bool found, int build, int buffs, int balance)
+    // "EDITING BUILD 2   SLOTS 3 / 4", then the BUILD INVALID reason in red (perk-build.md 6.1;
+    // the points have a display of their own, issue #51).
+    public static string HeaderText(bool found, int build, int buffs, string invalid)
     {
         if (!found) return "WAITING FOR YOUR PLAYER OBJECT";
-        return "EDITING BUILD " + (build + 1) + "   SLOTS " + buffs + " / " + PerkRules.SlotLimit + "   " + balance + " PT LEFT";
-    }
-
-    // What the last build load or rules change removed (perk-build.md 4.1, 11.3).
-    public static string NoteText(string buildNote, string rulesRemoved)
-    {
-        string text = buildNote == "" ? "" : buildNote + " Editing saves the build without them.";
-        if (rulesRemoved != "") text += (text == "" ? "" : "\n") + "Removed by instance rules: " + rulesRemoved + ".";
-        return text;
+        string text = "EDITING BUILD " + (build + 1) + "   SLOTS " + buffs + " / " + PerkRules.SlotLimit;
+        return invalid == "" ? text : text + "   " + PerkCards.InvalidColorTag + invalid + "</color>";
     }
 
     public static string StatusText(int action, int result, int current, int target, int other)
@@ -589,12 +613,6 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         if (action == ActionAdd) return PerkCatalog.Name(target) + " selected.";
         if (action == ActionRemove) return PerkCatalog.Name(current) + " removed.";
         return PerkCatalog.Name(target) + " selected (was " + PerkCatalog.Name(current) + ").";
-    }
-
-    // " Removed from the repertoire: Curve, Split." after a change that lowered the pitch slots.
-    public static string TrimmedText(string trimmed)
-    {
-        return trimmed == "" ? "" : " Removed from the repertoire: " + trimmed + ".";
     }
 
     // The category's abilities as they are used now (applied values where a system reports them).
@@ -687,10 +705,10 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         return text + "\n" + PitchSlotsLine(perks);
     }
 
-    // "Pitch slots: 2 -> 4 (4-Seam, Slider; choose on the Pitch page)".
+    // "Pitch slots: 2 -> 4 (4-Seam, Slider; choose on the Pitch page)": the usable types only.
     public static string PitchSlotsLine(PlayerPerkBehaviour perks)
     {
-        int count = perks.GetRepertoireCount();
+        int count = perks.GetUsableRepertoireCount();
         string types = "";
         for (int i = 0; i < count; i++) types += (i == 0 ? "" : ", ") + PitchRepertoire.TypeName(perks.GetRepertoireType(i));
         return "Pitch slots: " + PitchRepertoire.StandardSlots + " -> " + perks.GetPitchSlotCount() + " (" + types + "; choose on the Pitch page)";
