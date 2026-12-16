@@ -10,7 +10,7 @@ Unity の VVBC → Simulation で All またはカテゴリ別メニューを選
 - **Run All と Run All (Milestone)**：Run All は日常の確認用で、`[MilestoneOnly]` を付けたケース（日常のケースが因子の組み合わせを対で網羅している残り）と Diagnostics を除く。Run All (Milestone) はマイルストーン（main へのマージ前、実機テスト前）用で、`[MilestoneOnly]` のケースも含める。カテゴリ別メニューとケース名の指定は、`[MilestoneOnly]` のケースも実行する。
 - **Legacy (Simulation Scene)**：Match サンプルと HomePlate プレハブから作る専用シーンの既存ケース。Run All には含めない。専用シーンは Create Simulation Scene で再生成できる。
 
-Ballpark は未保存の変更がある間は実行を拒否する。各ケースの前後で `.unity` のハッシュを比べ、変わっていれば run ファイルの warnings に記録する。自動保存・自動復元はしない。起動待ち 120 秒とケース本体のタイムアウトは別に数える。ケース本体は既定 150 秒で、所要時間が大きく違うケースはメソッドの `[ScenarioSeconds(n)]` 属性で個別に指定する。clone で参照が切れる外部アセット（Shinano、Sounds、グローブなど）にテストは依存しない。外部アセットが出す無害な起動ログは、理由を添えて `BallparkTests.KnownLogs` に登録したものだけ失敗から除く。
+Ballpark は未保存の変更がある間は実行を拒否する。各ケースの前後で `.unity` のハッシュを比べ、変わっていれば run ファイルの warnings に記録する。自動保存・自動復元はしない。起動待ち 120 秒とケース本体のタイムアウトは別に数える。ケース本体は既定 150 秒で、所要時間が大きく違うケースはメソッドの `[ScenarioSeconds(n)]` 属性で個別に指定する。ケース内の待ち（`Await` と Umpire の `SoftAwait`、`Settle()` の 15 / 30 秒など）はゲーム内時間（`Time.timeAsDouble`）で数え、壁時計では数えない。8 クライアントの起動では 1 フレームに 40 秒かかり、その間にクライアントの時間は 0.3 秒しか進まないため、壁時計の待ちは遅れて参加したクライアントに何も届かないうちに切れていた（F5_S1、2026-12-16）。エディタが止まったときのために、壁時計でも 300 秒（待ちの方が長ければその長さ）で打ち切る。clone で参照が切れる外部アセット（Shinano、Sounds、グローブなど）にテストは依存しない。外部アセットが出す無害な起動ログは、理由を添えて `BallparkTests.KnownLogs` に登録したものだけ失敗から除く。
 
 ### Ballpark のケース
 

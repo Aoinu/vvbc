@@ -1017,8 +1017,8 @@ namespace VVBC.Simulation
         // Waits like Await, but a timeout is a finding of the step, not the end of the case.
         IEnumerator SoftAwait(Func<bool> condition, double timeoutSeconds)
         {
-            double end = UnityEditor.EditorApplication.timeSinceStartup + Math.Max(1, timeoutSeconds);
-            while (UnityEditor.EditorApplication.timeSinceStartup < end)
+            var deadline = DeadlineAfter(Math.Max(1, timeoutSeconds));
+            while (!Expired(deadline))
             {
                 Tick();
                 if (condition()) yield break;

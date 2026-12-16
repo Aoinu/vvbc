@@ -229,14 +229,31 @@ namespace VVBC.Simulation
             return result?.status ?? "fail";
         }
 
+        // A wait's timeout counts game time (what the clients and the network simulation lived
+        // through), not wall time: with eight clients a single editor frame can take 40 s while
+        // the clients advance 0.3 s, and a wall-clock settle time ran out before the late
+        // joiners had been sent anything. RealTimeCapSeconds still ends a wait in a stalled editor.
+        protected const double RealTimeCapSeconds = 300;
+
+        protected struct WaitDeadline { public double game, real; }
+
+        protected static WaitDeadline DeadlineAfter(double seconds) => new WaitDeadline
+        {
+            game = Time.timeAsDouble + seconds,
+            real = EditorApplication.timeSinceStartup + Math.Max(seconds, RealTimeCapSeconds),
+        };
+
+        protected static bool Expired(WaitDeadline deadline) =>
+            Time.timeAsDouble >= deadline.game || EditorApplication.timeSinceStartup >= deadline.real;
+
         protected IEnumerator Await(string label, Func<bool> condition, Func<string> observed = null, double timeoutSeconds = 20)
         {
-            double end = EditorApplication.timeSinceStartup + timeoutSeconds;
+            var deadline = DeadlineAfter(timeoutSeconds);
             while (true)
             {
                 Tick();
                 if (condition()) break;
-                if (EditorApplication.timeSinceStartup >= end)
+                if (Expired(deadline))
                 {
                     result.error = label + " timed out";
                     Record(label, "true", observed?.Invoke() ?? "false");
