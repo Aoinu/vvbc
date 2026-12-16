@@ -58,6 +58,48 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
+    public void BattedBallsAreClassifiedBySprayLaunchAngleAndSpeed()
+    {
+        Assert.AreEqual(BroadcastRules.ClassGround, BroadcastRules.BattedClass(new Vector3(0f, 2f, -30f)));
+        Assert.AreEqual(BroadcastRules.ClassLine, BroadcastRules.BattedClass(new Vector3(5f, 8f, -30f)));
+        Assert.AreEqual(BroadcastRules.ClassFly, BroadcastRules.BattedClass(new Vector3(-10f, 20f, -30f)));
+        Assert.AreEqual(BroadcastRules.ClassPopUp, BroadcastRules.BattedClass(new Vector3(0f, 30f, -5f)));
+        // Beyond 50° of spray, or toward the backstop: foul, whatever the angle.
+        Assert.AreEqual(BroadcastRules.ClassFoul, BroadcastRules.BattedClass(new Vector3(-30f, 5f, -5f)));
+        Assert.AreEqual(BroadcastRules.ClassFoul, BroadcastRules.BattedClass(new Vector3(0f, 20f, 3f)));
+        // 45° down the first-base line is still fair.
+        Assert.AreEqual(BroadcastRules.ClassGround, BroadcastRules.BattedClass(new Vector3(-20f, 1f, -20f)));
+        Assert.AreEqual(BroadcastRules.ClassBunt, BroadcastRules.BattedClass(new Vector3(0f, 0.5f, -5f)));
+        Assert.AreEqual(BroadcastRules.ClassGround, BroadcastRules.BattedClass(Vector3.zero));
+    }
+
+    [TsukimiTest]
+    public void TheBatterSideIsTheSideOfThePlateHeStandsOn()
+    {
+        Assert.IsTrue(BroadcastRules.BatsLeft(new Vector3(-0.9f, 0f, 0f)));
+        Assert.IsFalse(BroadcastRules.BatsLeft(new Vector3(0.9f, 0f, 0f)));
+    }
+
+    [TsukimiTest]
+    public void GraphicsTextsAreShortEnglishLabelsWithNamesAsGiven()
+    {
+        Assert.AreEqual("TIG", BroadcastRules.Abbreviation(" Tigers ", "AWY"));
+        Assert.AreEqual("AWY", BroadcastRules.Abbreviation("  ", "AWY"));
+        Assert.AreEqual("AB", BroadcastRules.Abbreviation("ab", "AWY"));
+        Assert.AreEqual("TOP 3", BroadcastRules.InningText(3, BroadcastRules.HalfTop));
+        Assert.AreEqual("BOT 3", BroadcastRules.InningText(3, 1));
+        Assert.AreEqual("PLAY BALL", BroadcastRules.FullTitle(BroadcastRules.MatchInProgress, 1, BroadcastRules.HalfTop));
+        Assert.AreEqual("END OF TOP 3", BroadcastRules.FullTitle(BroadcastRules.MatchInProgress, 3, 1));
+        Assert.AreEqual("END OF BOT 3", BroadcastRules.FullTitle(BroadcastRules.MatchInProgress, 4, BroadcastRules.HalfTop));
+        Assert.AreEqual("FINAL", BroadcastRules.FullTitle(BroadcastRules.MatchEnded, 9, 1));
+        Assert.AreEqual("3  SS   名前", BroadcastRules.CaptionText(3, "SS", "名前"));
+        Assert.AreEqual("Name", BroadcastRules.CaptionText(0, "", "Name"));
+        Assert.AreEqual("P 23", BroadcastRules.PitchCountText(23));
+        Assert.AreEqual("", BroadcastRules.PitchCountText(-1));
+        Assert.AreEqual("142 km/h", BroadcastRules.SpeedText(142));
+    }
+
+    [TsukimiTest]
     public void TheFitVolumeIsTheUnitCubeOfItsTransform()
     {
         Assert.IsTrue(BroadcastRules.InsideUnitBox(new Vector3(0.49f, -0.49f, 0f)));

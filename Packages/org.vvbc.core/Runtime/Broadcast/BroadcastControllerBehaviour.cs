@@ -9,10 +9,13 @@ using VRC.SDKBase;
 // virtual cameras, key reader) is inactive, no RenderTexture exists and the fit and full-screen
 // renderers are off, so the broadcast costs nothing. Local only, nothing synced.
 //
+// The graphics camera draws the score bug and captions over the program camera into the same
+// RenderTexture while the graphics setting is on.
+//
 // The program RenderTexture is made at START at the chosen resolution, swapped in the same frame
 // when the resolution changes while running, and released at STOP. The fit renderer's transform
 // is the fit volume: a VRChat camera inside it shows the feed (VVBC/BroadcastFit shader). The
-// settings (resolution, desktop full screen) are kept in PlayerData.
+// settings (resolution, graphics, desktop full screen) are kept in PlayerData.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BroadcastControllerBehaviour : TsukimiBehaviour
 {
@@ -98,16 +101,20 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
 #endif
     private const string KeyResolution = "vvbc.broadcast.resolution";
     private const string KeyDesktopFullScreen = "vvbc.broadcast.desktopFullScreen";
+    private const string KeyGraphics = "vvbc.broadcast.graphics";
     public const float CameraCheckSeconds = 0.5f;
 
     public BroadcastDirectorBehaviour director;
     public BroadcastDeskBehaviour desk;
+    public BroadcastGraphicsBehaviour graphics;
     [Tooltip("Brain camera, virtual cameras and the key reader; inactive while the broadcast is off.")]
     public GameObject rig;
     [Tooltip("The desktop key reader under the rig; stays inactive in VR.")]
     public GameObject keys;
     [Tooltip("The Cinemachine brain's camera; renders into the program RenderTexture.")]
     public Camera programCamera;
+    [Tooltip("Draws the graphics canvas over the program picture into the same RenderTexture.")]
+    public Camera graphicsCamera;
     [Tooltip("Fit renderer: its transform is the fit volume (a unit cube) in the streaming room.")]
     public Renderer fitRenderer;
     [Tooltip("Desktop full-screen renderer.")]
@@ -117,6 +124,7 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
     [HideInInspector] public bool started;
     [HideInInspector] public int resolution = BroadcastRules.DefaultResolution;
     [HideInInspector] public bool desktopFullScreen;
+    [HideInInspector] public bool graphicsOn = true;
     [HideInInspector] public bool cameraInFrame;
     [HideInInspector] public bool inVr;
     [HideInInspector] public RenderTexture feed;
@@ -149,6 +157,7 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         MakeFeed();
         if (rig != null) rig.SetActive(true);
         if (keys != null) keys.SetActive(!inVr);
+        if (graphics != null) graphics.Begin();
         if (director != null) director.Begin();
         ApplyOutputs();
         cameraInFrame = false;
@@ -165,6 +174,7 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         if (!started) return;
         started = false;
         if (director != null) director.End();
+        if (graphics != null) graphics.End();
         if (rig != null) rig.SetActive(false);
         ApplyOutputs();
         ReleaseFeed();
@@ -195,6 +205,15 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
 
     public void ToggleDesktopFullScreen() { SetDesktopFullScreen(!desktopFullScreen); }
 
+    public void SetGraphics(bool value)
+    {
+        if (value == graphicsOn) return;
+        graphicsOn = value;
+        if (_restored) PlayerData.SetBool(KeyGraphics, value);
+        ApplyOutputs();
+        if (desk != null) desk.Refresh();
+    }
+
 #if VVBC_PROFILING
     public override void OnPlayerRestored(VRCPlayerApi player) { double vvbcStart = VvbcBegin(false); VvbcBody_OnPlayerRestored(player); VvbcEnd(vvbcStart); }
     private void VvbcBody_OnPlayerRestored(VRCPlayerApi player)
@@ -206,17 +225,20 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         _restored = true;
         int storedResolution = resolution;
         bool storedFullScreen = desktopFullScreen;
+        bool storedGraphics = graphicsOn;
         if (PlayerData.TryGetInt(player, KeyResolution, out int r)) storedResolution = BroadcastRules.ClampResolution(r);
         if (PlayerData.TryGetBool(player, KeyDesktopFullScreen, out bool f)) storedFullScreen = f;
-        ApplyRestored(storedResolution, storedFullScreen);
+        if (PlayerData.TryGetBool(player, KeyGraphics, out bool g)) storedGraphics = g;
+        ApplyRestored(storedResolution, storedFullScreen, storedGraphics);
     }
 
     // The stored values replace the defaults (or a change made before they were read).
-    public void ApplyRestored(int storedResolution, bool storedFullScreen)
+    public void ApplyRestored(int storedResolution, bool storedFullScreen, bool storedGraphics)
     {
         bool resized = storedResolution != resolution;
         resolution = storedResolution;
         desktopFullScreen = storedFullScreen;
+        graphicsOn = storedGraphics;
         if (started && resized) MakeFeed();
         ApplyOutputs();
         if (desk != null) desk.Refresh();
@@ -262,6 +284,7 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         next.Create();
         feed = next;
         if (programCamera != null) programCamera.targetTexture = next;
+        if (graphicsCamera != null) graphicsCamera.targetTexture = next;
         Vector4 size = new Vector4(width, height, 0f, 0f);
         if (_fitMaterial == null && fitRenderer != null) _fitMaterial = fitRenderer.material;
         if (_screenMaterial == null && screenRenderer != null) _screenMaterial = screenRenderer.material;
@@ -285,6 +308,7 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
     private void ReleaseFeed()
     {
         if (programCamera != null) programCamera.targetTexture = null;
+        if (graphicsCamera != null) graphicsCamera.targetTexture = null;
         if (_fitMaterial != null) _fitMaterial.SetTexture("_MainTex", null);
         if (_screenMaterial != null) _screenMaterial.SetTexture("_MainTex", null);
         if (feed == null) return;
@@ -293,9 +317,11 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         feed = null;
     }
 
-    // The fit renderer while started; the full-screen renderer while started on desktop with the setting on.
+    // The fit renderer while started; the full-screen renderer while started on desktop with the
+    // setting on; the graphics camera while started with graphics on.
     private void ApplyOutputs()
     {
+        if (graphicsCamera != null) graphicsCamera.enabled = started && graphicsOn;
         if (fitRenderer != null) fitRenderer.enabled = started;
         if (screenRenderer != null) screenRenderer.enabled = started && desktopFullScreen && !inVr;
     }

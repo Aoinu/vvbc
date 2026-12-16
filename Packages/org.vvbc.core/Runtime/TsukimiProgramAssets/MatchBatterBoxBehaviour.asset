@@ -14,22 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serializedUdonProgramAsset: {fileID: 11400000, guid: bbe3d9680edc6cd47b22358c91b6a0ed,
     type: 2}
-  udonAssembly: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    roster: %VRCUdonUdonBehaviour, null\n    .export
-    roster\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n   
-    console: %VRCUdonUdonBehaviour, null\n    .export console\n    mainBatSwitches:
-    %UnityEngineComponentArray, null\n    .export mainBatSwitches\n    occupantText:
-    %TMProTextMeshPro, null\n    .export occupantText\n    warningText: %TMProTextMeshPro,
-    null\n    .export warningText\n    wrongGround: %UnityEngineGameObject, null\n   
-    .export wrongGround\n    timeMark: %UnityEngineGameObject, null\n    .export
-    timeMark\n    standbyMark: %UnityEngineGameObject, null\n    .export standbyMark\n   
-    _occupant: %SystemInt32, -1\n    _wrong: %SystemBoolean, null\n    _expected:
-    %SystemInt32, 0\n    _occupantTeam: %SystemInt32, -1\n    _zone: %SystemInt32,
+  udonAssembly: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    roster: %VRCUdonUdonBehaviour,
+    null\n    .export roster\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export
+    strikeZone\n    console: %VRCUdonUdonBehaviour, null\n    .export console\n   
+    mainBatSwitches: %UnityEngineComponentArray, null\n    .export mainBatSwitches\n   
+    occupantText: %TMProTextMeshPro, null\n    .export occupantText\n    warningText:
+    %TMProTextMeshPro, null\n    .export warningText\n    wrongGround: %UnityEngineGameObject,
+    null\n    .export wrongGround\n    timeMark: %UnityEngineGameObject, null\n   
+    .export timeMark\n    standbyMark: %UnityEngineGameObject, null\n    .export
+    standbyMark\n    _occupant: %SystemInt32, -1\n    _wrong: %SystemBoolean, null\n   
+    _expected: %SystemInt32, 0\n    _occupantTeam: %SystemInt32, -1\n    _zone: %SystemInt32,
     0\n    _matchOn: %SystemBoolean, null\n    _blocked: %SystemBoolean, null\n   
     _blockKnown: %SystemBoolean, null\n    _shownOccupant: %SystemInt32, -2\n   
     _shownWrong: %SystemBoolean, null\n    _shownExpected: %SystemInt32, -1\n   
@@ -16329,7 +16329,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: e7d405610f2a217448457f6008effd12, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 218689574696f19aeb8885a2bb51204f80e204c35c86870751ebbf2eec80bafd
+  sourceFingerprint: 501985149694d5b2b41b69d11ff474f911df0c4e2e474641dad794fa76e0ac24
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -16439,22 +16439,22 @@ MonoBehaviour:
   - 
   - 
   - 
-  optBeforeUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    roster: %VRCUdonUdonBehaviour, null\n    .export
-    roster\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n   
-    console: %VRCUdonUdonBehaviour, null\n    .export console\n    mainBatSwitches:
-    %UnityEngineComponentArray, null\n    .export mainBatSwitches\n    occupantText:
-    %TMProTextMeshPro, null\n    .export occupantText\n    warningText: %TMProTextMeshPro,
-    null\n    .export warningText\n    wrongGround: %UnityEngineGameObject, null\n   
-    .export wrongGround\n    timeMark: %UnityEngineGameObject, null\n    .export
-    timeMark\n    standbyMark: %UnityEngineGameObject, null\n    .export standbyMark\n   
-    _occupant: %SystemInt32, -1\n    _wrong: %SystemBoolean, null\n    _expected:
-    %SystemInt32, 0\n    _occupantTeam: %SystemInt32, -1\n    _zone: %SystemInt32,
+  optBeforeUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    roster: %VRCUdonUdonBehaviour,
+    null\n    .export roster\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export
+    strikeZone\n    console: %VRCUdonUdonBehaviour, null\n    .export console\n   
+    mainBatSwitches: %UnityEngineComponentArray, null\n    .export mainBatSwitches\n   
+    occupantText: %TMProTextMeshPro, null\n    .export occupantText\n    warningText:
+    %TMProTextMeshPro, null\n    .export warningText\n    wrongGround: %UnityEngineGameObject,
+    null\n    .export wrongGround\n    timeMark: %UnityEngineGameObject, null\n   
+    .export timeMark\n    standbyMark: %UnityEngineGameObject, null\n    .export
+    standbyMark\n    _occupant: %SystemInt32, -1\n    _wrong: %SystemBoolean, null\n   
+    _expected: %SystemInt32, 0\n    _occupantTeam: %SystemInt32, -1\n    _zone: %SystemInt32,
     0\n    _matchOn: %SystemBoolean, null\n    _blocked: %SystemBoolean, null\n   
     _blockKnown: %SystemBoolean, null\n    _shownOccupant: %SystemInt32, -2\n   
     _shownWrong: %SystemBoolean, null\n    _shownExpected: %SystemInt32, -1\n   
@@ -32751,22 +32751,22 @@ MonoBehaviour:
     JUMP, ____typeid__first_L0\n    ____typeid__first_L1:\n        PUSH, __const_106\n       
     PUSH, ____typeid__first_ret\n        COPY\n        JUMP_INDIRECT, ____typeid__first_retjump\n       
     JUMP_INDIRECT, ____typeid__first_retjump\n.code_end\n"
-  optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    _vvbcNames:
-    %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray, null\n    _vvbcDepth:
-    %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    match: %VRCUdonUdonBehaviour,
-    null\n    .export match\n    roster: %VRCUdonUdonBehaviour, null\n    .export
-    roster\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n   
-    console: %VRCUdonUdonBehaviour, null\n    .export console\n    mainBatSwitches:
-    %UnityEngineComponentArray, null\n    .export mainBatSwitches\n    occupantText:
-    %TMProTextMeshPro, null\n    .export occupantText\n    warningText: %TMProTextMeshPro,
-    null\n    .export warningText\n    wrongGround: %UnityEngineGameObject, null\n   
-    .export wrongGround\n    timeMark: %UnityEngineGameObject, null\n    .export
-    timeMark\n    standbyMark: %UnityEngineGameObject, null\n    .export standbyMark\n   
-    _occupant: %SystemInt32, -1\n    _wrong: %SystemBoolean, null\n    _expected:
-    %SystemInt32, 0\n    _occupantTeam: %SystemInt32, -1\n    _zone: %SystemInt32,
+  optAfterUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
+    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
+    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
+    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
+    0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    roster: %VRCUdonUdonBehaviour,
+    null\n    .export roster\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export
+    strikeZone\n    console: %VRCUdonUdonBehaviour, null\n    .export console\n   
+    mainBatSwitches: %UnityEngineComponentArray, null\n    .export mainBatSwitches\n   
+    occupantText: %TMProTextMeshPro, null\n    .export occupantText\n    warningText:
+    %TMProTextMeshPro, null\n    .export warningText\n    wrongGround: %UnityEngineGameObject,
+    null\n    .export wrongGround\n    timeMark: %UnityEngineGameObject, null\n   
+    .export timeMark\n    standbyMark: %UnityEngineGameObject, null\n    .export
+    standbyMark\n    _occupant: %SystemInt32, -1\n    _wrong: %SystemBoolean, null\n   
+    _expected: %SystemInt32, 0\n    _occupantTeam: %SystemInt32, -1\n    _zone: %SystemInt32,
     0\n    _matchOn: %SystemBoolean, null\n    _blocked: %SystemBoolean, null\n   
     _blockKnown: %SystemBoolean, null\n    _shownOccupant: %SystemInt32, -2\n   
     _shownWrong: %SystemBoolean, null\n    _shownExpected: %SystemInt32, -1\n   
@@ -49064,6 +49064,7 @@ MonoBehaviour:
     PUSH, ____typeid__first_ret\n        COPY\n        JUMP_INDIRECT, ____typeid__first_retjump\n       
     JUMP_INDIRECT, ____typeid__first_retjump\n.code_end\n"
   optBeforeInject:
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
   - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
@@ -49131,6 +49132,7 @@ MonoBehaviour:
   - "=__EvtFixed__SystemDouble_intnl_16\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__EvtFixed__SystemDouble_intnl_17\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   optAfterInject:
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
   - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side

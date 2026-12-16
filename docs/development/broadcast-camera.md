@@ -96,7 +96,7 @@ Responsibilities:
 
 All state is local. Nothing is synced; no ownership is involved.
 
-### As built (unit 1, 2026-12-16)
+### As built (units 1–8, 2026-12-16)
 
 Built into the open scene by **VVBC > Broadcast > Build In Open Scene** (`Editor/BroadcastBuilder.cs`;
 an existing `VVBCBroadcast` root is replaced):
@@ -106,23 +106,69 @@ VVBCBroadcast (active)
 ├── Logic
 │   ├── Controller   BroadcastControllerBehaviour: START / STOP, RenderTexture, settings, outputs
 │   ├── Director     BroadcastDirectorBehaviour: shot choice, manual hold, 10 Hz follow tick
-│   └── Adapter      BroadcastAdapterBehaviour (Runtime/ root): the ball for Broadcast/
+│   └── Adapter      BroadcastAdapterBehaviour (Runtime/ root): ball, match, roster, team names
 ├── Rig (inactive until START)
-│   ├── ProgramCamera   Camera + CinemachineBrain (default Cut; C2Wide → C2Follow EaseInOut 1.2 s)
-│   ├── Focus, FollowGroup   target group: ball (1.0) + focus (0.5, moved to the nearest fielder)
-│   ├── C1, C2, C2Wide, C2Follow   virtual cameras (priority 100 = on air, else 0)
+│   ├── ProgramCamera   Camera + CinemachineBrain (default Cut; EaseInOut 1.2 s for
+│   │                   C2Wide→C2Follow, C5Wide→C5Follow, C3PlateWide→C3Plate)
+│   ├── Targets      Focus, Batter, Pitcher, Fielder, Runner, Plate, SkyAim (moved by the director)
+│   │                + target groups (Follow, Batter, Pitcher, Fielder, Plate, Runner)
+│   ├── Shots        24 virtual cameras in BroadcastDirectorBehaviour.Shot* order
+│   │                (priority 100 = on air, else 0; standby update Never); C13 rides a
+│   │                CinemachineDollyCart on a smooth path, C14 a tracked dolly (auto dolly) on a
+│   │                looped track inside the base paths
+│   ├── GraphicsCamera  orthographic, UI layer only, depth-only clear, same RenderTexture
 │   └── Keys         BroadcastKeysBehaviour (desktop only)
-└── Room (1B dugout back passage during development)
-    ├── FitVolume    fit quad (its transform is the volume) + translucent marker cube
-    ├── DesktopFullScreen
-    └── Desk         BroadcastDeskBehaviour on the vrcui canvas
+├── Room             12 m under the mound (floor y −12), closed 8 × 6 × 3.2 m box
+│   ├── Shell        floor, ceiling, walls (colliders, emissive MT_BroadcastRoom)
+│   ├── FitVolume    fit quad (its transform is the volume) + translucent marker cube
+│   ├── DesktopFullScreen
+│   ├── Desk         BroadcastDeskBehaviour on the vrcui canvas
+│   └── Exit         TeleportGateBehaviour (interact) back to the 1B dugout passage
+├── Gates            Entry (interact plate in the 1B dugout back passage) + arrival points
+└── Graphics         BroadcastGraphicsBehaviour: world-space 1920 × 1080 canvas at (0, −200, 0), UI layer
 ```
 
 Cinemachine from Udon: `Priority`, `LookAt`, `Follow`, `enabled`, path and dolly-cart members are
-exposed; `LensSettings.FieldOfView` is **not**, so zoom is never set from Udon: the follow shot's
-zoom is a `CinemachineGroupComposer` (framing 45 % of the height, vFOV 8–35°) reached by a brain
-blend from the wide shot. The desk is on Default (it is out of every broadcast camera's view);
-the UI-layer interaction check moves to unit 6.
+exposed; `LensSettings.FieldOfView` is **not**, so zoom is never set from Udon: each zooming shot
+is its own virtual camera with a `CinemachineGroupComposer` (zoom only, FOV range per shot) and
+the zoom-in is a brain blend from the wide shot.
+
+Desk: 15 camera buttons (5 × 3, labelled with the desktop key; K = keypad), AUTO, resolution,
+GRAPHICS (on by default, saved as `vvbc.broadcast.graphics`) and desktop full screen.
+
+Graphics: score bug (teams' first three letters, runs, inning TOP/BOT n or FINAL, B-S-O dots,
+bases, current pitcher's pitch count, the last hand pitch's speed for 4 s), batter caption
+(order, position, name) and the full form (PLAY BALL / END OF … / FINAL with the score). Shown in
+a match only; drawn on match changes and director mode changes, never per frame.
+
+Streaming room (R7, D4): reached only by the Entry plate in the 1B dugout's back passage (Exit in
+the room returns there). Its position is a builder constant (`EntryPoint`), so it can move.
+
+Aids (unit 6): **VVBC > Broadcast > Move Aids To UI Layer** (`Editor/BroadcastAidLayers.cs`) puts
+the aid renderers of HomePlate, Ball (outline, flight path/trail/marker), HomePlateSet (machine
+switch), ThrowAim, ManualPitchMound (cursor, feedback), LocalPracticeLane (switches),
+BattingResultPanel and BattingFeedback on UI in the prefabs, and the scene's CatcherLead cursor
+in the open scene. BatSpawnSwitch and MoundRecallSwitch had renderer and collider on one object:
+their mesh moved to a `Visual` child on UI. Re-run it after a builder recreates an aid (the
+result panel, the type tooltips).
+
+Verified in ClientSim (Ballpark, 2026-12-16): every desk button puts its camera on air; the auto
+director cuts C1 on the pitch, C2Wide → C2Follow on contact, keeps the follow through the
+home-run stands phase and falls back to C1 without a batter-runner; the graphics are composited
+into the feed (score bug, caption, full form); the desk monitor shows the feed; both gates
+teleport; the aids are gone from the feed while the player camera still draws the UI layer.
+
+Deviations from the draft (2026-12-16):
+
+- The caption has no "today's results": play history keeps only the last play.
+- Inning label is ASCII TOP/BOT instead of ▲/▼ (font coverage).
+- Play over = the pitcher holds the ball at the pitching plate for 1 s, then the shot is held 2 s.
+- C6 stays at its catalogue position (behind the 3B-side net); moving it needs a measured spot.
+- The ball's distance enlargement scales the ball model itself, so the feed shows the enlarged
+  ball when the streamer is far from it (the room is ≥ 12 m from the field). Showing the plain
+  ball needs a second, broadcast-only model and a decision.
+- Interactive canvases (PitchSettingsPanel ×5, the main menu) stay on their layer until the
+  nested-canvas device check below.
 
 ### Zero cost while off (R4)
 

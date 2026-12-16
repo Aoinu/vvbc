@@ -1,9 +1,10 @@
 using Tsukimi;
 using UnityEngine;
 
-// Desktop keys of the broadcast camera (docs/development/broadcast-camera.md#manual-mode): 1 C1,
-// 2 C2, 0 back to Auto, keypad . desktop full screen on / off. Its object sits under the rig and
-// is active only while the broadcast is started on desktop, so Update runs only then.
+// Desktop keys of the broadcast camera (docs/development/broadcast-camera.md#manual-mode): 1-8 C1-C8,
+// 9 C11, keypad 1-6 C1W, C9, C10, C12, C13, C14, 0 back to Auto, keypad . desktop full screen on /
+// off. Its object sits under the rig and is active only while the broadcast is started on desktop,
+// so Update runs only then.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BroadcastKeysBehaviour : TsukimiBehaviour
 {
@@ -98,13 +99,32 @@ public partial class BroadcastKeysBehaviour : TsukimiBehaviour
 #endif
     {
         if (!Input.anyKeyDown) return;
-        if (Input.GetKeyDown(KeyCode.Alpha1)) Select(BroadcastDirectorBehaviour.CameraC1);
-        else if (Input.GetKeyDown(KeyCode.Alpha2)) Select(BroadcastDirectorBehaviour.CameraC2);
-        else if (Input.GetKeyDown(KeyCode.Alpha0)) Select(BroadcastDirectorBehaviour.CameraAuto);
-        else if (Input.GetKeyDown(KeyCode.KeypadPeriod) && controller != null) controller.ToggleDesktopFullScreen();
+        int camera = -1;
+        if (Input.GetKeyDown(KeyCode.Alpha0)) camera = BroadcastDirectorBehaviour.CameraAuto;
+        else if (Input.GetKeyDown(KeyCode.Alpha1)) camera = BroadcastDirectorBehaviour.CameraC1;
+        else if (Input.GetKeyDown(KeyCode.Alpha2)) camera = BroadcastDirectorBehaviour.CameraC2;
+        else if (Input.GetKeyDown(KeyCode.Alpha3)) camera = BroadcastDirectorBehaviour.CameraC3;
+        else if (Input.GetKeyDown(KeyCode.Alpha4)) camera = BroadcastDirectorBehaviour.CameraC4;
+        else if (Input.GetKeyDown(KeyCode.Alpha5)) camera = BroadcastDirectorBehaviour.CameraC5;
+        else if (Input.GetKeyDown(KeyCode.Alpha6)) camera = BroadcastDirectorBehaviour.CameraC6;
+        else if (Input.GetKeyDown(KeyCode.Alpha7)) camera = BroadcastDirectorBehaviour.CameraC7;
+        else if (Input.GetKeyDown(KeyCode.Alpha8)) camera = BroadcastDirectorBehaviour.CameraC8;
+        else if (Input.GetKeyDown(KeyCode.Alpha9)) camera = BroadcastDirectorBehaviour.CameraC11;
+        else if (Input.GetKeyDown(KeyCode.Keypad1)) camera = BroadcastDirectorBehaviour.CameraC1W;
+        else if (Input.GetKeyDown(KeyCode.Keypad2)) camera = BroadcastDirectorBehaviour.CameraC9;
+        else if (Input.GetKeyDown(KeyCode.Keypad3)) camera = BroadcastDirectorBehaviour.CameraC10;
+        else if (Input.GetKeyDown(KeyCode.Keypad4)) camera = BroadcastDirectorBehaviour.CameraC12;
+        else if (Input.GetKeyDown(KeyCode.Keypad5)) camera = BroadcastDirectorBehaviour.CameraC13;
+        else if (Input.GetKeyDown(KeyCode.Keypad6)) camera = BroadcastDirectorBehaviour.CameraC14;
+        else if (Input.GetKeyDown(KeyCode.KeypadPeriod))
+        {
+            if (controller != null) controller.ToggleDesktopFullScreen();
+            return;
+        }
+        if (camera >= 0) Select(camera);
     }
 
-    private void Select(int camera)
+    public void Select(int camera)
     {
         if (director != null) director.SelectCamera(camera);
     }

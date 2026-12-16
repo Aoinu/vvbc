@@ -1,14 +1,40 @@
 using UnityEngine;
 
 // Pure rules of the broadcast camera (docs/development/broadcast-camera.md): the RenderTexture
-// sizes of the resolution setting, the nearest fielder a follow shot frames with the ball, and
-// the play-over and fit-volume tests. No state; tested from BroadcastDirectorBehaviour.Rules.Tests.cs.
+// sizes of the resolution setting, the batted-ball class, the nearest fielder a follow shot frames
+// with the ball, the play-over and fit-volume tests and the graphics' texts. No state; tested from
+// BroadcastDirectorBehaviour.Rules.Tests.cs.
 public static class BroadcastRules
 {
     public const int Resolution720 = 0;
     public const int Resolution1080 = 1;
     public const int Resolution4K = 2;
     public const int DefaultResolution = Resolution1080;
+
+    // Match phases and halves as the source copies them (MatchRules' values).
+    public const int MatchNotStarted = 0;
+    public const int MatchInProgress = 1;
+    public const int MatchEnded = 2;
+    public const int HalfTop = 0;
+
+    // Batted-ball classes (docs/development/broadcast-camera.md#batted-ball-class).
+    public const int ClassGround = 0;
+    public const int ClassLine = 1;
+    public const int ClassFly = 2;
+    public const int ClassPopUp = 3;
+    public const int ClassFoul = 4;
+    public const int ClassBunt = 5;
+    public const float BuntSpeed = 15f;
+    public const float FoulSprayDegrees = 50f;
+    public const float GroundAngle = 10f;
+    public const float LineAngle = 25f;
+    public const float FlyAngle = 50f;
+
+    // The camera each shot (BroadcastDirectorBehaviour.Shot*) belongs to, as the desk lights it
+    // (BroadcastDirectorBehaviour.Camera*); 0 (Auto) for no shot.
+    private static readonly int[] ShotCameras = { 1, 2, 2, 2, 1, 10, 3, 3, 3, 3, 4, 4, 5, 5, 5, 6, 7, 8, 11, 12, 9, 13, 14, 15 };
+
+    public static int CameraOfShot(int shot) { return shot >= 0 && shot < ShotCameras.Length ? ShotCameras[shot] : 0; }
 
     // A stored value outside the three settings falls back to the default.
     public static int ClampResolution(int resolution)
@@ -24,6 +50,23 @@ public static class BroadcastRules
     public static int Height(int resolution)
     {
         return resolution == Resolution720 ? 720 : resolution == Resolution4K ? 2160 : 1080;
+    }
+
+    // The class of a batted ball from its velocity as the flight starts (home plate at the origin,
+    // center field toward -Z, first base toward -X). Foul first (spray beyond 50° or toward the
+    // backstop), then weak contact, then by launch angle. No velocity: a ground ball.
+    public static int BattedClass(Vector3 v)
+    {
+        float speed = v.magnitude;
+        if (speed < 0.01f) return ClassGround;
+        float spray = Mathf.Atan2(-v.x, -v.z) * Mathf.Rad2Deg;
+        if (v.z > 0f || spray > FoulSprayDegrees || spray < -FoulSprayDegrees) return ClassFoul;
+        if (speed < BuntSpeed) return ClassBunt;
+        float launch = Mathf.Asin(Mathf.Clamp(v.y / speed, -1f, 1f)) * Mathf.Rad2Deg;
+        if (launch < GroundAngle) return ClassGround;
+        if (launch < LineAngle) return ClassLine;
+        if (launch < FlyAngle) return ClassFly;
+        return ClassPopUp;
     }
 
     // The key of the candidate nearest to `target` on the ground plane. The current one is kept
@@ -50,11 +93,11 @@ public static class BroadcastRules
         return best;
     }
 
-    // A held ball within `radius` of the pitching plate on the ground plane: the play is over.
-    public static bool AtPlate(Vector3 ball, Vector3 plate, float radius)
+    // `point` within `radius` of `centre` on the ground plane (the pitching plate, home plate).
+    public static bool AtPlate(Vector3 point, Vector3 centre, float radius)
     {
-        float dx = ball.x - plate.x;
-        float dz = ball.z - plate.z;
+        float dx = point.x - centre.x;
+        float dz = point.z - centre.z;
         return dx * dx + dz * dz <= radius * radius;
     }
 
@@ -63,4 +106,46 @@ public static class BroadcastRules
     {
         return local.x >= -0.5f && local.x <= 0.5f && local.y >= -0.5f && local.y <= 0.5f && local.z >= -0.5f && local.z <= 0.5f;
     }
+
+    // A batter standing on the first-base side of the plate (x < 0) bats left-handed.
+    public static bool BatsLeft(Vector3 batter) { return batter.x < 0f; }
+
+    // ---- Graphics texts ----
+
+    // A team's score-bug label: its name's first three characters, upper case; the default when empty.
+    public static string Abbreviation(string name, string fallback)
+    {
+        if (name == null) return fallback;
+        string trimmed = name.Trim();
+        if (trimmed.Length == 0) return fallback;
+        return (trimmed.Length > 3 ? trimmed.Substring(0, 3) : trimmed).ToUpperInvariant();
+    }
+
+    public static string InningText(int inning, int half)
+    {
+        return (half == HalfTop ? "TOP " : "BOT ") + inning;
+    }
+
+    // The full form's title: FINAL after the game, PLAY BALL before the first pitch, otherwise the
+    // half inning that just ended (the state has already moved on to the next one).
+    public static string FullTitle(int phase, int inning, int half)
+    {
+        if (phase == MatchEnded) return "FINAL";
+        if (inning <= 1 && half == HalfTop) return "PLAY BALL";
+        if (half == HalfTop) return "END OF " + InningText(inning - 1, 1);
+        return "END OF " + InningText(inning, HalfTop);
+    }
+
+    // "3  SS  Name": batting order and position when the roster knows them.
+    public static string CaptionText(int order, string position, string name)
+    {
+        string head = order > 0 ? order.ToString() : "";
+        if (position != null && position.Length > 0) head = head.Length > 0 ? head + "  " + position : position;
+        if (name == null) name = "";
+        return head.Length > 0 ? head + "   " + name : name;
+    }
+
+    public static string PitchCountText(int count) { return count >= 0 ? "P " + count : ""; }
+
+    public static string SpeedText(int kmh) { return kmh > 0 ? kmh + " km/h" : ""; }
 }

@@ -1,11 +1,13 @@
 using Tsukimi;
 using UnityEngine;
+using VRC.SDKBase;
 using VRC.Udon;
 
-// Hands the ball to the broadcast director (BroadcastSourceBehaviour). It sits in Runtime/
-// because Broadcast/ does not see Gameplay/Ball/; it only forwards. The director registers at
-// the first broadcast start, so nothing is registered while the broadcast was never started.
-// Unset ball = no ball events, never held.
+// Hands the ball and the match to the broadcast (BroadcastSourceBehaviour). It sits in Runtime/
+// because Broadcast/ does not see Gameplay/Ball/ or Match/; it only reads and forwards. It listens
+// to the match and the team names only after the first match listener registered (the first
+// broadcast start), so nothing runs while the broadcast was never started. Unset ball = no ball
+// events, never held; unset match = never matchReady.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
 {
@@ -90,11 +92,128 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
     }
 #endif
     public BallBehaviour ball;
+    public MatchControllerBehaviour match;
+    public RosterManagerBehaviour roster;
+    public MatchTeamMetadataBehaviour teamNames;
+
+    private UdonBehaviour[] _listeners = new UdonBehaviour[0];
+    private int[] _state;
 
     public override void RegisterBallListener(UdonBehaviour listener)
     {
         if (ball != null && listener != null) ball.RegisterPresentationListener(listener);
     }
 
+    public override void RegisterMatchListener(UdonBehaviour listener)
+    {
+        if (listener == null) return;
+        for (int i = 0; i < _listeners.Length; i++) if (_listeners[i] == listener) return;
+        UdonBehaviour[] grown = new UdonBehaviour[_listeners.Length + 1];
+        for (int i = 0; i < _listeners.Length; i++) grown[i] = _listeners[i];
+        grown[_listeners.Length] = listener;
+        bool first = _listeners.Length == 0;
+        _listeners = grown;
+        if (first) Listen();
+        Read();
+    }
+
+    // Kept out of RegisterMatchListener: the registrations can run other code.
+    public void Listen()
+    {
+        UdonBehaviour self = (UdonBehaviour)(Component)this;
+        if (match != null) match.AddChangeListener(self);
+        if (teamNames != null) teamNames.AddChangeListener(self);
+    }
+
     public override bool IsBallHeld() { return ball != null && ball.IsHeld(); }
+
+    public override Vector3 GetBattedVelocity() { return ball != null ? ball.sampledVelocity : Vector3.zero; }
+
+    public override int GetPitchKmh()
+    {
+        // A hand pitch only (PitchSpeedDisplayBehaviour's rule): machines have ids from MachineBase.
+        if (ball == null) return 0;
+        int pitcher = ball.releasedPitchPitcher;
+        if (pitcher <= 0 || pitcher >= PitchLineage.MachineBase) return 0;
+        return Mathf.RoundToInt(ball.releasedPitchVelocity.magnitude * 3.6f);
+    }
+
+#if VVBC_PROFILING
+    public void _OnMatchChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnMatchChanged(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_OnMatchChanged()
+#else
+    public void _OnMatchChanged()
+#endif
+    {
+        Read();
+        Notify();
+    }
+
+#if VVBC_PROFILING
+    public void _OnTeamNamesChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnTeamNamesChanged(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_OnTeamNamesChanged()
+#else
+    public void _OnTeamNamesChanged()
+#endif
+    {
+        Read();
+        Notify();
+    }
+
+    public void Notify()
+    {
+        for (int i = 0; i < _listeners.Length; i++)
+            if (_listeners[i] != null) _listeners[i].SendCustomEvent(MatchChangedEventName);
+    }
+
+    // The snapshot of BroadcastSourceBehaviour, from the effective match state in one copy.
+    public void Read()
+    {
+        if (teamNames != null)
+        {
+            awayName = teamNames.GetTeamName(RosterRules.TeamAway);
+            homeName = teamNames.GetTeamName(RosterRules.TeamHome);
+        }
+        if (_state == null) _state = new int[MatchRules.Length];
+        matchReady = match != null && match.IsMatchMode() && match.CopyEffectiveState(_state);
+        if (!matchReady) return;
+        int[] m = _state;
+        phase = m[MatchRules.Phase];
+        live = match.IsLive();
+        inning = m[MatchRules.Inning];
+        half = m[MatchRules.Half];
+        outs = m[MatchRules.Outs];
+        balls = m[MatchRules.Balls];
+        strikes = m[MatchRules.Strikes];
+        awayRuns = MatchRules.TeamRuns(m, RosterRules.TeamAway);
+        homeRuns = MatchRules.TeamRuns(m, RosterRules.TeamHome);
+        runnerMask = (m[MatchRules.Runners] != 0 ? 1 : 0) | (m[MatchRules.Runners + 1] != 0 ? 2 : 0) | (m[MatchRules.Runners + 2] != 0 ? 4 : 0);
+        plateAppearance = m[MatchRules.PaId];
+        batterId = match.GetShownBatterId();
+        ReadPeople(MatchRules.DefenseTeam(m));
+    }
+
+    // The batter's order, position and name, and the defense's pitch count.
+    public void ReadPeople(int defense)
+    {
+        batterOrder = 0;
+        batterPosition = "";
+        batterName = "";
+        pitchCount = -1;
+        if (batterId > 0)
+        {
+            VRCPlayerApi player = VRCPlayerApi.GetPlayerById(batterId);
+            if (Utilities.IsValid(player)) batterName = player.displayName;
+        }
+        if (roster == null || !roster.IsRosterReady()) return;
+        if (batterId > 0)
+        {
+            int order = roster.GetOrderOfPlayer(batterId);
+            if (order >= RosterRules.FirstOrder && order <= RosterRules.LastOrder) batterOrder = order;
+            int role = roster.GetRoleOfPlayer(batterId);
+            if (role >= 0 && role < RosterRules.RoleCount) batterPosition = RosterRules.RoleName(role);
+        }
+        int pitcher = roster.GetPlayerAtRole(defense, RosterRules.RoleP);
+        if (pitcher > 0) pitchCount = match.GetPitchCount(pitcher);
+    }
 }

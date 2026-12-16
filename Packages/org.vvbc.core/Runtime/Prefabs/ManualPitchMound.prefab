@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2888532448286676968}
   - component: {fileID: 9031930517241460925}
   - component: {fileID: 6712467108814904158}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Reticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -243,7 +243,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2198923062589367128}
   - component: {fileID: 8501248912612116185}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: IdealPalm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -428,7 +428,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6832666232081009073}
   - component: {fileID: 397522355990776581}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: ActualPalm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -562,7 +562,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4049481848423614256}
   - component: {fileID: 8271817815043235245}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: PredictionLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -727,7 +727,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1398394926808614083}
   - component: {fileID: 1701547469215922595}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LiveAxisY
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -861,7 +861,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5352552541553073957}
   - component: {fileID: 1505223980291244953}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: GoodAngleEdge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -996,7 +996,7 @@ GameObject:
   - component: {fileID: 7199286275083796539}
   - component: {fileID: 7700842367990311032}
   - component: {fileID: 2058157003588003730}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Lock
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1078,7 +1078,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2998858432176695339}
   - component: {fileID: 1629417682183224196}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LiveAxisZ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1212,7 +1212,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5460414708208762069}
   - component: {fileID: 6752039405340180089}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: BadAngleEdge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1347,7 +1347,7 @@ GameObject:
   - component: {fileID: 8515442038297019738}
   - component: {fileID: 1784748365198449336}
   - component: {fileID: 3515679960352395930}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: TrackingPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1493,7 +1493,7 @@ GameObject:
   - component: {fileID: 7912385110547032986}
   - component: {fileID: 3546441843405113600}
   - component: {fileID: 787222845705527293}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: CrossingMarker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1576,7 +1576,7 @@ GameObject:
   - component: {fileID: 7148006690794816881}
   - component: {fileID: 6218715612586475082}
   - component: {fileID: 3617138109038671752}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1659,7 +1659,7 @@ GameObject:
   - component: {fileID: 2511398913757235698}
   - component: {fileID: 2302220845848341344}
   - component: {fileID: 3395989857183970311}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: PoseLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1829,7 +1829,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4428672879151110860}
   - component: {fileID: 3491402355898683141}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LiveIdealPalm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2031,7 +2031,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5319912286866330074}
   - component: {fileID: 1795154238587970148}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LivePalm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2165,7 +2165,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3964385468969018642}
   - component: {fileID: 5801593270452921827}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: GoodAngleRing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2300,7 +2300,7 @@ GameObject:
   - component: {fileID: 7673673572680612785}
   - component: {fileID: 2931845358505459605}
   - component: {fileID: 8220479263733353494}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LivePoseLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2470,7 +2470,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3290227164698880827}
   - component: {fileID: 2991349147877059483}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LiveAxisX
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2604,7 +2604,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6718260087037351897}
   - component: {fileID: 4521854562030950742}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: HandTrail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2738,7 +2738,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1728209884289397051}
   - component: {fileID: 8412321338998260868}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: SlotAxis
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2873,7 +2873,7 @@ GameObject:
   - component: {fileID: 7783311986165976905}
   - component: {fileID: 1139651186867788807}
   - component: {fileID: 1361110588258024204}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Reticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2956,7 +2956,7 @@ GameObject:
   - component: {fileID: 7402129622610700172}
   - component: {fileID: 6133080489959550646}
   - component: {fileID: 2726294065499376179}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Border
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3038,7 +3038,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2556071357539864426}
   - component: {fileID: 6750962287285163157}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: BadAngleRing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3173,7 +3173,7 @@ GameObject:
   - component: {fileID: 246964887164853281}
   - component: {fileID: 6764937295586310968}
   - component: {fileID: 2817433617553923492}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: IdealMarker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3256,7 +3256,7 @@ GameObject:
   - component: {fileID: 7908545683249283768}
   - component: {fileID: 4346590069518057121}
   - component: {fileID: 9121314936396936947}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}

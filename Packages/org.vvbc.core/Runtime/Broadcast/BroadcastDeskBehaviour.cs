@@ -90,8 +90,12 @@ public partial class BroadcastDeskBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    private static readonly string[] ShotNames = { "C1 CENTER", "C2 HIGH 1B", "C2 HIGH 1B", "C2 HIGH 1B" };
-    private static readonly int[] ShotCameras = { 1, 2, 2, 2 };
+    // By camera (BroadcastDirectorBehaviour.CameraAuto ... CameraC14).
+    public static readonly string[] CameraNames =
+    {
+        "", "C1 CENTER", "C2 HIGH 1B", "C3 LOW 1B", "C4 LOW 3B", "C5 HIGH HOME", "C6 HIGH 3B", "C7 LF STAND", "C8 RF STAND",
+        "C11 WIDE", "C1W CENTER WIDE", "C9 DUGOUT 1B", "C10 DUGOUT 3B", "C12 DIRT", "C13 SKY", "C14 DOLLY",
+    };
     private static readonly string[] ResolutionNames = { "720p", "1080p", "4K" };
     private static readonly Color OnAirColor = new Color(0.94f, 0.22f, 0.20f, 1f);
     private static readonly Color OffColor = new Color(0.40f, 0.45f, 0.48f, 1f);
@@ -116,12 +120,13 @@ public partial class BroadcastDeskBehaviour : TsukimiBehaviour
 
     [Header("Cameras")]
     public Toggle autoToggle;
-    [Tooltip("Camera 1, 2, ... in key order.")]
+    [Tooltip("BroadcastDirectorBehaviour.CameraC1 ... CameraC14 in order (toggle i = camera i + 1).")]
     public Toggle[] cameraToggles = new Toggle[0];
 
     [Header("Output")]
     [Tooltip("720p, 1080p, 4K.")]
     public Toggle[] resolutionToggles = new Toggle[0];
+    public Toggle graphicsToggle;
     public Toggle fullScreenToggle;
     public TextMeshProUGUI cameraInFrameText;
     public Image cameraInFrameDot;
@@ -146,13 +151,13 @@ public partial class BroadcastDeskBehaviour : TsukimiBehaviour
         int resolution = controller.resolution;
         int onAir = director.onAir;
         bool manual = director.manual;
-        bool shotKnown = started && onAir >= 0 && onAir < ShotNames.Length;
-        int lit = !started ? -1 : manual ? director.manualCamera : shotKnown ? ShotCameras[onAir] : -1;
+        int onAirCamera = started ? BroadcastRules.CameraOfShot(onAir) : BroadcastDirectorBehaviour.CameraAuto;
+        int lit = !started ? -1 : manual ? director.manualCamera : onAirCamera;
 
         if (statusText != null) statusText.text = started ? "ON AIR" : "OFF";
         if (onAirDot != null) onAirDot.color = started ? OnAirColor : OffColor;
         if (summaryText != null) summaryText.text = ResolutionNames[resolution] + (started ? (manual ? "  |  MANUAL" : "  |  AUTO") : "");
-        if (shotText != null) shotText.text = shotKnown ? ShotNames[onAir] : "";
+        if (shotText != null) shotText.text = CameraNames[onAirCamera];
         if (modeText != null) modeText.text = started ? (manual ? "MANUAL" : "AUTO") : "";
         if (monitor != null)
         {
@@ -180,6 +185,7 @@ public partial class BroadcastDeskBehaviour : TsukimiBehaviour
             Toggle toggle = resolutionToggles[i];
             if (toggle != null && toggle.isOn != (i == resolution)) toggle.isOn = i == resolution;
         }
+        if (graphicsToggle != null && graphicsToggle.isOn != controller.graphicsOn) graphicsToggle.isOn = controller.graphicsOn;
         if (fullScreenToggle != null)
         {
             fullScreenToggle.interactable = !controller.inVr;
@@ -286,6 +292,17 @@ public partial class BroadcastDeskBehaviour : TsukimiBehaviour
             controller.SetResolution(i);
             return;
         }
+    }
+
+#if VVBC_PROFILING
+    public void _GraphicsToggled() { double vvbcStart = VvbcBegin(false); VvbcBodyU_GraphicsToggled(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_GraphicsToggled()
+#else
+    public void _GraphicsToggled()
+#endif
+    {
+        if (_applying || controller == null || graphicsToggle == null) return;
+        controller.SetGraphics(graphicsToggle.isOn);
     }
 
 #if VVBC_PROFILING
