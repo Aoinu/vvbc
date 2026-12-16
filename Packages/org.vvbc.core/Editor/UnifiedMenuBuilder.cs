@@ -362,14 +362,17 @@ namespace VVBC.Editor
         private static GameObject BuildPerkPage(RectTransform host, UdonBehaviour view)
         {
             var page = Page(host, "PerksPage");
-            var header = Label(page, "Header", 0f, 0f, InnerW, 52f, "", FontNormal, MutedText);
+            float pointsX = InnerW - PointsBlockW;
+            var header = Label(page, "Header", 0f, 0f, pointsX - 16f, 52f, "", FontNormal, MutedText);
             header.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(header);
             string[] jumps = { "_ShowBatting", "_ShowPitching", "_ShowRunning", "_ShowFielding", "_ShowVisual" };
             for (int k = 0; k < PerkCatalog.CategoryCount; k++)
-                MenuButton(page, "Show" + PerkCatalog.CategoryName(k).Replace(" ", ""), k * 212f, 60f, 200f, 56f,
+                MenuButton(page, "Show" + PerkCatalog.CategoryName(k).Replace(" ", ""), k * 188f, 60f, 180f, 56f,
                     PerkCatalog.CategoryName(k).ToUpperInvariant(), FontSmall, view, jumps[k], out _);
-            float statusX = PerkCatalog.CategoryCount * 212f + 16f;
-            var status = Label(page, "Status", statusX, 56f, InnerW - statusX, 68f, "", FontSmall, AccentText);
+            float statusX = PerkCatalog.CategoryCount * 188f + 8f;
+            var points = PointsBlock(page, pointsX, 0f, PerkScrollTop - 8f);
+            var status = Label(page, "Status", statusX, 56f, pointsX - 16f - statusX, 68f, "", FontSmall, AccentText);
             status.alignment = TextAlignmentOptions.TopLeft;
             status.enableWordWrapping = true;
 
@@ -483,8 +486,27 @@ namespace VVBC.Editor
             Set(view, "headerText", header);
             Set(view, "statusText", status);
             Set(view, "statsText", stats);
+            Set(view, "pointsText", points);
             Set(view, "debuffMark", _down);
             return page.gameObject;
+        }
+
+        // The points in use and available (issue #51): a small caption over a large value that the
+        // view colours green within the budget and red over it.
+        private const float PointsBlockW = 380f;
+
+        private static TextMeshProUGUI PointsBlock(RectTransform page, float x, float y, float h)
+        {
+            Label(page, "PointsCaption", x, y, PointsBlockW, 24f, "POINTS USED / AVAILABLE", FontSmall, MutedText)
+                .alignment = TextAlignmentOptions.TopRight;
+            var value = Label(page, "Points", x, y + 22f, PointsBlockW, h - 22f, "", FontHuge, TextColor);
+            value.alignment = TextAlignmentOptions.MidlineRight;
+            value.fontStyle = FontStyles.Bold;
+            value.enableWordWrapping = false;
+            value.enableAutoSizing = true;
+            value.fontSizeMin = FontLarge;
+            value.fontSizeMax = FontHuge;
+            return value;
         }
 
         // The vertical normalized position that puts a section's top at the viewport's top (1 =
@@ -555,8 +577,12 @@ namespace VVBC.Editor
             }
             var clear = MenuButton(page, "Clear", builds.Length * 172f + 16f, 0f, 200f, 72f, "CLEAR", FontNormal, view, "_Clear", out _);
             float headerX = builds.Length * 172f + 240f;
-            var header = Label(page, "Header", headerX, 0f, InnerW - headerX, 72f, "", FontNormal, MutedText);
-            header.alignment = TextAlignmentOptions.MidlineRight;
+            float pointsX = InnerW - PointsBlockW;
+            var header = Label(page, "Header", headerX, 0f, pointsX - 20f - headerX, 88f, "", FontNormal, MutedText);
+            header.alignment = TextAlignmentOptions.MidlineLeft;
+            header.enableWordWrapping = true;
+            AutoSize(header);
+            var points = PointsBlock(page, pointsX, 0f, 96f);
 
             var images = new Image[PerkBuildPageBehaviour.IconSlots];
             var badges = new TextMeshProUGUI[PerkBuildPageBehaviour.IconSlots];
@@ -608,6 +634,7 @@ namespace VVBC.Editor
             Set(view, "headerText", header);
             Set(view, "statusText", status);
             Set(view, "infoText", info);
+            Set(view, "pointsText", points);
             Set(view, "navigation", navigation);
             Set(view, "perksPage", perksPage);
             Set(view, "debuffMark", _down);
@@ -690,7 +717,7 @@ namespace VVBC.Editor
                 names[c] = Label(card, "Name", 24f, 10f, 700f, 44f, "", FontNormal, TextColor);
                 names[c].alignment = TextAlignmentOptions.MidlineLeft;
                 names[c].overflowMode = TextOverflowModes.Ellipsis;
-                points[c] = Label(card, "Points", 740f, 10f, 320f, 44f, "", FontNormal, AccentText);
+                points[c] = Label(card, "Points", 740f, 10f, 480f, 44f, "", FontNormal, AccentText);
                 points[c].alignment = TextAlignmentOptions.MidlineLeft;
                 for (int i = 0; i < icons; i++)
                 {
@@ -836,14 +863,19 @@ namespace VVBC.Editor
             int rows = PitchRepertoirePageBehaviour.RowCount;
             var rowObjects = new GameObject[rows];
             var typeTexts = new TextMeshProUGUI[rows];
+            var numberTexts = new TextMeshProUGUI[rows];
+            var slotLocks = new Image[rows];
             var removes = new Button[rows];
             for (int i = 0; i < rows; i++)
             {
                 float y = PerkTop + i * (RepertoireRowH + RepertoireRowGap);
                 var row = Area(page, "Slot" + (i + 1), 0f, y, RepertoireSlotsW, RepertoireRowH);
                 Part("Atoms/Panels/PanelWithBorder", row, "Panel", 0f, 0f, RepertoireSlotsW, RepertoireRowH).GetComponent<Image>().raycastTarget = false;
-                Label(row, "Number", 24f, 0f, 140f, RepertoireRowH, "SLOT " + (i + 1), FontNormal, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
-                typeTexts[i] = Label(row, "Type", 180f, 0f, RepertoireSlotsW - 180f - 260f, RepertoireRowH, "", FontLarge, TextColor);
+                numberTexts[i] = Label(row, "Number", 24f, 0f, 120f, RepertoireRowH, "SLOT " + (i + 1), FontNormal, MutedText);
+                numberTexts[i].alignment = TextAlignmentOptions.MidlineLeft;
+                slotLocks[i] = IconImage(row, "Lock", 140f, (RepertoireRowH - 44f) / 2f, 44f, LockIcon);
+                slotLocks[i].color = Color.clear;
+                typeTexts[i] = Label(row, "Type", 200f, 0f, RepertoireSlotsW - 200f - 260f, RepertoireRowH, "", FontLarge, TextColor);
                 typeTexts[i].alignment = TextAlignmentOptions.MidlineLeft;
                 if (i > 0)
                     removes[i] = MenuButton(row, "Remove", RepertoireSlotsW - 236f, 16f, 212f, RepertoireRowH - 32f, "REMOVE", FontNormal, view,
@@ -854,6 +886,7 @@ namespace VVBC.Editor
             float typesX = RepertoireSlotsW + 48f;
             Label(page, "TypesHeading", typesX, PerkTop, InnerW - typesX, 44f, "PITCH TYPES", FontNormal, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
             var toggles = new Toggle[PitchRepertoire.TypeCount];
+            var typeLocks = new Image[PitchRepertoire.TypeCount];
             for (int type = 0; type < toggles.Length; type++)
             {
                 float x = typesX + (type % 2) * (RepertoireTypeW + RepertoireTypeGap);
@@ -869,12 +902,16 @@ namespace VVBC.Editor
                     text.enableWordWrapping = false;
                 }
                 toggles[type] = SetUpToggle(rect.GetComponent<Toggle>(), null, view, "_OnTypeToggle", false);
+                typeLocks[type] = IconImage(page, "Type" + name.Replace("-", "").Replace(" ", "") + "Lock", x + RepertoireTypeW - 40f,
+                    y + (RepertoireTypeH - 32f) / 2f, 32f, LockIcon);
+                typeLocks[type].color = Color.clear;
             }
 
             float noteY = PerkTop + 56f + 5 * (RepertoireTypeH + RepertoireTypeGap) + 8f;
             var note = Label(page, "Explain", typesX, noteY, InnerW - typesX, 120f,
-                "Only these types can be pitched (bullpens and practice too), and a catcher leads only from them. The 4-Seam is always in; " +
-                "the Pitch Repertoire perk (Perks > Pitching) sets the slots.", FontSmall, MutedText);
+                "Only the types in usable slots can be pitched (bullpens and practice too), and a catcher leads only from them. The 4-Seam is always in; " +
+                "the Pitch Repertoire perk (Perks > Pitching) sets the usable slots. Slots past them are locked: their types are kept for later " +
+                "and can be removed.", FontSmall, MutedText);
             note.alignment = TextAlignmentOptions.TopLeft;
             note.enableWordWrapping = true;
             var status = Label(page, "Status", typesX, noteY + 130f, InnerW - typesX, 116f, "", FontSmall, AccentText);
@@ -882,6 +919,9 @@ namespace VVBC.Editor
             status.enableWordWrapping = true;
 
             Set(view, "slotRows", rowObjects);
+            Set(view, "slotNumberTexts", numberTexts);
+            Set(view, "slotLockIcons", slotLocks);
+            Set(view, "typeLockIcons", typeLocks);
             Set(view, "slotTypeTexts", typeTexts);
             Set(view, "slotRemoveButtons", removes);
             Set(view, "typeToggles", toggles);
@@ -1668,7 +1708,7 @@ namespace VVBC.Editor
         }
 
         // Glove (GloveLockerBehaviour): the worn state on the left, Equip / Unequip and Adjust, and
-        // a short hint when an action is not possible now.
+        // a short hint when an action is not possible now; under it the CATCH AREA switch.
         private static float BuildGloveSection(RectTransform section, UdonBehaviour glove)
         {
             const float top = SectionHeadingH, h = FieldingRowH, gap = 20f, stateW = 520f, buttonW = 360f;
@@ -1690,7 +1730,14 @@ namespace VVBC.Editor
             Set(glove, "hintTmp", hint);
             Set(glove, "equipButton", equip);
             Set(glove, "adjustButton", adjust);
-            return SectionEnd(section, top + h);
+            // CATCH AREA (issue #50): the catch volume shown to the glove's owner only.
+            const float switchGap = 12f, switchH = 110f;
+            float switchY = top + h + switchGap;
+            var catchArea = TextSwitchRow(section, "CatchArea", switchY, switchH, "CATCH AREA",
+                "Shows your glove's catch area to you only. Display only: catching does not change.",
+                "OFF", "ON", glove, "_CatchVolumeToggled");
+            Set(glove, "catchVolumeToggle", catchArea);
+            return SectionEnd(section, switchY + switchH);
         }
 
         // Pitcher (ManualPitchPanelBehaviour): where the release plate stands, a short guide, and
@@ -2292,6 +2339,7 @@ namespace VVBC.Editor
 
         // VRC Icons (black.kit.launchpadicons): Join for a teleport.
         private const string JoinIcon = "Packages/black.kit.launchpadicons/Runtime/Join.svg";
+        private const string LockIcon = "Packages/black.kit.launchpadicons/Runtime/Lock.svg";
 
         // An icon in place of a button's label: in the label's colour, square, centred in the body.
         private static Image ButtonIcon(Button button, string iconPath)

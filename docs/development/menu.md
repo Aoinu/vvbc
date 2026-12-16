@@ -294,10 +294,9 @@ whether or not the menu is open (the panel's object is always active).
 
 **Fielding.** One page in three sections, top to bottom: Glove, Pitcher, Throwing (issue #46). All
 of it fits the page: no scroll view. Each section is a heading over one row of large buttons, for
-the VR laser and the desktop alike. The timing cap, the catch area and the OUT / SAFE barrier are
-not on the page; their settings and PlayerData keys are unchanged (`ManualPitchPlayerSettingsBehaviour`,
-`GloveBehaviour.showCatchVolume`, `FieldingPlayerSettingsBehaviour.barrierShown`), and whether they get
-a screen of their own is open.
+the VR laser and the desktop alike. The timing cap and the OUT / SAFE barrier are not on the page;
+their settings and PlayerData keys are unchanged (`ManualPitchPlayerSettingsBehaviour`,
+`FieldingPlayerSettingsBehaviour.barrierShown`), and whether they get a screen of their own is open.
 
 **Glove.** The glove locker's row (`GloveLockerBehaviour`): the worn state on the left (Equipped /
 Not equipped, and Manual or the roster's reason), **Equip / Unequip** (not while the roster equips
@@ -319,6 +318,13 @@ the panel stays inside the menu. Saving ([fielding system](fielding-system.md#ca
 - Every path uses the glove's one validation and commit (`_ConfirmCalibration`), which leaves
   adjusting: Cancel, the page hiding and the wait ending together save at most once. Losing the
   right to adjust (live play, sides changing) cancels as before (`SetAutomaticEquipment`).
+
+Under the row, **CATCH AREA** (issue #50): a vrcui `TextLSlideSwitch` row like Throwing's, Off / On
+texts `OFF` / `ON` (`catchVolumeToggle`, `_CatchVolumeToggled`). It shows the glove's catch volume to
+its owner only (`GloveBehaviour.showCatchVolume`): drawn while the glove is worn or being adjusted,
+never to other players, and catching does not change. It is not saved: every join starts OFF. Each
+drawing of the row moves the switch to the glove's setting without counting it as a press; without a
+glove the switch is off and not interactable.
 
 The glove is still found once among the local PlayerObjects and the locker is its one listener;
 the glove's own rules decide every operation.
@@ -410,16 +416,21 @@ Implemented 2026-12-14 (device check pending; [perk build](perk-build.md#6-ãƒ¡ãƒ
 
 - **Build** (page id 15, first tab, `PerkBuildPageBehaviour`): BUILD 1 / 2 / 3 toggles and CLEAR
   (confirmation), the build as icons (four buff slots with dashed empty frames, the free perks in
-  force, up to two rows of debuffs), the points earned / spent and the abilities the build changes.
-  Pressing an icon opens the Perks tab at that perk's section. The toggles and CLEAR wait for the
-  saved builds.
+  force, up to two rows of debuffs) and the abilities the build changes. The points are a large
+  `used / available pt` block at the top right (caption `POINTS USED / AVAILABLE`, green within the
+  budget, red over it; issue #51), and an invalid build shows `BUILD INVALID: reason` in red under
+  the header with its paid perks dimmed (issue #52). Pressing an icon opens the Perks tab at that
+  perk's section. The toggles and CLEAR wait for the saved builds.
 - **Perks** (page id 8, `PerkPageBehaviour`): one vertical scroll view (`ScrollRect` built in code,
   masked viewport, vrcui VScrollbar) with a section per category (Batting ... Visual Aids) and jump
   buttons above it; the stage buttons show the points (`II -14`, `DEBUFF +4`), `BAN` or `FREE`.
+  The same points block as the Build tab sits at the top right; the header carries
+  `BUILD INVALID: reason` in red for an invalid build.
   Every category's abilities are on the right. The builder works out each section's scroll position
   (`sectionPositions`).
 - **Players** (page id 16, `PerkPlayersPageBehaviour`): one card per player in PlayerID order (name,
-  points, the perks in force as icons), 40 cards made up front (the list's height follows the
+  `used / available pt` in green or red with a red `INVALID` for an invalid build, the perks in
+  force as icons), 40 cards made up front (the list's height follows the
   players). It reads each player's PlayerPerkBehaviour and draws only while shown.
 
 The icons come from the same `MenuIcons` sprites (`EmptySlot.svg` is the dashed empty frame); the
@@ -429,7 +440,9 @@ card order everywhere is `PerkCards.AllCards`.
 
 Implemented 2026-12-14 (device check pending). Category **Pitch** (id 5, shown after Perks), one tab
 **Repertoire** (page id 13, `PitchRepertoirePageBehaviour` on `Logic/PitchRepertoire`): the local
-player's pitch type slots and the type selection. See
+player's pitch type slots and the type selection. All six slot rows are always built; rows past the
+stage's slot count are locked (grey, `Lock.svg` from `black.kit.launchpadicons`, issue #53), and
+every type toggle carries a lock image shown for a locked type. See
 [player perks: Pitch page](player-perks.md#pitch-page). No summon route opens it.
 
 ### Perk Rules

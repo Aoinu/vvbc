@@ -1,6 +1,7 @@
 // Pitch type repertoire of the Pitch Repertoire perk (docs/development/player-perks.md): the
-// ordered pitch types a pitcher may select on a mound, at most the slot count of their stage.
-// The 4-Seam is always slot 1 and counts as one type; no type is held twice; slots may be empty.
+// ordered pitch types of a pitcher, up to MaxSlots, packed from slot 1. The first types up to the
+// slot count of their stage are usable on a mound; the rest are kept, locked (issue #53). The
+// 4-Seam is always slot 1 and counts as one type; no type is held twice.
 //
 // The perk module cannot see Ball/PitchType (a program sees its own folder and below), so the
 // type ids and names are repeated here; ManualPitchBehaviour.Perks.Tests checks that they match.
@@ -14,6 +15,8 @@ public static class PitchRepertoire
 
     // Largest slot count of any stage (Pitch Repertoire III), the array size of a repertoire.
     public const int MaxSlots = 6;
+    // Version written at the start of a saved repertoire (Encode).
+    public const string SaveVersion = "1";
     // Slots without a Pitch Repertoire perk.
     public const int StandardSlots = 2;
 
@@ -63,7 +66,7 @@ public static class PitchRepertoire
     }
 
     // Result of adding `type` (PerkRules codes): Ok, UnknownPitchType, PitchTypeDuplicate or
-    // PitchSlotsFull. Nothing is changed.
+    // PitchSlotsFull (no empty usable slot: the next slot is past `slots`, locked). Nothing is changed.
     public static int CheckAdd(int[] types, int count, int slots, int type)
     {
         if (!IsValidType(type)) return PerkRules.UnknownPitchType;
@@ -111,6 +114,34 @@ public static class PitchRepertoire
         int next = (index + step) % count;
         if (next < 0) next += count;
         return types[next];
+    }
+
+    // The saved form of a repertoire (PlayerData, issue #53): "1|0,4,6" = version, the held types
+    // in order, locked ones included.
+    public static string Encode(int[] types, int count)
+    {
+        string text = SaveVersion + "|";
+        for (int i = 0; i < count && i < types.Length; i++) text += (i == 0 ? "" : ",") + types[i];
+        return text;
+    }
+
+    // The types of a saved repertoire into `into` (unchecked: Sanitize them). Another version or a
+    // broken form gives no types. Returns the count.
+    public static int Decode(string text, int[] into)
+    {
+        if (text == null || text == "") return 0;
+        string[] parts = text.Split('|');
+        if (parts.Length != 2 || parts[0] != SaveVersion || parts[1] == "") return 0;
+        string[] items = parts[1].Split(',');
+        int count = 0;
+        for (int i = 0; i < items.Length && count < into.Length; i++)
+        {
+            int type;
+            if (!int.TryParse(items[i], out type)) continue;
+            into[count] = type;
+            count++;
+        }
+        return count;
     }
 
     // "4-Seam, Slider" for status lines.

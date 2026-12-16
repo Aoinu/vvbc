@@ -268,15 +268,25 @@ their **repertoire**, chosen in advance; the perk sets how many types (slots) it
   apply unchanged (one stage per series, buff against debuff).
 - **The 4-Seam is always slot 1 and counts as one type.** It cannot be removed or replaced, so a
   repertoire is never empty and the Debuff's repertoire is the 4-Seam alone.
-- **Repertoire.** An ordered list of pitch type ids (`PitchType`), at most the slot count, no type
-  twice, 4-Seam first. Slots may stay empty. The order is the order the types were added (slot 1,
+- **Repertoire.** An ordered list of pitch type ids (`PitchType`), at most `MaxSlots` (6) whatever
+  the stage, no type twice, 4-Seam first. The first `SlotsFor(stage)` types are **usable**; the
+  rest are kept in **locked** slots (issue #53, 2026-12-15). Slots may stay empty. The order is the order the types were added (slot 1,
   2, ...); it is the order shown and the order the right stick cycles through. There is no
   reordering: remove a type and add it again to move it to the end.
-- **Initial repertoire** of a new PlayerObject: 4-Seam, Slider (the standard's 2 slots).
-- **Fewer slots** (a stage change down, e.g. III → std, or taking the Debuff): the types beyond the
-  new count are removed from the end, in the same commit and sync as the perk change, so no client
-  ever sees the new perk with the old, too long repertoire. The page's status line names the
-  removed types. **More slots**: the new slots stay empty (nothing is added automatically).
+- **Initial repertoire** of a new PlayerObject: 4-Seam, Slider (the standard's 2 slots), until the
+  saved one is restored.
+- **Fewer slots** (a stage change down, e.g. III → std, taking the Debuff, a build switch or an
+  invalid build): nothing is removed. The types past the new count stay in their slots, locked:
+  they cannot be pitched or led, and they become usable again as they were when the slots come
+  back. **More slots**: kept types become usable; the rest of the new slots stay empty.
+- **Adding** goes only into an empty usable slot (`PitchSlotsFull` when every usable slot is
+  taken, even with locked slots free). **Removing** works on any type but the 4-Seam, locked ones
+  included; the later types move up one slot (so a locked type can become usable).
+- **Saved** in PlayerData under `vvbc.pitch.repertoire` (string, version `1`: `1|0,4,6`, type ids
+  in slot order, locked types included), separately from the perk builds. The owner writes it on
+  every edit; `OnPlayerRestored` reads it and sanitizes it to `MaxSlots` (never trimming to the
+  slot count). Until then the Repertoire page cannot edit (`Loading saved data...`). A missing,
+  broken or other-version string keeps the initial repertoire.
 - **Where it applies**: every mound with a `ManualPitchBehaviour` (main mounds, bullpens, every
   field mode, practice included), for the local player's hand pitches. In a world without the
   perk system every type stays selectable (as before). The batting pitcher (machine), each type's
@@ -286,15 +296,16 @@ their **repertoire**, chosen in advance; the perk sets how many types (slots) it
 
 API on `PlayerPerkBehaviour` (owner only for edits, `PerkRules` result codes, the change event
 `_OnPerksChanged` as for perks): `TryAddPitchType(type)` (to the first empty slot),
-`TryRemovePitchType(type)`, `GetPitchSlotCount()`, `GetRepertoireCount()`,
-`GetRepertoireType(i)`, `HasPitchType(type)`. New result codes after the existing ones:
+`TryRemovePitchType(type)`, `GetPitchSlotCount()`, `GetRepertoireCount()` (usable and locked),
+`GetUsableRepertoireCount()`, `GetRepertoireType(i)`, `IndexOfPitchType(type)`, `HasPitchType(type)`,
+`IsRepertoireRestored()`. New result codes after the existing ones:
 `PitchTypeFixed` (removing the 4-Seam), `PitchTypeDuplicate`, `PitchSlotsFull`, `UnknownPitchType`,
 `PitchTypeNotSelected`; `NotEditable` as for perks; `CheckAddPitchType(type)` checks an add
-without changing anything, `CopyRepertoire(into)` copies it for the mound and the catcher, and
-`GetLastTrimmed()` names the types the last commit removed. The pure rules are in the static
+without changing anything, and `CopyRepertoire(into)` copies the usable types only, for the mound
+and the catcher (locked types never reach them). Edits return `NotRestored` before the saved
+repertoire is restored. The pure rules are in the static
 `PitchRepertoire` (`Perk/PitchRepertoire.cs`: `SlotsFor`, `Initial`, `CheckAdd`, `CheckRemove`,
-`Sanitize`, `Step`, `TypeName`); trimming is `PlayerPerkBehaviour.TrimRepertoire`, run at the
-start of every commit. `PitchRepertoire` repeats the `PitchType` ids and names, because the Perk
+`Sanitize`, `Encode`, `Decode`, `Step`, `TypeName`). `PitchRepertoire` repeats the `PitchType` ids and names, because the Perk
 folder's programs cannot see `Ball/PitchType`; `ManualPitchBehaviour.Perks.Tests.cs` checks that
 they match.
 
@@ -484,16 +495,18 @@ mound or plate, and nothing of another player's pitching is changed.
   its player). `Perks` is Manual sync: `_syncedPerks` (the ids, exact length) and
   `_syncedRevision`, sent once per committed change. Ability values are not synced.
 - Other clients take a received selection only when its revision is newer than the one held,
-  and rebuild it with the same rules (`PerkRules.Sanitize`: unknown, unimplemented, duplicate or
-  conflicting ids are dropped). They never apply it.
+  and keep it as sent (`PerkRules.CopyIds`) and judge it with the same pure `PerkRules.Validate` as
+  the owner: an invalid selection falls back to the grants alone on every client
+  ([perk build](perk-build.md) §2.5). They never apply it.
 - The pitch type repertoire travels in the same sync: `_syncedRepertoire` (type ids, exact
   length, at most 6) with the same revision. Receivers rebuild it with
-  `PitchRepertoire.Sanitize` (unknown and duplicate ids dropped, the 4-Seam first, trimmed
-  to the slot count of the sanitized perks). It is synced because the catcher's client needs the
+  `PitchRepertoire.Sanitize` (unknown and duplicate ids dropped, the 4-Seam first, at most
+  `MaxSlots`; locked types are synced too and the usable count follows the effective perks). It is synced because the catcher's client needs the
   pitcher's repertoire; it is applied only on the owner's client.
 - Late joiners receive the current selection by Manual sync. A new PlayerObject (join, rejoin,
   new instance) starts with no perks, the initial repertoire (4-Seam, Slider) and revision 0;
-  leaving destroys it. Nothing is persisted.
+  leaving destroys it. The perk builds and the repertoire are restored from the owner's PlayerData
+  ([perk build](perk-build.md) §11.4).
 - Results of a perk (a batted ball, a catch) travel through the existing synchronization.
 
 ## Menu pages
@@ -542,15 +555,17 @@ Practice, Player, Perks, Pitch, Config) with one tab, **Repertoire** (page id 13
 None). Like the Perks pages it finds the local player's `Perks` by itself, registers for
 `_OnPerksChanged` and draws only while shown; all rules stay in `PlayerPerkBehaviour`.
 
-- **Slots** (left): one row per slot of the current stage (1-6): the slot number and the type
-  name, `4-Seam (fixed)` in slot 1, `Empty` for an empty slot. A filled row other than slot 1 has
-  a REMOVE button. Above the rows: `Slots 2 / 2 (Pitch Repertoire: Standard)`.
+- **Slots** (left): always six rows: the slot number and the type name, `4-Seam (fixed)` in slot 1,
+  `Empty` for an empty usable slot. Rows past the stage's slot count are locked: grey text, a lock
+  icon (`Lock.svg` of `black.kit.launchpadicons`) and `Locked` when empty. A filled row other than
+  slot 1 has a REMOVE button (locked rows too). Above the rows:
+  `Slots 2 / 2 (+1 locked) (Pitch Repertoire: Standard)` (the `(+n locked)` part only with locked types).
 - **Types** (right): the ten types as vrcui toggle buttons in `PitchType` order. A selected type is
   on (amber), pressing an unselected one adds it to the first empty slot, pressing a selected one
-  removes it; the 4-Seam is on and not interactable; with every slot filled the unselected types
-  are not interactable.
+  removes it; the 4-Seam is on and not interactable; with every usable slot filled the unselected
+  types are not interactable. A locked type is on with a lock mark.
 - **Status line**: the last result or rejection (`Pitch slots are full: remove a type first or
-  raise Pitch Repertoire.`), and the types removed by a stage change.
+  raise Pitch Repertoire.`), or `Loading saved data...` until the saved repertoire is restored.
 - Only the owner can press (every button is not interactable elsewhere). The summon routes never
   open this page.
 
@@ -661,8 +676,8 @@ The design is [Perk build](perk-build.md); this section lists where it lives in 
   teleport into the fence zone, 3.28 after leaving, 3.00 after Clear All.
 
 Pitch Repertoire (implemented 2026-12-14): `PlayerPerkBehaviour.Tests.cs` (the
-initial repertoire, add / remove / fixed 4-Seam / duplicate / full / unknown, trimming from the
-end in one commit with a stage change down, empty slots after a stage up, `Sanitize`,
+initial repertoire, add / remove / fixed 4-Seam / duplicate / full / unknown, locked types kept on
+a stage change down and usable again after a stage up, saving and restoring, `Sanitize`,
 `Mimic` delivery, late join and stale revisions); `ManualPitchBehaviour.Perks.Tests.cs` (the stick
 cycling only through the repertoire in slot order, the Debuff's single type, a removed selected
 type going to the 4-Seam with the lock solved again, a fixed release unchanged, all ten types
