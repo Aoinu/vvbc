@@ -20,7 +20,8 @@ public partial class PitchCrossingBehaviour
         resultListener = (UdonBehaviour)(Component)this;
         _resultNoticesForTest = 0; _plateNoticesForTest = 0;
         // In the dirt 1.2 m before the plate.
-        NotifyGroundContact(1.01f, new Vector3(0.1f, 0.04f, 1.2f), new Vector3(0f, -2f, -30f), Vector3.zero);
+        NotifyGroundContact(1.01f, new Vector3(0.1f, 0.04f, 1.2f), new Vector3(0f, -2f, -30f), Vector3.zero,
+            new Vector3(0f, 3f, -28f));
     }
 
     [TsukimiTest]
@@ -33,7 +34,7 @@ public partial class PitchCrossingBehaviour
         double resultBefore = resultTime;
         // After the bounce, toward the catcher.
         AcceptSample(1.02f, new Vector3(0.1f, 0.3f, 0.9f), new Vector3(0f, 3f, -28f));
-        Assert.AreEqual(0, _plateNoticesForTest, "the first sample after the bounce starts the watch");
+        Assert.AreEqual(0, _plateNoticesForTest, "the first sample after the bounce is still before the plate");
         AcceptSample(1.04f, new Vector3(0.1f, 0.35f, 0.34f), new Vector3(0f, 2f, -28f));
         Assert.AreEqual(0, _plateNoticesForTest, "not at the plate's middle yet");
         AcceptSample(1.06f, new Vector3(0.1f, 0.38f, -0.22f), new Vector3(0f, 1f, -28f));
@@ -45,6 +46,28 @@ public partial class PitchCrossingBehaviour
         Assert.IsFalse(PlateWatching());
         AcceptSample(1.08f, new Vector3(0.1f, 0.4f, -0.8f), new Vector3(0f, 1f, -28f));
         Assert.AreEqual(1, _plateNoticesForTest, "told once");
+    }
+
+    [TsukimiTest]
+    public void ABounceJustBeforeThePlatesMiddleIsWatchedFromTheContact()
+    {
+        _origin = Vector3.zero; _forward = Vector3.forward; _right = Vector3.right;
+        _depth = 0.4318f; _width = 0.4318f; _bottom = 0.7f; _top = 1.3f; _radius = 0.04f;
+        _previousTime = 1f; _previousPosition = new Vector3(0.1f, 0.15f, 0.9f);
+        _previousVelocity = new Vector3(0f, -4f, -30f); tracking = true;
+        hasFrontCrossing = true; frontCrossing = new Vector3(0.1f, 0.1f, 0.4318f);
+        resultListener = (UdonBehaviour)(Component)this;
+        _resultNoticesForTest = 0; _plateNoticesForTest = 0;
+        // On the plate's front half, 0.1 m before its middle.
+        NotifyGroundContact(1.01f, new Vector3(0.1f, 0.04f, 0.32f), new Vector3(0f, -4f, -30f), Vector3.zero,
+            new Vector3(0f, 1.2f, -26f));
+        Assert.IsTrue(bounced && PlateWatching());
+        // The next physics step already ends behind the middle.
+        AcceptSample(1.02f, new Vector3(0.1f, 0.05f, 0.06f), new Vector3(0f, 1.1f, -26f));
+        Assert.IsTrue(plateReached, "the middle was passed between the contact and this sample");
+        Assert.AreEqual(1, _plateNoticesForTest);
+        Assert.IsTrue(plateTime > 1.01f && plateTime < 1.02f);
+        Assert.IsTrue(Mathf.Abs(platePoint.z - 0.2159f) < 0.001f);
     }
 
     [TsukimiTest]
@@ -129,7 +152,8 @@ public partial class PitchCrossingBehaviour
         _previousVelocity = new Vector3(0f, -2f, -30f); tracking = true;
         hasFrontCrossing = true; frontCrossing = new Vector3(0.1f, 0.3f, 0.4318f);
         resultListener = null;
-        NotifyGroundContact(1.01f, new Vector3(0.1f, 0.04f, 1.2f), new Vector3(0f, -2f, -30f), Vector3.zero);
+        NotifyGroundContact(1.01f, new Vector3(0.1f, 0.04f, 1.2f), new Vector3(0f, -2f, -30f), Vector3.zero,
+            new Vector3(0f, 3f, -28f));
         Assert.IsFalse(PlateWatching(), "the batting pitcher's displays need nothing more");
     }
 
@@ -199,7 +223,7 @@ public partial class PitchCrossingBehaviour
         _previousTime = 1f; _previousPosition = new Vector3(0.1f, 0.1f, 0.4f);
         _previousVelocity = Vector3.back; tracking = true;
         hasFrontCrossing = true; frontCrossing = new Vector3(0.1f, 0.3f, 0.4318f);
-        NotifyGroundContact(1.01f, new Vector3(0.1f, 0.04f, 0.3f), Vector3.back, Vector3.zero);
+        NotifyGroundContact(1.01f, new Vector3(0.1f, 0.04f, 0.3f), Vector3.back, Vector3.zero, Vector3.back);
         Assert.IsTrue(hasResult);
         Assert.IsTrue(bounced);
         Assert.IsFalse(isStrike);
@@ -212,7 +236,7 @@ public partial class PitchCrossingBehaviour
     public void GroundContactAfterCenterDoesNotChangeTheResult()
     {
         hasResult = true; isStrike = true; tracking = false;
-        NotifyGroundContact(2f, Vector3.zero, Vector3.back, Vector3.zero);
+        NotifyGroundContact(2f, Vector3.zero, Vector3.back, Vector3.zero, Vector3.back);
         Assert.IsTrue(hasResult);
         Assert.IsTrue(isStrike);
         Assert.IsFalse(bounced);

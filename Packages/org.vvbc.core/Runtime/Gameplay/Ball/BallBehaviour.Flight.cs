@@ -291,7 +291,8 @@ public partial class BallBehaviour
             : 0f;
         velocity += (Physics.gravity + BallFlightModel.AerodynamicAcceleration(velocity, spin,
             dragCoefficient, magnusCoefficient, wake, _wakeSampleTime)) * elapsed;
-        motionObserver.NotifyGroundContact(_times[last] + elapsed, contactCenter, velocity, spin);
+        // The callback comes after the step: body.velocity is what the bounce left (scripted or not).
+        motionObserver.NotifyGroundContact(_times[last] + elapsed, contactCenter, velocity, spin, body.velocity);
     }
 
     // A ground bounce of the flight: it ends the pitch's wake (walls and fences do not), kills most

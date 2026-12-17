@@ -93,7 +93,9 @@ result, the phantom and the batting pitcher's zone display are unchanged), but i
 pitch for the batter: with a listener attached, `PitchCrossingBehaviour` keeps watching the flight
 after the bounce and tells the listener once more (`_OnPitchPlateReached`) when the ball crosses the
 plate's middle (`plateReached`, `plateTime`, `platePoint`) or a bat contact ends it first
-(`contactEnded`). The first bounce opens the opportunity even if the flight never reaches the
+(`contactEnded`). The watch starts at the contact itself, with the velocity the bounce left the ball
+with (`body.velocity` in the collision callback), so a ball that bounces just before the middle and
+passes it within the next physics step still reaches the plate. The first bounce opens the opportunity even if the flight never reaches the
 plate. A miss counts as a swinging strike. The existing uncaught-third-strike rules still apply.
 
 **Local pose stream.** Occupying a box subscribes the reporter to the player's Bat Motion. Each
@@ -167,15 +169,18 @@ the previous one, so a follow-through past the half turn keeps counting up (190�
 | A | Latest measured ready yaw in [−115°, −25°]. |
 | M | Optional onset. Advance ≥12° and ≥5% bat length toward the pitcher within 120 ms of a ready pose. |
 | S | First yaw in [−10°, 155°] within 220 ms of A. |
-| P | While yaw and sweet spot both advance between A and D, at least one endpoint intersects the plate. A strict zero crossing in ≤110 ms may bridge a gap if both zero-yaw projections share a barrel interval 20 mm inside the edges and above the ground. |
+| P | While yaw and sweet spot both advance between A and D, at least one endpoint intersects the plate. Two observations ≤110 ms apart may also bridge it: a pose between them intersects the plate (the yaw turned in steps of at most 5°, with elevation and root moved linearly), or, for a strict zero crossing, both zero-yaw projections share a barrel interval 20 mm inside the edges and above the ground. |
 | D | Yaw ≥45° and sweet spot ≥20% bat length farther forward than A. |
-| Q | A later observation than D, at least 5° farther and ≥60°, within 300 ms of S. |
+| Q | A later observation than D, at least 5° farther and ≥60°, within 300 ms of S. When D falls between two observations of the stroke (the earlier below 45°, a later one already ≥60°), that later observation is both D and Q. |
 
 A retreat of more than 10° from the peak before Q cancels that attempt. A gap over 150 ms,
 a non-increasing sample time, a root jump over one bat length or a turn over 155° between two
 observations breaks continuity. The detector needs a fresh A after completion.
-A single deep observation cannot prove follow-through. Q has no minimum time after D: a fast swing
-leaves the measurable range within two or three frames. A completed A/S/P/D/Q plays one local
+A single deep observation cannot prove follow-through; one that is already 15° past D, after an
+observation short of it, does. Q has no minimum time after D: a fast swing leaves the measurable
+range within two or three frames, and a client that drops a frame (device frames right after the
+plate crossing came about twice as far apart, 2026-12-17) would otherwise lose the only observation
+over the plate or the only one between D and an upright follow-through. A completed A/S/P/D/Q plays one local
 [bat swing sound](batting-feedback.md) for the holder in the box, including between pitches.
 
 A horizontal axis shorter than 0.4 is an upright bat. It is a measured pose without a yaw, not a

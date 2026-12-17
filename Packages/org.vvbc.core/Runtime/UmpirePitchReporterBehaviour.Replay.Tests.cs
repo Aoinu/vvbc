@@ -1,7 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 
-// Swing judgment replayed from device logs of 2026-12-14 (two batters, A and B): the solved bat pose of every
+// Swing judgment replayed from device logs of 2026-12-14 (two batters, A and B; batter C from 2026-12-16): the solved bat pose of every
 // frame from the release to the decision, and the times the pitch bounced, passed the plate and was caught.
 // The expected answer of each pitch was confirmed by the people who played it. Generated from pitch.swing and
 // swingTrace log lines by a script, one F(...) call per frame (no array literals: they break the test tool here).
@@ -9,6 +9,8 @@ public partial class UmpirePitchReporterBehaviour
 {
     // Test-only state: the facts of the replayed pitch and its answer (-1 while the window is open).
     private double _replayGround, _replayPlate, _replayCaught;
+    // A frame the replayed client is made to drop (its time from the release), or -1.
+    private double _replaySkip = -1;
     private int _replayResult;
 
     private void BeginReplay(int side, Vector3 origin, Vector3 forward, double ground, double plate, double caught)
@@ -28,6 +30,7 @@ public partial class UmpirePitchReporterBehaviour
         _replayPlate = plate;
         _replayCaught = caught;
         _replayResult = -1;
+        _replaySkip = -1;
     }
 
     // The facts arrive before the frame's judgment (Update); its pose is solved after it (PostLateUpdate).
@@ -42,7 +45,7 @@ public partial class UmpirePitchReporterBehaviour
     // One frame: seconds from the release, the bat's root (m, world), its axis (unit, world), grip and history revision.
     private void F(double now, float rx, float ry, float rz, float ax, float ay, float az, int grip, int revision)
     {
-        if (_replayResult >= 0) return;
+        if (_replayResult >= 0 || now == _replaySkip) return;
         ReplayJudge(now);
         if (_replayResult >= 0) return;
         Vector3 root = new Vector3(rx, ry, rz);
@@ -63,7 +66,28 @@ public partial class UmpirePitchReporterBehaviour
     [TsukimiTest(maxSteps: 20000000)]
     public void ReplayA21_FastSwingEndsWithTheBatUpright()
     {
+        Assert.AreEqual(SwingRules.SwingYes, PlayA21(-1));
+    }
+
+    // The same swing on a client that dropped the only frame with the barrel over the plate (0.681513).
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ReplayA21_DroppedFrameOverThePlate()
+    {
+        Assert.AreEqual(SwingRules.SwingYes, PlayA21(0.681513));
+    }
+
+    // The same swing without its only deep frame (0.741562): the next frame is past Q, then the bat is upright.
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ReplayA21_DroppedDeepFrame()
+    {
+        Assert.AreEqual(SwingRules.SwingYes, PlayA21(0.741562));
+    }
+
+    // Pitch 3-252 without the frame at `skip` (-1: every frame), as a client that dropped it.
+    private int PlayA21(double skip)
+    {
         BeginReplay(1, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, -1f), -1, 0.600798, 0.785596);
+        _replaySkip = skip;
         F(0.000000, 0.3549f, 1.2554f, 0.2406f, 0.09459f, 0.84079f, 0.53303f, 312, 46);
         F(0.019392, 0.3688f, 1.2756f, 0.2465f, 0.22216f, 0.77567f, 0.59074f, 312, 46);
         F(0.035759, 0.3668f, 1.2756f, 0.2438f, 0.22216f, 0.77567f, 0.59074f, 312, 46);
@@ -131,8 +155,7 @@ public partial class UmpirePitchReporterBehaviour
         F(1.004034, 1.2798f, 1.8565f, 0.5136f, -0.60291f, 0.77316f, 0.19677f, 312, 46);
         F(1.016723, 1.284f, 1.8529f, 0.5143f, -0.60958f, 0.77134f, 0.18286f, 312, 46);
         F(1.029581, 1.2883f, 1.8484f, 0.5215f, -0.61518f, 0.77041f, 0.16741f, 312, 46);
-        int swing = EndReplay(1.042043);
-        Assert.AreEqual(SwingRules.SwingYes, swing);
+        return EndReplay(1.042043);
     }
 
     // Batter A, pitch 3-253 (trace 22): judged unknown on the device.
@@ -4295,5 +4318,119 @@ public partial class UmpirePitchReporterBehaviour
         F(1.074853, 0.4547f, 0.9202f, 0.2036f, 0.36471f, 0.37351f, 0.85292f, 312, 45);
         int swing = EndReplay(1.085879);
         Assert.AreEqual(SwingRules.SwingNo, swing);
+    }
+
+    // Batter C, pitch 1000000001-4 (trace 4, 2026-12-16): judged no on the device. A full swing from about
+    // -140° to past 80° (frames 20-50 ms apart: the bat turns from 42° to 119° between two of them, so D and Q fall in one observation).
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ReplayC4_FullSwingAtALowFrameRate()
+    {
+        BeginReplay(1, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, -1f), -1, 0.521999, 0.593658);
+        F(0.000000, 0.3835f, 1.3391f, 0.0216f, 0.05717f, 0.93882f, 0.33962f, 312, 18);
+        F(0.091162, 0.3942f, 1.3558f, 0.0306f, 0.14988f, 0.9205f, 0.36084f, 312, 18);
+        F(0.139789, 0.4289f, 1.4024f, 0.052f, 0.50743f, 0.67974f, 0.52959f, 312, 18);
+        F(0.174126, 0.448f, 1.3874f, 0.0747f, 0.57437f, 0.69773f, 0.4281f, 312, 18);
+        F(0.202516, 0.4485f, 1.3836f, 0.0744f, 0.59501f, 0.66766f, 0.44743f, 312, 18);
+        F(0.225731, 0.4468f, 1.3813f, 0.0721f, 0.60169f, 0.64961f, 0.46474f, 312, 18);
+        F(0.246849, 0.4433f, 1.3774f, 0.0696f, 0.61078f, 0.62909f, 0.48082f, 312, 18);
+        F(0.269061, 0.4417f, 1.3687f, 0.07f, 0.61141f, 0.62206f, 0.48909f, 312, 18);
+        F(0.295513, 0.4382f, 1.3566f, 0.0716f, 0.59574f, 0.64364f, 0.48044f, 312, 18);
+        F(0.319833, 0.4324f, 1.346f, 0.0722f, 0.59317f, 0.64584f, 0.48066f, 312, 18);
+        F(0.342050, 0.4242f, 1.333f, 0.0723f, 0.59791f, 0.65623f, 0.46029f, 312, 18);
+        F(0.367451, 0.4182f, 1.3195f, 0.0675f, 0.57578f, 0.66965f, 0.46908f, 312, 18);
+        F(0.390710, 0.4127f, 1.3068f, 0.0607f, 0.54954f, 0.66668f, 0.50353f, 312, 18);
+        F(0.415017, 0.403f, 1.2915f, 0.0508f, 0.555f, 0.63937f, 0.53215f, 312, 18);
+        F(0.435662, 0.3901f, 1.2694f, 0.0375f, 0.53877f, 0.6437f, 0.54349f, 312, 18);
+        F(0.456300, 0.3758f, 1.2369f, 0.0088f, 0.4287f, 0.66291f, 0.61382f, 312, 18);
+        F(0.489849, 0.3524f, 1.1999f, -0.038f, 0.29397f, 0.60525f, 0.73976f, 312, 18);
+        F(0.529662, 0.3206f, 1.1482f, -0.1308f, 0.04125f, 0.44324f, 0.89545f, 312, 18);
+        F(0.581986, 0.3391f, 1.0681f, -0.3435f, -0.52353f, 0.08431f, 0.84783f, 312, 18);
+        F(0.622749, 0.4943f, 1.0615f, -0.6039f, -0.8428f, -0.36953f, 0.39131f, 312, 18);
+        F(0.660480, 0.8675f, 1.1918f, -0.7702f, -0.72774f, -0.19178f, -0.6585f, 312, 18);
+        F(0.682003, 0.8411f, 1.1918f, -0.7827f, -0.72774f, -0.19178f, -0.6585f, 312, 18);
+        F(0.715061, 1.2758f, 1.4822f, -0.6859f, 0.39644f, 0.58325f, -0.70898f, 312, 18);
+        F(0.733036, 1.3379f, 1.5731f, -0.5771f, 0.17854f, 0.74558f, -0.64206f, 312, 18);
+        F(0.752915, 1.4532f, 1.6882f, -0.4608f, 0.159f, 0.84744f, -0.50652f, 312, 18);
+        F(0.769394, 1.4542f, 1.6882f, -0.4586f, 0.159f, 0.84744f, -0.50652f, 312, 18);
+        F(0.791672, 1.488f, 1.7848f, -0.2746f, 0.0955f, 0.8969f, -0.43179f, 312, 18);
+        F(0.811577, 1.4664f, 1.7932f, -0.2071f, 0.14321f, 0.93578f, -0.3222f, 312, 18);
+        F(0.827418, 1.4565f, 1.809f, -0.15f, 0.18129f, 0.98233f, -0.04652f, 312, 18);
+        F(0.842896, 1.4606f, 1.809f, -0.1541f, 0.18129f, 0.98233f, -0.04652f, 312, 18);
+        int swing = EndReplay(0.863072);
+        Assert.AreEqual(SwingRules.SwingYes, swing);
+    }
+
+    // Batter C, pitch 1000000001-5 (trace 5, 2026-12-16): judged unknown on the device. A full swing from about
+    // -140° to past 80° (the barrel is never observed over the plate: the stroke jumps from -43° to 3° across it).
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ReplayC5_FullSwingWithoutAnObservationOverThePlate()
+    {
+        BeginReplay(1, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, -1f), -1, 0.534206, 0.601140);
+        F(0.000000, 0.494f, 0.9655f, -0.0073f, 0.04561f, 0.90159f, 0.43018f, 312, 14);
+        F(0.039401, 0.4985f, 0.9778f, -0.0032f, 0.15444f, 0.87668f, 0.45562f, 312, 14);
+        F(0.059813, 0.5004f, 0.9868f, -0.0009f, 0.23884f, 0.84041f, 0.48648f, 312, 14);
+        F(0.075261, 0.4938f, 0.9868f, 0.0014f, 0.23884f, 0.84041f, 0.48648f, 312, 14);
+        F(0.088015, 0.5067f, 1.0042f, 0.0094f, 0.38808f, 0.77671f, 0.49609f, 312, 14);
+        F(0.100532, 0.5128f, 1.0107f, 0.0168f, 0.44442f, 0.75714f, 0.47879f, 312, 14);
+        F(0.113038, 0.5191f, 1.0152f, 0.0269f, 0.50268f, 0.73763f, 0.4508f, 312, 14);
+        F(0.125832, 0.5173f, 1.0152f, 0.0268f, 0.50268f, 0.73763f, 0.4508f, 312, 14);
+        F(0.137979, 0.5187f, 1.0162f, 0.0299f, 0.52606f, 0.72729f, 0.4408f, 312, 14);
+        F(0.150413, 0.52f, 1.0164f, 0.0319f, 0.54627f, 0.71648f, 0.43387f, 312, 14);
+        F(0.163561, 0.5195f, 1.0162f, 0.0327f, 0.56076f, 0.70767f, 0.42982f, 312, 14);
+        F(0.176077, 0.5217f, 1.015f, 0.0347f, 0.57059f, 0.6995f, 0.43025f, 312, 14);
+        F(0.188448, 0.5221f, 1.0131f, 0.0358f, 0.57867f, 0.69239f, 0.43097f, 312, 14);
+        F(0.200874, 0.5214f, 1.0101f, 0.0361f, 0.5799f, 0.68885f, 0.43497f, 312, 14);
+        F(0.213537, 0.5223f, 1.0053f, 0.0386f, 0.58648f, 0.68136f, 0.43794f, 312, 14);
+        F(0.227523, 0.5206f, 1.0053f, 0.0372f, 0.58648f, 0.68136f, 0.43794f, 312, 14);
+        F(0.239785, 0.5166f, 1.0011f, 0.0354f, 0.58121f, 0.68322f, 0.44204f, 312, 14);
+        F(0.252214, 0.5161f, 0.997f, 0.0355f, 0.57419f, 0.68482f, 0.44869f, 312, 14);
+        F(0.266981, 0.5151f, 0.9932f, 0.0346f, 0.57131f, 0.68265f, 0.45563f, 312, 14);
+        F(0.279968, 0.5111f, 0.9849f, 0.0315f, 0.55473f, 0.67607f, 0.48498f, 312, 14);
+        F(0.293367, 0.5088f, 0.9849f, 0.0292f, 0.55473f, 0.67607f, 0.48498f, 312, 14);
+        F(0.305179, 0.5023f, 0.979f, 0.0238f, 0.54481f, 0.67025f, 0.50393f, 312, 14);
+        F(0.317115, 0.5025f, 0.9732f, 0.0229f, 0.53429f, 0.66829f, 0.51762f, 312, 14);
+        F(0.329432, 0.5001f, 0.9666f, 0.0201f, 0.51945f, 0.66867f, 0.53202f, 312, 14);
+        F(0.341040, 0.4973f, 0.9594f, 0.0169f, 0.50012f, 0.66966f, 0.54903f, 312, 14);
+        F(0.353881, 0.4937f, 0.9505f, 0.0138f, 0.47935f, 0.67129f, 0.56533f, 312, 14);
+        F(0.366605, 0.4898f, 0.9398f, 0.0104f, 0.45575f, 0.67632f, 0.57869f, 312, 14);
+        F(0.378658, 0.4853f, 0.9269f, 0.0056f, 0.42108f, 0.68318f, 0.59661f, 312, 14);
+        F(0.390303, 0.4782f, 0.8963f, -0.0132f, 0.30757f, 0.66834f, 0.67729f, 312, 14);
+        F(0.402948, 0.477f, 0.8963f, -0.0156f, 0.30757f, 0.66834f, 0.67729f, 312, 14);
+        F(0.415676, 0.4703f, 0.8811f, -0.0324f, 0.24618f, 0.62723f, 0.7389f, 312, 14);
+        F(0.428183, 0.462f, 0.866f, -0.0589f, 0.18433f, 0.54668f, 0.8168f, 312, 14);
+        F(0.440010, 0.4554f, 0.8519f, -0.0836f, 0.11392f, 0.47055f, 0.87499f, 312, 14);
+        F(0.452766, 0.4513f, 0.836f, -0.1175f, 0.00076f, 0.3727f, 0.92795f, 312, 14);
+        F(0.465314, 0.4529f, 0.8179f, -0.1635f, -0.17273f, 0.28502f, 0.94283f, 312, 14);
+        F(0.478689, 0.4576f, 0.8026f, -0.2052f, -0.32942f, 0.20152f, 0.92243f, 312, 14);
+        F(0.492401, 0.4863f, 0.7905f, -0.3141f, -0.59664f, -0.0365f, 0.80168f, 312, 14);
+        F(0.512653, 0.5136f, 0.7942f, -0.3768f, -0.71424f, -0.1922f, 0.673f, 312, 14);
+        F(0.534164, 0.5108f, 0.7942f, -0.3761f, -0.71424f, -0.1922f, 0.673f, 312, 14);
+        F(0.552531, 0.6518f, 0.8444f, -0.4984f, -0.9512f, -0.30569f, -0.04213f, 312, 14);
+        F(0.574809, 0.7383f, 0.8817f, -0.5373f, -0.8345f, -0.12898f, -0.53569f, 312, 14);
+        F(0.596016, 0.8055f, 0.9313f, -0.5499f, -0.55576f, 0.04397f, -0.83018f, 312, 14);
+        F(0.612463, 0.8841f, 0.9923f, -0.5588f, -0.17733f, 0.20497f, -0.96257f, 312, 14);
+        F(0.632158, 0.8777f, 0.9923f, -0.5614f, -0.17733f, 0.20497f, -0.96257f, 312, 14);
+        F(0.643450, 0.952f, 1.0484f, -0.5619f, 0.14212f, 0.42184f, -0.89546f, 312, 14);
+        F(0.653889, 0.9846f, 1.0933f, -0.5635f, 0.37463f, 0.6502f, -0.66098f, 312, 14);
+        F(0.664667, 1.0533f, 1.1594f, -0.5648f, 0.6163f, 0.6997f, -0.36137f, 312, 14);
+        F(0.674767, 1.0785f, 1.198f, -0.526f, 0.60845f, 0.74319f, -0.27832f, 312, 14);
+        F(0.684473, 1.1171f, 1.2317f, -0.4907f, 0.57098f, 0.79229f, -0.21509f, 312, 14);
+        F(0.695646, 1.1479f, 1.2626f, -0.4602f, 0.54334f, 0.83204f, -0.11171f, 312, 14);
+        F(0.705935, 1.1776f, 1.2864f, -0.4189f, 0.45148f, 0.89207f, -0.01946f, 312, 14);
+        F(0.716509, 1.2022f, 1.3063f, -0.3753f, 0.36213f, 0.93122f, 0.04114f, 312, 14);
+        F(0.727351, 1.2266f, 1.3302f, -0.3353f, 0.28778f, 0.95371f, 0.08734f, 312, 14);
+        F(0.737596, 1.2412f, 1.3463f, -0.2901f, 0.22258f, 0.96996f, 0.0982f, 312, 14);
+        F(0.748907, 1.2483f, 1.3601f, -0.2455f, 0.18447f, 0.97749f, 0.10237f, 312, 14);
+        F(0.760180, 1.2493f, 1.3708f, -0.2029f, 0.17001f, 0.97861f, 0.11586f, 312, 14);
+        F(0.770841, 1.2439f, 1.3793f, -0.1689f, 0.17074f, 0.97066f, 0.16933f, 312, 14);
+        F(0.783055, 1.2436f, 1.3892f, -0.1384f, 0.15009f, 0.95845f, 0.24257f, 312, 14);
+        F(0.793716, 1.2362f, 1.3955f, -0.1147f, 0.13757f, 0.93285f, 0.33296f, 312, 14);
+        F(0.805209, 1.2266f, 1.402f, -0.0913f, 0.14134f, 0.90391f, 0.40369f, 312, 14);
+        F(0.816225, 1.2177f, 1.4064f, -0.0676f, 0.14806f, 0.88871f, 0.4339f, 312, 14);
+        F(0.826500, 1.2098f, 1.4074f, -0.0413f, 0.14021f, 0.89647f, 0.42033f, 312, 14);
+        F(0.837469, 1.2078f, 1.4084f, -0.0161f, 0.11731f, 0.91128f, 0.39471f, 312, 14);
+        F(0.848588, 1.2036f, 1.4082f, 0.0099f, 0.0833f, 0.93545f, 0.3435f, 312, 14);
+        int swing = EndReplay(0.859610);
+        Assert.AreEqual(SwingRules.SwingYes, swing);
     }
 }
