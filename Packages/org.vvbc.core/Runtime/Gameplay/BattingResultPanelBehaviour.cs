@@ -499,8 +499,11 @@ public partial class BattingResultPanelBehaviour : TsukimiBehaviour
         float flat = Mathf.Sqrt(ax * ax + az * az);
         _batBarLength = Mathf.Max(0f, _batLength) * flat * timingScale;
         _batAngle = flat > 0.0001f ? Mathf.Atan2(az, ax) * Mathf.Rad2Deg : 0f;
-        // The fan is centred on the on-time Bat, across the plate on the side the Bat points to.
-        _fanAngle = ax >= 0f ? -90f : 90f;
+        // The fan is centred on the on-time Bat: from the batter's side of the plate across it. A late
+        // Bat wrapped past the catcher points out of the box, so the root's side decides, not the axis;
+        // a root on the plate's centre line falls back to the side the Bat points to.
+        float rootSide = Vector3.Dot(_batPosition - origin, right);
+        _fanAngle = Mathf.Abs(rootSide) > 0.01f ? (rootSide < 0f ? -90f : 90f) : (ax >= 0f ? -90f : 90f);
         _timingBand = TimingBand(_yaw, _yellow, _red);
         _timingText = TimingText(_yaw, _yellow, _bunt);
     }

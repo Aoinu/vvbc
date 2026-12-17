@@ -323,7 +323,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_az:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_flat:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t0:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_0:
     %UnityEngineVector3, null\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_1:
@@ -983,9 +986,13 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_103: %SystemSingle, 0.0001\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_15:
     %SystemBoolean, null\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_16:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18:
+    %UnityEngineVector3, null\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_21:
+    %SystemBoolean, null\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_22:
     %SystemBoolean, null\n    __const_104: %SystemSingle, -90\n    __const_105: %SystemSingle,
-    90\n    __retaddr_51: %SystemUInt32, 0x0000AA28\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_19:
-    %SystemInt32, 0\n    __retaddr_52: %SystemUInt32, 0x0000AA94\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20:
+    90\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_23:
+    %SystemBoolean, null\n    __retaddr_51: %SystemUInt32, 0x0000AB40\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_24:
+    %SystemInt32, 0\n    __retaddr_52: %SystemUInt32, 0x0000ABAC\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_25:
     %SystemString, null\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_0:
     %SystemSingle, 0\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_1:
     %SystemSingle, 0\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_2:
@@ -1001,7 +1008,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_2:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_3:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_4:
-    %SystemSingle, 0\n    __retaddr_53: %SystemUInt32, 0x0000AD54\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_6:
+    %SystemSingle, 0\n    __retaddr_53: %SystemUInt32, 0x0000AE6C\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_6:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_7:
     %UnityEngineVector3, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_8:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_9:
@@ -1034,19 +1041,19 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_47:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_48:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_49:
-    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0000B368\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_52:
-    %UnityEngineVector3, null\n    __retaddr_55: %SystemUInt32, 0x0000B504\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_54:
-    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x0000B548\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_55:
+    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0000B480\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_52:
+    %UnityEngineVector3, null\n    __retaddr_55: %SystemUInt32, 0x0000B61C\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_54:
+    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x0000B660\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_55:
     %SystemString, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_56:
     %SystemSingle, 0\n    __const_106: %SystemSingle, 3.6\n    __retaddr_57: %SystemUInt32,
-    0x0000B5C4\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_58:
+    0x0000B6DC\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_58:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_59:
     %SystemInt32, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_60:
     %SystemString, null\n    __const_107: %SystemString, \" km/h\"\n    __retaddr_58:
-    %SystemUInt32, 0x0000B6B4\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_63:
+    %SystemUInt32, 0x0000B7CC\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_63:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_64:
     %SystemSingle, 0\n    __const_108: %SystemSingle, -0.05\n    __const_109: %SystemSingle,
-    1.05\n    __retaddr_59: %SystemUInt32, 0x0000B780\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_66:
+    1.05\n    __retaddr_59: %SystemUInt32, 0x0000B898\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_66:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_68:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_69:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_70:
@@ -1056,15 +1063,15 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposeBand_intnl_5: %SystemSingle, 0\n    __ComposeBand_intnl_6:
     %SystemSingle, 0\n    __ComposeBand_intnl_7: %SystemSingle, 0\n    __ComposeBand_intnl_8:
     %SystemSingle, 0\n    __ComposeBand_intnl_9: %SystemSingle, 0\n    __retaddr_60:
-    %SystemUInt32, 0x0000BAB8\n    __ComposeBand_intnl_11: %SystemBoolean, null\n   
-    __const_110: %SystemString, \"CONTACT \"\n    __retaddr_61: %SystemUInt32, 0x0000BB4C\n   
+    %SystemUInt32, 0x0000BBD0\n    __ComposeBand_intnl_11: %SystemBoolean, null\n   
+    __const_110: %SystemString, \"CONTACT \"\n    __retaddr_61: %SystemUInt32, 0x0000BC64\n   
     __ComposeBand_intnl_12: %SystemString, null\n    __const_111: %SystemString,
     \"EV \"\n    __const_112: %SystemString, \"F1\"\n    __ComposeBand_intnl_14:
     %SystemString, null\n    __ComposeBand_intnl_15: %SystemString, null\n    __const_113:
     %SystemString, \"LA \"\n    __ComposeBand_intnl_17: %SystemInt32, 0\n    __ComposeBand_intnl_18:
     %SystemString, null\n    __ComposeBand_intnl_19: %SystemString, null\n    __const_114:
     %SystemString, \"\xB0\"\n    __EnsureTemplates_intnl_0: %SystemBoolean, null\n   
-    __const_115: %SystemInt32, 282\n    __retaddr_62: %SystemUInt32, 0x0000BDE0\n   
+    __const_115: %SystemInt32, 282\n    __retaddr_62: %SystemUInt32, 0x0000BEF8\n   
     __EnsureTemplates_intnl_8: %SystemInt32, 0\n    __TimingBand__SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __TimingBand__SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __const_116: %SystemString, \"BUNT\"\n    __TimingText__SystemSingle_SystemSingle_SystemBoolean_intnl_0:
@@ -1094,11 +1101,11 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __WriteCanvas_intnl_9: %SystemBoolean, null\n   
     __WriteCanvas_intnl_10: %SystemBoolean, null\n    __WriteCanvas_intnl_11: %UnityEngineVector3,
     null\n    __WriteCanvas_intnl_15: %SystemBoolean, null\n    __retaddr_63: %SystemUInt32,
-    0x0000C82C\n    __WriteCanvas_intnl_16: %SystemBoolean, null\n    __retaddr_64:
-    %SystemUInt32, 0x0000C8A0\n    __WriteCanvas_intnl_17: %SystemBoolean, null\n   
-    __retaddr_65: %SystemUInt32, 0x0000C914\n    __WriteCanvas_intnl_18: %SystemBoolean,
+    0x0000C944\n    __WriteCanvas_intnl_16: %SystemBoolean, null\n    __retaddr_64:
+    %SystemUInt32, 0x0000C9B8\n    __WriteCanvas_intnl_17: %SystemBoolean, null\n   
+    __retaddr_65: %SystemUInt32, 0x0000CA2C\n    __WriteCanvas_intnl_18: %SystemBoolean,
     null\n    __WriteCanvas_intnl_19: %TMProTextMeshProUGUI, null\n    __retaddr_66:
-    %SystemUInt32, 0x0000C9A0\n    __WriteCanvas_intnl_20: %UnityEngineColor, null\n   
+    %SystemUInt32, 0x0000CAB8\n    __WriteCanvas_intnl_20: %UnityEngineColor, null\n   
     __WriteCanvas_intnl_21: %SystemBoolean, null\n    __WriteCanvas_intnl_22: %SystemBoolean,
     null\n    __WriteCanvas_intnl_24: %UnityEngineVector2, null\n    __WriteCanvas_intnl_25:
     %SystemBoolean, null\n    __WriteCanvas_intnl_26: %SystemBoolean, null\n    __WriteCanvas_intnl_27:
@@ -1111,10 +1118,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __WriteCanvas_intnl_39: %SystemSingle, 0\n    __WriteCanvas_intnl_40:
     %SystemSingle, 0\n    __WriteCanvas_intnl_42: %SystemBoolean, null\n    __WriteCanvas_intnl_43:
     %SystemSingle, 0\n    __WriteCanvas_intnl_44: %UnityEngineUIImage, null\n   
-    __retaddr_67: %SystemUInt32, 0x0000CE8C\n    __WriteCanvas_intnl_45: %UnityEngineColor,
+    __retaddr_67: %SystemUInt32, 0x0000CFA4\n    __WriteCanvas_intnl_45: %UnityEngineColor,
     null\n    __WriteCanvas_intnl_46: %SystemBoolean, null\n    __WriteCanvas_intnl_47:
     %SystemSingle, 0\n    __WriteCanvas_intnl_48: %UnityEngineUIImage, null\n   
-    __retaddr_68: %SystemUInt32, 0x0000CF48\n    __WriteCanvas_intnl_49: %UnityEngineColor,
+    __retaddr_68: %SystemUInt32, 0x0000D060\n    __WriteCanvas_intnl_49: %UnityEngineColor,
     null\n    __WriteCanvas_intnl_50: %SystemBoolean, null\n    __WriteCanvas_intnl_51:
     %SystemString, null\n    __const_129: %SystemString, \"%\"\n    __WriteCanvas_intnl_52:
     %SystemString, null\n    __WriteCanvas_intnl_53: %SystemBoolean, null\n    __WriteCanvas_intnl_54:
@@ -1124,9 +1131,9 @@ MonoBehaviour:
     __SetFan__UnityEngineUIImage_SystemSingle_intnl_3: %UnityEngineVector3, null\n   
     __Finite__SystemSingle_intnl_0: %SystemBoolean, null\n    __const_131: %SystemSingle,
     null\n    __const_132: %SystemSingle, null\n    __retaddr_69: %SystemUInt32,
-    0x0000D214\n    __Finite__UnityEngineVector3_intnl_1: %SystemBoolean, null\n   
-    __retaddr_70: %SystemUInt32, 0x0000D26C\n    __Finite__UnityEngineVector3_intnl_3:
-    %SystemBoolean, null\n    __retaddr_71: %SystemUInt32, 0x0000D2D8\n    __Finite__UnityEngineVector3_intnl_5:
+    0x0000D32C\n    __Finite__UnityEngineVector3_intnl_1: %SystemBoolean, null\n   
+    __retaddr_70: %SystemUInt32, 0x0000D384\n    __Finite__UnityEngineVector3_intnl_3:
+    %SystemBoolean, null\n    __retaddr_71: %SystemUInt32, 0x0000D3F0\n    __Finite__UnityEngineVector3_intnl_5:
     %SystemBoolean, null\n    __const_133: %SystemObject, null\n    __X10zBarrelRule__m__IsBarrel_intnl_5:
     %SystemBoolean, null\n    __X10zBarrelRule__m__IsBarrel_intnl_7: %SystemBoolean,
     null\n    __X10zBarrelRule__m__IsBarrel_intnl_11: %SystemSingle, 0\n    __X10zBarrelRule__m__IsBarrel_intnl_12:
@@ -1140,9 +1147,9 @@ MonoBehaviour:
     0\n    __X10zBarrelRule__m__IsBarrel_intnl_31: %SystemSingle, 0\n    __X10zBarrelRule__m__IsBarrel_intnl_32:
     %SystemSingle, 0\n    __X10zBarrelRule__m__IsBarrel_intnl_35: %SystemBoolean,
     null\n    __X18zPitchTypeEstimator__m__Classify_intnl_0: %SystemBoolean, null\n   
-    __retaddr_72: %SystemUInt32, 0x0000DAC4\n    __X18zPitchTypeEstimator__m__Classify_intnl_1:
-    %SystemBoolean, null\n    __retaddr_73: %SystemUInt32, 0x0000DB24\n    __X18zPitchTypeEstimator__m__Classify_intnl_3:
-    %SystemBoolean, null\n    __retaddr_74: %SystemUInt32, 0x0000DB98\n    __X18zPitchTypeEstimator__m__Classify_intnl_5:
+    __retaddr_72: %SystemUInt32, 0x0000DBDC\n    __X18zPitchTypeEstimator__m__Classify_intnl_1:
+    %SystemBoolean, null\n    __retaddr_73: %SystemUInt32, 0x0000DC3C\n    __X18zPitchTypeEstimator__m__Classify_intnl_3:
+    %SystemBoolean, null\n    __retaddr_74: %SystemUInt32, 0x0000DCB0\n    __X18zPitchTypeEstimator__m__Classify_intnl_5:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_9: %SystemSingle,
     0\n    __const_134: %SystemInt32, -1\n    __X18zPitchTypeEstimator__m__Classify_intnl_12:
     %UnityEngineVector3, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_13:
@@ -1178,11 +1185,11 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X18zPitchTypeEstimator__m__Classify_intnl_68: %SystemSingle,
     0\n    __X18zPitchTypeEstimator__m__Classify_intnl_69: %SystemSingle, 0\n   
     __X18zPitchTypeEstimator__m__Classify_intnl_71: %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_75:
-    %SystemSingle, 0\n    __retaddr_75: %SystemUInt32, 0x0000E6D4\n    __X18zPitchTypeEstimator__m__Code_intnl_0:
+    %SystemSingle, 0\n    __retaddr_75: %SystemUInt32, 0x0000E7EC\n    __X18zPitchTypeEstimator__m__Code_intnl_0:
     %SystemString, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_0:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_1:
-    %SystemBoolean, null\n    __retaddr_76: %SystemUInt32, 0x0000E7CC\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_2:
-    %SystemInt32, 0\n    __retaddr_77: %SystemUInt32, 0x0000E824\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_3:
+    %SystemBoolean, null\n    __retaddr_76: %SystemUInt32, 0x0000E8E4\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_2:
+    %SystemInt32, 0\n    __retaddr_77: %SystemUInt32, 0x0000E93C\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_3:
     %SystemInt32, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_4: %SystemBoolean,
     null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_5: %SystemBoolean,
     null\n    __const_141: %SystemInt32, 7\n    __const_142: %SystemInt32, 49\n   
@@ -1194,11 +1201,11 @@ MonoBehaviour:
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_14: %SystemBoolean, null\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_15: %SystemBoolean, null\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_16: %SystemBoolean, null\n   
-    __const_144: %SystemSingle, 33.333336\n    __retaddr_78: %SystemUInt32, 0x0000EC78\n   
+    __const_144: %SystemSingle, 33.333336\n    __retaddr_78: %SystemUInt32, 0x0000ED90\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_17: %SystemBoolean, null\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_18: %SystemInt32, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_19:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_20:
-    %SystemBoolean, null\n    __retaddr_79: %SystemUInt32, 0x0000EF18\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_21:
+    %SystemBoolean, null\n    __retaddr_79: %SystemUInt32, 0x0000F030\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_21:
     %SystemSingle, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_22: %SystemSingle,
     0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_23: %SystemSingle, 0\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_25: %SystemSingle, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_27:
@@ -1221,16 +1228,16 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FeatureParameter_intnl_15:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FeatureParameter_intnl_16:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FeatureParameter_intnl_17:
-    %SystemBoolean, null\n    __retaddr_80: %SystemUInt32, 0x0000F9B8\n    __X18zPitchTypeEstimator__m__Finite_intnl_1:
-    %SystemBoolean, null\n    __retaddr_81: %SystemUInt32, 0x0000FA10\n    __X18zPitchTypeEstimator__m__Finite_intnl_3:
-    %SystemBoolean, null\n    __retaddr_82: %SystemUInt32, 0x0000FA7C\n    __X18zPitchTypeEstimator__m__Finite_intnl_5:
-    %SystemBoolean, null\n    __retaddr_83: %SystemUInt32, 0x0000FAE4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_0:
-    %SystemInt32, 0\n    __retaddr_84: %SystemUInt32, 0x0000FB28\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_1:
-    %SystemSingle, 0\n    __retaddr_85: %SystemUInt32, 0x0000FB6C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_2:
-    %SystemSingle, 0\n    __retaddr_86: %SystemUInt32, 0x0000FBB0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_3:
-    %SystemSingle, 0\n    __retaddr_87: %SystemUInt32, 0x0000FBF4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_4:
+    %SystemBoolean, null\n    __retaddr_80: %SystemUInt32, 0x0000FAD0\n    __X18zPitchTypeEstimator__m__Finite_intnl_1:
+    %SystemBoolean, null\n    __retaddr_81: %SystemUInt32, 0x0000FB28\n    __X18zPitchTypeEstimator__m__Finite_intnl_3:
+    %SystemBoolean, null\n    __retaddr_82: %SystemUInt32, 0x0000FB94\n    __X18zPitchTypeEstimator__m__Finite_intnl_5:
+    %SystemBoolean, null\n    __retaddr_83: %SystemUInt32, 0x0000FBFC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_0:
+    %SystemInt32, 0\n    __retaddr_84: %SystemUInt32, 0x0000FC40\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_1:
+    %SystemSingle, 0\n    __retaddr_85: %SystemUInt32, 0x0000FC84\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_2:
+    %SystemSingle, 0\n    __retaddr_86: %SystemUInt32, 0x0000FCC8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_3:
+    %SystemSingle, 0\n    __retaddr_87: %SystemUInt32, 0x0000FD0C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_4:
     %SystemBoolean, null\n    __const_148: %SystemSingle, 25\n    __const_149: %SystemSingle,
-    44.444447\n    __retaddr_88: %SystemUInt32, 0x0000FC8C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_6:
+    44.444447\n    __retaddr_88: %SystemUInt32, 0x0000FDA4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_6:
     %SystemBoolean, null\n    __const_150: %SystemSingle, 3000\n    __const_151:
     %SystemSingle, 2500\n    __const_152: %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_8:
     %SystemBoolean, null\n    __const_153: %SystemSingle, 0.99\n    __const_154:
@@ -1238,26 +1245,26 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_155: %SystemSingle, 0.92\n    __const_156: %SystemSingle,
     30\n    __const_157: %SystemSingle, 20\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_11:
     %SystemSingle, 0\n    __const_158: %SystemSingle, 0.95\n    __retaddr_89: %SystemUInt32,
-    0x0000FEB0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_13: %UnityEngineVector3,
+    0x0000FFC8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_13: %UnityEngineVector3,
     null\n    __const_159: %SystemSingle, 0.008\n    __const_160: %SystemSingle,
     0.025\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_14: %SystemSingle,
-    0\n    __retaddr_90: %SystemUInt32, 0x0000FF34\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_16:
+    0\n    __retaddr_90: %SystemUInt32, 0x0001004C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_16:
     %SystemBoolean, null\n    __const_161: %SystemSingle, 0.82\n    __const_162:
     %SystemSingle, 65\n    __const_163: %SystemSingle, 0.9\n    __retaddr_91: %SystemUInt32,
-    0x0001003C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_17: %UnityEngineVector3,
+    0x00010154\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_17: %UnityEngineVector3,
     null\n    __const_164: %SystemSingle, 0.03\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_18:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_19:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_20:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_21:
-    %SystemSingle, 0\n    __retaddr_92: %SystemUInt32, 0x00010114\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_22:
+    %SystemSingle, 0\n    __retaddr_92: %SystemUInt32, 0x0001022C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_22:
     %SystemBoolean, null\n    __const_165: %SystemSingle, 0.98\n    __const_166:
     %SystemSingle, 0.07\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_23:
     %SystemSingle, 0\n    __const_167: %SystemSingle, 10\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_25:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_26:
     %SystemSingle, 0\n    __const_168: %SystemSingle, 0.7\n    __retaddr_93: %SystemUInt32,
-    0x0001028C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_28: %UnityEngineVector3,
+    0x000103A4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_28: %UnityEngineVector3,
     null\n    __const_169: %SystemSingle, 0.005\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_29:
-    %SystemSingle, 0\n    __retaddr_94: %SystemUInt32, 0x00010310\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_31:
+    %SystemSingle, 0\n    __retaddr_94: %SystemUInt32, 0x00010428\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_31:
     %SystemBoolean, null\n    __const_170: %SystemSingle, 0.79\n    __const_171:
     %SystemSingle, 0.13\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_32:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_34:
@@ -1266,32 +1273,32 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_172: %SystemSingle, 0.15\n    __const_173: %SystemSingle,
     0.65\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_37: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_38: %SystemSingle,
-    0\n    __retaddr_95: %SystemUInt32, 0x000104DC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_39:
+    0\n    __retaddr_95: %SystemUInt32, 0x000105F4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_39:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_40:
     %SystemBoolean, null\n    __const_174: %SystemSingle, 0.84\n    __const_175:
-    %SystemSingle, 0.85\n    __retaddr_96: %SystemUInt32, 0x00010594\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_41:
+    %SystemSingle, 0.85\n    __retaddr_96: %SystemUInt32, 0x000106AC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_41:
     %UnityEngineVector3, null\n    __const_176: %SystemSingle, 0.045\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_42:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_43:
-    %SystemSingle, 0\n    __retaddr_97: %SystemUInt32, 0x0001062C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_44:
+    %SystemSingle, 0\n    __retaddr_97: %SystemUInt32, 0x00010744\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_44:
     %SystemBoolean, null\n    __const_177: %SystemSingle, 0.81\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_45:
     %SystemSingle, 0\n    __const_178: %SystemSingle, 170\n    __const_179: %SystemSingle,
     55\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_47: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_48: %SystemSingle,
-    0\n    __retaddr_98: %SystemUInt32, 0x000107A4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_50:
+    0\n    __retaddr_98: %SystemUInt32, 0x000108BC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_50:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_51:
     %SystemBoolean, null\n    __const_180: %SystemSingle, 0.89\n    __const_181:
     %SystemSingle, 0.18\n    __const_182: %SystemSingle, 50\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_52:
     %SystemSingle, 0\n    __const_183: %SystemSingle, 0.6\n    __retaddr_99: %SystemUInt32,
-    0x00010888\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_54: %UnityEngineVector3,
+    0x000109A0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_54: %UnityEngineVector3,
     null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_55: %SystemBoolean,
     null\n    __const_184: %SystemSingle, 0.88\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_56:
     %SystemSingle, 0\n    __const_185: %SystemSingle, 0.75\n    __retaddr_100: %SystemUInt32,
-    0x0001096C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_58: %UnityEngineVector3,
+    0x00010A84\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_58: %UnityEngineVector3,
     null\n    __const_186: %SystemSingle, 0.012\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_59:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_60:
-    %SystemSingle, 0\n    __retaddr_101: %SystemUInt32, 0x00010A04\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_61:
+    %SystemSingle, 0\n    __retaddr_101: %SystemUInt32, 0x00010B1C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_61:
     %SystemBoolean, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_62:
-    %SystemSingle, 0\n    __retaddr_102: %SystemUInt32, 0x00010B10\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_64:
+    %SystemSingle, 0\n    __retaddr_102: %SystemUInt32, 0x00010C28\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_64:
     %UnityEngineVector3, null\n    __const_187: %SystemSingle, 0.5235988\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_65:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_66:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_67:
@@ -1301,7 +1308,7 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __const_188: %SystemSingle, 15\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_72:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_73:
     %SystemSingle, 0\n    __const_189: %UnityEngineVector3, null\n    __retaddr_103:
-    %SystemUInt32, 0x00010CB0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_76:
+    %SystemUInt32, 0x00010DC8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_76:
     %SystemBoolean, null\n    __const_190: %SystemSingle, 12.5\n    __const_191:
     %SystemSingle, 87.5\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_77:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_79:
@@ -1328,7 +1335,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_202: %SystemString, \"SPL\"\n    __X9zPitchType__m__Code_intnl_8:
     %SystemBoolean, null\n    __const_203: %SystemString, \"CH\"\n    __X9zPitchType__m__Code_intnl_9:
     %SystemBoolean, null\n    __const_204: %SystemString, \"KN\"\n    __X18zPitchTypeEstimator__m__Finite__SystemSingle_intnl_0:
-    %SystemBoolean, null\n    __retaddr_104: %SystemUInt32, 0x00011604\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_0:
+    %SystemBoolean, null\n    __retaddr_104: %SystemUInt32, 0x0001171C\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_0:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_2:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_3: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_4: %SystemSingle, 0\n   
@@ -1338,11 +1345,11 @@ MonoBehaviour:
     __X25zPitchPropertiesCalculator__m__Axis_intnl_9: %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Clock_intnl_1:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Clock_intnl_2: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Finite_intnl_0: %SystemBoolean, null\n   
-    __retaddr_105: %SystemUInt32, 0x00011918\n    __X25zPitchPropertiesCalculator__m__Fixed_intnl_0:
+    __retaddr_105: %SystemUInt32, 0x00011A30\n    __X25zPitchPropertiesCalculator__m__Fixed_intnl_0:
     %UnityEngineVector3, null\n    __const_205: %SystemSingle, -15\n    __retaddr_106:
-    %SystemUInt32, 0x000119D0\n    __retaddr_107: %SystemUInt32, 0x00011A74\n   
+    %SystemUInt32, 0x00011AE8\n    __retaddr_107: %SystemUInt32, 0x00011B8C\n   
     __X25zPitchPropertiesCalculator__m__Parameter_intnl_0: %SystemBoolean, null\n   
-    __retaddr_108: %SystemUInt32, 0x00011B0C\n    __X9zPitchType__m__Safe_intnl_0:
+    __retaddr_108: %SystemUInt32, 0x00011C24\n    __X9zPitchType__m__Safe_intnl_0:
     %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3996,15 +4003,47 @@ MonoBehaviour:
     PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t0\n       
     COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L1:\n       
     PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t0\n       
-    PUSH, _batAngle\n        COPY\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_ax\n       
-    PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18\n       
-    EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, _batAngle\n        COPY\n        PUSH, _batPosition\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_0\n       
     PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18\n       
+    EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_2\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide\n       
+    EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20\n       
+    EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20\n       
+    PUSH, __const_101\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_21\n       
+    EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_21\n       
     JUMP_IF_FALSE, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L2\n       
-    PUSH, __const_104\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide\n       
+    PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_22\n       
+    EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_22\n       
+    JUMP_IF_FALSE, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L4\n       
+    PUSH, __const_104\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2\n       
+    COPY\n        JUMP, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L5\n   
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L4:\n       
+    PUSH, __const_105\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2\n       
+    COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L5:\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
     COPY\n        JUMP, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L3\n   
     __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L2:\n       
-    PUSH, __const_105\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_ax\n       
+    PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_23\n       
+    EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_23\n       
+    JUMP_IF_FALSE, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L6\n       
+    PUSH, __const_104\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3\n       
+    COPY\n        JUMP, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L7\n   
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L6:\n       
+    PUSH, __const_105\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3\n       
+    COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L7:\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
     COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L3:\n       
     PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
     PUSH, _fanAngle\n        COPY\n        PUSH, _yaw\n        PUSH, __TimingBand__SystemSingle_SystemSingle_SystemSingle_p_0\n       
@@ -6277,7 +6316,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: cb6e5883dda43f94bb4313a212755f6d, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 2d50a1aa5637f904eaa60d6386ff7c7fbd5589af376f8b0841198979c8e49c51
+  sourceFingerprint: 6b20bf3e3b4b69b836c0ebe75f783acfb4ad6850bb5babeca966a5f931782087
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -6971,7 +7010,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_az:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_flat:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t0:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_0:
     %UnityEngineVector3, null\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_1:
@@ -7681,9 +7723,14 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_16:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_17:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18:
+    %UnityEngineVector3, null\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_19:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_21:
+    %SystemBoolean, null\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_22:
     %SystemBoolean, null\n    __const_104: %SystemSingle, -90\n    __const_105: %SystemSingle,
-    90\n    __retaddr_51: %SystemUInt32, 0x0000B908\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_19:
-    %SystemInt32, 0\n    __retaddr_52: %SystemUInt32, 0x0000B988\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20:
+    90\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_23:
+    %SystemBoolean, null\n    __retaddr_51: %SystemUInt32, 0x0000BA34\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_24:
+    %SystemInt32, 0\n    __retaddr_52: %SystemUInt32, 0x0000BAB4\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_25:
     %SystemString, null\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_0:
     %SystemSingle, 0\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_1:
     %SystemSingle, 0\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_2:
@@ -7703,7 +7750,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_3:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_4:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_5:
-    %UnityEngineVector2, null\n    __retaddr_53: %SystemUInt32, 0x0000BCAC\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_6:
+    %UnityEngineVector2, null\n    __retaddr_53: %SystemUInt32, 0x0000BDD8\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_6:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_7:
     %UnityEngineVector3, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_8:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_9:
@@ -7749,22 +7796,22 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_49:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_50:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_51:
-    %UnityEngineVector2, null\n    __retaddr_54: %SystemUInt32, 0x0000C3EC\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_52:
+    %UnityEngineVector2, null\n    __retaddr_54: %SystemUInt32, 0x0000C518\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_52:
     %UnityEngineVector3, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_53:
-    %SystemSingle, 0\n    __retaddr_55: %SystemUInt32, 0x0000C59C\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_54:
-    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x0000C5F4\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_55:
+    %SystemSingle, 0\n    __retaddr_55: %SystemUInt32, 0x0000C6C8\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_54:
+    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x0000C720\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_55:
     %SystemString, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_56:
     %SystemSingle, 0\n    __const_106: %SystemSingle, 3.6\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_57:
-    %SystemSingle, 0\n    __retaddr_57: %SystemUInt32, 0x0000C698\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_58:
+    %SystemSingle, 0\n    __retaddr_57: %SystemUInt32, 0x0000C7C4\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_58:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_59:
     %SystemInt32, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_60:
     %SystemString, null\n    __const_107: %SystemString, \" km/h\"\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_61:
     %SystemString, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_62:
-    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x0000C7C4\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_63:
+    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x0000C8F0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_63:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_64:
     %SystemSingle, 0\n    __const_108: %SystemSingle, -0.05\n    __const_109: %SystemSingle,
     1.05\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_65:
-    %SystemSingle, 0\n    __retaddr_59: %SystemUInt32, 0x0000C8B8\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_66:
+    %SystemSingle, 0\n    __retaddr_59: %SystemUInt32, 0x0000C9E4\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_66:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_67:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_68:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_69:
@@ -7779,8 +7826,8 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposeBand_intnl_6: %SystemSingle, 0\n    __ComposeBand_intnl_7:
     %SystemSingle, 0\n    __ComposeBand_intnl_8: %SystemSingle, 0\n    __ComposeBand_intnl_9:
     %SystemSingle, 0\n    __ComposeBand_intnl_10: %SystemSingle, 0\n    __retaddr_60:
-    %SystemUInt32, 0x0000CCA4\n    __ComposeBand_intnl_11: %SystemBoolean, null\n   
-    __const_110: %SystemString, \"CONTACT \"\n    __retaddr_61: %SystemUInt32, 0x0000CD4C\n   
+    %SystemUInt32, 0x0000CDD0\n    __ComposeBand_intnl_11: %SystemBoolean, null\n   
+    __const_110: %SystemString, \"CONTACT \"\n    __retaddr_61: %SystemUInt32, 0x0000CE78\n   
     __ComposeBand_intnl_12: %SystemString, null\n    __ComposeBand_intnl_13: %SystemString,
     null\n    __const_111: %SystemString, \"EV \"\n    __const_112: %SystemString,
     \"F1\"\n    __ComposeBand_intnl_14: %SystemString, null\n    __ComposeBand_intnl_15:
@@ -7794,7 +7841,7 @@ MonoBehaviour:
     null\n    __EnsureTemplates_intnl_4: %SystemSingleArray, null\n    __EnsureTemplates_intnl_5:
     %SystemSingleArray, null\n    __EnsureTemplates_intnl_6: %SystemInt32Array, null\n   
     __EnsureTemplates_intnl_7: %SystemBooleanArray, null\n    __retaddr_62: %SystemUInt32,
-    0x0000D0D0\n    __EnsureTemplates_intnl_8: %SystemInt32, 0\n    __TimingBand__SystemSingle_SystemSingle_SystemSingle_intnl_0:
+    0x0000D1FC\n    __EnsureTemplates_intnl_8: %SystemInt32, 0\n    __TimingBand__SystemSingle_SystemSingle_SystemSingle_intnl_0:
     %SystemSingle, 0\n    __TimingBand__SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __TimingBand__SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __const_116: %SystemString, \"BUNT\"\n    __TimingText__SystemSingle_SystemSingle_SystemBoolean_intnl_0:
@@ -7829,11 +7876,11 @@ MonoBehaviour:
     __WriteCanvas_intnl_10: %SystemBoolean, null\n    __WriteCanvas_intnl_11: %UnityEngineVector3,
     null\n    __WriteCanvas_intnl_12: %SystemSingle, 0\n    __WriteCanvas_intnl_13:
     %SystemSingle, 0\n    __WriteCanvas_intnl_14: %SystemSingle, 0\n    __WriteCanvas_intnl_15:
-    %SystemBoolean, null\n    __retaddr_63: %SystemUInt32, 0x0000DC5C\n    __WriteCanvas_intnl_16:
-    %SystemBoolean, null\n    __retaddr_64: %SystemUInt32, 0x0000DCD0\n    __WriteCanvas_intnl_17:
-    %SystemBoolean, null\n    __retaddr_65: %SystemUInt32, 0x0000DD44\n    __WriteCanvas_intnl_18:
+    %SystemBoolean, null\n    __retaddr_63: %SystemUInt32, 0x0000DD88\n    __WriteCanvas_intnl_16:
+    %SystemBoolean, null\n    __retaddr_64: %SystemUInt32, 0x0000DDFC\n    __WriteCanvas_intnl_17:
+    %SystemBoolean, null\n    __retaddr_65: %SystemUInt32, 0x0000DE70\n    __WriteCanvas_intnl_18:
     %SystemBoolean, null\n    __WriteCanvas_intnl_19: %TMProTextMeshProUGUI, null\n   
-    __retaddr_66: %SystemUInt32, 0x0000DDF8\n    __WriteCanvas_intnl_20: %UnityEngineColor,
+    __retaddr_66: %SystemUInt32, 0x0000DF24\n    __WriteCanvas_intnl_20: %UnityEngineColor,
     null\n    __WriteCanvas_intnl_21: %SystemBoolean, null\n    __WriteCanvas_intnl_22:
     %SystemBoolean, null\n    __WriteCanvas_intnl_23: %SystemSingle, 0\n    __WriteCanvas_intnl_24:
     %UnityEngineVector2, null\n    __WriteCanvas_intnl_25: %SystemBoolean, null\n   
@@ -7848,10 +7895,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __WriteCanvas_intnl_40: %SystemSingle, 0\n    __WriteCanvas_intnl_41:
     %SystemInt32, 0\n    __WriteCanvas_intnl_42: %SystemBoolean, null\n    __WriteCanvas_intnl_43:
     %SystemSingle, 0\n    __WriteCanvas_intnl_44: %UnityEngineUIImage, null\n   
-    __retaddr_67: %SystemUInt32, 0x0000E44C\n    __WriteCanvas_intnl_45: %UnityEngineColor,
+    __retaddr_67: %SystemUInt32, 0x0000E578\n    __WriteCanvas_intnl_45: %UnityEngineColor,
     null\n    __WriteCanvas_intnl_46: %SystemBoolean, null\n    __WriteCanvas_intnl_47:
     %SystemSingle, 0\n    __WriteCanvas_intnl_48: %UnityEngineUIImage, null\n   
-    __retaddr_68: %SystemUInt32, 0x0000E544\n    __WriteCanvas_intnl_49: %UnityEngineColor,
+    __retaddr_68: %SystemUInt32, 0x0000E670\n    __WriteCanvas_intnl_49: %UnityEngineColor,
     null\n    __WriteCanvas_intnl_50: %SystemBoolean, null\n    __WriteCanvas_intnl_51:
     %SystemString, null\n    __const_129: %SystemString, \"%\"\n    __WriteCanvas_intnl_52:
     %SystemString, null\n    __WriteCanvas_intnl_53: %SystemBoolean, null\n    __WriteCanvas_intnl_54:
@@ -7864,11 +7911,11 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_131: %SystemSingle, null\n    __Finite__SystemSingle_intnl_2:
     %SystemBoolean, null\n    __const_132: %SystemSingle, null\n    __Finite__SystemSingle_intnl_3:
     %SystemBoolean, null\n    __Finite__UnityEngineVector3_intnl_0: %SystemSingle,
-    0\n    __retaddr_69: %SystemUInt32, 0x0000E8B0\n    __Finite__UnityEngineVector3_intnl_1:
+    0\n    __retaddr_69: %SystemUInt32, 0x0000E9DC\n    __Finite__UnityEngineVector3_intnl_1:
     %SystemBoolean, null\n    __Finite__UnityEngineVector3_intnl_2: %SystemSingle,
-    0\n    __retaddr_70: %SystemUInt32, 0x0000E930\n    __Finite__UnityEngineVector3_intnl_3:
+    0\n    __retaddr_70: %SystemUInt32, 0x0000EA5C\n    __Finite__UnityEngineVector3_intnl_3:
     %SystemBoolean, null\n    __Finite__UnityEngineVector3_intnl_4: %SystemSingle,
-    0\n    __retaddr_71: %SystemUInt32, 0x0000E9C4\n    __Finite__UnityEngineVector3_intnl_5:
+    0\n    __retaddr_71: %SystemUInt32, 0x0000EAF0\n    __Finite__UnityEngineVector3_intnl_5:
     %SystemBoolean, null\n    __const_133: %SystemObject, null\n    __X10zBarrelRule__m__IsBarrel_intnl_0:
     %SystemBoolean, null\n    __X10zBarrelRule__m__IsBarrel_intnl_1: %SystemBoolean,
     null\n    __X10zBarrelRule__m__IsBarrel_intnl_2: %SystemBoolean, null\n    __X10zBarrelRule__m__IsBarrel_intnl_3:
@@ -7897,11 +7944,11 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zBarrelRule__m__IsBarrel_intnl_37: %SystemSingle,
     0\n    __X10zBarrelRule__m__IsBarrel_intnl_38: %SystemBoolean, null\n    __X10zBarrelRule__m__IsBarrel_intnl_39:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_0: %SystemBoolean,
-    null\n    __retaddr_72: %SystemUInt32, 0x0000F3AC\n    __X18zPitchTypeEstimator__m__Classify_intnl_1:
+    null\n    __retaddr_72: %SystemUInt32, 0x0000F4D8\n    __X18zPitchTypeEstimator__m__Classify_intnl_1:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_2: %SystemBoolean,
-    null\n    __retaddr_73: %SystemUInt32, 0x0000F434\n    __X18zPitchTypeEstimator__m__Classify_intnl_3:
+    null\n    __retaddr_73: %SystemUInt32, 0x0000F560\n    __X18zPitchTypeEstimator__m__Classify_intnl_3:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_4: %SystemBoolean,
-    null\n    __retaddr_74: %SystemUInt32, 0x0000F4D0\n    __X18zPitchTypeEstimator__m__Classify_intnl_5:
+    null\n    __retaddr_74: %SystemUInt32, 0x0000F5FC\n    __X18zPitchTypeEstimator__m__Classify_intnl_5:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_6: %SystemBoolean,
     null\n    __X18zPitchTypeEstimator__m__Classify_intnl_7: %SystemBoolean, null\n   
     __X18zPitchTypeEstimator__m__Classify_intnl_8: %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_9:
@@ -7961,11 +8008,11 @@ MonoBehaviour:
     %SystemInt32, 0\n    __X18zPitchTypeEstimator__m__Classify_intnl_73: %SystemInt32,
     0\n    __X18zPitchTypeEstimator__m__Classify_intnl_74: %SystemBoolean, null\n   
     __X18zPitchTypeEstimator__m__Classify_intnl_75: %SystemSingle, 0\n    __X18zPitchTypeEstimator__m__Classify_intnl_76:
-    %SystemBoolean, null\n    __retaddr_75: %SystemUInt32, 0x00010280\n    __X18zPitchTypeEstimator__m__Code_intnl_0:
+    %SystemBoolean, null\n    __retaddr_75: %SystemUInt32, 0x000103AC\n    __X18zPitchTypeEstimator__m__Code_intnl_0:
     %SystemString, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_0:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_1:
-    %SystemBoolean, null\n    __retaddr_76: %SystemUInt32, 0x00010394\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_2:
-    %SystemInt32, 0\n    __retaddr_77: %SystemUInt32, 0x00010400\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_3:
+    %SystemBoolean, null\n    __retaddr_76: %SystemUInt32, 0x000104C0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_2:
+    %SystemInt32, 0\n    __retaddr_77: %SystemUInt32, 0x0001052C\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_3:
     %SystemInt32, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_4: %SystemBoolean,
     null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_5: %SystemBoolean,
     null\n    __const_141: %SystemInt32, 7\n    __const_142: %SystemInt32, 49\n   
@@ -7979,11 +8026,11 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_15:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_16:
     %SystemBoolean, null\n    __const_144: %SystemSingle, 33.333336\n    __retaddr_78:
-    %SystemUInt32, 0x00010924\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_17:
+    %SystemUInt32, 0x00010A50\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_17:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_18:
     %SystemInt32, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_19: %SystemBoolean,
     null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_20: %SystemBoolean,
-    null\n    __retaddr_79: %SystemUInt32, 0x00010CA8\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_21:
+    null\n    __retaddr_79: %SystemUInt32, 0x00010DD4\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_21:
     %SystemSingle, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_22: %SystemSingle,
     0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_23: %SystemSingle, 0\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_24: %SystemBoolean, null\n   
@@ -8013,19 +8060,19 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FeatureParameter_intnl_16:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FeatureParameter_intnl_17:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Finite_intnl_0: %SystemSingle,
-    0\n    __retaddr_80: %SystemUInt32, 0x000119E4\n    __X18zPitchTypeEstimator__m__Finite_intnl_1:
+    0\n    __retaddr_80: %SystemUInt32, 0x00011B10\n    __X18zPitchTypeEstimator__m__Finite_intnl_1:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Finite_intnl_2: %SystemSingle,
-    0\n    __retaddr_81: %SystemUInt32, 0x00011A64\n    __X18zPitchTypeEstimator__m__Finite_intnl_3:
+    0\n    __retaddr_81: %SystemUInt32, 0x00011B90\n    __X18zPitchTypeEstimator__m__Finite_intnl_3:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Finite_intnl_4: %SystemSingle,
-    0\n    __retaddr_82: %SystemUInt32, 0x00011AF8\n    __X18zPitchTypeEstimator__m__Finite_intnl_5:
-    %SystemBoolean, null\n    __retaddr_83: %SystemUInt32, 0x00011B74\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_0:
-    %SystemInt32, 0\n    __retaddr_84: %SystemUInt32, 0x00011BCC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_1:
-    %SystemSingle, 0\n    __retaddr_85: %SystemUInt32, 0x00011C24\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_2:
-    %SystemSingle, 0\n    __retaddr_86: %SystemUInt32, 0x00011C7C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_3:
-    %SystemSingle, 0\n    __retaddr_87: %SystemUInt32, 0x00011CD4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_4:
+    0\n    __retaddr_82: %SystemUInt32, 0x00011C24\n    __X18zPitchTypeEstimator__m__Finite_intnl_5:
+    %SystemBoolean, null\n    __retaddr_83: %SystemUInt32, 0x00011CA0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_0:
+    %SystemInt32, 0\n    __retaddr_84: %SystemUInt32, 0x00011CF8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_1:
+    %SystemSingle, 0\n    __retaddr_85: %SystemUInt32, 0x00011D50\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_2:
+    %SystemSingle, 0\n    __retaddr_86: %SystemUInt32, 0x00011DA8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_3:
+    %SystemSingle, 0\n    __retaddr_87: %SystemUInt32, 0x00011E00\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_4:
     %SystemBoolean, null\n    __const_148: %SystemSingle, 25\n    __const_149: %SystemSingle,
     44.444447\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_5: %SystemSingle,
-    0\n    __retaddr_88: %SystemUInt32, 0x00011D94\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_6:
+    0\n    __retaddr_88: %SystemUInt32, 0x00011EC0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_6:
     %SystemBoolean, null\n    __const_150: %SystemSingle, 3000\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_7:
     %SystemSingle, 0\n    __const_151: %SystemSingle, 2500\n    __const_152: %UnityEngineVector3,
     null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_8: %SystemBoolean,
@@ -8036,19 +8083,19 @@ MonoBehaviour:
     %SystemSingle, 20\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_11:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_12:
     %SystemSingle, 0\n    __const_158: %SystemSingle, 0.95\n    __retaddr_89: %SystemUInt32,
-    0x000120A8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_13: %UnityEngineVector3,
+    0x000121D4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_13: %UnityEngineVector3,
     null\n    __const_159: %SystemSingle, 0.008\n    __const_160: %SystemSingle,
     0.025\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_14: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_15: %SystemSingle,
-    0\n    __retaddr_90: %SystemUInt32, 0x00012154\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_16:
+    0\n    __retaddr_90: %SystemUInt32, 0x00012280\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_16:
     %SystemBoolean, null\n    __const_161: %SystemSingle, 0.82\n    __const_162:
     %SystemSingle, 65\n    __const_163: %SystemSingle, 0.9\n    __retaddr_91: %SystemUInt32,
-    0x000122C0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_17: %UnityEngineVector3,
+    0x000123EC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_17: %UnityEngineVector3,
     null\n    __const_164: %SystemSingle, 0.03\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_18:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_19:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_20:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_21:
-    %SystemSingle, 0\n    __retaddr_92: %SystemUInt32, 0x000123AC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_22:
+    %SystemSingle, 0\n    __retaddr_92: %SystemUInt32, 0x000124D8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_22:
     %SystemBoolean, null\n    __const_165: %SystemSingle, 0.98\n    __const_166:
     %SystemSingle, 0.07\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_23:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_24:
@@ -8056,10 +8103,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_26:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_27:
     %SystemSingle, 0\n    __const_168: %SystemSingle, 0.7\n    __retaddr_93: %SystemUInt32,
-    0x000125B0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_28: %UnityEngineVector3,
+    0x000126DC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_28: %UnityEngineVector3,
     null\n    __const_169: %SystemSingle, 0.005\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_29:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_30:
-    %SystemSingle, 0\n    __retaddr_94: %SystemUInt32, 0x0001265C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_31:
+    %SystemSingle, 0\n    __retaddr_94: %SystemUInt32, 0x00012788\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_31:
     %SystemBoolean, null\n    __const_170: %SystemSingle, 0.79\n    __const_171:
     %SystemSingle, 0.13\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_32:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_33:
@@ -8069,37 +8116,37 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_172: %SystemSingle, 0.15\n    __const_173: %SystemSingle,
     0.65\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_37: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_38: %SystemSingle,
-    0\n    __retaddr_95: %SystemUInt32, 0x000128A0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_39:
+    0\n    __retaddr_95: %SystemUInt32, 0x000129CC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_39:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_40:
     %SystemBoolean, null\n    __const_174: %SystemSingle, 0.84\n    __const_175:
-    %SystemSingle, 0.85\n    __retaddr_96: %SystemUInt32, 0x0001296C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_41:
+    %SystemSingle, 0.85\n    __retaddr_96: %SystemUInt32, 0x00012A98\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_41:
     %UnityEngineVector3, null\n    __const_176: %SystemSingle, 0.045\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_42:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_43:
-    %SystemSingle, 0\n    __retaddr_97: %SystemUInt32, 0x00012A18\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_44:
+    %SystemSingle, 0\n    __retaddr_97: %SystemUInt32, 0x00012B44\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_44:
     %SystemBoolean, null\n    __const_177: %SystemSingle, 0.81\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_45:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_46:
     %SystemSingle, 0\n    __const_178: %SystemSingle, 170\n    __const_179: %SystemSingle,
     55\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_47: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_48: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_49: %SystemSingle,
-    0\n    __retaddr_98: %SystemUInt32, 0x00012C1C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_50:
+    0\n    __retaddr_98: %SystemUInt32, 0x00012D48\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_50:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_51:
     %SystemBoolean, null\n    __const_180: %SystemSingle, 0.89\n    __const_181:
     %SystemSingle, 0.18\n    __const_182: %SystemSingle, 50\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_52:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_53:
     %SystemSingle, 0\n    __const_183: %SystemSingle, 0.6\n    __retaddr_99: %SystemUInt32,
-    0x00012D28\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_54: %UnityEngineVector3,
+    0x00012E54\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_54: %UnityEngineVector3,
     null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_55: %SystemBoolean,
     null\n    __const_184: %SystemSingle, 0.88\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_56:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_57:
     %SystemSingle, 0\n    __const_185: %SystemSingle, 0.75\n    __retaddr_100: %SystemUInt32,
-    0x00012E34\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_58: %UnityEngineVector3,
+    0x00012F60\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_58: %UnityEngineVector3,
     null\n    __const_186: %SystemSingle, 0.012\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_59:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_60:
-    %SystemSingle, 0\n    __retaddr_101: %SystemUInt32, 0x00012EE0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_61:
+    %SystemSingle, 0\n    __retaddr_101: %SystemUInt32, 0x0001300C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_61:
     %SystemBoolean, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_62:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_63:
-    %SystemSingle, 0\n    __retaddr_102: %SystemUInt32, 0x00013064\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_64:
+    %SystemSingle, 0\n    __retaddr_102: %SystemUInt32, 0x00013190\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_64:
     %UnityEngineVector3, null\n    __const_187: %SystemSingle, 0.5235988\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_65:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_66:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_67:
@@ -8111,7 +8158,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_73:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_74:
     %SystemSingle, 0\n    __const_189: %UnityEngineVector3, null\n    __retaddr_103:
-    %SystemUInt32, 0x00013268\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_75:
+    %SystemUInt32, 0x00013394\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_75:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_76:
     %SystemBoolean, null\n    __const_190: %SystemSingle, 12.5\n    __const_191:
     %SystemSingle, 87.5\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_77:
@@ -8150,7 +8197,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Finite__SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Finite__SystemSingle_intnl_2:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Finite__SystemSingle_intnl_3:
-    %SystemBoolean, null\n    __retaddr_104: %SystemUInt32, 0x00013D2C\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_0:
+    %SystemBoolean, null\n    __retaddr_104: %SystemUInt32, 0x00013E58\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_0:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_1:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_2: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_3: %SystemSingle, 0\n   
@@ -8166,12 +8213,12 @@ MonoBehaviour:
     null\n    __X25zPitchPropertiesCalculator__m__Finite_intnl_1: %SystemBoolean,
     null\n    __X25zPitchPropertiesCalculator__m__Finite_intnl_2: %SystemBoolean,
     null\n    __X25zPitchPropertiesCalculator__m__Finite_intnl_3: %SystemBoolean,
-    null\n    __retaddr_105: %SystemUInt32, 0x00014180\n    __X25zPitchPropertiesCalculator__m__Fixed_intnl_0:
+    null\n    __retaddr_105: %SystemUInt32, 0x000142AC\n    __X25zPitchPropertiesCalculator__m__Fixed_intnl_0:
     %UnityEngineVector3, null\n    __const_205: %SystemSingle, -15\n    __retaddr_106:
-    %SystemUInt32, 0x00014260\n    __retaddr_107: %SystemUInt32, 0x00014368\n   
+    %SystemUInt32, 0x0001438C\n    __retaddr_107: %SystemUInt32, 0x00014494\n   
     __X25zPitchPropertiesCalculator__m__Parameter_intnl_0: %SystemBoolean, null\n   
     __X25zPitchPropertiesCalculator__m__Parameter_intnl_1: %SystemSingle, 0\n   
-    __retaddr_108: %SystemUInt32, 0x00014428\n    __X9zPitchType__m__Safe_intnl_0:
+    __retaddr_108: %SystemUInt32, 0x00014554\n    __X9zPitchType__m__Safe_intnl_0:
     %SystemBoolean, null\n    __X9zPitchType__m__IsValid_intnl_0: %SystemBoolean,
     null\n    __X9zPitchType__m__IsValid_intnl_1: %SystemBoolean, null\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
@@ -11066,15 +11113,49 @@ MonoBehaviour:
     PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t0\n       
     COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L1:\n       
     PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t0\n       
-    PUSH, _batAngle\n        COPY\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_ax\n       
-    PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18\n       
-    EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, _batAngle\n        COPY\n        PUSH, _batPosition\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_0\n       
     PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18\n       
+    EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_2\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_19\n       
+    EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_19\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide\n       
+    COPY\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20\n       
+    EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20\n       
+    PUSH, __const_101\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_21\n       
+    EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_21\n       
     JUMP_IF_FALSE, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L2\n       
-    PUSH, __const_104\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide\n       
+    PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_22\n       
+    EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_22\n       
+    JUMP_IF_FALSE, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L4\n       
+    PUSH, __const_104\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2\n       
+    COPY\n        JUMP, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L5\n   
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L4:\n       
+    PUSH, __const_105\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2\n       
+    COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L5:\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
     COPY\n        JUMP, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L3\n   
     __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L2:\n       
-    PUSH, __const_105\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_ax\n       
+    PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_23\n       
+    EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_23\n       
+    JUMP_IF_FALSE, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L6\n       
+    PUSH, __const_104\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3\n       
+    COPY\n        JUMP, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L7\n   
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L6:\n       
+    PUSH, __const_105\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3\n       
+    COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L7:\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
     COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L3:\n       
     PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
     PUSH, _fanAngle\n        COPY\n        PUSH, _yaw\n        PUSH, __TimingBand__SystemSingle_SystemSingle_SystemSingle_p_0\n       
@@ -11083,16 +11164,16 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_51\n        PUSH, __TimingBand__SystemSingle_SystemSingle_SystemSingle_retjump\n       
     COPY\n        JUMP, TimingBand__SystemSingle_SystemSingle_SystemSingle\n       
     PUSH, __TimingBand__SystemSingle_SystemSingle_SystemSingle_ret\n        PUSH,
-    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_19\n       
-    COPY\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_19\n       
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_24\n       
+    COPY\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_24\n       
     PUSH, _timingBand\n        COPY\n        PUSH, _yaw\n        PUSH, __TimingText__SystemSingle_SystemSingle_SystemBoolean_p_0\n       
     COPY\n        PUSH, _yellow\n        PUSH, __TimingText__SystemSingle_SystemSingle_SystemBoolean_p_1\n       
     COPY\n        PUSH, _bunt\n        PUSH, __TimingText__SystemSingle_SystemSingle_SystemBoolean_p_2\n       
     COPY\n        PUSH, __retaddr_52\n        PUSH, __TimingText__SystemSingle_SystemSingle_SystemBoolean_retjump\n       
     COPY\n        JUMP, TimingText__SystemSingle_SystemSingle_SystemBoolean\n       
     PUSH, __TimingText__SystemSingle_SystemSingle_SystemBoolean_ret\n        PUSH,
-    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20\n       
-    COPY\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20\n       
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_25\n       
+    COPY\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_25\n       
     PUSH, _timingText\n        COPY\n        JUMP_INDIRECT, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_retjump\n   
     FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3:\n       
     PUSH, __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_0\n       
@@ -14160,7 +14241,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_az:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_flat:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t0:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_0:
     %UnityEngineVector3, null\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_1:
@@ -14820,9 +14904,13 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_103: %SystemSingle, 0.0001\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_15:
     %SystemBoolean, null\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_16:
     %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18:
+    %UnityEngineVector3, null\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20:
+    %SystemSingle, 0\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_21:
+    %SystemBoolean, null\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_22:
     %SystemBoolean, null\n    __const_104: %SystemSingle, -90\n    __const_105: %SystemSingle,
-    90\n    __retaddr_51: %SystemUInt32, 0x0000AA28\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_19:
-    %SystemInt32, 0\n    __retaddr_52: %SystemUInt32, 0x0000AA94\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20:
+    90\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_23:
+    %SystemBoolean, null\n    __retaddr_51: %SystemUInt32, 0x0000AB40\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_24:
+    %SystemInt32, 0\n    __retaddr_52: %SystemUInt32, 0x0000ABAC\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_25:
     %SystemString, null\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_0:
     %SystemSingle, 0\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_1:
     %SystemSingle, 0\n    __FigurePoint__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_2:
@@ -14838,7 +14926,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_2:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_3:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_4:
-    %SystemSingle, 0\n    __retaddr_53: %SystemUInt32, 0x0000AD54\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_6:
+    %SystemSingle, 0\n    __retaddr_53: %SystemUInt32, 0x0000AE6C\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_6:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_7:
     %UnityEngineVector3, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_8:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_9:
@@ -14871,19 +14959,19 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_47:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_48:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_49:
-    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0000B368\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_52:
-    %UnityEngineVector3, null\n    __retaddr_55: %SystemUInt32, 0x0000B504\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_54:
-    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x0000B548\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_55:
+    %SystemSingle, 0\n    __retaddr_54: %SystemUInt32, 0x0000B480\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_52:
+    %UnityEngineVector3, null\n    __retaddr_55: %SystemUInt32, 0x0000B61C\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_54:
+    %SystemInt32, 0\n    __retaddr_56: %SystemUInt32, 0x0000B660\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_55:
     %SystemString, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_56:
     %SystemSingle, 0\n    __const_106: %SystemSingle, 3.6\n    __retaddr_57: %SystemUInt32,
-    0x0000B5C4\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_58:
+    0x0000B6DC\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_58:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_59:
     %SystemInt32, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_60:
     %SystemString, null\n    __const_107: %SystemString, \" km/h\"\n    __retaddr_58:
-    %SystemUInt32, 0x0000B6B4\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_63:
+    %SystemUInt32, 0x0000B7CC\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_63:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_64:
     %SystemSingle, 0\n    __const_108: %SystemSingle, -0.05\n    __const_109: %SystemSingle,
-    1.05\n    __retaddr_59: %SystemUInt32, 0x0000B780\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_66:
+    1.05\n    __retaddr_59: %SystemUInt32, 0x0000B898\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_66:
     %SystemBoolean, null\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_68:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_69:
     %SystemSingle, 0\n    __ComposePitch__UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_SystemSingle_SystemBoolean_UnityEngineVector3_SystemBoolean_intnl_70:
@@ -14893,15 +14981,15 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ComposeBand_intnl_5: %SystemSingle, 0\n    __ComposeBand_intnl_6:
     %SystemSingle, 0\n    __ComposeBand_intnl_7: %SystemSingle, 0\n    __ComposeBand_intnl_8:
     %SystemSingle, 0\n    __ComposeBand_intnl_9: %SystemSingle, 0\n    __retaddr_60:
-    %SystemUInt32, 0x0000BAB8\n    __ComposeBand_intnl_11: %SystemBoolean, null\n   
-    __const_110: %SystemString, \"CONTACT \"\n    __retaddr_61: %SystemUInt32, 0x0000BB4C\n   
+    %SystemUInt32, 0x0000BBD0\n    __ComposeBand_intnl_11: %SystemBoolean, null\n   
+    __const_110: %SystemString, \"CONTACT \"\n    __retaddr_61: %SystemUInt32, 0x0000BC64\n   
     __ComposeBand_intnl_12: %SystemString, null\n    __const_111: %SystemString,
     \"EV \"\n    __const_112: %SystemString, \"F1\"\n    __ComposeBand_intnl_14:
     %SystemString, null\n    __ComposeBand_intnl_15: %SystemString, null\n    __const_113:
     %SystemString, \"LA \"\n    __ComposeBand_intnl_17: %SystemInt32, 0\n    __ComposeBand_intnl_18:
     %SystemString, null\n    __ComposeBand_intnl_19: %SystemString, null\n    __const_114:
     %SystemString, \"\xB0\"\n    __EnsureTemplates_intnl_0: %SystemBoolean, null\n   
-    __const_115: %SystemInt32, 282\n    __retaddr_62: %SystemUInt32, 0x0000BDE0\n   
+    __const_115: %SystemInt32, 282\n    __retaddr_62: %SystemUInt32, 0x0000BEF8\n   
     __EnsureTemplates_intnl_8: %SystemInt32, 0\n    __TimingBand__SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __TimingBand__SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __const_116: %SystemString, \"BUNT\"\n    __TimingText__SystemSingle_SystemSingle_SystemBoolean_intnl_0:
@@ -14931,11 +15019,11 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __WriteCanvas_intnl_9: %SystemBoolean, null\n   
     __WriteCanvas_intnl_10: %SystemBoolean, null\n    __WriteCanvas_intnl_11: %UnityEngineVector3,
     null\n    __WriteCanvas_intnl_15: %SystemBoolean, null\n    __retaddr_63: %SystemUInt32,
-    0x0000C82C\n    __WriteCanvas_intnl_16: %SystemBoolean, null\n    __retaddr_64:
-    %SystemUInt32, 0x0000C8A0\n    __WriteCanvas_intnl_17: %SystemBoolean, null\n   
-    __retaddr_65: %SystemUInt32, 0x0000C914\n    __WriteCanvas_intnl_18: %SystemBoolean,
+    0x0000C944\n    __WriteCanvas_intnl_16: %SystemBoolean, null\n    __retaddr_64:
+    %SystemUInt32, 0x0000C9B8\n    __WriteCanvas_intnl_17: %SystemBoolean, null\n   
+    __retaddr_65: %SystemUInt32, 0x0000CA2C\n    __WriteCanvas_intnl_18: %SystemBoolean,
     null\n    __WriteCanvas_intnl_19: %TMProTextMeshProUGUI, null\n    __retaddr_66:
-    %SystemUInt32, 0x0000C9A0\n    __WriteCanvas_intnl_20: %UnityEngineColor, null\n   
+    %SystemUInt32, 0x0000CAB8\n    __WriteCanvas_intnl_20: %UnityEngineColor, null\n   
     __WriteCanvas_intnl_21: %SystemBoolean, null\n    __WriteCanvas_intnl_22: %SystemBoolean,
     null\n    __WriteCanvas_intnl_24: %UnityEngineVector2, null\n    __WriteCanvas_intnl_25:
     %SystemBoolean, null\n    __WriteCanvas_intnl_26: %SystemBoolean, null\n    __WriteCanvas_intnl_27:
@@ -14948,10 +15036,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __WriteCanvas_intnl_39: %SystemSingle, 0\n    __WriteCanvas_intnl_40:
     %SystemSingle, 0\n    __WriteCanvas_intnl_42: %SystemBoolean, null\n    __WriteCanvas_intnl_43:
     %SystemSingle, 0\n    __WriteCanvas_intnl_44: %UnityEngineUIImage, null\n   
-    __retaddr_67: %SystemUInt32, 0x0000CE8C\n    __WriteCanvas_intnl_45: %UnityEngineColor,
+    __retaddr_67: %SystemUInt32, 0x0000CFA4\n    __WriteCanvas_intnl_45: %UnityEngineColor,
     null\n    __WriteCanvas_intnl_46: %SystemBoolean, null\n    __WriteCanvas_intnl_47:
     %SystemSingle, 0\n    __WriteCanvas_intnl_48: %UnityEngineUIImage, null\n   
-    __retaddr_68: %SystemUInt32, 0x0000CF48\n    __WriteCanvas_intnl_49: %UnityEngineColor,
+    __retaddr_68: %SystemUInt32, 0x0000D060\n    __WriteCanvas_intnl_49: %UnityEngineColor,
     null\n    __WriteCanvas_intnl_50: %SystemBoolean, null\n    __WriteCanvas_intnl_51:
     %SystemString, null\n    __const_129: %SystemString, \"%\"\n    __WriteCanvas_intnl_52:
     %SystemString, null\n    __WriteCanvas_intnl_53: %SystemBoolean, null\n    __WriteCanvas_intnl_54:
@@ -14961,9 +15049,9 @@ MonoBehaviour:
     __SetFan__UnityEngineUIImage_SystemSingle_intnl_3: %UnityEngineVector3, null\n   
     __Finite__SystemSingle_intnl_0: %SystemBoolean, null\n    __const_131: %SystemSingle,
     null\n    __const_132: %SystemSingle, null\n    __retaddr_69: %SystemUInt32,
-    0x0000D214\n    __Finite__UnityEngineVector3_intnl_1: %SystemBoolean, null\n   
-    __retaddr_70: %SystemUInt32, 0x0000D26C\n    __Finite__UnityEngineVector3_intnl_3:
-    %SystemBoolean, null\n    __retaddr_71: %SystemUInt32, 0x0000D2D8\n    __Finite__UnityEngineVector3_intnl_5:
+    0x0000D32C\n    __Finite__UnityEngineVector3_intnl_1: %SystemBoolean, null\n   
+    __retaddr_70: %SystemUInt32, 0x0000D384\n    __Finite__UnityEngineVector3_intnl_3:
+    %SystemBoolean, null\n    __retaddr_71: %SystemUInt32, 0x0000D3F0\n    __Finite__UnityEngineVector3_intnl_5:
     %SystemBoolean, null\n    __const_133: %SystemObject, null\n    __X10zBarrelRule__m__IsBarrel_intnl_5:
     %SystemBoolean, null\n    __X10zBarrelRule__m__IsBarrel_intnl_7: %SystemBoolean,
     null\n    __X10zBarrelRule__m__IsBarrel_intnl_11: %SystemSingle, 0\n    __X10zBarrelRule__m__IsBarrel_intnl_12:
@@ -14977,9 +15065,9 @@ MonoBehaviour:
     0\n    __X10zBarrelRule__m__IsBarrel_intnl_31: %SystemSingle, 0\n    __X10zBarrelRule__m__IsBarrel_intnl_32:
     %SystemSingle, 0\n    __X10zBarrelRule__m__IsBarrel_intnl_35: %SystemBoolean,
     null\n    __X18zPitchTypeEstimator__m__Classify_intnl_0: %SystemBoolean, null\n   
-    __retaddr_72: %SystemUInt32, 0x0000DAC4\n    __X18zPitchTypeEstimator__m__Classify_intnl_1:
-    %SystemBoolean, null\n    __retaddr_73: %SystemUInt32, 0x0000DB24\n    __X18zPitchTypeEstimator__m__Classify_intnl_3:
-    %SystemBoolean, null\n    __retaddr_74: %SystemUInt32, 0x0000DB98\n    __X18zPitchTypeEstimator__m__Classify_intnl_5:
+    __retaddr_72: %SystemUInt32, 0x0000DBDC\n    __X18zPitchTypeEstimator__m__Classify_intnl_1:
+    %SystemBoolean, null\n    __retaddr_73: %SystemUInt32, 0x0000DC3C\n    __X18zPitchTypeEstimator__m__Classify_intnl_3:
+    %SystemBoolean, null\n    __retaddr_74: %SystemUInt32, 0x0000DCB0\n    __X18zPitchTypeEstimator__m__Classify_intnl_5:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_9: %SystemSingle,
     0\n    __const_134: %SystemInt32, -1\n    __X18zPitchTypeEstimator__m__Classify_intnl_12:
     %UnityEngineVector3, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_13:
@@ -15015,11 +15103,11 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X18zPitchTypeEstimator__m__Classify_intnl_68: %SystemSingle,
     0\n    __X18zPitchTypeEstimator__m__Classify_intnl_69: %SystemSingle, 0\n   
     __X18zPitchTypeEstimator__m__Classify_intnl_71: %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__Classify_intnl_75:
-    %SystemSingle, 0\n    __retaddr_75: %SystemUInt32, 0x0000E6D4\n    __X18zPitchTypeEstimator__m__Code_intnl_0:
+    %SystemSingle, 0\n    __retaddr_75: %SystemUInt32, 0x0000E7EC\n    __X18zPitchTypeEstimator__m__Code_intnl_0:
     %SystemString, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_0:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_1:
-    %SystemBoolean, null\n    __retaddr_76: %SystemUInt32, 0x0000E7CC\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_2:
-    %SystemInt32, 0\n    __retaddr_77: %SystemUInt32, 0x0000E824\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_3:
+    %SystemBoolean, null\n    __retaddr_76: %SystemUInt32, 0x0000E8E4\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_2:
+    %SystemInt32, 0\n    __retaddr_77: %SystemUInt32, 0x0000E93C\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_3:
     %SystemInt32, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_4: %SystemBoolean,
     null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_5: %SystemBoolean,
     null\n    __const_141: %SystemInt32, 7\n    __const_142: %SystemInt32, 49\n   
@@ -15031,11 +15119,11 @@ MonoBehaviour:
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_14: %SystemBoolean, null\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_15: %SystemBoolean, null\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_16: %SystemBoolean, null\n   
-    __const_144: %SystemSingle, 33.333336\n    __retaddr_78: %SystemUInt32, 0x0000EC78\n   
+    __const_144: %SystemSingle, 33.333336\n    __retaddr_78: %SystemUInt32, 0x0000ED90\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_17: %SystemBoolean, null\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_18: %SystemInt32, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_19:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_20:
-    %SystemBoolean, null\n    __retaddr_79: %SystemUInt32, 0x0000EF18\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_21:
+    %SystemBoolean, null\n    __retaddr_79: %SystemUInt32, 0x0000F030\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_21:
     %SystemSingle, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_22: %SystemSingle,
     0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_23: %SystemSingle, 0\n   
     __X18zPitchTypeEstimator__m__FillTemplates_intnl_25: %SystemSingle, 0\n    __X18zPitchTypeEstimator__m__FillTemplates_intnl_27:
@@ -15058,16 +15146,16 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FeatureParameter_intnl_15:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FeatureParameter_intnl_16:
     %SystemBoolean, null\n    __X18zPitchTypeEstimator__m__FeatureParameter_intnl_17:
-    %SystemBoolean, null\n    __retaddr_80: %SystemUInt32, 0x0000F9B8\n    __X18zPitchTypeEstimator__m__Finite_intnl_1:
-    %SystemBoolean, null\n    __retaddr_81: %SystemUInt32, 0x0000FA10\n    __X18zPitchTypeEstimator__m__Finite_intnl_3:
-    %SystemBoolean, null\n    __retaddr_82: %SystemUInt32, 0x0000FA7C\n    __X18zPitchTypeEstimator__m__Finite_intnl_5:
-    %SystemBoolean, null\n    __retaddr_83: %SystemUInt32, 0x0000FAE4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_0:
-    %SystemInt32, 0\n    __retaddr_84: %SystemUInt32, 0x0000FB28\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_1:
-    %SystemSingle, 0\n    __retaddr_85: %SystemUInt32, 0x0000FB6C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_2:
-    %SystemSingle, 0\n    __retaddr_86: %SystemUInt32, 0x0000FBB0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_3:
-    %SystemSingle, 0\n    __retaddr_87: %SystemUInt32, 0x0000FBF4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_4:
+    %SystemBoolean, null\n    __retaddr_80: %SystemUInt32, 0x0000FAD0\n    __X18zPitchTypeEstimator__m__Finite_intnl_1:
+    %SystemBoolean, null\n    __retaddr_81: %SystemUInt32, 0x0000FB28\n    __X18zPitchTypeEstimator__m__Finite_intnl_3:
+    %SystemBoolean, null\n    __retaddr_82: %SystemUInt32, 0x0000FB94\n    __X18zPitchTypeEstimator__m__Finite_intnl_5:
+    %SystemBoolean, null\n    __retaddr_83: %SystemUInt32, 0x0000FBFC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_0:
+    %SystemInt32, 0\n    __retaddr_84: %SystemUInt32, 0x0000FC40\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_1:
+    %SystemSingle, 0\n    __retaddr_85: %SystemUInt32, 0x0000FC84\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_2:
+    %SystemSingle, 0\n    __retaddr_86: %SystemUInt32, 0x0000FCC8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_3:
+    %SystemSingle, 0\n    __retaddr_87: %SystemUInt32, 0x0000FD0C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_4:
     %SystemBoolean, null\n    __const_148: %SystemSingle, 25\n    __const_149: %SystemSingle,
-    44.444447\n    __retaddr_88: %SystemUInt32, 0x0000FC8C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_6:
+    44.444447\n    __retaddr_88: %SystemUInt32, 0x0000FDA4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_6:
     %SystemBoolean, null\n    __const_150: %SystemSingle, 3000\n    __const_151:
     %SystemSingle, 2500\n    __const_152: %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_8:
     %SystemBoolean, null\n    __const_153: %SystemSingle, 0.99\n    __const_154:
@@ -15075,26 +15163,26 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_155: %SystemSingle, 0.92\n    __const_156: %SystemSingle,
     30\n    __const_157: %SystemSingle, 20\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_11:
     %SystemSingle, 0\n    __const_158: %SystemSingle, 0.95\n    __retaddr_89: %SystemUInt32,
-    0x0000FEB0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_13: %UnityEngineVector3,
+    0x0000FFC8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_13: %UnityEngineVector3,
     null\n    __const_159: %SystemSingle, 0.008\n    __const_160: %SystemSingle,
     0.025\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_14: %SystemSingle,
-    0\n    __retaddr_90: %SystemUInt32, 0x0000FF34\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_16:
+    0\n    __retaddr_90: %SystemUInt32, 0x0001004C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_16:
     %SystemBoolean, null\n    __const_161: %SystemSingle, 0.82\n    __const_162:
     %SystemSingle, 65\n    __const_163: %SystemSingle, 0.9\n    __retaddr_91: %SystemUInt32,
-    0x0001003C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_17: %UnityEngineVector3,
+    0x00010154\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_17: %UnityEngineVector3,
     null\n    __const_164: %SystemSingle, 0.03\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_18:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_19:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_20:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_21:
-    %SystemSingle, 0\n    __retaddr_92: %SystemUInt32, 0x00010114\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_22:
+    %SystemSingle, 0\n    __retaddr_92: %SystemUInt32, 0x0001022C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_22:
     %SystemBoolean, null\n    __const_165: %SystemSingle, 0.98\n    __const_166:
     %SystemSingle, 0.07\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_23:
     %SystemSingle, 0\n    __const_167: %SystemSingle, 10\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_25:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_26:
     %SystemSingle, 0\n    __const_168: %SystemSingle, 0.7\n    __retaddr_93: %SystemUInt32,
-    0x0001028C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_28: %UnityEngineVector3,
+    0x000103A4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_28: %UnityEngineVector3,
     null\n    __const_169: %SystemSingle, 0.005\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_29:
-    %SystemSingle, 0\n    __retaddr_94: %SystemUInt32, 0x00010310\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_31:
+    %SystemSingle, 0\n    __retaddr_94: %SystemUInt32, 0x00010428\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_31:
     %SystemBoolean, null\n    __const_170: %SystemSingle, 0.79\n    __const_171:
     %SystemSingle, 0.13\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_32:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_34:
@@ -15103,32 +15191,32 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_172: %SystemSingle, 0.15\n    __const_173: %SystemSingle,
     0.65\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_37: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_38: %SystemSingle,
-    0\n    __retaddr_95: %SystemUInt32, 0x000104DC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_39:
+    0\n    __retaddr_95: %SystemUInt32, 0x000105F4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_39:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_40:
     %SystemBoolean, null\n    __const_174: %SystemSingle, 0.84\n    __const_175:
-    %SystemSingle, 0.85\n    __retaddr_96: %SystemUInt32, 0x00010594\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_41:
+    %SystemSingle, 0.85\n    __retaddr_96: %SystemUInt32, 0x000106AC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_41:
     %UnityEngineVector3, null\n    __const_176: %SystemSingle, 0.045\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_42:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_43:
-    %SystemSingle, 0\n    __retaddr_97: %SystemUInt32, 0x0001062C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_44:
+    %SystemSingle, 0\n    __retaddr_97: %SystemUInt32, 0x00010744\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_44:
     %SystemBoolean, null\n    __const_177: %SystemSingle, 0.81\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_45:
     %SystemSingle, 0\n    __const_178: %SystemSingle, 170\n    __const_179: %SystemSingle,
     55\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_47: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_48: %SystemSingle,
-    0\n    __retaddr_98: %SystemUInt32, 0x000107A4\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_50:
+    0\n    __retaddr_98: %SystemUInt32, 0x000108BC\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_50:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_51:
     %SystemBoolean, null\n    __const_180: %SystemSingle, 0.89\n    __const_181:
     %SystemSingle, 0.18\n    __const_182: %SystemSingle, 50\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_52:
     %SystemSingle, 0\n    __const_183: %SystemSingle, 0.6\n    __retaddr_99: %SystemUInt32,
-    0x00010888\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_54: %UnityEngineVector3,
+    0x000109A0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_54: %UnityEngineVector3,
     null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_55: %SystemBoolean,
     null\n    __const_184: %SystemSingle, 0.88\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_56:
     %SystemSingle, 0\n    __const_185: %SystemSingle, 0.75\n    __retaddr_100: %SystemUInt32,
-    0x0001096C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_58: %UnityEngineVector3,
+    0x00010A84\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_58: %UnityEngineVector3,
     null\n    __const_186: %SystemSingle, 0.012\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_59:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_60:
-    %SystemSingle, 0\n    __retaddr_101: %SystemUInt32, 0x00010A04\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_61:
+    %SystemSingle, 0\n    __retaddr_101: %SystemUInt32, 0x00010B1C\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_61:
     %SystemBoolean, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_62:
-    %SystemSingle, 0\n    __retaddr_102: %SystemUInt32, 0x00010B10\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_64:
+    %SystemSingle, 0\n    __retaddr_102: %SystemUInt32, 0x00010C28\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_64:
     %UnityEngineVector3, null\n    __const_187: %SystemSingle, 0.5235988\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_65:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_66:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_67:
@@ -15138,7 +15226,7 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __const_188: %SystemSingle, 15\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_72:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_73:
     %SystemSingle, 0\n    __const_189: %UnityEngineVector3, null\n    __retaddr_103:
-    %SystemUInt32, 0x00010CB0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_76:
+    %SystemUInt32, 0x00010DC8\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_76:
     %SystemBoolean, null\n    __const_190: %SystemSingle, 12.5\n    __const_191:
     %SystemSingle, 87.5\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_77:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Calculate_intnl_79:
@@ -15165,7 +15253,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_202: %SystemString, \"SPL\"\n    __X9zPitchType__m__Code_intnl_8:
     %SystemBoolean, null\n    __const_203: %SystemString, \"CH\"\n    __X9zPitchType__m__Code_intnl_9:
     %SystemBoolean, null\n    __const_204: %SystemString, \"KN\"\n    __X18zPitchTypeEstimator__m__Finite__SystemSingle_intnl_0:
-    %SystemBoolean, null\n    __retaddr_104: %SystemUInt32, 0x00011604\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_0:
+    %SystemBoolean, null\n    __retaddr_104: %SystemUInt32, 0x0001171C\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_0:
     %UnityEngineVector3, null\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_2:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_3: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Axis_intnl_4: %SystemSingle, 0\n   
@@ -15175,11 +15263,11 @@ MonoBehaviour:
     __X25zPitchPropertiesCalculator__m__Axis_intnl_9: %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Clock_intnl_1:
     %SystemSingle, 0\n    __X25zPitchPropertiesCalculator__m__Clock_intnl_2: %SystemSingle,
     0\n    __X25zPitchPropertiesCalculator__m__Finite_intnl_0: %SystemBoolean, null\n   
-    __retaddr_105: %SystemUInt32, 0x00011918\n    __X25zPitchPropertiesCalculator__m__Fixed_intnl_0:
+    __retaddr_105: %SystemUInt32, 0x00011A30\n    __X25zPitchPropertiesCalculator__m__Fixed_intnl_0:
     %UnityEngineVector3, null\n    __const_205: %SystemSingle, -15\n    __retaddr_106:
-    %SystemUInt32, 0x000119D0\n    __retaddr_107: %SystemUInt32, 0x00011A74\n   
+    %SystemUInt32, 0x00011AE8\n    __retaddr_107: %SystemUInt32, 0x00011B8C\n   
     __X25zPitchPropertiesCalculator__m__Parameter_intnl_0: %SystemBoolean, null\n   
-    __retaddr_108: %SystemUInt32, 0x00011B0C\n    __X9zPitchType__m__Safe_intnl_0:
+    __retaddr_108: %SystemUInt32, 0x00011C24\n    __X9zPitchType__m__Safe_intnl_0:
     %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -17833,15 +17921,47 @@ MonoBehaviour:
     PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t0\n       
     COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L1:\n       
     PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t0\n       
-    PUSH, _batAngle\n        COPY\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_ax\n       
-    PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18\n       
-    EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, _batAngle\n        COPY\n        PUSH, _batPosition\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_0\n       
     PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18\n       
+    EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_18\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_p_2\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide\n       
+    EXTERN, \"UnityEngineVector3.__Dot__UnityEngineVector3_UnityEngineVector3__SystemSingle\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20\n       
+    EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_20\n       
+    PUSH, __const_101\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_21\n       
+    EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_21\n       
     JUMP_IF_FALSE, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L2\n       
-    PUSH, __const_104\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_rootSide\n       
+    PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_22\n       
+    EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_22\n       
+    JUMP_IF_FALSE, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L4\n       
+    PUSH, __const_104\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2\n       
+    COPY\n        JUMP, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L5\n   
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L4:\n       
+    PUSH, __const_105\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2\n       
+    COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L5:\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t2\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
     COPY\n        JUMP, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L3\n   
     __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L2:\n       
-    PUSH, __const_105\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_ax\n       
+    PUSH, __const_58\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_23\n       
+    EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_intnl_23\n       
+    JUMP_IF_FALSE, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L6\n       
+    PUSH, __const_104\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3\n       
+    COPY\n        JUMP, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L7\n   
+    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L6:\n       
+    PUSH, __const_105\n        PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3\n       
+    COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L7:\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t3\n       
+    PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
     COPY\n    __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_L3:\n       
     PUSH, __ComposeTiming__UnityEngineVector3_UnityEngineVector3_UnityEngineVector3___t1\n       
     PUSH, _fanAngle\n        COPY\n        PUSH, _yaw\n        PUSH, __TimingBand__SystemSingle_SystemSingle_SystemSingle_p_0\n       
@@ -20220,10 +20340,10 @@ MonoBehaviour:
   - "=__const_152\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=0\x01Single:=0\x01Single:=0\t"
   - "=__const_189\tCtorConst\t\t0\t\t\t=UnityEngineVector3.__ctor__SystemSingle_SystemSingle_SystemSingle__UnityEngineVector3\t=Single:=-0.8660254\x01Single:=0.5\x01Single:=0\t"
   networkCallableSlots: []
-  optExternBefore: 1626
-  optExternAfter: 1626
-  optInsnBefore: 11062
-  optInsnAfter: 9477
-  optBytesBefore: 83260
-  optBytesAfter: 72676
+  optExternBefore: 1631
+  optExternAfter: 1631
+  optInsnBefore: 11102
+  optInsnAfter: 9514
+  optBytesBefore: 83560
+  optBytesAfter: 72956
   optStage: ran

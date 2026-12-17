@@ -179,7 +179,8 @@ result band along the bottom.
   red beyond, drawn over the plate (translucent). One generated gradient image (the mockup's
   colours, continuous by angle; band edges read from the BattingFeedback prefab when the panel is
   built) shown through a Radial360 fill (`fanRed`; `fanYellow` and `fanGreen` unset); only pivot,
-  rotation and mirror (batter side) change per show. The fan is a ring: nothing is drawn over the
+  rotation and mirror (batter side: the Bat root's side of the plate, so a late Bat wrapped past
+  the catcher still gets a fan across the plate; on the centre line the Bat's direction) change per show. The fan is a ring: nothing is drawn over the
   grip (the inner 10 / 34 of the radius, the Bat sprite's grip).
 - Label under the plate: **EARLY** (positive yaw), **LATE** (negative), **ON TIME** (`|yaw| <=
   yellowDegrees`) with degrees, in the band colour. A Bunt shows **BUNT**.
