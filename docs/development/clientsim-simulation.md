@@ -226,6 +226,14 @@ F1 と同じ検査（コール列とタイミング、カウント、CountDispla
 - 指標（受信側ごと）：キャッチアップで捨てた時間、受信側の経路を最もよく重ねる遅れとその後に残る差、同時刻の距離、最初の接地（時刻差・距離・持ち込んだ回転の比・開始時の回転の落ち・跳ね返り後の速度差）、地面との接触回数とマウンドでの回数、観測終了時の位置の差（`restDistance`）、打者の経路から受信側の経路が最も離れた距離（`pathMax`、遅れの影響を受けない）、空中での差（C0 で観測系を確かめる）。
 - 出力：run ファイルに 1 球ごとの記録と打球別の集計、`Library/VVBC/Simulation/Ballpark/grounder-sync/<ケース>/` に軌跡・接触の CSV と summary.csv。
 
+#### D2 送球の反応リード（Diagnostics、測定のみ）
+
+`D2_ThrowReactionLead_L300` は、受け手のグラブ手前で止める送球のキャッチアップ（[fielding](fielding-system.md#catches-during-network-catch-up)）を測る。合否は判定せず、Run All には含めない。
+
+- 条件：固定 300 ms（揺らぎなし）。マスターは見るだけで、リモート 2 名が外野の芝で互いに送球する。
+- 送球：距離 5・8・12・20 m（リリースからの水平距離）を往復で各 2 球、受け手の `throwReactionLeadSeconds` を既定の 0.3 と 0（無効、従来のキャッチアップ）で。受け手はリリース直後、送球の経路上のその距離にグラブを置いて待つ（スナップショットが届く前）。
+- 記録（1 球ごと）：受け手の `networkDiagnostics` の `apply kind=4` 行の age・simulated・heldBack と、最初に表示された位置からグラブまでの距離、受け手のクライアントでの捕球とその Possession の時刻をそれぞれリリースからの秒で、その差（保留した分になるはず）。
+
 Unity Test Framework 1.1.33 の EditMode 実行では Play Mode 遷移後に検証が省略される場合があったため、Editor メニューが実行を管理する。バッチ実行は未検証。
 
 ### 通信量（全 Ballpark ケース共通）
