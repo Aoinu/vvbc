@@ -185,6 +185,29 @@ public partial class BatMotionBehaviour
     }
 
     [TsukimiTest]
+    public void StaleProxyPoseIsSkippedOnceWhileHandsMove()
+    {
+        Assert.IsFalse(IsStaleProxyPose(Vector3.zero, 3, Vector3.right, Vector3.right));
+        _contactCount = 1; _contactNext = 1;
+        _contactReferencePositions[0] = Vector3.zero;
+        _contactTrackHands = 3; _contactTrackLeft = Vector3.zero; _contactTrackRight = Vector3.zero;
+        // Hands moved 20 cm, the sweet spot 1 cm: the pickups had not moved yet.
+        Assert.IsTrue(IsStaleProxyPose(new Vector3(0.01f, 0f, 0f), 3, new Vector3(0.2f, 0f, 0f), new Vector3(0.15f, 0f, 0f)));
+        // A Bat that follows the hands, still hands, or a hand tracked on only one side is kept.
+        Assert.IsFalse(IsStaleProxyPose(new Vector3(0.3f, 0f, 0f), 3, new Vector3(0.2f, 0f, 0f), new Vector3(0.2f, 0f, 0f)));
+        Assert.IsFalse(IsStaleProxyPose(Vector3.zero, 3, new Vector3(0.005f, 0f, 0f), Vector3.zero));
+        _contactTrackHands = 1;
+        Assert.IsFalse(IsStaleProxyPose(Vector3.zero, 2, Vector3.zero, new Vector3(0.2f, 0f, 0f)));
+        Assert.IsTrue(IsStaleProxyPose(Vector3.zero, 3, new Vector3(0.2f, 0f, 0f), new Vector3(0.2f, 0f, 0f)));
+        // Never twice in a row, and a reset history starts over.
+        _contactSkipped = true;
+        Assert.IsFalse(IsStaleProxyPose(Vector3.zero, 3, new Vector3(0.2f, 0f, 0f), new Vector3(0.2f, 0f, 0f)));
+        ResetContactHistory();
+        Assert.IsFalse(_contactSkipped);
+        Assert.AreEqual(0, _contactTrackHands);
+    }
+
+    [TsukimiTest]
     public void ContactHistoryRejectsMissingSamplesAndDoesNotExtrapolateBeyondLimit()
     {
         Assert.IsFalse(TrySampleContactPose(1f, 0.025f));

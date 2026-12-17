@@ -151,6 +151,16 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 `plateOrigin / zoneOrigin / zone / samplePoint` は 0.1 mm 単位。ゾーンの幅、下端、上端は順に `zone` に入る。
 `forward` の各成分は 10 万倍。`plateSize` は幅と奥行き、`bat` は実効長、打撃部の両端、芯の比率、実スケール。
 長さは m。`passFrame` は通過を検出した行の 0 始まりの番号で、推定時には直前の行も確認する。
+`skippedPoses` はこの投球の計測中に、ピックアップの位置が更新されていないとして接触履歴から外したバット姿勢の数
+（[Bat Contact](bat-contact.md) 参照。スイング詳細の行には残る）。
+
+`hit` はこの投球で確定した接触（なければ `null`）。`us` は接触時刻（表示開始からの µs）、`speed` は芯の速さ（m/s）、
+`angular` はバットの角速度（°/s）、`raw` は Cap 前のパワー、`cap` は手の動きによる上限。`cap` が 1 未満のとき
+`capReason` に理由（`oneHand` 片手、`wrist` 手首、`push` 押し出し、`spike` トラッキングの跳び）を書き、上限なしは
+`none`。`capped` は `cap` が `raw` より小さく実際に下げた場合 1。`bunt`、`buntCap`、`pulled` はバント、`final` は
+最終パワー、`quality` はコンタクトクオリティー、`nx / ny` は接触位置の正規化座標、`band` は Contact Range の弱い帯の割合、
+`hands` は保持していた手（左 1、右 2）、`extrapolated` は外挿した履歴（バット 1、ボール 2）。打球は `exitKmh`（初速 km/h）、
+`launchDeg`（打ち出し角）、`exit`（ワールドの速度、0.01 m/s）、`spinRpm`。
 
 詳細は `[VVBC-TLM]` の `fmt=2, comp=batting, metric=swingTrace, sv=1, src=local`。
 `st` は投球の表示開始時刻、`rt` は書き出した時刻。`part` と `firstFrame` は 0 始まり。

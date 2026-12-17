@@ -255,7 +255,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     public void _OnSwingPose()
     {
         if (_motion == null || (!_inBox && !_waiting && !_tail)) return;
-        double time = _motion.contactLatestTime;
+        double time = _motion.swingTime;
         int revision = _motion.contactHistoryRevision;
         int grip = _motion.swingGrip;
         Vector3 root = _motion.swingRoot;

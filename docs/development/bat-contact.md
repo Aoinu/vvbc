@@ -218,7 +218,14 @@ root and Body selection for the Gizmo.
 
 Bat poses are recorded after the held pose is applied, with an upper extrapolation
 limit of 30 ms and a default of 25 ms. Grip/authority changes and unreasonable
-pose differences reset the history. Ball position and Bat origin position use
+pose differences reset the history. The held pose follows the GripA/B pickups,
+which on some frames have not moved yet while hand tracking has; the frame
+difference then reads a near-zero sweet-spot speed that becomes the raw Power of
+a contact (device logs 2026-12-17: about 4% of swing frames, never two in a row).
+A pose whose sweet spot moved at most 10% of the larger hand-tracking movement,
+when that hand moved at least 1 cm, is left out of the history once, so the next
+sample's difference spans both frames. It is still published to the swing
+judgment with its own time (`swingTime`), as before. Ball position and Bat origin position use
 Hermite reconstruction; candidate roots are considered in time order. At a
 legal contact the Ball result and pre-impact values are copied and the flight
 generation is consumed. If contact time is ahead of fixed physics time, only
