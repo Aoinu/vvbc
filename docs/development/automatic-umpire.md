@@ -542,6 +542,9 @@ behind comes at T3. The force is made at the earliest time a fielder of the defe
 (an accepted possession, until the next state that is not the same possession, from the ball
 history) while touching the force base (the fielder's timeline): standing on the base and then
 catching, or holding and then stepping on, both count; leaving the base or losing the ball ends it.
+A throw held back before its receiver is caught at the flight's own time, not when the receiver's
+client showed it ([fielding](fielding-system.md#catches-during-network-catch-up)), so the hold starts
+on the release's time line; the fielder's base contact stays the fielder's own time.
 The fielders are those of `PlayRules.IsDefensiveFielder` (the play's roster roles; in practice anyone
 but the batter and the runners, whose contacts the engine also reads: every collector's player is
 loaded in practice). When the fielder's contact or the start of the hold (the oldest entry of a full history) is not
