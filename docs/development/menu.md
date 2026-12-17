@@ -59,7 +59,8 @@ open, and releases held inputs when one opens. Summoning works from every Main M
 ```text
 VVBCMainMenu             container (the effect must not move with the menu)
 ├── Menu                 layer Pickup: kinematic Rigidbody (interpolated), VRC Pickup (AutoHold No),
-│   │                    grab BoxCollider 1.6 m x 0.9 m x 0.05 m, 3 cm behind the panel centre,
+│   │                    grab BoxCollider 1.75 m x 1.06 m x 0.05 m (10 cm rim around the panel),
+│   │                    3 cm behind the panel centre,
 │   │                    MainMenuBehaviour; origin = panel centre
 │   ├── FlightCollider   BoxCollider covering the panel, enabled only while flying
 │   ├── Visual           hidden while resetting
@@ -95,8 +96,9 @@ in VR, `desktopKey` on desktop):
 - **VR**: `MainMenuBehaviour` moves the Screen from UiBody to Visual (`uiScreen`, world pose
   kept), so its UI colliders, the vrcui parts' own included, join the Menu Rigidbody's grab shape:
   pointing anywhere at the panel, the trigger presses buttons and the grip picks the menu up.
-  Whether VRChat resolves the pickup through the hit collider's Rigidbody this way is checked on
-  the device; if not, the fallback is a wider rim or a grip grab of VVBC's own.
+  Device check 2026-12-17: this does not make the face grabbable (the UI colliders are triggers
+  and a grip while pointing at UI does not pick up), so in VR too the menu is held by its rim.
+  The rim was widened to 10 cm on every side for both clients.
 
 There is no separate handle bar. The pickup's `AutoHold` is **No**: the menu is held only while the grip
 is held, and letting go of the grip drops it (VVBC pickups do not use `AutoHold` Yes, whose
@@ -527,6 +529,6 @@ client. The following need Build & Test and an uploaded world, VR and desktop:
   flick summons and ordinary looking, snap turning and jumping do not;
 - the desktop key, and that it does not clash with a VRChat binding;
 - pickup on desktop and VR, the throw threshold with a real hand, the flight and the effect;
-- VR: the grip picks the menu up anywhere on the panel's face while the trigger still presses
-  buttons there; desktop: a click on the panel presses buttons, the rim picks it up;
+- VR and desktop: the 10 cm rim picks the menu up all around the panel while the panel's face
+  presses buttons;
 - that another player's copy does not move.
