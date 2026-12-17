@@ -268,7 +268,7 @@ public partial class BallBehaviour
         int local = LocalId();
         if (local <= 0 || body == null) return;
         // The speed is read here, before EnterHold stops the flight and clears the velocity.
-        CatchLocally(glove, local, body.position, body.velocity.magnitude, Networking.GetServerTimeInSeconds());
+        CatchLocally(glove, local, body.position, body.velocity.magnitude, LocalCatchServerTime(Networking.GetServerTimeInSeconds()));
     }
 
     private void CatchLocally(GloveBehaviour glove, int local, Vector3 position, float speed, double serverTime)

@@ -92,7 +92,7 @@ public partial class UmpirePitchReporterBehaviour
     {
         SampleSwing(0, -60f, -0.54f);
         SampleSwing(0.03, 0f, -0.54f);
-        Assert.IsFalse(SampleSwing(0.06, 100f, -0.54f));
+        Assert.IsFalse(SampleSwing(0.06, 50f, -0.54f));
         Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
         Assert.IsTrue(SampleSwing(0.09, -170f, -0.54f), "190 degrees on the continuous yaw");
         Assert.AreEqual(1, _stroke.serial);

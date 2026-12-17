@@ -503,6 +503,24 @@ still tested against this client's glove as it is now (the same swept capsule te
 free flight); a flight that passed through it is caught there, at that point and at the snapshot's
 time plus the flight time to it, instead of flying on past the fielder.
 
+**A throw held back before its receiver.** A short throw (a rundown) would otherwise appear right
+in front of, or past, its receiver after the catch-up. The catch-up of a received Throw therefore
+stops, on the fixed-step grid, at the first step from which the flight reaches this client's ready
+glove (the same glove the skipped stretch is tested against: worn, a valid pose, the ball not held
+here, no self-catch block) within `throwReactionLeadSeconds` (0.3 s) and passes within
+`throwReceiverReach` (1.5 m) of the glove's capsule centre there. The approach time is the straight
+line's, the miss at that time includes the gravity drop. There is no destination in the Throw: the
+path's distance from the glove alone decides who the receiver is, so on every other client (the
+runners, the spectators, fielders the throw passes far from) the throw is caught up in full as
+before. A throw released closer than the lead is not caught up at all. On the receiver's client the
+flight then runs behind the real one by the time it did not catch up (at most the snapshot's age);
+a glove catch of that flight (the swept test or the trigger) is stamped at the flight's own time
+(the time it was caught minus that hold-back, the snapshot's time plus the flight time), not when
+this client showed it, so the Possession sits on the same server time line as the publisher's
+release and the runners' base touches. Pick-ups and every later action are stamped as before.
+Both settings are on BallBehaviour (Network); a lead of 0 turns it off. `networkDiagnostics` logs
+the hold-back on the `apply` line (`heldBack=`).
+
 ### Settling a contest
 
 A notification that another player owns the ball does not by itself decide a

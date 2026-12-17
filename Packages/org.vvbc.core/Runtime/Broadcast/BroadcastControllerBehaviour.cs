@@ -317,10 +317,13 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         feed = null;
     }
 
-    // The fit renderer while started; the full-screen renderer while started on desktop with the
-    // setting on; the graphics camera while started with graphics on.
+    // The program camera and the fit renderer while started; the full-screen renderer while started
+    // on desktop with the setting on; the graphics camera while started with graphics on. Both
+    // cameras are switched here: the VRChat client turns the program camera's component off when the
+    // world loads (device log 2026-12-17), so activating the rig alone leaves it off.
     private void ApplyOutputs()
     {
+        if (programCamera != null) programCamera.enabled = started;
         if (graphicsCamera != null) graphicsCamera.enabled = started && graphicsOn;
         if (fitRenderer != null) fitRenderer.enabled = started;
         if (screenRenderer != null) screenRenderer.enabled = started && desktopFullScreen && !inVr;

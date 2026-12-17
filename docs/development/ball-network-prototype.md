@@ -125,7 +125,11 @@ Catch-up defaults to a maximum of three seconds and a fixed time step of at leas
 flight and stops before the path first meets a `groundLayers` surface. The flight
 time after that contact is not reproduced, so a ball received after its first
 bounce bounces later than on the publisher. Without this a ball advanced past its
-first bounce was placed under the field and fell out of sight.
+first bounce was placed under the field and fell out of sight. A received Throw is
+also stopped `throwReactionLeadSeconds` before the local ready glove when its path
+passes within `throwReceiverReach` of it, so its receiver can react; that flight
+then runs behind the real one and its catch is stamped at the flight's own time
+([fielding](fielding-system.md#catches-during-network-catch-up)).
 
 A free flight (Hit, Throw, automatic knock) runs on one fixed-step grid on every
 client: the batter advances its flight from the contact by whole fixed steps (up to

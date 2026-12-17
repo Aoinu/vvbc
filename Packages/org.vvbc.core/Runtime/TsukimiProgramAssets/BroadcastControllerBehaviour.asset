@@ -120,16 +120,16 @@ MonoBehaviour:
     %SystemInt32, 0\n    __MakeFeed___inl7____t1: %SystemInt32, 0\n    __MakeFeed___inl8__resolution:
     %SystemInt32, 0\n    __MakeFeed___inl8____t0: %SystemInt32, 0\n    __MakeFeed___inl8____t1:
     %SystemInt32, 0\n    __MakeFeed_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ApplyOutputs___t0:
-    %UnityEngineCamera, null\n    __ApplyOutputs___t1: %SystemBoolean, null\n   
-    __ApplyOutputs___t2: %UnityEngineRenderer, null\n    __ApplyOutputs___t3: %UnityEngineRenderer,
-    null\n    __ApplyOutputs___t4: %SystemBoolean, null\n    __ApplyOutputs___t5:
-    %SystemBoolean, null\n    __ApplyOutputs_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __recRetStack:
-    %SystemObjectArray, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
-    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
-    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
-    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
-    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    %UnityEngineCamera, null\n    __ApplyOutputs___t1: %UnityEngineCamera, null\n   
+    __ApplyOutputs___t2: %SystemBoolean, null\n    __ApplyOutputs___t3: %UnityEngineRenderer,
+    null\n    __ApplyOutputs___t4: %UnityEngineRenderer, null\n    __ApplyOutputs___t5:
+    %SystemBoolean, null\n    __ApplyOutputs___t6: %SystemBoolean, null\n    __ApplyOutputs_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
+    %SystemInt32, 0\n    __recRetStack: %SystemObjectArray, null\n    __retaddr_end:
+    %SystemUInt32, 0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
+    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
+    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
+    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -285,9 +285,9 @@ MonoBehaviour:
     __MakeFeed_intnl_18: %SystemBoolean, null\n    __MakeFeed_intnl_19: %SystemBoolean,
     null\n    __ApplyOutputs_intnl_0: %SystemBoolean, null\n    __ApplyOutputs_intnl_1:
     %SystemBoolean, null\n    __ApplyOutputs_intnl_2: %SystemBoolean, null\n    __ApplyOutputs_intnl_3:
-    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemBoolean, null\n    __ApplyOutputs_intnl_4: %SystemBoolean, null\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
+    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -3189,14 +3189,11 @@ MonoBehaviour:
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __MakeFeed_old\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __MakeFeed_L25:\n       
-    JUMP_INDIRECT, __MakeFeed_retjump\n    ApplyOutputs:\n        PUSH, graphicsCamera\n       
+    JUMP_INDIRECT, __MakeFeed_retjump\n    ApplyOutputs:\n        PUSH, programCamera\n       
     PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyOutputs_intnl_0\n        JUMP_IF_FALSE, __ApplyOutputs_L1\n       
-    PUSH, graphicsCamera\n        PUSH, __ApplyOutputs___t0\n        COPY\n       
-    PUSH, started\n        PUSH, __ApplyOutputs___t1\n        COPY\n        PUSH,
-    started\n        JUMP_IF_FALSE, __ApplyOutputs_L3\n        PUSH, graphicsOn\n       
-    PUSH, __ApplyOutputs___t1\n        COPY\n    __ApplyOutputs_L3:\n        PUSH,
-    __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
+    PUSH, programCamera\n        PUSH, __ApplyOutputs___t0\n        COPY\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, programCamera\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3220,6 +3217,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3228,13 +3229,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ApplyOutputs___t0\n        PUSH, __ApplyOutputs___t1\n        EXTERN,
-    \"UnityEngineCamera.__set_enabled__SystemBoolean__SystemVoid\"\n        PUSH,
-    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t0\n        PUSH, started\n        EXTERN, \"UnityEngineCamera.__set_enabled__SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
@@ -3254,10 +3258,13 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L1:\n       
-    PUSH, fitRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_1\n       
+    PUSH, graphicsCamera\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_1\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyOutputs_intnl_1\n        JUMP_IF_FALSE, __ApplyOutputs_L5\n       
-    PUSH, fitRenderer\n        PUSH, __ApplyOutputs___t2\n        COPY\n        PUSH,
+    PUSH, __ApplyOutputs_intnl_1\n        JUMP_IF_FALSE, __ApplyOutputs_L3\n       
+    PUSH, graphicsCamera\n        PUSH, __ApplyOutputs___t1\n        COPY\n       
+    PUSH, started\n        PUSH, __ApplyOutputs___t2\n        COPY\n        PUSH,
+    started\n        JUMP_IF_FALSE, __ApplyOutputs_L5\n        PUSH, graphicsOn\n       
+    PUSH, __ApplyOutputs___t2\n        COPY\n    __ApplyOutputs_L5:\n        PUSH,
     __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3266,9 +3273,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, fitRenderer\n        EXTERN,
-    \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
-    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t3\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3281,6 +3289,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3293,9 +3305,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ApplyOutputs___t2\n        PUSH, started\n        EXTERN, \"UnityEngineRenderer.__set_enabled__SystemBoolean__SystemVoid\"\n       
-    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
-    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t1\n        PUSH, __ApplyOutputs___t2\n        EXTERN,
+    \"UnityEngineCamera.__set_enabled__SystemBoolean__SystemVoid\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3303,6 +3315,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
@@ -3321,19 +3336,101 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L5:\n       
-    PUSH, screenRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L3:\n       
+    PUSH, fitRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_2\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyOutputs_intnl_2\n        JUMP_IF_FALSE, __ApplyOutputs_L7\n       
-    PUSH, screenRenderer\n        PUSH, __ApplyOutputs___t3\n        COPY\n       
-    PUSH, started\n        PUSH, __ApplyOutputs___t5\n        COPY\n        PUSH,
-    started\n        JUMP_IF_FALSE, __ApplyOutputs_L9\n        PUSH, desktopFullScreen\n       
-    PUSH, __ApplyOutputs___t5\n        COPY\n    __ApplyOutputs_L9:\n        PUSH,
-    __ApplyOutputs___t5\n        PUSH, __ApplyOutputs___t4\n        COPY\n       
-    PUSH, __ApplyOutputs___t5\n        JUMP_IF_FALSE, __ApplyOutputs_L11\n       
-    PUSH, inVr\n        PUSH, __ApplyOutputs_intnl_3\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
-    PUSH, __ApplyOutputs_intnl_3\n        PUSH, __ApplyOutputs___t4\n        COPY\n   
-    __ApplyOutputs_L11:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, fitRenderer\n        PUSH, __ApplyOutputs___t3\n        COPY\n        PUSH,
+    __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, fitRenderer\n        EXTERN,
+    \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t3\n        PUSH, started\n        EXTERN, \"UnityEngineRenderer.__set_enabled__SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t3\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L7:\n       
+    PUSH, screenRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_3\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ApplyOutputs_intnl_3\n        JUMP_IF_FALSE, __ApplyOutputs_L9\n       
+    PUSH, screenRenderer\n        PUSH, __ApplyOutputs___t4\n        COPY\n       
+    PUSH, started\n        PUSH, __ApplyOutputs___t6\n        COPY\n        PUSH,
+    started\n        JUMP_IF_FALSE, __ApplyOutputs_L11\n        PUSH, desktopFullScreen\n       
+    PUSH, __ApplyOutputs___t6\n        COPY\n    __ApplyOutputs_L11:\n        PUSH,
+    __ApplyOutputs___t6\n        PUSH, __ApplyOutputs___t5\n        COPY\n       
+    PUSH, __ApplyOutputs___t6\n        JUMP_IF_FALSE, __ApplyOutputs_L13\n       
+    PUSH, inVr\n        PUSH, __ApplyOutputs_intnl_4\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __ApplyOutputs_intnl_4\n        PUSH, __ApplyOutputs___t5\n        COPY\n   
+    __ApplyOutputs_L13:\n        PUSH, __recStack\n        PUSH, __recSp\n       
     PUSH, __ApplyOutputs___t0\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3357,6 +3454,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3377,9 +3478,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ApplyOutputs___t3\n        PUSH, __ApplyOutputs___t4\n        EXTERN,
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t4\n        PUSH, __ApplyOutputs___t5\n        EXTERN,
     \"UnityEngineRenderer.__set_enabled__SystemBoolean__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3393,6 +3501,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
@@ -3411,12 +3522,12 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L7:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L9:\n       
     JUMP_INDIRECT, __ApplyOutputs_retjump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 4964f52c38fe59545aa73fe790482a14, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 6e9902751c1fec80cf7273b0bb9985cad1bb6f514585178cd408eb2f784ab3bc
+  sourceFingerprint: 5eca1694212bfa194afd3c2680b09bfd11f579bb7f3177a318a749b5da707f94
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -3669,23 +3780,23 @@ MonoBehaviour:
     %SystemInt32, 0\n    __MakeFeed___inl7____t1: %SystemInt32, 0\n    __MakeFeed___inl8__resolution:
     %SystemInt32, 0\n    __MakeFeed___inl8____t0: %SystemInt32, 0\n    __MakeFeed___inl8____t1:
     %SystemInt32, 0\n    __MakeFeed_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ApplyOutputs___t0:
-    %UnityEngineCamera, null\n    __ApplyOutputs___t1: %SystemBoolean, null\n   
-    __ApplyOutputs___t2: %UnityEngineRenderer, null\n    __ApplyOutputs___t3: %UnityEngineRenderer,
-    null\n    __ApplyOutputs___t4: %SystemBoolean, null\n    __ApplyOutputs___t5:
-    %SystemBoolean, null\n    __ApplyOutputs_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __recRetStack:
-    %SystemObjectArray, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
-    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1: %SystemDouble,
-    -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2: %SystemDouble,
-    0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
-    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
-    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
-    %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble_intnl_0: %SystemInt32, 0\n    __const_7: %SystemDouble,
+    %UnityEngineCamera, null\n    __ApplyOutputs___t1: %UnityEngineCamera, null\n   
+    __ApplyOutputs___t2: %SystemBoolean, null\n    __ApplyOutputs___t3: %UnityEngineRenderer,
+    null\n    __ApplyOutputs___t4: %UnityEngineRenderer, null\n    __ApplyOutputs___t5:
+    %SystemBoolean, null\n    __ApplyOutputs___t6: %SystemBoolean, null\n    __ApplyOutputs_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
+    %SystemInt32, 0\n    __recRetStack: %SystemObjectArray, null\n    __retaddr_end:
+    %SystemUInt32, 0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
+    %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
+    %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
+    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
+    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble,
+    0\n    __VvbcEnd__SystemDouble_intnl_0: %SystemInt32, 0\n    __const_7: %SystemDouble,
     0\n    __VvbcEnd__SystemDouble_intnl_1: %SystemBoolean, null\n    __VvbcEnd__SystemDouble_intnl_2:
     %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_3: %SystemDouble, 0\n   
     __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_4: %SystemDouble,
@@ -3851,10 +3962,10 @@ MonoBehaviour:
     __MakeFeed_intnl_18: %SystemBoolean, null\n    __MakeFeed_intnl_19: %SystemBoolean,
     null\n    __ApplyOutputs_intnl_0: %SystemBoolean, null\n    __ApplyOutputs_intnl_1:
     %SystemBoolean, null\n    __ApplyOutputs_intnl_2: %SystemBoolean, null\n    __ApplyOutputs_intnl_3:
-    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
-    PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
-    __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemBoolean, null\n    __ApplyOutputs_intnl_4: %SystemBoolean, null\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
+    COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
+    PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -6835,13 +6946,10 @@ MonoBehaviour:
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __MakeFeed_old\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __MakeFeed_L25:\n       
-    JUMP_INDIRECT, __MakeFeed_retjump\n    ApplyOutputs:\n        PUSH, graphicsCamera\n       
+    JUMP_INDIRECT, __MakeFeed_retjump\n    ApplyOutputs:\n        PUSH, programCamera\n       
     PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyOutputs_intnl_0\n        JUMP_IF_FALSE, __ApplyOutputs_L1\n       
-    PUSH, graphicsCamera\n        PUSH, __ApplyOutputs___t0\n        COPY\n       
-    PUSH, started\n        PUSH, __ApplyOutputs___t1\n        COPY\n        PUSH,
-    __ApplyOutputs___t1\n        JUMP_IF_FALSE, __ApplyOutputs_L3\n        PUSH,
-    graphicsOn\n        PUSH, __ApplyOutputs___t1\n        COPY\n    __ApplyOutputs_L3:\n       
+    PUSH, programCamera\n        PUSH, __ApplyOutputs___t0\n        COPY\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -6866,6 +6974,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -6874,13 +6986,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ApplyOutputs___t0\n        PUSH, __ApplyOutputs___t1\n        EXTERN,
-    \"UnityEngineCamera.__set_enabled__SystemBoolean__SystemVoid\"\n        PUSH,
-    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t0\n        PUSH, started\n        EXTERN, \"UnityEngineCamera.__set_enabled__SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
@@ -6900,10 +7015,89 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L1:\n       
-    PUSH, fitRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_1\n       
+    PUSH, graphicsCamera\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_1\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyOutputs_intnl_1\n        JUMP_IF_FALSE, __ApplyOutputs_L5\n       
-    PUSH, fitRenderer\n        PUSH, __ApplyOutputs___t2\n        COPY\n        PUSH,
+    PUSH, __ApplyOutputs_intnl_1\n        JUMP_IF_FALSE, __ApplyOutputs_L3\n       
+    PUSH, graphicsCamera\n        PUSH, __ApplyOutputs___t1\n        COPY\n       
+    PUSH, started\n        PUSH, __ApplyOutputs___t2\n        COPY\n        PUSH,
+    __ApplyOutputs___t2\n        JUMP_IF_FALSE, __ApplyOutputs_L5\n        PUSH,
+    graphicsOn\n        PUSH, __ApplyOutputs___t2\n        COPY\n    __ApplyOutputs_L5:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t3\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t1\n        PUSH, __ApplyOutputs___t2\n        EXTERN,
+    \"UnityEngineCamera.__set_enabled__SystemBoolean__SystemVoid\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t3\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L3:\n       
+    PUSH, fitRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ApplyOutputs_intnl_2\n        JUMP_IF_FALSE, __ApplyOutputs_L7\n       
+    PUSH, fitRenderer\n        PUSH, __ApplyOutputs___t3\n        COPY\n        PUSH,
     __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -6928,6 +7122,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -6940,9 +7138,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ApplyOutputs___t2\n        PUSH, started\n        EXTERN, \"UnityEngineRenderer.__set_enabled__SystemBoolean__SystemVoid\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t3\n        PUSH, started\n        EXTERN, \"UnityEngineRenderer.__set_enabled__SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -6950,6 +7155,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
@@ -6968,19 +7176,19 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L5:\n       
-    PUSH, screenRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L7:\n       
+    PUSH, screenRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_3\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyOutputs_intnl_2\n        JUMP_IF_FALSE, __ApplyOutputs_L7\n       
-    PUSH, screenRenderer\n        PUSH, __ApplyOutputs___t3\n        COPY\n       
-    PUSH, started\n        PUSH, __ApplyOutputs___t5\n        COPY\n        PUSH,
-    __ApplyOutputs___t5\n        JUMP_IF_FALSE, __ApplyOutputs_L9\n        PUSH,
-    desktopFullScreen\n        PUSH, __ApplyOutputs___t5\n        COPY\n    __ApplyOutputs_L9:\n       
-    PUSH, __ApplyOutputs___t5\n        PUSH, __ApplyOutputs___t4\n        COPY\n       
-    PUSH, __ApplyOutputs___t4\n        JUMP_IF_FALSE, __ApplyOutputs_L11\n       
-    PUSH, inVr\n        PUSH, __ApplyOutputs_intnl_3\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
-    PUSH, __ApplyOutputs_intnl_3\n        PUSH, __ApplyOutputs___t4\n        COPY\n   
-    __ApplyOutputs_L11:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, __ApplyOutputs_intnl_3\n        JUMP_IF_FALSE, __ApplyOutputs_L9\n       
+    PUSH, screenRenderer\n        PUSH, __ApplyOutputs___t4\n        COPY\n       
+    PUSH, started\n        PUSH, __ApplyOutputs___t6\n        COPY\n        PUSH,
+    __ApplyOutputs___t6\n        JUMP_IF_FALSE, __ApplyOutputs_L11\n        PUSH,
+    desktopFullScreen\n        PUSH, __ApplyOutputs___t6\n        COPY\n    __ApplyOutputs_L11:\n       
+    PUSH, __ApplyOutputs___t6\n        PUSH, __ApplyOutputs___t5\n        COPY\n       
+    PUSH, __ApplyOutputs___t5\n        JUMP_IF_FALSE, __ApplyOutputs_L13\n       
+    PUSH, inVr\n        PUSH, __ApplyOutputs_intnl_4\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __ApplyOutputs_intnl_4\n        PUSH, __ApplyOutputs___t5\n        COPY\n   
+    __ApplyOutputs_L13:\n        PUSH, __recStack\n        PUSH, __recSp\n       
     PUSH, __ApplyOutputs___t0\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -7004,6 +7212,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -7024,9 +7236,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ApplyOutputs___t3\n        PUSH, __ApplyOutputs___t4\n        EXTERN,
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t4\n        PUSH, __ApplyOutputs___t5\n        EXTERN,
     \"UnityEngineRenderer.__set_enabled__SystemBoolean__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -7040,6 +7259,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
@@ -7058,7 +7280,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L7:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L9:\n       
     JUMP_INDIRECT, __ApplyOutputs_retjump\n.code_end\n"
   optAfterUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
     null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray,
@@ -7166,16 +7388,16 @@ MonoBehaviour:
     %SystemInt32, 0\n    __MakeFeed___inl7____t1: %SystemInt32, 0\n    __MakeFeed___inl8__resolution:
     %SystemInt32, 0\n    __MakeFeed___inl8____t0: %SystemInt32, 0\n    __MakeFeed___inl8____t1:
     %SystemInt32, 0\n    __MakeFeed_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ApplyOutputs___t0:
-    %UnityEngineCamera, null\n    __ApplyOutputs___t1: %SystemBoolean, null\n   
-    __ApplyOutputs___t2: %UnityEngineRenderer, null\n    __ApplyOutputs___t3: %UnityEngineRenderer,
-    null\n    __ApplyOutputs___t4: %SystemBoolean, null\n    __ApplyOutputs___t5:
-    %SystemBoolean, null\n    __ApplyOutputs_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __recRetStack:
-    %SystemObjectArray, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0:
-    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
-    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
-    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
-    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    %UnityEngineCamera, null\n    __ApplyOutputs___t1: %UnityEngineCamera, null\n   
+    __ApplyOutputs___t2: %SystemBoolean, null\n    __ApplyOutputs___t3: %UnityEngineRenderer,
+    null\n    __ApplyOutputs___t4: %UnityEngineRenderer, null\n    __ApplyOutputs___t5:
+    %SystemBoolean, null\n    __ApplyOutputs___t6: %SystemBoolean, null\n    __ApplyOutputs_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
+    %SystemInt32, 0\n    __recRetStack: %SystemObjectArray, null\n    __retaddr_end:
+    %SystemUInt32, 0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
+    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
+    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
+    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -7331,9 +7553,9 @@ MonoBehaviour:
     __MakeFeed_intnl_18: %SystemBoolean, null\n    __MakeFeed_intnl_19: %SystemBoolean,
     null\n    __ApplyOutputs_intnl_0: %SystemBoolean, null\n    __ApplyOutputs_intnl_1:
     %SystemBoolean, null\n    __ApplyOutputs_intnl_2: %SystemBoolean, null\n    __ApplyOutputs_intnl_3:
-    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemBoolean, null\n    __ApplyOutputs_intnl_4: %SystemBoolean, null\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
+    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -10235,14 +10457,11 @@ MonoBehaviour:
     PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __MakeFeed_old\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __MakeFeed_L25:\n       
-    JUMP_INDIRECT, __MakeFeed_retjump\n    ApplyOutputs:\n        PUSH, graphicsCamera\n       
+    JUMP_INDIRECT, __MakeFeed_retjump\n    ApplyOutputs:\n        PUSH, programCamera\n       
     PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyOutputs_intnl_0\n        JUMP_IF_FALSE, __ApplyOutputs_L1\n       
-    PUSH, graphicsCamera\n        PUSH, __ApplyOutputs___t0\n        COPY\n       
-    PUSH, started\n        PUSH, __ApplyOutputs___t1\n        COPY\n        PUSH,
-    started\n        JUMP_IF_FALSE, __ApplyOutputs_L3\n        PUSH, graphicsOn\n       
-    PUSH, __ApplyOutputs___t1\n        COPY\n    __ApplyOutputs_L3:\n        PUSH,
-    __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
+    PUSH, programCamera\n        PUSH, __ApplyOutputs___t0\n        COPY\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, programCamera\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -10266,6 +10485,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -10274,13 +10497,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ApplyOutputs___t0\n        PUSH, __ApplyOutputs___t1\n        EXTERN,
-    \"UnityEngineCamera.__set_enabled__SystemBoolean__SystemVoid\"\n        PUSH,
-    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t0\n        PUSH, started\n        EXTERN, \"UnityEngineCamera.__set_enabled__SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
@@ -10300,10 +10526,13 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L1:\n       
-    PUSH, fitRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_1\n       
+    PUSH, graphicsCamera\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_1\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyOutputs_intnl_1\n        JUMP_IF_FALSE, __ApplyOutputs_L5\n       
-    PUSH, fitRenderer\n        PUSH, __ApplyOutputs___t2\n        COPY\n        PUSH,
+    PUSH, __ApplyOutputs_intnl_1\n        JUMP_IF_FALSE, __ApplyOutputs_L3\n       
+    PUSH, graphicsCamera\n        PUSH, __ApplyOutputs___t1\n        COPY\n       
+    PUSH, started\n        PUSH, __ApplyOutputs___t2\n        COPY\n        PUSH,
+    started\n        JUMP_IF_FALSE, __ApplyOutputs_L5\n        PUSH, graphicsOn\n       
+    PUSH, __ApplyOutputs___t2\n        COPY\n    __ApplyOutputs_L5:\n        PUSH,
     __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -10312,9 +10541,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, fitRenderer\n        EXTERN,
-    \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
-    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t3\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -10327,6 +10557,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -10339,9 +10573,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ApplyOutputs___t2\n        PUSH, started\n        EXTERN, \"UnityEngineRenderer.__set_enabled__SystemBoolean__SystemVoid\"\n       
-    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
-    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t1\n        PUSH, __ApplyOutputs___t2\n        EXTERN,
+    \"UnityEngineCamera.__set_enabled__SystemBoolean__SystemVoid\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -10349,6 +10583,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
@@ -10367,19 +10604,101 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L5:\n       
-    PUSH, screenRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L3:\n       
+    PUSH, fitRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_2\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyOutputs_intnl_2\n        JUMP_IF_FALSE, __ApplyOutputs_L7\n       
-    PUSH, screenRenderer\n        PUSH, __ApplyOutputs___t3\n        COPY\n       
-    PUSH, started\n        PUSH, __ApplyOutputs___t5\n        COPY\n        PUSH,
-    started\n        JUMP_IF_FALSE, __ApplyOutputs_L9\n        PUSH, desktopFullScreen\n       
-    PUSH, __ApplyOutputs___t5\n        COPY\n    __ApplyOutputs_L9:\n        PUSH,
-    __ApplyOutputs___t5\n        PUSH, __ApplyOutputs___t4\n        COPY\n       
-    PUSH, __ApplyOutputs___t5\n        JUMP_IF_FALSE, __ApplyOutputs_L11\n       
-    PUSH, inVr\n        PUSH, __ApplyOutputs_intnl_3\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
-    PUSH, __ApplyOutputs_intnl_3\n        PUSH, __ApplyOutputs___t4\n        COPY\n   
-    __ApplyOutputs_L11:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, fitRenderer\n        PUSH, __ApplyOutputs___t3\n        COPY\n        PUSH,
+    __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, fitRenderer\n        EXTERN,
+    \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t3\n        PUSH, started\n        EXTERN, \"UnityEngineRenderer.__set_enabled__SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t3\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L7:\n       
+    PUSH, screenRenderer\n        PUSH, __const_46\n        PUSH, __ApplyOutputs_intnl_3\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ApplyOutputs_intnl_3\n        JUMP_IF_FALSE, __ApplyOutputs_L9\n       
+    PUSH, screenRenderer\n        PUSH, __ApplyOutputs___t4\n        COPY\n       
+    PUSH, started\n        PUSH, __ApplyOutputs___t6\n        COPY\n        PUSH,
+    started\n        JUMP_IF_FALSE, __ApplyOutputs_L11\n        PUSH, desktopFullScreen\n       
+    PUSH, __ApplyOutputs___t6\n        COPY\n    __ApplyOutputs_L11:\n        PUSH,
+    __ApplyOutputs___t6\n        PUSH, __ApplyOutputs___t5\n        COPY\n       
+    PUSH, __ApplyOutputs___t6\n        JUMP_IF_FALSE, __ApplyOutputs_L13\n       
+    PUSH, inVr\n        PUSH, __ApplyOutputs_intnl_4\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __ApplyOutputs_intnl_4\n        PUSH, __ApplyOutputs___t5\n        COPY\n   
+    __ApplyOutputs_L13:\n        PUSH, __recStack\n        PUSH, __recSp\n       
     PUSH, __ApplyOutputs___t0\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -10403,6 +10722,10 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -10423,9 +10746,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ApplyOutputs___t3\n        PUSH, __ApplyOutputs___t4\n        EXTERN,
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyOutputs___t4\n        PUSH, __ApplyOutputs___t5\n        EXTERN,
     \"UnityEngineRenderer.__set_enabled__SystemBoolean__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -10439,6 +10769,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recRetStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t5\n       
@@ -10457,7 +10790,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ApplyOutputs___t0\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L7:\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __ApplyOutputs_L9:\n       
     JUMP_INDIRECT, __ApplyOutputs_retjump\n.code_end\n"
   optBeforeInject:
   - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
@@ -10526,10 +10859,10 @@ MonoBehaviour:
   - "=__recStack_VRCSDK3RenderingVRCCameraSettings\tArrayAlloc\t=VRCSDK3RenderingVRCCameraSettingsArray\t1024\t\t\t\t\t"
   - "=__const_68\tEnumConst\t=UnityEngineRenderTextureFormat\t0\t\tInt32:=0\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 1581
-  optExternAfter: 1581
-  optInsnBefore: 7184
-  optInsnAfter: 7042
-  optBytesBefore: 56556
-  optBytesAfter: 55604
+  optExternBefore: 1643
+  optExternAfter: 1643
+  optInsnBefore: 7436
+  optInsnAfter: 7294
+  optBytesBefore: 58568
+  optBytesAfter: 57616
   optStage: ran

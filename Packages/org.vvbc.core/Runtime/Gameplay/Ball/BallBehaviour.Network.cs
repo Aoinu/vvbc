@@ -61,6 +61,10 @@ public partial class BallBehaviour
     public float maximumCatchupSeconds = 3f;
     [Tooltip("Smallest fixed timestep allowed for network catch-up, in seconds. Default 0.005.")]
     public float minimumCatchupStep = 0.005f;
+    [Tooltip("A received throw whose path passes within throwReceiverReach of this player's ready glove is caught up only until this much flight time is left before it reaches the glove, in seconds, so that a fielder at close range can react; from there it flies behind the real flight, and a catch of it is stamped at the flight's own time. 0 turns it off. Default 0.3.")]
+    public float throwReactionLeadSeconds = 0.3f;
+    [Tooltip("How close to this player's ready glove a received throw's path must pass for throwReactionLeadSeconds to apply, in metres. Default 1.5.")]
+    public float throwReceiverReach = 1.5f;
     [Range(0, 10), Tooltip("Maximum retries after a failed serialization, and maximum owner republishes after a conflict. Default 3.")]
     public int maximumSerializationRetries = 3;
     [Tooltip("Delay between serialization retries, in seconds. Default 1.")]
@@ -112,6 +116,14 @@ public partial class BallBehaviour
     // step before its first ground contact (that bounce is then resolved by physics there).
     private bool _catchUpTouching;
     private bool _catchUpBeforeGround;
+    // A received throw's catch-up stops throwReactionLeadSeconds before the local glove
+    // (_catchUpLead asks for it, _catchUpHeldBack reports that it happened). The flight then
+    // runs _heldBackSeconds behind the real one; a glove catch of that flight (_heldBackFlight)
+    // is stamped at the flight's own time, not when this client showed it.
+    private bool _catchUpLead;
+    private bool _catchUpHeldBack;
+    private int _heldBackFlight = -1;
+    private double _heldBackSeconds;
 
     // Candidates: received snapshots that could not be accepted yet because their publisher
     // was not the owner (or the owner was unknown). One slot per publisher holds only that
@@ -1517,14 +1529,20 @@ public partial class BallBehaviour
         // is caught there (at that point and time), not flown on past the fielder.
         _catchUpGlove = !pitch && _localHold == HoldFree && Time.time >= _catchBlockedUntil ? ReadyCatchGlove() : null;
         _catchUpCaught = false;
+        // A throw is held back before this client's glove (a short throw in a rundown would
+        // otherwise appear right at, or past, its receiver).
+        _catchUpLead = _acceptedKind == ThrowState;
         BallFlightState state = AdvanceToGround(_acceptedPosition, _acceptedVelocity, _acceptedSpin,
             wake, duration, Time.fixedDeltaTime, spinHalfLife, !pitch);
+        _catchUpLead = false;
         GloveBehaviour catchUpGlove = _catchUpGlove;
         _catchUpGlove = null;
         if (!pitch)
         {
             if (HitEndsTrackedPitch()) _TellObserverHit();
             StartFlight(state.position, state.velocity, state.spin, false, spinHalfLife);
+            _heldBackFlight = _catchUpHeldBack ? flightSequence : -1;
+            _heldBackSeconds = _catchUpHeldBack ? duration - state.time : 0.0;
             _flightOrigin = _acceptedKind;
             _flightFromPitch = _acceptedKind == ThrowState && _acceptedFromPitch;
             // StartFlight notifies before the origin is known; a batted flight is announced here.
@@ -1542,7 +1560,8 @@ public partial class BallBehaviour
             _acceptedLineage.pitcher, _acceptedLineage.number, _acceptedServerTime);
         if (networkDiagnostics)
             Diag("apply kind=" + _acceptedKind + " seq=" + _acceptedSequence + "/" + _acceptedPublisherId + " age=" + elapsed +
-                " simulated=" + state.time + " groundStop=" + (state.time < duration - 0.0001f));
+                " simulated=" + state.time + " groundStop=" + (state.time < duration - 0.0001f && !_catchUpHeldBack) +
+                " heldBack=" + (_catchUpHeldBack ? duration - state.time : 0f));
     }
 
     // Flight time to simulate for a received snapshot of this age, or -1 to stop the flight.
@@ -1573,9 +1592,19 @@ public partial class BallBehaviour
     // fell out of sight. With beforeGround the flight stops at the last step before that contact
     // and the physics engine resolves the bounce from there, as on the publisher; otherwise it
     // stops touching the surface. The flight time after the contact is not reproduced.
+    // With _catchUpLead it also stops at the first step from which the flight reaches the
+    // catch-up glove within throwReactionLeadSeconds (_catchUpHeldBack).
     // state.time is the time reached.
     private BallFlightState AdvanceToGround(Vector3 position, Vector3 velocity, Vector3 spin, BallWake wake,
         float duration, float step, float spinHalfLife, bool beforeGround)
+    {
+        return AdvanceToGroundOn(position, velocity, spin, wake, duration, step, spinHalfLife, beforeGround,
+            groundLayers.value, Physics.gravity);
+    }
+
+    // AdvanceToGround against the given ground mask and gravity.
+    private BallFlightState AdvanceToGroundOn(Vector3 position, Vector3 velocity, Vector3 spin, BallWake wake,
+        float duration, float step, float spinHalfLife, bool beforeGround, int mask, Vector3 gravity)
     {
         BallFlightState state = new BallFlightState();
         state.position = position;
@@ -1583,10 +1612,9 @@ public partial class BallBehaviour
         state.spin = spin;
         _catchUpTouching = false;
         _catchUpBeforeGround = false;
+        _catchUpHeldBack = false;
         if (duration <= 0f || step <= 0f) return state;
-        int mask = groundLayers.value;
         float radius = BallRadius();
-        Vector3 gravity = Physics.gravity;
         GloveBehaviour glove = _catchUpGlove;
         Vector3 gloveCenter = glove != null ? glove.catchCenter : Vector3.zero;
         Vector3 halfAxis = glove != null ? glove.catchHalfAxis : Vector3.zero;
@@ -1600,9 +1628,18 @@ public partial class BallBehaviour
             _catchUpTouching = true;
             return state;
         }
+        bool lead = _catchUpLead && glove != null && throwReactionLeadSeconds > 0f;
+        float leadSeconds = throwReactionLeadSeconds;
+        float reach = throwReceiverReach;
         float remaining = duration;
         while (remaining > 0.000001f)
         {
+            // Stopped on the step grid, so the flight keeps the publisher's grid.
+            if (lead && WithinReactionLead(state.position - gloveCenter, state.velocity, gravity, leadSeconds, reach))
+            {
+                _catchUpHeldBack = true;
+                break;
+            }
             float dt = Mathf.Min(remaining, step);
             BallFlightState previous = state;
             Vector3 from = state.position;
@@ -1642,6 +1679,27 @@ public partial class BallBehaviour
             }
         }
         return state;
+    }
+
+    // Whether a flight at relative (ball minus glove), moving at velocity, comes closest to the
+    // glove within lead seconds and passes within reach of it there. The approach time is the
+    // straight line's; the miss at that time includes the gravity drop.
+    private static bool WithinReactionLead(Vector3 relative, Vector3 velocity, Vector3 gravity, float lead, float reach)
+    {
+        float speedSquared = velocity.sqrMagnitude;
+        if (lead <= 0f || speedSquared < 0.0001f) return false;
+        float approach = -Vector3.Dot(relative, velocity) / speedSquared;
+        if (approach <= 0f || approach > lead) return false;
+        Vector3 miss = relative + velocity * approach + gravity * (0.5f * approach * approach);
+        return miss.sqrMagnitude <= reach * reach;
+    }
+
+    // The server time of a local glove catch made now: a flight held back before this glove
+    // is caught at its own time (the snapshot's time plus the flight time), on the same time
+    // line as the publisher and the runners.
+    private double LocalCatchServerTime(double now)
+    {
+        return _heldBackFlight == flightSequence ? FoldServerTime(now - _heldBackSeconds) : now;
     }
 
     // An owner that receives another publisher's data checks once later. If it still owns

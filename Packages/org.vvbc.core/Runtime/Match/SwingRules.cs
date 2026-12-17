@@ -16,6 +16,8 @@ public static class SwingRules
     public const double CatchWait = 0.50;
     public const double AfterCatch = 0.25;
     public const float Shake = 10f;
+    // Largest yaw step between the poses Sweeps tests between two observations.
+    public const float SweepStep = 5f;
 
     public static double Open(double release, double plate, double ground, double caught, double before)
     {
@@ -59,6 +61,29 @@ public static class SwingRules
     {
         Vector2 part = Inside(root, axis, barrel, width, depth, 0f);
         return part.y - part.x > 0.0001f;
+    }
+
+    // Poses between two observations: the yaw turned by `turn` degrees in steps of at most SweepStep,
+    // elevation and root moved linearly. A client that drops a frame can lose the only observation
+    // of the barrel over the plate; the endpoints themselves are tested by Crosses.
+    public static bool Sweeps(Vector3 root0, Vector3 axis0, Vector3 root1, Vector3 axis1, float turn,
+        Vector2 barrel, float width, float depth)
+    {
+        float yaw0 = Mathf.Atan2(axis0.z, axis0.x);
+        float rise0 = Mathf.Atan2(axis0.y, Mathf.Sqrt(axis0.x * axis0.x + axis0.z * axis0.z));
+        float rise1 = Mathf.Atan2(axis1.y, Mathf.Sqrt(axis1.x * axis1.x + axis1.z * axis1.z));
+        int steps = (int)(Mathf.Abs(turn) / SweepStep) + 1;
+        float yawStep = turn * Mathf.Deg2Rad / steps;
+        for (int i = 1; i < steps; i++)
+        {
+            float u = (float)i / steps;
+            float yaw = yaw0 + yawStep * i;
+            float rise = rise0 + (rise1 - rise0) * u;
+            float flat = Mathf.Cos(rise);
+            Vector3 axis = new Vector3(flat * Mathf.Cos(yaw), Mathf.Sin(rise), flat * Mathf.Sin(yaw));
+            if (Crosses(root0 + (root1 - root0) * u, axis, barrel, width, depth)) return true;
+        }
+        return false;
     }
 
     // Only the same lengthwise piece of barrel reaching the inset plate in both
@@ -142,6 +167,7 @@ public struct SwingStroke
             yaw = raw;
         }
         bool advances = _previous && turn > 0f && sweetZ > forward;
+        bool finish = false;
         if (phase == Finished) phase = Idle;
         if ((phase == Started || phase == Deep) && time - startedAt > SwingRules.StrokeLimit)
         {
@@ -201,8 +227,10 @@ public struct SwingStroke
             {
                 if (SwingRules.Crosses(root, axis, barrel, width, depth) ||
                     SwingRules.Crosses(_root, _axis, barrel, width, depth)) pass = SwingRules.Direct;
-                else if (angle < 0 && yaw > 0 && dt <= 0.110001 &&
-                    SwingRules.Spans(_root, _axis, root, axis, barrel, width, depth)) pass = SwingRules.Bracket;
+                // Inferred between two observations, only when they are close enough together.
+                else if (dt <= 0.110001 &&
+                    ((angle < 0 && yaw > 0 && SwingRules.Spans(_root, _axis, root, axis, barrel, width, depth)) ||
+                     SwingRules.Sweeps(_root, _axis, root, axis, turn, barrel, width, depth))) pass = SwingRules.Bracket;
                 if (pass != 0) passAt = time;
             }
             if (phase == Ready && yaw >= -10f && yaw <= 155f)
@@ -220,9 +248,12 @@ public struct SwingStroke
                 phase = Deep;
                 deepAt = time;
                 _deepAngle = yaw;
+                // D fell between two observations of the stroke: this one, 15° or more past it, is also Q.
+                finish = startedAt < time && angle < 45f && yaw >= 60f;
             }
         }
-        else if (phase == Deep && yaw >= 60f && yaw - _deepAngle >= 5f)
+        else if (phase == Deep && yaw >= 60f && yaw - _deepAngle >= 5f) finish = true;
+        if (finish)
         {
             phase = Finished;
             if (pass > 0)

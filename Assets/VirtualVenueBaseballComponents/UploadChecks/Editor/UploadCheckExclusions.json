@@ -1,7 +1,3 @@
 {
-  "exclusions": [
-    { "check": "*", "asset": "Packages/net.ureishi.qvpen/", "reason": "外部パッケージ（QvPen、リポジトリ外）" },
-    { "check": "*", "asset": "Assets/FpsViewer2/", "reason": "ローカル専用の計測ツール（FpsViewer2、リポジトリ外）" },
-    { "check": "BoxMipFilter", "asset": "Assets/Anagura_Works/", "reason": "外部アバター素材（PUDDLE、リポジトリ外）" }
-  ]
+  "exclusions": []
 }

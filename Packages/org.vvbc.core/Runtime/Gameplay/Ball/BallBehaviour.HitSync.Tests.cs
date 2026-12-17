@@ -57,6 +57,72 @@ public partial class BallBehaviour
         Assert.AreEqual(0f, WholeSteps(0f, step));
     }
 
+    // ---- A received throw held back before the local glove ----
+
+    [TsukimiTest]
+    public void AThrowComingToTheGloveWithinTheLeadIsHeldBack()
+    {
+        Vector3 gravity = new Vector3(0f, -9.81f, 0f);
+        Vector3 toward = new Vector3(0f, 0f, 20f);
+        Assert.IsTrue(WithinReactionLead(new Vector3(0f, 0f, -5f), toward, gravity, 0.3f, 1.5f), "0.25 s from the glove");
+        Assert.IsTrue(WithinReactionLead(new Vector3(1f, 0f, -5f), toward, gravity, 0.3f, 1.5f), "1 m wide is within reach");
+        Assert.IsFalse(WithinReactionLead(new Vector3(0f, 0f, -10f), toward, gravity, 0.3f, 1.5f), "0.5 s away: caught up further");
+        Assert.IsFalse(WithinReactionLead(new Vector3(0f, 0f, 5f), toward, gravity, 0.3f, 1.5f), "past the glove, moving away");
+        Assert.IsFalse(WithinReactionLead(new Vector3(3f, 0f, -5f), toward, gravity, 0.3f, 1.5f), "3 m wide: thrown to someone else");
+        Assert.IsFalse(WithinReactionLead(new Vector3(0f, 0f, -5f), toward, gravity, 0f, 1.5f), "lead 0 turns it off");
+        Assert.IsFalse(WithinReactionLead(new Vector3(0f, 0f, -1f), Vector3.zero, gravity, 0.3f, 1.5f), "a ball at rest");
+    }
+
+    [TsukimiTest]
+    public void AThrowCatchUpStopsBeforeTheGloveOnTheStepGrid()
+    {
+        throwReactionLeadSeconds = 0.3f;
+        throwReceiverReach = 1.5f;
+        Vector3 gravity = new Vector3(0f, -9.81f, 0f);
+        GloveBehaviour glove = _localGlove;
+        glove.catchCenter = new Vector3(0f, 1.5f, 10f);
+        glove.catchHalfAxis = Vector3.zero;
+        glove.catchRadius = 0f;
+        _catchUpGlove = glove;
+        _catchUpLead = true;
+        Vector3 release = new Vector3(0f, 1.5f, 0f);
+        Vector3 velocity = new Vector3(0f, 0f, 30f);
+        float step = 0.02f;
+        BallFlightState held = AdvanceToGroundOn(release, velocity, Vector3.zero, new BallWake(), 0.3f, step, 0f, true, 0, gravity);
+        bool heldBack = _catchUpHeldBack;
+        float heldTime = held.time;
+        Assert.IsTrue(heldBack, "10 m at 30 m/s: stopped 0.3 s before the glove");
+        Assert.IsTrue(heldTime > 0.01f && heldTime < 0.09f, "a few steps in, not 0.3 s: " + heldTime);
+        float steps = heldTime / step;
+        Assert.IsTrue(Mathf.Abs(steps - Mathf.Round(steps)) < 0.001f, "on the step grid: " + heldTime);
+
+        glove.catchCenter = new Vector3(5f, 1.5f, 10f);
+        BallFlightState wide = AdvanceToGroundOn(release, velocity, Vector3.zero, new BallWake(), 0.3f, step, 0f, true, 0, gravity);
+        bool wideHeld = _catchUpHeldBack;
+        float wideTime = wide.time;
+        Assert.IsFalse(wideHeld, "a throw 5 m wide of this glove is someone else's");
+        Assert.IsTrue(Mathf.Abs(wideTime - 0.3f) < 0.001f, "caught up for its whole age");
+
+        glove.catchCenter = new Vector3(0f, 1.5f, 10f);
+        _catchUpLead = false;
+        BallFlightState hit = AdvanceToGroundOn(release, velocity, Vector3.zero, new BallWake(), 0.3f, step, 0f, true, 0, gravity);
+        bool hitHeld = _catchUpHeldBack;
+        Assert.IsFalse(hitHeld, "only a throw is held back");
+        _catchUpGlove = null;
+    }
+
+    [TsukimiTest]
+    public void ACatchOfAHeldBackThrowIsStampedAtTheFlightsTime()
+    {
+        _heldBackFlight = flightSequence;
+        _heldBackSeconds = 0.2;
+        double held = LocalCatchServerTime(100.0);
+        Assert.IsTrue(System.Math.Abs(held - 99.8) < 0.0001, "the flight's own time: " + held);
+        _heldBackFlight = flightSequence - 1;
+        double other = LocalCatchServerTime(100.0);
+        Assert.IsTrue(other == 100.0, "any other flight: now");
+    }
+
     // ---- A received pitch catch waits for a hit ----
 
     [TsukimiTest]

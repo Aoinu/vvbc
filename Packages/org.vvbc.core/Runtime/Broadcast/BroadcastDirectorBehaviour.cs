@@ -193,6 +193,9 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     public const float BreakSeconds = 4f;
     public const float MinShotSeconds = 2f;
     public const float PlateRadius = 3f;
+    // A weak-contact follow (C3, framed on home plate) hands over to C2Follow once the ball is this
+    // far from home on the ground plane, so a throw to a base stays in the picture.
+    public const float BuntLeaveDistance = 12f;
     public const float HomeTouchRadius = 1.5f;
     public const float LeftHomeDistance = 10f;
     public const float FielderHysteresis = 2f;
@@ -526,6 +529,14 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         {
             Next(now);
             return false;
+        }
+        if (_followShot == ShotC3Plate && !BroadcastRules.AtPlate(ballPosition, homePlate, BuntLeaveDistance))
+        {
+            // Once only: the C2 follow keeps the rest of the play (a pending zoom to C3 is dropped).
+            _wideShot = ShotC2Wide;
+            _followShot = ShotC2Follow;
+            _phase = PhaseFollow;
+            Choose(ShotC2Follow, now, true);
         }
         return true;
     }

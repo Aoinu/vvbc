@@ -133,9 +133,11 @@ namespace VVBC.Editor
         // │   └── Logic           always active: navigation and the page views
         // └── DisappearEffect     VVBCMenuDisappearEffect.prefab
 
-        // Grab collider of the 1.55 m x 0.86 m panel, 3 cm behind it.
+        // Grab collider of the 1.55 m x 0.86 m panel, 3 cm behind it, with a 10 cm rim on every side:
+        // the face is pointed at as UI on device (VR included), so the grip picks the menu up only
+        // where the grab collider reaches beyond the panel (2026-12-17).
         private static readonly Vector3 GrabCenter = new Vector3(0f, 0f, 0.03f);
-        private static readonly Vector3 GrabSize = new Vector3(1.6f, 0.9f, 0.05f);
+        private static readonly Vector3 GrabSize = new Vector3(1.75f, 1.06f, 0.05f);
 
         private static void BuildMainMenu()
         {

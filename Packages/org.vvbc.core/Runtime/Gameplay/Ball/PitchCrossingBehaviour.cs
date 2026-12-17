@@ -241,8 +241,11 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
         if (hasResult && hasFrontCrossing && phantom != null) phantom.ShowResult(strike, swing, contact);
     }
 
-    // Input is the pre-impact state, never the post-contact Rigidbody velocity.
-    public void NotifyGroundContact(double time, Vector3 position, Vector3 velocity, Vector3 spin)
+    // Input is the pre-impact state, never the post-contact Rigidbody velocity. bounceVelocity is
+    // the velocity the bounce left the ball with: the plate watch starts at the contact with it, so
+    // a ball that bounces just before the plate's middle and passes it within the next physics step
+    // is still told (a watch from the next sample would miss that crossing).
+    public void NotifyGroundContact(double time, Vector3 position, Vector3 velocity, Vector3 spin, Vector3 bounceVelocity)
     {
         FlushSkipped();
         if (!tracking || hasResult) return;
@@ -260,9 +263,12 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
             frontCrossing = _origin + _forward * _depth + _right * x + Vector3.up * _radius;
             ShowResult();
         }
-        // The flight after the bounce starts with the next sample (the contact changes it).
+        // The flight after the bounce starts at the contact, with the velocity the bounce gave it.
         _plateWatch = resultListener != null;
-        _watchHasPrevious = false;
+        _watchHasPrevious = true;
+        _watchTime = time;
+        _watchPosition = position;
+        _watchVelocity = bounceVelocity;
         NotifyResultListener();
     }
 

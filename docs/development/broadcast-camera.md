@@ -116,7 +116,9 @@ VVBCBroadcast (active)
 │   │                (priority 100 = on air, else 0; standby update Never); C13 rides a
 │   │                CinemachineDollyCart on a smooth path, C14 a tracked dolly (auto dolly) on a
 │   │                looped track inside the base paths
-│   ├── GraphicsCamera  orthographic, UI layer only, depth-only clear, same RenderTexture
+│   ├── GraphicsCamera  orthographic, UI layer only, depth-only clear, same RenderTexture;
+│   │                both rig cameras Target Eye None and saved disabled: the controller enables
+│   │                them (the VRChat client turns a scene camera's component off at load)
 │   └── Keys         BroadcastKeysBehaviour (desktop only)
 ├── Room             12 m under the mound (floor y −12), closed 8 × 6 × 3.2 m box
 │   ├── Shell        floor, ceiling, walls (colliders, emissive MT_BroadcastRoom)
@@ -145,7 +147,8 @@ Streaming room (R7, D4): reached only by the Entry plate in the 1B dugout's back
 the room returns there). Its position is a builder constant (`EntryPoint`), so it can move.
 
 Aids (unit 6): **VVBC > Broadcast > Move Aids To UI Layer** (`Editor/BroadcastAidLayers.cs`) puts
-the aid renderers of HomePlate, Ball (outline, flight path/trail/marker), HomePlateSet (machine
+the aid renderers of HomePlate, Ball (outline, flight path, marker; the speed trail stays on Default
+and is part of the feed, 2026-12-17), HomePlateSet (machine
 switch), ThrowAim, ManualPitchMound (cursor, feedback), LocalPracticeLane (switches),
 BattingResultPanel and BattingFeedback on UI in the prefabs, and the scene's CatcherLead cursor
 in the open scene. BatSpawnSwitch and MoundRecallSwitch had renderer and collider on one object:
@@ -172,6 +175,13 @@ Deviations from the draft (2026-12-16):
   its shader sizes it per rendering camera (and it is on the UI layer).
 - Interactive canvases (PitchSettingsPanel ×5, the main menu) stay on their layer until the
   nested-canvas device check below.
+- Weak contact (class bunt, unchanged: launch speed < 15 m/s) still follows on C3PlateWide →
+  C3Plate, but **hands over to C2Follow once the ball is 12 m from home** on the ground plane
+  (`BuntLeaveDistance`, 2026-12-17): C3 frames home plate within 14°, so a throw to 1B left the
+  picture. The hand-over cuts at once and holds for the rest of the play.
+- C3 / C4 lenses moved **out of the camera wells** to (±16.15, 1.6, 8.95) (2026-12-17): inside
+  the wells (±17.9, 1.6, 10.7) the front wall (top ≈1.2 m, 1.8–1.9 m ahead, roof to ≈2.05 m)
+  entered the frame whenever the shot tilted down or panned toward 1B / 3B.
 
 ### Zero cost while off (R4)
 
@@ -214,10 +224,10 @@ default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, n
 | 03 C1W Center wide | same | (0, 0.5, −20) | 10° | ≈140 mm | steals, throws to 2B, plays up the middle |
 | 04 C2 High 1B: infield | (−45, 17.5, 24) | (−6, 0, −16) | 26° | ≈52 mm | batted-ball follow start, diamond with runners |
 | 05 C2 High 1B: follow | same | ball (dynamic) | 16° (dynamic 10–30°) | ≈85 mm | fly / line drive follow (preview aimed at LF) |
-| 06 C3 Low 1B: RHB batter | (−17.9, 1.6, 10.7) | (0.9, 1.3, −0.1) | 3.0° | ≈460 mm | right-handed batter, chest-up from the front |
+| 06 C3 Low 1B: RHB batter | (−16.15, 1.6, 8.95) | (0.9, 1.3, −0.1) | 3.0° | ≈460 mm | right-handed batter, chest-up from the front |
 | 07 C3 Low 1B: pitcher (LHB) | same | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a left-handed batter is up |
 | 08 C3 Low 1B: play at the plate | same | (0, 1.0, −1) | 10° | ≈140 mm | runner coming home, slides, tags |
-| 09 C4 Low 3B: pitcher (RHB) | (17.9, 1.6, 10.7) | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a right-handed batter is up |
+| 09 C4 Low 3B: pitcher (RHB) | (16.15, 1.6, 8.95) | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a right-handed batter is up |
 | 10 C4 Low 3B: LHB batter | same | (−0.9, 1.3, −0.1) | 3.0° | ≈460 mm | left-handed batter (preview empty: no LHB placed) |
 | 11 C5 High home | (0, 17, 38) | (0, 0, −35) | 28° | ≈48 mm | whole diamond, alternative follow, pickoffs |
 | 12 C6 High 3B: fielder | (45, 17.5, 24) | fielder (dynamic) | 6° | ≈230 mm | fielder close-ups, pickoffs to 1B (preview: SS) |
@@ -232,8 +242,8 @@ default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, n
 
 Notes from the previews:
 
-- The low cameras stand in the existing camera wells; at lens height 1.0 m the well edge
-  blocks the bottom of the frame, so the lens is at **1.6 m**.
+- The low cameras stand just in front of the existing camera wells, past their front wall and
+  roof edge (moved out on 2026-12-17: inside the well the wall entered the frame), lens at **1.6 m**.
 - C6 (high 3B) looks through the 3B-side net; it moves in front of the net when placed
   (C2 on the 1B side is clear).
 - C7 / C8 see the fielder from behind with only grass around at 7°; whether they stay as
@@ -477,7 +487,7 @@ at desk height (top edge ≈1.3 m).
 |---|---|---|
 | Background | `PanelWithBorder` | — |
 | Title "BROADCAST", status texts | TextMeshPro in vrcui's font | status: ON AIR (red dot) / OFF, the resolution and AUTO / MANUAL |
-| START / STOP | `Button` | START starts at once; STOP opens a `ConfirmModal` ("Stop the broadcast?") so a stray press does not cut a live stream |
+| START / STOP | `Button` | START starts at once; STOP opens a `ConfirmModal` ("Stop the broadcast?") so a stray press does not cut a live stream; the modal starts transparent (vrcui Idle), so STOP also sends `FadeIn` to its ModalBG and ModalPane animators |
 | Dividers | `HorizontalLine` | — |
 | Program monitor | `Panel` with a RawImage showing the program RenderTexture | the actual output, score bug and captions included; "OFF" while stopped (no texture exists then) |
 | AUTO | `SelectButton` (wide, in the camera ToggleGroup) | on = Auto; pressing it returns to Auto |
@@ -600,7 +610,10 @@ Rules for the move:
   nested Canvas on UI; whether the UI pointer still reaches graphics in a nested canvas on UI is
   the first device check below.
 - Prefab-owned aids (VVBC prefabs) are changed in the prefabs, not as scene overrides.
-- Brain camera culling mask: everything except UI, UiMenu, InternalUI, PlayerLocal and MirrorReflection.
+- Brain camera culling mask: everything except UI, UiMenu, InternalUI and PlayerLocal. MirrorReflection
+  stays in (2026-12-17): the streamer's own avatar is drawn there in full (PlayerLocal is the
+  headless first-person copy), so excluding it left the streamer out of the feed. Ballpark has no
+  other renderers on it.
 - Broadcast graphics need no layer of their own: the graphics canvas sits alone in an isolated
   spot under the field (away from the streaming room), on UI; the graphics camera renders only UI
   with a short far clip that reaches nothing but the canvas, clearing depth only.

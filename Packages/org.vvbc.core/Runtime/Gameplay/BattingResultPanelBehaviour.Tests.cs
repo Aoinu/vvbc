@@ -126,12 +126,30 @@ public partial class BattingResultPanelBehaviour
         Assert.IsTrue(Mathf.Abs(_batAngle) < 0.01f && Mathf.Abs(_fanAngle + 90f) < 0.01f, "Bat toward first base");
         Assert.IsTrue(_timingText == "ON TIME +4°" && _timingBand == 0);
 
+        _batPosition = new Vector3(0.3f, 0.9f, 0f);
         _batAxis = new Vector3(-0.6f, 0.6f, 0.2f);
         ComposeTiming(Vector3.zero, Vector3.forward, Vector3.right);
         float flat = Mathf.Sqrt(0.36f + 0.04f);
         Assert.IsTrue(Mathf.Abs(_batBarLength - 0.855f * flat * 200f) < 0.01f, "projected to the ground");
         Assert.IsTrue(Mathf.Abs(_fanAngle - 90f) < 0.01f, "Bat toward third base");
         Assert.IsTrue(_batAngle > 90f && _batAngle < 180f);
+
+        // Very late: the Bat has wrapped past the catcher and points out of the box. The fan still
+        // opens across the plate from the batter's side.
+        _batPosition = new Vector3(-0.3f, 0.9f, -0.8f);
+        _batAxis = new Vector3(-0.14f, 0f, -0.99f);
+        ComposeTiming(Vector3.zero, Vector3.forward, Vector3.right);
+        Assert.IsTrue(Mathf.Abs(_fanAngle + 90f) < 0.01f, "right-handed batter, wrapped Bat: fan toward first base");
+        _batPosition = new Vector3(0.3f, 0.9f, -0.8f);
+        _batAxis = new Vector3(0.14f, 0f, -0.99f);
+        ComposeTiming(Vector3.zero, Vector3.forward, Vector3.right);
+        Assert.IsTrue(Mathf.Abs(_fanAngle - 90f) < 0.01f, "left-handed batter, wrapped Bat: fan toward third base");
+
+        // On the centre line the Bat's direction decides.
+        _batPosition = new Vector3(0f, 0.9f, 0f);
+        _batAxis = Vector3.left;
+        ComposeTiming(Vector3.zero, Vector3.forward, Vector3.right);
+        Assert.IsTrue(Mathf.Abs(_fanAngle - 90f) < 0.01f, "centre line: side of the Bat");
 
         _batPosition = new Vector3(-5f, 0f, 0f);
         ComposeTiming(Vector3.zero, Vector3.forward, Vector3.right);
