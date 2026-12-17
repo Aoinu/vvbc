@@ -175,6 +175,13 @@ Deviations from the draft (2026-12-16):
   its shader sizes it per rendering camera (and it is on the UI layer).
 - Interactive canvases (PitchSettingsPanel ×5, the main menu) stay on their layer until the
   nested-canvas device check below.
+- Weak contact (class bunt, unchanged: launch speed < 15 m/s) still follows on C3PlateWide →
+  C3Plate, but **hands over to C2Follow once the ball is 12 m from home** on the ground plane
+  (`BuntLeaveDistance`, 2026-12-17): C3 frames home plate within 14°, so a throw to 1B left the
+  picture. The hand-over cuts at once and holds for the rest of the play.
+- C3 / C4 lenses moved **out of the camera wells** to (±16.15, 1.6, 8.95) (2026-12-17): inside
+  the wells (±17.9, 1.6, 10.7) the front wall (top ≈1.2 m, 1.8–1.9 m ahead, roof to ≈2.05 m)
+  entered the frame whenever the shot tilted down or panned toward 1B / 3B.
 
 ### Zero cost while off (R4)
 
@@ -217,10 +224,10 @@ default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, n
 | 03 C1W Center wide | same | (0, 0.5, −20) | 10° | ≈140 mm | steals, throws to 2B, plays up the middle |
 | 04 C2 High 1B: infield | (−45, 17.5, 24) | (−6, 0, −16) | 26° | ≈52 mm | batted-ball follow start, diamond with runners |
 | 05 C2 High 1B: follow | same | ball (dynamic) | 16° (dynamic 10–30°) | ≈85 mm | fly / line drive follow (preview aimed at LF) |
-| 06 C3 Low 1B: RHB batter | (−17.9, 1.6, 10.7) | (0.9, 1.3, −0.1) | 3.0° | ≈460 mm | right-handed batter, chest-up from the front |
+| 06 C3 Low 1B: RHB batter | (−16.15, 1.6, 8.95) | (0.9, 1.3, −0.1) | 3.0° | ≈460 mm | right-handed batter, chest-up from the front |
 | 07 C3 Low 1B: pitcher (LHB) | same | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a left-handed batter is up |
 | 08 C3 Low 1B: play at the plate | same | (0, 1.0, −1) | 10° | ≈140 mm | runner coming home, slides, tags |
-| 09 C4 Low 3B: pitcher (RHB) | (17.9, 1.6, 10.7) | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a right-handed batter is up |
+| 09 C4 Low 3B: pitcher (RHB) | (16.15, 1.6, 8.95) | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a right-handed batter is up |
 | 10 C4 Low 3B: LHB batter | same | (−0.9, 1.3, −0.1) | 3.0° | ≈460 mm | left-handed batter (preview empty: no LHB placed) |
 | 11 C5 High home | (0, 17, 38) | (0, 0, −35) | 28° | ≈48 mm | whole diamond, alternative follow, pickoffs |
 | 12 C6 High 3B: fielder | (45, 17.5, 24) | fielder (dynamic) | 6° | ≈230 mm | fielder close-ups, pickoffs to 1B (preview: SS) |
@@ -235,8 +242,8 @@ default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, n
 
 Notes from the previews:
 
-- The low cameras stand in the existing camera wells; at lens height 1.0 m the well edge
-  blocks the bottom of the frame, so the lens is at **1.6 m**.
+- The low cameras stand just in front of the existing camera wells, past their front wall and
+  roof edge (moved out on 2026-12-17: inside the well the wall entered the frame), lens at **1.6 m**.
 - C6 (high 3B) looks through the 3B-side net; it moves in front of the net when placed
   (C2 on the 1B side is clear).
 - C7 / C8 see the fielder from behind with only grass around at 7°; whether they stay as

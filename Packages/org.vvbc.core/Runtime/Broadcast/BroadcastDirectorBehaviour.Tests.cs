@@ -107,6 +107,39 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
+    public void WeakContactHandsOverToTheC2FollowOnceTheBallIsTwelveMetresFromHome()
+    {
+        BeginAt(-5f);
+        Batted(0f, Bunt, 0);
+        Due(1.5f);
+        Due(1.8f);
+        Assert.AreEqual(ShotC3Plate, onAir);
+        // Fielded in front of the plate: C3 stays.
+        Assert.IsTrue(FollowStep(2f, false, new Vector3(-3f, 0.1f, -8f)));
+        Assert.AreEqual(ShotC3Plate, onAir);
+        // The throw to 1B passes 12 m: C2 follow at once, whatever the shot length.
+        Assert.IsTrue(FollowStep(2.5f, false, new Vector3(-9f, 1.5f, -9f)));
+        Assert.AreEqual(ShotC2Follow, onAir);
+        Assert.AreEqual(PhaseFollow, _phase);
+        // The ball coming back toward home keeps C2.
+        Assert.IsTrue(FollowStep(5f, false, new Vector3(0f, 1f, -2f)));
+        Assert.AreEqual(ShotC2Follow, onAir);
+    }
+
+    [TsukimiTest]
+    public void AWeakContactBallLeavingBeforeTheZoomSkipsTheC3Follow()
+    {
+        BeginAt(-5f);
+        Batted(0f, Bunt, 0);
+        Due(1.5f);
+        Assert.AreEqual(ShotC3PlateWide, onAir);
+        Assert.IsTrue(FollowStep(1.6f, false, new Vector3(-12f, 1f, -12f)));
+        Assert.AreEqual(ShotC2Follow, onAir);
+        Due(1.8f);
+        Assert.AreEqual(ShotC2Follow, onAir);
+    }
+
+    [TsukimiTest]
     public void ThePitcherHoldingTheBallAtThePlateEndsThePlayAndTheShotIsHeldTwoSeconds()
     {
         BeginAt(-5f);

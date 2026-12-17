@@ -58,8 +58,11 @@ namespace VVBC.Editor
         private static readonly Vector3 C2Position = new Vector3(-45f, 17.5f, 24f);
         private static readonly Vector3 C2Aim = new Vector3(-6f, 0f, -16f);
         private const float C2Fov = 26f, C2WideFov = 35f, C2FollowMinFov = 8f, C2FollowMaxFov = 35f;
-        private static readonly Vector3 C3Position = new Vector3(-17.9f, 1.6f, 10.7f);
-        private static readonly Vector3 C4Position = new Vector3(17.9f, 1.6f, 10.7f);
+        // The low cameras stand 2.5 m in front of the camera wells' back point, past the front wall
+        // (top ≈1.2 m, field face 1.92 m) and the roof edge (≈2.05 m), so the wall never enters the
+        // frame (2026-12-17; inside the well at (±17.9, 1.6, 10.7) it did when the shot tilted down).
+        private static readonly Vector3 C3Position = new Vector3(-16.15f, 1.6f, 8.95f);
+        private static readonly Vector3 C4Position = new Vector3(16.15f, 1.6f, 8.95f);
         private static readonly Vector3 C5Position = new Vector3(0f, 17f, 38f);
         private static readonly Vector3 C5Aim = new Vector3(0f, 0f, -35f);
         private static readonly Vector3 C6Position = new Vector3(45f, 17.5f, 24f);
