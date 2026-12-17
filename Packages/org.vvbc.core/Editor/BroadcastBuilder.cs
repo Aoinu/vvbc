@@ -278,6 +278,7 @@ namespace VVBC.Editor
             fit.enabled = false;
             screen.enabled = false;
             rig.gameObject.SetActive(false);
+            UploadReadiness.ApplySuperSampledUi(root);
             Selection.activeGameObject = deskObject;
             EditorSceneManager.MarkSceneDirty(root.scene);
             Debug.Log("[VVBC] Broadcast built in " + root.scene.name + " (ball " + PathOf(ball.transform) + ")");

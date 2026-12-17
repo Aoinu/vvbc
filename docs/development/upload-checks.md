@@ -1,6 +1,6 @@
 # アップロード前チェック（Upload Checks）
 
-**状態: 2026-12-15 設計決定・実装。検出済み項目を修正し、外部アセットを除外して全テスト pass。音と UI の実機確認は未実施。**
+**状態: 2026-12-15 設計決定・実装。2026-12-17 に放送 UI と QvPen・FpsViewer2 も修正し、除外なしで全テスト pass。音と UI の実機確認は未実施。**
 
 VRChat SDK のビルドパネル（Build タブの Review Any Alerts）が出す次の4項目を、本番シーン
 `Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity` に対して自前で検査し、1件でも
@@ -75,16 +75,16 @@ MeshRenderer 側のフォントマテリアルで行われるので実際には�
 - `ApplySuperSampledUi`：`UI/Default` で描画する Graphic の `m_Material` に SDK の
   `VRCSuperSampledUIMaterial`（GUID 参照）を設定する。ワールド空間の TextMeshPro はフォント
   マテリアルで描画されるので、Graphic 側の設定は描画に影響しない。呼び出し元：`MenuBuilder`、
-  `BattingResultPanelBuilder`、`AiFieldersBuilder`、`MatchBatterBoxBuilder`、`PitchTypeTooltipBuilder`。
+  `BattingResultPanelBuilder`、`AiFieldersBuilder`、`MatchBatterBoxBuilder`、`PitchTypeTooltipBuilder`、`BroadcastBuilder`。
 - `UmpireCallEffectBuilder`：Billboard の `allowRoll = false`、テクスチャのミップマップを Kaiser。
   `PitchTypeTooltipBuilder`：テクスチャのミップマップを Kaiser。
 - ビルダーを持たないプレハブ（`HomePlate`、`TagContactFeedback`、`PitchPlaylistRow`、
   `PitchSettingsPage`）と Ballpark に直接置かれたもの（`Bases/*/TouchBox` の音、AI アイコンなど）は
   2026-12-15 に一度だけ直接修正した。以後の後退はこのテストが検出する。
 
-除外（2026-12-15 決定）：QvPen（`Packages/net.ureishi.qvpen/`、全項目）、FpsViewer2
-（`Assets/FpsViewer2/`、全項目）、PUDDLE（`Assets/Anagura_Works/`、`BoxMipFilter`）。いずれも
-リポジトリ外のため。SDK のビルドパネルにはこれらの分が引き続き表示される。
+除外は現在なし。2026-12-15 に QvPen（`Packages/net.ureishi.qvpen/`）、FpsViewer2（`Assets/FpsViewer2/`）、
+PUDDLE（`Assets/Anagura_Works/`、`BoxMipFilter`）をリポジトリ外として除外したが、2026-12-17 に
+Ballpark 上の QvPen と FpsViewer2 を直接修正し、PUDDLE は該当がなくなったため、すべて外した。
 
 ## SDK 更新時の目視確認
 
