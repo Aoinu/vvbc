@@ -1337,9 +1337,12 @@ public partial class BallBehaviour
     // snapshots: VRChat drops them before Udon sees them, so nothing in the snapshot rules can
     // notice it. With networkDiagnostics on, every client tells the others every
     // OwnerWatchSeconds which player it sees as the owner and the newest sequence it has seen;
-    // a receiver that sees another owner, or that has seen less while nothing arrived here for
-    // OwnerSilenceSeconds, logs it (ball.ownerView). One line right after a transfer can be the
-    // transfer still on its way; lines that repeat are a split.
+    // a receiver that sees another owner logs it (ball.ownerView, split). One that has seen less
+    // while nothing arrived here for OwnerSilenceSeconds looks again OwnerSilenceSeconds later and
+    // logs it (behind) only when that sequence still has not arrived: a client reports the
+    // sequence it is about to send, and that report can overtake its snapshot after the ball was
+    // idle (issue #59). One split line right after a transfer can be the transfer still on its
+    // way; lines that repeat are a split.
     private const float OwnerWatchSeconds = 10f;
     private const float OwnerSilenceSeconds = 3f;
     public const int OwnerViewAgree = 0;
@@ -1347,6 +1350,9 @@ public partial class BallBehaviour
     public const int OwnerViewBehind = 2;   // the other client saw newer snapshots, none arrived here lately
     private float _ownerWatchNext;
     private float _diagReceivedAt;
+    // The newest report this client was behind of, waiting for its second look.
+    private bool _behindWaiting, _behindScheduled;
+    private int _behindBy, _behindOwner, _behindSeen;
 
     public static int OwnerViewFinding(int localOwner, int localSeen, int remoteOwner, int remoteSeen, float sinceReceive)
     {
@@ -1402,12 +1408,126 @@ public partial class BallBehaviour
         int mySeen = Mathf.Max(_maxSeenSequence, _publishedSequence);
         float since = Time.time - _diagReceivedAt;
         int finding = OwnerViewFinding(mine, mySeen, owner, seen, since);
-        if (finding == OwnerViewAgree) return;
+        if (finding == OwnerViewBehind)
+        {
+            NoteBehind(by, owner, seen);
+            if (_behindScheduled) return;
+            _behindScheduled = true;
+            SendCustomEventDelayedSeconds(nameof(_DiagBehindCheck), OwnerSilenceSeconds);
+            return;
+        }
+        if (finding == OwnerViewSplit) LogOwnerView("split", by, owner, seen);
+    }
+
+    // Kept for the second look: the report with the newest sequence.
+    private void NoteBehind(int by, int owner, int seen)
+    {
+        if (_behindWaiting && seen <= _behindSeen) return;
+        _behindWaiting = true;
+        _behindBy = by;
+        _behindOwner = owner;
+        _behindSeen = seen;
+    }
+
+    // The second look: true when the reported sequence still has not been seen here.
+    private bool BehindConfirmed()
+    {
+        bool waiting = _behindWaiting;
+        _behindWaiting = false;
+        return waiting && _behindSeen > Mathf.Max(_maxSeenSequence, _publishedSequence);
+    }
+
+#if VVBC_PROFILING
+    public void _DiagBehindCheck()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_DiagBehindCheck();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_DiagBehindCheck()
+#else
+    public void _DiagBehindCheck()
+#endif
+    {
+        _behindScheduled = false;
+        if (BehindConfirmed()) LogOwnerView("behind", _behindBy, _behindOwner, _behindSeen);
+    }
+
+    private void LogOwnerView(string finding, int by, int owner, int seen)
+    {
         Debug.LogWarning("[VVBC-EVT] {\"fmt\":1,\"comp\":\"ball\",\"ev\":\"ball.ownerView\",\"sv\":1,\"rt\":" + DiagFixed(Time.realtimeSinceStartupAsDouble) +
-            ",\"st\":" + DiagFixed(Networking.GetServerTimeInSeconds()) + ",\"obs\":" + local +
-            ",\"finding\":\"" + (finding == OwnerViewSplit ? "split" : "behind") + "\",\"ball\":\"" + gameObject.name +
-            "\",\"owner\":" + mine + ",\"seen\":" + mySeen + ",\"by\":" + by + ",\"byOwner\":" + owner + ",\"bySeen\":" + seen +
-            ",\"accepted\":" + _acceptedSequence + ",\"publisher\":" + _acceptedPublisherId + ",\"receivedAgo\":" + DiagFixed(since) + "}");
+            ",\"st\":" + DiagFixed(Networking.GetServerTimeInSeconds()) + ",\"obs\":" + LocalId() +
+            ",\"finding\":\"" + finding + "\",\"ball\":\"" + gameObject.name +
+            "\",\"owner\":" + OwnerId() + ",\"seen\":" + Mathf.Max(_maxSeenSequence, _publishedSequence) + ",\"by\":" + by + ",\"byOwner\":" + owner + ",\"bySeen\":" + seen +
+            ",\"accepted\":" + _acceptedSequence + ",\"publisher\":" + _acceptedPublisherId + ",\"receivedAgo\":" + DiagFixed(Time.time - _diagReceivedAt) + "}");
+    }
+
+    // ---- Recall: every client's view of the owner follows the recalling player (issue #60) ----
+
+    // A client whose view of the owner differs from the others' neither receives the owner's
+    // snapshots nor reaches anyone with its own, and nothing in the snapshot rules ends that. A
+    // recall is the manual way out: the recalling player tells every client (a network event
+    // does not depend on the ball's owner), each drops what it was doing with the ball and hands
+    // its view of the ball to that player, and that player takes the ball again and sends its
+    // possession once more after RecallResendSeconds (when it already saw itself as the owner,
+    // nothing tells it that the ownership has really arrived).
+    private const float RecallResendSeconds = 1f;
+
+    private void AnnounceRecall()
+    {
+        if (localOnly) return;
+        if (networkDiagnostics) Diag("recall announce owner=" + OwnerId());
+        SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(RecallOwner));
+    }
+
+    // After the recall's possession was queued (a client that did not own the ball has requested
+    // it there). owned: this client saw itself as the owner before the recall.
+    private void RetakeAfterRecall(bool owned)
+    {
+        if (localOnly) return;
+        if (owned) Networking.SetOwner(Networking.LocalPlayer, gameObject);
+        SendCustomEventDelayedSeconds(nameof(_RetrySerialization), RecallResendSeconds);
+    }
+
+    [NetworkCallable(maxEventsPerSecond: 2)]
+#if VVBC_PROFILING
+    public void RecallOwner()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RecallOwner();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RecallOwner()
+#else
+    public void RecallOwner()
+#endif
+    {
+        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
+        int before = OwnerId();
+        bool busy = _pending || HeldLocally();
+        if (!FollowRecall(caller)) return;
+        Debug.Log("[VVBC-EVT] {\"fmt\":1,\"comp\":\"ball\",\"ev\":\"ball.recall\",\"sv\":1,\"rt\":" + DiagFixed(Time.realtimeSinceStartupAsDouble) +
+            ",\"st\":" + DiagFixed(Networking.GetServerTimeInSeconds()) + ",\"obs\":" + LocalId() +
+            ",\"ball\":\"" + gameObject.name + "\",\"by\":" + caller.playerId + ",\"ownerBefore\":" + before +
+            ",\"dropped\":" + (busy ? "true" : "false") + ",\"accepted\":" + _acceptedSequence + ",\"publisher\":" + _acceptedPublisherId + "}");
+    }
+
+    // Another player recalled the ball: this client's unpublished action and its own hold end
+    // (a free ball where it is until that player's possession arrives), and a client that sees
+    // another owner hands its view to that player. False when nothing was done.
+    private bool FollowRecall(VRCPlayerApi caller)
+    {
+        if (localOnly || !Utilities.IsValid(caller)) return false;
+        int local = LocalId();
+        if (local <= 0 || caller.playerId == local) return false;
+        bool released = _pending && (_pendingKind == ThrowState || _pendingKind == HandPitchState);
+        _pending = false;
+        _catchPublishHeld = false;
+        _lossSuspected = false;
+        _ownershipRequested = false;
+        DropLocalSpeculation(released);
+        if (OwnerId() != caller.playerId) Networking.SetOwner(caller, gameObject);
+        return true;
     }
 
     // Culture-independent fixed point with three decimals.
@@ -1577,6 +1697,14 @@ public partial class BallBehaviour
         return IsPitchKind(kind) ? -1f : Mathf.Max(0f, maximumCatchupSeconds);
     }
 
+    // The flight is shown from the catch-up window, not from its age: the snapshot was older than
+    // the window. The age is compared with the window itself; `shown` is the age rounded to a
+    // float, which is below it about every second time (issue #58).
+    public static bool CatchUpCut(double elapsed, float shown, float window)
+    {
+        return shown > 0f && elapsed > window;
+    }
+
     // A free flight (Hit, Throw, knock) is caught up by whole fixed steps, so it continues on the
     // publisher's step grid (contact or release + n steps) and every bounce starts from the
     // state the publisher's starts from: whether PhysX gives a bounce friction depends on how
@@ -1697,14 +1825,6 @@ public partial class BallBehaviour
     // The server time of a local glove catch made now: a flight held back before this glove
     // is caught at its own time (the snapshot's time plus the flight time), on the same time
     // line as the publisher and the runners.
-    // The flight is shown from the catch-up window, not from its age: the snapshot was older than
-    // the window. The age is compared with the window itself; `shown` is the age rounded to a
-    // float, which is below it about every second time (issue #58).
-    public static bool CatchUpCut(double elapsed, float shown, float window)
-    {
-        return shown > 0f && elapsed > window;
-    }
-
     private double LocalCatchServerTime(double now)
     {
         return _heldBackFlight == flightSequence ? FoldServerTime(now - _heldBackSeconds) : now;

@@ -199,6 +199,9 @@ revision)` to everyone; the P's client (only it, and only from the Owner, for a 
 Possession, GloveHeld; ownership and conflicts as for a catch). The P takes it into the throwing hand
 with the existing pickup, so the pitch and throw paths are unchanged. TIME only. **Needs real-device
 checks** (glove equipped for the P, ownership transfer to the P, a ball held by someone else).
+The recall makes every client's view of the ball's owner follow the P (`RecallOwner`, issue #60), so
+this is also the way out when the ball stands still or differs on one player's screen
+([ball network](ball-network-prototype.md#diagnostics)).
 
 ## Calls and effects
 

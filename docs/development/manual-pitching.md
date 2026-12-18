@@ -999,7 +999,13 @@ button's: refused outside pitcher mode on that mound, with the reason in the mou
   the recalling player), without catch sound or haptics, so ownership requests, contests,
   late joiners and candidates follow the [fielding system](fielding-system.md). A player who
   held the ball keeps it until the delayed ownership check settles the lost hold, then shows
-  it in the recalling player's glove. No synced field or network event was added.
+  it in the recalling player's glove. No synced field was added.
+- The recall also makes every client's view of the ball's owner follow the recalling player
+  (`RecallOwner`, one network event to the other clients; issue #60): each drops its own
+  unpublished action or hold and hands its view of the ball to that player, so a client that
+  alone saw another owner receives the ball's snapshots again
+  ([ball network](ball-network-prototype.md#diagnostics)). When the ball stands still or differs
+  on someone's screen, recall it (or the umpire's Ball to P at TIME).
 - Recalling a staged ball makes the batting pitcher wait (`IsHeld`), as any hold does; stop
   the batting pitcher while pitching by hand.
 

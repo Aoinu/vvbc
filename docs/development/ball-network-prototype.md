@@ -197,10 +197,32 @@ is suspected. Every `OwnerWatchSeconds` (10 s, started at `Start` at a random
 offset) each client logs `watch` (newest sequence seen, accepted state, seconds
 since the last reception) and sends the owner it sees and that sequence to the
 others (`DiagOwnerView`, one small network event per client and Ball with
-diagnostics on). A receiver that sees another owner (`split`), or that has seen
-less while nothing arrived for 3 s (`behind`), logs `[VVBC-EVT]` `ball.ownerView`
-as a warning. One line right after a transfer can be the transfer still on its
-way; repeated lines are a split. This only reports: nothing is recovered.
+diagnostics on). A receiver that sees another owner (`split`) logs `[VVBC-EVT]`
+`ball.ownerView` as a warning. One that has seen less while nothing arrived for
+3 s looks again 3 s later and logs `behind` only when the reported sequence still
+has not arrived: a client reports the sequence it is about to send, and the
+report can overtake its snapshot after the ball was idle (issue #59). One split
+line right after a transfer can be the transfer still on its way; repeated lines
+are a split. This only reports.
+
+A split that stays is ended by hand, with a recall (issue #60; the umpire's
+**Ball to P** at TIME, or the pitcher's **Recall Ball** switch): the recalling
+player sends `RecallOwner` to the other clients (one network event, which does
+not depend on the ball's owner), each of them drops its unpublished action and
+its own hold of the ball and, when it sees another owner, hands its view of the
+ball to that player (`Networking.SetOwner`), and logs `[VVBC-EVT]` `ball.recall`
+(`by`, `ownerBefore`, `dropped`). The recalling player takes the ball again even
+when it already saw itself as the owner, and sends its possession once more 1 s
+later (`RecallResendSeconds`), since nothing tells such a client that the
+ownership has really arrived. This runs with diagnostics off; a local-only ball
+sends nothing. Whether `SetOwner` on a client with a split view reaches VRChat's
+servers can only be confirmed on devices. Nothing detects a split or recalls the
+ball automatically.
+
+A flight snapshot older than the catch-up window is logged as a warning (`flight
+snapshot older than the catch-up window`) only when its age is above
+`maximumCatchupSeconds` (issue #58: it was compared with the age rounded to a
+float, which warned for about every second fresh snapshot).
 
 A Hit of a pitch does not depend on that view (issue #19): the batter also sends
 it as one network event per Hit (`HitEvent`), the client that sees itself as the

@@ -308,7 +308,8 @@ public partial class BallBehaviour
     // Forces the ball into the local player's glove as a catch would, without catch effects,
     // whatever its state: in the air, out of play, held by anyone, or behind a local action
     // that still waits for ownership (the recall replaces it). Published as an ordinary
-    // Possession, so ownership and conflicts follow the catch path.
+    // Possession, so ownership and conflicts follow the catch path; RecallOwner tells the other
+    // clients first, which also ends a split view of the owner.
     public bool RecallToLocalGlove(double serverTime)
     {
         int local = LocalId();
@@ -320,7 +321,11 @@ public partial class BallBehaviour
         // A recalled ball no longer comes from any pitch.
         _lineage = new PitchLineage();
         _localFromPitch = false;
+        // Every client's view of the owner follows this player (issue #60).
+        bool owned = IsLocalOwner();
+        AnnounceRecall();
         QueueSnapshot(PossessionState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldGlove, local);
+        RetakeAfterRecall(owned);
         return true;
     }
 
