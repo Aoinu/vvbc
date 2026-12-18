@@ -107,6 +107,9 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
     public Button resetOffsetButton;
 
     [Header("Skins of the worn type (up to 8)")]
+    [Tooltip("The SKIN heading: hidden while the worn type has no preset skin with a texture.")]
+    public GameObject skinHeading;
+    [Tooltip("A slot is shown only for a preset skin that has a texture; its preview goes with it.")]
     public Button[] skinButtons = new Button[0];
     public TextMeshProUGUI[] skinTexts = new TextMeshProUGUI[0];
     public Image[] skinFills = new Image[0];
@@ -320,22 +323,29 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
         }
     }
 
-    // Draws the worn type's preset skins. Holds only its loop counter.
+    // Draws the worn type's preset skins: a slot (button and preview) only for a skin with a texture,
+    // and the heading only while one is shown. A menu refresh, not per frame.
     public void _ShowSkinSlots()
     {
         int type = _glove != null ? _glove.gloveType : 0;
         int count = _skin != null ? _skin.SkinCount(type) : 0;
         int chosen = _skin != null ? _skin.SkinIndexOf(type) : 0;
         bool custom = _skin != null && _skin.CustomChosen(type);
+        bool any = false;
         for (int i = 0; i < skinButtons.Length; i++)
         {
-            bool exists = i < count;
+            Texture texture = i < count ? _skin.SkinTexture(type, i) : null;
+            bool exists = texture != null;
+            any |= exists;
             if (skinButtons[i] != null && skinButtons[i].gameObject.activeSelf != exists) skinButtons[i].gameObject.SetActive(exists);
+            RawImage preview = i < skinPreviews.Length ? skinPreviews[i] : null;
+            if (preview != null && preview.gameObject.activeSelf != exists) preview.gameObject.SetActive(exists);
             if (!exists) continue;
             if (i < skinTexts.Length && skinTexts[i] != null) skinTexts[i].text = _skin.SkinName(type, i);
             if (i < skinFills.Length && skinFills[i] != null) skinFills[i].color = !custom && i == chosen ? selectedColor : normalColor;
-            if (i < skinPreviews.Length && skinPreviews[i] != null) skinPreviews[i].texture = _skin.SkinTexture(type, i);
+            if (preview != null) preview.texture = texture;
         }
+        if (skinHeading != null && skinHeading.activeSelf != any) skinHeading.SetActive(any);
     }
 
     // Moves the CUSTOM SKIN switch; _applying keeps its notification from coming back as a press.

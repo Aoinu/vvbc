@@ -432,6 +432,8 @@ looks it up by.
 Player / **Glove** (page 9, `GloveStylePageBehaviour`): the glove type buttons (in a match only the
 role's types while the ball is dead), the worn type's fine adjustment and its reset, the worn type's
 preset skins with previews, and the custom skin row (URL field, CUSTOM SKIN switch and its status).
+A skin slot (button and preview) is shown only for a preset skin that has a texture, and the SKIN
+heading only while the worn type shows one; the custom skin row stays for every type.
 
 ### Perks
 

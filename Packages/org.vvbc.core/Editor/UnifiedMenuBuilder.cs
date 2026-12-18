@@ -1938,7 +1938,8 @@ namespace VVBC.Editor
             var reset = MenuButton(page, "ResetOffset", InnerW - 320f, offsetY, 320f, 72f, "RESET FINE ADJUSTMENT", FontSmall, view, "_ResetOffset", out _);
 
             float skinY = offsetY + 96f;
-            Label(page, "SkinHeading", 0f, skinY, InnerW, 44f, "SKIN", FontNormal, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var skinHeading = Label(page, "SkinHeading", 0f, skinY, InnerW, 44f, "SKIN", FontNormal, AccentText);
+            skinHeading.alignment = TextAlignmentOptions.MidlineLeft;
             var skinButtons = new Button[GloveSlots];
             var skinTexts = new TextMeshProUGUI[GloveSlots];
             var skinFills = new Image[GloveSlots];
@@ -1974,6 +1975,7 @@ namespace VVBC.Editor
             Set(view, "typeHintTmp", hint);
             Set(view, "offsetTmp", offset);
             Set(view, "resetOffsetButton", reset);
+            Set(view, "skinHeading", skinHeading.gameObject);
             Set(view, "skinButtons", skinButtons);
             Set(view, "skinTexts", skinTexts);
             Set(view, "skinFills", skinFills);
