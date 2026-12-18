@@ -576,6 +576,72 @@ public partial class BallBehaviour
         Assert.AreEqual(OwnerViewBehind, OwnerViewFinding(1, 10, 1, 11, 3.5f));
     }
 
+    // Issue #59: the owner reports the sequence it is about to send, and the report can arrive
+    // before that snapshot when the ball was idle for a while.
+    [TsukimiTest]
+    public void AReportThatOvertookItsSnapshotIsNotBehind()
+    {
+        _maxSeenSequence = 519;
+        Assert.AreEqual(OwnerViewBehind, OwnerViewFinding(1, 519, 1, 520, 4.578f), "only a reason to look again");
+        NoteBehind(2, 1, 520);
+        _maxSeenSequence = 520;
+        Assert.IsFalse(BehindConfirmed(), "the snapshot arrived before the second look");
+        Assert.IsFalse(BehindConfirmed(), "nothing waits any more");
+    }
+
+    [TsukimiTest]
+    public void ASequenceThatNeverArrivesIsBehind()
+    {
+        _maxSeenSequence = 519;
+        NoteBehind(2, 1, 520);
+        NoteBehind(3, 1, 522);
+        NoteBehind(4, 1, 521);
+        _maxSeenSequence = 521;
+        Assert.IsTrue(BehindConfirmed(), "the newest report decides");
+        Assert.AreEqual(3, _behindBy);
+        Assert.AreEqual(522, _behindSeen);
+        Assert.IsFalse(BehindConfirmed(), "reported once");
+    }
+
+    // ---- A recall ends a split view of the owner (issue #60) ----
+
+    [TsukimiTest]
+    public void ARecallByAnotherPlayerEndsTheLocalActionAndHandsOverTheOwnerView()
+    {
+        VRCPlayerApi a = Mimic.Join();
+        VRCPlayerApi b = Mimic.Join();
+        Mimic.Become(b);
+        // b sees itself as the owner and holds a catch nobody else knows of.
+        Networking.SetOwner(b, gameObject);
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        EnterHold(HoldGlove, b.playerId, Vector3.zero);
+        RecordPending(PossessionState, Vector3.one, Vector3.zero, Vector3.zero, 10.0, -1, 0f, HoldGlove, b.playerId);
+        Assert.IsTrue(FollowRecall(a));
+        Assert.IsFalse(_pending, "the local action is dropped");
+        Assert.AreEqual(HoldFree, LocalHoldState(), "the ball leaves the glove");
+        Assert.AreEqual(a.playerId, OwnerId(), "the recalling player is the owner here");
+        Arrive(9, PossessionState, HoldGlove, a.playerId, a.playerId, 20.0);
+        Assert.AreEqual(9, _acceptedSequence, "and its possession is accepted");
+        Assert.AreEqual(a.playerId, LocalHolderId());
+        Assert.AreEqual(HoldGlove, LocalHoldState());
+    }
+
+    [TsukimiTest]
+    public void ARecallIsNotFollowedByItsOwnPlayerOrByALocalOnlyBall()
+    {
+        VRCPlayerApi a = Mimic.Join();
+        VRCPlayerApi b = Mimic.Join();
+        Mimic.Become(b);
+        Networking.SetOwner(b, gameObject);
+        RecordPending(ThrowState, Vector3.one, Vector3.forward, Vector3.zero, 1.0, -1, 0f, HoldFree, 0);
+        Assert.IsFalse(FollowRecall(b), "its own recall");
+        localOnly = true;
+        Assert.IsFalse(FollowRecall(a), "a local-only ball has no network owner to follow");
+        Assert.IsTrue(_pending, "nothing was dropped");
+        Assert.AreEqual(b.playerId, OwnerId());
+    }
+
     // ---- A pitch catch against a Hit whose data is late or lost (issues #14, #15) ----
 
     // The pitch (pitcher, number) released by publisher is the accepted state and flies here.

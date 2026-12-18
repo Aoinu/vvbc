@@ -16,7 +16,7 @@ public partial class UmpirePitchReporterBehaviour
     private readonly int[] _numbers = new int[Banks];
     private readonly double[] _servers = new double[Banks];
     private int _write, _head, _queued, _sent, _traceId, _seen, _valid, _slot, _frameId, _observer;
-    private int _invalid, _arbiterPlay, _traceMatch, _soundFirst;
+    private int _invalid, _arbiterPlay, _traceMatch, _soundFirst, _skipStart;
     private bool _tail, _practiceTrace;
     private double _maxGap, _sealedAt, _traceLast;
     private int _endReason, _beforePhase, _passFrame, _lastPassFrame;
@@ -53,6 +53,7 @@ public partial class UmpirePitchReporterBehaviour
         _practiceTrace = match.IsPracticeActive();
         _arbiterPlay = match.AdjPlayId();
         _soundFirst = _stroke.serial;
+        _skipStart = _motion != null ? _motion.contactSkippedPoses : 0;
         _beforePhase = _stroke.phase;
         _passFrame = _lastPassFrame = -1;
         _previousHeld = false;
@@ -223,8 +224,43 @@ public partial class UmpirePitchReporterBehaviour
             + ",\"swingSeq\":" + _proofSeq + ",\"seqAtRelease\":" + _soundFirst + ",\"sounds\":" + _sounds
             + ",\"flags\":" + SwingFlags(_waitFlags | (_contact ? ContactRules.PitchFlagContact : 0), _lastSwing)
             + ",\"miss\":" + (_miss ? 1 : 0) + ",\"frames\":" + _seen + ",\"valid\":" + _valid + ",\"invalid\":" + _invalid
-            + ",\"maxGapUs\":" + (int)(_maxGap * 1000000) + ",\"dropped\":" + (_seen - _sizes[_write]);
-        Evt("pitch", "swing", identity + timing + geometry + result);
+            + ",\"maxGapUs\":" + (int)(_maxGap * 1000000) + ",\"dropped\":" + (_seen - _sizes[_write])
+            + ",\"skippedPoses\":" + (_motion != null ? Mathf.Max(0, _motion.contactSkippedPoses - _skipStart) : -1);
+        Evt("pitch", "swing", identity + timing + geometry + result + HitText());
+    }
+
+    // The confirmed contact of this pitch on the plate's Bat Contact, or null.
+    private string HitText()
+    {
+        BatContactBehaviour hit = _feedback != null ? _feedback.contact : null;
+        if (!_contact || hit == null || !hit.contactValid || hit.contactTime < _release) return ",\"hit\":null";
+        Vector3 exit = hit.resultVelocity;
+        float exitSpeed = exit.magnitude;
+        float launch = exitSpeed > 0.0001f ? Mathf.Asin(Mathf.Clamp(exit.y / exitSpeed, -1f, 1f)) * Mathf.Rad2Deg : 0f;
+        float cap = hit.snapshotPowerCap;
+        return ",\"hit\":{\"us\":" + Offset(hit.contactTime) + ",\"speed\":" + EvtFixed(hit.snapshotReferenceSpeed)
+            + ",\"angular\":" + EvtFixed(hit.snapshotBatAngularVelocity.magnitude * Mathf.Rad2Deg)
+            + ",\"raw\":" + EvtFixed(hit.snapshotRawPower) + ",\"cap\":" + EvtFixed(cap)
+            + ",\"capReason\":\"" + (cap < 1f ? CapReasonName(hit.snapshotPowerCapReason) : "none") + "\""
+            + ",\"capped\":" + (cap < hit.snapshotRawPower ? 1 : 0)
+            + ",\"bunt\":" + (hit.contactIsBunt ? 1 : 0) + ",\"buntCap\":" + EvtFixed(hit.snapshotBuntPowerCap)
+            + ",\"pulled\":" + (hit.snapshotPulled ? 1 : 0) + ",\"final\":" + EvtFixed(hit.finalBatPower)
+            + ",\"quality\":" + EvtFixed(hit.contactQuality) + ",\"nx\":" + EvtFixed(hit.snapshotNormalizedX)
+            + ",\"ny\":" + EvtFixed(hit.snapshotNormalizedY) + ",\"band\":" + EvtFixed(hit.snapshotExtensionFraction)
+            + ",\"hands\":" + hit.snapshotHeldHands
+            + ",\"extrapolated\":" + ((hit.batSampleExtrapolated ? 1 : 0) | (hit.ballSampleExtrapolated ? 2 : 0))
+            + ",\"exitKmh\":" + EvtFixed(exitSpeed * 3.6f) + ",\"launchDeg\":" + EvtFixed(launch)
+            + ",\"exit\":[" + Triple(exit, 100f) + "],\"spinRpm\":" + EvtFixed(hit.resultSpin.magnitude * 30f / Mathf.PI) + "}";
+    }
+
+    // BatMotion.contactPowerCapReason: 1 one-hand, 2 wrist, 3 push, 4 tracking spike.
+    public static string CapReasonName(int reason)
+    {
+        if (reason == 1) return "oneHand";
+        if (reason == 2) return "wrist";
+        if (reason == 3) return "push";
+        if (reason == 4) return "spike";
+        return "unknown";
     }
 
     private string PoseText(int index)

@@ -111,6 +111,18 @@ public partial class AiActorBehaviour : TsukimiBehaviour
     [Tooltip("Turn rate toward the direction it faces, in degrees per second. Default 540.")]
     public float turnDegreesPerSecond = 540f;
 
+    [Header("Glove (docs/development/glove-variants.md)")]
+    [Tooltip("Glove model of each fielding role (P, C, 1B, 2B, 3B, SS, LF, CF, RF), placed under the avatar's glove-hand bone. Only the model of this body's role is shown. Empty = Default Glove.")]
+    public GameObject[] roleGloves = new GameObject[0];
+    [Tooltip("Pocket of each role's glove: where a caught ball is shown. Empty = Default Glove Pocket.")]
+    public Transform[] roleGlovePockets = new Transform[0];
+    [Tooltip("Glove model of a role without its own (and before the role is known). Empty = none (a glove built into the avatar stays as it is).")]
+    public GameObject defaultGlove;
+    [Tooltip("Pocket of the default glove. Empty = Glove Socket.")]
+    public Transform defaultGlovePocket;
+    // Written by the glove display settings (hide others' gloves) before _ApplyGloveVisibility.
+    [HideInInspector] public bool gloveHidden;
+
     [Header("Animator hooks (empty name = not driven)")]
     [Tooltip("Float parameter: horizontal speed in m/s.")]
     public string speedParameter = "";
@@ -177,6 +189,11 @@ public partial class AiActorBehaviour : TsukimiBehaviour
     private double _windupRelease;
     private double _windupAt;
     private string _iconShown = "";
+    // The role whose glove is shown (-2 = not chosen yet), the glove shown, the socket before any role pocket.
+    private int _gloveRole = -2;
+    private GameObject _shownGlove;
+    private Transform _baseGloveSocket;
+    private bool _gloveDisplaySought;
 
 #if VVBC_PROFILING
     private void Start()
@@ -221,6 +238,76 @@ public partial class AiActorBehaviour : TsukimiBehaviour
         if (ballSocket == null && animator != null && animator.isHuman) ballSocket = animator.GetBoneTransform(HumanBodyBones.RightHand);
         if (ballSocket == null) ballSocket = transform.Find("BallSocket");
         if (gloveSocket == null && animator != null && animator.isHuman) gloveSocket = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+        _baseGloveSocket = gloveSocket;
+        RegisterGloveDisplay();
+        ApplyGlove();
+    }
+
+    // ---- Glove (the model of this body's role; hidden by the display settings) ----
+
+    // Registers with the glove display settings (found by name; Ball/Ai cannot see its type) and
+    // reads whether others' gloves are hidden.
+    private void RegisterGloveDisplay()
+    {
+        if (_gloveDisplaySought) return;
+        _gloveDisplaySought = true;
+        GameObject found = GameObject.Find(GloveDisplayName);
+        if (found == null) return;
+        UdonBehaviour settings = (UdonBehaviour)found.GetComponent(typeof(UdonBehaviour));
+        if (settings == null) return;
+        settings.SetProgramVariable("pendingAiBody", (UdonBehaviour)(Component)this);
+        settings.SendCustomEvent("_RegisterPendingAiBody");
+        object hidden = settings.GetProgramVariable("hideOthers");
+        if (hidden != null) gloveHidden = (bool)hidden;
+    }
+
+    public const string GloveDisplayName = "VVBCGloveDisplay";
+
+    public int GloveRole() { return slot >= 0 ? AiPlanRules.RoleOfSlot(slot) : -1; }
+
+    // The glove of the role (or the default), with its pocket as the glove socket.
+    public GameObject GloveOfRole(int role)
+    {
+        if (role >= 0 && role < roleGloves.Length && roleGloves[role] != null) return roleGloves[role];
+        return defaultGlove;
+    }
+
+    public Transform PocketOfRole(int role)
+    {
+        if (role >= 0 && role < roleGlovePockets.Length && roleGlovePockets[role] != null) return roleGlovePockets[role];
+        return defaultGlovePocket != null ? defaultGlovePocket : _baseGloveSocket;
+    }
+
+    // Shows the role's glove unless hidden; every other glove model stays off. Runs when the role
+    // or the setting changes, never per frame.
+    private void ApplyGlove()
+    {
+        int role = GloveRole();
+        if (role != _gloveRole)
+        {
+            _gloveRole = role;
+            gloveSocket = PocketOfRole(role);
+            _HideGloves();
+        }
+        GameObject glove = gloveHidden ? null : GloveOfRole(role);
+        if (glove == _shownGlove) return;
+        if (_shownGlove != null) _shownGlove.SetActive(false);
+        _shownGlove = glove;
+        if (glove != null) glove.SetActive(true);
+    }
+
+    // Every glove model off. Holds only its loop counter (SetActive).
+    public void _HideGloves()
+    {
+        for (int i = 0; i < roleGloves.Length; i++) if (roleGloves[i] != null) roleGloves[i].SetActive(false);
+        if (defaultGlove != null) defaultGlove.SetActive(false);
+        _shownGlove = null;
+    }
+
+    public void _ApplyGloveVisibility()
+    {
+        Resolve();
+        ApplyGlove();
     }
 
     // The director wrote plan*: start the segment where the plan says, at the time it says.
@@ -237,6 +324,7 @@ public partial class AiActorBehaviour : TsukimiBehaviour
 #endif
     {
         Resolve();
+        if (_gloveRole != GloveRole()) ApplyGlove();
         ShowChildren(true);
         Vector3 d = planTo - planFrom;
         d.y = 0f;

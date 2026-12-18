@@ -157,6 +157,8 @@ public partial class BatMotionBehaviour
     private void ResetContactHistory()
     {
         contactHistoryRevision++;
+        _contactSkipped = false;
+        _contactTrackHands = 0;
         _contactNext = 0;
         _contactCount = 0;
         _measuredNext = 0;
@@ -174,13 +176,42 @@ public partial class BatMotionBehaviour
     [HideInInspector] public Vector3 swingRoot, swingSweet, swingLeft, swingRight;
     [HideInInspector] public Quaternion swingRotation, swingLeftRotation, swingRightRotation;
     [HideInInspector] public int swingGrip, swingHands;
-    private void PublishSwingPose(int slot)
+    // Local time of the published pose. It is contactLatestTime except for a pose left out of
+    // the contact history, which the swing judgment still observes as before.
+    [HideInInspector] public double swingTime;
+    private void PublishSwingPose(double time, Vector3 root, Quaternion rotation, Vector3 sweet)
     {
-        swingRoot = _contactPositions[slot];
-        swingRotation = _contactRotations[slot];
-        swingSweet = _contactReferencePositions[slot];
+        swingTime = time;
+        swingRoot = root;
+        swingRotation = rotation;
+        swingSweet = sweet;
         swingGrip = gripState * 100 + lowerHand * 10 + upperHand;
         swingPoseListener.SendCustomEvent("_OnSwingPose");
+    }
+
+    // A held Bat follows the GripA/B pickups. On some frames the pickups have not moved yet
+    // while hand tracking has (device logs 2026-12-17: about 4% of swing frames, never two in a
+    // row), and the frame difference then reads a near-zero speed that becomes the raw Power at
+    // a contact. Such a pose stays out of the contact history once, so the next sample's
+    // difference spans both frames.
+    private const float StaleHandMinimumDistance = 0.01f;
+    private const float StaleBatDistanceRatio = 0.1f;
+    private bool _contactSkipped;
+    private int _contactTrackHands;
+    private Vector3 _contactTrackLeft, _contactTrackRight;
+    [HideInInspector] public int contactSkippedPoses;
+
+    // reference is the sweet spot now; hands, left and right are this frame's hand tracking.
+    private bool IsStaleProxyPose(Vector3 reference, int hands, Vector3 left, Vector3 right)
+    {
+        if (_contactSkipped || _contactCount == 0) return false;
+        int both = hands & _contactTrackHands;
+        float handMove = 0f;
+        if ((both & 1) != 0) handMove = Vector3.Distance(left, _contactTrackLeft);
+        if ((both & 2) != 0) handMove = Mathf.Max(handMove, Vector3.Distance(right, _contactTrackRight));
+        if (handMove < StaleHandMinimumDistance) return false;
+        int last = (_contactNext - 1 + ContactHistoryCapacity) % ContactHistoryCapacity;
+        return Vector3.Distance(reference, _contactReferencePositions[last]) <= StaleBatDistanceRatio * handMove;
     }
 
     private void RecordContactPose(double time)
@@ -200,6 +231,43 @@ public partial class BatMotionBehaviour
             ResetContactHistory();
             return;
         }
+        int hands = 0;
+        Vector3 leftPosition = Vector3.zero, rightPosition = Vector3.zero;
+        Quaternion leftRotation = Quaternion.identity, rightRotation = Quaternion.identity;
+        if (_owner != null)
+        {
+            VRCPlayerApi.TrackingData left = _owner.GetTrackingData(VRCPlayerApi.TrackingDataType.LeftHand);
+            VRCPlayerApi.TrackingData right = _owner.GetTrackingData(VRCPlayerApi.TrackingDataType.RightHand);
+            if (ContactFiniteVector(left.position) && ContactFinite(left.rotation.x) && ContactFinite(left.rotation.y) &&
+                ContactFinite(left.rotation.z) && ContactFinite(left.rotation.w) && Quaternion.Dot(left.rotation, left.rotation) > 0.0001f)
+            {
+                hands = 1;
+                leftPosition = left.position;
+                leftRotation = left.rotation;
+            }
+            if (ContactFiniteVector(right.position) && ContactFinite(right.rotation.x) && ContactFinite(right.rotation.y) &&
+                ContactFinite(right.rotation.z) && ContactFinite(right.rotation.w) && Quaternion.Dot(right.rotation, right.rotation) > 0.0001f)
+            {
+                hands |= 2;
+                rightPosition = right.position;
+                rightRotation = right.rotation;
+            }
+        }
+        swingHands = hands;
+        if ((hands & 1) != 0) { swingLeft = leftPosition; swingLeftRotation = leftRotation; }
+        if ((hands & 2) != 0) { swingRight = rightPosition; swingRightRotation = rightRotation; }
+        if (_contactCount > 0)
+        {
+            float gap = (float)(time - _contactTimes[(_contactNext - 1 + ContactHistoryCapacity) % ContactHistoryCapacity]);
+            if (gap > 0f && gap <= contactMaxSampleGap && IsStaleProxyPose(reference, hands, leftPosition, rightPosition))
+            {
+                _contactSkipped = true;
+                contactSkippedPoses++;
+                if (swingPoseListener != null) PublishSwingPose(time, core, rotation, reference);
+                return;
+            }
+        }
+        _contactSkipped = false;
         Vector3 velocity = Vector3.zero;
         Vector3 angularVelocity = Vector3.zero;
         Vector3 referenceVelocity = Vector3.zero;
@@ -243,42 +311,24 @@ public partial class BatMotionBehaviour
         _contactAngularVelocities[_contactNext] = angularVelocity;
         _contactReferencePositions[_contactNext] = reference;
         _contactReferenceVelocities[_contactNext] = referenceVelocity;
-        _contactHandsValid[_contactNext] = false;
-        swingHands = 0;
+        _contactHandsValid[_contactNext] = hands == 3;
         _contactHandDistances[_contactNext] = _poseHandDistance;
-        if (_owner != null)
+        if (hands == 3)
         {
-            VRCPlayerApi.TrackingData left = _owner.GetTrackingData(VRCPlayerApi.TrackingDataType.LeftHand);
-            VRCPlayerApi.TrackingData right = _owner.GetTrackingData(VRCPlayerApi.TrackingDataType.RightHand);
-            if (ContactFiniteVector(left.position) && ContactFinite(left.rotation.x) && ContactFinite(left.rotation.y) &&
-                ContactFinite(left.rotation.z) && ContactFinite(left.rotation.w) && Quaternion.Dot(left.rotation, left.rotation) > 0.0001f)
-            {
-                swingHands = 1;
-                swingLeft = left.position;
-                swingLeftRotation = left.rotation;
-            }
-            if (ContactFiniteVector(right.position) && ContactFinite(right.rotation.x) && ContactFinite(right.rotation.y) &&
-                ContactFinite(right.rotation.z) && ContactFinite(right.rotation.w) && Quaternion.Dot(right.rotation, right.rotation) > 0.0001f)
-            {
-                swingHands |= 2;
-                swingRight = right.position;
-                swingRightRotation = right.rotation;
-            }
-            if (swingHands == 3)
-            {
-                _contactLeftPositions[_contactNext] = left.position;
-                _contactRightPositions[_contactNext] = right.position;
-                _contactLeftRotations[_contactNext] = left.rotation;
-                _contactRightRotations[_contactNext] = right.rotation;
-                _contactHandsValid[_contactNext] = true;
-            }
+            _contactLeftPositions[_contactNext] = leftPosition;
+            _contactRightPositions[_contactNext] = rightPosition;
+            _contactLeftRotations[_contactNext] = leftRotation;
+            _contactRightRotations[_contactNext] = rightRotation;
         }
+        _contactTrackHands = hands;
+        _contactTrackLeft = leftPosition;
+        _contactTrackRight = rightPosition;
         contactPreviousTime = _contactCount > 0 ? _contactTimes[(_contactNext - 1 + ContactHistoryCapacity) % ContactHistoryCapacity] : time;
         contactLatestTime = time;
         _contactNext = (_contactNext + 1) % ContactHistoryCapacity;
         if (_contactCount < ContactHistoryCapacity) _contactCount++;
         contactOldestTime = _contactTimes[(_contactNext - _contactCount + ContactHistoryCapacity) % ContactHistoryCapacity];
-        if (swingPoseListener != null) PublishSwingPose((_contactNext + ContactHistoryCapacity - 1) % ContactHistoryCapacity);
+        if (swingPoseListener != null) PublishSwingPose(time, core, rotation, reference);
         if (_contactCount >= 2)
             for (int i = 0; i < _contactListeners.Length; i++)
                 if (_contactListenerActive[i] && _contactListeners[i] != null)

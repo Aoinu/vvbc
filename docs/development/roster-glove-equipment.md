@@ -67,6 +67,11 @@ While automatic control is active:
   the saved fitting (throw hand, offset, rotation, scale, PlayerData) is never changed by the
   automatic control. When calibration ends the automatic state is applied again.
 
+- The glove type: `Apply` also passes the fielding role of the decision (`DecidedRole`: the role of a
+  fielder of the defense, `GloveBehaviour.NoRole` otherwise). The glove chooses its type from that
+  role's list ([glove variants](glove-variants.md) 1.3); the type change waits for the ball and for
+  calibration like unequipping does.
+
 ## Tags
 
 Tag detection and acceptance still require the play's roster snapshot (a fielder of the defense),

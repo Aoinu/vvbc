@@ -23,6 +23,8 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageBattingPitcher));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageKnock));
             Assert.AreEqual(CategoryConfig, CategoryOfPage(PageBallVisibility));
+            Assert.AreEqual(CategoryPlayer, CategoryOfPage(PageGloveStyle), "glove types and skins");
+            Assert.AreEqual(CategoryConfig, CategoryOfPage(PageGloveDisplay), "hiding gloves");
             Assert.AreEqual(-1, CategoryOfPage(PageCount));
             Assert.AreEqual(PageUmpire, FirstPageOf(CategoryMatch));
             Assert.AreEqual(PageFielding, FirstPageOf(CategoryPlayer));
@@ -56,7 +58,7 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerkBuild));
             Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerks));
             Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerkPlayers));
-            for (int unused = 9; unused <= 12; unused++)
+            for (int unused = 11; unused <= 12; unused++)
                 Assert.AreEqual(-1, CategoryOfPage(unused), "the old per-category pages are not used");
             Assert.AreEqual(CategoryMatch, CategoryOfPage(PagePerkRules), "Perk Rules is a Match tab");
             Assert.AreEqual(CategoryPitch, CategoryOfPage(PagePitchRepertoire));
@@ -70,7 +72,7 @@ namespace VVBC.Menu
             Assert.IsTrue(SelectCategory(CategoryMatch));
             Assert.IsTrue(SelectCategory(CategoryPerks));
             Assert.AreEqual(PagePerkPlayers, CurrentPage(), "the Perks tab last shown");
-            Assert.IsFalse(SelectPage(10));
+            Assert.IsFalse(SelectPage(11), "an unused page id");
         }
 
         [TsukimiTest]

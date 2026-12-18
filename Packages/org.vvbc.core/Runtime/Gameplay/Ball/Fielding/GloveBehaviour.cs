@@ -223,6 +223,13 @@ public partial class GloveBehaviour : TsukimiBehaviour
     public bool showCatchVolume = false;
     [Tooltip("Display-only capsule (Unity capsule mesh rotated 90 degrees about X, no collider) under the catch trigger; it is fitted to the trigger's center, radius and height.")]
     [SerializeField] private Transform catchVolumeVisual;
+    [Tooltip("Display-only sphere (Unity sphere mesh, no collider) under the catch trigger, shown instead of the capsule for a type that catches with a pocket sphere.")]
+    [SerializeField] private Transform catchSphereVisual;
+
+    [Header("Display Settings")]
+    [Tooltip("The scene's glove display settings (hide own / others' gloves). Empty = found by name (VVBCGloveDisplay).")]
+    [SerializeField] private GloveDisplaySettingsBehaviour display;
+    private bool _displaySought;
 
     // Synced fitting; written only by the owner, sent only on change.
     [UdonSynced, HideInInspector] public bool equipped;
@@ -310,6 +317,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         _initialized = true;
         if (calibrationHandle != null) _handleTransform = calibrationHandle.transform;
         if (catchTrigger != null) _catchTransform = catchTrigger.transform;
+        InitializeTypes();
         ApplyCatchShape();
         // A scene instance that keeps its own variable table may predate the TagSensor reference.
         if (tagSensor == null && mount != null) tagSensor = mount.Find("TagSensor");
@@ -328,6 +336,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
             calibrationHandle.pickupable = false;
             calibrationHandle.gameObject.SetActive(false);
         }
+        _HideAllVisuals();
         ApplyPresentation();
     }
 
@@ -351,17 +360,23 @@ public partial class GloveBehaviour : TsukimiBehaviour
     public float DraftOffsetDistance() { return _activePosition.magnitude; }
 
     // The draft differs from the saved fitting (hand, position, rotation or scale).
+    // The draft differs from the saved fitting (hand, position, rotation or scale), or from the
+    // worn type's saved fine adjustment.
     public bool DraftChanged()
     {
+        if (!_calibrating) return false;
         Quaternion a = _activeRotation, b = offsetRotation;
-        return _calibrating && (_activeHand != throwHand || _activePosition != offsetPosition || _activeScale != gloveScale ||
-            a.x != b.x || a.y != b.y || a.z != b.z || a.w != b.w);
+        if (_activeHand != throwHand || _activePosition != offsetPosition || _activeScale != gloveScale ||
+            a.x != b.x || a.y != b.y || a.z != b.z || a.w != b.w) return true;
+        Quaternion c = _activeTypeRotation, d = typeOffsetRotation;
+        return _activeTypePosition != typeOffsetPosition || c.x != d.x || c.y != d.y || c.z != d.z || c.w != d.w;
     }
 
     public bool DraftValid()
     {
         return FieldingMath.FittingValid(_activePosition, _activeScale, maxOffsetDistance, minScale, maxScale) &&
-            FieldingMath.ValidRotation(_activeRotation);
+            FieldingMath.ValidRotation(_activeRotation) && FieldingMath.ValidRotation(_activeTypeRotation) &&
+            TypeOffsetValid(_activeTypePosition, _activeTypeRotation, maxTypeOffsetDistance, maxTypeOffsetAngle);
     }
 
     // ---- Tag sensor (TagContactDetectorBehaviour through the match ball query) ----
@@ -391,19 +406,27 @@ public partial class GloveBehaviour : TsukimiBehaviour
     // hemisphere on the pivot, and publishes the radius. The authored size is read once.
     private void ApplyCatchShape()
     {
+        // A pocket-sphere type (catcher's mitt): a sphere on the pocket, the trigger centred on its pivot.
+        _catchSphere = TypeHasPocketSphere(_activeType);
         if (catchTrigger == null) return;
         if (_authoredCatchRadius < 0f)
         {
             _authoredCatchRadius = catchTrigger.radius;
             _authoredCatchHeight = catchTrigger.height;
         }
-        float radius = _authoredCatchRadius * _catchRadiusMultiplier;
-        float height = Mathf.Max(_authoredCatchHeight, 2f * _authoredCatchRadius) * _catchRadiusMultiplier;
+        float radius = CatchRadiusOf(_catchSphere, TypeSphereRadius(_activeType), _authoredCatchRadius, _catchRadiusMultiplier);
+        float height = _catchSphere ? 2f * radius : Mathf.Max(_authoredCatchHeight, 2f * _authoredCatchRadius) * _catchRadiusMultiplier;
         catchTrigger.radius = radius;
         catchTrigger.height = height;
         _catchHalfLength = 0.5f * height - radius;
         catchTrigger.center = new Vector3(0f, 0f, _catchHalfLength);
         catchRadius = radius;
+    }
+
+    // The catch radius: the type's sphere or the authored capsule, times the Catch Radius perk.
+    public static float CatchRadiusOf(bool sphere, float sphereRadius, float capsuleRadius, float multiplier)
+    {
+        return (sphere ? sphereRadius : capsuleRadius) * multiplier;
     }
 
     // Publishes the capsule for a controller pose (position and rotation from the tracking data)
@@ -427,9 +450,28 @@ public partial class GloveBehaviour : TsukimiBehaviour
         Quaternion rotation = hand.rotation;
         if (!FieldingMath.ValidPose(position, rotation)) { catchReady = false; return; }
         Quaternion gloveRotation = mount.rotation;
-        PlaceCatch(position, rotation, gloveRotation);
-        _catchTransform.SetPositionAndRotation(position + rotation * catchBaseOffset, gloveRotation * _catchAxisRotation);
+        if (_catchSphere)
+        {
+            // Centred on the pocket as seen from the hand bone, carried onto the controller.
+            if (!_boneKnown) { catchReady = false; return; }
+            Vector3 pocket = socket != null ? socket.position : mount.position;
+            Vector3 center = PocketSphereCenter(position, pocket, _lastBonePosition);
+            catchHalfAxis = Vector3.zero;
+            catchCenter = center;
+            _catchTransform.SetPositionAndRotation(center, gloveRotation * _catchAxisRotation);
+        }
+        else
+        {
+            PlaceCatch(position, rotation, gloveRotation);
+            _catchTransform.SetPositionAndRotation(position + rotation * catchBaseOffset, gloveRotation * _catchAxisRotation);
+        }
         catchReady = equipped && !_calibrating;
+    }
+
+    // The pocket sphere's centre: the controller plus the pocket's offset from the glove-hand bone.
+    public static Vector3 PocketSphereCenter(Vector3 controller, Vector3 pocket, Vector3 bone)
+    {
+        return controller + (pocket - bone);
     }
 
     // ---- Catch radius modifier (player perks; local, never synced) ----
@@ -509,13 +551,16 @@ public partial class GloveBehaviour : TsukimiBehaviour
     // trigger exists only on the owner's client.
     private void ApplyPresentation()
     {
-        bool visible = equipped || _calibrating;
-        // The glove is on the hand other than the throwing hand: a left-handed thrower's is on the right.
-        bool right = rightHandVisual != null && _activeHand == HandLeft;
-        bool leftShown = visible && !right;
-        bool rightShown = visible && right;
-        if (visual != null && visual.activeSelf != leftShown) visual.SetActive(leftShown);
-        if (rightHandVisual != null && rightHandVisual.activeSelf != rightShown) rightHandVisual.SetActive(rightShown);
+        // The type's visual for the glove hand, unless this client hides it (display settings).
+        bool visible = (equipped || _calibrating) && !ViewerHidden();
+        GameObject shown = null;
+        if (visible)
+        {
+            // The glove is on the hand other than the throwing hand: a left-handed thrower's is on the right.
+            GameObject right = RightVisualOf(_activeType);
+            shown = right != null && _activeHand == HandLeft ? right : LeftVisualOf(_activeType);
+        }
+        if (shown != shownVisual || shownType != _activeType) SwitchVisual(shown);
         ApplyCatchTrigger();
         if (!_isLocalOwner || !equipped || _calibrating) catchReady = false;
         ApplyClosed();
@@ -553,22 +598,37 @@ public partial class GloveBehaviour : TsukimiBehaviour
 
     // The visual is a child of the trigger, so it follows the controller through the hierarchy.
     // Only its local fit to the trigger's center, radius and height is written, and only when
-    // they change. Nothing runs here while the display is off.
+    // they change. Nothing runs here while the display is off. A pocket-sphere type shows the sphere.
     private void UpdateCatchVolumeVisual()
     {
-        if (catchVolumeVisual == null) return;
         bool show = catchTrigger != null && CatchVolumeVisible();
-        if (show != _catchVolumeShown)
+        bool sphere = show && _catchSphere && catchSphereVisual != null;
+        bool capsule = show && !sphere && catchVolumeVisual != null;
+        if (capsule != _catchVolumeShown)
         {
-            _catchVolumeShown = show;
-            catchVolumeVisual.gameObject.SetActive(show);
+            _catchVolumeShown = capsule;
+            _catchVolumeRadius = -1f;
+            if (catchVolumeVisual != null) catchVolumeVisual.gameObject.SetActive(capsule);
         }
-        if (!show) return;
+        if (sphere != _catchSphereShown)
+        {
+            _catchSphereShown = sphere;
+            _catchVolumeRadius = -1f;
+            if (catchSphereVisual != null) catchSphereVisual.gameObject.SetActive(sphere);
+        }
+        if (!capsule && !sphere) return;
         float radius = catchTrigger.radius;
         float height = catchTrigger.height;
         if (radius == _catchVolumeRadius && height == _catchVolumeHeight) return;
         _catchVolumeRadius = radius;
         _catchVolumeHeight = height;
+        if (sphere)
+        {
+            float diameter = 2f * radius;
+            catchSphereVisual.localPosition = catchTrigger.center;
+            catchSphereVisual.localScale = new Vector3(diameter, diameter, diameter);
+            return;
+        }
         catchVolumeVisual.localPosition = catchTrigger.center;
         catchVolumeVisual.localScale = CatchVolumeLocalScale(radius, height);
     }
@@ -583,9 +643,10 @@ public partial class GloveBehaviour : TsukimiBehaviour
 
     private void ApplyClosed()
     {
-        if (animator == null || string.IsNullOrEmpty(closedParameter)) return;
-        if (!animator.gameObject.activeInHierarchy) return;
-        animator.SetBool(closedParameter, _closed);
+        Animator target = _shownAnimator != null ? _shownAnimator : animator;
+        if (target == null || string.IsNullOrEmpty(closedParameter)) return;
+        if (!target.gameObject.activeInHierarchy) return;
+        target.SetBool(closedParameter, _closed);
     }
 
 #if VVBC_PROFILING
@@ -621,15 +682,20 @@ public partial class GloveBehaviour : TsukimiBehaviour
         Quaternion boneRotation = _owner.GetBoneRotation(bone);
         bool valid = FieldingMath.ValidPose(bonePosition, boneRotation);
         _mountValid = valid;
+        if (valid)
+        {
+            _lastBonePosition = bonePosition;
+            _boneKnown = true;
+        }
         if (_calibrating && _handleTransform != null) UpdateCalibration(valid, bonePosition, boneRotation);
-        else if (valid) mount.SetPositionAndRotation(bonePosition + boneRotation * _activePosition, boneRotation * _activeRotation);
+        else if (valid) mount.SetPositionAndRotation(bonePosition + boneRotation * _mountPosition, boneRotation * _mountRotation);
         if (_appliedScale != _activeScale)
         {
             _appliedScale = _activeScale;
             mount.localScale = new Vector3(_activeScale, _activeScale, _activeScale);
         }
         // Debug only: picks up the Inspector toggle and trigger edits while the display is on.
-        if (showCatchVolume || _catchVolumeShown) UpdateCatchVolumeVisual();
+        if (showCatchVolume || _catchVolumeShown || _catchSphereShown) UpdateCatchVolumeVisual();
     }
 
     // While held, the handle owns the glove pose and the draft offset follows it; the
@@ -652,13 +718,26 @@ public partial class GloveBehaviour : TsukimiBehaviour
             if (valid)
             {
                 Quaternion inverse = Quaternion.Inverse(boneRotation);
-                _activePosition = inverse * (handlePosition - bonePosition);
-                _activeRotation = inverse * handleRotation;
+                Vector3 fullPosition = inverse * (handlePosition - bonePosition);
+                Quaternion fullRotation = inverse * handleRotation;
+                if (AdjustsBase())
+                {
+                    _activePosition = fullPosition;
+                    _activeRotation = fullRotation;
+                }
+                else
+                {
+                    // Another type: only its fine adjustment, in the base glove's frame.
+                    Quaternion baseInverse = Quaternion.Inverse(_activeRotation);
+                    _activeTypeRotation = baseInverse * fullRotation;
+                    _activeTypePosition = (baseInverse * (fullPosition - _activePosition)) / Mathf.Max(_activeScale, 0.01f);
+                }
+                RecomputeMountOffset();
             }
         }
         else
         {
-            if (valid) mount.SetPositionAndRotation(bonePosition + boneRotation * _activePosition, boneRotation * _activeRotation);
+            if (valid) mount.SetPositionAndRotation(bonePosition + boneRotation * _mountPosition, boneRotation * _mountRotation);
             _handleTransform.SetPositionAndRotation(mount.position, mount.rotation);
         }
         if (held != _handleHeld)
@@ -696,6 +775,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         ApplyCatchTrigger();
         SetClosed(false);
         ReapplyAutomatic();
+        ApplyResolvedType();
         NotifyListener();
     }
 
@@ -739,18 +819,23 @@ public partial class GloveBehaviour : TsukimiBehaviour
 
     // active false gives control back to the manual paths and leaves the glove as it is. A
     // calibration open when it is no longer allowed is cancelled (the saved fitting is kept).
-    public void SetAutomaticEquipment(bool active, bool equip, bool calibrationAllowed, int reason)
+    // role is the fielding role of a fielder of the defense (its glove types), else NoRole.
+    public void SetAutomaticEquipment(bool active, bool equip, bool calibrationAllowed, int reason, int role)
     {
         Initialize();
         if (!_isLocalOwner) return;
+        int autoRole = active && ValidFieldingRole(role) ? role : NoRole;
         if (_autoActive == active && _autoEquip == equip && _autoCalibrationAllowed == calibrationAllowed
-            && _autoReason == (active ? reason : AutoReasonNone) && (!active || equipped == equip)) return;
+            && _autoReason == (active ? reason : AutoReasonNone) && _autoRole == autoRole
+            && (!active || equipped == equip) && !IsTypePending()) return;
         _autoActive = active;
         _autoEquip = equip;
         _autoCalibrationAllowed = calibrationAllowed;
         _autoReason = active ? reason : AutoReasonNone;
+        _autoRole = autoRole;
         if (active && _calibrating && !calibrationAllowed) EndCalibration();
         ReapplyAutomatic();
+        ApplyResolvedType();
         NotifyListener();
     }
 
@@ -789,21 +874,24 @@ public partial class GloveBehaviour : TsukimiBehaviour
 
     // Switching hands starts the new hand from the defaults: bone frames of the two
     // hands are not mirror images on every avatar.
+    // The hand and the size belong to the base fitting: they change only while adjusting the base glove.
     public void SetDraftThrowHand(int hand)
     {
-        if (!_calibrating || !ValidHand(hand) || hand == _activeHand) return;
+        if (!_calibrating || !AdjustsBase() || !ValidHand(hand) || hand == _activeHand) return;
         DropHandle();
         _activeHand = hand;
         _activePosition = defaultOffsetPosition;
         _activeRotation = Quaternion.Euler(defaultOffsetEuler);
+        RecomputeMountOffset();
         ApplyPresentation();
         NotifyListener();
     }
 
     public void StepDraftScale(int direction)
     {
-        if (!_calibrating) return;
+        if (!_calibrating || !AdjustsBase()) return;
         _activeScale = FieldingMath.StepScale(_activeScale, direction, scaleStep, minScale, maxScale);
+        RecomputeMountOffset();
         NotifyListener();
     }
 
@@ -822,6 +910,8 @@ public partial class GloveBehaviour : TsukimiBehaviour
         offsetPosition = _activePosition;
         offsetRotation = Normalize(_activeRotation);
         gloveScale = _activeScale;
+        typeOffsetPosition = _activeTypePosition;
+        typeOffsetRotation = Normalize(_activeTypeRotation);
         RequestSerialization();
         EndCalibration();
         return true;
@@ -856,6 +946,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         UseSyncedFitting();
         ApplyPresentation();
         ReapplyAutomatic();
+        ApplyResolvedType();
         NotifyListener();
     }
 
@@ -870,6 +961,13 @@ public partial class GloveBehaviour : TsukimiBehaviour
         _activePosition = offsetPosition;
         _activeRotation = FieldingMath.ValidRotation(offsetRotation) ? offsetRotation : Quaternion.identity;
         _activeScale = gloveScale;
+        _activeType = ClampType(gloveType);
+        wornType = _activeType;
+        wornTypeName = TypeName(_activeType);
+        _activeTypePosition = typeOffsetPosition;
+        _activeTypeRotation = FieldingMath.ValidRotation(typeOffsetRotation) ? typeOffsetRotation : Quaternion.identity;
+        RecomputeMountOffset();
+        ApplyTypeShape();
     }
 
     private void SaveFitting()
@@ -878,6 +976,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         PlayerData.SetVector3(KeyPosition, offsetPosition);
         PlayerData.SetQuaternion(KeyRotation, offsetRotation);
         PlayerData.SetFloat(KeyScale, gloveScale);
+        SaveTypeOffset();
     }
 
 #if VVBC_PROFILING
@@ -895,6 +994,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
         if (!Utilities.IsValid(player) || !player.isLocal) return;
         Initialize();
         if (!_isLocalOwner) return;
+        RestoreTypeChoices(player);
         int hand = throwHand;
         Vector3 position = offsetPosition;
         Quaternion rotation = offsetRotation;
@@ -904,9 +1004,10 @@ public partial class GloveBehaviour : TsukimiBehaviour
         if (PlayerData.TryGetVector3(player, KeyPosition, out Vector3 storedPosition)) { position = storedPosition; found = true; }
         if (PlayerData.TryGetQuaternion(player, KeyRotation, out Quaternion storedRotation)) { rotation = storedRotation; found = true; }
         if (PlayerData.TryGetFloat(player, KeyScale, out float storedScale)) { scale = storedScale; found = true; }
-        if (!found) return;
-        if (!RestoreFitting(hand, position, rotation, scale))
+        if (found && !RestoreFitting(hand, position, rotation, scale))
             Debug.LogWarning("Glove: ignored a stored fitting outside the calibration limits");
+        ReloadWornType();
+        NotifyListener();
     }
 
     // Applies a restored fitting; sends it only when it differs from the current one.

@@ -424,6 +424,17 @@ its value, and OUTLINE a WIDTH slider (degrees, 0.01-0.20 step 0.005). The contr
 it lives on `Logic/VVBCBallVisibility`, the name every ball looks it up by. Connect gives it the main
 field's Ball (the knock's) and the knock's waiting ball.
 
+**Glove.** The local player's [glove display](glove-variants.md) settings (page 10): MY GLOVE,
+OTHERS' GLOVES (AI fielders included) and OTHERS' CUSTOM SKINS, each a row with a SlideSwitch (on =
+shown). The view is the settings store on `Logic/VVBCGloveDisplay`, the name every glove and AI body
+looks it up by.
+
+Player / **Glove** (page 9, `GloveStylePageBehaviour`): the glove type buttons (in a match only the
+role's types while the ball is dead), the worn type's fine adjustment and its reset, the worn type's
+preset skins with previews, and the custom skin row (URL field, CUSTOM SKIN switch and its status).
+A skin slot (button and preview) is shown only for a preset skin that has a texture, and the SKIN
+heading only while the worn type shows one; the custom skin row stays for every type.
+
 ### Perks
 
 Implemented 2026-12-14 (device check pending; [perk build](perk-build.md#6-メニュー)). Three tabs:

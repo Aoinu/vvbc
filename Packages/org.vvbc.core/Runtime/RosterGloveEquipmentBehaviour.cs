@@ -127,6 +127,8 @@ public partial class RosterGloveEquipmentBehaviour : TsukimiBehaviour
     private int _retriesLeft;
     private bool _retryScheduled;
     private int _lastDuty = -1;
+    // The fielding role of the last DecideAt that answered DutyDefense (its glove types), else NoRole.
+    private int _decidedRole = GloveBehaviour.NoRole;
     private int _evaluations;
 
 #if VVBC_PROFILING
@@ -229,6 +231,7 @@ public partial class RosterGloveEquipmentBehaviour : TsukimiBehaviour
     // The rule, with every answer passed in (tests call this).
     public int DecideAt(bool matchReady, int phase, bool live, int defenseTeam, int snapshotRoleSlot, bool rosterReady, int rosterTeam, int rosterRole)
     {
+        _decidedRole = GloveBehaviour.NoRole;
         if (!matchReady) return DutyUnknown;
         if (phase != MatchRules.PhaseInProgress) return DutyManual;
         if (!RosterRules.ValidTeam(defenseTeam)) return DutyUnknown;
@@ -249,8 +252,11 @@ public partial class RosterGloveEquipmentBehaviour : TsukimiBehaviour
         }
         if (team != defenseTeam) return DutyOffense;
         if (role == RosterRules.RoleDH) return DutyDesignatedHitter;
+        _decidedRole = role;
         return DutyDefense;
     }
+
+    public int DecidedRole() { return _decidedRole; }
 
     // Calibration is allowed during a match only for a fielder while the ball is dead.
     public static bool CalibrationAllowed(int duty, bool live) { return duty == DutyDefense && !live; }
@@ -272,10 +278,11 @@ public partial class RosterGloveEquipmentBehaviour : TsukimiBehaviour
         if (duty == DutyUnknown) return;
         if (duty == DutyManual)
         {
-            if (glove.IsAutomaticEquipment()) glove.SetAutomaticEquipment(false, false, true, GloveBehaviour.AutoReasonNone);
+            if (glove.IsAutomaticEquipment()) glove.SetAutomaticEquipment(false, false, true, GloveBehaviour.AutoReasonNone, GloveBehaviour.NoRole);
             return;
         }
-        glove.SetAutomaticEquipment(true, duty == DutyDefense, CalibrationAllowed(duty, live), ReasonOf(duty));
+        int role = duty == DutyDefense ? _decidedRole : GloveBehaviour.NoRole;
+        glove.SetAutomaticEquipment(true, duty == DutyDefense, CalibrationAllowed(duty, live), ReasonOf(duty), role);
     }
 
     // Exactly one locally owned GloveBehaviour among the local player's PlayerObjects.

@@ -129,6 +129,11 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     private int _seenGeneration;
     private int _leftId;
     private int _claims;
+    // The umpire a change logged as a claim took over from, and when (realtime): the token can
+    // move before the leave of that umpire is known here (issue #62).
+    private int _claimFromId;
+    private double _claimAt;
+    public const double LeaveCorrectionSeconds = 2.0;
     // The [VVBC-EVT] lines are always written in a world: Start turns them on (Udon runs Start
     // before any other event), so a test that never runs Start reads no clock.
     private bool _log;
@@ -261,6 +266,8 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
             _changeReason = reason;
             _changeCount++;
             changed = true;
+            _claimFromId = _log && reason == ReasonClaim ? _previousId : 0;
+            if (_claimFromId > 0) _claimAt = Time.realtimeSinceStartupAsDouble;
             Evt("authority", "changed", "\"from\":" + _previousId + ",\"fromName\":" + JsonString(_previousName)
                 + ",\"to\":" + _umpireId + ",\"toName\":" + JsonString(_umpireName)
                 + ",\"reason\":\"" + reason + "\",\"gen\":" + generation);
@@ -279,6 +286,13 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
     {
         if (previousId <= 0) return ReasonInitial;
         return previousLeft ? ReasonLeave : ReasonClaim;
+    }
+
+    // A player's leave that turns the change just logged as a claim into a leave: VRChat moved the
+    // token to the next player before this client was told that the umpire left.
+    public static bool LeaveCorrects(int leftId, int claimFromId, double sinceChange)
+    {
+        return leftId > 0 && leftId == claimFromId && sinceChange >= 0.0 && sinceChange <= LeaveCorrectionSeconds;
     }
 
     // ---- Session lines ----
@@ -316,7 +330,17 @@ public partial class ProductionMatchOperatorAuthorityBehaviour : MatchOperatorAu
         if (!_log) return;
         int id = Utilities.IsValid(player) ? player.playerId : 0;
         if (id > 0 && id == _umpireId) _leftId = id;
-        Evt("session", "player", "\"player\":" + id + ",\"action\":\"leave\",\"umpire\":" + (id > 0 && id == _umpireId ? "true" : "false"));
+        bool corrects = LeaveCorrects(id, _claimFromId, Time.realtimeSinceStartupAsDouble - _claimAt);
+        Evt("session", "player", "\"player\":" + id + ",\"action\":\"leave\",\"umpire\":" + ((id > 0 && id == _umpireId) || corrects ? "true" : "false"));
+        if (corrects)
+        {
+            // The same change again, with its reason put right.
+            _claimFromId = 0;
+            _changeReason = ReasonLeave;
+            Evt("authority", "changed", "\"from\":" + _previousId + ",\"fromName\":" + JsonString(_previousName)
+                + ",\"to\":" + _umpireId + ",\"toName\":" + JsonString(_umpireName)
+                + ",\"reason\":\"" + ReasonLeave + "\",\"gen\":" + _seenGeneration + ",\"corrects\":\"" + ReasonClaim + "\"");
+        }
         // The token may have moved before this event: look again.
         Observe();
     }
