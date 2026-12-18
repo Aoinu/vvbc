@@ -64,4 +64,26 @@ public partial class RosterGloveEquipmentBehaviour
         Assert.AreEqual(GloveBehaviour.AutoReasonDefense, ReasonOf(DutyDefense));
         Assert.AreEqual(GloveBehaviour.AutoReasonDesignatedHitter, ReasonOf(DutyDesignatedHitter));
     }
+
+    [TsukimiTest]
+    public void AFieldersRoleChoosesItsGloveTypes()
+    {
+        // The role of a fielder of the defense reaches the glove (its glove types); nobody else has one.
+        int role;
+        DecideAt(true, InProgress, false, Home, -1, true, Home, RosterRules.RoleC);
+        role = DecidedRole();
+        Assert.AreEqual(RosterRules.RoleC, role, "dead: the current roster's role");
+        DecideAt(true, InProgress, true, Home, Slot(Home, RosterRules.Role1B), true, Home, RosterRules.RoleC);
+        role = DecidedRole();
+        Assert.AreEqual(RosterRules.Role1B, role, "live: the snapshot's role");
+        DecideAt(true, InProgress, false, Home, -1, true, Away, RosterRules.RoleC);
+        role = DecidedRole();
+        Assert.AreEqual(GloveBehaviour.NoRole, role, "the offense");
+        DecideAt(true, InProgress, false, Home, -1, true, Home, RosterRules.RoleDH);
+        role = DecidedRole();
+        Assert.AreEqual(GloveBehaviour.NoRole, role, "the DH");
+        DecideAt(true, MatchRules.PhaseNotStarted, false, Home, -1, true, Home, RosterRules.RoleC);
+        role = DecidedRole();
+        Assert.AreEqual(GloveBehaviour.NoRole, role, "no match: the free choice");
+    }
 }

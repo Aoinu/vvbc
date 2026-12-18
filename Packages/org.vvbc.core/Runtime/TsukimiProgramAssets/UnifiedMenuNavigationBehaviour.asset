@@ -23,6 +23,7 @@ MonoBehaviour:
     %SystemInt32, 2\n    PageBattingInfo: %SystemInt32, 3\n    PagePracticeSettings:
     %SystemInt32, 4\n    PageBattingPitcher: %SystemInt32, 5\n    PageKnock: %SystemInt32,
     6\n    PageBallVisibility: %SystemInt32, 7\n    PagePerks: %SystemInt32, 8\n   
+    PageGloveStyle: %SystemInt32, 9\n    PageGloveDisplay: %SystemInt32, 10\n   
     PagePitchRepertoire: %SystemInt32, 13\n    PagePerkRules: %SystemInt32, 14\n   
     PagePerkBuild: %SystemInt32, 15\n    PagePerkPlayers: %SystemInt32, 16\n    PageCount:
     %SystemInt32, 17\n    pages: %UnityEngineGameObjectArray, null\n    .export pages\n   
@@ -269,89 +270,90 @@ MonoBehaviour:
     %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_6: %SystemBoolean,
     null\n    __const_50: %SystemInt32, 7\n    __CategoryOfPage__SystemInt32_intnl_7:
     %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_8: %SystemBoolean,
-    null\n    __CategoryOfPage__SystemInt32_intnl_9: %SystemBoolean, null\n    __const_51:
-    %SystemInt32, 14\n    __CategoryOfPage__SystemInt32_intnl_10: %SystemBoolean,
-    null\n    __CategoryOfPage__SystemInt32_intnl_11: %SystemBoolean, null\n    __const_52:
-    %SystemInt32, 16\n    __CategoryOfPage__SystemInt32_intnl_12: %SystemBoolean,
-    null\n    __const_53: %SystemInt32, -1\n    __PageForRoute__SystemInt32_intnl_0:
+    null\n    __CategoryOfPage__SystemInt32_intnl_9: %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_10:
+    %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_11: %SystemBoolean,
+    null\n    __const_51: %SystemInt32, 14\n    __CategoryOfPage__SystemInt32_intnl_12:
+    %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_13: %SystemBoolean,
+    null\n    __const_52: %SystemInt32, 16\n    __CategoryOfPage__SystemInt32_intnl_14:
+    %SystemBoolean, null\n    __const_53: %SystemInt32, -1\n    __PageForRoute__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __PageForRoute__SystemInt32_intnl_1: %SystemInt32Array,
     null\n    __PageForRoute__SystemInt32_intnl_2: %SystemInt32, 0\n    __retaddr_9:
-    %SystemUInt32, 0x00002390\n    __PageForRoute__SystemInt32_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00002460\n    __PageForRoute__SystemInt32_intnl_3: %SystemInt32,
     0\n    __PageForRoute__SystemInt32_intnl_4: %SystemInt32, 0\n    __PageForRoute__SystemInt32_intnl_5:
     %SystemBoolean, null\n    __PageForRoute__SystemInt32_intnl_6: %SystemBoolean,
     null\n    __PageForRoute__SystemInt32_intnl_7: %SystemBoolean, null\n    __PageForRoute__SystemInt32_intnl_8:
     %SystemInt32, 0\n    __PageForRoute__SystemInt32_intnl_9: %SystemBoolean, null\n   
     __PageForRoute__SystemInt32_intnl_10: %SystemBoolean, null\n    __FirstPageOf__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __const_54: %SystemInt32, 17\n    __FirstPageOf__SystemInt32_intnl_1:
-    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x00002780\n    __FirstPageOf__SystemInt32_intnl_2:
+    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x00002850\n    __FirstPageOf__SystemInt32_intnl_2:
     %SystemInt32, 0\n    __FirstPageOf__SystemInt32_intnl_3: %SystemBoolean, null\n   
     __FirstPageOf__SystemInt32_intnl_4: %SystemInt32, 0\n    __SelectCategory__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __SelectCategory__SystemInt32_intnl_1: %SystemInt32Array,
     null\n    __SelectCategory__SystemInt32_intnl_2: %SystemInt32, 0\n    __retaddr_11:
-    %SystemUInt32, 0x0000297C\n    __SelectCategory__SystemInt32_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00002A4C\n    __SelectCategory__SystemInt32_intnl_3: %SystemInt32,
     0\n    __SelectCategory__SystemInt32_intnl_4: %SystemInt32, 0\n    __SelectCategory__SystemInt32_intnl_5:
     %SystemBoolean, null\n    __SelectCategory__SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __retaddr_12: %SystemUInt32, 0x00002AF0\n    __SelectCategory__SystemInt32_intnl_7:
+    null\n    __retaddr_12: %SystemUInt32, 0x00002BC0\n    __SelectCategory__SystemInt32_intnl_7:
     %SystemInt32, 0\n    __SelectCategory__SystemInt32_intnl_8: %SystemBoolean, null\n   
     __SelectCategory__SystemInt32_intnl_9: %SystemInt32, 0\n    __recStack_SystemBoolean:
-    %SystemBooleanArray, null\n    __retaddr_13: %SystemUInt32, 0x0000301C\n    __SelectPage__SystemInt32_intnl_0:
+    %SystemBooleanArray, null\n    __retaddr_13: %SystemUInt32, 0x000030EC\n    __SelectPage__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __SelectPage__SystemInt32_intnl_1: %SystemInt32Array,
     null\n    __SelectPage__SystemInt32_intnl_2: %SystemInt32, 0\n    __retaddr_14:
-    %SystemUInt32, 0x000035A8\n    __SelectPage__SystemInt32_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00003678\n    __SelectPage__SystemInt32_intnl_3: %SystemInt32,
     0\n    __SelectPage__SystemInt32_intnl_4: %SystemInt32, 0\n    __retaddr_15:
-    %SystemUInt32, 0x00003670\n    __SelectPage__SystemInt32_intnl_5: %SystemInt32,
+    %SystemUInt32, 0x00003740\n    __SelectPage__SystemInt32_intnl_5: %SystemInt32,
     0\n    __SelectPage__SystemInt32_intnl_6: %SystemBoolean, null\n    __retaddr_16:
-    %SystemUInt32, 0x00003B44\n    __retaddr_17: %SystemUInt32, 0x00003F6C\n    ___OnCategoryToggle_intnl_0:
-    %SystemDouble, 0\n    __retaddr_18: %SystemUInt32, 0x00004030\n    __retaddr_19:
-    %SystemUInt32, 0x000040E0\n    __const_55: %UnityEngineObject, null\n    __VvbcBodyU_OnCategoryToggle_intnl_0:
+    %SystemUInt32, 0x00003C14\n    __retaddr_17: %SystemUInt32, 0x0000403C\n    ___OnCategoryToggle_intnl_0:
+    %SystemDouble, 0\n    __retaddr_18: %SystemUInt32, 0x00004100\n    __retaddr_19:
+    %SystemUInt32, 0x000041B0\n    __const_55: %UnityEngineObject, null\n    __VvbcBodyU_OnCategoryToggle_intnl_0:
     %SystemBoolean, null\n    __const_56: %SystemString, \"_OnMenuClick\"\n    __VvbcBodyU_OnCategoryToggle_intnl_1:
     %SystemInt32, 0\n    __VvbcBodyU_OnCategoryToggle_intnl_2: %SystemBoolean, null\n   
     __VvbcBodyU_OnCategoryToggle_intnl_3: %UnityEngineUIToggle, null\n    __VvbcBodyU_OnCategoryToggle_intnl_4:
     %SystemBoolean, null\n    __VvbcBodyU_OnCategoryToggle_intnl_5: %SystemBoolean,
     null\n    __VvbcBodyU_OnCategoryToggle_intnl_6: %SystemBoolean, null\n    __retaddr_20:
-    %SystemUInt32, 0x00004B74\n    __VvbcBodyU_OnCategoryToggle_intnl_7: %SystemBoolean,
+    %SystemUInt32, 0x00004C44\n    __VvbcBodyU_OnCategoryToggle_intnl_7: %SystemBoolean,
     null\n    __VvbcBodyU_OnCategoryToggle_intnl_8: %SystemInt32, 0\n    __VvbcBodyU_OnCategoryToggle_intnl_9:
     %SystemInt32, 0\n    __VvbcBodyU_OnCategoryToggle_intnl_10: %SystemBoolean, null\n   
     __VvbcBodyU_OnCategoryToggle_intnl_11: %SystemBoolean, null\n    __retaddr_21:
-    %SystemUInt32, 0x0000554C\n    __retaddr_22: %SystemUInt32, 0x00005A84\n    ___OnPageToggle_intnl_0:
-    %SystemDouble, 0\n    __retaddr_23: %SystemUInt32, 0x00005B48\n    __retaddr_24:
-    %SystemUInt32, 0x00005BF8\n    __VvbcBodyU_OnPageToggle_intnl_0: %SystemBoolean,
+    %SystemUInt32, 0x0000561C\n    __retaddr_22: %SystemUInt32, 0x00005B54\n    ___OnPageToggle_intnl_0:
+    %SystemDouble, 0\n    __retaddr_23: %SystemUInt32, 0x00005C18\n    __retaddr_24:
+    %SystemUInt32, 0x00005CC8\n    __VvbcBodyU_OnPageToggle_intnl_0: %SystemBoolean,
     null\n    __VvbcBodyU_OnPageToggle_intnl_1: %SystemInt32, 0\n    __VvbcBodyU_OnPageToggle_intnl_2:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_3: %UnityEngineUIToggle,
     null\n    __VvbcBodyU_OnPageToggle_intnl_4: %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_5:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_6: %SystemBoolean, null\n   
-    __retaddr_25: %SystemUInt32, 0x00006360\n    __VvbcBodyU_OnPageToggle_intnl_7:
+    __retaddr_25: %SystemUInt32, 0x00006430\n    __VvbcBodyU_OnPageToggle_intnl_7:
     %SystemInt32, 0\n    __VvbcBodyU_OnPageToggle_intnl_8: %SystemBoolean, null\n   
-    __retaddr_26: %SystemUInt32, 0x00006868\n    __VvbcBodyU_OnPageToggle_intnl_9:
+    __retaddr_26: %SystemUInt32, 0x00006938\n    __VvbcBodyU_OnPageToggle_intnl_9:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_10: %SystemInt32, 0\n   
     __VvbcBodyU_OnPageToggle_intnl_11: %SystemInt32, 0\n    __VvbcBodyU_OnPageToggle_intnl_12:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_13: %SystemBoolean,
-    null\n    __retaddr_27: %SystemUInt32, 0x000073C0\n    ___SelectMatch_intnl_0:
-    %SystemBoolean, null\n    __retaddr_28: %SystemUInt32, 0x00007AC0\n    ___SelectMatch_intnl_1:
+    null\n    __retaddr_27: %SystemUInt32, 0x00007490\n    ___SelectMatch_intnl_0:
+    %SystemBoolean, null\n    __retaddr_28: %SystemUInt32, 0x00007B90\n    ___SelectMatch_intnl_1:
     %SystemBoolean, null\n    ___SelectPlayer_intnl_0: %SystemBoolean, null\n   
-    __retaddr_29: %SystemUInt32, 0x00007C54\n    ___SelectPlayer_intnl_1: %SystemBoolean,
+    __retaddr_29: %SystemUInt32, 0x00007D24\n    ___SelectPlayer_intnl_1: %SystemBoolean,
     null\n    ___SelectPractice_intnl_0: %SystemBoolean, null\n    __retaddr_30:
-    %SystemUInt32, 0x00007DE8\n    ___SelectPractice_intnl_1: %SystemBoolean, null\n   
+    %SystemUInt32, 0x00007EB8\n    ___SelectPractice_intnl_1: %SystemBoolean, null\n   
     ___SelectConfig_intnl_0: %SystemBoolean, null\n    __retaddr_31: %SystemUInt32,
-    0x00007F7C\n    ___SelectConfig_intnl_1: %SystemBoolean, null\n    ___SelectPerks_intnl_0:
-    %SystemBoolean, null\n    __retaddr_32: %SystemUInt32, 0x00008110\n    ___SelectPerks_intnl_1:
+    0x0000804C\n    ___SelectConfig_intnl_1: %SystemBoolean, null\n    ___SelectPerks_intnl_0:
+    %SystemBoolean, null\n    __retaddr_32: %SystemUInt32, 0x000081E0\n    ___SelectPerks_intnl_1:
     %SystemBoolean, null\n    ___SelectPitch_intnl_0: %SystemBoolean, null\n    __retaddr_33:
-    %SystemUInt32, 0x000082A4\n    ___SelectPitch_intnl_1: %SystemBoolean, null\n   
+    %SystemUInt32, 0x00008374\n    ___SelectPitch_intnl_1: %SystemBoolean, null\n   
     ___SelectPracticeSettings_intnl_0: %SystemBoolean, null\n    __retaddr_34: %SystemUInt32,
-    0x00008438\n    ___SelectPracticeSettings_intnl_1: %SystemBoolean, null\n   
+    0x00008508\n    ___SelectPracticeSettings_intnl_1: %SystemBoolean, null\n   
     ___SelectBattingPitcher_intnl_0: %SystemBoolean, null\n    __retaddr_35: %SystemUInt32,
-    0x000085CC\n    ___SelectBattingPitcher_intnl_1: %SystemBoolean, null\n    ___SelectKnock_intnl_0:
-    %SystemBoolean, null\n    __retaddr_36: %SystemUInt32, 0x00008760\n    ___SelectKnock_intnl_1:
+    0x0000869C\n    ___SelectBattingPitcher_intnl_1: %SystemBoolean, null\n    ___SelectKnock_intnl_0:
+    %SystemBoolean, null\n    __retaddr_36: %SystemUInt32, 0x00008830\n    ___SelectKnock_intnl_1:
     %SystemBoolean, null\n    ___SelectUmpire_intnl_0: %SystemBoolean, null\n   
-    __retaddr_37: %SystemUInt32, 0x000088F4\n    ___SelectUmpire_intnl_1: %SystemBoolean,
+    __retaddr_37: %SystemUInt32, 0x000089C4\n    ___SelectUmpire_intnl_1: %SystemBoolean,
     null\n    ___SelectRoster_intnl_0: %SystemBoolean, null\n    __retaddr_38: %SystemUInt32,
-    0x00008A88\n    ___SelectRoster_intnl_1: %SystemBoolean, null\n    ___SelectFielding_intnl_0:
-    %SystemBoolean, null\n    __retaddr_39: %SystemUInt32, 0x00008C1C\n    ___SelectFielding_intnl_1:
+    0x00008B58\n    ___SelectRoster_intnl_1: %SystemBoolean, null\n    ___SelectFielding_intnl_0:
+    %SystemBoolean, null\n    __retaddr_39: %SystemUInt32, 0x00008CEC\n    ___SelectFielding_intnl_1:
     %SystemBoolean, null\n    ___SelectBattingInfo_intnl_0: %SystemBoolean, null\n   
-    __retaddr_40: %SystemUInt32, 0x00008DB0\n    ___SelectBattingInfo_intnl_1: %SystemBoolean,
+    __retaddr_40: %SystemUInt32, 0x00008E80\n    ___SelectBattingInfo_intnl_1: %SystemBoolean,
     null\n    ___SelectPerksTab_intnl_0: %SystemBoolean, null\n    __retaddr_41:
-    %SystemUInt32, 0x00008F44\n    ___SelectPerksTab_intnl_1: %SystemBoolean, null\n   
-    __retaddr_42: %SystemUInt32, 0x00008FD0\n    ___OnMenuSummoned_intnl_0: %SystemDouble,
+    %SystemUInt32, 0x00009014\n    ___SelectPerksTab_intnl_1: %SystemBoolean, null\n   
+    __retaddr_42: %SystemUInt32, 0x000090A0\n    ___OnMenuSummoned_intnl_0: %SystemDouble,
     0\n    ___OnMenuSummoned_intnl_1: %SystemBoolean, null\n    __const_57: %SystemString,
     \"_UpdateMenuRoute\"\n    __const_58: %SystemString, \"menuRouteKind\"\n    ___OnMenuSummoned_intnl_2:
     %SystemObject, null\n    __const_59: %SystemObject, null\n    ___OnMenuSummoned_intnl_3:
@@ -360,17 +362,17 @@ MonoBehaviour:
     ___OnMenuSummoned_intnl_7: %SystemBoolean, null\n    ___OnMenuSummoned_intnl_8:
     %SystemObject, null\n    ___OnMenuSummoned_intnl_9: %SystemBoolean, null\n   
     ___OnMenuSummoned_intnl_10: %SystemInt32, 0\n    __retaddr_43: %SystemUInt32,
-    0x0000A56C\n    ___OnMenuSummoned_intnl_11: %SystemInt32, 0\n    __retaddr_44:
-    %SystemUInt32, 0x0000A5B0\n    ___OnMenuSummoned_intnl_12: %SystemInt32, 0\n   
+    0x0000A63C\n    ___OnMenuSummoned_intnl_11: %SystemInt32, 0\n    __retaddr_44:
+    %SystemUInt32, 0x0000A680\n    ___OnMenuSummoned_intnl_12: %SystemInt32, 0\n   
     ___OnMenuSummoned_intnl_13: %SystemBoolean, null\n    ___OnMenuSummoned_intnl_14:
-    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x0000AD74\n    ___OnMenuSummoned_intnl_15:
+    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x0000AE44\n    ___OnMenuSummoned_intnl_15:
     %SystemBoolean, null\n    __const_60: %SystemString, \"_OnPageShown\"\n    __retaddr_46:
-    %SystemUInt32, 0x0000BC1C\n    __retaddr_47: %SystemUInt32, 0x0000C38C\n    __retaddr_48:
-    %SystemUInt32, 0x0000C3C4\n    ___OnMenuShown_intnl_0: %SystemDouble, 0\n   
-    __retaddr_49: %SystemUInt32, 0x0000C49C\n    __retaddr_50: %SystemUInt32, 0x0000C54C\n   
-    __retaddr_51: %SystemUInt32, 0x0000C584\n    ___OnMenuHidden_intnl_0: %SystemDouble,
-    0\n    __retaddr_52: %SystemUInt32, 0x0000C65C\n    __retaddr_53: %SystemUInt32,
-    0x0000C70C\n    __Apply_intnl_0: %SystemInt32, 0\n    __Apply_intnl_1: %SystemBoolean,
+    %SystemUInt32, 0x0000BCEC\n    __retaddr_47: %SystemUInt32, 0x0000C45C\n    __retaddr_48:
+    %SystemUInt32, 0x0000C494\n    ___OnMenuShown_intnl_0: %SystemDouble, 0\n   
+    __retaddr_49: %SystemUInt32, 0x0000C56C\n    __retaddr_50: %SystemUInt32, 0x0000C61C\n   
+    __retaddr_51: %SystemUInt32, 0x0000C654\n    ___OnMenuHidden_intnl_0: %SystemDouble,
+    0\n    __retaddr_52: %SystemUInt32, 0x0000C72C\n    __retaddr_53: %SystemUInt32,
+    0x0000C7DC\n    __Apply_intnl_0: %SystemInt32, 0\n    __Apply_intnl_1: %SystemBoolean,
     null\n    __Apply_intnl_2: %UnityEngineGameObject, null\n    __Apply_intnl_3:
     %SystemBoolean, null\n    __Apply_intnl_4: %SystemBoolean, null\n    __Apply_intnl_5:
     %SystemBoolean, null\n    __Apply_intnl_6: %SystemBoolean, null\n    __Apply_intnl_7:
@@ -388,18 +390,18 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Apply_intnl_30: %SystemInt32, 0\n    __Apply_intnl_31:
     %SystemBoolean, null\n    __Apply_intnl_32: %SystemBoolean, null\n    __Apply_intnl_33:
     %SystemInt32, 0\n    __Apply_intnl_34: %SystemBoolean, null\n    __retaddr_54:
-    %SystemUInt32, 0x00011698\n    __Apply_intnl_35: %SystemInt32, 0\n    __Apply_intnl_36:
+    %SystemUInt32, 0x00011768\n    __Apply_intnl_35: %SystemInt32, 0\n    __Apply_intnl_36:
     %SystemBoolean, null\n    __Apply_intnl_37: %UnityEngineUIToggle, null\n    __Apply_intnl_38:
     %SystemBoolean, null\n    __Apply_intnl_39: %SystemBoolean, null\n    __Apply_intnl_40:
     %SystemBoolean, null\n    __Apply_intnl_41: %SystemBoolean, null\n    __Apply_intnl_42:
     %SystemInt32, 0\n    __Apply_intnl_43: %SystemInt32, 0\n    __Apply_intnl_44:
     %SystemBoolean, null\n    __Apply_intnl_45: %SystemBoolean, null\n    __retaddr_55:
-    %SystemUInt32, 0x00014F4C\n    __ApplyViews_intnl_0: %SystemBoolean, null\n   
+    %SystemUInt32, 0x0001501C\n    __ApplyViews_intnl_0: %SystemBoolean, null\n   
     __ApplyViews_intnl_1: %SystemBoolean, null\n    __const_61: %SystemString, \"_OnPageHidden\"\n   
-    __retaddr_56: %SystemUInt32, 0x00016514\n    __ApplyViews_intnl_2: %SystemInt32,
+    __retaddr_56: %SystemUInt32, 0x000165E4\n    __ApplyViews_intnl_2: %SystemInt32,
     0\n    __ApplyViews_intnl_3: %SystemBoolean, null\n    __ApplyViews_intnl_4:
-    %SystemBoolean, null\n    __retaddr_57: %SystemUInt32, 0x00016A64\n    __ApplyViews_intnl_5:
-    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x00017018\n    __SendToView__SystemInt32_SystemString_intnl_0:
+    %SystemBoolean, null\n    __retaddr_57: %SystemUInt32, 0x00016B34\n    __ApplyViews_intnl_5:
+    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x000170E8\n    __SendToView__SystemInt32_SystemString_intnl_0:
     %SystemBoolean, null\n    __SendToView__SystemInt32_SystemString_intnl_1: %SystemInt32,
     0\n    __SendToView__SystemInt32_SystemString_intnl_2: %SystemBoolean, null\n   
     __SendToView__SystemInt32_SystemString_intnl_3: %VRCUdonUdonBehaviour, null\n   
@@ -875,91 +877,105 @@ MonoBehaviour:
     __CategoryOfPage__SystemInt32_L1:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L2:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L2:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_0\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_1\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_1\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L4\n   
     __CategoryOfPage__SystemInt32_L3:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L4:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L4:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_36\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_2\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_2\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L6\n   
     __CategoryOfPage__SystemInt32_L5:\n        PUSH, __const_0\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L6:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L6:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_19\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_3\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_3\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L8\n   
     __CategoryOfPage__SystemInt32_L7:\n        PUSH, __const_0\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L8:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L8:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_48\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_4\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L10\n   
     __CategoryOfPage__SystemInt32_L9:\n        PUSH, __const_36\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L10:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L10:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_49\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_5\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_5\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L12\n   
     __CategoryOfPage__SystemInt32_L11:\n        PUSH, __const_36\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L12:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L12:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_47\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_6\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_6\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L14\n   
     __CategoryOfPage__SystemInt32_L13:\n        PUSH, __const_36\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L14:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L14:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_50\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_7\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L16\n   
     __CategoryOfPage__SystemInt32_L15:\n        PUSH, __const_19\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L16:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_2\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L16:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_8\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_8\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_8\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L18\n   
-    __CategoryOfPage__SystemInt32_L17:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L17:\n        PUSH, __const_0\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L18:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_4\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L18:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_9\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_9\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_9\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L20\n   
-    __CategoryOfPage__SystemInt32_L19:\n        PUSH, __const_49\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L19:\n        PUSH, __const_19\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L20:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_51\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L20:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_2\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_10\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_10\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L22\n   
-    __CategoryOfPage__SystemInt32_L21:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L21:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L22:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_5\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L22:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_4\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_11\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_11\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L24\n   
-    __CategoryOfPage__SystemInt32_L23:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L23:\n        PUSH, __const_49\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L24:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_52\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L24:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_51\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_12\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_12\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L26\n   
-    __CategoryOfPage__SystemInt32_L25:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L25:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L26:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L26:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_5\n        PUSH,
+    __CategoryOfPage__SystemInt32_intnl_13\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __CategoryOfPage__SystemInt32_intnl_13\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L28\n   
+    __CategoryOfPage__SystemInt32_L27:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L28:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_52\n        PUSH,
+    __CategoryOfPage__SystemInt32_intnl_14\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __CategoryOfPage__SystemInt32_intnl_14\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L30\n   
+    __CategoryOfPage__SystemInt32_L29:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L30:\n       
     PUSH, __const_53\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        COPY\n       
     PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP_INDIRECT,
@@ -6119,7 +6135,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 7d4c6895c65b2a741913cadc58a6b637, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: caa735aa5c9826595f8b9d7ec900291acfa2b81481dd71f6da87f27c2d07d972
+  sourceFingerprint: bd804079a2aa913c76f9ff93ac564f4d5f527223b4a6151c2ba54c739d4263bf
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -6128,8 +6144,8 @@ MonoBehaviour:
   fieldLabels:
   - symbol: pages
     header: 'Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice
-      Settings, Batting Pitcher, Knock, Ball Visibility, Perks, -, -, -, -, Pitch
-      Repertoire, Perk Rules, Perk Build, Perk Players)'
+      Settings, Batting Pitcher, Knock, Ball Visibility, Perks, Glove Style, Glove
+      Display, -, -, Pitch Repertoire, Perk Rules, Perk Build, Perk Players)'
     tooltip: The page objects; only the selected one is active.
     hidden: 0
     space: 0
@@ -6245,6 +6261,7 @@ MonoBehaviour:
     %SystemInt32, 2\n    PageBattingInfo: %SystemInt32, 3\n    PagePracticeSettings:
     %SystemInt32, 4\n    PageBattingPitcher: %SystemInt32, 5\n    PageKnock: %SystemInt32,
     6\n    PageBallVisibility: %SystemInt32, 7\n    PagePerks: %SystemInt32, 8\n   
+    PageGloveStyle: %SystemInt32, 9\n    PageGloveDisplay: %SystemInt32, 10\n   
     PagePitchRepertoire: %SystemInt32, 13\n    PagePerkRules: %SystemInt32, 14\n   
     PagePerkBuild: %SystemInt32, 15\n    PagePerkPlayers: %SystemInt32, 16\n    PageCount:
     %SystemInt32, 17\n    pages: %UnityEngineGameObjectArray, null\n    .export pages\n   
@@ -6491,89 +6508,90 @@ MonoBehaviour:
     %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_6: %SystemBoolean,
     null\n    __const_50: %SystemInt32, 7\n    __CategoryOfPage__SystemInt32_intnl_7:
     %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_8: %SystemBoolean,
-    null\n    __CategoryOfPage__SystemInt32_intnl_9: %SystemBoolean, null\n    __const_51:
-    %SystemInt32, 14\n    __CategoryOfPage__SystemInt32_intnl_10: %SystemBoolean,
-    null\n    __CategoryOfPage__SystemInt32_intnl_11: %SystemBoolean, null\n    __const_52:
-    %SystemInt32, 16\n    __CategoryOfPage__SystemInt32_intnl_12: %SystemBoolean,
-    null\n    __const_53: %SystemInt32, -1\n    __PageForRoute__SystemInt32_intnl_0:
+    null\n    __CategoryOfPage__SystemInt32_intnl_9: %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_10:
+    %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_11: %SystemBoolean,
+    null\n    __const_51: %SystemInt32, 14\n    __CategoryOfPage__SystemInt32_intnl_12:
+    %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_13: %SystemBoolean,
+    null\n    __const_52: %SystemInt32, 16\n    __CategoryOfPage__SystemInt32_intnl_14:
+    %SystemBoolean, null\n    __const_53: %SystemInt32, -1\n    __PageForRoute__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __PageForRoute__SystemInt32_intnl_1: %SystemInt32Array,
     null\n    __PageForRoute__SystemInt32_intnl_2: %SystemInt32, 0\n    __retaddr_9:
-    %SystemUInt32, 0x00002390\n    __PageForRoute__SystemInt32_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00002460\n    __PageForRoute__SystemInt32_intnl_3: %SystemInt32,
     0\n    __PageForRoute__SystemInt32_intnl_4: %SystemInt32, 0\n    __PageForRoute__SystemInt32_intnl_5:
     %SystemBoolean, null\n    __PageForRoute__SystemInt32_intnl_6: %SystemBoolean,
     null\n    __PageForRoute__SystemInt32_intnl_7: %SystemBoolean, null\n    __PageForRoute__SystemInt32_intnl_8:
     %SystemInt32, 0\n    __PageForRoute__SystemInt32_intnl_9: %SystemBoolean, null\n   
     __PageForRoute__SystemInt32_intnl_10: %SystemBoolean, null\n    __FirstPageOf__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __const_54: %SystemInt32, 17\n    __FirstPageOf__SystemInt32_intnl_1:
-    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x00002780\n    __FirstPageOf__SystemInt32_intnl_2:
+    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x00002850\n    __FirstPageOf__SystemInt32_intnl_2:
     %SystemInt32, 0\n    __FirstPageOf__SystemInt32_intnl_3: %SystemBoolean, null\n   
     __FirstPageOf__SystemInt32_intnl_4: %SystemInt32, 0\n    __SelectCategory__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __SelectCategory__SystemInt32_intnl_1: %SystemInt32Array,
     null\n    __SelectCategory__SystemInt32_intnl_2: %SystemInt32, 0\n    __retaddr_11:
-    %SystemUInt32, 0x0000297C\n    __SelectCategory__SystemInt32_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00002A4C\n    __SelectCategory__SystemInt32_intnl_3: %SystemInt32,
     0\n    __SelectCategory__SystemInt32_intnl_4: %SystemInt32, 0\n    __SelectCategory__SystemInt32_intnl_5:
     %SystemBoolean, null\n    __SelectCategory__SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __retaddr_12: %SystemUInt32, 0x00002AF0\n    __SelectCategory__SystemInt32_intnl_7:
+    null\n    __retaddr_12: %SystemUInt32, 0x00002BC0\n    __SelectCategory__SystemInt32_intnl_7:
     %SystemInt32, 0\n    __SelectCategory__SystemInt32_intnl_8: %SystemBoolean, null\n   
     __SelectCategory__SystemInt32_intnl_9: %SystemInt32, 0\n    __recStack_SystemBoolean:
-    %SystemBooleanArray, null\n    __retaddr_13: %SystemUInt32, 0x0000301C\n    __SelectPage__SystemInt32_intnl_0:
+    %SystemBooleanArray, null\n    __retaddr_13: %SystemUInt32, 0x000030EC\n    __SelectPage__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __SelectPage__SystemInt32_intnl_1: %SystemInt32Array,
     null\n    __SelectPage__SystemInt32_intnl_2: %SystemInt32, 0\n    __retaddr_14:
-    %SystemUInt32, 0x000035A8\n    __SelectPage__SystemInt32_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00003678\n    __SelectPage__SystemInt32_intnl_3: %SystemInt32,
     0\n    __SelectPage__SystemInt32_intnl_4: %SystemInt32, 0\n    __retaddr_15:
-    %SystemUInt32, 0x00003670\n    __SelectPage__SystemInt32_intnl_5: %SystemInt32,
+    %SystemUInt32, 0x00003740\n    __SelectPage__SystemInt32_intnl_5: %SystemInt32,
     0\n    __SelectPage__SystemInt32_intnl_6: %SystemBoolean, null\n    __retaddr_16:
-    %SystemUInt32, 0x00003B44\n    __retaddr_17: %SystemUInt32, 0x00003F6C\n    ___OnCategoryToggle_intnl_0:
-    %SystemDouble, 0\n    __retaddr_18: %SystemUInt32, 0x00004030\n    __retaddr_19:
-    %SystemUInt32, 0x000040E0\n    __const_55: %UnityEngineObject, null\n    __VvbcBodyU_OnCategoryToggle_intnl_0:
+    %SystemUInt32, 0x00003C14\n    __retaddr_17: %SystemUInt32, 0x0000403C\n    ___OnCategoryToggle_intnl_0:
+    %SystemDouble, 0\n    __retaddr_18: %SystemUInt32, 0x00004100\n    __retaddr_19:
+    %SystemUInt32, 0x000041B0\n    __const_55: %UnityEngineObject, null\n    __VvbcBodyU_OnCategoryToggle_intnl_0:
     %SystemBoolean, null\n    __const_56: %SystemString, \"_OnMenuClick\"\n    __VvbcBodyU_OnCategoryToggle_intnl_1:
     %SystemInt32, 0\n    __VvbcBodyU_OnCategoryToggle_intnl_2: %SystemBoolean, null\n   
     __VvbcBodyU_OnCategoryToggle_intnl_3: %UnityEngineUIToggle, null\n    __VvbcBodyU_OnCategoryToggle_intnl_4:
     %SystemBoolean, null\n    __VvbcBodyU_OnCategoryToggle_intnl_5: %SystemBoolean,
     null\n    __VvbcBodyU_OnCategoryToggle_intnl_6: %SystemBoolean, null\n    __retaddr_20:
-    %SystemUInt32, 0x00004B74\n    __VvbcBodyU_OnCategoryToggle_intnl_7: %SystemBoolean,
+    %SystemUInt32, 0x00004C44\n    __VvbcBodyU_OnCategoryToggle_intnl_7: %SystemBoolean,
     null\n    __VvbcBodyU_OnCategoryToggle_intnl_8: %SystemInt32, 0\n    __VvbcBodyU_OnCategoryToggle_intnl_9:
     %SystemInt32, 0\n    __VvbcBodyU_OnCategoryToggle_intnl_10: %SystemBoolean, null\n   
     __VvbcBodyU_OnCategoryToggle_intnl_11: %SystemBoolean, null\n    __retaddr_21:
-    %SystemUInt32, 0x0000554C\n    __retaddr_22: %SystemUInt32, 0x00005A84\n    ___OnPageToggle_intnl_0:
-    %SystemDouble, 0\n    __retaddr_23: %SystemUInt32, 0x00005B48\n    __retaddr_24:
-    %SystemUInt32, 0x00005BF8\n    __VvbcBodyU_OnPageToggle_intnl_0: %SystemBoolean,
+    %SystemUInt32, 0x0000561C\n    __retaddr_22: %SystemUInt32, 0x00005B54\n    ___OnPageToggle_intnl_0:
+    %SystemDouble, 0\n    __retaddr_23: %SystemUInt32, 0x00005C18\n    __retaddr_24:
+    %SystemUInt32, 0x00005CC8\n    __VvbcBodyU_OnPageToggle_intnl_0: %SystemBoolean,
     null\n    __VvbcBodyU_OnPageToggle_intnl_1: %SystemInt32, 0\n    __VvbcBodyU_OnPageToggle_intnl_2:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_3: %UnityEngineUIToggle,
     null\n    __VvbcBodyU_OnPageToggle_intnl_4: %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_5:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_6: %SystemBoolean, null\n   
-    __retaddr_25: %SystemUInt32, 0x00006360\n    __VvbcBodyU_OnPageToggle_intnl_7:
+    __retaddr_25: %SystemUInt32, 0x00006430\n    __VvbcBodyU_OnPageToggle_intnl_7:
     %SystemInt32, 0\n    __VvbcBodyU_OnPageToggle_intnl_8: %SystemBoolean, null\n   
-    __retaddr_26: %SystemUInt32, 0x00006868\n    __VvbcBodyU_OnPageToggle_intnl_9:
+    __retaddr_26: %SystemUInt32, 0x00006938\n    __VvbcBodyU_OnPageToggle_intnl_9:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_10: %SystemInt32, 0\n   
     __VvbcBodyU_OnPageToggle_intnl_11: %SystemInt32, 0\n    __VvbcBodyU_OnPageToggle_intnl_12:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_13: %SystemBoolean,
-    null\n    __retaddr_27: %SystemUInt32, 0x000073C0\n    ___SelectMatch_intnl_0:
-    %SystemBoolean, null\n    __retaddr_28: %SystemUInt32, 0x00007AC0\n    ___SelectMatch_intnl_1:
+    null\n    __retaddr_27: %SystemUInt32, 0x00007490\n    ___SelectMatch_intnl_0:
+    %SystemBoolean, null\n    __retaddr_28: %SystemUInt32, 0x00007B90\n    ___SelectMatch_intnl_1:
     %SystemBoolean, null\n    ___SelectPlayer_intnl_0: %SystemBoolean, null\n   
-    __retaddr_29: %SystemUInt32, 0x00007C54\n    ___SelectPlayer_intnl_1: %SystemBoolean,
+    __retaddr_29: %SystemUInt32, 0x00007D24\n    ___SelectPlayer_intnl_1: %SystemBoolean,
     null\n    ___SelectPractice_intnl_0: %SystemBoolean, null\n    __retaddr_30:
-    %SystemUInt32, 0x00007DE8\n    ___SelectPractice_intnl_1: %SystemBoolean, null\n   
+    %SystemUInt32, 0x00007EB8\n    ___SelectPractice_intnl_1: %SystemBoolean, null\n   
     ___SelectConfig_intnl_0: %SystemBoolean, null\n    __retaddr_31: %SystemUInt32,
-    0x00007F7C\n    ___SelectConfig_intnl_1: %SystemBoolean, null\n    ___SelectPerks_intnl_0:
-    %SystemBoolean, null\n    __retaddr_32: %SystemUInt32, 0x00008110\n    ___SelectPerks_intnl_1:
+    0x0000804C\n    ___SelectConfig_intnl_1: %SystemBoolean, null\n    ___SelectPerks_intnl_0:
+    %SystemBoolean, null\n    __retaddr_32: %SystemUInt32, 0x000081E0\n    ___SelectPerks_intnl_1:
     %SystemBoolean, null\n    ___SelectPitch_intnl_0: %SystemBoolean, null\n    __retaddr_33:
-    %SystemUInt32, 0x000082A4\n    ___SelectPitch_intnl_1: %SystemBoolean, null\n   
+    %SystemUInt32, 0x00008374\n    ___SelectPitch_intnl_1: %SystemBoolean, null\n   
     ___SelectPracticeSettings_intnl_0: %SystemBoolean, null\n    __retaddr_34: %SystemUInt32,
-    0x00008438\n    ___SelectPracticeSettings_intnl_1: %SystemBoolean, null\n   
+    0x00008508\n    ___SelectPracticeSettings_intnl_1: %SystemBoolean, null\n   
     ___SelectBattingPitcher_intnl_0: %SystemBoolean, null\n    __retaddr_35: %SystemUInt32,
-    0x000085CC\n    ___SelectBattingPitcher_intnl_1: %SystemBoolean, null\n    ___SelectKnock_intnl_0:
-    %SystemBoolean, null\n    __retaddr_36: %SystemUInt32, 0x00008760\n    ___SelectKnock_intnl_1:
+    0x0000869C\n    ___SelectBattingPitcher_intnl_1: %SystemBoolean, null\n    ___SelectKnock_intnl_0:
+    %SystemBoolean, null\n    __retaddr_36: %SystemUInt32, 0x00008830\n    ___SelectKnock_intnl_1:
     %SystemBoolean, null\n    ___SelectUmpire_intnl_0: %SystemBoolean, null\n   
-    __retaddr_37: %SystemUInt32, 0x000088F4\n    ___SelectUmpire_intnl_1: %SystemBoolean,
+    __retaddr_37: %SystemUInt32, 0x000089C4\n    ___SelectUmpire_intnl_1: %SystemBoolean,
     null\n    ___SelectRoster_intnl_0: %SystemBoolean, null\n    __retaddr_38: %SystemUInt32,
-    0x00008A88\n    ___SelectRoster_intnl_1: %SystemBoolean, null\n    ___SelectFielding_intnl_0:
-    %SystemBoolean, null\n    __retaddr_39: %SystemUInt32, 0x00008C1C\n    ___SelectFielding_intnl_1:
+    0x00008B58\n    ___SelectRoster_intnl_1: %SystemBoolean, null\n    ___SelectFielding_intnl_0:
+    %SystemBoolean, null\n    __retaddr_39: %SystemUInt32, 0x00008CEC\n    ___SelectFielding_intnl_1:
     %SystemBoolean, null\n    ___SelectBattingInfo_intnl_0: %SystemBoolean, null\n   
-    __retaddr_40: %SystemUInt32, 0x00008DB0\n    ___SelectBattingInfo_intnl_1: %SystemBoolean,
+    __retaddr_40: %SystemUInt32, 0x00008E80\n    ___SelectBattingInfo_intnl_1: %SystemBoolean,
     null\n    ___SelectPerksTab_intnl_0: %SystemBoolean, null\n    __retaddr_41:
-    %SystemUInt32, 0x00008F44\n    ___SelectPerksTab_intnl_1: %SystemBoolean, null\n   
-    __retaddr_42: %SystemUInt32, 0x00008FD0\n    ___OnMenuSummoned_intnl_0: %SystemDouble,
+    %SystemUInt32, 0x00009014\n    ___SelectPerksTab_intnl_1: %SystemBoolean, null\n   
+    __retaddr_42: %SystemUInt32, 0x000090A0\n    ___OnMenuSummoned_intnl_0: %SystemDouble,
     0\n    ___OnMenuSummoned_intnl_1: %SystemBoolean, null\n    __const_57: %SystemString,
     \"_UpdateMenuRoute\"\n    __const_58: %SystemString, \"menuRouteKind\"\n    ___OnMenuSummoned_intnl_2:
     %SystemObject, null\n    __const_59: %SystemObject, null\n    ___OnMenuSummoned_intnl_3:
@@ -6582,17 +6600,17 @@ MonoBehaviour:
     ___OnMenuSummoned_intnl_7: %SystemBoolean, null\n    ___OnMenuSummoned_intnl_8:
     %SystemObject, null\n    ___OnMenuSummoned_intnl_9: %SystemBoolean, null\n   
     ___OnMenuSummoned_intnl_10: %SystemInt32, 0\n    __retaddr_43: %SystemUInt32,
-    0x0000A56C\n    ___OnMenuSummoned_intnl_11: %SystemInt32, 0\n    __retaddr_44:
-    %SystemUInt32, 0x0000A5B0\n    ___OnMenuSummoned_intnl_12: %SystemInt32, 0\n   
+    0x0000A63C\n    ___OnMenuSummoned_intnl_11: %SystemInt32, 0\n    __retaddr_44:
+    %SystemUInt32, 0x0000A680\n    ___OnMenuSummoned_intnl_12: %SystemInt32, 0\n   
     ___OnMenuSummoned_intnl_13: %SystemBoolean, null\n    ___OnMenuSummoned_intnl_14:
-    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x0000AD74\n    ___OnMenuSummoned_intnl_15:
+    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x0000AE44\n    ___OnMenuSummoned_intnl_15:
     %SystemBoolean, null\n    __const_60: %SystemString, \"_OnPageShown\"\n    __retaddr_46:
-    %SystemUInt32, 0x0000BC1C\n    __retaddr_47: %SystemUInt32, 0x0000C38C\n    __retaddr_48:
-    %SystemUInt32, 0x0000C3C4\n    ___OnMenuShown_intnl_0: %SystemDouble, 0\n   
-    __retaddr_49: %SystemUInt32, 0x0000C49C\n    __retaddr_50: %SystemUInt32, 0x0000C54C\n   
-    __retaddr_51: %SystemUInt32, 0x0000C584\n    ___OnMenuHidden_intnl_0: %SystemDouble,
-    0\n    __retaddr_52: %SystemUInt32, 0x0000C65C\n    __retaddr_53: %SystemUInt32,
-    0x0000C70C\n    __Apply_intnl_0: %SystemInt32, 0\n    __Apply_intnl_1: %SystemBoolean,
+    %SystemUInt32, 0x0000BCEC\n    __retaddr_47: %SystemUInt32, 0x0000C45C\n    __retaddr_48:
+    %SystemUInt32, 0x0000C494\n    ___OnMenuShown_intnl_0: %SystemDouble, 0\n   
+    __retaddr_49: %SystemUInt32, 0x0000C56C\n    __retaddr_50: %SystemUInt32, 0x0000C61C\n   
+    __retaddr_51: %SystemUInt32, 0x0000C654\n    ___OnMenuHidden_intnl_0: %SystemDouble,
+    0\n    __retaddr_52: %SystemUInt32, 0x0000C72C\n    __retaddr_53: %SystemUInt32,
+    0x0000C7DC\n    __Apply_intnl_0: %SystemInt32, 0\n    __Apply_intnl_1: %SystemBoolean,
     null\n    __Apply_intnl_2: %UnityEngineGameObject, null\n    __Apply_intnl_3:
     %SystemBoolean, null\n    __Apply_intnl_4: %SystemBoolean, null\n    __Apply_intnl_5:
     %SystemBoolean, null\n    __Apply_intnl_6: %SystemBoolean, null\n    __Apply_intnl_7:
@@ -6610,18 +6628,18 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Apply_intnl_30: %SystemInt32, 0\n    __Apply_intnl_31:
     %SystemBoolean, null\n    __Apply_intnl_32: %SystemBoolean, null\n    __Apply_intnl_33:
     %SystemInt32, 0\n    __Apply_intnl_34: %SystemBoolean, null\n    __retaddr_54:
-    %SystemUInt32, 0x00011698\n    __Apply_intnl_35: %SystemInt32, 0\n    __Apply_intnl_36:
+    %SystemUInt32, 0x00011768\n    __Apply_intnl_35: %SystemInt32, 0\n    __Apply_intnl_36:
     %SystemBoolean, null\n    __Apply_intnl_37: %UnityEngineUIToggle, null\n    __Apply_intnl_38:
     %SystemBoolean, null\n    __Apply_intnl_39: %SystemBoolean, null\n    __Apply_intnl_40:
     %SystemBoolean, null\n    __Apply_intnl_41: %SystemBoolean, null\n    __Apply_intnl_42:
     %SystemInt32, 0\n    __Apply_intnl_43: %SystemInt32, 0\n    __Apply_intnl_44:
     %SystemBoolean, null\n    __Apply_intnl_45: %SystemBoolean, null\n    __retaddr_55:
-    %SystemUInt32, 0x00014F4C\n    __ApplyViews_intnl_0: %SystemBoolean, null\n   
+    %SystemUInt32, 0x0001501C\n    __ApplyViews_intnl_0: %SystemBoolean, null\n   
     __ApplyViews_intnl_1: %SystemBoolean, null\n    __const_61: %SystemString, \"_OnPageHidden\"\n   
-    __retaddr_56: %SystemUInt32, 0x00016514\n    __ApplyViews_intnl_2: %SystemInt32,
+    __retaddr_56: %SystemUInt32, 0x000165E4\n    __ApplyViews_intnl_2: %SystemInt32,
     0\n    __ApplyViews_intnl_3: %SystemBoolean, null\n    __ApplyViews_intnl_4:
-    %SystemBoolean, null\n    __retaddr_57: %SystemUInt32, 0x00016A64\n    __ApplyViews_intnl_5:
-    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x00017018\n    __SendToView__SystemInt32_SystemString_intnl_0:
+    %SystemBoolean, null\n    __retaddr_57: %SystemUInt32, 0x00016B34\n    __ApplyViews_intnl_5:
+    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x000170E8\n    __SendToView__SystemInt32_SystemString_intnl_0:
     %SystemBoolean, null\n    __SendToView__SystemInt32_SystemString_intnl_1: %SystemInt32,
     0\n    __SendToView__SystemInt32_SystemString_intnl_2: %SystemBoolean, null\n   
     __SendToView__SystemInt32_SystemString_intnl_3: %VRCUdonUdonBehaviour, null\n   
@@ -7097,91 +7115,105 @@ MonoBehaviour:
     __CategoryOfPage__SystemInt32_L1:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L2:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L2:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_0\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_1\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_1\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L4\n   
     __CategoryOfPage__SystemInt32_L3:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L4:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L4:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_36\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_2\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_2\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L6\n   
     __CategoryOfPage__SystemInt32_L5:\n        PUSH, __const_0\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L6:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L6:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_19\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_3\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_3\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L8\n   
     __CategoryOfPage__SystemInt32_L7:\n        PUSH, __const_0\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L8:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L8:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_48\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_4\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L10\n   
     __CategoryOfPage__SystemInt32_L9:\n        PUSH, __const_36\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L10:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L10:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_49\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_5\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_5\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L12\n   
     __CategoryOfPage__SystemInt32_L11:\n        PUSH, __const_36\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L12:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L12:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_47\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_6\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_6\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L14\n   
     __CategoryOfPage__SystemInt32_L13:\n        PUSH, __const_36\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L14:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L14:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_50\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_7\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L16\n   
     __CategoryOfPage__SystemInt32_L15:\n        PUSH, __const_19\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L16:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_2\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L16:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_8\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_8\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_8\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L18\n   
-    __CategoryOfPage__SystemInt32_L17:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L17:\n        PUSH, __const_0\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L18:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_4\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L18:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_9\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_9\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_9\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L20\n   
-    __CategoryOfPage__SystemInt32_L19:\n        PUSH, __const_49\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L19:\n        PUSH, __const_19\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L20:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_51\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L20:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_2\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_10\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_10\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L22\n   
-    __CategoryOfPage__SystemInt32_L21:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L21:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L22:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_5\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L22:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_4\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_11\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_11\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L24\n   
-    __CategoryOfPage__SystemInt32_L23:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L23:\n        PUSH, __const_49\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L24:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_52\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L24:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_51\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_12\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_12\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L26\n   
-    __CategoryOfPage__SystemInt32_L25:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L25:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L26:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L26:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_5\n        PUSH,
+    __CategoryOfPage__SystemInt32_intnl_13\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __CategoryOfPage__SystemInt32_intnl_13\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L28\n   
+    __CategoryOfPage__SystemInt32_L27:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L28:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_52\n        PUSH,
+    __CategoryOfPage__SystemInt32_intnl_14\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __CategoryOfPage__SystemInt32_intnl_14\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L30\n   
+    __CategoryOfPage__SystemInt32_L29:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L30:\n       
     PUSH, __const_53\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        COPY\n       
     PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP_INDIRECT,
@@ -12347,6 +12379,7 @@ MonoBehaviour:
     %SystemInt32, 2\n    PageBattingInfo: %SystemInt32, 3\n    PagePracticeSettings:
     %SystemInt32, 4\n    PageBattingPitcher: %SystemInt32, 5\n    PageKnock: %SystemInt32,
     6\n    PageBallVisibility: %SystemInt32, 7\n    PagePerks: %SystemInt32, 8\n   
+    PageGloveStyle: %SystemInt32, 9\n    PageGloveDisplay: %SystemInt32, 10\n   
     PagePitchRepertoire: %SystemInt32, 13\n    PagePerkRules: %SystemInt32, 14\n   
     PagePerkBuild: %SystemInt32, 15\n    PagePerkPlayers: %SystemInt32, 16\n    PageCount:
     %SystemInt32, 17\n    pages: %UnityEngineGameObjectArray, null\n    .export pages\n   
@@ -12593,89 +12626,90 @@ MonoBehaviour:
     %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_6: %SystemBoolean,
     null\n    __const_50: %SystemInt32, 7\n    __CategoryOfPage__SystemInt32_intnl_7:
     %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_8: %SystemBoolean,
-    null\n    __CategoryOfPage__SystemInt32_intnl_9: %SystemBoolean, null\n    __const_51:
-    %SystemInt32, 14\n    __CategoryOfPage__SystemInt32_intnl_10: %SystemBoolean,
-    null\n    __CategoryOfPage__SystemInt32_intnl_11: %SystemBoolean, null\n    __const_52:
-    %SystemInt32, 16\n    __CategoryOfPage__SystemInt32_intnl_12: %SystemBoolean,
-    null\n    __const_53: %SystemInt32, -1\n    __PageForRoute__SystemInt32_intnl_0:
+    null\n    __CategoryOfPage__SystemInt32_intnl_9: %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_10:
+    %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_11: %SystemBoolean,
+    null\n    __const_51: %SystemInt32, 14\n    __CategoryOfPage__SystemInt32_intnl_12:
+    %SystemBoolean, null\n    __CategoryOfPage__SystemInt32_intnl_13: %SystemBoolean,
+    null\n    __const_52: %SystemInt32, 16\n    __CategoryOfPage__SystemInt32_intnl_14:
+    %SystemBoolean, null\n    __const_53: %SystemInt32, -1\n    __PageForRoute__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __PageForRoute__SystemInt32_intnl_1: %SystemInt32Array,
     null\n    __PageForRoute__SystemInt32_intnl_2: %SystemInt32, 0\n    __retaddr_9:
-    %SystemUInt32, 0x00002390\n    __PageForRoute__SystemInt32_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00002460\n    __PageForRoute__SystemInt32_intnl_3: %SystemInt32,
     0\n    __PageForRoute__SystemInt32_intnl_4: %SystemInt32, 0\n    __PageForRoute__SystemInt32_intnl_5:
     %SystemBoolean, null\n    __PageForRoute__SystemInt32_intnl_6: %SystemBoolean,
     null\n    __PageForRoute__SystemInt32_intnl_7: %SystemBoolean, null\n    __PageForRoute__SystemInt32_intnl_8:
     %SystemInt32, 0\n    __PageForRoute__SystemInt32_intnl_9: %SystemBoolean, null\n   
     __PageForRoute__SystemInt32_intnl_10: %SystemBoolean, null\n    __FirstPageOf__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __const_54: %SystemInt32, 17\n    __FirstPageOf__SystemInt32_intnl_1:
-    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x00002780\n    __FirstPageOf__SystemInt32_intnl_2:
+    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x00002850\n    __FirstPageOf__SystemInt32_intnl_2:
     %SystemInt32, 0\n    __FirstPageOf__SystemInt32_intnl_3: %SystemBoolean, null\n   
     __FirstPageOf__SystemInt32_intnl_4: %SystemInt32, 0\n    __SelectCategory__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __SelectCategory__SystemInt32_intnl_1: %SystemInt32Array,
     null\n    __SelectCategory__SystemInt32_intnl_2: %SystemInt32, 0\n    __retaddr_11:
-    %SystemUInt32, 0x0000297C\n    __SelectCategory__SystemInt32_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00002A4C\n    __SelectCategory__SystemInt32_intnl_3: %SystemInt32,
     0\n    __SelectCategory__SystemInt32_intnl_4: %SystemInt32, 0\n    __SelectCategory__SystemInt32_intnl_5:
     %SystemBoolean, null\n    __SelectCategory__SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __retaddr_12: %SystemUInt32, 0x00002AF0\n    __SelectCategory__SystemInt32_intnl_7:
+    null\n    __retaddr_12: %SystemUInt32, 0x00002BC0\n    __SelectCategory__SystemInt32_intnl_7:
     %SystemInt32, 0\n    __SelectCategory__SystemInt32_intnl_8: %SystemBoolean, null\n   
     __SelectCategory__SystemInt32_intnl_9: %SystemInt32, 0\n    __recStack_SystemBoolean:
-    %SystemBooleanArray, null\n    __retaddr_13: %SystemUInt32, 0x0000301C\n    __SelectPage__SystemInt32_intnl_0:
+    %SystemBooleanArray, null\n    __retaddr_13: %SystemUInt32, 0x000030EC\n    __SelectPage__SystemInt32_intnl_0:
     %SystemBoolean, null\n    __SelectPage__SystemInt32_intnl_1: %SystemInt32Array,
     null\n    __SelectPage__SystemInt32_intnl_2: %SystemInt32, 0\n    __retaddr_14:
-    %SystemUInt32, 0x000035A8\n    __SelectPage__SystemInt32_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00003678\n    __SelectPage__SystemInt32_intnl_3: %SystemInt32,
     0\n    __SelectPage__SystemInt32_intnl_4: %SystemInt32, 0\n    __retaddr_15:
-    %SystemUInt32, 0x00003670\n    __SelectPage__SystemInt32_intnl_5: %SystemInt32,
+    %SystemUInt32, 0x00003740\n    __SelectPage__SystemInt32_intnl_5: %SystemInt32,
     0\n    __SelectPage__SystemInt32_intnl_6: %SystemBoolean, null\n    __retaddr_16:
-    %SystemUInt32, 0x00003B44\n    __retaddr_17: %SystemUInt32, 0x00003F6C\n    ___OnCategoryToggle_intnl_0:
-    %SystemDouble, 0\n    __retaddr_18: %SystemUInt32, 0x00004030\n    __retaddr_19:
-    %SystemUInt32, 0x000040E0\n    __const_55: %UnityEngineObject, null\n    __VvbcBodyU_OnCategoryToggle_intnl_0:
+    %SystemUInt32, 0x00003C14\n    __retaddr_17: %SystemUInt32, 0x0000403C\n    ___OnCategoryToggle_intnl_0:
+    %SystemDouble, 0\n    __retaddr_18: %SystemUInt32, 0x00004100\n    __retaddr_19:
+    %SystemUInt32, 0x000041B0\n    __const_55: %UnityEngineObject, null\n    __VvbcBodyU_OnCategoryToggle_intnl_0:
     %SystemBoolean, null\n    __const_56: %SystemString, \"_OnMenuClick\"\n    __VvbcBodyU_OnCategoryToggle_intnl_1:
     %SystemInt32, 0\n    __VvbcBodyU_OnCategoryToggle_intnl_2: %SystemBoolean, null\n   
     __VvbcBodyU_OnCategoryToggle_intnl_3: %UnityEngineUIToggle, null\n    __VvbcBodyU_OnCategoryToggle_intnl_4:
     %SystemBoolean, null\n    __VvbcBodyU_OnCategoryToggle_intnl_5: %SystemBoolean,
     null\n    __VvbcBodyU_OnCategoryToggle_intnl_6: %SystemBoolean, null\n    __retaddr_20:
-    %SystemUInt32, 0x00004B74\n    __VvbcBodyU_OnCategoryToggle_intnl_7: %SystemBoolean,
+    %SystemUInt32, 0x00004C44\n    __VvbcBodyU_OnCategoryToggle_intnl_7: %SystemBoolean,
     null\n    __VvbcBodyU_OnCategoryToggle_intnl_8: %SystemInt32, 0\n    __VvbcBodyU_OnCategoryToggle_intnl_9:
     %SystemInt32, 0\n    __VvbcBodyU_OnCategoryToggle_intnl_10: %SystemBoolean, null\n   
     __VvbcBodyU_OnCategoryToggle_intnl_11: %SystemBoolean, null\n    __retaddr_21:
-    %SystemUInt32, 0x0000554C\n    __retaddr_22: %SystemUInt32, 0x00005A84\n    ___OnPageToggle_intnl_0:
-    %SystemDouble, 0\n    __retaddr_23: %SystemUInt32, 0x00005B48\n    __retaddr_24:
-    %SystemUInt32, 0x00005BF8\n    __VvbcBodyU_OnPageToggle_intnl_0: %SystemBoolean,
+    %SystemUInt32, 0x0000561C\n    __retaddr_22: %SystemUInt32, 0x00005B54\n    ___OnPageToggle_intnl_0:
+    %SystemDouble, 0\n    __retaddr_23: %SystemUInt32, 0x00005C18\n    __retaddr_24:
+    %SystemUInt32, 0x00005CC8\n    __VvbcBodyU_OnPageToggle_intnl_0: %SystemBoolean,
     null\n    __VvbcBodyU_OnPageToggle_intnl_1: %SystemInt32, 0\n    __VvbcBodyU_OnPageToggle_intnl_2:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_3: %UnityEngineUIToggle,
     null\n    __VvbcBodyU_OnPageToggle_intnl_4: %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_5:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_6: %SystemBoolean, null\n   
-    __retaddr_25: %SystemUInt32, 0x00006360\n    __VvbcBodyU_OnPageToggle_intnl_7:
+    __retaddr_25: %SystemUInt32, 0x00006430\n    __VvbcBodyU_OnPageToggle_intnl_7:
     %SystemInt32, 0\n    __VvbcBodyU_OnPageToggle_intnl_8: %SystemBoolean, null\n   
-    __retaddr_26: %SystemUInt32, 0x00006868\n    __VvbcBodyU_OnPageToggle_intnl_9:
+    __retaddr_26: %SystemUInt32, 0x00006938\n    __VvbcBodyU_OnPageToggle_intnl_9:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_10: %SystemInt32, 0\n   
     __VvbcBodyU_OnPageToggle_intnl_11: %SystemInt32, 0\n    __VvbcBodyU_OnPageToggle_intnl_12:
     %SystemBoolean, null\n    __VvbcBodyU_OnPageToggle_intnl_13: %SystemBoolean,
-    null\n    __retaddr_27: %SystemUInt32, 0x000073C0\n    ___SelectMatch_intnl_0:
-    %SystemBoolean, null\n    __retaddr_28: %SystemUInt32, 0x00007AC0\n    ___SelectMatch_intnl_1:
+    null\n    __retaddr_27: %SystemUInt32, 0x00007490\n    ___SelectMatch_intnl_0:
+    %SystemBoolean, null\n    __retaddr_28: %SystemUInt32, 0x00007B90\n    ___SelectMatch_intnl_1:
     %SystemBoolean, null\n    ___SelectPlayer_intnl_0: %SystemBoolean, null\n   
-    __retaddr_29: %SystemUInt32, 0x00007C54\n    ___SelectPlayer_intnl_1: %SystemBoolean,
+    __retaddr_29: %SystemUInt32, 0x00007D24\n    ___SelectPlayer_intnl_1: %SystemBoolean,
     null\n    ___SelectPractice_intnl_0: %SystemBoolean, null\n    __retaddr_30:
-    %SystemUInt32, 0x00007DE8\n    ___SelectPractice_intnl_1: %SystemBoolean, null\n   
+    %SystemUInt32, 0x00007EB8\n    ___SelectPractice_intnl_1: %SystemBoolean, null\n   
     ___SelectConfig_intnl_0: %SystemBoolean, null\n    __retaddr_31: %SystemUInt32,
-    0x00007F7C\n    ___SelectConfig_intnl_1: %SystemBoolean, null\n    ___SelectPerks_intnl_0:
-    %SystemBoolean, null\n    __retaddr_32: %SystemUInt32, 0x00008110\n    ___SelectPerks_intnl_1:
+    0x0000804C\n    ___SelectConfig_intnl_1: %SystemBoolean, null\n    ___SelectPerks_intnl_0:
+    %SystemBoolean, null\n    __retaddr_32: %SystemUInt32, 0x000081E0\n    ___SelectPerks_intnl_1:
     %SystemBoolean, null\n    ___SelectPitch_intnl_0: %SystemBoolean, null\n    __retaddr_33:
-    %SystemUInt32, 0x000082A4\n    ___SelectPitch_intnl_1: %SystemBoolean, null\n   
+    %SystemUInt32, 0x00008374\n    ___SelectPitch_intnl_1: %SystemBoolean, null\n   
     ___SelectPracticeSettings_intnl_0: %SystemBoolean, null\n    __retaddr_34: %SystemUInt32,
-    0x00008438\n    ___SelectPracticeSettings_intnl_1: %SystemBoolean, null\n   
+    0x00008508\n    ___SelectPracticeSettings_intnl_1: %SystemBoolean, null\n   
     ___SelectBattingPitcher_intnl_0: %SystemBoolean, null\n    __retaddr_35: %SystemUInt32,
-    0x000085CC\n    ___SelectBattingPitcher_intnl_1: %SystemBoolean, null\n    ___SelectKnock_intnl_0:
-    %SystemBoolean, null\n    __retaddr_36: %SystemUInt32, 0x00008760\n    ___SelectKnock_intnl_1:
+    0x0000869C\n    ___SelectBattingPitcher_intnl_1: %SystemBoolean, null\n    ___SelectKnock_intnl_0:
+    %SystemBoolean, null\n    __retaddr_36: %SystemUInt32, 0x00008830\n    ___SelectKnock_intnl_1:
     %SystemBoolean, null\n    ___SelectUmpire_intnl_0: %SystemBoolean, null\n   
-    __retaddr_37: %SystemUInt32, 0x000088F4\n    ___SelectUmpire_intnl_1: %SystemBoolean,
+    __retaddr_37: %SystemUInt32, 0x000089C4\n    ___SelectUmpire_intnl_1: %SystemBoolean,
     null\n    ___SelectRoster_intnl_0: %SystemBoolean, null\n    __retaddr_38: %SystemUInt32,
-    0x00008A88\n    ___SelectRoster_intnl_1: %SystemBoolean, null\n    ___SelectFielding_intnl_0:
-    %SystemBoolean, null\n    __retaddr_39: %SystemUInt32, 0x00008C1C\n    ___SelectFielding_intnl_1:
+    0x00008B58\n    ___SelectRoster_intnl_1: %SystemBoolean, null\n    ___SelectFielding_intnl_0:
+    %SystemBoolean, null\n    __retaddr_39: %SystemUInt32, 0x00008CEC\n    ___SelectFielding_intnl_1:
     %SystemBoolean, null\n    ___SelectBattingInfo_intnl_0: %SystemBoolean, null\n   
-    __retaddr_40: %SystemUInt32, 0x00008DB0\n    ___SelectBattingInfo_intnl_1: %SystemBoolean,
+    __retaddr_40: %SystemUInt32, 0x00008E80\n    ___SelectBattingInfo_intnl_1: %SystemBoolean,
     null\n    ___SelectPerksTab_intnl_0: %SystemBoolean, null\n    __retaddr_41:
-    %SystemUInt32, 0x00008F44\n    ___SelectPerksTab_intnl_1: %SystemBoolean, null\n   
-    __retaddr_42: %SystemUInt32, 0x00008FD0\n    ___OnMenuSummoned_intnl_0: %SystemDouble,
+    %SystemUInt32, 0x00009014\n    ___SelectPerksTab_intnl_1: %SystemBoolean, null\n   
+    __retaddr_42: %SystemUInt32, 0x000090A0\n    ___OnMenuSummoned_intnl_0: %SystemDouble,
     0\n    ___OnMenuSummoned_intnl_1: %SystemBoolean, null\n    __const_57: %SystemString,
     \"_UpdateMenuRoute\"\n    __const_58: %SystemString, \"menuRouteKind\"\n    ___OnMenuSummoned_intnl_2:
     %SystemObject, null\n    __const_59: %SystemObject, null\n    ___OnMenuSummoned_intnl_3:
@@ -12684,17 +12718,17 @@ MonoBehaviour:
     ___OnMenuSummoned_intnl_7: %SystemBoolean, null\n    ___OnMenuSummoned_intnl_8:
     %SystemObject, null\n    ___OnMenuSummoned_intnl_9: %SystemBoolean, null\n   
     ___OnMenuSummoned_intnl_10: %SystemInt32, 0\n    __retaddr_43: %SystemUInt32,
-    0x0000A56C\n    ___OnMenuSummoned_intnl_11: %SystemInt32, 0\n    __retaddr_44:
-    %SystemUInt32, 0x0000A5B0\n    ___OnMenuSummoned_intnl_12: %SystemInt32, 0\n   
+    0x0000A63C\n    ___OnMenuSummoned_intnl_11: %SystemInt32, 0\n    __retaddr_44:
+    %SystemUInt32, 0x0000A680\n    ___OnMenuSummoned_intnl_12: %SystemInt32, 0\n   
     ___OnMenuSummoned_intnl_13: %SystemBoolean, null\n    ___OnMenuSummoned_intnl_14:
-    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x0000AD74\n    ___OnMenuSummoned_intnl_15:
+    %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x0000AE44\n    ___OnMenuSummoned_intnl_15:
     %SystemBoolean, null\n    __const_60: %SystemString, \"_OnPageShown\"\n    __retaddr_46:
-    %SystemUInt32, 0x0000BC1C\n    __retaddr_47: %SystemUInt32, 0x0000C38C\n    __retaddr_48:
-    %SystemUInt32, 0x0000C3C4\n    ___OnMenuShown_intnl_0: %SystemDouble, 0\n   
-    __retaddr_49: %SystemUInt32, 0x0000C49C\n    __retaddr_50: %SystemUInt32, 0x0000C54C\n   
-    __retaddr_51: %SystemUInt32, 0x0000C584\n    ___OnMenuHidden_intnl_0: %SystemDouble,
-    0\n    __retaddr_52: %SystemUInt32, 0x0000C65C\n    __retaddr_53: %SystemUInt32,
-    0x0000C70C\n    __Apply_intnl_0: %SystemInt32, 0\n    __Apply_intnl_1: %SystemBoolean,
+    %SystemUInt32, 0x0000BCEC\n    __retaddr_47: %SystemUInt32, 0x0000C45C\n    __retaddr_48:
+    %SystemUInt32, 0x0000C494\n    ___OnMenuShown_intnl_0: %SystemDouble, 0\n   
+    __retaddr_49: %SystemUInt32, 0x0000C56C\n    __retaddr_50: %SystemUInt32, 0x0000C61C\n   
+    __retaddr_51: %SystemUInt32, 0x0000C654\n    ___OnMenuHidden_intnl_0: %SystemDouble,
+    0\n    __retaddr_52: %SystemUInt32, 0x0000C72C\n    __retaddr_53: %SystemUInt32,
+    0x0000C7DC\n    __Apply_intnl_0: %SystemInt32, 0\n    __Apply_intnl_1: %SystemBoolean,
     null\n    __Apply_intnl_2: %UnityEngineGameObject, null\n    __Apply_intnl_3:
     %SystemBoolean, null\n    __Apply_intnl_4: %SystemBoolean, null\n    __Apply_intnl_5:
     %SystemBoolean, null\n    __Apply_intnl_6: %SystemBoolean, null\n    __Apply_intnl_7:
@@ -12712,18 +12746,18 @@ MonoBehaviour:
     %SystemInt32, 0\n    __Apply_intnl_30: %SystemInt32, 0\n    __Apply_intnl_31:
     %SystemBoolean, null\n    __Apply_intnl_32: %SystemBoolean, null\n    __Apply_intnl_33:
     %SystemInt32, 0\n    __Apply_intnl_34: %SystemBoolean, null\n    __retaddr_54:
-    %SystemUInt32, 0x00011698\n    __Apply_intnl_35: %SystemInt32, 0\n    __Apply_intnl_36:
+    %SystemUInt32, 0x00011768\n    __Apply_intnl_35: %SystemInt32, 0\n    __Apply_intnl_36:
     %SystemBoolean, null\n    __Apply_intnl_37: %UnityEngineUIToggle, null\n    __Apply_intnl_38:
     %SystemBoolean, null\n    __Apply_intnl_39: %SystemBoolean, null\n    __Apply_intnl_40:
     %SystemBoolean, null\n    __Apply_intnl_41: %SystemBoolean, null\n    __Apply_intnl_42:
     %SystemInt32, 0\n    __Apply_intnl_43: %SystemInt32, 0\n    __Apply_intnl_44:
     %SystemBoolean, null\n    __Apply_intnl_45: %SystemBoolean, null\n    __retaddr_55:
-    %SystemUInt32, 0x00014F4C\n    __ApplyViews_intnl_0: %SystemBoolean, null\n   
+    %SystemUInt32, 0x0001501C\n    __ApplyViews_intnl_0: %SystemBoolean, null\n   
     __ApplyViews_intnl_1: %SystemBoolean, null\n    __const_61: %SystemString, \"_OnPageHidden\"\n   
-    __retaddr_56: %SystemUInt32, 0x00016514\n    __ApplyViews_intnl_2: %SystemInt32,
+    __retaddr_56: %SystemUInt32, 0x000165E4\n    __ApplyViews_intnl_2: %SystemInt32,
     0\n    __ApplyViews_intnl_3: %SystemBoolean, null\n    __ApplyViews_intnl_4:
-    %SystemBoolean, null\n    __retaddr_57: %SystemUInt32, 0x00016A64\n    __ApplyViews_intnl_5:
-    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x00017018\n    __SendToView__SystemInt32_SystemString_intnl_0:
+    %SystemBoolean, null\n    __retaddr_57: %SystemUInt32, 0x00016B34\n    __ApplyViews_intnl_5:
+    %SystemBoolean, null\n    __retaddr_58: %SystemUInt32, 0x000170E8\n    __SendToView__SystemInt32_SystemString_intnl_0:
     %SystemBoolean, null\n    __SendToView__SystemInt32_SystemString_intnl_1: %SystemInt32,
     0\n    __SendToView__SystemInt32_SystemString_intnl_2: %SystemBoolean, null\n   
     __SendToView__SystemInt32_SystemString_intnl_3: %VRCUdonUdonBehaviour, null\n   
@@ -13199,91 +13233,105 @@ MonoBehaviour:
     __CategoryOfPage__SystemInt32_L1:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L2:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L2:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_0\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_1\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_1\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L4\n   
     __CategoryOfPage__SystemInt32_L3:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L4:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L4:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_36\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_2\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_2\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L6\n   
     __CategoryOfPage__SystemInt32_L5:\n        PUSH, __const_0\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L6:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L6:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_19\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_3\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_3\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L8\n   
     __CategoryOfPage__SystemInt32_L7:\n        PUSH, __const_0\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L8:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L8:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_48\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_4\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_4\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L10\n   
     __CategoryOfPage__SystemInt32_L9:\n        PUSH, __const_36\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L10:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L10:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_49\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_5\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_5\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L12\n   
     __CategoryOfPage__SystemInt32_L11:\n        PUSH, __const_36\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L12:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L12:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_47\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_6\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_6\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L14\n   
     __CategoryOfPage__SystemInt32_L13:\n        PUSH, __const_36\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L14:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L14:\n       
     PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_50\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_7\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_7\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L16\n   
     __CategoryOfPage__SystemInt32_L15:\n        PUSH, __const_19\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L16:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_2\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L16:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_8\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_8\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_8\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L18\n   
-    __CategoryOfPage__SystemInt32_L17:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L17:\n        PUSH, __const_0\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L18:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_4\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L18:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_9\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_9\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_9\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L20\n   
-    __CategoryOfPage__SystemInt32_L19:\n        PUSH, __const_49\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L19:\n        PUSH, __const_19\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L20:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_51\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L20:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_2\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_10\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_10\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L22\n   
-    __CategoryOfPage__SystemInt32_L21:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L21:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L22:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_5\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L22:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_4\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_11\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_11\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L24\n   
-    __CategoryOfPage__SystemInt32_L23:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L23:\n        PUSH, __const_49\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L24:\n       
-    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_52\n        PUSH,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L24:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_51\n        PUSH,
     __CategoryOfPage__SystemInt32_intnl_12\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __CategoryOfPage__SystemInt32_intnl_12\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L26\n   
-    __CategoryOfPage__SystemInt32_L25:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    __CategoryOfPage__SystemInt32_L25:\n        PUSH, __const_12\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
     COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
-    __CategoryOfPage__SystemInt32_L26\n    __CategoryOfPage__SystemInt32_L26:\n       
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L26:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_5\n        PUSH,
+    __CategoryOfPage__SystemInt32_intnl_13\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __CategoryOfPage__SystemInt32_intnl_13\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L28\n   
+    __CategoryOfPage__SystemInt32_L27:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L28:\n       
+    PUSH, __CategoryOfPage__SystemInt32_p_0\n        PUSH, __const_52\n        PUSH,
+    __CategoryOfPage__SystemInt32_intnl_14\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __CategoryOfPage__SystemInt32_intnl_14\n        JUMP_IF_FALSE, __CategoryOfPage__SystemInt32_L30\n   
+    __CategoryOfPage__SystemInt32_L29:\n        PUSH, __const_48\n        PUSH, __CategoryOfPage__SystemInt32_ret\n       
+    COPY\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP,
+    __CategoryOfPage__SystemInt32_L30\n    __CategoryOfPage__SystemInt32_L30:\n       
     PUSH, __const_53\n        PUSH, __CategoryOfPage__SystemInt32_ret\n        COPY\n       
     PUSH, __CategoryOfPage__SystemInt32_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __CategoryOfPage__SystemInt32_retjump\n        JUMP_INDIRECT,
@@ -18517,10 +18565,10 @@ MonoBehaviour:
   - "=__recStack_SystemInt32\tArrayAlloc\t=SystemInt32Array\t1024\t\t\t\t\t"
   - "=__recStack_SystemBoolean\tArrayAlloc\t=SystemBooleanArray\t1024\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 2776
-  optExternAfter: 2776
-  optInsnBefore: 12858
-  optInsnAfter: 12858
-  optBytesBefore: 101056
-  optBytesAfter: 101056
+  optExternBefore: 2778
+  optExternAfter: 2778
+  optInsnBefore: 12886
+  optInsnAfter: 12886
+  optBytesBefore: 101264
+  optBytesAfter: 101264
   optStage: ran

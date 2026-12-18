@@ -133,6 +133,9 @@ controller.
 
 ## Glove
 
+Glove types (models by id, a catcher's mitt with a pocket sphere), skins and the display settings are
+in [glove variants](glove-variants.md); the fitting below is the base glove's (type 0).
+
 ### Synced fitting (Manual, PlayerObject owner)
 
 | Field | Meaning |

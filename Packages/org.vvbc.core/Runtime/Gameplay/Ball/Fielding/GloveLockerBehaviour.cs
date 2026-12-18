@@ -112,6 +112,11 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     [Tooltip("Fills of the hand buttons: the draft's throwing hand is drawn selected.")]
     public Image leftHandImage;
     public Image rightHandImage;
+    [Tooltip("Hand and size buttons: the hand and the size belong to the base glove (type 0), so they are not interactable while adjusting another type.")]
+    public Button leftHandButton;
+    public Button rightHandButton;
+    public Button scaleDownButton;
+    public Button scaleUpButton;
     public Color normalColor = new Color(0.16f, 0.22f, 0.28f, 1f);
     public Color selectedColor = new Color(0.12f, 0.55f, 0.85f, 1f);
     [Tooltip("The draft size (percent).")]
@@ -545,7 +550,8 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         bool equipped = _glove.equipped;
         bool holdsBall = _glove.HoldsBall();
         bool allowed = _glove.IsCalibrationAllowed();
-        SetText(stateTmp, (equipped ? "Glove: Equipped" : "Glove: Not equipped") +
+        string name = _glove.typeCount > 1 ? _glove.wornTypeName : "Glove";
+        SetText(stateTmp, name + (equipped ? ": Equipped" : ": Not equipped") +
             (automatic ? "\nRoster: " + ReasonName(_glove.AutomaticReason()) : "\nManual"));
         SetText(equipTmp, equipped ? "Unequip" : "Equip");
         SetInteractable(equipButton, !automatic && !calibrating && !(equipped && holdsBall));
@@ -556,6 +562,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
             if (holdsBall) hint = "Release the ball to change the glove.";
             else if (!allowed) hint = "Adjust: only as a fielder while the ball is dead.";
             else if (_glove.IsAutomaticPending()) hint = (_glove.AutomaticEquip() ? "Equipping" : "Unequipping") + " once the ball is released.";
+            else if (_glove.pendingTypeName.Length > 0) hint = "Changing to " + _glove.pendingTypeName + " once adjusting ends.";
             else if (automatic) hint = "The roster equips the glove during a match.";
         }
         SetText(hintTmp, hint);
@@ -568,20 +575,26 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         int hand = _glove.DraftThrowHand();
         bool held = _glove.IsHandleHeld();
         bool valid = _glove.DraftValid();
+        bool baseGlove = _glove.wornType == 0;
         SetColor(leftHandImage, hand == GloveBehaviour.HandLeft ? selectedColor : normalColor);
         SetColor(rightHandImage, hand == GloveBehaviour.HandRight ? selectedColor : normalColor);
         SetText(scaleTmp, Mathf.RoundToInt(_glove.DraftScale() * 100f) + "%");
+        _baseButtonsOn = baseGlove;
+        _ApplyBaseButtons();
         SetInteractable(saveButton, valid);
         SetInteractable(cancelButton, true);
         string status;
         if (held) status = "Release the glove where it fits.";
+        else if (!valid && !baseGlove) status = "Too far from the base glove (max " + _glove.maxTypeOffsetDistance.ToString("F2") + " m, "
+            + Mathf.RoundToInt(_glove.maxTypeOffsetAngle) + " deg): move it back.";
         else if (!valid) status = "Too far from the hand (max " + _glove.maxOffsetDistance.ToString("F2") + " m): move it closer.";
         else if (_saveRejected) status = "Not saved: the fitting is outside the limits.";
         else
         {
             status = _countdown.Length > 0 ? _countdown
                 : _glove.DraftChanged() ? "Save, or it saves by itself shortly."
-                : "Grab the glove with your throwing hand to move it.";
+                : baseGlove ? "Grab the glove with your throwing hand to move it."
+                : "Fine adjustment of " + _glove.wornTypeName + " only: grab it to move it (hand and size: base glove).";
         }
         SetText(adjustStatusTmp, status);
     }
@@ -600,6 +613,17 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         _applying = true;
         catchVolumeToggle.isOn = _catchVolumeOn;
         _applying = false;
+    }
+
+    // The hand and size buttons in one small method: the refresh above holds many locals, and each
+    // interactable write there would save and restore all of them.
+    private bool _baseButtonsOn;
+    public void _ApplyBaseButtons()
+    {
+        SetInteractable(leftHandButton, _baseButtonsOn);
+        SetInteractable(rightHandButton, _baseButtonsOn);
+        SetInteractable(scaleDownButton, _baseButtonsOn);
+        SetInteractable(scaleUpButton, _baseButtonsOn);
     }
 
     private static void SetText(TextMeshProUGUI text, string value)

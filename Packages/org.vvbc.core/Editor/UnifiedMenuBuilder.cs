@@ -72,6 +72,8 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("RosterPanelBehaviour", RosterFolder);
             UmpireConsoleBuilder.EnsureProgram("ManualPitchPanelBehaviour", BallFolder);
             UmpireConsoleBuilder.EnsureProgram("GloveLockerBehaviour", FieldingFolder);
+            UmpireConsoleBuilder.EnsureProgram("GloveStylePageBehaviour", FieldingFolder);
+            UmpireConsoleBuilder.EnsureProgram("GloveDisplaySettingsBehaviour", FieldingFolder);
             UmpireConsoleBuilder.EnsureProgram("FieldModeMenuBehaviour", MatchFolder);
             UmpireConsoleBuilder.EnsureProgram("PerkPageBehaviour", PerkFolder);
             UmpireConsoleBuilder.EnsureProgram("PitchRepertoirePageBehaviour", PerkFolder);
@@ -128,6 +130,9 @@ namespace VVBC.Editor
             var roster = Logic("RosterPanel", "RosterPanelBehaviour", RosterFolder);
             var pitch = Logic("ManualPitchPanel", "ManualPitchPanelBehaviour", BallFolder);
             var glove = Logic("GloveLocker", "GloveLockerBehaviour", FieldingFolder);
+            // Player / Glove (glove-variants.md); the display settings are found by name by every glove and AI body.
+            var gloveStyle = Logic("GloveStyle", "GloveStylePageBehaviour", FieldingFolder);
+            var gloveDisplay = Logic(GloveDisplaySettingsName, "GloveDisplaySettingsBehaviour", FieldingFolder);
             var batting = Logic("BattingInfo", "BattingInfoPageBehaviour", MenuFolder);
             // Read by every batting result panel (set by Connect).
             var panelSettings = Logic(VVBC.Menu.BattingPanelSettingsBehaviour.SettingsName, BattingResultPanelBuilder.SettingsProgram, MenuFolder);
@@ -166,11 +171,12 @@ namespace VVBC.Editor
             // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3, Perks 4, Pitch 5).
             int[] categoryIds = { 0, 2, 1, 4, 5, 3 };
             string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Pitch", "Config" };
-            string[][] pageNames = { new[] { "Umpire", "Roster", "Perk Rules" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Fielding", "Batting" },
-                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball" } };
-            int[][] pageIds = { new[] { 0, 1, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules }, new[] { 4, 5, 6 }, new[] { 2, 3 },
+            string[][] pageNames = { new[] { "Umpire", "Roster", "Perk Rules" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Fielding", "Batting", "Glove" },
+                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball", "Glove" } };
+            int[][] pageIds = { new[] { 0, 1, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules }, new[] { 4, 5, 6 }, new[] { 2, 3, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveStyle },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkBuild, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerks, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkPlayers },
-                new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire }, new[] { 7 } };
+                new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire },
+                new[] { 7, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay } };
             for (int slot = 0; slot < categoryIds.Length; slot++)
             {
                 int c = categoryIds[slot];
@@ -208,7 +214,11 @@ namespace VVBC.Editor
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules] = perkRules;
             pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire] = BuildPitchRepertoirePage(pageHost, repertoire);
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire] = repertoire;
-            // Ids 9-12 are unused (perk-build.md 6.0): no page.
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveStyle] = BuildGloveStylePage(pageHost, gloveStyle);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveStyle] = gloveStyle;
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay] = BuildGloveDisplayPage(pageHost, gloveDisplay);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay] = gloveDisplay;
+            // Ids 11-12 are unused (perk-build.md 6.0): no page.
             for (int p = 1; p < pageCount; p++) if (pages[p] != null) pages[p].SetActive(false);
             views[0] = _console; views[1] = roster; views[2] = pitch; views[3] = batting;
             views[4] = fieldMode; views[5] = equipment; views[6] = knockPanel; views[7] = visibility;
@@ -1851,7 +1861,8 @@ namespace VVBC.Editor
             Label(panel, "Heading", pad, 24f, InnerW - 2f * pad, 52f, "ADJUST GLOVE", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
             var explain = Label(panel, "Explain", pad, 84f, InnerW - 2f * pad, 72f,
                 "Grab the glove in the world with your throwing hand to set its position and angle, and release it where it fits. " +
-                "A valid change saves by itself after a short wait with the glove released, or when the menu closes.",
+                "A valid change saves by itself after a short wait with the glove released, or when the menu closes. " +
+                "Another glove type keeps the hand and size of the base glove and saves only its own fine adjustment.",
                 FontSmall, MutedText);
             explain.alignment = TextAlignmentOptions.TopLeft;
             explain.enableWordWrapping = true;
@@ -1864,9 +1875,9 @@ namespace VVBC.Editor
 
             y += bh + 40f;
             Label(panel, "SizeLabel", pad, y, labelW, bh, "SIZE", FontNormal, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
-            MenuButton(panel, "ScaleDown", x, y, 160f, bh, "-", FontHuge, glove, "ScaleDown", out _);
+            var scaleDown = MenuButton(panel, "ScaleDown", x, y, 160f, bh, "-", FontHuge, glove, "ScaleDown", out _);
             var scale = Label(panel, "Scale", x + 160f + gap, y, 288f, bh, "100%", FontHuge, TextColor);
-            MenuButton(panel, "ScaleUp", x + 160f + 288f + 2f * gap, y, 160f, bh, "+", FontHuge, glove, "ScaleUp", out _);
+            var scaleUp = MenuButton(panel, "ScaleUp", x + 160f + 288f + 2f * gap, y, 160f, bh, "+", FontHuge, glove, "ScaleUp", out _);
 
             y += bh + 40f;
             var status = Label(panel, "Status", pad, y, InnerW - 2f * pad, 64f, "", FontLarge, AccentText);
@@ -1881,11 +1892,158 @@ namespace VVBC.Editor
             Set(glove, "adjustPanel", panel.gameObject);
             Set(glove, "leftHandImage", Indicator(left, "Fill"));
             Set(glove, "rightHandImage", Indicator(right, "Fill"));
+            Set(glove, "leftHandButton", left);
+            Set(glove, "rightHandButton", right);
+            Set(glove, "scaleDownButton", scaleDown);
+            Set(glove, "scaleUpButton", scaleUp);
             Set(glove, "scaleTmp", scale);
             Set(glove, "adjustStatusTmp", status);
             Set(glove, "saveButton", save);
             Set(glove, "cancelButton", cancel);
             panel.gameObject.SetActive(false);
+        }
+
+        // ---- Glove pages (docs/development/glove-variants.md) ----
+
+        // GloveDisplaySettingsBehaviour.SettingsName: found by name by every glove and AI body.
+        internal const string GloveDisplaySettingsName = "VVBCGloveDisplay";
+        private const int GloveSlots = 8; // GloveStylePageBehaviour.SlotCount
+
+        // Player / Glove: the type buttons, the worn type's fine adjustment, its preset skins and
+        // its custom image URL.
+        private static GameObject BuildGloveStylePage(RectTransform host, UdonBehaviour view)
+        {
+            var page = Page(host, "GloveStylePage");
+            const float slotGap = 16f, rowGap = 12f, slotH = 84f;
+            float slotW = (InnerW - 3f * slotGap) / 4f;
+            Label(page, "TypeHeading", 0f, 0f, InnerW, 44f, "GLOVE TYPE", FontNormal, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var typeButtons = new Button[GloveSlots];
+            var typeTexts = new TextMeshProUGUI[GloveSlots];
+            var typeFills = new Image[GloveSlots];
+            for (int i = 0; i < GloveSlots; i++)
+            {
+                float x = (i % 4) * (slotW + slotGap), y = 52f + (i / 4) * (slotH + rowGap);
+                typeButtons[i] = MenuButton(page, "Type" + i, x, y, slotW, slotH, "", FontNormal, view, "_Type" + i, out typeTexts[i]);
+                typeFills[i] = Indicator(typeButtons[i], "Fill");
+            }
+            float hintY = 52f + 2f * (slotH + rowGap);
+            var hint = Label(page, "TypeHint", 0f, hintY, InnerW, 40f, "", FontSmall, MutedText);
+            hint.alignment = TextAlignmentOptions.MidlineLeft;
+            hint.enableWordWrapping = true;
+
+            float offsetY = hintY + 52f;
+            var offset = Label(page, "Offset", 0f, offsetY, InnerW - 340f, 72f, "", FontSmall, TextColor);
+            offset.alignment = TextAlignmentOptions.MidlineLeft;
+            offset.enableWordWrapping = true;
+            var reset = MenuButton(page, "ResetOffset", InnerW - 320f, offsetY, 320f, 72f, "RESET FINE ADJUSTMENT", FontSmall, view, "_ResetOffset", out _);
+
+            float skinY = offsetY + 96f;
+            Label(page, "SkinHeading", 0f, skinY, InnerW, 44f, "SKIN", FontNormal, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var skinButtons = new Button[GloveSlots];
+            var skinTexts = new TextMeshProUGUI[GloveSlots];
+            var skinFills = new Image[GloveSlots];
+            var previews = new RawImage[GloveSlots];
+            for (int i = 0; i < GloveSlots; i++)
+            {
+                float x = (i % 4) * (slotW + slotGap), y = skinY + 52f + (i / 4) * (slotH + rowGap);
+                skinButtons[i] = MenuButton(page, "Skin" + i, x, y, slotW, slotH, "", FontSmall, view, "_Skin" + i, out skinTexts[i]);
+                skinFills[i] = Indicator(skinButtons[i], "Fill");
+                // The preview on the button's left end, over the button (no raycast).
+                var go = new GameObject("Skin" + i + "Preview", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+                go.layer = page.gameObject.layer;
+                go.transform.SetParent(page, false);
+                Place((RectTransform)go.transform, x + 12f, y + 12f, slotH - 24f, slotH - 24f, 1f);
+                previews[i] = go.GetComponent<RawImage>();
+                previews[i].raycastTarget = false;
+            }
+
+            float customY = skinY + 52f + 2f * (slotH + rowGap) + 8f;
+            float customH = InnerH - customY;
+            var custom = VisibilityRow(page, "Custom", customY, customH, "CUSTOM SKIN",
+                "An image from a URL instead of the preset (made on the glove's UV template). Others see it unless they hide custom skins.",
+                view, "_CustomToggled");
+            var url = UrlField(page, "Url", 32f, customY + 106f, InnerW - 300f, 56f, "https://... (press Enter)");
+            UnityEventTools.AddStringPersistentListener(url.onEndEdit, view.SendCustomEvent, "_UrlEntered");
+            var status = Label(page, "CustomStatus", 32f, customY + 166f, InnerW - 300f, Mathf.Max(40f, customH - 176f), "", FontSmall, AccentText);
+            status.alignment = TextAlignmentOptions.TopLeft;
+            status.enableWordWrapping = true;
+
+            Set(view, "typeButtons", typeButtons);
+            Set(view, "typeTexts", typeTexts);
+            Set(view, "typeFills", typeFills);
+            Set(view, "typeHintTmp", hint);
+            Set(view, "offsetTmp", offset);
+            Set(view, "resetOffsetButton", reset);
+            Set(view, "skinButtons", skinButtons);
+            Set(view, "skinTexts", skinTexts);
+            Set(view, "skinFills", skinFills);
+            Set(view, "skinPreviews", previews);
+            Set(view, "urlField", url);
+            Set(view, "customToggle", custom);
+            Set(view, "customStatusTmp", status);
+            return page.gameObject;
+        }
+
+        // Config / Glove: what this client draws (switch on = shown).
+        private static GameObject BuildGloveDisplayPage(RectTransform host, UdonBehaviour display)
+        {
+            var page = Page(host, "GloveDisplayPage");
+            Label(page, "Heading", 32f, 8f, InnerW - 64f, 44f, "GLOVE DISPLAY", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var explain = Label(page, "Explain", 32f, 54f, InnerW - 64f, 40f,
+                "Your own view only, to lower the drawing load. Catching is not changed.", FontSmall, MutedText);
+            explain.alignment = TextAlignmentOptions.TopLeft;
+            explain.enableWordWrapping = true;
+            const float top = 104f, rowH = 120f, gap = 10f;
+            var own = VisibilityRow(page, "Own", top, rowH, "MY GLOVE", "Your own glove (in your hand and in mirrors).", display, "_OwnToggled");
+            var others = VisibilityRow(page, "Others", top + rowH + gap, rowH, "OTHERS' GLOVES",
+                "Every other player's glove and the AI fielders' gloves.", display, "_OthersToggled");
+            var skins = VisibilityRow(page, "CustomSkins", top + 2f * (rowH + gap), rowH, "OTHERS' CUSTOM SKINS",
+                "Images from other players' URLs; off draws their preset skin and downloads nothing.", display, "_CustomSkinsToggled");
+            Set(display, "ownToggle", own);
+            Set(display, "othersToggle", others);
+            Set(display, "customSkinsToggle", skins);
+            return page.gameObject;
+        }
+
+        // A one-line VRChat URL input (VRCUrlInputField: a URL cannot be set from text in Udon).
+        private static VRC.SDK3.Components.VRCUrlInputField UrlField(RectTransform parent, string name, float x, float y, float w, float h, string placeholder)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.layer = parent.gameObject.layer;
+            go.transform.SetParent(parent, false);
+            Place((RectTransform)go.transform, x, y, w, h, 1f);
+            var image = go.GetComponent<Image>();
+            image.color = new Color(0.08f, 0.11f, 0.14f, 1f);
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Text TextChild(string childName, string value, Color color)
+            {
+                var child = new GameObject(childName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                child.layer = go.layer;
+                child.transform.SetParent(go.transform, false);
+                var rect = (RectTransform)child.transform;
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = new Vector2(16f, 4f);
+                rect.offsetMax = new Vector2(-16f, -4f);
+                var text = child.GetComponent<Text>();
+                text.font = font;
+                text.fontSize = (int)FontSmall;
+                text.color = color;
+                text.alignment = TextAnchor.MiddleLeft;
+                text.supportRichText = false;
+                text.horizontalOverflow = HorizontalWrapMode.Overflow;
+                text.text = value;
+                return text;
+            }
+            var placeholderText = TextChild("Placeholder", placeholder, MutedText);
+            var valueText = TextChild("Text", "", TextColor);
+            var field = go.AddComponent<VRC.SDK3.Components.VRCUrlInputField>();
+            field.targetGraphic = image;
+            field.textComponent = valueText;
+            field.placeholder = placeholderText;
+            field.lineType = VRC.SDK3.Components.VRCUrlInputField.LineType.SingleLine;
+            field.navigation = new Navigation { mode = Navigation.Mode.None };
+            return field;
         }
 
         // ---- Batting Info page: the latest result, in three groups ----

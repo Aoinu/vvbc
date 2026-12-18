@@ -419,6 +419,14 @@ A caught ball is shown at `gloveSocket` (empty: the humanoid left hand bone) and
 (0.25 s) into a Throw plan, at `ballSocket` (the throwing hand). Both are only where the ball is
 drawn: catches, throw origins and times come from the plan.
 
+### Gloves by role
+
+`AiActorBehaviour.roleGloves` / `roleGlovePockets` (by role P..RF) set a glove model and its pocket
+for each role, `defaultGlove` / `defaultGlovePocket` the rest. Only the current role's model is
+active and its pocket is the `gloveSocket`; the choice runs when the role changes, never per frame.
+The bodies register with `Logic/VVBCGloveDisplay`, and OTHERS' GLOVES hides them
+([glove variants](glove-variants.md) 5).
+
 ### Avatar and animations (Ballpark, 2026-12-14)
 
 The Ballpark uses `AiActor Puddle.prefab`, a variant of the core prefab with the right-handed

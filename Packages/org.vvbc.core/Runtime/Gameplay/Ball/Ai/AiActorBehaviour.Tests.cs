@@ -89,4 +89,29 @@ public partial class AiActorBehaviour
         Assert.AreEqual(7, AiPlanRules.IconTargetCell(AiPlanRules.ThrowToPitcher));
         Assert.AreEqual(15, AiPlanRules.IconTargetCell(AiPlanRules.ThrowToRole + AiPlanRules.RoleRF));
     }
+
+    [TsukimiTest]
+    public void EachRoleWearsItsGloveOrTheDefault()
+    {
+        // The behaviour's own object stands in for the catcher's mitt; no default glove is set.
+        GameObject mitt = gameObject;
+        Transform mittPocket = transform;
+        defaultGlove = null;
+        defaultGlovePocket = null;
+        _baseGloveSocket = null;
+        roleGloves = new GameObject[] { null, mitt };
+        roleGlovePockets = new Transform[] { null, mittPocket };
+        Assert.IsTrue(GloveOfRole(1) == mitt, "the catcher's mitt");
+        Assert.IsTrue(PocketOfRole(1) == mittPocket);
+        Assert.IsTrue(GloveOfRole(0) == null, "no model for P: the default");
+        Assert.IsTrue(PocketOfRole(0) == null);
+        Assert.IsTrue(GloveOfRole(6) == null, "past the list: the default");
+        Assert.IsTrue(GloveOfRole(-1) == null, "no role");
+        defaultGlove = mitt;
+        Assert.IsTrue(GloveOfRole(0) == mitt, "the default glove");
+        slot = 11;
+        Assert.AreEqual(1, GloveRole(), "slot 11 is the catcher of the second team (10 roles a team, DH included)");
+        slot = -1;
+        Assert.AreEqual(-1, GloveRole());
+    }
 }

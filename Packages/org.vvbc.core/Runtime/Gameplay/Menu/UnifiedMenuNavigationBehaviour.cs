@@ -127,8 +127,11 @@ namespace VVBC.Menu
         public const int PageKnock = 6;
         public const int PageBallVisibility = 7;
         // Perks (docs/development/perk-build.md 6.0): the Build, Perks and Players tabs. The Perks
-        // tab is one scrolling page of every perk category; the old per-category ids 9-12 are unused.
+        // tab is one scrolling page of every perk category; the old per-category ids 11-12 are unused.
         public const int PagePerks = 8;
+        // Glove types and skins (docs/development/glove-variants.md): Player > Glove, Config > Glove.
+        public const int PageGloveStyle = 9;
+        public const int PageGloveDisplay = 10;
         public const int PagePitchRepertoire = 13;
         // Match: the umpire's per-instance BAN and free grants.
         public const int PagePerkRules = 14;
@@ -136,7 +139,7 @@ namespace VVBC.Menu
         public const int PagePerkPlayers = 16;
         public const int PageCount = 17;
 
-        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks, -, -, -, -, Pitch Repertoire, Perk Rules, Perk Build, Perk Players)")]
+        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks, Glove Style, Glove Display, -, -, Pitch Repertoire, Perk Rules, Perk Build, Perk Players)")]
         [Tooltip("The page objects; only the selected one is active.")]
         public GameObject[] pages = new GameObject[PageCount];
         [Tooltip("The Behaviour drawing each page (sent _OnPageShown / _OnPageHidden). Empty entries are allowed.")]
@@ -218,6 +221,8 @@ namespace VVBC.Menu
                 case PageBattingPitcher: return CategoryPractice;
                 case PageKnock: return CategoryPractice;
                 case PageBallVisibility: return CategoryConfig;
+                case PageGloveStyle: return CategoryPlayer;
+                case PageGloveDisplay: return CategoryConfig;
                 case PagePerks: return CategoryPerks;
                 case PagePitchRepertoire: return CategoryPitch;
                 case PagePerkRules: return CategoryMatch;
