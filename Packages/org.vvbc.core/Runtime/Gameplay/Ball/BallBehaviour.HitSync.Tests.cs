@@ -36,6 +36,18 @@ public partial class BallBehaviour
     }
 
     [TsukimiTest]
+    public void OnlyASnapshotOlderThanTheWindowIsReportedAsCut()
+    {
+        // Issue #58: the time shown is the age as a float, which is below the age about every second time.
+        double age = 0.0980000000272412;
+        Assert.IsFalse(CatchUpCut(age, (float)age, 3f), "a fresh throw is shown from its age");
+        Assert.IsFalse(CatchUpCut(0.308999999979278, 0.309f, 3f));
+        Assert.IsFalse(CatchUpCut(3.0, 3f, 3f), "exactly the window");
+        Assert.IsTrue(CatchUpCut(3.04, 3f, 3f), "shown from the window");
+        Assert.IsFalse(CatchUpCut(3.04, 0f, 0f), "no window: nothing is caught up");
+    }
+
+    [TsukimiTest]
     public void AStalePitchIsStillStopped()
     {
         maximumCatchupSeconds = 3f;

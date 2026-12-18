@@ -1518,7 +1518,7 @@ public partial class BallBehaviour
             if (networkDiagnostics) Diag("apply kind=" + _acceptedKind + " stopped age=" + elapsed);
             return;
         }
-        if (elapsed > duration && duration > 0f)
+        if (CatchUpCut(elapsed, duration, maximumCatchupSeconds))
             Debug.LogWarning("BallNetwork: flight snapshot older than the catch-up window, shown from " + duration + " s: " + elapsed);
         bool pitch = IsPitchKind(_acceptedKind);
         if (!pitch) duration = WholeSteps(duration, Time.fixedDeltaTime);
@@ -1697,6 +1697,14 @@ public partial class BallBehaviour
     // The server time of a local glove catch made now: a flight held back before this glove
     // is caught at its own time (the snapshot's time plus the flight time), on the same time
     // line as the publisher and the runners.
+    // The flight is shown from the catch-up window, not from its age: the snapshot was older than
+    // the window. The age is compared with the window itself; `shown` is the age rounded to a
+    // float, which is below it about every second time (issue #58).
+    public static bool CatchUpCut(double elapsed, float shown, float window)
+    {
+        return shown > 0f && elapsed > window;
+    }
+
     private double LocalCatchServerTime(double now)
     {
         return _heldBackFlight == flightSequence ? FoldServerTime(now - _heldBackSeconds) : now;
