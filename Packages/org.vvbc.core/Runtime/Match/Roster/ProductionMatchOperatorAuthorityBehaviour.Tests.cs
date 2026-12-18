@@ -11,6 +11,18 @@ public partial class ProductionMatchOperatorAuthorityBehaviour
         Assert.AreEqual(ReasonLeave, ChangeReason(3, true));
     }
 
+    // Issue #62: the token reaches the next player before OnPlayerLeft of the umpire who left.
+    [TsukimiTest]
+    public void ALeaveRightAfterAClaimPutsTheReasonRight()
+    {
+        Assert.IsTrue(LeaveCorrects(3, 3, 0.0), "the umpire it was taken from leaves in the same moment");
+        Assert.IsTrue(LeaveCorrects(3, 3, 2.0));
+        Assert.IsFalse(LeaveCorrects(3, 3, 2.5), "a claim, and that player left later");
+        Assert.IsFalse(LeaveCorrects(4, 3, 0.1), "someone else left");
+        Assert.IsFalse(LeaveCorrects(0, 0, 0.1), "no claim was logged");
+        Assert.IsFalse(LeaveCorrects(3, 3, -1.0));
+    }
+
     [TsukimiTest]
     public void LogLinesAreJson()
     {
