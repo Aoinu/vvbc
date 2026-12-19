@@ -282,7 +282,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
         double now = Networking.GetServerTimeInSeconds();
         LogStep(Time.fixedDeltaTime);
         BeginFlight(sequence, pitcher, number, now, position, Time.time);
-        AfterChange();
+        _AfterChange();
     }
 
     // Every ground bounce: the first one of the batted flight is its landing.
@@ -301,7 +301,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
         if (!open || localLandingSeen || ball == null) return;
         if (ball.flightSequence != _flightSequence || !ball.BattedFlight()) return;
         NoteLocalLanding(KindLanding, ball.transform.position, Networking.GetServerTimeInSeconds());
-        AfterChange();
+        _AfterChange();
     }
 
     // A fence, wall or net touched by the batted flight: a landing when it is the first contact.
@@ -320,7 +320,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
         if (!open || localLandingSeen || ball == null) return;
         if (ball.flightSequence != _flightSequence || !ball.BattedFlight()) return;
         NoteLocalLanding(KindFence, ball.transform.position, Networking.GetServerTimeInSeconds());
-        AfterChange();
+        _AfterChange();
     }
 
     // Every change of the Ball's accepted state: the batted ball's Hit, its first possession.
@@ -340,7 +340,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
         if (hitKnown && catchKnown && !_waitHas[SlotLanding] && !_waitHas[SlotCrossing]) return;
         if (ball.GetPossessionHistoryRevision() == _histRevision) return;
         ReadHistory();
-        AfterChange();
+        _AfterChange();
     }
 
     // The next pitch: everything clears.
@@ -357,8 +357,8 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
 #endif
     {
         if (!open) return;
-        ClearMarkers();
-        AfterChange();
+        _ClearMarkers();
+        _AfterChange();
     }
 
     // The crossing watch: one step of the ball per fixed step.
@@ -384,7 +384,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
         Vector3 position = ball.transform.position;
         float speed = body != null ? body.velocity.magnitude : 0f;
         TrackStep(position, Networking.GetServerTimeInSeconds(), speed, Time.time);
-        if (localCrossingSeen) AfterChange();
+        if (localCrossingSeen) _AfterChange();
         else if (!tracking) SetRunning(false);
     }
 
@@ -410,7 +410,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
         string result = ReceivePoint(by, kind, position, time, hit);
         Evt("recv", "\"by\":" + by + ",\"kind\":\"" + KindName(kind) + "\"," + VecFields(position) + ",\"t\":" + Fixed(time) +
             ",\"hitT\":" + Fixed(hit) + ",\"result\":\"" + result + "\"");
-        AfterChange();
+        _AfterChange();
     }
 
     // Sends the batter's points while the network has room; retried while it is clogged.
@@ -441,7 +441,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
     // ---- Applying a change (side effects only: few locals) ----
 
     // After any change of the state: the discs, the crossing watch and the sending follow it.
-    public void AfterChange()
+    public void _AfterChange()
     {
         if (TakeLocalPointsAsBatter()) ScheduleSend();
         UpdateDiscs();
@@ -524,7 +524,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
         if (ball == null) return;
         _histRevision = ball.GetPossessionHistoryRevision();
         _histCount = ball.CopyPossessionHistory(_histFields, _histTimes, _histPositions);
-        if (open) ApplyHistory();
+        if (open) _ApplyHistory();
     }
 
     // ---- Decisions (explicit values only; tested directly) ----
@@ -538,7 +538,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
         bool same = open && pitcher > 0 && pitcher == lineagePitcher && number == lineageNumber;
         if (!same)
         {
-            if (open) ClearMarkers();
+            if (open) _ClearMarkers();
             open = true;
             lineagePitcher = pitcher;
             lineageNumber = number;
@@ -554,7 +554,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
             _trackStart = clock;
             _restStart = -1f;
         }
-        ApplyHistory();
+        _ApplyHistory();
     }
 
     // The newest Hit of the history with this lineage that is not the previous batted ball's; -1
@@ -572,7 +572,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
     }
 
     // The batted ball's Hit (once it is in the history) and its first possession after it.
-    public void ApplyHistory()
+    public void _ApplyHistory()
     {
         if (!open) return;
         int hit = -1;
@@ -786,7 +786,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
 
     // Clears every marker of the batted ball (a pitch, another batted ball). Unsent points are
     // dropped and logged; the batted ball is remembered so its late points are stale.
-    public void ClearMarkers()
+    public void _ClearMarkers()
     {
         if (sendLanding || sendCrossing)
             Evt("drop", "\"kinds\":\"" + (sendLanding ? KindName(landingKind) : "") + (sendLanding && sendCrossing ? "," : "") +

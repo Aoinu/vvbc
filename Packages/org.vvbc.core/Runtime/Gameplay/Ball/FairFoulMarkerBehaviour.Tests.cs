@@ -130,7 +130,7 @@ public partial class FairFoulMarkerBehaviour
         BeginFlight(1, 7, 3, 100.0, Vector3.zero, 0f);
         Assert.IsFalse(hitKnown, "the batter's own hit is not accepted yet");
         SetTestHit(7, 3, 5, 99.9);
-        ApplyHistory();
+        _ApplyHistory();
         Assert.IsTrue(hitKnown, "known");
         Assert.AreEqual(5, hitPublisher, "the batter");
         Assert.IsTrue(hitTime == 99.9, "the Hit stamp");
@@ -167,7 +167,7 @@ public partial class FairFoulMarkerBehaviour
         Assert.IsFalse(landingKnown, "cleared");
         Assert.IsFalse(hitKnown, "the previous knock's Hit is not taken for the new one");
         PushTestEntry(BallBehaviour.HistoryKindHit, 0, 0, 4, 0, 59.95, Vector3.zero);
-        ApplyHistory();
+        _ApplyHistory();
         Assert.IsTrue(hitKnown, "the new knock's Hit");
         Assert.IsTrue(hitTime == 59.95, "its stamp");
     }
@@ -182,7 +182,7 @@ public partial class FairFoulMarkerBehaviour
         PushTestEntry(BallBehaviour.HistoryKindPossession, 7, 3, 8, 8, 102.0, new Vector3(3f, 1.2f, 40f));
         PushTestEntry(BallBehaviour.HistoryKindThrow, 7, 3, 8, 0, 103.0, new Vector3(3f, 1.5f, 40f));
         PushTestEntry(BallBehaviour.HistoryKindPossession, 7, 3, 9, 9, 104.0, new Vector3(0f, 1f, 20f));
-        ApplyHistory();
+        _ApplyHistory();
         Assert.IsTrue(catchKnown, "caught");
         Assert.AreEqual(8, catchHolder, "the first fielder");
         Assert.IsTrue(Near(new Vector3(3f, 1.2f, 40f), catchPoint, 0.0001f), "where it was caught");
@@ -197,7 +197,7 @@ public partial class FairFoulMarkerBehaviour
         BeginFlight(1, 7, 3, 100.0, Vector3.zero, 0f);
         // A recall clears the lineage.
         PushTestEntry(BallBehaviour.HistoryKindPossession, 0, 0, 1, 1, 110.0, Vector3.zero);
-        ApplyHistory();
+        _ApplyHistory();
         Assert.IsFalse(catchKnown, "no catch");
     }
 
@@ -306,7 +306,7 @@ public partial class FairFoulMarkerBehaviour
         Assert.AreEqual("waiting", ReceivePoint(5, KindLanding, new Vector3(1f, 0.04f, 30f), 101.0, 99.9), "the Hit has not arrived");
         Assert.IsFalse(landingKnown, "not shown yet");
         SetTestHit(7, 3, 5, 99.9);
-        ApplyHistory();
+        _ApplyHistory();
         Assert.IsTrue(landingKnown, "shown once the Hit is known");
         Assert.IsTrue(landingTime == 101.0, "its time");
     }
@@ -317,7 +317,7 @@ public partial class FairFoulMarkerBehaviour
         BeginFlight(1, 7, 3, 100.0, Vector3.zero, 0f);
         ReceivePoint(5, KindLanding, new Vector3(1f, 0.04f, 30f), 101.0, 80.0);
         SetTestHit(7, 3, 5, 99.9);
-        ApplyHistory();
+        _ApplyHistory();
         Assert.IsFalse(landingKnown, "not this batted ball's");
     }
 
@@ -326,7 +326,7 @@ public partial class FairFoulMarkerBehaviour
     {
         SetTestHit(7, 3, 5, 99.9);
         BeginFlight(1, 7, 3, 100.0, Vector3.zero, 0f);
-        ClearMarkers();
+        _ClearMarkers();
         Assert.AreEqual("stale", ReceivePoint(5, KindLanding, Vector3.zero, 101.0, 99.9), "after the next pitch");
         Assert.AreEqual("stale", ReceivePoint(5, 9, Vector3.zero, 101.0, 99.9), "an unknown kind");
     }
@@ -343,7 +343,7 @@ public partial class FairFoulMarkerBehaviour
         NoteLocalLanding(KindLanding, new Vector3(1f, 0.04f, 30f), 101.0);
         TakeLocalPointsAsBatter();
         NoteCatch(new Vector3(1f, 1f, 31f), 101.5, 8, 8);
-        ClearMarkers();
+        _ClearMarkers();
         Assert.IsFalse(open || hitKnown || landingKnown || crossingKnown || catchKnown, "nothing left");
         Assert.IsFalse(sendLanding || sendCrossing, "unsent points dropped");
         Assert.IsFalse(LandingVisible() || CrossingVisible(), "nothing shown");
