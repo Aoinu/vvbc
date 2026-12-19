@@ -65038,7 +65038,8 @@ MonoBehaviour:
   m_text: Grab the glove in the world with your throwing hand to set its position
     and angle, and release it where it fits. A valid change saves by itself after
     a short wait with the glove released, or when the menu closes. Another glove
-    type keeps the hand and size of the base glove and saves only its own fine adjustment.
+    type keeps the hand of the base glove and saves its own fine adjustment. The
+    size is shared by every type.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

@@ -77,14 +77,15 @@ Mount = 手のボーン × 基本フィッティング × 種別差分
   差分はグローブメッシュとアバターの組み合わせによる微調整用。
 - Adjust の動作:
   - 0 番を着けているとき: 基本フィッティングを調整する（全種別が一緒に動く）。
-  - それ以外を着けているとき: その種別の差分だけを調整する（基本は変わらない）。メニューに「この種別の微調整」と出し、
+  - それ以外を着けているとき: その種別の差分を調整する（基本の手・位置・回転は変わらない）。サイズだけは共通の `gloveScale` を
+    どの種別からでも変えられる（役割で 0 番を選べない捕手などが試合中に調整できるようにするため。2026-12-19）。メニューに「この種別の微調整」と出し、
     「差分をリセット」ボタンを置く。
 - 差分の保存: `vvbc.glove.typeOffset.<id>.position` / `.rotation`、作ったときの投げ手は `.hand`。投げ手が違えば無視する
   （現行と同じく左右のボーン座標は鏡像にならないため）。
 - 同期: 今着けている種別の差分だけを送る。各クライアントは種別・基本・差分が変わったときに
   「基本 × 差分」を 1 つのオフセットにまとめておくので、`PostLateUpdate` の毎フレーム処理は増えない。
 - 差分の許容範囲: 位置 ±0.10 m、回転 ±30°。範囲外の Save は拒否する（現行の基本フィッティングの制限と同じ扱い）。
-- スケールは基本の `gloveScale` だけ（種別ごとのスケール差分は持たない）。
+- スケールは基本の `gloveScale` だけ（種別ごとのスケール差分は持たない）。全種別で共有し、どの種別を着けていても Adjust で変えられる。
 
 ### 1.5 ボールを持つ位置
 
@@ -203,7 +204,7 @@ URL は同期され、他のクライアントもそれぞれダウンロード�
 | `GloveAppearanceBehaviour`（新規、**別の PlayerObject テンプレート** `VVBCGloveSkinTemplate`、永続化あり） | PropertyBlock、URL ダウンロードとキャッシュ（`GloveBehaviour.shownVisual` を読む） | Manual（`skinIndices[16]`, `customSkins[16]`, `customSkinUrls[16]`） |
 | `GloveBehaviour`（既存）の visual 部分 | 表示する visual の選択（種別・手・表示設定）。切り替え時に `appearance._OnGloveVisualChanged()` を 1 回呼ぶ | — |
 | `GloveStylePageBehaviour`（新規）: Player / Glove ページ（page 9） | 種別ボタン、差分の状態とリセット、スキン一覧、URL 入力、状態表示 | なし |
-| `GloveLockerBehaviour`（既存） | 装着・Adjust（0 番以外の種別では手とサイズのボタンを無効にし、差分だけを動かす） | なし |
+| `GloveLockerBehaviour`（既存） | 装着・Adjust（0 番以外の種別では手のボタンを無効にし、差分と共通サイズを動かす） | なし |
 | `GloveDisplaySettingsBehaviour`（新規、メニューの Logic `VVBCGloveDisplay`）: Config / Glove ページ（page 10） | 4 章の 3 項目、全グローブ・AI 本体への反映、カスタムスキンの保持数管理 | なし |
 | `RosterGloveEquipmentBehaviour`（既存） | 試合中の種別をロールの一覧から選んで自分のグローブに書く | なし |
 | AI の glove 部分（AI プレハブ） | ロール → モデル・ポケット、非表示設定 | なし |

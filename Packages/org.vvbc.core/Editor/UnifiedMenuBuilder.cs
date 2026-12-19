@@ -1862,7 +1862,7 @@ namespace VVBC.Editor
             var explain = Label(panel, "Explain", pad, 84f, InnerW - 2f * pad, 72f,
                 "Grab the glove in the world with your throwing hand to set its position and angle, and release it where it fits. " +
                 "A valid change saves by itself after a short wait with the glove released, or when the menu closes. " +
-                "Another glove type keeps the hand and size of the base glove and saves only its own fine adjustment.",
+                "Another glove type keeps the hand of the base glove and saves its own fine adjustment. The size is shared by every type.",
                 FontSmall, MutedText);
             explain.alignment = TextAlignmentOptions.TopLeft;
             explain.enableWordWrapping = true;

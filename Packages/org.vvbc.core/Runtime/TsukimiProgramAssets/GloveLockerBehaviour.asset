@@ -593,30 +593,30 @@ MonoBehaviour:
     it.\"\n    __Refresh_intnl_124: %SystemObject, null\n    __Refresh_intnl_125:
     %SystemString, null\n    __const_142: %SystemString, \"Fine adjustment of \"\n   
     __Refresh_intnl_126: %SystemString, null\n    __const_143: %SystemString, \"
-    only: grab it to move it (hand and size: base glove).\"\n    __const_144: %SystemString,
-    \"maxOffsetDistance\"\n    __Refresh_intnl_128: %SystemObject, null\n    __Refresh_intnl_129:
-    %SystemSingle, 0\n    __const_145: %SystemString, \"Too far from the hand (max
-    \"\n    __Refresh_intnl_130: %SystemString, null\n    __Refresh_intnl_131: %SystemString,
-    null\n    __const_146: %SystemString, \" m): move it closer.\"\n    __Refresh_intnl_133:
-    %SystemBoolean, null\n    __ShowAdjustPanel__SystemBoolean_intnl_0: %SystemBoolean,
-    null\n    __ShowAdjustPanel__SystemBoolean_intnl_1: %SystemBoolean, null\n   
-    __ShowAdjustPanel__SystemBoolean_intnl_2: %SystemBoolean, null\n    __ShowCatchVolume_intnl_0:
-    %SystemBoolean, null\n    __ShowCatchVolume_intnl_1: %SystemBoolean, null\n   
-    __ShowCatchVolume_intnl_2: %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_1:
-    %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_4: %SystemBoolean, null\n   
-    ___ApplyBaseButtons_intnl_7: %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_10:
-    %SystemBoolean, null\n    __const_147: %SystemString, \"__refl_typeid\"\n   
-    ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1: %SystemBoolean,
-    null\n    __const_148: %SystemString, \"__refl_typeids\"\n    ____typeid__has_intnl_3:
-    %SystemType, null\n    ____typeid__has_intnl_4: %SystemBoolean, null\n    ____typeid__has_intnl_5:
-    %SystemObject, null\n    ____typeid__has_intnl_6: %SystemBoolean, null\n    ____typeid__has_intnl_7:
-    %SystemInt32, 0\n    ____typeid__has_intnl_9: %SystemType, null\n    ____typeid__has_intnl_10:
-    %SystemBoolean, null\n    ____typeid__has_intnl_11: %SystemObject, null\n   
-    ____typeid__has_intnl_12: %SystemBoolean, null\n    ____typeid__first_intnl_1:
-    %SystemBoolean, null\n    __retaddr_63: %SystemUInt32, 0x00079704\n    ____typeid__first_intnl_3:
-    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    only: grab it to move it (hand: base glove; the size is shared by every glove
+    type).\"\n    __const_144: %SystemString, \"maxOffsetDistance\"\n    __Refresh_intnl_128:
+    %SystemObject, null\n    __Refresh_intnl_129: %SystemSingle, 0\n    __const_145:
+    %SystemString, \"Too far from the hand (max \"\n    __Refresh_intnl_130: %SystemString,
+    null\n    __Refresh_intnl_131: %SystemString, null\n    __const_146: %SystemString,
+    \" m): move it closer.\"\n    __Refresh_intnl_133: %SystemBoolean, null\n   
+    __ShowAdjustPanel__SystemBoolean_intnl_0: %SystemBoolean, null\n    __ShowAdjustPanel__SystemBoolean_intnl_1:
+    %SystemBoolean, null\n    __ShowAdjustPanel__SystemBoolean_intnl_2: %SystemBoolean,
+    null\n    __ShowCatchVolume_intnl_0: %SystemBoolean, null\n    __ShowCatchVolume_intnl_1:
+    %SystemBoolean, null\n    __ShowCatchVolume_intnl_2: %SystemBoolean, null\n   
+    ___ApplyBaseButtons_intnl_1: %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_4:
+    %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_7: %SystemBoolean, null\n   
+    ___ApplyBaseButtons_intnl_10: %SystemBoolean, null\n    __const_147: %SystemString,
+    \"__refl_typeid\"\n    ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1:
+    %SystemBoolean, null\n    __const_148: %SystemString, \"__refl_typeids\"\n   
+    ____typeid__has_intnl_3: %SystemType, null\n    ____typeid__has_intnl_4: %SystemBoolean,
+    null\n    ____typeid__has_intnl_5: %SystemObject, null\n    ____typeid__has_intnl_6:
+    %SystemBoolean, null\n    ____typeid__has_intnl_7: %SystemInt32, 0\n    ____typeid__has_intnl_9:
+    %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
+    %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
+    ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_63: %SystemUInt32,
+    0x00079704\n    ____typeid__first_intnl_3: %SystemBoolean, null\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
+    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -27804,26 +27804,26 @@ MonoBehaviour:
     JUMP_IF_FALSE, ___ApplyBaseButtons_L7\n        PUSH, ___ApplyBaseButtons___inl41__button\n       
     PUSH, ___ApplyBaseButtons___inl41__on\n        EXTERN, \"UnityEngineUIButton.__set_interactable__SystemBoolean__SystemVoid\"\n   
     ___ApplyBaseButtons_L7:\n        PUSH, scaleDownButton\n        PUSH, ___ApplyBaseButtons___inl42__button\n       
-    COPY\n        PUSH, _baseButtonsOn\n        PUSH, ___ApplyBaseButtons___inl42__on\n       
+    COPY\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl42__on\n       
     COPY\n        PUSH, scaleDownButton\n        PUSH, __const_50\n        PUSH,
     ___ApplyBaseButtons___inl42____t0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, ___ApplyBaseButtons___inl42____t0\n        JUMP_IF_FALSE, ___ApplyBaseButtons_L9\n       
     PUSH, ___ApplyBaseButtons___inl42__button\n        PUSH, ___ApplyBaseButtons_intnl_7\n       
     EXTERN, \"UnityEngineUIButton.__get_interactable__SystemBoolean\"\n        PUSH,
-    ___ApplyBaseButtons_intnl_7\n        PUSH, ___ApplyBaseButtons___inl42__on\n       
-    PUSH, ___ApplyBaseButtons___inl42____t0\n        EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n   
+    ___ApplyBaseButtons_intnl_7\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl42____t0\n       
+    EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n   
     ___ApplyBaseButtons_L9:\n        PUSH, ___ApplyBaseButtons___inl42____t0\n       
     JUMP_IF_FALSE, ___ApplyBaseButtons_L11\n        PUSH, ___ApplyBaseButtons___inl42__button\n       
     PUSH, ___ApplyBaseButtons___inl42__on\n        EXTERN, \"UnityEngineUIButton.__set_interactable__SystemBoolean__SystemVoid\"\n   
     ___ApplyBaseButtons_L11:\n        PUSH, scaleUpButton\n        PUSH, ___ApplyBaseButtons___inl43__button\n       
-    COPY\n        PUSH, _baseButtonsOn\n        PUSH, ___ApplyBaseButtons___inl43__on\n       
+    COPY\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl43__on\n       
     COPY\n        PUSH, scaleUpButton\n        PUSH, __const_50\n        PUSH, ___ApplyBaseButtons___inl43____t0\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, ___ApplyBaseButtons___inl43____t0\n        JUMP_IF_FALSE, ___ApplyBaseButtons_L13\n       
     PUSH, ___ApplyBaseButtons___inl43__button\n        PUSH, ___ApplyBaseButtons_intnl_10\n       
     EXTERN, \"UnityEngineUIButton.__get_interactable__SystemBoolean\"\n        PUSH,
-    ___ApplyBaseButtons_intnl_10\n        PUSH, ___ApplyBaseButtons___inl43__on\n       
-    PUSH, ___ApplyBaseButtons___inl43____t0\n        EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n   
+    ___ApplyBaseButtons_intnl_10\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl43____t0\n       
+    EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n   
     ___ApplyBaseButtons_L13:\n        PUSH, ___ApplyBaseButtons___inl43____t0\n       
     JUMP_IF_FALSE, ___ApplyBaseButtons_L15\n        PUSH, ___ApplyBaseButtons___inl43__button\n       
     PUSH, ___ApplyBaseButtons___inl43__on\n        EXTERN, \"UnityEngineUIButton.__set_interactable__SystemBoolean__SystemVoid\"\n   
@@ -27892,7 +27892,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 7324a3dd2278a0f4b9256bec477e1d1b, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 0f9b898653cd4552bdd75b190adfb64509d4cb0acaa731de88511c8de1fdde77
+  sourceFingerprint: 9abe3abb5421c6260fdcb92a4e4d28eedeae30aefa3ccb7a8fc70d8fbf9cfa31
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -27967,8 +27967,9 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: leftHandButton
     header: 
-    tooltip: 'Hand and size buttons: the hand and the size belong to the base glove
-      (type 0), so they are not interactable while adjusting another type.'
+    tooltip: 'Hand buttons: the hand belongs to the base glove (type 0), so they
+      are not interactable while adjusting another type. The size buttons work with
+      every type (one size shared by all types).'
     hidden: 0
     space: 0
     hasRange: 0
@@ -28679,13 +28680,13 @@ MonoBehaviour:
     it.\"\n    __Refresh_intnl_124: %SystemObject, null\n    __Refresh_intnl_125:
     %SystemString, null\n    __const_142: %SystemString, \"Fine adjustment of \"\n   
     __Refresh_intnl_126: %SystemString, null\n    __const_143: %SystemString, \"
-    only: grab it to move it (hand and size: base glove).\"\n    __Refresh_intnl_127:
-    %SystemString, null\n    __const_144: %SystemString, \"maxOffsetDistance\"\n   
-    __Refresh_intnl_128: %SystemObject, null\n    __Refresh_intnl_129: %SystemSingle,
-    0\n    __const_145: %SystemString, \"Too far from the hand (max \"\n    __Refresh_intnl_130:
-    %SystemString, null\n    __Refresh_intnl_131: %SystemString, null\n    __const_146:
-    %SystemString, \" m): move it closer.\"\n    __Refresh_intnl_132: %SystemString,
-    null\n    __Refresh_intnl_133: %SystemBoolean, null\n    __ShowAdjustPanel__SystemBoolean_intnl_0:
+    only: grab it to move it (hand: base glove; the size is shared by every glove
+    type).\"\n    __Refresh_intnl_127: %SystemString, null\n    __const_144: %SystemString,
+    \"maxOffsetDistance\"\n    __Refresh_intnl_128: %SystemObject, null\n    __Refresh_intnl_129:
+    %SystemSingle, 0\n    __const_145: %SystemString, \"Too far from the hand (max
+    \"\n    __Refresh_intnl_130: %SystemString, null\n    __Refresh_intnl_131: %SystemString,
+    null\n    __const_146: %SystemString, \" m): move it closer.\"\n    __Refresh_intnl_132:
+    %SystemString, null\n    __Refresh_intnl_133: %SystemBoolean, null\n    __ShowAdjustPanel__SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __ShowAdjustPanel__SystemBoolean_intnl_1: %SystemBoolean,
     null\n    __ShowAdjustPanel__SystemBoolean_intnl_2: %SystemBoolean, null\n   
     __ShowCatchVolume_intnl_0: %SystemBoolean, null\n    __ShowCatchVolume_intnl_1:
@@ -56068,29 +56069,29 @@ MonoBehaviour:
     JUMP_IF_FALSE, ___ApplyBaseButtons_L7\n        PUSH, ___ApplyBaseButtons___inl41__button\n       
     PUSH, ___ApplyBaseButtons___inl41__on\n        EXTERN, \"UnityEngineUIButton.__set_interactable__SystemBoolean__SystemVoid\"\n   
     ___ApplyBaseButtons_L7:\n        PUSH, scaleDownButton\n        PUSH, ___ApplyBaseButtons___inl42__button\n       
-    COPY\n        PUSH, _baseButtonsOn\n        PUSH, ___ApplyBaseButtons___inl42__on\n       
+    COPY\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl42__on\n       
     COPY\n        PUSH, ___ApplyBaseButtons___inl42__button\n        PUSH, __const_50\n       
     PUSH, ___ApplyBaseButtons_intnl_6\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, ___ApplyBaseButtons_intnl_6\n        PUSH, ___ApplyBaseButtons___inl42____t0\n       
     COPY\n        PUSH, ___ApplyBaseButtons___inl42____t0\n        JUMP_IF_FALSE,
     ___ApplyBaseButtons_L9\n        PUSH, ___ApplyBaseButtons___inl42__button\n       
     PUSH, ___ApplyBaseButtons_intnl_7\n        EXTERN, \"UnityEngineUIButton.__get_interactable__SystemBoolean\"\n       
-    PUSH, ___ApplyBaseButtons_intnl_7\n        PUSH, ___ApplyBaseButtons___inl42__on\n       
-    PUSH, ___ApplyBaseButtons_intnl_8\n        EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n       
+    PUSH, ___ApplyBaseButtons_intnl_7\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons_intnl_8\n       
+    EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n       
     PUSH, ___ApplyBaseButtons_intnl_8\n        PUSH, ___ApplyBaseButtons___inl42____t0\n       
     COPY\n    ___ApplyBaseButtons_L9:\n        PUSH, ___ApplyBaseButtons___inl42____t0\n       
     JUMP_IF_FALSE, ___ApplyBaseButtons_L11\n        PUSH, ___ApplyBaseButtons___inl42__button\n       
     PUSH, ___ApplyBaseButtons___inl42__on\n        EXTERN, \"UnityEngineUIButton.__set_interactable__SystemBoolean__SystemVoid\"\n   
     ___ApplyBaseButtons_L11:\n        PUSH, scaleUpButton\n        PUSH, ___ApplyBaseButtons___inl43__button\n       
-    COPY\n        PUSH, _baseButtonsOn\n        PUSH, ___ApplyBaseButtons___inl43__on\n       
+    COPY\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl43__on\n       
     COPY\n        PUSH, ___ApplyBaseButtons___inl43__button\n        PUSH, __const_50\n       
     PUSH, ___ApplyBaseButtons_intnl_9\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, ___ApplyBaseButtons_intnl_9\n        PUSH, ___ApplyBaseButtons___inl43____t0\n       
     COPY\n        PUSH, ___ApplyBaseButtons___inl43____t0\n        JUMP_IF_FALSE,
     ___ApplyBaseButtons_L13\n        PUSH, ___ApplyBaseButtons___inl43__button\n       
     PUSH, ___ApplyBaseButtons_intnl_10\n        EXTERN, \"UnityEngineUIButton.__get_interactable__SystemBoolean\"\n       
-    PUSH, ___ApplyBaseButtons_intnl_10\n        PUSH, ___ApplyBaseButtons___inl43__on\n       
-    PUSH, ___ApplyBaseButtons_intnl_11\n        EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n       
+    PUSH, ___ApplyBaseButtons_intnl_10\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons_intnl_11\n       
+    EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n       
     PUSH, ___ApplyBaseButtons_intnl_11\n        PUSH, ___ApplyBaseButtons___inl43____t0\n       
     COPY\n    ___ApplyBaseButtons_L13:\n        PUSH, ___ApplyBaseButtons___inl43____t0\n       
     JUMP_IF_FALSE, ___ApplyBaseButtons_L15\n        PUSH, ___ApplyBaseButtons___inl43__button\n       
@@ -56750,30 +56751,30 @@ MonoBehaviour:
     it.\"\n    __Refresh_intnl_124: %SystemObject, null\n    __Refresh_intnl_125:
     %SystemString, null\n    __const_142: %SystemString, \"Fine adjustment of \"\n   
     __Refresh_intnl_126: %SystemString, null\n    __const_143: %SystemString, \"
-    only: grab it to move it (hand and size: base glove).\"\n    __const_144: %SystemString,
-    \"maxOffsetDistance\"\n    __Refresh_intnl_128: %SystemObject, null\n    __Refresh_intnl_129:
-    %SystemSingle, 0\n    __const_145: %SystemString, \"Too far from the hand (max
-    \"\n    __Refresh_intnl_130: %SystemString, null\n    __Refresh_intnl_131: %SystemString,
-    null\n    __const_146: %SystemString, \" m): move it closer.\"\n    __Refresh_intnl_133:
-    %SystemBoolean, null\n    __ShowAdjustPanel__SystemBoolean_intnl_0: %SystemBoolean,
-    null\n    __ShowAdjustPanel__SystemBoolean_intnl_1: %SystemBoolean, null\n   
-    __ShowAdjustPanel__SystemBoolean_intnl_2: %SystemBoolean, null\n    __ShowCatchVolume_intnl_0:
-    %SystemBoolean, null\n    __ShowCatchVolume_intnl_1: %SystemBoolean, null\n   
-    __ShowCatchVolume_intnl_2: %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_1:
-    %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_4: %SystemBoolean, null\n   
-    ___ApplyBaseButtons_intnl_7: %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_10:
-    %SystemBoolean, null\n    __const_147: %SystemString, \"__refl_typeid\"\n   
-    ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1: %SystemBoolean,
-    null\n    __const_148: %SystemString, \"__refl_typeids\"\n    ____typeid__has_intnl_3:
-    %SystemType, null\n    ____typeid__has_intnl_4: %SystemBoolean, null\n    ____typeid__has_intnl_5:
-    %SystemObject, null\n    ____typeid__has_intnl_6: %SystemBoolean, null\n    ____typeid__has_intnl_7:
-    %SystemInt32, 0\n    ____typeid__has_intnl_9: %SystemType, null\n    ____typeid__has_intnl_10:
-    %SystemBoolean, null\n    ____typeid__has_intnl_11: %SystemObject, null\n   
-    ____typeid__has_intnl_12: %SystemBoolean, null\n    ____typeid__first_intnl_1:
-    %SystemBoolean, null\n    __retaddr_63: %SystemUInt32, 0x00079704\n    ____typeid__first_intnl_3:
-    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    only: grab it to move it (hand: base glove; the size is shared by every glove
+    type).\"\n    __const_144: %SystemString, \"maxOffsetDistance\"\n    __Refresh_intnl_128:
+    %SystemObject, null\n    __Refresh_intnl_129: %SystemSingle, 0\n    __const_145:
+    %SystemString, \"Too far from the hand (max \"\n    __Refresh_intnl_130: %SystemString,
+    null\n    __Refresh_intnl_131: %SystemString, null\n    __const_146: %SystemString,
+    \" m): move it closer.\"\n    __Refresh_intnl_133: %SystemBoolean, null\n   
+    __ShowAdjustPanel__SystemBoolean_intnl_0: %SystemBoolean, null\n    __ShowAdjustPanel__SystemBoolean_intnl_1:
+    %SystemBoolean, null\n    __ShowAdjustPanel__SystemBoolean_intnl_2: %SystemBoolean,
+    null\n    __ShowCatchVolume_intnl_0: %SystemBoolean, null\n    __ShowCatchVolume_intnl_1:
+    %SystemBoolean, null\n    __ShowCatchVolume_intnl_2: %SystemBoolean, null\n   
+    ___ApplyBaseButtons_intnl_1: %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_4:
+    %SystemBoolean, null\n    ___ApplyBaseButtons_intnl_7: %SystemBoolean, null\n   
+    ___ApplyBaseButtons_intnl_10: %SystemBoolean, null\n    __const_147: %SystemString,
+    \"__refl_typeid\"\n    ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1:
+    %SystemBoolean, null\n    __const_148: %SystemString, \"__refl_typeids\"\n   
+    ____typeid__has_intnl_3: %SystemType, null\n    ____typeid__has_intnl_4: %SystemBoolean,
+    null\n    ____typeid__has_intnl_5: %SystemObject, null\n    ____typeid__has_intnl_6:
+    %SystemBoolean, null\n    ____typeid__has_intnl_7: %SystemInt32, 0\n    ____typeid__has_intnl_9:
+    %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
+    %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
+    ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_63: %SystemUInt32,
+    0x00079704\n    ____typeid__first_intnl_3: %SystemBoolean, null\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
+    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -83961,26 +83962,26 @@ MonoBehaviour:
     JUMP_IF_FALSE, ___ApplyBaseButtons_L7\n        PUSH, ___ApplyBaseButtons___inl41__button\n       
     PUSH, ___ApplyBaseButtons___inl41__on\n        EXTERN, \"UnityEngineUIButton.__set_interactable__SystemBoolean__SystemVoid\"\n   
     ___ApplyBaseButtons_L7:\n        PUSH, scaleDownButton\n        PUSH, ___ApplyBaseButtons___inl42__button\n       
-    COPY\n        PUSH, _baseButtonsOn\n        PUSH, ___ApplyBaseButtons___inl42__on\n       
+    COPY\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl42__on\n       
     COPY\n        PUSH, scaleDownButton\n        PUSH, __const_50\n        PUSH,
     ___ApplyBaseButtons___inl42____t0\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, ___ApplyBaseButtons___inl42____t0\n        JUMP_IF_FALSE, ___ApplyBaseButtons_L9\n       
     PUSH, ___ApplyBaseButtons___inl42__button\n        PUSH, ___ApplyBaseButtons_intnl_7\n       
     EXTERN, \"UnityEngineUIButton.__get_interactable__SystemBoolean\"\n        PUSH,
-    ___ApplyBaseButtons_intnl_7\n        PUSH, ___ApplyBaseButtons___inl42__on\n       
-    PUSH, ___ApplyBaseButtons___inl42____t0\n        EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n   
+    ___ApplyBaseButtons_intnl_7\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl42____t0\n       
+    EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n   
     ___ApplyBaseButtons_L9:\n        PUSH, ___ApplyBaseButtons___inl42____t0\n       
     JUMP_IF_FALSE, ___ApplyBaseButtons_L11\n        PUSH, ___ApplyBaseButtons___inl42__button\n       
     PUSH, ___ApplyBaseButtons___inl42__on\n        EXTERN, \"UnityEngineUIButton.__set_interactable__SystemBoolean__SystemVoid\"\n   
     ___ApplyBaseButtons_L11:\n        PUSH, scaleUpButton\n        PUSH, ___ApplyBaseButtons___inl43__button\n       
-    COPY\n        PUSH, _baseButtonsOn\n        PUSH, ___ApplyBaseButtons___inl43__on\n       
+    COPY\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl43__on\n       
     COPY\n        PUSH, scaleUpButton\n        PUSH, __const_50\n        PUSH, ___ApplyBaseButtons___inl43____t0\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, ___ApplyBaseButtons___inl43____t0\n        JUMP_IF_FALSE, ___ApplyBaseButtons_L13\n       
     PUSH, ___ApplyBaseButtons___inl43__button\n        PUSH, ___ApplyBaseButtons_intnl_10\n       
     EXTERN, \"UnityEngineUIButton.__get_interactable__SystemBoolean\"\n        PUSH,
-    ___ApplyBaseButtons_intnl_10\n        PUSH, ___ApplyBaseButtons___inl43__on\n       
-    PUSH, ___ApplyBaseButtons___inl43____t0\n        EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n   
+    ___ApplyBaseButtons_intnl_10\n        PUSH, __const_45\n        PUSH, ___ApplyBaseButtons___inl43____t0\n       
+    EXTERN, \"SystemBoolean.__op_Inequality__SystemBoolean_SystemBoolean__SystemBoolean\"\n   
     ___ApplyBaseButtons_L13:\n        PUSH, ___ApplyBaseButtons___inl43____t0\n       
     JUMP_IF_FALSE, ___ApplyBaseButtons_L15\n        PUSH, ___ApplyBaseButtons___inl43__button\n       
     PUSH, ___ApplyBaseButtons___inl43__on\n        EXTERN, \"UnityEngineUIButton.__set_interactable__SystemBoolean__SystemVoid\"\n   
