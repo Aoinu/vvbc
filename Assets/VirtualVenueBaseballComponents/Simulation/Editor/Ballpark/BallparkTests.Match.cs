@@ -81,6 +81,7 @@ namespace VVBC.Simulation
         UdonBehaviour MoundOf(int id) => At("ManualPitchMound", "ManualPitchBehaviour", id);
         UdonBehaviour PitchPanel(int id) => At("VVBCMainMenu/Menu/Logic/ManualPitchPanel", "ManualPitchPanelBehaviour", id);
         UdonBehaviour RecallSwitch(int id) => At("ManualPitchMound/RecallSwitch", "MoundRecallSwitchBehaviour", id);
+        UdonBehaviour PlateGrip(int id) => At("ManualPitchMound/PlateGrip", "ReleasePlateGripBehaviour", id);
         Transform Plate => (Transform)Call(MainZone(LocalId), "PlateTransform");
 
         static UdonBehaviour[] Scoreboards() => SceneManager.GetActiveScene().GetRootGameObjects()
@@ -602,7 +603,7 @@ namespace VVBC.Simulation
 
         // ManualPitchBehaviour.State*.
         const int ManualInactive = 0, ManualTargeting = 1, ManualLockedReady = 3;
-        readonly HashSet<int> calibrated = new HashSet<int>();
+        readonly HashSet<int> plateSet = new HashSet<int>();
         int onMound;
 
         int MoundState(int id) => (int)MoundOf(id).GetProgramVariable("state");
@@ -618,34 +619,38 @@ namespace VVBC.Simulation
         }
 
         // The defense's P takes the mound: the previous P leaves it, the new one enters pitcher
-        // mode, calibrates once through the Fielding page (Start Calibration, then the empty
-        // throwing hand's trigger) and waits for its default course (the zone's centre).
+        // mode, sets the release plate once on the mound (grabs the plate's grip, moves it and
+        // holds the trigger of the holding hand) and waits for its default course (the zone's
+        // centre). The grip's pickup events are raised on the pitcher's own client, as its
+        // VRCPickup sends them.
         IEnumerator TakeMound(int id)
         {
             if (onMound != 0 && onMound != id && MoundState(onMound) != ManualInactive) yield return LeaveMound(onMound);
             onMound = id;
             if (MoundState(id) == ManualInactive) yield return EnterMound(id);
             var mound = MoundOf(id);
-            if (!calibrated.Contains(id))
+            if (!plateSet.Contains(id))
             {
-                var panel = PitchPanel(id);
-                Call(panel, "_OnPageShown");
-                Call(panel, "ToggleCalibration");
-                yield return Await($"player {id} starts calibration", () => Equals(mound.GetProgramVariable("_calibrating"), true),
-                    () => $"status {mound.GetProgramVariable("statusText")}", 5);
+                var grip = PlateGrip(id);
+                yield return Await($"player {id}'s plate grip is shown", () => grip.gameObject.activeInHierarchy,
+                    () => $"state {MoundState(id)}, status {mound.GetProgramVariable("statusText")}", 5);
                 var forward = MoundForward;
                 var right = Vector3.Cross(Vector3.up, forward);
                 var hand = moundAt + forward * 1.0f + Vector3.up * 1.7f + right * 0.35f;
                 pose.Set(Player(id), HumanBodyBones.RightHand, hand, Quaternion.LookRotation(forward));
+                Call(grip, "_onPickup");
+                yield return Await($"player {id} moves the release plate", () => Equals(mound.GetProgramVariable("_adjusting"), true),
+                    () => $"status {mound.GetProgramVariable("statusText")}", 5);
+                grip.transform.position = hand;
                 yield return null;
-                UseTrigger(id, VRC.Udon.Common.HandType.RIGHT, true);
-                yield return null;
-                UseTrigger(id, VRC.Udon.Common.HandType.RIGHT, false);
-                yield return Await($"player {id}'s calibration is saved", () => Equals(Call(mound, "HasCalibration"), true) && !Equals(mound.GetProgramVariable("_calibrating"), true),
+                Call(grip, "_onPickupUseDown");
+                yield return Await($"player {id}'s release plate is set", () => Equals(Call(mound, "HasCalibratedRelease"), true) && !Equals(mound.GetProgramVariable("_adjusting"), true),
                     () => $"status {mound.GetProgramVariable("statusText")}, restored {mound.GetProgramVariable("_restored")}", 5);
-                calibrated.Add(id);
-                Record($"player {id} calibrated", "-", $"release point {Call(mound, "FixedRelease")}");
-                Call(panel, "_OnPageHidden");
+                Call(grip, "_onPickupUseUp");
+                plateSet.Add(id);
+                var release = (Vector3)Call(mound, "FixedRelease");
+                Record($"player {id} set the release plate", hand.ToString("F2"), $"release point {release.ToString("F2")}");
+                Assert.Less(Vector3.Distance(hand, release), 0.01f, $"player {id}'s plate stands where the grip was held");
                 Hands(id, PositionOf(id) + Vector3.up * 1.2f);
             }
             yield return Await($"player {id}'s default course is solved", () => Equals(mound.GetProgramVariable("_defaultReady"), true),

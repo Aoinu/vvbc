@@ -104,6 +104,7 @@
 | `umpire.default` / `umpire.dropped` | 観測できなかった・前後を決められなかった場面を既定の判定で裁いたとき（default）、適用できない判定や投球を捨てたとき（dropped）。プレーごとに同じ内容は 1 回 | `note`（`NoPitchResult`、`SwingUnknown`、`RulingRefused` など）、`code`、`play`、`t`、投球（`pitcher`、`pitch`）または対象のプレイヤー。既定の判定の一覧は [automatic-umpire.md](automatic-umpire.md#default-rulings) |
 | `umpire.tag` | タッグを 1 件判定するごと（issue #32） | `play`、`fielder`、`runner`、`t`（判定に使った時刻。既定はタッグの実際の時刻）、`raw`（タッグの実際の時刻）、`delay_ms`（野手のクライアントが測った走者の表示の遅れ。0 以下は未計測）、`near`（直近の `touch` / `leave`）と `base`、`gap`（その触塁・離塁とタッグの時間差。負はタッグより前）、`ruling`（判定コード。0 は判定なし）、`result`（`out` / `safe`） |
 | `umpire.passing` | 前の走者を追い越す位置の触塁を無視したとき（アウトにはしない。手動判定の根拠にする） | `runner`、`from`（いまの塁）、`touched`（触れた塁）、`ahead`（前の走者）、`aheadBase`、`play`、`t` |
+| `umpire.fairFoul` | 2026-12-19 追加（常時）。打球のフェア / ファウルを決めたとき（野手のタッチが決定を置き換えたときも、もう 1 行） | `decision`（`fair` / `foul`）、`basis`（`landing` 塁より先の落下 / `bag` 一・三塁ベース / `pass` 塁の通過 / `settle` 静止 / `earlyFoul` / `fence` フェンス等 / `touch` 野手のタッチ / `timeout`）、`x` `y` `z`（決めた点）、`t`、`pitcher`、`pitch`。[フェア/ファウルマーカー](fair-foul-markers.md)と突き合わせる。場外とノーバウンド捕球は `umpire.ruling` |
 | `events.accept`（`BaseTouchEnter` / `BaseTouchExit`） | 受け付けた触塁・離塁のすべて | `source`（プレイヤー）、`base`、`t`（事象の時刻）、`play`、`seq`。触塁の順序をログから復元できる |
 | `umpire.timeout` | 待ち時間切れで判断を打ち切ったとき | 何を待っていたか（投球結果、打球の確定、着地…）、経過時間 |
 
@@ -147,7 +148,9 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 `pitch.swing` の `swing` は空振りの計測値。`flags` はゾーン内 1、先に接地 2、スイング 4、接触 8、
 未通過 16、不明 32 の和。接触で 4 と 8 が立つ場合がある。`miss` はパネルの予約、`sounds` はローカルでの再生要求数。
 `releaseSt` は投球のサーバー時刻、`viewSt` は打者に投球が現れたサーバー時刻。各 `Us` は表示開始からの
-マイクロ秒で、未観測は −1。`rules=1` の時刻と角度条件は [判定仕様](automatic-umpire.md#swing) 参照。
+マイクロ秒で、未観測は −1。`rules=2`（2026-12-19 から）の時刻と角度条件は [判定仕様](automatic-umpire.md#swing) 参照。
+`rules=2` では `finishUs` は深い振り込みの時刻、`offer` は通過時にバットがプレート上にあったか（1 ならスイング）。
+受付は表示開始からなので `openUs` と `before` は出さない（`rules=1` の行にはある）。
 `plateOrigin / zoneOrigin / zone / samplePoint` は 0.1 mm 単位。ゾーンの幅、下端、上端は順に `zone` に入る。
 `forward` の各成分は 10 万倍。`plateSize` は幅と奥行き、`bat` は実効長、打撃部の両端、芯の比率、実スケール。
 長さは m。`passFrame` は通過を検出した行の 0 始まりの番号で、推定時には直前の行も確認する。
@@ -223,6 +226,47 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 `net.clogged` は MatchManager の送信の瞬間しか見ない。つまりの始まり・終わり・続いた時間と、その時点の
 直前 1 秒・10 秒の送信量（GameObject 別の上位）は、プロファイル出力の `[VVBC-PROF] type=CLOG` 行に出る
 （`VVBC_PROFILING`、[実機プロファイリング](runtime-profiling.md#ネットワークのつまりclog)、Issue #39）。
+
+### 3.11 自動ノック（`knock`、全クライアント）
+
+2026-12-19 追加（常時）。ノックの Owner 以外でノッカーの表示・スイング・打球音が出ない件の調査用
+（[自動ノック](automatic-knock.md#network)）。同期状態が届いたか、届いたときに何をしたかを全クライアントで記録する。
+Owner と Owner 以外のログを `shot` と `st` で突き合わせて読む。どの行にも `owner`（そのクライアントが見ている
+Owner の playerId）が入る。
+
+| ev | いつ | 内容 |
+|---|---|---|
+| `knock.start` | Start | `owner`、`shown`、`model`（ノッカーの activeSelf: 1 / 0、未設定は -1）、`animator`（設定の有無）、`swingState`、`sound`（`playHitSound`） |
+| `knock.owner` | `OnOwnershipTransferred` | `to`（通知された新 Owner）、`mine`、`stateKnown`、`awaiting`（同期状態待ちだったか）、`ops`（未適用の操作数）、`applied`（再生中の shot） |
+| `knock.request` | Owner 以外の操作 | `action`（`SetOwner` 同期状態ありで所有権を取る / `AskState` 再送を頼む / `Waiting` 依頼中 / `AskAgain` 再依頼 / `GiveUp` 3 回で諦めて操作を捨てる）、`ops`、`asks` |
+| `knock.resend` | Owner が `ResendState` を受けたとき | `by`（依頼したプレイヤー）、`result`（`Sent` / `NotOwner` / `NoState`） |
+| `knock.send` | `OnPostSerialization`（送ったクライアント） | `success`、`bytes`、`shown`、`running`、`shot`、`launchIn`（打ち出しまでの秒数）、`cancelled`、`commit`（この送信で予約を確定したか）、`retries` |
+| `knock.state` | `OnDeserialization`（受け取ったクライアント） | `first`（初めての同期状態か）、`shown`、`running`、`shot`、`launchIn`（負なら打ち出し時刻を過ぎて届いた）、`cancelled`、`accepted`（新しい shot として受け取ったか）、`applied` |
+| `knock.display` | ノッカーの表示を反映した後、`shown` か activeSelf が前回の行から変わったときだけ | `shown`、`model`、`inHierarchy`（親を含めて表示されているか）、`pos`（ノッカーの位置） |
+| `knock.swing` | スイングの予定時刻 | `shot`、`result`（`Played` / `TooLate` 遅れが `swingSeconds` 以上 / `AnimatorInactive` Animator が無効）、`late`（スイング開始からの遅れ秒）、`animatorActive`、`model` |
+| `knock.launch` | 打ち出しの予定時刻 | `shot`、`result`（`Local` 自分で打ち出した / `TooLate` `maximumLocalLaunchLateness` 超え。Ball の Hit スナップショットで表示される / `BallRefused`）、`sound`（`Played` / `Off` / `NotLaunched` 自分で打ち出していない / `TooLate` Ball の `maximumHitAudioAge` 超え）、`late` |
+
+1 球あたり Owner 以外で 3〜4 行（state、swing、launch、表示が変わったときだけ display）、Owner で 4〜5 行
+（send を含む）。
+
+### 3.12 フェア/ファウルマーカー（`marker`、全クライアント）
+
+2026-12-19 追加（常時）。メインフィールドの打球の落下点・一三塁線通過点・捕球位置
+（[フェア/ファウルマーカー](fair-foul-markers.md)）。各クライアントが自分のボールで見た点（`marker.local`）と
+打者から届いた点（`marker.recv`）を突き合わせれば、クライアント間の打球のずれが測れる（issue #64）。
+どの行にも打球の `pitcher`、`pitch`（ノックは 0）、`hitBy`（打者 = Hit の送信者）、`hitT`（Hit の時刻。未確定は 0）が入る。
+
+| ev | いつ | 内容 |
+|---|---|---|
+| `marker.physics` | Start と、打球の開始時に `Time.fixedDeltaTime` が前回の行から変わったとき | `dt` |
+| `marker.local` | 自分のボールの最初の接地・フェンス接触、一三塁線の最初の通過 | `kind`（`landing` / `fence` / `crossing`）、`x` `y` `z`、`t`（サーバー時刻）、`ft`（自分の打球開始からの秒数）、`dt` |
+| `marker.send` | 打者が点を送ったとき | `kind`、`x` `y` `z`、`t` |
+| `marker.recv` | 点が届いたとき | `by`、`kind`、`x` `y` `z`、`t`、`result`（`shown` / `waiting` Hit 未着 / `stale` 別の打球） |
+| `marker.catch` | 打球の最初の捕球（Possession） | `holder`、`publisher`、`x` `y` `z`、`t` |
+| `marker.hide` | 落下点が捕球で消えた、または通過点が捕球より後だったとき | `kind`、`gap`（捕球の時刻 − 点の時刻） |
+| `marker.drop` | 次の投球までに送れなかった点を捨てたとき | `kinds` |
+
+1 打球あたり各クライアント 2〜5 行、打者は送信の 2 行が加わる。
 
 ## 4. 出力量の見積もり
 

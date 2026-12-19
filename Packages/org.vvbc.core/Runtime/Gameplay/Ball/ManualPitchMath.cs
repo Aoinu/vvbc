@@ -191,6 +191,82 @@ public static class ManualPitchMath
             Mathf.Clamp(offset.z, range.sideMin, range.sideMax));
     }
 
+    // The offset from the anchor after the range (LimitReleaseOffset gives the extension and the
+    // height from the mound centre; this is the same point as an offset again).
+    public static Vector3 LimitedOffset(Vector3 offset, Vector2 anchorFromCentre, ReleaseRange range)
+    {
+        Vector3 limited = LimitReleaseOffset(offset, anchorFromCentre, range);
+        return new Vector3(limited.x - anchorFromCentre.x, limited.y - anchorFromCentre.y, limited.z);
+    }
+
+    // The offset from the anchor of a point given from the mound centre (fromRubber: x toward the
+    // arm side from the anchor's line, y above the mound centre, z the extension toward the plate).
+    public static Vector3 DefaultReleaseOffset(Vector3 fromRubber, Vector2 anchorFromCentre)
+    {
+        if (!FiniteVector(fromRubber)) return Vector3.zero;
+        return new Vector3(fromRubber.z - anchorFromCentre.x, fromRubber.y - anchorFromCentre.y, fromRubber.x);
+    }
+
+    // A release point seen from a chest standing on the mound centre, chestHeight above it, in the
+    // pitching frame (right, up, forward): the arm slot of a plate nobody measured a chest for.
+    public static Vector3 SlotPosition(Vector3 point, Vector3 centre, Vector3 plate, float chestHeight)
+    {
+        Vector3 forward = HorizontalDirection(centre, plate);
+        if (forward == Vector3.zero || !FiniteVector(point)) return Vector3.zero;
+        return ToFrame(Frame(forward), centre + Vector3.up * chestHeight, point);
+    }
+
+    // The release range as a box drawn with one line: 16 points through its 8 corners that pass
+    // every edge (corner k: bit 0 the far extension, bit 1 the far side, bit 2 the top).
+    public static void ReleaseRangeBox(Vector3[] points, Vector3 centre, Vector3 anchor, Vector3 plate, bool leftHanded, ReleaseRange range)
+    {
+        Vector3 forward = HorizontalDirection(centre, plate);
+        Vector3 side = ArmSide(forward, leftHanded);
+        Vector3 lateral = anchor - centre - forward * Vector3.Dot(anchor - centre, forward);
+        lateral.y = 0f;
+        Vector3 origin = centre + lateral;
+        for (int i = 0; i < 16; i++)
+        {
+            int k = RangeBoxPath(i);
+            points[i] = origin + forward * ((k & 1) != 0 ? range.forwardMax : range.forwardMin) +
+                side * ((k & 2) != 0 ? range.sideMax : range.sideMin) +
+                Vector3.up * ((k & 4) != 0 ? range.heightMax : range.heightMin);
+        }
+    }
+
+    // Bottom loop 0-1-3-2-0, up to 4, top loop 4-5-7-6-4 with each upright drawn on the way.
+    private static int RangeBoxPath(int i)
+    {
+        switch (i)
+        {
+            case 0: return 0;
+            case 1: return 1;
+            case 2: return 3;
+            case 3: return 2;
+            case 4: return 0;
+            case 5: return 4;
+            case 6: return 5;
+            case 7: return 1;
+            case 8: return 5;
+            case 9: return 7;
+            case 10: return 3;
+            case 11: return 7;
+            case 12: return 6;
+            case 13: return 2;
+            case 14: return 6;
+            default: return 4;
+        }
+    }
+
+    // "Height 1.62 m   Right 0.31 m   Forward 0.52 m" for a point seen from the pitcher's plate
+    // (FromRubber: x side, y height, z extension).
+    public static string ReleaseText(Vector3 fromRubber)
+    {
+        return "Height " + fromRubber.y.ToString("F2") + " m   " +
+            (fromRubber.x < 0f ? "Left " : "Right ") + Mathf.Abs(fromRubber.x).ToString("F2") + " m   " +
+            (fromRubber.z < 0f ? "Back " : "Forward ") + Mathf.Abs(fromRubber.z).ToString("F2") + " m";
+    }
+
     // Whether an offset lies inside the range as it is (edges included).
     public static bool InReleaseRange(Vector3 offset, Vector2 anchorFromCentre, ReleaseRange range)
     {

@@ -131,7 +131,7 @@ public partial class GloveBehaviour
     }
 
     [TsukimiTest]
-    public void AnotherTypeKeepsTheHandAndSizeOfTheBase()
+    public void AnotherTypeKeepsTheHandOfTheBaseAndChangesTheSharedSize()
     {
         SetUpThreeTypes();
         Mimic.Join();
@@ -141,7 +141,12 @@ public partial class GloveBehaviour
         SetDraftThrowHand(HandLeft);
         Assert.AreEqual(HandRight, DraftThrowHand(), "the hand belongs to the base glove");
         StepDraftScale(1);
-        Assert.AreEqual(1f, DraftScale(), "and so does the size");
+        Assert.IsTrue(Mathf.Abs(DraftScale() - 1.05f) < 0.0001f, "the size is shared by every type and changes with any of them");
+        Assert.IsTrue(DraftChanged());
+        Assert.IsTrue(CommitDraft());
+        Assert.IsTrue(Mathf.Abs(gloveScale - 1.05f) < 0.0001f, "saved as the one synced size");
+        Assert.AreEqual(Vector3.zero, typeOffsetPosition, "the fine adjustment is unchanged");
+        _BeginCalibration();
         _activeTypePosition = new Vector3(0.11f, 0f, 0f);
         Assert.IsFalse(DraftValid(), "past 0.10 m from the base glove");
         _activeTypePosition = Vector3.zero;

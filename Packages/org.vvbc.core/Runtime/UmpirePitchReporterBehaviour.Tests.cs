@@ -70,7 +70,7 @@ public partial class UmpirePitchReporterBehaviour
     {
         SampleSwing(0, -60f, -0.54f);
         SampleSwing(0.1, 75f, -0.54f);
-        Assert.IsFalse(SampleSwing(0.26, 120f, -0.54f));
+        Assert.IsFalse(SampleSwing(0.33, 120f, -0.54f), "230 ms without an observation");
         Assert.AreEqual(SwingStroke.Broken, _stroke.reason);
         SampleSwing(0.40, -60f, -0.54f);
         SampleSwing(0.53, 75f, -0.54f);
@@ -121,6 +121,40 @@ public partial class UmpirePitchReporterBehaviour
     }
 
     [TsukimiTest]
+    public void ABatHeldOverOrJustInFrontOfThePlateOffers()
+    {
+        Vector2 barrel = new Vector2(0.4275f, 0.855f);
+        Assert.IsTrue(SwingRules.Offers(new Vector3(-0.54f, 1f, 0.25f), Vector3.right, barrel, 0.4318f, 0.4318f));
+        Assert.IsTrue(SwingRules.Offers(new Vector3(-0.54f, 1f, 0.70f), Vector3.right, barrel, 0.4318f, 0.4318f), "in front of the plate");
+        Assert.IsFalse(SwingRules.Crosses(new Vector3(-0.54f, 1f, 0.70f), Vector3.right, barrel, 0.4318f, 0.4318f));
+        Assert.IsFalse(SwingRules.Offers(new Vector3(-0.54f, 1f, 0.74f), Vector3.right, barrel, 0.4318f, 0.4318f), "beyond the reach");
+        Assert.IsFalse(SwingRules.Offers(new Vector3(-0.54f, 1f, -0.05f), Vector3.right, barrel, 0.4318f, 0.4318f), "behind the plate");
+        Assert.IsFalse(SwingRules.Offers(new Vector3(-0.1f, 1f, 0.6f), Vector3.right, barrel, 0.4318f, 0.4318f), "handle only");
+        Assert.IsFalse(SwingRules.Offers(new Vector3(-1.2f, 1f, 0.6f), Vector3.right, barrel, 0.4318f, 0.4318f), "short of the plate");
+    }
+
+    [TsukimiTest]
+    public void ALostFrameAtALowFrameRateKeepsTheStroke()
+    {
+        // 200 ms between a ready pose and the deep pose (two frames at 20 fps, one of them lost).
+        SampleSwing(0, -60f, -0.54f);
+        SampleSwing(0.2, 75f, -0.54f);
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
+        Assert.IsTrue(_stroke.deepAt == 0.2);
+        // A turn of 160 degrees between two observations, the sweet spot ending forward: the forward turn.
+        SampleSwing(0.5, -60f, -0.54f);
+        SampleSwing(0.6, 100f, -0.54f);
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
+        Assert.IsTrue(_stroke.deepAt == 0.6);
+        Assert.IsTrue(_stroke.angle > 99f && _stroke.angle < 101f);
+        // A take-back past the half turn ends beyond the range a stroke starts in: still a break.
+        SampleSwing(1.0, -30f, -0.54f);
+        SampleSwing(1.1, -190f, -0.54f);
+        Assert.AreEqual(SwingStroke.Broken, _stroke.reason);
+        Assert.AreEqual(SwingStroke.Idle, _stroke.phase);
+    }
+
+    [TsukimiTest]
     public void ExpiredOnsetStillAllowsANewOnTimeStroke()
     {
         SampleSwing(1.0, -90f, -0.54f);
@@ -151,7 +185,8 @@ public partial class UmpirePitchReporterBehaviour
         SampleSwing(1.3, -55f, -0.54f);
         Assert.IsTrue(_stroke.Deadline(0.75, close) > 1.49);
         SampleSwing(1.4, 65f, -0.54f);
-        Assert.IsTrue(_stroke.Deadline(0.75, close) > 1.52);
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
+        Assert.IsTrue(_stroke.Deadline(0.75, close) == close, "a deep stroke is already a swing: nothing to wait for");
         Assert.IsTrue(SampleSwing(1.5, 110f, -0.54f));
         Assert.IsTrue(SwingRules.Eligible(_stroke.motionAt, _stroke.startedAt, _stroke.lastAt, 0.75, close));
     }
@@ -159,8 +194,6 @@ public partial class UmpirePitchReporterBehaviour
     [TsukimiTest]
     public void BounceWithoutCrossingPreservesSwingAndContactOverridesUnknown()
     {
-        Assert.IsTrue(SwingRules.Open(0.3, 1.2, 0.5, -1, 0.25) == 0.5);
-        Assert.IsTrue(SwingRules.Open(0.3, -1, 0.5, 0.65, 0.25) < 0.41);
         Assert.IsTrue(SwingRules.Close(-1, 0.5, -1, 1) == 1.5);
         Assert.IsTrue(SwingRules.Close(-1, -1, 1.0, 1) == 1.25);
         int bounced = OutcomeFlags(false, false, true, false);

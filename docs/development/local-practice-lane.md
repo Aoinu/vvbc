@@ -71,7 +71,7 @@ LocalPracticeLaneParts    partsPrefab — identity root, placed at the lane's or
   (`_CreateParts`, `_WireParts`, `_ListMound`) so T# does not save `Start`'s locals around them.
 - PlayerData restore: `OnPlayerRestored` is raised once, to the behaviours that exist then. A lane
   that starts after it (inactive at load, or a slow client) creates a mound that never receives
-  it; the mound's Start then reads the stored calibration itself when the pitcher settings were
+  it; the mound's Start then reads the stored release plate position itself when the pitcher settings were
   already restored (see [manual pitching: stored data](manual-pitching.md)). The timing cap
   reaches the mound in either order (wired at creation, pushed through the settings' `mounds`).
   `L1_LocalLane_LateLaneRestoresCalibration` holds a lane inactive until after the restore.

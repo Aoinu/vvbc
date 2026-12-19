@@ -1,18 +1,24 @@
+using TMPro;
 using UnityEngine;
 using VRC.SDK3.Persistence;
 using VRC.SDKBase;
 
-// The release calibration, positions only: the throwing controller's position relative to the
-// chest in the pitching frame (chest position, horizontal direction to the plate, world up),
-// which gives the arm slot, and the controller's release point relative to the mound's
-// ReleaseAnchor (toward the plate, up, arm side), which places the fixed release point P0. No
-// controller or chest rotation is recorded or read: the pose quality compares the palm with each
-// type's ideal palm (turned by the arm slot), never with a calibrated rotation. Persisted in
-// PlayerData for the local player; derived values (arm slot, P0) are recomputed, never stored.
-// Every mound restores the same stored calibration, and one saved on a mound is handed to every
-// other mound at once (ManualPitchPlayerSettingsBehaviour.ShareCalibration).
-// A calibration saved earlier also holds "vvbc.pitching.calib.rotation": it is never read
-// (nor deleted), so an earlier calibration is used again as it is, without a new calibration.
+// Where the release plate stands: the player's own, positions only. The plate's centre P0 is an
+// offset from the mound's ReleaseAnchor (toward the plate, up, toward the throwing arm's side),
+// limited to the release range. A player who never moved the plate pitches from the default
+// position (defaultReleaseFromRubber); nothing has to be calibrated before pitching.
+//
+// The pitcher moves the plate by grabbing its grip (a VRCPickup at the plate centre, grabbable
+// while the throwing hand holds no ball) and sets it by holding the trigger of the holding hand
+// for plateConfirmSeconds; letting the grip go without that puts the plate back. The offset is the
+// arm side's, so the other throwing hand uses the same plate mirrored.
+//
+// Persisted in PlayerData for the local player with the keys of the former calibration (version
+// 1), so an earlier calibration is used as it is. Every mound restores the same stored values, and
+// a plate set on one mound is handed to every other mound at once
+// (ManualPitchPlayerSettingsBehaviour.ShareCalibration). "vvbc.pitching.calib.position" is the
+// plate seen from the chest (right, up, forward), used only for the arm slot with
+// poseFollowsArmSlot; "vvbc.pitching.calib.rotation" of an early calibration is never read.
 public partial class ManualPitchBehaviour
 {
     public const int CalibrationVersion = 1;
@@ -20,143 +26,200 @@ public partial class ManualPitchBehaviour
     private const string KeyHand = "vvbc.pitching.calib.hand";
     private const string KeyPosition = "vvbc.pitching.calib.position";
     // Added after version 1 without changing it: a calibration saved before has no release
-    // offset and uses the ReleaseAnchor itself until it is calibrated again.
+    // offset and uses the default position until the plate is moved.
     private const string KeyReleaseSet = "vvbc.pitching.calib.releaseSet";
     private const string KeyReleaseForward = "vvbc.pitching.calib.releaseForward";
     private const string KeyReleaseUp = "vvbc.pitching.calib.releaseUp";
     // Added with the release range: toward the throwing arm's side from ReleaseAnchor. A
     // calibration saved before has none and reads as 0 (the anchor's own side, then limited).
     private const string KeyReleaseSide = "vvbc.pitching.calib.releaseSide";
+    // The chest height used for the arm slot when the avatar has no chest bone, in metres.
+    private const float FallbackChestHeight = 1.2f;
+    private const int GaugePoints = 33;
+
+    [Header("Release plate position (the player's own; moved by grabbing the plate)")]
+    [Tooltip("Where the plate stands until the player moves it, seen from MoundCenter (the pitcher's plate): x toward the throwing arm's side from ReleaseAnchor's line, y above the mound surface, z toward home, in metres. Limited to the release range. Default (0.3, 1.6, 0.5).")]
+    public Vector3 defaultReleaseFromRubber = new Vector3(0.3f, 1.6f, 0.5f);
+    [Tooltip("How long the trigger of the hand holding the plate is held to set the plate there, in seconds. Default 1.")]
+    public float plateConfirmSeconds = 1f;
+    [Tooltip("Radius of the hold gauge around the plate's grip, in metres. Default 0.09.")]
+    public float plateGaugeRadius = 0.09f;
+    [Tooltip("Colour of the plate's outline while it is held.")]
+    public Color plateOutlineColor = new Color(1f, 1f, 1f, 0.85f);
+    [Tooltip("Colour of the plate's outline while the release range stops it.")]
+    public Color plateLimitColor = new Color(1f, 0.45f, 0.2f, 1f);
 
     [HideInInspector] public string statusText = "";
 
     private bool _hasCalibration;
     private int _calHand;
     private Vector3 _calPosition;
-    // The calibrated release relative to ReleaseAnchor: x toward the plate, y up, z toward the
-    // throwing arm's side (metres). P0 is this, limited to the release range.
+    // The plate's place relative to ReleaseAnchor: x toward the plate, y up, z toward the throwing
+    // arm's side (metres). P0 is this, limited to the release range; without one, the default.
     private bool _calHasRelease;
     private Vector3 _calReleaseOffset;
     private bool _restored;
 
-    private bool _calibrating;
-    private bool _draftHasPosition;
-    private Vector3 _draftPosition;
-    private bool _draftHasRelease;
-    private Vector3 _draftReleaseOffset;
-    // The draft release lies outside the release range (it will be limited).
-    private bool _draftReleaseLimited;
-    private Vector3 _triggerHandPosition;
+    // The plate's grip is held: the plate follows it, no course is locked and no release is a pitch.
+    private bool _adjusting;
+    private Vector3 _adjustCentre, _adjustAnchor, _adjustHome;
+    private Vector3 _adjustOffset;
+    private bool _adjustLimited;
+    // When the holding hand's trigger went down (-1: not held down).
+    private double _adjustUseSince = -1.0;
 
-    public bool Calibrating() { return _calibrating; }
+    // Found at Start among the mound's own children (scene instances keep their own variable
+    // tables, so these are not Inspector references).
+    private VRC_Pickup _plateGrip;
+    private Transform _plateGripTransform;
+    private LineRenderer _plateOutline, _plateGaugeTrack, _plateGauge, _plateRange;
+    private TextMeshPro _plateLabel;
+    private readonly Vector3[] _gaugePoints = new Vector3[GaugePoints];
+    private readonly Vector3[] _outlinePoints = new Vector3[4];
+    private readonly Vector3[] _rangePoints = new Vector3[16];
+    // What the view shows now, so that nothing is written twice.
+    private bool _gripShown;
+    private bool _outlineLimited;
+    private Vector3 _labelOffset;
+    private int _labelState;
+
+    public bool Adjusting() { return _adjusting; }
+    public Vector3 AdjustOffset() { return _adjustOffset; }
+    public bool AdjustLimited() { return _adjustLimited; }
     public bool HasCalibration() { return _hasCalibration; }
     public int CalibratedHand() { return _calHand; }
     public Vector3 CalibratedPosition() { return _calPosition; }
     public bool HasCalibratedRelease() { return _calHasRelease; }
     public Vector3 CalibratedReleaseOffset() { return _calReleaseOffset; }
 
-    // Only a calibration of the current throwing hand is used; the other hand's is never mirrored.
-    public bool CalibrationUsable()
+    // The plate's offset from the anchor before the range: the player's, else the default position.
+    public Vector3 ReleaseOffsetAt(Vector3 centre, Vector3 anchor, Vector3 plate)
     {
-        return _hasCalibration && _calHand == _activeHand;
+        if (_calHasRelease) return _calReleaseOffset;
+        return ManualPitchMath.DefaultReleaseOffset(defaultReleaseFromRubber,
+            ManualPitchMath.AnchorFromCentre(centre, anchor, ManualPitchMath.HorizontalDirection(centre, plate)));
     }
 
-    // Opens calibration. Course locking is off until the pose is recorded or Cancel.
-    public void BeginCalibration()
+    // ---- Moving the plate ----
+
+    // The grip was grabbed: the plate follows it from now on. Refused outside pitcher mode.
+    public bool BeginAdjustAt(Vector3 centre, Vector3 anchor, Vector3 plate)
     {
-        if (state == StateInactive)
-        {
-            statusText = "Stand on the mound in VR with the glove on.";
-            Notify();
-            return;
-        }
+        if (state == StateInactive || ManualPitchMath.HorizontalDirection(centre, plate) == Vector3.zero) return false;
         Unlock();
-        // No crossing or auto release survives into calibration, and the plate is hidden.
+        // No crossing or auto release survives the move, and the last release's feedback goes.
         ClearCrossing();
         ClearReleaseFeedback();
-        _calibrating = true;
-        _draftHasPosition = false;
-        _draftHasRelease = false;
-        statusText = "Empty throwing hand at your release point: pull and release its trigger.";
-        Notify();
-    }
-
-    // The throwing hand position, chest and plate at the moment the throwing-hand trigger goes down.
-    private bool CaptureCalibrationPose()
-    {
-        VRCPlayerApi player = Networking.LocalPlayer;
-        if (!Utilities.IsValid(player) || strikeZone == null) return false;
-        VRCPlayerApi.TrackingData hand = player.GetTrackingData(HandTracking());
-        Transform plate = strikeZone.PlateTransform();
-        _triggerChest = player.GetBonePosition(HumanBodyBones.Chest);
-        _triggerHandPosition = hand.position;
-        _triggerPlate = PlanePoint(plate, StrikeZoneGeometry.Forward(plate.forward));
+        _adjusting = true;
+        _adjustCentre = centre;
+        _adjustAnchor = anchor;
+        _adjustHome = plate;
+        _adjustUseSince = -1.0;
+        _adjustLimited = false;
+        _adjustOffset = ManualPitchMath.LimitedOffset(ReleaseOffsetAt(centre, anchor, plate),
+            ManualPitchMath.AnchorFromCentre(centre, anchor, ManualPitchMath.HorizontalDirection(centre, plate)), ReleaseRange());
+        statusText = "Hold the trigger to set the release plate.";
         return true;
     }
 
-    // Records the release position of the throwing hand, commits it and writes PlayerData.
-    public bool FinishCalibrationAt(Vector3 chest, Vector3 handPosition, Vector3 platePoint)
+    // The grip is at `grip`: the plate goes there, each axis stopped by the release range.
+    public bool MoveAdjustAt(Vector3 grip)
     {
-        if (!RecordCalibrationAt(chest, handPosition, platePoint)) return false;
-        return SaveCalibration();
-    }
-
-    // Records the draft (the position from the chest and the release offset from this mound's
-    // anchor) from explicit tracking data. An invalid chest, hand or plate records nothing.
-    // Without a ReleaseAnchor no release offset is recorded (P0 stays on the anchor).
-    public bool RecordCalibrationAt(Vector3 chest, Vector3 handPosition, Vector3 platePoint)
-    {
-        bool anchored = releaseAnchor != null;
-        Transform centre = moundCenter != null ? moundCenter : transform;
-        return RecordCalibrationWithAnchorAt(chest, handPosition, platePoint, anchored,
-            centre.position, anchored ? releaseAnchor.position : Vector3.zero);
-    }
-
-    public bool RecordCalibrationWithAnchorAt(Vector3 chest, Vector3 handPosition, Vector3 platePoint,
-        bool anchored, Vector3 centre, Vector3 anchor)
-    {
-        if (!_calibrating) return false;
-        Vector3 forward = ManualPitchMath.HorizontalDirection(chest, platePoint);
-        if (!ManualPitchMath.ValidPoint(chest) || forward == Vector3.zero || !ManualPitchMath.FiniteVector(handPosition))
-        {
-            statusText = "Tracking or chest bone is not available; nothing recorded.";
-            return false;
-        }
-        Quaternion frame = ManualPitchMath.Frame(forward);
-        // Any finite position is recorded: no distance or angle limit. The pitch leaves from the
-        // fixed P0: its depth and height come from this release (relative to the anchor), its
-        // side from the throwing hand.
-        Vector3 relative = ManualPitchMath.ToFrame(frame, chest, handPosition);
-        if (!ManualPitchMath.ValidRelativePosition(relative))
-        {
-            statusText = "Tracking or chest bone is not available; nothing recorded.";
-            return false;
-        }
-        _draftPosition = relative;
-        _draftHasPosition = true;
-        _draftHasRelease = anchored && ManualPitchMath.HorizontalDirection(centre, platePoint) != Vector3.zero;
-        _draftReleaseOffset = _draftHasRelease
-            ? ManualPitchMath.ReleaseOffset(centre, anchor, platePoint, handPosition, _activeHand == GloveBehaviour.HandLeft) : Vector3.zero;
-        _draftReleaseLimited = _draftHasRelease && !ManualPitchMath.InReleaseRange(_draftReleaseOffset,
-            ManualPitchMath.AnchorFromCentre(centre, anchor, ManualPitchMath.HorizontalDirection(centre, platePoint)), ReleaseRange());
-        statusText = PreviewText();
-        return true;
-    }
-
-    // Release, arm slot (only when the ideal palm follows it), spin axis and stored release,
-    // shown before Save.
-    public string PreviewText()
-    {
-        if (!_draftHasPosition) return "Position not recorded yet.";
-        // The 4-Seam axis is fixed by the throwing hand.
+        if (!_adjusting || !ManualPitchMath.FiniteVector(grip)) return false;
         bool left = _activeHand == GloveBehaviour.HandLeft;
-        Vector3 axis = ManualPitchMath.FixedFourSeamAxis(left);
-        Vector3 magnus = Vector3.Cross(axis, Vector3.forward);
-        return "Release " + _draftPosition.ToString("F2") + SlotText(_draftPosition) +
-            "\nSpin axis " + axis.ToString("F2") + " (fixed, " + (left ? "11-5" : "1-7") + " o'clock)  break dir " + magnus.ToString("F2") +
-            (_draftHasRelease ? "\nRelease point: " + ReleaseOffsetText(_draftReleaseOffset) +
-                (_draftReleaseLimited ? "\n  outside the release range: the plate is placed at the nearest point inside it" : "")
-                : "\nRelease point: ReleaseAnchor (limited to the release range)");
+        Vector2 anchorFromCentre = ManualPitchMath.AnchorFromCentre(_adjustCentre, _adjustAnchor,
+            ManualPitchMath.HorizontalDirection(_adjustCentre, _adjustHome));
+        ReleaseRange range = ReleaseRange();
+        Vector3 raw = ManualPitchMath.ReleaseOffset(_adjustCentre, _adjustAnchor, _adjustHome, grip, left);
+        _adjustLimited = !ManualPitchMath.InReleaseRange(raw, anchorFromCentre, range);
+        _adjustOffset = ManualPitchMath.LimitedOffset(raw, anchorFromCentre, range);
+        _plate = ReleasePlateMath.Build(
+            ManualPitchMath.FixedReleasePoint(_adjustCentre, _adjustAnchor, _adjustHome, _adjustOffset, left, range),
+            _adjustCentre, _adjustHome, releasePlateWidth, releasePlateHeight);
+        return true;
+    }
+
+    // The holding hand's trigger: down starts the hold, up forgets it.
+    public void AdjustUseAt(bool down, double now)
+    {
+        if (!_adjusting) return;
+        _adjustUseSince = down ? now : -1.0;
+    }
+
+    // 0..1 of the hold; 1 sets the plate.
+    public float AdjustProgressAt(double now)
+    {
+        if (!_adjusting || _adjustUseSince < 0.0) return 0f;
+        float seconds = ManualPitchMath.Finite(plateConfirmSeconds) ? Mathf.Max(0.05f, plateConfirmSeconds) : 1f;
+        return Mathf.Clamp01((float)((now - _adjustUseSince) / seconds));
+    }
+
+    // The hold is complete: the plate stays where it is. chestHeight is the player's chest above
+    // their feet (for the arm slot only). PlayerData is written by the caller. Refused until the
+    // stored values have been read, so a later restore never replaces a plate just set.
+    public bool CommitAdjust(float chestHeight)
+    {
+        if (!_adjusting) return false;
+        if (!_restored)
+        {
+            statusText = "Saved data is not loaded yet; try again in a moment.";
+            _adjustUseSince = -1.0;
+            return false;
+        }
+        _hasCalibration = true;
+        _calHand = _activeHand;
+        _calHasRelease = true;
+        _calReleaseOffset = _adjustOffset;
+        _calPosition = ManualPitchMath.SlotPosition(_plate.centre, _adjustCentre, _adjustHome, ChestHeightOr(chestHeight));
+        EndAdjust();
+        InvalidateDefaultCourse();
+        statusText = "Release plate set.";
+        if (showDebug) Debug.Log("ManualPitch: release plate set, hand " + _calHand + ", " + ReleaseOffsetText(_calReleaseOffset) + SlotText(_calPosition));
+        return true;
+    }
+
+    // The grip was let go (or the mode ended) before the hold was complete: the plate goes back.
+    public bool CancelAdjust(string message)
+    {
+        if (!_adjusting) return false;
+        EndAdjust();
+        statusText = message;
+        return true;
+    }
+
+    private void EndAdjust()
+    {
+        _adjusting = false;
+        _adjustUseSince = -1.0;
+        _adjustLimited = false;
+        // The plate is placed again from the stored position.
+        _markerPlaced = false;
+    }
+
+    // Back to the default position (the menu's Reset). PlayerData is written by the caller.
+    public bool ResetPlateAt(Vector3 centre, Vector3 anchor, Vector3 plate, float chestHeight)
+    {
+        if (!_restored)
+        {
+            statusText = "Saved data is not loaded yet; try again in a moment.";
+            return false;
+        }
+        CancelAdjust("");
+        Unlock();
+        _hasCalibration = true;
+        _calHand = _activeHand;
+        _calHasRelease = false;
+        _calReleaseOffset = Vector3.zero;
+        _calPosition = ManualPitchMath.SlotPosition(FixedReleaseAt(centre, anchor, plate), centre, plate, ChestHeightOr(chestHeight));
+        _markerPlaced = false;
+        InvalidateDefaultCourse();
+        statusText = "Release plate reset.";
+        return true;
+    }
+
+    private static float ChestHeightOr(float chestHeight)
+    {
+        return ManualPitchMath.Finite(chestHeight) && chestHeight > 0.05f ? chestHeight : FallbackChestHeight;
     }
 
     // "  slot 52 deg (sidearm)" with poseFollowsArmSlot (the arm slot the ideal palm is turned by:
@@ -176,19 +239,176 @@ public partial class ManualPitchBehaviour
             (offset.z >= 0f ? "+" : "") + offset.z.ToString("F2") + " m arm side from ReleaseAnchor";
     }
 
-    // The calibrated release of the current hand lies outside the release range (P0 limited).
+    // The plate's stored place lies outside the release range (P0 limited).
     public bool ReleaseLimited()
     {
         if (releaseAnchor == null || strikeZone == null) return false;
         Transform centre = moundCenter != null ? moundCenter : transform;
-        Vector3 forward = ManualPitchMath.HorizontalDirection(centre.position, strikeZone.PlateTransform().position);
-        Vector3 offset = CalibrationUsable() && _calHasRelease ? _calReleaseOffset : Vector3.zero;
-        return !ManualPitchMath.InReleaseRange(offset, ManualPitchMath.AnchorFromCentre(centre.position, releaseAnchor.position, forward), ReleaseRange());
+        Vector3 c = centre.position;
+        Vector3 anchor = releaseAnchor.position;
+        Vector3 plate = strikeZone.PlateTransform().position;
+        return !ManualPitchMath.InReleaseRange(ReleaseOffsetAt(c, anchor, plate),
+            ManualPitchMath.AnchorFromCentre(c, anchor, ManualPitchMath.HorizontalDirection(c, plate)), ReleaseRange());
     }
 
-    public bool SaveCalibration()
+    // ---- The grip's events (ReleasePlateGripBehaviour forwards its pickup's) ----
+
+#if VVBC_PROFILING
+    public void _OnPlateGrabbed()
     {
-        if (!CommitCalibration()) return false;
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPlateGrabbed();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPlateGrabbed()
+#else
+    public void _OnPlateGrabbed()
+#endif
+    {
+        Transform centre = moundCenter != null ? moundCenter : transform;
+        if (releaseAnchor == null || strikeZone == null ||
+            !BeginAdjustAt(centre.position, releaseAnchor.position, strikeZone.PlateTransform().position))
+        {
+            _DropPlateGrip();
+            return;
+        }
+        ShowAdjustView();
+        Notify();
+    }
+
+#if VVBC_PROFILING
+    public void _OnPlateDropped()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPlateDropped();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPlateDropped()
+#else
+    public void _OnPlateDropped()
+#endif
+    {
+        if (!CancelAdjust("Not set: the release plate went back.")) return;
+        HideAdjustView();
+        Notify();
+    }
+
+#if VVBC_PROFILING
+    public void _OnPlateUseDown()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPlateUseDown();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPlateUseDown()
+#else
+    public void _OnPlateUseDown()
+#endif
+    {
+        AdjustUseAt(true, Time.timeAsDouble);
+    }
+
+#if VVBC_PROFILING
+    public void _OnPlateUseUp()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPlateUseUp();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPlateUseUp()
+#else
+    public void _OnPlateUseUp()
+#endif
+    {
+        AdjustUseAt(false, Time.timeAsDouble);
+        ShowGauge(0f);
+    }
+
+    // Per frame while the grip is held: the plate follows it and the hold gauge fills.
+    private void FollowPlateGrip()
+    {
+        if (_plateGripTransform == null || !MoveAdjustAt(_plateGripTransform.position)) return;
+        ShowAdjustingPlate();
+        if (_adjustUseSince < 0.0) return;
+        float progress = AdjustProgressAt(Time.timeAsDouble);
+        if (progress < 1f) ShowGauge(progress);
+        else ConfirmAdjust();
+    }
+
+    // The hold is complete: commit, save, let the grip go with a pulse in the holding hand.
+    private void ConfirmAdjust()
+    {
+        if (!CommitAdjust(LocalChestHeight()))
+        {
+            ShowGauge(0f);
+            Notify();
+            return;
+        }
+        SavePlate();
+        PulseHoldingHand();
+        EndAdjustView();
+        PlaceReleasePlate();
+        Notify();
+    }
+
+    // The plate stopped being moved by something other than its grip's own drop: the grip is let
+    // go and the view of the move is cleared.
+    private void EndAdjustView()
+    {
+        _DropPlateGrip();
+        HideAdjustView();
+    }
+
+    // The menu's Reset: the default position, saved and handed to every mound.
+#if VVBC_PROFILING
+    public void ResetReleasePlate()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_ResetReleasePlate();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_ResetReleasePlate()
+#else
+    public void ResetReleasePlate()
+#endif
+    {
+        bool held = _adjusting;
+        Transform centre = moundCenter != null ? moundCenter : transform;
+        if (releaseAnchor != null && strikeZone != null &&
+            ResetPlateAt(centre.position, releaseAnchor.position, strikeZone.PlateTransform().position, LocalChestHeight()))
+        {
+            SavePlate();
+            if (held) EndAdjustView();
+        }
+        Notify();
+    }
+
+    // The local player's chest above their feet; 0 when the avatar has no chest bone.
+    private float LocalChestHeight()
+    {
+        VRCPlayerApi player = Networking.LocalPlayer;
+        if (!Utilities.IsValid(player)) return 0f;
+        Vector3 chest = player.GetBonePosition(HumanBodyBones.Chest);
+        return chest == Vector3.zero ? 0f : chest.y - player.GetPosition().y;
+    }
+
+    private void PulseHoldingHand()
+    {
+        VRCPlayerApi player = Networking.LocalPlayer;
+        if (_plateGrip == null || !Utilities.IsValid(player) || !_plateGrip.IsHeld) return;
+        player.PlayHapticEventInHand(_plateGrip.currentHand, 0.15f, 1f, 150f);
+    }
+
+    // Lets the grip go when a hand holds it (its OnDrop then finds nothing to cancel) and puts it
+    // back on the plate.
+    public void _DropPlateGrip()
+    {
+        if (_plateGrip != null && _plateGrip.IsHeld) _plateGrip.Drop();
+        PlaceGrip();
+    }
+
+    private void SavePlate()
+    {
         PlayerData.SetInt(KeyVersion, CalibrationVersion);
         PlayerData.SetInt(KeyHand, _calHand);
         PlayerData.SetVector3(KeyPosition, _calPosition);
@@ -197,12 +417,155 @@ public partial class ManualPitchBehaviour
         PlayerData.SetFloat(KeyReleaseUp, _calReleaseOffset.y);
         PlayerData.SetFloat(KeyReleaseSide, _calReleaseOffset.z);
         if (playerSettings != null) playerSettings.ShareCalibration(this);
-        return true;
     }
 
-    // A calibration saved on another mound (ManualPitchPlayerSettingsBehaviour): used here as it
-    // is, the release offset relative to this mound's own ReleaseAnchor. A calibration in
-    // progress here keeps its draft.
+    // ---- The plate's view while it is moved (local, no colliders but the grip's) ----
+
+    private void FindPlateParts()
+    {
+        _plateGripTransform = transform.Find("PlateGrip");
+        if (_plateGripTransform != null) _plateGrip = (VRC_Pickup)_plateGripTransform.GetComponent(typeof(VRC_Pickup));
+        _plateOutline = FeedbackLine("Feedback/ReleasePlate/Outline");
+        _plateGaugeTrack = FeedbackLine("Feedback/ReleasePlate/GaugeTrack");
+        _plateGauge = FeedbackLine("Feedback/ReleasePlate/Gauge");
+        _plateRange = FeedbackLine("Feedback/ReleaseRange");
+        _plateLabel = FeedbackText("Feedback/ReleasePlate/Label");
+        // The gauge fills clockwise from the top as the pitcher sees it (the plate's local x is the
+        // pitcher's right, y up).
+        float radius = ManualPitchMath.Finite(plateGaugeRadius) ? Mathf.Max(0.01f, plateGaugeRadius) : 0.09f;
+        for (int i = 0; i < GaugePoints; i++)
+        {
+            float angle = 2f * Mathf.PI * i / (GaugePoints - 1);
+            _gaugePoints[i] = new Vector3(Mathf.Sin(angle) * radius, Mathf.Cos(angle) * radius, 0f);
+        }
+        float halfWidth = Mathf.Max(0f, releasePlateWidth) * 0.5f, halfHeight = Mathf.Max(0f, releasePlateHeight) * 0.5f;
+        _outlinePoints[0] = new Vector3(-halfWidth, -halfHeight, 0f);
+        _outlinePoints[1] = new Vector3(-halfWidth, halfHeight, 0f);
+        _outlinePoints[2] = new Vector3(halfWidth, halfHeight, 0f);
+        _outlinePoints[3] = new Vector3(halfWidth, -halfHeight, 0f);
+        _gripShown = true;
+        ShowGrip(false);
+        HideAdjustView();
+    }
+
+    // The grip is there while the plate may be moved; it is switched only when that changes.
+    private void ShowGrip(bool shown)
+    {
+        if (shown == _gripShown) return;
+        _gripShown = shown;
+        _ApplyPlateGrip();
+    }
+
+    public void _ApplyPlateGrip()
+    {
+        SetActive(_plateGripTransform, _gripShown);
+    }
+
+    // The grip rests on the plate centre whenever no hand holds it.
+    private void PlaceGrip()
+    {
+        if (_adjusting || _plateGripTransform == null || !_plate.valid) return;
+        _plateGripTransform.SetPositionAndRotation(_plate.centre, Quaternion.LookRotation(_plate.normal, Vector3.up));
+    }
+
+    // Grabbed: the plate's outline, the release range, the gauge's track and the label.
+    private void ShowAdjustView()
+    {
+        if (_plateOutline != null)
+        {
+            _plateOutline.loop = true;
+            _plateOutline.positionCount = 4;
+            _plateOutline.SetPositions(_outlinePoints);
+        }
+        if (_plateGaugeTrack != null)
+        {
+            _plateGaugeTrack.positionCount = GaugePoints;
+            _plateGaugeTrack.SetPositions(_gaugePoints);
+        }
+        if (_plateRange != null)
+        {
+            ManualPitchMath.ReleaseRangeBox(_rangePoints, _adjustCentre, _adjustAnchor, _adjustHome,
+                _activeHand == GloveBehaviour.HandLeft, ReleaseRange());
+            _plateRange.loop = false;
+            _plateRange.positionCount = 16;
+            _plateRange.SetPositions(_rangePoints);
+        }
+        _outlineLimited = true;
+        ShowOutlineColor(false);
+        ShowGauge(0f);
+        _labelState = -1;
+        ShowReleasePlate();
+    }
+
+    private void HideAdjustView()
+    {
+        ClearLine(_plateOutline);
+        ClearLine(_plateGaugeTrack);
+        ClearLine(_plateGauge);
+        ClearLine(_plateRange);
+        _labelState = -1;
+        ShowPlateLabel();
+    }
+
+    // Per frame while held: the plate (and with it the outline, the gauge and the label, its
+    // children) on the limited position, the outline's colour and the label's numbers.
+    private void ShowAdjustingPlate()
+    {
+        if (releasePlate != null) releasePlate.position = _plate.centre;
+        ShowOutlineColor(_adjustLimited);
+        ShowPlateLabel();
+    }
+
+    private void ShowOutlineColor(bool limited)
+    {
+        if (_plateOutline == null || limited == _outlineLimited) return;
+        _outlineLimited = limited;
+        Color color = limited ? plateLimitColor : plateOutlineColor;
+        _plateOutline.startColor = color;
+        _plateOutline.endColor = color;
+    }
+
+    // The gauge around the grip: the part of the circle the hold has filled.
+    private void ShowGauge(float progress)
+    {
+        if (_plateGauge == null) return;
+        int points = progress > 0f ? 1 + Mathf.RoundToInt(Mathf.Clamp01(progress) * (GaugePoints - 1)) : 0;
+        if (_plateGauge.positionCount == points) return;
+        _plateGauge.positionCount = points;
+        if (points > 0) _plateGauge.SetPositions(_gaugePoints);
+    }
+
+    // The label above the plate: while held, what the trigger does and where the plate stands;
+    // before the player ever moved the plate, that it can be grabbed. Written only when it changes
+    // (while held: when the plate moved 5 mm).
+    private void ShowPlateLabel()
+    {
+        if (_plateLabel == null) return;
+        int labelState = _adjusting ? 2 : !_calHasRelease && state != StateInactive ? 1 : 0;
+        if (labelState == _labelState && (labelState != 2 || (_adjustOffset - _labelOffset).sqrMagnitude < 0.000025f)) return;
+        _labelState = labelState;
+        _labelOffset = _adjustOffset;
+        if (labelState == 2) _plateLabel.text = PlateLabelText();
+        else if (labelState == 1) _plateLabel.text = "Grab to move";
+        _ApplyPlateLabel();
+    }
+
+    public void _ApplyPlateLabel()
+    {
+        bool shown = _labelState != 0;
+        if (_plateLabel.gameObject.activeSelf != shown) _plateLabel.gameObject.SetActive(shown);
+    }
+
+    public string PlateLabelText()
+    {
+        return "Hold trigger to set\n<size=70%>" +
+            ManualPitchMath.ReleaseText(ManualPitchMath.FromRubber(_adjustCentre, _adjustHome, _plate.centre)) + "</size>";
+    }
+
+    // ---- Stored values ----
+
+    // A plate set on another mound (ManualPitchPlayerSettingsBehaviour): used here as it is, the
+    // offset relative to this mound's own ReleaseAnchor. A plate held here keeps following its grip.
     public bool AdoptCalibration(int hand, Vector3 position, bool hasRelease, Vector3 releaseOffset)
     {
         if ((hand != GloveBehaviour.HandLeft && hand != GloveBehaviour.HandRight) || !ManualPitchMath.ValidRelativePosition(position) ||
@@ -218,67 +581,9 @@ public partial class ManualPitchBehaviour
         return true;
     }
 
-    // Validates the draft and makes it the calibration; PlayerData is written by the caller.
-    public bool CommitCalibration()
-    {
-        if (!_calibrating) return false;
-        if (!_draftHasPosition)
-        {
-            statusText = "Nothing recorded yet.";
-            Notify();
-            return false;
-        }
-        if (!_restored)
-        {
-            statusText = "Saved data is not loaded yet; try again in a moment.";
-            Notify();
-            return false;
-        }
-        _hasCalibration = true;
-        _calHand = _activeHand;
-        _calPosition = _draftPosition;
-        _calHasRelease = _draftHasRelease;
-        _calReleaseOffset = _draftReleaseOffset;
-        _calibrating = false;
-        _markerPlaced = false;
-        InvalidateDefaultCourse();
-        statusText = "Calibration saved.\n" + PreviewText();
-        if (showDebug) Debug.Log("ManualPitch: calibration saved, hand " + _calHand + ", release " + _calPosition.ToString("F2") +
-            " (right, up, forward from the chest)" + SlotText(_calPosition) + ", release point " + (_calHasRelease ? ReleaseOffsetText(_calReleaseOffset) : "ReleaseAnchor"));
-        Notify();
-        return true;
-    }
-
-#if VVBC_PROFILING
-    public void CancelCalibration()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_CancelCalibration();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_CancelCalibration()
-#else
-    public void CancelCalibration()
-#endif
-    {
-        if (!_calibrating) return;
-        EndCalibration();
-        statusText = "Calibration cancelled.";
-        Notify();
-    }
-
-    private void EndCalibration()
-    {
-        _calibrating = false;
-        _draftHasPosition = false;
-        _draftHasRelease = false;
-        // The release plate and the type label come back (placed again from the calibration).
-        _markerPlaced = false;
-    }
-
-    // Read once for the local player; Save is refused until this has run. A mound instantiated
-    // after the event (a local practice lane's) never receives it: Start restores it instead when
-    // its playerSettings was already restored (_RestoreNow), so either order restores once.
+    // Read once for the local player; the plate cannot be set until this has run. A mound
+    // instantiated after the event (a local practice lane's) never receives it: Start restores it
+    // instead when its playerSettings was already restored (_RestoreNow), so either order restores once.
 #if VVBC_PROFILING
     public override void OnPlayerRestored(VRCPlayerApi player)
     {
@@ -302,7 +607,7 @@ public partial class ManualPitchBehaviour
         if (playerSettings != null && playerSettings.restored) _RestoreNow();
     }
 
-    // Restores the local player's stored calibration once; later calls do nothing.
+    // Restores the local player's stored plate once; later calls do nothing.
     public void _RestoreNow()
     {
         if (_restored) return;
@@ -315,9 +620,8 @@ public partial class ManualPitchBehaviour
             !RestoreCalibration(version, hand, position))
         {
             // Only an unreadable value (wrong version or hand, a non-finite position) is refused;
-            // it stays stored until a new calibration overwrites it.
-            Debug.LogWarning("ManualPitch: ignored an invalid stored calibration");
-            statusText = "The saved calibration could not be read; calibrate again.";
+            // it stays stored until the plate is set again. The default position is used.
+            Debug.LogWarning("ManualPitch: ignored an invalid stored release plate");
         }
         else if (_hasCalibration && PlayerData.TryGetBool(player, KeyReleaseSet, out bool releaseSet) && releaseSet &&
             PlayerData.TryGetFloat(player, KeyReleaseForward, out float forward) &&
@@ -326,10 +630,10 @@ public partial class ManualPitchBehaviour
         Notify();
     }
 
-    // Accepts stored values only when every one is valid; anything else keeps no calibration.
+    // Accepts stored values only when every one is valid; anything else keeps the default.
     // The stored format is version 1 without the rotation: every stored calibration with a
     // known hand and a finite position is used, whether or not an earlier rotation is stored
-    // beside it, including ones taken under the former range limits.
+    // beside it.
     public bool RestoreCalibration(int version, int hand, Vector3 position)
     {
         if (version != CalibrationVersion || (hand != GloveBehaviour.HandLeft && hand != GloveBehaviour.HandRight) ||
@@ -337,7 +641,7 @@ public partial class ManualPitchBehaviour
         _hasCalibration = true;
         _calHand = hand;
         _calPosition = position;
-        // A calibration saved before the release offset existed keeps P0 on the ReleaseAnchor.
+        // A calibration saved before the release offset existed keeps the default position.
         _calHasRelease = false;
         _calReleaseOffset = Vector3.zero;
         _markerPlaced = false;
@@ -345,7 +649,7 @@ public partial class ManualPitchBehaviour
         return true;
     }
 
-    // The stored release offset of the restored calibration (side 0 when it was saved before the
+    // The stored release offset of the restored plate (side 0 when it was saved before the
     // side existed); a non-finite one is ignored.
     public bool RestoreReleaseOffset(float forward, float up, float side)
     {

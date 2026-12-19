@@ -874,7 +874,7 @@ public partial class GloveBehaviour : TsukimiBehaviour
 
     // Switching hands starts the new hand from the defaults: bone frames of the two
     // hands are not mirror images on every avatar.
-    // The hand and the size belong to the base fitting: they change only while adjusting the base glove.
+    // The hand belongs to the base fitting: it changes only while adjusting the base glove.
     public void SetDraftThrowHand(int hand)
     {
         if (!_calibrating || !AdjustsBase() || !ValidHand(hand) || hand == _activeHand) return;
@@ -887,9 +887,11 @@ public partial class GloveBehaviour : TsukimiBehaviour
         NotifyListener();
     }
 
+    // The size is one value shared by every type, and any worn type can change it: a fielder whose
+    // role allows only a mitt could not reach the base glove to change it.
     public void StepDraftScale(int direction)
     {
-        if (!_calibrating || !AdjustsBase()) return;
+        if (!_calibrating) return;
         _activeScale = FieldingMath.StepScale(_activeScale, direction, scaleStep, minScale, maxScale);
         RecomputeMountOffset();
         NotifyListener();

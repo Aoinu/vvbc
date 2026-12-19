@@ -161,9 +161,9 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | MachineVisibilitySwitchBehaviour | None | Start, Interact |
 | MainMenuBehaviour | None | Start, _ResetPosition, _Close, OnPickup, Update*, OnDrop, _FlightEnded, _Reappear, PlayEffect |
 | MainMenuSummonBehaviour | None | Start, InputLookVertical*, Update* |
-| ManualPitchBehaviour | None | CancelCalibration, OnPlayerRestored, Start, OnPlayerTriggerEnter, OnPlayerTriggerExit, PostLateUpdate*, _OnPerksChanged, InputUse, ApplyLeftPress, ApplyRightPress, RecallBall, HideReleaseDebug, InputLookVertical*, _RecordIdealTwistNow |
+| ManualPitchBehaviour | None | _OnPlateGrabbed, _OnPlateDropped, _OnPlateUseDown, _OnPlateUseUp, ResetReleasePlate, OnPlayerRestored, Start, OnPlayerTriggerEnter, OnPlayerTriggerExit, PostLateUpdate*, _OnPerksChanged, InputUse, RecallBall, HideReleaseDebug, InputLookVertical*, _RecordIdealTwistNow |
 | ManualPitchControlSettingsBehaviour | Manual | Start, _CapChanged, OnDeserialization |
-| ManualPitchPanelBehaviour | None | Start, OnManualPitchChanged, _OnMenuClick, ToggleCalibration |
+| ManualPitchPanelBehaviour | None | Start, OnManualPitchChanged, _OnMenuClick, ResetReleasePlate |
 | MatchControllerBehaviour | Manual | Start, RequestInitializeMatch, RequestStartMatch, RequestEndMatch, RequestStartLive, RequestTime, RequestForceTime, RequestCorrection, RequestRuling, CommandAnswer, RequestEdit, EditAnswered, BallToPitcher, _OnBallPitchReleased, _PrepareCheck, _OnRosterChanged, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, _RecoveryCheck, RequestRecoveryReset, OwnerNeedsState, ProvideState, ReportNoState, OnOwnershipTransferred |
 | MatchEventReceiverBehaviour | Manual | Start, _OnMatchChanged, OnOwnershipTransferred, OnPostSerialization, _RetrySerialization, OnDeserialization, TagContactConfirmed |
 | MatchPresentationBehaviour | NoVariableSync | Start, PlayEffect |

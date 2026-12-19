@@ -588,7 +588,7 @@ public partial class UmpireEngineBehaviour
                 _bbDecision = FairFoulRules.Undecided;
                 _bbByPass = false;
                 _bbByObstacle = false;
-                SetBattedDecision(FairFoulRules.Territory(_frame, _histPositions[c], field != null ? field.ballRadius : 0.037f), caught);
+                SetBattedDecision(FairFoulRules.Territory(_frame, _histPositions[c], field != null ? field.ballRadius : 0.037f), caught, BasisTouch, _histPositions[c]);
             }
         }
         if (!_frameValid)
@@ -646,9 +646,10 @@ public partial class UmpireEngineBehaviour
             Note(NoteFairFoulUnknown, pitcher, number, _now);
             float radius = field != null ? field.ballRadius : 0.037f;
             int territory = FairFoulRules.Foul;
-            if (_bbHasPrevious) territory = FairFoulRules.Territory(_frame, _bbPrevious, radius);
-            else if (_bbGrounded) territory = FairFoulRules.Territory(_frame, _bbGroundPosition, radius);
-            SetBattedDecision(territory, _now);
+            Vector3 seen = Vector3.zero;
+            if (_bbHasPrevious) { territory = FairFoulRules.Territory(_frame, _bbPrevious, radius); seen = _bbPrevious; }
+            else if (_bbGrounded) { territory = FairFoulRules.Territory(_frame, _bbGroundPosition, radius); seen = _bbGroundPosition; }
+            SetBattedDecision(territory, _now, BasisTimeout, seen);
             RuleTimedOut(pitcher, number, hitTime);
             return;
         }
@@ -691,11 +692,39 @@ public partial class UmpireEngineBehaviour
         return !_frameValid || FairFoulRules.DistanceFromHome(_frame, _histPositions[c]) <= foulTipMaxDistance;
     }
 
-    private void SetBattedDecision(int decision, double time)
+    // What decided fair / foul (the umpire.fairFoul log, docs/development/fair-foul-markers.md#logs-always-vvbc-evt-comp-marker).
+    private const int BasisLanding = 1;
+    private const int BasisBag = 2;
+    private const int BasisPass = 3;
+    private const int BasisSettle = 4;
+    private const int BasisEarlyFoul = 5;
+    private const int BasisFence = 6;
+    private const int BasisTouch = 7;
+    private const int BasisTimeout = 8;
+
+    // position: the point that decided (a landing, a bag, the pass, the rest, the fence, the touch).
+    private void SetBattedDecision(int decision, double time, int basis, Vector3 position)
     {
         if (_bbDecision != FairFoulRules.Undecided) return;
         _bbDecision = decision;
         _bbDecisionTime = time;
+        if (_evtOn)
+            Evt("umpire", "fairFoul", "\"decision\":\"" + (decision == FairFoulRules.Fair ? "fair" : "foul") + "\",\"basis\":\"" + BasisName(basis) +
+                "\",\"x\":" + EvtFixed(position.x) + ",\"y\":" + EvtFixed(position.y) + ",\"z\":" + EvtFixed(position.z) +
+                ",\"t\":" + EvtFixed(time) + ",\"pitcher\":" + _bbPitcher + ",\"pitch\":" + _bbNumber);
+    }
+
+    private static string BasisName(int basis)
+    {
+        if (basis == BasisLanding) return "landing";
+        if (basis == BasisBag) return "bag";
+        if (basis == BasisPass) return "pass";
+        if (basis == BasisSettle) return "settle";
+        if (basis == BasisEarlyFoul) return "earlyFoul";
+        if (basis == BasisFence) return "fence";
+        if (basis == BasisTouch) return "touch";
+        if (basis == BasisTimeout) return "timeout";
+        return "unknown";
     }
 
     // ---- Flight observation (every client) ----
@@ -808,8 +837,8 @@ public partial class UmpireEngineBehaviour
         // The foul pole itself (OBR: a fair ball off the pole above the fence is a home run): the
         // swept samples miss a touch that turned the ball away between two of them.
         if (!_bbGrounded && PoleContact(position, radius, time)) return;
-        if (!FairFoulRules.InFairTerritory(_frame, position, radius)) SetBattedDecision(FairFoulRules.Foul, time);
-        else if (FairFoulRules.PastBase(_frame, position)) SetBattedDecision(FairFoulRules.Fair, time);
+        if (!FairFoulRules.InFairTerritory(_frame, position, radius)) SetBattedDecision(FairFoulRules.Foul, time, BasisFence, position);
+        else if (FairFoulRules.PastBase(_frame, position)) SetBattedDecision(FairFoulRules.Fair, time, BasisFence, position);
         _bbByObstacle = _bbDecision != FairFoulRules.Undecided;
     }
 
@@ -828,7 +857,7 @@ public partial class UmpireEngineBehaviour
             return;
         }
         if (!_bbEarlyFoulActive) { _bbEarlyFoulStart = time; _bbEarlyFoulActive = true; }
-        else if (ServerTimeRules.Delta(_bbEarlyFoulStart, time) >= earlyFoulSeconds) SetBattedDecision(FairFoulRules.Foul, time);
+        else if (ServerTimeRules.Delta(_bbEarlyFoulStart, time) >= earlyFoulSeconds) SetBattedDecision(FairFoulRules.Foul, time, BasisEarlyFoul, position);
     }
 
     // The first landing: past first or third base it decides; the bags themselves are fair.
@@ -836,8 +865,8 @@ public partial class UmpireEngineBehaviour
     {
         if (!FrameReady()) return;
         float radius = field != null ? field.ballRadius : 0.037f;
-        if (FairFoulRules.PastBase(_frame, position)) SetBattedDecision(FairFoulRules.Territory(_frame, position, radius), time);
-        else if (FairFoulRules.TouchesCornerBase(_frame, position, _groundY, field != null ? field.baseTouchReach : 0.3f)) SetBattedDecision(FairFoulRules.Fair, time);
+        if (FairFoulRules.PastBase(_frame, position)) SetBattedDecision(FairFoulRules.Territory(_frame, position, radius), time, BasisLanding, position);
+        else if (FairFoulRules.TouchesCornerBase(_frame, position, _groundY, field != null ? field.baseTouchReach : 0.3f)) SetBattedDecision(FairFoulRules.Fair, time, BasisBag, position);
     }
 
     // Tracking samples may run outside a pass: the frame is built on demand.
@@ -871,13 +900,14 @@ public partial class UmpireEngineBehaviour
         else if (_bbGrounded)
         {
             if (FairFoulRules.TouchesCornerBase(_frame, position, _groundY, field != null ? field.baseTouchReach : 0.3f))
-                SetBattedDecision(FairFoulRules.Fair, time);
+                SetBattedDecision(FairFoulRules.Fair, time, BasisBag, position);
             else if (_bbHasPrevious)
             {
                 float fraction = FairFoulRules.PassFraction(_frame, _bbPrevious, position);
                 if (fraction >= 0f)
                 {
-                    SetBattedDecision(FairFoulRules.Territory(_frame, Vector3.Lerp(_bbPrevious, position, fraction), radius), time);
+                    Vector3 passed = Vector3.Lerp(_bbPrevious, position, fraction);
+                    SetBattedDecision(FairFoulRules.Territory(_frame, passed, radius), time, BasisPass, passed);
                     _bbByPass = true;
                 }
             }
@@ -886,7 +916,7 @@ public partial class UmpireEngineBehaviour
                 if (velocity.magnitude < settleSpeed)
                 {
                     if (!_bbSettleActive) { _bbSettleStart = time; _bbSettleActive = true; }
-                    else if (ServerTimeRules.Delta(_bbSettleStart, time) >= settleSeconds) SetBattedDecision(FairFoulRules.Territory(_frame, position, radius), time);
+                    else if (ServerTimeRules.Delta(_bbSettleStart, time) >= settleSeconds) SetBattedDecision(FairFoulRules.Territory(_frame, position, radius), time, BasisSettle, position);
                 }
                 else _bbSettleActive = false;
             }

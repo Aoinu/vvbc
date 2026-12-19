@@ -98,8 +98,6 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     public bool practiceField;
 
     [Header("Swing recognition")]
-    [Tooltip("Seconds before the plate crossing the swing window starts. Default 0.25.")]
-    public float swingWindowBeforeSeconds = 0.25f;
     [Tooltip("Physical plate width, independent of the adjusted strike zone.")]
     public float plateWidth = 0.4318f;
     [Tooltip("A pitch that bounced before the zone is reported this long after the bounce at the latest, when it never passes the plate. Default 1.")]
@@ -141,7 +139,10 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     private float _depth, _length;
     private Vector2 _barrel;
     private bool _inBox, _tickPending, _missing, _observed, _held, _miss, _contact;
-    private double _release, _releaseServer, _plate, _ground, _caught, _open, _close;
+    private double _release, _releaseServer, _plate, _ground, _caught, _close;
+    // The bat over the plate at the two observations around the plate crossing (SwingRules.Offers).
+    private double _offerAt, _offerBeforeAt;
+    private bool _offerNow, _offerBefore, _offer;
     private double _finish, _onset, _start, _lastSample, _ready, _passAt, _deepAt, _releaseSt, _contactAt, _decision;
     private float _sweetFraction, _batScale;
     private int _proof, _sounds, _proofSeq;
@@ -264,7 +265,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         if (_revision != revision || _grip != grip || _length <= 0f)
             BindBat(revision, grip, Vector3.Dot(sweet - root, axis), _motion.sweetSpotNormalized, _motion.batLength,
                 _motion.contactStartNormalized, _motion.contactEndNormalized);
-        if (ObservePose(time, root, sweet, axis)) CompleteStroke(time);
+        if (ObservePose(time, root, sweet, axis)) CompleteStroke();
         if (_waiting || _tail) RecordFrame(time);
     }
 
@@ -293,33 +294,58 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
             _stroke.BreakTrack();
             return false;
         }
-        return _stroke.Observe(time, LocalVector(root - _origin), LocalVector(axis),
+        Vector3 localRoot = LocalVector(root - _origin);
+        Vector3 localAxis = LocalVector(axis);
+        bool through = _stroke.Observe(time, localRoot, localAxis,
             Vector3.Dot(sweet - _origin, _forward), _length, _barrel, plateWidth, _depth);
+        if (_waiting || _tail)
+        {
+            // The deep pose is the swing at this pitch, whatever follows it (the follow-through
+            // often leaves the measurable range, and a hand leaving the bat turns it back).
+            if (_stroke.deepAt == time && _stroke.phase >= SwingStroke.Deep && time >= _release &&
+                ((_plate < 0 && _ground < 0 && _caught < 0) || !IsSwing()))
+            {
+                _ready = _stroke.readyAt;
+                _passAt = _stroke.passAt;
+                _deepAt = time;
+                _finish = time;
+                _onset = _stroke.motionAt;
+                _start = _stroke.startedAt;
+                _proof = _stroke.pass;
+                _passFrame = _lastPassFrame;
+                _proofSeq = _stroke.serial;
+            }
+            // Keep the last observation not after the plate crossing and the first one after it.
+            if (_plate < 0 || _offerAt <= _plate)
+            {
+                _offerBeforeAt = _offerAt;
+                _offerBefore = _offerNow;
+                _offerAt = time;
+                _offerNow = SwingRules.Offers(localRoot, localAxis, _barrel, plateWidth, _depth);
+            }
+        }
+        return through;
     }
 
-    private void CompleteStroke(double time)
+    private void CompleteStroke()
     {
-        if ((_waiting || _tail) && _stroke.startedAt >= _release &&
-            ((_plate < 0 && _ground < 0 && _caught < 0) || !IsSwing()))
-        {
-            _ready = _stroke.readyAt;
-            _passAt = _stroke.passAt;
-            _deepAt = _stroke.deepAt;
-            _finish = time;
-            _onset = _stroke.motionAt;
-            _start = _stroke.startedAt;
-            _proof = _stroke.pass;
-            _passFrame = _lastPassFrame;
-            _proofSeq = _stroke.serial;
-        }
         if (!_inBox || _sound == null || _clip == null || _volume <= 0f) return;
         if (_waiting || _tail) _sounds++;
         _sound.PlayOneShot(_clip, _volume);
     }
 
+    // The window opens at the release this client saw: a swing far too early is still a swing.
     private bool IsSwing()
     {
-        return _finish >= _release && SwingRules.Eligible(_onset, _start, _finish, _open, _close);
+        return _finish >= _release && SwingRules.Eligible(_onset, _start, _finish, _release, _close);
+    }
+
+    // The bat was over the plate at an observation next to the plate crossing.
+    private bool Offered()
+    {
+        if (_plate < 0) return false;
+        return (_offerNow && _offerAt >= 0 && System.Math.Abs(_offerAt - _plate) <= SwingRules.OfferGap) ||
+            (_offerBefore && _offerBeforeAt >= 0 && System.Math.Abs(_offerBeforeAt - _plate) <= SwingRules.OfferGap);
     }
 
     private void ScheduleTick()
@@ -382,9 +408,9 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         _releaseSt = ball.releasedPitchServerTime;
         _ready = _passAt = _deepAt = _contactAt = _decision = -1;
         _plate = _ground = _caught = _finish = _start = _onset = _lastSample = -1;
-        _open = _release;
         _close = _release + HistoryHoldSeconds;
-        _observed = _held = _missing = _miss = _contact = false;
+        _offerAt = _offerBeforeAt = -1;
+        _observed = _held = _missing = _miss = _contact = _offerNow = _offerBefore = _offer = false;
         _proof = _proofSeq = _sounds = 0;
         _peakSpeed = _peakAngular = 0f;
         _waitFlags = ContactRules.PitchFlagNoCrossing;
@@ -407,7 +433,6 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 
     private void RefreshWindow()
     {
-        _open = SwingRules.Open(_release, _plate, _ground, _caught, swingWindowBeforeSeconds);
         _close = SwingRules.Close(_plate, _ground, _caught, Mathf.Max(0.1f, bouncePlateTimeoutSeconds));
     }
 
@@ -509,8 +534,9 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     private bool JudgeWindow(double now)
     {
         bool expired = now >= _release + HistoryHoldSeconds;
-        double due = _stroke.Deadline(_open, _close);
-        bool yes = IsSwing();
+        double due = _stroke.Deadline(_release, _close);
+        _offer = Offered();
+        bool yes = _offer || IsSwing();
         if (!_contact && !(yes && _caught >= 0) && !expired && now <= due) return false;
         bool unknown = _missing || (_previousHeld && _slot >= 0 && _frameData[_slot * Columns + 2] == 0) || (_held && (!_observed || _stroke.phase == SwingStroke.Deep ||
             _lastSample < System.Math.Min(_close, now) - SwingRules.Gap)) || (expired && now <= due);
@@ -558,7 +584,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     {
         _waiting = false;
         _decision = Time.timeAsDouble;
-        if (_motion != null && _motion.TryGetMeasuredPeaks(_open, _decision))
+        if (_motion != null && _motion.TryGetMeasuredPeaks(_release, _decision))
         {
             _peakSpeed = _motion.measuredPeakReferenceSpeed;
             _peakAngular = _motion.measuredPeakAngularSpeed;

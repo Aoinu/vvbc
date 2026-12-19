@@ -30,8 +30,9 @@ the mound panel's sync text and ±10 ms buttons, `HomePlate/PitchDelaySetting`,
 F     = horizontal unit direction from MoundCenter to the plate
 R     = normalize(cross(up, F))           pitcher's right = batter's left
 S     = R for a right-hander, -R for a left-hander          the throwing arm's side
-(d, h, s) = calibrated release relative to ReleaseAnchor: d along F, h up, s along S
-            (0, 0, 0) without one
+(d, h, s) = the player's plate offset relative to ReleaseAnchor: d along F, h up, s along S
+            the default position (defaultReleaseFromRubber, given from MoundCenter) when the
+            player never moved the plate
 e'    = clamp(dot(ReleaseAnchor - MoundCenter, F) + d, releaseForwardMin 0, releaseForwardMax 2.3)
                                                          extension from MoundCenter (the pitcher's plate)
 y'    = clamp(ReleaseAnchor.y + h - MoundCenter.y, releaseHeightMin 0.1, releaseHeightMax 2.0)
@@ -42,16 +43,17 @@ P0    = MoundCenter + L + F * e' + S * s',   P0.y = MoundCenter.y + y'
 ```
 
 `MoundCenter` and `ReleaseAnchor` are static children of the mound (`ManualPitchMound.prefab`;
-`ReleaseAnchor` at local (0, 1.8, 1.5), toward the plate). **All three axes come from the
-calibration**: when the release pose is recorded, the controller's position is stored relative to
+`ReleaseAnchor` at local (0, 1.8, 1.5), toward the plate). **All three axes come from where the
+player put the release plate** ([moving the release plate](manual-pitching.md#moving-the-release-plate)):
+the plate's centre is stored relative to
 `ReleaseAnchor` as `d` (toward the plate along `F`), `h` (up) and `s` (toward the arm side)
-(`vvbc.pitching.calib.releaseSet/releaseForward/releaseUp/releaseSide` in PlayerData), as
-measured, and **limited to the release range** when `P0` is placed. The six limits are Inspector
+(`vvbc.pitching.calib.releaseSet/releaseForward/releaseUp/releaseSide` in PlayerData), and
+**limited to the release range** when `P0` is placed. The six limits are Inspector
 fields of the mound. The extension and the height are measured from `MoundCenter`, which must
-sit on the pitcher's plate **on the mound surface**, not inside the mound; the side from the anchor. Without a calibrated release for the
-current hand (none yet, the other hand, or one saved before these keys existed) the offset is
-zero, so `P0` is the anchor limited to the range (the prefab's anchor: 1.5 m extension and 1.8 m
-height kept, 0.1 m to the arm side). A calibration saved before `releaseSide` existed reads its side as 0.
+sit on the pitcher's plate **on the mound surface**, not inside the mound; the side from the anchor. Without a stored offset
+(the plate never moved, reset, or a calibration saved before these keys existed) `P0` is the
+default position (0.5 m extension, 1.6 m above `MoundCenter`, 0.3 m to the arm side of the
+anchor's line), limited to the range. The other throwing hand uses the same offset, mirrored. A calibration saved before `releaseSide` existed reads its side as 0.
 Difference from the earlier specification (changed on purpose): the side was fixed at
 `releaseSideOffset` (0.7 m) from `MoundCenter` whatever the calibration, and depth and height
 had no limit; `releaseSideOffset` was removed. The player's position, head, chest, controllers
@@ -171,8 +173,7 @@ matching `received`, or as `UNCHANGED`.
 - The real `byteCount` of a HandPitch and whether Manual sync ever reports success without
   updating a receiver (the issue linked in the phase-1 brief).
 - Late joiners and ownership transfer during a pitch on real clients.
-- The default `ReleaseAnchor` placement (1.5 m in front of the mound centre, 1.8 m high), used
-  until a release is calibrated.
+- The default plate position (`defaultReleaseFromRubber`), used until the player moves the plate.
 
 Real-client check (pitcher, batter, preferably a fielder):
 

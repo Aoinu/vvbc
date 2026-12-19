@@ -573,7 +573,7 @@ the defaults):
 | Setting | Key | Default | Effect |
 |---|---|---|---|
 | Glove grip throws to: Players / Bases | `vvbc.throw.invertTarget` (bool) | off (Players) | ThrowAim's `invertTargetMode` ([player targets](#player-targets)). VR only. |
-| Release the ball with: Trigger / Grip | `vvbc.throw.triggerRelease` (bool) | on (Trigger: the trigger or the grip) | Off: ThrowAim's `triggerReleaseDisabled`, read by every Ball at `OnPickupUseDown` (pitches and throws; VR only). The mound's own trigger uses (course lock, calibration) stay. |
+| Release the ball with: Trigger / Grip | `vvbc.throw.triggerRelease` (bool) | on (Trigger: the trigger or the grip) | Off: ThrowAim's `triggerReleaseDisabled`, read by every Ball at `OnPickupUseDown` (pitches and throws; VR only). The mound's own trigger uses (course lock, the hold that sets the release plate) stay. |
 | OUT / SAFE barrier (not on the menu since #46) | `vvbc.view.umpireBarrier` (bool) | on | Off: `UmpireCallEffectBehaviour` plays only the OUT / SAFE text of a call, not the barrier, shards, sparks or motes ([automatic umpire](automatic-umpire.md#call-effects)). The call voice is not affected. |
 
 The settings write the two ThrowAim fields on every change (the scene's ThrowAim: assigned

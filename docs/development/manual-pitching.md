@@ -12,8 +12,9 @@ abilities or choice of 3-4 registered types yet.
 **VVBC Main Menu.** The Pitcher row of the [Main Menu](menu.md#pages)'s Fielding page is a
 `ManualPitchPanelBehaviour` that serves every mound in `mounds` (each one's `statusListener`): the
 release plate's position (`ResolveReleasePlate`: `P0` after the release range, seen from the
-pitcher's plate) and Start / Stop Calibration on the mound in pitcher mode. Mounds have no world
-panel; Recall Ball is the mound's world switch. The timing cap stays the player's own
+pitcher's plate) and Reset, which puts the plate back on its default position. The plate itself is
+moved on the mound, by grabbing it ([Moving the release plate](#moving-the-release-plate)). Mounds
+have no world panel; Recall Ball is the mound's world switch. The timing cap stays the player's own
 ([player settings](#player-settings)) but is not on the menu.
 
 T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
@@ -27,9 +28,10 @@ T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 | `Ball/PitchPropertiesCalculator.cs` | The physical definition of every type (shared with the batting pitcher): also `SpeedMultiplier` and `MirrorForLeftHand`. |
 | `Ball/ReleasePlateMath.cs` | Pure math of the release plate: plate frame, segment crossing, early-release prediction, position score, binary timing cap, maximum and random control error. |
 | `Ball/ManualPitchBehaviour.cs` | Mound component (local, no sync of its own; see [manual pitch sync](manual-pitch-sync.md)): mound trigger, pitcher-mode state, fixed release point and release plate, throwing-controller sampling and crossing, auto release, cursor, glove-hand lock, solver, release resolution, control, feedback, debug. |
-| `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap (PlayerData) and sharing a saved calibration with every mound. |
-| `Ball/ManualPitchBehaviour.Calibration.cs` | Calibration draft, commit, PlayerData persistence. |
-| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher row (Fielding page): release plate position, guide and Start / Stop Calibration only. |
+| `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap (PlayerData) and sharing a set release plate with every mound. |
+| `Ball/ManualPitchBehaviour.Calibration.cs` | The player's release plate position: moving the plate by its grip, the hold that sets it, cancel, reset, the view of the move, PlayerData persistence. |
+| `Ball/ReleasePlateGripBehaviour.cs` | The plate's grip (a VRCPickup): hands its pickup events to the mound. |
+| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher row (Fielding page): release plate position, guide and Reset only. |
 | `Ball/BallBehaviour.Fielding.cs` | Single release gate (Pickup Use / Drop / the mound's auto release, `AutoReleaseHand`), pitch-or-throw branch, launch (a pitch from the mound's `releasePosition`, `P0`), release re-assertion. |
 | `Ball/BallBehaviour.Network.cs` | `HandPitch` snapshot kind. |
 | `Ball/Fielding/FieldingMath.cs` | `SampleMotion` / `EstimateArmMotion`: the arm sampler (no speed rejection, gap restart; weighted speed and direction of the newest three segments) shared by ThrowAim (throws) and the mound (pitches), both from the throwing controller. |
@@ -41,7 +43,7 @@ zone and the glove, and Tsukimi compiles a Behaviour with its own folder and the
 
 The Ball keeps possession, ownership, launch and network, as before. The mound decides,
 when the Ball reports a release, whether it is a pitch and with which flight. The releasing
-client decides the final flight, and receivers use it; hand pose and calibration are never
+client decides the final flight, and receivers use it; hand pose and the release plate position are never
 re-evaluated over the network. Nothing is published before the release
 ([manual pitch sync](manual-pitch-sync.md)).
 
@@ -87,76 +89,111 @@ the active mound registers itself on that HomePlate's Ball (`SetManualPitcher`) 
 it on leaving (`ClearManualPitcher`, only if it is still the registered one).
 
 States (local only): `Inactive`, `Targeting`, `Solving`, `LockedReady`. Leaving the mode
-clears the lock, the cursor and any open calibration; it never drops, stops or moves the
-ball. Every release (pitch or throw) returns to `Targeting` while the mode holds.
+clears the lock and the cursor and lets a held release plate go (it goes back); it never drops,
+stops or moves the ball. Every release (pitch or throw) returns to `Targeting` while the mode holds.
 
-## Calibration
+## Moving the release plate
 
-The calibration records **positions only**: where the throwing hand releases the ball. It
-gives the **arm slot** (with `poseFollowsArmSlot` only: shown as the form, and the axis the twist is judged about, see [Pose quality](#pose-quality-band-about-the-ideal-half-circle))
-and the **depth, height and side of the fixed release point `P0`** (and so of the release plate
-centred on it): the controller's position relative to the mound's `ReleaseAnchor`, toward the
-plate, up and toward the throwing arm's side, stored as measured and limited to the
-[release range](#release-range) when `P0` is placed (see [Launch point and direction](#launch-point-and-direction)).
-The calibration frame is built from the **chest position** `C` (never the chest rotation), the
-horizontal direction `F` from the chest to the front edge of the plate, and world up `U`;
-`R = cross(U, F)`. For the throwing-hand controller position `H`:
+The player owns one thing here: **where the release plate stands**, that is the depth, height
+and side of the fixed release point `P0` the plate is centred on. It is an offset from the
+mound's `ReleaseAnchor` (toward the plate, up, toward the throwing arm's side), limited to the
+[release range](#release-range) (see [Launch point and direction](#launch-point-and-direction)).
+Nothing has to be set before pitching: a player who never moved the plate pitches from the
+**default position** (`defaultReleaseFromRubber`, default `(0.3, 1.6, 0.5)`: 0.3 m to the arm side
+of the anchor's line, 1.6 m above `MoundCenter`, a 0.5 m extension; limited to the range like any
+other position; to be tuned on device).
+
+**Grabbing the plate.** The plate carries a grip, `PlateGrip`: a `VRCPickup` (6 cm sphere, 9 cm
+trigger collider, `AutoHold = No`, interaction text `Move release plate`, local, nothing synced)
+that rests on the plate centre. It is there in pitcher mode while the throwing hand holds no ball
+and no pitch of this mound is being followed, and either hand may take it. Pickup events reach
+only the Behaviours on the pickup's own object, so `ReleasePlateGripBehaviour` on the grip hands
+them to the mound (`_OnPlateGrabbed`, `_OnPlateDropped`, `_OnPlateUseDown`, `_OnPlateUseUp`).
+
+While the grip is held (`Adjusting`):
+
+- the plate follows the grip every frame (`MoveAdjustAt`): no snapping, the grip's rotation is
+  ignored (the plate stays upright, facing home), and each axis stops at the release range
+  (`AMovedAndSetPlateSetsP0OnEveryAxis`, `TheReleaseRangeStopsAMovedPlate`);
+- the view shows the plate's outline (`plateOutlineColor`; `plateLimitColor` while the range stops
+  the plate), the release range as a box (`Feedback/ReleaseRange`), the hold gauge's track around
+  the grip and a label above the plate: `Hold trigger to set` and the plate's position as the
+  menu shows it (height, side, extension from the pitcher's plate). These are shown whatever
+  `showReleaseFeedback`;
+- a locked course is released and none can be locked (`MovingThePlateDisablesTheLock`,
+  `GrabbingThePlateReleasesTheLock`), the crossing and its auto release are forgotten, the pose
+  guide and the type tooltip are hidden, the type is not switched, and a release is a throw
+  (`moving the release plate`).
+
+**Setting it.** Holding the **trigger of the hand that holds the grip** (the grip's pickup Use) for
+`plateConfirmSeconds` (1 s) sets the plate: the gauge (`Feedback/ReleasePlate/Gauge`, radius
+`plateGaugeRadius`) fills clockwise from the top as the pitcher sees it, and letting the trigger
+go before it is full starts over at zero. When it is full the plate stays where it is, the grip is
+let go by the mound (`VRC_Pickup.Drop`) with a haptic pulse in that hand, the position is saved to
+PlayerData and handed to every other mound of the scene at once
+(`ManualPitchPlayerSettingsBehaviour.ShareCalibration` → `AdoptCalibration`: the same values, no
+PlayerData write), so one plate position serves every mound. No sound is played.
+
+**Letting go is cancelling.** Letting the grip go before the gauge is full puts the plate back
+where it stood (`Not set: the release plate went back.`, `LettingTheGripGoPutsThePlateBack`). The
+mound lets the grip go itself, with the same result, when the player leaves the mound or the
+throwing hand changes.
+
+**First-time hint.** Until the player has set the plate once (no stored release offset) the label
+above the plate reads `Grab to move` in pitcher mode. It is a child of `Feedback/ReleasePlate`, so
+it is hidden with the plate when `showReleaseFeedback` is off.
+
+**Reset.** The menu's Pitcher row has one button, **Reset**
+(`ManualPitchPanelBehaviour.ResetReleasePlate` → the mound's `ResetReleasePlate`): the plate goes
+back to the default position at once, without a hold, on the mound the player pitches on (else
+the nearest); the reset is saved and handed to every mound like a set plate, and a plate being
+moved is let go (`ResetPutsThePlateBackOnTheDefaultPosition`).
+
+**The other throwing hand.** The offset is the arm side's, so changing the glove's throwing hand
+keeps the plate and mirrors it across the anchor's line (`TheOtherThrowingHandUsesThePlateMirrored`).
+`vvbc.pitching.calib.hand` is still written (the hand the plate was set with) but no longer
+decides whether the plate is used.
+
+**Stored data.** The PlayerData keys are those of the former calibration, unchanged (version 1):
+`vvbc.pitching.calib.version` (1), `vvbc.pitching.calib.hand`, `vvbc.pitching.calib.position` and
+the release offset `vvbc.pitching.calib.releaseSet` / `releaseForward` / `releaseUp` /
+`releaseSide` (metres from `ReleaseAnchor`). A reset stores `releaseSet = false`.
 
 ```text
-r      = inverse(Qframe) * (H - C)          stored: vvbc.pitching.calib.position
+r = the plate centre seen from a chest standing on MoundCenter      stored: vvbc.pitching.calib.position
+    (right, up, forward in the pitching frame; the chest is the local avatar's chest height above
+     its feet, 1.2 m without a chest bone: ManualPitchMath.SlotPosition)
 ```
 
-plus `vvbc.pitching.calib.version` (1), `vvbc.pitching.calib.hand` and the release offset
-`vvbc.pitching.calib.releaseSet` / `releaseForward` / `releaseUp` / `releaseSide` (metres from
-`ReleaseAnchor`). Derived values are recomputed. A calibration saved before the release offset
-existed has no offset (`P0` is the anchor limited to the range) until the player calibrates
-again; one saved before `releaseSide` existed reads its side as 0 (limited to 0.1 m).
+`r` gives only the **arm slot**, and only with `poseFollowsArmSlot` (the axis the twist is judged
+about, see [Pose quality](#pose-quality-band-about-the-ideal-arc); mirrored for the other hand
+than the one the plate was set with, straight up until the plate was set or reset once). Nothing
+else reads it.
 
-**No rotation (Phase 2).** No controller or chest rotation is recorded, stored or read; the
-throwing hand is the glove's current `throwHand`. Difference from Phase 1 (changed on purpose):
-the 4-Seam rotation `Q4Scal = inverse(Qframe) * Q` was stored in `vvbc.pitching.calib.rotation`
-and pose quality was the whole 3D angle to it. **Migration:** a calibration saved earlier keeps
-that key; it is never read nor deleted, and the rest of the data (version 1, same keys) is used
-as it is, so no player has to calibrate again (`ARightHandedCalibrationIsSavedAndRestored`,
-`AnyFiniteStoredCalibrationIsRestored`). A calibration saved now simply has no rotation key.
+Every stored value with a valid hand and a finite position is used again, so no player has to
+set the plate again after this change (`ARightHandedPlateIsKeptAndRestored`,
+`AnyFiniteStoredCalibrationIsRestored`): a calibration saved with a release offset keeps its
+plate; one saved before the release offset existed (or reset) uses the default position; one
+saved before `releaseSide` existed reads its side as 0 (limited to 0.1 m);
+`vvbc.pitching.calib.rotation` of an early calibration is never read nor deleted. The plate is
+neither set nor reset until the stored values have been read for the local player (`_RestoreNow`,
+once; `SettingIsRefusedBeforeThePlayerDataIsRestored`). A mound reads them in `OnPlayerRestored`;
+a mound that starts after that event (a [local practice lane](local-practice-lane.md)'s,
+instantiated at the lane's Start) never receives it, so its Start reads them when its
+`playerSettings` has already been restored (`ManualPitchPlayerSettingsBehaviour.restored`,
+`_RestoreIfMissed`). Either order reads them exactly once.
 
-Flow (the menu's Pitcher row): **Start Calibration** (only in pitcher
-mode, on the mound the player pitches on; course locking is off meanwhile) → put the ball down and hold the **empty throwing
-hand** where it releases the ball → pull and release the **throwing-hand trigger**. That one
-press records the position (taken when the trigger goes down), saves it to PlayerData and ends
-calibration and hands it to every other mound of the scene at once
-(`ManualPitchPlayerSettingsBehaviour.ShareCalibration` → `AdoptCalibration`: the same values, no
-PlayerData write), so one calibration serves every mound; the page then shows what was saved (release offset, arm-slot angle and form, spin
-axis, break direction; the menu shows its first line). **Stop Calibration** leaves without
-recording, and so does leaving the mound (`Left the mound: calibration cancelled.`); the previous
-calibration stays. While the throwing hand holds the
-ball, its trigger is the ball's release and records nothing (the panel asks to put the ball
-down). The glove-hand trigger does nothing while calibrating.
-
-The calibration lives on the mound and in PlayerData only. Staging, recalling, releasing or
+The plate position lives on the mound and in PlayerData only. Staging, recalling, releasing or
 resetting the ball never touches it (`BallResetsKeepTheCalibration`).
 
-**No range limit.** Any finite position is recorded (`EveryFiniteReleasePoseIsRecorded`); a
-zero or non-finite chest or a non-finite hand position records nothing.
-Difference from the earlier specification (changed on purpose, phase 1 of the fixed-release
-redesign): a release had to be 0.05-1.5 m from the chest and 45-90 deg from the plate
-direction, with a blue/red marker and "Not saved" reasons. That limit, its colours and its
-texts were removed. A release straight above or in front of the chest has slot 0 (overhand).
-
-**Marker while calibrating.** `Feedback/IdealMarker` follows the throwing controller every
-frame while calibrating (local only, whatever `showReleaseFeedback`), in one colour; the release
-plate and the type tooltip are hidden meanwhile. Outside calibration the marker is hidden and the
-release plate marks `P0` (see [Release plate](#release-plate)). Starting calibration forgets any
-crossing and its auto release, and a release while calibrating is a throw (`calibrating`).
-
-**Stored data.** Every stored calibration with a valid hand and a finite position is used
-again, including ones taken outside the former range. Saving is refused until the stored
-calibration has been read for the local player (`_RestoreNow`, once). A mound reads it in
-`OnPlayerRestored`; a mound that starts after that event (a [local practice lane](local-practice-lane.md)'s,
-instantiated at the lane's Start) never receives it, so its Start reads it when its
-`playerSettings` has already been restored (`ManualPitchPlayerSettingsBehaviour.restored`,
-`_RestoreIfMissed`). Either order reads it exactly once. A calibration is used only for the hand it was
-taken with; changing the glove's throwing hand makes it unusable instead of mirroring it.
+**Difference from the earlier specification (changed on purpose).** The plate was placed by a
+calibration started from the menu (Start Calibration, then the empty throwing hand's trigger at
+the release point, with `Feedback/IdealMarker` following the controller), a pitch needed a
+calibration of the current hand (`no calibration`), and the other hand could not use it. Players
+did not find the button or understand the steps, so the plate is now moved where it stands. The
+trigger record, its marker (the `idealMarker` field stays, unused, so that the object references
+of scene instances keep their places), the draft and its preview text, and the menu's Start / Stop
+Calibration were removed.
 
 ## Pitch types (Phase 2)
 
@@ -187,7 +224,7 @@ type: up the previous, down the next, wrapping between the 4-Seam and the Knuckl
 (`invertPitchSelect` swaps them if a client reports the stick the other way; not yet checked on
 real controllers). A deflection past `pitchSelectDeadZone` (0.5) switches once; the next switch
 needs the stick back within `pitchSelectNeutral` (0.2). Only in pitcher mode (so on the mound, in
-VR, glove worn) and not while calibrating; the ball need not be held. The input is only read:
+VR, glove worn) and not while the release plate is moved; the ball need not be held. The input is only read:
 the mound never changes VRChat's locomotion, jump or camera settings. The selection is local,
 starts at the 4-Seam, is kept across pitches and is never synced.
 
@@ -269,7 +306,7 @@ table; see [Prefab and scene setup](#prefab-and-scene-setup)).
 
 Tests to change with it (`ManualPitchBehaviour.PitchTypes.Tests.cs`):
 `TheLabelSitsAboveThePlateAndFollowsItsSize` becomes a tooltip test (code and repertoire text,
-the three states and their colours, shown only with the cursor, hidden while calibrating and with
+the three states and their colours, shown only with the cursor, hidden while the plate is moved and with
 `showTypeTooltip` off); a new test that the stick changes neither the type nor the lock in
 `Solving` and `LockedReady` and starts a denial; `ASwitchSolvesTheLockAgainAndTheAimFollowsTheQuality`
 reaches the other type by unlock, switch and lock (the aim still follows the quality), and the
@@ -323,12 +360,13 @@ entry evaluates nothing or reads 0). Each mound also has `poseFollowsArmSlot` (o
 `poseSnapLimit` (50 deg); a value not in an instance table takes the program default.
 
 ```text
-s       = (0, 1, 0)                    straight up (default: poseFollowsArmSlot off), whatever
-                                       the calibrated release
-        = normalize(r.x, r.y, 0)       with poseFollowsArmSlot: the calibrated release r of the
-                                       throwing hand seen from behind (right and up from the
-                                       chest, the depth dropped); (0, 1, 0) without a calibration
-                                       of this hand or for a release straight ahead of the chest
+s       = (0, 1, 0)                    straight up (default: poseFollowsArmSlot off), wherever
+                                       the release plate stands
+        = normalize(r.x, r.y, 0)       with poseFollowsArmSlot: the release plate r seen from
+                                       behind the pitcher (right and up from the chest, the
+                                       depth dropped; mirrored for the other hand than the one
+                                       it was set with); (0, 1, 0) until the plate was set or
+                                       reset once, or for a plate straight ahead of the chest
                                        (ManualPitchQuality.SlotAxis)
 palm    = inverse(Qplate) * (Q * palmLocal)       Q: the throwing controller's tracking rotation
           palmLocal = rightPalmLocal (0, -1, 0), leftPalmLocal (0, 1, 0)
@@ -372,9 +410,9 @@ palm (the types cannot be told apart there, accepted on purpose). A palm exactly
 twist but lies on every type's arc (error 0).
 
 **The ideal does not follow the release by default.** With `poseFollowsArmSlot` off, `s` is
-straight up, so the calibrated release height and side never turn the ideal palm
-(`TheIdealIgnoresTheArmSlotByDefault`), and the calibration preview shows no arm slot or form.
-On, `s` comes from the calibration: the same twist is the same hand shape at every arm slot
+straight up, so the release plate's height and side never turn the ideal palm
+(`TheIdealIgnoresTheArmSlotByDefault`), and the debug log names no arm slot or form.
+On, `s` comes from where the plate stands: the same twist is the same hand shape at every arm slot
 although the palm faces another way in the world (an overhand Slider's palm faces the glove
 side, a sidearm Slider's faces up; both read -45, `TheIdealTurnsWithTheCalibratedArmSlot`).
 Either way nothing measured at the release moves the ideal: not the fingers' lean, not the depth
@@ -418,7 +456,7 @@ aim is only approximate, see [Aim for the quality](#aim-for-the-quality); the
 throwing hand's twist (rounded to a degree) becomes the selected type's ideal for this session
 (the guide follows at once), and the status and the log give `idealTwistAngles[<id>] = <value>`
 to copy into the Inspector. Nothing is saved to PlayerData or synced; refused outside pitcher
-mode, while calibrating, with the palm along the slot axis or beyond the snap limit. The
+mode, while the release plate is moved, with the palm along the slot axis or beyond the snap limit. The
 recorded value is the twist (the azimuth about `s`), as `idealTwistAngles` is. The panel names twists
 回内 +30° / 回外 -45°; the 3D labels, whose font has no Japanese, Pro +30° / Sup -45°.
 
@@ -516,21 +554,20 @@ in any order, never swaps which hand a press belongs to.
   a glove-hand toggle is **undone** (back to the state before the press) unless a lock has
   started or ended since (`_lockEpoch`, so an undo never brings back a lock a release ended).
   Two hands that changed in the same frame cannot be told apart and are both cancelled.
-- **Throwing hand** (empty, while calibrating) captures the pose when its trigger goes down
-  (`InputUse`) and records and saves it `ClickWindowFrames + 1` frames after its release
-  (`ApplyLeftPress`/`ApplyRightPress`), unless a click cancelled that press. A stale apply while
-  the same hand is pressed again does nothing.
-- With the ball in the throwing hand its trigger is the Ball's Pickup Use; the mound's `InputUse`
-  for that hand only matters while calibrating (where it asks to put the ball down).
+- **Throwing hand**: its trigger does nothing on the mound's own `InputUse`. With the ball in that
+  hand it is the Ball's Pickup Use.
+- While the release plate is moved neither hand locks (`NoTriggerLocksWhileThePlateIsMoved`): the
+  trigger of the hand holding the plate's grip is that grip's Pickup Use, the hold that sets the
+  plate ([Moving the release plate](#moving-the-release-plate)).
 
-Found in the first real-client test: clicking Save with the glove-hand trigger recorded the
-resting throwing hand as the release pose (every pitch was then rejected for release position,
-about 1 m low and 1 m back, with about 110 deg of pose error), and clicking Ball -> Glove toggled
-the lock. The previous fix acted on every press only after its release plus two frames. Not
+Found in the first real-client test: clicking Ball -> Glove with the glove-hand trigger toggled
+the lock (and, with the trigger-recorded calibration of that time, a click recorded the resting
+throwing hand as the release pose; that record no longer exists). The previous fix acted on every
+press only after its release plus two frames. Not
 verified on a client: which of the click orders above VRChat produces (when a click follows the
 press, the toggle is visible for the frames until the click undoes it), and whether glove-hand
-`InputUse` arrives while the throwing hand holds a pickup. `showDebug` also logs the saved
-calibration.
+`InputUse` arrives while the throwing hand holds a pickup. `showDebug` also logs a plate that
+was set.
 
 ## Lock and solver
 
@@ -539,7 +576,7 @@ On the main mound the defense's catcher may also lock a FREE mound on their cour
 
 The glove-hand trigger (`InputUse` on the mound, filtered to the hand that is not
 `throwHand`; ignored outside pitcher mode) toggles the lock when it goes down (see above). Locking in `Targeting` with a
-valid ray and a usable calibration snapshots the smoothed cursor `T`, the fixed release point
+valid ray (never while the release plate is moved) snapshots the smoothed cursor `T`, the fixed release point
 `P0` of the throwing hand, the selected type with its build, its solver speed (`maxPitchSpeedKmh`
 x `solverSpeedRatio` x the type's multiplier, 140 x 0.97 = 135.8 km/h for the 4-Seam; see
 [Release speed](#release-speed)) and its ideal spin and wake (Knuckle: with its drawn phase), and starts
@@ -576,7 +613,7 @@ batting pitcher's 3 x 3 courses, which follows the batter's zone). A ready lock 
 - The mound runs it only while no lock is being solved: in `Targeting` or `LockedReady` it
   checks every 0.25 s whether a solve is needed, and advances an open solve each frame. A solve
   starts when there is none yet, when the zone centre moved more than 1 cm (another batter),
-  after a calibration is saved or restored, when pitcher mode starts or the throwing hand
+  after the release plate is set, reset or restored, when pitcher mode starts or the throwing hand
   changes, and after a lock interrupted an unfinished default solve (the lock takes the
   solver). Settings changed in the Inspector during play are read at the next such solve.
 - Until the first default solve has ended, an unlocked release is still a throw
@@ -595,7 +632,7 @@ the `OnDrop` caused by the release's own `pickup.Drop()` share it. `InputUse` is
 implemented by the Ball; Pickup Use events come only from the holding hand, so the glove
 hand's trigger can never release the ball. A VR player who turned **Release with the trigger**
 off ([fielding player settings](fielding-system.md#player-settings)) pitches by letting the grip go
-only; the trigger's own uses on the mound (course lock, calibration pose) stay. The Ball's VRCPickup
+only; the trigger's own uses on the mound (course lock, the hold that sets the release plate) stay. The Ball's VRCPickup
 keeps `AutoHold = No`.
 Ball position and head direction are read before `ExitHold` drops the pickup; the mound
 reads the throwing hand's tracking data in the same call (`ResolveRelease(ballPosition, input)`).
@@ -640,9 +677,11 @@ right   = cross(up, F),  up = world up     a vertical plane, perpendicular to th
 size    = releasePlateWidth x releasePlateHeight   0.50 x 0.50 m (Inspector)
 ```
 
-It is placed when pitcher mode starts, the throwing hand changes or a calibration is saved or
-restored (never per frame), and has no collider: drawing (`Feedback/ReleasePlate`: a
-centre reticle only, `PitchReticle.png`) and the test are separate.
+It is placed when pitcher mode starts, the throwing hand changes or the plate's position is set,
+reset or restored, and otherwise only moves while the pitcher holds its grip
+([Moving the release plate](#moving-the-release-plate)). The plate has no collider (only its grip
+has one, a trigger): drawing (`Feedback/ReleasePlate`: a centre reticle, `PitchReticle.png`, and
+its outline while it is moved) and the test are separate.
 
 **Crossing.** Each `PostLateUpdate` sample is checked against the previous one
 (`TrackPlateAt`): the segment must go from the pitcher's side (strictly) to the batter's side
@@ -650,7 +689,7 @@ centre reticle only, `PitchReticle.png`) and the test are separate.
 that passes the plate between two frames is found and interpolated. A backward move, a segment
 outside the rectangle, a sample after a gap longer than `armSampleMaxGapSeconds`, two samples of
 different holds, and any sample while the throwing hand does not hold the mound's ball (or while
-calibrating) never count. Only the **first** valid crossing of a hand hold (`BallBehaviour`'s
+the plate is moved) never count. Only the **first** valid crossing of a hand hold (`BallBehaviour`'s
 `_handSession`) is recorded, with its frame, the arm motion just sampled and the controller
 rotation; the release reads those, so the follow-through after the plate never slows the pitch.
 The release's own tracking read is checked too, so a crossing in the release frame counts.
@@ -660,7 +699,7 @@ The release's own tracking read is checked too, so a crossing in the release fra
 input `Auto`; a session other than the current hold, a hold already released, a ball no longer
 in the hand or no registered mound do nothing. The auto release drops the pickup with the
 Drop suppressed, and any later Use up or Drop of that hold finds the gate closed, so each hold
-launches at most once. Every release, a hand change, calibration and the end of pitcher mode
+launches at most once. Every release, a hand change, grabbing the plate and the end of pitcher mode
 clear the crossing and its reservation. **Same-frame rule:** release events (Use up, Drop) run
 before `PostLateUpdate`, so a manual release in the frame the auto release is due reaches the
 gate first and is a manual (Ideal) pitch; an auto release that fired first wins over any later
@@ -672,8 +711,9 @@ fire) is **Late** (`AManualReleaseOnTheAutoFrameWinsAndCancelsTheAutoRelease`,
 
 All needed; otherwise the existing throw (including pickoffs) from the ball centre:
 
-1. a usable calibration and a course: the `LockedReady` lock, or else the solved
-   [default course](#default-course-no-course-locked); not calibrating;
+1. a course: the `LockedReady` lock, or else the solved
+   [default course](#default-course-no-course-locked); the release plate not being moved (no
+   plate has to be set first: a plate never moved stands on the default position);
 2. a finite controller position, a valid controller rotation and a finite arm velocity;
 3. a measured arm motion and arm speed `v_arm >= minArmSpeed` (1 m/s) (the crossing's motion
    for a crossed hold);
@@ -760,8 +800,8 @@ v   = D x Vraw;  spin and wake turned by D (PitchSpin.ToWorld)
 ```
 
 `P0` is computed by `ManualPitchMath.FixedReleasePoint` from the mound's `MoundCenter`, its
-`ReleaseAnchor`, the calibrated release offset (none without a calibrated release), its plate and
-the release range (see [manual pitch sync](manual-pitch-sync.md#fixed-release-point)).
+`ReleaseAnchor`, the player's plate offset (`ReleaseOffsetAt`: the default position when the plate
+was never moved), its plate and the release range (see [manual pitch sync](manual-pitch-sync.md#fixed-release-point)).
 
 ### Release range
 
@@ -774,15 +814,17 @@ P0, and so the release plate, is limited to a box, each axis on its own, edges i
 | Height above `MoundCenter` (the mound surface) | `releaseHeightMin` / `Max` | 0.1 / 2.0 |
 | Toward the throwing arm's side from `ReleaseAnchor` (pitcher's right for a right-hander, left for a left-hander) | `releaseSideMin` / `Max` | 0.1 / 0.6 |
 
-A calibrated release outside the box is still recorded as measured; `P0` is placed at the
-nearest point inside it (`ManualPitchMath.LimitReleaseOffset`), the calibration preview says
-`outside the release range`, and the panel's `LAUNCH` line marks a limited `P0`. A swapped
-minimum and maximum is read in order, a non-finite value as 0. The calibrated release stays
+A plate moved by hand stops at the box and is stored where it stopped; while it is held the box
+is drawn (`Feedback/ReleaseRange`) and the plate's outline changes colour where the box stops it.
+A stored offset outside the box (saved by the former calibration, or on a mound whose anchor or
+range differs) is kept as stored; `P0` is placed at the nearest point inside it
+(`ManualPitchMath.LimitReleaseOffset`), and the panel's `LAUNCH` line marks a limited `P0`. A swapped
+minimum and maximum is read in order, a non-finite value as 0. The offset stays
 stored relative to `ReleaseAnchor` (PlayerData unchanged); only the limits are measured from
 `MoundCenter`. Difference from the first version of the range (changed on purpose, after a
 real-client test): the extension was measured from `ReleaseAnchor`, 1.5 m in front of
 `MoundCenter`, so every real release (about 0.5 m in front of `MoundCenter`, -1.0 m from the
-anchor) was pushed to the 0.5 m minimum and the extension never followed the calibration.
+anchor) was pushed to the 0.5 m minimum and the extension never followed the player's release.
 The solver aims from it, the release leaves from it (`ManualPitchBehaviour.releasePosition`), and
 the Ball launches, publishes and re-asserts it. The player's position, HMD, chest, controllers,
 the plate crossing and the held ball never move it. A throw keeps launching from the ball centre.
@@ -872,8 +914,9 @@ by design.
 With `showReleaseFeedback` (on by default), local to the pitcher, nothing synced, no colliders,
 nothing created per frame:
 
-- `Feedback/ReleasePlate`: only a centre `Reticle` (`MT_PitchReticle`, `PitchReticle.png`); the
-  plate's extent is not drawn on `P0`, hidden while calibrating and outside pitcher mode.
+- `Feedback/ReleasePlate`: a centre `Reticle` (`MT_PitchReticle`, `PitchReticle.png`), hidden
+  outside pitcher mode; the plate's extent is drawn only while the plate is moved (`Outline`,
+  with the hold gauge and the label, see [Moving the release plate](#moving-the-release-plate)).
 - `Feedback/CrossingMarker` (sphere, `crossingMarkerDiameter` 0.01 m): the actual crossing in
   `actualCrossingColor` (green) or the predicted one in `predictedCrossingColor` (orange).
 - `Feedback/HandTrail` (LineRenderer, world space): the controller samples of the last
@@ -882,7 +925,7 @@ nothing created per frame:
   the hand to the predicted crossing.
 
 They are set when the release is decided and kept after the pitch; the next hand hold, the
-end of pitcher mode and calibration clear them. Scene instances find these children by name.
+end of pitcher mode and grabbing the plate clear them. Scene instances find these children by name.
 
 Each release takes a **result snapshot** that later lock, cursor, setting or ball changes never
 rewrite. `ClearResult` forgets the previous release's outputs first. The Ball reports the point
@@ -935,9 +978,9 @@ point             = plate centre + Qplate * palm * poseArrowLength
   from the ideal arc;
 - `Feedback/SlotAxis`: the slot axis through the centre, +- the radius (`slotAxisColor`).
 
-Shown in pitcher mode with the plate placed, outside calibration (`PoseGuideShown`). It is drawn
+Shown in pitcher mode with the plate placed, not while it is moved (`PoseGuideShown`). It is drawn
 only when what it shows changes: pitcher mode starting or ending, the plate placed (a hand change
-or a saved or restored calibration), calibration starting or ending, the type selected, an ideal
+or a set, reset or restored plate), a move of the plate starting or ending, the type selected, an ideal
 recorded, a pitch or a new hold. Nothing is drawn per frame; once hidden, nothing is done.
 
 **The last pitch's palm** (`showPoseFeedback`, on; needs `showReleaseFeedback`; kept until the
@@ -1047,8 +1090,11 @@ ManualPitchMound (ManualPitchBehaviour, BoxCollider trigger 3 x 2.5 x 3 m; Defau
 │       ├── Border, Fill, Lock (Quads, MT_TypeTooltip)
 │       └── Text (TextMeshPro, no collider)
 ├── Feedback (no colliders)
-│   ├── IdealMarker (calibration preview: follows the controller while calibrating)
+│   ├── IdealMarker (not used any more: kept hidden so scene instances' object references keep their places)
 │   ├── ReleasePlate (Reticle: MT_PitchReticle quad)
+│   │   ├── Outline, GaugeTrack, Gauge (LineRenderers in the plate's own space: drawn while the plate is moved)
+│   │   └── Label (TextMeshPro above the plate: "Grab to move" / "Hold trigger to set" and the position)
+│   ├── ReleaseRange (LineRenderer, world space: the release range while the plate is moved)
 │   ├── CrossingMarker (0.01 m sphere)
 │   ├── HandTrail (LineRenderer)
 │   ├── PredictionLine (LineRenderer)
@@ -1058,15 +1104,24 @@ ManualPitchMound (ManualPitchBehaviour, BoxCollider trigger 3 x 2.5 x 3 m; Defau
 │   ├── LivePalm, LiveIdealPalm, LiveAxisX/Y/Z (LineRenderers), LivePoseLabel (TextMeshPro): showLivePalm diagnostics
 │   └── TrackingPoint (3 cm sphere, no collider: showTrackingPoint diagnostics)
 ├── MoundCenter (the pitcher's plate on the mound surface: extension and height origin)
-└── ReleaseAnchor (local 0, 1.8, 1.5: origin of the calibrated release and of the release range)
+├── ReleaseAnchor (local 0, 1.8, 1.5: origin of the player's plate offset and of the release range)
+├── PlateGrip (Interactive layer, inactive until pitcher mode: VRCPickup AutoHold No, kinematic Rigidbody,
+│   │          9 cm trigger SphereCollider, ReleasePlateGripBehaviour)
+│   └── Visual (6 cm sphere, MT_InteractSwitch, UI layer like the mound's other aids, no collider)
+└── RecallSwitch (MoundRecallSwitch prefab)
 ```
+
+`PlateGrip` and the plate's `Outline`, `GaugeTrack`, `Gauge`, `Label` and `ReleaseRange` are made by
+**VVBC > Manual Pitch > Build Release Plate Grip** (`ReleasePlateGripBuilder`); the mound finds them
+by these paths at `Start` (they are not Inspector references), so the instances' own variable
+tables need no change.
 
 Place the root on the pitcher's plate area, its +Z toward the plate, with the trigger covering
 where the pitcher stands and `MoundCenter` on the mound surface at the pitcher's plate (raise it
 in the instance when the root stands below a raised mound), and assign `strikeZone` to the target HomePlate's
 `StrikeZoneBehaviour` (its `ball` must be set). Moving `ReleaseAnchor` moves the release range
-(its height only moves where an uncalibrated `P0` sits; the height limits are above
-`MoundCenter`). Several mounds may target different plates.
+(the anchor's line is where the side is measured from; the height limits and the default
+position's height are above `MoundCenter`). Several mounds may target different plates.
 
 A [local practice lane](local-practice-lane.md) has its mound in its parts prefab
 (`LocalPracticeLaneParts.prefab`, `ManualPitchMound` at lane-local (0, 0, 18.293) turned 180°,
@@ -1132,8 +1187,10 @@ of the zone it covers), the denial flash, and the reticle outline's width on Que
 Not verified on real clients: whether `OnPickupUseDown`/`Up` fire with `AutoHold = No` on
 every controller and with the VRChat Pickup behaviour of the current client, their order
 against `OnDrop`, and the SDK throw velocity after a Drop (re-asserted on the next fixed
-step); chest-bone availability during calibration on varied avatars; controller rotation frames
-across headsets (the calibration absorbs a constant offset); whether glove-hand `InputUse`
+step); the plate's grip on real controllers (grabbing it with either hand beside the glove and
+the Ball, its Use events with `AutoHold = No`, the grab distance, and that its trigger collider on
+the Interactive layer disturbs neither the Ball nor the glove); the default plate position's feel;
+controller rotation frames across headsets; whether glove-hand `InputUse`
 arrives while the throwing hand holds a pickup; the feel of all default values; the cursor's
 readability; the CPU cost of the lock-time solve on Quest; and the arm speeds real releases
 produce (the provisional curve's breakpoints are guesses until measured, and they were set when

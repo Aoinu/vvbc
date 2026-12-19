@@ -147,7 +147,7 @@ The lead event (`Lead(int)`, at most 5 per second) carries the type, the course 
 number in the same layout (bit 0 set: a [cancel](#cancel) of that number). The Owner accepts a
 lead only from the defense's C while it holds the authority and is FREE, and then calls
 `ManualPitchBehaviour.LockToLead` (same preconditions as the pitcher's own lock except the head
-ray: targeting, not calibrating, a usable calibration). A refused lead re-sends the state as it
+ray: targeting, the release plate not being moved). A refused lead re-sends the state as it
 is, which corrects the catcher's optimistic LOCKED.
 
 There is no timeout, resend, expiry or queue. A lost lead leaves the catcher's optimistic view

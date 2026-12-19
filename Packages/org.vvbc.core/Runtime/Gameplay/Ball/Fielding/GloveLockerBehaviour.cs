@@ -112,7 +112,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     [Tooltip("Fills of the hand buttons: the draft's throwing hand is drawn selected.")]
     public Image leftHandImage;
     public Image rightHandImage;
-    [Tooltip("Hand and size buttons: the hand and the size belong to the base glove (type 0), so they are not interactable while adjusting another type.")]
+    [Tooltip("Hand buttons: the hand belongs to the base glove (type 0), so they are not interactable while adjusting another type. The size buttons work with every type (one size shared by all types).")]
     public Button leftHandButton;
     public Button rightHandButton;
     public Button scaleDownButton;
@@ -594,7 +594,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
             status = _countdown.Length > 0 ? _countdown
                 : _glove.DraftChanged() ? "Save, or it saves by itself shortly."
                 : baseGlove ? "Grab the glove with your throwing hand to move it."
-                : "Fine adjustment of " + _glove.wornTypeName + " only: grab it to move it (hand and size: base glove).";
+                : "Fine adjustment of " + _glove.wornTypeName + " only: grab it to move it (hand: base glove; the size is shared by every glove type).";
         }
         SetText(adjustStatusTmp, status);
     }
@@ -615,15 +615,15 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         _applying = false;
     }
 
-    // The hand and size buttons in one small method: the refresh above holds many locals, and each
+    // The hand buttons (base glove only) and the size buttons in one small method: the refresh above holds many locals, and each
     // interactable write there would save and restore all of them.
     private bool _baseButtonsOn;
     public void _ApplyBaseButtons()
     {
         SetInteractable(leftHandButton, _baseButtonsOn);
         SetInteractable(rightHandButton, _baseButtonsOn);
-        SetInteractable(scaleDownButton, _baseButtonsOn);
-        SetInteractable(scaleUpButton, _baseButtonsOn);
+        SetInteractable(scaleDownButton, true);
+        SetInteractable(scaleUpButton, true);
     }
 
     private static void SetText(TextMeshProUGUI text, string value)

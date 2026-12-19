@@ -1751,7 +1751,7 @@ namespace VVBC.Editor
         }
 
         // Pitcher (ManualPitchPanelBehaviour): where the release plate stands, a short guide, and
-        // Start / Stop Calibration.
+        // Reset (the plate is moved on the mound itself, by grabbing it).
         private static float BuildPitchSection(RectTransform section, UdonBehaviour pitch)
         {
             const float top = SectionHeadingH, h = FieldingRowH, gap = 20f, buttonW = 440f;
@@ -1763,11 +1763,9 @@ namespace VVBC.Editor
             var guide = Label(section, "Guide", 24f, top + 66f, panelW - 48f, 44f, "", FontSmall, MutedText);
             guide.alignment = TextAlignmentOptions.MidlineLeft;
             AutoSize(guide);
-            var button = MenuButton(section, "Calibrate", panelW + gap, top, buttonW, h, "Start Calibration", FontLarge, pitch, "ToggleCalibration", out var buttonText);
+            MenuButton(section, "Reset", panelW + gap, top, buttonW, h, "Reset", FontLarge, pitch, "ResetReleasePlate", out _);
             Set(pitch, "releaseText", release);
             Set(pitch, "guideText", guide);
-            Set(pitch, "calibrateButton", button);
-            Set(pitch, "calibrateText", buttonText);
             return SectionEnd(section, top + h);
         }
 
@@ -1862,7 +1860,7 @@ namespace VVBC.Editor
             var explain = Label(panel, "Explain", pad, 84f, InnerW - 2f * pad, 72f,
                 "Grab the glove in the world with your throwing hand to set its position and angle, and release it where it fits. " +
                 "A valid change saves by itself after a short wait with the glove released, or when the menu closes. " +
-                "Another glove type keeps the hand and size of the base glove and saves only its own fine adjustment.",
+                "Another glove type keeps the hand of the base glove and saves its own fine adjustment. The size is shared by every type.",
                 FontSmall, MutedText);
             explain.alignment = TextAlignmentOptions.TopLeft;
             explain.enableWordWrapping = true;

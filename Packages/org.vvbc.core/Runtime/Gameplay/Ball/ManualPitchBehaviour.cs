@@ -114,11 +114,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     public Transform cursor;
     [Tooltip("Reticle renderer under the cursor; coloured with a MaterialPropertyBlock.")]
     public MeshRenderer cursorRenderer;
-    [Tooltip("Optional UI notified with OnManualPitchChanged when the state or calibration changes.")]
+    [Tooltip("Optional UI notified with OnManualPitchChanged when the state or the release plate changes.")]
     public UdonBehaviour statusListener;
     [Tooltip("The pitcher's plate on the mound surface: origin of the extension and the height of the release range, and of the direction to the plate. Place it on the surface, not inside the mound. When empty, the child named MoundCenter is used, else this object.")]
     public Transform moundCenter;
-    [Tooltip("Release anchor. The calibrated release is stored relative to it (toward the plate, up, toward the arm side) and the release range is measured from it. When empty, the child named ReleaseAnchor is used. Without one, no course can be solved.")]
+    [Tooltip("Release anchor. The release plate is stored relative to it (toward the plate, up, toward the arm side) and the release range is measured from it. When empty, the child named ReleaseAnchor is used. Without one, no course can be solved.")]
     public Transform releaseAnchor;
     [Tooltip("Main field only: the MatchManager's field-mode source. While it holds pitching (a batted ball's batter-runner not ruled yet) pitcher mode stays off. Empty on bullpens: never held.")]
     public FieldModeSourceBehaviour fieldMode;
@@ -180,7 +180,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     public float maxPredictionDistance = 0.30f;
 
     [Header("Control score")]
-    [Tooltip("The local player's pitching settings, shared by every mound (wired by the menu's Connect): it sets timingScoreCap and receives calibrations saved here.")]
+    [Tooltip("The local player's pitching settings, shared by every mound (wired by the menu's Connect): it sets timingScoreCap and receives the release plate set here.")]
     public ManualPitchPlayerSettingsBehaviour playerSettings;
     [Range(0f, 100f), Tooltip("Score cap of every release outside the ideal timing (early, auto, late). The player's own value is set here by ManualPitchPlayerSettingsBehaviour; this is used until then. Default 60.")]
     public float timingScoreCap = 60f;
@@ -196,13 +196,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     [Header("Release feedback (local)")]
     [Tooltip("Show the fixed release point marker and the release result. Default on.")]
     public bool showReleaseFeedback = true;
-    [Tooltip("Colour of the release point marker.")]
-    public Color idealMarkerColor = new Color(0.1f, 0.9f, 1f, 0.9f);
-    [Tooltip("Diameter of the release point marker, in metres. Default 0.09.")]
-    public float idealMarkerDiameter = 0.09f;
-    [Tooltip("Calibration preview: follows the throwing controller while calibrating; hidden otherwise.")]
+    [Tooltip("Not used any more and never read (the former calibration's hand marker; Feedback/IdealMarker is inactive in the prefab). The field stays so that the object references of scene instances keep their places; an instance table may resolve it to another object.")]
     public Transform idealMarker;
-    [Tooltip("Release plate display: a reticle only, on P0 and facing the plate (no board, no collider). When empty, the child Feedback/ReleasePlate is used.")]
+    [Tooltip("Release plate display on P0, facing the plate (no board): the reticle, and while the plate is moved its outline, hold gauge and label. When empty, the child Feedback/ReleasePlate is used.")]
     public Transform releasePlate;
     [Tooltip("Small sphere (0.01 m, no collider) on the actual or predicted crossing of the last release. When empty, the child Feedback/CrossingMarker is used.")]
     public Transform crossingMarker;
@@ -286,11 +282,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private BallBehaviour _ball;
     // Trigger state of each hand, indexed by Slot(hand); the two hands never share a field.
     // Glove hand: toggles the lock when it goes down; a panel click made by that press undoes
-    // the toggle. Throwing hand, empty, while calibrating: captures the pose when it goes down
-    // and records it after its release unless that press clicked the panel.
+    // the toggle. The throwing hand's trigger does nothing here.
     private bool[] _pressHeld = new bool[2];
     private bool[] _pressCancelled = new bool[2];
-    private bool[] _pressCaptured = new bool[2];
     private bool[] _pressToggled = new bool[2];
     private int[] _pressRestoreState = new int[2];
     private int[] _pressLockEpoch = new int[2];
@@ -298,7 +292,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private int _clickFrame = NoFrame;
     // Changes whenever a lock starts or ends, so an undo never restores a lock something else ended.
     private int _lockEpoch;
-    private Vector3 _triggerChest, _triggerPlate;
     private bool _inMound;
     private bool _vr;
     private GloveBehaviour _glove;
@@ -312,11 +305,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private readonly double[] _armTimes = new double[ArmHistory];
     private readonly Vector3[] _armWorld = new Vector3[ArmHistory];
     private readonly int[] _armState = new int[FieldingMath.MotionStateLength];
-    // This frame's throwing controller, reused by the calibration marker.
-    private bool _frameValid;
+    // This frame's throwing controller, and the hold of the ball in that hand (-1: none).
     private Vector3 _frameController;
-    // The release point marker is placed when pitcher mode starts, the hand changes or
-    // calibration ends; it never moves with the player.
+    private int _frameSession = -1;
+    // The release plate is placed when pitcher mode starts, the hand changes or the plate's
+    // stored position changes; it never moves with the player.
     private bool _markerPlaced;
     // The hand hold the Ball reported with the release being resolved, and its frame.
     private int _releaseHandSession;
@@ -487,7 +480,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private Vector3 _arrivalPrevious;
     private double _arrivalDeadline;
     private int _arrivalFlight;
-    private MaterialPropertyBlock _markerBlock;
     [HideInInspector] public int arrivalStatus;
     [HideInInspector] public bool arrivalMeasured;
     [HideInInspector] public Vector2 arrivalError;
@@ -517,12 +509,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (moundCenter == null) moundCenter = transform;
         if (releaseAnchor == null) releaseAnchor = transform.Find("ReleaseAnchor");
         FindFeedbackChildren();
+        FindPlateParts();
         FindTypeTooltip();
         _phaseSeed = Random.Range(1, int.MaxValue);
         if (cursor != null) cursor.gameObject.SetActive(false);
-        ApplyMarkerStyle();
         RefreshTypeTooltip();
-        SetActive(idealMarker, false);
         SetActive(releasePlate, false);
         ClearReleaseFeedback();
         ShowDebugText("");
@@ -547,18 +538,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         }
         if (trackingPointMarker == null) trackingPointMarker = transform.Find("Feedback/TrackingPoint");
         FindPoseFeedbackChildren();
-    }
-
-    // Plain colour and size of the release point marker, set once with a MaterialPropertyBlock.
-    public void ApplyMarkerStyle()
-    {
-        if (idealMarker == null) return;
-        if (_markerBlock == null) _markerBlock = new MaterialPropertyBlock();
-        idealMarker.localScale = Vector3.one * Mathf.Max(0.005f, idealMarkerDiameter);
-        MeshRenderer renderer = idealMarker.GetComponent<MeshRenderer>();
-        if (renderer == null) return;
-        _markerBlock.SetColor("_Color", idealMarkerColor);
-        renderer.SetPropertyBlock(_markerBlock);
     }
 
 #if VVBC_PROFILING
@@ -622,15 +601,17 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         bool want = CanPitch(glove);
         if (want != (state != StateInactive) || (want && glove.throwHand != _activeHand)) Evaluate();
         if (state == StateInactive) return;
-        if (!_markerPlaced && !_calibrating) PlaceReleasePlate();
+        if (!_markerPlaced && !_adjusting) PlaceReleasePlate();
         SampleThrowingController();
         if (state == StateTargeting) UpdateCursorFromHead();
         else if (state == StateSolving) AdvanceSolve();
         else if (_lockFailureSolving) AdvanceLockFailure();
         // The solver is shared: the default course waits while a lock (either solve) uses it.
         if (state != StateSolving && state != StateInactive && !_lockFailureSolving) UpdateDefaultCourse();
-        // The marker follows the controller while calibrating, whatever the feedback setting.
-        if (_calibrating) FollowCalibrationMarker();
+        // The plate follows its grip while a hand holds it. The grip is there (its collider too)
+        // only while the throwing hand holds no ball and no pitch of this mound is being followed.
+        if (_adjusting) FollowPlateGrip();
+        ShowGrip(_adjusting || (state != StateInactive && _plate.valid && _frameSession < 0 && !_trackingArrival));
         if (_trackingArrival) FollowArrival();
     }
 
@@ -656,14 +637,15 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     public ReleasePlate CurrentReleasePlate() { return _plate; }
 
-    // Visible (local only, no collider) outside calibration with the release feedback on.
+    // Visible (local only) with the release feedback on, and always while it is being moved.
     private void ShowReleasePlate()
     {
-        bool shown = showReleaseFeedback && !_calibrating && state != StateInactive && _plate.valid;
+        bool shown = (showReleaseFeedback || _adjusting) && state != StateInactive && _plate.valid;
         if (shown && releasePlate != null)
             releasePlate.SetPositionAndRotation(_plate.centre, Quaternion.LookRotation(_plate.normal, Vector3.up));
         SetActive(releasePlate, shown);
-        if (!_calibrating) SetActive(idealMarker, false);
+        PlaceGrip();
+        ShowPlateLabel();
         ShowTypeGuideAndTooltip();
     }
 
@@ -671,7 +653,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // throwing hand (-1 when it holds none). The first crossing of a hold toward the batter
     // inside the plate is recorded with this frame, the arm motion just sampled and the
     // controller rotation, and arms the auto release. A sample of another hold, after a gap
-    // or while calibrating is never joined to the previous one. A new hold clears the previous
+    // or while the plate is moved is never joined to the previous one. A new hold clears the previous
     // release's crossing and trail. Returns true when this sample recorded the crossing.
     public bool TrackPlateAt(double time, int frame, Vector3 hand, Quaternion rotation, int session)
     {
@@ -680,7 +662,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             _feedbackSession = session;
             ClearReleaseFeedback();
         }
-        bool joined = _platePrevValid && session >= 0 && session == _platePrevSession && !_calibrating &&
+        bool joined = _platePrevValid && session >= 0 && session == _platePrevSession && !_adjusting &&
             time - _platePrevTime <= Mathf.Max(0.0001f, armSampleMaxGapSeconds) && time >= _platePrevTime;
         Vector3 previous = _platePrev;
         _platePrevValid = ManualPitchMath.FiniteVector(hand) && time >= -double.MaxValue && time <= double.MaxValue;
@@ -712,7 +694,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     }
 
     // Forgets the crossing and the auto release (a release, the end of pitcher mode, a hand
-    // change, calibration): no reservation outlives its hold.
+    // change, moving the plate): no reservation outlives its hold.
     public void ClearCrossing()
     {
         _crossed = false;
@@ -728,6 +710,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private void TrackPlateThisFrame(Vector3 hand, Quaternion rotation)
     {
         int session = HoldingSession();
+        _frameSession = session;
         TrackPlateAt(Time.timeAsDouble, Time.frameCount, hand, rotation, session);
         if (!AutoReleaseDueAt(Time.frameCount)) return;
         _autoPending = false;
@@ -776,6 +759,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (!want && state == StateInactive) return;
         if (want)
         {
+            // The other hand's plate is the mirror image: a plate held now goes back first.
+            if (CancelAdjust("Throwing hand changed: the release plate went back.")) EndAdjustView();
             SwitchThrowingHand(glove.throwHand);
             if (state != StateInactive) Unlock();
             else
@@ -789,12 +774,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         }
         else
         {
-            if (_calibrating) statusText = "Left the mound: calibration cancelled.";
-            EndCalibration();
+            if (CancelAdjust("Left the mound: the release plate went back.")) EndAdjustView();
             state = StateInactive;
             _rayValid = false;
             if (cursor != null) cursor.gameObject.SetActive(false);
-            SetActive(idealMarker, false);
+            ShowGrip(false);
             SetActive(releasePlate, false);
             SetActive(trackingPointMarker, false);
             HideLivePalm();
@@ -951,15 +935,15 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     // ---- Triggers ----
 
-    // Glove hand: locks or releases the course when its trigger goes down (not while
-    // calibrating). Throwing hand, empty, while calibrating: captures the release pose when its
-    // trigger goes down and records and saves it after the release. With the ball in the
-    // throwing hand its trigger is the Ball's pickup Use (a release) and records nothing here.
+    // Glove hand: locks or releases the course when its trigger goes down (not while the plate
+    // is moved). The throwing hand's trigger does nothing here: with the ball in that hand it is
+    // the Ball's pickup Use (a release), and with the plate's grip in a hand it is that grip's
+    // pickup Use (the hold that sets the plate).
     //
     // Either trigger also clicks the panel's buttons, and the click arrives around the
     // trigger's change, in an order the client does not promise. Each hand is tracked on its
     // own, and a click cancels only the press it is matched to (CancelPressAt): a glove-hand
-    // toggle is undone, a calibration record is dropped.
+    // toggle is undone.
 #if VVBC_PROFILING
     public override void InputUse(bool value, UdonInputEventArgs args)
     {
@@ -980,9 +964,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             return;
         }
         PressDown(hand, frame);
-        int i = Slot(hand);
-        if (hand == _activeHand && _calibrating && state != StateInactive && !_pressCancelled[i])
-            _pressCaptured[i] = !ThrowingHandHoldsBall() && CaptureCalibrationPose();
     }
 
     private static int Slot(int hand)
@@ -996,13 +977,12 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         _pressHeld[i] = true;
         _pressFrame[i] = frame;
         _pressToggled[i] = false;
-        _pressCaptured[i] = false;
         // A click delivered just before its own press, in the same frame, makes this press that click.
         _pressCancelled[i] = _clickFrame == frame;
         if (_pressCancelled[i]) _clickFrame = NoFrame;
         if (state == StateInactive || _pressCancelled[i]) return;
-        // The throwing hand's calibration pose is captured by InputUse, from the tracking data.
-        if (hand == _activeHand || _calibrating) return;
+        // Only the glove hand toggles, and never while the plate is moved (either hand may hold it).
+        if (hand == _activeHand || _adjusting) return;
         _pressRestoreState[i] = state;
         ToggleLock();
         _pressToggled[i] = state != _pressRestoreState[i];
@@ -1021,9 +1001,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             _clickFrame = NoFrame;
             CancelPress(i);
         }
-        // The calibration record waits out the click window of this release before it is saved.
-        if (hand == _activeHand && _calibrating && state != StateInactive)
-            SendCustomEventDelayedFrames(hand == GloveBehaviour.HandLeft ? nameof(ApplyLeftPress) : nameof(ApplyRightPress), ClickWindowFrames + 1);
     }
 
     // Called by the panel for every button click: the press that clicked it does nothing else.
@@ -1063,7 +1040,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private void CancelPress(int i)
     {
         _pressCancelled[i] = true;
-        _pressCaptured[i] = false;
         if (!_pressToggled[i]) return;
         _pressToggled[i] = false;
         if (_pressLockEpoch[i] == _lockEpoch) RestoreLockState(_pressRestoreState[i]);
@@ -1084,30 +1060,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         Notify();
     }
 
-#if VVBC_PROFILING
-    public void ApplyLeftPress() { double vvbcStart = VvbcBegin(false); VvbcBody_ApplyLeftPress(); VvbcEnd(vvbcStart); } private void VvbcBody_ApplyLeftPress() { ApplyPress(GloveBehaviour.HandLeft); }
-#else
-    public void ApplyLeftPress() { ApplyPress(GloveBehaviour.HandLeft); }
-#endif
-#if VVBC_PROFILING
-    public void ApplyRightPress() { double vvbcStart = VvbcBegin(false); VvbcBody_ApplyRightPress(); VvbcEnd(vvbcStart); } private void VvbcBody_ApplyRightPress() { ApplyPress(GloveBehaviour.HandRight); }
-#else
-    public void ApplyRightPress() { ApplyPress(GloveBehaviour.HandRight); }
-#endif
-
-    // The throwing hand's calibration record, after the click window of its release.
-    public void ApplyPress(int hand)
-    {
-        int i = Slot(hand);
-        if (_pressHeld[i]) return;
-        bool captured = _pressCaptured[i];
-        _pressCaptured[i] = false;
-        if (_pressCancelled[i] || state == StateInactive || hand != _activeHand || !_calibrating) return;
-        if (captured) FinishCalibrationAt(_triggerChest, _triggerHandPosition, _triggerPlate);
-        else statusText = "Put the ball down: calibrate with an empty throwing hand.";
-        Notify();
-    }
-
     private bool ThrowingHandHoldsBall()
     {
         VRCPlayerApi player = Networking.LocalPlayer;
@@ -1123,7 +1075,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             Notify();
             return;
         }
-        if (state != StateTargeting || _calibrating || _ball == null || strikeZone == null) return;
+        if (state != StateTargeting || _adjusting || _ball == null || strikeZone == null) return;
         VRCPlayerApi player = Networking.LocalPlayer;
         if (!Utilities.IsValid(player)) return;
         Transform plate = strikeZone.PlateTransform();
@@ -1133,8 +1085,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     }
 
     // Snapshots the smoothed cursor and the fixed release point P0, then solves the selected
-    // type's ideal flight once. Refused without a valid ray this frame, a usable calibration or
-    // a release point.
+    // type's ideal flight once. Refused without a valid ray this frame or a release point, and
+    // while the plate is moved.
     public bool BeginLockAt(Vector3 release, Vector3 planePoint, Vector3 planeNormal, Vector3 gravity, float fixedStep)
     {
         if (!_rayValid || !_hasCursor) return false;
@@ -1143,7 +1095,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     private bool LockAllowed(Vector3 release)
     {
-        return state == StateTargeting && !_calibrating && CalibrationUsable() && ManualPitchMath.ValidPoint(release) && aimSolver != null;
+        return state == StateTargeting && !_adjusting && ManualPitchMath.ValidPoint(release) && aimSolver != null;
     }
 
     // Locks on the course (h right of the plate's centre line, v up from the plate, on the plane).
@@ -1201,19 +1153,19 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         return FixedReleaseAt(centre.position, releaseAnchor.position, strikeZone.PlateTransform().position);
     }
 
-    // The calibrated release of the current hand (CalibratedReleaseOffset: toward the plate, up
-    // and toward the arm side from the anchor), limited to the release range; without one the
-    // anchor itself, limited the same way.
+    // The player's plate position (ReleaseOffsetAt: toward the plate, up and toward the current
+    // hand's arm side from the anchor; the default position when the plate was never moved),
+    // limited to the release range.
     public Vector3 FixedReleaseAt(Vector3 centre, Vector3 anchor, Vector3 plate)
     {
-        Vector3 offset = CalibrationUsable() && _calHasRelease ? _calReleaseOffset : Vector3.zero;
-        return ManualPitchMath.FixedReleasePoint(centre, anchor, plate, offset, _activeHand == GloveBehaviour.HandLeft, ReleaseRange());
+        return ManualPitchMath.FixedReleasePoint(centre, anchor, plate, ReleaseOffsetAt(centre, anchor, plate),
+            _activeHand == GloveBehaviour.HandLeft, ReleaseRange());
     }
 
     // The release plate (P0, limited to the release range) of the hand this player pitches
     // with, seen from the pitcher's plate (ManualPitchMath.FromRubber): written to
     // releasePlateFromRubber. False when it cannot be placed (no anchor, plate or direction).
-    // The hand: the current one in pitcher mode, else the glove's, else the calibrated one.
+    // The hand: the current one in pitcher mode, else the glove's, else the one the plate was set with.
     [HideInInspector] public Vector3 releasePlateFromRubber;
 
     public bool ResolveReleasePlate()
@@ -1224,8 +1176,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         Vector3 c = centre.position;
         Vector3 plate = strikeZone.PlateTransform().position;
         if (ManualPitchMath.HorizontalDirection(c, plate) == Vector3.zero) return false;
-        bool usable = _hasCalibration && _calHand == hand && _calHasRelease;
-        Vector3 point = ManualPitchMath.FixedReleasePoint(c, releaseAnchor.position, plate, usable ? _calReleaseOffset : Vector3.zero,
+        Vector3 anchor = releaseAnchor.position;
+        Vector3 point = ManualPitchMath.FixedReleasePoint(c, anchor, plate, ReleaseOffsetAt(c, anchor, plate),
             hand == GloveBehaviour.HandLeft, ReleaseRange());
         releasePlateFromRubber = ManualPitchMath.FromRubber(c, plate, point);
         return true;
@@ -1288,11 +1240,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     // Starts the default-course solve toward target with the same inputs a lock snapshots. The
     // previous default course is not used until this one ends. Refused while a lock is solved,
-    // while calibrating or without a usable calibration and release point.
+    // while the plate is moved or without a release point.
     public bool BeginDefaultCourseAt(Vector3 release, Vector3 planePoint, Vector3 planeNormal,
         Vector3 target, Vector3 gravity, float fixedStep)
     {
-        if (state == StateInactive || state == StateSolving || _calibrating || !CalibrationUsable()) return false;
+        if (state == StateInactive || state == StateSolving || _adjusting) return false;
         if (!ManualPitchMath.ValidPoint(release) || aimSolver == null || _ball == null) return false;
         _defaultReady = false;
         _defaultDirty = false;
@@ -1469,7 +1421,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     }
 
     // The catcher's lead, on the pitcher's client: selects its type and locks on its course as the
-    // pitcher's own lock would, only while targeting (FREE) with a usable calibration. The course
+    // pitcher's own lock would, only while targeting (FREE) and not while the plate is moved. The course
     // is clamped to the course rectangle. Nothing changes when it is refused.
     public bool LockToLead(float h, float v, int type)
     {
@@ -1580,12 +1532,10 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // so the release's arm motion is the controller's own, never the held ball's.
     private void SampleThrowingController()
     {
-        _frameValid = false;
         VRCPlayerApi player = Networking.LocalPlayer;
         if (!Utilities.IsValid(player)) return;
         VRCPlayerApi.TrackingData hand = player.GetTrackingData(HandTracking());
         _frameController = hand.position;
-        _frameValid = true;
         ShowTrackingPoint(hand.position, hand.rotation);
         ShowLivePalm(hand.position, hand.rotation);
         SampleArmAt(Time.timeAsDouble, _frameController);
@@ -1817,8 +1767,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             _resultPredictDistance = 0f;
         }
         _resultArm = arm;
-        if (!CalibrationUsable()) { RecordRejection(input, "no calibration"); return false; }
-        if (_calibrating) return Reject("calibrating");
+        if (_adjusting) return Reject("moving the release plate");
         if (!ManualPitchMath.FiniteVector(handPosition) || !ManualPitchMath.ValidRotation(handRotation) ||
             !ManualPitchMath.Finite(arm.speed) || !ManualPitchMath.FiniteVector(arm.velocity))
         {
@@ -2122,17 +2071,6 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
                 " side " + ReleasePlateMath.Side(_plate, p).ToString("F3") + " off " + ReleasePlateMath.Offset(_plate, p).ToString("F3");
         }
         return text;
-    }
-
-    // While calibrating the marker follows the throwing controller: every position can be saved.
-    private void FollowCalibrationMarker()
-    {
-        _markerPlaced = false;
-        SetActive(releasePlate, false);
-        ShowTypeGuideAndTooltip();
-        bool tracked = _frameValid && ManualPitchMath.FiniteVector(_frameController);
-        if (tracked && idealMarker != null) idealMarker.position = _frameController;
-        SetActive(idealMarker, tracked);
     }
 
     // A pitch is followed from its launch point (P0) until it crosses the plate plane.
@@ -2465,7 +2403,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         {
             text += "  (pitch: from the fixed release point, " + (_activeHand == GloveBehaviour.HandLeft ? "left" : "right") +
                 "-handed)\n  P0  " + _resultSolverRelease.ToString("F2") + "   depth/height: " +
-                (CalibrationUsable() && _calHasRelease ? ReleaseOffsetText(_calReleaseOffset) : "ReleaseAnchor (no calibrated release)") +
+                (_calHasRelease ? ReleaseOffsetText(_calReleaseOffset) : "the default position (plate never moved)") +
                 (_resultReleaseLimited ? "  LIMITED to the release range" : "");
             if (_resultLaunched)
                 text += "   applied " + _resultLaunchPoint.ToString("F2") + "   diff " + AbsCm((_resultLaunchPoint - _resultSolverRelease).magnitude);

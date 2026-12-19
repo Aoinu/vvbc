@@ -119,9 +119,9 @@ public partial class ManualPitchBehaviour
         Assert.AreEqual(PitchType.TwoSeam, SelectedPitchType());
     }
 
-    // Only in pitcher mode and not while calibrating; holding the ball is not needed (none here).
+    // Only in pitcher mode and not while the plate is moved; holding the ball is not needed (none here).
     [TsukimiTest]
-    public void TheTypeIsSwitchedOnlyInPitcherModeAndNotWhileCalibrating()
+    public void TheTypeIsSwitchedOnlyInPitcherModeAndNotWhileThePlateIsMoved()
     {
         Mimic.Join();
         Assert.AreEqual(StateInactive, state);
@@ -129,11 +129,11 @@ public partial class ManualPitchBehaviour
         Assert.AreEqual(PitchType.FourSeam, SelectedPitchType());
         PitchSelectInput(0f);
         ActiveForTest(GloveBehaviour.HandRight);
-        BeginCalibration();
-        Assert.IsFalse(PitchSelectInput(-1f), "calibrating");
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.IsFalse(PitchSelectInput(-1f), "moving the plate");
         Assert.AreEqual(PitchType.FourSeam, SelectedPitchType());
         PitchSelectInput(0f);
-        CancelCalibration();
+        Assert.IsTrue(CancelAdjust(""));
         Assert.IsTrue(PitchSelectInput(-1f), "without a ball");
         Assert.AreEqual(PitchType.TwoSeam, SelectedPitchType());
         // The selection is kept across releases (never reset to the 4-Seam).
@@ -193,11 +193,13 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(TypeTooltipShown());
         Assert.AreEqual("SL", TypeTooltipText());
         Assert.AreEqual(64 | PitchType.Slider, _tooltipKey, "free");
-        BeginCalibration();
-        Assert.IsFalse(TypeTooltipShown(), "hidden while calibrating");
+        Assert.IsTrue(HoldPlateForTest());
+        Notify();
+        Assert.IsFalse(TypeTooltipShown(), "hidden while the plate is moved");
         Assert.AreEqual(0, _tooltipKey);
-        CancelCalibration();
-        Assert.AreEqual(64 | PitchType.Slider, _tooltipKey, "back after calibration");
+        Assert.IsTrue(CancelAdjust(""));
+        Notify();
+        Assert.AreEqual(64 | PitchType.Slider, _tooltipKey, "back after the move");
         showTypeTooltip = false;
         Notify();
         Assert.AreEqual(0, _tooltipKey);
@@ -321,7 +323,7 @@ public partial class ManualPitchBehaviour
         Assert.IsFalse(poseFollowsArmSlot);
         Assert.IsTrue(CalibrateForTest(new Vector3(0.6f, 0f, 0.2f)));
         Assert.AreEqual(Vector3.up, SlotAxisNow(), "sidearm calibration, axis still up");
-        Assert.IsFalse(PreviewText().Contains("slot"), PreviewText());
+        Assert.AreEqual("", SlotText(CalibratedPosition()), "the slot is not mentioned when nothing uses it");
         Vector3 overhandPalm = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, IdealTwist(PitchType.Slider), false);
         Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.up, overhandPalm)));
         Assert.IsTrue(Near(debugPoseAngle, 0f, 0.05f) && debugQuality == 1f, "the overhand palm is ideal at any slot: " + debugPoseAngle);
@@ -351,16 +353,18 @@ public partial class ManualPitchBehaviour
             if (i == 0) axis = debugSpinAxis;
             Assert.IsTrue(Vector3.Distance(axis, debugSpinAxis) < 0.00001f, "the spin axis never follows the slot");
         }
-        Assert.IsTrue(PreviewText().Contains("slot"), PreviewText());
+        Assert.IsTrue(SlotText(CalibratedPosition()).Contains("slot"), SlotText(CalibratedPosition()));
         // Sidearm with the straight-overhand Slider's world palm (45 deg toward the glove side):
         // about the sidearm axis that palm is 30 deg off the ideal half circle.
         Vector3 overhandPalm = ManualPitchQuality.PalmAtTwist(Vector3.up, Vector3.forward, slider, false);
         Assert.IsTrue(CalibrateForTest(new Vector3(0.6f, 0f, 0.2f)));
         Assert.IsTrue(TypeReleaseForTest(PitchType.Slider, HandWith(Vector3.right, overhandPalm)));
         Assert.IsTrue(Near(debugPoseAngle, 30f, 0.1f), "the overhand world palm at sidearm " + debugPoseAngle);
-        // Without a calibration of the throwing hand the axis is straight up.
+        // The other throwing hand uses the plate mirrored, and so its slot.
         ActiveForTest(GloveBehaviour.HandLeft);
-        Assert.IsFalse(CalibrationUsable());
+        Assert.IsTrue(Vector3.Distance(SlotAxisNow(), Vector3.left) < 0.0001f, "mirrored " + SlotAxisNow());
+        // Until the plate was set or reset once the axis is straight up.
+        _hasCalibration = false;
         Assert.AreEqual(Vector3.up, SlotAxisNow());
     }
 

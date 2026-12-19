@@ -128,7 +128,7 @@ public partial class ManualPitchBehaviour
 
     // One switch per deflection: past the dead zone it switches once (up the previous type, down
     // the next, wrapping) and waits until the stick is back within neutral. Only in pitcher mode
-    // and not while calibrating; no ball needs to be held. While a course is locked the type stays
+    // and not while the plate is moved; no ball needs to be held. While a course is locked the type stays
     // the lock's: the deflection is used up and only flashes the tooltip. Returns true when it
     // switched.
     public bool PitchSelectInput(float value)
@@ -144,7 +144,7 @@ public partial class ManualPitchBehaviour
         }
         if (!_selectArmed || size < dead) return false;
         _selectArmed = false;
-        if (state == StateInactive || _calibrating) return false;
+        if (state == StateInactive || _adjusting) return false;
         if (state == StateSolving || state == StateLockedReady)
         {
             DenyTypeSwitch();
@@ -240,7 +240,7 @@ public partial class ManualPitchBehaviour
 
     public bool TypeTooltipShown()
     {
-        return showTypeTooltip && !_calibrating && state != StateInactive;
+        return showTypeTooltip && !_adjusting && state != StateInactive;
     }
 
     public bool TypeTooltipDenied() { return _tooltipDenied && (state == StateSolving || state == StateLockedReady); }
@@ -436,12 +436,13 @@ public partial class ManualPitchBehaviour
         return poseBadAngles != null && type >= 0 && type < poseBadAngles.Length ? poseBadAngles[type] : 0f;
     }
 
-    // The axis the twist is measured about: straight up, or with poseFollowsArmSlot the calibrated
-    // release of the throwing hand seen from behind (ManualPitchQuality.SlotAxis; straight up
-    // without a calibration of this hand).
+    // The axis the twist is measured about: straight up, or with poseFollowsArmSlot the release
+    // plate seen from behind the pitcher (ManualPitchQuality.SlotAxis; mirrored for the other hand
+    // than the one it was set with; straight up until the plate was set or reset once).
     public Vector3 SlotAxisNow()
     {
-        return poseFollowsArmSlot && CalibrationUsable() ? ManualPitchQuality.SlotAxis(_calPosition) : Vector3.up;
+        if (!poseFollowsArmSlot || !_hasCalibration) return Vector3.up;
+        return ManualPitchQuality.SlotAxis(_calHand == _activeHand ? _calPosition : new Vector3(-_calPosition.x, _calPosition.y, _calPosition.z));
     }
 
     // The snap limit, 0..90 degrees (a non-finite value: 90, no limit).
@@ -496,12 +497,12 @@ public partial class ManualPitchBehaviour
 
     // Panel button: after recordPoseDelaySeconds, the current twist of the throwing hand becomes
     // the selected type's ideal twist for this session and is logged, to be copied into
-    // idealTwistAngles in the Inspector. Only in pitcher mode and not while calibrating.
+    // idealTwistAngles in the Inspector. Only in pitcher mode and not while the plate is moved.
     public void RecordIdealTwist()
     {
-        if (state == StateInactive || _calibrating)
+        if (state == StateInactive || _adjusting)
         {
-            statusText = state == StateInactive ? "Stand on the mound in VR with the glove on." : "Not while calibrating.";
+            statusText = state == StateInactive ? "Stand on the mound in VR with the glove on." : "Not while moving the release plate.";
             Notify();
             return;
         }
