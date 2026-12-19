@@ -19,6 +19,11 @@ REQUIRED_RUNTIME_REFERENCES = {'TsukimiCode.UdonTools.Runtime', 'UdonSharp.Runti
 # Exported by the compiler under their event names (_start, _update, ...), not under these.
 # Networking.SyncType as UdonBehaviour._syncMethod stores it, by the declared BehaviourSyncMode.
 SYNC_METHODS = {'None': 1, 'Continuous': 2, 'Manual': 3}
+# NoVariableSync leaves the stored mode to the component; only None breaks it (VRChat drops every
+# network event sent to a None UdonBehaviour: "Unable to send network event ... SyncType 'None'").
+NO_VARIABLE_SYNC = 'NoVariableSync'
+# Tracked development scenes and prefabs (Ballpark, its prefabs, the simulation scene).
+DEVELOPMENT_SCENES = 'Assets/VirtualVenueBaseballComponents'
 UNITY_EVENTS = {'Start', 'Update', 'LateUpdate', 'FixedUpdate', 'OnEnable', 'OnDisable', 'OnDestroy'}
 
 
@@ -121,8 +126,10 @@ class Toolchain:
 
         The component, not the program, holds the sync mode, and Unity writes the declared one only
         when the object is drawn, compiled against or built (udon-pitfall-hardening.md, B-P1). Reads
-        the UdonBehaviours stored in the package prefabs and sample scenes themselves; a mode that a
-        scene or a variant overrides on a nested prefab is not read.
+        the UdonBehaviours stored in the package prefabs and sample scenes and in the tracked
+        development scenes and prefabs themselves; a mode that a scene or a variant overrides on a
+        nested prefab is not read. A NoVariableSync source accepts any stored mode but None, which
+        cannot send or receive network events.
         """
         runtime = self.root / RUNTIME
         declared = {}
@@ -131,7 +138,7 @@ class Toolchain:
                 continue
             mode = re.search(r'\[UdonBehaviourSyncMode\(BehaviourSyncMode\.(\w+)\)\]\s*public\s+(?:abstract\s+)?'
                              r'partial\s+class\s+(\w+)', path.read_text(encoding='utf-8-sig'))
-            if mode and mode.group(1) in SYNC_METHODS:
+            if mode and (mode.group(1) in SYNC_METHODS or mode.group(1) == NO_VARIABLE_SYNC):
                 declared[mode.group(2)] = mode.group(1)
         programs = {}
         for meta in (runtime / 'TsukimiProgramAssets').glob('*.asset.meta'):
@@ -139,14 +146,21 @@ class Toolchain:
             if guid:
                 programs[guid.group(1)] = meta.name[:-len('.asset.meta')]
         mismatches = []
-        for path in sorted(list((self.root / CORE).rglob('*.prefab')) + list((self.root / CORE).rglob('*.unity'))):
+        paths = []
+        for folder in (self.root / CORE, self.root / DEVELOPMENT_SCENES):
+            paths += list(folder.rglob('*.prefab')) + list(folder.rglob('*.unity'))
+        for path in sorted(paths):
             for block in path.read_text(encoding='utf-8-sig').split('\n--- ')[1:]:
                 source = re.search(r'^  programSource: \{fileID: \d+, guid: (\w+)', block, re.M)
                 method = re.search(r'^  _syncMethod: (\d+)', block, re.M)
                 if not source or not method:
                     continue
                 name = programs.get(source.group(1))
-                if name in declared and SYNC_METHODS[declared[name]] != int(method.group(1)):
+                if name not in declared:
+                    continue
+                stored = int(method.group(1))
+                if (stored == SYNC_METHODS['None'] if declared[name] == NO_VARIABLE_SYNC
+                        else SYNC_METHODS[declared[name]] != stored):
                     mismatches.append((path.relative_to(self.root).as_posix(), name, int(method.group(1)),
                                        declared[name]))
         return mismatches
@@ -157,7 +171,8 @@ class Toolchain:
             names = {value: key for key, value in SYNC_METHODS.items()}
             raise ValueError(
                 'UdonBehaviours stored with another sync mode than their source declares (run Tools/VVBC/'
-                'Udon/Apply Declared Sync Modes To Package Prefabs; open and save a sample scene): ' + ', '.join(
+                'Udon/Apply Declared Sync Modes To Package Prefabs; open and save a sample scene; set a '
+                'NoVariableSync one to Manual): ' + ', '.join(
                     f'{file}: {name} is {names.get(stored, "Unknown")}, declared {mode}'
                     for file, name, stored, mode in mismatches))
 

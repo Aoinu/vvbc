@@ -21,7 +21,7 @@ approved, changed or dropped on its own.
 | B-G13 | `_PlateTimeout` and `_ResetDisarm` re-arm for the remainder | - |
 | B-M2 | PracticeGameState retries a failed send (1 s, 5 s after three); PlayEventLogSync marks the log dirty again | A failure streak instead of send keys (the synced fields are state, so the current values are what a retry sends) |
 | B-M4 | `CommandAnswer`, `EditAnswered`, `RequestRejected` return unless the caller owns the object | - |
-| B-P1 | `toolchain.py check` compares the mode stored in package prefabs and sample scenes with the declared one; `Tools/VVBC/Udon/Apply Declared Sync Modes To Package Prefabs` writes it (16 UdonBehaviours in 8 prefabs) | The check is in the toolchain (reads the YAML), the command in the Editor; a mode that a scene or variant overrides on a nested prefab is not read |
+| B-P1 | `toolchain.py check` compares the mode stored in package prefabs, sample scenes and the tracked `Assets/VirtualVenueBaseballComponents` scenes and prefabs with the declared one (a NoVariableSync source fails only when stored None, which drops its network events: FairFoulMarkers in Ballpark, fixed 2026-12-20); `Tools/VVBC/Udon/Apply Declared Sync Modes To Package Prefabs` writes it (16 UdonBehaviours in 8 prefabs) | The check is in the toolchain (reads the YAML), the command in the Editor; a mode that a scene or variant overrides on a nested prefab is not read |
 
 ## Why
 
