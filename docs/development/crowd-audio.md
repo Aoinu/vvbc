@@ -1,0 +1,244 @@
+# Crowd audio (ambient murmur and automatic reactions)
+
+Status: **design draft (2026-12-19), not approved, not implemented.**
+
+The crowd of the ballpark: a constant murmur whose excitement follows the game, and short
+reactions to plays. Cheer songs (応援歌) are out of scope here: they are played by a separate
+sequencer package designed elsewhere; this document only fixes the small hand-over to it
+(*Cheer song hand-over*).
+
+## Decisions (2026-12-16 / 12-19)
+
+| # | Decision |
+|---|---|
+| D1 | One **neutral** crowd. No home/away split: a reaction is the same whoever benefits. |
+| D2 | **Practice mode: the ambient murmur only.** No automatic reactions, no boos. |
+| D3 | The umpire console's manual effect buttons stay, and play **the same clips** as the automatic reactions. |
+| D4 | **Boos** when the pitcher makes a pickoff throw for the **second time or more** (see *Pickoffs*). |
+| D5 | **No chants** (掛け声) in the crowd. |
+| D6 | A **personal volume slider** (PlayerData) for the crowd. |
+| D7 | The current crowd clip mapping (`crowd.*`) is replaced by the categories below. |
+
+## Current state (replaced)
+
+`MatchPresentationBehaviour` plays cheer / groan / applause / home run on one 2D AudioSource, from
+the umpire's buttons (network event) and from the home-run award read by `UmpireCallBehaviour`.
+Nothing plays otherwise: no ambient sound, no reaction to plays. Its fireworks and home-run
+receivers (`_OnFireworks`, `_OnHomeRun`) are kept as they are.
+
+## Overview
+
+| Layer | Plays | Driven by | Sync |
+|---|---|---|---|
+| Ambient | two looping layers (base murmur, excitement) on stand emitters | a **tension** value from the synced match state | none: every client computes it |
+| Reactions | one-shots (swell, cheer, sigh, applause, surprise, boo) | applied rulings, ball flight, pickoffs, the umpire's buttons | none (the buttons: the existing network event) |
+
+Nothing new is synced. A late joiner hears the ambient level of the current state at once and no
+reaction of the past (as with the umpire calls).
+
+## Behaviours and placement
+
+| Behaviour | Folder | Role |
+|---|---|---|
+| `CrowdBehaviour` (new) | `Runtime/Match/` | tension, ambient layers, reaction slots, volume setting. Reads the match itself (`_OnMatchChanged` listener). Local only, `NoVariableSync`. |
+| `CrowdBallAdapterBehaviour` (new) | `Runtime/` (root adapter) | Match/ cannot see Ball/ ([match module layout](match-state.md)): registers as the Ball's presentation listener, classifies batted flights and detects pickoffs, and forwards one call per event to `CrowdBehaviour`. |
+| `UmpireCallBehaviour` (changed) | `Runtime/Match/` | already reads each applied ruling once (event id, `maxCallAgeSeconds`): forwards each new ruling to `CrowdBehaviour.OnRuling(code, result, outcome, arg, runnerId)` from a small method (like `ShowEffect`), so the log is not read twice. |
+| `MatchPresentationBehaviour` (changed) | `Runtime/Match/` | keeps the umpire's network event, the receivers and the home-run entry; its sound goes to `CrowdBehaviour.PlayReaction(kind, manual)`. Its own AudioSource is removed. |
+
+Cross-Behaviour calls stay out of the hot or large methods
+([T# performance](tsharp-performance.md)): each forwarder is a small method holding only its
+arguments.
+
+## Ambient
+
+### Emitters and layers
+
+- **Emitters:** two positions, the 1B-side and 3B-side stands (scene transforms, set per scene).
+- **Layers:** each emitter plays two loops at once: **Base** (calm murmur) and **Excited** (dense,
+  agitated murmur). 4 looping voices in all. No clip switching: only the two layer volumes move.
+- **Localisation:** low: `spatialBlend` about 0.3–0.5, a large VRC volumetric radius, the AudioSource
+  curve used (`UseAudioSourceVolumeCurve` on), so the whole field hears it with only a hint of
+  direction. Exact values and any filters (low-pass, reverb) are tuning items, in the config.
+- Loops start at `Start` with a random start position per emitter (`timeSamples`), so the two sides
+  never phase.
+
+### Tension (0–1)
+
+Recomputed only when the match changes (`_OnMatchChanged`, read once on the next frame like the
+umpire calls), from the effective state (`GetInning`, `GetHalf`, `GetOuts`, `GetBalls`,
+`GetStrikes`, `GetRuns`, `GetRunnerOnBase`, `regulationInnings`, phase / result):
+
+```
+tension = clamp01(base
+          + wLate     * late        // 0 before inning L-2, rising to 1 at the last regulation inning and extras
+          + wClose    * close       // |run difference|: 0-1 → 1, 2-3 → 0.5, more → 0
+          + wRunners  * runners     // a runner on 2B or 3B → 1, on 1B only → 0.4, none → 0
+          + wCount    * count       // two strikes → 0.5, full count → 1
+          + wTwoOuts  * twoOutsRisp // two outs with a runner on 2B or 3B → 1
+          + wWalkOff  * walkOff)    // bottom half, inning ≥ L, the offence trails by ≤ runners on base + 1 → 1
+```
+
+The weights, `base` and the inputs' thresholds are config values (`crowd.tension.*`).
+
+| State | Tension |
+|---|---|
+| Match live or between pitches | the formula |
+| Between half innings | `betweenInnings` (fixed, mid) |
+| Before the first pitch | `preGame` (fixed, low-mid) |
+| Game over | `postGame`, after the game-end reaction, decaying to `preGame` over `postGameSeconds` |
+| Practice, or no match | `practiceLevel` (fixed, low) — D2 |
+
+### Layer volumes
+
+`base = lerp(baseQuiet, baseLoud, tension)`, `excited = excitedCurve(tension)` (silent below
+about 0.3). Both are multiplied by the duck factor and the personal volume.
+
+The displayed values move toward their targets over `fadeSeconds` (about 2 s) in a
+delayed-event loop at about 10 Hz that runs **only while** a value is still moving and stops
+when it arrives ([AGENTS.md](../../AGENTS.md): no continuously running work).
+
+### Ducking
+
+While a reaction plays, the ambient layers duck by `duckDb` (about −4 dB) and come back when it
+ends. The cheer-song sequencer can ask for the same duck (*Cheer song hand-over*). Umpire calls do
+not duck the crowd (they are short and must be heard over it: their own volume handles that).
+
+## Reactions
+
+### Clip categories
+
+Each category holds 1–3 variations; one is picked at random (never the same one twice in a row
+when there are two or more).
+
+| Category | Sound | Length (guide) |
+|---|---|---|
+| `Swell` | rising "おおっ" as a ball carries | 3–5 s, fades out when resolved |
+| `CheerSmall` | short cheer | 1.5–3 s |
+| `CheerLarge` | big cheer | 3–5 s |
+| `HomeRun` | the biggest cheer, with applause tail | 6–10 s |
+| `Sigh` | "ああ…" disappointment | 1.5–3 s |
+| `Applause` | applause | 2–4 s |
+| `Surprise` | short "おっ" / gasp | 0.5–1.5 s |
+| `Boo` | booing | 2–3 s |
+| `GameEnd` | long cheer and applause | 8–15 s |
+
+### Playback
+
+- **Slots:** two reaction voices (A/B) at a source behind home plate (same low localisation as the
+  ambient), so a new reaction can cross-fade over the old one (0.2 s). Total crowd voices: 4 + 2.
+- **Priority:** `HomeRun` / `GameEnd` 4, `CheerLarge` / `Boo` 3, `CheerSmall` / `Applause` /
+  `Sigh` 2, `Surprise` / `Swell` 1. A reaction replaces the playing one if its priority is equal or
+  higher; a lower one is dropped. Reactions arriving in the same frame (rulings read together):
+  the highest one only.
+- **Swell resolution:** a `Swell` is resolved by the next reaction of the same play (cross-fade into
+  it), or fades out by itself after `swellMaxSeconds`.
+- Practice / no match: automatic reactions are not played (D2). The umpire's manual buttons always
+  play (D3: a person asked for it).
+
+### Triggers
+
+From the rulings forwarded by `UmpireCallBehaviour` (applied results only, same once-per-event and
+age rules as the calls):
+
+| Situation | Ruling(s) | Reaction |
+|---|---|---|
+| Home run | `IsHomeRunAward` (the existing home-run path) | `HomeRun` (+ `_OnHomeRun` receivers, unchanged) |
+| Run scores | `JudgeRunScored` | `CheerLarge` |
+| Batter-runner reaches 2B or 3B on a fair ball | batter-runner advance / force advance to base 2–3 | `CheerLarge` |
+| Batter-runner reaches 1B on a fair ball | batter-runner safe or advance to base 1 after `JudgeFairBall` | `CheerSmall` |
+| Fly caught | `JudgeCatch` (runner 0) | `Sigh` if a `Swell` was playing (a carried ball caught), else `Applause` |
+| Strikeout | strike three with `PaStrikeout` | `Applause` |
+| Two or more outs in one play | second out ruling of the same play | `CheerLarge` (double play) |
+| Close tag play | `JudgeTagOut` / `JudgeTagSafe` | `Surprise` |
+| Hit by pitch | `JudgeHitByPitch` | `Surprise` |
+| Error recorded | `RulingError` | `Sigh` |
+| Third out | the half inning ends | `Applause` |
+| Game over | the match result is set | `GameEnd` |
+
+The exact codes of the "batter-runner reaches" rows (force advance / force safe / runner advance
+with runner id of the batter-runner) are fixed during implementation against
+[automatic umpire](automatic-umpire.md); the rows describe the intent.
+
+From the ball (through the adapter, local, before any ruling):
+
+| Situation | Condition | Reaction |
+|---|---|---|
+| A ball carries | `_OnBallBattedFlightStarted` of a hit (not a bunt): exit speed ≥ `swellMinSpeed` and launch angle in `swellAngleRange`, or predicted carry ≥ `swellMinCarry` | `Swell`, volume growing with the carry |
+
+From the umpire console (manual, D3):
+
+| Button | Reaction |
+|---|---|
+| Cheer | `CheerLarge` |
+| Groan | `Sigh` |
+| Applause | `Applause` |
+| Fireworks | unchanged (`_OnFireworks` receivers only) |
+
+### Pickoffs (D4)
+
+**A pickoff** is an accepted Throw state (`BallBehaviour.HistoryKindThrow`, not a pitch and not
+the pitch flight) whose publisher is the defence's pitcher (`AdjSnapshotRolePlayer` of the pitcher
+role) and whose published position is within `pickoffMoundRadius` (about 2.5 m) of the pitching
+plate, during a live match play with at least one runner on base. The adapter reads it from the
+Ball's possession history when the history revision changes, so every client counts the same
+accepted throws (a state a client missed is simply not counted, like every history reader).
+
+**Counting:** per plate appearance (reset when the plate appearance id changes). The first pickoff
+plays nothing; the second and every later one plays `Boo`. Practice: never (D2).
+
+## Personal volume (D6)
+
+- A **CROWD** slider (0–100 %, step 5 %, default 100 %) on a new **Config / Sound** page of the main
+  menu, saved in PlayerData (`vvbc.crowdVolume`), applied at once and on join.
+- It scales every crowd voice: ambient, automatic reactions and the manual buttons. Umpire calls
+  and play sounds (bat, glove, ball) are not affected.
+- The page keeps a row for the cheer-song volume; it is wired when the sequencer package exists
+  (the package owns that value).
+
+## Cheer song hand-over
+
+The sequencer package is designed separately. From this side only:
+
+- `CrowdBehaviour` exposes the **situation** it already computes (tension, half, outs, runners,
+  batter) through public fields, so the VVBC-side song selection reads it without recomputing.
+- A duck request (`_DuckForSong(bool)`) so the murmur steps back while a song plays.
+
+Both are kept to these two points until the sequencer's design asks for more.
+
+## Configuration
+
+`VVBCConfigRoot` `crowd.*` replaces the current keys (`crowdCheerClip`, `crowdGroanClip`,
+`crowdApplauseClip`, `crowdHomeRunClip` and their volumes):
+
+- `crowd.ambient.base`, `crowd.ambient.excited`: loop clips; volumes `baseQuiet`, `baseLoud`,
+  `excitedMax`; `fadeSeconds`; `duckDb`.
+- `crowd.reaction.<category>`: clip arrays and a volume per category.
+- `crowd.tension.*`: weights, `base`, `betweenInnings`, `preGame`, `postGame`, `postGameSeconds`,
+  `practiceLevel`.
+- `crowd.swell.*`: `minSpeed`, `angleRange`, `minCarry`, `maxSeconds`.
+- `crowd.pickoff.moundRadius`.
+
+Emitter positions, spatial blend, rolloff and filters are set on the scene's AudioSources (and
+their `VRCSpatialAudioSource`), not in the config.
+
+## Cost
+
+- Tension: once per match change. Ruling forward: one call per new ruling. Ball: one call per
+  batted flight and per new accepted state while a match play is live.
+- The fade loop runs only while a volume is moving (≤ 2–3 s after a change).
+- No per-frame work while nothing changes. The Performance Budget is run when the changed
+  Behaviours are covered by it.
+
+## Tests and checks
+
+- T# tests: the tension function (table of states), the ruling → reaction mapping, priority and
+  same-frame selection, swell resolution, pickoff counting and reset, the volume setting.
+- ClientSim: a scripted match (hit, home run, strikeout, double play, two pickoffs) hears the
+  expected reactions on two clients; a late joiner hears the ambient only.
+- Device: balance and localisation from the field, the stands and the broadcast room.
+
+## Open items
+
+1. Clip sourcing (the categories above, 1–3 variations each, two ambient loops).
+2. Emitter positions, spatial blend and filter values in Ballpark (tuning on device).
+3. Whether a pickoff count also resets on each pitch (now: per plate appearance only).
