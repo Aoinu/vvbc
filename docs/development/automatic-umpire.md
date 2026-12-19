@@ -179,9 +179,14 @@ two-hand axis back by 20° or more right after D, and a steep swing from far off
 its barrel over it (device logs 2026-12-18). P and Q remain for the swing sound only.
 
 A retreat of more than 10° from the peak before D cancels that attempt (a checked swing), and one
-before Q cancels the sound. A gap over 150 ms,
+before Q cancels the sound. A gap over 220 ms,
 a non-increasing sample time, a root jump over one bat length or a turn over 155° between two
-observations breaks continuity. The detector needs a fresh A after completion.
+observations breaks continuity. A turn over 155° from a ready or started pose that ends with the sweet
+spot farther forward and at a yaw of at most 155° is the forward turn and does not break it (a take-back
+past the half turn ends beyond that). The gap is as long as a ready pose may
+precede S: a client at 20 fps that loses one frame sees 150-185 ms between two observations, which
+turned the swing into an unknown (2026-12-19; an offer still needs an observation within 150 ms of the
+plate crossing). The detector needs a fresh A after completion.
 A single deep observation cannot prove follow-through; one that is already 15° past D, after an
 observation short of it, does. Q has no minimum time after D: a fast swing leaves the measurable
 range within two or three frames, and a client that drops a frame (device frames right after the

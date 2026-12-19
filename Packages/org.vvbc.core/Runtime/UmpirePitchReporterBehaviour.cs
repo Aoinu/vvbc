@@ -344,8 +344,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     private bool Offered()
     {
         if (_plate < 0) return false;
-        return (_offerNow && _offerAt >= 0 && System.Math.Abs(_offerAt - _plate) <= SwingRules.Gap) ||
-            (_offerBefore && _offerBeforeAt >= 0 && System.Math.Abs(_offerBeforeAt - _plate) <= SwingRules.Gap);
+        return (_offerNow && _offerAt >= 0 && System.Math.Abs(_offerAt - _plate) <= SwingRules.OfferGap) ||
+            (_offerBefore && _offerBeforeAt >= 0 && System.Math.Abs(_offerBeforeAt - _plate) <= SwingRules.OfferGap);
     }
 
     private void ScheduleTick()

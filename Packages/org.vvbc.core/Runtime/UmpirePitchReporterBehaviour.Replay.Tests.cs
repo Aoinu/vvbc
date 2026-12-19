@@ -5194,4 +5194,88 @@ public partial class UmpirePitchReporterBehaviour
         int swing = EndReplay(1.027889);
         Assert.AreEqual(SwingRules.SwingYes, swing);
     }
+
+    // ---- The same logs on a client that loses one frame (batter D ran at about 20 fps) ----
+    // Batter D, pitch 1-48 (trace 195, 2026-12-18): judged yes on the device.
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ReplayD195_FullSwingAtALowFrameRate()
+    {
+        Assert.AreEqual(SwingRules.SwingYes, PlayD195(-1));
+    }
+
+    // Batter D, pitch 1-48 (trace 195, 2026-12-18): The same swing on a client that lost the frame at 0.519124: 163 ms between the ready pose and the next observation.
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ReplayD195_LostFrameLeaves163MsBeforeTheStart()
+    {
+        Assert.AreEqual(SwingRules.SwingYes, PlayD195(0.519124));
+    }
+
+    private int PlayD195(double skip)
+    {
+        BeginReplay(1, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, -1f), -1, 0.501596, 0.567728);
+        _replaySkip = skip;
+        F(0.000000, 0.6269f, 0.7277f, 0.1552f, -0.524f, 0.57919f, 0.62447f, 212, 644);
+        F(0.061652, 0.6405f, 0.7087f, 0.1517f, -0.52466f, 0.52942f, 0.66667f, 212, 644);
+        F(0.118595, 0.6594f, 0.6872f, 0.1512f, -0.4898f, 0.48249f, 0.72615f, 212, 644);
+        F(0.162001, 0.6551f, 0.6963f, 0.1529f, -0.42246f, 0.5084f, 0.75037f, 212, 644);
+        F(0.198131, 0.6555f, 0.6997f, 0.156f, -0.40434f, 0.53483f, 0.74194f, 212, 644);
+        F(0.249151, 0.6585f, 0.6932f, 0.1575f, -0.34672f, 0.55472f, 0.75634f, 212, 644);
+        F(0.305711, 0.6638f, 0.6898f, 0.1564f, -0.34463f, 0.54123f, 0.767f, 212, 644);
+        F(0.361092, 0.6631f, 0.6901f, 0.1465f, -0.32226f, 0.48834f, 0.81097f, 212, 644);
+        F(0.410142, 0.6587f, 0.6883f, 0.1166f, -0.30319f, 0.36924f, 0.87848f, 212, 644);
+        F(0.456160, 0.6347f, 0.6996f, 0.0458f, -0.45179f, -0.00455f, 0.89211f, 212, 644);
+        F(0.519124, 0.5838f, 0.6974f, -0.0657f, -0.78729f, -0.44925f, 0.42231f, 212, 644);
+        F(0.619124, 0.6078f, 0.6901f, -0.2624f, -0.18127f, 0.20409f, -0.96202f, 212, 644);
+        F(0.668538, 0.6481f, 0.7433f, -0.3979f, 0.17733f, 0.21308f, -0.96081f, 212, 644);
+        return EndReplay(0.693125);
+    }
+
+    // Batter D, pitch 1-64 (trace 203, 2026-12-18): judged yes on the device.
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ReplayD203_FullSwingAtALowFrameRate()
+    {
+        Assert.AreEqual(SwingRules.SwingYes, PlayD203(-1));
+    }
+
+    // Batter D, pitch 1-64 (trace 203, 2026-12-18): The same swing on a client that lost the frame at 0.659041: the bat turns 163° between two observations.
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ReplayD203_LostFrameTurnsTheBat163Degrees()
+    {
+        Assert.AreEqual(SwingRules.SwingYes, PlayD203(0.659041));
+    }
+
+    // Batter D, pitch 1-64 (trace 203, 2026-12-18): The same swing on a client that lost the frame at 0.746750: 184 ms between two observations.
+    [TsukimiTest(maxSteps: 20000000)]
+    public void ReplayD203_LostFrameLeaves184MsBeforeTheStart()
+    {
+        Assert.AreEqual(SwingRules.SwingYes, PlayD203(0.746750));
+    }
+
+    private int PlayD203(double skip)
+    {
+        BeginReplay(1, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, -1f), -1, 0.692499, 0.795018);
+        _replaySkip = skip;
+        F(0.000000, 0.6183f, 0.8904f, 0.5086f, 0.1898f, 0.86612f, 0.46239f, 212, 680);
+        F(0.060994, 0.6194f, 0.8886f, 0.515f, 0.21469f, 0.86056f, 0.4619f, 212, 680);
+        F(0.097444, 0.6193f, 0.8912f, 0.518f, 0.27689f, 0.82838f, 0.48694f, 212, 680);
+        F(0.133549, 0.6264f, 0.889f, 0.521f, 0.26217f, 0.8376f, 0.47927f, 212, 680);
+        F(0.180181, 0.6343f, 0.885f, 0.5241f, 0.26427f, 0.82676f, 0.49662f, 212, 680);
+        F(0.234545, 0.6352f, 0.8827f, 0.5241f, 0.27576f, 0.81356f, 0.51193f, 212, 680);
+        F(0.265540, 0.6401f, 0.875f, 0.5252f, 0.23036f, 0.83691f, 0.4965f, 212, 680);
+        F(0.315188, 0.6428f, 0.8699f, 0.5231f, 0.20952f, 0.83146f, 0.51457f, 212, 680);
+        F(0.348550, 0.6433f, 0.8667f, 0.5193f, 0.18574f, 0.82542f, 0.53309f, 212, 680);
+        F(0.378336, 0.6384f, 0.8667f, 0.5172f, 0.18046f, 0.82543f, 0.53489f, 212, 680);
+        F(0.426190, 0.6374f, 0.848f, 0.494f, 0.10352f, 0.75496f, 0.64755f, 212, 680);
+        F(0.459302, 0.6338f, 0.8439f, 0.483f, 0.07894f, 0.71942f, 0.69008f, 212, 680);
+        F(0.486077, 0.6267f, 0.8368f, 0.4672f, 0.04735f, 0.65983f, 0.74992f, 212, 680);
+        F(0.512404, 0.6159f, 0.826f, 0.4504f, 0.02442f, 0.60492f, 0.79591f, 212, 680);
+        F(0.542209, 0.6077f, 0.8213f, 0.4406f, 0.01488f, 0.58047f, 0.81414f, 212, 680);
+        F(0.569107, 0.5936f, 0.8111f, 0.3994f, -0.11421f, 0.3597f, 0.92605f, 212, 680);
+        F(0.600232, 0.5777f, 0.801f, 0.3658f, -0.2647f, 0.13711f, 0.95453f, 212, 680);
+        F(0.628233, 0.5708f, 0.7954f, 0.3532f, -0.27714f, 0.07157f, 0.95815f, 212, 680);
+        F(0.659041, 0.5186f, 0.7384f, 0.2246f, -0.75931f, -0.5204f, 0.39069f, 212, 680);
+        F(0.746750, 0.7105f, 0.7378f, -0.2714f, -0.02121f, -0.03076f, -0.9993f, 212, 680);
+        F(0.842804, 0.9901f, 0.9506f, -0.2995f, 0.13874f, 0.37838f, -0.91519f, 212, 680);
+        return EndReplay(0.869991);
+    }
 }

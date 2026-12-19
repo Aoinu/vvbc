@@ -9,7 +9,11 @@ public static class SwingRules
     public const int SwingUnknown = 2;
     public const int Direct = 1;
     public const int Bracket = 2;
-    public const double Gap = 0.150001;
+    // The longest time between two observations of one stroke: as long as a ready pose may precede
+    // the start, so a client at 20 fps that loses a frame (two frames, 150-185 ms) keeps the stroke.
+    public const double Gap = 0.220001;
+    // How far from the plate crossing an observation may be to show an offer.
+    public const double OfferGap = 0.150001;
     public const double StartLimit = 0.220001;
     public const double StrokeLimit = 0.300001;
     public const double ConfirmLimit = 0.200001;
@@ -157,8 +161,16 @@ public struct SwingStroke
         double dt = time - lastAt;
         // The shortest turn from the last pose. An attempt keeps one continuous yaw across the half turn.
         float turn = _previous ? Mathf.Repeat(raw - _raw + 180f, 360f) - 180f : 0f;
+        // A turn near the half turn does not tell its direction. From a ready or started pose, one
+        // that ends with the sweet spot farther forward and inside the range a stroke starts in is the
+        // forward turn (a fast stroke seen at a low frame rate), not a break. A take-back past the
+        // half turn ends beyond that range.
+        float ahead = turn < 0f ? turn + 360f : turn;
+        bool forwardTurn = _previous && (phase == Ready || phase == Started) && Mathf.Abs(turn) > 155f &&
+            sweetZ > forward && angle + ahead <= 155f;
+        if (forwardTurn) turn = ahead;
         float yaw = _previous && phase >= Ready && phase <= Deep ? angle + turn : raw;
-        if (!valid || (_previous && (dt <= 0 || dt > SwingRules.Gap || Mathf.Abs(turn) > 155f ||
+        if (!valid || (_previous && (dt <= 0 || dt > SwingRules.Gap || (Mathf.Abs(turn) > 155f && !forwardTurn) ||
             (root - _root).sqrMagnitude > length * length)))
         {
             // T# cannot call a mutating struct method on this.
