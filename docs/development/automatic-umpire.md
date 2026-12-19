@@ -374,6 +374,10 @@ contacts from the ball, samples every `trackIntervalSeconds` 0.05 only until dec
 | undecided after `battedBallTimeoutSeconds` (15) | by where this client last saw the ball: its last sample, else its landing; fair over fair ground, otherwise (never seen included) foul (default `FairFoulUnknown`) |
 | no geometry (home and the bases could not be read) | foul (default `FairFoulUnknown`); a set-up fault, logged once as `umpire.config` `NoFieldGeometry` |
 
+Every decision, and a touch that replaces one, is logged as `umpire.fairFoul` with what decided it
+and the point (2026-12-19, [diagnostic logging](diagnostic-logging.md)); the main field's
+[fair / foul markers](fair-foul-markers.md) show the batter's view of the same points.
+
 \* Decided from the Owner's own copy of the ball: ruled once `decisionDelaySeconds` (0.5) have
 passed since, so a fielder's touch or catch that arrives meanwhile decides instead. The fielder's
 copy runs behind the Owner's: a grounder fielded before the bases there can have passed them here,
