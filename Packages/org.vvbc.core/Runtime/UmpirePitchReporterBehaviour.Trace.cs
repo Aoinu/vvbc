@@ -210,7 +210,7 @@ public partial class UmpirePitchReporterBehaviour
             + ",\"viewFixed\":" + EvtFixed(_releaseFixed) + ",\"batter\":" + _observer + ",\"main\":" + (practiceField ? 1 : 0)
             + ",\"plateOrigin\":[" + Triple(_origin, 10000f) + "]";
         string timing = ",\"groundUs\":" + Offset(_ground) + ",\"plateUs\":" + Offset(_plate) + ",\"caughtUs\":" + Offset(_caught)
-            + ",\"openUs\":" + Offset(_open) + ",\"closeUs\":" + Offset(_close)
+            + ",\"closeUs\":" + Offset(_close)
             + ",\"motionUs\":" + Offset(_onset) + ",\"startUs\":" + Offset(_start) + ",\"finishUs\":" + Offset(_finish)
             + ",\"contactUs\":" + Offset(_contactAt) + ",\"decisionUs\":" + Offset(_decision)
             + ",\"readyUs\":" + Offset(_ready) + ",\"passUs\":" + Offset(_passAt) + ",\"deepUs\":" + Offset(_deepAt)
@@ -218,9 +218,9 @@ public partial class UmpirePitchReporterBehaviour
         string geometry = ",\"zoneOrigin\":[" + Triple(_zoneOrigin, 10000f) + "],\"zone\":[" + Triple(_zoneSize, 10000f) + "],\"forward\":[" + Triple(_forward, 100000f)
             + "],\"side\":" + _side + ",\"plateSize\":[" + EvtFixed(plateWidth) + "," + EvtFixed(_depth)
             + "],\"bat\":[" + EvtFixed(_length) + "," + EvtFixed(_barrel.x) + "," + EvtFixed(_barrel.y) + "," + EvtFixed(_sweetFraction) + "," + EvtFixed(_batScale) + "]"
-            + ",\"rules\":1,\"before\":" + EvtFixed(swingWindowBeforeSeconds) + ",\"bounceWait\":" + EvtFixed(bouncePlateTimeoutSeconds)
+            + ",\"rules\":2,\"bounceWait\":" + EvtFixed(bouncePlateTimeoutSeconds)
             + ",\"peaks\":[" + EvtFixed(_peakSpeed) + "," + EvtFixed(_peakAngular) + "]";
-        string result = ",\"swing\":\"" + SwingName(_lastSwing) + "\",\"reason\":" + _endReason + ",\"pass\":" + _proof
+        string result = ",\"swing\":\"" + SwingName(_lastSwing) + "\",\"offer\":" + (_offer ? 1 : 0) + ",\"reason\":" + _endReason + ",\"pass\":" + _proof
             + ",\"swingSeq\":" + _proofSeq + ",\"seqAtRelease\":" + _soundFirst + ",\"sounds\":" + _sounds
             + ",\"flags\":" + SwingFlags(_waitFlags | (_contact ? ContactRules.PitchFlagContact : 0), _lastSwing)
             + ",\"miss\":" + (_miss ? 1 : 0) + ",\"frames\":" + _seen + ",\"valid\":" + _valid + ",\"invalid\":" + _invalid

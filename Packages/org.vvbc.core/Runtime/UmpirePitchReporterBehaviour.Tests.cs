@@ -121,6 +121,19 @@ public partial class UmpirePitchReporterBehaviour
     }
 
     [TsukimiTest]
+    public void ABatHeldOverOrJustInFrontOfThePlateOffers()
+    {
+        Vector2 barrel = new Vector2(0.4275f, 0.855f);
+        Assert.IsTrue(SwingRules.Offers(new Vector3(-0.54f, 1f, 0.25f), Vector3.right, barrel, 0.4318f, 0.4318f));
+        Assert.IsTrue(SwingRules.Offers(new Vector3(-0.54f, 1f, 0.70f), Vector3.right, barrel, 0.4318f, 0.4318f), "in front of the plate");
+        Assert.IsFalse(SwingRules.Crosses(new Vector3(-0.54f, 1f, 0.70f), Vector3.right, barrel, 0.4318f, 0.4318f));
+        Assert.IsFalse(SwingRules.Offers(new Vector3(-0.54f, 1f, 0.74f), Vector3.right, barrel, 0.4318f, 0.4318f), "beyond the reach");
+        Assert.IsFalse(SwingRules.Offers(new Vector3(-0.54f, 1f, -0.05f), Vector3.right, barrel, 0.4318f, 0.4318f), "behind the plate");
+        Assert.IsFalse(SwingRules.Offers(new Vector3(-0.1f, 1f, 0.6f), Vector3.right, barrel, 0.4318f, 0.4318f), "handle only");
+        Assert.IsFalse(SwingRules.Offers(new Vector3(-1.2f, 1f, 0.6f), Vector3.right, barrel, 0.4318f, 0.4318f), "short of the plate");
+    }
+
+    [TsukimiTest]
     public void ExpiredOnsetStillAllowsANewOnTimeStroke()
     {
         SampleSwing(1.0, -90f, -0.54f);
@@ -151,7 +164,8 @@ public partial class UmpirePitchReporterBehaviour
         SampleSwing(1.3, -55f, -0.54f);
         Assert.IsTrue(_stroke.Deadline(0.75, close) > 1.49);
         SampleSwing(1.4, 65f, -0.54f);
-        Assert.IsTrue(_stroke.Deadline(0.75, close) > 1.52);
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
+        Assert.IsTrue(_stroke.Deadline(0.75, close) == close, "a deep stroke is already a swing: nothing to wait for");
         Assert.IsTrue(SampleSwing(1.5, 110f, -0.54f));
         Assert.IsTrue(SwingRules.Eligible(_stroke.motionAt, _stroke.startedAt, _stroke.lastAt, 0.75, close));
     }
@@ -159,8 +173,6 @@ public partial class UmpirePitchReporterBehaviour
     [TsukimiTest]
     public void BounceWithoutCrossingPreservesSwingAndContactOverridesUnknown()
     {
-        Assert.IsTrue(SwingRules.Open(0.3, 1.2, 0.5, -1, 0.25) == 0.5);
-        Assert.IsTrue(SwingRules.Open(0.3, -1, 0.5, 0.65, 0.25) < 0.41);
         Assert.IsTrue(SwingRules.Close(-1, 0.5, -1, 1) == 1.5);
         Assert.IsTrue(SwingRules.Close(-1, -1, 1.0, 1) == 1.25);
         int bounced = OutcomeFlags(false, false, true, false);

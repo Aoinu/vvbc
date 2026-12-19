@@ -18,14 +18,8 @@ public static class SwingRules
     public const float Shake = 10f;
     // Largest yaw step between the poses Sweeps tests between two observations.
     public const float SweepStep = 5f;
-
-    public static double Open(double release, double plate, double ground, double caught, double before)
-    {
-        double anchor = plate >= 0 ? plate : caught;
-        double first = anchor >= 0 ? anchor - before : ground;
-        if (ground >= 0 && ground < first) first = ground;
-        return System.Math.Max(release, first);
-    }
+    // How far in front of the plate (towards the pitcher) a bat held out still offers at the pitch.
+    public const float OfferReach = 0.3f;
 
     public static double Close(double plate, double ground, double caught, double bounceWait)
     {
@@ -44,14 +38,15 @@ public static class SwingRules
         return new Vector2(Mathf.Max(span.x, edge), span.y);
     }
 
-    public static Vector2 Inside(Vector3 root, Vector3 axis, Vector2 barrel, float width, float depth, float inset)
+    // front is the distance of the front edge from the rear tip: the plate's depth, or more for Offers.
+    public static Vector2 Inside(Vector3 root, Vector3 axis, Vector2 barrel, float width, float depth, float front, float inset)
     {
         float side = width * 0.5f - inset;
         float k = depth / width;
         float corner = root.z - inset * Mathf.Sqrt(1f + k * k);
         Vector2 span = Clip(barrel, axis.x, side - root.x);
         span = Clip(span, -axis.x, side + root.x);
-        span = Clip(span, axis.z, depth - inset - root.z);
+        span = Clip(span, axis.z, front - inset - root.z);
         span = Clip(span, k * axis.x - axis.z, corner - k * root.x);
         span = Clip(span, -k * axis.x - axis.z, corner + k * root.x);
         return Clip(span, -axis.y, root.y - inset);
@@ -59,7 +54,15 @@ public static class SwingRules
 
     public static bool Crosses(Vector3 root, Vector3 axis, Vector2 barrel, float width, float depth)
     {
-        Vector2 part = Inside(root, axis, barrel, width, depth, 0f);
+        Vector2 part = Inside(root, axis, barrel, width, depth, depth, 0f);
+        return part.y - part.x > 0.0001f;
+    }
+
+    // The barrel is over the plate or up to OfferReach in front of it, at any height: a bat held
+    // there while the pitch passes is an offer (a bunt attempt, a swing stopped over the plate).
+    public static bool Offers(Vector3 root, Vector3 axis, Vector2 barrel, float width, float depth)
+    {
+        Vector2 part = Inside(root, axis, barrel, width, depth, depth + OfferReach, 0f);
         return part.y - part.x > 0.0001f;
     }
 
@@ -92,14 +95,14 @@ public static class SwingRules
     {
         Vector3 flat0 = new Vector3(Mathf.Sqrt(a0.x * a0.x + a0.z * a0.z), a0.y, 0f);
         Vector3 flat1 = new Vector3(Mathf.Sqrt(a1.x * a1.x + a1.z * a1.z), a1.y, 0f);
-        Vector2 part = Inside(b0, flat0, barrel, width, depth, 0.02f);
+        Vector2 part = Inside(b0, flat0, barrel, width, depth, depth, 0.02f);
         if (part.y <= part.x) return false;
-        part = Inside(b1, flat1, part, width, depth, 0.02f);
+        part = Inside(b1, flat1, part, width, depth, depth, 0.02f);
         return part.y - part.x > 0.0001f;
     }
 
-    // The stroke has to complete inside the window; it may have started up to StrokeLimit before it.
-    // An observed onset can carry exactly this attempt past the deadline.
+    // finish is the stroke's deep pose: it has to fall inside the window; the stroke may have started
+    // up to StrokeLimit before it. An observed onset can carry exactly this attempt past the deadline.
     public static bool Eligible(double motion, double start, double finish, double open, double close)
     {
         if (finish < open || finish < start || finish > close + ConfirmLimit || finish - start > StrokeLimit) return false;
@@ -107,7 +110,8 @@ public static class SwingRules
     }
 }
 
-// Independent of the ball. A complete stroke is also local feedback during dry swings.
+// Independent of the ball. The deep pose (deepAt) is the swing at a pitch; a complete stroke over
+// the plate is local feedback, also during dry swings.
 public struct SwingStroke
 {
     public const int Idle = 0, Ready = 1, Started = 2, Deep = 3, Finished = 4;
@@ -277,8 +281,8 @@ public struct SwingStroke
     {
         if (phase == Ready && motionAt >= open && motionAt <= close)
             return System.Math.Max(close, motionAt + SwingRules.ConfirmLimit);
-        if ((phase == Started || phase == Deep) &&
-            SwingRules.Eligible(motionAt, startedAt, startedAt, open, close))
+        // A deep stroke is already a swing: only one still short of it is waited for.
+        if (phase == Started && SwingRules.Eligible(motionAt, startedAt, startedAt, open, close))
             return System.Math.Max(close, System.Math.Min(startedAt + SwingRules.StrokeLimit, close + SwingRules.ConfirmLimit));
         return close;
     }

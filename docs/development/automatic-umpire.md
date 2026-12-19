@@ -164,7 +164,7 @@ height. Contact geometry and the zone remain unchanged.
 ready pose to the end of the attempt it is continuous: each observation adds the shortest turn from
 the previous one, so a follow-through past the half turn keeps counting up (190°, not −170°).
 
-| Evidence | Rule version 1 |
+| Evidence | Rule version 2 |
 |---|---|
 | A | Latest measured ready yaw in [−115°, −25°]. |
 | M | Optional onset. Advance ≥12° and ≥5% bat length toward the pitcher within 120 ms of a ready pose. |
@@ -173,7 +173,13 @@ the previous one, so a follow-through past the half turn keeps counting up (190�
 | D | Yaw ≥45° and sweet spot ≥20% bat length farther forward than A. |
 | Q | A later observation than D, at least 5° farther and ≥60°, within 300 ms of S. When D falls between two observations of the stroke (the earlier below 45°, a later one already ≥60°), that later observation is both D and Q. |
 
-A retreat of more than 10° from the peak before Q cancels that attempt. A gap over 150 ms,
+D is the swing at a pitch (rule version 2, 2026-12-19): what follows it does not matter, and neither
+does P. The follow-through often leaves the measurable range, a hand leaving the bat turns the
+two-hand axis back by 20° or more right after D, and a steep swing from far off the plate never has
+its barrel over it (device logs 2026-12-18). P and Q remain for the swing sound only.
+
+A retreat of more than 10° from the peak before D cancels that attempt (a checked swing), and one
+before Q cancels the sound. A gap over 150 ms,
 a non-increasing sample time, a root jump over one bat length or a turn over 155° between two
 observations breaks continuity. The detector needs a fresh A after completion.
 A single deep observation cannot prove follow-through; one that is already 15° past D, after an
@@ -189,17 +195,22 @@ a take from an upright stance is a plain no swing. A grip change or a reset bat 
 measures the bat length again. The attempt goes on while the pose passes the continuity checks,
 so a hand leaving the bat during the follow-through does not lose the swing.
 
-Use the batter's local clock. The window opens at most 250 ms before the plate crossing, or at an
-earlier first bounce, bounded by the release. Q has to fall inside it; S may be earlier, by at most
-the 300 ms a stroke can take, but not before the release. With no crossing, use the bounce or 250 ms before
-a visible catch, whichever is earlier. Wait up to 500 ms after the crossing or 1 s after a bounce
+Use the batter's local clock. The window opens at the release this client saw: a swing far too
+early is still a swing (a take-back turns away from the pitcher and is never a stroke). D has to
+fall inside it; S may be earlier, by at most the 300 ms a stroke can take, also before the release
+(the pitch appears about 0.2 s after the pitcher's release). Wait up to 500 ms after the crossing or 1 s after a bounce
 without a crossing. The first visible catch within that wait gives 250 ms from the catch. Without
 a catch the wait limit itself closes admission. A qualifying M by the deadline allows the same
-attempt up to 200 ms from M to reach S. Q has at most 200 ms past the deadline. The reporter
+attempt up to 200 ms from M to reach S. D has at most 200 ms past the deadline. The reporter
 checks the preceding PostLateUpdate in the next Update and caps the observation at 4 s.
 
-Accepted bat contact sets both Contact and Swing. Otherwise only a completed stroke inside this
-window sets Swing and requests MISS. No bat held gives no swing. Insufficient evidence sets
+An offer is also a swing: at the last observation not after the plate crossing or the first one
+after it (each within 150 ms of it), the barrel is inside the plate's width between the rear tip and
+0.3 m in front of the front edge, at any height (`SwingRules.Offers`). This is a bunt attempt that
+missed, a swing stopped over the plate, and also a take with the bat resting over the plate.
+
+Accepted bat contact sets both Contact and Swing. Otherwise only a stroke that reached D inside this
+window, or an offer, sets Swing and requests MISS. No bat held gives no swing. Insufficient evidence sets
 `PitchFlagSwingUnknown`, so the umpire uses the zone and bounce. Peak speeds are diagnostic.
 
 ## Event collection

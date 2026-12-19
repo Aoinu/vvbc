@@ -147,7 +147,9 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 `pitch.swing` の `swing` は空振りの計測値。`flags` はゾーン内 1、先に接地 2、スイング 4、接触 8、
 未通過 16、不明 32 の和。接触で 4 と 8 が立つ場合がある。`miss` はパネルの予約、`sounds` はローカルでの再生要求数。
 `releaseSt` は投球のサーバー時刻、`viewSt` は打者に投球が現れたサーバー時刻。各 `Us` は表示開始からの
-マイクロ秒で、未観測は −1。`rules=1` の時刻と角度条件は [判定仕様](automatic-umpire.md#swing) 参照。
+マイクロ秒で、未観測は −1。`rules=2`（2026-12-19 から）の時刻と角度条件は [判定仕様](automatic-umpire.md#swing) 参照。
+`rules=2` では `finishUs` は深い振り込みの時刻、`offer` は通過時にバットがプレート上にあったか（1 ならスイング）。
+受付は表示開始からなので `openUs` と `before` は出さない（`rules=1` の行にはある）。
 `plateOrigin / zoneOrigin / zone / samplePoint` は 0.1 mm 単位。ゾーンの幅、下端、上端は順に `zone` に入る。
 `forward` の各成分は 10 万倍。`plateSize` は幅と奥行き、`bat` は実効長、打撃部の両端、芯の比率、実スケール。
 長さは m。`passFrame` は通過を検出した行の 0 始まりの番号で、推定時には直前の行も確認する。
