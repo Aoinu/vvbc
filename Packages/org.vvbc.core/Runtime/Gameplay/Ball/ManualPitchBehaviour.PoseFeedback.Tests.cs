@@ -52,17 +52,17 @@ public partial class ManualPitchBehaviour
     }
 
     // The guide is shown in pitcher mode with the plate placed whenever showPoseGuide is on, and
-    // never while calibrating or out of pitcher mode; with it off, only a pitch's palm brings it.
+    // never while the plate is moved or out of pitcher mode; with it off, only a pitch's palm brings it.
     [TsukimiTest]
-    public void TheGuideIsShownInPitcherModeOutsideCalibration()
+    public void TheGuideIsShownInPitcherModeWhileThePlateStands()
     {
         Mimic.Join();
         Assert.IsFalse(PoseGuideShown(), "not in pitcher mode");
         Assert.IsTrue(PlateReadyForTest());
         Assert.IsTrue(PoseGuideShown());
-        BeginCalibration();
-        Assert.IsFalse(PoseGuideShown(), "calibrating");
-        CancelCalibration();
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.IsFalse(PoseGuideShown(), "moving the plate");
+        Assert.IsTrue(CancelAdjust(""));
         Assert.IsTrue(PoseGuideShown());
         showPoseGuide = false;
         Assert.IsFalse(PoseGuideShown());

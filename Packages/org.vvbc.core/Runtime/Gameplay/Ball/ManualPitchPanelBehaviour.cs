@@ -8,12 +8,12 @@ using VRC.Udon;
 // The Pitcher row of the VVBC Main Menu's Fielding page. Display and one button only: every
 // decision, computation and save is in ManualPitchBehaviour, which calls OnManualPitchChanged.
 //
-// The calibration is the player's own, shared by every mound (ManualPitchPlayerSettingsBehaviour
-// hands a saved one to the others), so the page has no mound selection: Start Calibration opens
-// it on the mound the local player is pitching on (pitcher mode), Stop cancels it (the previous
-// calibration is kept). The row shows where the release plate stands (P0 after the release range,
-// not the raw calibration) on that mound, else the nearest. While the page is hidden nothing is
-// drawn; the mounds never depend on the panel.
+// The release plate's position is the player's own, shared by every mound
+// (ManualPitchPlayerSettingsBehaviour hands a plate set on one to the others), and it is moved on
+// the mound itself by grabbing the plate, so the page has no mound selection and only one button:
+// Reset puts the plate back on the default position. The row shows where the release plate stands
+// (P0 after the release range) on the mound the local player is pitching on, else the nearest.
+// While the page is hidden nothing is drawn; the mounds never depend on the panel.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
 {
@@ -97,15 +97,12 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    [Tooltip("Every mound of the scene (wired by the menu's Connect). They share one calibration.")]
+    [Tooltip("Every mound of the scene (wired by the menu's Connect). They share one release plate position.")]
     public ManualPitchBehaviour[] mounds = new ManualPitchBehaviour[0];
     [Tooltip("The release plate's position: height above the mound, side and extension from the pitcher's plate.")]
     public TextMeshProUGUI releaseText;
-    [Tooltip("Short guidance: what is missing to start, or what to do while calibrating.")]
+    [Tooltip("Short guidance: how the plate is moved, or the mound's last message about it.")]
     public TextMeshProUGUI guideText;
-    [Tooltip("Start Calibration / Stop Calibration.")]
-    public Button calibrateButton;
-    public TextMeshProUGUI calibrateText;
 
     private bool _visible = true;
     private bool _listening;
@@ -158,7 +155,7 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     }
 
     // Any press on the menu (category, tab) is also a trigger press: like this panel's own
-    // button, it must not record a calibration or toggle the course lock.
+    // button, it must not toggle the course lock.
 #if VVBC_PROFILING
     public void _OnMenuClick()
     {
@@ -175,7 +172,7 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         if (mound != null) mound.CancelTriggerPress();
     }
 
-    // Every mound tells this page when its state changes (pitcher mode, calibration).
+    // Every mound tells this page when its state changes (pitcher mode, the release plate).
     private void Listen()
     {
         if (_listening) return;
@@ -213,16 +210,16 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
 
     // ---- Button ----
 
-    // Start on the mound in pitcher mode, or Stop (cancel: the previous calibration is kept).
-    // The click first cancels the trigger press that made it, so it never records a calibration
-    // and undoes a course-lock toggle made by that press.
+    // Reset: the release plate goes back to the default position, at once, on the mound the local
+    // player is pitching on (else the nearest; every mound receives it). The click first cancels
+    // the trigger press that made it, so a course-lock toggle made by that press is undone.
 #if VVBC_PROFILING
-    public void ToggleCalibration() { double vvbcStart = VvbcBegin(false); VvbcBody_ToggleCalibration(); VvbcEnd(vvbcStart); } private void VvbcBody_ToggleCalibration() { ToggleOn(PitchingMound()); }
+    public void ResetReleasePlate() { double vvbcStart = VvbcBegin(false); VvbcBody_ResetReleasePlate(); VvbcEnd(vvbcStart); } private void VvbcBody_ResetReleasePlate() { ResetOn(ShownMound(PitchingMound())); }
 #else
-    public void ToggleCalibration() { ToggleOn(PitchingMound()); }
+    public void ResetReleasePlate() { ResetOn(ShownMound(PitchingMound())); }
 #endif
 
-    private void ToggleOn(ManualPitchBehaviour mound)
+    private void ResetOn(ManualPitchBehaviour mound)
     {
         if (mound == null)
         {
@@ -230,8 +227,7 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
             return;
         }
         mound.CancelTriggerPress();
-        if (mound.Calibrating()) mound.CancelCalibration();
-        else mound.BeginCalibration();
+        mound.ResetReleasePlate();
     }
 
     // ---- Drawing ----
@@ -240,28 +236,21 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     {
         if (!_visible) return;
         ManualPitchBehaviour pitching = PitchingMound();
-        bool calibrating = pitching != null && pitching.Calibrating();
         ManualPitchBehaviour shown = ShownMound(pitching);
         string release = "Release plate: —";
-        if (shown != null && shown.ResolveReleasePlate()) release = ReleaseText(shown.releasePlateFromRubber);
+        if (shown != null && shown.ResolveReleasePlate()) release = ManualPitchMath.ReleaseText(shown.releasePlateFromRubber);
         if (releaseText != null) releaseText.text = release;
-        if (calibrateText != null) calibrateText.text = calibrating ? "Stop Calibration" : "Start Calibration";
-        if (calibrateButton != null && calibrateButton.interactable != (pitching != null)) calibrateButton.interactable = pitching != null;
         if (guideText != null) guideText.text = GuideText(pitching != null, shown != null ? shown.statusText : "");
     }
 
-    // "Height 1.62 m  ·  Right 0.31 m  ·  Forward 0.52 m": x side, y height, z extension.
-    public static string ReleaseText(Vector3 fromRubber)
-    {
-        return "Height " + fromRubber.y.ToString("F2") + " m   " +
-            (fromRubber.x < 0f ? "Left " : "Right ") + Mathf.Abs(fromRubber.x).ToString("F2") + " m   " +
-            (fromRubber.z < 0f ? "Back " : "Forward ") + Mathf.Abs(fromRubber.z).ToString("F2") + " m";
-    }
-
-    // The first line of the mound's message; the start condition when nobody pitches here.
+    // The first line of the mound's message about the plate; how the plate is moved when there is
+    // none. Off the mound only the messages that are made there are shown (a reset, a move ended
+    // by leaving).
     public static string GuideText(bool pitching, string message)
     {
-        if (!pitching && message != "Left the mound: calibration cancelled.") return "Stand on a mound in VR with the glove on to calibrate.";
+        if (!pitching && message != "Release plate reset." && message != "Left the mound: the release plate went back.")
+            return "Stand on a mound in VR with the glove on, then grab the release plate to move it.";
+        if (message == "") return "Grab the release plate to move it, then hold the trigger to set it.";
         int end = message.IndexOf('\n');
         return end >= 0 ? message.Substring(0, end) : message;
     }

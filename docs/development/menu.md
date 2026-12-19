@@ -243,8 +243,8 @@ made of sections has one view per section: `pageViews` holds the first, and `ext
 `extraViewPages` (the page of each) the others; every view of a page is told the same.
 
 Every navigation press also sends `_OnMenuClick` to `clickObserver` (the Pitcher view): the VR
-trigger that pressed the menu must not record a calibration or toggle the course lock of the
-mound the player is pitching on, as with the mound panel's own buttons.
+trigger that pressed the menu must not toggle the course lock of the mound the player is
+pitching on, as with the Pitcher row's own button.
 
 ### Pages
 
@@ -344,15 +344,17 @@ The glove is still found once among the local PlayerObjects and the locker is it
 the glove's own rules decide every operation.
 
 **Pitcher.** One row (`ManualPitchPanelBehaviour`): where the release plate stands, a short guide
-and one **Start Calibration / Stop Calibration** button. The position is the plate the pitch
-leaves from (`P0`, after the release range, not the raw calibration): height above the mound
+and one **Reset** button. The position is the plate the pitch
+leaves from (`P0`, after the release range): height above the mound
 surface, and left / right and forward / back from the pitcher's plate (`MoundCenter`), shown for
 the mound the local player pitches on, else the nearest; `Release plate: —` when it cannot be
-placed. The calibration is the player's own and every mound shares it
-([manual pitching](manual-pitching.md#calibration)), so there is no mound selection: Start opens
-it on the mound in pitcher mode (the button is off elsewhere and the guide says to stand on a
-mound in VR with the glove on); the empty throwing hand's trigger, pulled and released, saves and
-ends it as before; Stop, or leaving the mound, cancels it and keeps the previous calibration.
+placed. The plate's position is the player's own and every mound shares it; it is moved on the
+mound itself, by grabbing the plate and holding the trigger
+([manual pitching](manual-pitching.md#moving-the-release-plate)), so the page neither selects a
+mound nor starts anything: the guide says how the plate is moved (off a mound: to stand on one in
+VR with the glove on), or shows the mound's last message about the plate. **Reset** puts the plate
+back on its default position at once (no hold), on the mound in pitcher mode, else the nearest,
+and every mound receives it.
 Every mound tells the page when its state changes (`statusListener`). The button and any menu
 press first cancel the trigger press that made the click. Recall Ball is the mound's world switch
 behind the pitcher's plate; the last release, its analysis, Record Pose and the mound name are

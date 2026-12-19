@@ -49,11 +49,24 @@ public partial class ManualPitchBehaviour
         _hasCursor = false;
     }
 
+    // Gives the mound a plate of the current hand as one set on another mound arrives
+    // (AdoptCalibration): `relative` is the plate seen from the chest (the arm slot), and the plate
+    // stands where a hand at `relative` from TestChest is, seen from this mound's ReleaseAnchor
+    // (on the anchor itself when the mound has none). Only in pitcher mode, once restored.
     private bool CalibrateForTest(Vector3 relative)
     {
-        BeginCalibration();
-        if (!RecordCalibrationAt(TestChest, HandAt(TestChest, relative), TestPlate)) return false;
-        return CommitCalibration();
+        if (state == StateInactive || !_restored) return false;
+        Transform centre = moundCenter != null ? moundCenter : transform;
+        bool anchored = releaseAnchor != null && ManualPitchMath.HorizontalDirection(centre.position, TestPlate) != Vector3.zero;
+        Vector3 offset = anchored ? ManualPitchMath.ReleaseOffset(centre.position, releaseAnchor.position, TestPlate,
+            HandAt(TestChest, relative), _activeHand == GloveBehaviour.HandLeft) : Vector3.zero;
+        return AdoptCalibration(_activeHand, relative, true, offset);
+    }
+
+    // The plate's grip is grabbed on the test mound.
+    private bool HoldPlateForTest()
+    {
+        return BeginAdjustAt(TestCentre, TestAnchor, TestPlate);
     }
 
     // A lock without the solver: aims straight at the target from the ideal release.
@@ -141,46 +154,63 @@ public partial class ManualPitchBehaviour
     }
 
 
-    // ---- Calibration ----
+    // ---- The stored plate ----
 
     [TsukimiTest]
-    public void ARightHandedCalibrationIsSavedAndRestored()
+    public void ARightHandedPlateIsKeptAndRestored()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
         Assert.IsTrue(CalibrateForTest(Overhand));
-        Assert.IsTrue(CalibrationUsable());
+        Assert.IsTrue(HasCalibration());
         Assert.AreEqual(GloveBehaviour.HandRight, CalibratedHand());
         Assert.IsTrue(Vector3.Distance(CalibratedPosition(), Overhand) < 0.0001f);
         _hasCalibration = false;
         Assert.IsTrue(RestoreCalibration(CalibrationVersion, GloveBehaviour.HandRight, Overhand), "positions only: no rotation is stored");
         Assert.IsTrue(Vector3.Distance(CalibratedPosition(), Overhand) < 0.0001f);
-        Assert.IsTrue(CalibrationUsable());
+        Assert.IsTrue(HasCalibration());
     }
 
+    // The plate's offset is the arm side's: the other throwing hand uses the same plate mirrored
+    // across the anchor's line (the anchor is at x 0.3; the right-hander's arm side is world -X).
     [TsukimiTest]
-    public void ALeftHandedCalibrationIsKeptForTheLeftHandOnly()
+    public void TheOtherThrowingHandUsesThePlateMirrored()
     {
         Mimic.Join();
-        ActiveForTest(GloveBehaviour.HandLeft);
-        Vector3 left = new Vector3(-0.25f, 0.45f, 0.30f);
-        Assert.IsTrue(CalibrateForTest(left));
-        Assert.AreEqual(GloveBehaviour.HandLeft, CalibratedHand());
-        Assert.IsTrue(Vector3.Distance(CalibratedPosition(), left) < 0.0001f);
+        Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandLeft, new Vector3(0.54f, 0.05f, 0.55f)));
+        Vector3 left = TestP0();
+        Assert.IsTrue(Vector3.Distance(left, new Vector3(0.85f, 1.85f, 17.30f)) < 0.0001f, "left " + left);
         _activeHand = GloveBehaviour.HandRight;
-        Assert.IsFalse(CalibrationUsable(), "the other hand never reuses it");
+        Vector3 right = TestP0();
+        Assert.IsTrue(Vector3.Distance(right, new Vector3(-0.25f, 1.85f, 17.30f)) < 0.0001f, "right " + right);
+        Assert.AreEqual(GloveBehaviour.HandLeft, CalibratedHand(), "the hand it was set with is kept");
+        // And pitches from it: nothing is refused for the hand.
+        _lockTarget = new Vector3(0f, 0.75f, 0f);
+        _lockRelease = right;
+        _lockDirection = (_lockTarget - right).normalized;
+        _lockConverged = true;
         state = StateLockedReady;
-        Assert.IsFalse(ReleaseForTest(TestChest, Vector3.zero, IdealHand(TestChest), TowardPlate()));
-        Assert.AreEqual("no calibration", debugReason);
+        Vector3 hand = HandAt(TestChest, Overhand);
+        Assert.IsTrue(CrossedCurveReleaseAt(hand, IdealHand(TestChest), hand, TowardPlate(), TestPlate, TestNormal,
+            InputTrigger, solverSpeedRatio), debugReason);
+        Assert.AreEqual(right, releasePosition);
     }
 
+    // Until the stored values have been read the plate is neither set nor reset, so a later
+    // restore never replaces a plate just set.
     [TsukimiTest]
-    public void SaveIsRefusedBeforeThePlayerDataIsRestored()
+    public void SettingIsRefusedBeforeThePlayerDataIsRestored()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
         _restored = false;
-        Assert.IsFalse(CalibrateForTest(Overhand));
+        Assert.IsTrue(HoldPlateForTest());
+        AdjustUseAt(true, 1.0);
+        Assert.IsFalse(CommitAdjust(1.15f));
+        Assert.IsTrue(Adjusting(), "still held");
+        Assert.AreEqual(0f, AdjustProgressAt(9.0), "the hold starts over");
+        Assert.IsFalse(HasCalibration());
+        Assert.IsFalse(ResetPlateAt(TestCentre, TestAnchor, TestPlate, 1.15f));
         Assert.IsFalse(HasCalibration());
     }
 
@@ -235,14 +265,10 @@ public partial class ManualPitchBehaviour
     }
 
     [TsukimiTest]
-    public void AnInvalidChestRecordsNothingAndInvalidTrackingPitchesNothing()
+    public void InvalidTrackingPitchesNothing()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
-        BeginCalibration();
-        Assert.IsFalse(RecordCalibrationAt(Vector3.zero, HandAt(TestChest, Overhand), TestPlate));
-        Assert.IsFalse(RecordCalibrationAt(new Vector3(float.NaN, 1f, 1f), HandAt(TestChest, Overhand), TestPlate));
-        CancelCalibration();
         Assert.IsTrue(CalibrateForTest(Overhand));
         LockForTest(new Vector3(0f, 0.75f, 0f));
         Vector3 hand = new Vector3(float.NaN, 1f, 17f);
@@ -373,14 +399,14 @@ public partial class ManualPitchBehaviour
     }
 
     [TsukimiTest]
-    public void CalibratingDisablesTheLock()
+    public void MovingThePlateDisablesTheLock()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
         Assert.IsTrue(CalibrateForTest(Overhand));
         _rayValid = true;
         _hasCursor = true;
-        BeginCalibration();
+        Assert.IsTrue(HoldPlateForTest());
         Assert.IsFalse(BeginLockAt(TestP0(), TestPlate, TestNormal, TestGravity, 0.02f));
         Assert.AreEqual(StateTargeting, state);
     }
@@ -403,8 +429,8 @@ public partial class ManualPitchBehaviour
         Assert.AreEqual(PitchType.Curve, SelectedPitchType());
         ToggleLock();
         Assert.AreEqual(StateTargeting, state);
-        BeginCalibration();
-        Assert.IsFalse(LockToLeadAt(0f, 1f, PitchType.Slider, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f), "not while calibrating");
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.IsFalse(LockToLeadAt(0f, 1f, PitchType.Slider, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f), "not while the plate is moved");
         Assert.AreEqual(PitchType.Curve, SelectedPitchType(), "a refused lead leaves the type");
     }
 
@@ -909,17 +935,6 @@ public partial class ManualPitchBehaviour
 
     // ---- Triggers and panel clicks ----
 
-    // Gives a throwing-hand press the capture it would take at trigger down (the runner has no
-    // hand tracking): the throwing hand at `relative`.
-    private void CaptureForTest(int hand, Vector3 relative)
-    {
-        int i = Slot(hand);
-        _pressCaptured[i] = hand == _activeHand && _calibrating;
-        _triggerChest = TestChest;
-        _triggerHandPosition = HandAt(TestChest, relative);
-        _triggerPlate = TestPlate;
-    }
-
     private const int Glove = GloveBehaviour.HandLeft;
     private const int Throwing = GloveBehaviour.HandRight;
 
@@ -987,10 +1002,10 @@ public partial class ManualPitchBehaviour
         }
     }
 
-    // Real-client failure: clicking a panel button with the glove-hand trigger recorded the
-    // resting throwing hand as the release pose, and Ball -> Glove toggled the lock.
+    // Real-client failure: clicking a panel button with the glove-hand trigger (Ball -> Glove)
+    // toggled the lock.
     [TsukimiTest]
-    public void APanelClickNeitherRecordsACalibrationNorTogglesTheLock()
+    public void APanelClickNeverTogglesTheLock()
     {
         Mimic.Join();
         ActiveForTest(Throwing);
@@ -1017,15 +1032,6 @@ public partial class ManualPitchBehaviour
         PressUp(Glove, 61);
         CancelPressAt(70);
         Assert.AreEqual(StateTargeting, state, "a plain glove-hand press releases it");
-        // Throwing hand while calibrating: the click's press neither records nor ends calibration.
-        BeginCalibration();
-        PressDown(Throwing, 80);
-        CaptureForTest(Throwing, new Vector3(0.15f, -0.55f, 0.10f));
-        PressUp(Throwing, 81);
-        CancelPressAt(82);
-        ApplyPress(Throwing);
-        Assert.IsTrue(Calibrating());
-        Assert.IsTrue(Vector3.Distance(CalibratedPosition(), Overhand) < 0.0001f);
     }
 
     // A click is matched to the hand that made it; the other hand's press keeps its effect.
@@ -1035,17 +1041,16 @@ public partial class ManualPitchBehaviour
         Mimic.Join();
         ActiveForTest(Throwing);
         Assert.IsTrue(CalibrateForTest(Overhand));
-        BeginCalibration();
-        // Throwing hand records while the glove hand clicks a button a few frames later.
+        // The throwing hand is pressed while the glove hand clicks a button a few frames later.
+        state = StateLockedReady;
         PressDown(Throwing, 10);
-        CaptureForTest(Throwing, new Vector3(0.6f, 0f, 0.2f));
         PressDown(Glove, 12);
+        Assert.AreEqual(StateTargeting, state);
         PressUp(Throwing, 14);
         PressUp(Glove, 18);
         CancelPressAt(18);
         Assert.IsTrue(_pressCancelled[Slot(Glove)] && !_pressCancelled[Slot(Throwing)]);
-        Assert.IsTrue(_pressCaptured[Slot(Throwing)], "the throwing hand's record is kept for its apply (which saves to PlayerData, not modelled here)");
-        CancelCalibration();
+        Assert.AreEqual(StateLockedReady, state, "the glove hand's click undoes its toggle");
         // The glove hand toggles while the throwing hand clicks.
         state = StateLockedReady;
         PressDown(Throwing, 30);
@@ -1054,14 +1059,6 @@ public partial class ManualPitchBehaviour
         CancelPressAt(46);
         Assert.AreEqual(StateTargeting, state, "the glove hand's toggle stays");
         PressUp(Glove, 50);
-        // A stale apply of the throwing hand while it is pressed again does nothing.
-        BeginCalibration();
-        PressDown(Throwing, 60);
-        CaptureForTest(Throwing, Overhand);
-        ApplyPress(Throwing);
-        Assert.IsTrue(Calibrating() && _pressCaptured[Slot(Throwing)], "the held press keeps its capture");
-        PressUp(Throwing, 61);
-        Assert.IsTrue(_pressCaptured[Slot(Throwing)] && !_pressCancelled[Slot(Throwing)], "and applies it after its own release");
     }
 
     // An undo never restores a lock that a release or another toggle has since ended.
@@ -1080,31 +1077,25 @@ public partial class ManualPitchBehaviour
         Assert.AreEqual(StateTargeting, state, "the release ended the lock; the click does not bring it back");
     }
 
-    // The glove hand never records; while calibrating it does not lock either.
+    // While the plate is moved no trigger locks a course (the holding hand's trigger is the
+    // grip's Use, the hold that sets the plate).
     [TsukimiTest]
-    public void OnlyTheEmptyThrowingHandRecordsTheCalibration()
+    public void NoTriggerLocksWhileThePlateIsMoved()
     {
         Mimic.Join();
         ActiveForTest(Throwing);
         Assert.IsTrue(CalibrateForTest(Overhand));
-        BeginCalibration();
+        _rayValid = true;
+        _hasCursor = true;
+        Assert.IsTrue(HoldPlateForTest());
         PressDown(Glove, 10);
         PressUp(Glove, 11);
-        ApplyPress(Glove);
-        Assert.IsTrue(Calibrating(), "glove hand: no record");
-        Assert.AreEqual(StateTargeting, state, "and no lock while calibrating");
-        // The throwing hand pressed while it held the ball: nothing was captured.
+        Assert.AreEqual(StateTargeting, state, "the glove hand does not lock");
+        Assert.IsFalse(_pressToggled[Slot(Glove)]);
         PressDown(Throwing, 20);
         PressUp(Throwing, 21);
-        ApplyPress(Throwing);
-        Assert.IsTrue(Calibrating());
-        Assert.AreEqual("Put the ball down: calibrate with an empty throwing hand.", statusText);
-        Assert.IsTrue(Vector3.Distance(CalibratedPosition(), Overhand) < 0.0001f);
-        // Recording itself (PlayerData is written by SaveCalibration and is not modelled here).
-        Assert.IsTrue(RecordCalibrationAt(TestChest, HandAt(TestChest, new Vector3(0.6f, 0f, 0.2f)), TestPlate));
-        Assert.IsTrue(CommitCalibration());
-        Assert.IsFalse(Calibrating(), "one press records and ends calibration");
-        Assert.IsTrue(Vector3.Distance(CalibratedPosition(), new Vector3(0.6f, 0f, 0.2f)) < 0.0001f, "the position is replaced");
+        Assert.AreEqual(StateTargeting, state);
+        Assert.IsTrue(Adjusting(), "and no press ends the move");
     }
 
     [TsukimiTest]
@@ -1117,12 +1108,12 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(CalibrateForTest(Overhand));
         _ball.Stage(Vector3.zero);
         _ball.Stage(new Vector3(0f, 1f, 18f));
-        Assert.IsTrue(CalibrationUsable(), "staging the ball does not touch the mound's calibration");
+        Assert.IsTrue(HasCalibration(), "staging the ball does not touch the mound's plate");
         Assert.IsTrue(Vector3.Distance(CalibratedPosition(), Overhand) < 0.0001f);
         LockForTest(new Vector3(0f, 0.7f, 0f));
         Vector3 hand = HandAt(TestChest, Overhand);
         Assert.IsFalse(ResolveTrackedReleaseAt(1f, hand, IdealHand(TestChest), hand, TestPlate, TestNormal, InputGrip));
-        Assert.IsTrue(CalibrationUsable(), "nor does a release");
+        Assert.IsTrue(HasCalibration(), "nor does a release");
     }
 
     // ---- Release feedback ----
@@ -1582,7 +1573,7 @@ public partial class ManualPitchBehaviour
         ActiveForTest(GloveBehaviour.HandRight);
         Assert.IsTrue(RestoreCalibration(CalibrationVersion, GloveBehaviour.HandRight, new Vector3(0.05f, 0.1f, 0.6f)),
             "in front of the body (formerly refused)");
-        Assert.IsTrue(CalibrationUsable());
+        Assert.IsTrue(HasCalibration());
         Assert.IsTrue(RestoreCalibration(CalibrationVersion, GloveBehaviour.HandRight, new Vector3(0f, 0f, -2.5f)),
             "far behind the chest");
         Assert.IsTrue(RestoreCalibration(CalibrationVersion, GloveBehaviour.HandRight, Vector3.zero), "at the chest");
@@ -1592,9 +1583,9 @@ public partial class ManualPitchBehaviour
         Assert.IsFalse(RestoreCalibration(2, GloveBehaviour.HandRight, Overhand), "unknown version");
     }
 
-    // Any finite position is recorded and saved: no distance or angle limit.
+    // Any finite position is taken: no distance or angle limit.
     [TsukimiTest]
-    public void EveryFiniteReleasePoseIsRecorded()
+    public void EveryFiniteReleasePoseIsTaken()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
@@ -1611,10 +1602,11 @@ public partial class ManualPitchBehaviour
 
     // Test mound: F = -Z, the pitcher's right R = world -X; the mound centre (the pitcher's
     // plate) is at y 0.25, z 18.44; the anchor (0.3, 1.8, 17.84) has a 0.6 m extension and is
-    // 1.55 m above it. Without a calibrated release the offset is zero and is limited to the
-    // range: extension and height kept, 0.1 m to the arm side.
-    private static readonly Vector3 RightUncalibrated = new Vector3(0.2f, 1.80f, 17.84f);
-    private static readonly Vector3 LeftUncalibrated = new Vector3(0.4f, 1.80f, 17.84f);
+    // 1.55 m above it. Until the player moves the plate it stands on the default position
+    // (defaultReleaseFromRubber: 0.3 m to the arm side of the anchor's line, 1.6 m above the mound
+    // centre, a 0.5 m extension).
+    private static readonly Vector3 RightDefault = new Vector3(0f, 1.85f, 17.94f);
+    private static readonly Vector3 LeftDefault = new Vector3(0.6f, 1.85f, 17.94f);
 
     private bool CalibratedOffsetForTest(int hand, Vector3 offset)
     {
@@ -1634,21 +1626,30 @@ public partial class ManualPitchBehaviour
         Assert.AreEqual(0.6f, releaseSideMax);
     }
 
-    // Without a calibrated release the anchor itself is limited to the range; a right-hander
-    // releases to the pitcher's right (the batter's left), a left-hander the mirror.
+    // A plate never moved stands on the default position, so nothing has to be set before
+    // pitching; a right-hander releases to the pitcher's right (the batter's left), a left-hander
+    // the mirror. The default is limited to the range like any other position.
     [TsukimiTest]
-    public void WithoutACalibrationTheAnchorIsLimitedToTheRange()
+    public void APlateNeverMovedStandsOnTheDefaultPosition()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsFalse(HasCalibration());
         Vector3 right = TestP0();
-        Assert.IsTrue(Vector3.Distance(right, RightUncalibrated) < 0.0001f, "right-hander " + right);
+        Assert.IsTrue(Vector3.Distance(right, RightDefault) < 0.0001f, "right-hander " + right);
         ActiveForTest(GloveBehaviour.HandLeft);
         Vector3 left = TestP0();
-        Assert.IsTrue(Vector3.Distance(left, LeftUncalibrated) < 0.0001f, "left-hander " + left);
+        Assert.IsTrue(Vector3.Distance(left, LeftDefault) < 0.0001f, "left-hander " + left);
         Vector3 pitcherRight = Vector3.Cross(Vector3.up, Vector3.back);
-        Assert.IsTrue(Vector3.Dot(right - TestAnchor, pitcherRight) > 0.099f, "right-hander toward the pitcher's right");
-        Assert.IsTrue(Vector3.Dot(left - TestAnchor, pitcherRight) < -0.099f, "left-hander toward the pitcher's left");
+        Assert.IsTrue(Vector3.Dot(right - TestAnchor, pitcherRight) > 0.299f, "right-hander toward the pitcher's right");
+        Assert.IsTrue(Vector3.Dot(left - TestAnchor, pitcherRight) < -0.299f, "left-hander toward the pitcher's left");
+        // Still the left-hander: 0.6 m to the arm side at most, the top of the range, no negative extension.
+        defaultReleaseFromRubber = new Vector3(0.9f, 3f, -0.4f);
+        Vector3 limited = TestP0();
+        Assert.IsTrue(Vector3.Distance(limited, new Vector3(0.9f, 2.25f, 18.44f)) < 0.0001f, "limited on every axis " + limited);
+        defaultReleaseFromRubber = new Vector3(float.NaN, 1.6f, 0.5f);
+        Vector3 anchor = TestP0();
+        Assert.IsTrue(Vector3.Distance(anchor, new Vector3(0.4f, 1.80f, 17.84f)) < 0.0001f, "an unreadable default: the limited anchor " + anchor);
     }
 
     // Each axis is limited on its own, edges included: extension and height from the mound
@@ -1721,7 +1722,7 @@ public partial class ManualPitchBehaviour
         Vector3 centre = plate + ManualPitchMath.Rotate(yaw, TestCentre - TestPlate);
         Vector3 anchor = plate + ManualPitchMath.Rotate(yaw, TestAnchor - TestPlate);
         Vector3 turned = FixedReleaseAt(centre, anchor, plate);
-        Vector3 expected = plate + ManualPitchMath.Rotate(yaw, RightUncalibrated - TestPlate);
+        Vector3 expected = plate + ManualPitchMath.Rotate(yaw, RightDefault - TestPlate);
         Assert.IsTrue(Vector3.Distance(turned, expected) < 0.0001f, turned + " vs " + expected);
         Assert.AreEqual(Vector3.zero, FixedReleaseAt(plate + Vector3.up * 3f, anchor, plate), "a centre above the plate has no direction");
         Assert.AreEqual(Vector3.zero, FixedReleaseAt(new Vector3(float.NaN, 0f, 0f), anchor, plate));
@@ -1757,54 +1758,194 @@ public partial class ManualPitchBehaviour
         }
     }
 
-    // The calibration sets P0 on all three axes, stored relative to ReleaseAnchor (no fixed
-    // side offset any more). Overhand at TestChest is world (-0.25, 1.85, 17.30): 0.54 m toward
-    // the plate from the anchor (a 1.14 m extension), 0.05 m up and 0.55 m toward the
-    // right-hander's arm side, all inside the range.
+    // ---- Moving the plate ----
+
+    // Grabbing the grip, moving it and holding the trigger sets P0 on all three axes, stored
+    // relative to ReleaseAnchor. The grip at world (-0.25, 1.85, 17.30) is 0.54 m toward the plate
+    // from the anchor (a 1.14 m extension), 0.05 m up and 0.55 m toward the right-hander's arm
+    // side, all inside the range.
     [TsukimiTest]
-    public void TheCalibratedReleaseSetsP0OnEveryAxis()
+    public void AMovedAndSetPlateSetsP0OnEveryAxis()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
-        Assert.IsTrue(Vector3.Distance(TestP0(), RightUncalibrated) < 0.0001f, "no calibration");
-        BeginCalibration();
-        Assert.IsTrue(RecordCalibrationWithAnchorAt(TestChest, HandAt(TestChest, Overhand), TestPlate,
-            true, TestCentre, TestAnchor));
-        Assert.IsFalse(_draftReleaseLimited, "inside the range");
-        Assert.IsTrue(CommitCalibration());
-        Assert.IsTrue(HasCalibratedRelease());
+        Assert.IsTrue(Vector3.Distance(TestP0(), RightDefault) < 0.0001f, "never moved");
+        Vector3 grip = new Vector3(-0.25f, 1.85f, 17.30f);
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.IsTrue(Adjusting());
+        Assert.IsTrue(Vector3.Distance(AdjustOffset(), new Vector3(-0.1f, 0.05f, 0.3f)) < 0.0001f, "grabbed where it stood " + AdjustOffset());
+        Assert.IsTrue(MoveAdjustAt(grip));
+        Assert.IsFalse(AdjustLimited(), "inside the range");
+        Assert.IsTrue(Vector3.Distance(_plate.centre, grip) < 0.0001f, "the plate follows the grip " + _plate.centre);
+        Assert.IsTrue(Vector3.Distance(TestP0(), RightDefault) < 0.0001f, "nothing is stored while it is moved");
+        Assert.IsTrue(PlateLabelText().Contains("Hold trigger to set") && PlateLabelText().Contains("Height 1.60 m   Right 0.25 m   Forward 1.14 m"),
+            PlateLabelText());
+        // The hold: nothing before the trigger, a part of it, over again after letting go, then all.
+        Assert.AreEqual(0f, AdjustProgressAt(5.0));
+        AdjustUseAt(true, 5.0);
+        Assert.IsTrue(Mathf.Abs(AdjustProgressAt(5.4) - 0.4f) < 0.0001f);
+        AdjustUseAt(false, 5.5);
+        Assert.AreEqual(0f, AdjustProgressAt(5.6), "letting the trigger go starts over");
+        AdjustUseAt(true, 6.0);
+        Assert.IsTrue(AdjustProgressAt(6.9) < 1f);
+        Assert.AreEqual(1f, AdjustProgressAt(7.0));
+        Assert.IsTrue(CommitAdjust(1.15f));
+        Assert.IsFalse(Adjusting());
+        Assert.AreEqual("Release plate set.", statusText);
+        Assert.IsTrue(HasCalibration() && HasCalibratedRelease());
+        Assert.AreEqual(GloveBehaviour.HandRight, CalibratedHand());
         Vector3 offset = CalibratedReleaseOffset();
         Assert.IsTrue(Vector3.Distance(offset, new Vector3(0.54f, 0.05f, 0.55f)) < 0.0001f, "offset " + offset);
         Vector3 p0 = TestP0();
-        Assert.IsTrue(Vector3.Distance(p0, HandAt(TestChest, Overhand)) < 0.0001f, "calibrated P0 is the hand " + p0);
+        Assert.IsTrue(Vector3.Distance(p0, grip) < 0.0001f, "P0 is where the grip was " + p0);
+        // The arm slot's position: the plate seen from a chest 1.15 m above the mound centre.
+        Assert.IsTrue(Vector3.Distance(CalibratedPosition(), new Vector3(0.25f, 0.45f, 1.14f)) < 0.0001f, "slot " + CalibratedPosition());
         // Relative to the anchor: a moved anchor keeps the same offset.
         Vector3 moved = FixedReleaseAt(TestCentre, TestAnchor + Vector3.up * 0.2f, TestPlate);
         Assert.IsTrue(Vector3.Distance(moved, new Vector3(-0.25f, 2.05f, 17.30f)) < 0.0001f, "moved anchor " + moved);
-        // The other hand has no usable calibration: the limited anchor, mirrored.
-        ActiveForTest(GloveBehaviour.HandLeft);
-        Assert.IsTrue(Vector3.Distance(TestP0(), LeftUncalibrated) < 0.0001f, "left hand: the anchor");
-        // A calibration outside the range is recorded as it is and limited, and the preview says so.
-        ActiveForTest(GloveBehaviour.HandRight);
-        BeginCalibration();
-        Assert.IsTrue(RecordCalibrationWithAnchorAt(TestChest, HandAt(TestChest, Overhand) + new Vector3(0f, 0f, 1.2f),
-            TestPlate, true, TestCentre, TestAnchor));
-        Assert.IsTrue(_draftReleaseLimited, "-0.06 m extension: behind the pitcher's plate");
-        Assert.IsTrue(PreviewText().Contains("outside the release range"), PreviewText());
-        Assert.IsTrue(CommitCalibration());
-        Assert.IsTrue(Mathf.Abs(CalibratedReleaseOffset().x + 0.66f) < 0.0001f, "stored as measured (from the anchor)");
-        Assert.IsTrue(Mathf.Abs(TestP0().z - 18.44f) < 0.0001f, "placed at a 0 m extension");
+        // Without a chest bone the arm slot uses a 1.2 m chest.
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.IsTrue(MoveAdjustAt(grip));
+        Assert.IsTrue(CommitAdjust(0f));
+        Assert.IsTrue(Mathf.Abs(CalibratedPosition().y - 0.40f) < 0.0001f, "fallback chest " + CalibratedPosition());
     }
 
-    // The player moving after the calibration does not move P0, and releases leave from it.
+    // The release range stops the plate on each axis while it is moved, and the plate is stored
+    // where it stopped.
     [TsukimiTest]
-    public void TheCalibratedP0DoesNotFollowThePlayer()
+    public void TheReleaseRangeStopsAMovedPlate()
     {
         Mimic.Join();
         ActiveForTest(GloveBehaviour.HandRight);
-        BeginCalibration();
-        Assert.IsTrue(RecordCalibrationWithAnchorAt(TestChest, HandAt(TestChest, Overhand), TestPlate,
-            true, TestCentre, TestAnchor));
-        Assert.IsTrue(CommitCalibration());
+        Assert.IsTrue(HoldPlateForTest());
+        // 1.2 m behind the first grip: a -0.06 m extension, behind the pitcher's plate.
+        Assert.IsTrue(MoveAdjustAt(new Vector3(-0.25f, 1.85f, 18.50f)));
+        Assert.IsTrue(AdjustLimited());
+        Assert.IsTrue(Vector3.Distance(_plate.centre, new Vector3(-0.25f, 1.85f, 18.44f)) < 0.0001f, "stopped at a 0 m extension " + _plate.centre);
+        // Too high and on the glove side: the top of the range, 0.1 m to the arm side.
+        Assert.IsTrue(MoveAdjustAt(new Vector3(1.0f, 3.0f, 17.30f)));
+        Assert.IsTrue(AdjustLimited());
+        Assert.IsTrue(Vector3.Distance(_plate.centre, new Vector3(0.2f, 2.25f, 17.30f)) < 0.0001f, "top and side " + _plate.centre);
+        Assert.IsTrue(MoveAdjustAt(new Vector3(-0.25f, 1.85f, 17.30f)));
+        Assert.IsFalse(AdjustLimited(), "back inside");
+        Assert.IsFalse(MoveAdjustAt(new Vector3(float.NaN, 1f, 17f)), "an unreadable grip moves nothing");
+        Assert.IsTrue(MoveAdjustAt(new Vector3(-0.25f, 1.85f, 18.50f)));
+        Assert.IsTrue(CommitAdjust(1.15f));
+        Assert.IsTrue(Mathf.Abs(CalibratedReleaseOffset().x + 0.6f) < 0.0001f, "stored where it stopped (from the anchor)");
+        Assert.IsTrue(Mathf.Abs(TestP0().z - 18.44f) < 0.0001f);
+        Assert.IsFalse(ReleaseLimitedAtForTest(), "a plate set by hand is never outside the range");
+    }
+
+    // A left-hander's plate is moved on the mirrored side and stored as an arm-side offset.
+    [TsukimiTest]
+    public void ALeftHanderMovesThePlateOnTheMirroredSide()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandLeft);
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.IsTrue(MoveAdjustAt(new Vector3(0.85f, 1.85f, 17.30f)));
+        Assert.IsFalse(AdjustLimited());
+        Assert.IsTrue(CommitAdjust(1.15f));
+        Assert.IsTrue(Vector3.Distance(CalibratedReleaseOffset(), new Vector3(0.54f, 0.05f, 0.55f)) < 0.0001f, "offset " + CalibratedReleaseOffset());
+        Assert.AreEqual(GloveBehaviour.HandLeft, CalibratedHand());
+        Assert.IsTrue(Vector3.Distance(CalibratedPosition(), new Vector3(-0.85f, 0.45f, 1.14f)) < 0.0001f, "slot " + CalibratedPosition());
+    }
+
+    // Letting the grip go before the hold is complete puts the plate back where it stood.
+    [TsukimiTest]
+    public void LettingTheGripGoPutsThePlateBack()
+    {
+        Mimic.Join();
+        Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandRight, new Vector3(0.54f, 0.05f, 0.55f)));
+        Vector3 before = TestP0();
+        _markerPlaced = true;
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.AreEqual("Hold the trigger to set the release plate.", statusText);
+        Assert.IsTrue(MoveAdjustAt(before + new Vector3(0.1f, 0.2f, -0.3f)));
+        AdjustUseAt(true, 1.0);
+        Assert.IsTrue(CancelAdjust("Not set: the release plate went back."));
+        Assert.IsFalse(Adjusting());
+        Assert.AreEqual("Not set: the release plate went back.", statusText);
+        Assert.AreEqual(0f, AdjustProgressAt(9.0), "the hold is forgotten");
+        Assert.AreEqual(new Vector3(0.54f, 0.05f, 0.55f), CalibratedReleaseOffset());
+        Assert.AreEqual(before, TestP0());
+        Assert.IsFalse(_markerPlaced, "the plate is placed again from the stored position");
+        Assert.IsFalse(CancelAdjust("again"), "nothing to cancel");
+        Assert.AreEqual("Not set: the release plate went back.", statusText);
+        Assert.IsFalse(MoveAdjustAt(before), "not held");
+        Assert.IsFalse(CommitAdjust(1.15f), "not held");
+        AdjustUseAt(true, 2.0);
+        Assert.AreEqual(0f, AdjustProgressAt(9.0), "a trigger without the grip starts no hold");
+        state = StateInactive;
+        Assert.IsFalse(HoldPlateForTest(), "only in pitcher mode");
+    }
+
+    // Grabbing the plate releases a locked course; the mound is free again when the move ends.
+    [TsukimiTest]
+    public void GrabbingThePlateReleasesTheLock()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        LockForTest(new Vector3(0f, 0.75f, 0f));
+        Assert.AreEqual(StateLockedReady, state);
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.AreEqual(StateTargeting, state);
+        Assert.IsTrue(CancelAdjust(""));
+        Assert.AreEqual(StateTargeting, state);
+    }
+
+    // The menu's Reset: the default position again, at once, also while the plate is held.
+    [TsukimiTest]
+    public void ResetPutsThePlateBackOnTheDefaultPosition()
+    {
+        Mimic.Join();
+        Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandRight, new Vector3(0.54f, 0.05f, 0.55f)));
+        Assert.IsTrue(ResetPlateAt(TestCentre, TestAnchor, TestPlate, 1.15f));
+        Assert.AreEqual("Release plate reset.", statusText);
+        Assert.IsTrue(HasCalibration(), "the reset is stored like a set plate");
+        Assert.IsFalse(HasCalibratedRelease());
+        Assert.IsTrue(Vector3.Distance(TestP0(), RightDefault) < 0.0001f, "default " + TestP0());
+        Assert.IsTrue(Vector3.Distance(CalibratedPosition(), new Vector3(0f, 0.45f, 0.5f)) < 0.0001f, "slot " + CalibratedPosition());
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.IsTrue(MoveAdjustAt(new Vector3(-0.25f, 1.85f, 17.30f)));
+        Assert.IsTrue(ResetPlateAt(TestCentre, TestAnchor, TestPlate, 1.15f));
+        Assert.IsFalse(Adjusting(), "the move ends");
+        Assert.IsTrue(Vector3.Distance(TestP0(), RightDefault) < 0.0001f);
+    }
+
+    // The release range drawn while the plate is held: every point of the line lies on the range.
+    [TsukimiTest]
+    public void TheDrawnRangeIsTheReleaseRange()
+    {
+        Vector3[] points = new Vector3[16];
+        ManualPitchMath.ReleaseRangeBox(points, TestCentre, TestAnchor, TestPlate, false, ReleaseRange());
+        bool nearFloor = false, farTop = false;
+        for (int i = 0; i < 16; i++)
+        {
+            Vector3 p = points[i];
+            Assert.IsTrue(Mathf.Abs(p.x - 0.2f) < 0.0001f || Mathf.Abs(p.x + 0.3f) < 0.0001f, "side " + i + " " + p);
+            Assert.IsTrue(Mathf.Abs(p.y - 0.35f) < 0.0001f || Mathf.Abs(p.y - 2.25f) < 0.0001f, "height " + i + " " + p);
+            Assert.IsTrue(Mathf.Abs(p.z - 18.44f) < 0.0001f || Mathf.Abs(p.z - 16.14f) < 0.0001f, "extension " + i + " " + p);
+            if (Vector3.Distance(p, new Vector3(0.2f, 0.35f, 18.44f)) < 0.0001f) nearFloor = true;
+            if (Vector3.Distance(p, new Vector3(-0.3f, 2.25f, 16.14f)) < 0.0001f) farTop = true;
+        }
+        Assert.IsTrue(nearFloor && farTop, "opposite corners are on the line");
+        ManualPitchMath.ReleaseRangeBox(points, TestCentre, TestAnchor, TestPlate, true, ReleaseRange());
+        Assert.IsTrue(Mathf.Abs(points[0].x - 0.4f) < 0.0001f, "a left-hander's range is mirrored " + points[0]);
+    }
+
+    private bool ReleaseLimitedAtForTest()
+    {
+        return !ManualPitchMath.InReleaseRange(ReleaseOffsetAt(TestCentre, TestAnchor, TestPlate),
+            ManualPitchMath.AnchorFromCentre(TestCentre, TestAnchor, ManualPitchMath.HorizontalDirection(TestCentre, TestPlate)), ReleaseRange());
+    }
+
+    // The player moving after the plate was set does not move P0, and releases leave from it.
+    [TsukimiTest]
+    public void TheSetP0DoesNotFollowThePlayer()
+    {
+        Mimic.Join();
+        Assert.IsTrue(CalibratedOffsetForTest(GloveBehaviour.HandRight, new Vector3(0.54f, 0.05f, 0.55f)));
         Vector3 p0 = TestP0();
         _lockTarget = new Vector3(0f, 0.75f, 0f);
         _lockRelease = p0;
@@ -1818,7 +1959,7 @@ public partial class ManualPitchBehaviour
         Assert.AreEqual(p0, TestP0(), "nothing of the release moves it");
     }
 
-    // A calibration saved before the release offset existed uses the limited anchor; one saved
+    // A calibration saved before the release offset existed uses the default position; one saved
     // before the side existed reads its side as 0 (the anchor's side, limited to 0.1 m).
     [TsukimiTest]
     public void OldStoredCalibrationsAreLimitedToTheRange()
@@ -1827,7 +1968,7 @@ public partial class ManualPitchBehaviour
         ActiveForTest(GloveBehaviour.HandRight);
         Assert.IsTrue(RestoreCalibration(CalibrationVersion, GloveBehaviour.HandRight, Overhand));
         Assert.IsFalse(HasCalibratedRelease());
-        Assert.IsTrue(Vector3.Distance(TestP0(), RightUncalibrated) < 0.0001f);
+        Assert.IsTrue(Vector3.Distance(TestP0(), RightDefault) < 0.0001f);
         Assert.IsFalse(RestoreReleaseOffset(float.NaN, 0f, 0f), "a non-finite offset is ignored");
         Assert.IsFalse(RestoreReleaseOffset(0.54f, 0.05f, float.NaN));
         Assert.IsTrue(RestoreReleaseOffset(0.54f, 0.05f, 0f));
@@ -1850,7 +1991,7 @@ public partial class ManualPitchBehaviour
         Assert.AreEqual(new Vector3(0.1f, 0.05f, 0f), CalibratedReleaseOffset());
         Assert.IsTrue(AdoptCalibration(GloveBehaviour.HandLeft, Overhand, false, new Vector3(9f, 9f, 9f)));
         Assert.IsFalse(HasCalibratedRelease());
-        Assert.AreEqual(Vector3.zero, CalibratedReleaseOffset(), "no release: the anchor itself");
+        Assert.AreEqual(Vector3.zero, CalibratedReleaseOffset(), "no release: the default position");
         Assert.IsFalse(AdoptCalibration(3, Overhand, false, Vector3.zero), "unknown hand");
         Assert.AreEqual(GloveBehaviour.HandLeft, CalibratedHand(), "a refused one changes nothing");
     }

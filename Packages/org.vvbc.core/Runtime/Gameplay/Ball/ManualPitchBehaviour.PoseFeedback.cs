@@ -168,11 +168,11 @@ public partial class ManualPitchBehaviour
 
     public Vector3 PoseOrigin() { return _plate.centre; }
 
-    // In pitcher mode with the plate placed, outside calibration: with the guide on, or with the
+    // In pitcher mode with the plate placed, not while it is moved: with the guide on, or with the
     // last pitch's palm to lay over it.
     public bool PoseGuideShown()
     {
-        return state != StateInactive && !_calibrating && _plate.valid && (showPoseGuide || PoseFeedbackShown());
+        return state != StateInactive && !_adjusting && _plate.valid && (showPoseGuide || PoseFeedbackShown());
     }
 
     // The last pitch's measured palm, until the next hold, while its type is the selected one
@@ -180,7 +180,7 @@ public partial class ManualPitchBehaviour
     public bool PoseFeedbackShown()
     {
         return showReleaseFeedback && showPoseFeedback && _resultPitched && _resultPoseValid && _resultType == _selectedType &&
-            state != StateInactive && !_calibrating && _plate.valid;
+            state != StateInactive && !_adjusting && _plate.valid;
     }
 
     // Redraws the guide and the last pitch's palm. Called when what they show changes (pitcher

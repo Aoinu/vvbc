@@ -208,11 +208,11 @@ public partial class ManualPitchBehaviour
         PlateForTest();
         ResetArmSamples();
         Assert.AreEqual(4, SwingForTest(Vector2.zero, 10f, 0.4f, 5, 10));
-        BeginCalibration();
-        Assert.IsFalse(HasCrossing(10), "calibration");
-        Assert.AreEqual(-1, SwingForTest(Vector2.zero, 10f, 0.4f, 5, 10), "no crossing while calibrating");
+        Assert.IsTrue(HoldPlateForTest());
+        Assert.IsFalse(HasCrossing(10), "the plate was grabbed");
+        Assert.AreEqual(-1, SwingForTest(Vector2.zero, 10f, 0.4f, 5, 10), "no crossing while the plate is moved");
         Assert.IsFalse(TrackedReleaseForTest(6, PlatePointForTest(Vector2.zero, 0.1f), 10, InputTrigger));
-        Assert.AreEqual("calibrating", debugReason);
+        Assert.AreEqual("moving the release plate", debugReason);
     }
 
     // ---- Early release (prediction) ----

@@ -1751,7 +1751,7 @@ namespace VVBC.Editor
         }
 
         // Pitcher (ManualPitchPanelBehaviour): where the release plate stands, a short guide, and
-        // Start / Stop Calibration.
+        // Reset (the plate is moved on the mound itself, by grabbing it).
         private static float BuildPitchSection(RectTransform section, UdonBehaviour pitch)
         {
             const float top = SectionHeadingH, h = FieldingRowH, gap = 20f, buttonW = 440f;
@@ -1763,11 +1763,9 @@ namespace VVBC.Editor
             var guide = Label(section, "Guide", 24f, top + 66f, panelW - 48f, 44f, "", FontSmall, MutedText);
             guide.alignment = TextAlignmentOptions.MidlineLeft;
             AutoSize(guide);
-            var button = MenuButton(section, "Calibrate", panelW + gap, top, buttonW, h, "Start Calibration", FontLarge, pitch, "ToggleCalibration", out var buttonText);
+            MenuButton(section, "Reset", panelW + gap, top, buttonW, h, "Reset", FontLarge, pitch, "ResetReleasePlate", out _);
             Set(pitch, "releaseText", release);
             Set(pitch, "guideText", guide);
-            Set(pitch, "calibrateButton", button);
-            Set(pitch, "calibrateText", buttonText);
             return SectionEnd(section, top + h);
         }
 
