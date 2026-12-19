@@ -293,6 +293,11 @@ first catch / bounce of the shot in play. Nothing is sent per frame.
   holds the Stage.
 - Times use `Networking.GetServerTimeInSeconds`, and differences fold the 32-bit wrap like
   `Networking.CalculateServerDeltaTime`: the same base as the batting pitcher and the Ball.
+- Diagnostics: every client writes `[VVBC-EVT]` lines of comp `knock` (always on, only at events)
+  for what it received, applied, showed, swung, launched and sounded
+  ([diagnostic logging](diagnostic-logging.md#311-自動ノックknock全クライアント)). They were
+  added (2026-12-19) to find out why players other than the Owner see no knocker, swing or hit
+  sound.
 
 ## Main field: knock and batting pitcher
 

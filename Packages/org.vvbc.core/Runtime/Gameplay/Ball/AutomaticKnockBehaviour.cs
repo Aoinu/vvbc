@@ -300,6 +300,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         // The Ball is shared with the batting pitcher and manual pitching: it is staged at the
         // origin only by a shot's preparation, never at Start.
         _initialized = true;
+        LogKnockStart();
         RefreshPresentation();
         _StartController();
     }
@@ -515,6 +516,7 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     public override void OnOwnershipTransferred(VRCPlayerApi player)
 #endif
     {
+        LogKnockOwner(player != null ? player.playerId : 0, _awaitingState, _opCount);
         DropOwnerWork();
         if (player != null && player.isLocal && IsController())
         {
@@ -585,6 +587,8 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
 #endif
     {
         bool current = _reserving && _reserveEpoch == _ownerEpoch && IsController();
+        LogKnockSend(result.success, result.byteCount,
+            result.success && current && _serializedShotId == _shotId && _serializedLaunch == _launchTime);
         if (result.success)
         {
             _serializationRetries = 0;
@@ -643,11 +647,14 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     public override void OnDeserialization()
 #endif
     {
+        bool firstState = !_stateKnown;
         _stateKnown = true;
         bool owner = IsController();
         bool lostWork = owner && (_reserving || _preparing);
         _reserving = false;
-        if (ApplyShot() && owner) _preparing = false;
+        bool accepted = ApplyShot();
+        LogKnockState(firstState, accepted);
+        if (accepted && owner) _preparing = false;
         else if (lostWork)
         {
             _preparing = false;
@@ -758,12 +765,18 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         if (Networking.LocalPlayer == null) return;
         if (!_stateKnown)
         {
-            if (_awaitingState) return;
+            if (_awaitingState)
+            {
+                LogKnockRequest("Waiting");
+                return;
+            }
             _awaitingState = true;
             _stateRequests = 0;
             RequestState();
+            LogKnockRequest("AskState");
             return;
         }
+        LogKnockRequest("SetOwner");
         Networking.SetOwner(Networking.LocalPlayer, gameObject);
         NotifyListeners();
     }
@@ -794,8 +807,10 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
         if (_stateRequests < StateRequestAttempts)
         {
             RequestState();
+            LogKnockRequest("AskAgain");
             return;
         }
+        LogKnockRequest("GiveUp");
         DropPendingEdits();
         NotifyListeners();
     }
@@ -814,7 +829,13 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     public void ResendState()
 #endif
     {
-        if (_stateKnown && IsController()) RequestSerialization();
+        if (!IsController()) LogKnockResend("NotOwner");
+        else if (!_stateKnown) LogKnockResend("NoState");
+        else
+        {
+            RequestSerialization();
+            LogKnockResend("Sent");
+        }
     }
 
     private void ResumeAwaitedEdits()

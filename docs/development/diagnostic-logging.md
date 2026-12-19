@@ -227,6 +227,28 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 直前 1 秒・10 秒の送信量（GameObject 別の上位）は、プロファイル出力の `[VVBC-PROF] type=CLOG` 行に出る
 （`VVBC_PROFILING`、[実機プロファイリング](runtime-profiling.md#ネットワークのつまりclog)、Issue #39）。
 
+### 3.11 自動ノック（`knock`、全クライアント）
+
+2026-12-19 追加（常時）。ノックの Owner 以外でノッカーの表示・スイング・打球音が出ない件の調査用
+（[自動ノック](automatic-knock.md#network)）。同期状態が届いたか、届いたときに何をしたかを全クライアントで記録する。
+Owner と Owner 以外のログを `shot` と `st` で突き合わせて読む。どの行にも `owner`（そのクライアントが見ている
+Owner の playerId）が入る。
+
+| ev | いつ | 内容 |
+|---|---|---|
+| `knock.start` | Start | `owner`、`shown`、`model`（ノッカーの activeSelf: 1 / 0、未設定は -1）、`animator`（設定の有無）、`swingState`、`sound`（`playHitSound`） |
+| `knock.owner` | `OnOwnershipTransferred` | `to`（通知された新 Owner）、`mine`、`stateKnown`、`awaiting`（同期状態待ちだったか）、`ops`（未適用の操作数）、`applied`（再生中の shot） |
+| `knock.request` | Owner 以外の操作 | `action`（`SetOwner` 同期状態ありで所有権を取る / `AskState` 再送を頼む / `Waiting` 依頼中 / `AskAgain` 再依頼 / `GiveUp` 3 回で諦めて操作を捨てる）、`ops`、`asks` |
+| `knock.resend` | Owner が `ResendState` を受けたとき | `by`（依頼したプレイヤー）、`result`（`Sent` / `NotOwner` / `NoState`） |
+| `knock.send` | `OnPostSerialization`（送ったクライアント） | `success`、`bytes`、`shown`、`running`、`shot`、`launchIn`（打ち出しまでの秒数）、`cancelled`、`commit`（この送信で予約を確定したか）、`retries` |
+| `knock.state` | `OnDeserialization`（受け取ったクライアント） | `first`（初めての同期状態か）、`shown`、`running`、`shot`、`launchIn`（負なら打ち出し時刻を過ぎて届いた）、`cancelled`、`accepted`（新しい shot として受け取ったか）、`applied` |
+| `knock.display` | ノッカーの表示を反映した後、`shown` か activeSelf が前回の行から変わったときだけ | `shown`、`model`、`inHierarchy`（親を含めて表示されているか）、`pos`（ノッカーの位置） |
+| `knock.swing` | スイングの予定時刻 | `shot`、`result`（`Played` / `TooLate` 遅れが `swingSeconds` 以上 / `AnimatorInactive` Animator が無効）、`late`（スイング開始からの遅れ秒）、`animatorActive`、`model` |
+| `knock.launch` | 打ち出しの予定時刻 | `shot`、`result`（`Local` 自分で打ち出した / `TooLate` `maximumLocalLaunchLateness` 超え。Ball の Hit スナップショットで表示される / `BallRefused`）、`sound`（`Played` / `Off` / `NotLaunched` 自分で打ち出していない / `TooLate` Ball の `maximumHitAudioAge` 超え）、`late` |
+
+1 球あたり Owner 以外で 3〜4 行（state、swing、launch、表示が変わったときだけ display）、Owner で 4〜5 行
+（send を含む）。
+
 ### 3.12 フェア/ファウルマーカー（`marker`、全クライアント）
 
 2026-12-19 追加（常時）。メインフィールドの打球の落下点・一三塁線通過点・捕球位置

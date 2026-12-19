@@ -373,8 +373,17 @@ public partial class AutomaticKnockBehaviour
         }
         _swungId = _appliedId;
         late = Mathf.Max(0f, late);
-        if (late > EventTolerance && (swingSeconds <= 0f || late >= swingSeconds)) return;
-        if (!batterAnimator.isActiveAndEnabled) return;
+        if (late > EventTolerance && (swingSeconds <= 0f || late >= swingSeconds))
+        {
+            LogKnockSwing("TooLate", late);
+            return;
+        }
+        if (!batterAnimator.isActiveAndEnabled)
+        {
+            LogKnockSwing("AnimatorInactive", late);
+            return;
+        }
+        LogKnockSwing("Played", late);
         PlaceBatter(late);
         batterAnimator.Play(swingState, 0, swingSeconds > 0f ? Mathf.Clamp01(late / swingSeconds) : 0f);
         if (swingSeconds <= 0f) return;
@@ -466,14 +475,17 @@ public partial class AutomaticKnockBehaviour
             if (!IsDue(late)) return;
             _launchedId = _appliedId;
             // Far behind (a late joiner): the Ball's own Hit snapshot shows the flight instead.
-            if (late <= Mathf.Max(0f, maximumLocalLaunchLateness) &&
-                ball.LaunchKnockLocal(_appliedPosition, _appliedVelocity, _appliedSpin, _appliedLaunch))
+            bool inTime = late <= Mathf.Max(0f, maximumLocalLaunchLateness);
+            bool launched = inTime && ball.LaunchKnockLocal(_appliedPosition, _appliedVelocity, _appliedSpin, _appliedLaunch);
+            if (launched)
             {
                 _localLaunchId = _appliedId;
                 shotsLaunched++;
             }
-            if (playHitSound && KnockMath.PlaysHitSound(_localLaunchId == _appliedId, late, ball.maximumHitAudioAge))
-                PlayHitSound();
+            bool sound = playHitSound && KnockMath.PlaysHitSound(_localLaunchId == _appliedId, late, ball.maximumHitAudioAge);
+            if (sound) PlayHitSound();
+            LogKnockLaunch(launched ? "Local" : inTime ? "BallRefused" : "TooLate",
+                sound ? "Played" : !playHitSound ? "Off" : _localLaunchId != _appliedId ? "NotLaunched" : "TooLate", late);
             RefreshDisplayBall();
             NotifyListeners();
         }
@@ -649,6 +661,7 @@ public partial class AutomaticKnockBehaviour
     {
         if (batterModel != null && batterModel.activeSelf != _shown) batterModel.SetActive(_shown);
         RefreshDisplayBall();
+        LogKnockDisplay();
     }
 
     // The display ball stands in for the staged (hidden, collider-less) ball at the origin while a
