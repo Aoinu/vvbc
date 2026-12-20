@@ -108,7 +108,7 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | カスタムイベント | `SendCustomEvent*` / `SendCustomEventDelayed*` の `nameof`・文字列、`…EventName` 定数（リスナー通知） | 164 |
 | **合計** | **65 Behaviour / 559 イベント**（うち 1/16 サンプリング 20） | 559 |
 
-- Behaviour（Program Asset）は 75。イベント入口を持たない 10 個（`BallAimSolverBehaviour`、
+- Behaviour（Program Asset）は 78。イベント入口を持たない 10 個（`BallAimSolverBehaviour`、
   `FairFoulFieldGeometryBehaviour`、`KnockPresetTableBehaviour`、`MatchBallQueryAdapterBehaviour`、
   `PitchCrossingBehaviour`、`RosterTestOperatorAuthorityBehaviour`、`StrikeZoneFrameBehaviour`、
   `TagContactFeedbackBehaviour`、`TargetBehaviour`、`VVBCConfigRootBehaviour`）は他の Behaviour から
@@ -165,8 +165,11 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | ManualPitchControlSettingsBehaviour | Manual | Start, _CapChanged, OnDeserialization |
 | ManualPitchPanelBehaviour | None | Start, OnManualPitchChanged, _OnMenuClick, ResetReleasePlate |
 | MatchControllerBehaviour | Manual | Start, RequestInitializeMatch, RequestStartMatch, RequestEndMatch, RequestStartLive, RequestTime, RequestForceTime, RequestCorrection, RequestRuling, CommandAnswer, RequestEdit, EditAnswered, BallToPitcher, _OnBallPitchReleased, _PrepareCheck, _OnRosterChanged, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, _RecoveryCheck, RequestRecoveryReset, OwnerNeedsState, ProvideState, ReportNoState, OnOwnershipTransferred |
+| CrowdBehaviour | None | Start, _OnMatchChanged, _FollowMatch, _PostGameDecay, _Fade, _FlushReactions, _ReactionDone, _SwellTimeout, _OrganDone, _StartGameEndInterlude, _ProbeLater |
+| CrowdBallAdapterBehaviour | None | Start, _OnBallBattedFlightStarted, _OnBallPresentationChanged |
+| CrowdSoundSettingsBehaviour | None | OnPlayerRestored, _AmbientChanged, _ReactionsChanged, _OrganChanged |
 | MatchEventReceiverBehaviour | Manual | Start, _OnMatchChanged, OnOwnershipTransferred, OnPostSerialization, _RetrySerialization, OnDeserialization, TagContactConfirmed |
-| MatchPresentationBehaviour | NoVariableSync | Start, PlayEffect |
+| MatchPresentationBehaviour | NoVariableSync | PlayEffect |
 | MatchTeamMetadataBehaviour | Manual | Start, RequestName, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, OnOwnershipTransferred, _RecoveryCheck, OwnerNeedsState, ProvideState, ReportNoState |
 | PerkEffectsBehaviour | None | Start, _WaitForLocomotion, _OnPerksChanged |
 | PerkInstanceRulesBehaviour | Manual | OnDeserialization, OnOwnershipTransferred |

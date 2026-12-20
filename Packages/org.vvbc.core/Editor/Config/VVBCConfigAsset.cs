@@ -121,16 +121,64 @@ namespace VVBC.Editor
         [Tooltip("How long the SAFE barrier stays, in s.")] public float umpireEffectBarrierSeconds = 1.4f;
         [Tooltip("How long the OUT barrier shows before it shatters, in s.")] public float umpireEffectShatterDelay = 0.2f;
 
-        [Header("Crowd effects (umpire console)")]
-        public AudioClip crowdCheerClip;
-        public AudioClip crowdGroanClip;
-        public AudioClip crowdApplauseClip;
-        [Tooltip("Played on every client at a home run (no umpire call), and by the console's HOMER effect. Empty = silent.")]
-        public AudioClip crowdHomeRunClip;
-        [Range(0f, 1f)] public float crowdCheerVolume = 1f;
-        [Range(0f, 1f)] public float crowdGroanVolume = 1f;
-        [Range(0f, 1f)] public float crowdApplauseVolume = 1f;
+        [Header("Crowd ambient (docs/development/crowd-audio.md#ambient)")]
+        [Tooltip("Base murmur loop, played on both stand emitters.")] public AudioClip crowdAmbientBaseClip;
+        [Tooltip("Excited murmur loop, faded in with the tension.")] public AudioClip crowdAmbientExcitedClip;
+        [Range(0f, 1f), Tooltip("Base layer volume at tension 0.")] public float crowdAmbientBaseQuietVolume = 0.35f;
+        [Range(0f, 1f), Tooltip("Base layer volume at tension 1.")] public float crowdAmbientBaseLoudVolume = 0.6f;
+        [Range(0f, 1f), Tooltip("Excited layer volume at tension 1 (silent up to tension 0.3).")] public float crowdAmbientExcitedMaxVolume = 0.8f;
+        [Tooltip("Seconds the ambient takes to move across the whole volume range.")] public float crowdAmbientFadeSeconds = 2f;
+        [Range(0f, 1f), Tooltip("Ambient multiplier while a reaction, an interlude or a cheer song plays (0.63 = -4 dB).")] public float crowdDuckVolume = 0.63f;
+
+        [Header("Crowd tension (weights and fixed levels, 0..1)")]
+        [Tooltip("Always added.")] public float crowdTensionBase = 0.1f;
+        [Tooltip("From three innings before the last up to the last.")] public float crowdTensionLate = 0.2f;
+        [Tooltip("Score within one run (half within three).")] public float crowdTensionClose = 0.2f;
+        [Tooltip("Runner in scoring position (0.4 of it for 1B only).")] public float crowdTensionRunners = 0.25f;
+        [Tooltip("Two strikes (full for a full count).")] public float crowdTensionCount = 0.1f;
+        [Tooltip("Two outs with a runner in scoring position.")] public float crowdTensionTwoOuts = 0.1f;
+        [Tooltip("Bottom of the last inning or later, the winning run at the plate or on base.")] public float crowdTensionWalkOff = 0.2f;
+        [Tooltip("Level between half innings.")] public float crowdTensionBetweenInnings = 0.3f;
+        [Tooltip("Level before the game and long after it.")] public float crowdTensionPreGame = 0.2f;
+        [Tooltip("Level right after the game.")] public float crowdTensionPostGame = 0.7f;
+        [Tooltip("Level in practice and without a match.")] public float crowdTensionPractice = 0.1f;
+        [Tooltip("Seconds the post-game level lasts.")] public float crowdTensionPostGameSeconds = 30f;
+
+        [Header("Crowd reactions (clip variations, picked at random without repeats)")]
+        public AudioClip[] crowdSwellClips = new AudioClip[0];
+        public AudioClip[] crowdCheerSmallClips = new AudioClip[0];
+        public AudioClip[] crowdCheerLargeClips = new AudioClip[0];
+        public AudioClip[] crowdHomeRunClips = new AudioClip[0];
+        public AudioClip[] crowdSighClips = new AudioClip[0];
+        public AudioClip[] crowdApplauseClips = new AudioClip[0];
+        public AudioClip[] crowdSurpriseClips = new AudioClip[0];
+        public AudioClip[] crowdBooClips = new AudioClip[0];
+        public AudioClip[] crowdGameEndClips = new AudioClip[0];
+        [Range(0f, 1f)] public float crowdSwellVolume = 1f;
+        [Range(0f, 1f)] public float crowdCheerSmallVolume = 1f;
+        [Range(0f, 1f)] public float crowdCheerLargeVolume = 1f;
         [Range(0f, 1f)] public float crowdHomeRunVolume = 1f;
+        [Range(0f, 1f)] public float crowdSighVolume = 1f;
+        [Range(0f, 1f)] public float crowdApplauseVolume = 1f;
+        [Range(0f, 1f)] public float crowdSurpriseVolume = 1f;
+        [Range(0f, 1f)] public float crowdBooVolume = 1f;
+        [Range(0f, 1f)] public float crowdGameEndVolume = 1f;
+        [Tooltip("Slowest batted ball that swells the crowd, in km/h.")] public float crowdSwellMinSpeedKmh = 120f;
+        [Tooltip("Lowest launch angle that swells the crowd, in degrees.")] public float crowdSwellMinAngle = 15f;
+        [Tooltip("Highest launch angle that swells the crowd, in degrees.")] public float crowdSwellMaxAngle = 50f;
+        [Tooltip("An unresolved swell fades out after this many seconds.")] public float crowdSwellMaxSeconds = 5f;
+        [Tooltip("A pitcher's throw published within this distance of the pitching plate is a pickoff, in m.")] public float crowdPickoffMoundRadius = 2.5f;
+
+        [Header("Organ interludes (crowd-audio.md#interludes-d8)")]
+        public AudioClip[] crowdOrganHalfInningClips = new AudioClip[0];
+        public AudioClip[] crowdOrganTimeClips = new AudioClip[0];
+        public AudioClip[] crowdOrganGameStartClips = new AudioClip[0];
+        public AudioClip[] crowdOrganGameEndClips = new AudioClip[0];
+        [Range(0f, 1f)] public float crowdOrganHalfInningVolume = 1f;
+        [Range(0f, 1f)] public float crowdOrganTimeVolume = 1f;
+        [Range(0f, 1f)] public float crowdOrganGameStartVolume = 1f;
+        [Range(0f, 1f)] public float crowdOrganGameEndVolume = 1f;
+        [Tooltip("Fade-out when play resumes during an interlude, in s.")] public float crowdOrganFadeSeconds = 1f;
 
         [Header("Automatic knock")]
         [Tooltip("Launch speed that sounds as a full-strength bat contact, in km/h; slower shots are softer and lower.")]

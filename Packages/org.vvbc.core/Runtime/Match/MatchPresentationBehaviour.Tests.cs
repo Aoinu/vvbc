@@ -5,7 +5,7 @@ public partial class MatchPresentationBehaviour
     [TsukimiTest]
     public void OnlyTheUmpiresEffectsPlay()
     {
-        audioSource = null;
+        crowd = null;
         Assert.IsFalse(Fire(false, EffectCheer), "someone else's press");
         Assert.AreEqual(1, GetRefusedCount());
         Assert.IsTrue(Fire(true, EffectCheer));
@@ -15,5 +15,15 @@ public partial class MatchPresentationBehaviour
         fireworksReceivers = new VRC.Udon.UdonBehaviour[0];
         Assert.IsTrue(Fire(true, EffectFireworks), "fireworks without launchers do nothing");
         Assert.AreEqual(3, GetPlayedCount());
+    }
+
+    [TsukimiTest]
+    public void EffectsPlayTheCrowdsReactions()
+    {
+        Assert.AreEqual(CrowdBehaviour.ReactionCheerLarge, ReactionFor(EffectCheer));
+        Assert.AreEqual(CrowdBehaviour.ReactionSigh, ReactionFor(EffectGroan));
+        Assert.AreEqual(CrowdBehaviour.ReactionApplause, ReactionFor(EffectApplause));
+        Assert.AreEqual(CrowdBehaviour.ReactionHomeRun, ReactionFor(EffectHomeRun));
+        Assert.AreEqual(CrowdBehaviour.ReactionNone, ReactionFor(EffectFireworks), "fireworks have no crowd sound");
     }
 }

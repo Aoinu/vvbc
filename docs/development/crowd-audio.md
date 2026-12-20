@@ -1,6 +1,8 @@
 # Crowd audio (ambient murmur and automatic reactions)
 
-Status: **design draft (2026-12-19), not approved, not implemented.**
+Status: **approved 2026-12-20; implemented 2026-12-20** (runtime, config, menu page, builder
+`VVBC/Match/Build Crowd Audio (Prefab And Open Scene)`). Clips, positions and levels are tuned on
+device (*Open items*).
 
 The crowd of the ballpark: a constant murmur whose excitement follows the game, and short
 reactions to plays. Cheer songs (応援歌) are out of scope here: they are played by a separate
@@ -43,10 +45,11 @@ reaction of the past (as with the umpire calls).
 
 | Behaviour | Folder | Role |
 |---|---|---|
-| `CrowdBehaviour` (new) | `Runtime/Match/` | tension, ambient layers, reaction slots, volume setting. Reads the match itself (`_OnMatchChanged` listener). Local only, `NoVariableSync`. |
-| `CrowdBallAdapterBehaviour` (new) | `Runtime/` (root adapter) | Match/ cannot see Ball/ ([match module layout](match-state.md)): registers as the Ball's presentation listener, classifies batted flights and detects pickoffs, and forwards one call per event to `CrowdBehaviour`. |
-| `UmpireCallBehaviour` (changed) | `Runtime/Match/` | already reads each applied ruling once (event id, `maxCallAgeSeconds`): forwards each new ruling to `CrowdBehaviour.OnRuling(code, result, outcome, arg, runnerId)` from a small method (like `ShowEffect`), so the log is not read twice. |
-| `MatchPresentationBehaviour` (changed) | `Runtime/Match/` | keeps the umpire's network event, the receivers and the home-run entry; its sound goes to `CrowdBehaviour.PlayReaction(kind, manual)`. Its own AudioSource is removed. |
+| `CrowdBehaviour` (new) | `Runtime/Match/` (on `MatchManager/Crowd`, with its 8 voices as children) | tension, ambient layers, reaction slots, organ interludes, voice probe. Reads the match itself (`_OnMatchChanged` listener). Local only, no sync (`None`). |
+| `CrowdSoundSettingsBehaviour` (new) | `Runtime/Match/` (menu `Logic/VVBCSoundSettings`) | the Config / Sound page and the PlayerData volumes; the crowd registers with it at Start and is pushed the values. |
+| `CrowdBallAdapterBehaviour` (new) | `Runtime/` (root adapter) | Match/ cannot see Ball/ ([match module layout](match-state.md)): registers as the main Ball's presentation listener and forwards one call per event to `CrowdBehaviour`: a batted flight's speed and angle (`OnBattedFlight`), and every newly accepted Throw state's publisher and distance from the pitching plate (`OnBallThrow`; the crowd checks the defence's pitcher and counts). A Throw state republished under a new sequence (same accepted time) is not counted again. |
+| `UmpireCallBehaviour` (changed) | `Runtime/Match/` | already reads each applied ruling once (event id, `maxCallAgeSeconds`): forwards each new ruling to `CrowdBehaviour.OnRuling(playId, code, result, outcome, arg, player)` and each play Time commits to `OnTime(playId)`, from small public methods (`ForwardRuling`, `ForwardTime`), so the log is not read twice. |
+| `MatchPresentationBehaviour` (changed) | `Runtime/Match/` | keeps the umpire's network event, the receivers and the home-run entry; its sound goes to `CrowdBehaviour.PlayReaction(kind, manual)`. Its AudioSource field stays, unused, so the variable tables of placed instances keep their object indices. |
 
 Cross-Behaviour calls stay out of the hot or large methods
 ([T# performance](tsharp-performance.md)): each forwarder is a small method holding only its
@@ -283,7 +286,7 @@ playing and the ones of those that are virtual, and writes one
 [diagnostic](diagnostic-logging.md) line:
 
 ```text
-[VVBC-EVT] {"fmt":1,"comp":"crowd","ev":"voice.probe","reaction":"HomeRun","playing":14,"virtual":0, ...}
+[VVBC-EVT] {"fmt":1,"comp":"crowd","ev":"crowd.voice.probe","reaction":"HomeRun","playing":14,"virtual":0, ...}
 ```
 
 Event-driven only (a few lines per game), no per-frame polling. It tells whether VVBC's own voices
@@ -319,13 +322,17 @@ Both are kept to these two points until the sequencer's design asks for more.
 `crowdApplauseClip`, `crowdHomeRunClip` and their volumes):
 
 - `crowd.ambient.base`, `crowd.ambient.excited`: loop clips; volumes `baseQuiet`, `baseLoud`,
-  `excitedMax`; `fadeSeconds`; `duckDb`.
+  `excitedMax`; `fadeSeconds`; the duck as a factor (`crowdDuckVolume` 0.63 = −4 dB).
 - `crowd.reaction.<category>`: clip arrays and a volume per category.
 - `crowd.tension.*`: weights, `base`, `betweenInnings`, `preGame`, `postGame`, `postGameSeconds`,
   `practiceLevel`.
-- `crowd.swell.*`: `minSpeed`, `angleRange`, `minCarry`, `maxSeconds`.
+- `crowd.swell.*`: `minSpeed`, `angleRange`, `maxSeconds`. The carry (no drag) only scales the
+  swell's volume (full at 110 m, at least 0.4).
 - `crowd.pickoff.moundRadius`.
 - `crowd.interlude.<moment>`: clip arrays and a volume per moment; `interludeFadeSeconds`.
+
+The root's field names are flat (`crowdAmbientBaseClip`, `crowdCheerLargeClips`,
+`crowdOrganTimeVolume`, ...; [config system](config-system.md)); the bake accepts `AudioClip[]`.
 
 Emitter positions, spatial blend, rolloff and filters are set on the scene's AudioSources (and
 their `VRCSpatialAudioSource`), not in the config.

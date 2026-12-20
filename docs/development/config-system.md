@@ -84,7 +84,7 @@ Remote sounds are unchanged: each client plays them with its own copy of the sce
 | `tag.contact` | `tagContactClip`, `tagContactVolume` | `TagContactFeedbackBehaviour` |
 | `umpire.*` (11 calls) | `umpire<Call>Clip`, `umpire<Call>Volume` | `UmpireCallBehaviour` |
 | `umpire.effect` | `umpireEffectOut/SafeColor` (Color), `umpireEffectEmission`, `umpireEffectTextHeight/Size/Seconds`, `umpireEffectBarrierHeight/Radius/Seconds`, `umpireEffectShatterDelay` | `UmpireCallEffectBehaviour` ([call effects](automatic-umpire.md#call-effects)) |
-| `crowd.*` | `crowdCheer/Groan/Applause/HomeRunClip`, `crowd…Volume` | `MatchPresentationBehaviour` (the home run clip: [home run presentation](umpire-console.md#calls-and-effects); the package default has none) |
+| `crowd.*` | `crowdAmbient*`, `crowdDuckVolume`, `crowdTension*`, `crowd<Reaction>Clips` (AudioClip arrays) / `crowd<Reaction>Volume`, `crowdSwell*`, `crowdPickoffMoundRadius`, `crowdOrgan<Moment>Clips` / `crowdOrgan<Moment>Volume`, `crowdOrganFadeSeconds` | `CrowdBehaviour` ([crowd audio](crowd-audio.md); read once at Start; the package default has no clips) |
 | `umpire.review` | `umpireReviewClip`, `umpireReviewVolume` | `MatchPresentationBehaviour` ([review beep](automatic-umpire.md#review-items-manual-rulings-and-corrections); the package default is `Runtime/Sounds/UmpireReviewBeep.wav`) |
 | `knock.hitSoundFullSpeedKmh` | `knockHitSoundFullSpeedKmh` | `AutomaticKnockBehaviour` |
 

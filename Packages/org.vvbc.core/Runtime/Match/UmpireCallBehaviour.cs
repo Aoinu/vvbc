@@ -129,6 +129,8 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     public MatchPresentationBehaviour presentation;
     [Tooltip("Shows OUT / SAFE over the player each such call was about. Optional.")]
     public UmpireCallEffectBehaviour callEffect;
+    [Tooltip("The crowd: hears every applied ruling and the plays Time ends (crowd-audio.md). Optional.")]
+    public CrowdBehaviour crowd;
 
     [Header("Timing")]
     [Tooltip("A ruling older than this (server time) when it arrives is not called. Default 3.")]
@@ -383,7 +385,11 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             if (index < plays && match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId) == committed)
             {
                 int reason = match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryEndReason);
-                if (reason == PlayRules.DeadTime || reason == PlayRules.DeadForcedTime) Enqueue(CallTime);
+                if (reason == PlayRules.DeadTime || reason == PlayRules.DeadForcedTime)
+                {
+                    Enqueue(CallTime);
+                    if (crowd != null) ForwardTime(committed);
+                }
             }
         }
         PlayNext();
@@ -406,6 +412,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             int code = match.AdjHistoryEntry(index, e, PlayEvents.LogCode);
             int result = match.AdjHistoryEntry(index, e, PlayEvents.LogResult);
             int outcome = match.AdjHistoryEntry(index, e, PlayEvents.LogOutcome);
+            if (crowd != null) ForwardRuling(playId, code, result, outcome, match.AdjHistoryEntry(index, e, PlayEvents.LogArg), match.AdjHistoryEntry(index, e, PlayEvents.LogPlayer));
             // A home run has no call: every client plays the home run presentation instead.
             if (PlayRules.IsHomeRunAward(code, result, match.AdjHistoryEntry(index, e, PlayEvents.LogArg)))
             {
@@ -441,6 +448,18 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     {
         _effects++;
         callEffect.Show(effect, playerId);
+    }
+
+    // The crowd's forwarders: public, so the call into the crowd saves only their own locals, not
+    // FollowPlay's (a private helper would be inlined back).
+    public void ForwardRuling(int playId, int code, int result, int outcome, int arg, int player)
+    {
+        crowd.OnRuling(playId, code, result, outcome, arg, player);
+    }
+
+    public void ForwardTime(int playId)
+    {
+        crowd.OnTime(playId);
     }
 
     private void RememberAll()

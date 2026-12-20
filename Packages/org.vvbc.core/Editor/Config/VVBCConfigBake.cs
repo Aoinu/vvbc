@@ -37,14 +37,14 @@ namespace VVBC.Editor
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
         }
 
-        // The baked settings: every AudioClip, float and Color field of the asset, by field name.
+        // The baked settings: every AudioClip, AudioClip[], float and Color field of the asset, by field name.
         internal static FieldInfo[] Fields
         {
             get
             {
                 if (_fields == null)
                     _fields = typeof(VVBCConfigAsset).GetFields(BindingFlags.Instance | BindingFlags.Public)
-                        .Where(f => f.FieldType == typeof(AudioClip) || f.FieldType == typeof(float) || f.FieldType == typeof(Color)).ToArray();
+                        .Where(f => f.FieldType == typeof(AudioClip) || f.FieldType == typeof(AudioClip[]) || f.FieldType == typeof(float) || f.FieldType == typeof(Color)).ToArray();
                 return _fields;
             }
         }
@@ -79,7 +79,12 @@ namespace VVBC.Editor
             }
             int written = 0;
             foreach (FieldInfo field in Fields)
-                if (UdonFields.WriteGenerated(root, field.Name, field.FieldType, field.GetValue(config))) written++;
+            {
+                object value = field.GetValue(config);
+                // A copy of an array: the root must not share the asset's own array.
+                if (value is AudioClip[] clips) value = (AudioClip[])clips.Clone();
+                if (UdonFields.WriteGenerated(root, field.Name, field.FieldType, value)) written++;
+            }
             if (written > 0 && markDirty)
             {
                 EditorUtility.SetDirty(root);

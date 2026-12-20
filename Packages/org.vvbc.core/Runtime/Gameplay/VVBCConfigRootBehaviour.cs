@@ -106,15 +106,58 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public float umpireEffectBarrierSeconds;
     public float umpireEffectShatterDelay;
 
-    [Header("Crowd effects")]
-    public AudioClip crowdCheerClip;
-    public AudioClip crowdGroanClip;
-    public AudioClip crowdApplauseClip;
-    public AudioClip crowdHomeRunClip;
-    public float crowdCheerVolume;
-    public float crowdGroanVolume;
-    public float crowdApplauseVolume;
+    [Header("Crowd (CrowdBehaviour)")]
+    public AudioClip crowdAmbientBaseClip;
+    public AudioClip crowdAmbientExcitedClip;
+    public float crowdAmbientBaseQuietVolume;
+    public float crowdAmbientBaseLoudVolume;
+    public float crowdAmbientExcitedMaxVolume;
+    public float crowdAmbientFadeSeconds;
+    public float crowdDuckVolume;
+    public float crowdTensionBase;
+    public float crowdTensionLate;
+    public float crowdTensionClose;
+    public float crowdTensionRunners;
+    public float crowdTensionCount;
+    public float crowdTensionTwoOuts;
+    public float crowdTensionWalkOff;
+    public float crowdTensionBetweenInnings;
+    public float crowdTensionPreGame;
+    public float crowdTensionPostGame;
+    public float crowdTensionPractice;
+    public float crowdTensionPostGameSeconds;
+    public AudioClip[] crowdSwellClips;
+    public AudioClip[] crowdCheerSmallClips;
+    public AudioClip[] crowdCheerLargeClips;
+    public AudioClip[] crowdHomeRunClips;
+    public AudioClip[] crowdSighClips;
+    public AudioClip[] crowdApplauseClips;
+    public AudioClip[] crowdSurpriseClips;
+    public AudioClip[] crowdBooClips;
+    public AudioClip[] crowdGameEndClips;
+    public float crowdSwellVolume;
+    public float crowdCheerSmallVolume;
+    public float crowdCheerLargeVolume;
     public float crowdHomeRunVolume;
+    public float crowdSighVolume;
+    public float crowdApplauseVolume;
+    public float crowdSurpriseVolume;
+    public float crowdBooVolume;
+    public float crowdGameEndVolume;
+    public float crowdSwellMinSpeedKmh;
+    public float crowdSwellMinAngle;
+    public float crowdSwellMaxAngle;
+    public float crowdSwellMaxSeconds;
+    public float crowdPickoffMoundRadius;
+    public AudioClip[] crowdOrganHalfInningClips;
+    public AudioClip[] crowdOrganTimeClips;
+    public AudioClip[] crowdOrganGameStartClips;
+    public AudioClip[] crowdOrganGameEndClips;
+    public float crowdOrganHalfInningVolume;
+    public float crowdOrganTimeVolume;
+    public float crowdOrganGameStartVolume;
+    public float crowdOrganGameEndVolume;
+    public float crowdOrganFadeSeconds;
 
     [Header("Automatic knock")]
     public float knockHitSoundFullSpeedKmh;

@@ -260,6 +260,7 @@ pitching on, as with the Pitcher row's own button.
 | Practice / BP | `PracticeEquipmentToggleBehaviour` + the nested `PitchSettingsPage` | [batting pitcher](home-plate-set.md#main-field) |
 | Practice / Knock | `AutomaticKnockPanelBehaviour` (+ `PracticeEquipmentToggleBehaviour`) | [automatic knock](automatic-knock.md) |
 | Config / Ball | `BallVisibilitySettingsBehaviour` (`Logic/VVBCBallVisibility`) | [ball visibility](ball-visibility.md) |
+| Config / Sound | `CrowdSoundSettingsBehaviour` (`Logic/VVBCSoundSettings`) | [crowd audio](crowd-audio.md#personal-volume-d6) |
 | Match / Perk Rules | `PerkRulesPageBehaviour` (`Logic/PerkRules`) | [perk build](perk-build.md#62-match--perk-rules-ページ新規) |
 | Perks / Build | `PerkBuildPageBehaviour` (`Logic/PerkBuild`) | [perk build](perk-build.md#115-build-タブ) |
 | Perks / Perks | `PerkPageBehaviour` (`Logic/Perks`) | [player perks](player-perks.md#menu-pages) |
@@ -430,6 +431,12 @@ field's Ball (the knock's) and the knock's waiting ball.
 OTHERS' GLOVES (AI fielders included) and OTHERS' CUSTOM SKINS, each a row with a SlideSwitch (on =
 shown). The view is the settings store on `Logic/VVBCGloveDisplay`, the name every glove and AI body
 looks it up by.
+
+**Sound.** The local player's [crowd volumes](crowd-audio.md#personal-volume-d6) (page 11): AMBIENT,
+REACTIONS and ORGAN, each a row with a VOLUME slider (0-100 %, step 5, default 100). The values are
+kept in PlayerData (`vvbc.volume.*`). The view is the settings store on `Logic/VVBCSoundSettings`, the
+name the crowd looks it up by; umpire calls and the sounds of play are not affected. The CHEER row
+comes with the cheer-song package.
 
 Player / **Glove** (page 9, `GloveStylePageBehaviour`): the glove type buttons (in a match only the
 role's types while the ball is dead), the worn type's fine adjustment and its reset, the worn type's

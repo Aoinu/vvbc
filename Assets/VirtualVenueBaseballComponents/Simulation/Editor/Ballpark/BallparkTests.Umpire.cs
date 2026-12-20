@@ -348,8 +348,11 @@ namespace VVBC.Simulation
                     {
                         for (int i = presentedSeen[id]; i < presented; i++)
                         {
-                            var source = (AudioSource)presentation.GetProgramVariable("audioSource");
-                            string clip = source && source.isPlaying && source.clip ? source.clip.name : "(silent)";
+                            // The sound is the crowd's reaction, queued for the next frame (CrowdBehaviour).
+                            var crowd = presentation.GetProgramVariable("crowd") as UdonBehaviour;
+                            int reaction = crowd ? (int)Call(crowd, "GetPendingReaction") : 0;
+                            if (reaction == 0 && crowd) reaction = (int)Call(crowd, "GetCurrentReaction");
+                            string clip = reaction == CrowdReactionHomeRun ? HomeRunReaction : reaction == 0 ? "(silent)" : "reaction " + reaction;
                             presentations[id].Add((now, (int)Call(presentation, "GetLastEffect"), clip));
                             Record($"player {id} plays a match presentation", "-", $"effect {presentations[id].Last().effect}, {clip} at {now:0.000}");
                         }
@@ -1119,12 +1122,16 @@ namespace VVBC.Simulation
 
         const int EffectHomeRun = 5;   // MatchPresentationBehaviour.EffectHomeRun
 
-        // The crowd's home-run clip (VVBCConfigRoot.crowdHomeRunClip), which MatchPresentation plays.
+        const int CrowdReactionHomeRun = 4;   // CrowdBehaviour.ReactionHomeRun
+        const string HomeRunReaction = "HomeRun";
+
+        // The crowd's home-run reaction (VVBCConfigRoot.crowdHomeRunClips), which MatchPresentation
+        // hands to the crowd; null when the config has no home-run clip.
         static string HomeRunClip()
         {
             var root = GameObject.Find("VVBCConfigRoot");
             var config = root ? root.GetComponent<UdonBehaviour>() : null;
-            return config && config.GetProgramVariable("crowdHomeRunClip") is AudioClip clip && clip ? clip.name : null;
+            return config && config.GetProgramVariable("crowdHomeRunClips") is AudioClip[] clips && clips.Length > 0 && clips[0] ? HomeRunReaction : null;
         }
 
         // A home run plays the home-run presentation once on every client (no umpire press: each
