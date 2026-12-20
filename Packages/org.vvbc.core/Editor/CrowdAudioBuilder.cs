@@ -34,6 +34,7 @@ namespace VVBC.Editor
         internal const int PriorityAmbient = 200;
 
         // Name, local position (MatchManager at home plate, the field toward -Z, 1B at -X), priority, loop.
+        // Loops are the ambient: one emitter high over the middle of the ballpark, spread wider.
         private struct Voice
         {
             public string name;
@@ -49,12 +50,14 @@ namespace VVBC.Editor
             }
         }
 
+        private static readonly Vector3 AmbientPosition = new Vector3(0f, 35f, -45f);
+        // The old 1B / 3B stand emitters, removed by Build (crowd-audio.md#emitters-and-layers).
+        private static readonly string[] RemovedVoices = { "AmbientBase1B", "AmbientBase3B", "AmbientExcited1B", "AmbientExcited3B" };
+
         private static readonly Voice[] Voices =
         {
-            new Voice("AmbientBase1B", new Vector3(-45f, 12f, -15f), PriorityAmbient, true),
-            new Voice("AmbientBase3B", new Vector3(45f, 12f, -15f), PriorityAmbient, true),
-            new Voice("AmbientExcited1B", new Vector3(-45f, 12f, -15f), PriorityAmbient, true),
-            new Voice("AmbientExcited3B", new Vector3(45f, 12f, -15f), PriorityAmbient, true),
+            new Voice("AmbientBase", AmbientPosition, PriorityAmbient, true),
+            new Voice("AmbientExcited", AmbientPosition, PriorityAmbient, true),
             new Voice("ReactionA", new Vector3(0f, 15f, 25f), PriorityReaction, false),
             new Voice("ReactionB", new Vector3(0f, 15f, 25f), PriorityReaction, false),
             new Voice("OrganA", new Vector3(0f, 22f, -120f), PriorityMusic, false),
@@ -85,14 +88,19 @@ namespace VVBC.Editor
                 if (controller == null || presentation == null || umpireCall == null)
                     throw new InvalidOperationException("MatchManager.prefab lacks the controller, the presentation or the umpire calls");
                 var crowdObject = Child(root.transform, CrowdName);
+                foreach (var removed in RemovedVoices)
+                {
+                    var old = crowdObject.transform.Find(removed);
+                    if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+                }
                 var crowd = Find(crowdObject, "CrowdBehaviour") ?? AddUdon(crowdObject, "CrowdBehaviour", MatchFolder);
                 var sources = new AudioSource[Voices.Length];
                 for (int i = 0; i < Voices.Length; i++) sources[i] = EnsureVoice(crowdObject.transform, Voices[i]);
                 Set(crowd, "match", controller);
-                Set(crowd, "ambientBaseSources", new[] { sources[0], sources[1] });
-                Set(crowd, "ambientExcitedSources", new[] { sources[2], sources[3] });
-                Set(crowd, "reactionSources", new[] { sources[4], sources[5] });
-                Set(crowd, "organSources", new[] { sources[6], sources[7] });
+                Set(crowd, "ambientBaseSources", new[] { sources[0] });
+                Set(crowd, "ambientExcitedSources", new[] { sources[1] });
+                Set(crowd, "reactionSources", new[] { sources[2], sources[3] });
+                Set(crowd, "organSources", new[] { sources[4], sources[5] });
                 var adapterObject = Child(root.transform, AdapterName);
                 var adapter = Find(adapterObject, "CrowdBallAdapterBehaviour") ?? AddUdon(adapterObject, "CrowdBallAdapterBehaviour", RuntimeFolder);
                 Set(adapter, "crowd", crowd);
@@ -100,7 +108,7 @@ namespace VVBC.Editor
                 Set(umpireCall, "crowd", crowd);
                 ApplyPriorities(root);
                 PrefabUtility.SaveAsPrefabAsset(root, MatchManagerPath);
-                Debug.Log("[VVBC] MatchManager.prefab: crowd, its 8 voices and the ball adapter");
+                Debug.Log("[VVBC] MatchManager.prefab: crowd, its " + Voices.Length + " voices and the ball adapter");
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
@@ -115,7 +123,8 @@ namespace VVBC.Editor
         }
 
         // A crowd voice: 3D with a wide volumetric radius (low localisation, crowd-audio.md#playback),
-        // the AudioSource's own linear curve, played from code only.
+        // the AudioSource's own linear curve, played from code only. The ambient loops are flatter
+        // still: mostly 2D, no attenuation inside the ballpark.
         private static AudioSource EnsureVoice(Transform parent, Voice voice)
         {
             bool created = parent.Find(voice.name) == null;
@@ -127,10 +136,10 @@ namespace VVBC.Editor
             source.playOnAwake = false;
             source.loop = voice.loop;
             source.priority = voice.priority;
-            source.spatialBlend = 0.5f;
+            source.spatialBlend = voice.loop ? 0.25f : 0.5f;
             source.dopplerLevel = 0f;
             source.rolloffMode = AudioRolloffMode.Linear;
-            source.minDistance = 60f;
+            source.minDistance = voice.loop ? 150f : 60f;
             source.maxDistance = 400f;
             source.volume = 0f;
             UploadReadiness.AddSpatialAudio(source);
@@ -138,7 +147,7 @@ namespace VVBC.Editor
             spatial.Gain = 0f;
             spatial.Near = 0f;
             spatial.Far = 400f;
-            spatial.VolumetricRadius = 40f;
+            spatial.VolumetricRadius = voice.loop ? 100f : 40f;
             spatial.UseAudioSourceVolumeCurve = true;
             spatial.EnableSpatialization = true;
             return source;
@@ -233,10 +242,10 @@ namespace VVBC.Editor
             var crowdObject = crowd.gameObject.transform;
             var voices = new AudioSource[Voices.Length];
             for (int i = 0; i < Voices.Length; i++) voices[i] = crowdObject.Find(Voices[i].name).GetComponent<AudioSource>();
-            SceneSet(crowd, "ambientBaseSources", new[] { voices[0], voices[1] });
-            SceneSet(crowd, "ambientExcitedSources", new[] { voices[2], voices[3] });
-            SceneSet(crowd, "reactionSources", new[] { voices[4], voices[5] });
-            SceneSet(crowd, "organSources", new[] { voices[6], voices[7] });
+            SceneSet(crowd, "ambientBaseSources", new[] { voices[0] });
+            SceneSet(crowd, "ambientExcitedSources", new[] { voices[1] });
+            SceneSet(crowd, "reactionSources", new[] { voices[2], voices[3] });
+            SceneSet(crowd, "organSources", new[] { voices[4], voices[5] });
             // Probe: the crowd, the umpire calls, the main ball and the main home plate.
             var probe = new List<AudioSource>(voices);
             var call = matchManager.transform.Find("UmpireCall");

@@ -122,11 +122,11 @@ namespace VVBC.Editor
         [Tooltip("How long the OUT barrier shows before it shatters, in s.")] public float umpireEffectShatterDelay = 0.2f;
 
         [Header("Crowd ambient (docs/development/crowd-audio.md#ambient)")]
-        [Tooltip("Base murmur loop, played on both stand emitters.")] public AudioClip crowdAmbientBaseClip;
+        [Tooltip("Base murmur loop (a seamless loop), played from the ambient emitter.")] public AudioClip crowdAmbientBaseClip;
         [Tooltip("Excited murmur loop, faded in with the tension.")] public AudioClip crowdAmbientExcitedClip;
-        [Range(0f, 1f), Tooltip("Base layer volume at tension 0.")] public float crowdAmbientBaseQuietVolume = 0.35f;
-        [Range(0f, 1f), Tooltip("Base layer volume at tension 1.")] public float crowdAmbientBaseLoudVolume = 0.6f;
-        [Range(0f, 1f), Tooltip("Excited layer volume at tension 1 (silent up to tension 0.3).")] public float crowdAmbientExcitedMaxVolume = 0.8f;
+        [Range(0f, 1f), Tooltip("Base layer volume at tension 0.")] public float crowdAmbientBaseQuietVolume = 0.25f;
+        [Range(0f, 1f), Tooltip("Base layer volume at tension 1.")] public float crowdAmbientBaseLoudVolume = 0.4f;
+        [Range(0f, 1f), Tooltip("Excited layer volume at tension 1 (silent up to tension 0.3).")] public float crowdAmbientExcitedMaxVolume = 0.5f;
         [Tooltip("Seconds the ambient takes to move across the whole volume range.")] public float crowdAmbientFadeSeconds = 2f;
         [Range(0f, 1f), Tooltip("Ambient multiplier while a reaction, an interlude or a cheer song plays (0.63 = -4 dB).")] public float crowdDuckVolume = 0.63f;
 

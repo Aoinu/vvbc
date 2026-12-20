@@ -40,8 +40,8 @@ MonoBehaviour:
     outs: %SystemInt32, 0\n    .export outs\n    runnerMask: %SystemInt32, 0\n   
     .export runnerMask\n    batterId: %SystemInt32, 0\n    .export batterId\n   
     _ambientBaseClip: %UnityEngineAudioClip, null\n    _ambientExcitedClip: %UnityEngineAudioClip,
-    null\n    _baseQuiet: %SystemSingle, 0.35\n    _baseLoud: %SystemSingle, 0.6\n   
-    _excitedMax: %SystemSingle, 0.8\n    _ambientFadeSeconds: %SystemSingle, 2\n   
+    null\n    _baseQuiet: %SystemSingle, 0.25\n    _baseLoud: %SystemSingle, 0.4\n   
+    _excitedMax: %SystemSingle, 0.5\n    _ambientFadeSeconds: %SystemSingle, 2\n   
     _duckFactor: %SystemSingle, 0.63\n    _swellClips: %UnityEngineAudioClipArray,
     null\n    _cheerSmallClips: %UnityEngineAudioClipArray, null\n    _cheerLargeClips:
     %UnityEngineAudioClipArray, null\n    _homeRunClips: %UnityEngineAudioClipArray,
@@ -6823,7 +6823,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 79d2d0c9abf909d49bd785bb9a2232c6, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 6fdf067c5cd2295487cb9d3c74c373c0b6979e97d3333212e60b1c3d70741e0d
+  sourceFingerprint: 50e7c154f170ecfd08da4c8910ed8cae41afdaed75cfa4884809131b16c73120
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -6998,8 +6998,8 @@ MonoBehaviour:
     outs: %SystemInt32, 0\n    .export outs\n    runnerMask: %SystemInt32, 0\n   
     .export runnerMask\n    batterId: %SystemInt32, 0\n    .export batterId\n   
     _ambientBaseClip: %UnityEngineAudioClip, null\n    _ambientExcitedClip: %UnityEngineAudioClip,
-    null\n    _baseQuiet: %SystemSingle, 0.35\n    _baseLoud: %SystemSingle, 0.6\n   
-    _excitedMax: %SystemSingle, 0.8\n    _ambientFadeSeconds: %SystemSingle, 2\n   
+    null\n    _baseQuiet: %SystemSingle, 0.25\n    _baseLoud: %SystemSingle, 0.4\n   
+    _excitedMax: %SystemSingle, 0.5\n    _ambientFadeSeconds: %SystemSingle, 2\n   
     _duckFactor: %SystemSingle, 0.63\n    _swellClips: %UnityEngineAudioClipArray,
     null\n    _cheerSmallClips: %UnityEngineAudioClipArray, null\n    _cheerLargeClips:
     %UnityEngineAudioClipArray, null\n    _homeRunClips: %UnityEngineAudioClipArray,
@@ -13804,8 +13804,8 @@ MonoBehaviour:
     outs: %SystemInt32, 0\n    .export outs\n    runnerMask: %SystemInt32, 0\n   
     .export runnerMask\n    batterId: %SystemInt32, 0\n    .export batterId\n   
     _ambientBaseClip: %UnityEngineAudioClip, null\n    _ambientExcitedClip: %UnityEngineAudioClip,
-    null\n    _baseQuiet: %SystemSingle, 0.35\n    _baseLoud: %SystemSingle, 0.6\n   
-    _excitedMax: %SystemSingle, 0.8\n    _ambientFadeSeconds: %SystemSingle, 2\n   
+    null\n    _baseQuiet: %SystemSingle, 0.25\n    _baseLoud: %SystemSingle, 0.4\n   
+    _excitedMax: %SystemSingle, 0.5\n    _ambientFadeSeconds: %SystemSingle, 2\n   
     _duckFactor: %SystemSingle, 0.63\n    _swellClips: %UnityEngineAudioClipArray,
     null\n    _cheerSmallClips: %UnityEngineAudioClipArray, null\n    _cheerLargeClips:
     %UnityEngineAudioClipArray, null\n    _homeRunClips: %UnityEngineAudioClipArray,

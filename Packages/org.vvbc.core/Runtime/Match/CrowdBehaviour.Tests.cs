@@ -32,7 +32,7 @@ public partial class CrowdBehaviour
         float quiet = GetBaseTarget();
         SetAmbientTargets(1f);
         Assert.IsTrue(GetBaseTarget() > quiet);
-        Assert.IsTrue(GetExcitedTarget() > 0.79f);
+        Assert.IsTrue(GetExcitedTarget() > _excitedMax - 0.01f, "loud: the excited layer at its maximum");
         int steps = 0;
         while (StepFades(0.1f) && steps < 100) steps++;
         Assert.IsTrue(steps < 100, "the fade settles");

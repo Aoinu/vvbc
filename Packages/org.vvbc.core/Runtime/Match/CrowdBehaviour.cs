@@ -158,9 +158,9 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     // ---- Configuration (VVBCConfigRoot crowd*; the defaults apply without a root) ----
     private AudioClip _ambientBaseClip;
     private AudioClip _ambientExcitedClip;
-    private float _baseQuiet = 0.35f;
-    private float _baseLoud = 0.6f;
-    private float _excitedMax = 0.8f;
+    private float _baseQuiet = 0.25f;
+    private float _baseLoud = 0.4f;
+    private float _excitedMax = 0.5f;
     private float _ambientFadeSeconds = 2f;
     private float _duckFactor = 0.63f;
     private AudioClip[] _swellClips = new AudioClip[0];

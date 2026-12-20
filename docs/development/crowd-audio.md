@@ -34,7 +34,7 @@ receivers (`_OnFireworks`, `_OnHomeRun`) are kept as they are.
 
 | Layer | Plays | Driven by | Sync |
 |---|---|---|---|
-| Ambient | two looping layers (base murmur, excitement) on stand emitters | a **tension** value from the synced match state | none: every client computes it |
+| Ambient | two looping layers (base murmur, excitement) on one emitter over the middle of the ballpark | a **tension** value from the synced match state | none: every client computes it |
 | Reactions | one-shots (swell, cheer, sigh, applause, surprise, boo) | applied rulings, ball flight, pickoffs, the umpire's buttons | none (the buttons: the existing network event) |
 | Interludes | short prepared organ clips at breaks | half-inning change, Time, game start / end | none |
 
@@ -45,7 +45,7 @@ reaction of the past (as with the umpire calls).
 
 | Behaviour | Folder | Role |
 |---|---|---|
-| `CrowdBehaviour` (new) | `Runtime/Match/` (on `MatchManager/Crowd`, with its 8 voices as children) | tension, ambient layers, reaction slots, organ interludes, voice probe. Reads the match itself (`_OnMatchChanged` listener). Local only, no sync (`None`). |
+| `CrowdBehaviour` (new) | `Runtime/Match/` (on `MatchManager/Crowd`, with its 6 voices as children) | tension, ambient layers, reaction slots, organ interludes, voice probe. Reads the match itself (`_OnMatchChanged` listener). Local only, no sync (`None`). |
 | `CrowdSoundSettingsBehaviour` (new) | `Runtime/Match/` (menu `Logic/VVBCSoundSettings`) | the Config / Sound page and the PlayerData volumes; the crowd registers with it at Start and is pushed the values. |
 | `CrowdBallAdapterBehaviour` (new) | `Runtime/` (root adapter) | Match/ cannot see Ball/ ([match module layout](match-state.md)): registers as the main Ball's presentation listener and forwards one call per event to `CrowdBehaviour`: a batted flight's speed and angle (`OnBattedFlight`), and every newly accepted Throw state's publisher and distance from the pitching plate (`OnBallThrow`; the crowd checks the defence's pitcher and counts). A Throw state republished under a new sequence (same accepted time) is not counted again. |
 | `UmpireCallBehaviour` (changed) | `Runtime/Match/` | already reads each applied ruling once (event id, `maxCallAgeSeconds`): forwards each new ruling to `CrowdBehaviour.OnRuling(playId, code, result, outcome, arg, player)` and each play Time commits to `OnTime(playId)`, from small public methods (`ForwardRuling`, `ForwardTime`), so the log is not read twice. |
@@ -59,14 +59,22 @@ arguments.
 
 ### Emitters and layers
 
-- **Emitters:** two positions, the 1B-side and 3B-side stands (scene transforms, set per scene).
-- **Layers:** each emitter plays two loops at once: **Base** (calm murmur) and **Excited** (dense,
-  agitated murmur). 4 looping voices in all. No clip switching: only the two layer volumes move.
-- **Localisation:** low: `spatialBlend` about 0.3–0.5, a large VRC volumetric radius, the AudioSource
-  curve used (`UseAudioSourceVolumeCurve` on), so the whole field hears it with only a hint of
-  direction. Exact values and any filters (low-pass, reverb) are tuning items, in the config.
-- Loops start at `Start` with a random start position per emitter (`timeSamples`), so the two sides
-  never phase.
+- **Emitter:** one position high over the middle of the ballpark (builder default 35 m up, 45 m
+  toward the field from home plate; a scene transform, adjustable per scene). Not the 1B / 3B stands:
+  two side emitters each looping on its own was heard as the crowd moving from side to side
+  (ClientSim, 2026-12-20).
+- **Layers:** the emitter plays two loops at once: **Base** (calm murmur) and **Excited** (dense,
+  agitated murmur). 2 looping voices. No clip switching: only the two layer volumes move.
+- **Localisation:** lower than the other crowd voices: `spatialBlend` 0.25, a VRC volumetric radius
+  of 100 m and a linear curve flat to 150 m (`UseAudioSourceVolumeCurve` on), so the whole ballpark
+  hears it at one level with almost no direction. Filters (low-pass, reverb) are tuning items.
+- **Clips must be seamless loops:** the edit is done on a copy of the source recording (the tail
+  cross-faded into the head), never on the original. A clip that does not loop is heard as a seam
+  every cycle.
+- Loops start at `Start` with a random start position per layer (`timeSamples`), so the two layers
+  never phase when they share a clip.
+- **Levels** (config defaults): base 0.25 quiet → 0.4 loud, excited up to 0.5, before the personal
+  AMBIENT volume. Lowered from 0.35 / 0.6 / 0.8 after the ClientSim check (2026-12-20).
 
 ### Tension (0–1)
 
@@ -131,7 +139,7 @@ when there are two or more).
 ### Playback
 
 - **Slots:** two reaction voices (A/B) at a source behind home plate (same low localisation as the
-  ambient), so a new reaction can cross-fade over the old one (0.2 s). Total crowd voices: 4 + 2.
+  ambient), so a new reaction can cross-fade over the old one (0.2 s). Total crowd voices: 2 + 2.
 - **Priority:** `HomeRun` / `GameEnd` 4, `CheerLarge` / `Boo` 3, `CheerSmall` / `Applause` /
   `Sigh` 2, `Surprise` / `Swell` 1. A reaction replaces the playing one if its priority is equal or
   higher; a lower one is dropped. Reactions arriving in the same frame (rulings read together):
@@ -213,7 +221,7 @@ moment out). One clip is picked at random. Interludes play in matches only, neve
 ### Playback
 
 - **Channel:** one music voice of its own (with a second for a 0.5 s cross-fade), at the
-  scoreboard / PA position, low localisation like the crowd. Total crowd-side voices: 6 + 2.
+  scoreboard / PA position, low localisation like the crowd. Total crowd-side voices: 4 + 2.
 - **Ends early:** when its end condition comes first (play resumes), it fades out over
   `interludeFadeSeconds` (about 1 s). A new interlude replaces a running one.
 - **Ducking:** while an interlude plays, the ambient ducks like for a reaction. Reactions still play
@@ -258,7 +266,7 @@ peak.
 
 | Group | Max voices |
 |---|---|
-| Crowd (this document) | 8: ambient 4, reactions 2, organ 2 |
+| Crowd (this document) | 6: ambient 2, reactions 2, organ 2 |
 | Cheer songs (sequencer package) | 8 — a requirement handed to the sequencer's design |
 
 ### Priorities
