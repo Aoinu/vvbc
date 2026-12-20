@@ -190,6 +190,37 @@ public partial class CrowdBehaviour
     }
 
     [TsukimiTest]
+    public void OnlyAStrikeoutThatPutsTheBatterOutCuesTheOrgan()
+    {
+        int ok = PlayRules.ResultApplied;
+        _strikeoutCue = false;
+        ReactionForRuling(1, PlayRules.JudgeCalledStrike, ok, 0, 0, 7, 0.0);
+        Assert.IsFalse(_strikeoutCue, "a strike that ends nothing");
+        ReactionForRuling(2, PlayRules.JudgeThirdStrikeUncaught, ok, 0, 0, 7, 0.0);
+        Assert.IsFalse(_strikeoutCue, "an uncaught third strike: the batter runs");
+        ReactionForRuling(3, PlayRules.JudgeStrikeoutCaught, ok, 0, 0, 7, 0.0);
+        Assert.IsTrue(_strikeoutCue, "a strikeout");
+    }
+
+    [TsukimiTest]
+    public void ABreakInterludeWaitsForTheSting()
+    {
+        Assert.IsTrue(IsSting(MomentStrikeout));
+        Assert.IsTrue(IsSting(MomentHomeRun));
+        Assert.IsFalse(IsSting(MomentHalfInning));
+        interludeActive = true;
+        _organMoment = MomentStrikeout;
+        _organEndsAt = 10.0;
+        Assert.IsTrue(DeferInterlude(MomentHalfInning, 7, 9.0), "the change waits for the strikeout sting");
+        Assert.AreEqual(MomentHalfInning, _deferredMoment);
+        Assert.AreEqual(7, _deferredSeed);
+        Assert.IsFalse(DeferInterlude(MomentHomeRun, 1, 9.0), "a sting never waits");
+        Assert.IsFalse(DeferInterlude(MomentTime, 1, 10.5), "the sting is over");
+        _organMoment = MomentHalfInning;
+        Assert.IsFalse(DeferInterlude(MomentTime, 1, 9.0), "a break interlude is replaced, not waited for");
+    }
+
+    [TsukimiTest]
     public void ReactionNamesForTheProbe()
     {
         Assert.AreEqual("HomeRun", ReactionName(ReactionHomeRun));

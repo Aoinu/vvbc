@@ -174,10 +174,14 @@ namespace VVBC.Editor
         public AudioClip[] crowdOrganTimeClips = new AudioClip[0];
         public AudioClip[] crowdOrganGameStartClips = new AudioClip[0];
         public AudioClip[] crowdOrganGameEndClips = new AudioClip[0];
+        [Tooltip("Short sting on a strikeout that puts the batter out, over the applause.")] public AudioClip[] crowdOrganStrikeoutClips = new AudioClip[0];
+        [Tooltip("Sting on a home run (automatic or the umpire's button), over the cheer.")] public AudioClip[] crowdOrganHomeRunClips = new AudioClip[0];
         [Range(0f, 1f)] public float crowdOrganHalfInningVolume = 1f;
         [Range(0f, 1f)] public float crowdOrganTimeVolume = 1f;
         [Range(0f, 1f)] public float crowdOrganGameStartVolume = 1f;
         [Range(0f, 1f)] public float crowdOrganGameEndVolume = 1f;
+        [Range(0f, 1f)] public float crowdOrganStrikeoutVolume = 1f;
+        [Range(0f, 1f)] public float crowdOrganHomeRunVolume = 1f;
         [Tooltip("Fade-out when play resumes during an interlude, in s.")] public float crowdOrganFadeSeconds = 1f;
 
         [Header("Automatic knock")]

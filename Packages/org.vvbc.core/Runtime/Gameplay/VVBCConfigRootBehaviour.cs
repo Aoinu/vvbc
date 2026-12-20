@@ -153,10 +153,14 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public AudioClip[] crowdOrganTimeClips;
     public AudioClip[] crowdOrganGameStartClips;
     public AudioClip[] crowdOrganGameEndClips;
+    public AudioClip[] crowdOrganStrikeoutClips;
+    public AudioClip[] crowdOrganHomeRunClips;
     public float crowdOrganHalfInningVolume;
     public float crowdOrganTimeVolume;
     public float crowdOrganGameStartVolume;
     public float crowdOrganGameEndVolume;
+    public float crowdOrganStrikeoutVolume;
+    public float crowdOrganHomeRunVolume;
     public float crowdOrganFadeSeconds;
 
     [Header("Automatic knock")]

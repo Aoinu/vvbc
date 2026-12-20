@@ -118,7 +118,9 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     public const int MomentTime = 2;
     public const int MomentGameStart = 3;
     public const int MomentGameEnd = 4;
-    public const int MomentCount = 5;
+    public const int MomentStrikeout = 5;
+    public const int MomentHomeRun = 6;
+    public const int MomentCount = 7;
 
     // The menu's sound settings (CrowdSoundSettingsBehaviour), found by name at Start.
     public const string SettingsName = "VVBCSoundSettings";
@@ -194,7 +196,15 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     private AudioClip[] _organTimeClips = new AudioClip[0];
     private AudioClip[] _organGameStartClips = new AudioClip[0];
     private AudioClip[] _organGameEndClips = new AudioClip[0];
-    private readonly float[] _organVolume = { 0f, 1f, 1f, 1f, 1f };
+    private readonly float[] _organVolume = { 0f, 1f, 1f, 1f, 1f, 1f, 1f };
+    private AudioClip[] _organStrikeoutClips = new AudioClip[0];
+    private AudioClip[] _organHomeRunClips = new AudioClip[0];
+    // A break interlude asked for while a strikeout / home-run sting plays starts when it ends.
+    private int _deferredMoment;
+    private int _deferredSeed;
+    // Set by ReactionForRuling for a strikeout (batter out); the play that had its sting.
+    private bool _strikeoutCue;
+    private int _strikeoutPlay;
     private float _organFadeSeconds = 1f;
 
     // ---- Personal volumes (CrowdSoundSettingsBehaviour) ----
@@ -395,6 +405,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         {
             _betweenInnings = false;
             // Play resumes: an interlude of a break ends early (the game-end one plays out).
+            _deferredMoment = MomentNone;
             if (interludeActive && _organMoment != MomentGameEnd) EndInterludeEarly();
         }
         if (!playing) _betweenInnings = false;
@@ -605,6 +616,8 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     {
         if (!manual && !matchPlaying) return;
         Queue(kind);
+        // The home-run organ, automatic or the umpire's button (interludes: matches only).
+        if (kind == ReactionHomeRun) StartInterlude(MomentHomeRun, _paId);
     }
 
     // Reactions found in one pass (rulings read together) play once, on the next frame: the highest one.
@@ -780,8 +793,14 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     public void OnRuling(int playId, int code, int result, int outcome, int arg, int player)
     {
         if (!matchPlaying) return;
+        _strikeoutCue = false;
         int reaction = ReactionForRuling(playId, code, result, outcome, arg, player, Time.timeAsDouble);
         if (reaction != ReactionNone) Queue(reaction);
+        if (_strikeoutCue && playId != _strikeoutPlay)
+        {
+            _strikeoutPlay = playId;
+            StartInterlude(MomentStrikeout, playId);
+        }
     }
 
     // The reaction to one applied ruling (crowd-audio.md#triggers). Keeps what the newest play's
@@ -806,8 +825,11 @@ public partial class CrowdBehaviour : TsukimiBehaviour
             case PlayRules.JudgeFoulTip:
             case PlayRules.JudgeFoul:
                 if (paResult != PlayRules.PaStrikeout) return ReactionNone;
+                _strikeoutCue = true;
                 return OutMade(ReactionApplause);
-            case PlayRules.JudgeStrikeoutCaught: return OutMade(ReactionApplause);
+            case PlayRules.JudgeStrikeoutCaught:
+                _strikeoutCue = true;
+                return OutMade(ReactionApplause);
             case PlayRules.JudgeCatch: return OutMade(SwellActive(now) ? ReactionSigh : ReactionApplause);
             case PlayRules.JudgeTagOut: return OutMade(ReactionSurprise);
             case PlayRules.JudgeForceOut:
@@ -906,6 +928,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         if (!matchPlaying) return false;
         AudioClip[] clips = OrganClipsFor(moment);
         if (clips == null || clips.Length == 0) return false;
+        if (DeferInterlude(moment, seed, Time.timeAsDouble)) return true;
         AudioClip clip = clips[PickSeeded(seed, moment, clips.Length)];
         if (clip == null) return false;
         _interludes++;
@@ -918,11 +941,27 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         _organSlotTarget[_organSlot] = volume;
         _organSlotRate[_organSlot] = 1f / OrganCrossfadeSeconds;
         _organMoment = moment;
+        if (!IsSting(moment)) _deferredMoment = MomentNone;
         _organEndsAt = Time.timeAsDouble + clip.length;
         interludeActive = true;
         PlayOrgan(clip);
         UpdateDuck();
         SendCustomEventDelayedSeconds(nameof(_OrganDone), clip.length + 0.05f);
+        return true;
+    }
+
+    public static bool IsSting(int moment)
+    {
+        return moment == MomentStrikeout || moment == MomentHomeRun;
+    }
+
+    // A break interlude (half inning, Time, game start / end) asked for while a sting still
+    // plays waits for it: the third-out strikeout plays its sting, then the change.
+    public bool DeferInterlude(int moment, int seed, double now)
+    {
+        if (IsSting(moment) || !interludeActive || !IsSting(_organMoment) || now >= _organEndsAt) return false;
+        _deferredMoment = moment;
+        _deferredSeed = seed;
         return true;
     }
 
@@ -974,6 +1013,9 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     {
         if (!interludeActive || Time.timeAsDouble < _organEndsAt) return;
         interludeActive = false;
+        int deferred = _deferredMoment;
+        _deferredMoment = MomentNone;
+        if (deferred != MomentNone && StartInterlude(deferred, _deferredSeed)) return;
         UpdateDuck();
     }
 
@@ -1000,6 +1042,8 @@ public partial class CrowdBehaviour : TsukimiBehaviour
             case MomentTime: return _organTimeClips;
             case MomentGameStart: return _organGameStartClips;
             case MomentGameEnd: return _organGameEndClips;
+            case MomentStrikeout: return _organStrikeoutClips;
+            case MomentHomeRun: return _organHomeRunClips;
         }
         return null;
     }
@@ -1135,10 +1179,14 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         _organTimeClips = ConfigClips(config, "crowdOrganTimeClips");
         _organGameStartClips = ConfigClips(config, "crowdOrganGameStartClips");
         _organGameEndClips = ConfigClips(config, "crowdOrganGameEndClips");
+        _organStrikeoutClips = ConfigClips(config, "crowdOrganStrikeoutClips");
+        _organHomeRunClips = ConfigClips(config, "crowdOrganHomeRunClips");
         _organVolume[MomentHalfInning] = ConfigFloat(config, "crowdOrganHalfInningVolume", 1f);
         _organVolume[MomentTime] = ConfigFloat(config, "crowdOrganTimeVolume", 1f);
         _organVolume[MomentGameStart] = ConfigFloat(config, "crowdOrganGameStartVolume", 1f);
         _organVolume[MomentGameEnd] = ConfigFloat(config, "crowdOrganGameEndVolume", 1f);
+        _organVolume[MomentStrikeout] = ConfigFloat(config, "crowdOrganStrikeoutVolume", 1f);
+        _organVolume[MomentHomeRun] = ConfigFloat(config, "crowdOrganHomeRunVolume", 1f);
         _organFadeSeconds = ConfigFloat(config, "crowdOrganFadeSeconds", _organFadeSeconds);
     }
 

@@ -86,14 +86,70 @@ MonoBehaviour:
   umpireEffectBarrierRadius: 1.5
   umpireEffectBarrierSeconds: 1.4
   umpireEffectShatterDelay: 0.2
-  crowdCheerClip: {fileID: 8300000, guid: 9780a8b9b505f074a8497d99b1a2ba04, type: 3}
-  crowdGroanClip: {fileID: 8300000, guid: 3fe88bdd2e0cfcb4e9f22e435b72d1aa, type: 3}
-  crowdApplauseClip: {fileID: 8300000, guid: e4c05cae3afbf7d4cb029a0a12fb16ff, type: 3}
-  crowdHomeRunClip: {fileID: 0}
-  crowdCheerVolume: 1
-  crowdGroanVolume: 1
-  crowdApplauseVolume: 1
+  crowdAmbientBaseClip: {fileID: 0}
+  crowdAmbientExcitedClip: {fileID: 0}
+  crowdAmbientBaseQuietVolume: 0.25
+  crowdAmbientBaseLoudVolume: 0.4
+  crowdAmbientExcitedMaxVolume: 0.5
+  crowdAmbientFadeSeconds: 2
+  crowdDuckVolume: 0.63
+  crowdTensionBase: 0.1
+  crowdTensionLate: 0.2
+  crowdTensionClose: 0.2
+  crowdTensionRunners: 0.25
+  crowdTensionCount: 0.1
+  crowdTensionTwoOuts: 0.1
+  crowdTensionWalkOff: 0.2
+  crowdTensionBetweenInnings: 0.3
+  crowdTensionPreGame: 0.2
+  crowdTensionPostGame: 0.7
+  crowdTensionPractice: 0.1
+  crowdTensionPostGameSeconds: 30
+  crowdSwellClips: []
+  crowdCheerSmallClips: []
+  crowdCheerLargeClips:
+  - {fileID: 8300000, guid: 9780a8b9b505f074a8497d99b1a2ba04, type: 3}
+  crowdHomeRunClips: []
+  crowdSighClips:
+  - {fileID: 8300000, guid: 3fe88bdd2e0cfcb4e9f22e435b72d1aa, type: 3}
+  crowdApplauseClips:
+  - {fileID: 8300000, guid: e4c05cae3afbf7d4cb029a0a12fb16ff, type: 3}
+  crowdSurpriseClips: []
+  crowdBooClips: []
+  crowdGameEndClips: []
+  crowdSwellVolume: 1
+  crowdCheerSmallVolume: 1
+  crowdCheerLargeVolume: 1
   crowdHomeRunVolume: 1
+  crowdSighVolume: 1
+  crowdApplauseVolume: 1
+  crowdSurpriseVolume: 1
+  crowdBooVolume: 1
+  crowdGameEndVolume: 1
+  crowdSwellMinSpeedKmh: 120
+  crowdSwellMinAngle: 15
+  crowdSwellMaxAngle: 50
+  crowdSwellMaxSeconds: 5
+  crowdPickoffMoundRadius: 2.5
+  crowdOrganHalfInningClips:
+  - {fileID: 8300000, guid: 14f1143a6b86ee948ba264f75feb96f7, type: 3}
+  - {fileID: 8300000, guid: 8382085b227ca524e8b60eec0e632404, type: 3}
+  - {fileID: 8300000, guid: 4c78ebe6454f54d4885b74e67c3b6bef, type: 3}
+  crowdOrganTimeClips: []
+  crowdOrganGameStartClips:
+  - {fileID: 8300000, guid: 881cb04b2f6faab4695362116b494084, type: 3}
+  crowdOrganGameEndClips: []
+  crowdOrganStrikeoutClips:
+  - {fileID: 8300000, guid: b3faf9ddaeefa014abf278aa78377759, type: 3}
+  crowdOrganHomeRunClips:
+  - {fileID: 8300000, guid: 2e751807352ce1a428937aaa3805fb73, type: 3}
+  crowdOrganHalfInningVolume: 1
+  crowdOrganTimeVolume: 1
+  crowdOrganGameStartVolume: 1
+  crowdOrganGameEndVolume: 1
+  crowdOrganStrikeoutVolume: 1
+  crowdOrganHomeRunVolume: 1
+  crowdOrganFadeSeconds: 1
   knockHitSoundFullSpeedKmh: 160
   throwAimDistance: 1.5
   throwMaxAimElevation: 30

@@ -20,7 +20,7 @@ sequencer package designed elsewhere; this document only fixes the small hand-ov
 | D5 | **No chants** (掛け声) in the crowd. |
 | D6 | **Personal volume sliders per kind** (PlayerData): ambient, reactions, organ, cheer songs (2026-12-20). |
 | D7 | The current crowd clip mapping (`crowd.*`) is replaced by the categories below. |
-| D8 | Short **organ interludes** at breaks (half-inning changes, Time, and similar): a few prepared organ clips (2026-12-20). See *Interludes*. |
+| D8 | Short **organ interludes** at breaks (half-inning changes, Time, and similar): a few prepared organ clips (2026-12-20). Short organ **stings** on a strikeout and a home run, over the crowd's reaction (2026-12-20). See *Interludes*. |
 | D9 | **Voice budget**: explicit AudioSource priorities, crowd ≤ 8 voices, cheer songs ≤ 8 voices, and a device measurement of virtualized voices (2026-12-20). See *Voice budget*. |
 
 ## Current state (replaced)
@@ -214,9 +214,21 @@ per moment, made in advance); this section fixes when and how they play.
 | `Time` | a play is committed by Time (`DeadTime`, `DeadForcedTime`: the same condition as the TIME call) | the next live play, or the clip ends |
 | `GameStart` | the match phase becomes playing (before the first pitch) | the first live play, or the clip ends |
 | `GameEnd` | after the `GameEnd` reaction | the clip ends |
+| `Strikeout` (sting) | a strikeout that puts the batter out (strike three with `PaStrikeout`, `StrikeoutCaught`; not an uncaught third strike the batter runs on), either team | the clip ends |
+| `HomeRun` (sting) | the `HomeRun` reaction: the automatic home-run award or the umpire's HOME RUN button (in a match) | the next live play, or the clip ends |
 
 Each moment has a clip pool (0 or more clips; empty = nothing plays, so a world can leave any
 moment out). One clip is picked at random. Interludes play in matches only, never in practice.
+
+**Stings** (decided 2026-12-20): `Strikeout` and `HomeRun` play at the same time as the crowd's
+reaction (`Applause`, `HomeRun`) on the organ voices, so they never take a reaction slot. A break
+interlude asked for while a sting plays waits for it: on a third-out strikeout the sting plays, then
+the `HalfInning` piece; on a walk-off home run the sting plays before the `GameEnd` piece. A sting
+replaces a running break interlude.
+
+Default clips (`org.vvbc.assets` `Runtime/Sounds/StudioOrgan/`, package default config):
+`GameStart` 01, `Strikeout` 03, `HomeRun` 05, `HalfInning` 04 / 06 / 09; `Time` and `GameEnd`
+have none yet. The other pieces are kept for later presentation.
 
 ### Playback
 
