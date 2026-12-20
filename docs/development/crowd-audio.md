@@ -11,13 +11,15 @@ sequencer package designed elsewhere; this document only fixes the small hand-ov
 
 | # | Decision |
 |---|---|
-| D1 | One **neutral** crowd. No home/away split: a reaction is the same whoever benefits. |
+| D1 | One **neutral** crowd. No home/away split: a reaction is the same whoever benefits, and the 1B and 3B sides always sound the same (2026-12-20). |
 | D2 | **Practice mode: the ambient murmur only.** No automatic reactions, no boos. |
 | D3 | The umpire console's manual effect buttons stay, and play **the same clips** as the automatic reactions. |
 | D4 | **Boos** when the pitcher makes a pickoff throw for the **second time or more** (see *Pickoffs*). |
 | D5 | **No chants** (掛け声) in the crowd. |
-| D6 | A **personal volume slider** (PlayerData) for the crowd. |
+| D6 | **Personal volume sliders per kind** (PlayerData): ambient, reactions, organ, cheer songs (2026-12-20). |
 | D7 | The current crowd clip mapping (`crowd.*`) is replaced by the categories below. |
+| D8 | Short **organ interludes** at breaks (half-inning changes, Time, and similar): a few prepared organ clips (2026-12-20). See *Interludes*. |
+| D9 | **Voice budget**: explicit AudioSource priorities, crowd ≤ 8 voices, cheer songs ≤ 8 voices, and a device measurement of virtualized voices (2026-12-20). See *Voice budget*. |
 
 ## Current state (replaced)
 
@@ -32,6 +34,7 @@ receivers (`_OnFireworks`, `_OnHomeRun`) are kept as they are.
 |---|---|---|---|
 | Ambient | two looping layers (base murmur, excitement) on stand emitters | a **tension** value from the synced match state | none: every client computes it |
 | Reactions | one-shots (swell, cheer, sigh, applause, surprise, boo) | applied rulings, ball flight, pickoffs, the umpire's buttons | none (the buttons: the existing network event) |
+| Interludes | short prepared organ clips at breaks | half-inning change, Time, game start / end | none |
 
 Nothing new is synced. A late joiner hears the ambient level of the current state at once and no
 reaction of the past (as with the umpire calls).
@@ -183,17 +186,122 @@ plate, during a live match play with at least one runner on base. The adapter re
 Ball's possession history when the history revision changes, so every client counts the same
 accepted throws (a state a client missed is simply not counted, like every history reader).
 
-**Counting:** per plate appearance (reset when the plate appearance id changes). The first pickoff
+**Counting:** per plate appearance (reset when the plate appearance id changes; not on each pitch,
+decided 2026-12-20). The first pickoff
 plays nothing; the second and every later one plays `Boo`. Practice: never (D2).
+
+## Interludes (D8)
+
+Short stadium-organ pieces played at breaks in play. The pieces are prepared audio clips (a few
+per moment, made in advance); this section fixes when and how they play.
+
+### Moments
+
+| Moment | Starts when | Ends when |
+|---|---|---|
+| `HalfInning` | the half inning ends (after the third-out `Applause`) | the next plate appearance's first live play, or the clip ends |
+| `Time` | a play is committed by Time (`DeadTime`, `DeadForcedTime`: the same condition as the TIME call) | the next live play, or the clip ends |
+| `GameStart` | the match phase becomes playing (before the first pitch) | the first live play, or the clip ends |
+| `GameEnd` | after the `GameEnd` reaction | the clip ends |
+
+Each moment has a clip pool (0 or more clips; empty = nothing plays, so a world can leave any
+moment out). One clip is picked at random. Interludes play in matches only, never in practice.
+
+### Playback
+
+- **Channel:** one music voice of its own (with a second for a 0.5 s cross-fade), at the
+  scoreboard / PA position, low localisation like the crowd. Total crowd-side voices: 6 + 2.
+- **Ends early:** when its end condition comes first (play resumes), it fades out over
+  `interludeFadeSeconds` (about 1 s). A new interlude replaces a running one.
+- **Ducking:** while an interlude plays, the ambient ducks like for a reaction. Reactions still play
+  over it.
+- **Cheer songs:** an interlude only happens while play is stopped, when no at-bat theme should
+  play. `CrowdBehaviour` exposes `interludeActive` so the song selection holds back a song while it
+  is true; whether a song may cut an interlude is decided in the sequencer's design.
+- **No link with the world's music player** (YamaPlayer): interludes and the crowd neither read nor
+  control it (decided 2026-12-20).
+- Local only, like the rest: every client starts it from the same synced state, so the clip choice
+  is the only thing that may differ between clients (the random pick is seeded from the play id so
+  that it does not).
+
+## Voice budget (D9, 2026-12-20)
+
+AudioSources that are not playing cost nothing; the limit is on **playing voices**. The project's
+audio settings (32 real / 64 virtual) do not ship with a world: the VRChat client decides the real
+limit, and avatars' sounds share it. Above the real limit Unity virtualizes the lowest-priority,
+quietest voices (silent, position kept); above the virtual limit new sounds do not play.
+
+### Estimate (one client, worst realistic case)
+
+A match at-bat with a cheer song, a home run to the outfield, others batting in the local lanes:
+
+| Sounds | Voices |
+|---|---|
+| ambient loops | 4 |
+| reactions | 1–2 |
+| cheer song | ≤ 8 (budget below) |
+| main Ball wind + bounce | 2 |
+| bat contact + swing | 2 |
+| umpire calls (`PlayOneShot` may overlap) | 1–2 |
+| catch, tag, base footstep | 2–3 |
+| other players' bat contact (lanes) | 2–4 |
+| world music player | 0–1 |
+| **total** | **about 22–30** |
+
+Organ interludes play only while play is stopped (no song, no play sounds), so they are not in the
+peak.
+
+### Budgets
+
+| Group | Max voices |
+|---|---|
+| Crowd (this document) | 8: ambient 4, reactions 2, organ 2 |
+| Cheer songs (sequencer package) | 8 — a requirement handed to the sequencer's design |
+
+### Priorities
+
+Every AudioSource is at the default 128 today, so which voice is dropped is left to chance. Set
+explicitly (lower = kept longer), on the prefabs and the scene:
+
+| Priority | Sources |
+|---|---|
+| 64 | umpire calls (`UmpireCall`) |
+| 80 | bat contact, glove catch, ball bounce, tag contact |
+| 96 | swing, bat drop, base footsteps, ball wind |
+| 110 | crowd reactions |
+| 128 | organ interludes, cheer songs |
+| 200 | ambient loops (a virtualized loop resumes in place, which goes unnoticed) |
+
+The world music player (third-party) is left as it is.
+
+### Measurement on device
+
+`AudioSource.isVirtual` is readable from Udon. `CrowdBehaviour` holds a list of the VVBC
+AudioSources to watch (`voiceProbeSources`: crowd, umpire call, main Ball, main HomePlate) and, when
+a `CheerLarge` / `HomeRun` / `GameEnd` reaction starts and again 1 s later, counts the ones that are
+playing and the ones of those that are virtual, and writes one
+[diagnostic](diagnostic-logging.md) line:
+
+```text
+[VVBC-EVT] {"fmt":1,"comp":"crowd","ev":"voice.probe","reaction":"HomeRun","playing":14,"virtual":0, ...}
+```
+
+Event-driven only (a few lines per game), no per-frame polling. It tells whether VVBC's own voices
+are being dropped on a real client in crowded scenes; the budgets and priorities are retuned from it.
 
 ## Personal volume (D6)
 
-- A **CROWD** slider (0–100 %, step 5 %, default 100 %) on a new **Config / Sound** page of the main
-  menu, saved in PlayerData (`vvbc.crowdVolume`), applied at once and on join.
-- It scales every crowd voice: ambient, automatic reactions and the manual buttons. Umpire calls
-  and play sounds (bat, glove, ball) are not affected.
-- The page keeps a row for the cheer-song volume; it is wired when the sequencer package exists
-  (the package owns that value).
+A new **Config / Sound** page of the main menu with one slider per kind (0–100 %, step 5 %,
+default 100 %), saved in PlayerData, applied at once and on join:
+
+| Row | PlayerData key | Scales |
+|---|---|---|
+| AMBIENT | `vvbc.volume.ambient` | the murmur layers |
+| REACTIONS | `vvbc.volume.reactions` | automatic reactions and the umpire's manual buttons |
+| ORGAN | `vvbc.volume.organ` | interludes |
+| CHEER | (owned by the sequencer package) | cheer songs; the row is wired when the package exists |
+
+Umpire calls and play sounds (bat, glove, ball) are not on this page.
 
 ## Cheer song hand-over
 
@@ -217,6 +325,7 @@ Both are kept to these two points until the sequencer's design asks for more.
   `practiceLevel`.
 - `crowd.swell.*`: `minSpeed`, `angleRange`, `minCarry`, `maxSeconds`.
 - `crowd.pickoff.moundRadius`.
+- `crowd.interlude.<moment>`: clip arrays and a volume per moment; `interludeFadeSeconds`.
 
 Emitter positions, spatial blend, rolloff and filters are set on the scene's AudioSources (and
 their `VRCSpatialAudioSource`), not in the config.
@@ -232,13 +341,16 @@ their `VRCSpatialAudioSource`), not in the config.
 ## Tests and checks
 
 - T# tests: the tension function (table of states), the ruling → reaction mapping, priority and
-  same-frame selection, swell resolution, pickoff counting and reset, the volume setting.
+  same-frame selection, swell resolution, pickoff counting and reset, interlude start / early end
+  and the seeded pick, the volume setting, the voice probe's counting and log line.
 - ClientSim: a scripted match (hit, home run, strikeout, double play, two pickoffs) hears the
   expected reactions on two clients; a late joiner hears the ambient only.
-- Device: balance and localisation from the field, the stands and the broadcast room.
+- Device: balance and localisation from the field, the stands and the broadcast room; the voice
+  probe's lines from a crowded instance.
 
 ## Open items
 
 1. Clip sourcing (the categories above, 1–3 variations each, two ambient loops).
 2. Emitter positions, spatial blend and filter values in Ballpark (tuning on device).
-3. Whether a pickoff count also resets on each pitch (now: per plate appearance only).
+3. Interlude moments beyond the four above (a pitching change, a mound visit, a home-run
+   celebration after the cheer).
