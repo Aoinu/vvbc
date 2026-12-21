@@ -98,11 +98,50 @@ def motion_pose(scenario):
     return lines
 
 
+MATCH_EXPECT = {'deferredQueued': '_deferredQueued', 'spreadDone': '_spreadLeft <= 0', 'practiceLive': 'PerfPracticeLive()'}
+
+
+def match_notify(scenario):
+    p = scenario['params']
+    # 'rulings' drives a practice play's rulings (PerfPractice), 'changes' an official match's changes.
+    call, count = ('PerfPractice', p['rulings']) if 'rulings' in p else ('PerfNotify', p['changes'])
+    lines = []
+    for mode in sorted({scenario['measure']['base'], scenario['measure']['run']}):
+        asserts = []
+        if mode == scenario['measure']['run']:
+            for key, value in sorted((scenario.get('expect') or {}).items()):
+                if key == 'shownBalls':
+                    asserts.append('        Assert.AreEqual(%d, PerfShownBalls());' % value)
+                elif key in MATCH_EXPECT:
+                    asserts.append('        Assert.%s(%s);' % ('IsTrue' if value else 'IsFalse', MATCH_EXPECT[key]))
+                else:
+                    raise DriverError('Unknown expectation %r' % key)
+        lines += ['    [TsukimiTest(maxSteps: 100000000)]', '    public void %s()' % test_name(scenario['id'], mode), '    {',
+                  '        Mimic.Join();', '        %s(%d, %d);' % (call, count, mode_number(mode))] + asserts + ['    }', '']
+    return lines
+
+
+def engine_batted(scenario):
+    lines = []
+    for mode in sorted({scenario['measure']['base'], scenario['measure']['run']}):
+        asserts = []
+        if mode == scenario['measure']['run']:
+            for key, value in sorted((scenario.get('expect') or {}).items()):
+                if key != 'outs':
+                    raise DriverError('Unknown expectation %r' % key)
+                asserts.append('        Assert.AreEqual(%d, PerfOuts());' % value)
+        lines += ['    [TsukimiTest(maxSteps: 100000000)]', '    public void %s()' % test_name(scenario['id'], mode), '    {',
+                  '        Mimic.Join();', '        PerfBattedBall(%d);' % mode_number(mode)] + asserts + ['    }', '']
+    return lines
+
+
 # driver name -> (class that owns the tests, generator)
 DRIVERS = {
     'feedback-scan': ('BattingFeedbackBehaviour', feedback_scan),
     'contact-pose': ('BatContactBehaviour', contact_pose),
     'motion-pose': ('BatMotionBehaviour', motion_pose),
+    'match-notify': ('MatchControllerBehaviour', match_notify),
+    'engine-batted': ('UmpireEngineBehaviour', engine_batted),
 }
 
 
