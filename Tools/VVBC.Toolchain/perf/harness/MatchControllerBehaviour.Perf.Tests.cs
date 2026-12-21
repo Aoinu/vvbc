@@ -79,8 +79,10 @@ public partial class MatchControllerBehaviour
     // A practice play of a pitch, live, in practice mode with the same listeners; a ruling of it goes
     // through the production route (AdjApplyRuling -> the practice state's Publish -> _PracticeChanged
     // -> NotifyChanged), and the listeners read the practice state through the controller.
-    // mode 0 = the live practice play, 1 = + `rulings` rulings in one frame, 2 = + the next frame,
-    // 3 = + the frames after it until every spread listener has heard the change.
+    // mode 0 = the practice play of a pitch just started, 1 = + its notice (the pitch release publishes the
+    // new play: the listeners meet a new play id), 2 = + the frames until every display has drawn it,
+    // 3 = + `rulings` rulings in one frame, 4 = + the next frame, 5 = + the frames after it until every
+    // spread listener has heard the ruling.
     private void PerfPractice(int rulings, int mode)
     {
         roster = null;
@@ -102,11 +104,15 @@ public partial class MatchControllerBehaviour
         perfPractice._OnMatchChanged();
         perfPractice.StartForPitch(5, 1, 100.0, 12);
         if (mode < 1) return;
+        _PracticeChanged();
+        if (mode < 2) return;
+        for (int frame = 0; frame < 16 && _deferredQueued; frame++) _NotifyDeferred();
+        if (mode < 3) return;
         for (int i = 0; i < rulings; i++)
             AdjApplyRuling(perfPractice.GetPlayId(), 7, i + 1, 101.0 + i, (i & 1) == 0 ? PlayRules.JudgeBall : PlayRules.JudgeCalledStrike, 0, 0, false);
-        if (mode < 2) return;
+        if (mode < 4) return;
         _NotifyDeferred();
-        if (mode < 3) return;
+        if (mode < 5) return;
         for (int frame = 0; frame < 16 && _spreadLeft > 0; frame++) _NotifyDeferred();
     }
 

@@ -438,7 +438,7 @@ class GeneratedTestTests(unittest.TestCase):
             self.assertIn(required, ids)
         for required in ('match_notify_change_frame', 'match_notify_burst_change_frame', 'match_notify_next_frame',
                          'match_notify_spread_round', 'match_notify_burst_deferred_round',
-                         'practice_ruling_change_frame', 'practice_ruling_burst_change_frame',
+                         'practice_play_start_change_frame', 'practice_ruling_change_frame', 'practice_ruling_burst_change_frame',
                          'practice_ruling_next_frame', 'practice_ruling_spread_round',
                          'engine_batted_double_play_pass', 'engine_batted_idle_pass'):
             self.assertIn(required, ids)

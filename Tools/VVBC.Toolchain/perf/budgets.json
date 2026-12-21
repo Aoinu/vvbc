@@ -2269,13 +2269,13 @@
       "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
-      "id": "practice_ruling_change_frame",
-      "component": "PracticeGameStateBehaviour",
-      "function": "ApplyRuling",
-      "description": "One ruling of a live practice play on the authority: the practice state publishes it and the controller notifies its same-frame listeners, which read the practice state through the controller",
+      "id": "practice_play_start_change_frame",
+      "component": "MatchControllerBehaviour",
+      "function": "NotifyChanged",
+      "description": "The notice of a new practice play (a pitch release publishes it): the same-frame listeners meet a new play id (the event receiver starts the play's log)",
       "driver": "match-notify",
       "params": {
-        "rulings": 1
+        "rulings": 0
       },
       "expect": {
         "deferredQueued": true,
@@ -2286,16 +2286,48 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 104388,
-        "externs": 22459
+        "steps": 95277,
+        "externs": 20727
       },
       "limits": {
-        "steps": 135705,
-        "externs": 29197
+        "steps": 123861,
+        "externs": 26946
       },
       "absoluteLimits": {
-        "steps": 156582,
-        "externs": 33689
+        "steps": 142916,
+        "externs": 31091
+      },
+      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "practice_ruling_change_frame",
+      "component": "PracticeGameStateBehaviour",
+      "function": "ApplyRuling",
+      "description": "One ruling of a practice play its listeners already know, on the authority: the practice state publishes it and the controller notifies its same-frame listeners, which read the practice state through the controller",
+      "driver": "match-notify",
+      "params": {
+        "rulings": 1
+      },
+      "expect": {
+        "deferredQueued": true,
+        "practiceLive": true
+      },
+      "measure": {
+        "base": "m2",
+        "run": "m3"
+      },
+      "baseline": {
+        "steps": 24631,
+        "externs": 5103
+      },
+      "limits": {
+        "steps": 32021,
+        "externs": 6634
+      },
+      "absoluteLimits": {
+        "steps": 36947,
+        "externs": 7655
       },
       "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
       "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
@@ -2314,20 +2346,20 @@
         "practiceLive": true
       },
       "measure": {
-        "base": "m0",
-        "run": "m1"
+        "base": "m2",
+        "run": "m3"
       },
       "baseline": {
-        "steps": 151607,
-        "externs": 32228
+        "steps": 72402,
+        "externs": 15008
       },
       "limits": {
-        "steps": 197090,
-        "externs": 41897
+        "steps": 94123,
+        "externs": 19511
       },
       "absoluteLimits": {
-        "steps": 227411,
-        "externs": 48342
+        "steps": 108603,
+        "externs": 22512
       },
       "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
       "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
@@ -2342,20 +2374,20 @@
         "rulings": 1
       },
       "measure": {
-        "base": "m1",
-        "run": "m2"
+        "base": "m3",
+        "run": "m4"
       },
       "baseline": {
-        "steps": 21170,
-        "externs": 5024
+        "steps": 20060,
+        "externs": 4773
       },
       "limits": {
-        "steps": 27521,
-        "externs": 6532
+        "steps": 26078,
+        "externs": 6205
       },
       "absoluteLimits": {
-        "steps": 31755,
-        "externs": 7536
+        "steps": 30090,
+        "externs": 7160
       },
       "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
       "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
@@ -2374,20 +2406,20 @@
         "shownBalls": 1
       },
       "measure": {
-        "base": "m2",
-        "run": "m3"
+        "base": "m4",
+        "run": "m5"
       },
       "baseline": {
-        "steps": 54523,
-        "externs": 11302
+        "steps": 49816,
+        "externs": 10654
       },
       "limits": {
-        "steps": 70880,
-        "externs": 14693
+        "steps": 64761,
+        "externs": 13851
       },
       "absoluteLimits": {
-        "steps": 81785,
-        "externs": 16953
+        "steps": 74724,
+        "externs": 15981
       },
       "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
       "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."

@@ -91,7 +91,7 @@ over the limit each is, and the command to rerun it. Then:
 | `feedback-scan` (`BattingFeedbackBehaviour.Scan`) | C1 outside the zone; C2 in zone, outside bat region; C3 in zone, inside region; C4 normal swing with closest-point search; C5 fast swing - each at 90/60/30/15 fps for one frame, with a 0.2 s and a 0.5 s backlog, and C1-C5 `_warm` (second consecutive 90 fps frame, cached outline) |
 | `contact-pose` (`BatContactBehaviour.OnBatContactPose` -> `ScanInterval`, `Evaluate`, `AcceptCandidate`) | out of zone (the far phase: the harness zone is 500 m away), zone entry without crossing, plane crossing rejected by bat width / by timing yaw, accepted hit (static and swinging bat, 90/30 fps), 0.2 s backlog variants |
 | `motion-pose` (`BatMotionBehaviour.PostLateUpdate`, `Configure`, `StopMotion`, `RecordContactPose`) | first pickup, second pickup, one hand -> two hands, -> Lock Grip, drop; steady-state frames for one hand (idle, normal, fast swing), two hands, Lock Grip, and 30 fps |
-| `match-notify` (`MatchControllerBehaviour.NotifyChanged`, `_NotifyDeferred`; with `rulings`: `PracticeGameStateBehaviour.ApplyRuling` -> `Publish` -> `_PracticeChanged`) | one change and three changes in one frame (the same-frame listeners), the next frame (the next-frame listener and the first spread listeners), the frames after it until every spread display has drawn the change, and the whole deferred round after three changes; the same for a ruling of a live practice play, where the listeners read the practice state through the controller |
+| `match-notify` (`MatchControllerBehaviour.NotifyChanged`, `_NotifyDeferred`; with `rulings`: `PracticeGameStateBehaviour.ApplyRuling` -> `Publish` -> `_PracticeChanged`) | one change and three changes in one frame (the same-frame listeners), the next frame (the next-frame listener and the first spread listeners), the frames after it until every spread display has drawn the change, and the whole deferred round after three changes; for practice: the notice of a new practice play, then the same frames for a ruling of that play, where the listeners read the practice state through the controller |
 | `engine-batted` (`UmpireEngineBehaviour.Decide`) | the pass that decides a batted ball in play with a runner on first (fair ball, force at second, out at first), and a later pass of the same play with nothing new |
 
 Pickup events cannot be raised by the runner. The Motion scenarios call the state-transition functions
@@ -118,9 +118,10 @@ frame makes (`match_notify_burst_deferred_round` costs one round, not three).
   other than the one under test) and `PlayerEventCollectorBehaviour` (reads the server time). Their cost in
   the frame of a change is not seen by these scenarios.
 - The practice ruling scenarios leave the engine out of the listeners: with a live practice play its handler
-  runs a whole pass, which reads the server clock. One practice ruling costs far more in its frame than a
-  match change (22,459 against 2,612 externs at `1e4c9e1`, without the engine; where that cost
-  goes has not been broken down).
+  runs a whole pass, which reads the server clock.
+- The notice of a new practice play and a ruling of a play the listeners already know are separate
+  scenarios: at the first notice of a play id `MatchEventReceiverBehaviour` alone costs about 17,800 externs
+  (20,727 for the frame), a ruling after it 5,103 (at `1e4c9e1`).
 - The listeners have not run `Start`, so a handler that needs its own scene references returns early or
   draws less than in the world. The numbers are for comparison across commits, as everywhere in this suite.
 - The engine scenarios set the play, the ball history and the base events as explicit facts (as
