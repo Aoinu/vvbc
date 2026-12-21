@@ -65,7 +65,10 @@ keep ground and wall colliders on layers that collide with Pickup. A competing
 layer override on another collider with a higher priority can change that
 decision and must be checked in each consumer world. The runtime also requests
 per-collider ignores for available Bats; collider disable/enable and activation
-can reset those pairwise ignores. Bat Contact itself evaluates sampled histories
+can reset those pairwise ignores, so every launch re-applies them. The players'
+Bats are searched in their PlayerObjects only when the set of players changes
+(or while a player has no Bat yet), and each Bat looks its colliders up once; a
+launch then costs one call per known Bat. Bat Contact itself evaluates sampled histories
 geometrically, independently of physics contacts and trigger events.
 Keep `groundLayers` on BallBehaviour configured for ground and mound surfaces,
 and bind the existing strike observer as described in
@@ -235,6 +238,24 @@ become available; scanning is split at both histories' sample boundaries.
 Each segment uses four brackets and eight bisection steps. The latter is higher
 than the specification's approximately four-step starting point so that the
 frozen contact position stays close to the plane in the multi-root fixture.
+
+Before the Ball first enters the contact zone, intervals whose Ball path provably
+stays outside the zone are skipped (broad phase: the convex hull of each Hermite
+segment, a speed limit for the extrapolated tail). Most of a pitch is far from
+the zone, so a cheaper far phase runs first, once per pose, on the whole
+unscanned range `[start, end]`. The Ball publishes `latestMotionPosition` and
+`motionMaxSpeedSq`, the largest sample speed and sample-to-sample movement speed
+since its history restarted. No point of the path in the range can be farther
+from the latest sample than
+`(1.1 * maxSpeed + 2 m/s) * (reach + 0.04 s) + 0.1 m`, where `reach` is the time
+between the latest sample and the farthest end of the range; 0.04 s covers one
+history step and its Hermite hull, and the factor and constants cover the
+extrapolated tail. When the latest sample is outside the zone box by more than
+that along one box axis, the range is skipped and Contact is left in the state
+the broad phase would have produced (scanned-until time, last outside time and
+the pending direction sample at `end`), without calling into the Ball or the
+Bat. Otherwise the per-interval scan runs as before. Feedback applies the same
+bound to its own zone-entry and miss scans.
 
 The default hand window is 0.12 s. Provisional clear-case thresholds are 0.10 m
 moving versus 0.015 m still for one-handed motion; 0.04 m translation and 25°

@@ -233,6 +233,7 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [HideInInspector] public Vector3 pitchCatchNormal;
 
     // ---- The game view, written by the adapter before _OnGameViewChanged ----
+    [HideInInspector] public bool viewPending;      // the match changed and the view below is not rebuilt yet
     [HideInInspector] public bool viewReady;        // the match state is known
     [HideInInspector] public bool viewActive;       // plays are made: a live play of a match, or practice mode
     [HideInInspector] public bool viewPractice;

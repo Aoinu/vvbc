@@ -89,6 +89,12 @@ computed once using the validated snapshot and reused for closest-point
 refinement. Symmetric upper and lower segments are compared by reflecting the
 point about the Bat axis.
 
+While the Ball is still far from the contact zone, Scan and the trail's
+zone-entry search skip their whole unscanned range with the far-phase bound
+described in [Bat Contact](bat-contact.md): they read the Ball's latest sample
+position and speed bound as fields, leave the same state as their per-interval
+broad phase, and Scan still warms one geometry stage per frame.
+
 The contour is reused across Scans while its inputs are unchanged. For each
 active Scan, feedback measures Ball radius, and Motion validates the settings
 and captures Body scale. Its revision changes when the curve, length, contact range, axial or radial

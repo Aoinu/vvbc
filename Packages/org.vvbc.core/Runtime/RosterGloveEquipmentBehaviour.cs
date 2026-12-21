@@ -153,7 +153,7 @@ public partial class RosterGloveEquipmentBehaviour : TsukimiBehaviour
         if (_registered) return;
         if (roster == null && match != null) roster = match.roster;
         UdonBehaviour self = (UdonBehaviour)GetComponent(typeof(UdonBehaviour));
-        if (match != null) match.AddChangeListener(self);
+        if (match != null) match.AddDeferredChangeListener(self, true);
         if (roster != null) roster.AddChangeListener(self);
         _registered = true;
     }

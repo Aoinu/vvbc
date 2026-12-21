@@ -119,7 +119,7 @@ public partial class BaseRunnerDisplayBehaviour : TsukimiBehaviour
 #endif
     {
         ApplyStyle();
-        if (match != null) match.AddChangeListener((UdonBehaviour)(Component)this);
+        if (match != null) match.AddDeferredChangeListener((UdonBehaviour)(Component)this, true);
         _OnMatchChanged();
     }
 

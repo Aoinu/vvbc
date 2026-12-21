@@ -140,7 +140,7 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
     {
         ApplyStyle();
         UdonBehaviour self = (UdonBehaviour)(Component)this;
-        if (match != null) match.AddChangeListener(self);
+        if (match != null) match.AddDeferredChangeListener(self, true);
         if (roster != null) roster.AddChangeListener(self);
         _OnRosterChanged();
     }

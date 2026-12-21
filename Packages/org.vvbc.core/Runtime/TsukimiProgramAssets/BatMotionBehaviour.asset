@@ -126,20 +126,23 @@ MonoBehaviour:
     .export oneHandPowerCap\n    wristPowerCap: %SystemSingle, 0.3\n    .export wristPowerCap\n   
     pushPowerCap: %SystemSingle, 0.35\n    .export pushPowerCap\n    spikePowerCap:
     %SystemSingle, 0.2\n    .export spikePowerCap\n    contactPowerCapReason: %SystemInt32,
-    0\n    .export contactPowerCapReason\n    swingPoseListener: %VRCUdonUdonBehaviour,
-    null\n    .export swingPoseListener\n    swingRoot: %UnityEngineVector3, null\n   
-    .export swingRoot\n    swingSweet: %UnityEngineVector3, null\n    .export swingSweet\n   
-    swingLeft: %UnityEngineVector3, null\n    .export swingLeft\n    swingRight:
-    %UnityEngineVector3, null\n    .export swingRight\n    swingRotation: %UnityEngineQuaternion,
-    null\n    .export swingRotation\n    swingLeftRotation: %UnityEngineQuaternion,
-    null\n    .export swingLeftRotation\n    swingRightRotation: %UnityEngineQuaternion,
-    null\n    .export swingRightRotation\n    swingGrip: %SystemInt32, 0\n    .export
-    swingGrip\n    swingHands: %SystemInt32, 0\n    .export swingHands\n    swingTime:
-    %SystemDouble, 0\n    .export swingTime\n    StaleHandMinimumDistance: %SystemSingle,
-    0.01\n    StaleBatDistanceRatio: %SystemSingle, 0.1\n    _contactSkipped: %SystemBoolean,
-    null\n    _contactTrackHands: %SystemInt32, 0\n    _contactTrackLeft: %UnityEngineVector3,
-    null\n    _contactTrackRight: %UnityEngineVector3, null\n    contactSkippedPoses:
-    %SystemInt32, 0\n    .export contactSkippedPoses\n    __outarg__TryGetHandBonePose__VRCSDKBaseVRCPlayerApi_SystemInt32_UnityEngineVector3_UnityEngineQuaternion_2:
+    0\n    .export contactPowerCapReason\n    _ballIgnoreCollidersKnown: %SystemBoolean,
+    null\n    _ballIgnoreBody: %UnityEngineCollider, null\n    _ballIgnoreGripA:
+    %UnityEngineCollider, null\n    _ballIgnoreGripB: %UnityEngineCollider, null\n   
+    swingPoseListener: %VRCUdonUdonBehaviour, null\n    .export swingPoseListener\n   
+    swingRoot: %UnityEngineVector3, null\n    .export swingRoot\n    swingSweet:
+    %UnityEngineVector3, null\n    .export swingSweet\n    swingLeft: %UnityEngineVector3,
+    null\n    .export swingLeft\n    swingRight: %UnityEngineVector3, null\n    .export
+    swingRight\n    swingRotation: %UnityEngineQuaternion, null\n    .export swingRotation\n   
+    swingLeftRotation: %UnityEngineQuaternion, null\n    .export swingLeftRotation\n   
+    swingRightRotation: %UnityEngineQuaternion, null\n    .export swingRightRotation\n   
+    swingGrip: %SystemInt32, 0\n    .export swingGrip\n    swingHands: %SystemInt32,
+    0\n    .export swingHands\n    swingTime: %SystemDouble, 0\n    .export swingTime\n   
+    StaleHandMinimumDistance: %SystemSingle, 0.01\n    StaleBatDistanceRatio: %SystemSingle,
+    0.1\n    _contactSkipped: %SystemBoolean, null\n    _contactTrackHands: %SystemInt32,
+    0\n    _contactTrackLeft: %UnityEngineVector3, null\n    _contactTrackRight:
+    %UnityEngineVector3, null\n    contactSkippedPoses: %SystemInt32, 0\n    .export
+    contactSkippedPoses\n    __outarg__TryGetHandBonePose__VRCSDKBaseVRCPlayerApi_SystemInt32_UnityEngineVector3_UnityEngineQuaternion_2:
     %UnityEngineVector3, null\n    __outarg__TryGetHandBonePose__VRCSDKBaseVRCPlayerApi_SystemInt32_UnityEngineVector3_UnityEngineQuaternion_3:
     %UnityEngineQuaternion, null\n    __outarg__CalculateLowerPose__UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_4:
     %UnityEngineVector3, null\n    __outarg__CalculateLowerPose__UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_5:
@@ -695,11 +698,8 @@ MonoBehaviour:
     __HasActiveContactListener___t0: %SystemBoolean, null\n    __HasActiveContactListener___licm_4:
     %SystemInt32, 0\n    __HasActiveContactListener_ret: %SystemBoolean, null\n   
     __HasActiveContactListener_retjump: %SystemUInt32, 0xFFFFFFFC\n    __IgnoreBallCollision__UnityEngineCollider_p_0:
-    %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_batBodyCollider:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider___t0:
-    %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_gripACollider:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider___t1:
-    %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_gripBCollider:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider___t2:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __ResetContactHistory___t0: %SystemInt32, 0\n   
@@ -1588,29 +1588,29 @@ MonoBehaviour:
     __RecordContactPose__SystemDouble_intnl_2: %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_3:
     %UnityEngineTransform, null\n    __RecordContactPose__SystemDouble_intnl_4: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_5: %UnityEngineTransform, null\n   
-    __retaddr_166: %SystemUInt32, 0x0000E50C\n    __RecordContactPose__SystemDouble_intnl_6:
+    __retaddr_166: %SystemUInt32, 0x0000E538\n    __RecordContactPose__SystemDouble_intnl_6:
     %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_7: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_8: %UnityEngineVector3, null\n   
-    __retaddr_167: %SystemUInt32, 0x0000E5AC\n    __RecordContactPose__SystemDouble_intnl_9:
+    __retaddr_167: %SystemUInt32, 0x0000E5D8\n    __RecordContactPose__SystemDouble_intnl_9:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_10: %SystemBoolean,
-    null\n    __retaddr_168: %SystemUInt32, 0x0000E634\n    __RecordContactPose__SystemDouble_intnl_11:
+    null\n    __retaddr_168: %SystemUInt32, 0x0000E660\n    __RecordContactPose__SystemDouble_intnl_11:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_12: %SystemBoolean,
-    null\n    __retaddr_169: %SystemUInt32, 0x0000E6D0\n    __RecordContactPose__SystemDouble_intnl_13:
+    null\n    __retaddr_169: %SystemUInt32, 0x0000E6FC\n    __RecordContactPose__SystemDouble_intnl_13:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_14: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_15: %SystemSingle, 0\n    __retaddr_170:
-    %SystemUInt32, 0x0000E784\n    __RecordContactPose__SystemDouble_intnl_16: %SystemBoolean,
+    %SystemUInt32, 0x0000E7B0\n    __RecordContactPose__SystemDouble_intnl_16: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_17: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_18: %SystemSingle, 0\n    __retaddr_171:
-    %SystemUInt32, 0x0000E838\n    __RecordContactPose__SystemDouble_intnl_19: %SystemBoolean,
+    %SystemUInt32, 0x0000E864\n    __RecordContactPose__SystemDouble_intnl_19: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_20: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_21: %SystemSingle, 0\n    __retaddr_172:
-    %SystemUInt32, 0x0000E8EC\n    __RecordContactPose__SystemDouble_intnl_22: %SystemBoolean,
+    %SystemUInt32, 0x0000E918\n    __RecordContactPose__SystemDouble_intnl_22: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_23: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_24: %SystemSingle, 0\n    __retaddr_173:
-    %SystemUInt32, 0x0000E9A0\n    __RecordContactPose__SystemDouble_intnl_25: %SystemBoolean,
+    %SystemUInt32, 0x0000E9CC\n    __RecordContactPose__SystemDouble_intnl_25: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_26: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_27: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_28:
-    %SystemBoolean, null\n    __retaddr_174: %SystemUInt32, 0x0000EA8C\n    __RecordContactPose__SystemDouble_intnl_29:
+    %SystemBoolean, null\n    __retaddr_174: %SystemUInt32, 0x0000EAB8\n    __RecordContactPose__SystemDouble_intnl_29:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_30: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_31: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_32: %UnityEngineQuaternion,
@@ -1619,38 +1619,38 @@ MonoBehaviour:
     %VRCSDKBaseVRCPlayerApiTrackingData, null\n    __const_121: %VRCSDKBaseVRCPlayerApiTrackingDataType,
     null\n    __RecordContactPose__SystemDouble_intnl_35: %VRCSDKBaseVRCPlayerApiTrackingData,
     null\n    __RecordContactPose__SystemDouble_intnl_36: %UnityEngineVector3, null\n   
-    __retaddr_175: %SystemUInt32, 0x0000EC18\n    __RecordContactPose__SystemDouble_intnl_37:
+    __retaddr_175: %SystemUInt32, 0x0000EC44\n    __RecordContactPose__SystemDouble_intnl_37:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_38: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_39: %SystemSingle, 0\n    __retaddr_176:
-    %SystemUInt32, 0x0000ECB0\n    __RecordContactPose__SystemDouble_intnl_40: %SystemBoolean,
+    %SystemUInt32, 0x0000ECDC\n    __RecordContactPose__SystemDouble_intnl_40: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_41: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_42: %SystemSingle, 0\n    __retaddr_177:
-    %SystemUInt32, 0x0000ED5C\n    __RecordContactPose__SystemDouble_intnl_43: %SystemBoolean,
+    %SystemUInt32, 0x0000ED88\n    __RecordContactPose__SystemDouble_intnl_43: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_44: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_45: %SystemSingle, 0\n    __retaddr_178:
-    %SystemUInt32, 0x0000EE08\n    __RecordContactPose__SystemDouble_intnl_46: %SystemBoolean,
+    %SystemUInt32, 0x0000EE34\n    __RecordContactPose__SystemDouble_intnl_46: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_47: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_48: %SystemSingle, 0\n    __retaddr_179:
-    %SystemUInt32, 0x0000EEB4\n    __RecordContactPose__SystemDouble_intnl_49: %SystemBoolean,
+    %SystemUInt32, 0x0000EEE0\n    __RecordContactPose__SystemDouble_intnl_49: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_50: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_51: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_52: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_53:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_54: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_55: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_56: %UnityEngineVector3, null\n   
-    __retaddr_180: %SystemUInt32, 0x0000F044\n    __RecordContactPose__SystemDouble_intnl_57:
+    __retaddr_180: %SystemUInt32, 0x0000F070\n    __RecordContactPose__SystemDouble_intnl_57:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_58: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_59: %SystemSingle, 0\n    __retaddr_181:
-    %SystemUInt32, 0x0000F0DC\n    __RecordContactPose__SystemDouble_intnl_60: %SystemBoolean,
+    %SystemUInt32, 0x0000F108\n    __RecordContactPose__SystemDouble_intnl_60: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_61: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_62: %SystemSingle, 0\n    __retaddr_182:
-    %SystemUInt32, 0x0000F188\n    __RecordContactPose__SystemDouble_intnl_63: %SystemBoolean,
+    %SystemUInt32, 0x0000F1B4\n    __RecordContactPose__SystemDouble_intnl_63: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_64: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_65: %SystemSingle, 0\n    __retaddr_183:
-    %SystemUInt32, 0x0000F234\n    __RecordContactPose__SystemDouble_intnl_66: %SystemBoolean,
+    %SystemUInt32, 0x0000F260\n    __RecordContactPose__SystemDouble_intnl_66: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_67: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_68: %SystemSingle, 0\n    __retaddr_184:
-    %SystemUInt32, 0x0000F2E0\n    __RecordContactPose__SystemDouble_intnl_69: %SystemBoolean,
+    %SystemUInt32, 0x0000F30C\n    __RecordContactPose__SystemDouble_intnl_69: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_70: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_71: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_72: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_73:
@@ -1666,11 +1666,11 @@ MonoBehaviour:
     %SystemDouble, 0\n    __RecordContactPose__SystemDouble_intnl_86: %SystemDouble,
     0\n    __RecordContactPose__SystemDouble_intnl_87: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_88:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_89: %SystemBoolean,
-    null\n    __retaddr_185: %SystemUInt32, 0x0000F764\n    __RecordContactPose__SystemDouble_intnl_90:
+    null\n    __retaddr_185: %SystemUInt32, 0x0000F790\n    __RecordContactPose__SystemDouble_intnl_90:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_91: %SystemInt32,
     0\n    __RecordContactPose__SystemDouble_intnl_92: %SystemBoolean, null\n   
     __recStack_SystemInt32: %SystemInt32Array, null\n    __recStack_SystemSingle:
-    %SystemSingleArray, null\n    __retaddr_186: %SystemUInt32, 0x00012494\n    __RecordContactPose__SystemDouble_intnl_93:
+    %SystemSingleArray, null\n    __retaddr_186: %SystemUInt32, 0x000124C0\n    __RecordContactPose__SystemDouble_intnl_93:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_94: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_95: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_96: %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_97:
@@ -1679,33 +1679,33 @@ MonoBehaviour:
     %SystemDouble, 0\n    __RecordContactPose__SystemDouble_intnl_101: %SystemDouble,
     0\n    __RecordContactPose__SystemDouble_intnl_102: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_103:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_104: %SystemBoolean,
-    null\n    __retaddr_187: %SystemUInt32, 0x000152EC\n    __RecordContactPose__SystemDouble_intnl_105:
+    null\n    __retaddr_187: %SystemUInt32, 0x00015318\n    __RecordContactPose__SystemDouble_intnl_105:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_106: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_107: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_108: %UnityEngineQuaternion, null\n   
-    __retaddr_188: %SystemUInt32, 0x000153E0\n    __RecordContactPose__SystemDouble_intnl_109:
+    __retaddr_188: %SystemUInt32, 0x0001540C\n    __RecordContactPose__SystemDouble_intnl_109:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_110: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_111: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_112: %UnityEngineVector3, null\n    __retaddr_189:
-    %SystemUInt32, 0x000154AC\n    __RecordContactPose__SystemDouble_intnl_113: %SystemBoolean,
+    %SystemUInt32, 0x000154D8\n    __RecordContactPose__SystemDouble_intnl_113: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_114: %SystemBoolean, null\n   
-    __retaddr_190: %SystemUInt32, 0x00015534\n    __RecordContactPose__SystemDouble_intnl_115:
+    __retaddr_190: %SystemUInt32, 0x00015560\n    __RecordContactPose__SystemDouble_intnl_115:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_116: %SystemBoolean,
-    null\n    __retaddr_191: %SystemUInt32, 0x000155D0\n    __RecordContactPose__SystemDouble_intnl_117:
+    null\n    __retaddr_191: %SystemUInt32, 0x000155FC\n    __RecordContactPose__SystemDouble_intnl_117:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_118: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_119: %SystemSingle, 0\n   
     __RecordContactPose__SystemDouble_intnl_120: %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_121:
     %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_122: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_123: %SystemSingle, 0\n   
     __RecordContactPose__SystemDouble_intnl_124: %SystemBoolean, null\n    __retaddr_192:
-    %SystemUInt32, 0x000157A4\n    __RecordContactPose__SystemDouble_intnl_125: %UnityEngineVector3,
+    %SystemUInt32, 0x000157D0\n    __RecordContactPose__SystemDouble_intnl_125: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_126: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_127: %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_128:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_129: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_130: %SystemSingle, 0\n   
     __RecordContactPose__SystemDouble_intnl_131: %SystemSingle, 0\n    __const_122:
     %SystemSingle, 57.29578\n    __RecordContactPose__SystemDouble_intnl_132: %SystemSingle,
-    0\n    __retaddr_193: %SystemUInt32, 0x00015A1C\n    __RecordContactPose__SystemDouble_intnl_133:
+    0\n    __retaddr_193: %SystemUInt32, 0x00015A48\n    __RecordContactPose__SystemDouble_intnl_133:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_134: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_135: %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_136:
     %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_137: %SystemInt32,
@@ -1716,7 +1716,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_144: %SystemInt32,
     0\n    __RecordContactPose__SystemDouble_intnl_145: %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_146:
     %SystemDouble, 0\n    __RecordContactPose__SystemDouble_intnl_147: %SystemBoolean,
-    null\n    __retaddr_194: %SystemUInt32, 0x00019B08\n    __RecordContactPose__SystemDouble_intnl_148:
+    null\n    __retaddr_194: %SystemUInt32, 0x00019B34\n    __RecordContactPose__SystemDouble_intnl_148:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_149: %SystemInt32,
     0\n    __RecordContactPose__SystemDouble_intnl_150: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_151: %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_152:
@@ -1727,8 +1727,8 @@ MonoBehaviour:
     %SystemBoolean, null\n    __RecordMeasuredSpeed__SystemDouble_SystemSingle_SystemSingle_intnl_4:
     %SystemInt32, 0\n    __RecordMeasuredSpeed__SystemDouble_SystemSingle_SystemSingle_intnl_5:
     %SystemInt32, 0\n    __RecordMeasuredSpeed__SystemDouble_SystemSingle_SystemSingle_intnl_6:
-    %SystemInt32, 0\n    __retaddr_195: %SystemUInt32, 0x00024F48\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_0:
-    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00024FA8\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __retaddr_195: %SystemUInt32, 0x00024F74\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_0:
+    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00024FD4\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_5:
     %SystemInt32, 0\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_6:
     %SystemInt32, 0\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_8:
@@ -1742,8 +1742,8 @@ MonoBehaviour:
     %SystemInt32, 0\n    __NextContactSampleTime__SystemDouble_SystemDouble_intnl_6:
     %SystemInt32, 0\n    __NextContactSampleTime__SystemDouble_SystemDouble_intnl_8:
     %SystemBoolean, null\n    __NextContactSampleTime__SystemDouble_SystemDouble_intnl_9:
-    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x00025530\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_1:
-    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000255A4\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_3:
+    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x0002555C\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000255D0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_3:
     %SystemBoolean, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_5:
     %SystemInt32, 0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_6:
     %SystemInt32, 0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_8:
@@ -1833,7 +1833,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_119:
     %UnityEngineVector3, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_120:
     %UnityEngineQuaternion, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_121:
-    %UnityEngineQuaternion, null\n    __retaddr_199: %SystemUInt32, 0x000266EC\n   
+    %UnityEngineQuaternion, null\n    __retaddr_199: %SystemUInt32, 0x00026718\n   
     __ContactUpperGripFraction__SystemDouble_intnl_1: %SystemBoolean, null\n    __ContactUpperGripFraction__SystemDouble_intnl_3:
     %SystemInt32, 0\n    __ContactUpperGripFraction__SystemDouble_intnl_4: %SystemInt32,
     0\n    __ContactUpperGripFraction__SystemDouble_intnl_6: %SystemInt32, 0\n   
@@ -1854,14 +1854,14 @@ MonoBehaviour:
     0\n    __ContactUpperGripFraction__SystemDouble_intnl_35: %SystemSingle, 0\n   
     __ContactUpperGripFraction__SystemDouble_intnl_38: %SystemBoolean, null\n   
     __ContactUpperGripFraction__SystemDouble_intnl_39: %SystemSingle, 0\n    __retaddr_200:
-    %SystemUInt32, 0x00026D74\n    __ContactUpperGripFraction__SystemDouble_intnl_40:
-    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x00026DCC\n    __ContactUpperGripFraction__SystemDouble_intnl_41:
+    %SystemUInt32, 0x00026DA0\n    __ContactUpperGripFraction__SystemDouble_intnl_40:
+    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x00026DF8\n    __ContactUpperGripFraction__SystemDouble_intnl_41:
     %SystemSingle, 0\n    __ContactFinite__SystemSingle_intnl_0: %SystemBoolean,
     null\n    __ContactFiniteTime__SystemDouble_intnl_0: %SystemBoolean, null\n   
     __const_131: %SystemDouble, null\n    __const_132: %SystemDouble, null\n    __retaddr_202:
-    %SystemUInt32, 0x00026FC8\n    __ContactFiniteVector__UnityEngineVector3_intnl_1:
-    %SystemBoolean, null\n    __retaddr_203: %SystemUInt32, 0x00027020\n    __ContactFiniteVector__UnityEngineVector3_intnl_3:
-    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x0002708C\n    __ContactFiniteVector__UnityEngineVector3_intnl_5:
+    %SystemUInt32, 0x00026FF4\n    __ContactFiniteVector__UnityEngineVector3_intnl_1:
+    %SystemBoolean, null\n    __retaddr_203: %SystemUInt32, 0x0002704C\n    __ContactFiniteVector__UnityEngineVector3_intnl_3:
+    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x000270B8\n    __ContactFiniteVector__UnityEngineVector3_intnl_5:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_2:
     %SystemInt32, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_3:
     %SystemInt32, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_5:
@@ -1902,16 +1902,16 @@ MonoBehaviour:
     %SystemDouble, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_62:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_63:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_65:
-    %UnityEngineVector3, null\n    __retaddr_205: %SystemUInt32, 0x00027D88\n   
+    %UnityEngineVector3, null\n    __retaddr_205: %SystemUInt32, 0x00027DB4\n   
     __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_70: %SystemSingle,
-    0\n    __retaddr_206: %SystemUInt32, 0x00027DEC\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_72:
+    0\n    __retaddr_206: %SystemUInt32, 0x00027E18\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_72:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_82:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_84:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_85:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_86:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_87:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_89:
-    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x000282E4\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_96:
+    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x00028310\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_96:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_98:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_99:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_100:
@@ -1931,8 +1931,8 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_123:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_124:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_126:
-    %SystemBoolean, null\n    __retaddr_208: %SystemUInt32, 0x0002885C\n    __X11zBatGeometry__m__ContactQuality_intnl_0:
-    %SystemBoolean, null\n    __retaddr_209: %SystemUInt32, 0x000288BC\n    __X11zBatGeometry__m__ContactQuality_intnl_2:
+    %SystemBoolean, null\n    __retaddr_208: %SystemUInt32, 0x00028888\n    __X11zBatGeometry__m__ContactQuality_intnl_0:
+    %SystemBoolean, null\n    __retaddr_209: %SystemUInt32, 0x000288E8\n    __X11zBatGeometry__m__ContactQuality_intnl_2:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactQuality_intnl_6: %SystemSingle,
     0\n    __X11zBatGeometry__m__ContactQuality_intnl_8: %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_9:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_10: %SystemBoolean,
@@ -1941,41 +1941,41 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_17: %SystemSingle,
     0\n    __X11zBatGeometry__m__ContactQuality_intnl_18: %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_19:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_20: %SystemSingle,
-    0\n    __retaddr_210: %SystemUInt32, 0x00028C28\n    __X11zBatGeometry__m__ContactWidth_intnl_0:
-    %SystemBoolean, null\n    __retaddr_211: %SystemUInt32, 0x00028CD4\n    __X11zBatGeometry__m__ContactWidth_intnl_3:
-    %SystemBoolean, null\n    __retaddr_212: %SystemUInt32, 0x00028D48\n    __X11zBatGeometry__m__ContactWidth_intnl_5:
-    %SystemBoolean, null\n    __retaddr_213: %SystemUInt32, 0x00028E08\n    __X11zBatGeometry__m__ContactWidth_intnl_8:
-    %SystemBoolean, null\n    __retaddr_214: %SystemUInt32, 0x00028EC8\n    __X11zBatGeometry__m__ContactWidth_intnl_11:
+    0\n    __retaddr_210: %SystemUInt32, 0x00028C54\n    __X11zBatGeometry__m__ContactWidth_intnl_0:
+    %SystemBoolean, null\n    __retaddr_211: %SystemUInt32, 0x00028D00\n    __X11zBatGeometry__m__ContactWidth_intnl_3:
+    %SystemBoolean, null\n    __retaddr_212: %SystemUInt32, 0x00028D74\n    __X11zBatGeometry__m__ContactWidth_intnl_5:
+    %SystemBoolean, null\n    __retaddr_213: %SystemUInt32, 0x00028E34\n    __X11zBatGeometry__m__ContactWidth_intnl_8:
+    %SystemBoolean, null\n    __retaddr_214: %SystemUInt32, 0x00028EF4\n    __X11zBatGeometry__m__ContactWidth_intnl_11:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidth_intnl_14: %UnityEngineAnimationCurve,
-    null\n    __retaddr_215: %SystemUInt32, 0x00028FB0\n    __X11zBatGeometry__m__ContactWidth_intnl_15:
-    %SystemSingle, 0\n    __retaddr_216: %SystemUInt32, 0x00028FF4\n    __X11zBatGeometry__m__ContactWidth_intnl_16:
-    %SystemSingle, 0\n    __retaddr_217: %SystemUInt32, 0x00029038\n    __X11zBatGeometry__m__ContactWidth_intnl_17:
-    %SystemBoolean, null\n    __retaddr_218: %SystemUInt32, 0x000290D8\n    __X11zBatGeometry__m__ContactWidth_intnl_18:
+    null\n    __retaddr_215: %SystemUInt32, 0x00028FDC\n    __X11zBatGeometry__m__ContactWidth_intnl_15:
+    %SystemSingle, 0\n    __retaddr_216: %SystemUInt32, 0x00029020\n    __X11zBatGeometry__m__ContactWidth_intnl_16:
+    %SystemSingle, 0\n    __retaddr_217: %SystemUInt32, 0x00029064\n    __X11zBatGeometry__m__ContactWidth_intnl_17:
+    %SystemBoolean, null\n    __retaddr_218: %SystemUInt32, 0x00029104\n    __X11zBatGeometry__m__ContactWidth_intnl_18:
     %SystemSingle, 0\n    __X11zBatGeometry__m__Finite_intnl_0: %SystemBoolean, null\n   
-    __retaddr_219: %SystemUInt32, 0x0002926C\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_0:
-    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x000292C0\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_1:
-    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x00029328\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_0:
+    __retaddr_219: %SystemUInt32, 0x00029298\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_0:
+    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x000292EC\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_1:
+    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x00029354\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_3:
-    %SystemInt32, 0\n    __retaddr_222: %SystemUInt32, 0x00029488\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_5:
-    %SystemBoolean, null\n    __retaddr_223: %SystemUInt32, 0x000294F0\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_6:
-    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x0002959C\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_8:
-    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x0002968C\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_0:
-    %SystemBoolean, null\n    __retaddr_226: %SystemUInt32, 0x00029738\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_3:
+    %SystemInt32, 0\n    __retaddr_222: %SystemUInt32, 0x000294B4\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_5:
+    %SystemBoolean, null\n    __retaddr_223: %SystemUInt32, 0x0002951C\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_6:
+    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x000295C8\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_8:
+    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x000296B8\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_0:
+    %SystemBoolean, null\n    __retaddr_226: %SystemUInt32, 0x00029764\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_5: %SystemSingle,
-    0\n    __retaddr_227: %SystemUInt32, 0x000297F4\n    __X11zBatGeometry__m__NormalizedContactX_intnl_0:
-    %SystemBoolean, null\n    __retaddr_228: %SystemUInt32, 0x000298A0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_3:
-    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x0002993C\n    __X11zBatGeometry__m__NormalizedContactX_intnl_5:
-    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000299D0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_8:
+    0\n    __retaddr_227: %SystemUInt32, 0x00029820\n    __X11zBatGeometry__m__NormalizedContactX_intnl_0:
+    %SystemBoolean, null\n    __retaddr_228: %SystemUInt32, 0x000298CC\n    __X11zBatGeometry__m__NormalizedContactX_intnl_3:
+    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x00029968\n    __X11zBatGeometry__m__NormalizedContactX_intnl_5:
+    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000299FC\n    __X11zBatGeometry__m__NormalizedContactX_intnl_8:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_9: %SystemBoolean,
     null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_10: %SystemSingle, 0\n   
     __X11zBatGeometry__m__NormalizedContactX_intnl_11: %SystemSingle, 0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_13:
     %SystemSingle, 0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_14: %SystemSingle,
-    0\n    __retaddr_231: %SystemUInt32, 0x00029B40\n    __X11zBatGeometry__m__NormalizedContactX_intnl_16:
-    %SystemBoolean, null\n    __retaddr_232: %SystemUInt32, 0x00029BD4\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_0:
-    %SystemBoolean, null\n    __retaddr_233: %SystemUInt32, 0x00029C80\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_3:
+    0\n    __retaddr_231: %SystemUInt32, 0x00029B6C\n    __X11zBatGeometry__m__NormalizedContactX_intnl_16:
+    %SystemBoolean, null\n    __retaddr_232: %SystemUInt32, 0x00029C00\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_0:
+    %SystemBoolean, null\n    __retaddr_233: %SystemUInt32, 0x00029CAC\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_5: %SystemSingle,
     0\n    __X13zBatKinematics__m__AngularVelocity_intnl_0: %UnityEngineQuaternion,
-    null\n    __retaddr_234: %SystemUInt32, 0x00029D78\n    __X13zBatKinematics__m__AngularVelocity_intnl_1:
+    null\n    __retaddr_234: %SystemUInt32, 0x00029DA4\n    __X13zBatKinematics__m__AngularVelocity_intnl_1:
     %UnityEngineQuaternion, null\n    __X13zBatKinematics__m__AngularVelocity_intnl_3:
     %SystemBoolean, null\n    __const_133: %SystemSingle, 360\n    __X13zBatKinematics__m__AngularVelocity_intnl_5:
     %SystemSingle, 0\n    __X13zBatKinematics__m__AngularVelocity_intnl_6: %SystemBoolean,
@@ -1999,10 +1999,10 @@ MonoBehaviour:
     __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_21: %SystemSingle, 0\n    __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_22:
     %SystemSingle, 0\n    __const_135: %SystemSingle, 0.9\n    __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_23:
     %SystemBoolean, null\n    __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_28:
-    %UnityEngineVector3, null\n    __retaddr_235: %SystemUInt32, 0x0002A350\n   
+    %UnityEngineVector3, null\n    __retaddr_235: %SystemUInt32, 0x0002A37C\n   
     __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_30: %UnityEngineQuaternion, null\n   
     __X13zBatPoseSolver__m__ApplyLock_intnl_0: %UnityEngineVector3, null\n    __retaddr_236:
-    %SystemUInt32, 0x0002A43C\n    __X13zBatPoseSolver__m__CaptureLock_intnl_0: %UnityEngineQuaternion,
+    %SystemUInt32, 0x0002A468\n    __X13zBatPoseSolver__m__CaptureLock_intnl_0: %UnityEngineQuaternion,
     null\n    __X13zBatPoseSolver__m__CaptureLock_intnl_1: %UnityEngineVector3, null\n   
     __X13zBatPoseSolver__m__FromHandLocal_intnl_0: %UnityEngineVector3, null\n   
     __X13zBatPoseSolver__m__InvertRotation_intnl_0: %SystemSingle, 0\n    __X13zBatPoseSolver__m__InvertRotation_intnl_1:
@@ -2025,22 +2025,22 @@ MonoBehaviour:
     0\n    __X13zBatPoseSolver__m__InvertRotation_intnl_26: %SystemSingle, 0\n   
     __X13zBatPoseSolver__m__InvertRotation_intnl_27: %SystemSingle, 0\n    __X13zBatPoseSolver__m__InvertRotation_intnl_28:
     %SystemSingle, 0\n    __X13zBatPoseSolver__m__Lower_intnl_0: %UnityEngineQuaternion,
-    null\n    __retaddr_237: %SystemUInt32, 0x0002A934\n    __X13zBatPoseSolver__m__Lower_intnl_1:
+    null\n    __retaddr_237: %SystemUInt32, 0x0002A960\n    __X13zBatPoseSolver__m__Lower_intnl_1:
     %UnityEngineQuaternion, null\n    __X13zBatPoseSolver__m__Lower_intnl_3: %UnityEngineVector3,
-    null\n    __retaddr_238: %SystemUInt32, 0x0002A9FC\n    __X13zBatPoseSolver__m__ToHandLocal_intnl_0:
+    null\n    __retaddr_238: %SystemUInt32, 0x0002AA28\n    __X13zBatPoseSolver__m__ToHandLocal_intnl_0:
     %UnityEngineQuaternion, null\n    __X13zBatPoseSolver__m__ToHandLocal_intnl_1:
     %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__TwoHand_intnl_1: %SystemSingle,
     0\n    __X13zBatPoseSolver__m__TwoHand_intnl_2: %SystemSingle, 0\n    __X13zBatPoseSolver__m__TwoHand_intnl_3:
-    %SystemBoolean, null\n    __retaddr_239: %SystemUInt32, 0x0002AB40\n    __X13zBatPoseSolver__m__TwoHand_intnl_4:
-    %UnityEngineQuaternion, null\n    __retaddr_240: %SystemUInt32, 0x0002ABB4\n   
+    %SystemBoolean, null\n    __retaddr_239: %SystemUInt32, 0x0002AB6C\n    __X13zBatPoseSolver__m__TwoHand_intnl_4:
+    %UnityEngineQuaternion, null\n    __retaddr_240: %SystemUInt32, 0x0002ABE0\n   
     __X13zBatPoseSolver__m__TwoHand_intnl_5: %UnityEngineQuaternion, null\n    __retaddr_241:
-    %SystemUInt32, 0x0002AC2C\n    __X13zBatPoseSolver__m__TwoHand_intnl_7: %UnityEngineQuaternion,
+    %SystemUInt32, 0x0002AC58\n    __X13zBatPoseSolver__m__TwoHand_intnl_7: %UnityEngineQuaternion,
     null\n    __X13zBatPoseSolver__m__TwoHand_intnl_8: %UnityEngineVector3, null\n   
-    __retaddr_242: %SystemUInt32, 0x0002ACD4\n    __X13zBattingAssist__m__UpperGripFraction_intnl_0:
-    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x0002AD34\n    __X13zBattingAssist__m__UpperGripFraction_intnl_2:
-    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x0002ADF4\n    __X13zBattingAssist__m__UpperGripFraction_intnl_5:
+    __retaddr_242: %SystemUInt32, 0x0002AD00\n    __X13zBattingAssist__m__UpperGripFraction_intnl_0:
+    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x0002AD60\n    __X13zBattingAssist__m__UpperGripFraction_intnl_2:
+    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x0002AE20\n    __X13zBattingAssist__m__UpperGripFraction_intnl_5:
     %SystemBoolean, null\n    __X13zBattingAssist__m__UpperGripFraction_intnl_8:
-    %SystemSingle, 0\n    __retaddr_245: %SystemUInt32, 0x0002AEF4\n    __X13zBattingAssist__m__UpperGripFraction_intnl_10:
+    %SystemSingle, 0\n    __retaddr_245: %SystemUInt32, 0x0002AF20\n    __X13zBattingAssist__m__UpperGripFraction_intnl_10:
     %SystemBoolean, null\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_0:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_1:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_2:
@@ -2090,25 +2090,25 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_51:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_53:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_54:
-    %SystemSingle, 0\n    __retaddr_246: %SystemUInt32, 0x0002B604\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_0:
-    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x0002B664\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_2:
-    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x0002B724\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_5:
-    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x0002B7E4\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_8:
+    %SystemSingle, 0\n    __retaddr_246: %SystemUInt32, 0x0002B630\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_0:
+    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x0002B690\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_2:
+    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x0002B750\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_5:
+    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x0002B810\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_8:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_11:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_12:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_13:
     %SystemSingle, 0\n    __X11zBatGeometry__m__EvaluateRadius_intnl_1: %SystemInt32,
-    0\n    __retaddr_250: %SystemUInt32, 0x0002B9D0\n    __X11zBatGeometry__m__EvaluateRadius_intnl_3:
+    0\n    __retaddr_250: %SystemUInt32, 0x0002B9FC\n    __X11zBatGeometry__m__EvaluateRadius_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EvaluateRadius_intnl_5: %SystemSingle,
-    0\n    __retaddr_251: %SystemUInt32, 0x0002BA7C\n    __X11zBatGeometry__m__EvaluateRadius_intnl_7:
+    0\n    __retaddr_251: %SystemUInt32, 0x0002BAA8\n    __X11zBatGeometry__m__EvaluateRadius_intnl_7:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_1: %SystemInt32,
     0\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_3: %SystemBoolean, null\n   
     __X11zBatGeometry__m__IsValidRadiusCurve_intnl_4: %SystemSingle, 0\n    __const_136:
     %SystemSingle, 32\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_5: %SystemSingle,
-    0\n    __retaddr_252: %SystemUInt32, 0x0002BC34\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_7:
-    %SystemBoolean, null\n    __retaddr_253: %SystemUInt32, 0x0002BCE4\n    __X11zBatGeometry__m__ValidContactRange_intnl_0:
-    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x0002BD38\n    __X11zBatGeometry__m__ValidContactRange_intnl_1:
-    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x0002BDA0\n    __X11zBatGeometry__m__ValidContactRange_intnl_2:
+    0\n    __retaddr_252: %SystemUInt32, 0x0002BC60\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_7:
+    %SystemBoolean, null\n    __retaddr_253: %SystemUInt32, 0x0002BD10\n    __X11zBatGeometry__m__ValidContactRange_intnl_0:
+    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x0002BD64\n    __X11zBatGeometry__m__ValidContactRange_intnl_1:
+    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x0002BDCC\n    __X11zBatGeometry__m__ValidContactRange_intnl_2:
     %SystemBoolean, null\n    __X13zBatPoseSolver__m__RotationFromBasis_intnl_9:
     %SystemSingle, 0\n    __X13zBatPoseSolver__m__RotationFromBasis_intnl_12: %SystemBoolean,
     null\n    __X13zBatPoseSolver__m__RotationFromBasis_intnl_13: %SystemSingle,
@@ -6206,59 +6206,56 @@ MonoBehaviour:
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_0\n        JUMP_IF_FALSE,
     __IgnoreBallCollision__UnityEngineCollider_L1\n        JUMP_INDIRECT, __IgnoreBallCollision__UnityEngineCollider_retjump\n   
-    __IgnoreBallCollision__UnityEngineCollider_L1:\n        PUSH, body\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L1:\n        PUSH, _ballIgnoreCollidersKnown\n       
+    JUMP_IF_FALSE, __IgnoreBallCollision__UnityEngineCollider_L2\n        JUMP, __IgnoreBallCollision__UnityEngineCollider_L3\n   
+    __IgnoreBallCollision__UnityEngineCollider_L2:\n        PUSH, body\n        PUSH,
     __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_1\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_1\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L2\n        PUSH, body\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L4\n        PUSH, body\n        PUSH,
     __const_115\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
     EXTERN, \"UnityEngineComponent.__GetComponent__SystemType__UnityEngineComponent\"\n       
-    JUMP, __IgnoreBallCollision__UnityEngineCollider_L3\n    __IgnoreBallCollision__UnityEngineCollider_L2:\n       
+    JUMP, __IgnoreBallCollision__UnityEngineCollider_L5\n    __IgnoreBallCollision__UnityEngineCollider_L4:\n       
     PUSH, __const_116\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
-    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L3:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_batBodyCollider\n        COPY\n       
-    PUSH, gripA\n        PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_3\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L5:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
+    PUSH, _ballIgnoreBody\n        COPY\n        PUSH, gripA\n        PUSH, __const_47\n       
+    PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_3\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L4\n        PUSH, gripA\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L6\n        PUSH, gripA\n        PUSH,
     __const_115\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
     EXTERN, \"UnityEngineComponent.__GetComponent__SystemType__UnityEngineComponent\"\n       
-    JUMP, __IgnoreBallCollision__UnityEngineCollider_L5\n    __IgnoreBallCollision__UnityEngineCollider_L4:\n       
+    JUMP, __IgnoreBallCollision__UnityEngineCollider_L7\n    __IgnoreBallCollision__UnityEngineCollider_L6:\n       
     PUSH, __const_116\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
-    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L5:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripACollider\n        COPY\n       
-    PUSH, gripB\n        PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_5\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L7:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
+    PUSH, _ballIgnoreGripA\n        COPY\n        PUSH, gripB\n        PUSH, __const_47\n       
+    PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_5\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_5\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L6\n        PUSH, gripB\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L8\n        PUSH, gripB\n        PUSH,
     __const_115\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
     EXTERN, \"UnityEngineComponent.__GetComponent__SystemType__UnityEngineComponent\"\n       
-    JUMP, __IgnoreBallCollision__UnityEngineCollider_L7\n    __IgnoreBallCollision__UnityEngineCollider_L6:\n       
+    JUMP, __IgnoreBallCollision__UnityEngineCollider_L9\n    __IgnoreBallCollision__UnityEngineCollider_L8:\n       
     PUSH, __const_116\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
-    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L7:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripBCollider\n        COPY\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_batBodyCollider\n        PUSH,
-    __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_7\n       
+    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L9:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
+    PUSH, _ballIgnoreGripB\n        COPY\n        PUSH, __const_51\n        PUSH,
+    _ballIgnoreCollidersKnown\n        COPY\n    __IgnoreBallCollision__UnityEngineCollider_L3:\n       
+    PUSH, _ballIgnoreBody\n        PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_7\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_7\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L9\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_batBodyCollider\n        PUSH,
-    __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
-    __IgnoreBallCollision__UnityEngineCollider_L9:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_gripACollider\n       
+    __IgnoreBallCollision__UnityEngineCollider_L11\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
+    PUSH, _ballIgnoreBody\n        PUSH, __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
+    __IgnoreBallCollision__UnityEngineCollider_L11:\n        PUSH, _ballIgnoreGripA\n       
     PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_8\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_8\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L11\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripACollider\n        PUSH,
-    __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
-    __IgnoreBallCollision__UnityEngineCollider_L11:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_gripBCollider\n       
+    __IgnoreBallCollision__UnityEngineCollider_L13\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
+    PUSH, _ballIgnoreGripA\n        PUSH, __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
+    __IgnoreBallCollision__UnityEngineCollider_L13:\n        PUSH, _ballIgnoreGripB\n       
     PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_9\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_9\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L13\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripBCollider\n        PUSH,
-    __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
-    __IgnoreBallCollision__UnityEngineCollider_L13:\n        JUMP_INDIRECT, __IgnoreBallCollision__UnityEngineCollider_retjump\n   
+    __IgnoreBallCollision__UnityEngineCollider_L15\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
+    PUSH, _ballIgnoreGripB\n        PUSH, __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
+    __IgnoreBallCollision__UnityEngineCollider_L15:\n        JUMP_INDIRECT, __IgnoreBallCollision__UnityEngineCollider_retjump\n   
     ResetContactHistory:\n        PUSH, contactHistoryRevision\n        PUSH, __const_0\n       
     PUSH, contactHistoryRevision\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __const_45\n        PUSH, _contactSkipped\n        COPY\n        PUSH,
@@ -14186,7 +14183,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 549452d6668ff764e98fcd242f6da2d8, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 87ebbc632d8f30547e12893b3c8dbc436c7c65cfe95a30ba44174ef61d89b564
+  sourceFingerprint: 6b7fb9e439fb0666bac558fa749d6269d46a44707302f33fdfc9161010fe2186
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -14733,20 +14730,23 @@ MonoBehaviour:
     .export oneHandPowerCap\n    wristPowerCap: %SystemSingle, 0.3\n    .export wristPowerCap\n   
     pushPowerCap: %SystemSingle, 0.35\n    .export pushPowerCap\n    spikePowerCap:
     %SystemSingle, 0.2\n    .export spikePowerCap\n    contactPowerCapReason: %SystemInt32,
-    0\n    .export contactPowerCapReason\n    swingPoseListener: %VRCUdonUdonBehaviour,
-    null\n    .export swingPoseListener\n    swingRoot: %UnityEngineVector3, null\n   
-    .export swingRoot\n    swingSweet: %UnityEngineVector3, null\n    .export swingSweet\n   
-    swingLeft: %UnityEngineVector3, null\n    .export swingLeft\n    swingRight:
-    %UnityEngineVector3, null\n    .export swingRight\n    swingRotation: %UnityEngineQuaternion,
-    null\n    .export swingRotation\n    swingLeftRotation: %UnityEngineQuaternion,
-    null\n    .export swingLeftRotation\n    swingRightRotation: %UnityEngineQuaternion,
-    null\n    .export swingRightRotation\n    swingGrip: %SystemInt32, 0\n    .export
-    swingGrip\n    swingHands: %SystemInt32, 0\n    .export swingHands\n    swingTime:
-    %SystemDouble, 0\n    .export swingTime\n    StaleHandMinimumDistance: %SystemSingle,
-    0.01\n    StaleBatDistanceRatio: %SystemSingle, 0.1\n    _contactSkipped: %SystemBoolean,
-    null\n    _contactTrackHands: %SystemInt32, 0\n    _contactTrackLeft: %UnityEngineVector3,
-    null\n    _contactTrackRight: %UnityEngineVector3, null\n    contactSkippedPoses:
-    %SystemInt32, 0\n    .export contactSkippedPoses\n    __outarg__TryGetHandBonePose__VRCSDKBaseVRCPlayerApi_SystemInt32_UnityEngineVector3_UnityEngineQuaternion_2:
+    0\n    .export contactPowerCapReason\n    _ballIgnoreCollidersKnown: %SystemBoolean,
+    null\n    _ballIgnoreBody: %UnityEngineCollider, null\n    _ballIgnoreGripA:
+    %UnityEngineCollider, null\n    _ballIgnoreGripB: %UnityEngineCollider, null\n   
+    swingPoseListener: %VRCUdonUdonBehaviour, null\n    .export swingPoseListener\n   
+    swingRoot: %UnityEngineVector3, null\n    .export swingRoot\n    swingSweet:
+    %UnityEngineVector3, null\n    .export swingSweet\n    swingLeft: %UnityEngineVector3,
+    null\n    .export swingLeft\n    swingRight: %UnityEngineVector3, null\n    .export
+    swingRight\n    swingRotation: %UnityEngineQuaternion, null\n    .export swingRotation\n   
+    swingLeftRotation: %UnityEngineQuaternion, null\n    .export swingLeftRotation\n   
+    swingRightRotation: %UnityEngineQuaternion, null\n    .export swingRightRotation\n   
+    swingGrip: %SystemInt32, 0\n    .export swingGrip\n    swingHands: %SystemInt32,
+    0\n    .export swingHands\n    swingTime: %SystemDouble, 0\n    .export swingTime\n   
+    StaleHandMinimumDistance: %SystemSingle, 0.01\n    StaleBatDistanceRatio: %SystemSingle,
+    0.1\n    _contactSkipped: %SystemBoolean, null\n    _contactTrackHands: %SystemInt32,
+    0\n    _contactTrackLeft: %UnityEngineVector3, null\n    _contactTrackRight:
+    %UnityEngineVector3, null\n    contactSkippedPoses: %SystemInt32, 0\n    .export
+    contactSkippedPoses\n    __outarg__TryGetHandBonePose__VRCSDKBaseVRCPlayerApi_SystemInt32_UnityEngineVector3_UnityEngineQuaternion_2:
     %UnityEngineVector3, null\n    __outarg__TryGetHandBonePose__VRCSDKBaseVRCPlayerApi_SystemInt32_UnityEngineVector3_UnityEngineQuaternion_3:
     %UnityEngineQuaternion, null\n    __outarg__CalculateLowerPose__UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_4:
     %UnityEngineVector3, null\n    __outarg__CalculateLowerPose__UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_5:
@@ -15302,11 +15302,8 @@ MonoBehaviour:
     __HasActiveContactListener___t0: %SystemBoolean, null\n    __HasActiveContactListener___licm_4:
     %SystemInt32, 0\n    __HasActiveContactListener_ret: %SystemBoolean, null\n   
     __HasActiveContactListener_retjump: %SystemUInt32, 0xFFFFFFFC\n    __IgnoreBallCollision__UnityEngineCollider_p_0:
-    %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_batBodyCollider:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider___t0:
-    %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_gripACollider:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider___t1:
-    %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_gripBCollider:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider___t2:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __ResetContactHistory___t0: %SystemInt32, 0\n   
@@ -16471,29 +16468,29 @@ MonoBehaviour:
     __RecordContactPose__SystemDouble_intnl_2: %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_3:
     %UnityEngineTransform, null\n    __RecordContactPose__SystemDouble_intnl_4: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_5: %UnityEngineTransform, null\n   
-    __retaddr_166: %SystemUInt32, 0x00011050\n    __RecordContactPose__SystemDouble_intnl_6:
+    __retaddr_166: %SystemUInt32, 0x0001107C\n    __RecordContactPose__SystemDouble_intnl_6:
     %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_7: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_8: %UnityEngineVector3, null\n   
-    __retaddr_167: %SystemUInt32, 0x000110F0\n    __RecordContactPose__SystemDouble_intnl_9:
+    __retaddr_167: %SystemUInt32, 0x0001111C\n    __RecordContactPose__SystemDouble_intnl_9:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_10: %SystemBoolean,
-    null\n    __retaddr_168: %SystemUInt32, 0x00011178\n    __RecordContactPose__SystemDouble_intnl_11:
+    null\n    __retaddr_168: %SystemUInt32, 0x000111A4\n    __RecordContactPose__SystemDouble_intnl_11:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_12: %SystemBoolean,
-    null\n    __retaddr_169: %SystemUInt32, 0x00011214\n    __RecordContactPose__SystemDouble_intnl_13:
+    null\n    __retaddr_169: %SystemUInt32, 0x00011240\n    __RecordContactPose__SystemDouble_intnl_13:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_14: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_15: %SystemSingle, 0\n    __retaddr_170:
-    %SystemUInt32, 0x000112C8\n    __RecordContactPose__SystemDouble_intnl_16: %SystemBoolean,
+    %SystemUInt32, 0x000112F4\n    __RecordContactPose__SystemDouble_intnl_16: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_17: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_18: %SystemSingle, 0\n    __retaddr_171:
-    %SystemUInt32, 0x0001137C\n    __RecordContactPose__SystemDouble_intnl_19: %SystemBoolean,
+    %SystemUInt32, 0x000113A8\n    __RecordContactPose__SystemDouble_intnl_19: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_20: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_21: %SystemSingle, 0\n    __retaddr_172:
-    %SystemUInt32, 0x00011430\n    __RecordContactPose__SystemDouble_intnl_22: %SystemBoolean,
+    %SystemUInt32, 0x0001145C\n    __RecordContactPose__SystemDouble_intnl_22: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_23: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_24: %SystemSingle, 0\n    __retaddr_173:
-    %SystemUInt32, 0x000114E4\n    __RecordContactPose__SystemDouble_intnl_25: %SystemBoolean,
+    %SystemUInt32, 0x00011510\n    __RecordContactPose__SystemDouble_intnl_25: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_26: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_27: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_28:
-    %SystemBoolean, null\n    __retaddr_174: %SystemUInt32, 0x000115D0\n    __RecordContactPose__SystemDouble_intnl_29:
+    %SystemBoolean, null\n    __retaddr_174: %SystemUInt32, 0x000115FC\n    __RecordContactPose__SystemDouble_intnl_29:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_30: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_31: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_32: %UnityEngineQuaternion,
@@ -16502,38 +16499,38 @@ MonoBehaviour:
     %VRCSDKBaseVRCPlayerApiTrackingData, null\n    __const_121: %VRCSDKBaseVRCPlayerApiTrackingDataType,
     null\n    __RecordContactPose__SystemDouble_intnl_35: %VRCSDKBaseVRCPlayerApiTrackingData,
     null\n    __RecordContactPose__SystemDouble_intnl_36: %UnityEngineVector3, null\n   
-    __retaddr_175: %SystemUInt32, 0x0001175C\n    __RecordContactPose__SystemDouble_intnl_37:
+    __retaddr_175: %SystemUInt32, 0x00011788\n    __RecordContactPose__SystemDouble_intnl_37:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_38: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_39: %SystemSingle, 0\n    __retaddr_176:
-    %SystemUInt32, 0x000117F4\n    __RecordContactPose__SystemDouble_intnl_40: %SystemBoolean,
+    %SystemUInt32, 0x00011820\n    __RecordContactPose__SystemDouble_intnl_40: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_41: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_42: %SystemSingle, 0\n    __retaddr_177:
-    %SystemUInt32, 0x000118A0\n    __RecordContactPose__SystemDouble_intnl_43: %SystemBoolean,
+    %SystemUInt32, 0x000118CC\n    __RecordContactPose__SystemDouble_intnl_43: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_44: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_45: %SystemSingle, 0\n    __retaddr_178:
-    %SystemUInt32, 0x0001194C\n    __RecordContactPose__SystemDouble_intnl_46: %SystemBoolean,
+    %SystemUInt32, 0x00011978\n    __RecordContactPose__SystemDouble_intnl_46: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_47: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_48: %SystemSingle, 0\n    __retaddr_179:
-    %SystemUInt32, 0x000119F8\n    __RecordContactPose__SystemDouble_intnl_49: %SystemBoolean,
+    %SystemUInt32, 0x00011A24\n    __RecordContactPose__SystemDouble_intnl_49: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_50: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_51: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_52: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_53:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_54: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_55: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_56: %UnityEngineVector3, null\n   
-    __retaddr_180: %SystemUInt32, 0x00011B8C\n    __RecordContactPose__SystemDouble_intnl_57:
+    __retaddr_180: %SystemUInt32, 0x00011BB8\n    __RecordContactPose__SystemDouble_intnl_57:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_58: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_59: %SystemSingle, 0\n    __retaddr_181:
-    %SystemUInt32, 0x00011C24\n    __RecordContactPose__SystemDouble_intnl_60: %SystemBoolean,
+    %SystemUInt32, 0x00011C50\n    __RecordContactPose__SystemDouble_intnl_60: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_61: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_62: %SystemSingle, 0\n    __retaddr_182:
-    %SystemUInt32, 0x00011CD0\n    __RecordContactPose__SystemDouble_intnl_63: %SystemBoolean,
+    %SystemUInt32, 0x00011CFC\n    __RecordContactPose__SystemDouble_intnl_63: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_64: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_65: %SystemSingle, 0\n    __retaddr_183:
-    %SystemUInt32, 0x00011D7C\n    __RecordContactPose__SystemDouble_intnl_66: %SystemBoolean,
+    %SystemUInt32, 0x00011DA8\n    __RecordContactPose__SystemDouble_intnl_66: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_67: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_68: %SystemSingle, 0\n    __retaddr_184:
-    %SystemUInt32, 0x00011E28\n    __RecordContactPose__SystemDouble_intnl_69: %SystemBoolean,
+    %SystemUInt32, 0x00011E54\n    __RecordContactPose__SystemDouble_intnl_69: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_70: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_71: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_72: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_73:
@@ -16549,11 +16546,11 @@ MonoBehaviour:
     %SystemDouble, 0\n    __RecordContactPose__SystemDouble_intnl_86: %SystemDouble,
     0\n    __RecordContactPose__SystemDouble_intnl_87: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_88:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_89: %SystemBoolean,
-    null\n    __retaddr_185: %SystemUInt32, 0x000122B0\n    __RecordContactPose__SystemDouble_intnl_90:
+    null\n    __retaddr_185: %SystemUInt32, 0x000122DC\n    __RecordContactPose__SystemDouble_intnl_90:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_91: %SystemInt32,
     0\n    __RecordContactPose__SystemDouble_intnl_92: %SystemBoolean, null\n   
     __recStack_SystemInt32: %SystemInt32Array, null\n    __recStack_SystemSingle:
-    %SystemSingleArray, null\n    __retaddr_186: %SystemUInt32, 0x00014FE0\n    __RecordContactPose__SystemDouble_intnl_93:
+    %SystemSingleArray, null\n    __retaddr_186: %SystemUInt32, 0x0001500C\n    __RecordContactPose__SystemDouble_intnl_93:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_94: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_95: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_96: %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_97:
@@ -16562,33 +16559,33 @@ MonoBehaviour:
     %SystemDouble, 0\n    __RecordContactPose__SystemDouble_intnl_101: %SystemDouble,
     0\n    __RecordContactPose__SystemDouble_intnl_102: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_103:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_104: %SystemBoolean,
-    null\n    __retaddr_187: %SystemUInt32, 0x00017E38\n    __RecordContactPose__SystemDouble_intnl_105:
+    null\n    __retaddr_187: %SystemUInt32, 0x00017E64\n    __RecordContactPose__SystemDouble_intnl_105:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_106: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_107: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_108: %UnityEngineQuaternion, null\n   
-    __retaddr_188: %SystemUInt32, 0x00017F2C\n    __RecordContactPose__SystemDouble_intnl_109:
+    __retaddr_188: %SystemUInt32, 0x00017F58\n    __RecordContactPose__SystemDouble_intnl_109:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_110: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_111: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_112: %UnityEngineVector3, null\n    __retaddr_189:
-    %SystemUInt32, 0x00017FF8\n    __RecordContactPose__SystemDouble_intnl_113: %SystemBoolean,
+    %SystemUInt32, 0x00018024\n    __RecordContactPose__SystemDouble_intnl_113: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_114: %SystemBoolean, null\n   
-    __retaddr_190: %SystemUInt32, 0x00018080\n    __RecordContactPose__SystemDouble_intnl_115:
+    __retaddr_190: %SystemUInt32, 0x000180AC\n    __RecordContactPose__SystemDouble_intnl_115:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_116: %SystemBoolean,
-    null\n    __retaddr_191: %SystemUInt32, 0x0001811C\n    __RecordContactPose__SystemDouble_intnl_117:
+    null\n    __retaddr_191: %SystemUInt32, 0x00018148\n    __RecordContactPose__SystemDouble_intnl_117:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_118: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_119: %SystemSingle, 0\n   
     __RecordContactPose__SystemDouble_intnl_120: %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_121:
     %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_122: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_123: %SystemSingle, 0\n   
     __RecordContactPose__SystemDouble_intnl_124: %SystemBoolean, null\n    __retaddr_192:
-    %SystemUInt32, 0x000182F0\n    __RecordContactPose__SystemDouble_intnl_125: %UnityEngineVector3,
+    %SystemUInt32, 0x0001831C\n    __RecordContactPose__SystemDouble_intnl_125: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_126: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_127: %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_128:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_129: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_130: %SystemSingle, 0\n   
     __RecordContactPose__SystemDouble_intnl_131: %SystemSingle, 0\n    __const_122:
     %SystemSingle, 57.29578\n    __RecordContactPose__SystemDouble_intnl_132: %SystemSingle,
-    0\n    __retaddr_193: %SystemUInt32, 0x00018568\n    __RecordContactPose__SystemDouble_intnl_133:
+    0\n    __retaddr_193: %SystemUInt32, 0x00018594\n    __RecordContactPose__SystemDouble_intnl_133:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_134: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_135: %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_136:
     %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_137: %SystemInt32,
@@ -16599,7 +16596,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_144: %SystemInt32,
     0\n    __RecordContactPose__SystemDouble_intnl_145: %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_146:
     %SystemDouble, 0\n    __RecordContactPose__SystemDouble_intnl_147: %SystemBoolean,
-    null\n    __retaddr_194: %SystemUInt32, 0x0001C654\n    __RecordContactPose__SystemDouble_intnl_148:
+    null\n    __retaddr_194: %SystemUInt32, 0x0001C680\n    __RecordContactPose__SystemDouble_intnl_148:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_149: %SystemInt32,
     0\n    __RecordContactPose__SystemDouble_intnl_150: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_151: %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_152:
@@ -16614,9 +16611,9 @@ MonoBehaviour:
     %SystemInt32, 0\n    __RecordMeasuredSpeed__SystemDouble_SystemSingle_SystemSingle_intnl_5:
     %SystemInt32, 0\n    __RecordMeasuredSpeed__SystemDouble_SystemSingle_SystemSingle_intnl_6:
     %SystemInt32, 0\n    __RecordMeasuredSpeed__SystemDouble_SystemSingle_SystemSingle_intnl_7:
-    %SystemDouble, 0\n    __retaddr_195: %SystemUInt32, 0x00027B78\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_0:
+    %SystemDouble, 0\n    __retaddr_195: %SystemUInt32, 0x00027BA4\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_0:
     %SystemBoolean, null\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_1:
-    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00027C00\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_2:
+    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00027C2C\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_3:
     %SystemBoolean, null\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_4:
     %SystemBoolean, null\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_5:
@@ -16645,9 +16642,9 @@ MonoBehaviour:
     %SystemBoolean, null\n    __NextContactSampleTime__SystemDouble_SystemDouble_intnl_9:
     %SystemBoolean, null\n    __NextContactSampleTime__SystemDouble_SystemDouble_intnl_10:
     %SystemInt32, 0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_0:
-    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x000282D8\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x00028304\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_2:
-    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x00028374\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_3:
+    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000283A0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_3:
     %SystemBoolean, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_4:
     %SystemBoolean, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_5:
     %SystemInt32, 0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_6:
@@ -16769,7 +16766,7 @@ MonoBehaviour:
     %UnityEngineQuaternion, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_122:
     %UnityEngineQuaternion, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_123:
     %UnityEngineQuaternion, null\n    __ContactUpperGripFraction__SystemDouble_intnl_0:
-    %SystemBoolean, null\n    __retaddr_199: %SystemUInt32, 0x000297D8\n    __ContactUpperGripFraction__SystemDouble_intnl_1:
+    %SystemBoolean, null\n    __retaddr_199: %SystemUInt32, 0x00029804\n    __ContactUpperGripFraction__SystemDouble_intnl_1:
     %SystemBoolean, null\n    __ContactUpperGripFraction__SystemDouble_intnl_2: %SystemBoolean,
     null\n    __ContactUpperGripFraction__SystemDouble_intnl_3: %SystemInt32, 0\n   
     __ContactUpperGripFraction__SystemDouble_intnl_4: %SystemInt32, 0\n    __ContactUpperGripFraction__SystemDouble_intnl_5:
@@ -16800,8 +16797,8 @@ MonoBehaviour:
     __ContactUpperGripFraction__SystemDouble_intnl_36: %SystemSingle, 0\n    __ContactUpperGripFraction__SystemDouble_intnl_37:
     %SystemInt32, 0\n    __ContactUpperGripFraction__SystemDouble_intnl_38: %SystemBoolean,
     null\n    __ContactUpperGripFraction__SystemDouble_intnl_39: %SystemSingle, 0\n   
-    __retaddr_200: %SystemUInt32, 0x00029F94\n    __ContactUpperGripFraction__SystemDouble_intnl_40:
-    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x0002A000\n    __ContactUpperGripFraction__SystemDouble_intnl_41:
+    __retaddr_200: %SystemUInt32, 0x00029FC0\n    __ContactUpperGripFraction__SystemDouble_intnl_40:
+    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x0002A02C\n    __ContactUpperGripFraction__SystemDouble_intnl_41:
     %SystemSingle, 0\n    __ContactFinite__SystemSingle_intnl_0: %SystemBoolean,
     null\n    __ContactFinite__SystemSingle_intnl_1: %SystemBoolean, null\n    __ContactFinite__SystemSingle_intnl_2:
     %SystemBoolean, null\n    __ContactFinite__SystemSingle_intnl_3: %SystemBoolean,
@@ -16810,11 +16807,11 @@ MonoBehaviour:
     %SystemDouble, null\n    __ContactFiniteTime__SystemDouble_intnl_2: %SystemBoolean,
     null\n    __const_132: %SystemDouble, null\n    __ContactFiniteTime__SystemDouble_intnl_3:
     %SystemBoolean, null\n    __ContactFiniteVector__UnityEngineVector3_intnl_0:
-    %SystemSingle, 0\n    __retaddr_202: %SystemUInt32, 0x0002A29C\n    __ContactFiniteVector__UnityEngineVector3_intnl_1:
+    %SystemSingle, 0\n    __retaddr_202: %SystemUInt32, 0x0002A2C8\n    __ContactFiniteVector__UnityEngineVector3_intnl_1:
     %SystemBoolean, null\n    __ContactFiniteVector__UnityEngineVector3_intnl_2:
-    %SystemSingle, 0\n    __retaddr_203: %SystemUInt32, 0x0002A31C\n    __ContactFiniteVector__UnityEngineVector3_intnl_3:
+    %SystemSingle, 0\n    __retaddr_203: %SystemUInt32, 0x0002A348\n    __ContactFiniteVector__UnityEngineVector3_intnl_3:
     %SystemBoolean, null\n    __ContactFiniteVector__UnityEngineVector3_intnl_4:
-    %SystemSingle, 0\n    __retaddr_204: %SystemUInt32, 0x0002A3B0\n    __ContactFiniteVector__UnityEngineVector3_intnl_5:
+    %SystemSingle, 0\n    __retaddr_204: %SystemUInt32, 0x0002A3DC\n    __ContactFiniteVector__UnityEngineVector3_intnl_5:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_2:
@@ -16885,10 +16882,10 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_67:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_68:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_69:
-    %UnityEngineQuaternion, null\n    __retaddr_205: %SystemUInt32, 0x0002B328\n   
+    %UnityEngineQuaternion, null\n    __retaddr_205: %SystemUInt32, 0x0002B354\n   
     __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_70: %SystemSingle,
     0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_71:
-    %UnityEngineQuaternion, null\n    __retaddr_206: %SystemUInt32, 0x0002B3B4\n   
+    %UnityEngineQuaternion, null\n    __retaddr_206: %SystemUInt32, 0x0002B3E0\n   
     __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_72: %SystemSingle,
     0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_73:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_74:
@@ -16913,7 +16910,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_93:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_94:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_95:
-    %UnityEngineQuaternion, null\n    __retaddr_207: %SystemUInt32, 0x0002BA14\n   
+    %UnityEngineQuaternion, null\n    __retaddr_207: %SystemUInt32, 0x0002BA40\n   
     __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_96: %SystemSingle,
     0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_97:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_98:
@@ -16946,9 +16943,9 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_125:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_126:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_127:
-    %SystemSingle, 0\n    __retaddr_208: %SystemUInt32, 0x0002C090\n    __X11zBatGeometry__m__ContactQuality_intnl_0:
+    %SystemSingle, 0\n    __retaddr_208: %SystemUInt32, 0x0002C0BC\n    __X11zBatGeometry__m__ContactQuality_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactQuality_intnl_1: %SystemBoolean,
-    null\n    __retaddr_209: %SystemUInt32, 0x0002C118\n    __X11zBatGeometry__m__ContactQuality_intnl_2:
+    null\n    __retaddr_209: %SystemUInt32, 0x0002C144\n    __X11zBatGeometry__m__ContactQuality_intnl_2:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactQuality_intnl_3: %SystemBoolean,
     null\n    __X11zBatGeometry__m__ContactQuality_intnl_4: %SystemBoolean, null\n   
     __X11zBatGeometry__m__ContactQuality_intnl_5: %SystemBoolean, null\n    __X11zBatGeometry__m__ContactQuality_intnl_6:
@@ -16963,72 +16960,72 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_18: %SystemSingle,
     0\n    __X11zBatGeometry__m__ContactQuality_intnl_19: %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_20:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_21: %SystemSingle,
-    0\n    __retaddr_210: %SystemUInt32, 0x0002C538\n    __X11zBatGeometry__m__ContactWidth_intnl_0:
+    0\n    __retaddr_210: %SystemUInt32, 0x0002C564\n    __X11zBatGeometry__m__ContactWidth_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidth_intnl_1: %SystemBoolean,
     null\n    __X11zBatGeometry__m__ContactWidth_intnl_2: %SystemBoolean, null\n   
-    __retaddr_211: %SystemUInt32, 0x0002C620\n    __X11zBatGeometry__m__ContactWidth_intnl_3:
+    __retaddr_211: %SystemUInt32, 0x0002C64C\n    __X11zBatGeometry__m__ContactWidth_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidth_intnl_4: %SystemBoolean,
-    null\n    __retaddr_212: %SystemUInt32, 0x0002C6BC\n    __X11zBatGeometry__m__ContactWidth_intnl_5:
+    null\n    __retaddr_212: %SystemUInt32, 0x0002C6E8\n    __X11zBatGeometry__m__ContactWidth_intnl_5:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidth_intnl_6: %SystemBoolean,
     null\n    __X11zBatGeometry__m__ContactWidth_intnl_7: %SystemBoolean, null\n   
-    __retaddr_213: %SystemUInt32, 0x0002C7B8\n    __X11zBatGeometry__m__ContactWidth_intnl_8:
+    __retaddr_213: %SystemUInt32, 0x0002C7E4\n    __X11zBatGeometry__m__ContactWidth_intnl_8:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidth_intnl_9: %SystemBoolean,
     null\n    __X11zBatGeometry__m__ContactWidth_intnl_10: %SystemBoolean, null\n   
-    __retaddr_214: %SystemUInt32, 0x0002C8B4\n    __X11zBatGeometry__m__ContactWidth_intnl_11:
+    __retaddr_214: %SystemUInt32, 0x0002C8E0\n    __X11zBatGeometry__m__ContactWidth_intnl_11:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidth_intnl_12: %SystemBoolean,
     null\n    __X11zBatGeometry__m__ContactWidth_intnl_13: %SystemBoolean, null\n   
     __X11zBatGeometry__m__ContactWidth_intnl_14: %UnityEngineAnimationCurve, null\n   
-    __retaddr_215: %SystemUInt32, 0x0002C9D8\n    __X11zBatGeometry__m__ContactWidth_intnl_15:
-    %SystemSingle, 0\n    __retaddr_216: %SystemUInt32, 0x0002CA30\n    __X11zBatGeometry__m__ContactWidth_intnl_16:
-    %SystemSingle, 0\n    __retaddr_217: %SystemUInt32, 0x0002CA88\n    __X11zBatGeometry__m__ContactWidth_intnl_17:
-    %SystemBoolean, null\n    __retaddr_218: %SystemUInt32, 0x0002CB3C\n    __X11zBatGeometry__m__ContactWidth_intnl_18:
+    __retaddr_215: %SystemUInt32, 0x0002CA04\n    __X11zBatGeometry__m__ContactWidth_intnl_15:
+    %SystemSingle, 0\n    __retaddr_216: %SystemUInt32, 0x0002CA5C\n    __X11zBatGeometry__m__ContactWidth_intnl_16:
+    %SystemSingle, 0\n    __retaddr_217: %SystemUInt32, 0x0002CAB4\n    __X11zBatGeometry__m__ContactWidth_intnl_17:
+    %SystemBoolean, null\n    __retaddr_218: %SystemUInt32, 0x0002CB68\n    __X11zBatGeometry__m__ContactWidth_intnl_18:
     %SystemSingle, 0\n    __X11zBatGeometry__m__Finite_intnl_0: %SystemBoolean, null\n   
     __X11zBatGeometry__m__Finite_intnl_1: %SystemBoolean, null\n    __X11zBatGeometry__m__Finite_intnl_2:
     %SystemBoolean, null\n    __X11zBatGeometry__m__Finite_intnl_3: %SystemBoolean,
-    null\n    __retaddr_219: %SystemUInt32, 0x0002CD20\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_0:
-    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x0002CD88\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_1:
-    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x0002CE04\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_0:
+    null\n    __retaddr_219: %SystemUInt32, 0x0002CD4C\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_0:
+    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x0002CDB4\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_1:
+    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x0002CE30\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_1:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_2:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_3:
     %SystemInt32, 0\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_4: %SystemBoolean,
-    null\n    __retaddr_222: %SystemUInt32, 0x0002CFB4\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_5:
-    %SystemBoolean, null\n    __retaddr_223: %SystemUInt32, 0x0002D030\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_6:
+    null\n    __retaddr_222: %SystemUInt32, 0x0002CFE0\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_5:
+    %SystemBoolean, null\n    __retaddr_223: %SystemUInt32, 0x0002D05C\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_6:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_7:
-    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x0002D104\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_8:
+    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x0002D130\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_8:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_9:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_10:
-    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x0002D230\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_0:
+    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x0002D25C\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_1: %SystemBoolean,
     null\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_2: %SystemBoolean, null\n   
-    __retaddr_226: %SystemUInt32, 0x0002D318\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_3:
+    __retaddr_226: %SystemUInt32, 0x0002D344\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_4: %SystemBoolean,
     null\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_5: %SystemSingle, 0\n   
     __X11zBatGeometry__m__LocalYToNormalized_intnl_6: %SystemSingle, 0\n    __retaddr_227:
-    %SystemUInt32, 0x0002D410\n    __X11zBatGeometry__m__NormalizedContactX_intnl_0:
+    %SystemUInt32, 0x0002D43C\n    __X11zBatGeometry__m__NormalizedContactX_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_1: %SystemBoolean,
     null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_2: %SystemBoolean, null\n   
-    __retaddr_228: %SystemUInt32, 0x0002D4F8\n    __X11zBatGeometry__m__NormalizedContactX_intnl_3:
+    __retaddr_228: %SystemUInt32, 0x0002D524\n    __X11zBatGeometry__m__NormalizedContactX_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_4: %SystemBoolean,
-    null\n    __retaddr_229: %SystemUInt32, 0x0002D5BC\n    __X11zBatGeometry__m__NormalizedContactX_intnl_5:
+    null\n    __retaddr_229: %SystemUInt32, 0x0002D5E8\n    __X11zBatGeometry__m__NormalizedContactX_intnl_5:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_6: %SystemBoolean,
     null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_7: %SystemSingle, 0\n   
-    __retaddr_230: %SystemUInt32, 0x0002D68C\n    __X11zBatGeometry__m__NormalizedContactX_intnl_8:
+    __retaddr_230: %SystemUInt32, 0x0002D6B8\n    __X11zBatGeometry__m__NormalizedContactX_intnl_8:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_9: %SystemBoolean,
     null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_10: %SystemSingle, 0\n   
     __X11zBatGeometry__m__NormalizedContactX_intnl_11: %SystemSingle, 0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_12:
     %SystemSingle, 0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_13: %SystemSingle,
     0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_14: %SystemSingle, 0\n   
     __X11zBatGeometry__m__NormalizedContactX_intnl_15: %SystemSingle, 0\n    __retaddr_231:
-    %SystemUInt32, 0x0002D838\n    __X11zBatGeometry__m__NormalizedContactX_intnl_16:
-    %SystemBoolean, null\n    __retaddr_232: %SystemUInt32, 0x0002D8E0\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_0:
+    %SystemUInt32, 0x0002D864\n    __X11zBatGeometry__m__NormalizedContactX_intnl_16:
+    %SystemBoolean, null\n    __retaddr_232: %SystemUInt32, 0x0002D90C\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_1: %SystemBoolean,
     null\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_2: %SystemBoolean, null\n   
-    __retaddr_233: %SystemUInt32, 0x0002D9C8\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_3:
+    __retaddr_233: %SystemUInt32, 0x0002D9F4\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_4: %SystemBoolean,
     null\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_5: %SystemSingle, 0\n   
     __X11zBatGeometry__m__NormalizedToLocalY_intnl_6: %SystemSingle, 0\n    __X13zBatKinematics__m__AngularVelocity_intnl_0:
-    %UnityEngineQuaternion, null\n    __retaddr_234: %SystemUInt32, 0x0002DAFC\n   
+    %UnityEngineQuaternion, null\n    __retaddr_234: %SystemUInt32, 0x0002DB28\n   
     __X13zBatKinematics__m__AngularVelocity_intnl_1: %UnityEngineQuaternion, null\n   
     __X13zBatKinematics__m__AngularVelocity_intnl_2: %UnityEngineQuaternion, null\n   
     __X13zBatKinematics__m__AngularVelocity_intnl_3: %SystemBoolean, null\n    __const_133:
@@ -17069,11 +17066,11 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_27:
     %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_28:
     %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_29:
-    %UnityEngineVector3, null\n    __retaddr_235: %SystemUInt32, 0x0002E23C\n   
+    %UnityEngineVector3, null\n    __retaddr_235: %SystemUInt32, 0x0002E268\n   
     __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_30: %UnityEngineQuaternion, null\n   
     __X13zBatPoseSolver__m__ApplyLock_intnl_0: %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__ApplyLock_intnl_1:
     %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__ApplyLock_intnl_2: %UnityEngineQuaternion,
-    null\n    __retaddr_236: %SystemUInt32, 0x0002E3B4\n    __X13zBatPoseSolver__m__CaptureLock_intnl_0:
+    null\n    __retaddr_236: %SystemUInt32, 0x0002E3E0\n    __X13zBatPoseSolver__m__CaptureLock_intnl_0:
     %UnityEngineQuaternion, null\n    __X13zBatPoseSolver__m__CaptureLock_intnl_1:
     %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__CaptureLock_intnl_2: %UnityEngineVector3,
     null\n    __X13zBatPoseSolver__m__CaptureLock_intnl_3: %UnityEngineQuaternion,
@@ -17102,32 +17099,32 @@ MonoBehaviour:
     0\n    __X13zBatPoseSolver__m__InvertRotation_intnl_26: %SystemSingle, 0\n   
     __X13zBatPoseSolver__m__InvertRotation_intnl_27: %SystemSingle, 0\n    __X13zBatPoseSolver__m__InvertRotation_intnl_28:
     %SystemSingle, 0\n    __X13zBatPoseSolver__m__Lower_intnl_0: %UnityEngineQuaternion,
-    null\n    __retaddr_237: %SystemUInt32, 0x0002E9C4\n    __X13zBatPoseSolver__m__Lower_intnl_1:
+    null\n    __retaddr_237: %SystemUInt32, 0x0002E9F0\n    __X13zBatPoseSolver__m__Lower_intnl_1:
     %UnityEngineQuaternion, null\n    __X13zBatPoseSolver__m__Lower_intnl_2: %UnityEngineQuaternion,
     null\n    __X13zBatPoseSolver__m__Lower_intnl_3: %UnityEngineVector3, null\n   
     __X13zBatPoseSolver__m__Lower_intnl_4: %UnityEngineVector3, null\n    __retaddr_238:
-    %SystemUInt32, 0x0002EAC8\n    __X13zBatPoseSolver__m__ToHandLocal_intnl_0: %UnityEngineQuaternion,
+    %SystemUInt32, 0x0002EAF4\n    __X13zBatPoseSolver__m__ToHandLocal_intnl_0: %UnityEngineQuaternion,
     null\n    __X13zBatPoseSolver__m__ToHandLocal_intnl_1: %UnityEngineVector3, null\n   
     __X13zBatPoseSolver__m__ToHandLocal_intnl_2: %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__TwoHand_intnl_0:
     %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__TwoHand_intnl_1: %SystemSingle,
     0\n    __X13zBatPoseSolver__m__TwoHand_intnl_2: %SystemSingle, 0\n    __X13zBatPoseSolver__m__TwoHand_intnl_3:
-    %SystemBoolean, null\n    __retaddr_239: %SystemUInt32, 0x0002EC48\n    __X13zBatPoseSolver__m__TwoHand_intnl_4:
-    %UnityEngineQuaternion, null\n    __retaddr_240: %SystemUInt32, 0x0002ECE4\n   
+    %SystemBoolean, null\n    __retaddr_239: %SystemUInt32, 0x0002EC74\n    __X13zBatPoseSolver__m__TwoHand_intnl_4:
+    %UnityEngineQuaternion, null\n    __retaddr_240: %SystemUInt32, 0x0002ED10\n   
     __X13zBatPoseSolver__m__TwoHand_intnl_5: %UnityEngineQuaternion, null\n    __X13zBatPoseSolver__m__TwoHand_intnl_6:
-    %UnityEngineQuaternion, null\n    __retaddr_241: %SystemUInt32, 0x0002EDC0\n   
+    %UnityEngineQuaternion, null\n    __retaddr_241: %SystemUInt32, 0x0002EDEC\n   
     __X13zBatPoseSolver__m__TwoHand_intnl_7: %UnityEngineQuaternion, null\n    __X13zBatPoseSolver__m__TwoHand_intnl_8:
     %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__TwoHand_intnl_9: %UnityEngineVector3,
-    null\n    __retaddr_242: %SystemUInt32, 0x0002EEA4\n    __X13zBattingAssist__m__UpperGripFraction_intnl_0:
+    null\n    __retaddr_242: %SystemUInt32, 0x0002EED0\n    __X13zBattingAssist__m__UpperGripFraction_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__UpperGripFraction_intnl_1:
-    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x0002EF2C\n    __X13zBattingAssist__m__UpperGripFraction_intnl_2:
+    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x0002EF58\n    __X13zBattingAssist__m__UpperGripFraction_intnl_2:
     %SystemBoolean, null\n    __X13zBattingAssist__m__UpperGripFraction_intnl_3:
     %SystemBoolean, null\n    __X13zBattingAssist__m__UpperGripFraction_intnl_4:
-    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x0002F028\n    __X13zBattingAssist__m__UpperGripFraction_intnl_5:
+    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x0002F054\n    __X13zBattingAssist__m__UpperGripFraction_intnl_5:
     %SystemBoolean, null\n    __X13zBattingAssist__m__UpperGripFraction_intnl_6:
     %SystemBoolean, null\n    __X13zBattingAssist__m__UpperGripFraction_intnl_7:
     %SystemBoolean, null\n    __X13zBattingAssist__m__UpperGripFraction_intnl_8:
     %SystemSingle, 0\n    __X13zBattingAssist__m__UpperGripFraction_intnl_9: %SystemSingle,
-    0\n    __retaddr_245: %SystemUInt32, 0x0002F178\n    __X13zBattingAssist__m__UpperGripFraction_intnl_10:
+    0\n    __retaddr_245: %SystemUInt32, 0x0002F1A4\n    __X13zBattingAssist__m__UpperGripFraction_intnl_10:
     %SystemBoolean, null\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_0:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_1:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_2:
@@ -17184,15 +17181,15 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_53:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_54:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_55:
-    %SystemSingle, 0\n    __retaddr_246: %SystemUInt32, 0x0002F928\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_0:
+    %SystemSingle, 0\n    __retaddr_246: %SystemUInt32, 0x0002F954\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_1:
-    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x0002F9B0\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_2:
+    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x0002F9DC\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_2:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_4:
-    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x0002FAAC\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_5:
+    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x0002FAD8\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_5:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_6:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_7:
-    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x0002FBA8\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_8:
+    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x0002FBD4\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_8:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_9:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_10:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_11:
@@ -17202,11 +17199,11 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X11zBatGeometry__m__EvaluateRadius_intnl_0: %SystemBoolean,
     null\n    __X11zBatGeometry__m__EvaluateRadius_intnl_1: %SystemInt32, 0\n   
     __X11zBatGeometry__m__EvaluateRadius_intnl_2: %SystemBoolean, null\n    __retaddr_250:
-    %SystemUInt32, 0x0002FE0C\n    __X11zBatGeometry__m__EvaluateRadius_intnl_3:
+    %SystemUInt32, 0x0002FE38\n    __X11zBatGeometry__m__EvaluateRadius_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EvaluateRadius_intnl_4: %SystemBoolean,
     null\n    __X11zBatGeometry__m__EvaluateRadius_intnl_5: %SystemSingle, 0\n   
     __X11zBatGeometry__m__EvaluateRadius_intnl_6: %SystemSingle, 0\n    __retaddr_251:
-    %SystemUInt32, 0x0002FEF4\n    __X11zBatGeometry__m__EvaluateRadius_intnl_7:
+    %SystemUInt32, 0x0002FF20\n    __X11zBatGeometry__m__EvaluateRadius_intnl_7:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EvaluateRadius_intnl_8: %SystemSingle,
     0\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_0: %SystemBoolean, null\n   
     __X11zBatGeometry__m__IsValidRadiusCurve_intnl_1: %SystemInt32, 0\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_2:
@@ -17214,11 +17211,11 @@ MonoBehaviour:
     null\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_4: %SystemSingle, 0\n   
     __const_136: %SystemSingle, 32\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_5:
     %SystemSingle, 0\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_6: %SystemSingle,
-    0\n    __retaddr_252: %SystemUInt32, 0x00030118\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_7:
+    0\n    __retaddr_252: %SystemUInt32, 0x00030144\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_7:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_8: %SystemInt32,
-    0\n    __retaddr_253: %SystemUInt32, 0x000301F0\n    __X11zBatGeometry__m__ValidContactRange_intnl_0:
-    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x00030258\n    __X11zBatGeometry__m__ValidContactRange_intnl_1:
-    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x000302D4\n    __X11zBatGeometry__m__ValidContactRange_intnl_2:
+    0\n    __retaddr_253: %SystemUInt32, 0x0003021C\n    __X11zBatGeometry__m__ValidContactRange_intnl_0:
+    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x00030284\n    __X11zBatGeometry__m__ValidContactRange_intnl_1:
+    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x00030300\n    __X11zBatGeometry__m__ValidContactRange_intnl_2:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ValidContactRange_intnl_3: %SystemBoolean,
     null\n    __X11zBatGeometry__m__ValidContactRange_intnl_4: %SystemBoolean, null\n   
     __X11zBatGeometry__m__ValidContactRange_intnl_5: %SystemBoolean, null\n    __X11zBatGeometry__m__ValidContactRange_intnl_6:
@@ -22178,62 +22175,59 @@ MonoBehaviour:
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_0\n        JUMP_IF_FALSE,
     __IgnoreBallCollision__UnityEngineCollider_L1\n        JUMP_INDIRECT, __IgnoreBallCollision__UnityEngineCollider_retjump\n   
-    __IgnoreBallCollision__UnityEngineCollider_L1:\n        PUSH, body\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L1:\n        PUSH, _ballIgnoreCollidersKnown\n       
+    JUMP_IF_FALSE, __IgnoreBallCollision__UnityEngineCollider_L2\n        JUMP, __IgnoreBallCollision__UnityEngineCollider_L3\n   
+    __IgnoreBallCollision__UnityEngineCollider_L2:\n        PUSH, body\n        PUSH,
     __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_1\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_1\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L2\n        PUSH, body\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L4\n        PUSH, body\n        PUSH,
     __const_115\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_2\n       
     EXTERN, \"UnityEngineComponent.__GetComponent__SystemType__UnityEngineComponent\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_2\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
-    COPY\n        JUMP, __IgnoreBallCollision__UnityEngineCollider_L3\n    __IgnoreBallCollision__UnityEngineCollider_L2:\n       
+    COPY\n        JUMP, __IgnoreBallCollision__UnityEngineCollider_L5\n    __IgnoreBallCollision__UnityEngineCollider_L4:\n       
     PUSH, __const_116\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
-    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L3:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_batBodyCollider\n        COPY\n       
-    PUSH, gripA\n        PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_3\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L5:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
+    PUSH, _ballIgnoreBody\n        COPY\n        PUSH, gripA\n        PUSH, __const_47\n       
+    PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_3\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L4\n        PUSH, gripA\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L6\n        PUSH, gripA\n        PUSH,
     __const_115\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_4\n       
     EXTERN, \"UnityEngineComponent.__GetComponent__SystemType__UnityEngineComponent\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_4\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
-    COPY\n        JUMP, __IgnoreBallCollision__UnityEngineCollider_L5\n    __IgnoreBallCollision__UnityEngineCollider_L4:\n       
+    COPY\n        JUMP, __IgnoreBallCollision__UnityEngineCollider_L7\n    __IgnoreBallCollision__UnityEngineCollider_L6:\n       
     PUSH, __const_116\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
-    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L5:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripACollider\n        COPY\n       
-    PUSH, gripB\n        PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_5\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L7:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
+    PUSH, _ballIgnoreGripA\n        COPY\n        PUSH, gripB\n        PUSH, __const_47\n       
+    PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_5\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_5\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L6\n        PUSH, gripB\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L8\n        PUSH, gripB\n        PUSH,
     __const_115\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_6\n       
     EXTERN, \"UnityEngineComponent.__GetComponent__SystemType__UnityEngineComponent\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_6\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
-    COPY\n        JUMP, __IgnoreBallCollision__UnityEngineCollider_L7\n    __IgnoreBallCollision__UnityEngineCollider_L6:\n       
+    COPY\n        JUMP, __IgnoreBallCollision__UnityEngineCollider_L9\n    __IgnoreBallCollision__UnityEngineCollider_L8:\n       
     PUSH, __const_116\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
-    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L7:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripBCollider\n        COPY\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_batBodyCollider\n        PUSH,
-    __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_7\n       
+    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L9:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
+    PUSH, _ballIgnoreGripB\n        COPY\n        PUSH, __const_51\n        PUSH,
+    _ballIgnoreCollidersKnown\n        COPY\n    __IgnoreBallCollision__UnityEngineCollider_L3:\n       
+    PUSH, _ballIgnoreBody\n        PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_7\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_7\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L9\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_batBodyCollider\n        PUSH,
-    __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
-    __IgnoreBallCollision__UnityEngineCollider_L9:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_gripACollider\n       
+    __IgnoreBallCollision__UnityEngineCollider_L11\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
+    PUSH, _ballIgnoreBody\n        PUSH, __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
+    __IgnoreBallCollision__UnityEngineCollider_L11:\n        PUSH, _ballIgnoreGripA\n       
     PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_8\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_8\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L11\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripACollider\n        PUSH,
-    __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
-    __IgnoreBallCollision__UnityEngineCollider_L11:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_gripBCollider\n       
+    __IgnoreBallCollision__UnityEngineCollider_L13\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
+    PUSH, _ballIgnoreGripA\n        PUSH, __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
+    __IgnoreBallCollision__UnityEngineCollider_L13:\n        PUSH, _ballIgnoreGripB\n       
     PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_9\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_9\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L13\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripBCollider\n        PUSH,
-    __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
-    __IgnoreBallCollision__UnityEngineCollider_L13:\n        JUMP_INDIRECT, __IgnoreBallCollision__UnityEngineCollider_retjump\n   
+    __IgnoreBallCollision__UnityEngineCollider_L15\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
+    PUSH, _ballIgnoreGripB\n        PUSH, __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
+    __IgnoreBallCollision__UnityEngineCollider_L15:\n        JUMP_INDIRECT, __IgnoreBallCollision__UnityEngineCollider_retjump\n   
     ResetContactHistory:\n        PUSH, contactHistoryRevision\n        PUSH, __ResetContactHistory___t0\n       
     COPY\n        PUSH, __ResetContactHistory___t0\n        PUSH, __const_0\n       
     PUSH, __ResetContactHistory_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -30846,20 +30840,23 @@ MonoBehaviour:
     .export oneHandPowerCap\n    wristPowerCap: %SystemSingle, 0.3\n    .export wristPowerCap\n   
     pushPowerCap: %SystemSingle, 0.35\n    .export pushPowerCap\n    spikePowerCap:
     %SystemSingle, 0.2\n    .export spikePowerCap\n    contactPowerCapReason: %SystemInt32,
-    0\n    .export contactPowerCapReason\n    swingPoseListener: %VRCUdonUdonBehaviour,
-    null\n    .export swingPoseListener\n    swingRoot: %UnityEngineVector3, null\n   
-    .export swingRoot\n    swingSweet: %UnityEngineVector3, null\n    .export swingSweet\n   
-    swingLeft: %UnityEngineVector3, null\n    .export swingLeft\n    swingRight:
-    %UnityEngineVector3, null\n    .export swingRight\n    swingRotation: %UnityEngineQuaternion,
-    null\n    .export swingRotation\n    swingLeftRotation: %UnityEngineQuaternion,
-    null\n    .export swingLeftRotation\n    swingRightRotation: %UnityEngineQuaternion,
-    null\n    .export swingRightRotation\n    swingGrip: %SystemInt32, 0\n    .export
-    swingGrip\n    swingHands: %SystemInt32, 0\n    .export swingHands\n    swingTime:
-    %SystemDouble, 0\n    .export swingTime\n    StaleHandMinimumDistance: %SystemSingle,
-    0.01\n    StaleBatDistanceRatio: %SystemSingle, 0.1\n    _contactSkipped: %SystemBoolean,
-    null\n    _contactTrackHands: %SystemInt32, 0\n    _contactTrackLeft: %UnityEngineVector3,
-    null\n    _contactTrackRight: %UnityEngineVector3, null\n    contactSkippedPoses:
-    %SystemInt32, 0\n    .export contactSkippedPoses\n    __outarg__TryGetHandBonePose__VRCSDKBaseVRCPlayerApi_SystemInt32_UnityEngineVector3_UnityEngineQuaternion_2:
+    0\n    .export contactPowerCapReason\n    _ballIgnoreCollidersKnown: %SystemBoolean,
+    null\n    _ballIgnoreBody: %UnityEngineCollider, null\n    _ballIgnoreGripA:
+    %UnityEngineCollider, null\n    _ballIgnoreGripB: %UnityEngineCollider, null\n   
+    swingPoseListener: %VRCUdonUdonBehaviour, null\n    .export swingPoseListener\n   
+    swingRoot: %UnityEngineVector3, null\n    .export swingRoot\n    swingSweet:
+    %UnityEngineVector3, null\n    .export swingSweet\n    swingLeft: %UnityEngineVector3,
+    null\n    .export swingLeft\n    swingRight: %UnityEngineVector3, null\n    .export
+    swingRight\n    swingRotation: %UnityEngineQuaternion, null\n    .export swingRotation\n   
+    swingLeftRotation: %UnityEngineQuaternion, null\n    .export swingLeftRotation\n   
+    swingRightRotation: %UnityEngineQuaternion, null\n    .export swingRightRotation\n   
+    swingGrip: %SystemInt32, 0\n    .export swingGrip\n    swingHands: %SystemInt32,
+    0\n    .export swingHands\n    swingTime: %SystemDouble, 0\n    .export swingTime\n   
+    StaleHandMinimumDistance: %SystemSingle, 0.01\n    StaleBatDistanceRatio: %SystemSingle,
+    0.1\n    _contactSkipped: %SystemBoolean, null\n    _contactTrackHands: %SystemInt32,
+    0\n    _contactTrackLeft: %UnityEngineVector3, null\n    _contactTrackRight:
+    %UnityEngineVector3, null\n    contactSkippedPoses: %SystemInt32, 0\n    .export
+    contactSkippedPoses\n    __outarg__TryGetHandBonePose__VRCSDKBaseVRCPlayerApi_SystemInt32_UnityEngineVector3_UnityEngineQuaternion_2:
     %UnityEngineVector3, null\n    __outarg__TryGetHandBonePose__VRCSDKBaseVRCPlayerApi_SystemInt32_UnityEngineVector3_UnityEngineQuaternion_3:
     %UnityEngineQuaternion, null\n    __outarg__CalculateLowerPose__UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_4:
     %UnityEngineVector3, null\n    __outarg__CalculateLowerPose__UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_UnityEngineVector3_UnityEngineQuaternion_5:
@@ -31415,11 +31412,8 @@ MonoBehaviour:
     __HasActiveContactListener___t0: %SystemBoolean, null\n    __HasActiveContactListener___licm_4:
     %SystemInt32, 0\n    __HasActiveContactListener_ret: %SystemBoolean, null\n   
     __HasActiveContactListener_retjump: %SystemUInt32, 0xFFFFFFFC\n    __IgnoreBallCollision__UnityEngineCollider_p_0:
-    %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_batBodyCollider:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider___t0:
-    %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_gripACollider:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider___t1:
-    %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_gripBCollider:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider___t2:
     %UnityEngineCollider, null\n    __IgnoreBallCollision__UnityEngineCollider_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __ResetContactHistory___t0: %SystemInt32, 0\n   
@@ -32308,29 +32302,29 @@ MonoBehaviour:
     __RecordContactPose__SystemDouble_intnl_2: %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_3:
     %UnityEngineTransform, null\n    __RecordContactPose__SystemDouble_intnl_4: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_5: %UnityEngineTransform, null\n   
-    __retaddr_166: %SystemUInt32, 0x0000E50C\n    __RecordContactPose__SystemDouble_intnl_6:
+    __retaddr_166: %SystemUInt32, 0x0000E538\n    __RecordContactPose__SystemDouble_intnl_6:
     %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_7: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_8: %UnityEngineVector3, null\n   
-    __retaddr_167: %SystemUInt32, 0x0000E5AC\n    __RecordContactPose__SystemDouble_intnl_9:
+    __retaddr_167: %SystemUInt32, 0x0000E5D8\n    __RecordContactPose__SystemDouble_intnl_9:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_10: %SystemBoolean,
-    null\n    __retaddr_168: %SystemUInt32, 0x0000E634\n    __RecordContactPose__SystemDouble_intnl_11:
+    null\n    __retaddr_168: %SystemUInt32, 0x0000E660\n    __RecordContactPose__SystemDouble_intnl_11:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_12: %SystemBoolean,
-    null\n    __retaddr_169: %SystemUInt32, 0x0000E6D0\n    __RecordContactPose__SystemDouble_intnl_13:
+    null\n    __retaddr_169: %SystemUInt32, 0x0000E6FC\n    __RecordContactPose__SystemDouble_intnl_13:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_14: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_15: %SystemSingle, 0\n    __retaddr_170:
-    %SystemUInt32, 0x0000E784\n    __RecordContactPose__SystemDouble_intnl_16: %SystemBoolean,
+    %SystemUInt32, 0x0000E7B0\n    __RecordContactPose__SystemDouble_intnl_16: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_17: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_18: %SystemSingle, 0\n    __retaddr_171:
-    %SystemUInt32, 0x0000E838\n    __RecordContactPose__SystemDouble_intnl_19: %SystemBoolean,
+    %SystemUInt32, 0x0000E864\n    __RecordContactPose__SystemDouble_intnl_19: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_20: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_21: %SystemSingle, 0\n    __retaddr_172:
-    %SystemUInt32, 0x0000E8EC\n    __RecordContactPose__SystemDouble_intnl_22: %SystemBoolean,
+    %SystemUInt32, 0x0000E918\n    __RecordContactPose__SystemDouble_intnl_22: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_23: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_24: %SystemSingle, 0\n    __retaddr_173:
-    %SystemUInt32, 0x0000E9A0\n    __RecordContactPose__SystemDouble_intnl_25: %SystemBoolean,
+    %SystemUInt32, 0x0000E9CC\n    __RecordContactPose__SystemDouble_intnl_25: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_26: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_27: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_28:
-    %SystemBoolean, null\n    __retaddr_174: %SystemUInt32, 0x0000EA8C\n    __RecordContactPose__SystemDouble_intnl_29:
+    %SystemBoolean, null\n    __retaddr_174: %SystemUInt32, 0x0000EAB8\n    __RecordContactPose__SystemDouble_intnl_29:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_30: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_31: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_32: %UnityEngineQuaternion,
@@ -32339,38 +32333,38 @@ MonoBehaviour:
     %VRCSDKBaseVRCPlayerApiTrackingData, null\n    __const_121: %VRCSDKBaseVRCPlayerApiTrackingDataType,
     null\n    __RecordContactPose__SystemDouble_intnl_35: %VRCSDKBaseVRCPlayerApiTrackingData,
     null\n    __RecordContactPose__SystemDouble_intnl_36: %UnityEngineVector3, null\n   
-    __retaddr_175: %SystemUInt32, 0x0000EC18\n    __RecordContactPose__SystemDouble_intnl_37:
+    __retaddr_175: %SystemUInt32, 0x0000EC44\n    __RecordContactPose__SystemDouble_intnl_37:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_38: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_39: %SystemSingle, 0\n    __retaddr_176:
-    %SystemUInt32, 0x0000ECB0\n    __RecordContactPose__SystemDouble_intnl_40: %SystemBoolean,
+    %SystemUInt32, 0x0000ECDC\n    __RecordContactPose__SystemDouble_intnl_40: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_41: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_42: %SystemSingle, 0\n    __retaddr_177:
-    %SystemUInt32, 0x0000ED5C\n    __RecordContactPose__SystemDouble_intnl_43: %SystemBoolean,
+    %SystemUInt32, 0x0000ED88\n    __RecordContactPose__SystemDouble_intnl_43: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_44: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_45: %SystemSingle, 0\n    __retaddr_178:
-    %SystemUInt32, 0x0000EE08\n    __RecordContactPose__SystemDouble_intnl_46: %SystemBoolean,
+    %SystemUInt32, 0x0000EE34\n    __RecordContactPose__SystemDouble_intnl_46: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_47: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_48: %SystemSingle, 0\n    __retaddr_179:
-    %SystemUInt32, 0x0000EEB4\n    __RecordContactPose__SystemDouble_intnl_49: %SystemBoolean,
+    %SystemUInt32, 0x0000EEE0\n    __RecordContactPose__SystemDouble_intnl_49: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_50: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_51: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_52: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_53:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_54: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_55: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_56: %UnityEngineVector3, null\n   
-    __retaddr_180: %SystemUInt32, 0x0000F044\n    __RecordContactPose__SystemDouble_intnl_57:
+    __retaddr_180: %SystemUInt32, 0x0000F070\n    __RecordContactPose__SystemDouble_intnl_57:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_58: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_59: %SystemSingle, 0\n    __retaddr_181:
-    %SystemUInt32, 0x0000F0DC\n    __RecordContactPose__SystemDouble_intnl_60: %SystemBoolean,
+    %SystemUInt32, 0x0000F108\n    __RecordContactPose__SystemDouble_intnl_60: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_61: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_62: %SystemSingle, 0\n    __retaddr_182:
-    %SystemUInt32, 0x0000F188\n    __RecordContactPose__SystemDouble_intnl_63: %SystemBoolean,
+    %SystemUInt32, 0x0000F1B4\n    __RecordContactPose__SystemDouble_intnl_63: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_64: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_65: %SystemSingle, 0\n    __retaddr_183:
-    %SystemUInt32, 0x0000F234\n    __RecordContactPose__SystemDouble_intnl_66: %SystemBoolean,
+    %SystemUInt32, 0x0000F260\n    __RecordContactPose__SystemDouble_intnl_66: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_67: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_68: %SystemSingle, 0\n    __retaddr_184:
-    %SystemUInt32, 0x0000F2E0\n    __RecordContactPose__SystemDouble_intnl_69: %SystemBoolean,
+    %SystemUInt32, 0x0000F30C\n    __RecordContactPose__SystemDouble_intnl_69: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_70: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_71: %UnityEngineQuaternion,
     null\n    __RecordContactPose__SystemDouble_intnl_72: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_73:
@@ -32386,11 +32380,11 @@ MonoBehaviour:
     %SystemDouble, 0\n    __RecordContactPose__SystemDouble_intnl_86: %SystemDouble,
     0\n    __RecordContactPose__SystemDouble_intnl_87: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_88:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_89: %SystemBoolean,
-    null\n    __retaddr_185: %SystemUInt32, 0x0000F764\n    __RecordContactPose__SystemDouble_intnl_90:
+    null\n    __retaddr_185: %SystemUInt32, 0x0000F790\n    __RecordContactPose__SystemDouble_intnl_90:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_91: %SystemInt32,
     0\n    __RecordContactPose__SystemDouble_intnl_92: %SystemBoolean, null\n   
     __recStack_SystemInt32: %SystemInt32Array, null\n    __recStack_SystemSingle:
-    %SystemSingleArray, null\n    __retaddr_186: %SystemUInt32, 0x00012494\n    __RecordContactPose__SystemDouble_intnl_93:
+    %SystemSingleArray, null\n    __retaddr_186: %SystemUInt32, 0x000124C0\n    __RecordContactPose__SystemDouble_intnl_93:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_94: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_95: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_96: %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_97:
@@ -32399,33 +32393,33 @@ MonoBehaviour:
     %SystemDouble, 0\n    __RecordContactPose__SystemDouble_intnl_101: %SystemDouble,
     0\n    __RecordContactPose__SystemDouble_intnl_102: %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_103:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_104: %SystemBoolean,
-    null\n    __retaddr_187: %SystemUInt32, 0x000152EC\n    __RecordContactPose__SystemDouble_intnl_105:
+    null\n    __retaddr_187: %SystemUInt32, 0x00015318\n    __RecordContactPose__SystemDouble_intnl_105:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_106: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_107: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_108: %UnityEngineQuaternion, null\n   
-    __retaddr_188: %SystemUInt32, 0x000153E0\n    __RecordContactPose__SystemDouble_intnl_109:
+    __retaddr_188: %SystemUInt32, 0x0001540C\n    __RecordContactPose__SystemDouble_intnl_109:
     %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_110: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_111: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_112: %UnityEngineVector3, null\n    __retaddr_189:
-    %SystemUInt32, 0x000154AC\n    __RecordContactPose__SystemDouble_intnl_113: %SystemBoolean,
+    %SystemUInt32, 0x000154D8\n    __RecordContactPose__SystemDouble_intnl_113: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_114: %SystemBoolean, null\n   
-    __retaddr_190: %SystemUInt32, 0x00015534\n    __RecordContactPose__SystemDouble_intnl_115:
+    __retaddr_190: %SystemUInt32, 0x00015560\n    __RecordContactPose__SystemDouble_intnl_115:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_116: %SystemBoolean,
-    null\n    __retaddr_191: %SystemUInt32, 0x000155D0\n    __RecordContactPose__SystemDouble_intnl_117:
+    null\n    __retaddr_191: %SystemUInt32, 0x000155FC\n    __RecordContactPose__SystemDouble_intnl_117:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_118: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_119: %SystemSingle, 0\n   
     __RecordContactPose__SystemDouble_intnl_120: %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_121:
     %SystemSingle, 0\n    __RecordContactPose__SystemDouble_intnl_122: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_123: %SystemSingle, 0\n   
     __RecordContactPose__SystemDouble_intnl_124: %SystemBoolean, null\n    __retaddr_192:
-    %SystemUInt32, 0x000157A4\n    __RecordContactPose__SystemDouble_intnl_125: %UnityEngineVector3,
+    %SystemUInt32, 0x000157D0\n    __RecordContactPose__SystemDouble_intnl_125: %UnityEngineVector3,
     null\n    __RecordContactPose__SystemDouble_intnl_126: %UnityEngineVector3, null\n   
     __RecordContactPose__SystemDouble_intnl_127: %UnityEngineVector3, null\n    __RecordContactPose__SystemDouble_intnl_128:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_129: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_130: %SystemSingle, 0\n   
     __RecordContactPose__SystemDouble_intnl_131: %SystemSingle, 0\n    __const_122:
     %SystemSingle, 57.29578\n    __RecordContactPose__SystemDouble_intnl_132: %SystemSingle,
-    0\n    __retaddr_193: %SystemUInt32, 0x00015A1C\n    __RecordContactPose__SystemDouble_intnl_133:
+    0\n    __retaddr_193: %SystemUInt32, 0x00015A48\n    __RecordContactPose__SystemDouble_intnl_133:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_134: %SystemBoolean,
     null\n    __RecordContactPose__SystemDouble_intnl_135: %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_136:
     %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_137: %SystemInt32,
@@ -32436,7 +32430,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_144: %SystemInt32,
     0\n    __RecordContactPose__SystemDouble_intnl_145: %SystemInt32, 0\n    __RecordContactPose__SystemDouble_intnl_146:
     %SystemDouble, 0\n    __RecordContactPose__SystemDouble_intnl_147: %SystemBoolean,
-    null\n    __retaddr_194: %SystemUInt32, 0x00019B08\n    __RecordContactPose__SystemDouble_intnl_148:
+    null\n    __retaddr_194: %SystemUInt32, 0x00019B34\n    __RecordContactPose__SystemDouble_intnl_148:
     %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_149: %SystemInt32,
     0\n    __RecordContactPose__SystemDouble_intnl_150: %SystemBoolean, null\n   
     __RecordContactPose__SystemDouble_intnl_151: %SystemBoolean, null\n    __RecordContactPose__SystemDouble_intnl_152:
@@ -32447,8 +32441,8 @@ MonoBehaviour:
     %SystemBoolean, null\n    __RecordMeasuredSpeed__SystemDouble_SystemSingle_SystemSingle_intnl_4:
     %SystemInt32, 0\n    __RecordMeasuredSpeed__SystemDouble_SystemSingle_SystemSingle_intnl_5:
     %SystemInt32, 0\n    __RecordMeasuredSpeed__SystemDouble_SystemSingle_SystemSingle_intnl_6:
-    %SystemInt32, 0\n    __retaddr_195: %SystemUInt32, 0x00024F48\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_0:
-    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00024FA8\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_2:
+    %SystemInt32, 0\n    __retaddr_195: %SystemUInt32, 0x00024F74\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_0:
+    %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x00024FD4\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_2:
     %SystemBoolean, null\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_5:
     %SystemInt32, 0\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_6:
     %SystemInt32, 0\n    __TryGetMeasuredPeaks__SystemDouble_SystemDouble_intnl_8:
@@ -32462,8 +32456,8 @@ MonoBehaviour:
     %SystemInt32, 0\n    __NextContactSampleTime__SystemDouble_SystemDouble_intnl_6:
     %SystemInt32, 0\n    __NextContactSampleTime__SystemDouble_SystemDouble_intnl_8:
     %SystemBoolean, null\n    __NextContactSampleTime__SystemDouble_SystemDouble_intnl_9:
-    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x00025530\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_1:
-    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000255A4\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_3:
+    %SystemBoolean, null\n    __retaddr_197: %SystemUInt32, 0x0002555C\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __retaddr_198: %SystemUInt32, 0x000255D0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_3:
     %SystemBoolean, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_5:
     %SystemInt32, 0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_6:
     %SystemInt32, 0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_8:
@@ -32553,7 +32547,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_119:
     %UnityEngineVector3, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_120:
     %UnityEngineQuaternion, null\n    __TrySampleContactPose__SystemDouble_SystemSingle_intnl_121:
-    %UnityEngineQuaternion, null\n    __retaddr_199: %SystemUInt32, 0x000266EC\n   
+    %UnityEngineQuaternion, null\n    __retaddr_199: %SystemUInt32, 0x00026718\n   
     __ContactUpperGripFraction__SystemDouble_intnl_1: %SystemBoolean, null\n    __ContactUpperGripFraction__SystemDouble_intnl_3:
     %SystemInt32, 0\n    __ContactUpperGripFraction__SystemDouble_intnl_4: %SystemInt32,
     0\n    __ContactUpperGripFraction__SystemDouble_intnl_6: %SystemInt32, 0\n   
@@ -32574,14 +32568,14 @@ MonoBehaviour:
     0\n    __ContactUpperGripFraction__SystemDouble_intnl_35: %SystemSingle, 0\n   
     __ContactUpperGripFraction__SystemDouble_intnl_38: %SystemBoolean, null\n   
     __ContactUpperGripFraction__SystemDouble_intnl_39: %SystemSingle, 0\n    __retaddr_200:
-    %SystemUInt32, 0x00026D74\n    __ContactUpperGripFraction__SystemDouble_intnl_40:
-    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x00026DCC\n    __ContactUpperGripFraction__SystemDouble_intnl_41:
+    %SystemUInt32, 0x00026DA0\n    __ContactUpperGripFraction__SystemDouble_intnl_40:
+    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x00026DF8\n    __ContactUpperGripFraction__SystemDouble_intnl_41:
     %SystemSingle, 0\n    __ContactFinite__SystemSingle_intnl_0: %SystemBoolean,
     null\n    __ContactFiniteTime__SystemDouble_intnl_0: %SystemBoolean, null\n   
     __const_131: %SystemDouble, null\n    __const_132: %SystemDouble, null\n    __retaddr_202:
-    %SystemUInt32, 0x00026FC8\n    __ContactFiniteVector__UnityEngineVector3_intnl_1:
-    %SystemBoolean, null\n    __retaddr_203: %SystemUInt32, 0x00027020\n    __ContactFiniteVector__UnityEngineVector3_intnl_3:
-    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x0002708C\n    __ContactFiniteVector__UnityEngineVector3_intnl_5:
+    %SystemUInt32, 0x00026FF4\n    __ContactFiniteVector__UnityEngineVector3_intnl_1:
+    %SystemBoolean, null\n    __retaddr_203: %SystemUInt32, 0x0002704C\n    __ContactFiniteVector__UnityEngineVector3_intnl_3:
+    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x000270B8\n    __ContactFiniteVector__UnityEngineVector3_intnl_5:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_2:
     %SystemInt32, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_3:
     %SystemInt32, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_5:
@@ -32622,16 +32616,16 @@ MonoBehaviour:
     %SystemDouble, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_62:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_63:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_65:
-    %UnityEngineVector3, null\n    __retaddr_205: %SystemUInt32, 0x00027D88\n   
+    %UnityEngineVector3, null\n    __retaddr_205: %SystemUInt32, 0x00027DB4\n   
     __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_70: %SystemSingle,
-    0\n    __retaddr_206: %SystemUInt32, 0x00027DEC\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_72:
+    0\n    __retaddr_206: %SystemUInt32, 0x00027E18\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_72:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_82:
     %SystemBoolean, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_84:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_85:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_86:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_87:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_89:
-    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x000282E4\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_96:
+    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x00028310\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_96:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_98:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_99:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_100:
@@ -32651,8 +32645,8 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_123:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_124:
     %SystemSingle, 0\n    __ContactPowerCap__SystemDouble_UnityEngineVector3_SystemSingle_intnl_126:
-    %SystemBoolean, null\n    __retaddr_208: %SystemUInt32, 0x0002885C\n    __X11zBatGeometry__m__ContactQuality_intnl_0:
-    %SystemBoolean, null\n    __retaddr_209: %SystemUInt32, 0x000288BC\n    __X11zBatGeometry__m__ContactQuality_intnl_2:
+    %SystemBoolean, null\n    __retaddr_208: %SystemUInt32, 0x00028888\n    __X11zBatGeometry__m__ContactQuality_intnl_0:
+    %SystemBoolean, null\n    __retaddr_209: %SystemUInt32, 0x000288E8\n    __X11zBatGeometry__m__ContactQuality_intnl_2:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactQuality_intnl_6: %SystemSingle,
     0\n    __X11zBatGeometry__m__ContactQuality_intnl_8: %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_9:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_10: %SystemBoolean,
@@ -32661,41 +32655,41 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_17: %SystemSingle,
     0\n    __X11zBatGeometry__m__ContactQuality_intnl_18: %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_19:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactQuality_intnl_20: %SystemSingle,
-    0\n    __retaddr_210: %SystemUInt32, 0x00028C28\n    __X11zBatGeometry__m__ContactWidth_intnl_0:
-    %SystemBoolean, null\n    __retaddr_211: %SystemUInt32, 0x00028CD4\n    __X11zBatGeometry__m__ContactWidth_intnl_3:
-    %SystemBoolean, null\n    __retaddr_212: %SystemUInt32, 0x00028D48\n    __X11zBatGeometry__m__ContactWidth_intnl_5:
-    %SystemBoolean, null\n    __retaddr_213: %SystemUInt32, 0x00028E08\n    __X11zBatGeometry__m__ContactWidth_intnl_8:
-    %SystemBoolean, null\n    __retaddr_214: %SystemUInt32, 0x00028EC8\n    __X11zBatGeometry__m__ContactWidth_intnl_11:
+    0\n    __retaddr_210: %SystemUInt32, 0x00028C54\n    __X11zBatGeometry__m__ContactWidth_intnl_0:
+    %SystemBoolean, null\n    __retaddr_211: %SystemUInt32, 0x00028D00\n    __X11zBatGeometry__m__ContactWidth_intnl_3:
+    %SystemBoolean, null\n    __retaddr_212: %SystemUInt32, 0x00028D74\n    __X11zBatGeometry__m__ContactWidth_intnl_5:
+    %SystemBoolean, null\n    __retaddr_213: %SystemUInt32, 0x00028E34\n    __X11zBatGeometry__m__ContactWidth_intnl_8:
+    %SystemBoolean, null\n    __retaddr_214: %SystemUInt32, 0x00028EF4\n    __X11zBatGeometry__m__ContactWidth_intnl_11:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidth_intnl_14: %UnityEngineAnimationCurve,
-    null\n    __retaddr_215: %SystemUInt32, 0x00028FB0\n    __X11zBatGeometry__m__ContactWidth_intnl_15:
-    %SystemSingle, 0\n    __retaddr_216: %SystemUInt32, 0x00028FF4\n    __X11zBatGeometry__m__ContactWidth_intnl_16:
-    %SystemSingle, 0\n    __retaddr_217: %SystemUInt32, 0x00029038\n    __X11zBatGeometry__m__ContactWidth_intnl_17:
-    %SystemBoolean, null\n    __retaddr_218: %SystemUInt32, 0x000290D8\n    __X11zBatGeometry__m__ContactWidth_intnl_18:
+    null\n    __retaddr_215: %SystemUInt32, 0x00028FDC\n    __X11zBatGeometry__m__ContactWidth_intnl_15:
+    %SystemSingle, 0\n    __retaddr_216: %SystemUInt32, 0x00029020\n    __X11zBatGeometry__m__ContactWidth_intnl_16:
+    %SystemSingle, 0\n    __retaddr_217: %SystemUInt32, 0x00029064\n    __X11zBatGeometry__m__ContactWidth_intnl_17:
+    %SystemBoolean, null\n    __retaddr_218: %SystemUInt32, 0x00029104\n    __X11zBatGeometry__m__ContactWidth_intnl_18:
     %SystemSingle, 0\n    __X11zBatGeometry__m__Finite_intnl_0: %SystemBoolean, null\n   
-    __retaddr_219: %SystemUInt32, 0x0002926C\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_0:
-    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x000292C0\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_1:
-    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x00029328\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_0:
+    __retaddr_219: %SystemUInt32, 0x00029298\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_0:
+    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x000292EC\n    __X11zBatGeometry__m__IsValidBatGeometry_intnl_1:
+    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x00029354\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_3:
-    %SystemInt32, 0\n    __retaddr_222: %SystemUInt32, 0x00029488\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_5:
-    %SystemBoolean, null\n    __retaddr_223: %SystemUInt32, 0x000294F0\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_6:
-    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x0002959C\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_8:
-    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x0002968C\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_0:
-    %SystemBoolean, null\n    __retaddr_226: %SystemUInt32, 0x00029738\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_3:
+    %SystemInt32, 0\n    __retaddr_222: %SystemUInt32, 0x000294B4\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_5:
+    %SystemBoolean, null\n    __retaddr_223: %SystemUInt32, 0x0002951C\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_6:
+    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x000295C8\n    __X11zBatGeometry__m__IsValidGeometrySettings_intnl_8:
+    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x000296B8\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_0:
+    %SystemBoolean, null\n    __retaddr_226: %SystemUInt32, 0x00029764\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__LocalYToNormalized_intnl_5: %SystemSingle,
-    0\n    __retaddr_227: %SystemUInt32, 0x000297F4\n    __X11zBatGeometry__m__NormalizedContactX_intnl_0:
-    %SystemBoolean, null\n    __retaddr_228: %SystemUInt32, 0x000298A0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_3:
-    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x0002993C\n    __X11zBatGeometry__m__NormalizedContactX_intnl_5:
-    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000299D0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_8:
+    0\n    __retaddr_227: %SystemUInt32, 0x00029820\n    __X11zBatGeometry__m__NormalizedContactX_intnl_0:
+    %SystemBoolean, null\n    __retaddr_228: %SystemUInt32, 0x000298CC\n    __X11zBatGeometry__m__NormalizedContactX_intnl_3:
+    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x00029968\n    __X11zBatGeometry__m__NormalizedContactX_intnl_5:
+    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000299FC\n    __X11zBatGeometry__m__NormalizedContactX_intnl_8:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_9: %SystemBoolean,
     null\n    __X11zBatGeometry__m__NormalizedContactX_intnl_10: %SystemSingle, 0\n   
     __X11zBatGeometry__m__NormalizedContactX_intnl_11: %SystemSingle, 0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_13:
     %SystemSingle, 0\n    __X11zBatGeometry__m__NormalizedContactX_intnl_14: %SystemSingle,
-    0\n    __retaddr_231: %SystemUInt32, 0x00029B40\n    __X11zBatGeometry__m__NormalizedContactX_intnl_16:
-    %SystemBoolean, null\n    __retaddr_232: %SystemUInt32, 0x00029BD4\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_0:
-    %SystemBoolean, null\n    __retaddr_233: %SystemUInt32, 0x00029C80\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_3:
+    0\n    __retaddr_231: %SystemUInt32, 0x00029B6C\n    __X11zBatGeometry__m__NormalizedContactX_intnl_16:
+    %SystemBoolean, null\n    __retaddr_232: %SystemUInt32, 0x00029C00\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_0:
+    %SystemBoolean, null\n    __retaddr_233: %SystemUInt32, 0x00029CAC\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__NormalizedToLocalY_intnl_5: %SystemSingle,
     0\n    __X13zBatKinematics__m__AngularVelocity_intnl_0: %UnityEngineQuaternion,
-    null\n    __retaddr_234: %SystemUInt32, 0x00029D78\n    __X13zBatKinematics__m__AngularVelocity_intnl_1:
+    null\n    __retaddr_234: %SystemUInt32, 0x00029DA4\n    __X13zBatKinematics__m__AngularVelocity_intnl_1:
     %UnityEngineQuaternion, null\n    __X13zBatKinematics__m__AngularVelocity_intnl_3:
     %SystemBoolean, null\n    __const_133: %SystemSingle, 360\n    __X13zBatKinematics__m__AngularVelocity_intnl_5:
     %SystemSingle, 0\n    __X13zBatKinematics__m__AngularVelocity_intnl_6: %SystemBoolean,
@@ -32719,10 +32713,10 @@ MonoBehaviour:
     __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_21: %SystemSingle, 0\n    __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_22:
     %SystemSingle, 0\n    __const_135: %SystemSingle, 0.9\n    __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_23:
     %SystemBoolean, null\n    __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_28:
-    %UnityEngineVector3, null\n    __retaddr_235: %SystemUInt32, 0x0002A350\n   
+    %UnityEngineVector3, null\n    __retaddr_235: %SystemUInt32, 0x0002A37C\n   
     __X13zBatPoseSolver__m__AlignLocalYToAxis_intnl_30: %UnityEngineQuaternion, null\n   
     __X13zBatPoseSolver__m__ApplyLock_intnl_0: %UnityEngineVector3, null\n    __retaddr_236:
-    %SystemUInt32, 0x0002A43C\n    __X13zBatPoseSolver__m__CaptureLock_intnl_0: %UnityEngineQuaternion,
+    %SystemUInt32, 0x0002A468\n    __X13zBatPoseSolver__m__CaptureLock_intnl_0: %UnityEngineQuaternion,
     null\n    __X13zBatPoseSolver__m__CaptureLock_intnl_1: %UnityEngineVector3, null\n   
     __X13zBatPoseSolver__m__FromHandLocal_intnl_0: %UnityEngineVector3, null\n   
     __X13zBatPoseSolver__m__InvertRotation_intnl_0: %SystemSingle, 0\n    __X13zBatPoseSolver__m__InvertRotation_intnl_1:
@@ -32745,22 +32739,22 @@ MonoBehaviour:
     0\n    __X13zBatPoseSolver__m__InvertRotation_intnl_26: %SystemSingle, 0\n   
     __X13zBatPoseSolver__m__InvertRotation_intnl_27: %SystemSingle, 0\n    __X13zBatPoseSolver__m__InvertRotation_intnl_28:
     %SystemSingle, 0\n    __X13zBatPoseSolver__m__Lower_intnl_0: %UnityEngineQuaternion,
-    null\n    __retaddr_237: %SystemUInt32, 0x0002A934\n    __X13zBatPoseSolver__m__Lower_intnl_1:
+    null\n    __retaddr_237: %SystemUInt32, 0x0002A960\n    __X13zBatPoseSolver__m__Lower_intnl_1:
     %UnityEngineQuaternion, null\n    __X13zBatPoseSolver__m__Lower_intnl_3: %UnityEngineVector3,
-    null\n    __retaddr_238: %SystemUInt32, 0x0002A9FC\n    __X13zBatPoseSolver__m__ToHandLocal_intnl_0:
+    null\n    __retaddr_238: %SystemUInt32, 0x0002AA28\n    __X13zBatPoseSolver__m__ToHandLocal_intnl_0:
     %UnityEngineQuaternion, null\n    __X13zBatPoseSolver__m__ToHandLocal_intnl_1:
     %UnityEngineVector3, null\n    __X13zBatPoseSolver__m__TwoHand_intnl_1: %SystemSingle,
     0\n    __X13zBatPoseSolver__m__TwoHand_intnl_2: %SystemSingle, 0\n    __X13zBatPoseSolver__m__TwoHand_intnl_3:
-    %SystemBoolean, null\n    __retaddr_239: %SystemUInt32, 0x0002AB40\n    __X13zBatPoseSolver__m__TwoHand_intnl_4:
-    %UnityEngineQuaternion, null\n    __retaddr_240: %SystemUInt32, 0x0002ABB4\n   
+    %SystemBoolean, null\n    __retaddr_239: %SystemUInt32, 0x0002AB6C\n    __X13zBatPoseSolver__m__TwoHand_intnl_4:
+    %UnityEngineQuaternion, null\n    __retaddr_240: %SystemUInt32, 0x0002ABE0\n   
     __X13zBatPoseSolver__m__TwoHand_intnl_5: %UnityEngineQuaternion, null\n    __retaddr_241:
-    %SystemUInt32, 0x0002AC2C\n    __X13zBatPoseSolver__m__TwoHand_intnl_7: %UnityEngineQuaternion,
+    %SystemUInt32, 0x0002AC58\n    __X13zBatPoseSolver__m__TwoHand_intnl_7: %UnityEngineQuaternion,
     null\n    __X13zBatPoseSolver__m__TwoHand_intnl_8: %UnityEngineVector3, null\n   
-    __retaddr_242: %SystemUInt32, 0x0002ACD4\n    __X13zBattingAssist__m__UpperGripFraction_intnl_0:
-    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x0002AD34\n    __X13zBattingAssist__m__UpperGripFraction_intnl_2:
-    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x0002ADF4\n    __X13zBattingAssist__m__UpperGripFraction_intnl_5:
+    __retaddr_242: %SystemUInt32, 0x0002AD00\n    __X13zBattingAssist__m__UpperGripFraction_intnl_0:
+    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x0002AD60\n    __X13zBattingAssist__m__UpperGripFraction_intnl_2:
+    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x0002AE20\n    __X13zBattingAssist__m__UpperGripFraction_intnl_5:
     %SystemBoolean, null\n    __X13zBattingAssist__m__UpperGripFraction_intnl_8:
-    %SystemSingle, 0\n    __retaddr_245: %SystemUInt32, 0x0002AEF4\n    __X13zBattingAssist__m__UpperGripFraction_intnl_10:
+    %SystemSingle, 0\n    __retaddr_245: %SystemUInt32, 0x0002AF20\n    __X13zBattingAssist__m__UpperGripFraction_intnl_10:
     %SystemBoolean, null\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_0:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_1:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_2:
@@ -32810,25 +32804,25 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_51:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_53:
     %SystemSingle, 0\n    __X19zBatVisualCorrection__m__RotationAngleDegrees_intnl_54:
-    %SystemSingle, 0\n    __retaddr_246: %SystemUInt32, 0x0002B604\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_0:
-    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x0002B664\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_2:
-    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x0002B724\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_5:
-    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x0002B7E4\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_8:
+    %SystemSingle, 0\n    __retaddr_246: %SystemUInt32, 0x0002B630\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_0:
+    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x0002B690\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_2:
+    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x0002B750\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_5:
+    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x0002B810\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_8:
     %SystemBoolean, null\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_11:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_12:
     %SystemSingle, 0\n    __X11zBatGeometry__m__ContactWidthFromRadius_intnl_13:
     %SystemSingle, 0\n    __X11zBatGeometry__m__EvaluateRadius_intnl_1: %SystemInt32,
-    0\n    __retaddr_250: %SystemUInt32, 0x0002B9D0\n    __X11zBatGeometry__m__EvaluateRadius_intnl_3:
+    0\n    __retaddr_250: %SystemUInt32, 0x0002B9FC\n    __X11zBatGeometry__m__EvaluateRadius_intnl_3:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EvaluateRadius_intnl_5: %SystemSingle,
-    0\n    __retaddr_251: %SystemUInt32, 0x0002BA7C\n    __X11zBatGeometry__m__EvaluateRadius_intnl_7:
+    0\n    __retaddr_251: %SystemUInt32, 0x0002BAA8\n    __X11zBatGeometry__m__EvaluateRadius_intnl_7:
     %SystemBoolean, null\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_1: %SystemInt32,
     0\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_3: %SystemBoolean, null\n   
     __X11zBatGeometry__m__IsValidRadiusCurve_intnl_4: %SystemSingle, 0\n    __const_136:
     %SystemSingle, 32\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_5: %SystemSingle,
-    0\n    __retaddr_252: %SystemUInt32, 0x0002BC34\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_7:
-    %SystemBoolean, null\n    __retaddr_253: %SystemUInt32, 0x0002BCE4\n    __X11zBatGeometry__m__ValidContactRange_intnl_0:
-    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x0002BD38\n    __X11zBatGeometry__m__ValidContactRange_intnl_1:
-    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x0002BDA0\n    __X11zBatGeometry__m__ValidContactRange_intnl_2:
+    0\n    __retaddr_252: %SystemUInt32, 0x0002BC60\n    __X11zBatGeometry__m__IsValidRadiusCurve_intnl_7:
+    %SystemBoolean, null\n    __retaddr_253: %SystemUInt32, 0x0002BD10\n    __X11zBatGeometry__m__ValidContactRange_intnl_0:
+    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x0002BD64\n    __X11zBatGeometry__m__ValidContactRange_intnl_1:
+    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x0002BDCC\n    __X11zBatGeometry__m__ValidContactRange_intnl_2:
     %SystemBoolean, null\n    __X13zBatPoseSolver__m__RotationFromBasis_intnl_9:
     %SystemSingle, 0\n    __X13zBatPoseSolver__m__RotationFromBasis_intnl_12: %SystemBoolean,
     null\n    __X13zBatPoseSolver__m__RotationFromBasis_intnl_13: %SystemSingle,
@@ -36926,59 +36920,56 @@ MonoBehaviour:
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_0\n        JUMP_IF_FALSE,
     __IgnoreBallCollision__UnityEngineCollider_L1\n        JUMP_INDIRECT, __IgnoreBallCollision__UnityEngineCollider_retjump\n   
-    __IgnoreBallCollision__UnityEngineCollider_L1:\n        PUSH, body\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L1:\n        PUSH, _ballIgnoreCollidersKnown\n       
+    JUMP_IF_FALSE, __IgnoreBallCollision__UnityEngineCollider_L2\n        JUMP, __IgnoreBallCollision__UnityEngineCollider_L3\n   
+    __IgnoreBallCollision__UnityEngineCollider_L2:\n        PUSH, body\n        PUSH,
     __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_1\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_1\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L2\n        PUSH, body\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L4\n        PUSH, body\n        PUSH,
     __const_115\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
     EXTERN, \"UnityEngineComponent.__GetComponent__SystemType__UnityEngineComponent\"\n       
-    JUMP, __IgnoreBallCollision__UnityEngineCollider_L3\n    __IgnoreBallCollision__UnityEngineCollider_L2:\n       
+    JUMP, __IgnoreBallCollision__UnityEngineCollider_L5\n    __IgnoreBallCollision__UnityEngineCollider_L4:\n       
     PUSH, __const_116\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
-    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L3:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_batBodyCollider\n        COPY\n       
-    PUSH, gripA\n        PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_3\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L5:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t0\n       
+    PUSH, _ballIgnoreBody\n        COPY\n        PUSH, gripA\n        PUSH, __const_47\n       
+    PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_3\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_3\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L4\n        PUSH, gripA\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L6\n        PUSH, gripA\n        PUSH,
     __const_115\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
     EXTERN, \"UnityEngineComponent.__GetComponent__SystemType__UnityEngineComponent\"\n       
-    JUMP, __IgnoreBallCollision__UnityEngineCollider_L5\n    __IgnoreBallCollision__UnityEngineCollider_L4:\n       
+    JUMP, __IgnoreBallCollision__UnityEngineCollider_L7\n    __IgnoreBallCollision__UnityEngineCollider_L6:\n       
     PUSH, __const_116\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
-    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L5:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripACollider\n        COPY\n       
-    PUSH, gripB\n        PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_5\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L7:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t1\n       
+    PUSH, _ballIgnoreGripA\n        COPY\n        PUSH, gripB\n        PUSH, __const_47\n       
+    PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_5\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_5\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L6\n        PUSH, gripB\n        PUSH,
+    __IgnoreBallCollision__UnityEngineCollider_L8\n        PUSH, gripB\n        PUSH,
     __const_115\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
     EXTERN, \"UnityEngineComponent.__GetComponent__SystemType__UnityEngineComponent\"\n       
-    JUMP, __IgnoreBallCollision__UnityEngineCollider_L7\n    __IgnoreBallCollision__UnityEngineCollider_L6:\n       
+    JUMP, __IgnoreBallCollision__UnityEngineCollider_L9\n    __IgnoreBallCollision__UnityEngineCollider_L8:\n       
     PUSH, __const_116\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
-    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L7:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripBCollider\n        COPY\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_batBodyCollider\n        PUSH,
-    __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_7\n       
+    COPY\n    __IgnoreBallCollision__UnityEngineCollider_L9:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider___t2\n       
+    PUSH, _ballIgnoreGripB\n        COPY\n        PUSH, __const_51\n        PUSH,
+    _ballIgnoreCollidersKnown\n        COPY\n    __IgnoreBallCollision__UnityEngineCollider_L3:\n       
+    PUSH, _ballIgnoreBody\n        PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_7\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_7\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L9\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_batBodyCollider\n        PUSH,
-    __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
-    __IgnoreBallCollision__UnityEngineCollider_L9:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_gripACollider\n       
+    __IgnoreBallCollision__UnityEngineCollider_L11\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
+    PUSH, _ballIgnoreBody\n        PUSH, __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
+    __IgnoreBallCollision__UnityEngineCollider_L11:\n        PUSH, _ballIgnoreGripA\n       
     PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_8\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_8\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L11\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripACollider\n        PUSH,
-    __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
-    __IgnoreBallCollision__UnityEngineCollider_L11:\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_gripBCollider\n       
+    __IgnoreBallCollision__UnityEngineCollider_L13\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
+    PUSH, _ballIgnoreGripA\n        PUSH, __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
+    __IgnoreBallCollision__UnityEngineCollider_L13:\n        PUSH, _ballIgnoreGripB\n       
     PUSH, __const_47\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_9\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __IgnoreBallCollision__UnityEngineCollider_intnl_9\n        JUMP_IF_FALSE,
-    __IgnoreBallCollision__UnityEngineCollider_L13\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
-    PUSH, __IgnoreBallCollision__UnityEngineCollider_gripBCollider\n        PUSH,
-    __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
-    __IgnoreBallCollision__UnityEngineCollider_L13:\n        JUMP_INDIRECT, __IgnoreBallCollision__UnityEngineCollider_retjump\n   
+    __IgnoreBallCollision__UnityEngineCollider_L15\n        PUSH, __IgnoreBallCollision__UnityEngineCollider_p_0\n       
+    PUSH, _ballIgnoreGripB\n        PUSH, __const_51\n        EXTERN, \"UnityEnginePhysics.__IgnoreCollision__UnityEngineCollider_UnityEngineCollider_SystemBoolean__SystemVoid\"\n   
+    __IgnoreBallCollision__UnityEngineCollider_L15:\n        JUMP_INDIRECT, __IgnoreBallCollision__UnityEngineCollider_retjump\n   
     ResetContactHistory:\n        PUSH, contactHistoryRevision\n        PUSH, __const_0\n       
     PUSH, contactHistoryRevision\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __const_45\n        PUSH, _contactSkipped\n        COPY\n        PUSH,
@@ -45038,8 +45029,8 @@ MonoBehaviour:
   networkCallableSlots: []
   optExternBefore: 4393
   optExternAfter: 4386
-  optInsnBefore: 26275
-  optInsnAfter: 23561
-  optBytesBefore: 200472
-  optBytesAfter: 182316
+  optInsnBefore: 26281
+  optInsnAfter: 23567
+  optBytesBefore: 200516
+  optBytesAfter: 182360
   optStage: ran

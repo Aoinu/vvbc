@@ -182,6 +182,63 @@ public partial class BattingFeedbackBehaviour
         }
     }
 
+    // True only when the ball history over [start, end] provably stays outside the contact
+    // zone: same bound as Bat Contact's far phase, from the Ball's public fields alone.
+    // It is tried only until the ball first comes near in this pitch (_farPhaseOver). The callers
+    // of Scan and ScanPitchZone run it first, from public methods of their own: inside Scan the same
+    // test made every in-zone Scan about 1,900 externs heavier (Performance Budget, 2026-12-21).
+    private bool _farPhaseOver, _ballFar, _trailFar;
+    private double _farStart, _farEnd;
+
+    // Scan's far phase. Leaves the state Scan's broad phase leaves after skipping every interval
+    // of its range, and warms one geometry stage; otherwise Scan runs (_farPhaseOver).
+    public void _ScanFarPhase()
+    {
+        BatMotionBehaviour motion = contact.motion;
+        // Scan does nothing in these cases either; the far phase stays available for later frames.
+        if (motion == null || contact.contactZone == null || motion.contactLatestTime <= 0f) return;
+        if (_entered || _exited || flight.contactConsumed) { _farPhaseOver = true; return; }
+        double start = System.Math.Max(motion.contactOldestTime, flight.oldestMotionTime);
+        if (_scanTime > start) start = _scanTime;
+        double end = System.Math.Min(motion.contactLatestTime, flight.latestMotionTime + Mathf.Clamp(contact.maxExtrapolation, 0f, 0.03f));
+        if (!(end > start)) return;
+        _farStart = start; _farEnd = end;
+        _FarPhase();
+        if (!_ballFar) return;
+        _scanPending = true; _scanPendingTime = end;
+        _scanTime = end;
+        WarmScanStep(motion);
+    }
+
+    // ScanPitchZone's far phase, for a range that continues its last scan outside the zone.
+    public void _TrailFarPhase()
+    {
+        _trailFar = false;
+        if (contact.contactZone == null || _trailEndKnown || !_trailHasSample || _trailInside) return;
+        double start = System.Math.Max(System.Math.Max(_trailScanTime, flight.oldestMotionTime), _trailNotBefore);
+        double limit = flight.latestMotionTime;
+        if (!(limit > start) || start > _trailScanTime + 0.000001f) return;
+        _farStart = start; _farEnd = limit;
+        _FarPhase();
+        if (!_ballFar) return;
+        _trailScanTime = limit;
+        _trailFar = true;
+    }
+
+    public void _FarPhase()
+    {
+        double latest = flight.latestMotionTime;
+        float reach = (float)(System.Math.Max(_farEnd, latest) - System.Math.Min(_farStart, latest));
+        float bound = (1.1f * Mathf.Sqrt(flight.motionMaxSpeedSq) + 2f) * (reach + 0.04f) + 0.1f;
+        Vector3 local = contact.contactZone.InverseTransformPoint(flight.latestMotionPosition);
+        Vector3 zoneScale = contact.contactZone.lossyScale;
+        Vector3 half = contact.zoneHalfSize;
+        _ballFar = (Mathf.Abs(local.x) - half.x) * Mathf.Abs(zoneScale.x) > bound ||
+            (Mathf.Abs(local.y) - half.y) * Mathf.Abs(zoneScale.y) > bound ||
+            (Mathf.Abs(local.z) - half.z) * Mathf.Abs(zoneScale.z) > bound;
+        if (!_ballFar) _farPhaseOver = true;
+    }
+
     private bool InZone(Vector3 position)
     {
         Vector3 p = contact.contactZone.InverseTransformPoint(position);

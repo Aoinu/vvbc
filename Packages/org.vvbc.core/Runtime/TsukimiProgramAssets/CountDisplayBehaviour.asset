@@ -243,32 +243,33 @@ MonoBehaviour:
     %SystemString, null\n    __const_45: %SystemBoolean, null\n    __retaddr_5: %SystemUInt32,
     0x00001240\n    __Start_intnl_0: %SystemDouble, 0\n    __retaddr_6: %SystemUInt32,
     0x00001284\n    __const_46: %UnityEngineObject, null\n    __Start_intnl_1: %SystemBoolean,
-    null\n    __Start_intnl_2: %VRCUdonUdonBehaviour, null\n    __const_47: %SystemString,
-    \"__AddChangeListener__VRCUdonUdonBehaviour_p_0\"\n    __const_48: %SystemString,
-    \"AddChangeListener__VRCUdonUdonBehaviour\"\n    __retaddr_7: %SystemUInt32,
-    0x000016F0\n    __retaddr_8: %SystemUInt32, 0x00001860\n    __retaddr_9: %SystemUInt32,
-    0x000018AC\n    ___OnMatchChanged_intnl_0: %SystemDouble, 0\n    ___OnMatchChanged_intnl_1:
-    %SystemBoolean, null\n    ___OnMatchChanged_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __const_49: %SystemString, \"IsMatchReady\"\n    __const_50: %SystemString, \"__IsMatchReady_ret\"\n   
-    ___OnMatchChanged_intnl_3: %SystemObject, null\n    ___OnMatchChanged_intnl_4:
-    %SystemBoolean, null\n    ___OnMatchChanged_intnl_5: %VRCUdonUdonBehaviour, null\n   
-    __const_51: %SystemString, \"GetPhase\"\n    __const_52: %SystemString, \"__GetPhase_ret\"\n   
-    ___OnMatchChanged_intnl_6: %SystemObject, null\n    ___OnMatchChanged_intnl_7:
-    %SystemInt32, 0\n    ___OnMatchChanged_intnl_8: %SystemBoolean, null\n    ___OnMatchChanged_intnl_9:
-    %VRCUdonUdonBehaviour, null\n    __const_53: %SystemString, \"IsPracticeActive\"\n   
-    __const_54: %SystemString, \"__IsPracticeActive_ret\"\n    ___OnMatchChanged_intnl_10:
-    %SystemObject, null\n    ___OnMatchChanged_intnl_11: %SystemBoolean, null\n   
-    ___OnMatchChanged_intnl_12: %VRCUdonUdonBehaviour, null\n    __const_55: %SystemString,
-    \"GetShownBalls\"\n    __const_56: %SystemString, \"__GetShownBalls_ret\"\n   
-    ___OnMatchChanged_intnl_13: %SystemObject, null\n    ___OnMatchChanged_intnl_14:
-    %SystemInt32, 0\n    ___OnMatchChanged_intnl_15: %VRCUdonUdonBehaviour, null\n   
-    __const_57: %SystemString, \"GetShownStrikes\"\n    __const_58: %SystemString,
-    \"__GetShownStrikes_ret\"\n    ___OnMatchChanged_intnl_16: %SystemObject, null\n   
-    ___OnMatchChanged_intnl_17: %SystemInt32, 0\n    ___OnMatchChanged_intnl_18:
-    %VRCUdonUdonBehaviour, null\n    __const_59: %SystemString, \"GetShownOuts\"\n   
-    __const_60: %SystemString, \"__GetShownOuts_ret\"\n    ___OnMatchChanged_intnl_19:
+    null\n    __Start_intnl_2: %VRCUdonUdonBehaviour, null\n    __const_47: %SystemBoolean,
+    null\n    __const_48: %SystemString, \"__AddDeferredChangeListener__VRCUdonUdonBehaviour_SystemBoolean_p_0\"\n   
+    __const_49: %SystemString, \"__AddDeferredChangeListener__VRCUdonUdonBehaviour_SystemBoolean_p_1\"\n   
+    __const_50: %SystemString, \"AddDeferredChangeListener__VRCUdonUdonBehaviour_SystemBoolean\"\n   
+    __retaddr_7: %SystemUInt32, 0x00001710\n    __retaddr_8: %SystemUInt32, 0x00001880\n   
+    __retaddr_9: %SystemUInt32, 0x000018CC\n    ___OnMatchChanged_intnl_0: %SystemDouble,
+    0\n    ___OnMatchChanged_intnl_1: %SystemBoolean, null\n    ___OnMatchChanged_intnl_2:
+    %VRCUdonUdonBehaviour, null\n    __const_51: %SystemString, \"IsMatchReady\"\n   
+    __const_52: %SystemString, \"__IsMatchReady_ret\"\n    ___OnMatchChanged_intnl_3:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_4: %SystemBoolean, null\n   
+    ___OnMatchChanged_intnl_5: %VRCUdonUdonBehaviour, null\n    __const_53: %SystemString,
+    \"GetPhase\"\n    __const_54: %SystemString, \"__GetPhase_ret\"\n    ___OnMatchChanged_intnl_6:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_7: %SystemInt32, 0\n    ___OnMatchChanged_intnl_8:
+    %SystemBoolean, null\n    ___OnMatchChanged_intnl_9: %VRCUdonUdonBehaviour, null\n   
+    __const_55: %SystemString, \"IsPracticeActive\"\n    __const_56: %SystemString,
+    \"__IsPracticeActive_ret\"\n    ___OnMatchChanged_intnl_10: %SystemObject, null\n   
+    ___OnMatchChanged_intnl_11: %SystemBoolean, null\n    ___OnMatchChanged_intnl_12:
+    %VRCUdonUdonBehaviour, null\n    __const_57: %SystemString, \"GetShownBalls\"\n   
+    __const_58: %SystemString, \"__GetShownBalls_ret\"\n    ___OnMatchChanged_intnl_13:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_14: %SystemInt32, 0\n    ___OnMatchChanged_intnl_15:
+    %VRCUdonUdonBehaviour, null\n    __const_59: %SystemString, \"GetShownStrikes\"\n   
+    __const_60: %SystemString, \"__GetShownStrikes_ret\"\n    ___OnMatchChanged_intnl_16:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_17: %SystemInt32, 0\n    ___OnMatchChanged_intnl_18:
+    %VRCUdonUdonBehaviour, null\n    __const_61: %SystemString, \"GetShownOuts\"\n   
+    __const_62: %SystemString, \"__GetShownOuts_ret\"\n    ___OnMatchChanged_intnl_19:
     %SystemObject, null\n    ___OnMatchChanged_intnl_20: %SystemInt32, 0\n    __retaddr_10:
-    %SystemUInt32, 0x000087C8\n    __retaddr_11: %SystemUInt32, 0x000087F8\n    __ApplyStyle_intnl_0:
+    %SystemUInt32, 0x000087E8\n    __retaddr_11: %SystemUInt32, 0x00008818\n    __ApplyStyle_intnl_0:
     %SystemBoolean, null\n    __ApplyStyle_intnl_2: %SystemBoolean, null\n    __ApplyStyle_intnl_4:
     %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_SystemInt32_intnl_6:
     %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_SystemInt32_intnl_8:
@@ -610,9 +611,11 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Start_intnl_2\n        PUSH, __const_47\n        PUSH, __const_15\n       
+    PUSH, __Start_intnl_2\n        PUSH, __const_48\n        PUSH, __const_15\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __Start_intnl_2\n        PUSH, __const_48\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Start_intnl_2\n        PUSH, __const_49\n        PUSH, __const_47\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
+    PUSH, __Start_intnl_2\n        PUSH, __const_50\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Start_intnl_2\n       
@@ -787,7 +790,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_2\n        PUSH, __const_49\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_2\n        PUSH, __const_51\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_2\n       
@@ -870,7 +873,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t2\n        PUSH, __const_50\n        PUSH, ___OnMatchChanged_intnl_3\n       
+    ___OnMatchChanged___inl1____t2\n        PUSH, __const_52\n        PUSH, ___OnMatchChanged_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_3\n        PUSH, ___OnMatchChanged_intnl_4\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_3\n        PUSH, ___OnMatchChanged___inl1____t3\n       
@@ -997,7 +1000,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_5\n        PUSH, __const_51\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_5\n        PUSH, __const_53\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_5\n       
@@ -1089,7 +1092,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t5\n        PUSH, __const_52\n        PUSH, ___OnMatchChanged_intnl_6\n       
+    ___OnMatchChanged___inl1____t5\n        PUSH, __const_54\n        PUSH, ___OnMatchChanged_intnl_6\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_6\n        PUSH, ___OnMatchChanged_intnl_7\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_6\n        PUSH, ___OnMatchChanged___inl1____t6\n       
@@ -1233,7 +1236,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_9\n        PUSH, __const_53\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_9\n        PUSH, __const_55\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_9\n       
@@ -1337,7 +1340,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t7\n        PUSH, __const_54\n        PUSH, ___OnMatchChanged_intnl_10\n       
+    ___OnMatchChanged___inl1____t7\n        PUSH, __const_56\n        PUSH, ___OnMatchChanged_intnl_10\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_10\n        PUSH, ___OnMatchChanged_intnl_11\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_10\n        PUSH, ___OnMatchChanged___inl1____t8\n       
@@ -1494,7 +1497,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_12\n        PUSH, __const_55\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_12\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_12\n       
@@ -1607,7 +1610,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t10\n        PUSH, __const_56\n        PUSH, ___OnMatchChanged_intnl_13\n       
+    ___OnMatchChanged___inl1____t10\n        PUSH, __const_58\n        PUSH, ___OnMatchChanged_intnl_13\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_13\n        PUSH, ___OnMatchChanged_intnl_14\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_13\n        PUSH, ___OnMatchChanged___inl1____t11\n       
@@ -1776,7 +1779,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_15\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_15\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_15\n       
@@ -1898,7 +1901,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t13\n        PUSH, __const_58\n        PUSH, ___OnMatchChanged_intnl_16\n       
+    ___OnMatchChanged___inl1____t13\n        PUSH, __const_60\n        PUSH, ___OnMatchChanged_intnl_16\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_16\n        PUSH, ___OnMatchChanged_intnl_17\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_16\n        PUSH, ___OnMatchChanged___inl1____t14\n       
@@ -2080,7 +2083,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_18\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_18\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_18\n       
@@ -2211,7 +2214,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t17\n        PUSH, __const_60\n        PUSH, ___OnMatchChanged_intnl_19\n       
+    ___OnMatchChanged___inl1____t17\n        PUSH, __const_62\n        PUSH, ___OnMatchChanged_intnl_19\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_19\n        PUSH, ___OnMatchChanged___inl1____t18\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_19\n        PUSH, ___OnMatchChanged___inl1____t16\n       
@@ -2410,7 +2413,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 0f77d1bf97c6333419a16bae7dd7b144, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 7ce569e469e7ee1d97a9d7f1a645e9ac79b4b32ef1e02473e317206101b80e91
+  sourceFingerprint: 2a3c615d1bdadd282b70a0d396fd8b5c17e2f2e7447b559d48c08f3ffe7f2c30
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -2707,32 +2710,33 @@ MonoBehaviour:
     null\n    __const_45: %SystemBoolean, null\n    __retaddr_5: %SystemUInt32, 0x000015D4\n   
     __Start_intnl_0: %SystemDouble, 0\n    __retaddr_6: %SystemUInt32, 0x00001618\n   
     __const_46: %UnityEngineObject, null\n    __Start_intnl_1: %SystemBoolean, null\n   
-    __Start_intnl_2: %VRCUdonUdonBehaviour, null\n    __const_47: %SystemString,
-    \"__AddChangeListener__VRCUdonUdonBehaviour_p_0\"\n    __const_48: %SystemString,
-    \"AddChangeListener__VRCUdonUdonBehaviour\"\n    __retaddr_7: %SystemUInt32,
-    0x00001A84\n    __retaddr_8: %SystemUInt32, 0x00001BF4\n    __retaddr_9: %SystemUInt32,
-    0x00001C48\n    ___OnMatchChanged_intnl_0: %SystemDouble, 0\n    ___OnMatchChanged_intnl_1:
-    %SystemBoolean, null\n    ___OnMatchChanged_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __const_49: %SystemString, \"IsMatchReady\"\n    __const_50: %SystemString, \"__IsMatchReady_ret\"\n   
-    ___OnMatchChanged_intnl_3: %SystemObject, null\n    ___OnMatchChanged_intnl_4:
-    %SystemBoolean, null\n    ___OnMatchChanged_intnl_5: %VRCUdonUdonBehaviour, null\n   
-    __const_51: %SystemString, \"GetPhase\"\n    __const_52: %SystemString, \"__GetPhase_ret\"\n   
-    ___OnMatchChanged_intnl_6: %SystemObject, null\n    ___OnMatchChanged_intnl_7:
-    %SystemInt32, 0\n    ___OnMatchChanged_intnl_8: %SystemBoolean, null\n    ___OnMatchChanged_intnl_9:
-    %VRCUdonUdonBehaviour, null\n    __const_53: %SystemString, \"IsPracticeActive\"\n   
-    __const_54: %SystemString, \"__IsPracticeActive_ret\"\n    ___OnMatchChanged_intnl_10:
-    %SystemObject, null\n    ___OnMatchChanged_intnl_11: %SystemBoolean, null\n   
-    ___OnMatchChanged_intnl_12: %VRCUdonUdonBehaviour, null\n    __const_55: %SystemString,
-    \"GetShownBalls\"\n    __const_56: %SystemString, \"__GetShownBalls_ret\"\n   
-    ___OnMatchChanged_intnl_13: %SystemObject, null\n    ___OnMatchChanged_intnl_14:
-    %SystemInt32, 0\n    ___OnMatchChanged_intnl_15: %VRCUdonUdonBehaviour, null\n   
-    __const_57: %SystemString, \"GetShownStrikes\"\n    __const_58: %SystemString,
-    \"__GetShownStrikes_ret\"\n    ___OnMatchChanged_intnl_16: %SystemObject, null\n   
-    ___OnMatchChanged_intnl_17: %SystemInt32, 0\n    ___OnMatchChanged_intnl_18:
-    %VRCUdonUdonBehaviour, null\n    __const_59: %SystemString, \"GetShownOuts\"\n   
-    __const_60: %SystemString, \"__GetShownOuts_ret\"\n    ___OnMatchChanged_intnl_19:
+    __Start_intnl_2: %VRCUdonUdonBehaviour, null\n    __const_47: %SystemBoolean,
+    null\n    __const_48: %SystemString, \"__AddDeferredChangeListener__VRCUdonUdonBehaviour_SystemBoolean_p_0\"\n   
+    __const_49: %SystemString, \"__AddDeferredChangeListener__VRCUdonUdonBehaviour_SystemBoolean_p_1\"\n   
+    __const_50: %SystemString, \"AddDeferredChangeListener__VRCUdonUdonBehaviour_SystemBoolean\"\n   
+    __retaddr_7: %SystemUInt32, 0x00001AA4\n    __retaddr_8: %SystemUInt32, 0x00001C14\n   
+    __retaddr_9: %SystemUInt32, 0x00001C68\n    ___OnMatchChanged_intnl_0: %SystemDouble,
+    0\n    ___OnMatchChanged_intnl_1: %SystemBoolean, null\n    ___OnMatchChanged_intnl_2:
+    %VRCUdonUdonBehaviour, null\n    __const_51: %SystemString, \"IsMatchReady\"\n   
+    __const_52: %SystemString, \"__IsMatchReady_ret\"\n    ___OnMatchChanged_intnl_3:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_4: %SystemBoolean, null\n   
+    ___OnMatchChanged_intnl_5: %VRCUdonUdonBehaviour, null\n    __const_53: %SystemString,
+    \"GetPhase\"\n    __const_54: %SystemString, \"__GetPhase_ret\"\n    ___OnMatchChanged_intnl_6:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_7: %SystemInt32, 0\n    ___OnMatchChanged_intnl_8:
+    %SystemBoolean, null\n    ___OnMatchChanged_intnl_9: %VRCUdonUdonBehaviour, null\n   
+    __const_55: %SystemString, \"IsPracticeActive\"\n    __const_56: %SystemString,
+    \"__IsPracticeActive_ret\"\n    ___OnMatchChanged_intnl_10: %SystemObject, null\n   
+    ___OnMatchChanged_intnl_11: %SystemBoolean, null\n    ___OnMatchChanged_intnl_12:
+    %VRCUdonUdonBehaviour, null\n    __const_57: %SystemString, \"GetShownBalls\"\n   
+    __const_58: %SystemString, \"__GetShownBalls_ret\"\n    ___OnMatchChanged_intnl_13:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_14: %SystemInt32, 0\n    ___OnMatchChanged_intnl_15:
+    %VRCUdonUdonBehaviour, null\n    __const_59: %SystemString, \"GetShownStrikes\"\n   
+    __const_60: %SystemString, \"__GetShownStrikes_ret\"\n    ___OnMatchChanged_intnl_16:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_17: %SystemInt32, 0\n    ___OnMatchChanged_intnl_18:
+    %VRCUdonUdonBehaviour, null\n    __const_61: %SystemString, \"GetShownOuts\"\n   
+    __const_62: %SystemString, \"__GetShownOuts_ret\"\n    ___OnMatchChanged_intnl_19:
     %SystemObject, null\n    ___OnMatchChanged_intnl_20: %SystemInt32, 0\n    __retaddr_10:
-    %SystemUInt32, 0x00008B78\n    __retaddr_11: %SystemUInt32, 0x00008BA8\n    __ApplyStyle_intnl_0:
+    %SystemUInt32, 0x00008B98\n    __retaddr_11: %SystemUInt32, 0x00008BC8\n    __ApplyStyle_intnl_0:
     %SystemBoolean, null\n    __ApplyStyle_intnl_1: %SystemInt32, 0\n    __ApplyStyle_intnl_2:
     %SystemBoolean, null\n    __ApplyStyle_intnl_3: %TMProTextMeshProUGUI, null\n   
     __ApplyStyle_intnl_4: %SystemBoolean, null\n    __ApplyStyle_intnl_5: %SystemInt32,
@@ -3146,9 +3150,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Start_intnl_2\n        PUSH, __const_47\n        PUSH, __const_15\n       
+    PUSH, __Start_intnl_2\n        PUSH, __const_48\n        PUSH, __const_15\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __Start_intnl_2\n        PUSH, __const_48\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Start_intnl_2\n        PUSH, __const_49\n        PUSH, __const_47\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
+    PUSH, __Start_intnl_2\n        PUSH, __const_50\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Start_intnl_2\n       
@@ -3325,7 +3331,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_2\n        PUSH, __const_49\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_2\n        PUSH, __const_51\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_2\n       
@@ -3408,7 +3414,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t2\n        PUSH, __const_50\n        PUSH, ___OnMatchChanged_intnl_3\n       
+    ___OnMatchChanged___inl1____t2\n        PUSH, __const_52\n        PUSH, ___OnMatchChanged_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_3\n        PUSH, ___OnMatchChanged_intnl_4\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_4\n        PUSH, ___OnMatchChanged___inl1____t3\n       
@@ -3537,7 +3543,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_5\n        PUSH, __const_51\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_5\n        PUSH, __const_53\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_5\n       
@@ -3629,7 +3635,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t5\n        PUSH, __const_52\n        PUSH, ___OnMatchChanged_intnl_6\n       
+    ___OnMatchChanged___inl1____t5\n        PUSH, __const_54\n        PUSH, ___OnMatchChanged_intnl_6\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_6\n        PUSH, ___OnMatchChanged_intnl_7\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_7\n        PUSH, ___OnMatchChanged___inl1____t6\n       
@@ -3775,7 +3781,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_9\n        PUSH, __const_53\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_9\n        PUSH, __const_55\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_9\n       
@@ -3879,7 +3885,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t7\n        PUSH, __const_54\n        PUSH, ___OnMatchChanged_intnl_10\n       
+    ___OnMatchChanged___inl1____t7\n        PUSH, __const_56\n        PUSH, ___OnMatchChanged_intnl_10\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_10\n        PUSH, ___OnMatchChanged_intnl_11\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_11\n        PUSH, ___OnMatchChanged___inl1____t8\n       
@@ -4038,7 +4044,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_12\n        PUSH, __const_55\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_12\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_12\n       
@@ -4151,7 +4157,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t10\n        PUSH, __const_56\n        PUSH, ___OnMatchChanged_intnl_13\n       
+    ___OnMatchChanged___inl1____t10\n        PUSH, __const_58\n        PUSH, ___OnMatchChanged_intnl_13\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_13\n        PUSH, ___OnMatchChanged_intnl_14\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_14\n        PUSH, ___OnMatchChanged___inl1____t11\n       
@@ -4322,7 +4328,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_15\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_15\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_15\n       
@@ -4444,7 +4450,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t13\n        PUSH, __const_58\n        PUSH, ___OnMatchChanged_intnl_16\n       
+    ___OnMatchChanged___inl1____t13\n        PUSH, __const_60\n        PUSH, ___OnMatchChanged_intnl_16\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_16\n        PUSH, ___OnMatchChanged_intnl_17\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_17\n        PUSH, ___OnMatchChanged___inl1____t14\n       
@@ -4628,7 +4634,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_18\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_18\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_18\n       
@@ -4759,7 +4765,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t17\n        PUSH, __const_60\n        PUSH, ___OnMatchChanged_intnl_19\n       
+    ___OnMatchChanged___inl1____t17\n        PUSH, __const_62\n        PUSH, ___OnMatchChanged_intnl_19\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_19\n        PUSH, ___OnMatchChanged_intnl_20\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_20\n        PUSH, ___OnMatchChanged___inl1____t18\n       
@@ -5226,32 +5232,33 @@ MonoBehaviour:
     %SystemString, null\n    __const_45: %SystemBoolean, null\n    __retaddr_5: %SystemUInt32,
     0x00001240\n    __Start_intnl_0: %SystemDouble, 0\n    __retaddr_6: %SystemUInt32,
     0x00001284\n    __const_46: %UnityEngineObject, null\n    __Start_intnl_1: %SystemBoolean,
-    null\n    __Start_intnl_2: %VRCUdonUdonBehaviour, null\n    __const_47: %SystemString,
-    \"__AddChangeListener__VRCUdonUdonBehaviour_p_0\"\n    __const_48: %SystemString,
-    \"AddChangeListener__VRCUdonUdonBehaviour\"\n    __retaddr_7: %SystemUInt32,
-    0x000016F0\n    __retaddr_8: %SystemUInt32, 0x00001860\n    __retaddr_9: %SystemUInt32,
-    0x000018AC\n    ___OnMatchChanged_intnl_0: %SystemDouble, 0\n    ___OnMatchChanged_intnl_1:
-    %SystemBoolean, null\n    ___OnMatchChanged_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __const_49: %SystemString, \"IsMatchReady\"\n    __const_50: %SystemString, \"__IsMatchReady_ret\"\n   
-    ___OnMatchChanged_intnl_3: %SystemObject, null\n    ___OnMatchChanged_intnl_4:
-    %SystemBoolean, null\n    ___OnMatchChanged_intnl_5: %VRCUdonUdonBehaviour, null\n   
-    __const_51: %SystemString, \"GetPhase\"\n    __const_52: %SystemString, \"__GetPhase_ret\"\n   
-    ___OnMatchChanged_intnl_6: %SystemObject, null\n    ___OnMatchChanged_intnl_7:
-    %SystemInt32, 0\n    ___OnMatchChanged_intnl_8: %SystemBoolean, null\n    ___OnMatchChanged_intnl_9:
-    %VRCUdonUdonBehaviour, null\n    __const_53: %SystemString, \"IsPracticeActive\"\n   
-    __const_54: %SystemString, \"__IsPracticeActive_ret\"\n    ___OnMatchChanged_intnl_10:
-    %SystemObject, null\n    ___OnMatchChanged_intnl_11: %SystemBoolean, null\n   
-    ___OnMatchChanged_intnl_12: %VRCUdonUdonBehaviour, null\n    __const_55: %SystemString,
-    \"GetShownBalls\"\n    __const_56: %SystemString, \"__GetShownBalls_ret\"\n   
-    ___OnMatchChanged_intnl_13: %SystemObject, null\n    ___OnMatchChanged_intnl_14:
-    %SystemInt32, 0\n    ___OnMatchChanged_intnl_15: %VRCUdonUdonBehaviour, null\n   
-    __const_57: %SystemString, \"GetShownStrikes\"\n    __const_58: %SystemString,
-    \"__GetShownStrikes_ret\"\n    ___OnMatchChanged_intnl_16: %SystemObject, null\n   
-    ___OnMatchChanged_intnl_17: %SystemInt32, 0\n    ___OnMatchChanged_intnl_18:
-    %VRCUdonUdonBehaviour, null\n    __const_59: %SystemString, \"GetShownOuts\"\n   
-    __const_60: %SystemString, \"__GetShownOuts_ret\"\n    ___OnMatchChanged_intnl_19:
+    null\n    __Start_intnl_2: %VRCUdonUdonBehaviour, null\n    __const_47: %SystemBoolean,
+    null\n    __const_48: %SystemString, \"__AddDeferredChangeListener__VRCUdonUdonBehaviour_SystemBoolean_p_0\"\n   
+    __const_49: %SystemString, \"__AddDeferredChangeListener__VRCUdonUdonBehaviour_SystemBoolean_p_1\"\n   
+    __const_50: %SystemString, \"AddDeferredChangeListener__VRCUdonUdonBehaviour_SystemBoolean\"\n   
+    __retaddr_7: %SystemUInt32, 0x00001710\n    __retaddr_8: %SystemUInt32, 0x00001880\n   
+    __retaddr_9: %SystemUInt32, 0x000018CC\n    ___OnMatchChanged_intnl_0: %SystemDouble,
+    0\n    ___OnMatchChanged_intnl_1: %SystemBoolean, null\n    ___OnMatchChanged_intnl_2:
+    %VRCUdonUdonBehaviour, null\n    __const_51: %SystemString, \"IsMatchReady\"\n   
+    __const_52: %SystemString, \"__IsMatchReady_ret\"\n    ___OnMatchChanged_intnl_3:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_4: %SystemBoolean, null\n   
+    ___OnMatchChanged_intnl_5: %VRCUdonUdonBehaviour, null\n    __const_53: %SystemString,
+    \"GetPhase\"\n    __const_54: %SystemString, \"__GetPhase_ret\"\n    ___OnMatchChanged_intnl_6:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_7: %SystemInt32, 0\n    ___OnMatchChanged_intnl_8:
+    %SystemBoolean, null\n    ___OnMatchChanged_intnl_9: %VRCUdonUdonBehaviour, null\n   
+    __const_55: %SystemString, \"IsPracticeActive\"\n    __const_56: %SystemString,
+    \"__IsPracticeActive_ret\"\n    ___OnMatchChanged_intnl_10: %SystemObject, null\n   
+    ___OnMatchChanged_intnl_11: %SystemBoolean, null\n    ___OnMatchChanged_intnl_12:
+    %VRCUdonUdonBehaviour, null\n    __const_57: %SystemString, \"GetShownBalls\"\n   
+    __const_58: %SystemString, \"__GetShownBalls_ret\"\n    ___OnMatchChanged_intnl_13:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_14: %SystemInt32, 0\n    ___OnMatchChanged_intnl_15:
+    %VRCUdonUdonBehaviour, null\n    __const_59: %SystemString, \"GetShownStrikes\"\n   
+    __const_60: %SystemString, \"__GetShownStrikes_ret\"\n    ___OnMatchChanged_intnl_16:
+    %SystemObject, null\n    ___OnMatchChanged_intnl_17: %SystemInt32, 0\n    ___OnMatchChanged_intnl_18:
+    %VRCUdonUdonBehaviour, null\n    __const_61: %SystemString, \"GetShownOuts\"\n   
+    __const_62: %SystemString, \"__GetShownOuts_ret\"\n    ___OnMatchChanged_intnl_19:
     %SystemObject, null\n    ___OnMatchChanged_intnl_20: %SystemInt32, 0\n    __retaddr_10:
-    %SystemUInt32, 0x000087C8\n    __retaddr_11: %SystemUInt32, 0x000087F8\n    __ApplyStyle_intnl_0:
+    %SystemUInt32, 0x000087E8\n    __retaddr_11: %SystemUInt32, 0x00008818\n    __ApplyStyle_intnl_0:
     %SystemBoolean, null\n    __ApplyStyle_intnl_2: %SystemBoolean, null\n    __ApplyStyle_intnl_4:
     %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_SystemInt32_intnl_6:
     %SystemBoolean, null\n    __Show__SystemInt32_SystemInt32_SystemInt32_intnl_8:
@@ -5593,9 +5600,11 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Start_intnl_2\n        PUSH, __const_47\n        PUSH, __const_15\n       
+    PUSH, __Start_intnl_2\n        PUSH, __const_48\n        PUSH, __const_15\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __Start_intnl_2\n        PUSH, __const_48\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Start_intnl_2\n        PUSH, __const_49\n        PUSH, __const_47\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
+    PUSH, __Start_intnl_2\n        PUSH, __const_50\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Start_intnl_2\n       
@@ -5770,7 +5779,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_2\n        PUSH, __const_49\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_2\n        PUSH, __const_51\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_2\n       
@@ -5853,7 +5862,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t2\n        PUSH, __const_50\n        PUSH, ___OnMatchChanged_intnl_3\n       
+    ___OnMatchChanged___inl1____t2\n        PUSH, __const_52\n        PUSH, ___OnMatchChanged_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_3\n        PUSH, ___OnMatchChanged_intnl_4\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_3\n        PUSH, ___OnMatchChanged___inl1____t3\n       
@@ -5980,7 +5989,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_5\n        PUSH, __const_51\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_5\n        PUSH, __const_53\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_5\n       
@@ -6072,7 +6081,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t5\n        PUSH, __const_52\n        PUSH, ___OnMatchChanged_intnl_6\n       
+    ___OnMatchChanged___inl1____t5\n        PUSH, __const_54\n        PUSH, ___OnMatchChanged_intnl_6\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_6\n        PUSH, ___OnMatchChanged_intnl_7\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_6\n        PUSH, ___OnMatchChanged___inl1____t6\n       
@@ -6216,7 +6225,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_9\n        PUSH, __const_53\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_9\n        PUSH, __const_55\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_9\n       
@@ -6320,7 +6329,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t7\n        PUSH, __const_54\n        PUSH, ___OnMatchChanged_intnl_10\n       
+    ___OnMatchChanged___inl1____t7\n        PUSH, __const_56\n        PUSH, ___OnMatchChanged_intnl_10\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_10\n        PUSH, ___OnMatchChanged_intnl_11\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_10\n        PUSH, ___OnMatchChanged___inl1____t8\n       
@@ -6477,7 +6486,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_12\n        PUSH, __const_55\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_12\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_12\n       
@@ -6590,7 +6599,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t10\n        PUSH, __const_56\n        PUSH, ___OnMatchChanged_intnl_13\n       
+    ___OnMatchChanged___inl1____t10\n        PUSH, __const_58\n        PUSH, ___OnMatchChanged_intnl_13\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_13\n        PUSH, ___OnMatchChanged_intnl_14\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_13\n        PUSH, ___OnMatchChanged___inl1____t11\n       
@@ -6759,7 +6768,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_15\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_15\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_15\n       
@@ -6881,7 +6890,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t13\n        PUSH, __const_58\n        PUSH, ___OnMatchChanged_intnl_16\n       
+    ___OnMatchChanged___inl1____t13\n        PUSH, __const_60\n        PUSH, ___OnMatchChanged_intnl_16\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_16\n        PUSH, ___OnMatchChanged_intnl_17\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_16\n        PUSH, ___OnMatchChanged___inl1____t14\n       
@@ -7063,7 +7072,7 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, match\n        EXTERN,
     \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnMatchChanged_intnl_18\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___OnMatchChanged_intnl_18\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_intnl_18\n       
@@ -7194,7 +7203,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnMatchChanged_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnMatchChanged___inl1____t17\n        PUSH, __const_60\n        PUSH, ___OnMatchChanged_intnl_19\n       
+    ___OnMatchChanged___inl1____t17\n        PUSH, __const_62\n        PUSH, ___OnMatchChanged_intnl_19\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnMatchChanged_intnl_19\n        PUSH, ___OnMatchChanged___inl1____t18\n       
     COPY\n        PUSH, ___OnMatchChanged_intnl_19\n        PUSH, ___OnMatchChanged___inl1____t16\n       
@@ -7426,6 +7435,7 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_13\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_19\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_20\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
+  - "=__const_47\tBoolTrue\t\t0\t\t\t\t\t"
   optAfterInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=CountDisplayBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
@@ -7460,11 +7470,12 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_13\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_19\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_20\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
+  - "=__const_47\tBoolTrue\t\t0\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 1063
-  optExternAfter: 1063
-  optInsnBefore: 4940
-  optInsnAfter: 4712
-  optBytesBefore: 38744
-  optBytesAfter: 37212
+  optExternBefore: 1064
+  optExternAfter: 1064
+  optInsnBefore: 4944
+  optInsnAfter: 4716
+  optBytesBefore: 38776
+  optBytesAfter: 37244
   optStage: ran

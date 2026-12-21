@@ -138,6 +138,15 @@ RULES = [
          'flight.ContactPathOutsideBox(start, boundary, contact.maxExtrapolation, contact.contactZone, contact.zoneHalfSize)',
          'flight.ContactPathOutsideLocalBox(start, boundary, contact.maxExtrapolation, contact.perfZoneCenter, Quaternion.identity, Vector3.one, contact.zoneHalfSize, PerfUnity.Gravity())',
          {'BattingFeedbackBehaviour.Scan.cs': 1, 'BattingFeedbackBehaviour.Trail.cs': 1}, others='no other file calls the broad phase'),
+    # Far phase: the zone Transform is read directly (identity rotation and unit scale in the harness).
+    rule('Contact far phase zone point', 'contactZone.InverseTransformPoint(flight.latestMotionPosition)',
+         'PerfUnity.InverseTransformPoint(perfZoneCenter, flight.latestMotionPosition)', 1, files=['BatContactBehaviour.cs']),
+    rule('Contact far phase zone scale', 'contactZone.lossyScale', 'Vector3.one', 1, files=['BatContactBehaviour.cs']),
+    rule('Feedback far phase zone point', 'contact.contactZone.InverseTransformPoint(flight.latestMotionPosition)',
+         'PerfUnity.InverseTransformPoint(contact.perfZoneCenter, flight.latestMotionPosition)', 1,
+         files=['BattingFeedbackBehaviour.Scan.cs']),
+    rule('Feedback far phase zone scale', 'contact.contactZone.lossyScale', 'Vector3.one', 1,
+         files=['BattingFeedbackBehaviour.Scan.cs']),
     # World settings: not part of any scenario, but Mimic.Join() raises its OnPlayerJoined, whose
     # VRCPlayerApi Set*Speed / SetVoiceDistance* calls the runner does not model.
     rule('World settings join', '            if (!Utilities.IsValid(player)) return;\n            if (player.isLocal)',

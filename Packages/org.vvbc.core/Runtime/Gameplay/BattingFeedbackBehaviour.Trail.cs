@@ -92,7 +92,12 @@ public partial class BattingFeedbackBehaviour
     {
         if (_trailReady || flight == null || contact == null || contact.motion == null || !flight.flying) return;
         BatMotionBehaviour motion = contact.motion;
-        if (!flight.contactConsumed && !_trailEndKnown) ScanPitchZone(flight.latestMotionTime);
+        if (!flight.contactConsumed && !_trailEndKnown)
+        {
+            _trailFar = false;
+            if (!_farPhaseOver) _TrailFarPhase();
+            if (!_trailFar) ScanPitchZone(flight.latestMotionTime);
+        }
         if (_trailEntered && motion != null && (!_trailEndKnown || _poseCount == 0 || _poseTimes[_poseCount - 1] < _trailExit))
             CapturePoses(motion);
         if (!_hasResult)

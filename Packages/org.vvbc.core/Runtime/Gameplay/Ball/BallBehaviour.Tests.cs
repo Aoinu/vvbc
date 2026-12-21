@@ -203,6 +203,62 @@ public partial class BallBehaviour
         Assert.IsTrue(Outside(0.02f, 0.05f, 0.025f, null, Vector3.one));
     }
 
+    private float FarBound(float time)
+    {
+        return (1.1f * Mathf.Sqrt(motionMaxSpeedSq) + 2f) * (Mathf.Abs((float)latestMotionTime - time) + 0.04f) + 0.1f;
+    }
+
+    // The far phase of Bat Contact and Feedback relies on this bound for every reconstructed point.
+    [TsukimiTest(maxSteps: 20000000)]
+    public void FarPhaseBoundCoversEveryPointOfTheHistoryAndItsTail()
+    {
+        // Samples that move faster than their velocities say, with velocities that bulge the Hermite path.
+        RecordMotion(0f, new Vector3(-3f, 0.2f, 0f), new Vector3(40f, 30f, 0f), Vector3.zero);
+        RecordMotion(0.02f, new Vector3(-1.5f, 0.6f, 0f), new Vector3(40f, -30f, 0f), Vector3.zero);
+        RecordMotion(0.04f, new Vector3(-0.9f, 0.2f, 0.8f), new Vector3(0f, 20f, 45f), Vector3.zero);
+        RecordMotion(0.06f, new Vector3(-0.9f, 0.5f, 1.7f), new Vector3(-10f, 20f, 40f), Vector3.zero);
+        Assert.AreEqual(new Vector3(-0.9f, 0.5f, 1.7f), latestMotionPosition);
+        float speed = Mathf.Sqrt(motionMaxSpeedSq);
+        Assert.IsTrue(speed >= 77f && speed < 78f); // first step: 1.55 m in 0.02 s
+        int checkedPoints = 0;
+        for (int i = 0; i <= 170; i++)
+        {
+            float t = i * 0.0005f;
+            if (!SampleContactMotion(t, 0.025f, Vector3.down * 9.81f, 0.02f)) continue;
+            checkedPoints++;
+            Assert.IsTrue((sampledPosition - latestMotionPosition).magnitude <= FarBound(t));
+        }
+        Assert.IsTrue(checkedPoints > 160);
+        // Rewriting the latest sample moves the reference point and keeps the bound.
+        RecordMotion(0.06f, new Vector3(-0.9f, 2.5f, 1.7f), new Vector3(-10f, 20f, 40f), Vector3.zero);
+        Assert.AreEqual(new Vector3(-0.9f, 2.5f, 1.7f), latestMotionPosition);
+        Assert.IsTrue(Mathf.Sqrt(motionMaxSpeedSq) >= 115f);
+        for (int i = 0; i <= 120; i++)
+        {
+            float t = i * 0.0005f;
+            if (!SampleContactMotion(t, 0.025f, Vector3.down * 9.81f, 0.02f)) continue;
+            Assert.IsTrue((sampledPosition - latestMotionPosition).magnitude <= FarBound(t));
+        }
+    }
+
+    [TsukimiTest]
+    public void FarPhaseBoundRestartsWithTheHistoryAndGivesUpOnLongSteps()
+    {
+        RecordMotion(0f, Vector3.zero, Vector3.right * 40f, Vector3.zero);
+        RecordMotion(0.02f, Vector3.right * 0.8f, Vector3.right * 40f, Vector3.zero);
+        Assert.IsTrue(Mathf.Abs(Mathf.Sqrt(motionMaxSpeedSq) - 40f) < 0.01f);
+        // A slower sample does not lower the flight's bound.
+        RecordMotion(0.04f, Vector3.right * 1f, Vector3.right * 10f, Vector3.zero);
+        Assert.IsTrue(Mathf.Abs(Mathf.Sqrt(motionMaxSpeedSq) - 40f) < 0.01f);
+        // A step longer than the consumers' allowance cannot be bounded.
+        RecordMotion(0.14f, Vector3.right * 2f, Vector3.right * 10f, Vector3.zero);
+        Assert.AreEqual(float.MaxValue, motionMaxSpeedSq);
+        Stage(Vector3.zero);
+        RecordMotion(1f, Vector3.up, Vector3.up * 5f, Vector3.zero);
+        Assert.AreEqual(25f, motionMaxSpeedSq);
+        Assert.AreEqual(Vector3.up, latestMotionPosition);
+    }
+
     // ---- Ground bounce (issue #41) ----
 
     private static bool Near(Vector3 a, Vector3 b, float tolerance) { return (a - b).magnitude < tolerance; }

@@ -24,13 +24,20 @@ public partial class BattingFeedbackBehaviour
         float mid = start + 0.5f * frames * dt;
         for (int k = 0; k <= frames; k++) PerfBat(motion, start + k * dt, y0, vy, mid);
         PerfBall(PerfNow - PerfBallHistory, PerfNow, n0, vn);
-        if (mode >= 1) Scan(motion);
+        if (mode >= 1) PerfScan(motion);
         if (mode >= 2)
         {
             for (int k = 1; k <= frames; k++) PerfBat(motion, PerfNow + k * dt, y0, vy, mid);
             PerfBall(PerfNow, PerfNow + frames * dt, n0, vn);
-            if (mode == 2) Scan(motion);
+            if (mode == 2) PerfScan(motion);
         }
+    }
+
+    // As production Update: the far phase first, then Scan once the ball has come near.
+    private void PerfScan(BatMotionBehaviour motion)
+    {
+        if (!_farPhaseOver) _ScanFarPhase();
+        if (_farPhaseOver) Scan(motion);
     }
 
     private void PerfBat(BatMotionBehaviour motion, float time, float y0, float vy, float mid)

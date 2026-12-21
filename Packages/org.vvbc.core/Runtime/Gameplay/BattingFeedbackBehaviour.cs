@@ -315,7 +315,11 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         BatMotionBehaviour motion = contact.motion;
         if (flight.flying && motion != null)
         {
-            if (!flight.contactConsumed && !_exited) Scan(motion);
+            if (!flight.contactConsumed && !_exited)
+            {
+                if (!_farPhaseOver) _ScanFarPhase();
+                if (_farPhaseOver) Scan(motion);
+            }
             if (resultIsContact && _entered && !_exited && flight.body != null && contact.contactZone != null &&
                 !InZone(flight.body.position)) { _exited = true; _exitTime = Time.timeAsDouble; }
             if (_entered && (!_exited || Time.timeAsDouble <= _exitTime + peakAfterExit)) UpdatePeaks(motion);
@@ -351,7 +355,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         StopFeedbackSampling();
         _sequence = sequence;
         _panelNotice = PanelNoticeNone;
-        _entered = false; _exited = false; _hasClosest = false; _hasResult = false;
+        _entered = false; _exited = false; _hasClosest = false; _hasResult = false; _farPhaseOver = false;
         resultIsContact = false; _shown = false; _distance = float.MaxValue;
         _metricsDirty = false;
         _scanTime = 0f; _peakSpeed = 0f; _peakAngular = 0f;
