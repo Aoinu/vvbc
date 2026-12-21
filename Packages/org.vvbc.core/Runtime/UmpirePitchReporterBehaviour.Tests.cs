@@ -52,7 +52,11 @@ public partial class UmpirePitchReporterBehaviour
     {
         SampleSwing(0, -60f, -0.54f);
         SampleSwing(0.1, 75f, -0.54f);
+        // One observation turned back is held; a later one, 30 ms or more after it and still back, checks the attempt.
         Assert.IsFalse(SampleSwing(0.2, 60f, -0.54f));
+        Assert.AreEqual(SwingStroke.Normal, _stroke.reason);
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
+        Assert.IsFalse(SampleSwing(0.25, 58f, -0.54f));
         Assert.AreEqual(SwingStroke.Check, _stroke.reason);
         Assert.IsFalse(SampleSwing(0.3, 95f, -0.54f));
         SampleSwing(0.4, -50f, -0.54f);
@@ -63,6 +67,21 @@ public partial class UmpirePitchReporterBehaviour
         Assert.IsFalse(SampleSwing(0.9, 80f, -0.54f));
         Assert.AreEqual(SwingStroke.Inconclusive, _stroke.reason);
         Assert.AreEqual(0, _stroke.serial);
+    }
+
+    // At 20 fps: one observation turned back 17° from the peak is held, and the stroke goes on when the next
+    // one, 50 ms later, is back past the peak (device logs 2026-12-20: the solved axis shook for one frame).
+    [TsukimiTest]
+    public void OneObservationTurnedBackIsHeld()
+    {
+        SampleSwing(0, -60f, -0.54f);
+        SampleSwing(0.05, 0f, -0.54f);
+        SampleSwing(0.1, 30f, -0.54f);
+        Assert.IsFalse(SampleSwing(0.15, 13f, -0.54f));
+        Assert.AreEqual(SwingStroke.Normal, _stroke.reason);
+        Assert.AreEqual(SwingStroke.Started, _stroke.phase);
+        Assert.IsFalse(SampleSwing(0.2, 50f, -0.54f));
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
     }
 
     [TsukimiTest]
