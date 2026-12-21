@@ -130,8 +130,9 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
     private BatBehaviour _bat;
     private Transform _gripATransform;
     private Transform _gripBTransform;
-    private Vector3 _lockPositionOffset;
-    private Quaternion _lockRotationOffset = Quaternion.identity;
+    // Body relative to the Lower proxy while Locked; Bat reads it after CaptureLock to save it.
+    [HideInInspector] public Vector3 lockPositionOffset;
+    [HideInInspector] public Quaternion lockRotationOffset = Quaternion.identity;
     private bool _hasLockOffset;
     private float _nextLockedPoseLogTime;
     private Vector3 _dropVelocity;
@@ -270,6 +271,14 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
 
     public bool CaptureLock() { return CaptureLockOffset(); }
 
+    // Owner: a saved lock offset, set before Bat commits the resumed Locked state.
+    public void SetLockOffset(Vector3 position, Quaternion rotation)
+    {
+        lockPositionOffset = position;
+        lockRotationOffset = rotation;
+        _hasLockOffset = true;
+    }
+
     public void ReleaseVelocity()
     {
         if (body == null) return;
@@ -360,7 +369,7 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         Quaternion rootRotation;
         if (gripState == BatGripConstants.GripLocked && _hasLockOffset)
         {
-            ApplyLockOffset(lowerPosition, lowerRotation, _lockPositionOffset, _lockRotationOffset,
+            ApplyLockOffset(lowerPosition, lowerRotation, lockPositionOffset, lockRotationOffset,
                 out rootPosition, out rootRotation);
         }
         else if (gripState == BatGripConstants.GripTwoHandHeld && upperHand != BatGripConstants.HandNone)
@@ -445,7 +454,7 @@ public partial class BatMotionBehaviour : TsukimiBehaviour
         Quaternion handRotation = lowerProxyTransform.rotation;
 
         CaptureLockPose(handPosition, handRotation, body.transform.position, body.transform.rotation,
-            out _lockPositionOffset, out _lockRotationOffset);
+            out lockPositionOffset, out lockRotationOffset);
         _hasLockOffset = true;
         if (debugGripTransitions) Debug.Log("Bat CaptureLockOffset succeeded: lowerProxy=" + ProxyName(_lowerProxy));
         return true;

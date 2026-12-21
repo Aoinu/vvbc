@@ -323,6 +323,24 @@ public partial class BatMotionBehaviour
     }
 
     [TsukimiTest]
+    public void SavedLockOffsetSurvivesTheIdleToLockedConfigure()
+    {
+        _mode = LocalFree;
+        gripState = BatGripConstants.GripIdle;
+        Vector3 position = new Vector3(0.01f, -0.2f, 0.03f);
+        Quaternion rotation = Quaternion.Euler(0f, 45f, 0f);
+        SetLockOffset(position, rotation);
+        Configure(LocalHeld, BatGripConstants.GripLocked, BatGripConstants.HandLeft,
+            BatGripConstants.HandNone, BatGripConstants.ProxyA, BatGripConstants.ProxyB,
+            BatGripConstants.ProxyA, BatGripConstants.ProxyNone, 1, null, false, false, false, null);
+        Assert.IsTrue(_hasLockOffset);
+        Assert.IsTrue(Vector3.Distance(lockPositionOffset, position) < 0.0001f);
+        float dot = lockRotationOffset.x * rotation.x + lockRotationOffset.y * rotation.y +
+            lockRotationOffset.z * rotation.z + lockRotationOffset.w * rotation.w;
+        Assert.IsTrue(Mathf.Abs(dot) > 0.9999f);
+    }
+
+    [TsukimiTest]
     public void RemoteRegripCancelsReleaseTransition()
     {
         _mode = RemoteRelease;
