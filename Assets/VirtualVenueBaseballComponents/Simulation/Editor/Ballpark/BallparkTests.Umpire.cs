@@ -250,6 +250,7 @@ namespace VVBC.Simulation
             contactAudioSeen = Clients.ToDictionary(id => id, id => AudioState(ContactAudio(id)));
             presentations = Clients.ToDictionary(id => id, id => new List<(double, int, string)>());
             presentedSeen = Clients.ToDictionary(id => id, id => (int)Call(Presentation(id), "GetPlayedCount"));
+            StartCrowdObserving();
         }
 
         // The batter's Bat's contact effects (the UdonBehaviour its 'vvbcBatContactEffects' names,
@@ -358,6 +359,7 @@ namespace VVBC.Simulation
                         }
                         presentedSeen[id] = presented;
                     }
+                    TickCrowd(id, now);
                 }
             }
             if (trackingFlight && trackedBall) TrackFlight();

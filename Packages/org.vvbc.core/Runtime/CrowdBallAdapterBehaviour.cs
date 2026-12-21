@@ -144,9 +144,23 @@ public partial class CrowdBallAdapterBehaviour : TsukimiBehaviour
     public void _OnBallBattedFlightStarted()
 #endif
     {
-        Vector3 velocity = ball.sampledVelocity;
+        // The flight's own velocity (the sampled one can still be the pitch's), against the
+        // direction the pitch came from (a remote copy may already be metres out).
+        Vector3 velocity = ball.body != null ? ball.body.velocity : ball.sampledVelocity;
+        if (!TowardFair(-ball.releasedPitchVelocity, velocity)) return;
         float horizontal = new Vector2(velocity.x, velocity.z).magnitude;
         ForwardFlight(velocity.magnitude * 3.6f, Mathf.Atan2(velocity.y, horizontal) * Mathf.Rad2Deg);
+    }
+
+    // A batted ball heading into fair territory: within 45 degrees of the line from the plate
+    // toward the pitcher (the foul lines). Without a known pitch every one counts.
+    public static bool TowardFair(Vector3 center, Vector3 velocity)
+    {
+        Vector2 a = new Vector2(center.x, center.z);
+        Vector2 b = new Vector2(velocity.x, velocity.z);
+        if (a.sqrMagnitude < 0.0001f) return true;
+        if (b.sqrMagnitude < 0.0001f) return false;
+        return Vector2.Angle(a, b) <= 45f;
     }
 
     public void ForwardFlight(float speedKmh, float angleDegrees)
@@ -166,6 +180,8 @@ public partial class CrowdBallAdapterBehaviour : TsukimiBehaviour
     public void _OnBallPresentationChanged()
 #endif
     {
+        // During a batted-ball play the crowd follows who holds the ball (the pitcher ends it).
+        if (crowd.playExcited) ForwardHolder();
         int revision = ball.GetPossessionHistoryRevision();
         if (revision == _revision) return;
         int added = revision - _revision;
@@ -190,6 +206,11 @@ public partial class CrowdBallAdapterBehaviour : TsukimiBehaviour
             _throwDistances[_throwCount] = pitchingPlate != null ? new Vector2(offset.x, offset.z).magnitude : float.MaxValue;
             _throwCount++;
         }
+    }
+
+    public void ForwardHolder()
+    {
+        crowd.OnBallHolder(ball.ConfirmedHolderId());
     }
 
     public void ForwardThrow(int index)

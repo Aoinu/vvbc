@@ -105,26 +105,44 @@ MonoBehaviour:
   crowdTensionPostGame: 0.7
   crowdTensionPractice: 0.1
   crowdTensionPostGameSeconds: 30
-  crowdSwellClips: []
-  crowdCheerSmallClips: []
+  crowdSwellClips:
+  - {fileID: 8300000, guid: 7ae120c8e02da7847b98c8a27d9fa168, type: 3}
+  crowdCheerSmallClips:
+  - {fileID: 8300000, guid: 6f13092643f259d469f24b8c62f6ef7b, type: 3}
   crowdCheerLargeClips:
-  - {fileID: 8300000, guid: 9780a8b9b505f074a8497d99b1a2ba04, type: 3}
-  crowdHomeRunClips: []
+  - {fileID: 8300000, guid: 2aa6d34c9f35daf41b9a3b843b0229de, type: 3}
+  - {fileID: 8300000, guid: 2fd51b0ed41b24f4aa467c125aa5746d, type: 3}
+  - {fileID: 8300000, guid: daf263dea31b8944ab15833afeb6f782, type: 3}
+  crowdHomeRunClips:
+  - {fileID: 8300000, guid: fc58b9771ae850c4c8b37b6b4843a961, type: 3}
   crowdSighClips:
-  - {fileID: 8300000, guid: 3fe88bdd2e0cfcb4e9f22e435b72d1aa, type: 3}
+  - {fileID: 8300000, guid: 6e53c8c87e1c5d64db232f8570aeabe2, type: 3}
   crowdApplauseClips:
-  - {fileID: 8300000, guid: e4c05cae3afbf7d4cb029a0a12fb16ff, type: 3}
-  crowdSurpriseClips: []
-  crowdBooClips: []
-  crowdGameEndClips: []
+  - {fileID: 8300000, guid: 74acf3b107c1177418aff4dfa8b182d8, type: 3}
+  - {fileID: 8300000, guid: b1e58783a4c7d2a4dad838ccfa8e16e1, type: 3}
+  crowdSurpriseClips:
+  - {fileID: 8300000, guid: aeac03e69312cef428f25ea90afdf392, type: 3}
+  crowdBooClips:
+  - {fileID: 8300000, guid: af6a4c9e130e2bc488b1f0d69c395982, type: 3}
+  crowdGameEndClips:
+  - {fileID: 8300000, guid: f635428a0bd1f944abc62d156f6b06e9, type: 3}
   crowdSwellVolume: 1
   crowdCheerSmallVolume: 1
   crowdCheerLargeVolume: 1
   crowdHomeRunVolume: 1
-  crowdSighVolume: 1
+  crowdSighVolume: 0.3
   crowdApplauseVolume: 1
-  crowdSurpriseVolume: 1
-  crowdBooVolume: 1
+  crowdSurpriseVolume: 0.3
+  crowdBooVolume: 0.3
+  crowdSurpriseLiftDb: 3
+  crowdSurpriseLiftPitch: 4
+  crowdSurpriseLiftSeconds: 1.5
+  crowdSighLiftDb: 2
+  crowdSighLiftPitch: -4
+  crowdSighLiftSeconds: 2
+  crowdBooLiftDb: 2
+  crowdBooLiftPitch: -3
+  crowdBooLiftSeconds: 1
   crowdGameEndVolume: 1
   crowdSwellMinSpeedKmh: 120
   crowdSwellMinAngle: 15
@@ -135,10 +153,12 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 14f1143a6b86ee948ba264f75feb96f7, type: 3}
   - {fileID: 8300000, guid: 8382085b227ca524e8b60eec0e632404, type: 3}
   - {fileID: 8300000, guid: 4c78ebe6454f54d4885b74e67c3b6bef, type: 3}
-  crowdOrganTimeClips: []
+  crowdOrganTimeClips:
+  - {fileID: 8300000, guid: affbfa2ac81de0242b8a32488bc07480, type: 3}
   crowdOrganGameStartClips:
   - {fileID: 8300000, guid: 881cb04b2f6faab4695362116b494084, type: 3}
-  crowdOrganGameEndClips: []
+  crowdOrganGameEndClips:
+  - {fileID: 8300000, guid: 3948e68b2616d6f4d987f68fc9cbdec8, type: 3}
   crowdOrganStrikeoutClips:
   - {fileID: 8300000, guid: b3faf9ddaeefa014abf278aa78377759, type: 3}
   crowdOrganHomeRunClips:

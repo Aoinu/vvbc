@@ -158,15 +158,28 @@ namespace VVBC.Editor
         [Range(0f, 1f)] public float crowdCheerSmallVolume = 1f;
         [Range(0f, 1f)] public float crowdCheerLargeVolume = 1f;
         [Range(0f, 1f)] public float crowdHomeRunVolume = 1f;
-        [Range(0f, 1f)] public float crowdSighVolume = 1f;
+        [Range(0f, 1f), Tooltip("Background reaction: quiet, under the ambient lift.")] public float crowdSighVolume = 0.3f;
         [Range(0f, 1f)] public float crowdApplauseVolume = 1f;
-        [Range(0f, 1f)] public float crowdSurpriseVolume = 1f;
-        [Range(0f, 1f)] public float crowdBooVolume = 1f;
+        [Range(0f, 1f), Tooltip("Background reaction: quiet, under the ambient lift.")] public float crowdSurpriseVolume = 0.3f;
+        [Range(0f, 1f), Tooltip("Background reaction: quiet, under the ambient lift.")] public float crowdBooVolume = 0.3f;
+        [Header("Ambient lift of the background reactions (crowd-audio.md#background-reactions)")]
+        [Tooltip("Ambient gain at the lift's peak, in dB.")] public float crowdSurpriseLiftDb = 3f;
+        [Tooltip("Ambient pitch at the lift's peak, in percent (+ higher).")] public float crowdSurpriseLiftPitch = 4f;
+        [Tooltip("Seconds the lift takes to return.")] public float crowdSurpriseLiftSeconds = 1.5f;
+        public float crowdSighLiftDb = 2f;
+        public float crowdSighLiftPitch = -4f;
+        public float crowdSighLiftSeconds = 2f;
+        [Tooltip("A boo's lift holds while its clip plays, then returns.")] public float crowdBooLiftDb = 2f;
+        public float crowdBooLiftPitch = -3f;
+        public float crowdBooLiftSeconds = 1f;
         [Range(0f, 1f)] public float crowdGameEndVolume = 1f;
-        [Tooltip("Slowest batted ball that swells the crowd, in km/h.")] public float crowdSwellMinSpeedKmh = 120f;
-        [Tooltip("Lowest launch angle that swells the crowd, in degrees.")] public float crowdSwellMinAngle = 15f;
-        [Tooltip("Highest launch angle that swells the crowd, in degrees.")] public float crowdSwellMaxAngle = 50f;
+        [Tooltip("Every batted ball toward fair territory swells the crowd. A carried fly (at least this fast, in km/h, within the angles below) turns its catch into a sigh.")] public float crowdSwellMinSpeedKmh = 120f;
+        [Tooltip("Lowest launch angle of a carried fly, in degrees.")] public float crowdSwellMinAngle = 15f;
+        [Tooltip("Highest launch angle of a carried fly, in degrees.")] public float crowdSwellMaxAngle = 50f;
         [Tooltip("An unresolved swell fades out after this many seconds.")] public float crowdSwellMaxSeconds = 5f;
+        [Tooltip("A batted-ball play holds the ambient at least at this tension (0-1) from the contact until the pitcher holds the ball, the ball is dead or the next pitch.")]
+        [Range(0f, 1f)] public float crowdPlayLevel = 1f;
+        [Tooltip("A batted-ball play's excitement ends after this many seconds at most.")] public float crowdPlayMaxSeconds = 20f;
         [Tooltip("A pitcher's throw published within this distance of the pitching plate is a pickoff, in m.")] public float crowdPickoffMoundRadius = 2.5f;
 
         [Header("Organ interludes (crowd-audio.md#interludes-d8)")]

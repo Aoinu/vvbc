@@ -113,8 +113,8 @@ when it arrives ([AGENTS.md](../../AGENTS.md): no continuously running work).
 
 ### Ducking
 
-While a reaction plays, the ambient layers duck by `duckDb` (about −4 dB) and come back when it
-ends. The cheer-song sequencer can ask for the same duck (*Cheer song hand-over*). Umpire calls do
+While a foreground reaction plays, the ambient layers duck by `duckDb` (about −4 dB) and come back
+when it ends. Background reactions do not duck (*Background reactions*). The cheer-song sequencer can ask for the same duck (*Cheer song hand-over*). Umpire calls do
 not duck the crowd (they are short and must be heard over it: their own volume handles that).
 
 ## Reactions
@@ -135,6 +135,41 @@ when there are two or more).
 | `Surprise` | short "おっ" / gasp | 0.5–1.5 s |
 | `Boo` | booing | 2–3 s |
 | `GameEnd` | long cheer and applause | 8–15 s |
+
+Default clips (`org.vvbc.assets` `Runtime/Sounds/`, package default config; sources in
+`CrowdSources.md`, all CC0): `Swell` CrowdSwell, `CheerSmall` CrowdCheerSmall, `CheerLarge`
+CrowdCheerLarge1–3, `HomeRun` CrowdHomeRun, `Sigh` CrowdSigh, `Applause` CrowdApplause1–2,
+`Surprise` CrowdSurprise, `Boo` CrowdBoo, `GameEnd` CrowdGameEnd (2026-12-20). `CheerSmall` and
+`HomeRun` are clear recordings and play at full volume. CrowdCheer, CrowdApplause and CrowdGroan
+are synthetic test sounds: kept in the package for tests, not used by the default config and not
+recommended in a real world.
+
+### Batted-ball play (2026-12-20)
+
+- Every batted ball heading into fair territory (within 45° of the plate–mound line) plays `Swell`
+  at once, at 0.4–1 of its volume by the carry (no drag, full at 110 m) or the exit speed (full at
+  150 km/h), whichever is more. A foul fades it out. The old speed/angle window (`crowdSwellMinSpeedKmh`,
+  angles) now only marks a carried fly, whose catch plays `Sigh` instead of `Applause`.
+- A swell does not duck the ambient. A result reaction plays over it; the swell steps back over 1.5 s.
+- From the contact the ambient holds at least `crowdPlayLevel` (default 1) tension, rising over 0.5 s,
+  until the defence's pitcher holds the ball for 1.5 s, the ball is dead, the next pitch is ruled or
+  `crowdPlayMaxSeconds` (20 s) pass; then it returns over 3.5 s.
+
+### Background reactions
+
+`Surprise`, `Sigh` and `Boo` sound wrong when heard alone, so they play quietly behind the
+ambient (volume 0.3) and the ambient carries the reaction instead: it is not ducked but lifted in
+volume and pitch with an envelope (attack, hold, release), configurable per kind
+(`crowd<Kind>LiftDb`, `LiftPitch` in percent, `LiftSeconds` = release):
+
+| Kind | Lift | Pitch | Attack | Hold | Release |
+|---|---|---|---|---|---|
+| `Surprise` | +3 dB | +4 % | 0.15 s | — | 1.5 s |
+| `Sigh` | +2 dB | −4 % | 0.6 s | — | 2 s |
+| `Boo` | +2 dB | −3 % | 0.3 s | while its clip plays | 1 s |
+
+A new lift replaces the running one. The lift runs in the same fade loop as the layer volumes and
+stops with it.
 
 ### Playback
 
@@ -157,14 +192,14 @@ age rules as the calls):
 | Situation | Ruling(s) | Reaction |
 |---|---|---|
 | Home run | `IsHomeRunAward` (the existing home-run path) | `HomeRun` (+ `_OnHomeRun` receivers, unchanged) |
-| Run scores | `JudgeRunScored` | `CheerLarge` |
+| Run scores | `JudgeRunScored`; a walk or hit by pitch with the bases loaded (no `JudgeRunScored` is logged for a forced-in run) | `CheerLarge` |
 | Batter-runner reaches 2B or 3B on a fair ball | batter-runner advance / force advance to base 2–3 | `CheerLarge` |
 | Batter-runner reaches 1B on a fair ball | batter-runner safe or advance to base 1 after `JudgeFairBall` | `CheerSmall` |
 | Fly caught | `JudgeCatch` (runner 0) | `Sigh` if a `Swell` was playing (a carried ball caught), else `Applause` |
 | Strikeout | strike three with `PaStrikeout` | `Applause` |
-| Two or more outs in one play | second out ruling of the same play | `CheerLarge` (double play) |
+| Two or more outs on one pitch | second out ruling since the last pitch ruling (ball, strike, foul, fair, walk, hit by pitch; a live play spans plate appearances, so outs of an earlier pitch do not count) | `CheerLarge` (double play) |
 | Close tag play | `JudgeTagOut` / `JudgeTagSafe` | `Surprise` |
-| Hit by pitch | `JudgeHitByPitch` | `Surprise` |
+| Hit by pitch | `JudgeHitByPitch` (bases not loaded) | `Surprise` |
 | Error recorded | `RulingError` | `Sigh` |
 | Third out | the half inning ends | `Applause` |
 | Game over | the match result is set | `GameEnd` |
@@ -227,8 +262,8 @@ the `HalfInning` piece; on a walk-off home run the sting plays before the `GameE
 replaces a running break interlude.
 
 Default clips (`org.vvbc.assets` `Runtime/Sounds/StudioOrgan/`, package default config):
-`GameStart` 01, `Strikeout` 03, `HomeRun` 05, `HalfInning` 04 / 06 / 09; `Time` and `GameEnd`
-have none yet. The other pieces are kept for later presentation.
+`GameStart` 01, `Strikeout` 03, `HomeRun` 05, `HalfInning` 04 / 06 / 09, `Time` 02 (Clap Back),
+`GameEnd` 12 (Organ Scale Chant). The other pieces (07, 10, 11) are kept for later presentation.
 
 ### Playback
 
@@ -369,9 +404,11 @@ their `VRCSpatialAudioSource`), not in the config.
 
 - T# tests: the tension function (table of states), the ruling → reaction mapping, priority and
   same-frame selection, swell resolution, pickoff counting and reset, interlude start / early end
-  and the seeded pick, the volume setting, the voice probe's counting and log line.
-- ClientSim: a scripted match (hit, home run, strikeout, double play, two pickoffs) hears the
-  expected reactions on two clients; a late joiner hears the ambient only.
+  and the seeded pick, the volume setting, the background lift and its envelope, the voice probe's
+  counting and log line.
+- ClientSim: the official match (F5_S1, [clientsim-simulation.md](clientsim-simulation.md)) checks
+  every play's reactions and organ moments as sets on all clients, and the ambient lift of
+  background reactions; a late joiner hears the ambient only.
 - Device: balance and localisation from the field, the stands and the broadcast room; the voice
   probe's lines from a crowded instance.
 

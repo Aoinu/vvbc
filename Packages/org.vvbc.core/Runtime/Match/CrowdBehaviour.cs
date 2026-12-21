@@ -133,6 +133,15 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     // Full carry for the swell's volume (m): a ball that carries this far swells at full volume.
     private const float SwellFullCarry = 110f;
     private const float Gravity = 9.81f;
+    // A batted ball swells at full volume from this exit speed (km/h) too.
+    private const float SwellFullSpeedKmh = 150f;
+    // A result reaction plays over a swell, which steps back over this time.
+    private const float SwellOverlapSeconds = 1.5f;
+    // The ambient rises at a batted ball and comes back after its play over these times.
+    private const float PlayRiseSeconds = 0.5f;
+    private const float PlayReleaseSeconds = 3.5f;
+    // The defence's pitcher holding the ball this long ends a batted-ball play.
+    private const float PitcherHoldSeconds = 1.5f;
 
     [Tooltip("The match (its state and change notifications).")]
     public MatchControllerBehaviour match;
@@ -174,7 +183,13 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     private AudioClip[] _surpriseClips = new AudioClip[0];
     private AudioClip[] _booClips = new AudioClip[0];
     private AudioClip[] _gameEndClips = new AudioClip[0];
-    private readonly float[] _reactionVolume = { 0f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f };
+    // Surprise, Sigh and Boo are background reactions: quiet, under the ambient's own lift.
+    private readonly float[] _reactionVolume = { 0f, 1f, 1f, 1f, 1f, 0.3f, 1f, 0.3f, 0.3f, 1f };
+    // The ambient lift of a background reaction, by kind: gain at its peak (dB), pitch at its
+    // peak (percent), release (s). Attack: LiftAttack; a boo holds while its clip plays.
+    private readonly float[] _liftDb = { 0f, 0f, 0f, 0f, 0f, 2f, 0f, 3f, 2f, 0f };
+    private readonly float[] _liftPitch = { 0f, 0f, 0f, 0f, 0f, -4f, 0f, 4f, -3f, 0f };
+    private readonly float[] _liftRelease = { 0f, 0f, 0f, 0f, 0f, 2f, 0f, 1.5f, 1f, 0f };
     private float _wBase = 0.1f;
     private float _wLate = 0.2f;
     private float _wClose = 0.2f;
@@ -232,6 +247,12 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     private float _duckTarget = 1f;
     private bool _songDuck;
     private bool _fading;
+    // The running lift (a background reaction): its kind, time since it started, hold, envelope.
+    private int _liftKind;
+    private float _liftTime;
+    private float _liftHold;
+    private float _liftEnvelope;
+    private float _liftPeakGain = 1f;
 
     // ---- Reactions ----
     private int _pending;
@@ -241,6 +262,18 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     private double _reactionEndsAt;
     private double _swellStartedAt;
     private float _swellScale = 1f;
+    // The swell's batted ball was a carried fly (swellMinSpeed / angles): its catch sighs.
+    private bool _swellBig;
+    // A batted-ball play (crowd-audio.md#batted-ball-play): the ambient stays excited from the
+    // contact until the defence's pitcher holds the ball, the ball is dead or the next pitch is
+    // ruled, at most playMaxSeconds. Public: the ball adapter reports holders only meanwhile.
+    [HideInInspector] public bool playExcited;
+    private double _playEndsAt;
+    private bool _pitcherHolds;
+    private int _holdSerial;
+    private bool _ambientReleasing;
+    private float _playLevel = 1f;
+    private float _playMaxSeconds = 20f;
     private readonly float[] _slotVolume = new float[2];
     private readonly float[] _slotTarget = new float[2];
     private readonly float[] _slotRate = new float[2];
@@ -253,6 +286,8 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     private int _fairBatter;
     private int _reachBase;
     private int _playOuts;
+    // The score at the last ruling: a walk that came with a run forced it in.
+    private int _runsSeen;
 
     // ---- Pickoffs ----
     private int _pickoffPa = -1;
@@ -281,6 +316,8 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     public float GetBaseTarget() { return _baseTarget; }
     public float GetExcitedTarget() { return _excitedTarget; }
     public float GetDuckTarget() { return _duckTarget; }
+    public int GetLiftKind() { return _liftKind; }
+    public float GetLiftEnvelope() { return _liftEnvelope; }
 
 #if VVBC_PROFILING
     void Start()
@@ -381,6 +418,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         bool wasPlaying = matchPlaying;
         bool primed = _primed;
         _primed = true;
+        if (!primed && playing) _runsSeen = TotalRuns();
         if (primed && playing && wasPlaying)
         {
             if (_phase == MatchRules.PhaseNotStarted && newPhase == MatchRules.PhaseInProgress)
@@ -401,6 +439,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
             }
         }
         if (newPhase != MatchRules.PhaseEnded) _postGame = false;
+        if (!live && _live) EndPlay(false);
         if (live && !_live)
         {
             _betweenInnings = false;
@@ -435,7 +474,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
             _pickoffCount = 0;
         }
         tension = LevelFor(playing, newPhase, regulation);
-        SetAmbientTargets(tension);
+        SetAmbientTargets(playExcited ? Mathf.Max(tension, _playLevel) : tension);
     }
 
     // The ambient level of the current state (crowd-audio.md#tension-0-1).
@@ -519,16 +558,28 @@ public partial class CrowdBehaviour : TsukimiBehaviour
 
     private void UpdateDuck()
     {
-        bool reaction = _currentKind != ReactionNone;
+        // A background reaction lifts the ambient instead of ducking it.
+        // A swell is the crowd rising with the ambient: no duck either.
+        bool reaction = _currentKind != ReactionNone && _currentKind != ReactionSwell && !IsBackground(_currentKind);
         _duckTarget = reaction || interludeActive || _songDuck ? _duckFactor : 1f;
         StartFade();
     }
 
     private void ApplyAmbient()
     {
-        float scale = _duck * _volAmbient;
+        float scale = _duck * _volAmbient * (1f + (_liftPeakGain - 1f) * _liftEnvelope);
         SetVolumes(ambientBaseSources, _baseVolume * scale);
         SetVolumes(ambientExcitedSources, _excitedVolume * scale);
+        float pitch = 1f + _liftPitch[_liftKind] * 0.01f * _liftEnvelope;
+        SetPitches(ambientBaseSources, pitch);
+        SetPitches(ambientExcitedSources, pitch);
+    }
+
+    private static void SetPitches(AudioSource[] sources, float pitch)
+    {
+        if (sources == null) return;
+        for (int i = 0; i < sources.Length; i++)
+            if (sources[i] != null) sources[i].pitch = pitch;
     }
 
     private static void SetVolumes(AudioSource[] sources, float volume)
@@ -571,11 +622,25 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     // Moves every value toward its target by one step; true while any is still moving.
     public bool StepFades(float dt)
     {
-        float ambientStep = dt / Mathf.Max(0.05f, _ambientFadeSeconds);
+        float seconds = playExcited ? PlayRiseSeconds : _ambientReleasing ? PlayReleaseSeconds : _ambientFadeSeconds;
+        float ambientStep = dt / Mathf.Max(0.05f, seconds);
         _baseVolume = Mathf.MoveTowards(_baseVolume, _baseTarget, ambientStep);
         _excitedVolume = Mathf.MoveTowards(_excitedVolume, _excitedTarget, ambientStep);
+        if (_ambientReleasing && _baseVolume == _baseTarget && _excitedVolume == _excitedTarget) _ambientReleasing = false;
         _duck = Mathf.MoveTowards(_duck, _duckTarget, dt / DuckSeconds);
         bool moving = _baseVolume != _baseTarget || _excitedVolume != _excitedTarget || _duck != _duckTarget;
+        if (_liftKind != ReactionNone)
+        {
+            _liftTime += dt;
+            float attack = LiftAttack(_liftKind);
+            _liftEnvelope = LiftEnvelope(_liftTime, attack, _liftHold, _liftRelease[_liftKind]);
+            if (_liftTime >= attack + _liftHold + _liftRelease[_liftKind])
+            {
+                _liftKind = ReactionNone;
+                _liftEnvelope = 0f;
+            }
+            moving = true;
+        }
         for (int i = 0; i < 2; i++)
         {
             _slotVolume[i] = Mathf.MoveTowards(_slotVolume[i], _slotTarget[i], dt * _slotRate[i]);
@@ -594,6 +659,45 @@ public partial class CrowdBehaviour : TsukimiBehaviour
             if (_organSlotTarget[i] == 0f && _organSlotVolume[i] == 0f && i < organSources.Length && organSources[i] != null && organSources[i].isPlaying)
                 organSources[i].Stop();
         }
+    }
+
+    // ---- Ambient lift (background reactions) ----
+
+    public static bool IsBackground(int kind)
+    {
+        return kind == ReactionSurprise || kind == ReactionSigh || kind == ReactionBoo;
+    }
+
+    // Seconds the lift takes to reach its peak: a gasp is sudden, a sigh sinks in.
+    public static float LiftAttack(int kind)
+    {
+        switch (kind)
+        {
+            case ReactionSurprise: return 0.15f;
+            case ReactionSigh: return 0.6f;
+            case ReactionBoo: return 0.3f;
+        }
+        return 0.2f;
+    }
+
+    // 0 to 1 over the attack, 1 through the hold, back to 0 over the release.
+    public static float LiftEnvelope(float t, float attack, float hold, float release)
+    {
+        if (t <= 0f) return 0f;
+        if (t < attack) return t / attack;
+        if (t < attack + hold) return 1f;
+        if (release <= 0f) return 0f;
+        return Mathf.Clamp01(1f - (t - attack - hold) / release);
+    }
+
+    public void StartLift(int kind, float hold)
+    {
+        if (!IsBackground(kind) || (_liftDb[kind] == 0f && _liftPitch[kind] == 0f)) return;
+        _liftKind = kind;
+        _liftTime = 0f;
+        _liftHold = hold;
+        _liftPeakGain = Mathf.Pow(10f, _liftDb[kind] / 20f);
+        StartFade();
     }
 
     // ---- Reactions ----
@@ -668,7 +772,8 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         int old = _slot;
         _slot = 1 - _slot;
         _slotTarget[old] = 0f;
-        _slotRate[old] = 1f / ReactionCrossfadeSeconds;
+        // A result plays over a swell, which steps back slowly; other reactions cross-fade.
+        _slotRate[old] = 1f / (playing && _currentKind == ReactionSwell ? SwellOverlapSeconds : ReactionCrossfadeSeconds);
         float volume = _reactionVolume[kind] * (kind == ReactionSwell ? _swellScale : 1f);
         _slotVolume[_slot] = volume;
         _slotTarget[_slot] = volume;
@@ -678,6 +783,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         if (kind == ReactionSwell) _swellStartedAt = now;
         PlaySlot(clip);
         UpdateDuck();
+        if (IsBackground(kind)) StartLift(kind, kind == ReactionBoo ? clip.length : 0f);
         SendCustomEventDelayedSeconds(nameof(_ReactionDone), clip.length + 0.05f);
         if (kind == ReactionSwell) SendCustomEventDelayedSeconds(nameof(_SwellTimeout), _swellMaxSeconds);
         if (kind == ReactionCheerLarge || kind == ReactionHomeRun || kind == ReactionGameEnd) BeginProbe(kind);
@@ -745,6 +851,11 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     public void SwellTimeout(double now)
     {
         if (_currentKind != ReactionSwell || now - _swellStartedAt < _swellMaxSeconds - 0.05f) return;
+        FadeSwell();
+    }
+
+    private void FadeSwell()
+    {
         _slotTarget[_slot] = 0f;
         _slotRate[_slot] = 1f;
         _currentKind = ReactionNone;
@@ -796,6 +907,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         _strikeoutCue = false;
         int reaction = ReactionForRuling(playId, code, result, outcome, arg, player, Time.timeAsDouble);
         if (reaction != ReactionNone) Queue(reaction);
+        if (playExcited && RulingEndsPlay(code, result)) EndPlay(code == PlayRules.JudgeFoul);
         if (_strikeoutCue && playId != _strikeoutPlay)
         {
             _strikeoutPlay = playId;
@@ -808,9 +920,17 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     public int ReactionForRuling(int playId, int code, int result, int outcome, int arg, int player, double now)
     {
         if (result != PlayRules.ResultApplied && result != PlayRules.ResultEndsLive && result != PlayRules.ResultAppliedFromPending) return ReactionNone;
+        // The state is followed before the rulings that made it: a run already counted that the
+        // last ruling had not seen came with this one.
+        int runs = TotalRuns();
+        bool runCame = runs > _runsSeen;
+        _runsSeen = runs;
         // A home run is the home-run presentation's (MatchPresentationBehaviour._PlayHomeRun).
         if (PlayRules.IsHomeRunAward(code, result, arg)) return ReactionNone;
-        if (playId != _rulingPlay)
+        // A live play spans plate appearances: what one pitch led to (its batter-runner, its
+        // outs) starts again at the next pitch, so an out of an earlier plate appearance makes
+        // no double play. A caught strikeout's catch belongs to the strike before it.
+        if (playId != _rulingPlay || IsPitchRuling(code))
         {
             _rulingPlay = playId;
             _fairBatter = 0;
@@ -820,6 +940,10 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         int paResult = PlayEvents.OutcomePaResult(outcome);
         switch (code)
         {
+            case PlayRules.JudgeBall:
+            case PlayRules.JudgeWalk:
+                // A walk with the bases loaded forces a run in (no JudgeRunScored is logged for it).
+                return paResult == PlayRules.PaWalk && runCame ? ReactionCheerLarge : ReactionNone;
             case PlayRules.JudgeCalledStrike:
             case PlayRules.JudgeSwingingStrike:
             case PlayRules.JudgeFoulTip:
@@ -830,7 +954,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
             case PlayRules.JudgeStrikeoutCaught:
                 _strikeoutCue = true;
                 return OutMade(ReactionApplause);
-            case PlayRules.JudgeCatch: return OutMade(SwellActive(now) ? ReactionSigh : ReactionApplause);
+            case PlayRules.JudgeCatch: return OutMade(SwellActive(now) && _swellBig ? ReactionSigh : ReactionApplause);
             case PlayRules.JudgeTagOut: return OutMade(ReactionSurprise);
             case PlayRules.JudgeForceOut:
             case PlayRules.JudgeAppealOut:
@@ -847,13 +971,44 @@ public partial class CrowdBehaviour : TsukimiBehaviour
                 int reached = Reached(player, arg);
                 return reached != ReactionNone ? reached : ReactionSurprise;
             case PlayRules.JudgeRunScored: return ReactionCheerLarge;
-            case PlayRules.JudgeHitByPitch: return ReactionSurprise;
+            case PlayRules.JudgeHitByPitch: return runCame ? ReactionCheerLarge : ReactionSurprise;
             case PlayRules.RulingError: return ReactionSigh;
         }
         return ReactionNone;
     }
 
-    // The second out of one play is a double play.
+    // The next pitch (or this batted ball's foul) ends the batted-ball play; its fair ball does not.
+    public static bool RulingEndsPlay(int code, int result)
+    {
+        if (result != PlayRules.ResultApplied && result != PlayRules.ResultEndsLive && result != PlayRules.ResultAppliedFromPending) return false;
+        return code != PlayRules.JudgeFairBall && IsPitchRuling(code);
+    }
+
+    public int TotalRuns()
+    {
+        if (_state == null) return 0;
+        return MatchRules.TeamRuns(_state, RosterRules.TeamAway) + MatchRules.TeamRuns(_state, RosterRules.TeamHome);
+    }
+
+    // The rulings that start a pitch's outcome.
+    public static bool IsPitchRuling(int code)
+    {
+        switch (code)
+        {
+            case PlayRules.JudgeBall:
+            case PlayRules.JudgeCalledStrike:
+            case PlayRules.JudgeSwingingStrike:
+            case PlayRules.JudgeFoulTip:
+            case PlayRules.JudgeFoul:
+            case PlayRules.JudgeFairBall:
+            case PlayRules.JudgeWalk:
+            case PlayRules.JudgeHitByPitch:
+                return true;
+        }
+        return false;
+    }
+
+    // The second out of one pitch's play is a double play.
     private int OutMade(int reaction)
     {
         _playOuts++;
@@ -879,17 +1034,104 @@ public partial class CrowdBehaviour : TsukimiBehaviour
 
     // ---- Ball events (forwarded by CrowdBallAdapterBehaviour) ----
 
-    // A batted flight started: exit speed (km/h) and launch angle (degrees above the horizon).
+    // A batted flight toward fair territory started (the adapter leaves out the ones going foul):
+    // exit speed (km/h) and launch angle (degrees above the horizon). Every one swells at once,
+    // louder the harder or farther it is hit, and starts the batted-ball play.
     public void OnBattedFlight(float speedKmh, float angleDegrees)
     {
         if (!matchPlaying) return;
-        float carry = SwellCarry(speedKmh, angleDegrees);
-        if (carry <= 0f) return;
-        _swellScale = Mathf.Clamp(carry / SwellFullCarry, 0.4f, 1f);
+        _swellBig = SwellCarry(speedKmh, angleDegrees) > 0f;
+        _swellScale = SwellScale(speedKmh, angleDegrees);
         Queue(ReactionSwell);
+        if (_live) StartPlay(Time.timeAsDouble);
     }
 
-    // The carry (m, no drag) of a flight that swells the crowd, or 0 when it does not.
+    // The swell's volume (0.4..1): the carry (no drag) against SwellFullCarry, or the exit
+    // speed against SwellFullSpeedKmh, whichever is more.
+    public static float SwellScale(float speedKmh, float angleDegrees)
+    {
+        float speed = speedKmh / 3.6f;
+        float carry = angleDegrees > 0f ? speed * speed * Mathf.Sin(2f * Mathf.Min(angleDegrees, 90f) * Mathf.Deg2Rad) / Gravity : 0f;
+        return Mathf.Clamp(Mathf.Max(carry / SwellFullCarry, speedKmh / SwellFullSpeedKmh), 0.4f, 1f);
+    }
+
+    public void StartPlay(double now)
+    {
+        playExcited = true;
+        _pitcherHolds = false;
+        _playEndsAt = now + _playMaxSeconds;
+        SetAmbientTargets(Mathf.Max(tension, _playLevel));
+        SendCustomEventDelayedSeconds(nameof(_PlayTimeout), _playMaxSeconds);
+    }
+
+    // foul: the batted ball went foul; its swell fades out.
+    public void EndPlay(bool foul)
+    {
+        if (foul && _currentKind == ReactionSwell) FadeSwell();
+        if (!playExcited) return;
+        playExcited = false;
+        _pitcherHolds = false;
+        _ambientReleasing = true;
+        SetAmbientTargets(tension);
+    }
+
+#if VVBC_PROFILING
+    public void _PlayTimeout()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_PlayTimeout();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_PlayTimeout()
+#else
+    public void _PlayTimeout()
+#endif
+    {
+        PlayTimeout(Time.timeAsDouble);
+    }
+
+    public void PlayTimeout(double now)
+    {
+        if (playExcited && now >= _playEndsAt - 0.05) EndPlay(false);
+    }
+
+    // The confirmed ball holder changed during a batted-ball play (the ball adapter): the
+    // defence's pitcher holding it for PitcherHoldSeconds ends the play (a pitcher fielding a
+    // comebacker and throwing on does not).
+    public void OnBallHolder(int holder)
+    {
+        if (!playExcited) return;
+        _pitcherHolds = IsDefensePitcher(holder);
+        if (!_pitcherHolds) return;
+        _holdSerial++;
+        SendCustomEventDelayedSeconds(nameof(_CheckPitcherHold), PitcherHoldSeconds);
+    }
+
+    public bool IsDefensePitcher(int holder)
+    {
+        if (holder <= 0 || match == null) return false;
+        int defense = half == MatchRules.HalfTop ? RosterRules.TeamHome : RosterRules.TeamAway;
+        return holder == match.GetSnapshotRolePlayer(RosterRules.RoleSlot(defense, RosterRules.RoleP));
+    }
+
+#if VVBC_PROFILING
+    public void _CheckPitcherHold()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_CheckPitcherHold();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_CheckPitcherHold()
+#else
+    public void _CheckPitcherHold()
+#endif
+    {
+        // Only the newest hold's check counts: an earlier one was followed by another holder.
+        if (--_holdSerial > 0) return;
+        if (_pitcherHolds) EndPlay(false);
+    }
+
+    // The carry (m, no drag) of a carried fly (its catch sighs), or 0 when it is none.
     public float SwellCarry(float speedKmh, float angleDegrees)
     {
         if (speedKmh < _swellMinSpeedKmh || angleDegrees < _swellMinAngle || angleDegrees > _swellMaxAngle) return 0f;
@@ -1153,11 +1395,14 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         _reactionVolume[ReactionCheerSmall] = ConfigFloat(config, "crowdCheerSmallVolume", 1f);
         _reactionVolume[ReactionCheerLarge] = ConfigFloat(config, "crowdCheerLargeVolume", 1f);
         _reactionVolume[ReactionHomeRun] = ConfigFloat(config, "crowdHomeRunVolume", 1f);
-        _reactionVolume[ReactionSigh] = ConfigFloat(config, "crowdSighVolume", 1f);
+        _reactionVolume[ReactionSigh] = ConfigFloat(config, "crowdSighVolume", 0.3f);
         _reactionVolume[ReactionApplause] = ConfigFloat(config, "crowdApplauseVolume", 1f);
-        _reactionVolume[ReactionSurprise] = ConfigFloat(config, "crowdSurpriseVolume", 1f);
-        _reactionVolume[ReactionBoo] = ConfigFloat(config, "crowdBooVolume", 1f);
+        _reactionVolume[ReactionSurprise] = ConfigFloat(config, "crowdSurpriseVolume", 0.3f);
+        _reactionVolume[ReactionBoo] = ConfigFloat(config, "crowdBooVolume", 0.3f);
         _reactionVolume[ReactionGameEnd] = ConfigFloat(config, "crowdGameEndVolume", 1f);
+        LoadLift(config, ReactionSurprise, "crowdSurprise");
+        LoadLift(config, ReactionSigh, "crowdSigh");
+        LoadLift(config, ReactionBoo, "crowdBoo");
         _wBase = ConfigFloat(config, "crowdTensionBase", _wBase);
         _wLate = ConfigFloat(config, "crowdTensionLate", _wLate);
         _wClose = ConfigFloat(config, "crowdTensionClose", _wClose);
@@ -1174,6 +1419,8 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         _swellMinAngle = ConfigFloat(config, "crowdSwellMinAngle", _swellMinAngle);
         _swellMaxAngle = ConfigFloat(config, "crowdSwellMaxAngle", _swellMaxAngle);
         _swellMaxSeconds = ConfigFloat(config, "crowdSwellMaxSeconds", _swellMaxSeconds);
+        _playLevel = ConfigFloat(config, "crowdPlayLevel", _playLevel);
+        _playMaxSeconds = ConfigFloat(config, "crowdPlayMaxSeconds", _playMaxSeconds);
         _pickoffRadius = ConfigFloat(config, "crowdPickoffMoundRadius", _pickoffRadius);
         _organHalfInningClips = ConfigClips(config, "crowdOrganHalfInningClips");
         _organTimeClips = ConfigClips(config, "crowdOrganTimeClips");
@@ -1188,6 +1435,13 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         _organVolume[MomentStrikeout] = ConfigFloat(config, "crowdOrganStrikeoutVolume", 1f);
         _organVolume[MomentHomeRun] = ConfigFloat(config, "crowdOrganHomeRunVolume", 1f);
         _organFadeSeconds = ConfigFloat(config, "crowdOrganFadeSeconds", _organFadeSeconds);
+    }
+
+    private void LoadLift(UdonBehaviour config, int kind, string prefix)
+    {
+        _liftDb[kind] = ConfigFloat(config, prefix + "LiftDb", _liftDb[kind]);
+        _liftPitch[kind] = ConfigFloat(config, prefix + "LiftPitch", _liftPitch[kind]);
+        _liftRelease[kind] = ConfigFloat(config, prefix + "LiftSeconds", _liftRelease[kind]);
     }
 
     private static float ConfigFloat(UdonBehaviour config, string name, float fallback)
