@@ -2116,4 +2116,186 @@ public partial class AiDirectorBehaviour
         DecideAt(101.6);
         Assert.IsTrue(_revision > revision, "off the line: sent");
     }
+
+    // ---- The first step and the reset in practice ----
+
+    // The fielder is on its way back to its station from `offset` beside it since `start`.
+    private void WalkBackForTest(int role, Vector3 offset, double start)
+    {
+        int r = role - FirstRole;
+        int at = r * AiPlanRules.FloatsPerRow;
+        Vector3 to = _stationPoints[role];
+        _rows[r] = AiPlanRules.Pack(AiPlanRules.RoleCount + role, AiPlanRules.KindStation, 0, false);
+        _rowFloats[at + AiPlanRules.FFromX] = to.x + offset.x;
+        _rowFloats[at + AiPlanRules.FFromZ] = to.z + offset.z;
+        _rowFloats[at + AiPlanRules.FToX] = to.x;
+        _rowFloats[at + AiPlanRules.FToZ] = to.z;
+        _rowFloats[at + AiPlanRules.FStartSpeed] = initialSpeed;
+        _rowStart[r] = start;
+        _sentKnown[r] = false;
+    }
+
+    // The fielder of `role`, on its way back since 109.0, keeps that run after the hit at 110.0
+    // for `reaction` seconds and goes for the ball then, from where it is: 0, or the first step
+    // that went wrong.
+    private int WaitsOnTheRunForTest(int role, float reaction)
+    {
+        int r = role - FirstRole;
+        _tickWant = -1f;
+        DecideAt(110.0);
+        if (GetChaseRole() != role) return 1;
+        if (AiPlanRules.RowKind(GetRow(r)) != AiPlanRules.KindStation) return 2;
+        if (GetRowStart(r) != 109.0) return 3;
+        // Decided again when the reaction time is over, or sooner.
+        if (!(_tickWant > 0f && _tickWant <= reaction + 0.021f)) return 4;
+        AdvancePathForTest(reaction - 0.05f);
+        DecideAt(110.0 + reaction - 0.05);
+        if (AiPlanRules.RowKind(GetRow(r)) != AiPlanRules.KindStation || GetRowStart(r) != 109.0) return 5;
+        double due = 110.0 + reaction + 0.02;
+        AdvancePathForTest(0.05f);
+        Vector3 feet = RowFeet(r, due);
+        DecideAt(due);
+        if (GetChaseRole() != role) return 6;
+        if (AiPlanRules.RowKind(GetRow(r)) != AiPlanRules.KindField) return 7;
+        if (GetRowStart(r) != due) return 8;
+        if (Flat(RowFeet(r, due), feet) > 0.001f) return 9;
+        return 0;
+    }
+
+    [TsukimiTest]
+    public void AnInfielderOnTheRunReactsNoSoonerThanOneThatStandsAndCoversStartAtOnce()
+    {
+        Mimic.Join();
+        ResetForTest();
+        DecideAt(100.0);
+        WalkBackForTest(AiPlanRules.RoleSS, new Vector3(-10f, 0f, 0f), 109.0);
+        WalkBackForTest(AiPlanRules.Role1B, new Vector3(10f, 0f, 0f), 109.0);
+        RunnerForTest(0, 0, true);
+        GrounderForTest(_stationPoints[AiPlanRules.RoleSS], 20f);
+        Assert.AreEqual(0, WaitsOnTheRunForTest(AiPlanRules.RoleSS, reactionSeconds), "the run goes on for the reaction time, then it goes for the ball");
+        Assert.AreEqual(AiPlanRules.Role1B, CoverOfBaseForTest(AiPlanRules.Base1));
+        Assert.AreEqual(110.0, GetRowStart(AiPlanRules.Role1B - FirstRole), "a cover needs no reaction time");
+    }
+
+    [TsukimiTest]
+    public void AnOutfielderOnTheRunReactsAfterTheOutfieldersReactionTime()
+    {
+        Mimic.Join();
+        ResetForTest();
+        DecideAt(100.0);
+        WalkBackForTest(AiPlanRules.RoleLF, new Vector3(-20f, 0f, 0f), 109.0);
+        FlyForTest(_stationPoints[AiPlanRules.RoleLF] + new Vector3(-12f, 0f, 0f), 5f, 30f);
+        Assert.AreEqual(0, WaitsOnTheRunForTest(AiPlanRules.RoleLF, outfieldReactionSeconds), "the run goes on for the reaction time, then it goes for the ball");
+    }
+
+    [TsukimiTest]
+    public void TheCatcherOnTheRunReactsAfterItsOwnReactionTime()
+    {
+        Mimic.Join();
+        ResetForTest();
+        DecideAt(100.0);
+        WalkBackForTest(AiPlanRules.RoleC, new Vector3(0f, 0f, -12f), 109.0);
+        HardGrounderForTest(0f, 3f, 2f);
+        Assert.AreEqual(0, WaitsOnTheRunForTest(AiPlanRules.RoleC, catcherReactionSeconds), "the run goes on for the reaction time, then it goes for the ball");
+    }
+
+    [TsukimiTest]
+    public void AnOutfielderStartsLaterThanAnInfielderAndMeetsTheBallWhereItCanBeByThen()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Assert.IsTrue(Mathf.Abs(outfieldReactionSeconds - 0.65f) < 0.0001f);
+        // Over the infield and along the ground past the left fielder, 3 to 7 m beside it; the
+        // same in practice and in a match.
+        for (int run = 0; run < 3; run++)
+        {
+            ResetForTest();
+            attemptRange = 0f;
+            viewPractice = run % 2 == 1;
+            DecideAt(100.0);
+            Vector3 along = StationForTest(1f, -25f + 1.2f * run);
+            LinerForTest(along, 40f, 5f, 70f);
+            for (int i = 0; i < AiGameSourceBehaviour.PathCapacity; i++)
+            {
+                float d = 40f * i * AiGameSourceBehaviour.PathStep;
+                _path[i] = along * d + new Vector3(0f, d < 70f ? 5f : 0.04f, 0f);
+            }
+            DecideAt(110.0);
+            int lf = AiPlanRules.RoleLF - FirstRole;
+            Assert.AreEqual(AiPlanRules.RoleLF, GetChaseRole());
+            Assert.IsTrue(System.Math.Abs(AiPlanRules.Delta(110.0, GetRowStart(lf)) - 0.65) < 0.0001, "0.65 s after the hit");
+            Vector3 meet = RowToForTest(AiPlanRules.RoleLF);
+            float gap = Flat(meet, _stationPoints[AiPlanRules.RoleLF]);
+            float time = meet.magnitude / 40f;
+            Assert.IsTrue(gap <= catchRadius * 0.6f + AiPlanRules.RunDistance(time - 0.65f, maximumSpeed, acceleration, initialSpeed) + 0.01f, "there in time from its late start");
+            // Decided again after the infielders' time is over: still the same start.
+            AdvancePathForTest(0.5f);
+            double start = GetRowStart(lf);
+            DecideAt(110.5);
+            Assert.IsTrue(System.Math.Abs(AiPlanRules.Delta(start, GetRowStart(lf))) < 0.0001, "the start is not moved");
+        }
+    }
+
+    [TsukimiTest]
+    public void InPracticeTheResetOfTheBallPutsEverybodyAtTheirPlaceAtOnce()
+    {
+        Mimic.Join();
+        ResetForTest();
+        for (int i = 0; i < ContactCapacity; i++) contactActor[i] = 0;
+        viewPractice = true;
+        DecideAt(100.0);
+        RunnerForTest(0, AiPlanRules.Base1, false);
+        FlyForTest(_stationPoints[AiPlanRules.RoleLF] + new Vector3(-12f, 0f, 0f), 5f, 30f);
+        DecideAt(110.0);
+        DecideAt(112.0);
+        Assert.IsTrue(Flat(RowFeet(AiPlanRules.RoleLF - FirstRole, 113.0), _stationPoints[AiPlanRules.RoleLF]) > 3f, "the left fielder is away");
+        // One of them is already on its way back.
+        WalkBackForTest(AiPlanRules.RoleCF, new Vector3(20f, 0f, 0f), 112.5);
+        // The machine takes the ball.
+        _ballState = AiGameSourceBehaviour.BallNone;
+        _ballSerial++;
+        int revision = _revision;
+        DecideAt(113.0);
+        Assert.AreEqual(revision + 1, _revision, "one table");
+        for (int role = FirstRole; role <= LastRole; role++)
+        {
+            Vector3 place = role == AiPlanRules.Role1B ? _basePoints[AiPlanRules.Base1] : _stationPoints[role];
+            Assert.IsTrue(Flat(RowFeet(role - FirstRole, 113.0), place) < 0.06f, "at their place at once");
+            Assert.IsTrue(Flat(RowFeet(role - FirstRole, 115.0), place) < 0.06f, "and they stay");
+        }
+        Assert.IsTrue(ContactAt(AiOfRoleForTest(AiPlanRules.Role1B), AiPlanRules.Base1, 113.1), "the first baseman holds the runner on the bag");
+        revision = _revision;
+        DecideAt(113.2);
+        Assert.AreEqual(revision, _revision, "nothing more to send");
+    }
+
+    [TsukimiTest]
+    public void InAMatchNobodyIsPutBackAtOnce()
+    {
+        Mimic.Join();
+        ResetForTest();
+        DecideAt(100.0);
+        FlyForTest(_stationPoints[AiPlanRules.RoleLF] + new Vector3(-12f, 0f, 0f), 5f, 30f);
+        DecideAt(110.0);
+        int lf = AiPlanRules.RoleLF - FirstRole;
+        Vector3 feet = RowFeet(lf, 113.0);
+        _ballState = AiGameSourceBehaviour.BallNone;
+        _ballSerial++;
+        DecideAt(113.0);
+        Assert.AreEqual(AiPlanRules.KindStation, AiPlanRules.RowKind(GetRow(lf)));
+        Assert.IsTrue(Flat(RowFeet(lf, 113.0), feet) < 0.001f, "it runs back from where it is");
+        // Practice, but the ball is in a player's hand (nobody took it for the next one).
+        ResetForTest();
+        viewPractice = true;
+        DecideAt(200.0);
+        FlyForTest(_stationPoints[AiPlanRules.RoleLF] + new Vector3(-12f, 0f, 0f), 5f, 30f);
+        DecideAt(210.0);
+        feet = RowFeet(lf, 213.0);
+        PlayerFielderForTest(AiPlanRules.RoleP, 21, _stationPoints[AiPlanRules.RoleP]);
+        _ballState = AiGameSourceBehaviour.BallHeld;
+        _ballHolder = 21;
+        _ballSerial++;
+        DecideAt(213.0);
+        Assert.IsTrue(Flat(RowFeet(lf, 213.0), feet) < 0.001f, "a player pitches: nobody jumps");
+    }
 }

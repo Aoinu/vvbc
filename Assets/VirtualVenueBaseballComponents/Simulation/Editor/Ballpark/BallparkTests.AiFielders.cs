@@ -340,5 +340,131 @@ namespace VVBC.Simulation
             }
             Pass();
         }
+
+        // F7: the first step and the reset in practice (ai-fielders.md, 2026-12-22). The knock hits
+        // flies beside the left fielder, one after the other. On the master's screen the outfielder
+        // who goes for one stands still (no step, no turn, no running animation) until its reaction
+        // time is over and runs then; when the knock takes the ball for its next shot everybody is
+        // at their station at once, so each shot finds them there. Every client has the same plan.
+        [Category("AiFielders"), ScenarioSeconds(420)] public IEnumerator F7_S1_AiFielders_FirstStepAndPracticeReset()
+        {
+            const int shots = 3;
+            aiFielders = true;
+            condition = Net.Agreement;
+            double settle = Settle(Net.Agreement);
+            yield return Connect(Net.Agreement);
+            yield return Agree("initial state agrees", v => v.matchKnown && v.practiceMode && !v.pitcherRunning && !v.knockRunning && v.ballHolder == 0, settle);
+            ReadField();
+            aiDirector = SceneProgram("AiDirectorBehaviour");
+            MovePlayer(LocalId, FielderBench, home);
+            MovePlayer(RemoteId, FielderBench + Vector3.right * 1.5f, home);
+            var director = AiDirector(LocalId);
+            yield return Await("every client has the plan of eight fielders", () =>
+                Clients.All(id => Enumerable.Range(0, AiRows).All(r => (int)Call(AiDirector(id), "GetRow", r) != 0)) &&
+                Clients.Select(AiPlan).Distinct().Count() == 1, () => string.Join(" | ", Clients.Select(id => id + ": " + AiPlan(id))), settle);
+            yield return AwaitSeconds(2);
+            var bodies = ((Component[])aiDirector.GetProgramVariable("bodies")).ToArray();
+            var feet = Enumerable.Range(1, AiRows).Select(role => bodies[10 + role].transform).ToArray();
+            var station = Enumerable.Range(1, AiRows).Select(role => Flat((Vector3)Call(aiDirector, "GetStation", role))).ToArray();
+            var animators = Enumerable.Range(1, AiRows).Select(role => ((UdonBehaviour)bodies[10 + role]).GetProgramVariable("animator") as Animator).ToArray();
+            var speedNames = Enumerable.Range(1, AiRows).Select(role => ((UdonBehaviour)bodies[10 + role]).GetProgramVariable("speedParameter") as string).ToArray();
+            float reaction = (float)aiDirector.GetProgramVariable("outfieldReactionSeconds");
+
+            var equipment = At("VVBCMainMenu/Menu/Logic/PracticeEquipment", "PracticeEquipmentToggleBehaviour", LocalId);
+            var knockToggle = (Toggle)equipment.GetProgramVariable("knockToggle");
+            knockToggle.isOn = true;
+            yield return Agree("knock shown", v => v.knockShown && !v.knockRunning, settle);
+            Call(KnockPanel(LocalId), "_Position6");
+            Call(KnockPanel(LocalId), "_Fly");
+            yield return AwaitSeconds(1);
+            float direction = ((float)Call(Knock(LocalId), "Setting", 2) + (float)Call(Knock(LocalId), "Setting", 7)) / 2f + 8f;
+            Call(Knock(LocalId), "RequestRange", 2, direction, direction);
+            // The shortest reset after a catch: the next shot is prepared while the fielder walks back.
+            Call(Knock(LocalId), "RequestSetting", 11, 0.5f);
+            yield return Await("every client has the direction", () => Clients.All(id => Mathf.Abs((float)Call(Knock(id), "Setting", 2) - direction) < 0.01f && Mathf.Abs((float)Call(Knock(id), "Setting", 11) - 0.5f) < 0.01f), null, settle);
+
+            // Per shot: the outfielder's row index, its start, and what the master saw before and after it.
+            var starts = new List<double>();
+            var log = new List<string>();
+            var problems = new List<string>();
+            var last = feet.Select(f => Flat(f.position)).ToArray();
+            int jumps = 0, waiting = 0, running = 0, row = -1;
+            Vector3 stood = Vector3.zero;
+            Quaternion faced = Quaternion.identity;
+            double lastFrame = Networking.GetServerTimeInSeconds();
+            void Sample()
+            {
+                double now = Networking.GetServerTimeInSeconds();
+                if (now == lastFrame) return;
+                float frame = Mathf.Max(0.001f, (float)(now - lastFrame));
+                lastFrame = now;
+                for (int r = 0; r < AiRows; r++)
+                {
+                    var at = Flat(feet[r].position);
+                    float step = (at - last[r]).magnitude;
+                    if (step > 1f && step > 12f * frame)
+                    {
+                        jumps++;
+                        float off = (at - station[r]).magnitude;
+                        log.Add($"role {r + 1} put back {step:0.0} m at {now:0.000}, {off:0.00} m from its station");
+                        if (off > 0.1f) problems.Add($"role {r + 1} jumped {step:0.0} m to {off:0.00} m from its station");
+                    }
+                    last[r] = at;
+                }
+                for (int r = 5; r < AiRows; r++)
+                {
+                    if (AiRowKind((int)Call(director, "GetRow", r)) != 3) continue;
+                    double start = (double)Call(director, "GetRowStart", r);
+                    // The first row of a shot starts in the future; a replan on the run does not.
+                    if (start > now + 0.2 && (starts.Count == 0 || start > starts[starts.Count - 1] + 1.0))
+                    {
+                        starts.Add(start);
+                        row = r;
+                        stood = last[r];
+                        faced = feet[r].rotation;
+                        waiting = running = 0;
+                        float farthest = Enumerable.Range(0, AiRows).Max(i => (last[i] - station[i]).magnitude);
+                        log.Add($"shot {starts.Count}: role {r + 1} waits {start - now:0.000} s from {now:0.000}; everybody within {farthest:0.00} m of their station");
+                        if (start - now < reaction - 0.15 || start - now > reaction + 0.02) problems.Add($"shot {starts.Count}: a wait of {start - now:0.000} s");
+                        if (farthest > 0.6f) problems.Add($"shot {starts.Count}: a fielder {farthest:0.00} m from its station");
+                    }
+                }
+                if (row < 0) return;
+                double since = now - starts[starts.Count - 1];
+                float speed = animators[row] && !string.IsNullOrEmpty(speedNames[row]) ? animators[row].GetFloat(speedNames[row]) : -1f;
+                if (since < -0.03)
+                {
+                    waiting++;
+                    float moved = (last[row] - stood).magnitude, turned = Quaternion.Angle(faced, feet[row].rotation);
+                    // The frame that applies the row may still show the one before.
+                    if (moved > 0.02f || turned > 3f || (waiting > 1 && speed > 0.01f)) problems.Add($"shot {starts.Count}, {since:0.000} s: moved {moved:0.00} m, turned {turned:0} deg, Speed {speed:0.0}");
+                }
+                else if (since > 0.15 && since < 0.4 && AiRowKind((int)Call(director, "GetRow", row)) == 3)
+                {
+                    running++;
+                    if ((last[row] - stood).magnitude < 0.2f || (speed >= 0f && speed < 2.9f)) problems.Add($"shot {starts.Count}, {since:0.000} s: not running ({(last[row] - stood).magnitude:0.00} m, Speed {speed:0.0})");
+                    if (running == 1) log.Add($"shot {starts.Count}: stood for {waiting} frames, then ran: {(last[row] - stood).magnitude:0.00} m after {since:0.000} s, Speed {speed:0.0}");
+                }
+            }
+            Call(KnockPanel(LocalId), "_Start");
+            double enough = 0;
+            yield return Await($"{shots} flies", () =>
+            {
+                Sample();
+                if (starts.Count < shots) return false;
+                if (enough == 0) enough = starts[starts.Count - 1] + 0.6;
+                return Networking.GetServerTimeInSeconds() > enough;
+            }, () => string.Join("; ", log), settle + 150);
+            Call(KnockPanel(LocalId), "_Stop");
+            foreach (var line in log) Record("first step and reset", "-", line);
+            Record("problems", "none", problems.Count == 0 ? "none" : problems.Count + ": " + string.Join("; ", problems.Take(8)));
+            Record("fielders put back at once", ">0", jumps.ToString());
+            Assert.AreEqual(0, problems.Count, string.Join("; ", problems.Take(8)));
+            Assert.That(jumps > 0, "no fielder was put back at once in " + shots + " shots: " + string.Join("; ", log));
+            yield return Agree("knock stopped", v => !v.knockRunning, settle);
+            yield return Await("every client ends with the same plan", () => Clients.Select(AiPlan).Distinct().Count() == 1,
+                () => string.Join(" | ", Clients.Select(id => id + ": " + AiPlan(id))), settle + 20);
+            Pass();
+        }
     }
 }

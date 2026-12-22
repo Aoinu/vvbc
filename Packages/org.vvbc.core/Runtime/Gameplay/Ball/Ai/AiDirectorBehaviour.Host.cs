@@ -69,7 +69,8 @@ public partial class AiDirectorBehaviour
     // (until the next pitch or batted ball).
     private int _lastState;
     private bool _noContact;
-    // When the batted ball of this play was hit (the catcher's own waits count from it).
+    // When the batted ball of this play was hit (the catcher's and the outfielders' own waits
+    // count from it).
     private bool _battedKnown;
     private double _battedAt;
     // The batter up, where they stand (filled by ReadPlayers).
@@ -393,6 +394,10 @@ public partial class AiDirectorBehaviour
         // The phases around a pitch: no contact from the catch of a pitch to the next pitch or hit.
         if (state == AiGameSourceBehaviour.BallPitch || state == AiGameSourceBehaviour.BallBatted) _noContact = false;
         else if (state == AiGameSourceBehaviour.BallHeld && _lastState == AiGameSourceBehaviour.BallPitch) _noContact = true;
+        // Practice: a pitching machine or the automatic knock took the ball for its next one.
+        // Nobody walks back: everybody is at their place at once, so the next ball never finds
+        // them on their way.
+        bool place = viewPractice && viewActive && state == AiGameSourceBehaviour.BallNone && _lastState != AiGameSourceBehaviour.BallNone;
         _lastState = state;
         // Waiting for the pitch (the ball is dead, or the pitcher holds it on the mound) and after
         // a pitch without contact: the runners are held on and nothing else is covered.
@@ -483,7 +488,7 @@ public partial class AiDirectorBehaviour
             QueueDecide();
             return;
         }
-        CommitWants(now);
+        CommitWants(now, place);
     }
 
     private bool HasBody(int slot)
@@ -674,6 +679,7 @@ public partial class AiDirectorBehaviour
         float range = attemptRange;
         int sides = 0;
         float soonest = -1f;
+        double reacted = AiPlanRules.Add(now, _react);
         for (int role = AiPlanRules.Role1B; role <= AiPlanRules.RoleSS; role++)
         {
             if (!_attemptOn[role]) continue;
@@ -697,7 +703,7 @@ public partial class AiDirectorBehaviour
             for (int role = AiPlanRules.Role1B; role <= AiPlanRules.RoleSS; role++)
             {
                 if (_roleSlot[role] < 0 || role == _chaseRole || _attemptOn[role] || _attemptDone[role]) continue;
-                Vector3 feet = RoleFeet(role, now);
+                Vector3 feet = RoleFeet(role, reacted);
                 int nearIndex = -1;
                 float near = 0f;
                 for (int i = 0; i < n; i += 2)
@@ -784,14 +790,23 @@ public partial class AiDirectorBehaviour
             _reacting = false;
         }
         _react = react;
-        // The catcher starts later (catcherReactionSeconds after the hit): its distances are the
-        // table's, that many samples on.
-        float catcherReact = 0f;
+        // The catcher and the outfielders start later (their own times after the hit): their
+        // distances are the table's, that many samples on.
+        float catcherReact = react;
+        float outfieldReact = react;
         if (_battedKnown && _ballState == AiGameSourceBehaviour.BallBatted)
-            catcherReact = Mathf.Max(0f, catcherReactionSeconds - (float)AiPlanRules.Delta(_battedAt, now));
-        if (catcherReact < react) catcherReact = react;
-        int catcherShift = Mathf.CeilToInt((catcherReact - react) / AiGameSourceBehaviour.PathStep - 0.001f);
-        if (catcherShift < 0) catcherShift = 0;
+        {
+            float since = (float)AiPlanRules.Delta(_battedAt, now);
+            catcherReact = Mathf.Max(react, catcherReactionSeconds - since);
+            outfieldReact = Mathf.Max(react, outfieldReactionSeconds - since);
+        }
+        int catcherShift = Mathf.Max(0, Mathf.CeilToInt((catcherReact - react) / AiGameSourceBehaviour.PathStep - 0.001f));
+        int outfieldShift = Mathf.Max(0, Mathf.CeilToInt((outfieldReact - react) / AiGameSourceBehaviour.PathStep - 0.001f));
+        // Where each fielder starts from: until its reaction time is over it goes on with the
+        // run it is on (CommitWants).
+        double reacted = AiPlanRules.Add(now, react);
+        double catcherReacted = AiPlanRules.Add(now, catcherReact);
+        double outfieldReacted = AiPlanRules.Add(now, outfieldReact);
         float top = _pathGround + catchShoulder + catchRadius;
         float reach = catchRadius * 0.6f;
         // Distance covered (reach included) by each path time, the same for every fielder.
@@ -808,9 +823,10 @@ public partial class AiDirectorBehaviour
         {
             int slot = _roleSlot[role];
             if (slot < 0 || (only >= 0 && role != only)) continue;
-            Vector3 feet = RoleFeet(role, now);
+            bool outfielder = role >= AiPlanRules.RoleLF;
+            Vector3 feet = RoleFeet(role, role == AiPlanRules.RoleC ? catcherReacted : outfielder ? outfieldReacted : reacted);
             int limit = role == _chaseRole || bestIndex >= n ? n : bestIndex + 1;
-            int shift = role == AiPlanRules.RoleC ? catcherShift : 0;
+            int shift = role == AiPlanRules.RoleC ? catcherShift : outfielder ? outfieldShift : 0;
             for (int i = 0; i < limit; i += 2)
             {
                 Vector3 p = path[i];
@@ -860,7 +876,7 @@ public partial class AiDirectorBehaviour
         {
             _wantKind[bestRole] = AiPlanRules.KindField;
             _wantTo[bestRole] = path[bestIndex];
-            _wantDelay[bestRole] = bestRole == AiPlanRules.RoleC ? catcherReact : react;
+            _wantDelay[bestRole] = bestRole == AiPlanRules.RoleC ? catcherReact : bestRole >= AiPlanRules.RoleLF ? outfieldReact : react;
         }
         // A fly is known until it lands; a ball on the ground is planned again as it goes.
         if (_ballGrounded || bestIndex >= n - 2) WantTick(replanSeconds);
@@ -1585,7 +1601,8 @@ public partial class AiDirectorBehaviour
 
     // ---- The table ----
 
-    private void CommitWants(double now)
+    // place: everybody stands where they are wanted at once (rows that start where they end).
+    private void CommitWants(double now, bool place)
     {
         bool changed = false;
         for (int role = FirstRole; role <= LastRole; role++)
@@ -1609,7 +1626,7 @@ public partial class AiDirectorBehaviour
             bool placed = AiPlanRules.RowSlot(packed) == slot;
             float oldX = _rowFloats[at + AiPlanRules.FToX] - _rowFloats[at + AiPlanRules.FFromX];
             float oldZ = _rowFloats[at + AiPlanRules.FToZ] - _rowFloats[at + AiPlanRules.FFromZ];
-            if (placed && AiPlanRules.RowKind(packed) == kind && AiPlanRules.RowArg(packed) == arg)
+            if (placed && AiPlanRules.RowKind(packed) == kind && AiPlanRules.RowArg(packed) == arg && (!place || Flat(RowFeet(r, now), to) <= 0.05f))
             {
                 // Against what was asked for last time (a fence may have cut the row short).
                 float dx = to.x - (_sentKnown[r] ? _sentTo[r].x : _rowFloats[at + AiPlanRules.FToX]);
@@ -1637,7 +1654,25 @@ public partial class AiDirectorBehaviour
                     }
                 }
             }
-            Vector3 from = placed ? RowFeet(r, now) : StationPoint(role);
+            // The speed it runs at now on its old row (0: it stands).
+            float oldLength = Mathf.Sqrt(oldX * oldX + oldZ * oldZ);
+            float running = 0f;
+            if (placed && oldLength > 0.01f)
+            {
+                float elapsed = (float)AiPlanRules.Delta(_rowStart[r], now);
+                float startSpeed = _rowFloats[at + AiPlanRules.FStartSpeed];
+                if (elapsed > 0f && AiPlanRules.RunDistance(elapsed, maximumSpeed, acceleration, startSpeed) < oldLength)
+                    running = AiPlanRules.RunSpeed(elapsed, maximumSpeed, acceleration, startSpeed);
+            }
+            // The first step to a batted ball comes after the reaction time: until then a fielder
+            // on the run goes on as it was, and one that stands waits (its row starts later).
+            float delay = kind == AiPlanRules.KindField ? _wantDelay[role] : 0f;
+            if (delay > 0f && running > 0f)
+            {
+                WantTick(delay + 0.02f);
+                continue;
+            }
+            Vector3 from = place ? to : placed ? RowFeet(r, now) : StationPoint(role);
             _sentKnown[r] = true;
             _sentTo[r] = to;
             // No run goes through a fence: it ends fenceMargin short of it.
@@ -1653,22 +1688,13 @@ public partial class AiDirectorBehaviour
             float newZ = to.z - from.z;
             float length = Mathf.Sqrt(newX * newX + newZ * newZ);
             float speed = 0f;
-            float delay = 0f;
             if (length > 0.01f)
             {
                 // The speed it has now along the new direction; a run starts with the initial speed.
-                float oldLength = Mathf.Sqrt(oldX * oldX + oldZ * oldZ);
-                if (placed && oldLength > 0.01f)
-                {
-                    float elapsed = (float)AiPlanRules.Delta(_rowStart[r], now);
-                    if (elapsed > 0f && AiPlanRules.RunDistance(elapsed, maximumSpeed, acceleration, _rowFloats[at + AiPlanRules.FStartSpeed]) < oldLength)
-                        speed = AiPlanRules.RunSpeed(elapsed, maximumSpeed, acceleration, _rowFloats[at + AiPlanRules.FStartSpeed]) *
-                            Mathf.Max(0f, (oldX * newX + oldZ * newZ) / (oldLength * length));
-                }
-                // Standing fielders start after the reaction time.
-                if (speed <= 0f && kind == AiPlanRules.KindField) delay = _wantDelay[role];
+                if (running > 0f) speed = running * Mathf.Max(0f, (oldX * newX + oldZ * newZ) / (oldLength * length));
                 if (speed < initialSpeed) speed = initialSpeed;
             }
+            else delay = 0f;
             _rows[r] = AiPlanRules.Pack(slot, kind, arg, _wantAction[role]);
             _rowFloats[at + AiPlanRules.FFromX] = from.x;
             _rowFloats[at + AiPlanRules.FFromZ] = from.z;
