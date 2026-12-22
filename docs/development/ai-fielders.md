@@ -773,7 +773,7 @@ above, this section holds. All new values are settings of `AiDirectorBehaviour` 
 
 | Setting | Before | Now |
 |---|---|---|
-| `reactionSeconds` | 0.217 s | 0.45 s |
+| `reactionSeconds` | 0.217 s | 0.45 s (outfielders: `outfieldReactionSeconds`, see [below](#the-first-step-and-the-reset-in-practice-2026-12-22)) |
 | `maximumSpeed` | 8 m/s | 7.2 m/s (90% of a player) |
 | `initialSpeed`, `acceleration`, turn rule | 3 m/s, 6.24 m/s² | unchanged |
 
@@ -869,3 +869,37 @@ clip's release time) before the plan's release time, or at once when less is lef
 rewritten with the same release time (±0.05 s) does not start it again. The ball stays in the
 hand socket until the release. A throw that waits (relay, return to the pitcher) therefore
 plays the motion once, at its end.
+
+## The first step and the reset in practice (2026-12-22)
+
+Agreed on 2026-12-22. Where this section differs from the text above, this section holds.
+
+### The first step to a batted ball
+
+| Fielder | Reaction time | Setting |
+|---|---|---|
+| Infielders | 0.45 s | `reactionSeconds` |
+| Catcher | 0.6 s | `catcherReactionSeconds` |
+| Outfielders (LF, CF, RF) | 0.65 s | `outfieldReactionSeconds` |
+
+- It holds for every batted ball a fielder goes for (`Field`: flies, grounders, hits, an
+  infielder's attempt at a ball that passes), in matches and in practice. Covers, relay men and
+  back-ups start at once.
+- **A body that waits stands still**: no running animation and no turn toward the run before the
+  row's start time. It faces where it would after its arrival (home).
+- **A fielder on the run waits as well.** Its row is left as it is, so it goes on with that run,
+  and the host decides again when the reaction time is over: it then turns for the ball from
+  where it is, with the speed it has in the new direction. Before, only a standing fielder waited.
+- Who goes for the ball, and where it is met, count each fielder's own reaction time and the
+  place it is at when that time is over.
+- A ball that comes within the catch range during the reaction time is still caught.
+- The outfielders' value makes them slightly weaker than professional ones: from rest they
+  cover about 13.7 m, 20.5 m and 27.6 m (catch reach included) under flies of 3 s, 4 s and
+  5 s. Top speed, acceleration and initial speed are the same for every fielder.
+
+### The reset of the ball in practice
+
+When a batting pitcher or the automatic knock takes the ball for its next one (the ball state
+becomes None), every AI fielder is at its place at once: its station, or the bag of the runner it
+holds on. The host writes rows that start where they end, in one table send; no new synced
+field. In a match, and with a player pitching (the ball is never staged), nobody jumps.

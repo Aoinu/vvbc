@@ -394,6 +394,7 @@ public partial class AiActorBehaviour : TsukimiBehaviour
         float elapsed = (float)(Time.timeAsDouble - planStartLocal);
         float along = AiPlanRules.Along(elapsed, _length, planMaxSpeed, planAcceleration, planStartSpeed);
         bool arrived = along >= _length;
+        bool running = OnTheRun(elapsed, along);
         Vector3 feet = planFrom + _direction * along;
         // The ground under the body, looked up only when it moved.
         float moved = (feet.x - _groundedAt.x) * (feet.x - _groundedAt.x) + (feet.z - _groundedAt.z) * (feet.z - _groundedAt.z);
@@ -412,14 +413,14 @@ public partial class AiActorBehaviour : TsukimiBehaviour
         feet.y = _groundHeight;
         _feet = feet;
         if (sharedFeet != null && slot >= 0) sharedFeet[slot] = feet;
-        Vector3 face = arrived ? planFace - feet : _direction;
+        Vector3 face = running ? _direction : planFace - feet;
         face.y = 0f;
         Quaternion rotation = transform.rotation;
         if (face.sqrMagnitude > 0.0001f)
             rotation = Quaternion.RotateTowards(rotation, Quaternion.LookRotation(face, Vector3.up), turnDegreesPerSecond * Time.deltaTime);
         transform.SetPositionAndRotation(feet, rotation);
         if (animator != null && speedParameter != "")
-            animator.SetFloat(speedParameter, arrived ? 0f : AiPlanRules.RunSpeed(elapsed, planMaxSpeed, planAcceleration, planStartSpeed));
+            animator.SetFloat(speedParameter, running ? AiPlanRules.RunSpeed(elapsed, planMaxSpeed, planAcceleration, planStartSpeed) : 0f);
         double nowLocal = Time.timeAsDouble;
         if (ThrowStartDue(nowLocal))
         {
@@ -438,6 +439,11 @@ public partial class AiActorBehaviour : TsukimiBehaviour
             _arrived = true;
         }
     }
+
+    // Whether the body runs, `elapsed` seconds after its plan's start and `along` metres on its
+    // way. Before the start (the reaction time) it stands as it does after its arrival: no
+    // running animation and no turn toward the run.
+    public bool OnTheRun(float elapsed, float along) { return elapsed >= 0f && along < _length; }
 
     // Whether the throwing motion starts now: once per throw, throwWindupSeconds before the
     // plan's release time (at once when less is left).

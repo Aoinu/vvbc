@@ -183,6 +183,7 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [Tooltip("Acceleration at rest, in m/s². Default 6.24.")] public float acceleration = 6.24f;
     [Tooltip("Speed a run starts with, in m/s. Default 3.")] public float initialSpeed = 3f;
     [Tooltip("Time from a batted ball to the first step, in seconds. Default 0.45.")] public float reactionSeconds = 0.45f;
+    [Tooltip("The same for the outfielders (LF, CF, RF), in seconds; not less than reactionSeconds. Default 0.65.")] public float outfieldReactionSeconds = 0.65f;
     [Tooltip("Catch range around the body, in metres. Default 1.")] public float catchRadius = 1f;
     [Tooltip("Height up to which the catch range is a cylinder; a hemisphere above it. Default 1.5.")] public float catchShoulder = 1.5f;
     [Tooltip("Time from a catch to the release of a throw, in seconds. Default 0.8.")] public float transferSeconds = 0.8f;
