@@ -40,7 +40,13 @@ public abstract class MatchBallQueryBehaviour : TsukimiBehaviour
     public const int HistoryPitchNumber = 7;
     public const int HistoryBatter = 8;
     public const int HistoryBunt = 9;   // 1 when the hit was a bunt
-    public const int HistoryFields = 10;
+    // How the holder or thrower came to the ball, as that player's own client saw the flight
+    // (0 = nothing known): Catch* below.
+    public const int HistoryCatch = 10;
+    public const int HistoryFields = 11;
+    public const int CatchFromPitch = 1;           // from the pitch flight itself, before the ground
+    public const int CatchFromPitchGrounded = 2;   // from the pitch flight, after it touched the ground
+    public const int CatchGrounded = 3;            // any other ball, after it touched the ground
     public const int KindStage = 1;
     public const int KindPitch = 2;
     public const int KindHit = 3;

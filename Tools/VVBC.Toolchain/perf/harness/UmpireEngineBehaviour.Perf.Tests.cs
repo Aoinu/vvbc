@@ -117,6 +117,7 @@ public partial class UmpireEngineBehaviour
         _hist[MatchBallQueryBehaviour.HistoryPitcher] = number > 0 ? PerfPitcher : 0;
         _hist[MatchBallQueryBehaviour.HistoryPitchNumber] = number;
         _hist[MatchBallQueryBehaviour.HistoryBatter] = batter;
+        _hist[MatchBallQueryBehaviour.HistoryCatch] = 0;
         _histTimes[0] = time;
         _histPositions[0] = position;
     }

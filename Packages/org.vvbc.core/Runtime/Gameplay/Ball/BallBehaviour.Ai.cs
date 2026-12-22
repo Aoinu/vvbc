@@ -114,6 +114,7 @@ public partial class BallBehaviour
                 " previous=" + (_sampleCount > 0 ? _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity].ToString() : "-") +
                 " velocity=" + (body != null ? body.velocity.ToString() : "-"));
         _localFromPitch = _flightFromPitch && _lineage.IsPitch();
+        _localGrounded = GroundedBeforeTake();
         if (body != null) body.position = position;
         EnterHold(HoldGlove, actor, Vector3.zero);
         QueueSnapshot(PossessionState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldGlove, actor);
@@ -133,6 +134,7 @@ public partial class BallBehaviour
         StartFlight(position, velocity, spin, false);
         _flightOrigin = ThrowState;
         _flightFromPitch = _localFromPitch;
+        _flightCarriedGround = _localGrounded;
         QueueSnapshot(ThrowState, position, velocity, spin, serverTime, -1, 0f, HoldFree, 0);
         return true;
     }

@@ -23,8 +23,9 @@ public partial class BallBehaviour
     [UdonSynced] private double _serverTime;
     // Hit supplies the batter ID and the hit sound code (HitSoundCode: strength 0-1, a Bunt as
     // -1 - strength). Possession uses the ID for the holder, and Pitch or HandPitch uses the float
-    // for the wake coefficient. Possession and Throw use the float for the pitch-catch flag
-    // (FromPitchFlag: 1 when the state continues a catch of the pitch flight itself).
+    // for the wake coefficient. Possession and Throw use the float for the catch code (CatchCode:
+    // whether the state continues a catch of the pitch flight itself, and whether the ball had
+    // touched the ground before that client took it).
     [UdonSynced] private int _batterOrHolderId;
     [UdonSynced] private float _hitStrengthOrWakeCoefficient;
     [UdonSynced] private byte _hold;
@@ -94,6 +95,8 @@ public partial class BallBehaviour
     // not of a batted ball or a throw of one: a Hit of that pitch means the catch never happened
     // (the batter struck the pitch first).
     private bool _acceptedFromPitch;
+    // The ball had touched the ground before its publisher took it (GroundedBeforeTake there).
+    private bool _acceptedGrounded;
     // The pitch lineage of the newest Hit of a pitch this client accepted or struck: a pitch catch
     // of that lineage is rejected, whenever it was made or arrives (CatchOfAHitPitch).
     private PitchLineage _hitLineage;
@@ -144,6 +147,7 @@ public partial class BallBehaviour
     private readonly WakeProfile[] _candidateWake = new WakeProfile[CandidateSlots];
     private readonly PitchLineage[] _candidateLineage = new PitchLineage[CandidateSlots];
     private readonly bool[] _candidateFromPitch = new bool[CandidateSlots];
+    private readonly bool[] _candidateGrounded = new bool[CandidateSlots];
     private readonly int[] _candidateArrival = new int[CandidateSlots];
     private int _candidateClock;
     private bool _candidateCheckScheduled;
@@ -180,6 +184,7 @@ public partial class BallBehaviour
     // Whether the candidate AcceptCandidateOf last took repeated the accepted state.
     private bool _candidateRepeated;
     private bool _pendingFromPitch;
+    private bool _pendingGrounded;
     private int _publishedSequence, _publishedKind;
     private int _serializationRetries;
     // Release time of a pitch this client already launched from the shared schedule, and the
@@ -289,6 +294,7 @@ public partial class BallBehaviour
         _lineage = new PitchLineage();
         StartFlight(state.position, state.velocity, state.spin, false, battedSpinHalfLife);
         _flightOrigin = HitState;
+        MarkLeavingGlove(state.position, state.velocity);
         NotifyBattedFlightListeners();
         if (_catchUpBeforeGround) ExpectGroundBounce();
         return true;
@@ -548,6 +554,7 @@ public partial class BallBehaviour
         _pendingWake = IsPitchKind(kind) ? wake : new WakeProfile();
         _pendingLineage = LineageFor(kind);
         _pendingFromPitch = CarriesFromPitch(kind) && _localFromPitch;
+        _pendingGrounded = CarriesFromPitch(kind) && _localGrounded;
         // The batter's own contact rejects a catch of that pitch even before it is published.
         if (kind == HitState) NoteHit(_pendingLineage, serverTime);
     }
@@ -775,6 +782,7 @@ public partial class BallBehaviour
         _acceptedWake = _pendingWake;
         _acceptedLineage = _pendingLineage;
         _acceptedFromPitch = _pendingFromPitch;
+        _acceptedGrounded = _pendingGrounded;
         _acceptedPublisherId = LocalId();
         _publishedSequence = _acceptedSequence;
         _publishedKind = _acceptedKind;
@@ -845,7 +853,7 @@ public partial class BallBehaviour
         _serverTime = _acceptedServerTime;
         _batterOrHolderId = _acceptedKind == PossessionState ? _acceptedHolderId : _acceptedBatterId;
         _hitStrengthOrWakeCoefficient = _acceptedKind == HitState ? _acceptedHitStrength :
-            CarriesFromPitch(_acceptedKind) ? (_acceptedFromPitch ? FromPitchFlag : 0f) : _acceptedWake.coefficient;
+            CarriesFromPitch(_acceptedKind) ? CatchCode(_acceptedFromPitch, _acceptedGrounded) : _acceptedWake.coefficient;
         _hold = (byte)_acceptedHold;
         _publisherId = _acceptedPublisherId;
         _wakeMode = (byte)_acceptedWake.mode;
@@ -875,7 +883,8 @@ public partial class BallBehaviour
     }
 
     private int SyncedBatterId() => _kind == HitState ? _batterOrHolderId : -1;
-    private bool SyncedFromPitch() => CarriesFromPitch(_kind) && _hitStrengthOrWakeCoefficient > FromPitchFlag * 0.5f;
+    private bool SyncedFromPitch() => CarriesFromPitch(_kind) && _hitStrengthOrWakeCoefficient > 0.5f && _hitStrengthOrWakeCoefficient < 2.5f;
+    private bool SyncedGrounded() => CarriesFromPitch(_kind) && _hitStrengthOrWakeCoefficient > 1.5f;
     private int SyncedHolderId() => _kind == PossessionState ? _batterOrHolderId : 0;
     private float SyncedHitStrength() => _kind == HitState ? _hitStrengthOrWakeCoefficient : 0f;
 
@@ -903,6 +912,7 @@ public partial class BallBehaviour
         _acceptedWake = SyncedWake();
         _acceptedLineage = SyncedLineage();
         _acceptedFromPitch = SyncedFromPitch();
+        _acceptedGrounded = SyncedGrounded();
         RecordAcceptedHistory();
         // The publisher's own older candidate can never be taken any more.
         int slot = FindCandidate(_acceptedPublisherId);
@@ -974,6 +984,7 @@ public partial class BallBehaviour
         _candidateWake[slot] = SyncedWake();
         _candidateLineage[slot] = SyncedLineage();
         _candidateFromPitch[slot] = SyncedFromPitch();
+        _candidateGrounded[slot] = SyncedGrounded();
         _candidateArrival[slot] = ++_candidateClock;
     }
 
@@ -1013,6 +1024,7 @@ public partial class BallBehaviour
         _acceptedWake = _candidateWake[slot];
         _acceptedLineage = _candidateLineage[slot];
         _acceptedFromPitch = _candidateFromPitch[slot];
+        _acceptedGrounded = _candidateGrounded[slot];
         _acceptedPublisherId = publisher;
         RecordAcceptedHistory();
         return true;
@@ -1256,7 +1268,8 @@ public partial class BallBehaviour
             _position == _acceptedPosition && _velocity == _acceptedVelocity && _spin == _acceptedSpin &&
             SyncedBatterId() == _acceptedBatterId && SyncedHitStrength() == _acceptedHitStrength &&
             _hold == _acceptedHold && SyncedHolderId() == _acceptedHolderId && SameWake(SyncedWake(), _acceptedWake) &&
-            SameLineage(SyncedLineage(), _acceptedLineage) && SyncedFromPitch() == _acceptedFromPitch;
+            SameLineage(SyncedLineage(), _acceptedLineage) && SyncedFromPitch() == _acceptedFromPitch &&
+            SyncedGrounded() == _acceptedGrounded;
     }
 
     // The candidate in the slot describes the accepted state (the fields SameAsAccepted compares).
@@ -1270,7 +1283,8 @@ public partial class BallBehaviour
             _candidateSpin[slot] == _acceptedSpin && _candidateBatterId[slot] == _acceptedBatterId &&
             _candidateHitStrength[slot] == _acceptedHitStrength && _candidateHold[slot] == _acceptedHold &&
             _candidateHolderId[slot] == _acceptedHolderId && SameWake(_candidateWake[slot], _acceptedWake) &&
-            SameLineage(_candidateLineage[slot], _acceptedLineage) && _candidateFromPitch[slot] == _acceptedFromPitch;
+            SameLineage(_candidateLineage[slot], _acceptedLineage) && _candidateFromPitch[slot] == _acceptedFromPitch &&
+            _candidateGrounded[slot] == _acceptedGrounded;
     }
 
     // A candidate taken once its publisher owns the ball is presented like a received snapshot:
@@ -1665,6 +1679,8 @@ public partial class BallBehaviour
             _heldBackSeconds = _catchUpHeldBack ? duration - state.time : 0.0;
             _flightOrigin = _acceptedKind;
             _flightFromPitch = _acceptedKind == ThrowState && _acceptedFromPitch;
+            _flightCarriedGround = _acceptedKind == ThrowState && _acceptedGrounded;
+            if (_acceptedKind == HitState && !_catchUpCaught) MarkLeavingGlove(state.position, state.velocity);
             // StartFlight notifies before the origin is known; a batted flight is announced here.
             if (_acceptedKind == HitState) NotifyBattedFlightListeners();
             int local = LocalId();
@@ -1756,6 +1772,9 @@ public partial class BallBehaviour
             _catchUpTouching = true;
             return state;
         }
+        // A hit struck out of the glove it starts in is caught only after it has left it once.
+        bool leaving = glove != null && _acceptedKind == HitState &&
+            FieldingMath.LeavingCapsule(position - gloveCenter, velocity, halfAxis, catchRadius);
         bool lead = _catchUpLead && glove != null && throwReactionLeadSeconds > 0f;
         float leadSeconds = throwReactionLeadSeconds;
         float reach = throwReceiverReach;
@@ -1775,7 +1794,8 @@ public partial class BallBehaviour
             state = BallFlightModel.Step(state, stepSpin, gravity, dragCoefficient, magnusCoefficient, wake, dt);
             state.spin = BallFlightModel.DecaySpin(stepSpin, spinHalfLife, dt);
             remaining -= dt;
-            if (glove != null)
+            if (leaving) leaving = FieldingMath.InsideCapsule(state.position - gloveCenter, halfAxis, catchRadius);
+            else if (glove != null)
             {
                 Vector3 motion = state.position - from;
                 float fraction = FieldingMath.CatchFraction(from - gloveCenter, motion, halfAxis, catchRadius);
@@ -1994,7 +2014,14 @@ public partial class BallBehaviour
 
     // ---- Pitch catch against a hit of the same pitch ----
 
-    private const float FromPitchFlag = 1f;
+    // The catch code of a Possession or Throw, synced in the wake float and kept in the history
+    // (MatchBallQueryBehaviour.HistoryCatch): 0 neither, 1 from the pitch flight itself, 2 from the
+    // pitch flight after it touched the ground, 3 any other ball after it touched the ground.
+    private static int CatchCode(bool fromPitch, bool grounded)
+    {
+        if (fromPitch) return grounded ? 2 : 1;
+        return grounded ? 3 : 0;
+    }
 
     private bool CarriesFromPitch(int kind)
     {
@@ -2055,6 +2082,7 @@ public partial class BallBehaviour
         _ownershipRequested = false;
         _releaseReassert = false;
         _localFromPitch = false;
+        _localGrounded = false;
         _catchDeferred = false;
         if (HeldLocally()) ExitHold();
         AcceptSynced();

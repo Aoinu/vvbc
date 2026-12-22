@@ -204,8 +204,8 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public float pitchResultTimeoutSeconds = 5f;
     [Tooltip("A pitch result reporting bat contact waits this long for the ball's accepted hit. Default 2.")]
     public float hitConfirmSeconds = 2f;
-    [Tooltip("A third strike waits this long for the catch or the ground contact of the pitch. Default 3.")]
-    public float thirdStrikeWaitSeconds = 3f;
+    [Tooltip("A third strike waits this long, from the strike, for the catcher's catch or pick-up of the pitch. Default 2.")]
+    public float thirdStrikeWaitSeconds = 2f;
     [Tooltip("Catch and ground contact closer than this cannot be ordered: the catch stands. Default 0.08.")]
     public float catchGroundToleranceSeconds = 0.08f;
     [Tooltip("A flight this client started flying later than this after its release or hit is not known from its start (keep it at the Ball's maximumCatchupSeconds). Default 3.")]
@@ -262,7 +262,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public const int NoteContactUnconfirmed = 2;  // contact reported, no accepted hit in time: a swinging strike
     public const int NoteNoCrossing = 3;          // no plate crossing found, no swing: a ball
     public const int NotePitchNotAccepted = 4;    // dropped: the state takes no pitch
-    public const int NoteThirdStrikeUnknown = 5;  // neither catch nor ground contact seen: not caught
+    public const int NoteThirdStrikeUnknown = 5;  // neither catch nor ground contact in time: not caught
     public const int NoteCatchGroundOrder = 6;    // catch and ground contact too close: caught
     public const int NoteFairFoulUnknown = 7;
     public const int NoteOutOfPlay = 8;

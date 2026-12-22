@@ -100,6 +100,7 @@ public partial class UmpireEngineBehaviour
         _hist[MatchBallQueryBehaviour.HistoryPitcher] = number > 0 ? TP : 0;
         _hist[MatchBallQueryBehaviour.HistoryPitchNumber] = number;
         _hist[MatchBallQueryBehaviour.HistoryBatter] = batter;
+        _hist[MatchBallQueryBehaviour.HistoryCatch] = 0;
         _histTimes[0] = AtForTest(time);
         _histPositions[0] = position;
     }
@@ -118,6 +119,12 @@ public partial class UmpireEngineBehaviour
     }
     private void GroundForTest(bool batted, int pitcher, int number, Vector3 position, double time) { GroundContact(batted, pitcher, number, position, AtForTest(time)); }
     private void CatchForTest(int number, int holder, double time, Vector3 at) { HistForTest(MatchBallQueryBehaviour.KindPossession, number, holder, 0, time, at); }
+    // A hold of a ball that had touched the ground first, as the holder's own client saw it.
+    private void PickUpForTest(int number, int holder, double time, Vector3 at)
+    {
+        CatchForTest(number, holder, time, at);
+        _hist[MatchBallQueryBehaviour.HistoryCatch] = MatchBallQueryBehaviour.CatchGrounded;
+    }
     private void ThrowForTest(int number, int thrower, double time) { HistForTest(MatchBallQueryBehaviour.KindThrow, number, 0, 0, time, Vector3.zero); }
 
     private void EventForTest(int source, int type, int target, int baseIndex, int parts, int arg, double time)
@@ -354,7 +361,7 @@ public partial class UmpireEngineBehaviour
         PassForTest(110.0);
         // The pitch reaches the ground first; the catcher holds it later.
         GroundForTest(false, TP, 3, Vector3.zero, 109.6);
-        CatchForTest(3, TC, 110.2, Vector3.zero);
+        PickUpForTest(3, TC, 110.2, Vector3.zero);
         PassForTest(111.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught));
         Assert.AreEqual(0, BaseOfForTest(11), "the batter is a batter-runner");
@@ -379,7 +386,7 @@ public partial class UmpireEngineBehaviour
         ResultForTest(11, 3, ContactRules.PitchFlagSwing, 109.5);
         PassForTest(110.0);
         GroundForTest(false, TP, 3, Vector3.zero, 109.6);
-        CatchForTest(3, TC, 110.2, Vector3.zero);
+        PickUpForTest(3, TC, 110.2, Vector3.zero);
         PassForTest(111.0);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught));
         // The batter-runner reaches first; C throws there and 1B, on the bag, holds it later.
@@ -408,13 +415,13 @@ public partial class UmpireEngineBehaviour
         PassForTest(111.0);
         Assert.AreEqual(0, _lastOutRulings, "nothing known yet: wait");
         Assert.IsTrue(_open);
-        PassForTest(113.0);
+        PassForTest(111.6);
         Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught), "no catch and no ground after the wait: not caught");
         Assert.AreEqual(0, _p[PlayRules.PendingStrikeout], "the strikeout never stays pending");
         Assert.IsTrue(NotedForTest(NoteThirdStrikeUnknown), "the default is logged");
         Assert.AreEqual(0, BaseOfForTest(11), "the batter runs");
 
-        // Catch and ground contact too close to order: the catch stands.
+        // The catcher's catch beside this client's ground contact: the catch stands, no default.
         NewGameForTest();
         CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
         CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
@@ -424,8 +431,8 @@ public partial class UmpireEngineBehaviour
         CatchForTest(3, TC, 109.62, Vector3.zero);
         GroundForTest(false, TP, 3, Vector3.zero, 109.6);
         PassForTest(111.0);
-        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught), "catch and ground within tolerance: caught");
-        Assert.IsTrue(NotedForTest(NoteCatchGroundOrder));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught), "the catcher held it before the ground: caught");
+        Assert.AreEqual(0, _noteCount, "no default ruling");
         Assert.AreEqual(1, OutsForTest());
         Assert.AreEqual(0, _p[PlayRules.PendingStrikeout]);
         // The next pitch is called as usual (2026-12-11: the pending strikeout refused it).
@@ -433,6 +440,135 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(RuledForTest(PlayRules.JudgeBall), "the next batter's pitch is accepted");
         Assert.AreEqual(12, BatterForTest());
         Assert.AreEqual(1, BallsForTest());
+    }
+
+    // Two strikes, then a swing at pitch 3: released at 109.0, strike three at 109.5.
+    private void ThirdStrikeForTest()
+    {
+        NewGameForTest();
+        CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
+        CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
+        PitchForTest(3, 109.0);
+        ResultForTest(11, 3, ContactRules.PitchFlagSwing, 109.5);
+        PassForTest(110.0);
+    }
+
+    // Issue #68: the Owner pitches. Its own copy of the pitch flies without the avatar delay the
+    // catcher sees it with, so it lands here long before the stamp of the catch.
+    [TsukimiTest]
+    public void ACleanCatchOfThirdStrikeBeatsTheOwnersEarlierGroundContact()
+    {
+        ThirdStrikeForTest();
+        GroundForTest(false, TP, 3, Vector3.zero, 109.6);
+        CatchForTest(3, TC, 109.95, new Vector3(0f, 0.5f, -1f));
+        PassForTest(111.0);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught), "the catcher's own flight decides");
+        Assert.AreEqual(1, OutsForTest());
+        Assert.AreEqual(0, _noteCount, "no default ruling");
+    }
+
+    [TsukimiTest]
+    public void TheOwnersGroundContactWaitsForTheCatchOnItsWay()
+    {
+        ThirdStrikeForTest();
+        GroundForTest(false, TP, 3, Vector3.zero, 109.6);
+        PassForTest(110.6);
+        Assert.AreEqual(0, _lastOutRulings, "the catch may still arrive");
+        Assert.IsTrue(_open);
+        CatchForTest(3, TC, 109.95, new Vector3(0f, 0.5f, -1f));
+        PassForTest(110.8);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught));
+    }
+
+    [TsukimiTest]
+    public void APitchTheCatcherSawBounceIsNoStrikeoutCatch()
+    {
+        // This client saw no ground contact at all.
+        ThirdStrikeForTest();
+        PickUpForTest(3, TC, 109.9, Vector3.zero);
+        _hist[MatchBallQueryBehaviour.HistoryCatch] = MatchBallQueryBehaviour.CatchFromPitchGrounded;
+        PassForTest(110.8);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught), "settled by the catcher, before the wait ends");
+        Assert.AreEqual(0, BaseOfForTest(11), "the batter runs");
+        Assert.AreEqual(0, _noteCount);
+    }
+
+    [TsukimiTest]
+    public void WithoutACatchTheOwnersGroundContactDecidesAfterTheWait()
+    {
+        ThirdStrikeForTest();
+        GroundForTest(false, TP, 3, Vector3.zero, 109.6);
+        PassForTest(111.4);
+        Assert.AreEqual(0, _lastOutRulings, "1.9 s after the strike");
+        PassForTest(111.6);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught), "2.1 s after the strike");
+        Assert.AreEqual(0, _noteCount, "the ground was seen: no default ruling");
+        // A catch that arrives now changes nothing.
+        CatchForTest(3, TC, 109.95, new Vector3(0f, 0.5f, -1f));
+        PassForTest(112.0);
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeStrikeoutCaught));
+        Assert.AreEqual(0, _lateCatchNumber, "it was noticed for the log");
+        Assert.AreEqual(0, OutsForTest());
+        Assert.AreEqual(0, BaseOfForTest(11));
+    }
+
+    [TsukimiTest]
+    public void WithoutACatcherTheGroundContactDecidesAtOnce()
+    {
+        ThirdStrikeForTest();
+        _p[PlayRules.SnapRoles + MatchRules.DefenseTeam(_m) * RosterRules.RoleCount + RosterRules.RoleC] = 0;
+        GroundForTest(false, TP, 3, Vector3.zero, 109.6);
+        PassForTest(110.2);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeThirdStrikeUncaught), "nobody to wait for");
+    }
+
+    // The Possession of the catch was overwritten before it reached this client.
+    [TsukimiTest]
+    public void TheCatchersThrowFromThePitchStandsForItsCatch()
+    {
+        ThirdStrikeForTest();
+        GroundForTest(false, TP, 3, Vector3.zero, 109.6);
+        ThrowForTest(3, TC, 110.4);
+        _hist[MatchBallQueryBehaviour.HistoryPublisher] = TC;
+        PassForTest(110.6);
+        Assert.AreEqual(0, _lastOutRulings, "a throw that is not from the pitch's catch says nothing");
+        _hist[MatchBallQueryBehaviour.HistoryCatch] = MatchBallQueryBehaviour.CatchFromPitch;
+        PassForTest(110.7);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught));
+        Assert.AreEqual(1, OutsForTest());
+    }
+
+    // Issue #69: a chopper that lands beside home and is picked up at once is no foul tip.
+    [TsukimiTest]
+    public void ABallPickedUpBesideHomeIsNoFoulTip()
+    {
+        NewGameForTest();
+        CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
+        CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
+        double hit = HitPitchForTest(3, 109.0);
+        PickUpForTest(3, TC, hit + 0.2, new Vector3(-1.5f, 0f, 0f));
+        PassForTest(hit + 1.5);
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeFoulTip));
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoul), "fielded over foul ground");
+        Assert.AreEqual(2, StrikesForTest());
+        Assert.AreEqual(0, OutsForTest());
+    }
+
+    // Issue #69: a tip off a pitch that had bounced is still a foul tip, and strike three caught.
+    [TsukimiTest]
+    public void AFoulTipForStrikeThreeIsCaughtWhateverThePitchTouched()
+    {
+        NewGameForTest();
+        CallPitchForTest(1, ContactRules.PitchFlagZoneStrike, 101.0);
+        CallPitchForTest(2, ContactRules.PitchFlagZoneStrike, 105.0);
+        double hit = HitPitchForTest(3, 109.0);
+        GroundForTest(false, TP, 3, Vector3.zero, hit - 0.2);
+        CatchForTest(3, TC, hit + 0.08, new Vector3(0f, 0.8f, -0.9f));
+        PassForTest(hit + 1.5);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeFoulTip));
+        PassForTest(hit + 2.5);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeStrikeoutCaught), "a foul tip is a catch");
+        Assert.AreEqual(1, OutsForTest());
     }
 
     // The next pitch is released while the third strike still waits for its catch: the strikeout
