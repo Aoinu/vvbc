@@ -319,7 +319,8 @@ they match.
 | 1051 / 1052 / 1053 | Sweet Spot Tolerance I / II / III | gamma 0.90 / 0.80 / 0.70 |
 | 1061 | Contact Range Debuff | half width -2.0 cm |
 | 1071 | Contact Range I | half width +2.5 cm |
-| 1081 | Timing Tolerance I | yaw early 60 / late 45 deg (std 30 / 30) |
+| 1081 | Timing Tolerance I | yaw early 60 / late 45 deg (std 30 / 30); designed 2026-12-21, not implemented: timing window 10 ms (std 0) |
+| 1082 / 1083 | Timing Tolerance II / III | designed 2026-12-21, not implemented: yaw 60 / 45 deg, timing window 20 / 30 ms |
 
 They are settings on the local Bat Motion (`battedSpeedBonusTopKmh`, `battedSpeedCapKmh`,
 `speedQualityGamma`, `contactWidthOffset`, `timingEarlyYawDegrees` / `timingLateYawDegrees`;
@@ -356,6 +357,14 @@ never reaches).
   pass a gate wide enough for either kind, then a normal swing its own early / late tolerance and
   a Bunt the symmetric `timingYawDegrees`. The time window, the candidate search and the quality
   are unchanged.
+- **Timing Tolerance, timing window** (designed 2026-12-21, not implemented): the series gets
+  three stages and a second effect, the timing window (`AbilityTimingWindow`, ability 21, level,
+  milliseconds, standard 0; `BatMotionBehaviour.SetTimingWindow`). Within the window a normal
+  swing also makes contact where the Bat meets the line the Ball travels, chosen by the Bat yaw
+  closest to perpendicular; no Power or speed penalty. There is no debuff (the standard is the
+  point evaluation). Definition, selection order, cost limits and the estimate from the 12-20
+  logs: [Bat Contact: Timing window](bat-contact.md#timing-window-line-evaluation). All three
+  stages keep the yaw 60 / 45: the wider yaw adds fouls, the window adds fair balls.
 
 ### Order of calculation with several perks
 
@@ -368,7 +377,9 @@ the synced strength. Throw: limit → arm curve → elevation solve (unchanged).
 
 Batting: timing gate (wide) → Bunt classification → Homing (normal swing) → Bat length range →
 width with the Contact Range offset (normal swing) or the Bunt multiplier → kind's timing gate →
-quality, Power and caps as before → `ExitSpeed` (gamma, band, bonus, cap).
+quality, Power and caps as before → `ExitSpeed` (gamma, band, bonus, cap). With a timing window
+(designed, not implemented) the same order runs on the line point of each candidate, and the
+selection among candidates follows [Bat Contact](bat-contact.md#timing-window-line-evaluation).
 
 Running: Max Speed (speed multiplier, scales the acceleration) and Acceleration (multiplier,
 initial speed) combine as in [Running balance](#running-balance); Jump and the fence zone are

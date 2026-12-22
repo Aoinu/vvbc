@@ -51,7 +51,7 @@
 
 ### 1.3 変更後の系列一覧
 
-- Batting: Bunt / Homing I-III / Batted Ball Speed D, I-III / Sweet Spot D, I-III / Contact Range D, I / Timing Tolerance I
+- Batting: Bunt / Homing I-III / Batted Ball Speed D, I-III / Sweet Spot D, I-III / Contact Range D, I / Timing Tolerance I（2026-12-21 設計で I-III に拡張、未実装）
 - Pitching: Pitch Speed D, I-III / Spin D, I-III / Control D, I-III / Pitch Repertoire D, I-III
 - Running: Max Speed D, I-III / Acceleration D, I-III / Jump I
 - Fielding: Catch Radius D, I-III / Throw Speed D, I-III
@@ -110,7 +110,7 @@
 | Batted Ball Speed | +5 | −4 | −8 | −13 | 11-24 のまま |
 | Contact Range | +4 | −6 | | | 11-24 のまま |
 | Sweet Spot Tolerance | +4 | −3 | −6 | −10 | 11-24 のまま |
-| Timing Tolerance | | −5 | | | 11-24 のまま |
+| Timing Tolerance | | −5 | −9（案） | −14（案） | I は 11-24 のまま。II / III は 2026-12-21 設計（未実装、値は未確定） |
 | Bunt | | −4 | | | 11-24 のまま |
 | **Homing** | | −6 | −11 | **−18** | 新規。III は Pitch Speed III に次ぐ重さ |
 | Max Speed | +5 | −4 | −7 | **−14** | III を変更 |
@@ -121,6 +121,10 @@
 | **Landing Indicator** | | −3 | | | 新規 |
 
 - 値は `PerkCatalog` に perk ごとに持つ（デバフの獲得値も perk ごと）。全デバフの合計は 43 pt。
+- Timing Tolerance（2026-12-21 設計、未実装）: 3 段階にし、効果に許容時間（I ±10 ms / II ±20 ms / III ±30 ms、
+  標準 0）を加える。yaw は全段階 60 / 45。デバフは設けない（全デバフの合計 43 pt と §2.4 の検算は変わらない）。
+  新 id は 1082 / 1083。I は同じ −5 pt のまま効果が増える。II / III の値は案で、テストプレイ後に決める。
+  仕組みと 12-20 のログによる見積もりは [Bat Contact](bat-contact.md#timing-window-line-evaluation)。
 - Pitch Speed I / II（−8 / −14）は送球の効果がなくなっても 11-24 の値のまま。送球の分だけ割高な可能性があり、
   テストプレイ後の調整候補。
 
