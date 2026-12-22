@@ -43,6 +43,7 @@ public partial class BallBehaviour
         CancelHandPitchWait();
         _lineage = new PitchLineage();
         _flightGrounded = false;
+        _flightCarriedGround = false;
         flightSequence++;
         contactConsumed = false;
         _contactPending = false;
@@ -146,6 +147,7 @@ public partial class BallBehaviour
         ClearWake();
         CancelHandPitchWait();
         _flightGrounded = false;
+        _flightCarriedGround = false;
         if (body == null) return;
         ExitHold();
         flightSequence++;

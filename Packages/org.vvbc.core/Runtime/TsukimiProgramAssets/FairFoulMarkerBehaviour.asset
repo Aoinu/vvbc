@@ -22,7 +22,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    KindLanding: %SystemInt32,
     0\n    KindFence: %SystemInt32, 1\n    KindCrossing: %SystemInt32, 2\n    SlotLanding:
     %SystemInt32, 0\n    SlotCrossing: %SystemInt32, 1\n    HistoryEntries: %SystemInt32,
-    16\n    Stride: %SystemInt32, 10\n    ball: %VRCUdonUdonBehaviour, null\n   
+    16\n    Stride: %SystemInt32, 11\n    ball: %VRCUdonUdonBehaviour, null\n   
     .export ball\n    groundReference: %UnityEngineTransform, null\n    .export groundReference\n   
     firstBase: %UnityEngineTransform, null\n    .export firstBase\n    thirdBase:
     %UnityEngineTransform, null\n    .export thirdBase\n    landingMarker: %UnityEngineMeshRenderer,
@@ -6039,7 +6039,7 @@ MonoBehaviour:
     PUSH, __FindHit__SystemInt32_SystemInt32_e\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__entry\n       
     COPY\n        PUSH, __const_93\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__field\n       
     COPY\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__entry\n       
-    PUSH, __const_9\n        PUSH, __FindHit__SystemInt32_SystemInt32_intnl_1\n       
+    PUSH, __const_10\n        PUSH, __FindHit__SystemInt32_SystemInt32_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __FindHit__SystemInt32_SystemInt32_intnl_1\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__field\n       
     PUSH, __FindHit__SystemInt32_SystemInt32_intnl_2\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -7053,7 +7053,7 @@ MonoBehaviour:
     PUSH, __BallRadius_intnl_15\n        PUSH, __BallRadius_ret\n        COPY\n       
     JUMP_INDIRECT, __BallRadius_retjump\n        JUMP_INDIRECT, __BallRadius_retjump\n   
     HistField__SystemInt32_SystemInt32:\n        PUSH, __HistField__SystemInt32_SystemInt32_p_0\n       
-    PUSH, __const_9\n        PUSH, __HistField__SystemInt32_SystemInt32_intnl_0\n       
+    PUSH, __const_10\n        PUSH, __HistField__SystemInt32_SystemInt32_intnl_0\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __HistField__SystemInt32_SystemInt32_intnl_0\n        PUSH, __HistField__SystemInt32_SystemInt32_p_1\n       
     PUSH, __HistField__SystemInt32_SystemInt32_intnl_1\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -7389,7 +7389,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 98de96fa27e16d440aea3af4aa413973, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 5c2be368988d703b9db5c9e0c7ef690a1e3aa79a935443f433e5882241031aaa
+  sourceFingerprint: f5f25d53323588e139c0c8b742c9b8e6ed77e6fb2b9926a6520bcfb6e805b08d
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -7909,7 +7909,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    KindLanding: %SystemInt32,
     0\n    KindFence: %SystemInt32, 1\n    KindCrossing: %SystemInt32, 2\n    SlotLanding:
     %SystemInt32, 0\n    SlotCrossing: %SystemInt32, 1\n    HistoryEntries: %SystemInt32,
-    16\n    Stride: %SystemInt32, 10\n    ball: %VRCUdonUdonBehaviour, null\n   
+    16\n    Stride: %SystemInt32, 11\n    ball: %VRCUdonUdonBehaviour, null\n   
     .export ball\n    groundReference: %UnityEngineTransform, null\n    .export groundReference\n   
     firstBase: %UnityEngineTransform, null\n    .export firstBase\n    thirdBase:
     %UnityEngineTransform, null\n    .export thirdBase\n    landingMarker: %UnityEngineMeshRenderer,
@@ -13926,7 +13926,7 @@ MonoBehaviour:
     PUSH, __FindHit__SystemInt32_SystemInt32_e\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__entry\n       
     COPY\n        PUSH, __const_93\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__field\n       
     COPY\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__entry\n       
-    PUSH, __const_9\n        PUSH, __FindHit__SystemInt32_SystemInt32_intnl_1\n       
+    PUSH, __const_10\n        PUSH, __FindHit__SystemInt32_SystemInt32_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __FindHit__SystemInt32_SystemInt32_intnl_1\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__field\n       
     PUSH, __FindHit__SystemInt32_SystemInt32_intnl_2\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -14940,7 +14940,7 @@ MonoBehaviour:
     PUSH, __BallRadius_intnl_15\n        PUSH, __BallRadius_ret\n        COPY\n       
     JUMP_INDIRECT, __BallRadius_retjump\n        JUMP_INDIRECT, __BallRadius_retjump\n   
     HistField__SystemInt32_SystemInt32:\n        PUSH, __HistField__SystemInt32_SystemInt32_p_0\n       
-    PUSH, __const_9\n        PUSH, __HistField__SystemInt32_SystemInt32_intnl_0\n       
+    PUSH, __const_10\n        PUSH, __HistField__SystemInt32_SystemInt32_intnl_0\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __HistField__SystemInt32_SystemInt32_intnl_0\n        PUSH, __HistField__SystemInt32_SystemInt32_p_1\n       
     PUSH, __HistField__SystemInt32_SystemInt32_intnl_1\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -15281,7 +15281,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n    KindLanding: %SystemInt32,
     0\n    KindFence: %SystemInt32, 1\n    KindCrossing: %SystemInt32, 2\n    SlotLanding:
     %SystemInt32, 0\n    SlotCrossing: %SystemInt32, 1\n    HistoryEntries: %SystemInt32,
-    16\n    Stride: %SystemInt32, 10\n    ball: %VRCUdonUdonBehaviour, null\n   
+    16\n    Stride: %SystemInt32, 11\n    ball: %VRCUdonUdonBehaviour, null\n   
     .export ball\n    groundReference: %UnityEngineTransform, null\n    .export groundReference\n   
     firstBase: %UnityEngineTransform, null\n    .export firstBase\n    thirdBase:
     %UnityEngineTransform, null\n    .export thirdBase\n    landingMarker: %UnityEngineMeshRenderer,
@@ -21298,7 +21298,7 @@ MonoBehaviour:
     PUSH, __FindHit__SystemInt32_SystemInt32_e\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__entry\n       
     COPY\n        PUSH, __const_93\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__field\n       
     COPY\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__entry\n       
-    PUSH, __const_9\n        PUSH, __FindHit__SystemInt32_SystemInt32_intnl_1\n       
+    PUSH, __const_10\n        PUSH, __FindHit__SystemInt32_SystemInt32_intnl_1\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __FindHit__SystemInt32_SystemInt32_intnl_1\n        PUSH, __FindHit__SystemInt32_SystemInt32___inl28__field\n       
     PUSH, __FindHit__SystemInt32_SystemInt32_intnl_2\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -22312,7 +22312,7 @@ MonoBehaviour:
     PUSH, __BallRadius_intnl_15\n        PUSH, __BallRadius_ret\n        COPY\n       
     JUMP_INDIRECT, __BallRadius_retjump\n        JUMP_INDIRECT, __BallRadius_retjump\n   
     HistField__SystemInt32_SystemInt32:\n        PUSH, __HistField__SystemInt32_SystemInt32_p_0\n       
-    PUSH, __const_9\n        PUSH, __HistField__SystemInt32_SystemInt32_intnl_0\n       
+    PUSH, __const_10\n        PUSH, __HistField__SystemInt32_SystemInt32_intnl_0\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __HistField__SystemInt32_SystemInt32_intnl_0\n        PUSH, __HistField__SystemInt32_SystemInt32_p_1\n       
     PUSH, __HistField__SystemInt32_SystemInt32_intnl_1\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -22667,7 +22667,7 @@ MonoBehaviour:
   - "=_waitPosition\tArrayAlloc\t=UnityEngineVector3Array\t2\t\t\t\t\t"
   - "=_waitTime\tArrayAlloc\t=SystemDoubleArray\t2\t\t\t\t\t"
   - "=_waitHit\tArrayAlloc\t=SystemDoubleArray\t2\t\t\t\t\t"
-  - "=_histFields\tArrayAlloc\t=SystemInt32Array\t160\t\t\t\t\t"
+  - "=_histFields\tArrayAlloc\t=SystemInt32Array\t176\t\t\t\t\t"
   - "=_histTimes\tArrayAlloc\t=SystemDoubleArray\t16\t\t\t\t\t"
   - "=_histPositions\tArrayAlloc\t=UnityEngineVector3Array\t16\t\t\t\t\t"
   - "=Period\tPrimConst\t=SystemDouble\t0\tDouble:=4294967.296\t\t\t\t"
@@ -22764,7 +22764,7 @@ MonoBehaviour:
   - "=_waitPosition\tArrayAlloc\t=UnityEngineVector3Array\t2\t\t\t\t\t"
   - "=_waitTime\tArrayAlloc\t=SystemDoubleArray\t2\t\t\t\t\t"
   - "=_waitHit\tArrayAlloc\t=SystemDoubleArray\t2\t\t\t\t\t"
-  - "=_histFields\tArrayAlloc\t=SystemInt32Array\t160\t\t\t\t\t"
+  - "=_histFields\tArrayAlloc\t=SystemInt32Array\t176\t\t\t\t\t"
   - "=_histTimes\tArrayAlloc\t=SystemDoubleArray\t16\t\t\t\t\t"
   - "=_histPositions\tArrayAlloc\t=UnityEngineVector3Array\t16\t\t\t\t\t"
   - "=Period\tPrimConst\t=SystemDouble\t0\tDouble:=4294967.296\t\t\t\t"

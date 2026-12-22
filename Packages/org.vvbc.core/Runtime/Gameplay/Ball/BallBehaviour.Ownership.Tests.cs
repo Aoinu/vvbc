@@ -666,7 +666,7 @@ public partial class BallBehaviour
         _spin = Vector3.zero;
         _serverTime = time;
         _batterOrHolderId = kind == PossessionState ? holder : -1;
-        _hitStrengthOrWakeCoefficient = fromPitch ? FromPitchFlag : 0f;
+        _hitStrengthOrWakeCoefficient = CatchCode(fromPitch, false);
         _hold = (byte)hold;
         _publisherId = publisher;
         _pitchPitcher = pitcher;

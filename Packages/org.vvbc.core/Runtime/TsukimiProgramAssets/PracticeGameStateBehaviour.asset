@@ -7096,7 +7096,7 @@ MonoBehaviour:
     PUSH, __FollowBall_intnl_8\n        PUSH, __FollowBall_intnl_9\n        COPY\n       
     PUSH, __FollowBall_intnl_8\n        PUSH, __FollowBall___t6\n        COPY\n       
     PUSH, __FollowBall_intnl_8\n        PUSH, _ballHistoryCount\n        COPY\n   
-    __FollowBall_L5:\n        PUSH, __const_9\n        PUSH, __FollowBall_f\n       
+    __FollowBall_L5:\n        PUSH, __const_10\n        PUSH, __FollowBall_f\n       
     COPY\n        PUSH, __const_12\n        PUSH, __FollowBall_i\n        COPY\n   
     __FollowBall_L6:\n        PUSH, __FollowBall_i\n        PUSH, _ballHistoryCount\n       
     PUSH, __FollowBall_intnl_10\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -19254,7 +19254,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: e3840ae2208fbf343b19361c40d335fc, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 90e678e451493752b25ff948e3dde41b653723391815b29ba0a3fdadaf10b27a
+  sourceFingerprint: 2a56d071ad4c40cd62fa831e116993bde9b50bde21ab642be9b79a0ad2ca4831
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -27336,7 +27336,7 @@ MonoBehaviour:
     PUSH, __FollowBall_intnl_8\n        PUSH, __FollowBall_intnl_9\n        COPY\n       
     PUSH, __FollowBall_intnl_9\n        PUSH, __FollowBall___t6\n        COPY\n       
     PUSH, __FollowBall___t6\n        PUSH, _ballHistoryCount\n        COPY\n    __FollowBall_L5:\n       
-    PUSH, __const_9\n        PUSH, __FollowBall_f\n        COPY\n        PUSH, __const_12\n       
+    PUSH, __const_10\n        PUSH, __FollowBall_f\n        COPY\n        PUSH, __const_12\n       
     PUSH, __FollowBall_i\n        COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown
     no-computed-jump\"\n    __FollowBall_L6:\n        PUSH, __FollowBall_i\n       
     PUSH, _ballHistoryCount\n        PUSH, __FollowBall_intnl_10\n        EXTERN,
@@ -48141,7 +48141,7 @@ MonoBehaviour:
     PUSH, __FollowBall_intnl_8\n        PUSH, __FollowBall_intnl_9\n        COPY\n       
     PUSH, __FollowBall_intnl_8\n        PUSH, __FollowBall___t6\n        COPY\n       
     PUSH, __FollowBall_intnl_8\n        PUSH, _ballHistoryCount\n        COPY\n   
-    __FollowBall_L5:\n        PUSH, __const_9\n        PUSH, __FollowBall_f\n       
+    __FollowBall_L5:\n        PUSH, __const_10\n        PUSH, __FollowBall_f\n       
     COPY\n        PUSH, __const_12\n        PUSH, __FollowBall_i\n        COPY\n   
     __FollowBall_L6:\n        PUSH, __FollowBall_i\n        PUSH, _ballHistoryCount\n       
     PUSH, __FollowBall_intnl_10\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -60309,7 +60309,7 @@ MonoBehaviour:
   - "=_noBases\tArrayAlloc\t=SystemInt32Array\t3\t\t\t\t\t"
   - "=_effective\tArrayAlloc\t=SystemInt32Array\t94\t\t\t\t\t"
   - "=_listeners\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
-  - "=_ballHistory\tArrayAlloc\t=SystemInt32Array\t160\t\t\t\t\t"
+  - "=_ballHistory\tArrayAlloc\t=SystemInt32Array\t176\t\t\t\t\t"
   - "=_ballHistoryTimes\tArrayAlloc\t=SystemDoubleArray\t16\t\t\t\t\t"
   - "=_aiRoles\tArrayAlloc\t=SystemInt32Array\t20\t\t\t\t\t"
   - "=_wireAt\tArrayAlloc\t=SystemUInt16Array\t0\t\t\t\t\t"
@@ -60401,7 +60401,7 @@ MonoBehaviour:
   - "=_noBases\tArrayAlloc\t=SystemInt32Array\t3\t\t\t\t\t"
   - "=_effective\tArrayAlloc\t=SystemInt32Array\t94\t\t\t\t\t"
   - "=_listeners\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
-  - "=_ballHistory\tArrayAlloc\t=SystemInt32Array\t160\t\t\t\t\t"
+  - "=_ballHistory\tArrayAlloc\t=SystemInt32Array\t176\t\t\t\t\t"
   - "=_ballHistoryTimes\tArrayAlloc\t=SystemDoubleArray\t16\t\t\t\t\t"
   - "=_aiRoles\tArrayAlloc\t=SystemInt32Array\t20\t\t\t\t\t"
   - "=_wireAt\tArrayAlloc\t=SystemUInt16Array\t0\t\t\t\t\t"

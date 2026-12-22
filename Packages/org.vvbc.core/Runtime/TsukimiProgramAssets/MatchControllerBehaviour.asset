@@ -27275,7 +27275,7 @@ MonoBehaviour:
     PUSH, __const_12\n        PUSH, __VvbcBodyU_OnBallPitchReleased_intnl_12\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __VvbcBodyU_OnBallPitchReleased_intnl_12\n        PUSH, __VvbcBodyU_OnBallPitchReleased_start\n       
-    COPY\n        PUSH, __const_9\n        PUSH, __VvbcBodyU_OnBallPitchReleased_f\n       
+    COPY\n        PUSH, __const_10\n        PUSH, __VvbcBodyU_OnBallPitchReleased_f\n       
     COPY\n        PUSH, __const_12\n        PUSH, __VvbcBodyU_OnBallPitchReleased_i\n       
     COPY\n    __VvbcBodyU_OnBallPitchReleased_L8:\n        PUSH, __VvbcBodyU_OnBallPitchReleased_i\n       
     PUSH, _ballHistoryCount\n        PUSH, __VvbcBodyU_OnBallPitchReleased_intnl_13\n       
@@ -53384,7 +53384,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 65e5a5af3484c954a9d00f0c3d6ad6bd, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: a181d6c43251230a4eb74200a2695541ef957ede9b310cd60b74be97f185386f
+  sourceFingerprint: 34366ddecace69e50a0bf402cc99b220979b0a802b929a9732659bc153268ec0
   compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -82444,7 +82444,7 @@ MonoBehaviour:
     PUSH, __const_12\n        PUSH, __VvbcBodyU_OnBallPitchReleased_intnl_12\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __VvbcBodyU_OnBallPitchReleased_intnl_12\n        PUSH, __VvbcBodyU_OnBallPitchReleased_start\n       
-    COPY\n        PUSH, __const_9\n        PUSH, __VvbcBodyU_OnBallPitchReleased_f\n       
+    COPY\n        PUSH, __const_10\n        PUSH, __VvbcBodyU_OnBallPitchReleased_f\n       
     COPY\n        PUSH, __const_12\n        PUSH, __VvbcBodyU_OnBallPitchReleased_i\n       
     COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n   
     __VvbcBodyU_OnBallPitchReleased_L8:\n        PUSH, __VvbcBodyU_OnBallPitchReleased_i\n       
@@ -138651,7 +138651,7 @@ MonoBehaviour:
     PUSH, __const_12\n        PUSH, __VvbcBodyU_OnBallPitchReleased_intnl_12\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __VvbcBodyU_OnBallPitchReleased_intnl_12\n        PUSH, __VvbcBodyU_OnBallPitchReleased_start\n       
-    COPY\n        PUSH, __const_9\n        PUSH, __VvbcBodyU_OnBallPitchReleased_f\n       
+    COPY\n        PUSH, __const_10\n        PUSH, __VvbcBodyU_OnBallPitchReleased_f\n       
     COPY\n        PUSH, __const_12\n        PUSH, __VvbcBodyU_OnBallPitchReleased_i\n       
     COPY\n    __VvbcBodyU_OnBallPitchReleased_L8:\n        PUSH, __VvbcBodyU_OnBallPitchReleased_i\n       
     PUSH, _ballHistoryCount\n        PUSH, __VvbcBodyU_OnBallPitchReleased_intnl_13\n       
@@ -164780,7 +164780,7 @@ MonoBehaviour:
   - "=_editLastSequence\tArrayAlloc\t=SystemInt32Array\t8\t\t\t\t\t"
   - "=_editBatters\tArrayAlloc\t=SystemInt32Array\t18\t\t\t\t\t"
   - "=_editPitchers\tArrayAlloc\t=SystemInt32Array\t2\t\t\t\t\t"
-  - "=_ballHistory\tArrayAlloc\t=SystemInt32Array\t160\t\t\t\t\t"
+  - "=_ballHistory\tArrayAlloc\t=SystemInt32Array\t176\t\t\t\t\t"
   - "=_ballHistoryTimes\tArrayAlloc\t=SystemDoubleArray\t16\t\t\t\t\t"
   - "=_history\tArrayAlloc\t=SystemInt32Array\t114\t\t\t\t\t"
   - "=_historyTimes\tArrayAlloc\t=SystemDoubleArray\t12\t\t\t\t\t"
@@ -164983,7 +164983,7 @@ MonoBehaviour:
   - "=_editLastSequence\tArrayAlloc\t=SystemInt32Array\t8\t\t\t\t\t"
   - "=_editBatters\tArrayAlloc\t=SystemInt32Array\t18\t\t\t\t\t"
   - "=_editPitchers\tArrayAlloc\t=SystemInt32Array\t2\t\t\t\t\t"
-  - "=_ballHistory\tArrayAlloc\t=SystemInt32Array\t160\t\t\t\t\t"
+  - "=_ballHistory\tArrayAlloc\t=SystemInt32Array\t176\t\t\t\t\t"
   - "=_ballHistoryTimes\tArrayAlloc\t=SystemDoubleArray\t16\t\t\t\t\t"
   - "=_history\tArrayAlloc\t=SystemInt32Array\t114\t\t\t\t\t"
   - "=_historyTimes\tArrayAlloc\t=SystemDoubleArray\t12\t\t\t\t\t"

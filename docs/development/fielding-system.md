@@ -391,8 +391,7 @@ owner seen before an unseen intermediate owner would be taken as the source.
 A catcher can catch a pitch on its own client before the batter's Hit of that pitch reaches it, and
 then win ownership. Ownership alone would let that catch replace the hit everywhere. A Possession
 or Throw therefore carries whether it continues a catch (or pickup) of the pitch flight itself (the
-pitch, or a throw of a ball caught from it) in the float that Hit and Pitch use for strength and
-wake (`FromPitchFlag`); no synced field was added.
+pitch, or a throw of a ball caught from it) in the [catch code](#the-catch-code).
 
 The order of a Hit and a catch of the same pitch is where they happened along the pitch's path, not
 their server-time stamps: a hand pitch is shown on each client later by that client's view of the
@@ -498,6 +497,33 @@ capsule meets at once). Throws, batted balls and any other flight are caught ins
 anywhere else. A pitch below, above or wide of the box (in the dirt, for example) cannot be hit and
 is caught as usual. The rule holds on every lane, bullpens included. The main plate's zone ends
 0.70 m behind the plate's rear tip, so the catcher receives the pitch behind that.
+
+### The catch code
+
+A Possession or Throw carries how its publisher came to the ball in the float that Hit and Pitch use
+for strength and wake (`CatchCode`; no synced field was added):
+
+| Code | Meaning |
+|---|---|
+| 0 | neither of the below |
+| 1 | from the pitch flight itself, not on the ground before |
+| 2 | from the pitch flight itself, after it had touched the ground |
+| 3 | any other ball, after it had touched the ground |
+
+"Touched the ground" is what the publisher's own flight showed when the ball was taken (glove, hand or
+AI actor). It stays with the ball from the glove to the hand and into the throw, and is cleared by a
+recall, a departed holder, a rejected pickup, a hit that replaces the catch and every pitch or hit.
+The umpire reads it for third strikes and foul tips only
+([automatic-umpire.md](automatic-umpire.md#third-strike)).
+
+### A hit that starts inside a glove
+
+The contact point can lie inside the catcher's catch capsule (issue #69: a fair or foul ball was
+caught at flight time 0 on the catcher's client). A batted ball that starts inside this client's
+capsule is caught there only when it moves toward the capsule's axis (a foul tip); one that moves away
+is not caught, neither in the catch-up nor in the free flight, before it has left the capsule once
+(`FieldingMath.LeavingCapsule`, `_leavingFlight`). It holds for every fielder's glove. AI actors catch
+by their own reach and are not covered.
 
 ### Catches during network catch-up
 

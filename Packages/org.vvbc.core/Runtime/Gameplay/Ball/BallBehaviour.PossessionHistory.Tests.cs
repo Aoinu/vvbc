@@ -1,4 +1,5 @@
 using Tsukimi;
+using VRC.SDKBase;
 
 // The local history of accepted states that tag verification reads: newest first, every kind, a
 // repeated state once, bounded, never for a LocalRig ball.
@@ -117,5 +118,64 @@ public partial class BallBehaviour
         Assert.AreEqual(HistoryKindHandPitch, HistoryFieldForTest(2, HistoryKind));
         Assert.AreEqual(4, HistoryFieldForTest(2, HistoryPitchNumber));
         Assert.AreEqual(101.0, HistoryTimeForTest(2), "the release time");
+    }
+
+    // Issue #68: whether the ball had touched the ground is what the holder's own flight showed;
+    // it follows the ball into the throw and never outlives the ball it was read from.
+    [TsukimiTest]
+    public void ATakenBallKeepsWhetherItsFlightHadTouchedTheGround()
+    {
+        VRCPlayerApi host = Mimic.Join();
+        Networking.SetOwner(host, gameObject);
+        Mimic.Become(host);
+        UnityEngine.Vector3 at = new UnityEngine.Vector3(0f, 0.5f, -1f);
+        int actor = AiPlanRules.ActorId(15);
+        _lineage = LineageForTest(host.playerId, 7);
+        _flightFromPitch = true;
+        _flightGrounded = false;
+        CatchByAi(15, at, 25f, 100.0);
+        Assert.AreEqual(1, HistoryFieldForTest(0, HistoryCatch), "caught before the ground");
+        Assert.IsTrue(AiRelease(actor, at, new UnityEngine.Vector3(0f, 0f, 20f), UnityEngine.Vector3.zero, 101.0));
+        Assert.AreEqual(1, HistoryFieldForTest(0, HistoryCatch), "its throw says so too");
+
+        _flightFromPitch = true;
+        _flightGrounded = true;
+        CatchByAi(15, at, 25f, 102.0);
+        Assert.AreEqual(2, HistoryFieldForTest(0, HistoryCatch), "caught after the ground");
+        Assert.IsTrue(AiRelease(actor, at, new UnityEngine.Vector3(0f, 0f, 20f), UnityEngine.Vector3.zero, 103.0));
+        Assert.AreEqual(2, HistoryFieldForTest(0, HistoryCatch));
+        Assert.IsFalse(_flightGrounded, "the throw itself has not bounced");
+        CatchByAi(15, at, 25f, 104.0);
+        Assert.AreEqual(2, HistoryFieldForTest(0, HistoryCatch), "the ball had, all the same");
+
+        StartFlight(at, UnityEngine.Vector3.forward, UnityEngine.Vector3.zero, false);
+        _flightFromPitch = false;    // StartFlight stops before this without a Rigidbody (tests)
+        CatchByAi(15, at, 25f, 105.0);
+        Assert.AreEqual(0, HistoryFieldForTest(0, HistoryCatch), "a new flight starts clean");
+        StartFlight(at, UnityEngine.Vector3.forward, UnityEngine.Vector3.zero, false);
+        _flightGrounded = true;
+        CatchByAi(15, at, 25f, 106.0);
+        Assert.AreEqual(3, HistoryFieldForTest(0, HistoryCatch), "a batted ball off the ground");
+    }
+
+    [TsukimiTest]
+    public void TheCatchCodeSurvivesTheSnapshot()
+    {
+        for (int code = 0; code < 4; code++)
+        {
+            _kind = (byte)PossessionState;
+            _hitStrengthOrWakeCoefficient = code;
+            Assert.AreEqual(code, CatchCode(SyncedFromPitch(), SyncedGrounded()));
+            _acceptedKind = ThrowState;
+            _acceptedFromPitch = SyncedFromPitch();
+            _acceptedGrounded = SyncedGrounded();
+            _hitStrengthOrWakeCoefficient = -1f;
+            CopyAccepted();
+            Assert.AreEqual((float)code, _hitStrengthOrWakeCoefficient, "the owner sends what it accepted");
+        }
+        _kind = (byte)HitState;
+        _hitStrengthOrWakeCoefficient = 2f;
+        Assert.IsFalse(SyncedGrounded(), "a hit's strength is no catch code");
+        Assert.IsFalse(SyncedFromPitch());
     }
 }

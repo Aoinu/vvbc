@@ -123,6 +123,58 @@ public partial class BallBehaviour
         _catchUpGlove = null;
     }
 
+    // Issue #69: the contact point lies inside the catcher's capsule. A ball struck away from the
+    // glove is no catch; one coming at it (a foul tip) is.
+    [TsukimiTest]
+    public void AHitThatStartsInsideTheGloveIsCaughtOnlyWhenItHeadsForIt()
+    {
+        Vector3 gravity = new Vector3(0f, -9.81f, 0f);
+        GloveBehaviour glove = _localGlove;
+        glove.catchCenter = Vector3.zero;
+        glove.catchHalfAxis = new Vector3(0.2f, 0f, 0f);
+        glove.catchRadius = 0.3f;
+        _catchUpGlove = glove;
+        _catchUpLead = false;
+        _acceptedKind = HitState;
+        Vector3 contact = new Vector3(0f, 0f, 0.2f);
+        _catchUpCaught = false;
+        AdvanceToGroundOn(contact, new Vector3(0f, 0f, 20f), Vector3.zero, new BallWake(), 0.2f, 0.02f, 0f, true, 0, gravity);
+        bool away = _catchUpCaught;
+        Assert.IsFalse(away, "struck away from the glove");
+        _catchUpCaught = false;
+        AdvanceToGroundOn(contact, new Vector3(0f, 0f, -20f), Vector3.zero, new BallWake(), 0.2f, 0.02f, 0f, true, 0, gravity);
+        bool toward = _catchUpCaught;
+        Assert.IsTrue(toward, "a tip into the glove");
+        _catchUpCaught = false;
+        AdvanceToGroundOn(new Vector3(0f, 0f, 2f), new Vector3(0f, 0f, -20f), Vector3.zero, new BallWake(), 0.2f, 0.02f, 0f, true, 0, gravity);
+        bool outside = _catchUpCaught;
+        Assert.IsTrue(outside, "a hit that flies into the glove from outside");
+        _catchUpGlove = null;
+        _catchUpCaught = false;
+    }
+
+    // The same rule for the free flight after the start: blocked until the ball has left once.
+    [TsukimiTest]
+    public void AHitLeavingTheGloveIsMarkedOnlyWhileItMovesOutOfIt()
+    {
+        GloveBehaviour glove = _localGlove;
+        glove.catchCenter = Vector3.zero;
+        glove.catchHalfAxis = new Vector3(0.2f, 0f, 0f);
+        glove.catchRadius = 0.3f;
+        glove.catchReady = true;
+        MarkLeavingGlove(new Vector3(0f, 0f, 0.2f), new Vector3(0f, 0f, 20f));
+        Assert.AreEqual(flightSequence, _leavingFlight, "inside, heading out");
+        CheckLocalCatch(glove, new Vector3(0f, 0f, 0.25f));
+        Assert.AreEqual(flightSequence, _leavingFlight, "still inside");
+        CheckLocalCatch(glove, new Vector3(0f, 0f, 1f));
+        Assert.AreEqual(-1, _leavingFlight, "left it once");
+        Assert.AreEqual(HoldFree, LocalHoldState(), "never caught on the way out");
+        MarkLeavingGlove(new Vector3(0f, 0f, 0.2f), new Vector3(0f, 0f, -20f));
+        Assert.AreEqual(-1, _leavingFlight, "heading into the glove");
+        MarkLeavingGlove(new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, 20f));
+        Assert.AreEqual(-1, _leavingFlight, "outside from the start");
+    }
+
     [TsukimiTest]
     public void ACatchOfAHeldBackThrowIsStampedAtTheFlightsTime()
     {

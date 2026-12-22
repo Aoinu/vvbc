@@ -15,7 +15,7 @@ using UnityEngine;
 public partial class BallBehaviour
 {
     public const int PossessionHistoryCapacity = 16;
-    public const int PossessionHistoryStride = 10;
+    public const int PossessionHistoryStride = 11;
     public const int HistorySequence = 0;
     public const int HistoryPublisher = 1;
     public const int HistoryIsPossession = 2;   // 1 when the state is a possession
@@ -26,6 +26,7 @@ public partial class BallBehaviour
     public const int HistoryPitchNumber = 7;
     public const int HistoryBatter = 8;         // the batter of a hit (0 otherwise)
     public const int HistoryBunt = 9;           // 1 when the hit is a bunt (0 otherwise)
+    public const int HistoryCatch = 10;         // CatchCode of a possession or throw (0 otherwise)
 
     // Kinds of an accepted state (the synced kind's numbers).
     public const int HistoryKindStage = 1;
@@ -102,6 +103,7 @@ public partial class BallBehaviour
         _possessionHistory[at + HistoryPitchNumber] = _acceptedLineage.number;
         _possessionHistory[at + HistoryBatter] = _acceptedKind == HitState ? _acceptedBatterId : 0;
         _possessionHistory[at + HistoryBunt] = _acceptedKind == HitState && HitSoundCodeIsBunt(_acceptedHitStrength) ? 1 : 0;
+        _possessionHistory[at + HistoryCatch] = CatchCode(_acceptedFromPitch, _acceptedGrounded);
         _possessionHistoryTimes[_possessionHistoryNext] = _acceptedServerTime;
         _possessionHistoryPositions[_possessionHistoryNext] = _acceptedPosition;
         _possessionHistoryFromPitch[_possessionHistoryNext] = _acceptedFromPitch;
