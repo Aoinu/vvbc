@@ -1,3 +1,7 @@
 [submodule "Packages/org.vvbc.assets"]
 	path = Packages/org.vvbc.assets
 	url = https://github.com/Aoinu/vvbc-assets.git
+[submodule "Assets/VVBCPrivate"]
+	path = Assets/VVBCPrivate
+	url = https://github.com/Aoinu/vvbc-private-assets.git
+	update = none

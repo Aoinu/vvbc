@@ -17,8 +17,8 @@ this design are in [config-data-audit.md](config-data-audit.md).
 | `VVBCConfigRootBehaviour` (T#) | `Packages/org.vvbc.core/Runtime/Gameplay/VVBCConfigRootBehaviour.cs` | The scene's baked copy. Fields have the same names as the asset's fields |
 | Bake, validation, build check | `Packages/org.vvbc.core/Editor/Config/VVBCConfigBake.cs` | Below |
 
-The development project's `Assets/Development/Config/VVBC Development Config.asset` lists
-`Ballpark` and `TestStadium` and assigns the development recordings in `Assets/Development/Sounds`
+The development project's `Assets/VVBCPrivate/Development/Config/VVBC Development Config.asset` lists
+`Ballpark` and `TestStadium` and assigns the development recordings in `Assets/VVBCPrivate/Development/Sounds`
 (fast-pitch catch threshold 100 km/h). Prefab overrides of these settings are not used.
 
 ## Scene setup

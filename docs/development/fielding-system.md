@@ -92,8 +92,8 @@ separate model, the mirror image of the left one, with its own pose under `Mount
 shows the one for the hand the glove is on (`throwHand`, synced; while calibrating the draft hand)
 and hides the other; without a right-hand visual `visual` is shown on both hands. Nothing else
 depends on the hand's visual: the catch capsule, `BallSocket` and `TagSensor` are unchanged. The
-development template places `Assets/Development/Models/Glove.fbx` as `visual` and its mirrored
-mesh (`Assets/Development/Models/Glove_RightHand.asset`, local like the FBX: a copy of its mesh
+development template places `Assets/VVBCPrivate/Development/Models/Glove.fbx` as `visual` and its mirrored
+mesh (`Assets/VVBCPrivate/Development/Models/Glove_RightHand.asset`, private like the FBX: a copy of its mesh
 with X negated, normals and tangents mirrored and the triangles reversed) as `rightHandVisual`, posed as the mirror image of the left one through
 the plane of the hand bone's X (fingers) and Z (thumb) axes, which are the same on both hands
 ([hand tracking axes](manual-pitching.md)).

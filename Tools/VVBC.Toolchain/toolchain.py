@@ -24,6 +24,9 @@ SYNC_METHODS = {'None': 1, 'Continuous': 2, 'Manual': 3}
 NO_VARIABLE_SYNC = 'NoVariableSync'
 # Tracked development scenes and prefabs (Ballpark, its prefabs, the simulation scene).
 DEVELOPMENT_SCENES = 'Assets/VirtualVenueBaseballComponents'
+# Written by the SDK and TextMesh Pro in every project that uses the packages.
+GENERATED_ASSETS = ('SerializedUdonPrograms', 'TextMesh Pro')
+SERIALIZED = {'.anim', '.asset', '.controller', '.mat', '.overrideController', '.prefab', '.unity', '.meta'}
 UNITY_EVENTS = {'Start', 'Update', 'LateUpdate', 'FixedUpdate', 'OnEnable', 'OnDisable', 'OnDestroy'}
 
 
@@ -81,7 +84,36 @@ class Toolchain:
             raise ValueError('Fixture Program Asset/source GUID mismatch')
         self.check_local_entries()
         self.check_sync_modes()
+        self.check_project_references()
         return metadata
+
+    def check_project_references(self):
+        """The packages reference nothing under Assets/ (docs/development/worktrees.md).
+
+        Assets/ holds the private submodule and local files, which a public clone does not have. Only
+        files present in this checkout can be recognized, so CI cannot find these references.
+        """
+        project = {}
+        assets = self.root / 'Assets'
+        for meta in assets.rglob('*.meta'):
+            relative = meta.relative_to(self.root).as_posix()[:-len('.meta')]
+            if relative.split('/')[1] in GENERATED_ASSETS:
+                continue
+            guid = re.search(r'^guid: ([a-f0-9]{32})', meta.read_text(encoding='utf-8-sig'), re.M)
+            if guid:
+                project[guid.group(1)] = relative
+        problems = set()
+        for package in (CORE, ASSETS):
+            for path in (self.root / package).rglob('*'):
+                # Program Assets are compiler output and by far the largest files of the package.
+                if path.suffix not in SERIALIZED or path.parent.name == 'TsukimiProgramAssets' or not path.is_file():
+                    continue
+                for guid in re.findall(rb'guid: ([a-f0-9]{32})', path.read_bytes()):
+                    target = project.get(guid.decode())
+                    if target:
+                        problems.add(f'{path.relative_to(self.root).as_posix()} -> {target}')
+        if problems:
+            raise ValueError('Packages reference project assets: ' + ', '.join(sorted(problems)))
 
     def check_local_entries(self):
         """A synced Behaviour exports no local action under a network-callable name.

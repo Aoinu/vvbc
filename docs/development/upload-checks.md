@@ -82,8 +82,8 @@ MeshRenderer 側のフォントマテリアルで行われるので実際には�
   `PitchSettingsPage`）と Ballpark に直接置かれたもの（`Bases/*/TouchBox` の音、AI アイコンなど）は
   2026-12-15 に一度だけ直接修正した。以後の後退はこのテストが検出する。
 
-除外は現在なし。2026-12-15 に QvPen（`Packages/net.ureishi.qvpen/`）、FpsViewer2（`Assets/FpsViewer2/`）、
-PUDDLE（`Assets/Anagura_Works/`、`BoxMipFilter`）をリポジトリ外として除外したが、2026-12-17 に
+除外は現在なし。2026-12-15 に QvPen（`Packages/net.ureishi.qvpen/`）、FpsViewer2（現 `Assets/VVBCPrivate/FpsViewer2/`）、
+PUDDLE（現 `Assets/VVBCPrivate/Anagura_Works/`、`BoxMipFilter`）をリポジトリ外として除外したが、2026-12-17 に
 Ballpark 上の QvPen と FpsViewer2 を直接修正し、PUDDLE は該当がなくなったため、すべて外した。
 
 ## SDK 更新時の目視確認

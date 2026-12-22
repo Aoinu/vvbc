@@ -11,7 +11,7 @@ namespace VVBC.Toolchain
     // helpers below need the PUDDLE model.
     public static class AiFielderAnimationBuilder
     {
-        public const string ModelPath = "Assets/Anagura_Works/PUDDLE/PUDDLE Baseball.prefab";
+        public const string ModelPath = "Assets/VVBCPrivate/Anagura_Works/PUDDLE/PUDDLE Baseball.prefab";
         public const string ClipFolder = "Assets/VirtualVenueBaseballComponents/Animations/AiFielder";
         public const float ThrowRelease = 0.7f;
 
