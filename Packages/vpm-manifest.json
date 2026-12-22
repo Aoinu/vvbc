@@ -48,7 +48,7 @@
       "dependencies": {}
     },
     "black.kit.launchpadicons": {
-      "version": "0.14.1",
+      "version": "0.15.0",
       "dependencies": {}
     },
     "black.kit.toybox": {
@@ -72,13 +72,13 @@
       }
     },
     "net.kwxxw.yama-stream": {
-      "version": "1.5.19",
+      "version": "1.5.22",
       "dependencies": {
         "com.vrchat.worlds": ">=3.7.1"
       }
     },
     "com.mochie.shaders": {
-      "version": "2.0.0",
+      "version": "2.0.3",
       "dependencies": {}
     }
   }
