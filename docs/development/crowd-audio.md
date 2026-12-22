@@ -14,7 +14,7 @@ sequencer package designed elsewhere; this document only fixes the small hand-ov
 | # | Decision |
 |---|---|
 | D1 | One **neutral** crowd. No home/away split: a reaction is the same whoever benefits, and the 1B and 3B sides always sound the same (2026-12-20). |
-| D2 | **Practice mode: the ambient murmur only.** No automatic reactions, no boos. |
+| D2 | **Practice mode: the ambient murmur only.** No automatic reactions, no boos. The **home-run presentation** (the `HomeRun` reaction and the `HomeRun` organ sting) plays in **every mode**, practice included (2026-12-22). |
 | D3 | The umpire console's manual effect buttons stay, and play **the same clips** as the automatic reactions. |
 | D4 | **Boos** when the pitcher makes a pickoff throw for the **second time or more** (see *Pickoffs*). |
 | D5 | **No chants** (掛け声) in the crowd. |
@@ -181,8 +181,8 @@ stops with it.
   the highest one only.
 - **Swell resolution:** a `Swell` is resolved by the next reaction of the same play (cross-fade into
   it), or fades out by itself after `swellMaxSeconds`.
-- Practice / no match: automatic reactions are not played (D2). The umpire's manual buttons always
-  play (D3: a person asked for it).
+- Practice / no match: automatic reactions are not played, except the home run (D2). The umpire's
+  manual buttons always play (D3: a person asked for it).
 
 ### Triggers
 
@@ -250,10 +250,11 @@ per moment, made in advance); this section fixes when and how they play.
 | `GameStart` | the match phase becomes playing (before the first pitch) | the first live play, or the clip ends |
 | `GameEnd` | after the `GameEnd` reaction | the clip ends |
 | `Strikeout` (sting) | a strikeout that puts the batter out (strike three with `PaStrikeout`, `StrikeoutCaught`; not an uncaught third strike the batter runs on), either team | the clip ends |
-| `HomeRun` (sting) | the `HomeRun` reaction: the automatic home-run award or the umpire's HOME RUN button (in a match) | the next live play, or the clip ends |
+| `HomeRun` (sting) | the `HomeRun` reaction: the automatic home-run award or the umpire's HOME RUN button (every mode, D2) | the next live play, or the clip ends |
 
 Each moment has a clip pool (0 or more clips; empty = nothing plays, so a world can leave any
-moment out). One clip is picked at random. Interludes play in matches only, never in practice.
+moment out). One clip is picked at random. Interludes play in matches only, never in practice; the `HomeRun` sting is the exception and plays
+in every mode (D2).
 
 **Stings** (decided 2026-12-20): `Strikeout` and `HomeRun` play at the same time as the crowd's
 reaction (`Applause`, `HomeRun`) on the organ voices, so they never take a reaction slot. A break

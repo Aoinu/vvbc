@@ -66,6 +66,17 @@ public partial class CrowdBehaviour
     }
 
     [TsukimiTest]
+    public void TheHomeRunPresentationPlaysInEveryMode()
+    {
+        _state = MatchRules.NewState();
+        Follow(false, false, 9);
+        Assert.IsFalse(matchPlaying);
+        PlayReaction(ReactionHomeRun, false);
+        Assert.AreEqual(ReactionHomeRun, GetPendingReaction(), "the automatic home run plays in practice");
+        Assert.IsFalse(StartInterlude(MomentTime, 3), "other interludes: matches only");
+    }
+
+    [TsukimiTest]
     public void TheHighestReactionOfAPassWins()
     {
         Queue(ReactionSurprise);

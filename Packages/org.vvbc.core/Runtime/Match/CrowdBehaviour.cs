@@ -715,12 +715,12 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     }
 
     // The umpire's effects (manual = a press: plays in practice too, D3) and the home-run
-    // presentation (automatic: matches only, D2).
+    // presentation (automatic: in every mode, D2; other automatic reactions: matches only).
     public void PlayReaction(int kind, bool manual)
     {
-        if (!manual && !matchPlaying) return;
+        if (!manual && !matchPlaying && kind != ReactionHomeRun) return;
         Queue(kind);
-        // The home-run organ, automatic or the umpire's button (interludes: matches only).
+        // The home-run organ, automatic or the umpire's button, in every mode (other interludes: matches only).
         if (kind == ReactionHomeRun) StartInterlude(MomentHomeRun, _paId);
     }
 
@@ -903,6 +903,10 @@ public partial class CrowdBehaviour : TsukimiBehaviour
 
     public void OnRuling(int playId, int code, int result, int outcome, int arg, int player)
     {
+        // The umpire's calls and the crowd both read a match change on the next frame, in the order
+        // they registered (Start order, not the same on every client): the change that came with
+        // this ruling is followed first, so its runs are known (a forced-in run has no ruling of its own).
+        if (_followScheduled) _FollowMatch();
         if (!matchPlaying) return;
         _strikeoutCue = false;
         int reaction = ReactionForRuling(playId, code, result, outcome, arg, player, Time.timeAsDouble);
@@ -1165,9 +1169,10 @@ public partial class CrowdBehaviour : TsukimiBehaviour
 
     // ---- Organ interludes ----
 
+    // Matches only, except the home-run sting: the home-run presentation plays in every mode (D2).
     public bool StartInterlude(int moment, int seed)
     {
-        if (!matchPlaying) return false;
+        if (!matchPlaying && moment != MomentHomeRun) return false;
         AudioClip[] clips = OrganClipsFor(moment);
         if (clips == null || clips.Length == 0) return false;
         if (DeferInterlude(moment, seed, Time.timeAsDouble)) return true;
