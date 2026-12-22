@@ -480,19 +480,20 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
             case 4: return PerkCatalog.AbilityContactRange;
             case 5: return PerkCatalog.AbilityTimingEarly;
             case 6: return PerkCatalog.AbilityTimingLate;
-            case 7: return PerkCatalog.AbilityPitchSpeedCap;
-            case 8: return PerkCatalog.AbilitySpin;
-            case 9: return PerkCatalog.AbilityControl;
-            case 10: return PerkCatalog.AbilityPitchSlots;
-            case 11: return PerkCatalog.AbilityMaxSpeed;
-            case 12: return PerkCatalog.AbilityAcceleration;
-            case 13: return PerkCatalog.AbilityInitialSpeed;
-            case 14: return PerkCatalog.AbilityInitialSpeedCap;
-            case 15: return PerkCatalog.AbilityJumpHeight;
-            case 16: return PerkCatalog.AbilityCatchRadius;
-            case 17: return PerkCatalog.AbilityThrowSpeedCap;
-            case 18: return PerkCatalog.AbilityPitchFade;
-            case 19: return PerkCatalog.AbilityLandingIndicator;
+            case 7: return PerkCatalog.AbilityTimingWindow;
+            case 8: return PerkCatalog.AbilityPitchSpeedCap;
+            case 9: return PerkCatalog.AbilitySpin;
+            case 10: return PerkCatalog.AbilityControl;
+            case 11: return PerkCatalog.AbilityPitchSlots;
+            case 12: return PerkCatalog.AbilityMaxSpeed;
+            case 13: return PerkCatalog.AbilityAcceleration;
+            case 14: return PerkCatalog.AbilityInitialSpeed;
+            case 15: return PerkCatalog.AbilityInitialSpeedCap;
+            case 16: return PerkCatalog.AbilityJumpHeight;
+            case 17: return PerkCatalog.AbilityCatchRadius;
+            case 18: return PerkCatalog.AbilityThrowSpeedCap;
+            case 19: return PerkCatalog.AbilityPitchFade;
+            case 20: return PerkCatalog.AbilityLandingIndicator;
         }
         return PerkCatalog.AbilityNone;
     }
@@ -548,7 +549,7 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
         switch (ability)
         {
             case PerkCatalog.AbilityPitchSpeedCap: case PerkCatalog.AbilityThrowSpeedCap: case PerkCatalog.AbilityBattedBallSpeed:
-            case PerkCatalog.AbilityTimingEarly: case PerkCatalog.AbilityTimingLate: return "F0";
+            case PerkCatalog.AbilityTimingEarly: case PerkCatalog.AbilityTimingLate: case PerkCatalog.AbilityTimingWindow: return "F0";
             case PerkCatalog.AbilityJumpHeight: case PerkCatalog.AbilitySweetSpot: return "F2";
         }
         return "F1";
@@ -564,6 +565,7 @@ public partial class PerkBuildPageBehaviour : TsukimiBehaviour
             case PerkCatalog.AbilityCatchRadius: case PerkCatalog.AbilityContactRange: return "cm";
             case PerkCatalog.AbilityPitchSpeedCap: case PerkCatalog.AbilityThrowSpeedCap: case PerkCatalog.AbilityBattedBallSpeed: return "km/h";
             case PerkCatalog.AbilityTimingEarly: case PerkCatalog.AbilityTimingLate: return "deg";
+            case PerkCatalog.AbilityTimingWindow: return "ms";
         }
         return "";
     }

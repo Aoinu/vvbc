@@ -1729,6 +1729,170 @@
       }
     },
     {
+      "id": "contact_window_zone_entry_90fps",
+      "component": "BatContactBehaviour",
+      "function": "OnBatContactPose",
+      "driver": "contact-pose",
+      "description": "Timing window 30 ms set, Ball in the zone but more than the window from the Bat plane: no line point, 1 frame at 90 fps",
+      "params": {
+        "y0": 0.0,
+        "vy": 0.0,
+        "speed": 30.0,
+        "crossSeconds": -0.04,
+        "tilt": 80.0,
+        "zone": true,
+        "fps": 90,
+        "frames": 1,
+        "window": 0.03
+      },
+      "expect": {
+        "contactValid": false,
+        "enteredZone": true,
+        "lineHeld": false
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 49033,
+        "externs": 9614
+      },
+      "limits": {
+        "steps": 63742,
+        "externs": 12498
+      },
+      "baselineCommit": "6d421d7411c76a1de330b6e16347037fca7f6c03",
+      "rationale": "Added with the timing window (line evaluation). Baseline measured on the change that introduces it, on top of the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded.",
+      "absoluteLimits": {
+        "steps": 73549,
+        "externs": 14421
+      }
+    },
+    {
+      "id": "contact_window_reject_width_90fps",
+      "component": "BatContactBehaviour",
+      "function": "OnBatContactPose",
+      "driver": "contact-pose",
+      "description": "Timing window 30 ms, every scan point inside it but the Bat 0.3 m off the line: each point runs the plane tests and none is a candidate, 1 frame at 90 fps",
+      "params": {
+        "y0": 0.3,
+        "vy": 0.0,
+        "speed": 30.0,
+        "crossSeconds": 0.005556,
+        "tilt": 80.0,
+        "zone": true,
+        "fps": 90,
+        "frames": 1,
+        "window": 0.03
+      },
+      "expect": {
+        "contactValid": false,
+        "enteredZone": true,
+        "lineHeld": false
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 130658,
+        "externs": 24209
+      },
+      "limits": {
+        "steps": 169855,
+        "externs": 31471
+      },
+      "baselineCommit": "6d421d7411c76a1de330b6e16347037fca7f6c03",
+      "rationale": "Added with the timing window (line evaluation). Baseline measured on the change that introduces it, on top of the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded.",
+      "absoluteLimits": {
+        "steps": 195987,
+        "externs": 36313
+      }
+    },
+    {
+      "id": "contact_window_early_hit_90fps",
+      "component": "BatContactBehaviour",
+      "function": "OnBatContactPose",
+      "driver": "contact-pose",
+      "description": "Timing window 10 ms, the Bat sweeps through the line 5 ms before the Ball crosses the plane (off the Bat at the crossing): an early line candidate is remembered and confirmed at the crossing, 1 frame at 90 fps",
+      "params": {
+        "y0": 0.0,
+        "vy": 20.0,
+        "speed": 30.0,
+        "crossSeconds": 0.0005,
+        "tilt": 80.0,
+        "zone": true,
+        "fps": 90,
+        "frames": 1,
+        "window": 0.01
+      },
+      "expect": {
+        "contactValid": true,
+        "opportunityEnded": true,
+        "lineContact": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 133599,
+        "externs": 25077
+      },
+      "limits": {
+        "steps": 173678,
+        "externs": 32600
+      },
+      "baselineCommit": "6d421d7411c76a1de330b6e16347037fca7f6c03",
+      "rationale": "Added with the timing window (line evaluation). Baseline measured on the change that introduces it, on top of the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded.",
+      "absoluteLimits": {
+        "steps": 200398,
+        "externs": 37615
+      }
+    },
+    {
+      "id": "contact_window_late_hit_90fps",
+      "component": "BatContactBehaviour",
+      "function": "OnBatContactPose",
+      "driver": "contact-pose",
+      "description": "Timing window 10 ms, the Ball crosses the plane off the Bat and the Bat sweeps through the line after it: the first square late line candidate is the contact, 1 frame at 90 fps",
+      "params": {
+        "y0": 0.0,
+        "vy": 20.0,
+        "speed": 30.0,
+        "crossSeconds": 0.0105,
+        "tilt": 80.0,
+        "zone": true,
+        "fps": 90,
+        "frames": 1,
+        "window": 0.01
+      },
+      "expect": {
+        "contactValid": true,
+        "opportunityEnded": true,
+        "lineContact": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 110778,
+        "externs": 21134
+      },
+      "limits": {
+        "steps": 144011,
+        "externs": 27474
+      },
+      "baselineCommit": "6d421d7411c76a1de330b6e16347037fca7f6c03",
+      "rationale": "Added with the timing window (line evaluation). Baseline measured on the change that introduces it, on top of the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded.",
+      "absoluteLimits": {
+        "steps": 166167,
+        "externs": 31701
+      }
+    },
+    {
       "id": "motion_first_pickup",
       "component": "BatMotionBehaviour",
       "function": "Configure",

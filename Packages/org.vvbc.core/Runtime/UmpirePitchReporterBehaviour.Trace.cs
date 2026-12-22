@@ -247,6 +247,7 @@ public partial class UmpirePitchReporterBehaviour
             + ",\"pulled\":" + (hit.snapshotPulled ? 1 : 0) + ",\"final\":" + EvtFixed(hit.finalBatPower)
             + ",\"quality\":" + EvtFixed(hit.contactQuality) + ",\"nx\":" + EvtFixed(hit.snapshotNormalizedX)
             + ",\"ny\":" + EvtFixed(hit.snapshotNormalizedY) + ",\"band\":" + EvtFixed(hit.snapshotExtensionFraction)
+            + ",\"tauMs\":" + EvtFixed(hit.snapshotTimingOffset * 1000f)
             + ",\"hands\":" + hit.snapshotHeldHands
             + ",\"extrapolated\":" + ((hit.batSampleExtrapolated ? 1 : 0) | (hit.ballSampleExtrapolated ? 2 : 0))
             + ",\"exitKmh\":" + EvtFixed(exitSpeed * 3.6f) + ",\"launchDeg\":" + EvtFixed(launch)

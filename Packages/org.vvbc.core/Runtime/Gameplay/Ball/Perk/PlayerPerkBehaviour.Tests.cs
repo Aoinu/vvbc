@@ -111,8 +111,8 @@ public partial class PlayerPerkBehaviour
     [TsukimiTest]
     public void NewBattingPerksAreCatalogued()
     {
-        Assert.AreEqual(50, PerkCatalog.PerkCount, "32 before + 11 batting + 4 Pitch Repertoire + 4 Throw Speed - Pitch Fade I");
-        int[] ids = { 1021, 1031, 1032, 1033, 1041, 1051, 1052, 1053, 1061, 1071, 1081 };
+        Assert.AreEqual(52, PerkCatalog.PerkCount, "32 before + 11 batting + 4 Pitch Repertoire + 4 Throw Speed - Pitch Fade I + Timing Tolerance II, III");
+        int[] ids = { 1021, 1031, 1032, 1033, 1041, 1051, 1052, 1053, 1061, 1071, 1081, 1082, 1083 };
         for (int i = 0; i < ids.Length; i++)
         {
             Assert.IsTrue(PerkCatalog.IsKnown(ids[i]));
@@ -128,9 +128,30 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(0.70f, PerkCatalog.EffectValue(PerkCatalog.SweetSpotIII, 0));
         Assert.AreEqual(-2.0f, PerkCatalog.EffectValue(PerkCatalog.ContactRangeDebuff, 0));
         Assert.AreEqual(2.5f, PerkCatalog.EffectValue(PerkCatalog.ContactRangeI, 0));
-        Assert.AreEqual(2, PerkCatalog.EffectCount(PerkCatalog.TimingI));
+        Assert.AreEqual(3, PerkCatalog.EffectCount(PerkCatalog.TimingI));
         Assert.AreEqual(60f, PerkCatalog.EffectValue(PerkCatalog.TimingI, 0));
         Assert.AreEqual(45f, PerkCatalog.EffectValue(PerkCatalog.TimingI, 1));
+        // Timing Tolerance I-III: the same yaw tolerances, a timing window of 10 / 20 / 30 ms.
+        int[] timing = { PerkCatalog.TimingI, PerkCatalog.TimingII, PerkCatalog.TimingIII };
+        for (int i = 0; i < timing.Length; i++)
+        {
+            Assert.AreEqual(PerkCatalog.GroupTiming, PerkCatalog.Group(timing[i]));
+            Assert.AreEqual(i + 1, PerkCatalog.Tier(timing[i]));
+            Assert.AreEqual(3, PerkCatalog.EffectCount(timing[i]));
+            Assert.AreEqual(PerkCatalog.AbilityTimingEarly, PerkCatalog.EffectAbility(timing[i], 0));
+            Assert.AreEqual(PerkCatalog.AbilityTimingLate, PerkCatalog.EffectAbility(timing[i], 1));
+            Assert.AreEqual(PerkCatalog.AbilityTimingWindow, PerkCatalog.EffectAbility(timing[i], 2));
+            Assert.AreEqual(60f, PerkCatalog.EffectValue(timing[i], 0));
+            Assert.AreEqual(45f, PerkCatalog.EffectValue(timing[i], 1));
+            Assert.AreEqual(10f * (i + 1), PerkCatalog.EffectValue(timing[i], 2));
+        }
+        Assert.AreEqual("Timing Tolerance III", PerkCatalog.Name(PerkCatalog.TimingIII));
+        Assert.AreEqual(PerkCatalog.KindLevel, PerkCatalog.AbilityKind(PerkCatalog.AbilityTimingWindow));
+        Assert.AreEqual(0f, PerkCatalog.Standard(PerkCatalog.AbilityTimingWindow), "no window without the perk");
+        Assert.AreEqual(-5, PerkCatalog.Points(PerkCatalog.TimingI));
+        Assert.AreEqual(-9, PerkCatalog.Points(PerkCatalog.TimingII));
+        Assert.AreEqual(-14, PerkCatalog.Points(PerkCatalog.TimingIII));
+        Assert.IsFalse(PerkCatalog.IsDebuff(PerkCatalog.TimingII), "the series has no debuff");
         // Every buff/debuff pair of the new series excludes each other; the series combine.
         Assert.IsTrue(PerkRules.OppositeOnSameAbility(PerkCatalog.BattedBallSpeedDebuff, PerkCatalog.BattedBallSpeedII));
         Assert.IsTrue(PerkRules.OppositeOnSameAbility(PerkCatalog.SweetSpotDebuff, PerkCatalog.SweetSpotI));
@@ -253,7 +274,9 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(0.80f, GetValueOrStandard(PerkCatalog.AbilitySweetSpot));
         Assert.AreEqual(60f, GetValueOrStandard(PerkCatalog.AbilityTimingEarly));
         Assert.AreEqual(45f, GetValueOrStandard(PerkCatalog.AbilityTimingLate));
+        Assert.AreEqual(10f, GetValueOrStandard(PerkCatalog.AbilityTimingWindow));
         _ClearPerks();
+        Assert.AreEqual(0f, GetValueOrStandard(PerkCatalog.AbilityTimingWindow));
         Assert.AreEqual(120f, GetValueOrStandard(PerkCatalog.AbilityPitchSpeedCap), "clear returns to the standard");
         Assert.AreEqual(0, GetStage(PerkCatalog.AbilityControl));
     }
