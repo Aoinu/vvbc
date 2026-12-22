@@ -69,6 +69,30 @@ class WorktreeTests(unittest.TestCase):
         self.assertTrue((self.tree / 'Assets/SerializedUdonPrograms.meta').is_file())
         self.assertEqual(MODULE.removal_problems(self.tree), [])
 
+    def library(self):
+        library = self.main / 'Library'
+        for name in ('ArtifactDB', 'ilpp.pid', 'Artifacts/00/a', 'Artifacts/Bee/kept', 'Bee/a.dag', 'VVBC/run.json'):
+            (library / name).parent.mkdir(parents=True, exist_ok=True)
+            (library / name).write_text(name)
+        return library
+
+    def test_setup_copies_the_library(self):
+        self.library()
+        MODULE.setup(self.tree, private=False, packages=False, library=MODULE.MAIN)
+        copied = {p.relative_to(self.tree / 'Library').as_posix() for p in (self.tree / 'Library').rglob('*') if p.is_file()}
+        self.assertEqual(copied, {'ArtifactDB', 'Artifacts/00/a', 'Artifacts/Bee/kept'})
+        self.assertFalse((self.tree / 'Library.partial').exists())
+        with self.assertRaisesRegex(ValueError, 'already exists'):
+            MODULE.copy_library(self.main, self.tree)
+
+    def test_does_not_copy_the_library_of_an_open_project(self):
+        self.library()
+        (self.main / 'Temp').mkdir()
+        (self.main / 'Temp/UnityLockfile').write_text('')
+        with self.assertRaisesRegex(ValueError, 'Close Unity first'):
+            MODULE.copy_library(self.main, self.tree)
+        self.assertFalse((self.tree / 'Library').exists())
+
     def test_removes_a_clean_worktree(self):
         MODULE.setup(self.tree, packages=False)
         MODULE.remove(self.tree, False)

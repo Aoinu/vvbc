@@ -3,6 +3,7 @@
 See docs/development/worktrees.md.
 """
 import argparse
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,6 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 PRIVATE = 'Assets/VVBCPrivate'
+MAIN = 'main'  # --library without a path: the main worktree
 # Entries under Assets/ that Unity, the SDK or the compilers write again by themselves.
 GENERATED = {'SerializedUdonPrograms', 'TextMesh Pro', 'UdonSharp', 'AVProVideo', 'XR'}
 
@@ -17,6 +19,11 @@ GENERATED = {'SerializedUdonPrograms', 'TextMesh Pro', 'UdonSharp', 'AVProVideo'
 # Untracked, but tracked files refer to them by GUID: Unity would write them again with other GUIDs
 # (Udon programs) or only after a manual import (TextMesh Pro).
 COPIED = ('SerializedUdonPrograms', 'TextMesh Pro')
+
+# Left out of a copied Library: build state with absolute paths, a process id, temporary files and
+# the simulation results of the other worktree.
+LIBRARY_SKIPPED_FOLDERS = ('Bee', 'TempArtifacts', 'VVBC')
+LIBRARY_SKIPPED_FILES = ('ilpp.pid', 'EditorInstance.json')
 
 
 def git(folder, *args, check=True):
@@ -40,10 +47,50 @@ def initialized(folder, path):
     return (Path(folder) / path / '.git').exists()
 
 
-def setup(folder, private=True, packages=True):
+def unity_open(folder):
+    return (Path(folder) / 'Temp/UnityLockfile').exists()
+
+
+def copy_library(source, folder):
+    """Give a worktree the import and compile cache of another one, whose Unity must be closed."""
+    source, folder = Path(source).resolve(), Path(folder).resolve()
+    origin, target = source / 'Library', folder / 'Library'
+    if source == folder:
+        raise ValueError('The Library must come from another worktree')
+    if not (origin / 'ArtifactDB').is_file():
+        raise ValueError(f'No Unity Library to copy in {source}')
+    if target.exists():
+        raise ValueError(f'{target} already exists; delete it first to replace it')
+    for project in (source, folder):
+        if unity_open(project):
+            raise ValueError(f'Close Unity first: {project} (after a crash, delete Temp/UnityLockfile)')
+    print(f'copy Library from {source}', flush=True)
+    # Unity never sees a half copied Library: it gets its name when it is complete.
+    partial = folder / 'Library.partial'
+    if partial.exists():
+        shutil.rmtree(partial)
+    if os.name == 'nt':
+        result = subprocess.run(
+            ['robocopy', str(origin), str(partial), '/E', '/MT:16', '/COPY:DAT', '/DCOPY:DAT', '/R:1', '/W:1',
+             '/NFL', '/NDL', '/NJH', '/NJS', '/NP',
+             '/XD', *(str(origin / name) for name in LIBRARY_SKIPPED_FOLDERS),
+             '/XF', *(str(origin / name) for name in LIBRARY_SKIPPED_FILES)], stdout=subprocess.DEVNULL)
+        if result.returncode >= 8:  # robocopy: below 8 is success
+            raise ValueError(f'robocopy failed ({result.returncode}); {partial} is incomplete')
+    else:
+        skipped = LIBRARY_SKIPPED_FOLDERS + LIBRARY_SKIPPED_FILES
+        shutil.copytree(origin, partial,
+                        ignore=lambda path, names: [n for n in names if Path(path) == origin and n in skipped])
+    if unity_open(source):
+        raise ValueError(f'Unity was opened in {source} during the copy; delete {partial} and try again')
+    partial.rename(target)
+
+
+def setup(folder, private=True, packages=True, library=None):
     """Fill the submodules and restore the VPM packages of a worktree or clone."""
     folder = Path(folder).resolve()
     source = main_worktree(folder)
+    library_source = source if library == MAIN else library
     for path in submodules(folder):
         if path == PRIVATE and not private:
             continue
@@ -67,13 +114,15 @@ def setup(folder, private=True, packages=True):
             raise ValueError('vrc-get is not installed; restore the VPM packages with the Creator Companion')
         print('VPM packages', flush=True)
         subprocess.run([tool, 'resolve', '--project', str(folder)], check=True)
+    if library_source:
+        copy_library(library_source, folder)
 
 
 def removal_problems(folder):
     """What would be lost if the worktree were deleted."""
     folder = Path(folder).resolve()
     problems = []
-    if (folder / 'Temp/UnityLockfile').exists():
+    if unity_open(folder):
         problems.append('Unity has the project open (Temp/UnityLockfile)')
     status = git(folder, 'status', '--porcelain', '--ignore-submodules=all')
     if status:
@@ -97,14 +146,18 @@ def removal_problems(folder):
     return problems
 
 
-def add(folder, branch, base, private, packages):
+def add(folder, branch, base, private, packages, library=None):
     folder = Path(folder).resolve()
+    if library:
+        source = main_worktree(ROOT) if library == MAIN else Path(library)
+        if unity_open(source):
+            raise ValueError(f'Close Unity first: {source} (after a crash, delete Temp/UnityLockfile)')
     git(ROOT, 'fetch', 'origin')
     if git(ROOT, 'rev-parse', '--verify', '--quiet', 'refs/heads/' + branch, check=False):
         git(ROOT, 'worktree', 'add', str(folder), branch)
     else:
         git(ROOT, 'worktree', 'add', '--no-track', '-b', branch, str(folder), base)
-    setup(folder, private, packages)
+    setup(folder, private, packages, library)
     print(f'Ready: {folder} ({branch})')
 
 
@@ -131,6 +184,8 @@ def main():
         command.add_argument('path', type=Path)
         command.add_argument('--no-private', action='store_true', help='leave the private assets out')
         command.add_argument('--no-packages', action='store_true', help='do not restore the VPM packages')
+        command.add_argument('--library', nargs='?', const=MAIN, metavar='WORKTREE',
+                             help='copy the Library of this worktree (default: the main one); its Unity must be closed')
         if name == 'add':
             command.add_argument('-b', '--branch', required=True, help='existing or new branch')
             command.add_argument('--base', default='origin/main', help='start of a new branch')
@@ -140,9 +195,9 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == 'add':
-            add(args.path, args.branch, args.base, not args.no_private, not args.no_packages)
+            add(args.path, args.branch, args.base, not args.no_private, not args.no_packages, args.library)
         elif args.command == 'setup':
-            setup(args.path, not args.no_private, not args.no_packages)
+            setup(args.path, not args.no_private, not args.no_packages, args.library)
         else:
             remove(args.path, args.force)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
