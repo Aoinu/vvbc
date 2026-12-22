@@ -174,6 +174,16 @@ namespace VVBC.Simulation
                         {
                             var deliver = aiRaceHeldHit;
                             aiRaceHeldHit = null;
+                            // The fixed-step observer runs before each step's FixedUpdate, where the AI
+                            // catch happens: a catch on the frame's last step, with the Hit run at the
+                            // end of that frame, is applied and undone between two observations.
+                            int holderAtHit = (int)Call(masterBall, "ConfirmedHolderId");
+                            if (holderAtHit == AiHomeCatcher && !hitShown && lastHolder != AiHomeCatcher)
+                            {
+                                caughtBeforeHit = true;
+                                lastHolder = holderAtHit;
+                                events.Add($"holder {holderAtHit} by the end of the frame {Networking.GetServerTimeInSeconds():0.000}");
+                            }
                             events.Add($"hit event run {Networking.GetServerTimeInSeconds():0.000} (master holder {Call(masterBall, "ConfirmedHolderId")}, ball at {masterBall.transform.position.ToString("F2")})");
                             deliver();
                         }
