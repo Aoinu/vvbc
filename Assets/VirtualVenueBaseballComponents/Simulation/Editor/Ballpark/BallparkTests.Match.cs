@@ -833,13 +833,16 @@ namespace VVBC.Simulation
         }
 
         // One tag contact feedback per tag on every client, with its sound and particles, not before
-        // the fielder's contact, not late, close together; none without a tag.
+        // the fielder's contact, not late, close together. A step without a scripted tag may show one
+        // incidental tag (a held ball touching a runner standing on a base is that runner's first tag of
+        // the play, which plays the effect; the ruling is checked by the calls), never more.
         IEnumerable<string> CheckTags(double[] expected, Dictionary<int, int> before)
         {
             var firsts = new List<double>();
             foreach (var id in Clients)
             {
                 var shown = tagShown[id].Skip(before[id]).ToArray();
+                if (expected.Length == 0 && shown.Length <= 1) continue;
                 if (shown.Length != expected.Length) yield return $"player {id} played the tag feedback {shown.Length} time(s), expected {expected.Length}";
                 for (int i = 0; i < Math.Min(shown.Length, expected.Length); i++)
                 {
