@@ -365,7 +365,8 @@ one line per confirmed contact and is off by default.
 
 ## Timing window (line evaluation)
 
-**Status: designed 2026-12-21, not implemented.** It extends the Timing Tolerance perk
+**Status: implemented 2026-12-22** (T# tests and the Performance Budget; ClientSim and the device
+check are pending). It extends the Timing Tolerance perk
 ([Player perks](player-perks.md#new-batting-perks-batting-normal-swing-only)); with a window of
 0 (no perk) the contact decision and the result are the previous ones exactly.
 
@@ -387,7 +388,8 @@ Q   = B + v * tau                       (the point of the Ball's path in the Bat
 point.
 
 **Line candidate.** A scan point (the interval start and the four bracket ends `ScanInterval`
-already evaluates; no extra sample times) is a line candidate when all of these hold:
+already evaluates; no extra sample times, and an interval start that was the previous interval's
+end is not tested twice) is a line candidate when all of these hold:
 
 - `T > 0` and `0 < |tau| <= T`;
 - the physical Ball and `Q` are inside the contact zone;
@@ -418,10 +420,18 @@ occupancy or a staged Ball drops the remembered candidate.
 velocities, axes and timing sine at `t`, the incoming velocity, and `Q` (Homing-corrected) as the
 contact position; raw Power, the hand-history cap and quality are taken at `t`. No Power or speed
 penalty depends on `tau`. As with Homing, the Ball and Bat are not moved: `ApplyContactResult`,
-the sound, the haptics and `contactPosition` use the physical Ball position and the time of the
-decision. The batted Ball therefore starts up to `|v| * T` away from the Bat (about 1 m at
-120 km/h with 30 ms, less than three frames of flight at 90 fps). Synchronization is unchanged
-(the existing Hit).
+the sound, the haptics, `contactTime` and `contactPosition` use the physical Ball position and
+the time of the scan point that decided the contact. The batted Ball therefore starts up to
+`|v| * T` away from the Bat (about 1 m at 120 km/h with 30 ms, less than three frames of flight
+at 90 fps). A remembered plane crossing (step 4) is the exception: it is handed its own crossing
+time and position, where the Ball was on the Bat, as a crossing contact always was; it is only
+confirmed later (when the window is over), so the Ball catches up from the crossing as it does
+after any contact found a frame late. Synchronization is unchanged (the existing Hit).
+
+A remembered candidate is confirmed from the histories: its time is evaluated again and the
+result computed there, so nothing but its time and yaw is stored. If the Ball is caught or the
+flight ends before the decision, the remembered candidate is dropped with the opportunity (a
+crossing of step 4 included, which without a window would have been a contact at once).
 
 | Bat Motion field | Default | |
 |---|---|---|
@@ -430,22 +440,47 @@ decision. The batted Ball therefore starts up to `|v| * T` away from the Bat (ab
 
 Bat Contact reads both as public fields. After a contact it exposes `snapshotTimingOffset`
 (`tau` in seconds, 0 for a plane-crossing contact) next to `snapshotTimingSine`;
-`snapshotPlaneX/Y` are `Q`'s coordinates. `pitch.swing` adds `hit.tauMs`, the debug line `tau=`,
-and the Batting Info page shows the offset (`+8 ms early`).
+`snapshotPlaneX/Y` are `Q`'s coordinates; `snapshotBat*`, the axes and `snapshotIncomingVelocity`
+are the candidate's (what the result used). `pitch.swing` adds `hit.tauMs`, the debug line `tau=`,
+and the Batting Info page shows the offset after the timing yaw (`+8 ms early`, `-12 ms late`).
+
+Code: the pure rules are in `BattingAssist` (`LineOffset`, `InsideWindow`, `ReplacesCandidate`,
+`DecidesHeld`); `BatContactBehaviour` holds the scan hooks (`_LinePoint`, `_AfterCrossing`,
+`_AdoptHeld`) and the shared `PrepareCandidate` / `CommitCandidate` both kinds of candidate use.
 
 **Cost.** The batting frame must not get heavier:
 
 - `tau` comes from values `Evaluate` already holds (`_planeValue`, `_ballVelocity`, `_normal`):
   no additional call into the Ball or the Bat.
-- With `T = 0` the only added work is one field comparison per scan point.
+- With `T = 0` the only added work is one test of a bool field (`_windowOn`) per scan point,
+  written as plain nested `if`s (`a && b` on two bools cost one extern more per point).
 - A scan point goes on to the yaw test (local, pure) and then to the plane tests (calls into Bat
   Motion) only while `|tau| <= T`, that is while the Ball is within `|v| * T` of the Bat plane:
   about `T / 5 ms` scan points per pitch on each side.
 - The plane tests of a line candidate live in a small public method that holds no locals of the
   scan, and the remembered candidate is a set of fields
   ([T# performance](tsharp-performance.md)).
-- Measured before and after with `inspect` `cost: true` (externs first) and the Performance
-  Budget.
+
+Measured 2026-12-22 (Tsukimi 0.10.2; before = `6d421d7`). `inspect` `cost: true`, Bat Contact:
+103,212 instructions / 24,578 static externs before, 90,246 / 21,128 after (the candidate's
+values moved from locals to fields, so the calls of the accept path save less). Performance
+Budget, externs of one pose event:
+
+| Scenario | Before | After, `T = 0` | After, window set |
+|---|---:|---:|---:|
+| Out of zone (far phase) | 514 | 522 (+1.6 %) | |
+| In zone, no crossing | 8,526 | 8,624 (+1.1 %) | 9,614 (30 ms, no point in the window) |
+| Crossing rejected by width | 19,144 | 17,106 (-10.6 %) | 24,209 (30 ms, every point tested and rejected) |
+| Crossing rejected by timing | 16,734 | 15,788 (-5.7 %) | |
+| Hit, 90 fps | 24,340 | 20,618 (-15.3 %) | 25,077 (10 ms, early line contact) / 21,134 (10 ms, late: decided at the first point past the window) |
+| Hit, 30 fps | 31,046 | 27,384 (-11.8 %) | |
+| Hit, 0.2 s backlog | 50,740 | 47,218 (-6.9 %) | |
+| Rejected by width, 0.2 s backlog | 98,697 | 97,335 (-1.4 %) | |
+
+Without a window the frames before the crossing cost about 100 externs more and the contact
+frame about 3,700 fewer. With a window, the heaviest frame measured (an early line contact,
+25,077) is 3 % above the former hit frame; a frame whose points are all inside the window and all missed by the Bat costs about
+7,100 externs more than the same frame without a window.
 
 **Basis (12-20 match logs, 10 clients).** Batter-side swing traces and the same client's Ball
 flight, 222 real swings (120 contacts, 102 misses; bunts left out): 78 % of the misses had the
@@ -469,10 +504,11 @@ grounders. Stronger values were considered acceptable; these are the first value
 The same logs showed a contact half width of 11 to 13 cm (Ball radius plus margin about 9.4 cm,
 against the 3.66 cm of the packaged Ball above); the source of the difference is not identified.
 
-**Validation (planned).** T# tests of the pure functions in `BattingAssist` (line offset, the
-selection order with early and late candidates, window 0 equal to the previous path) and of Bat
-Contact with synthetic histories (early and late swings, a Bunt, Homing, a history reset with a
-remembered candidate); `inspect` cost and the Performance Budget; ClientSim; then device.
+**Validation.** T# tests of the pure functions in `BattingAssist` (line offset, window, square
+yaw, the selection order) and of the Bat Contact hooks (rejected line points, a remembered
+candidate kept or replaced, the crossing hand-over, a line point with Homing); the Performance
+Budget scenarios `contact_window_*` assert an early and a late line contact end to end through
+`OnBatContactPose`. ClientSim and device checks are still to be done.
 
 ## Client validation and tuning
 

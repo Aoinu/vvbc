@@ -290,6 +290,7 @@ public partial class BatContactBehaviour
     {
         SetupAssist();
         _ballPosition = new Vector3(0.3f, 1.1f, 0.2f);
+        _contactPoint = _ballPosition;
         ApplyHoming(0.37f, 0.051f, 0.8f, 0f);
         Assert.AreEqual(0.37f, _candidateX);
         Assert.AreEqual(0.051f, _candidateY);
@@ -318,6 +319,7 @@ public partial class BatContactBehaviour
         _axis = Vector3.up; _y = Vector3.right; _normal = Vector3.Cross(_axis, _y);
         _core = new Vector3(1f, 0f, 2f);
         _ballPosition = _core + _axis * 0.3f + _y * 0.08f + _normal * 0.013f;
+        _contactPoint = _ballPosition;
         Vector3 d = CalculationContactPosition(0.3f, 0.08f) - _core;
         Assert.IsTrue(Mathf.Abs(Vector3.Dot(d, _axis) - 0.55f) < 0.0001f);
         Assert.IsTrue(Mathf.Abs(Vector3.Dot(d, _y) - 0.04f) < 0.0001f);
@@ -454,6 +456,132 @@ public partial class BatContactBehaviour
         Assert.IsTrue(WithinKindWidth(normal), "a normal swing: the offset");
         Assert.IsTrue(Mathf.Abs(_candidateWidth - (normal + 0.025f)) < 0.00001f);
         Assert.IsTrue(_candidateExtension > 0f);
+    }
+
+    // ---- Timing window (line evaluation) ----
+
+    [TsukimiTest]
+    public void LineOffsetIsTheTimeToThePlaneCrossingAlongTheBallsVelocity()
+    {
+        // 0.3 m before the plane at 30 m/s: 10 ms early; 0.6 m past it: 20 ms late.
+        Assert.IsTrue(Mathf.Abs(BattingAssist.LineOffset(-0.3f, 30f) - 0.010f) < 0.000001f);
+        Assert.IsTrue(Mathf.Abs(BattingAssist.LineOffset(0.6f, 30f) + 0.020f) < 0.000001f);
+        Assert.AreEqual(0f, BattingAssist.LineOffset(0f, 30f), "the plane crossing");
+        Assert.IsTrue(float.IsNaN(BattingAssist.LineOffset(-0.3f, 0f)), "a Ball that does not move through the plane has no line point");
+        Assert.IsTrue(float.IsNaN(BattingAssist.LineOffset(-0.3f, -5f)));
+        Assert.IsTrue(float.IsNaN(BattingAssist.LineOffset(float.NaN, 30f)));
+        // The window: both sides, its ends included, never the crossing itself, nothing at 0.
+        Assert.IsTrue(BattingAssist.InsideWindow(0.010f, 0.010f));
+        Assert.IsTrue(BattingAssist.InsideWindow(-0.010f, 0.010f));
+        Assert.IsFalse(BattingAssist.InsideWindow(0.0101f, 0.010f));
+        Assert.IsFalse(BattingAssist.InsideWindow(-0.0101f, 0.010f));
+        Assert.IsFalse(BattingAssist.InsideWindow(0f, 0.010f), "the crossing is the existing candidate");
+        Assert.IsFalse(BattingAssist.InsideWindow(0.001f, 0f), "no window without the perk");
+        Assert.IsFalse(BattingAssist.InsideWindow(float.NaN, 0.010f));
+        Assert.IsTrue(BattingAssist.IsSquare(Mathf.Sin(14f * Mathf.Deg2Rad), 15f));
+        Assert.IsTrue(BattingAssist.IsSquare(-Mathf.Sin(14f * Mathf.Deg2Rad), 15f));
+        Assert.IsFalse(BattingAssist.IsSquare(Mathf.Sin(16f * Mathf.Deg2Rad), 15f));
+        Assert.IsFalse(BattingAssist.IsSquare(float.NaN, 15f));
+    }
+
+    [TsukimiTest]
+    public void TheFirstSquareCandidateStaysAndBeforeOneTheSquarestIsKept()
+    {
+        float s40 = Mathf.Sin(40f * Mathf.Deg2Rad), s25 = Mathf.Sin(25f * Mathf.Deg2Rad), s10 = Mathf.Sin(10f * Mathf.Deg2Rad);
+        Assert.IsTrue(BattingAssist.ReplacesCandidate(false, false, 0f, false, s40), "nothing remembered: any candidate");
+        Assert.IsTrue(BattingAssist.ReplacesCandidate(true, false, s40, false, s25), "a squarer one");
+        Assert.IsFalse(BattingAssist.ReplacesCandidate(true, false, s25, false, s40), "a less square one");
+        Assert.IsFalse(BattingAssist.ReplacesCandidate(true, false, s25, false, s25), "the earlier of two equal ones");
+        Assert.IsTrue(BattingAssist.ReplacesCandidate(true, false, s25, true, s10), "the first square one");
+        Assert.IsFalse(BattingAssist.ReplacesCandidate(true, true, s10, true, 0f), "a square one is never replaced: the first in time");
+        Assert.IsFalse(BattingAssist.ReplacesCandidate(false, false, 0f, false, float.NaN));
+        // The remembered candidate is decided once the Ball has passed the plane: a square one
+        // at once, any other when the window is over.
+        Assert.IsFalse(BattingAssist.DecidesHeld(false, false, -0.05f, 0.02f), "nothing remembered");
+        Assert.IsFalse(BattingAssist.DecidesHeld(true, true, 0.005f, 0.02f), "before the crossing a later one could still be the contact (step 1)");
+        Assert.IsTrue(BattingAssist.DecidesHeld(true, true, -0.001f, 0.02f));
+        Assert.IsFalse(BattingAssist.DecidesHeld(true, false, -0.019f, 0.02f), "a squarer late candidate may follow");
+        Assert.IsTrue(BattingAssist.DecidesHeld(true, false, -0.021f, 0.02f));
+        Assert.IsFalse(BattingAssist.DecidesHeld(true, false, float.NaN, 0.02f));
+    }
+
+    // A scan point 0.3 m (10 ms at 30 m/s) from the Bat plane, the Bat yawed by `degrees`.
+    private void SetupLinePoint(float degrees, float planeValue)
+    {
+        _window = 0.02f; _windowOn = true;
+        _squareSine = Mathf.Sin(15f * Mathf.Deg2Rad);
+        _windowEarlyYaw = 60f; _windowLateYaw = 45f;
+        _centerDirectionSnapshot = Vector3.forward;
+        _axis = YawedAxis(degrees, false).normalized;
+        _ballVelocity = new Vector3(0f, 0f, -30f);
+        _normal = new Vector3(0f, 0f, -1f);
+        _planeValue = planeValue;
+        _pointTime = 5.0;
+        _lineContact = true;
+    }
+
+    [TsukimiTest]
+    public void AScanPointOutsideTheWindowOrTheYawGateIsNoLineCandidate()
+    {
+        // 30 ms early with a 20 ms window.
+        SetupLinePoint(10f, -0.9f);
+        _LinePoint();
+        Assert.IsFalse(_lineHeld);
+        Assert.IsFalse(_lineContact);
+        Assert.AreEqual(5.0, _lineCheckedTime);
+        Assert.IsTrue(Mathf.Abs(_pointOffset - 0.030f) < 0.00001f);
+        // Inside the window, the Bat 70 degrees early (the gate is 60) or 50 late (45).
+        SetupLinePoint(70f, -0.3f);
+        _LinePoint();
+        Assert.IsFalse(_lineHeld);
+        SetupLinePoint(-50f, -0.3f);
+        _LinePoint();
+        Assert.IsFalse(_lineHeld);
+        // No window: nothing is a line candidate.
+        SetupLinePoint(0f, -0.3f);
+        _window = 0f;
+        _LinePoint();
+        Assert.IsFalse(_lineHeld);
+        Assert.IsFalse(_lineContact);
+    }
+
+    [TsukimiTest]
+    public void ARememberedCandidateIsKeptAgainstALessSquareOne()
+    {
+        SetupLinePoint(40f, -0.3f);
+        _lineHeld = true; _lineHeldSquare = false; _lineHeldCrossing = false;
+        _lineHeldTime = 4.99; _lineHeldAbsSine = Mathf.Sin(25f * Mathf.Deg2Rad);
+        _LinePoint();
+        Assert.IsTrue(_lineHeld);
+        Assert.AreEqual(4.99, _lineHeldTime, "25 degrees stays against 40");
+        // A square remembered candidate stays against any later early one.
+        SetupLinePoint(2f, -0.15f);
+        _lineHeldSquare = true; _lineHeldAbsSine = Mathf.Sin(14f * Mathf.Deg2Rad);
+        _LinePoint();
+        Assert.AreEqual(4.99, _lineHeldTime, "the first inside 15 degrees");
+        Assert.IsFalse(_lineContact);
+        // The crossing was evaluated and is not the contact: only a square one is taken there.
+        _lineHeldSquare = false;
+        _AfterCrossing();
+        Assert.IsTrue(_lineHeld, "a candidate outside 15 degrees waits for a squarer late one");
+        Assert.IsFalse(_lineContact);
+    }
+
+    [TsukimiTest]
+    public void ALineCandidatesResultUsesTheLinePointAndHomingKeepsItsNormalCoordinate()
+    {
+        _axis = Vector3.up; _y = Vector3.right; _normal = Vector3.Cross(_axis, _y);
+        _core = new Vector3(1f, 0f, 2f);
+        // The Ball is 0.3 m before the plane; the line point lies in it.
+        _ballPosition = _core + _axis * 0.3f + _y * 0.02f - _normal * 0.3f;
+        _contactPoint = _core + _axis * 0.3f + _y * 0.02f;
+        ApplyHoming(0.3f, 0.02f, 0.8f, 0f);
+        Assert.AreEqual(_contactPoint, CalculationContactPosition(0.3f, 0.02f), "without Homing: the line point, not the Ball");
+        ApplyHoming(0.3f, 0.02f, 0.8f, 0.5f);
+        Vector3 d = CalculationContactPosition(0.3f, 0.02f) - _core;
+        Assert.IsTrue(Mathf.Abs(Vector3.Dot(d, _axis) - 0.55f) < 0.0001f);
+        Assert.IsTrue(Mathf.Abs(Vector3.Dot(d, _y) - 0.01f) < 0.0001f);
+        Assert.IsTrue(Mathf.Abs(Vector3.Dot(d, _normal)) < 0.0001f, "still in the Bat plane");
     }
 
     [TsukimiTest]

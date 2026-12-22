@@ -163,6 +163,7 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 `capReason` に理由（`oneHand` 片手、`wrist` 手首、`push` 押し出し、`spike` トラッキングの跳び）を書き、上限なしは
 `none`。`capped` は `cap` が `raw` より小さく実際に下げた場合 1。`bunt`、`buntCap`、`pulled` はバント、`final` は
 最終パワー、`quality` はコンタクトクオリティー、`nx / ny` は接触位置の正規化座標、`band` は Contact Range の弱い帯の割合、
+`tauMs` は Timing Tolerance の許容時間で成立した接触のずれ（ms、正は早振り、負は振り遅れ、面を横切る点での接触は 0）、
 `hands` は保持していた手（左 1、右 2）、`extrapolated` は外挿した履歴（バット 1、ボール 2）。打球は `exitKmh`（初速 km/h）、
 `launchDeg`（打ち出し角）、`exit`（ワールドの速度、0.01 m/s）、`spinRpm`。
 
