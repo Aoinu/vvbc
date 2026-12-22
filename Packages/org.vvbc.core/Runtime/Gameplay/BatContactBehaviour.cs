@@ -142,6 +142,30 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // Batting perks of the candidate: its signed timing sine (positive early) and where it lies
     // in a Contact Range band (0 inside the normal width).
     private float _candidateTimingSine, _candidateExtension;
+    // Set before PrepareCandidate: the point the plane tests and the result use (the Ball at a
+    // plane crossing, the line point Q of a line candidate) and its timing offset (0 at a crossing).
+    private Vector3 _contactPoint;
+    private float _candidateOffset;
+    // Written by PrepareCandidate for the state of Evaluate at the candidate's time.
+    private Vector3 _candidateRoot;
+    private float _candidatePx, _candidatePy, _candidateBallRadius, _candidateReferenceSpeed, _candidateRawPower;
+    // What the Ball is handed: the physical Ball of the scan point that decided the contact.
+    private double _handoffTime;
+    private Vector3 _handoffPosition, _handoffVelocity, _handoffSpin;
+    // Timing window (bat-contact.md, line evaluation). _window and the gates are this pose
+    // event's copies of the Bat's settings; without a window (_windowOn false, tested as a
+    // bool: no extern) every path below is as it was.
+    private bool _windowOn;
+    private float _window, _squareSine, _windowEarlyYaw, _windowLateYaw;
+    // The remembered candidate: its time, |timing sine|, whether it is inside the square yaw,
+    // and whether it is a plane crossing (legal only through the perk's wider yaw gate).
+    private bool _lineHeld, _lineHeldSquare, _lineHeldCrossing;
+    private double _lineHeldTime;
+    private float _lineHeldAbsSine;
+    // The scan point handed to _LinePoint / _AfterCrossing / _AdoptHeld, and their answer.
+    private double _pointTime, _lineCheckedTime;
+    private float _pointOffset, _pointAbsSine;
+    private bool _pointSquare, _lineContact;
     [HideInInspector] public double feedbackCandidateTime;
     [HideInInspector] public bool feedbackTrailActive;
     // Set by Feedback: bat poses are only worth forwarding while its trail is entered.
@@ -181,6 +205,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     public float snapshotCorrectedPlaneX, snapshotCorrectedPlaneY;
     // Batting perk diagnostics of the confirmed contact (neutral values without perks).
     public float snapshotTimingSine, snapshotExtensionFraction, snapshotSpeedGamma;
+    // Timing window: seconds from the candidate to the Ball's plane crossing along its velocity
+    // (positive: the swing was early); 0 for a plane-crossing contact.
+    public float snapshotTimingOffset;
     public float snapshotSpeedBonusMax, snapshotSpeedCap;
 
 #if VVBC_PROFILING
@@ -408,6 +435,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         _enteredZone = false;
         _opportunityEnded = false;
         _hasPreviousY = false; _pendingY = false;
+        _lineHeld = false;
         ResetBuntEntry();
     }
 
@@ -486,6 +514,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
             _opportunityEnded = false;
             _hasPreviousY = false; _pendingY = false;
             _historyRevision = motion.contactHistoryRevision;
+            _lineHeld = false; _lineCheckedTime = -1.0;
             ResetBuntEntry();
         }
         if (_opportunityEnded) return;
@@ -494,6 +523,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
             _historyRevision = motion.contactHistoryRevision;
             _scannedUntil = System.Math.Max(motion.contactOldestTime, _activationTime);
             _hasPreviousY = false; _pendingY = false;
+            _lineHeld = false; _lineCheckedTime = -1.0;
             OnBuntHistoryReset();
         }
         double start = System.Math.Max(_scannedUntil, System.Math.Max(motion.contactOldestTime, flight.oldestMotionTime));
@@ -510,6 +540,9 @@ public partial class BatContactBehaviour : TsukimiBehaviour
             if (!_farPhaseOver) return;
         }
         _centerDirectionSnapshot = CenterDirection();
+        _window = motion.timingWindowSeconds;
+        _windowOn = _window > 0f;
+        if (_windowOn) _ReadWindowGates(); else _lineHeld = false;
         while (end > start)
         {
             double boundary = motion.NextContactSampleTime(start, end);
@@ -571,9 +604,27 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         if (!Evaluate(left)) return false;
         bool startsInside = InsideZone(_ballPosition);
         if (startsInside) _enteredZone = true;
-        else if (_enteredZone) { _opportunityEnded = true; return true; }
+        else if (_enteredZone)
+        {
+            _opportunityEnded = true;
+            if (_lineHeld) { _pointTime = left; _AdoptHeld(); }
+            return true;
+        }
         else { _hasLastOutside = true; _lastOutsideTime = left; }
         float leftValue = _planeValue;
+        // Plain nested tests of bool fields: without a window this is one branch, no extern.
+        if (_windowOn)
+        {
+            if (startsInside)
+            {
+                if (left != _lineCheckedTime)
+                {
+                    _pointTime = left;
+                    _LinePoint();
+                    if (_lineContact) return true;
+                }
+            }
+        }
         for (int i = 1; i <= 4; i++)
         {
             double right = start + (end - start) * (i / 4f);
@@ -593,11 +644,39 @@ public partial class BatContactBehaviour : TsukimiBehaviour
                     else b = mid;
                 }
                 double candidateTime = (a + b) * 0.5;
-                if (Evaluate(candidateTime) && AcceptCandidate(candidateTime)) return true;
+                if (Evaluate(candidateTime))
+                {
+                    if (AcceptCandidate(candidateTime)) return true;
+                    if (_windowOn)
+                    {
+                        _pointTime = candidateTime;
+                        _AfterCrossing();
+                        if (_lineContact) return true;
+                    }
+                }
+                // The bracket end is a scan point of the timing window: restore its state.
+                if (_windowOn)
+                {
+                    if (!Evaluate(right)) return false;
+                }
             }
             if (rightInside) _enteredZone = true;
-            else if (_enteredZone) { _opportunityEnded = true; return true; }
+            else if (_enteredZone)
+            {
+                _opportunityEnded = true;
+                if (_lineHeld) { _pointTime = right; _AdoptHeld(); }
+                return true;
+            }
             else { _hasLastOutside = true; _lastOutsideTime = right; }
+            if (_windowOn)
+            {
+                if (rightInside)
+                {
+                    _pointTime = right;
+                    _LinePoint();
+                    if (_lineContact) return true;
+                }
+            }
             left = right;
             leftValue = rightValue;
         }
@@ -667,24 +746,142 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     private bool AcceptCandidate(double time)
     {
         if (!InsideZone(_ballPosition)) return false;
-        Vector3 center = _centerDirectionSnapshot;
         // One gate wide enough for either kind of swing; the kind's own gate follows once the
         // candidate is classified (a normal swing's early / late tolerances, a Bunt's symmetric).
-        _candidateTimingSine = BattingAssist.TimingSine(_axis, center);
+        _candidateTimingSine = BattingAssist.TimingSine(_axis, _centerDirectionSnapshot);
         if (!BattingAssist.TimingAccepts(_candidateTimingSine, Mathf.Max(motion.NormalSwingEarlyYaw(), motion.timingYawDegrees),
             Mathf.Max(motion.NormalSwingLateYaw(), motion.timingYawDegrees))) return false;
-        Vector3 batRootPosition = motion.contactSampleRootPosition;
-        Vector3 delta = _ballPosition - _core;
-        float px = Vector3.Dot(delta, _axis);
-        float py = Vector3.Dot(delta, _y);
-        if (flight.ballCollider == null) return false;
-        float ballRadius = BatGeometry.EffectiveSphereRadius(
-            flight.ballCollider.radius, flight.ballCollider.transform.lossyScale);
-        float referenceSpeed = _referenceVelocity.magnitude;
-        float rawPower = EvaluateRawPower(referenceSpeed);
-        if (!ClassifyCandidate(time, px, py, rawPower, ballRadius)) return false;
+        _contactPoint = _ballPosition;
+        _candidateOffset = 0f;
+        if (!PrepareCandidate(time)) return false;
         bool bunt = _candidatePattern != BattingAssist.BuntNone;
         if (!KindTimingAccepts(bunt)) return false;
+        // Timing window: a normal swing's crossing beyond the standard yaw (legal only through
+        // Timing Tolerance) is one more candidate, compared by its yaw with the line candidates.
+        if (_windowOn && !bunt &&
+            !BattingAssist.TimingAccepts(_candidateTimingSine, motion.timingYawDegrees, motion.timingYawDegrees))
+        {
+            float absSine = Mathf.Abs(_candidateTimingSine);
+            if (BattingAssist.ReplacesCandidate(_lineHeld, _lineHeldSquare, _lineHeldAbsSine, false, absSine))
+            {
+                _lineHeld = true; _lineHeldSquare = false; _lineHeldCrossing = true;
+                _lineHeldTime = time; _lineHeldAbsSine = absSine;
+            }
+            return false;
+        }
+        _handoffTime = time;
+        _handoffPosition = _ballPosition; _handoffVelocity = _ballVelocity; _handoffSpin = _ballSpin;
+        return CommitCandidate(time);
+    }
+
+    // The Bat root, the plane coordinates of _contactPoint, raw Power and the classification
+    // (Bunt or normal swing, Homing, length range, width) for the state of Evaluate(time).
+    private bool PrepareCandidate(double time)
+    {
+        _candidateRoot = motion.contactSampleRootPosition;
+        Vector3 delta = _contactPoint - _core;
+        _candidatePx = Vector3.Dot(delta, _axis);
+        _candidatePy = Vector3.Dot(delta, _y);
+        if (flight.ballCollider == null) return false;
+        _candidateBallRadius = BatGeometry.EffectiveSphereRadius(
+            flight.ballCollider.radius, flight.ballCollider.transform.lossyScale);
+        _candidateReferenceSpeed = _referenceVelocity.magnitude;
+        _candidateRawPower = EvaluateRawPower(_candidateReferenceSpeed);
+        return ClassifyCandidate(time, _candidatePx, _candidatePy, _candidateRawPower, _candidateBallRadius);
+    }
+
+    // ---- Timing window (bat-contact.md, line evaluation) ----
+
+    // This pose event's copies of the Bat's gates, read only while a window is set.
+    public void _ReadWindowGates()
+    {
+        _squareSine = Mathf.Sin(motion.timingSquareYawDegrees * Mathf.Deg2Rad);
+        _windowEarlyYaw = motion.timingEarlyYawDegrees > 0f ? motion.timingEarlyYawDegrees : motion.timingYawDegrees;
+        _windowLateYaw = motion.timingLateYawDegrees > 0f ? motion.timingLateYawDegrees : motion.timingYawDegrees;
+    }
+
+    // One scan point of the timing window: the state of Evaluate(_pointTime), with the physical
+    // Ball inside the zone. Decides the remembered candidate once the Ball has passed the Bat
+    // plane; otherwise tests this point as a line candidate (the cheap, local tests first, the
+    // plane tests in the Bat only for a point that could replace the remembered one). A public
+    // method without locals: the calls into the Bat save nothing of the scan.
+    public void _LinePoint()
+    {
+        _lineContact = false;
+        _lineCheckedTime = _pointTime;
+        _pointOffset = BattingAssist.LineOffset(_planeValue, Vector3.Dot(_ballVelocity, _normal));
+        if (BattingAssist.DecidesHeld(_lineHeld, _lineHeldSquare, _pointOffset, _window)) { _AdoptHeld(); return; }
+        if (!BattingAssist.InsideWindow(_pointOffset, _window)) return;
+        _candidateTimingSine = BattingAssist.TimingSine(_axis, _centerDirectionSnapshot);
+        if (!BattingAssist.TimingAccepts(_candidateTimingSine, _windowEarlyYaw, _windowLateYaw)) return;
+        _pointAbsSine = Mathf.Abs(_candidateTimingSine);
+        _pointSquare = _pointAbsSine <= _squareSine;
+        if (!BattingAssist.ReplacesCandidate(_lineHeld, _lineHeldSquare, _lineHeldAbsSine, _pointSquare, _pointAbsSine)) return;
+        _contactPoint = _ballPosition + _ballVelocity * _pointOffset;
+        if (!InsideZone(_contactPoint)) return;
+        // A Bunt is decided at the plane crossing only.
+        if (!PrepareCandidate(_pointTime) || _candidatePattern != BattingAssist.BuntNone) return;
+        if (_pointOffset < 0f && _pointSquare)
+        {
+            // The Ball has passed the plane and the Bat is square: this candidate, now.
+            _lineHeld = false;
+            _candidateOffset = _pointOffset;
+            _handoffTime = _pointTime;
+            _handoffPosition = _ballPosition; _handoffVelocity = _ballVelocity; _handoffSpin = _ballSpin;
+            _lineContact = CommitCandidate(_pointTime);
+            return;
+        }
+        _lineHeld = true; _lineHeldSquare = _pointSquare; _lineHeldCrossing = false;
+        _lineHeldTime = _pointTime; _lineHeldAbsSine = _pointAbsSine;
+    }
+
+    // The plane crossing at _pointTime was evaluated and is not the contact: a remembered
+    // candidate inside the square yaw is the first one in time, so it is taken now.
+    public void _AfterCrossing()
+    {
+        _lineContact = false;
+        if (_lineHeld && _lineHeldSquare) _AdoptHeld();
+    }
+
+    // Confirms the remembered candidate from the Bat and Ball state at its own time. The Ball
+    // is handed the physical Ball of the deciding scan point (the state of Evaluate(_pointTime));
+    // a remembered plane crossing is handed its own crossing, where the Ball was on the Bat.
+    public void _AdoptHeld()
+    {
+        _lineContact = false;
+        _lineHeld = false;
+        _handoffTime = _pointTime;
+        _handoffPosition = _ballPosition; _handoffVelocity = _ballVelocity; _handoffSpin = _ballSpin;
+        if (!Evaluate(_lineHeldTime)) return;
+        _candidateTimingSine = BattingAssist.TimingSine(_axis, _centerDirectionSnapshot);
+        if (_lineHeldCrossing)
+        {
+            _candidateOffset = 0f;
+            _contactPoint = _ballPosition;
+            _handoffTime = _lineHeldTime;
+            _handoffPosition = _ballPosition; _handoffVelocity = _ballVelocity; _handoffSpin = _ballSpin;
+        }
+        else
+        {
+            _candidateOffset = BattingAssist.LineOffset(_planeValue, Vector3.Dot(_ballVelocity, _normal));
+            if (!BattingAssist.InsideWindow(_candidateOffset, _window)) return;
+            _contactPoint = _ballPosition + _ballVelocity * _candidateOffset;
+        }
+        if (!PrepareCandidate(_lineHeldTime) || _candidatePattern != BattingAssist.BuntNone) return;
+        _lineContact = CommitCandidate(_lineHeldTime);
+    }
+
+    // The result of the prepared candidate (the state of Evaluate(time), _contactPoint and the
+    // values of PrepareCandidate) and its hand-off to the Ball, Feedback and the diagnostics.
+    private bool CommitCandidate(double time)
+    {
+        bool bunt = _candidatePattern != BattingAssist.BuntNone;
+        Vector3 center = _centerDirectionSnapshot;
+        Vector3 batRootPosition = _candidateRoot;
+        float px = _candidatePx;
+        float py = _candidatePy;
+        float referenceSpeed = _candidateReferenceSpeed;
+        float rawPower = _candidateRawPower;
         BallResultSnapshot snapshot = new BallResultSnapshot();
         snapshot.contactPosition = CalculationContactPosition(px, py);
         snapshot.batCorePosition = _core;
@@ -703,36 +900,36 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         float powerCap = motion.ContactPowerCap(time, center.normalized, rawPower);
         int capReason = motion.contactPowerCapReason;
         snapshot.power = Mathf.Min(rawPower, powerCap);
-        if (_candidatePattern != BattingAssist.BuntNone) snapshot.power = BuntPower(snapshot.power, delta, center);
+        if (bunt) snapshot.power = BuntPower(snapshot.power, _contactPoint - _core, center);
         snapshot.sprayScale = sprayScale;
         snapshot.launchScale = launchScale;
         snapshot.maxSpinRpm = maxSpinRpm;
         snapshot.spinRatio = EvaluateSpinRatio(snapshot.normalizedY);
         snapshot = WithPerks(snapshot, bunt);
         BallResult result = BallResultMath.Calculate(snapshot);
-        bool ballExtrapolated = time > flight.latestMotionTime;
+        bool ballExtrapolated = _handoffTime > flight.latestMotionTime;
         bool batExtrapolated = time > motion.contactLatestTime;
-        bool ballRotationValid = flight.TrySampleFeedbackRotation(time, maxExtrapolation);
+        bool ballRotationValid = flight.TrySampleFeedbackRotation(_handoffTime, maxExtrapolation);
         Quaternion ballRotation = flight.sampledRotation;
         int heldHands = motion.LocalHeldHands();
         if (!result.valid) return false;
-        feedbackCandidateTime = time;
+        feedbackCandidateTime = _handoffTime;
         if (feedbackListener != null) feedbackListener.SendCustomEvent("OnFeedbackPreContact");
         VRCPlayerApi localPlayer = Networking.LocalPlayer;
         int batterId = localPlayer != null ? localPlayer.playerId : -1;
         float strength = Mathf.Clamp01(snapshot.power * snapshot.quality);
         BatBehaviour bat = motion.GetComponentInParent<BatBehaviour>();
         FeedbackImpactAudioBehaviour effects = bat != null ? bat.GetComponentInChildren<FeedbackImpactAudioBehaviour>(true) : null;
-        if (!flight.ApplyContactResult(_sequence, time, _ballPosition, _ballVelocity, _ballSpin,
+        if (!flight.ApplyContactResult(_sequence, _handoffTime, _handoffPosition, _handoffVelocity, _handoffSpin,
             result.linearVelocity, result.angularVelocity, batterId, strength, bunt)) return false;
-        if (effects != null) effects.PlayLocalContact(_ballPosition, strength, result.linearVelocity.magnitude * 3.6f, bunt, heldHands);
-        contactTime = time;
+        if (effects != null) effects.PlayLocalContact(_handoffPosition, strength, result.linearVelocity.magnitude * 3.6f, bunt, heldHands);
+        contactTime = _handoffTime;
         contactPitchSequence = _sequence;
         contactSequence++;
         contactValid = true;
         ballSampleExtrapolated = ballExtrapolated;
         batSampleExtrapolated = batExtrapolated;
-        contactPosition = _ballPosition;
+        contactPosition = _handoffPosition;
         snapshotBatCorePosition = snapshot.batCorePosition;
         snapshotBatRootPosition = batRootPosition;
         snapshotBatRotation = _rotation;
@@ -742,7 +939,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         snapshotPlaneX = px; snapshotPlaneY = py; snapshotNormalizedX = motion.NormalizedContactXAtLocalY(_candidateLocalY);
         snapshotNormalizedY = snapshot.normalizedY;
         snapshotIncomingVelocity = snapshot.incomingVelocity;
-        snapshotIncomingSpin = _ballSpin;
+        snapshotIncomingSpin = _handoffSpin;
         snapshotBallRotation = ballRotation;
         snapshotBallRotationValid = ballRotationValid;
         snapshotReferenceSpeed = referenceSpeed;
@@ -784,12 +981,13 @@ public partial class BatContactBehaviour : TsukimiBehaviour
     // 8 + 37 m/s: the formula's top exit speed, the Batted Ball Speed standard.
     public const float MaxExitSpeedKmh = (BallResultMath.MinimumExitSpeed + BallResultMath.ExitSpeedRange) * 3.6f;
 
-    // Physical Ball position unless Homing moved the virtual contact point
-    // within the contact plane; the normal coordinate is never changed.
+    // The contact point (the physical Ball at a plane crossing, the line point of a line
+    // candidate) unless Homing moved the virtual contact point within the contact plane; the
+    // normal coordinate is never changed.
     private Vector3 CalculationContactPosition(float px, float py)
     {
-        if (_candidateHomingRate <= 0f) return _ballPosition;
-        return _ballPosition + _axis * (_candidateX - px) + _y * (_candidateY - py);
+        if (_candidateHomingRate <= 0f) return _contactPoint;
+        return _contactPoint + _axis * (_candidateX - px) + _y * (_candidateY - py);
     }
 
     // Decides Bunt or normal swing for a candidate that already passed the zone
@@ -918,6 +1116,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         snapshotCorrectedPlaneX = _candidateX;
         snapshotCorrectedPlaneY = _candidateY;
         snapshotTimingSine = _candidateTimingSine;
+        snapshotTimingOffset = _candidateOffset;
         snapshotExtensionFraction = contactIsBunt ? 0f : _candidateExtension;
     }
 
@@ -933,7 +1132,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
             " homing=" + snapshotHomingRate.ToString("F2") +
             " x=" + snapshotPlaneX.ToString("F4") + "->" + snapshotCorrectedPlaneX.ToString("F4") +
             " y=" + snapshotPlaneY.ToString("F4") + "->" + snapshotCorrectedPlaneY.ToString("F4") +
-            " timing=" + snapshotTimingSine.ToString("F3") + " band=" + snapshotExtensionFraction.ToString("F2") +
+            " timing=" + snapshotTimingSine.ToString("F3") + " tau=" + snapshotTimingOffset.ToString("F4") + " band=" + snapshotExtensionFraction.ToString("F2") +
             " gamma=" + snapshotSpeedGamma.ToString("F2") + " bonus=" + snapshotSpeedBonusMax.ToString("F2") + " cap=" + snapshotSpeedCap.ToString("F2") +
             " quality=" + contactQuality.ToString("F3") + " exit=" + resultVelocity.magnitude.ToString("F2") +
             " spin=" + resultSpin.magnitude.ToString("F1"));

@@ -680,6 +680,10 @@ public partial class BatMotionBehaviour
         Assert.IsFalse(SetSpeedQualityGamma(float.PositiveInfinity));
         Assert.IsFalse(SetContactWidthOffset(1f));
         Assert.IsFalse(SetTimingTolerance(91f, 30f));
+        Assert.IsFalse(SetTimingWindow(-0.001f));
+        Assert.IsFalse(SetTimingWindow(0.051f));
+        Assert.IsFalse(SetTimingWindow(float.NaN));
+        Assert.AreEqual(0f, timingWindowSeconds, "no window by default, and a rejected value changes nothing");
         Assert.AreEqual(0f, battedSpeedBonusTopKmh, "a rejected value changes nothing");
         Assert.AreEqual(1f, speedQualityGamma);
         Assert.IsTrue(SetBattedBallSpeed(200f, 0f));
@@ -688,7 +692,11 @@ public partial class BatMotionBehaviour
         Assert.IsTrue(SetTimingTolerance(60f, 45f));
         Assert.AreEqual(60f, NormalSwingEarlyYaw());
         Assert.AreEqual(45f, NormalSwingLateYaw());
+        Assert.IsTrue(SetTimingWindow(0.03f));
+        Assert.AreEqual(0.03f, timingWindowSeconds);
+        Assert.AreEqual(15f, timingSquareYawDegrees);
         ResetBattingSettings();
+        Assert.AreEqual(0f, timingWindowSeconds);
         Assert.AreEqual(0f, battedSpeedBonusTopKmh);
         Assert.AreEqual(1f, speedQualityGamma);
         Assert.AreEqual(0f, contactWidthOffset);

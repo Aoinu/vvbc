@@ -48,8 +48,10 @@ public static class PerkCatalog
     public const int AbilityTimingLate = 19;
     // Pitch type slots of the repertoire (Pitch Repertoire; PitchRepertoire.SlotsFor).
     public const int AbilityPitchSlots = 20;
+    // Timing window (ms) of a normal swing on each side of the plane crossing (Timing Tolerance).
+    public const int AbilityTimingWindow = 21;
     // Abilities are 1..AbilityCount.
-    public const int AbilityCount = 20;
+    public const int AbilityCount = 21;
 
     // ---- Effect kinds ----
     // On/off: the ability is on while a perk with this effect is selected. Value 1.
@@ -111,6 +113,8 @@ public static class PerkCatalog
     public const int ContactRangeDebuff = 1061;
     public const int ContactRangeI = 1071;
     public const int TimingI = 1081;
+    public const int TimingII = 1082;
+    public const int TimingIII = 1083;
     // Pitch Speed: the former Ball Speed ids, now the pitch limit only (perk-build.md 1.1).
     public const int PitchSpeedDebuff = 2001;
     public const int PitchSpeedI = 2011;
@@ -149,7 +153,7 @@ public static class PerkCatalog
     public const int PitchFade = 5002;
     public const int LandingIndicator = 5011;
 
-    public const int PerkCount = 50;
+    public const int PerkCount = 52;
 
     // Jump I's height inside a fence jump zone (m; the normal area's is its effect value).
     public const float JumpFenceHeight = 1.30f;
@@ -174,41 +178,43 @@ public static class PerkCatalog
             case 12: return ContactRangeDebuff;
             case 13: return ContactRangeI;
             case 14: return TimingI;
-            case 15: return PitchSpeedDebuff;
-            case 16: return PitchSpeedI;
-            case 17: return PitchSpeedII;
-            case 18: return PitchSpeedIII;
-            case 19: return SpinDebuff;
-            case 20: return SpinI;
-            case 21: return SpinII;
-            case 22: return SpinIII;
-            case 23: return ControlDebuff;
-            case 24: return ControlI;
-            case 25: return ControlII;
-            case 26: return ControlIII;
-            case 27: return PitchRepertoireDebuff;
-            case 28: return PitchRepertoireI;
-            case 29: return PitchRepertoireII;
-            case 30: return PitchRepertoireIII;
-            case 31: return MaxSpeedDebuff;
-            case 32: return MaxSpeedI;
-            case 33: return MaxSpeedII;
-            case 34: return MaxSpeedIII;
-            case 35: return AccelerationDebuff;
-            case 36: return AccelerationI;
-            case 37: return AccelerationII;
-            case 38: return AccelerationIII;
-            case 39: return JumpI;
-            case 40: return CatchRadiusDebuff;
-            case 41: return CatchRadiusI;
-            case 42: return CatchRadiusII;
-            case 43: return CatchRadiusIII;
-            case 44: return ThrowSpeedDebuff;
-            case 45: return ThrowSpeedI;
-            case 46: return ThrowSpeedII;
-            case 47: return ThrowSpeedIII;
-            case 48: return PitchFade;
-            case 49: return LandingIndicator;
+            case 15: return TimingII;
+            case 16: return TimingIII;
+            case 17: return PitchSpeedDebuff;
+            case 18: return PitchSpeedI;
+            case 19: return PitchSpeedII;
+            case 20: return PitchSpeedIII;
+            case 21: return SpinDebuff;
+            case 22: return SpinI;
+            case 23: return SpinII;
+            case 24: return SpinIII;
+            case 25: return ControlDebuff;
+            case 26: return ControlI;
+            case 27: return ControlII;
+            case 28: return ControlIII;
+            case 29: return PitchRepertoireDebuff;
+            case 30: return PitchRepertoireI;
+            case 31: return PitchRepertoireII;
+            case 32: return PitchRepertoireIII;
+            case 33: return MaxSpeedDebuff;
+            case 34: return MaxSpeedI;
+            case 35: return MaxSpeedII;
+            case 36: return MaxSpeedIII;
+            case 37: return AccelerationDebuff;
+            case 38: return AccelerationI;
+            case 39: return AccelerationII;
+            case 40: return AccelerationIII;
+            case 41: return JumpI;
+            case 42: return CatchRadiusDebuff;
+            case 43: return CatchRadiusI;
+            case 44: return CatchRadiusII;
+            case 45: return CatchRadiusIII;
+            case 46: return ThrowSpeedDebuff;
+            case 47: return ThrowSpeedI;
+            case 48: return ThrowSpeedII;
+            case 49: return ThrowSpeedIII;
+            case 50: return PitchFade;
+            case 51: return LandingIndicator;
         }
         return 0;
     }
@@ -228,7 +234,7 @@ public static class PerkCatalog
             case SweetSpotI: case SweetSpotII: case SweetSpotIII: return GroupSweetSpot;
             case ContactRangeDebuff: return GroupContactRangeDebuff;
             case ContactRangeI: return GroupContactRange;
-            case TimingI: return GroupTiming;
+            case TimingI: case TimingII: case TimingIII: return GroupTiming;
             case PitchSpeedDebuff: return GroupPitchSpeedDebuff;
             case PitchSpeedI: case PitchSpeedII: case PitchSpeedIII: return GroupPitchSpeed;
             case SpinDebuff: return GroupSpinDebuff;
@@ -294,9 +300,11 @@ public static class PerkCatalog
             case JumpI: case CatchRadiusI: case BattedBallSpeedI: case SweetSpotI:
             case ContactRangeI: case TimingI: case PitchRepertoireI: case ThrowSpeedI: return 1;
             case HomingII: case PitchSpeedII: case SpinII: case ControlII: case MaxSpeedII: case AccelerationII:
-            case CatchRadiusII: case BattedBallSpeedII: case SweetSpotII: case PitchRepertoireII: case ThrowSpeedII: return 2;
+            case CatchRadiusII: case BattedBallSpeedII: case SweetSpotII: case PitchRepertoireII: case ThrowSpeedII:
+            case TimingII: return 2;
             case HomingIII: case PitchSpeedIII: case SpinIII: case ControlIII: case MaxSpeedIII: case AccelerationIII:
-            case CatchRadiusIII: case BattedBallSpeedIII: case SweetSpotIII: case PitchRepertoireIII: case ThrowSpeedIII: return 3;
+            case CatchRadiusIII: case BattedBallSpeedIII: case SweetSpotIII: case PitchRepertoireIII: case ThrowSpeedIII:
+            case TimingIII: return 3;
         }
         return 0;
     }
@@ -338,6 +346,8 @@ public static class PerkCatalog
             case SweetSpotII: return -6;
             case SweetSpotIII: return -10;
             case TimingI: return -5;
+            case TimingII: return -9;
+            case TimingIII: return -14;
             case Bunt: return -4;
             case HomingI: return -6;
             case HomingII: return -11;
@@ -465,7 +475,7 @@ public static class PerkCatalog
             case GroupBattedBallSpeedDebuff: return "Hard cap on the exit speed; slower hits are unchanged.";
             case GroupSweetSpot: case GroupSweetSpotDebuff: return "Exit speed uses quality^gamma (normal swing); contact, angle and spin unchanged.";
             case GroupContactRange: case GroupContactRangeDebuff: return "Normal swing contact half width offset; the added outer band gives weak contact.";
-            case GroupTiming: return "Bat yaw tolerance of a normal swing: early and late side separately.";
+            case GroupTiming: return "Normal swing: wider Bat yaw tolerance (early / late), and contact within a time window around the plane crossing.";
             case GroupPitchSpeed: case GroupPitchSpeedDebuff: return "Upper limit of the 4-Seam pitch speed (the throw speed is Throw Speed).";
             case GroupThrowSpeed: case GroupThrowSpeedDebuff: return "Upper limit of the throw speed, pick-off throws from the mound included.";
             case GroupSpin: case GroupSpinDebuff: return "Hand pitch spin: 4-Seam rpm, breaking ball multiplier, Split / Change rpm, Knuckle SSW.";
@@ -500,7 +510,9 @@ public static class PerkCatalog
             case SweetSpotIII: return "gamma 0.70";
             case ContactRangeDebuff: return "-2.0 cm half width (std 0)";
             case ContactRangeI: return "+2.5 cm half width";
-            case TimingI: return "Early 60 / Late 45 deg (std 30 / 30)";
+            case TimingI: return "Early 60 / Late 45 deg, window 10 ms (std 30 / 30, 0)";
+            case TimingII: return "Early 60 / Late 45 deg, window 20 ms";
+            case TimingIII: return "Early 60 / Late 45 deg, window 30 ms";
             case PitchSpeedDebuff: return "105 km/h (std 120)";
             case PitchSpeedI: return "140 km/h";
             case PitchSpeedII: return "150 km/h";
@@ -548,7 +560,8 @@ public static class PerkCatalog
         {
             case GroupNone: return 0;
             case GroupAcceleration: case GroupAccelerationDebuff:
-            case GroupMaxSpeedDebuff: case GroupTiming: return 2;
+            case GroupMaxSpeedDebuff: return 2;
+            case GroupTiming: return 3;
         }
         return 1;
     }
@@ -574,7 +587,7 @@ public static class PerkCatalog
             case GroupBattedBallSpeed: case GroupBattedBallSpeedDebuff: return AbilityBattedBallSpeed;
             case GroupSweetSpot: case GroupSweetSpotDebuff: return AbilitySweetSpot;
             case GroupContactRange: case GroupContactRangeDebuff: return AbilityContactRange;
-            case GroupTiming: return effect == 0 ? AbilityTimingEarly : AbilityTimingLate;
+            case GroupTiming: return effect == 0 ? AbilityTimingEarly : effect == 1 ? AbilityTimingLate : AbilityTimingWindow;
         }
         return AbilityNone;
     }
@@ -586,7 +599,7 @@ public static class PerkCatalog
             case AbilityBunt: case AbilityLandingIndicator: return KindFlag;
             case AbilityHoming: case AbilityPitchFade: case AbilitySpin: case AbilityControl:
             case AbilitySweetSpot: case AbilityContactRange: case AbilityTimingEarly: case AbilityTimingLate:
-            case AbilityPitchSlots: return KindLevel;
+            case AbilityPitchSlots: case AbilityTimingWindow: return KindLevel;
             case AbilityMaxSpeed: case AbilityAcceleration: case AbilityJumpHeight: case AbilityCatchRadius:
             case AbilityInitialSpeed: return KindPercent;
             case AbilityPitchSpeedCap: case AbilityThrowSpeedCap: case AbilityInitialSpeedCap:
@@ -638,7 +651,9 @@ public static class PerkCatalog
             case SweetSpotIII: return 0.70f;
             case ContactRangeDebuff: return -2.0f;
             case ContactRangeI: return 2.5f;
-            case TimingI: return effect == 0 ? 60f : 45f;
+            case TimingI: return effect == 0 ? 60f : effect == 1 ? 45f : 10f;
+            case TimingII: return effect == 0 ? 60f : effect == 1 ? 45f : 20f;
+            case TimingIII: return effect == 0 ? 60f : effect == 1 ? 45f : 30f;
             case SpinDebuff: case ControlDebuff: return -1f;
             case PitchRepertoireDebuff: return 1f;
             case PitchRepertoireI: return 3f;
@@ -666,6 +681,7 @@ public static class PerkCatalog
             case AbilityContactRange: return 0f;
             case AbilityTimingEarly: return 30f;
             case AbilityTimingLate: return 30f;
+            case AbilityTimingWindow: return 0f;
             case AbilityPitchSlots: return PitchRepertoire.StandardSlots;
         }
         return 0f;
@@ -695,6 +711,7 @@ public static class PerkCatalog
             case AbilityTimingEarly: return "Timing Early";
             case AbilityTimingLate: return "Timing Late";
             case AbilityPitchSlots: return "Pitch Slots";
+            case AbilityTimingWindow: return "Timing Window";
         }
         return "Unknown";
     }

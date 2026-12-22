@@ -56,6 +56,9 @@ public partial class PerkPageBehaviour
         Assert.AreEqual(PerkCatalog.ContactRangeI, CardPerk(PerkCatalog.CategoryBatting, 4, SlotI));
         Assert.AreEqual(0, CardPerk(PerkCatalog.CategoryBatting, 4, SlotII));
         Assert.AreEqual(PerkCatalog.TimingI, CardPerk(PerkCatalog.CategoryBatting, 5, SlotI));
+        Assert.AreEqual(PerkCatalog.TimingII, CardPerk(PerkCatalog.CategoryBatting, 5, SlotII));
+        Assert.AreEqual(PerkCatalog.TimingIII, CardPerk(PerkCatalog.CategoryBatting, 5, SlotIII));
+        Assert.AreEqual(0, CardPerk(PerkCatalog.CategoryBatting, 5, SlotDebuff), "Timing Tolerance has no debuff");
         Assert.IsFalse(CardIsFlag(PerkCatalog.CategoryBatting, 5), "Timing I is a stage, not a switch");
         Assert.AreEqual(PerkCatalog.ControlDebuff, CardPerk(PerkCatalog.CategoryPitching, 2, SlotDebuff));
         Assert.AreEqual(PerkCatalog.JumpI, CardPerk(PerkCatalog.CategoryRunning, 2, SlotI));

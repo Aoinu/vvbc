@@ -212,12 +212,17 @@ public partial class PerkEffectsBehaviour
         Assert.IsTrue(Near(0.025f, batMotion.contactWidthOffset, 0.00001f), "+2.5 cm half width");
         Assert.AreEqual(60f, batMotion.NormalSwingEarlyYaw());
         Assert.AreEqual(45f, batMotion.NormalSwingLateYaw());
+        Assert.IsTrue(Near(0.010f, batMotion.timingWindowSeconds, 0.000001f), "Timing Tolerance I: 10 ms");
+        Select(new int[] { PerkCatalog.TimingIII });
+        Assert.AreEqual(60f, batMotion.NormalSwingEarlyYaw(), "the same yaw tolerances in every stage");
+        Assert.IsTrue(Near(0.030f, batMotion.timingWindowSeconds, 0.000001f), "Timing Tolerance III: 30 ms");
         Select(new int[] { PerkCatalog.BattedBallSpeedDebuff, PerkCatalog.SweetSpotDebuff, PerkCatalog.ContactRangeDebuff });
         Assert.AreEqual(0f, batMotion.battedSpeedBonusTopKmh);
         Assert.AreEqual(144f, batMotion.battedSpeedCapKmh);
         Assert.AreEqual(1.25f, batMotion.speedQualityGamma);
         Assert.IsTrue(Near(-0.02f, batMotion.contactWidthOffset, 0.00001f));
         Assert.AreEqual(batMotion.timingYawDegrees, batMotion.NormalSwingEarlyYaw(), "no Timing perk: the Bat's own yaw");
+        Assert.AreEqual(0f, batMotion.timingWindowSeconds, "no Timing perk: the plane crossing only");
         Select(new int[0]);
         Assert.AreEqual(0f, batMotion.battedSpeedBonusTopKmh);
         Assert.AreEqual(0f, batMotion.battedSpeedCapKmh);

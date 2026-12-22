@@ -71,6 +71,10 @@ public partial class BatMotionBehaviour
     [Tooltip("Timing Tolerance: a normal swing's early / late yaw tolerance (degrees); 0 = timingYawDegrees.")]
     public float timingEarlyYawDegrees;
     public float timingLateYawDegrees;
+    [Tooltip("Timing Tolerance: the timing window (s) of a normal swing, on each side of the plane crossing; 0 = the crossing only. Perk-managed.")]
+    public float timingWindowSeconds;
+    [Tooltip("Timing window: a line candidate with the Bat yaw within this of perpendicular (degrees) is taken at once.")]
+    public float timingSquareYawDegrees = 15f;
     [Tooltip("Contact Range buff: the speed contribution at the widened edge, as a fraction (1 at the normal edge, linear between). Provisional.")]
     [Range(0f, 1f)] public float contactExtensionMinimumScale = 0.25f;
 
@@ -112,6 +116,15 @@ public partial class BatMotionBehaviour
         CaptureBattingDefaults();
         timingEarlyYawDegrees = earlyDegrees;
         timingLateYawDegrees = lateDegrees;
+        return true;
+    }
+
+    // 0: the plane crossing only (no line evaluation).
+    public bool SetTimingWindow(float seconds)
+    {
+        if (!ContactFinite(seconds) || seconds < 0f || seconds > 0.05f) return false;
+        CaptureBattingDefaults();
+        timingWindowSeconds = seconds;
         return true;
     }
 
@@ -277,6 +290,7 @@ public partial class BatMotionBehaviour
     private bool _defaultBuntEnabled, _defaultHomingEnabled;
     private float _defaultHomingRate;
     private float _defaultBonusTop, _defaultSpeedCap, _defaultGamma, _defaultWidthOffset, _defaultEarlyYaw, _defaultLateYaw;
+    private float _defaultTimingWindow;
     private readonly float[] _defaultCapSettings = new float[14];
 
 #if VVBC_PROFILING
@@ -311,6 +325,7 @@ public partial class BatMotionBehaviour
         _defaultBonusTop = battedSpeedBonusTopKmh; _defaultSpeedCap = battedSpeedCapKmh;
         _defaultGamma = speedQualityGamma; _defaultWidthOffset = contactWidthOffset;
         _defaultEarlyYaw = timingEarlyYawDegrees; _defaultLateYaw = timingLateYawDegrees;
+        _defaultTimingWindow = timingWindowSeconds;
         _defaultCapSettings[0] = invalidWindowSeconds;
         _defaultCapSettings[1] = oneHandMovingDistance; _defaultCapSettings[2] = oneHandStillDistance;
         _defaultCapSettings[3] = wristStillDistance; _defaultCapSettings[4] = wristRotationDegrees;
@@ -398,6 +413,7 @@ public partial class BatMotionBehaviour
         battedSpeedBonusTopKmh = _defaultBonusTop; battedSpeedCapKmh = _defaultSpeedCap;
         speedQualityGamma = _defaultGamma; contactWidthOffset = _defaultWidthOffset;
         timingEarlyYawDegrees = _defaultEarlyYaw; timingLateYawDegrees = _defaultLateYaw;
+        timingWindowSeconds = _defaultTimingWindow;
         for (int i = 0; i < _defaultCapSettings.Length; i++) ApplyBattingCapSetting(i, _defaultCapSettings[i]);
     }
 
