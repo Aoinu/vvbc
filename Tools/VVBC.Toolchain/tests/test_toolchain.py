@@ -31,6 +31,14 @@ class DirectPackageTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding='utf-8')
 
+    def test_packages_must_not_reference_project_assets(self):
+        guid = 'c5c74505a5ec5e6469d8ad0742f6dc5a'
+        self.write(self.root / 'Assets/VVBCPrivate/Mitt.png.meta', f'fileFormatVersion: 2\nguid: {guid}\n')
+        self.tool.check()
+        self.write(self.root / MODULE.ASSETS / 'Runtime/Mitt.mat', f'm_Texture: {{fileID: 2800000, guid: {guid}, type: 3}}')
+        with self.assertRaisesRegex(ValueError, 'Mitt.mat -> Assets/VVBCPrivate/Mitt.png'):
+            self.tool.check()
+
     def make_assets_package(self):
         assets = self.root / MODULE.ASSETS
         MODULE.write_json(assets / 'package.json', {'name': 'org.vvbc.assets', 'version': '0.0.1'})

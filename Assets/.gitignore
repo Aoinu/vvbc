@@ -12,3 +12,7 @@
 # VVBC development tools and assets.
 !/VirtualVenueBaseballComponents/
 !/VirtualVenueBaseballComponents.meta
+
+# Non-public development assets (private Git submodule).
+!/VVBCPrivate/
+!/VVBCPrivate.meta

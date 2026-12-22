@@ -807,7 +807,7 @@ lifetime / start delay multipliers.
 
 ### Audio material (development project)
 
-`Assets/Development/Sounds/UmpireCalls` (local, not tracked, not in the package):
+`Assets/VVBCPrivate/Development/Sounds/UmpireCalls` (private submodule, not in the package):
 
 | File | Call | Length / format |
 |---|---|---|

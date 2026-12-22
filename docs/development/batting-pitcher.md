@@ -55,7 +55,7 @@ To use another model, change only the following, all on the instance:
 
 The Ballpark main pitcher (`Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity`,
 `HomePlateSet/SharedRig/BattingPitcherMachine`) uses a local Humanoid
-(`Assets/Development/Prefabs/Shinano pitching.prefab`, a licensed avatar that is not in Git)
+(`Assets/VVBCPrivate/Development/Prefabs/Shinano pitching.prefab`, a licensed avatar in the private submodule)
 with the assets package `VVBCBattingPitcher.controller` and its pitching clips. In a clone
 without that avatar the reference is missing and the pitcher runs without a model.
 

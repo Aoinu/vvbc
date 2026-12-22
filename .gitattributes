@@ -2,6 +2,7 @@
 # contain native trailing spaces. Code and documentation keep normal checks.
 /Assets/VirtualVenueBaseballComponents/**/*.meta whitespace=-blank-at-eol
 /Assets/VirtualVenueBaseballComponents.meta whitespace=-blank-at-eol
+/Assets/VVBCPrivate.meta whitespace=-blank-at-eol
 /Assets/VirtualVenueBaseballComponents/**/*.asset whitespace=-blank-at-eol
 /Assets/VirtualVenueBaseballComponents/Simulation/Editor/*.unity whitespace=-blank-at-eol
 /Assets/VirtualVenueBaseballComponents/Scene/**/*.unity whitespace=-blank-at-eol

@@ -11,6 +11,11 @@
   - Never run Tsukimi MCP `inspect`/`test` batches, the Performance Budget or other heavy jobs while Unity is compiling T# programs; run them before or after.
   - Converge source edits with MCP `inspect` (unsaved text can be passed in `sources`) before Unity imports them, then write the whole batch of edits at once and let Unity compile once. Do not save follow-up fixes (renames, formatting) while a Unity compile is running.
   - Test only the programs whose sources changed, one program per `test` call (never a whole module or Runtime folder). Iterate with `fast: true`; finish with one default-path run.
+- Work in a Git worktree by default (see [worktrees](docs/development/worktrees.md)): one worktree and branch per task, so that tasks can run in parallel.
+  - Create it with `python Tools/VVBC.Toolchain/worktree.py add <path> -b <branch>`, not with plain `git worktree add`, which leaves the submodules, VPM packages and generated assets out. Put it outside the main checkout, e.g. `D:/Workspaces/VVBC/wt/<task>`.
+  - Add `--library` when the task needs Unity and the source worktree's Unity is closed; do not close an Editor the user is working in to get it. Use `--no-private` when the task does not open Ballpark.
+  - Several Editors can be open: name the worktree in every Unity call (`isuzu-unity-cli ... --project <folder>`) and check which project the Unity MCP tools are attached to before using them. An Editor with Ballpark takes over 10 GB of memory; check the free memory before opening another one.
+  - Remove a finished worktree with `worktree.py remove`. When it refuses, commit and push or report what is left; do not use `--force` without the user's approval.
 - Before implementing a subsystem, read its applicable design document and any nested `AGENTS.md`.
 - Do not invent or silently change subsystem behavior or architecture not defined by the applicable design.
 - Separate state authority, input, physics and client-local visual correction by responsibility and lifecycle; avoid duplicated authoritative state and keep cross-Behaviour APIs minimal. Do not add abstractions or defensive states without a concrete need.
