@@ -100,7 +100,7 @@ Every site in categories b and c of the audit (2026-12-10) becomes `Delta`, `Bef
   PlayEventLogSync (catch play id, insertion sort, oldest drop).
 - UmpireCall (call age), UmpireConsole (row sort, END placement), TagContactFeedback (age).
 - UmpireEngine Pitch / Runners / OutOfPlay (all comparisons, ages, `Later`, interpolation,
-  `CorrectedTagTime`).
+  `JudgedTagTime`).
 - UmpirePitchReporter (`now - age` → `Add`).
 - The remaining raw lines in `Gameplay/Ball` listed above go through the existing
   `CalculateServerDeltaTime` / `ServerDelta`.

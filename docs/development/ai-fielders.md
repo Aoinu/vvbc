@@ -574,9 +574,10 @@ section are still not built.
   looked at again every `replanSeconds`. A new point that lies ahead on the line the body
   already runs along (within 0.75 m of it), while more than 1.2 replans of running are left to
   the old point, is not sent (2026-12-12: a straight chase sent the table every 0.3 s).
-- **Tag time and the AI's tag (issue #32, agreed 2026-12-12).** The engine judges every tag, a
-  player's or an AI's, at the time it was made; the correction by the runner's display delay is
-  off by default ([automatic umpire](automatic-umpire.md#tag-time)). The delay is still handed
+- **Tag time and the AI's tag (issue #32, agreed 2026-12-12).** The engine judges an AI's tag at the
+  time it was made; the correction by the runner's display delay is for players' tags only (issue
+  #55, 2026-12-22, [automatic umpire](automatic-umpire.md#tag-time)), since the AI's tag already
+  reads the runner ahead by it (rule 1). The delay is still handed
   over with the tag and logged (`umpire.tag`). Two rules on the AI's side belong to the same
   agreement (in the director, `TagDue`):
   1. *Position.* The AI tags when the runner's estimated real position (shown position + shown

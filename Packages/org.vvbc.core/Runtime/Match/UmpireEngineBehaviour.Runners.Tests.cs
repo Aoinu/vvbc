@@ -161,7 +161,7 @@ public partial class UmpireEngineBehaviour
         double caught = CaughtFlyForTest();
         ExitForTest(12, 2, caught - 1.5);
         EnterForTest(12, 2, caught + 2.0);
-        TagForTest(T2B, 12, caught + 1.98, -1);
+        TagForTest(T2B, 12, caught + 1.99, -1);
         PassForTest(caught + 3.0);
         Assert.IsFalse(RuledForTest(PlayRules.JudgeAppealOut), "no appeal out within the margin");
         Assert.IsFalse(RuledForTest(PlayRules.JudgeTagOut));

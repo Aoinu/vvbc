@@ -601,28 +601,44 @@ the simulation is a defect to fix at its cause, not a state to handle.
 
 <a id="tag-time"></a>
 
-**Tag.** A tag accepted by the receiver (hold verified) is judged at the server time it was made
-(issue #32, agreed 2026-12-12), the same basis as a force play: the fielder's and the runner's
-clients each time their own contact. The fielder's client shows the runner about 0.3 s late, so the
-fielder has to tag a running runner early (about 2 m ahead of the avatar shown at full speed), and
-a tag made while waiting on the base loses a close play; in return the runner and the spectators
-see the ruling they saw happen. The former basis (the fielder's screen: the tag time moved back by
-the runner's display delay the fielder's client measured, `realtimeSinceStartup −
-SimulationTime(runner)`, at most `maxTagCorrectionSeconds` 0.5) made the runner out for a tag that
-reached them up to about 0.6 s after their touch as they saw it; it stays as the option
-`applyTagTimeCorrection` (default off). The delay is still sent with every tag and only logged:
-each decided tag writes `umpire.tag` (the time judged at, the raw time, `delay_ms`, the runner's
-nearest touch / leave with its signed gap to the tag, the ruling), also kept as
+**Tag.** A tag accepted by the receiver (hold verified) is judged as the fielder saw it, but never
+before the fielder had the ball (issue #55, agreed 2026-12-22):
+
+    judged time = the later of (tag time − display delay) and (start of the fielder's hold)
+
+- *Display delay*: how late the fielder's client showed the runner (`realtimeSinceStartup −
+  SimulationTime(runner)`, sent with the tag, at most `maxTagCorrectionSeconds` 0.5).
+- *Start of the hold*: the first possession of that fielder in the ball's history without anyone
+  else in between; a change of hand or a republish continues it.
+- The tag's own time is kept when the delay was not measured, when the hold is not in the history
+  and for an AI fielder, whose tag already reads the runner ahead by the delay
+  ([AI fielders](ai-fielders.md#tags)).
+
+Between 2026-12-12 (issue #32) and this change a tag was judged at its own time. A fielder waiting on
+the base then met the runner's avatar only after the runner's real touch, so such a tag was never an
+out however early the ball was there (it needed about 2 m of lead at full speed). The plain correction
+had been turned off because a runner could be out by a ball caught after their touch; the hold's start
+rules that out. What stays: with the ball there first, the tag may reach the runner's screen after
+their touch, and a runner who left the base less than the delay before the tag is safe.
+
+A touch made while a player (no AI) of the defense held the ball is ruled `maxTagCorrectionSeconds`
+later than others (1.0 s after the touch at most by this rule), so that a tag judged before it is in
+first. A tag judged before the runner's last ruling came too late: the ruling stands (`late` in the log).
+
+Each decided tag writes `umpire.tag` (the time judged at, the raw time, `delay_ms`, the runner's
+nearest touch / leave with its signed gap to the judged time, the ruling; for a safe one also the bases
+whose contact was not known, with the reason), also kept as
 `GetLastTagDelayMs`, `GetLastTagGap`, `GetLastTagRuling`, `GetTagDecisionCount` beside
 `GetLastTagRawTime`, `GetLastTagCorrectedTime`, `GetLastTagCorrection`. A touch or leave closer
-than `contestedMarginSeconds` (0.05) to the tag is the runner's (safe). At the tag time:
+than `tagContestedMarginSeconds` (0.02; a force keeps 0.05) to the judged time is the runner's (safe).
+At the judged time:
 
 | Runner | Ruling |
 |---|---|
 | touching the awarded base, or the next base reached first | none (protected; the advance is ruled from the touch) |
 | touching no base (every base known) | `JudgeTagOut` |
 | a base contact at that time unknown (not protected otherwise) | none: safe (default `TouchUnknown`; never read as off the base) |
-| a base contact change within `contestedMarginSeconds` | none: safe (default `TagContested`) |
+| a base contact change within `tagContestedMarginSeconds` | none: safe (default `TagContested`) |
 | forced and on the start base (lost its right to it) | `JudgeTagOut` |
 | on another base it does not hold | none: safe (default `RunnerConflict`) |
 | batter-runner before first, standing on home plate | `JudgeTagOut` (the plate protects nothing: the batter-runner's contact with it is not read) |
@@ -989,7 +1005,11 @@ Tsukimi tests (default path):
   catch before the exit, overlapping zones in either order and at the same point, one exit ruled
   once, throws and an older pitch's flight, a new Owner (award once; first seen inside: that zone's kind), a
   walk-off home run (every run, no game-end review) and awards that cannot place a runner.
-- `UmpireEngineBehaviour.Tests.cs` (32): calls from the batter's result (inside / outside, swing /
+- `UmpireEngineBehaviour.TagTime.Tests.cs` (9): the ball caught before / after the runner's touch, the
+  tag's margin, a change of hand and another fielder's hold, tags that keep their own time (no delay, no
+  hold, AI), a run waiting for the tag of the player holding the ball, a tag after the ruling, the
+  reason of an unknown contact, the server-time wrap and a negative time.
+- `UmpireEngineBehaviour.Tests.cs` (31): calls from the batter's result (inside / outside, swing /
   no swing, bounced), a pitch never called twice (resend, new Owner), walk, caught strikeout,
   uncaught third strike and the batter-runner safe at first, unknown / unordered third strikes,
   missing / unconfirmed results, a pitch ruled by hand, infield fair / foul by settling and passing
@@ -997,7 +1017,7 @@ Tsukimi tests (default path):
   too close to order, foul tip for strike three, foul with two strikes, undecidable batted balls,
   force at first (on the base then the catch; runner first; tie; contested), double play, force at
   home, bases-loaded force safe with the run, a force removed by an out behind, steal / tags on and
-  off the base, out-of-order arrival, contested tag, a tag judged at its own time (correction off by default, on as an option), a runner already
+  off the base, out-of-order arrival, contested tag, a runner already
   out, advances and runs, a skipped base advancing (also the force base in passing), the batter-runner's
   plate (touched again: nothing; tagged on it: out), the plate touched by a batter walked to first
   or from first past second and third (no run), an overrun of first (safe or out), force third out with a run before it, tag third out after a

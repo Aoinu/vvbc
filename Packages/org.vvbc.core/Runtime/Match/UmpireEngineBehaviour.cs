@@ -214,7 +214,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public float battedBallTimeoutSeconds = 15f;
     [Tooltip("Interval of the batted-ball tracker while fair / foul is open. Default 0.05.")]
     public float trackIntervalSeconds = 0.05f;
-    [Tooltip("Tag or force and a base contact closer than this are contested: the runner is safe. Default 0.05.")]
+    [Tooltip("A force or an appeal and a base contact closer than this are contested: the runner is safe. Default 0.05.")]
     public float contestedMarginSeconds = 0.05f;
     [Tooltip("After the third out, the live period ends this long after the last open decision (0 = never; Time is then needed). Default 2.")]
     public float thirdOutDeadBallSeconds = 2f;
@@ -242,10 +242,10 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public float rollMaxVerticalSpeed = 0.5f;
 
     [Header("Runners")]
-    [Tooltip("Off (default): a tag is judged at the time it was made, like a force play. On: its time is moved back by how late the fielder's client showed the runner (the fielder's screen decides). The delay is logged either way.")]
-    public bool applyTagTimeCorrection = false;
-    [Tooltip("Largest tag time correction, in seconds. Default 0.5.")]
+    [Tooltip("A player's tag is judged on the fielder's screen: its time is moved back by how late the fielder's client showed the runner, at most this, and never before the fielder had the ball. A touch made while a player held the ball waits this much longer for such a tag. In seconds. Default 0.5.")]
     public float maxTagCorrectionSeconds = 0.5f;
+    [Tooltip("A tag and a base contact closer than this are contested: the runner is safe. Default 0.02.")]
+    public float tagContestedMarginSeconds = 0.02f;
     [Tooltip("A batter-runner tagged off first base within this long after leaving it may be returning from an overrun: no out. Default 4.")]
     public float overrunWindowSeconds = 4f;
     [Tooltip("A batter-runner (or forced runner) who reaches the force base before the play there is called SAFE when the ball is held on that base, or this long after the touch without such a play, in seconds. Default 5.")]
@@ -327,6 +327,8 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private readonly int[] _evParts = new int[MaxEvents];
     private readonly int[] _evArg = new int[MaxEvents];
     private readonly double[] _evTime = new double[MaxEvents];
+    // The time the event is judged at: a tag's JudgedTagTime, every other event's own time.
+    private readonly double[] _evJudged = new double[MaxEvents];
     private readonly bool[] _evAcked = new bool[MaxEvents];
     private readonly bool[] _evDecided = new bool[MaxEvents];
     private readonly bool[] _evNeeded = new bool[MaxEvents];
@@ -731,8 +733,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         // The current contact bits first: a base event leaving the log keeps its player's
         // baseline from them (KeepBaseline).
         LoadMasks();
-        LoadInbox();
+        // Before the inbox: a tag's judged time needs the start of the fielder's hold.
         LoadHistory();
+        LoadInbox();
         _frameValid = field != null && field.BuildFrame(_frame);
         _groundY = field != null ? field.GroundHeight() : 0f;
         LoadCompleteness();
