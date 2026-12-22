@@ -65,7 +65,10 @@ keep ground and wall colliders on layers that collide with Pickup. A competing
 layer override on another collider with a higher priority can change that
 decision and must be checked in each consumer world. The runtime also requests
 per-collider ignores for available Bats; collider disable/enable and activation
-can reset those pairwise ignores. Bat Contact itself evaluates sampled histories
+can reset those pairwise ignores, so every launch re-applies them. The players'
+Bats are searched in their PlayerObjects only when the set of players changes
+(or while a player has no Bat yet), and each Bat looks its colliders up once; a
+launch then costs one call per known Bat. Bat Contact itself evaluates sampled histories
 geometrically, independently of physics contacts and trigger events.
 Keep `groundLayers` on BallBehaviour configured for ground and mound surfaces,
 and bind the existing strike observer as described in
@@ -127,6 +130,8 @@ The batting perks (Batted Ball Speed, Sweet Spot Tolerance, Contact Range, Timin
 settings on the same path: a normal swing's early / late yaw tolerance, a half width offset with a
 weak outer band, and the exit speed of `BallResultMath.ExitSpeed`. Their neutral values give the
 previous contact and result exactly; a Bunt keeps the symmetric yaw and the 1.5x width.
+Timing Tolerance's timing window is designed but not implemented
+([Timing window](#timing-window-line-evaluation)).
 
 In the `BatMotionBehaviour` Inspector, the **Bat Geometry** section edits
 `Bat Length (m)`, the standard Unity `Radius Curve (m)` editor, and Sweet Spot,
@@ -236,6 +241,24 @@ Each segment uses four brackets and eight bisection steps. The latter is higher
 than the specification's approximately four-step starting point so that the
 frozen contact position stays close to the plane in the multi-root fixture.
 
+Before the Ball first enters the contact zone, intervals whose Ball path provably
+stays outside the zone are skipped (broad phase: the convex hull of each Hermite
+segment, a speed limit for the extrapolated tail). Most of a pitch is far from
+the zone, so a cheaper far phase runs first, once per pose, on the whole
+unscanned range `[start, end]`. The Ball publishes `latestMotionPosition` and
+`motionMaxSpeedSq`, the largest sample speed and sample-to-sample movement speed
+since its history restarted. No point of the path in the range can be farther
+from the latest sample than
+`(1.1 * maxSpeed + 2 m/s) * (reach + 0.04 s) + 0.1 m`, where `reach` is the time
+between the latest sample and the farthest end of the range; 0.04 s covers one
+history step and its Hermite hull, and the factor and constants cover the
+extrapolated tail. When the latest sample is outside the zone box by more than
+that along one box axis, the range is skipped and Contact is left in the state
+the broad phase would have produced (scanned-until time, last outside time and
+the pending direction sample at `end`), without calling into the Ball or the
+Bat. Otherwise the per-interval scan runs as before. Feedback applies the same
+bound to its own zone-entry and miss scans.
+
 The default hand window is 0.12 s. Provisional clear-case thresholds are 0.10 m
 moving versus 0.015 m still for one-handed motion; 0.04 m translation and 25°
 rotation at raw Power at least 0.55 for wrist flick; 0.12 m forward translation,
@@ -339,6 +362,117 @@ quality and result. `snapshotPlaneX/Y` stay the physical coordinates;
 `snapshotNormalizedX/Y` are those used for the result. Feedback adds the contact
 type, Homing rate or Bunt cap and pull to the menu's Batting Info page. `debugLogging` logs
 one line per confirmed contact and is off by default.
+
+## Timing window (line evaluation)
+
+**Status: designed 2026-12-21, not implemented.** It extends the Timing Tolerance perk
+([Player perks](player-perks.md#new-batting-perks-batting-normal-swing-only)); with a window of
+0 (no perk) the contact decision and the result are the previous ones exactly.
+
+The contact path above tests one instant per pitch: the time the Ball centre crosses the Bat
+plane. A swing whose Bat sweeps through the Ball's path a few milliseconds early or late misses,
+although at 120 km/h the Ball moves 33 cm in 10 ms. The timing window `T` (seconds) accepts the
+Bat meeting any point of the line the Ball travels within `T` before or after that instant.
+
+**Line point.** At a Bat time `t`, with the Ball position `B`, its velocity `v`, the Bat origin
+`C` and the plane normal `n` of the existing `Evaluate(t)`:
+
+```text
+tau = -Dot(B - C, n) / Dot(v, n)        (seconds; > 0: the Ball has not arrived, the swing is early)
+Q   = B + v * tau                       (the point of the Ball's path in the Bat plane)
+```
+
+`tau` is 0 at the existing plane crossing. The line is the tangent at `B`, not the curved path
+(within 30 ms gravity moves the Ball about 4 mm off it). `Dot(v, n)` near zero gives no line
+point.
+
+**Line candidate.** A scan point (the interval start and the four bracket ends `ScanInterval`
+already evaluates; no extra sample times) is a line candidate when all of these hold:
+
+- `T > 0` and `0 < |tau| <= T`;
+- the physical Ball and `Q` are inside the contact zone;
+- the Bat yaw passes the normal swing's early / late gate at `t`;
+- with `Q` in place of the Ball position, the shared plane tests pass: Homing on `Q`'s plane
+  coordinates, the Bat length range, the width with the Contact Range offset;
+- it is not a Bunt (with `buntEnabled`, a scan point the Bunt classification accepts is never a
+  line candidate; a Bunt is decided at `tau = 0` only).
+
+**Selection.** One contact per pitch, decided in this order:
+
+1. The plane crossing (`tau = 0`) is a legal contact with the yaw within the standard
+   `timingYawDegrees` (30 degrees): that contact, as before. Bunts are decided here too.
+2. Otherwise the first line candidate in time whose yaw is within `timingSquareYawDegrees`
+   (15 degrees) of perpendicular.
+3. Otherwise the line candidate closest to perpendicular (smallest `|TimingSine|`).
+4. A plane crossing that is legal only through the wider early / late gate of the perk (yaw
+   beyond 30 degrees) is one more candidate of step 3, with its own yaw.
+
+Line candidates before the plane crossing (the early side, `tau > 0`) are remembered, one at a
+time (the first inside 15 degrees, else the squarest so far), until the crossing has been
+evaluated. The decision is made at the first of: the crossing evaluated and step 1 failed while
+a remembered candidate is inside 15 degrees; a later candidate inside 15 degrees; `tau < -T`;
+the Ball leaving the zone or the opportunity ending otherwise. A Bat history reset, lost
+occupancy or a staged Ball drops the remembered candidate.
+
+**Result and hand-off.** The result is computed from the chosen candidate: its Bat origin,
+velocities, axes and timing sine at `t`, the incoming velocity, and `Q` (Homing-corrected) as the
+contact position; raw Power, the hand-history cap and quality are taken at `t`. No Power or speed
+penalty depends on `tau`. As with Homing, the Ball and Bat are not moved: `ApplyContactResult`,
+the sound, the haptics and `contactPosition` use the physical Ball position and the time of the
+decision. The batted Ball therefore starts up to `|v| * T` away from the Bat (about 1 m at
+120 km/h with 30 ms, less than three frames of flight at 90 fps). Synchronization is unchanged
+(the existing Hit).
+
+| Bat Motion field | Default | |
+|---|---|---|
+| `timingWindowSeconds` | 0 | perk-managed (`SetTimingWindow`, 0 to 0.05 s, otherwise rejected; restored by `ResetBattingSettings`) |
+| `timingSquareYawDegrees` | 15 | Inspector |
+
+Bat Contact reads both as public fields. After a contact it exposes `snapshotTimingOffset`
+(`tau` in seconds, 0 for a plane-crossing contact) next to `snapshotTimingSine`;
+`snapshotPlaneX/Y` are `Q`'s coordinates. `pitch.swing` adds `hit.tauMs`, the debug line `tau=`,
+and the Batting Info page shows the offset (`+8 ms early`).
+
+**Cost.** The batting frame must not get heavier:
+
+- `tau` comes from values `Evaluate` already holds (`_planeValue`, `_ballVelocity`, `_normal`):
+  no additional call into the Ball or the Bat.
+- With `T = 0` the only added work is one field comparison per scan point.
+- A scan point goes on to the yaw test (local, pure) and then to the plane tests (calls into Bat
+  Motion) only while `|tau| <= T`, that is while the Ball is within `|v| * T` of the Bat plane:
+  about `T / 5 ms` scan points per pitch on each side.
+- The plane tests of a line candidate live in a small public method that holds no locals of the
+  scan, and the remembered candidate is a set of fields
+  ([T# performance](tsharp-performance.md)).
+- Measured before and after with `inspect` `cost: true` (externs first) and the Performance
+  Budget.
+
+**Basis (12-20 match logs, 10 clients).** Batter-side swing traces and the same client's Ball
+flight, 222 real swings (120 contacts, 102 misses; bunts left out): 78 % of the misses had the
+Bat on the Ball's path at some time of the swing; at the plane crossing the yaw was outside
+30 degrees in 71 of them. The spray angle is about twice the yaw, so a yaw gate wider than
+about 22 degrees adds fouls only; hence the selection by yaw rather than by `|tau|` or by
+quality. Estimate with the rule above, every batter holding the stage (candidates at 5 ms scan
+points; 15 degrees, 10, 20 and "always the squarest" gave the same counts):
+
+| | Contact | Fair | Foul |
+|---|---:|---:|---:|
+| Before (actual) | 120 (54 %) | 110 (50 %) | 10 |
+| Yaw 60 / 45 only (the former Timing Tolerance I) | 151 (68 %) | 116 (52 %) | 35 |
+| 60 / 45 and 10 ms | 154 (69 %) | 122 (55 %) | 32 |
+| 60 / 45 and 20 ms | 164 (74 %) | 133 (60 %) | 31 |
+| 60 / 45 and 30 ms | 178 (80 %) | 148 (67 %) | 30 |
+
+The added fair balls are weaker than today's (estimated median exit speed about 95 to 115 km/h
+against 132), mostly 15 to 45 degrees off centre and more often to the late side, about half
+grounders. Stronger values were considered acceptable; these are the first values to observe.
+The same logs showed a contact half width of 11 to 13 cm (Ball radius plus margin about 9.4 cm,
+against the 3.66 cm of the packaged Ball above); the source of the difference is not identified.
+
+**Validation (planned).** T# tests of the pure functions in `BattingAssist` (line offset, the
+selection order with early and late candidates, window 0 equal to the previous path) and of Bat
+Contact with synthetic histories (early and late swings, a Bunt, Homing, a history reset with a
+remembered candidate); `inspect` cost and the Performance Budget; ClientSim; then device.
 
 ## Client validation and tuning
 

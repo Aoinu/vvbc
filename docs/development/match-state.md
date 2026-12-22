@@ -550,6 +550,36 @@ owned. Recovering or unsynced states refuse new live starts and rulings; physics
   that registers, with no limit on their number, whatever order their `Start` runs in (a
   screen that registers last on a device still hears every change).
 
+### Change listeners
+
+A change is announced in two ways, so that the frame of a ruling or of a received state does
+not also carry every display refresh (issue #66: about twenty listeners ran in that frame, and
+on the Owner once more for every ruling of the umpire engine).
+
+- **Same frame** (`changeListeners`, `AddChangeListener`): Behaviours whose own state other
+  code reads in that frame, or that must act on the change before the next event. These are
+  the umpire engine, the event receiver, the player event collector, the event log sync, the
+  practice game state, the field mode adapter and the umpire console (it takes the answer to
+  its edit there; its redraw is already a frame later). Crowd, umpire call, field mode menu
+  and tag contact detector also register here: their handlers only queue their own follow-up.
+- **Deferred** (`AddDeferredChangeListener(listener, spread)`): Behaviours that only show the
+  state. They receive the same `_OnMatchChanged`, once for all the changes made before it,
+  and read the state as it is then.
+  - Not spread: all of them in the next frame. The match batter box (wrong-batter warning,
+    bat block).
+  - Spread: two per frame from the frame after that, in registration order. Count display,
+    base runner display, batting order, inning scoreboard, broadcast adapter and roster glove
+    equipment.
+  - A change made while a round is in progress starts the round over, so every deferred
+    listener hears the latest change.
+
+The AI adapter stays in the same-frame group but only marks the director's view as pending
+(`viewPending`) and rebuilds it once in the next frame; the director decides nothing while the
+view is pending and decides again when it is rebuilt.
+
+A listener that calls `_OnMatchChanged` on itself in `Start` still draws at once; only the
+controller's notifications are deferred.
+
 ## Connecting the later phases
 
 Implemented by the [automatic umpire](automatic-umpire.md): `UmpireEngineBehaviour` (on the

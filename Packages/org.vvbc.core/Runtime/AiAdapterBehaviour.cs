@@ -158,9 +158,27 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
     }
 
 #if VVBC_PROFILING
-    public void _OnMatchChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnMatchChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnMatchChanged() { RefreshView(); }
+    public void _OnMatchChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnMatchChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnMatchChanged() { QueueRefresh(); }
 #else
-    public void _OnMatchChanged() { RefreshView(); }
+    public void _OnMatchChanged() { QueueRefresh(); }
+#endif
+
+    // The view is rebuilt once in the next frame for all the match changes of this one. Until then
+    // the director is told that its view is behind, and decides nothing on it.
+    private bool _refreshQueued;
+    private void QueueRefresh()
+    {
+        if (!_registered) return;
+        director.viewPending = true;
+        if (_refreshQueued) return;
+        _refreshQueued = true;
+        SendCustomEventDelayedFrames(nameof(_RefreshQueued), 1);
+    }
+
+#if VVBC_PROFILING
+    public void _RefreshQueued() { double vvbcStart = VvbcBegin(false); VvbcBodyU_RefreshQueued(); VvbcEnd(vvbcStart); } private void VvbcBodyU_RefreshQueued() { _refreshQueued = false; RefreshView(); }
+#else
+    public void _RefreshQueued() { _refreshQueued = false; RefreshView(); }
 #endif
 #if VVBC_PROFILING
     public void _OnRosterChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnRosterChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnRosterChanged() { RefreshView(); }
@@ -172,6 +190,7 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
     private void RefreshView()
     {
         if (!_registered) return;
+        director.viewPending = false;
         bool ready = match != null && match.AdjReady();
         bool practice = ready && match.IsPracticeMode();
         bool live = ready && match.AdjLive();

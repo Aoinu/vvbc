@@ -105,7 +105,7 @@ the same availability.
 
 | Event | Result |
 |---|---|
-| Lower picked up from idle | LowerHeld with the holding hand; Body becomes held. |
+| Lower picked up from idle | LowerHeld with the holding hand; Body becomes held. Locked instead when a saved lock resumes (see [Saved lock](#saved-lock)). |
 | Other hand picks up Upper | TwoHandHeld in FreeGrip; the same hand cannot fill both roles. |
 | Held hand presses Use | FreeGrip changes to Locked only if the local lock offset can be captured. Locked changes to LowerHeld or TwoHandHeld according to current pickups. |
 | Upper drops | Lower remains; FreeGrip becomes LowerHeld, or Locked remains Locked. |
@@ -140,6 +140,39 @@ solver falls back to the one-hand pose. Lock captures Body position and rotation
 relative to the Lower proxy, and applies that offset to Lower each frame; Upper
 does not drive the locked pose. Unlock, promotion, stopping Motion and authority
 recovery follow the code's offset reset/recapture paths.
+
+### Saved lock
+
+The owner keeps the last lock it chose in PlayerData, so a Bat that was put
+down while Locked is picked up again in that same lock. Both proxies have the
+same ExactGrip and VRCPickup orientation Grip, so the Lower-proxy offset is
+hand-relative and independent of which proxy is Lower or where it was grabbed;
+it holds both the angle and the grip position along the Bat.
+
+| Key | Value |
+|---|---|
+| `vvbc.bat.lock.left.position` / `.rotation` | Lock offset captured with the left hand as Lower. |
+| `vvbc.bat.lock.right.position` / `.rotation` | Lock offset captured with the right hand as Lower. |
+| `vvbc.bat.lock.resume` | Whether the next pickup from Idle resumes the lock. |
+
+- **Save.** A successful Use lock (`CaptureLock`) writes the offset under the
+  Lower hand and sets `resume` true. A Use unlock sets `resume` false. Releasing
+  the last grip while Locked keeps `resume` true. Promotion of the Upper grip,
+  authority-recovery recapture and a resumed lock write nothing.
+- **Resume.** When the Lower proxy is picked up from Idle, `resume` is true and
+  the offset for the holding hand is present and valid, the state becomes Locked
+  with that offset, and ObjectSync discontinuity is flagged for the jump to the
+  locked pose. Otherwise the pickup becomes LowerHeld as before. Valid means
+  finite values, a unit rotation and an offset position within 1 m.
+- **Unchanged.** All other transitions keep their rules: Use from a resumed
+  lock unlocks, an Upper drop keeps Locked, and promotion becomes LowerHeld
+  and discards the offset. Observers see the resumed lock through the existing
+  hand-relative grip pose; nothing new is synchronized.
+- **Timing.** PlayerData is read at `OnPlayerRestored` and written only after
+  it. A lock chosen before then is kept for the session until the stored
+  values replace it.
+- There is no reset item; a new lock overwrites the hand's offset. VR and
+  desktop share the per-hand offsets.
 
 The local owner runs Motion even while spawned and idle so the available Lower
 proxy follows a Body that can move under physics. While held, Motion also keeps

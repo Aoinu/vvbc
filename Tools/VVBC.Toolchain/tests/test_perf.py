@@ -436,6 +436,55 @@ class GeneratedTestTests(unittest.TestCase):
         for required in ('contact_hit_90fps', 'contact_out_of_zone_90fps', 'motion_first_pickup', 'motion_second_pickup',
                          'motion_grip_lock', 'motion_drop', 'motion_frame_two_hand_swing_90fps'):
             self.assertIn(required, ids)
+        for required in ('match_notify_change_frame', 'match_notify_burst_change_frame', 'match_notify_next_frame',
+                         'match_notify_spread_round', 'match_notify_burst_deferred_round',
+                         'practice_play_start_change_frame', 'practice_ruling_change_frame', 'practice_ruling_burst_change_frame',
+                         'practice_ruling_next_frame', 'practice_ruling_spread_round',
+                         'engine_batted_double_play_pass', 'engine_batted_idle_pass'):
+            self.assertIn(required, ids)
+
+
+class ListenerGroupTests(unittest.TestCase):
+    """The match-notify harness registers the listeners itself (their Start does not run in the runner), so
+    its groups are compared with the registration each listener's production source makes: a display moved
+    back into the frame of the change would otherwise leave the measured cost of that frame unchanged."""
+
+    HARNESS = PERF / 'harness' / 'MatchControllerBehaviour.Perf.Tests.cs'
+
+    def harness_groups(self):
+        import re
+        text = self.HARNESS.read_text(encoding='utf-8-sig')
+        types = dict((name, cls) for cls, name in re.findall(r'private (\w+Behaviour) (perf\w+);', text))
+        groups = {}
+        for call, name, spread in re.findall(
+                r'(AddChangeListener|AddDeferredChangeListener)\(\(UdonBehaviour\)\(Component\)(perf\w+)(?:, (true|false))?\);', text):
+            groups[types[name]] = 'same-frame' if call == 'AddChangeListener' else ('spread' if spread == 'true' else 'next-frame')
+        return groups
+
+    def production_group(self, cls):
+        import re
+        runtime = ROOT / 'Packages' / 'org.vvbc.core' / 'Runtime'
+        found = set()
+        for path in runtime.rglob(cls + '*.cs'):
+            if path.name.endswith('.Tests.cs'):
+                continue
+            for call, spread in re.findall(r'match\.(AddChangeListener|AddDeferredChangeListener)\((?:[^;]*?, (true|false))?[^;]*\);',
+                                           path.read_text(encoding='utf-8-sig')):
+                found.add('same-frame' if call == 'AddChangeListener' else ('spread' if spread == 'true' else 'next-frame'))
+        return found
+
+    def test_harness_registers_every_listener_in_its_production_group(self):
+        groups = self.harness_groups()
+        self.assertEqual(13, len(groups))
+        for cls, group in sorted(groups.items()):
+            self.assertEqual({group}, self.production_group(cls), cls)
+
+    def test_displays_are_not_in_the_frame_of_the_change(self):
+        groups = self.harness_groups()
+        for cls in ('CountDisplayBehaviour', 'BaseRunnerDisplayBehaviour', 'BattingOrderBehaviour',
+                    'InningScoreboardBehaviour', 'BroadcastAdapterBehaviour', 'RosterGloveEquipmentBehaviour'):
+            self.assertEqual('spread', groups[cls], cls)
+        self.assertEqual('next-frame', groups['MatchBatterBoxBehaviour'])
 
 
 if __name__ == '__main__':

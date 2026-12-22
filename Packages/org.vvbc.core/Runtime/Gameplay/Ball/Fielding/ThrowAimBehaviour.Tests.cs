@@ -1172,6 +1172,39 @@ public partial class ThrowAimBehaviour
         Assert.IsFalse(PlayerMode(), "off after the release");
     }
 
+    // A glove-hand grip already held when the ball enters the throwing hand (caught with the grip
+    // held) counts from the start, so letting it go switches back without gripping again.
+    [TsukimiTest]
+    public void AGripHeldWhenTheHoldStartsCounts()
+    {
+        _ball = transform;
+        _vr = true;
+        _hand = GloveBehaviour.HandRight;
+        ApplyGloveGripAtHold(1f);
+        Assert.IsTrue(PlayerMode(), "grip held at the hold");
+        Assert.IsTrue(_receiversStale, "the receivers are listed");
+        ApplyGloveGrip(false, GloveBehaviour.HandLeft);
+        Assert.IsFalse(PlayerMode(), "letting go switches back");
+        EndHold();
+        _ball = transform;
+        ApplyGloveGripAtHold(0.5f);
+        Assert.IsFalse(PlayerMode(), "a half-pressed grip is not held");
+        _hand = GloveBehaviour.HandLeft;
+        ApplyGloveGripAtHold(0.9f);
+        Assert.IsTrue(PlayerMode(), "a left-handed thrower's glove is on the right");
+        EndHold();
+        invertTargetMode = true;
+        _ball = transform;
+        ApplyGloveGripAtHold(1f);
+        Assert.IsFalse(PlayerMode(), "inverted, held: the fixed targets");
+        ApplyGloveGrip(false, GloveBehaviour.HandRight);
+        Assert.IsTrue(PlayerMode(), "inverted, let go: the players");
+        EndHold();
+        _ball = transform;
+        ApplyGloveGripAtHold(0f);
+        Assert.IsTrue(PlayerMode(), "inverted, not held: the players");
+    }
+
     [TsukimiTest]
     public void ReleasingTheBallEndsPlayerMode()
     {

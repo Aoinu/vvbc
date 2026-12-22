@@ -524,12 +524,68 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         _runtimeListeners = next;
     }
 
+    // Listeners that only show the state (lamps, boards, menus, equipment): they hear a change in a
+    // later frame, once for all the changes of the frames before (match-state.md#change-listeners).
+    // Not spread: all in the next frame. Spread: SpreadPerFrame of them per frame after that, in
+    // the order they registered. Rules and state consumers use AddChangeListener.
+    private const int SpreadPerFrame = 2;
+    private UdonBehaviour[] _nextFrameListeners = new UdonBehaviour[0];
+    private UdonBehaviour[] _spreadListeners = new UdonBehaviour[0];
+    private bool _deferredQueued, _nextFrameDue;
+    private int _spreadCursor, _spreadLeft;
+
+    public void AddDeferredChangeListener(UdonBehaviour listener, bool spread)
+    {
+        if (listener == null) return;
+        UdonBehaviour[] list = spread ? _spreadListeners : _nextFrameListeners;
+        int count = list.Length;
+        for (int i = 0; i < count; i++) if (list[i] == listener) return;
+        UdonBehaviour[] next = new UdonBehaviour[count + 1];
+        for (int i = 0; i < count; i++) next[i] = list[i];
+        next[count] = listener;
+        if (spread) _spreadListeners = next; else _nextFrameListeners = next;
+    }
+
     private void NotifyChanged()
     {
         for (int i = 0; i < changeListeners.Length; i++)
             if (changeListeners[i] != null) changeListeners[i].SendCustomEvent(ChangedEventName);
         for (int i = 0; i < _runtimeListeners.Length; i++)
             if (_runtimeListeners[i] != null) _runtimeListeners[i].SendCustomEvent(ChangedEventName);
+        // Every deferred listener hears this change: a round in progress starts over.
+        _nextFrameDue = true;
+        _spreadCursor = 0;
+        _spreadLeft = _spreadListeners.Length;
+        if (_deferredQueued) return;
+        _deferredQueued = true;
+        SendCustomEventDelayedFrames(nameof(_NotifyDeferred), 1);
+    }
+
+    // One frame of the deferred round. The cursor moves before each send, so a change made by a
+    // listener restarts the round without being overwritten here.
+    public void _NotifyDeferred()
+    {
+        _deferredQueued = false;
+        if (_nextFrameDue)
+        {
+            _nextFrameDue = false;
+            for (int i = 0; i < _nextFrameListeners.Length; i++)
+                if (_nextFrameListeners[i] != null) _nextFrameListeners[i].SendCustomEvent(ChangedEventName);
+        }
+        else
+        {
+            for (int n = 0; n < SpreadPerFrame && _spreadLeft > 0; n++)
+            {
+                int index = _spreadCursor;
+                _spreadCursor = index + 1;
+                _spreadLeft--;
+                if (index < _spreadListeners.Length && _spreadListeners[index] != null)
+                    _spreadListeners[index].SendCustomEvent(ChangedEventName);
+            }
+        }
+        if ((!_nextFrameDue && _spreadLeft <= 0) || _deferredQueued) return;
+        _deferredQueued = true;
+        SendCustomEventDelayedFrames(nameof(_NotifyDeferred), 1);
     }
 
     // ---- Client commands (the Owner decides) ----

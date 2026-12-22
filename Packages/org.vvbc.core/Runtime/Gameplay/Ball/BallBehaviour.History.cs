@@ -20,21 +20,43 @@ public partial class BallBehaviour
     [HideInInspector] public Quaternion sampledRotation;
     [HideInInspector] public double oldestMotionTime;
     [HideInInspector] public double latestMotionTime;
+    // Far-phase bound for contact consumers, read as plain fields. Since the history last
+    // restarted, no sample moved or flew faster than sqrt(motionMaxSpeedSq), so every sample
+    // at time t lies within that speed * (latestMotionTime - t) of latestMotionPosition.
+    // A step longer than 0.03 s (or not forward in time) makes the bound unlimited until the
+    // next restart: consumers allow 0.04 s for one step and its Hermite hull.
+    [HideInInspector] public Vector3 latestMotionPosition;
+    [HideInInspector] public float motionMaxSpeedSq;
 
     private void RecordMotion(double time, Vector3 position, Vector3 velocity, Vector3 angularVelocity)
     {
+        float speedSq = velocity.sqrMagnitude;
         if (_sampleCount > 0)
         {
             int last = (_nextSample - 1 + HistoryCapacity) % HistoryCapacity;
+            if (speedSq > motionMaxSpeedSq) motionMaxSpeedSq = speedSq;
             if (time == _times[last])
             {
                 _positions[last] = position;
                 _velocities[last] = velocity;
                 _angularVelocities[last] = angularVelocity;
                 _rotations[last] = body != null ? body.rotation : Quaternion.identity;
+                if (_sampleCount > 1)
+                {
+                    int before = (last - 1 + HistoryCapacity) % HistoryCapacity;
+                    float span = (float)(time - _times[before]);
+                    float movedSq = span > 0f && span <= 0.03f ? (position - _positions[before]).sqrMagnitude / (span * span) : float.MaxValue;
+                    if (movedSq > motionMaxSpeedSq) motionMaxSpeedSq = movedSq;
+                }
+                latestMotionPosition = position;
                 return;
             }
+            float step = (float)(time - _times[last]);
+            float stepSq = step > 0f && step <= 0.03f ? (position - latestMotionPosition).sqrMagnitude / (step * step) : float.MaxValue;
+            if (stepSq > motionMaxSpeedSq) motionMaxSpeedSq = stepSq;
         }
+        else motionMaxSpeedSq = speedSq;
+        latestMotionPosition = position;
         _times[_nextSample] = time;
         _positions[_nextSample] = position;
         _velocities[_nextSample] = velocity;

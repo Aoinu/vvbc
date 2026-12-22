@@ -75,6 +75,7 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("GloveStylePageBehaviour", FieldingFolder);
             UmpireConsoleBuilder.EnsureProgram("GloveDisplaySettingsBehaviour", FieldingFolder);
             UmpireConsoleBuilder.EnsureProgram("FieldModeMenuBehaviour", MatchFolder);
+            UmpireConsoleBuilder.EnsureProgram("CrowdSoundSettingsBehaviour", MatchFolder);
             UmpireConsoleBuilder.EnsureProgram("PerkPageBehaviour", PerkFolder);
             UmpireConsoleBuilder.EnsureProgram("PitchRepertoirePageBehaviour", PerkFolder);
             UmpireConsoleBuilder.EnsureProgram("PerkBuildPageBehaviour", PerkFolder);
@@ -145,6 +146,8 @@ namespace VVBC.Editor
             var visibility = Logic("VVBCBallVisibility", "BallVisibilitySettingsBehaviour", BallFolder);
             // Found by name (UmpireCallEffectBehaviour.FieldingSettingsName) by the umpire's call effect.
             var fielding = Logic("VVBCFieldingSettings", "FieldingPlayerSettingsBehaviour", BallFolder);
+            // Found by name (CrowdBehaviour.SettingsName) by the crowd.
+            var sound = Logic(SoundSettingsName, "CrowdSoundSettingsBehaviour", MatchFolder);
             // The Perks category's three tabs (perk-build.md 6.0) and Match / Perk Rules.
             var perks = Logic("Perks", "PerkPageBehaviour", PerkFolder);
             var perkBuild = Logic("PerkBuild", "PerkBuildPageBehaviour", PerkFolder);
@@ -172,11 +175,11 @@ namespace VVBC.Editor
             int[] categoryIds = { 0, 2, 1, 4, 5, 3 };
             string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Pitch", "Config" };
             string[][] pageNames = { new[] { "Umpire", "Roster", "Perk Rules" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Fielding", "Batting", "Glove" },
-                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball", "Glove" } };
+                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball", "Glove", "Sound" } };
             int[][] pageIds = { new[] { 0, 1, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules }, new[] { 4, 5, 6 }, new[] { 2, 3, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveStyle },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkBuild, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerks, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkPlayers },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire },
-                new[] { 7, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay } };
+                new[] { 7, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound } };
             for (int slot = 0; slot < categoryIds.Length; slot++)
             {
                 int c = categoryIds[slot];
@@ -218,6 +221,8 @@ namespace VVBC.Editor
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveStyle] = gloveStyle;
             pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay] = BuildGloveDisplayPage(pageHost, gloveDisplay);
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay] = gloveDisplay;
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound] = BuildSoundPage(pageHost, sound);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound] = sound;
             // Ids 11-12 are unused (perk-build.md 6.0): no page.
             for (int p = 1; p < pageCount; p++) if (pages[p] != null) pages[p].SetActive(false);
             views[0] = _console; views[1] = roster; views[2] = pitch; views[3] = batting;
@@ -2002,6 +2007,41 @@ namespace VVBC.Editor
             Set(display, "ownToggle", own);
             Set(display, "othersToggle", others);
             Set(display, "customSkinsToggle", skins);
+            return page.gameObject;
+        }
+
+        // CrowdBehaviour.SettingsName: found by name by the crowd.
+        internal const string SoundSettingsName = "VVBCSoundSettings";
+
+        // Config / Sound (docs/development/crowd-audio.md#personal-volume): the crowd volumes, 0-100 %.
+        private static GameObject BuildSoundPage(RectTransform host, UdonBehaviour sound)
+        {
+            var page = Page(host, "SoundPage");
+            Label(page, "Heading", 32f, 8f, InnerW - 64f, 44f, "SOUND", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var explain = Label(page, "Explain", 32f, 54f, InnerW - 64f, 40f,
+                "Your own volumes. Umpire calls and the sounds of play are not changed.", FontSmall, MutedText);
+            explain.alignment = TextAlignmentOptions.TopLeft;
+            explain.enableWordWrapping = true;
+            const float top = 104f, rowH = 158f, gap = 10f;
+            Slider Row(string name, int index, string title, string description, string eventName, out TextMeshProUGUI value)
+            {
+                float y = top + index * (rowH + gap);
+                Part("Atoms/Panels/PanelWithBorder", page, name + "Panel", 0f, y, InnerW, rowH).GetComponent<Image>().raycastTarget = false;
+                Label(page, name + "Title", 32f, y + 12f, InnerW - 300f, 44f, title, FontLarge, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+                var text = Label(page, name + "Description", 32f, y + 58f, InnerW - 300f, 40f, description, FontSmall, MutedText);
+                text.alignment = TextAlignmentOptions.TopLeft;
+                text.enableWordWrapping = true;
+                return SettingSlider(page, name, y + rowH - 56f, "VOLUME", 0f, 100f, true, sound, eventName, out value);
+            }
+            var ambient = Row("Ambient", 0, "AMBIENT", "The crowd's murmur all around the ballpark.", "_AmbientChanged", out var ambientText);
+            var reactions = Row("Reactions", 1, "REACTIONS", "Cheers, sighs and applause at plays, and the umpire's crowd effects.", "_ReactionsChanged", out var reactionsText);
+            var organ = Row("Organ", 2, "ORGAN", "Short organ pieces at the breaks of a match.", "_OrganChanged", out var organText);
+            Set(sound, "ambientSlider", ambient);
+            Set(sound, "reactionsSlider", reactions);
+            Set(sound, "organSlider", organ);
+            Set(sound, "ambientText", ambientText);
+            Set(sound, "reactionsText", reactionsText);
+            Set(sound, "organText", organText);
             return page.gameObject;
         }
 

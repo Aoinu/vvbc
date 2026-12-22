@@ -270,7 +270,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
         if (match != null && !_listening)
         {
             _listening = true;
-            match.AddChangeListener((UdonBehaviour)(Component)this);
+            match.AddDeferredChangeListener((UdonBehaviour)(Component)this, true);
             if (teamNames != null) teamNames.AddChangeListener((UdonBehaviour)(Component)this);
         }
         _OnTeamNamesChanged();

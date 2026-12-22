@@ -69,7 +69,7 @@ over the limit each is, and the command to rerun it. Then:
     "id": "feedback_c4_90fps",                  // C#-identifier-like, unique
     "component": "BattingFeedbackBehaviour", "function": "Scan",
     "description": "...",
-    "driver": "feedback-scan",                  // feedback-scan | contact-pose | motion-pose
+    "driver": "feedback-scan",                  // feedback-scan | contact-pose | motion-pose | match-notify | engine-batted
     "params": { "...": "driver specific fixed inputs" },
     "expect": { "entered": true },              // state the scenario must reach, else ERROR
     "measure": { "base": "m0", "run": "m1" },   // cost = run test - base test (setup cancels)
@@ -89,13 +89,46 @@ over the limit each is, and the command to rerun it. Then:
 | Driver (component.function) | Scenarios |
 |---|---|
 | `feedback-scan` (`BattingFeedbackBehaviour.Scan`) | C1 outside the zone; C2 in zone, outside bat region; C3 in zone, inside region; C4 normal swing with closest-point search; C5 fast swing - each at 90/60/30/15 fps for one frame, with a 0.2 s and a 0.5 s backlog, and C1-C5 `_warm` (second consecutive 90 fps frame, cached outline) |
-| `contact-pose` (`BatContactBehaviour.OnBatContactPose` -> `ScanInterval`, `Evaluate`, `AcceptCandidate`) | out of zone, zone entry without crossing, plane crossing rejected by bat width / by timing yaw, accepted hit (static and swinging bat, 90/30 fps), 0.2 s backlog variants |
+| `contact-pose` (`BatContactBehaviour.OnBatContactPose` -> `ScanInterval`, `Evaluate`, `AcceptCandidate`) | out of zone (the far phase: the harness zone is 500 m away), zone entry without crossing, plane crossing rejected by bat width / by timing yaw, accepted hit (static and swinging bat, 90/30 fps), 0.2 s backlog variants |
 | `motion-pose` (`BatMotionBehaviour.PostLateUpdate`, `Configure`, `StopMotion`, `RecordContactPose`) | first pickup, second pickup, one hand -> two hands, -> Lock Grip, drop; steady-state frames for one hand (idle, normal, fast swing), two hands, Lock Grip, and 30 fps |
+| `match-notify` (`MatchControllerBehaviour.NotifyChanged`, `_NotifyDeferred`; with `rulings`: `PracticeGameStateBehaviour.ApplyRuling` -> `Publish` -> `_PracticeChanged`) | one change and three changes in one frame (the same-frame listeners), the next frame (the next-frame listener and the first spread listeners), the frames after it until every spread display has drawn the change, and the whole deferred round after three changes; for practice: the notice of a new practice play, then the same frames for a ruling of that play, where the listeners read the practice state through the controller |
+| `engine-batted` (`UmpireEngineBehaviour.Decide`) | the pass that decides a batted ball in play with a runner on first (fair ball, force at second, out at first), and a later pass of the same play with nothing new |
 
 Pickup events cannot be raised by the runner. The Motion scenarios call the state-transition functions
 the Bat controller calls on a pickup (`Configure`, `StopMotion`, `ReleaseVelocity`); a real
 `VRC_Pickup` round trip is **not** measured. Idle, normal and fast Motion frames cost the same because
 `PostLateUpdate` has no speed-dependent branch (this is a measured fact, not a copy error).
+
+### Match change notification, practice rulings and the umpire engine
+
+These scenarios guard the work a batted ball adds outside Bat and Ball (issue #66): how much runs in the
+frame of a match change, and that the display listeners are drawn once per round however many changes one
+frame makes (`match_notify_burst_deferred_round` costs one round, not three).
+
+- The listeners' `Start` does not run in the runner, so the harness registers them itself, in the groups
+  production uses. `ListenerGroupTests` (`tests/test_perf.py`) compares those groups with the registration
+  each listener's production source makes; a display moved back into the frame of the change fails there.
+- Registered: `UmpireEngineBehaviour`, `MatchEventReceiverBehaviour`, `PlayEventLogSyncBehaviour`,
+  `PracticeGameStateBehaviour`, `FieldModeAdapterBehaviour`, `TagContactDetectorBehaviour` (same frame),
+  `MatchBatterBoxBehaviour` (next frame), `CountDisplayBehaviour`, `BaseRunnerDisplayBehaviour`,
+  `BattingOrderBehaviour`, `InningScoreboardBehaviour`, `BroadcastAdapterBehaviour`,
+  `RosterGloveEquipmentBehaviour` (spread).
+- **Not covered**: `AiAdapterBehaviour`, `CrowdBehaviour`, `UmpireCallBehaviour`, `FieldModeMenuBehaviour` and
+  `UmpireConsoleBehaviour` (their handlers make a delayed send, which the runner cannot run inside a Behaviour
+  other than the one under test) and `PlayerEventCollectorBehaviour` (reads the server time). Their cost in
+  the frame of a change is not seen by these scenarios.
+- The practice ruling scenarios leave the engine out of the listeners: with a live practice play its handler
+  runs a whole pass, which reads the server clock.
+- The notice of a new practice play and a ruling of a play the listeners already know are separate
+  scenarios: at the first notice of a play id `MatchEventReceiverBehaviour` alone costs about 17,800 externs
+  (20,727 for the frame), a ruling after it 5,103 (at `1e4c9e1`).
+- The listeners have not run `Start`, so a handler that needs its own scene references returns early or
+  draws less than in the world. The numbers are for comparison across commits, as everywhere in this suite.
+- The engine scenarios set the play, the ball history and the base events as explicit facts (as
+  `UmpireEngineBehaviour.Tests.cs`) and call the production `Decide`. `LoadContext` (the controller, the
+  receiver's inbox, the ball history copy, the server clock) and `Dispatch` (the rulings sent to the
+  controller) are **not** measured; what a ruling costs at the controller is the `match_notify_*` change
+  frame.
 
 ## How the production code is executed (no stale copies)
 
@@ -121,6 +154,8 @@ and the `harness/*.Perf.cs` seams):
 | Hand-bone reads of the owner's grip-pose capture (`TryCaptureGripPose` gets no local player) | capture fails at once and is not retried until the next periodic check | excluded; it runs once after a grip change, never every frame |
 | `WorldSettingsBehaviour.OnPlayerJoined` (`VRCPlayerApi.Set*Speed`, `SetJumpImpulse`, `SetVoiceDistance*`), raised by `Mimic.Join()` | returns at once | excluded; it runs once per join, never inside a measured call |
 | `LocomotionBehaviour.OnPlayerJoined` (delayed `ActivateLocalPlayer` send inside another Behaviour), raised by `Mimic.Join()` | returns at once | excluded; it runs once per join, never inside a measured call |
+| `PlayEvents.StampRuled(..., Networking.GetServerTimeInSeconds())` in the practice state's `ApplyRuling` | the ruling's own event time | one double store either way |
+| `RequestSerialization()` in the practice state's `Publish` (a synchronisation request inside a Behaviour other than the one under test) | removed | **excluded** from the practice ruling cost |
 
 So absolute numbers are for the harness, not for VRChat; **comparisons across commits are meaningful**
 because the same stubs apply to both. A regression inside a stand-in-replaced call (e.g. making a curve
@@ -171,6 +206,17 @@ Every comparison below ran on 0.10.2 with the same runner and scenarios:
 The `cd1cee0` budgets name `2c6511a` as their production commit and were re-recorded during that pull
 request, so the version-only row is exactly as reliable as those recorded baselines; 0.10.1 itself is no
 longer installed to measure `cd1cee0` again.
+
+## Re-record after the batting load work (2026-12-22)
+
+The limits recorded on 2026-11-26 no longer guarded the far phase: `feedback_c1_*` cost 807 externs against
+limits of 3,245 to 57,035, `contact_out_of_zone_*` 514 against 3,634 and 51,239, so the far phase could have
+been lost without a failure. All 56 baselines were set to the measurement at `1e4c9e1`; every limit and
+ceiling is the lower of its old value and the measurement +30 % / +50 %, so **no limit was raised**.
+Scenarios that cost more than on 2026-11-26 (Contact hit +19 % externs, Motion frames +13 %: the
+production changes since then, each inside its old limit; the causes were not broken down) keep the old limit and so have less than
+30 % headroom (`contact_hit_90fps`: 24,340 of 26,666). The match notification, practice ruling and umpire
+engine scenarios were added in the same change.
 
 ## Adding or changing a scenario
 

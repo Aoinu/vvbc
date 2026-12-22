@@ -6,17 +6,16 @@ using VRC.Udon;
 using VRC.Udon.Common.Interfaces;
 
 // Crowd effects the umpire fires from the console (docs/development/umpire-console.md#effects):
-// cheer, groan, applause (2D sounds on one channel) and fireworks (an interface only).
+// cheer, groan, applause and fireworks (an interface only).
 //
 // The umpire's press is sent to everyone as a network event; each client plays it when the
-// sender is the umpire as that client knows it. One AudioSource, 2D (no distance fall-off, no
-// direction): a new effect stops the one playing and starts its own clip. Umpire calls have their
-// own source (UmpireCallBehaviour) and are never cut by an effect. Fireworks send
+// sender is the umpire as that client knows it. The sounds are the crowd's reactions
+// (CrowdBehaviour.PlayReaction, docs/development/crowd-audio.md): Cheer = CheerLarge,
+// Groan = Sigh, Applause = Applause, on the crowd's own voices and clips. Fireworks send
 // "_OnFireworks" to fireworksReceivers (none = nothing happens); the world places and runs them.
-// The home run effect (crowd.homeRun clip, "_OnHomeRun" to homeRunReceivers) is also played by
-// every client by itself when the calls meet a home run award (_PlayHomeRun). Nothing is synced: a player who joins later hears nothing of the past. The clips and volumes
-// come from the scene's VVBCConfigRoot (crowd.*), read on the first effect
-// (docs/development/config-system.md).
+// The home run (the crowd's HomeRun reaction, "_OnHomeRun" to homeRunReceivers) is played by
+// every client by itself when the calls meet a home run award (_PlayHomeRun). Nothing is synced:
+// a player who joins later hears nothing of the past.
 [UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]
 public partial class MatchPresentationBehaviour : TsukimiBehaviour
 {
@@ -112,7 +111,7 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
 
     [Tooltip("Decides who is the umpire (ProductionMatchOperatorAuthorityBehaviour on the MatchManager).")]
     public MatchOperatorAuthorityBehaviour operatorAuthority;
-    [Tooltip("The one channel the effects play on (set to 2D at Start).")]
+    [Tooltip("Unused (the sounds are the crowd's). Kept so the variable tables of placed instances keep their object indices.")]
     public AudioSource audioSource;
     [Tooltip("Behaviours that receive _OnFireworks (the world's firework launchers). Empty = fireworks do nothing.")]
     public UdonBehaviour[] fireworksReceivers = new UdonBehaviour[0];
@@ -120,44 +119,16 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
     public UdonBehaviour[] homeRunReceivers = new UdonBehaviour[0];
     [Tooltip("Unused (the review beep is gone). Kept so the variable tables of placed instances keep their object indices.")]
     public UmpireEngineBehaviour umpireEngine;
+    [Tooltip("The crowd that plays the effect sounds (CrowdBehaviour on the MatchManager).")]
+    public CrowdBehaviour crowd;
 
     private int _lastEffect;
     private int _played;
     private int _refused;
 
-    // From VVBCConfigRoot.
-    private bool _configLoaded;
-    private AudioClip cheerClip;
-    private AudioClip groanClip;
-    private AudioClip applauseClip;
-    private AudioClip homeRunClip;
-    private float cheerVolume = 1f;
-    private float groanVolume = 1f;
-    private float applauseVolume = 1f;
-    private float homeRunVolume = 1f;
-
     public int GetLastEffect() { return _lastEffect; }
     public int GetPlayedCount() { return _played; }
     public int GetRefusedCount() { return _refused; }
-
-#if VVBC_PROFILING
-    void Start()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_Start();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_Start()
-#else
-    void Start()
-#endif
-    {
-        if (audioSource != null)
-        {
-            audioSource.spatialBlend = 0f;
-            audioSource.playOnAwake = false;
-        }
-    }
 
     public bool IsLocalUmpire()
     {
@@ -198,15 +169,15 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
             _refused++;
             return false;
         }
-        Present(effect);
+        Present(effect, true);
         return true;
     }
 
     // A home run award reached this client through the applied rulings (UmpireCallBehaviour):
     // played here only, with no umpire's press and nothing sent.
-    public void _PlayHomeRun() { Present(EffectHomeRun); }
+    public void _PlayHomeRun() { Present(EffectHomeRun, false); }
 
-    private void Present(int effect)
+    private void Present(int effect, bool manual)
     {
         _lastEffect = effect;
         _played++;
@@ -221,60 +192,16 @@ public partial class MatchPresentationBehaviour : TsukimiBehaviour
                 if (fireworksReceivers[i] != null) fireworksReceivers[i].SendCustomEvent(FireworksEventName);
             return;
         }
-        if (audioSource == null) return;
-        LoadConfig();
-        AudioClip clip = ClipFor(effect);
-        // One channel: the new effect replaces whatever is playing.
-        audioSource.Stop();
-        if (clip == null) return;
-        audioSource.clip = clip;
-        audioSource.volume = VolumeFor(effect);
-        audioSource.Play();
+        if (crowd != null) crowd.PlayReaction(ReactionFor(effect), manual);
     }
 
-    // Once, before the first effect sound. The root sits outside this folder, so its values are
-    // read by name; a value the root does not hold keeps the default.
-    private void LoadConfig()
+    // The crowd reaction an effect plays (crowd-audio.md#triggers).
+    public static int ReactionFor(int effect)
     {
-        if (_configLoaded) return;
-        _configLoaded = true;
-        GameObject rootObject = GameObject.Find(ConfigRootName);
-        if (rootObject == null) return;
-        UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
-        if (config == null) return;
-        cheerClip = (AudioClip)config.GetProgramVariable("crowdCheerClip");
-        groanClip = (AudioClip)config.GetProgramVariable("crowdGroanClip");
-        applauseClip = (AudioClip)config.GetProgramVariable("crowdApplauseClip");
-        homeRunClip = (AudioClip)config.GetProgramVariable("crowdHomeRunClip");
-        cheerVolume = ConfigFloat(config, "crowdCheerVolume", cheerVolume);
-        groanVolume = ConfigFloat(config, "crowdGroanVolume", groanVolume);
-        applauseVolume = ConfigFloat(config, "crowdApplauseVolume", applauseVolume);
-        homeRunVolume = ConfigFloat(config, "crowdHomeRunVolume", homeRunVolume);
-    }
-
-    private const string ConfigRootName = "VVBCConfigRoot";
-
-    private static float ConfigFloat(UdonBehaviour config, string name, float fallback)
-    {
-        object value = config.GetProgramVariable(name);
-        return value != null ? (float)value : fallback;
-    }
-
-    private AudioClip ClipFor(int effect)
-    {
-        if (effect == EffectCheer) return cheerClip;
-        if (effect == EffectGroan) return groanClip;
-        if (effect == EffectApplause) return applauseClip;
-        if (effect == EffectHomeRun) return homeRunClip;
-        return null;
-    }
-
-    private float VolumeFor(int effect)
-    {
-        if (effect == EffectCheer) return cheerVolume;
-        if (effect == EffectGroan) return groanVolume;
-        if (effect == EffectApplause) return applauseVolume;
-        if (effect == EffectHomeRun) return homeRunVolume;
-        return 1f;
+        if (effect == EffectCheer) return CrowdBehaviour.ReactionCheerLarge;
+        if (effect == EffectGroan) return CrowdBehaviour.ReactionSigh;
+        if (effect == EffectApplause) return CrowdBehaviour.ReactionApplause;
+        if (effect == EffectHomeRun) return CrowdBehaviour.ReactionHomeRun;
+        return CrowdBehaviour.ReactionNone;
     }
 }

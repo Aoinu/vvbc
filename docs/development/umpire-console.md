@@ -218,10 +218,10 @@ out-of-play home run rules first (at the hit time, just before its award) is not
 home-run award follows it among the play's entries (`UmpireCallBehaviour.HomeRunAfter`; a FAIR
 called earlier, when the ball passed a base, stays called). The calls read the match on the frame after a change (`_OnMatchChanged` schedules one `_FollowChanges`), so on the MatchManager Owner, where the engine applies the FAIR and the award one after the other, both are read together like the sync every other client receives. Every client, from the same applied rulings the
 calls come from (once per event id, official and practice plays alike, the knock included), meets a
-home-run award (`JudgeOutOfPlayAward` with arg 4) with the home run presentation: the crowd effect
-`EffectHomeRun` (`crowdHomeRunClip` / `crowdHomeRunVolume` of the [common config](config-system.md);
-no clip = silent) on the presentation's channel, and `_OnHomeRun` sent to `homeRunReceivers` (empty =
-nothing; the world's own celebration). The event log records it (below). The umpire can also play the
+home-run award (`JudgeOutOfPlayAward` with arg 4) with the home run presentation: the crowd's
+`HomeRun` reaction ([crowd audio](crowd-audio.md); `crowdHomeRunClips` / `crowdHomeRunVolume` of the
+[common config](config-system.md); no clip = silent), and `_OnHomeRun` sent to `homeRunReceivers`
+(empty = nothing; the world's own celebration). The event log records it (below). The umpire can also play the
 home run effect by hand like the other effects.
 
 ## Event log

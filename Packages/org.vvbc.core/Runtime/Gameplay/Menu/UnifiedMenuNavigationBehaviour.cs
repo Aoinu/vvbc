@@ -127,11 +127,14 @@ namespace VVBC.Menu
         public const int PageKnock = 6;
         public const int PageBallVisibility = 7;
         // Perks (docs/development/perk-build.md 6.0): the Build, Perks and Players tabs. The Perks
-        // tab is one scrolling page of every perk category; the old per-category ids 11-12 are unused.
+        // tab is one scrolling page of every perk category; the old per-category id 12 is unused (11 is
+        // Config / Sound).
         public const int PagePerks = 8;
         // Glove types and skins (docs/development/glove-variants.md): Player > Glove, Config > Glove.
         public const int PageGloveStyle = 9;
         public const int PageGloveDisplay = 10;
+        // Config / Sound: the crowd volumes (CrowdSoundSettingsBehaviour).
+        public const int PageSound = 11;
         public const int PagePitchRepertoire = 13;
         // Match: the umpire's per-instance BAN and free grants.
         public const int PagePerkRules = 14;
@@ -223,6 +226,7 @@ namespace VVBC.Menu
                 case PageBallVisibility: return CategoryConfig;
                 case PageGloveStyle: return CategoryPlayer;
                 case PageGloveDisplay: return CategoryConfig;
+                case PageSound: return CategoryConfig;
                 case PagePerks: return CategoryPerks;
                 case PagePitchRepertoire: return CategoryPitch;
                 case PagePerkRules: return CategoryMatch;

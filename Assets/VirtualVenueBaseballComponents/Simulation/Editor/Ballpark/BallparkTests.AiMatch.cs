@@ -539,7 +539,7 @@ namespace VVBC.Simulation
             ExpectChain("#4", "the AI infielder, the AI who fetched the throw, (the AI covering second,) P", h => h == fielder, h => h == pitcher, fetched);
             ExpectKind("#4", "an AI fielder back first up", AiKindBackup, Role2B, Role3B, RoleSS, RoleCF, RoleRF);
             WantBases(h1, 0, 0);
-            yield return CloseStep("#4 H-P safe at first: the throw went by, the back-up fetched it", w, new StepOutcome { calls = new[] { FieldedFair(fielded) } });
+            yield return CloseStep("#4 H-P safe at first: the throw went by, the back-up fetched it", w, new StepOutcome { calls = new[] { FieldedFair(fielded) }, crowd = new[] { Either(CrowdCheerSmall) } });
             Go(LocalId, firstAt, RunSpeed, bagCenter[1]);
             yield return Reach("#4 the first baseman is back on the bag", LocalId);
             Face(LocalId, home);
@@ -570,6 +570,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { FieldedFair(fielded), (CallOut, atSecond - 0.3, atSecond), (CallOut, atFirst, atFirst) },
                 effects = new[] { (EffectOut, h1), (EffectOut, h2) },
+                crowd = new[] { Either(CrowdCheerLarge) },
             });
             yield return ReturnByThrow("#5 1B returns the ball to P", LocalId);
             ToBench(TeamHome, h1, h2);
@@ -607,6 +608,7 @@ namespace VVBC.Simulation
                 calls = new[] { FairCall(), (CallOut, tagged - 0.3, tagged) },
                 effects = new[] { (EffectOut, h3) },
                 tags = new[] { tagged - 0.3 },
+                crowd = new[] { Either(CrowdCheerSmall), Either(CrowdSurprise) },
             });
             Record("#7 AI tags", "1", aiTagTimes.Count.ToString());
         }
@@ -672,6 +674,7 @@ namespace VVBC.Simulation
                 calls = new[] { (CallBall, crossingTime, crossingTime), (CallOut, tagged - 0.3, tagged) },
                 effects = new[] { (EffectOut, a2) },
                 tags = new[] { tagged - 0.3 },
+                crowd = new[] { Either(CrowdSurprise) },
             });
             Go(a2, Bench(TeamAway, 2), RunSpeed);
             Record("#9 AI tags", "1", aiTagTimes.Count.ToString());
@@ -700,6 +703,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallOut, caught - 0.3, caught), (CallOut, atFirst - 0.3, atFirst) },
                 effects = new[] { (EffectOut, a1), (EffectOut, a3) },
+                crowd = new[] { Either(CrowdApplause, CrowdSigh), Either(CrowdCheerLarge) },
             });
             StopRunners();
         }
@@ -731,7 +735,7 @@ namespace VVBC.Simulation
             ExpectKind(number, "an AI outfielder back the ball up", AiKindBackup, RoleLF, RoleRF);
             want[St.Runners] = hitter;
             WantCount(0, 0);
-            yield return CloseStep($"{number} single deep to right, back through the relay man", w, new StepOutcome { calls = new[] { FairCall() } });
+            yield return CloseStep($"{number} single deep to right, back through the relay man", w, new StepOutcome { calls = new[] { FairCall() }, crowd = new[] { Either(CrowdCheerSmall) } });
         }
 
         // The end: one plan everywhere, decided by the host alone.

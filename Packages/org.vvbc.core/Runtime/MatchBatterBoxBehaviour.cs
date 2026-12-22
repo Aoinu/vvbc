@@ -166,7 +166,7 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
         if (_registered) return;
         if (roster == null && match != null) roster = match.roster;
         UdonBehaviour self = (UdonBehaviour)(Component)this;
-        if (match != null) match.AddChangeListener(self);
+        if (match != null) match.AddDeferredChangeListener(self, false);
         if (roster != null) roster.AddChangeListener(self);
         _registered = true;
     }

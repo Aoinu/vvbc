@@ -121,7 +121,7 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
     public void Listen()
     {
         UdonBehaviour self = (UdonBehaviour)(Component)this;
-        if (match != null) match.AddChangeListener(self);
+        if (match != null) match.AddDeferredChangeListener(self, true);
         if (teamNames != null) teamNames.AddChangeListener(self);
     }
 

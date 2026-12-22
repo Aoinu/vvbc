@@ -240,7 +240,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     private bool _markersStale;
     // Player mode: the glove hand's Grip is held (InputGrab, VR only, while the ball is in the
     // throwing hand), or not held when invertTargetMode is on. Local, not synced; off at every
-    // release and at every hold (on at a VR hold when inverted).
+    // release; at every VR hold set from the glove hand's grip axis (BeginHold), off on desktop.
     private bool _vr;
     private bool _playerMode;
     // The local player's fielding settings (FieldingPlayerSettingsBehaviour writes them; not synced).
@@ -313,13 +313,22 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
             float height = player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position.y - player.GetPosition().y;
             _eyeHeight = height > 0.3f && height < 3f ? height : 1.5f;
         }
-        if (_vr && invertTargetMode)
-        {
-            _playerMode = true;
-            _receiversStale = true;
-            _markersStale = true;
-        }
+        if (_vr) ApplyGloveGripAtHold(Input.GetAxisRaw(hand == GloveBehaviour.HandLeft ? RightGripAxis : LeftGripAxis));
         UpdateMarkers();
+    }
+
+    // The glove hand's grip axis is read once, when the ball enters the throwing hand, because a
+    // Grip pressed earlier (for example while catching) sent its InputGrab to the inactive object.
+    // Later presses and releases arrive as InputGrab. The threshold is high: a grip VRChat did not
+    // count as held would send no release, and the mode would stay until the next press.
+    private const string LeftGripAxis = "Oculus_CrossPlatform_PrimaryHandTrigger";
+    private const string RightGripAxis = "Oculus_CrossPlatform_SecondaryHandTrigger";
+    private const float GripHeldAxis = 0.75f;
+
+    // gloveAxis: the glove hand's grip axis (0..1) at the start of a VR hold.
+    private void ApplyGloveGripAtHold(float gloveAxis)
+    {
+        ApplyGloveGrip(gloveAxis >= GripHeldAxis, _hand == GloveBehaviour.HandLeft ? GloveBehaviour.HandRight : GloveBehaviour.HandLeft);
     }
 
     // The aim stops; the object stays active only while release feedback is shown.
@@ -348,7 +357,7 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     }
 
     // The glove hand's Grip switches player mode while the ball is in the throwing hand. The
-    // object is active only then, so a press before the ball was taken is not seen: grip again.
+    // object is active only then; a grip already held when the ball was taken is read at BeginHold.
 #if VVBC_PROFILING
     public override void InputGrab(bool value, UdonInputEventArgs args)
     {

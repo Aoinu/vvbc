@@ -143,15 +143,23 @@ public partial class BatMotionBehaviour
         return false;
     }
 
+    // The Bat's own colliders do not change at runtime; they are looked up once.
+    private bool _ballIgnoreCollidersKnown;
+    private Collider _ballIgnoreBody, _ballIgnoreGripA, _ballIgnoreGripB;
+
     public void IgnoreBallCollision(Collider ballCollider)
     {
         if (ballCollider == null) return;
-        Collider batBodyCollider = body != null ? body.GetComponent<Collider>() : null;
-        Collider gripACollider = gripA != null ? gripA.GetComponent<Collider>() : null;
-        Collider gripBCollider = gripB != null ? gripB.GetComponent<Collider>() : null;
-        if (batBodyCollider != null) Physics.IgnoreCollision(ballCollider, batBodyCollider, true);
-        if (gripACollider != null) Physics.IgnoreCollision(ballCollider, gripACollider, true);
-        if (gripBCollider != null) Physics.IgnoreCollision(ballCollider, gripBCollider, true);
+        if (!_ballIgnoreCollidersKnown)
+        {
+            _ballIgnoreBody = body != null ? body.GetComponent<Collider>() : null;
+            _ballIgnoreGripA = gripA != null ? gripA.GetComponent<Collider>() : null;
+            _ballIgnoreGripB = gripB != null ? gripB.GetComponent<Collider>() : null;
+            _ballIgnoreCollidersKnown = true;
+        }
+        if (_ballIgnoreBody != null) Physics.IgnoreCollision(ballCollider, _ballIgnoreBody, true);
+        if (_ballIgnoreGripA != null) Physics.IgnoreCollision(ballCollider, _ballIgnoreGripA, true);
+        if (_ballIgnoreGripB != null) Physics.IgnoreCollision(ballCollider, _ballIgnoreGripB, true);
     }
 
     private void ResetContactHistory()

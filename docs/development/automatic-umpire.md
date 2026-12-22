@@ -179,7 +179,14 @@ two-hand axis back by 20° or more right after D, and a steep swing from far off
 its barrel over it (device logs 2026-12-18). P and Q remain for the swing sound only.
 
 A retreat of more than 10° from the peak before D cancels that attempt (a checked swing), and one
-before Q cancels the sound. A gap over 220 ms,
+before Q cancels the sound, only when it lasts: the first observation more than 10° back is held, and
+it cancels the attempt when a later observation 30 ms or more after it is still more than 10° back.
+An observation within 10° of the peak, or past it, before then ends the hold and the attempt goes on.
+A held observation carries the continuity on (the next turn is measured from it) and judges nothing
+else: no A, S, P, D or Q. One frame turned back is the solved bat axis shaking, not a check: a full
+swing at 90 fps turned back 17° for one frame halfway to D and went on to 97° (device logs
+2026-12-20). At 20 fps the next observation decides, so a check is confirmed one frame later; the
+judgment still waits only as long as the window allows. A gap over 220 ms,
 a non-increasing sample time, a root jump over one bat length or a turn over 155° between two
 observations breaks continuity. A turn over 155° from a ready or started pose that ends with the sweet
 spot farther forward and at a yaw of at most 155° is the forward turn and does not break it (a take-back

@@ -247,18 +247,64 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         if (flight == null || flight.ballCollider == null) return;
         VRCPlayerApi[] players = new VRCPlayerApi[VRCPlayerApi.GetPlayerCount()];
         VRCPlayerApi.GetPlayers(players);
+        // Player ids only grow, so the same count and id sum means the same players.
+        int idSum = 0;
+        for (int i = 0; i < players.Length; i++)
+            if (players[i] != null) idSum += players[i].playerId;
+        if (!_playerBatsComplete || _playerBatCount != players.Length || _playerBatIdSum != idSum)
+        {
+            FindPlayerBats(players);
+            _playerBatCount = players.Length; _playerBatIdSum = idSum;
+        }
+        _IgnoreKnownPlayerBats();
+    }
+
+    // The players' Bats are searched only when the players change, or while a player's
+    // PlayerObjects have not produced a Bat yet; each launch then re-applies the ignores.
+    private BatMotionBehaviour[] _playerBats = new BatMotionBehaviour[0];
+    private bool _playerBatsComplete;
+    private int _playerBatCount = -1, _playerBatIdSum;
+
+    private void FindPlayerBats(VRCPlayerApi[] players)
+    {
+        BatMotionBehaviour[] found = new BatMotionBehaviour[players.Length];
+        int n = 0;
+        bool complete = true;
         for (int i = 0; i < players.Length; i++)
         {
-            if (players[i] == null) continue;
+            if (players[i] == null) { complete = false; continue; }
             GameObject[] objects = Networking.GetPlayerObjects(players[i]);
-            if (objects == null) continue;
-            for (int j = 0; j < objects.Length; j++)
+            bool any = false;
+            if (objects != null)
             {
-                if (objects[j] == null) continue;
-                BatMotionBehaviour candidate = objects[j].GetComponentInChildren<BatMotionBehaviour>(true);
-                if (candidate != null) candidate.IgnoreBallCollision(flight.ballCollider);
+                for (int j = 0; j < objects.Length; j++)
+                {
+                    if (objects[j] == null) continue;
+                    BatMotionBehaviour candidate = objects[j].GetComponentInChildren<BatMotionBehaviour>(true);
+                    if (candidate == null) continue;
+                    if (n == found.Length)
+                    {
+                        BatMotionBehaviour[] grown = new BatMotionBehaviour[n + 4];
+                        for (int k = 0; k < n; k++) grown[k] = found[k];
+                        found = grown;
+                    }
+                    found[n++] = candidate;
+                    any = true;
+                }
             }
+            if (!any) complete = false;
         }
+        BatMotionBehaviour[] bats = new BatMotionBehaviour[n];
+        for (int k = 0; k < n; k++) bats[k] = found[k];
+        _playerBats = bats;
+        _playerBatsComplete = complete;
+    }
+
+    // Kept apart so each call into a Bat saves only the loop counter.
+    public void _IgnoreKnownPlayerBats()
+    {
+        for (int i = 0; i < _playerBats.Length; i++)
+            if (_playerBats[i] != null) _playerBats[i].IgnoreBallCollision(flight.ballCollider);
     }
 
 #if VVBC_PROFILING
@@ -424,7 +470,6 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         if (feedbackTrailActive && feedbackPoseWanted && feedbackListener != null && flight != null && flight.flying)
             feedbackListener.SendCustomEvent("OnFeedbackBatPose");
         if (flight == null || motion == null || contactZone == null || !flight.flying || flight.contactConsumed) return;
-        _centerDirectionSnapshot = CenterDirection();
         if (_collisionSequence != flight.flightSequence || _collisionRevision != motion.contactRevision)
         {
             motion.IgnoreBallCollision(flight.ballCollider);
@@ -437,6 +482,7 @@ public partial class BatContactBehaviour : TsukimiBehaviour
             contactValid = false;
             _scannedUntil = System.Math.Max(motion.contactPreviousTime, _activationTime);
             _enteredZone = false;
+            _farPhaseOver = false;
             _opportunityEnded = false;
             _hasPreviousY = false; _pendingY = false;
             _historyRevision = motion.contactHistoryRevision;
@@ -452,6 +498,18 @@ public partial class BatContactBehaviour : TsukimiBehaviour
         }
         double start = System.Math.Max(_scannedUntil, System.Math.Max(motion.contactOldestTime, flight.oldestMotionTime));
         double end = System.Math.Min(motion.contactLatestTime, flight.latestMotionTime + Mathf.Clamp(maxExtrapolation, 0f, 0.03f));
+        // Far phase: while the ball cannot have come within reach of the zone, the whole
+        // range is provably outside it. This leaves the same state as the per-interval
+        // broad phase below, from the Ball's public fields alone (no call into the Ball or Bat).
+        // It is tried only until the ball first comes near, and lives in its own public method so
+        // that its values are not saved around every call of the scan below.
+        if (end > start && !_enteredZone && !_farPhaseOver)
+        {
+            _farStart = start; _farEnd = end;
+            _FarPhase();
+            if (!_farPhaseOver) return;
+        }
+        _centerDirectionSnapshot = CenterDirection();
         while (end > start)
         {
             double boundary = motion.NextContactSampleTime(start, end);
@@ -477,6 +535,32 @@ public partial class BatContactBehaviour : TsukimiBehaviour
             _scannedUntil = boundary;
             start = boundary;
         }
+    }
+
+    private bool _farPhaseOver;
+    private double _farStart, _farEnd;
+
+    // Skips [_farStart, _farEnd] when the latest ball sample is outside the zone box by more than
+    // the path can travel in that range; otherwise ends the far phase for this pitch.
+    public void _FarPhase()
+    {
+        double latest = flight.latestMotionTime;
+        float reach = (float)(System.Math.Max(_farEnd, latest) - System.Math.Min(_farStart, latest));
+        // 0.04 s covers one history step and its Hermite hull; the factor and the constants
+        // cover the extrapolated tail.
+        float bound = (1.1f * Mathf.Sqrt(flight.motionMaxSpeedSq) + 2f) * (reach + 0.04f) + 0.1f;
+        Vector3 local = contactZone.InverseTransformPoint(flight.latestMotionPosition);
+        Vector3 zoneScale = contactZone.lossyScale;
+        if ((Mathf.Abs(local.x) - zoneHalfSize.x) * Mathf.Abs(zoneScale.x) > bound ||
+            (Mathf.Abs(local.y) - zoneHalfSize.y) * Mathf.Abs(zoneScale.y) > bound ||
+            (Mathf.Abs(local.z) - zoneHalfSize.z) * Mathf.Abs(zoneScale.z) > bound)
+        {
+            _pendingY = true; _pendingYTime = _farEnd;
+            _hasLastOutside = true; _lastOutsideTime = _farEnd;
+            _scannedUntil = _farEnd;
+            return;
+        }
+        _farPhaseOver = true;
     }
 
     // Each interval lies within one Bat and one Ball history segment, or the

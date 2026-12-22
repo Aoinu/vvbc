@@ -156,6 +156,24 @@ class DirectPackageTests(unittest.TestCase):
         self.write(prefab, block + '3\n')
         self.assertFalse([m for m in self.tool.sync_mode_mismatches() if m[1] == 'SyncProbeBehaviour'])
 
+    def test_no_variable_sync_must_not_be_stored_as_none(self):
+        runtime = self.root / MODULE.RUNTIME
+        self.write(runtime / 'EventProbeBehaviour.cs',
+                   '[UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]\n'
+                   'public partial class EventProbeBehaviour : Base {}\n')
+        self.write(runtime / 'TsukimiProgramAssets/EventProbeBehaviour.asset.meta', 'fileFormatVersion: 2\nguid: 4567cdef\n')
+        scene = self.root / 'Assets/VirtualVenueBaseballComponents/Scene/EventProbe.unity'
+        block = ('%YAML 1.1\n--- !u!114 &1\nMonoBehaviour:\n  programSource: {fileID: 11400000, guid: 4567cdef, type: 2}\n'
+                 '  _syncMethod: ')
+        self.write(scene, block + '1\n')
+        self.assertIn(('Assets/VirtualVenueBaseballComponents/Scene/EventProbe.unity', 'EventProbeBehaviour', 1,
+                       'NoVariableSync'), self.tool.sync_mode_mismatches())
+        with self.assertRaisesRegex(ValueError, 'EventProbeBehaviour is None, declared NoVariableSync'):
+            self.tool.check_sync_modes()
+        for stored in ('0', '2', '3'):
+            self.write(scene, block + stored + '\n')
+            self.assertFalse([m for m in self.tool.sync_mode_mismatches() if m[1] == 'EventProbeBehaviour'])
+
     def test_duplicate_development_source(self):
         self.write(self.root / 'Assets/VirtualVenueBaseballComponents/Scripts/Example.cs', 'class Example {}')
         with self.assertRaises(ValueError): self.tool.check()

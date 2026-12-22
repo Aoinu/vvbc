@@ -816,6 +816,56 @@ public partial class BatBehaviour
         Assert.AreEqual(1, gripPoseRevision, "observers fall back to Body until the Lock pose arrives");
     }
 
+    // ---- Saved lock (PlayerData is not modelled: writes wait for OnPlayerRestored) ----
+
+    [TsukimiTest]
+    public void SavedLockResumesPerLowerHandUntilUnlocked()
+    {
+        Vector3 position = new Vector3(0.02f, -0.1f, 0.05f);
+        Quaternion rotation = Quaternion.Euler(30f, -20f, 10f);
+        Vector3 resumedPosition;
+        Quaternion resumedRotation;
+        Assert.IsFalse(SavedLockFor(BatGripConstants.HandLeft, out resumedPosition, out resumedRotation), "nothing saved");
+        RememberLock(BatGripConstants.HandLeft, position, rotation);
+        Assert.IsTrue(SavedLockFor(BatGripConstants.HandLeft, out resumedPosition, out resumedRotation));
+        Assert.IsTrue(Vector3.Distance(resumedPosition, position) < 0.0001f);
+        Assert.IsTrue(Mathf.Abs(TestRotationDot(resumedRotation, rotation)) > 0.9999f);
+        Assert.IsFalse(SavedLockFor(BatGripConstants.HandRight, out resumedPosition, out resumedRotation),
+            "the other hand has its own offset");
+        Assert.IsFalse(SavedLockFor(BatGripConstants.HandNone, out resumedPosition, out resumedRotation));
+
+        ForgetLockResume();
+        Assert.IsFalse(SavedLockFor(BatGripConstants.HandLeft, out resumedPosition, out resumedRotation), "unlocked");
+        Quaternion other = Quaternion.Euler(-5f, 60f, 0f);
+        RememberLock(BatGripConstants.HandRight, -position, other);
+        Assert.IsTrue(SavedLockFor(BatGripConstants.HandRight, out resumedPosition, out resumedRotation));
+        Assert.IsTrue(Mathf.Abs(TestRotationDot(resumedRotation, other)) > 0.9999f);
+        Assert.IsTrue(SavedLockFor(BatGripConstants.HandLeft, out resumedPosition, out resumedRotation),
+            "a new lock resumes the kept offset of the other hand too");
+        Assert.IsTrue(Vector3.Distance(resumedPosition, position) < 0.0001f);
+    }
+
+    [TsukimiTest]
+    public void InvalidSavedLockIsIgnored()
+    {
+        Vector3 resumedPosition;
+        Quaternion resumedRotation;
+        RememberLock(BatGripConstants.HandLeft, new Vector3(float.NaN, 0f, 0f), Quaternion.identity);
+        RememberLock(BatGripConstants.HandLeft, Vector3.zero, new Quaternion(0f, 0f, 0f, 2f));
+        RememberLock(BatGripConstants.HandLeft, new Vector3(0f, 1.1f, 0f), Quaternion.identity);
+        Assert.IsFalse(SavedLockFor(BatGripConstants.HandLeft, out resumedPosition, out resumedRotation));
+        Assert.IsTrue(KeepSavedLock(BatGripConstants.HandLeft, new Vector3(0f, 0.99f, 0f), new Quaternion(0f, 0f, 0f, 1.004f)));
+        Assert.IsTrue(Mathf.Abs(_leftLockRotation.w - 1f) < 0.0001f, "a near-unit rotation is normalized");
+    }
+
+    [TsukimiTest]
+    public void IdlePickupWithoutMotionStartsFreeEvenWithASavedLock()
+    {
+        motion = null;
+        RememberLock(BatGripConstants.HandLeft, Vector3.zero, Quaternion.identity);
+        Assert.IsFalse(TryResumeLock(BatGripConstants.HandLeft));
+    }
+
     // ---- Remote impact sound ----
 
     [CallLimit("SendCustomNetworkEvent", 0)]

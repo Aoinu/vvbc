@@ -398,7 +398,13 @@ public partial class BatBehaviour : TsukimiBehaviour
             (motion == null || !motion.gameObject.activeSelf || !motion.CaptureLock())) return;
         if (hand == BatGripConstants.HandLeft) _leftUseDown = true;
         else _rightUseDown = true;
+        int previousState = gripState;
         CommitGripState(nextState, nextLower, nextUpper, false);
+        if (gripState != nextState) return;
+        if (nextState == BatGripConstants.GripLocked)
+            RememberLock(nextLower, motion.lockPositionOffset, motion.lockRotationOffset);
+        else if (previousState == BatGripConstants.GripLocked)
+            ForgetLockResume();
     }
 
     private void EndUse(int hand)
@@ -607,6 +613,10 @@ public partial class BatBehaviour : TsukimiBehaviour
         if (!ResolvePickupState(lowerHeldHand, upperHeldHand,
                 out nextState, out nextLower, out nextUpper, out promoted)) return;
         if (!isSpawned || !CanControlBody()) return;
+        // A Bat released while Locked resumes its saved lock when the Lower proxy is picked up again.
+        if (gripState == BatGripConstants.GripIdle && nextState == BatGripConstants.GripLowerHeld &&
+            !promoted && TryResumeLock(nextLower))
+            nextState = BatGripConstants.GripLocked;
 
         CommitGripState(nextState, nextLower, nextUpper, promoted);
     }
@@ -666,16 +676,18 @@ public partial class BatBehaviour : TsukimiBehaviour
         UpdateProxyPresentation(_lastLeftProxy, _lastRightProxy);
         bool resetVelocity = willBeHeld && (promoted || !wasHeld);
         bool solveNow = resetVelocity || (willBeHeld && gripState == BatGripConstants.GripLocked);
+        // Promotion and a resumed saved lock (Idle straight to Locked) make Body jump.
+        bool jump = promoted || (!wasHeld && gripState == BatGripConstants.GripLocked);
         if (_deferMotionUpdates)
         {
             _deferredResetVelocity = _deferredResetVelocity || resetVelocity;
             _deferredSolvePose = _deferredSolvePose || solveNow;
-            _deferredDiscontinuity = _deferredDiscontinuity || promoted;
+            _deferredDiscontinuity = _deferredDiscontinuity || jump;
         }
         else
         {
             UpdateMotion(resetVelocity, solveNow, false);
-            if (promoted && objectSync != null && CanControlBody()) objectSync.FlagDiscontinuity();
+            if (jump && objectSync != null && CanControlBody()) objectSync.FlagDiscontinuity();
         }
     }
 

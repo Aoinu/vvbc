@@ -20,6 +20,9 @@ public static class SwingRules
     public const double CatchWait = 0.50;
     public const double AfterCatch = 0.25;
     public const float Shake = 10f;
+    // How long a retreat past Shake has to last before it cancels the attempt: a single frame turned
+    // back is the solved axis shaking, not a check (device logs 2026-12-20). A later observation decides.
+    public const double ShakeHold = 0.030001;
     // Largest yaw step between the poses Sweeps tests between two observations.
     public const float SweepStep = 5f;
     // How far in front of the plate (towards the pitcher) a bat held out still offers at the pitch.
@@ -126,6 +129,9 @@ public struct SwingStroke
     private Vector3 _root, _axis;
     private float _readyZ, _deepAngle, _baseAngle, _baseZ, _raw;
     private double _baseAt;
+    // The first observation of a retreat past Shake still held (not yet a check), or -1. Set at M and S,
+    // before any retreat is measured.
+    private double _retreatAt;
     private bool _previous;
 
     public void BreakTrack()
@@ -197,7 +203,21 @@ public struct SwingStroke
         {
             peak = Mathf.Max(peak, yaw);
             retreat = peak - yaw;
-            if (retreat > SwingRules.Shake)
+            if (retreat <= SwingRules.Shake) _retreatAt = -1;
+            else if (_retreatAt < 0 || time - _retreatAt < SwingRules.ShakeHold)
+            {
+                // Held: this observation only carries the continuity on, and judges nothing.
+                if (_retreatAt < 0) _retreatAt = time;
+                _root = root;
+                _axis = axis;
+                _raw = raw;
+                angle = yaw;
+                forward = sweetZ;
+                _previous = true;
+                lastAt = time;
+                return false;
+            }
+            else
             {
                 phase = Idle;
                 reason = Check;
@@ -220,6 +240,7 @@ public struct SwingStroke
             {
                 motionAt = time;
                 peak = yaw;
+                _retreatAt = -1;
             }
         }
         if (raw >= -115f && raw <= -25f)
@@ -255,6 +276,7 @@ public struct SwingStroke
                 {
                     startedAt = time;
                     peak = yaw;
+                    _retreatAt = -1;
                     phase = Started;
                 }
                 else { phase = Idle; reason = Check; }

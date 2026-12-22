@@ -247,6 +247,12 @@ public partial class AiDirectorBehaviour
             pitchCatchSlot = -1;
             return;
         }
+        // The view is rebuilt in this frame or the next (_OnGameViewChanged asks again).
+        if (viewPending)
+        {
+            QueueDecide();
+            return;
+        }
         decisions++;
         _ReadBall();
         ReadPlayers();

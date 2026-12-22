@@ -671,6 +671,9 @@ namespace VVBC.Simulation
         {
             public double opened;
             public Dictionary<int, int> heard, effects, reviews, tags, presented;
+            // The crowd's counts (BallparkTests.Crowd.cs) and the expected state before the step.
+            public Dictionary<int, int> reactions, drops, organ, lifts;
+            public int[] wantBefore;
         }
 
         class StepOutcome
@@ -685,6 +688,11 @@ namespace VVBC.Simulation
             // is queued behind it (UmpireCallBehaviour.Enqueue), or played after it otherwise; its
             // timing then follows the STRIKE THREE heard, not the catch.
             public bool strikeoutOut;
+            // The crowd: reactions that must play (a group: any one of its kinds) and reactions
+            // that may also play, besides those ExpectCrowd derives from the step's state change.
+            public int[][] crowd = new int[0][];
+            public int[] crowdMay = new int[0];
+            public int[] organ = new int[0];
         }
 
         StepWindow OpenStep() => new StepWindow
@@ -695,6 +703,11 @@ namespace VVBC.Simulation
             reviews = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetNoteTotal")),
             tags = Clients.ToDictionary(id => id, id => tagShown[id].Count),
             presented = Clients.ToDictionary(id => id, id => presentations[id].Count),
+            reactions = Clients.ToDictionary(id => id, id => crowdReactions[id].Count),
+            drops = Clients.ToDictionary(id => id, id => crowdDrops[id].Count),
+            organ = Clients.ToDictionary(id => id, id => crowdOrgan[id].Count),
+            lifts = Clients.ToDictionary(id => id, id => crowdLifts[id].Count),
+            wantBefore = want?.ToArray(),
         };
 
         string CallsSince(int id, StepWindow w) => string.Join(" ", heard[id].Skip(w.heard[id]).Select(c => CallName(c.value)));
@@ -721,6 +734,9 @@ namespace VVBC.Simulation
                 tagShown[id].Count - w.tags[id] >= o.tags.Length && players.All(p => GloveAsExpected(id, p, out _)) &&
                 pitchesThrown.All(kv => Equals(Call(Match(id), "GetPitchCount", kv.Key), kv.Value)));
             yield return SoftAwait(settled, last - Networking.GetServerTimeInSeconds() + Late(condition) + 5);
+            var crowdExpected = ExpectCrowd(w, o);
+            double crowdWait = CrowdWaitSeconds(crowdExpected);
+            if (crowdWait > 0) yield return SoftAwait(() => CrowdHeard(w, crowdExpected), crowdWait);
             yield return AwaitSeconds(1.5);
 
             var verdicts = new List<string>();
@@ -748,6 +764,7 @@ namespace VVBC.Simulation
             verdicts.AddRange(CheckEffects(o.effects, w.effects));
             verdicts.AddRange(CheckTags(o.tags, w.tags));
             verdicts.AddRange(CheckPresentation(o.homeRun, o.homeRunTime, o.homeRunTime, w.presented, out string presented));
+            verdicts.AddRange(CheckCrowd(w, crowdExpected, out string crowdLine));
             verdicts.AddRange(displayFindings.Where(f => f.time >= w.opened).Select(f => f.finding).Distinct().Take(12));
             foreach (var track in displayTracks)
             {
@@ -762,7 +779,7 @@ namespace VVBC.Simulation
                 $", {wantKey}, {(wantLive ? "live" : "dead")}; " +
                 string.Join(" | ", Clients.Select(id => $"{id}: [{CallsTimed(id, w.heard[id], reference)}] " +
                     $"tag [{string.Join(" ", tagShown[id].Skip(w.tags[id]).Select(t => $"{t.time - reference:+0.000;-0.000}{(t.sound ? "" : " silent")}{(t.particles ? "" : " no particles")}"))}]")) +
-                (o.homeRun ? presented : "") +
+                (o.homeRun ? presented : "") + crowdLine +
                 (o.expectedFailure != null ? $" (expected to fail: {o.expectedFailure})" : "") +
                 " -> " + (verdicts.Count == 0 ? "ok" : "FAIL " + string.Join("; ", verdicts));
             result.steps.Add(line);
@@ -816,13 +833,16 @@ namespace VVBC.Simulation
         }
 
         // One tag contact feedback per tag on every client, with its sound and particles, not before
-        // the fielder's contact, not late, close together; none without a tag.
+        // the fielder's contact, not late, close together. A step without a scripted tag may show one
+        // incidental tag (a held ball touching a runner standing on a base is that runner's first tag of
+        // the play, which plays the effect; the ruling is checked by the calls), never more.
         IEnumerable<string> CheckTags(double[] expected, Dictionary<int, int> before)
         {
             var firsts = new List<double>();
             foreach (var id in Clients)
             {
                 var shown = tagShown[id].Skip(before[id]).ToArray();
+                if (expected.Length == 0 && shown.Length <= 1) continue;
                 if (shown.Length != expected.Length) yield return $"player {id} played the tag feedback {shown.Length} time(s), expected {expected.Length}";
                 for (int i = 0; i < Math.Min(shown.Length, expected.Length); i++)
                 {
@@ -921,7 +941,9 @@ namespace VVBC.Simulation
             yield return CloseStep(name, w, new StepOutcome { calls = new[] { (CallPlay, start, start) } });
         }
 
-        IEnumerator UmpireTime(string name)
+        // gameEnd: the TIME that commits the walk-off (want already says Ended): the GameEnd
+        // reaction, then its organ.
+        IEnumerator UmpireTime(string name, bool gameEnd = false)
         {
             var w = OpenStep();
             double dead = 0;
@@ -931,7 +953,9 @@ namespace VVBC.Simulation
                 return Clients.All(c => !Live(c));
             });
             wantLive = false;
-            yield return CloseStep(name, w, new StepOutcome { calls = new[] { (CallTime, dead, dead) } });
+            var o = new StepOutcome { calls = new[] { (CallTime, dead, dead) } };
+            if (gameEnd) { o.crowd = new[] { Either(CrowdGameEnd) }; o.organ = new[] { OrganGameEnd }; }
+            yield return CloseStep(name, w, o);
         }
 
         IEnumerator AddHit(int team, string name)
@@ -1708,6 +1732,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallFair, fielded, fielded), (CallOut, atSecond, atSecond), (CallOut, atFirst, atFirst) },
                 effects = new[] { (EffectOut, a1), (EffectOut, a2) },
+                crowd = new[] { Either(CrowdCheerLarge) },
             });
             yield return ReturnByThrow("#3 1B returns the ball to P", h3);
             Go(a2, Bench(TeamAway, 2), RunSpeed);
@@ -1723,6 +1748,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallOut, caught, caught) },
                 effects = new[] { (EffectOut, a3) },
+                crowd = new[] { Either(CrowdApplause, CrowdSigh) },
             });
         }
 
@@ -1744,7 +1770,12 @@ namespace VVBC.Simulation
             yield return RunBases("#5 H1", h1, 0, 2, RunSpeed);
             WantBases(0, h1, 0);
             WantCount(0, 0);
-            yield return CloseStep("#5 H1 liner to left, on second", w, new StepOutcome { calls = new[] { FairCall() } });
+            yield return CloseStep("#5 H1 liner to left, on second", w, new StepOutcome
+            {
+                calls = new[] { FairCall() },
+                crowd = new[] { Either(CrowdCheerLarge) },
+                crowdMay = new[] { CrowdCheerSmall },
+            });
             yield return UmpireTime("#5 umpire TIME");
             yield return ReturnByUmpire("#5 Ball to P (A2)");
             yield return AddHit(TeamHome, "#5 umpire H+1");
@@ -1805,6 +1836,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallOut, caught, caught) },
                 effects = new[] { (EffectOut, h3) },
+                crowd = new[] { Either(CrowdApplause, CrowdSigh) },
                 expectedFailure = "tag-up adjudication is not implemented: the engine reviews a runner moving after a caught fly",
             });
             yield return ReturnByThrow("#8 CF returns the ball to P", a4);
@@ -1870,7 +1902,11 @@ namespace VVBC.Simulation
             yield return Reach("#10 A4 reaches first", a4);
             WantBases(a4, 0, 0);
             WantCount(0, 0);
-            yield return CloseStep("#10 A4 single to right", w, new StepOutcome { calls = new[] { (CallFair, pastBaseTime, pastBaseTime) } });
+            yield return CloseStep("#10 A4 single to right", w, new StepOutcome
+            {
+                calls = new[] { (CallFair, pastBaseTime, pastBaseTime) },
+                crowd = new[] { Either(CrowdCheerSmall) },
+            });
             yield return ReturnByRecall("#10 P's Ball → Glove while live");
 
             // #11 Pickoff: the runner gets back first; the tag on the bag only shows the contact.
@@ -1884,6 +1920,8 @@ namespace VVBC.Simulation
             yield return Await("#11 A4's client touches first", () => Touches(a4, 1), null, 5);
             yield return TagRunner("#11", h3, a4, t => tagged = t);
             Assert.That(Touches(a4, 1), "#11: A4 stayed on first");
+            // The first pickoff of the plate appearance plays nothing (crowd-audio.md D4); a tag on a runner
+            // back on the bag is no ruling.
             yield return CloseStep("#11 pickoff, the runner back first", w, new StepOutcome { tags = new[] { tagged } });
             Place(h3, firstAt, home, bagCenter[1]);
             yield return ReturnByThrow("#11 1B returns the ball to P", h3);
@@ -1903,6 +1941,9 @@ namespace VVBC.Simulation
                 calls = new[] { (CallOut, tagged, tagged) },
                 effects = new[] { (EffectOut, a4) },
                 tags = new[] { tagged },
+                // The second pickoff of the plate appearance boos; the tag out's surprise gives way to it.
+                crowd = new[] { Either(CrowdBoo) },
+                crowdMay = new[] { CrowdSurprise },
             });
             Go(a4, Bench(TeamAway, 4), RunSpeed);
             Place(h3, firstAt, home, bagCenter[1]);
@@ -1952,6 +1993,8 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallOut, caught, caught) },
                 effects = new[] { (EffectOut, a3) },
+                crowd = new[] { Either(CrowdApplause, CrowdSigh) },
+                crowdMay = new[] { CrowdCheerLarge },
             });
             Place(a3, Bench(TeamAway, 3), home);
             Go(h3, firstAt, RunSpeed, bagCenter[1]);
@@ -2069,6 +2112,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallFair, fielded, fielded), (CallOut, atHome, atHome) },
                 effects = new[] { (EffectOut, h2) },
+                crowdMay = new[] { CrowdCheerSmall },
             });
             Place(a3, catcherAt, moundAt);
             yield return ReturnByThrow("#19 C returns the ball to P", a3);
@@ -2127,7 +2171,12 @@ namespace VVBC.Simulation
             yield return RunBases("#23 H4", h4, 0, 2, RunSpeed);
             WantBases(0, h4, 0);
             WantCount(0, 0);
-            yield return CloseStep("#23 H4 double to right-center", w, new StepOutcome { calls = new[] { FairCall() } });
+            yield return CloseStep("#23 H4 double to right-center", w, new StepOutcome
+            {
+                calls = new[] { FairCall() },
+                crowd = new[] { Either(CrowdCheerLarge) },
+                crowdMay = new[] { CrowdCheerSmall },
+            });
             yield return UmpireTime("#23 umpire TIME");
             yield return ReturnByUmpire("#23 Ball to P (A2)");
             yield return AddHit(TeamHome, "#23 umpire H+1");
@@ -2146,7 +2195,11 @@ namespace VVBC.Simulation
             WantRun(TeamHome);
             WantBases(h1, 0, 0);
             WantCount(0, 0);
-            yield return CloseStep("#24 H1 single to left, H4 scores: walk-off", w, new StepOutcome { calls = new[] { FairCall() } });
+            yield return CloseStep("#24 H1 single to left, H4 scores: walk-off", w, new StepOutcome
+            {
+                calls = new[] { FairCall() },
+                crowd = new[] { Either(CrowdCheerSmall) },
+            });
 
             // The walk-off ends the game at the play's commit (match-state.md, "End of the game");
             // unlike the third out no dead ball comes by itself: the umpire's TIME commits it.
@@ -2154,7 +2207,7 @@ namespace VVBC.Simulation
             want[St.Phase] = St.Ended;
             want[St.Result] = St.HomeWin;
             WantBases(0, 0, 0); // GameFlowRules.EndGame clears the bases with the count
-            yield return UmpireTime("#24 umpire TIME: the walk-off ends the game");
+            yield return UmpireTime("#24 umpire TIME: the walk-off ends the game", gameEnd: true);
 
             // After the game: the automatic gloves are released on every player's own client.
             var released = teamOf.Keys.Where(p => Equals(Call(In(gloveOf[p], p), "IsAutomaticEquipment"), true)).ToArray();

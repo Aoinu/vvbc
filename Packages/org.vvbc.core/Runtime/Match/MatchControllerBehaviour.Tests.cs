@@ -119,6 +119,48 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(1, countDisplay.GetShownStrikes());
     }
 
+    // Display listeners hear a change in a later frame, once, with the latest state. Each
+    // _NotifyDeferred below is the frame the controller queued it for.
+    [TsukimiTest]
+    public void DeferredListenerHearsTheLatestChangeInTheNextFrame()
+    {
+        Mimic.Join();
+        ResetControllerForTest();
+        AddDeferredChangeListener((VRC.Udon.UdonBehaviour)(Component)countDisplay, false);
+        AddDeferredChangeListener((VRC.Udon.UdonBehaviour)(Component)countDisplay, false);
+        Assert.AreEqual(1, _nextFrameListeners.Length, "registered once");
+        _match[MatchRules.Balls] = 2;
+        NotifyChanged();
+        _match[MatchRules.Balls] = 3;
+        NotifyChanged();
+        Assert.IsTrue(countDisplay.GetShownBalls() != 3, "not in the frame of the change");
+        Assert.IsTrue(_deferredQueued);
+        _NotifyDeferred();
+        Assert.AreEqual(3, countDisplay.GetShownBalls());
+        Assert.IsFalse(_deferredQueued, "the round is over");
+    }
+
+    [TsukimiTest]
+    public void SpreadListenerHearsAChangeAfterTheNextFrameListeners()
+    {
+        Mimic.Join();
+        ResetControllerForTest();
+        AddDeferredChangeListener((VRC.Udon.UdonBehaviour)(Component)countDisplay, true);
+        _match[MatchRules.Balls] = 2;
+        NotifyChanged();
+        _NotifyDeferred();
+        Assert.IsTrue(countDisplay.GetShownBalls() != 2, "the next frame belongs to the other group");
+        Assert.IsTrue(_deferredQueued);
+        // A change during the round starts it over.
+        _match[MatchRules.Balls] = 3;
+        NotifyChanged();
+        _NotifyDeferred();
+        Assert.IsTrue(countDisplay.GetShownBalls() != 3);
+        _NotifyDeferred();
+        Assert.AreEqual(3, countDisplay.GetShownBalls());
+        Assert.IsFalse(_deferredQueued, "the round is over");
+    }
+
     // ---- Live start ----
 
     [TsukimiTest]
