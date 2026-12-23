@@ -71,7 +71,7 @@ public static class ContactEvents
 
     public static void ClearTable(int[] t)
     {
-        for (int i = 0; i < t.Length; i++) t[i] = 0;
+        System.Array.Clear(t, 0, t.Length);
     }
 
     public static int FindSource(int[] t, int source)

@@ -313,8 +313,10 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private bool _frameLoaded;
     private float _groundY;
 
-    // Current contact bits of the players the runner decisions read (receiver), when known.
-    private const int MaxMasks = 24;
+    // Current contact bits of the players the runner decisions read (receiver), when known. Room for everyone a play
+    // can have: the fielding side's ten and an AI on eight of their positions, the batting side's ten, and four
+    // runners who left the roster since.
+    private const int MaxMasks = 32;
     private readonly int[] _maskPlayer = new int[MaxMasks];
     private readonly int[] _maskValue = new int[MaxMasks];
     private int _maskCount;

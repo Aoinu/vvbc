@@ -1019,7 +1019,7 @@ sizes must be read on VRChat clients.
 CPU: a pass whose sends notify (any ruling, mark or ACK) is followed by one more pass, coalesced (at
 most three in a row); a pass that sends nothing is not repeated. The flight records are a few field
 writes per release, batted flight and bounce on every client. The touch timeline scans the 48-event
-log per query as before; masks are read for up to 24 players per pass (both teams' roster snapshot
+log per query as before; masks are read for up to 32 players per pass (both teams' roster snapshot
 and the runners, was the runners and the defense). A bounced pitch keeps one plane test per physics
 step on the batter's client until it passes the plate, is hit or the pitch ends (at most
 `bouncePlateTimeoutSeconds`). No new synced data apart from the log outcome.

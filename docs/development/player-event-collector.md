@@ -206,11 +206,12 @@ event is never put through `PlayRules.Apply`, and the two source tables never mi
 Every registered collector is read once for a new play as well (what it already held may belong to it), but
 not in the frame the play goes live (2026-12-24, issue #71: that read alone cost about 17,800 externs in the
 frame of every practice pitch). `_ScanNewPlay` starts `NewPlayScanDelayFrames` (6) frames after the start,
-behind the displays of the change, and reads `NewPlayScanPerFrame` (2) collectors a frame. No event waits for
-it:
+behind the displays of the change, and reads `NewPlayScanPerFrame` (2) collectors a frame. Only the reading
+waits: the table is the new play's from the start on, so a send that was still due from the play before is held
+back like the new play's own (none in the first second after a live start). And no event waits for the reading:
 
 - An event of the play is read as soon as its collector changes on this client (`CollectorChanged`, for the
-  local player's own as for a received one). It starts the play's table if it is the first one.
+  local player's own as for a received one).
 - An event carries the id of its play, and that id is handed out here, on the Owner, before anyone else can
   know it. So nobody's event of the play can be older than the start.
 - An event that was waiting without an id is published again with one, which is a change of its collector.

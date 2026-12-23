@@ -928,11 +928,12 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     // ---- A new play ----
     //
     // Every collector is read once for a new play too, but not in the frame it goes live: that frame already carries
-    // the start itself and the rules' listeners, and the next ones the displays (issue #71). Nothing waits for this
-    // scan: an event of the play is read as soon as its collector changes here (CollectorChanged, which starts the
-    // play's table if it is the first), and the play id an event carries is handed out here, on the Owner. The scan
-    // only takes up what a collector already held for the play. It starts NewPlayScanDelayFrames after the start and
-    // reads NewPlayScanPerFrame collectors a frame; a newer play or a recovery scan takes its place.
+    // the start itself and the rules' listeners, and the next ones the displays (issue #71). The table is the new
+    // play's from the start on (BeginPlay); only the reading comes later, and nothing waits for it: an event of the
+    // play is read as soon as its collector changes here (CollectorChanged), and the play id an event carries is
+    // handed out here, on the Owner. The scan only takes up what a collector already held for the play. It starts
+    // NewPlayScanDelayFrames after the start and reads NewPlayScanPerFrame collectors a frame; a newer play or a
+    // recovery scan takes its place.
     public const int NewPlayScanDelayFrames = 6;
     public const int NewPlayScanPerFrame = 2;
     private int _newPlayScanId;         // the play the scan is, or was, for
@@ -1013,8 +1014,15 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
             return;
         }
         if (!match.adjLive) return;
-        if (_scanPending) ScanAll(Networking.GetServerTimeInSeconds());
-        else if (match.adjPlayId != _ackPlayId) QueueNewPlayScan(match.adjPlayId);
+        if (_scanPending)
+        {
+            ScanAll(Networking.GetServerTimeInSeconds());
+            return;
+        }
+        // The table changes with the play, not with the scan: a send still due from the play before must not go out
+        // with the live start.
+        BeginPlay(match.adjPlayId);
+        QueueNewPlayScan(match.adjPlayId);
     }
 
 #if VVBC_PROFILING

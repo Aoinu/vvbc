@@ -283,6 +283,28 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(1, _maskCount, "only the runner");
     }
 
+    // The most a play can have: ten fielding roles with an AI on eight of them, the eight players it stands in for
+    // (they bat), the batting side's ten, and four runners who left the roster since.
+    [TsukimiTest]
+    public void TheContactListHasRoomForEverybodyOfAPlay()
+    {
+        Mimic.Join();
+        MatchEventReceiverBehaviour inbox = receiver;
+        NewGameForTest();
+        receiver = inbox;
+        for (int i = 0; i < RosterRules.RoleTableLength; i++) _p[PlayRules.SnapRoles + i] = 100 + i;
+        for (int i = 0; i < RosterRules.OrderTableLength; i++) _p[PlayRules.SnapBatters + i] = i < 8 ? 200 + i : 100 + i;
+        for (int s = 0; s < RunnerRules.SlotCount; s++)
+        {
+            _p[RunnerRules.At(s, RunnerRules.Status)] = RunnerRules.StatusActive;
+            _p[RunnerRules.At(s, RunnerRules.Player)] = 300 + s;
+        }
+        LoadMasks();
+        Assert.AreEqual(32, _maskCount);
+        for (int s = 0; s < RunnerRules.SlotCount; s++) Assert.IsTrue(MaskIndex(300 + s) >= 0, "runner " + s);
+        Assert.IsTrue(MaskIndex(207) >= 0 && MaskIndex(119) >= 0);
+    }
+
     [TsukimiTest]
     public void ANewOwnersIncompleteLogIsNotGuessed()
     {

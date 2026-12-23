@@ -417,9 +417,9 @@ public partial class MatchEventReceiverBehaviour
         _OnMatchChanged();
         Assert.IsTrue(_newPlayScanQueued, "a later frame reads them");
         Assert.AreEqual(0, GetReadCount(), "none in the frame the play goes live");
+        Assert.AreEqual(8, GetAckPlayId(), "the table is the play's own at once");
         ScanNewPlayAt(110.0);
         Assert.AreEqual(NewPlayScanPerFrame, GetReadCount());
-        Assert.AreEqual(8, GetAckPlayId(), "the play's own table");
         Assert.IsTrue(_newPlayScanWanted, "the rest in the next frames");
         ScanNewPlayAt(110.0);
         Assert.AreEqual(4, GetReadCount(), "the empty slot is passed over");
@@ -450,6 +450,42 @@ public partial class MatchEventReceiverBehaviour
         ScanNewPlayAt(103.0);
         Assert.AreEqual(1, GetResultCount(ResultDuplicate), "the scan reads it again and settles nothing twice");
         Assert.AreEqual(1, GetSourceCount());
+    }
+
+    // A collector's change may reach the receiver before its own notice of the new play: the others are read as well.
+    [TsukimiTest]
+    public void AnEventBeforeTheNoticeKeepsTheTableAndTheScan()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        CollectorsForTest(match, owner.playerId, 1);
+        int[] records = collectorForTest.GetRecords();
+        records[ContactRules.RecPlay] = 8;
+        records[ContactRules.RecSeq] = 1;
+        records[ContactRules.RecType] = ContactRules.TypeBaseTouchEnter;
+        records[ContactRules.RecBase] = 1;
+        collectorForTest.GetRecordTimes()[0] = 101.0;
+        Assert.IsTrue(PrepareContext());
+        ReadCollector(collectorForTest, 102.0);
+        _OnMatchChanged();
+        Assert.IsTrue(IsSettled(8, owner.playerId, 1), "the notice does not start the table again");
+        Assert.IsTrue(_newPlayScanWanted, "the scan is still to come");
+    }
+
+    // An event of play 5 was settled just before play 8 begins: its send, due any moment, waits like the new play's.
+    [TsukimiTest]
+    public void ASendDueFromThePlayBeforeDoesNotGoOutWithTheLiveStart()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        CollectorsForTest(match, owner.playerId, 1);
+        ResetSendForTest();
+        _sendPending = true;
+        _sendScheduled = true;
+        _OnMatchChanged();
+        Assert.AreEqual(0, GetReadCount(), "before the scan");
+        Assert.IsFalse(SendPendingAt(12f, false), "the live start goes out alone");
+        Assert.IsTrue(IsSendPending());
+        Assert.IsFalse(SendPendingAt(12.9f, false));
+        Assert.IsTrue(SendPendingAt(13f, false), "a second after the live start");
     }
 
     [TsukimiTest]
