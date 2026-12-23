@@ -550,6 +550,46 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(12, PlayRules.PaBatter(_tp, _tm));
     }
 
+    // Whether the batter of the plate appearance that ended last is out (the broadcast shows him).
+    [TsukimiTest]
+    public void TheLastBatterIsOutByEveryKindOfOut()
+    {
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        Assert.IsFalse(PlayRules.LastBatterOut(_tp, 11), "nobody's plate appearance ended yet");
+        for (int i = 0; i < 3; i++) Rule(PlayRules.JudgeSwingingStrike);
+        Assert.IsFalse(PlayRules.LastBatterOut(_tp, 11), "the third strike waits for the catch");
+        Rule(PlayRules.JudgeStrikeoutCaught);
+        Assert.IsTrue(PlayRules.LastBatterOut(_tp, 11), "struck out");
+        Rule(PlayRules.JudgeCatch);
+        Assert.IsTrue(PlayRules.LastBatterOut(_tp, 12), "a caught ball leaves no runner slot");
+
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        Rule(PlayRules.RulingOut);
+        Assert.IsTrue(PlayRules.LastBatterOut(_tp, 11), "the umpire's out at the plate");
+
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        Assert.IsFalse(PlayRules.LastBatterOut(_tp, 11), "running");
+        Rule(PlayRules.JudgeForceOut, RunnerOn(0), 1);
+        Assert.IsTrue(PlayRules.LastBatterOut(_tp, 11), "out at first base");
+    }
+
+    [TsukimiTest]
+    public void TheLastBatterIsNotOutOnBaseOrByAnotherRunnersOut()
+    {
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        for (int i = 0; i < 4; i++) Rule(PlayRules.JudgeBall);
+        Assert.IsFalse(PlayRules.LastBatterOut(_tp, 11), "walked");
+        Rule(PlayRules.JudgeFairBall);
+        Rule(PlayRules.JudgeForceOut, RunnerOn(1), 2);
+        Assert.AreEqual(1, PlayRules.Outs(_tp, _tm));
+        Assert.IsFalse(PlayRules.LastBatterOut(_tp, 12), "only the runner from first is out");
+    }
+
     [TsukimiTest]
     public void UncaughtThirdStrikeFollowsFirstBaseAndOuts()
     {

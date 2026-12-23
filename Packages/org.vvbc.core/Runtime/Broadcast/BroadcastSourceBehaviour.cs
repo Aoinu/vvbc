@@ -8,7 +8,7 @@ using VRC.Udon;
 // in Runtime/) reads BallBehaviour, MatchControllerBehaviour, the roster and the team names.
 //
 // A registered ball listener receives the ball's presentation events (PitchReleasedEventName,
-// BattedFlightStartedEventName, GroundContactEventName and the ball's other presentation events).
+// BattedFlightStartedEventName, GroundContactEventName, RecalledEventName and the ball's other presentation events).
 // A registered match listener receives MatchChangedEventName after the snapshot below was read.
 // Listeners are never removed, so their handlers return at once while the broadcast is off; the
 // first registration happens at the first broadcast start, so nothing runs before it.
@@ -17,6 +17,7 @@ public abstract class BroadcastSourceBehaviour : TsukimiBehaviour
     public const string PitchReleasedEventName = "_OnBallPitchReleased";
     public const string BattedFlightStartedEventName = "_OnBallBattedFlightStarted";
     public const string GroundContactEventName = "_OnBallGroundContact";
+    public const string RecalledEventName = "_OnBallRecalled";
     public const string MatchChangedEventName = "_OnBroadcastMatchChanged";
     public const string HomeRunEventName = "_OnHomeRun";
 
@@ -42,12 +43,17 @@ public abstract class BroadcastSourceBehaviour : TsukimiBehaviour
     [HideInInspector] public string batterName = "";
     // Pitches of the defense's pitcher (a player in the P slot); -1 = unknown.
     [HideInInspector] public int pitchCount = -1;
+    // The batter who was put out last (0 = none) and his plate appearance, a new id for a new out.
+    [HideInInspector] public int outBatterId;
+    [HideInInspector] public int outPlateAppearance;
     [HideInInspector] public string awayName = "AWAY";
     [HideInInspector] public string homeName = "HOME";
 
     public abstract void RegisterBallListener(UdonBehaviour listener);
     public abstract void RegisterMatchListener(UdonBehaviour listener);
     public abstract bool IsBallHeld();
+    // The player standing in the main field's batter's box (synced), 0 when none.
+    public abstract int BatterInBox();
     // The ball's velocity as the batted flight started (read in that event).
     public abstract Vector3 GetBattedVelocity();
     // The speed of the pitch just released, whole km/h; 0 when it was not a player's pitch.

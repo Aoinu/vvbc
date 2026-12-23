@@ -97,6 +97,16 @@ public partial class MatchControllerBehaviour
         return false;
     }
 
+    // Whether playerId, the batter of the plate appearance that ended last, is out: struck out, or
+    // out as the batter-runner. Read from the live play, or from the play committed last while dead
+    // (the broadcast shows him). Local; the caller knows whose plate appearance ended.
+    public bool IsLastBatterOut(int playerId)
+    {
+        if (!_stateKnown || playerId <= 0) return false;
+        if (!IsLive() && _play[PlayRules.PlayId] != _match[MatchRules.LastCommittedPlayId]) return false;
+        return PlayRules.LastBatterOut(_play, playerId);
+    }
+
     // ---- Requester ----
 
     // Sends one edit (MatchEditRules.Op*) based on expectedRevision; returns its sequence.
