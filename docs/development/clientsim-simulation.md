@@ -50,6 +50,14 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 
 最後に、全クライアントが同じプランで終わること、判断とタッチをしたのがホストだけであることを確認する。
 
+#### Recall 中の捕り直し（#60）
+
+`F5_S1/S2_Recall_WhileGloveHeld`（カテゴリ `Fielding`）は、2 人が互いのグラブにあるボールを交互に Recall する。
+`F7_S1/S2_Recall_WhileAiHeld`（カテゴリ `AiFielders`）は、オートノックを処理した AI 野手が持つボールをリモートが
+Recall する。どちらも、保持していた側のクライアントが Recall を受けた後に自分の操作を出さないこと（捕り直し、AI の送球）と、
+全クライアントが Recall した人の保持で揃い、2 秒間そのままであることを確認する。ClientSim Net は所有権の要求を
+失わないため、分裂そのものは再現しない（[ball owner split](ball-owner-split.md)）。
+
 #### F7 AI 野手（AiFielders）
 
 `F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks`（カテゴリ `AiFielders`）：練習モードで AI 野手を既定（IF EMPTY、Home の C〜RF が AI）のまま残して行う。ほかの流れは `Connect` で AI 野手を OFF にするが、この流れは `aiFielders` を立てて残す。マスターが Director のホストで、2 人ともフィールドの外に立つ。

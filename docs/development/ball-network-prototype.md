@@ -179,8 +179,9 @@ publication, `OnPreSerialization` (seconds since `RequestSerialization`),
 publisher, snapshot time, age, `DeserializationResult.sendTime` and `receiveTime`,
 `isFromStorage`), the Accept/Stash/Ignore decision with its rule, a Hit of the
 accepted pitch taken from a player who is not the owner, the local pitch catch
-kept unpublished and its release (`hold own pitch catch`, `release own pitch
-catch`), the accepted state published again against an ignored owner
+kept unpublished and its release or end (`hold own pitch catch`, `release own
+pitch catch`, `cancel own pitch catch`), a request that waits (`take ownership
+waits`), the accepted state published again against an ignored owner
 (`reassert accepted`, [fielding](fielding-system.md#a-pitch-catch-against-a-hit-of-the-same-pitch)), and every
 application (Stage, launch with the simulated time and whether it stopped at the
 ground, or a stopped stale pitch), and the Hit event path (`hit event send`,
@@ -215,9 +216,30 @@ ball to that player (`Networking.SetOwner`), and logs `[VVBC-EVT]` `ball.recall`
 when it already saw itself as the owner, and sends its possession once more 1 s
 later (`RecallResendSeconds`), since nothing tells such a client that the
 ownership has really arrived. This runs with diagnostics off; a local-only ball
-sends nothing. Whether `SetOwner` on a client with a split view reaches VRChat's
-servers can only be confirmed on devices. Nothing detects a split or recalls the
-ball automatically.
+sends nothing. Nothing detects a split or recalls the ball automatically.
+
+On a client that follows a recall nobody takes the ball until the recalling
+player's possession (or the throw that followed it) is accepted, at most
+`RecallWaitSeconds` (1 s): no glove or AI catch, no pickup, no throw of an AI
+holder. The dropped ball starts inside the glove that held it, and catching it
+again, or an AI throw 45 ms later, split the views once more (device logs
+2026-12-20, [investigation](ball-owner-split.md)). A wait that runs out makes the
+ball takeable again and notifies the presentation listeners, so the AI director
+decides again.
+
+A client requests the ball for itself only through `TakeOwnership`. In those logs
+5 of 7 requests made less than 50 ms after another player's transfer was noticed
+were lost, and none of the 12 made 50 to 500 ms after it. Within
+`RetakeDelaySeconds` (0.15 s) of such a notice the request is made once when that
+time has passed; the action stays pending and is shown at once as always. The
+recall itself (`RetakeAfterRecall`), handing the ball to another player and the
+ownership a VRCPickup takes by itself do not wait.
+
+`[VVBC-EVT]` `ball.ownerStall` (warning, also with diagnostics off): the ball's
+owner requested a send and `OnPreSerialization` has not come after
+`OwnerStallSeconds` (1 s; normally at most 0.21 s, about 2 s or more in a split).
+One check runs at a time, nothing is repaired from it, and a crowded instance can
+cause it as well.
 
 A flight snapshot older than the catch-up window is logged as a warning (`flight
 snapshot older than the catch-up window`) only when its age is above
@@ -227,7 +249,8 @@ float, which warned for about every second fresh snapshot).
 A Hit of a pitch does not depend on that view (issue #19): the batter also sends
 it as one network event per Hit (`HitEvent`), the client that sees itself as the
 owner answers when the views are split (`HitAnswer`, sent only then) and the
-batter takes the ball back and sends the Hit again; a Hit that arrives later than
+batter hands its view of the ball to that owner, or takes the ball back and sends
+the Hit again when it does not see itself as the owner; a Hit that arrives later than
 2 s after its contact (`HitAcceptSeconds`) is discarded with a warning (`a hit was
 discarded`) and the batter follows the catch side. This runs with diagnostics off.
 See [fielding](fielding-system.md#a-pitch-catch-against-a-hit-of-the-same-pitch).

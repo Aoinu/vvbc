@@ -1041,8 +1041,8 @@ button's: refused outside pitcher mode on that mound, with the reason in the mou
 - It is applied and published exactly like a glove catch (a Possession snapshot, GloveHeld by
   the recalling player), without catch sound or haptics, so ownership requests, contests,
   late joiners and candidates follow the [fielding system](fielding-system.md). A player who
-  held the ball keeps it until the delayed ownership check settles the lost hold, then shows
-  it in the recalling player's glove. No synced field was added.
+  held the ball drops it when the recall reaches their client and cannot take it again until the
+  recalled possession arrives (at most 1 s). No synced field was added.
 - The recall also makes every client's view of the ball's owner follow the recalling player
   (`RecallOwner`, one network event to the other clients; issue #60): each drops its own
   unpublished action or hold and hands its view of the ball to that player, so a client that

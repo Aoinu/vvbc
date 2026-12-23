@@ -220,7 +220,7 @@ public partial class BallBehaviour
             if (!FieldingMath.InsideCapsule(ballPosition - gloveCenter, glove.catchHalfAxis, HitCatchRadius(glove))) _leavingFlight = -1;
             return;
         }
-        if (Time.timeAsDouble < _catchBlockedUntil) return;
+        if (_recallWait || Time.timeAsDouble < _catchBlockedUntil) return;
         Vector3 previousBall = _sampleCount > 0 ? _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity] : ballPosition;
         // A pitch met inside the contact zone is caught on a later step, once it has left the
         // zone still inside the capsule (the swept test from inside the capsule meets it at once).
@@ -288,7 +288,7 @@ public partial class BallBehaviour
 #endif
     {
         if (!flying || _localHold != HoldFree || body == null || body.isKinematic || other == null) return;
-        if (Time.timeAsDouble < _catchBlockedUntil || _leavingFlight == flightSequence) return;
+        if (_recallWait || Time.timeAsDouble < _catchBlockedUntil || _leavingFlight == flightSequence) return;
         GloveBehaviour glove = LocalGlove();
         if (glove == null || !glove.catchReady || !glove.IsCatchCollider(other)) return;
         if (PitchInContactZone(body.position)) return;
@@ -358,6 +358,8 @@ public partial class BallBehaviour
         _localGrounded = false;
         // Every client's view of the owner follows this player (issue #60).
         bool owned = IsLocalOwner();
+        _recallWait = false;
+        _reassertWanted = false;
         AnnounceRecall();
         QueueSnapshot(PossessionState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldGlove, local);
         RetakeAfterRecall(owned);
@@ -540,12 +542,12 @@ public partial class BallBehaviour
 
     // Anyone may pick up a free, presented ball in flight or at rest (a staged ball has its
     // collider off); only the holder may take the ball out of their own glove; nobody may
-    // take it from another player.
+    // take it from another player. Nobody takes a free ball that another player just recalled.
     private void UpdatePickupable()
     {
         if (pickup == null) return;
         bool presented = ballCollider != null ? ballCollider.enabled : flying;
-        bool value = _localHold == HoldFree ? presented : HeldLocally();
+        bool value = _localHold == HoldFree ? presented && !_recallWait : HeldLocally();
         if (pickup.pickupable != value) pickup.pickupable = value;
     }
 
