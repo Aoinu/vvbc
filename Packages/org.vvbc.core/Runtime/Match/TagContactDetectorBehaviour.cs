@@ -206,7 +206,7 @@ public partial class TagContactDetectorBehaviour : TsukimiBehaviour
     public void _OnMatchChanged()
 #endif
     {
-        if (_polling || match == null || !match.AdjLive()) return;
+        if (_polling || match == null || !match.adjLive) return;
         _polling = true;
         SendCustomEventDelayedSeconds(nameof(_Poll), 0.05f);
     }
@@ -223,7 +223,7 @@ public partial class TagContactDetectorBehaviour : TsukimiBehaviour
     public void _Poll()
 #endif
     {
-        if (match == null || !match.AdjLive())
+        if (match == null || !match.adjLive)
         {
             _polling = false;
             Disarm();

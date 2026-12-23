@@ -19,6 +19,38 @@ public partial class PlayEventLogSyncBehaviour
         _capacity = MaxEntries;
     }
 
+    // The controller's context starts the log of each play; the log of an ended play stays.
+    [TsukimiTest]
+    public void TheLogFollowsTheControllersPlay()
+    {
+        Mimic.Join();
+        MatchControllerBehaviour controller = match;
+        ResetForTest(0);
+        match = controller;
+        controller.adjReady = false;
+        controller.adjLive = true;
+        controller.adjPlayId = 5;
+        controller.adjMatchSerial = 3;
+        _OnMatchChanged();
+        Assert.AreEqual(0, GetPlayId(), "not ready: nothing is followed");
+        controller.adjReady = true;
+        _OnMatchChanged();
+        Assert.AreEqual(5, GetPlayId());
+        Assert.AreEqual(3, GetMatchSerial());
+        Assert.IsTrue(Add(5, 5, KindTouch, 11, 0, 1, 12.0));
+        controller.adjLive = false;
+        controller.adjPlayId = 0;
+        controller.adjLastPlayId = 5;
+        _OnMatchChanged();
+        Assert.AreEqual(5, GetPlayId());
+        Assert.AreEqual(1, GetCount());
+        controller.adjLive = true;
+        controller.adjPlayId = 6;
+        _OnMatchChanged();
+        Assert.AreEqual(6, GetPlayId());
+        Assert.AreEqual(0, GetCount());
+    }
+
     [TsukimiTest]
     public void EntriesAreSortedByServerTimeAndCopiesDropped()
     {

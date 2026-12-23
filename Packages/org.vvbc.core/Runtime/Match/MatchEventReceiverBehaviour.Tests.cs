@@ -379,9 +379,194 @@ public partial class MatchEventReceiverBehaviour
         ResetReceiverForTest();
         _scanPending = false;
         // No controller answer (as while it recovers): nothing can be checked yet.
-        ScanAll();
+        ScanAll(110.0);
         Assert.IsTrue(_scanPending, "read everything again once the match is ready");
         Assert.AreEqual(0, GetScanCount());
+    }
+
+    // ---- When the collectors are read (issue #71) ----
+
+    private PlayerEventCollectorBehaviour collectorForTest;     // the test world's collector
+
+    // The controller says play 8 is live; the collector of one player stands in the first count slots (the
+    // receiver counts every slot it reads). The table is still play 5's.
+    private void CollectorsForTest(MatchControllerBehaviour controller, int source, int count)
+    {
+        ResetReceiverForTest();
+        match = controller;
+        controller.adjReady = true;
+        controller.adjLive = true;
+        controller.adjPractice = false;
+        controller.adjPlayId = 8;
+        controller.adjPlayStart = 100.0;
+        collectorForTest.SetProgramVariable("sourceId", source);
+        for (int i = 0; i < count; i++) _collectors[i] = collectorForTest;
+        _collectorCount = count;
+        _scanPending = false;
+        _newPlayScanId = 0;
+        _newPlayScanWanted = false;
+        _newPlayScanQueued = false;
+    }
+
+    [TsukimiTest]
+    public void ANewPlaysCollectorsAreReadInLaterFramesAFewAtATime()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        CollectorsForTest(match, owner.playerId, 5);
+        _collectors[2] = null;      // a player who left
+        _OnMatchChanged();
+        Assert.IsTrue(_newPlayScanQueued, "a later frame reads them");
+        Assert.AreEqual(0, GetReadCount(), "none in the frame the play goes live");
+        ScanNewPlayAt(110.0);
+        Assert.AreEqual(NewPlayScanPerFrame, GetReadCount());
+        Assert.AreEqual(8, GetAckPlayId(), "the play's own table");
+        Assert.IsTrue(_newPlayScanWanted, "the rest in the next frames");
+        ScanNewPlayAt(110.0);
+        Assert.AreEqual(4, GetReadCount(), "the empty slot is passed over");
+        Assert.IsFalse(_newPlayScanWanted, "every collector was read once");
+        Assert.AreEqual(1, GetScanCount(), "one scan, however many frames");
+        _OnMatchChanged();
+        Assert.IsFalse(_newPlayScanWanted, "once per play");
+    }
+
+    // An event that arrives before the scan starts the play's table and is read at once; the scan finds it settled.
+    [TsukimiTest]
+    public void AnEventBeforeTheScanIsReadAtOnce()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        CollectorsForTest(match, owner.playerId, 1);
+        int[] records = collectorForTest.GetRecords();
+        records[ContactRules.RecPlay] = 8;
+        records[ContactRules.RecSeq] = 1;
+        records[ContactRules.RecType] = ContactRules.TypeBaseTouchEnter;
+        records[ContactRules.RecBase] = 1;
+        collectorForTest.GetRecordTimes()[0] = 101.0;
+        _OnMatchChanged();
+        // CollectorChanged, with the time passed in.
+        Assert.IsTrue(PrepareContext());
+        ReadCollector(collectorForTest, 102.0);
+        Assert.IsTrue(IsSettled(8, owner.playerId, 1));
+        Assert.AreEqual(0, GetResultCount(ResultDuplicate));
+        ScanNewPlayAt(103.0);
+        Assert.AreEqual(1, GetResultCount(ResultDuplicate), "the scan reads it again and settles nothing twice");
+        Assert.AreEqual(1, GetSourceCount());
+    }
+
+    [TsukimiTest]
+    public void ANewerPlayTakesTheScanOverAndAnEndedOneDropsIt()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        CollectorsForTest(match, owner.playerId, 5);
+        _OnMatchChanged();
+        ScanNewPlayAt(110.0);
+        Assert.AreEqual(2, GetReadCount());
+        match.adjPlayId = 9;
+        _OnMatchChanged();
+        ScanNewPlayAt(110.0);
+        ScanNewPlayAt(110.0);
+        ScanNewPlayAt(110.0);
+        Assert.AreEqual(7, GetReadCount(), "all five again, for play 9");
+        Assert.IsFalse(_newPlayScanWanted);
+        match.adjPlayId = 10;
+        _OnMatchChanged();
+        Assert.IsTrue(_newPlayScanWanted);
+        match.adjLive = false;
+        ScanNewPlayAt(110.0);
+        Assert.AreEqual(7, GetReadCount(), "the play ended first: nothing to read for it");
+        Assert.IsFalse(_newPlayScanWanted);
+        Assert.IsFalse(_scanPending, "the next play has its own scan");
+    }
+
+    // A new Owner and the end of a recovery read every collector at once, whatever the play's scan had left.
+    [TsukimiTest]
+    public void ARecoveryScanReadsEverythingAtOnce()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        CollectorsForTest(match, owner.playerId, 5);
+        _OnMatchChanged();
+        _scanPending = true;
+        ScanAll(110.0);
+        Assert.AreEqual(5, GetReadCount());
+        Assert.IsFalse(_scanPending);
+        Assert.IsFalse(_newPlayScanWanted, "nothing is left for the play's scan");
+    }
+
+    // Between plays players keep stepping on bases: that asks for no full scan. A controller that is not ready does.
+    [TsukimiTest]
+    public void OnlyAControllerThatIsNotReadyMakesAFullScanDue()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        CollectorsForTest(match, owner.playerId, 1);
+        match.adjLive = false;
+        CollectorChanged(collectorForTest);
+        Assert.IsFalse(_scanPending, "the next play reads every collector itself");
+        match.adjReady = false;
+        CollectorChanged(collectorForTest);
+        Assert.IsTrue(_scanPending, "everything is read again when it is ready");
+        Assert.AreEqual(2, GetResultCount(PendingNotReady));
+        Assert.AreEqual(0, GetReadCount());
+    }
+
+    // ---- Bulk reads (the umpire engine's pass and the event log): what the single queries say ----
+
+    [TsukimiTest]
+    public void TheContactBitsOfManyPlayersComeInOneCall()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        CollectorsForTest(match, 12, 3);
+        _collectors[0] = null;
+        collectorForTest.SetTouchMaskLocal(5);
+        int[] players = new int[4];
+        int[] masks = new int[4];
+        players[0] = 11;
+        players[1] = 12;
+        Assert.AreEqual(2, CopyTouchMasks(players, masks, 2, false));
+        for (int i = 0; i < 2; i++) Assert.AreEqual(GetPlayerTouchMask(players[i]), masks[i]);
+        Assert.AreEqual(5, masks[1]);
+        Assert.AreEqual(-1, masks[0], "no collector: not known");
+        // Practice: players with a collector who are not listed are added, each once, while there is room.
+        players[1] = 13;
+        Assert.AreEqual(2, CopyTouchMasks(players, masks, 2, false));
+        Assert.AreEqual(3, CopyTouchMasks(players, masks, 2, true));
+        Assert.AreEqual(12, players[2]);
+        Assert.AreEqual(5, masks[2]);
+        // What an earlier call left behind the count is not listed.
+        Assert.AreEqual(2, CopyTouchMasks(players, masks, 2, false));
+        Assert.AreEqual(3, CopyTouchMasks(players, masks, 2, true), "added again, once");
+        players[2] = 14;
+        players[3] = 15;
+        Assert.AreEqual(4, CopyTouchMasks(players, masks, 4, true), "no room");
+        Assert.AreEqual(15, players[3]);
+    }
+
+    [TsukimiTest]
+    public void TheInboxAndALogEntryComeInOneCall()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetReceiverForTest();
+        PutTouch(0, 1, 101.0);
+        PutTag(1, 2, AwayRunner, 7);
+        Put(2, 5, 3, ContactRules.TypeBaseTouchExit, 0, 1, 0, 0, 106.0);
+        Read(HomePitcher);
+        int[] fields = new int[MaxInbox * InboxStride];
+        double[] times = new double[MaxInbox];
+        Assert.AreEqual(3, GetInboxCount());
+        Assert.AreEqual(3, CopyInbox(fields, times));
+        for (int i = 0; i < 3; i++)
+        {
+            for (int f = 0; f < InboxStride; f++) Assert.AreEqual(GetInboxField(i, f), fields[i * InboxStride + f]);
+            Assert.AreEqual(GetInboxTime(i), times[i]);
+        }
+        int[] entry = new int[LogStride];
+        for (int e = 0; e < 3; e++)
+        {
+            Assert.IsTrue(CopyLogEntry(e, entry));
+            for (int f = 0; f < LogStride; f++) Assert.AreEqual(GetLogEntry(e, f), entry[f]);
+        }
+        Assert.IsFalse(CopyLogEntry(3, entry), "no such entry");
+        Assert.IsFalse(CopyLogEntry(-1, entry));
+        while (GetInboxCount() > 0) RemoveInboxAt(0);
+        Assert.AreEqual(0, CopyInbox(fields, times));
     }
 
     [TsukimiTest]

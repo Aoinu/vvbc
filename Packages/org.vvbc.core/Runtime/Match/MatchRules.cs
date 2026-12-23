@@ -91,15 +91,8 @@ public static class MatchRules
         int revision = m[Revision];
         int lastPlay = m[LastCommittedPlayId];
         int corrections = m[CorrectionRevision];
-        int serial = m[MatchSerial];
-        int fieldMode = m[FieldMode];
-        int duties = RosterRules.TeamCount * AiActorRules.DutyCount;
-        int[] duty = new int[duties];
-        for (int i = 0; i < duties; i++) duty[i] = m[AiDuty + i];
-        for (int i = 0; i < Length; i++) m[i] = 0;
-        for (int i = 0; i < duties; i++) m[AiDuty + i] = duty[i];
-        m[MatchSerial] = serial;
-        m[FieldMode] = fieldMode;
+        // MatchSerial, FieldMode and the AI duty modes are the end of the table and stay as they are.
+        System.Array.Clear(m, 0, MatchSerial);
         m[Revision] = revision;
         m[LastCommittedPlayId] = lastPlay;
         m[CorrectionRevision] = corrections;
@@ -110,7 +103,7 @@ public static class MatchRules
 
     public static void Copy(int[] from, int[] to)
     {
-        for (int i = 0; i < Length; i++) to[i] = from[i];
+        System.Array.Copy(from, to, Length);
     }
 
     public static bool SameState(int[] a, int[] b)

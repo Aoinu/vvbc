@@ -27,13 +27,13 @@ decides, and the receiver of the batter's pitch result still checks the sender
 | `Editor/MatchBatterBoxBuilder.cs` | `VVBC/Match/Place Batter Box Displays In Open Scene`: places and wires the objects (again: rebuilds them). |
 
 `MatchBatterBoxBehaviour` runs on `_OnMatchChanged`, `_OnRosterChanged` and `_OnBoxOccupantChanged`
-only; it reads the state into fields first and applies only what changed (texts, `SetActive`, the
-switches, the console).
+only; it reads the state into fields first (the match state in one call, `CopyEffectiveState`) and
+applies only what changed (texts, `SetActive`, the switches, the console).
 
 ## Rules (`BatterBoxRules`)
 
 - **Expected batter**: the shown batter of the plate appearance in progress (`GetShownBatterId`),
-  else the player at the offense's order cursor (`GetCursor`, `GetPlayerAtOrder`). The shown batter
+  else the player at the offense's order cursor (`MatchRules.Cursor`, `GetPlayerAtOrder`). The shown batter
   is the plate appearance's batter, except while that player is still running the batted ball that
   ended the last plate appearance as themself (a short order: the order moves on at the fair ball,
   `PlayRules.FreeSettledBatter` frees them later): until then it is the batter who hit that ball

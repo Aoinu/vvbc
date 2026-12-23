@@ -2589,6 +2589,297 @@
       "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
+      "id": "match_live_start_change_frame",
+      "component": "MatchControllerBehaviour",
+      "function": "BeginLive",
+      "description": "An official play goes live on the host, with the umpire engine and the event collectors of ten players: beginning the play and the listeners of that frame (the first engine pass of the play, the event receiver, the log sync, ...)",
+      "driver": "match-notify",
+      "params": {
+        "live": "official",
+        "collectors": 10
+      },
+      "expect": {
+        "deferredQueued": true,
+        "engineOnPlay": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 1,
+        "externs": 1
+      },
+      "limits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "absoluteLimits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "baselineCommit": "333fcbce00000000000000000000000000000000",
+      "rationale": "provisional"
+    },
+    {
+      "id": "match_live_contact_event",
+      "component": "MatchEventReceiverBehaviour",
+      "function": "CollectorChanged",
+      "description": "A player's base touch reaches the host in an official live play with ten players: the receiver checks and records it, its listeners hear it and the umpire engine runs the pass it asks for",
+      "driver": "match-notify",
+      "params": {
+        "live": "official",
+        "collectors": 10
+      },
+      "expect": {
+        "touchAccepted": true
+      },
+      "measure": {
+        "base": "m3",
+        "run": "m4"
+      },
+      "baseline": {
+        "steps": 1,
+        "externs": 1
+      },
+      "limits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "absoluteLimits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "baselineCommit": "333fcbce00000000000000000000000000000000",
+      "rationale": "provisional"
+    },
+    {
+      "id": "match_live_engine_idle_pass",
+      "component": "UmpireEngineBehaviour",
+      "function": "Run",
+      "description": "An engine pass of an official live play with nothing new: reading the play, the roster and the contact state of ten players, and deciding nothing",
+      "driver": "match-notify",
+      "params": {
+        "live": "official",
+        "collectors": 10
+      },
+      "expect": {
+        "touchAccepted": true
+      },
+      "measure": {
+        "base": "m4",
+        "run": "m5"
+      },
+      "baseline": {
+        "steps": 1,
+        "externs": 1
+      },
+      "limits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "absoluteLimits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "baselineCommit": "333fcbce00000000000000000000000000000000",
+      "rationale": "provisional"
+    },
+    {
+      "id": "match_received_live_start_frame",
+      "component": "MatchControllerBehaviour",
+      "function": "OnDeserialization",
+      "description": "Another client than the host receives the start of an official play: unpacking and checking the state, and the listeners of that frame",
+      "driver": "match-notify",
+      "params": {
+        "live": "official"
+      },
+      "expect": {
+        "deferredQueued": true,
+        "live": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 1,
+        "externs": 1
+      },
+      "limits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "absoluteLimits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "baselineCommit": "333fcbce00000000000000000000000000000000",
+      "rationale": "provisional"
+    },
+    {
+      "id": "practice_play_start_host_frame",
+      "component": "PracticeGameStateBehaviour",
+      "function": "StartForPitch",
+      "description": "A pitch of the main ball begins a practice play on the host, with the umpire engine and the event collectors of ten players: the play before is committed, the new one begins, and the listeners of that frame hear it",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice",
+        "collectors": 10
+      },
+      "expect": {
+        "deferredQueued": true,
+        "practiceLive": true,
+        "engineOnPlay": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 1,
+        "externs": 1
+      },
+      "limits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "absoluteLimits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "baselineCommit": "333fcbce00000000000000000000000000000000",
+      "rationale": "provisional"
+    },
+    {
+      "id": "practice_new_play_scan_round",
+      "component": "MatchEventReceiverBehaviour",
+      "function": "_ScanNewPlay",
+      "description": "The later frames in which the event receiver reads every collector (ten players) once for a new play, all of them together",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice",
+        "collectors": 10
+      },
+      "expect": {
+        "collectorsRead": 10
+      },
+      "measure": {
+        "base": "m2",
+        "run": "m3"
+      },
+      "baseline": {
+        "steps": 1,
+        "externs": 1
+      },
+      "limits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "absoluteLimits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "baselineCommit": "333fcbce00000000000000000000000000000000",
+      "rationale": "provisional"
+    },
+    {
+      "id": "practice_contact_event",
+      "component": "MatchEventReceiverBehaviour",
+      "function": "CollectorChanged",
+      "description": "A player's base touch reaches the host in a live practice play with ten players: the receiver checks and records it, its listeners hear it and the umpire engine runs the pass it asks for",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice",
+        "collectors": 10
+      },
+      "expect": {
+        "touchAccepted": true
+      },
+      "measure": {
+        "base": "m3",
+        "run": "m4"
+      },
+      "baseline": {
+        "steps": 1,
+        "externs": 1
+      },
+      "limits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "absoluteLimits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "baselineCommit": "333fcbce00000000000000000000000000000000",
+      "rationale": "provisional"
+    },
+    {
+      "id": "practice_engine_idle_pass",
+      "component": "UmpireEngineBehaviour",
+      "function": "Run",
+      "description": "An engine pass of a live practice play with nothing new: reading the play and the contact state of ten players, and deciding nothing",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice",
+        "collectors": 10
+      },
+      "expect": {
+        "touchAccepted": true
+      },
+      "measure": {
+        "base": "m4",
+        "run": "m5"
+      },
+      "baseline": {
+        "steps": 1,
+        "externs": 1
+      },
+      "limits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "absoluteLimits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "baselineCommit": "333fcbce00000000000000000000000000000000",
+      "rationale": "provisional"
+    },
+    {
+      "id": "practice_received_play_frame",
+      "component": "PracticeGameStateBehaviour",
+      "function": "OnDeserialization",
+      "description": "Another client than the host receives a new practice play: unpacking and checking the state, and the listeners of that frame",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice"
+      },
+      "expect": {
+        "deferredQueued": true,
+        "practiceLive": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 1,
+        "externs": 1
+      },
+      "limits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "absoluteLimits": {
+        "steps": 1,
+        "externs": 1
+      },
+      "baselineCommit": "333fcbce00000000000000000000000000000000",
+      "rationale": "provisional"
+    },
+    {
       "id": "engine_batted_double_play_pass",
       "component": "UmpireEngineBehaviour",
       "function": "Decide",

@@ -78,8 +78,8 @@ receiver checks the time again.
 ## PlayerEventCollector (`VVBCPlayerObjectTemplate/EventCollector`)
 
 Manual sync, written only by the PlayerObject owner (PlayerObject ownership is fixed; a change of
-it is not part of normal operation). Synced: `_sourceId`, `_events int[16 x 9]`, `_eventTimes
-double[16]`, `_eventPositions Vector3[16]`, `_touchMask` (current base contact, the highlight state)
+it is not part of normal operation). Synced: `sourceId`, `_events int[16 x 9]`, `_eventTimes
+double[16]`, `_eventPositions Vector3[16]`, `touchMask` (current base contact, the highlight state)
 and `_revision`. The event history is per instance and never persisted.
 
 Capacity 16 (`PlayerEventCollectorBehaviour.Capacity`; fixed by the synced array sizes). Slot states
@@ -168,9 +168,10 @@ Nothing is inferred from the current state or from neighbouring entries. A new M
 uses its own history: a hold from before it received the ball's states cannot be confirmed there.
 The fielder still sees the effect at once; everyone else only for a verified tag.
 
-Events of other plays are not read (`PendingWrongPlay`; the sender withdraws them); while the
-controller is not ready, recovering or not live nothing is read (`PendingNotReady`) and a full scan
-is due. Settled results (Accepted and Rejected*) go into the table and the log; one serialization
+Events of other plays are not read (`PendingWrongPlay`; the sender withdraws them). While the
+controller is not ready, recovering or not live nothing is read (`PendingNotReady`); one that is not
+ready also makes a full scan due, which runs when it is ready again. Between two plays none is due: the
+next play has an id of its own and [its own scan](#a-new-play). Settled results (Accepted and Rejected*) go into the table and the log; one serialization
 per batch; accepted tags are announced afterwards (below).
 
 Synced: `_ackPlayId`, `_acks int[97]` (count + 32 x (source, watermark, mask)), the inbox
@@ -200,8 +201,27 @@ within the play. The inbox is synced, so a new Owner's consumer finds what was n
 The raw-event table is separate from `PlayEvents` (which numbers rulings in the PlayState): a raw
 event is never put through `PlayRules.Apply`, and the two source tables never mix.
 
-Owner change: the new Owner already holds the last received table and log; it reads every
-registered collector again once the controller has recovered (`ScanAll` on the next
+#### A new play
+
+Every registered collector is read once for a new play as well (what it already held may belong to it), but
+not in the frame the play goes live (2026-12-24, issue #71: that read alone cost about 17,800 externs in the
+frame of every practice pitch). `_ScanNewPlay` starts `NewPlayScanDelayFrames` (6) frames after the start,
+behind the displays of the change, and reads `NewPlayScanPerFrame` (2) collectors a frame. No event waits for
+it:
+
+- An event of the play is read as soon as its collector changes on this client (`CollectorChanged`, for the
+  local player's own as for a received one). It starts the play's table if it is the first one.
+- An event carries the id of its play, and that id is handed out here, on the Owner, before anyone else can
+  know it. So nobody's event of the play can be older than the start.
+- An event that was waiting without an id is published again with one, which is a change of its collector.
+
+A newer play takes the scan over (its first collector is read again); a play that ends first drops it. A
+full scan does the same work at once and drops it too.
+
+#### Owner change
+
+The new Owner already holds the last received table and log; it reads every
+registered collector again once the controller has recovered (`ScanAll`, all of them in one frame, on the next
 `_OnMatchChanged` with a ready, live controller), so events are re-collected and copies are
 duplicates. Events the previous Owner settled but never sent are settled again (once). The A plan
 of the Game State foundation (live play resumes automatically after a valid recovery) is unchanged.
@@ -209,7 +229,9 @@ of the Game State foundation (live play resumes automatically after a valid reco
 Queries: `GetAckPlayId`, `IsSettled(play, source, seq)`, `GetWatermark`, `GetSourceCount`,
 `GetLogCount/Total`, `GetLogEntry(entry, field)`, `GetLogTime`, `GetLogPosition` (newest first),
 `GetResultCount(result)`, `GetLastResult`, scan / read / send / failure counts, last and largest
-serialization bytes, announcements sent. `_OnContactsChanged` goes to `changeListeners` and
+serialization bytes, announcements sent. In one call each, for the readers that run at every pass or event:
+`CopyInbox(fields, times)` (the whole inbox), `CopyLogEntry(entry, fields)` and
+`CopyTouchMasks(players, masks, count, everyone)` (`GetPlayerTouchMask` of many players). `_OnContactsChanged` goes to `changeListeners` and
 `AddChangeListener` after every change.
 
 New controller queries for this (read only): `GetSnapshotRolePlayer(roleSlot)` and
@@ -281,7 +303,7 @@ additional feedback. There is no roster or live-play filter on this feedback.
 
 ### Highlight
 
-Every collector syncs its current contact bits (`_touchMask`) apart from the event history.
+Every collector syncs its current contact bits (`touchMask`) apart from the event history.
 `BaseHighlightBehaviour` counts the bits of every registered collector and lights a base while
 anyone touches it; the local player's contact shows at once, others' as they arrive. A late joiner
 gets every collector's current bits; past events are not replayed. A collector leaving with its

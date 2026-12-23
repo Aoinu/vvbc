@@ -440,6 +440,9 @@ class GeneratedTestTests(unittest.TestCase):
                          'match_notify_spread_round', 'match_notify_burst_deferred_round',
                          'practice_play_start_change_frame', 'practice_ruling_change_frame', 'practice_ruling_burst_change_frame',
                          'practice_ruling_next_frame', 'practice_ruling_spread_round',
+                         'match_live_start_change_frame', 'match_live_contact_event', 'match_live_engine_idle_pass',
+                         'match_received_live_start_frame', 'practice_play_start_host_frame', 'practice_new_play_scan_round',
+                         'practice_contact_event', 'practice_engine_idle_pass', 'practice_received_play_frame',
                          'engine_batted_double_play_pass', 'engine_batted_idle_pass'):
             self.assertIn(required, ids)
 
@@ -475,7 +478,7 @@ class ListenerGroupTests(unittest.TestCase):
 
     def test_harness_registers_every_listener_in_its_production_group(self):
         groups = self.harness_groups()
-        self.assertEqual(13, len(groups))
+        self.assertEqual(14, len(groups))
         for cls, group in sorted(groups.items()):
             self.assertEqual({group}, self.production_group(cls), cls)
 

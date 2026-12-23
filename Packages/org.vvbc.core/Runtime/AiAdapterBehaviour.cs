@@ -114,6 +114,7 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
     private readonly int[] _p = new int[PlayRules.Length];
     private readonly double[] _t = new double[PlayRules.TimesLength];
     private readonly int[] _m = new int[MatchRules.Length];
+    private readonly int[] _roles = new int[RosterRules.RoleTableLength];
     private bool _registered;
     // The perks found for each runner slot, and whose they are (0: none looked up).
     private readonly int[] _runnerPerkId = new int[4];
@@ -186,36 +187,44 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
     public void _OnRosterChanged() { RefreshView(); }
 #endif
 
-    // The game as the director reads it; written whole, then one call.
+    // The game as the director reads it; written whole, then one call. The play, the roster and the duties are read
+    // whole too: each call into another Behaviour here saves this method's locals.
     private void RefreshView()
     {
         if (!_registered) return;
         director.viewPending = false;
-        bool ready = match != null && match.AdjReady();
-        bool practice = ready && match.IsPracticeMode();
-        bool live = ready && match.AdjLive();
+        bool ready = match != null && match.adjReady;
+        // IsPracticeMode(): adjPractice says it, except in a scene without a practice state.
+        bool practice = ready && (match.adjPractice || (match.practice == null && match.IsPracticeMode()));
         int defense = ready ? match.AdjDefenseTeam() : -1;
+        // The batter up (for the side they bat from).
+        int batter = ready ? match.AdjBatterId() : 0;
+        bool rosterReady = roster != null && roster.IsRosterReady();
+        bool known = ready && RosterRules.ValidTeam(defense);
+        bool live = ready && match.adjLive;
+        bool play = known && live && match.CopyPlayContext(_p, _t, _m);
+        // A live match play fields its snapshot; a dead one, and practice (whose plays carry only
+        // the AI actors), what the roster and the duty modes give now.
+        bool snapshot = play && !practice;
+        bool registered = known && !snapshot && rosterReady;
+        if (registered) roster.CopyRolePlayers(_roles);
+        int duty = registered ? match.GetAiFieldWord(defense) : 0;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        int me = Utilities.IsValid(local) ? local.playerId : 0;
+        // Whether this client is on the defense (the overhead icons are theirs): in a match by
+        // team, in practice everybody but the batter and the runners (below).
+        bool defends = known && me > 0 && (practice ? me != batter : rosterReady && roster.GetTeamOfPlayer(me) == defense);
+        int outs = ready && !play ? match.GetShownOuts() : 0;
+        int runners = 0;
         int[] fielders = director.viewFielders;
         int[] runnerPlayer = director.viewRunnerPlayer;
         int[] runnerBase = director.viewRunnerBase;
         bool[] runnerForced = director.viewRunnerForced;
-        bool rosterReady = roster != null && roster.IsRosterReady();
-        int runners = 0;
-        int outs = 0;
-        bool known = ready && RosterRules.ValidTeam(defense);
-        bool play = live && known && match.AdjCopyPlayState(_p, _t) && match.AdjCopyBaseMatchState(_m);
         for (int role = 0; role < RosterRules.RoleCount; role++)
         {
             int who = 0;
-            if (known)
-            {
-                int registered = rosterReady ? roster.GetPlayerAtRole(defense, role) : 0;
-                if (registered < 0) registered = 0;
-                // A live match play fields its snapshot; a dead one, and practice (whose plays
-                // carry only the AI actors), what the roster and the duty modes give now.
-                if (play && !practice) who = _p[PlayRules.SnapRoles + RosterRules.RoleSlot(defense, role)];
-                else if (rosterReady) who = AiActorRules.FielderOf(match.GetAiFieldMode(defense, role), defense, role, registered);
-            }
+            if (snapshot) who = _p[PlayRules.SnapRoles + RosterRules.RoleSlot(defense, role)];
+            else if (registered) who = AiActorRules.FielderOf((duty >> (role * 2)) & 3, defense, role, Mathf.Max(0, _roles[RosterRules.RoleSlot(defense, role)]));
             fielders[role] = who > 0 ? who : 0;
         }
         if (play)
@@ -228,31 +237,19 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
                 // no play is made on them until the next pitch.
                 if (_p[PlayRules.BattedBall] == 0 && _p[RunnerRules.At(s, RunnerRules.Base)] >= 1
                     && _t[PlayRules.TimeRunner + s] == _t[PlayRules.TimeLastPitch]) continue;
-                runnerPlayer[runners] = _p[RunnerRules.At(s, RunnerRules.Player)];
+                int player = _p[RunnerRules.At(s, RunnerRules.Player)];
+                if (practice && player == me) defends = false;
+                runnerPlayer[runners] = player;
                 runnerBase[runners] = _p[RunnerRules.At(s, RunnerRules.Base)];
                 runnerForced[runners] = RunnerRules.IsForced(_p, s);
                 runners++;
             }
         }
-        else if (ready) outs = match.GetShownOuts();
         director.viewReady = known;
         director.viewPractice = practice;
         director.viewActive = known && (practice || live);
         director.viewOuts = outs;
         director.viewRunnerCount = runners;
-        // The batter up (for the side they bat from) and whether this client is on the defense
-        // (the overhead icons are theirs): in a match by team, in practice everybody but the
-        // batter and the runners.
-        int batter = ready ? match.AdjBatterId() : 0;
-        VRCPlayerApi local = Networking.LocalPlayer;
-        int me = Utilities.IsValid(local) ? local.playerId : 0;
-        bool defends = known && me > 0;
-        if (defends && practice)
-        {
-            if (me == batter) defends = false;
-            for (int i = 0; i < runners; i++) if (runnerPlayer[i] == me) defends = false;
-        }
-        else if (defends) defends = rosterReady && roster.GetTeamOfPlayer(me) == defense;
         director.viewBatter = batter > 0 ? batter : 0;
         director.viewLocalDefends = defends;
         _ReadRunnerSpeeds();

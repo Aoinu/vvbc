@@ -194,11 +194,13 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     public float maxResendSeconds = 16f;
 
     // Synced: the scalars as they are, the ring packed (_wire*, below): a free slot sends nothing.
-    [UdonSynced] private int _sourceId;
+    // The player and the base contact bits are public for the receiver, which reads them of every collector for the
+    // umpire engine (a field costs about a tenth of a query): only this Behaviour writes them, on its Owner.
+    [HideInInspector, UdonSynced] public int sourceId;
     private int[] _events = new int[Capacity * ContactRules.Stride];
     private double[] _eventTimes = new double[Capacity];
     private Vector3[] _eventPositions = new Vector3[Capacity];
-    [UdonSynced] private int _touchMask;
+    [HideInInspector, UdonSynced] public int touchMask;
     [UdonSynced] private int _revision;
 
     private const int PackIntCapacity = Capacity * ContactRules.Stride;
@@ -543,9 +545,9 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
             _listening = true;
             match.AddChangeListener((UdonBehaviour)GetComponent(typeof(UdonBehaviour)));
         }
-        if (_sourceId != id)
+        if (sourceId != id)
         {
-            _sourceId = id;
+            sourceId = id;
             Publish();
         }
     }
@@ -594,11 +596,11 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
 
     // ---- Queries (any client; the synced copy) ----
 
-    public int GetSourceId() { return _sourceId; }
+    public int GetSourceId() { return sourceId; }
     public int[] GetRecords() { return _events; }
     public double[] GetRecordTimes() { return _eventTimes; }
     public Vector3[] GetRecordPositions() { return _eventPositions; }
-    public int GetTouchMask() { return _touchMask; }
+    public int GetTouchMask() { return touchMask; }
     public int GetRevision() { return _revision; }
     public int GetRecordField(int slot, int field)
     {
@@ -729,8 +731,8 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
     public bool SetTouchMaskLocal(int mask)
     {
         mask &= (1 << ContactRules.BaseCount) - 1;
-        if (mask == _touchMask) return false;
-        _touchMask = mask;
+        if (mask == touchMask) return false;
+        touchMask = mask;
         _revision++;
         return true;
     }
@@ -750,7 +752,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
 #endif
     {
         if (!Networking.IsOwner(gameObject) || match == null) return;
-        if (ReconcileAt(match.AdjPlayId(), match.AdjPlayStartServerTime(), match.AdjLastCommittedPlayId(), Networking.GetServerTimeInSeconds()))
+        if (ReconcileAt(match.adjPlayId, match.adjPlayStart, match.adjLastPlayId, Networking.GetServerTimeInSeconds()))
             AfterLocalChange();
     }
 
@@ -843,7 +845,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
             if (!ContactEvents.IsOpen(_status[i])) continue;
             int at = i * ContactRules.Stride;
             if (_events[at + ContactRules.RecPlay] != ackPlayId) continue;
-            if (!ContactEvents.IsSettled(table, _sourceId, _events[at + ContactRules.RecSeq])) continue;
+            if (!ContactEvents.IsSettled(table, sourceId, _events[at + ContactRules.RecSeq])) continue;
             _status[i] = ContactEvents.SlotAccepted;
             settled++;
         }
@@ -960,7 +962,7 @@ public partial class PlayerEventCollectorBehaviour : TsukimiBehaviour
             _events = new int[Capacity * ContactRules.Stride];
             _eventTimes = new double[Capacity];
             _eventPositions = new Vector3[Capacity];
-            _touchMask = 0;
+            touchMask = 0;
             return;
         }
         _receivedCount++;

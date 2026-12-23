@@ -18,12 +18,18 @@ public partial class UmpireEngineBehaviour
 
     // ---- Local event log ----
 
+    // Where Ingest looks first: after the entry it found last. The log keeps the inbox's order, so the events of
+    // a pass already in it are found at once, one after the other.
+    private int _ingestNext;
+
     private void Ingest(int source, int seq, int type, int target, int baseIndex, int parts, int arg, double time)
     {
-        for (int i = 0; i < _evCount; i++)
+        for (int n = 0, i = _ingestNext; n < _evCount; n++, i++)
         {
+            if (i >= _evCount) i = 0;
             if (_evSource[i] != source || _evSeq[i] != seq) continue;
             _evInInbox[i] = true;
+            _ingestNext = i + 1;
             return;
         }
         if (_evCount >= MaxEvents && !DropOldestAcked())

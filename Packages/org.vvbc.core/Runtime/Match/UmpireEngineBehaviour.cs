@@ -309,6 +309,8 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 
     private readonly float[] _frame = new float[FairFoulRules.FrameLength];
     private bool _frameValid;
+    // The play's passes have the frame (the field does not move: it is read once per play).
+    private bool _frameLoaded;
     private float _groundY;
 
     // Current contact bits of the players the runner decisions read (receiver), when known.
@@ -316,6 +318,15 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     private readonly int[] _maskPlayer = new int[MaxMasks];
     private readonly int[] _maskValue = new int[MaxMasks];
     private int _maskCount;
+    // The players of the play's roster snapshot, each once: it is taken at the play's start and does not change.
+    private readonly int[] _rosterPlayer = new int[MaxMasks];
+    private int _rosterCount;
+    private bool _rosterLoaded;
+    private readonly bool[] _allComplete = new bool[MaxMasks];
+
+    // The receiver's inbox as it is at the start of a pass (CopyInbox).
+    private readonly int[] _inFields = new int[MatchEventReceiverBehaviour.MaxInbox * MatchEventReceiverBehaviour.InboxStride];
+    private readonly double[] _inTimes = new double[MatchEventReceiverBehaviour.MaxInbox];
 
     // ---- Local event log of the play (accepted events from the inbox) ----
     private const int MaxEvents = 48;
@@ -712,7 +723,9 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     }
 
     // The controller's live play, the inbox, the ball history and the field. False when there is
-    // nothing to adjudicate (not ready, not live).
+    // nothing to adjudicate (not ready, not live). It runs at every notice, every accepted event and every
+    // scheduled pass, mostly with nothing new to decide, so it asks each Behaviour once for all of it, and what
+    // stays the same for the whole play (the roster snapshot, the field's frame) is read once per play.
     private bool LoadContext()
     {
         if (_testSink != null)
@@ -722,10 +735,10 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             _testSink.SendCustomEvent("_LoadForTest");
             return _testResult == 1;
         }
-        if (match == null || !match.IsMatchReady() || !match.AdjLive()) return false;
-        _playId = match.AdjPlayId();
-        if (!match.AdjCopyPlayState(_p, _t) || !match.AdjCopyBaseMatchState(_m)) return false;
-        _source = match.EngineSourceId();
+        if (match == null || !match.CopyPlayContext(_p, _t, _m)) return false;
+        _playId = match.adjPlayId;
+        // The local player's id: it does not change (0 before the local player is known).
+        if (_source <= PlayEvents.SourceEngineBase) _source = match.EngineSourceId();
         _now = Networking.GetServerTimeInSeconds();
         BeginPlay(_playId);
         // The current contact bits first: a base event leaving the log keeps its player's
@@ -733,24 +746,30 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         LoadMasks();
         LoadInbox();
         LoadHistory();
-        _frameValid = field != null && field.BuildFrame(_frame);
-        _groundY = field != null ? field.GroundHeight() : 0f;
+        if (!_frameLoaded)
+        {
+            _frameValid = field != null && field.BuildFrame(_frame);
+            _groundY = field != null ? field.GroundHeight() : 0f;
+            _frameLoaded = _frameValid;
+        }
         LoadCompleteness();
         return true;
     }
 
     private void LoadInbox()
     {
-        for (int i = 0; i < _evCount; i++) _evInInbox[i] = false;
+        System.Array.Clear(_evInInbox, 0, _evCount);
         if (receiver == null) return;
-        int count = receiver.GetInboxCount();
+        int count = receiver.CopyInbox(_inFields, _inTimes);
+        _ingestNext = 0;
         for (int i = 0; i < count; i++)
         {
-            if (receiver.GetInboxField(i, MatchEventReceiverBehaviour.LogPlay) != _playId) continue;
-            Ingest(receiver.GetInboxField(i, MatchEventReceiverBehaviour.LogSource), receiver.GetInboxField(i, MatchEventReceiverBehaviour.LogSeq),
-                receiver.GetInboxField(i, MatchEventReceiverBehaviour.LogType), receiver.GetInboxField(i, MatchEventReceiverBehaviour.LogTarget),
-                receiver.GetInboxField(i, MatchEventReceiverBehaviour.LogBase), receiver.GetInboxField(i, MatchEventReceiverBehaviour.LogParts),
-                receiver.GetInboxField(i, MatchEventReceiverBehaviour.InboxArg), receiver.GetInboxTime(i));
+            int at = i * MatchEventReceiverBehaviour.InboxStride;
+            if (_inFields[at + MatchEventReceiverBehaviour.LogPlay] != _playId) continue;
+            Ingest(_inFields[at + MatchEventReceiverBehaviour.LogSource], _inFields[at + MatchEventReceiverBehaviour.LogSeq],
+                _inFields[at + MatchEventReceiverBehaviour.LogType], _inFields[at + MatchEventReceiverBehaviour.LogTarget],
+                _inFields[at + MatchEventReceiverBehaviour.LogBase], _inFields[at + MatchEventReceiverBehaviour.LogParts],
+                _inFields[at + MatchEventReceiverBehaviour.InboxArg], _inTimes[i]);
         }
     }
 
@@ -771,38 +790,55 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         _histCount = ballQuery.CopyHoldHistory(_hist, _histTimes, _histPositions);
     }
 
-    // The current contact bits of the runners and of both teams' players of the play's roster
-    // snapshot (a batter becomes a runner); at the play's first pass they are its snapshot.
+    // The current contact bits (-1: no collector, not known) of both teams' players of the play's roster
+    // snapshot (a batter becomes a runner) and of the runners; at the play's first pass they are its snapshot.
     private void LoadMasks()
     {
         _maskCount = 0;
         if (receiver == null) return;
+        if (!_rosterLoaded) LoadRoster();
+        int count = _rosterCount;
+        System.Array.Copy(_rosterPlayer, _maskPlayer, count);
         for (int s = 0; s < RunnerRules.SlotCount; s++)
-            if (RunnerRules.IsActive(_p, s)) AddMask(_p[RunnerRules.At(s, RunnerRules.Player)]);
-        for (int i = 0; i < 2 * RosterRules.RoleCount; i++) AddMask(_p[PlayRules.SnapRoles + i]);
-        for (int i = 0; i < 18; i++) AddMask(_p[PlayRules.SnapBatters + i]);
+        {
+            if (_p[RunnerRules.At(s, RunnerRules.Status)] != RunnerRules.StatusActive) continue;
+            int player = _p[RunnerRules.At(s, RunnerRules.Player)];
+            if (player <= 0 || count >= MaxMasks) continue;
+            bool listed = false;
+            for (int i = 0; i < count && !listed; i++) listed = _maskPlayer[i] == player;
+            if (!listed) _maskPlayer[count++] = player;
+        }
         // Practice has no roster: every player with a collector may field.
-        if (_p[PlayRules.Practice] == 1)
-            for (int i = 0; i < receiver.GetCollectorCount(); i++) AddMask(receiver.GetCollectorSourceId(i));
+        _maskCount = receiver.CopyTouchMasks(_maskPlayer, _maskValue, count, _p[PlayRules.Practice] == 1);
+        // Complete unless the log lost events (LoadCompleteness looks closer then).
+        if (_logIncomplete) System.Array.Clear(_maskComplete, 0, MaxMasks);
+        else System.Array.Copy(_allComplete, _maskComplete, MaxMasks);
         if (_snapWanted) TakeSnapshot(_now);
     }
 
-    private void AddMask(int player)
+    private void LoadRoster()
     {
-        if (player <= 0 || _maskCount >= MaxMasks) return;
-        for (int i = 0; i < _maskCount; i++) if (_maskPlayer[i] == player) return;
-        _maskPlayer[_maskCount] = player;
-        _maskValue[_maskCount] = receiver.GetPlayerTouchMask(player);   // -1: no collector, not known
-        _maskComplete[_maskCount] = !_logIncomplete;
-        _maskCount++;
+        _rosterLoaded = true;
+        _rosterCount = 0;
+        for (int i = 0; i < RosterRules.RoleTableLength; i++) AddRosterPlayer(_p[PlayRules.SnapRoles + i]);
+        for (int i = 0; i < RosterRules.OrderTableLength; i++) AddRosterPlayer(_p[PlayRules.SnapBatters + i]);
+        if (!_allComplete[0]) for (int i = 0; i < MaxMasks; i++) _allComplete[i] = true;
+    }
+
+    private void AddRosterPlayer(int player)
+    {
+        if (player <= 0 || _rosterCount >= MaxMasks) return;
+        for (int i = 0; i < _rosterCount; i++) if (_rosterPlayer[i] == player) return;
+        _rosterPlayer[_rosterCount++] = player;
     }
 
     // After the log lost events, a player's timeline is complete only when every sequence the
-    // receiver settled for them is still in the log.
+    // receiver settled for them is still in the log (otherwise every one is: LoadMasks).
     private void LoadCompleteness()
     {
+        if (!_logIncomplete) return;
         for (int i = 0; i < _maskCount; i++)
-            _maskComplete[i] = !_logIncomplete || (receiver != null && SequencesInLog(_maskPlayer[i], receiver.GetWatermark(_evPlayId, _maskPlayer[i])));
+            _maskComplete[i] = receiver != null && SequencesInLog(_maskPlayer[i], receiver.GetWatermark(_evPlayId, _maskPlayer[i]));
     }
 
     // Sends the pass's outputs in order; the controller's notifications during it only ask for
@@ -845,7 +881,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         if (!complete)
         {
             _incompleteDispatchCount++;
-            for (int i = 0; i < _evCount; i++) _evDecided[i] = _evDecidedBefore[i];
+            System.Array.Copy(_evDecidedBefore, _evDecided, _evCount);
         }
         return complete;
     }

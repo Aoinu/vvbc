@@ -101,13 +101,27 @@ def motion_pose(scenario):
     return lines
 
 
-MATCH_EXPECT = {'deferredQueued': '_deferredQueued', 'spreadDone': '_spreadLeft <= 0', 'practiceLive': 'PerfPracticeLive()'}
+MATCH_EXPECT = {'deferredQueued': '_deferredQueued', 'spreadDone': '_spreadLeft <= 0', 'practiceLive': 'PerfPracticeLive()',
+                'engineOnPlay': 'PerfEngineOnPlay()', 'touchAccepted': 'PerfTouchAccepted()', 'live': 'AdjLive()'}
 
 
 def match_notify(scenario):
     p = scenario['params']
-    # 'rulings' drives a practice play's rulings (PerfPractice), 'changes' an official match's changes.
-    call, count = ('PerfPractice', p['rulings']) if 'rulings' in p else ('PerfNotify', p['changes'])
+    # 'rulings' drives a practice play's rulings (PerfPractice), 'changes' an official match's changes, 'live' a
+    # play that goes live on the host with the engine and 'collectors' players (PerfLive), or, with no
+    # 'collectors', one that another client receives (PerfReceive).
+    client = '        Mimic.Join();'
+    if 'live' in p:
+        if p['live'] not in ('official', 'practice'):
+            raise DriverError('Unknown live play %r' % p['live'])
+        practice = 'true' if p['live'] == 'practice' else 'false'
+        if 'collectors' in p:
+            call, count = 'PerfLive', '%s, %d' % (practice, p['collectors'])
+        else:
+            call, count = 'PerfReceive', practice
+            client = '        Mimic.Join();\n        Mimic.Become(Mimic.Join());'
+    else:
+        call, count = ('PerfPractice', p['rulings']) if 'rulings' in p else ('PerfNotify', p['changes'])
     lines = []
     for mode in sorted({scenario['measure']['base'], scenario['measure']['run']}):
         asserts = []
@@ -115,12 +129,14 @@ def match_notify(scenario):
             for key, value in sorted((scenario.get('expect') or {}).items()):
                 if key == 'shownBalls':
                     asserts.append('        Assert.AreEqual(%d, PerfShownBalls());' % value)
+                elif key == 'collectorsRead':
+                    asserts.append('        Assert.IsTrue(PerfAllRead(%d));' % value)
                 elif key in MATCH_EXPECT:
                     asserts.append('        Assert.%s(%s);' % ('IsTrue' if value else 'IsFalse', MATCH_EXPECT[key]))
                 else:
                     raise DriverError('Unknown expectation %r' % key)
         lines += ['    [TsukimiTest(maxSteps: 100000000)]', '    public void %s()' % test_name(scenario['id'], mode), '    {',
-                  '        Mimic.Join();', '        %s(%d, %d);' % (call, count, mode_number(mode))] + asserts + ['    }', '']
+                  client, '        %s(%s, %d);' % (call, count, mode_number(mode))] + asserts + ['    }', '']
     return lines
 
 

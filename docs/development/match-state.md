@@ -538,6 +538,12 @@ owned. Recovering or unsynced states refuse new live starts and rulings; physics
 - History: `GetHistoryPlayCount`, `GetHistoryPlayField`, `GetHistoryEntryCount`, `GetHistoryEntry`,
   `GetHistoryEntryTime`.
 - Contact context: `GetSnapshotRolePlayer(roleSlot)`, `GetPlayStartServerTime()`.
+- Context as fields (read only): `adjReady`, `adjPractice`, `adjLive`, `adjPlayId`, `adjPlayStart`,
+  `adjLastPlayId`, `adjMatchSerial`, `adjLogTotal`, `adjLogNewest`, `adjLastLogTotal`, `adjLastLogNewest`, and in
+  one call each `ReadPlayContext(roles, runners)` (what a contact is checked against),
+  `CopyPlayContext(play, times, start)` (what an engine pass starts from) and
+  `AdjCopyHistoryEntries(index, fields, times)` (the rulings of one play, newest first). See
+  [what a listener reads](#what-a-listener-reads).
 - Events: `EngineSourceId()`, `ManualSourceId(playerId)`, `GetEventWatermark(source)`,
   `IsEventSettled(source, seq)`, `DeclareEventMissing(playId, source, seq, serverTime)`.
 - Recovery: `IsRecoveryFailed`, `GetLastSnapshotViolation`, `GetInvalidReceivedCount`, `_SubmitRecoveryReset`.
@@ -561,7 +567,9 @@ on the Owner once more for every ruling of the umpire engine).
   the umpire engine, the event receiver, the player event collector, the event log sync, the
   practice game state, the field mode adapter and the umpire console (it takes the answer to
   its edit there; its redraw is already a frame later). Crowd, umpire call, field mode menu
-  and tag contact detector also register here: their handlers only queue their own follow-up.
+  and tag contact detector also register here: their handlers only queue their own follow-up
+  (the crowd and the umpire call in the next frame, the menu's redraw five frames later, behind
+  the spread displays; a press on the menu still draws at once).
 - **Deferred** (`AddDeferredChangeListener(listener, spread)`): Behaviours that only show the
   state. They receive the same `_OnMatchChanged`, once for all the changes made before it,
   and read the state as it is then.
@@ -580,12 +588,48 @@ view is pending and decides again when it is rebuilt.
 A listener that calls `_OnMatchChanged` on itself in `Start` still draws at once; only the
 controller's notifications are deferred.
 
+#### What a listener reads
+
+A query of another Behaviour costs about ten times a public field, and inside a larger method it also
+saves the caller's locals ([T# performance](tsharp-performance.md)). The same-frame listeners asked the
+same few questions at every notice, every contact and every engine pass, so the controller answers them
+in public fields (2026-12-24, issue #66): is it ready, is practice active, is a play live, its id and
+start, the last committed play, the match serial, and how many rulings the live and the last committed play
+have with the key of the newest (`PlayEvents.EventKey`). Each field always equals the query named beside it in
+`MatchControllerBehaviour.Practice.cs`. Only `RefreshContext` writes them: at the start of every notice, and
+where the state changes without one (a state cleared by a refused reception, the end of a recovery on a
+client that is not the Owner). The practice state keeps the same for its own play (`playLive`, `livePlayId`,
+`livePlayStart`, `lastPlayId`, written by `RefreshPlay` at the start of its notice); the controller takes them
+over, and no one else reads them. Everyone but the owner of a field only reads it.
+
+The listeners of the next frame read the same fields, and tables in one call instead of one query per value:
+
+- **Umpire call**: compares the number and the newest ruling of the live and the last committed play with what
+  its last look saw. Nothing new (most notices) ends the look there, without reading a log. Otherwise it reads
+  that play's entries in one call and goes through those that came since; when the ruling it remembers as the
+  newest does not follow them (another Owner's log), it goes through all of them, and the list of events
+  already called still keeps each ruling to one call.
+- **AI adapter**: the play and its roster snapshot (`CopyPlayContext`), or between plays and in practice the
+  registered players (`RosterManagerBehaviour.CopyRolePlayers`) and the AI duties of the side
+  (`GetAiFieldWord`), each in one call.
+- **Match batter box**: the displayed match state in one call (`CopyEffectiveState`).
+- A play that goes live copies the roster into its snapshot in two calls (`CopyRolePlayers`, `CopyBatters`).
+
+The spread displays keep using the queries: two of them run per frame at most.
+
+#### The frame a play goes live
+
+The event receiver used to read the ring of every registered player in that frame, up to twenty rings of
+sixteen events, on top of the start itself and the rules' listeners. It now does so in later frames, two
+players per frame from the sixth frame after the start
+([a new play](player-event-collector.md#a-new-play), issue #71). No decision waits for it.
+
 ## Connecting the later phases
 
 Implemented by the [automatic umpire](automatic-umpire.md): `UmpireEngineBehaviour` (on the
 MatchManager object) rules through `ApplyRuling` / `ReportDeadBall` (a new cause
 `DeadThreeOuts` ends the live period after a settled third out), marks handled physical pitches
-with `MarkPhysicalPitch`, reads the play with `CopyPlayState` / `CopyBaseMatchState` /
+with `MarkPhysicalPitch`, reads the play with `CopyPlayContext` /
 `GetLastPlateAppearanceResult`, and attaches itself with `AttachUmpireEngine`: a commit while the
 engine has open adjudications (decisions still waiting for events) is flagged `AttentionUnresolvedRuling`.
 
@@ -642,7 +686,11 @@ player Time, corrections, match commands, delivery, committed play not shown aga
 nothing before a state, inconsistent pairs, recovery choice and resume, safe stop, Owner leaving
 while live, send retry), `ProductionMatchOperatorAuthorityBehaviour.Tests.cs`,
 the roster lock tests in `RosterManagerBehaviour.Tests.cs` and the confirmed-possession tests in
-`BallBehaviour.Fielding.Tests.cs`.
+`BallBehaviour.Fielding.Tests.cs`. The [context fields](#what-a-listener-reads) and the one-call copies are
+compared with the query each stands for after every kind of change (`TheContextFields...` in
+`MatchControllerBehaviour.Tests.cs`, `ThePlayFieldsSayWhatTheQueriesSay` in `PracticeGameStateBehaviour.Tests.cs`),
+and the listeners that read them have tests of what they make of it (`UmpireCallBehaviour`, `AiAdapterBehaviour`,
+`MatchBatterBoxBehaviour`, `MatchEventReceiverBehaviour`, `PlayEventLogSyncBehaviour`).
 
 Not covered by `test` (ClientSim and several VRChat clients): `NetworkCalling.CallingPlayer`,
 network events with several values or arrays, the Roster Owner and the MatchManager Owner on

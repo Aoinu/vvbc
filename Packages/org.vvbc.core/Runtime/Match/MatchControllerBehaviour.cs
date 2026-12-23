@@ -441,8 +441,8 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     public bool CopyPlayState(int[] into, double[] times)
     {
         if (!IsLive() || into == null || into.Length != PlayRules.Length || times == null || times.Length != PlayRules.TimesLength) return false;
-        for (int i = 0; i < PlayRules.Length; i++) into[i] = _play[i];
-        for (int i = 0; i < PlayRules.TimesLength; i++) times[i] = _playTimes[i];
+        System.Array.Copy(_play, into, PlayRules.Length);
+        System.Array.Copy(_playTimes, times, PlayRules.TimesLength);
         return true;
     }
 
@@ -548,6 +548,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
 
     private void NotifyChanged()
     {
+        RefreshContext();
         for (int i = 0; i < changeListeners.Length; i++)
             if (changeListeners[i] != null) changeListeners[i].SendCustomEvent(ChangedEventName);
         for (int i = 0; i < _runtimeListeners.Length; i++)
