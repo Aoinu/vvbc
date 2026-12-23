@@ -574,6 +574,93 @@ public partial class ManualPitchBehaviour
             "not while a lock is solved");
     }
 
+    // A solved default course at `before`, being solved again for the centre at `moved`. The
+    // runner wires the ball and the solver of this folder.
+    private bool MovedCentreForTest(Vector3 before, Vector3 moved)
+    {
+        _ball = strikeZone != null ? strikeZone.ball : null;
+        state = StateTargeting;
+        DefaultCourseForTest(before);
+        return BeginDefaultCourseAt(TestP0(), TestPlate, TestNormal, moved, TestGravity, 0.02f) && _defaultSolving && !_defaultReady;
+    }
+
+    // The centre moves whenever another batter takes the box: a release while it is solved again
+    // is still a pitch, at the centre from before it moved, until the new centre is solved for
+    // both flights (issue #81: such a release was a throw, "not locked").
+    [TsukimiTest]
+    public void AMovedCentreIsPitchedAtWhereItWasUntilItIsSolved()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        Vector3 before = new Vector3(0f, 0.75f, 0f);
+        Vector3 moved = new Vector3(0f, 0.68f, 0f);
+        Assert.IsTrue(MovedCentreForTest(before, moved), "the moved centre is being solved");
+        Assert.IsTrue(ReleaseForTest(TestChest, Vector3.zero, IdealHand(TestChest), TowardPlate()), debugReason);
+        Assert.IsTrue(_resultDefaultCourse);
+        Assert.IsTrue(Vector3.Distance(_resultTarget, before) < 0.0001f, "the centre before it moved");
+        Vector3 direction = (moved - TestP0()).normalized;
+        CompleteDefaultCourse(true, 0f, direction, moved);
+        Assert.IsTrue(_defaultReady && _defaultFailurePhase, "solved for the ideal flight only");
+        Assert.IsTrue(Vector3.Distance(CourseFor(_selectedType).target, before) < 0.0001f, "not half solved");
+        CompleteDefaultFailure(true, 0f, direction);
+        Assert.IsTrue(ReleaseForTest(TestChest, Vector3.zero, IdealHand(TestChest), TowardPlate()), debugReason);
+        Assert.IsTrue(_resultDefaultCourse && _resultAimBlended);
+        Assert.IsTrue(Vector3.Distance(_resultTarget, moved) < 0.0001f, "the moved centre once solved");
+    }
+
+    // A lock takes the solver from that solve: a release while the lock is solved, and until the
+    // centre is solved again, still has the course from before.
+    [TsukimiTest]
+    public void ALockDuringTheMovedCentresSolveLeavesThePreviousDefaultCourse()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        Vector3 before = new Vector3(0f, 0.75f, 0f);
+        Vector3 moved = new Vector3(0f, 0.68f, 0f);
+        Assert.IsTrue(MovedCentreForTest(before, moved), "the moved centre is being solved");
+        Vector3 eye = new Vector3(0f, 1.6f, 18f);
+        Assert.IsTrue(UpdateCursor(eye, (new Vector3(0.3f, 0.6f, 0f) - eye).normalized, TestPlate, TestNormal, 0.016f));
+        Assert.IsTrue(BeginLockAt(TestP0(), TestPlate, TestNormal, TestGravity, 0.02f));
+        Assert.AreEqual(StateSolving, state);
+        Assert.IsTrue(ReleaseForTest(TestChest, Vector3.zero, IdealHand(TestChest), TowardPlate()), debugReason);
+        Assert.IsTrue(_resultDefaultCourse);
+        Assert.IsTrue(Vector3.Distance(_resultTarget, before) < 0.0001f);
+        state = StateTargeting;
+        Assert.IsTrue(BeginDefaultCourseAt(TestP0(), TestPlate, TestNormal, moved, TestGravity, 0.02f));
+        Assert.IsTrue(Vector3.Distance(CourseFor(_selectedType).target, before) < 0.0001f, "kept over the interrupted solve");
+    }
+
+    // Only the centre may differ: a course solved for another type, release plate or Knuckle
+    // phase is never thrown, and a refused solve leaves no default course.
+    [TsukimiTest]
+    public void ThePreviousDefaultCourseGoesWithItsInputsOrARefusedSolve()
+    {
+        Mimic.Join();
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        Vector3 before = new Vector3(0f, 0.75f, 0f);
+        Vector3 moved = new Vector3(0f, 0.68f, 0f);
+        Assert.IsTrue(MovedCentreForTest(before, moved), "the moved centre is being solved");
+        CompleteDefaultCourse(false, 10f, Vector3.back, moved);
+        Assert.IsFalse(ReleaseForTest(TestChest, Vector3.zero, IdealHand(TestChest), TowardPlate()), "refused");
+        Assert.AreEqual("not locked", debugReason);
+        Assert.IsTrue(MovedCentreForTest(before, moved), "the moved centre is being solved");
+        Assert.IsTrue(CalibrateForTest(Overhand));
+        Assert.IsFalse(CourseFor(_selectedType).ready, "another release plate");
+        Assert.IsTrue(MovedCentreForTest(before, moved), "the moved centre is being solved");
+        SelectPitchTypeAt(PitchType.Knuckle, TestGravity, 0.02f);
+        Assert.IsFalse(CourseFor(PitchType.FourSeam).ready, "another type is selected");
+        Assert.IsFalse(CourseFor(PitchType.Knuckle).ready);
+        poseEvaluation = new bool[PitchType.Count];
+        Assert.IsTrue(MovedCentreForTest(before, moved), "the moved centre is being solved");
+        float phase = CourseFor(PitchType.Knuckle).ideal.wakeLocal.initialPhase;
+        Assert.IsTrue(ReleaseForTest(TestChest, Vector3.zero, IdealHand(TestChest), TowardPlate()), debugReason);
+        Assert.AreEqual(phase, releaseWakePhase, "the phase the previous course was solved with");
+        Assert.IsFalse(CourseFor(PitchType.Knuckle).ready, "which no second Knuckle gets");
+    }
+
     // ---- Recognition (throwing controller) ----
 
     // Recognition reads the release plate and the throwing controller's speed (with the
