@@ -67,6 +67,31 @@ public partial class BallBehaviour
         Assert.IsFalse(_pending, "nothing is published for it");
     }
 
+    // Issue #60: an AI throw 45 ms after a recall split the views of the owner.
+    [TsukimiTest]
+    public void AnAiHolderDoesNotThrowABallThatAnotherPlayerRecalled()
+    {
+        VRCPlayerApi umpire = Mimic.Join();
+        VRCPlayerApi host = Mimic.Join();
+        Networking.SetOwner(host, gameObject);
+        Mimic.Become(host);
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        Vector3 from = new Vector3(3f, 1.5f, 20f);
+        Vector3 velocity = new Vector3(20f, 4f, 0f);
+        CatchByAi(15, new Vector3(3f, 1f, 20f), 25f, 100.0);
+        Assert.IsTrue(FollowRecall(umpire));
+        Assert.AreEqual(AiSsForTest, LocalHolderId(), "the hold stays shown until the possession arrives");
+        Assert.IsFalse(AiRelease(AiSsForTest, from, velocity, Vector3.zero, 101.0));
+        Assert.AreEqual(umpire.playerId, OwnerId());
+        Assert.IsFalse(_pending);
+        // The possession never arrived: the AI may throw again.
+        _EndRecallWait();
+        RetakeWaitPassesForTest();
+        Assert.IsTrue(AiRelease(AiSsForTest, from, velocity, Vector3.zero, 102.0));
+        Assert.AreEqual(host.playerId, OwnerId());
+    }
+
     [TsukimiTest]
     public void OnlyTheHoldingActorReleasesTheBall()
     {

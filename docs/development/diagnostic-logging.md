@@ -206,6 +206,7 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 | `ball.conflict` | 打球と捕球が競合したとき（打球に譲る / 捕球を無視 / 打球を拒否） | どちらを採用し、なぜか |
 | `ball.ownerView` | 実装済み（2026-12-11、Ball の `networkDiagnostics` が有効なときだけ）。他クライアントが 10 秒ごとに送る「自分が見ている Owner と最新 sequence」を受け取り、自分の認識と食い違ったとき（warning） | `finding`（`split`: Owner の認識が違う / `behind`: 相手のほうが新しい sequence を見ていて、こちらは 3 秒以上受信がなく、さらに 3 秒後に見直してもその sequence が届いていない（#59: 相手は送信直前の sequence を申告するので、申告が先に届くだけの場合は記録しない））、ボール名、自分の `owner` と `seen`、相手 `by` の `byOwner` と `bySeen`、受理状態、最後の受信からの秒数。移転直後の 1 行は移転の途中でも出る。繰り返し出るなら所有権認識の分裂（[ball network](ball-network-prototype.md#diagnostics)） |
 | `ball.recall` | 実装済み（2026-12-18、常時）。ほかのプレイヤーがボールを Recall（審判の Ball to P、マウンドの Recall Ball）したと知らされたクライアント（`RecallOwner` の受信時） | ボール名、`by`（Recall したプレイヤー）、`ownerBefore`（受信時点で自分が見ていた Owner。`by` と違えば自分の Owner 認識を `by` に向け直した）、`dropped`（自分の未送信の操作や保持を捨てたか）、受理状態。所有権認識の分裂（#60）からの手動復旧の記録（[ball network](ball-network-prototype.md#diagnostics)） |
+| `ball.ownerStall` | 実装済み（2026-12-23、常時、warning）。自分がボールの Owner だと認識していて送信を要求したのに、1 秒後も `OnPreSerialization` が来ていないとき（通常は最大 0.21 秒、分裂時は約 2 秒以上） | ボール名、`owner`、`seq`、`kind`（受理状態）、`lastOther`（最後に Owner と見た他プレイヤー）、`recent`（他プレイヤーへの移転を知ってから 0.15 秒以内に送信を要求したか）、`cause`（最後の他プレイヤーへの移転より後に、自分がボールを要求した経路。`pending` / `pendingDelayed` / `check` / `reassert`、VRCPickup や Recall などは `none`）。所有権認識の分裂（#60）の候補を示すだけで、混雑でも出る（[ball network](ball-network-prototype.md#diagnostics)） |
 
 ### 3.9 打席（`batterbox`、全クライアント）
 
