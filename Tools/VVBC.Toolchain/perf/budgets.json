@@ -2936,6 +2936,68 @@
       },
       "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
       "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+    },
+    {
+      "id": "engine_third_out_pass",
+      "component": "UmpireEngineBehaviour",
+      "function": "Decide",
+      "description": "The same play with two outs before: the pass that rules the force at second as the third out, with the hold on first and both runners' touches after it (issue #70)",
+      "driver": "engine-batted",
+      "params": {
+        "outsBefore": 2
+      },
+      "expect": {
+        "outs": 3
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 50254,
+        "externs": 5345
+      },
+      "limits": {
+        "steps": 65330,
+        "externs": 6948
+      },
+      "absoluteLimits": {
+        "steps": 75381,
+        "externs": 8017
+      },
+      "baselineCommit": "014abb2134faa29160c8ed453b9da4d257cf66af",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issue #70 the same scenario took 198,473 steps / 20,659 externs: the force at first was ruled and refused twelve times in every pass. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md)."
+    },
+    {
+      "id": "engine_third_out_wait_pass",
+      "component": "UmpireEngineBehaviour",
+      "function": "Decide",
+      "description": "A later engine pass of that play while the half waits for its dead ball (the force at first is still the batter-runner's next thing: before issue #70 it was ruled again 12 times in every pass)",
+      "driver": "engine-batted",
+      "params": {
+        "outsBefore": 2
+      },
+      "expect": {
+        "outs": 3
+      },
+      "measure": {
+        "base": "m1",
+        "run": "m2"
+      },
+      "baseline": {
+        "steps": 17612,
+        "externs": 2001
+      },
+      "limits": {
+        "steps": 22895,
+        "externs": 2601
+      },
+      "absoluteLimits": {
+        "steps": 26418,
+        "externs": 3001
+      },
+      "baselineCommit": "014abb2134faa29160c8ed453b9da4d257cf66af",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issue #70 the same scenario took 179,131 steps / 18,609 externs: the force at first was ruled and refused twelve times in every pass. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md)."
     }
   ]
 }

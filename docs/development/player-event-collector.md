@@ -343,7 +343,8 @@ glove's socket and a valid hand pose.
 
 ### Detection (`TagContactDetectorBehaviour`, fielder's client)
 
-Armed by a poll every 0.1 s while a play is live, when the confirmed holder is the local player,
+Armed as soon as the ball reports a new hold of the local player, and by a poll every 0.1 s, while a
+play is live, when the confirmed holder is the local player,
 the local player is a fielder of the defense in the play's snapshot (not the DH, the offense or a
 spectator; wearing a glove is not enough) and the play has an active runner (other than the
 fielder). While armed, `PostLateUpdate` sweeps the tag region from its previous to its current

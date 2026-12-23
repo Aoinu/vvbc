@@ -1002,8 +1002,7 @@ public partial class BallBehaviour
         if (pitched)
         {
             LaunchPitch(position, velocity, position, velocity, spin, wake, 0f, _releaseLineage.pitcher, _releaseLineage.number, serverTime);
-            _lineage = _releaseLineage;
-            MarkHandPitchApplied(_lineage);
+            MarkHandPitchApplied(_releaseLineage);
             if (pitchSyncDiagnostics) PitchDiagRelease(position, velocity, spin, wake, serverTime);
         }
         else

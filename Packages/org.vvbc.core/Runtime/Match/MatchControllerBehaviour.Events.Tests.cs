@@ -233,6 +233,43 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(PlayRules.RejectedNotAccepting, Ev(PlayRules.JudgeBall, 0, 0, 7, 5, 114.0), "no new pitch after the third out");
     }
 
+    // PlayRules.AfterThirdOut answers what the rules would refuse (RejectedNotAccepting), for the
+    // engine to leave out before it sends anything (issue #70).
+    [TsukimiTest(maxSteps: 4000000)]
+    public void AfterThirdOutIsWhatTheRulesDoNotTakeAnyMore()
+    {
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Outs] = 2;
+        _tm[MatchRules.Runners] = 14;
+        _tm[MatchRules.Runners + 1] = 15;
+        BeginForTest(1);
+        Ev(PlayRules.JudgeFairBall, 0, 0, 7, 1, 110.0);
+        int onSecond = RunnerOn(2);
+        Assert.IsFalse(PlayRules.AfterThirdOut(_tp, _tt, PlayRules.JudgeTagOut, 113.0), "no third out yet");
+        Ev(PlayRules.JudgeForceOut, onSecond, 3, 7, 2, 112.0);
+        Assert.AreEqual(1, _tp[PlayRules.DHalfEnd]);
+
+        int[] codes = new int[] { PlayRules.JudgeTagOut, PlayRules.JudgeAppealOut, PlayRules.JudgeForceAdvance, PlayRules.JudgeForceOut, PlayRules.JudgeForceSafe };
+        int[] runners = new int[] { RunnerOn(1), RunnerOn(1), RunnerOn(1), RunnerOn(0), RunnerOn(0) };
+        int[] args = new int[] { 0, 1, 2, 1, 1 };
+        int refused = 0;
+        double[] times = new double[PlayRules.TimesLength];
+        for (int i = 0; i < codes.Length; i++)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                double time = 111.5 + 0.5 * k; // before, at and after the third out
+                int[] play = CopyPlayForTest();
+                for (int j = 0; j < PlayRules.TimesLength; j++) times[j] = _tt[j];
+                bool after = PlayRules.AfterThirdOut(play, times, codes[i], time);
+                bool notTaken = PlayRules.Apply(play, times, _tm, codes[i], runners[i], args[i], 7, 3, time, true) == PlayRules.RejectedNotAccepting;
+                Assert.AreEqual(notTaken, after);
+                if (after) refused++;
+            }
+        }
+        Assert.AreEqual(8, refused, "outs at and after the third out, advances only after it");
+    }
+
     // ---- P1-3: PlayState validation ----
 
     [TsukimiTest]

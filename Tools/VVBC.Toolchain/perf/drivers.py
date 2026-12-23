@@ -141,6 +141,8 @@ def match_notify(scenario):
 
 
 def engine_batted(scenario):
+    # 'outsBefore': the outs before the play (2 = the force at second is the third out).
+    outs_before = scenario['params'].get('outsBefore', 0)
     lines = []
     for mode in sorted({scenario['measure']['base'], scenario['measure']['run']}):
         asserts = []
@@ -150,7 +152,7 @@ def engine_batted(scenario):
                     raise DriverError('Unknown expectation %r' % key)
                 asserts.append('        Assert.AreEqual(%d, PerfOuts());' % value)
         lines += ['    [TsukimiTest(maxSteps: 100000000)]', '    public void %s()' % test_name(scenario['id'], mode), '    {',
-                  '        Mimic.Join();', '        PerfBattedBall(%d);' % mode_number(mode)] + asserts + ['    }', '']
+                  '        Mimic.Join();', '        PerfBattedBall(%d, %d);' % (outs_before, mode_number(mode))] + asserts + ['    }', '']
     return lines
 
 

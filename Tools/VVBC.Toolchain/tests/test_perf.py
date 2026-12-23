@@ -443,7 +443,8 @@ class GeneratedTestTests(unittest.TestCase):
                          'match_live_start_change_frame', 'match_live_contact_event', 'match_live_engine_idle_pass',
                          'match_received_live_start_frame', 'practice_play_start_host_frame', 'practice_new_play_scan_round',
                          'practice_contact_event', 'practice_engine_idle_pass', 'practice_received_play_frame',
-                         'engine_batted_double_play_pass', 'engine_batted_idle_pass'):
+                         'engine_batted_double_play_pass', 'engine_batted_idle_pass',
+                         'engine_third_out_pass', 'engine_third_out_wait_pass'):
             self.assertIn(required, ids)
 
 

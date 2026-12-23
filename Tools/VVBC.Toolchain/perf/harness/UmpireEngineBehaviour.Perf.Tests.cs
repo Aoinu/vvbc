@@ -14,11 +14,18 @@ public partial class UmpireEngineBehaviour
 
     // A runner on first, a ground ball to second: the second baseman holds the ball on second, throws
     // to first, the batter-runner is out there, the runner reaches second (a double play).
+    // With two outs before (outsBefore) the force at second is the third out: the play at first
+    // comes after it, and the half waits for its dead ball (never in this scenario).
     // mode 0 = the facts, 1 = + the pass that decides them all, 2 = + a pass with nothing new (the
     // engine passes again while the play is open).
-    private void PerfBattedBall(int mode)
+    private void PerfBattedBall(int outsBefore, int mode)
     {
         PerfNewGame(11);
+        if (outsBefore > 0)
+        {
+            _m[MatchRules.Outs] = outsBefore;
+            thirdOutDeadBallSeconds = 0f;
+        }
         double hit = 101.45;
         PerfHist(MatchBallQueryBehaviour.KindHandPitch, 1, 0, 0, 101.0, Vector3.zero);
         ObserveStart(ObsPitch, PerfPitcher, 1, 101.0);
