@@ -225,7 +225,7 @@ public partial class AiActorBehaviour : TsukimiBehaviour
         for (int i = 0; i < transform.childCount; i++)
         {
             // The icon is switched by what it shows (_RefreshIcon).
-            if (iconText != null && transform.GetChild(i) == iconText.transform) continue;
+            if (iconText != null && transform.GetChild(i) == ((Component)iconText).transform) continue;
             transform.GetChild(i).gameObject.SetActive(shown);
         }
     }

@@ -52,10 +52,18 @@ MonoBehaviour:
     null\n    __OnOwnershipTransferred___inl2____t9: %SystemDoubleArray, null\n   
     __OnOwnershipTransferred___inl2____t10: %SystemDoubleArray, null\n    __OnOwnershipTransferred_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
-    %SystemInt32, 0\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
-    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
-    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    %SystemInt32, 0\n    __recStack_SystemDouble: %SystemDoubleArray, null\n    __recGrowSystemObjectArray:
+    %SystemObjectArray, null\n    __recGrowSystemDoubleArray: %SystemDoubleArray,
+    null\n    __recGrowCap: %SystemInt32, 1024\n    __recGrowDepth: %SystemInt32,
+    0\n    __recGrowSpLimit: %SystemInt32, 1004\n    __recGrowFrame: %SystemInt32,
+    19\n    __recGrowEdge: %SystemInt32, 1004\n    __recGrowBase: %SystemInt32, 1004\n   
+    __recGrowZeros: %SystemInt32, 0\n    __recGrowTotal: %SystemInt32, 0\n    __recGrowCond:
+    %SystemBoolean, null\n    __recGrowJump: %SystemUInt32, 0xFFFFFFFC\n    __recGrowStop:
+    %SystemObjectArray, null\n    __recGrowStopOut: %SystemObject, null\n    __const_0:
+    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
+    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
+    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -115,10 +123,10 @@ MonoBehaviour:
     __VvbcFixed__SystemDouble_SystemInt32_intnl_22: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_intnl_23:
     %SystemString, null\n    __const_39: %SystemString, \".\"\n    __VvbcFixed__SystemDouble_SystemInt32_intnl_24:
     %SystemString, null\n    __const_40: %SystemBoolean, null\n    __retaddr_5: %SystemUInt32,
-    0x00000D90\n    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __const_41:
-    %UnityEngineObject, null\n    __OnOwnershipTransferred_intnl_1: %SystemBoolean,
-    null\n    __OnOwnershipTransferred_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __recStack_SystemDouble: %SystemDoubleArray, null\n    __const_42: %SystemString,
+    0x00000D90\n    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __retaddr_6:
+    %SystemUInt32, 0x00000E38\n    __const_41: %UnityEngineObject, null\n    __OnOwnershipTransferred_intnl_1:
+    %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_2: %VRCUdonUdonBehaviour,
+    null\n    __retaddr_7: %SystemUInt32, 0x000013BC\n    __const_42: %SystemString,
     \"_BodyOwnershipChanged\"\n    __OnOwnershipTransferred_intnl_4: %SystemBoolean,
     null\n    __OnOwnershipTransferred_intnl_8: %SystemDouble, 0\n    __const_43:
     %SystemInt32, 10\n    __OnOwnershipTransferred_intnl_10: %SystemDouble, 0\n   
@@ -132,9 +140,10 @@ MonoBehaviour:
     __OnOwnershipTransferred_intnl_22: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_23:
     %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_24: %SystemDouble, 0\n   
     __const_45: %VRCUdonUdonBehaviour, this\n    __const_46: %SystemString, \"_VvbcFlush\"\n   
-    __const_47: %VRCUdonCommonEnumsEventTiming, null\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
-    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    __const_47: %VRCUdonCommonEnumsEventTiming, null\n    __const_48: %SystemInt32,
+    10000\n    __const_49: %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -362,13 +371,14 @@ MonoBehaviour:
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnOwnershipTransferred_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnOwnershipTransferred_vvbcStart\n        COPY\n        PUSH, onOwnershipTransferredPlayer\n       
-    PUSH, __OnOwnershipTransferred___inl1__player\n        COPY\n        PUSH, bat\n       
-    PUSH, __const_41\n        PUSH, __OnOwnershipTransferred_intnl_1\n        EXTERN,
-    \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_1\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L1\n       
-    PUSH, bat\n        PUSH, __OnOwnershipTransferred_intnl_2\n        COPY\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onOwnershipTransferredPlayer\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __OnOwnershipTransferred___inl1__player\n        COPY\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L0\n       
+    PUSH, __retaddr_6\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __OnOwnershipTransferred_L0:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, onOwnershipTransferredPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_vvbcStart\n       
@@ -379,7 +389,8 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, bat\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
@@ -442,15 +453,41 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, bat\n        PUSH, __const_41\n        PUSH, __OnOwnershipTransferred_intnl_1\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnOwnershipTransferred_intnl_1\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L2\n       
+    PUSH, bat\n        PUSH, __OnOwnershipTransferred___inl1____t0\n        COPY\n       
+    PUSH, bat\n        PUSH, __OnOwnershipTransferred_intnl_2\n        COPY\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L3\n       
+    PUSH, __retaddr_7\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __OnOwnershipTransferred_L3:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, __OnOwnershipTransferred___inl1__player\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, bat\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __OnOwnershipTransferred_intnl_2\n        PUSH, __const_42\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_2\n       
@@ -459,6 +496,18 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1__player\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnOwnershipTransferred_L2:\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -514,15 +563,15 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onOwnershipTransferredPlayer\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnOwnershipTransferred_L1:\n       
-    PUSH, __OnOwnershipTransferred_vvbcStart\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __OnOwnershipTransferred_vvbcStart\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
     COPY\n        PUSH, _vvbcDepth\n        PUSH, __OnOwnershipTransferred___inl2____t0\n       
     COPY\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __OnOwnershipTransferred_vvbcStart\n        PUSH, __const_17\n        PUSH,
     __OnOwnershipTransferred_intnl_4\n        EXTERN, \"SystemDouble.__op_LessThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_4\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L2\n       
-    JUMP, __OnOwnershipTransferred_L9\n    __OnOwnershipTransferred_L2:\n       
+    PUSH, __OnOwnershipTransferred_intnl_4\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L4\n       
+    JUMP, __OnOwnershipTransferred_L11\n    __OnOwnershipTransferred_L4:\n       
     PUSH, __OnOwnershipTransferred___inl2__now\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
     PUSH, __OnOwnershipTransferred___inl2__now\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
     PUSH, __OnOwnershipTransferred___inl2__elapsed\n        EXTERN, \"SystemDouble.__op_Subtraction__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -553,15 +602,15 @@ MonoBehaviour:
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __OnOwnershipTransferred___inl2__elapsed\n        PUSH, __OnOwnershipTransferred_intnl_14\n       
     PUSH, __OnOwnershipTransferred_intnl_15\n        EXTERN, \"SystemDouble.__op_GreaterThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_15\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L5\n       
+    PUSH, __OnOwnershipTransferred_intnl_15\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L7\n       
     PUSH, _vvbcStats\n        PUSH, __OnOwnershipTransferred___inl2____t7\n       
     COPY\n        PUSH, _vvbcStats\n        PUSH, __const_28\n        PUSH, __OnOwnershipTransferred___inl2__elapsed\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n   
-    __OnOwnershipTransferred_L5:\n        PUSH, _vvbcStats\n        PUSH, __const_0\n       
+    __OnOwnershipTransferred_L7:\n        PUSH, _vvbcStats\n        PUSH, __const_0\n       
     PUSH, __OnOwnershipTransferred_intnl_16\n        EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n       
     PUSH, __OnOwnershipTransferred_intnl_16\n        PUSH, __const_17\n        PUSH,
     __OnOwnershipTransferred_intnl_17\n        EXTERN, \"SystemDouble.__op_Equality__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_17\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L6\n       
+    PUSH, __OnOwnershipTransferred_intnl_17\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L8\n       
     PUSH, _vvbcStats\n        PUSH, __OnOwnershipTransferred___inl2____t8\n       
     COPY\n        PUSH, _vvbcStats\n        PUSH, __const_8\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
@@ -576,12 +625,12 @@ MonoBehaviour:
     PUSH, __OnOwnershipTransferred_intnl_21\n        EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, _vvbcStats\n        PUSH, __const_0\n        PUSH, __OnOwnershipTransferred_intnl_21\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
-    JUMP, __OnOwnershipTransferred_L9\n    __OnOwnershipTransferred_L6:\n       
+    JUMP, __OnOwnershipTransferred_L11\n    __OnOwnershipTransferred_L8:\n       
     PUSH, _vvbcStats\n        PUSH, __const_0\n        PUSH, __OnOwnershipTransferred_intnl_22\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __OnOwnershipTransferred___inl2__now\n        PUSH, __OnOwnershipTransferred_intnl_22\n       
     PUSH, __OnOwnershipTransferred_intnl_23\n        EXTERN, \"SystemDouble.__op_GreaterThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_23\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L9\n       
+    PUSH, __OnOwnershipTransferred_intnl_23\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L11\n       
     PUSH, _vvbcStats\n        PUSH, __OnOwnershipTransferred___inl2____t10\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl2__now\n        PUSH, __const_29\n       
     PUSH, __OnOwnershipTransferred_intnl_24\n        EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -589,12 +638,46 @@ MonoBehaviour:
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __const_45\n        PUSH, __const_46\n        PUSH, __const_0\n       
     PUSH, __const_47\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __OnOwnershipTransferred_L9:\n        JUMP_INDIRECT, __OnOwnershipTransferred_retjump\n.code_end\n"
+    __OnOwnershipTransferred_L11:\n        JUMP_INDIRECT, __OnOwnershipTransferred_retjump\n   
+    __recGrowBlock:\n        PUSH, __recGrowBase\n        PUSH, __recGrowSpLimit\n       
+    PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_48\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
+    __recGrowStop\n        PUSH, __const_8\n        PUSH, __recGrowStopOut\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __recGrowBlockGrow:\n       
+    PUSH, __recSp\n        PUSH, __recGrowEdge\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockDone\n        PUSH,
+    __recGrowCap\n        PUSH, __recGrowCap\n        PUSH, __recGrowCap\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemObjectArray\n        EXTERN,
+    \"SystemObjectArray.__ctor__SystemInt32__SystemObjectArray\"\n        PUSH, __recStack\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recStack\n        COPY\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemDoubleArray\n        EXTERN,
+    \"SystemDoubleArray.__ctor__SystemInt32__SystemDoubleArray\"\n        PUSH, __recStack_SystemDouble\n       
+    PUSH, __recGrowSystemDoubleArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemDoubleArray\n        PUSH, __recStack_SystemDouble\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __const_0\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
+    __recGrowEdge\n        PUSH, __const_49\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
+    __const_49\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
+    __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 568b711f6ef752044bce3def95d2814d, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 3dec30d2f97e013d5234396cde1429c20f6f93a33a6ba0bc71e6c254c1f923fc
-  compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
+  sourceFingerprint: 62fee676bed8d0f11753fb5eb0e14362c5ba3b66d67828c53ff1a75f8fd6f74e
+  compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
   generatedGpuMaterials: []
@@ -642,24 +725,32 @@ MonoBehaviour:
     null\n    __OnOwnershipTransferred___inl2____t9: %SystemDoubleArray, null\n   
     __OnOwnershipTransferred___inl2____t10: %SystemDoubleArray, null\n    __OnOwnershipTransferred_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
-    %SystemInt32, 0\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
-    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
-    %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
-    %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
-    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
-    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble,
-    0\n    ___VvbcFlush_intnl_0: %SystemDouble, 0\n    __const_7: %SystemString,
-    \" t0=\"\n    __const_8: %SystemInt32, 0\n    ___VvbcFlush_intnl_1: %SystemDouble,
-    0\n    __const_9: %SystemInt32, 3\n    __retaddr_0: %SystemUInt32, 0x00000334\n   
-    ___VvbcFlush_intnl_2: %SystemString, null\n    ___VvbcFlush_intnl_3: %SystemString,
-    null\n    __const_10: %SystemString, \" t1=\"\n    ___VvbcFlush_intnl_4: %SystemString,
-    null\n    __retaddr_1: %SystemUInt32, 0x000003CC\n    ___VvbcFlush_intnl_5: %SystemString,
-    null\n    ___VvbcFlush_intnl_6: %SystemString, null\n    __const_11: %SystemString,
-    \" component=\"\n    ___VvbcFlush_intnl_7: %SystemString, null\n    ___VvbcFlush_intnl_8:
+    %SystemInt32, 0\n    __recStack_SystemDouble: %SystemDoubleArray, null\n    __recGrowSystemObjectArray:
+    %SystemObjectArray, null\n    __recGrowSystemDoubleArray: %SystemDoubleArray,
+    null\n    __recGrowCap: %SystemInt32, 1024\n    __recGrowDepth: %SystemInt32,
+    0\n    __recGrowSpLimit: %SystemInt32, 1004\n    __recGrowFrame: %SystemInt32,
+    19\n    __recGrowEdge: %SystemInt32, 1004\n    __recGrowBase: %SystemInt32, 1004\n   
+    __recGrowZeros: %SystemInt32, 0\n    __recGrowTotal: %SystemInt32, 0\n    __recGrowCond:
+    %SystemBoolean, null\n    __recGrowJump: %SystemUInt32, 0xFFFFFFFC\n    __recGrowStop:
+    %SystemObjectArray, null\n    __recGrowStopOut: %SystemObject, null\n    __const_0:
+    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32, 0\n   
+    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1: %SystemDouble,
+    -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2: %SystemDouble,
+    0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
+    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
+    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
+    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
+    %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble, 0\n   
+    ___VvbcFlush_intnl_0: %SystemDouble, 0\n    __const_7: %SystemString, \" t0=\"\n   
+    __const_8: %SystemInt32, 0\n    ___VvbcFlush_intnl_1: %SystemDouble, 0\n    __const_9:
+    %SystemInt32, 3\n    __retaddr_0: %SystemUInt32, 0x00000334\n    ___VvbcFlush_intnl_2:
+    %SystemString, null\n    ___VvbcFlush_intnl_3: %SystemString, null\n    __const_10:
+    %SystemString, \" t1=\"\n    ___VvbcFlush_intnl_4: %SystemString, null\n    __retaddr_1:
+    %SystemUInt32, 0x000003CC\n    ___VvbcFlush_intnl_5: %SystemString, null\n   
+    ___VvbcFlush_intnl_6: %SystemString, null\n    __const_11: %SystemString, \"
+    component=\"\n    ___VvbcFlush_intnl_7: %SystemString, null\n    ___VvbcFlush_intnl_8:
     %SystemString, null\n    ___VvbcFlush_intnl_9: %SystemString, null\n    __const_12:
     %SystemString, \" obj=\"\n    ___VvbcFlush_intnl_10: %SystemString, null\n   
     __const_13: %UnityEngineGameObject, this\n    ___VvbcFlush_intnl_11: %SystemString,
@@ -717,27 +808,28 @@ MonoBehaviour:
     __const_39: %SystemString, \".\"\n    __VvbcFixed__SystemDouble_SystemInt32_intnl_24:
     %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_intnl_25: %SystemString,
     null\n    __const_40: %SystemBoolean, null\n    __retaddr_5: %SystemUInt32, 0x0000100C\n   
-    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __const_41: %UnityEngineObject,
-    null\n    __OnOwnershipTransferred_intnl_1: %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_2:
-    %VRCUdonUdonBehaviour, null\n    __recStack_SystemDouble: %SystemDoubleArray,
-    null\n    __const_42: %SystemString, \"_BodyOwnershipChanged\"\n    __OnOwnershipTransferred_intnl_3:
-    %SystemInt32, 0\n    __OnOwnershipTransferred_intnl_4: %SystemBoolean, null\n   
-    __OnOwnershipTransferred_intnl_5: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_6:
-    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_7: %SystemDouble, 0\n   
-    __OnOwnershipTransferred_intnl_8: %SystemDouble, 0\n    __const_43: %SystemInt32,
-    10\n    __OnOwnershipTransferred_intnl_9: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_10:
-    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_11: %SystemDouble, 0\n   
-    __OnOwnershipTransferred_intnl_12: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_13:
-    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_14: %SystemDouble, 0\n   
-    __OnOwnershipTransferred_intnl_15: %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_16:
-    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_17: %SystemBoolean, null\n   
-    __OnOwnershipTransferred_intnl_18: %SystemDouble, 0\n    __const_44: %SystemDouble,
-    100000\n    __OnOwnershipTransferred_intnl_19: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_20:
-    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_21: %SystemDouble, 0\n   
-    __OnOwnershipTransferred_intnl_22: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_23:
-    %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_24: %SystemDouble, 0\n   
-    __const_45: %VRCUdonUdonBehaviour, this\n    __const_46: %SystemString, \"_VvbcFlush\"\n   
-    __const_47: %VRCUdonCommonEnumsEventTiming, null\n.data_end\n.code_start\n   
+    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __retaddr_6: %SystemUInt32,
+    0x000010B4\n    __const_41: %UnityEngineObject, null\n    __OnOwnershipTransferred_intnl_1:
+    %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_2: %VRCUdonUdonBehaviour,
+    null\n    __retaddr_7: %SystemUInt32, 0x00001638\n    __const_42: %SystemString,
+    \"_BodyOwnershipChanged\"\n    __OnOwnershipTransferred_intnl_3: %SystemInt32,
+    0\n    __OnOwnershipTransferred_intnl_4: %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_5:
+    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_6: %SystemDouble, 0\n   
+    __OnOwnershipTransferred_intnl_7: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_8:
+    %SystemDouble, 0\n    __const_43: %SystemInt32, 10\n    __OnOwnershipTransferred_intnl_9:
+    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_10: %SystemDouble, 0\n   
+    __OnOwnershipTransferred_intnl_11: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_12:
+    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_13: %SystemDouble, 0\n   
+    __OnOwnershipTransferred_intnl_14: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_15:
+    %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_16: %SystemDouble, 0\n   
+    __OnOwnershipTransferred_intnl_17: %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_18:
+    %SystemDouble, 0\n    __const_44: %SystemDouble, 100000\n    __OnOwnershipTransferred_intnl_19:
+    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_20: %SystemDouble, 0\n   
+    __OnOwnershipTransferred_intnl_21: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_22:
+    %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_23: %SystemBoolean, null\n   
+    __OnOwnershipTransferred_intnl_24: %SystemDouble, 0\n    __const_45: %VRCUdonUdonBehaviour,
+    this\n    __const_46: %SystemString, \"_VvbcFlush\"\n    __const_47: %VRCUdonCommonEnumsEventTiming,
+    null\n    __const_48: %SystemInt32, 10000\n    __const_49: %SystemInt32, 9999\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
     COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1001,14 +1093,14 @@ MonoBehaviour:
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnOwnershipTransferred_intnl_0\n        COPY\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
     PUSH, __OnOwnershipTransferred_vvbcStart\n        COPY\n        PUSH, onOwnershipTransferredPlayer\n       
-    PUSH, __OnOwnershipTransferred___inl1__player\n        COPY\n        PUSH, bat\n       
-    PUSH, __const_41\n        PUSH, __OnOwnershipTransferred_intnl_1\n        EXTERN,
-    \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_1\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L1\n       
-    PUSH, bat\n        PUSH, __OnOwnershipTransferred___inl1____t0\n        COPY\n       
-    PUSH, __OnOwnershipTransferred___inl1____t0\n        PUSH, __OnOwnershipTransferred_intnl_2\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onOwnershipTransferredPlayer\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __OnOwnershipTransferred___inl1__player\n        COPY\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L0\n       
+    PUSH, __retaddr_6\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __OnOwnershipTransferred_L0:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, onOwnershipTransferredPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_vvbcStart\n       
@@ -1083,6 +1175,29 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, bat\n        PUSH, __const_41\n        PUSH, __OnOwnershipTransferred_intnl_1\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnOwnershipTransferred_intnl_1\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L2\n       
+    PUSH, bat\n        PUSH, __OnOwnershipTransferred___inl1____t0\n        COPY\n       
+    PUSH, __OnOwnershipTransferred___inl1____t0\n        PUSH, __OnOwnershipTransferred_intnl_2\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L3\n       
+    PUSH, __retaddr_7\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __OnOwnershipTransferred_L3:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, __OnOwnershipTransferred___inl1__player\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -1093,6 +1208,8 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __OnOwnershipTransferred_intnl_2\n        PUSH, __const_42\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_2\n       
@@ -1101,6 +1218,18 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1__player\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnOwnershipTransferred_L2:\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1156,16 +1285,16 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onOwnershipTransferredPlayer\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnOwnershipTransferred_L1:\n       
-    PUSH, __OnOwnershipTransferred_vvbcStart\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __OnOwnershipTransferred_vvbcStart\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
     COPY\n        PUSH, _vvbcDepth\n        PUSH, __OnOwnershipTransferred___inl2____t0\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl2____t0\n        PUSH, __const_0\n       
     PUSH, __OnOwnershipTransferred_intnl_3\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __OnOwnershipTransferred_intnl_3\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, __OnOwnershipTransferred___inl2__start\n        PUSH, __const_17\n       
     PUSH, __OnOwnershipTransferred_intnl_4\n        EXTERN, \"SystemDouble.__op_LessThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_4\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L2\n       
-    JUMP, __OnOwnershipTransferred_L9\n    __OnOwnershipTransferred_L2:\n       
+    PUSH, __OnOwnershipTransferred_intnl_4\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L4\n       
+    JUMP, __OnOwnershipTransferred_L11\n    __OnOwnershipTransferred_L4:\n       
     PUSH, __OnOwnershipTransferred_intnl_5\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
     PUSH, __OnOwnershipTransferred_intnl_5\n        PUSH, __OnOwnershipTransferred___inl2__now\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl2__now\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
@@ -1201,15 +1330,15 @@ MonoBehaviour:
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __OnOwnershipTransferred___inl2__elapsed\n        PUSH, __OnOwnershipTransferred_intnl_14\n       
     PUSH, __OnOwnershipTransferred_intnl_15\n        EXTERN, \"SystemDouble.__op_GreaterThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_15\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L5\n       
+    PUSH, __OnOwnershipTransferred_intnl_15\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L7\n       
     PUSH, _vvbcStats\n        PUSH, __OnOwnershipTransferred___inl2____t7\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl2____t7\n        PUSH, __const_28\n       
     PUSH, __OnOwnershipTransferred___inl2__elapsed\n        EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n   
-    __OnOwnershipTransferred_L5:\n        PUSH, _vvbcStats\n        PUSH, __const_0\n       
+    __OnOwnershipTransferred_L7:\n        PUSH, _vvbcStats\n        PUSH, __const_0\n       
     PUSH, __OnOwnershipTransferred_intnl_16\n        EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n       
     PUSH, __OnOwnershipTransferred_intnl_16\n        PUSH, __const_17\n        PUSH,
     __OnOwnershipTransferred_intnl_17\n        EXTERN, \"SystemDouble.__op_Equality__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_17\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L6\n       
+    PUSH, __OnOwnershipTransferred_intnl_17\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L8\n       
     PUSH, _vvbcStats\n        PUSH, __OnOwnershipTransferred___inl2____t8\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl2____t8\n        PUSH, __const_8\n       
     PUSH, __OnOwnershipTransferred___inl2__start\n        EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
@@ -1224,12 +1353,12 @@ MonoBehaviour:
     PUSH, __OnOwnershipTransferred_intnl_21\n        EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, __OnOwnershipTransferred___inl2____t9\n        PUSH, __const_0\n       
     PUSH, __OnOwnershipTransferred_intnl_21\n        EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
-    JUMP, __OnOwnershipTransferred_L9\n    __OnOwnershipTransferred_L6:\n       
+    JUMP, __OnOwnershipTransferred_L11\n    __OnOwnershipTransferred_L8:\n       
     PUSH, _vvbcStats\n        PUSH, __const_0\n        PUSH, __OnOwnershipTransferred_intnl_22\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __OnOwnershipTransferred___inl2__now\n        PUSH, __OnOwnershipTransferred_intnl_22\n       
     PUSH, __OnOwnershipTransferred_intnl_23\n        EXTERN, \"SystemDouble.__op_GreaterThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_23\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L9\n       
+    PUSH, __OnOwnershipTransferred_intnl_23\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L11\n       
     PUSH, _vvbcStats\n        PUSH, __OnOwnershipTransferred___inl2____t10\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl2__now\n        PUSH, __const_29\n       
     PUSH, __OnOwnershipTransferred_intnl_24\n        EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -1237,7 +1366,41 @@ MonoBehaviour:
     PUSH, __OnOwnershipTransferred_intnl_24\n        EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __const_45\n        PUSH, __const_46\n        PUSH, __const_0\n       
     PUSH, __const_47\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __OnOwnershipTransferred_L9:\n        JUMP_INDIRECT, __OnOwnershipTransferred_retjump\n.code_end\n"
+    __OnOwnershipTransferred_L11:\n        JUMP_INDIRECT, __OnOwnershipTransferred_retjump\n   
+    __recGrowBlock:\n        PUSH, __recGrowBase\n        PUSH, __recGrowSpLimit\n       
+    PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_48\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
+    __recGrowStop\n        PUSH, __const_8\n        PUSH, __recGrowStopOut\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __recGrowBlockGrow:\n       
+    PUSH, __recSp\n        PUSH, __recGrowEdge\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockDone\n        PUSH,
+    __recGrowCap\n        PUSH, __recGrowCap\n        PUSH, __recGrowCap\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemObjectArray\n        EXTERN,
+    \"SystemObjectArray.__ctor__SystemInt32__SystemObjectArray\"\n        PUSH, __recStack\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recStack\n        COPY\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemDoubleArray\n        EXTERN,
+    \"SystemDoubleArray.__ctor__SystemInt32__SystemDoubleArray\"\n        PUSH, __recStack_SystemDouble\n       
+    PUSH, __recGrowSystemDoubleArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemDoubleArray\n        PUSH, __recStack_SystemDouble\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __const_0\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
+    __recGrowBase\n        PUSH, __const_49\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
+    __const_49\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
+    __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   optAfterUasm: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    bat: %VRCUdonUdonBehaviour, null\n    __refl_typeid: %SystemInt64, null\n   
@@ -1276,10 +1439,18 @@ MonoBehaviour:
     null\n    __OnOwnershipTransferred___inl2____t9: %SystemDoubleArray, null\n   
     __OnOwnershipTransferred___inl2____t10: %SystemDoubleArray, null\n    __OnOwnershipTransferred_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
-    %SystemInt32, 0\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
-    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
-    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    %SystemInt32, 0\n    __recStack_SystemDouble: %SystemDoubleArray, null\n    __recGrowSystemObjectArray:
+    %SystemObjectArray, null\n    __recGrowSystemDoubleArray: %SystemDoubleArray,
+    null\n    __recGrowCap: %SystemInt32, 1024\n    __recGrowDepth: %SystemInt32,
+    0\n    __recGrowSpLimit: %SystemInt32, 1004\n    __recGrowFrame: %SystemInt32,
+    19\n    __recGrowEdge: %SystemInt32, 1004\n    __recGrowBase: %SystemInt32, 1004\n   
+    __recGrowZeros: %SystemInt32, 0\n    __recGrowTotal: %SystemInt32, 0\n    __recGrowCond:
+    %SystemBoolean, null\n    __recGrowJump: %SystemUInt32, 0xFFFFFFFC\n    __recGrowStop:
+    %SystemObjectArray, null\n    __recGrowStopOut: %SystemObject, null\n    __const_0:
+    %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
+    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
+    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
+    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -1339,10 +1510,10 @@ MonoBehaviour:
     __VvbcFixed__SystemDouble_SystemInt32_intnl_22: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_intnl_23:
     %SystemString, null\n    __const_39: %SystemString, \".\"\n    __VvbcFixed__SystemDouble_SystemInt32_intnl_24:
     %SystemString, null\n    __const_40: %SystemBoolean, null\n    __retaddr_5: %SystemUInt32,
-    0x00000D90\n    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __const_41:
-    %UnityEngineObject, null\n    __OnOwnershipTransferred_intnl_1: %SystemBoolean,
-    null\n    __OnOwnershipTransferred_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __recStack_SystemDouble: %SystemDoubleArray, null\n    __const_42: %SystemString,
+    0x00000D90\n    __OnOwnershipTransferred_intnl_0: %SystemDouble, 0\n    __retaddr_6:
+    %SystemUInt32, 0x00000E38\n    __const_41: %UnityEngineObject, null\n    __OnOwnershipTransferred_intnl_1:
+    %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_2: %VRCUdonUdonBehaviour,
+    null\n    __retaddr_7: %SystemUInt32, 0x000013BC\n    __const_42: %SystemString,
     \"_BodyOwnershipChanged\"\n    __OnOwnershipTransferred_intnl_4: %SystemBoolean,
     null\n    __OnOwnershipTransferred_intnl_8: %SystemDouble, 0\n    __const_43:
     %SystemInt32, 10\n    __OnOwnershipTransferred_intnl_10: %SystemDouble, 0\n   
@@ -1356,9 +1527,10 @@ MonoBehaviour:
     __OnOwnershipTransferred_intnl_22: %SystemDouble, 0\n    __OnOwnershipTransferred_intnl_23:
     %SystemBoolean, null\n    __OnOwnershipTransferred_intnl_24: %SystemDouble, 0\n   
     __const_45: %VRCUdonUdonBehaviour, this\n    __const_46: %SystemString, \"_VvbcFlush\"\n   
-    __const_47: %VRCUdonCommonEnumsEventTiming, null\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
-    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    __const_47: %VRCUdonCommonEnumsEventTiming, null\n    __const_48: %SystemInt32,
+    10000\n    __const_49: %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -1586,13 +1758,14 @@ MonoBehaviour:
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnOwnershipTransferred_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnOwnershipTransferred_vvbcStart\n        COPY\n        PUSH, onOwnershipTransferredPlayer\n       
-    PUSH, __OnOwnershipTransferred___inl1__player\n        COPY\n        PUSH, bat\n       
-    PUSH, __const_41\n        PUSH, __OnOwnershipTransferred_intnl_1\n        EXTERN,
-    \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_1\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L1\n       
-    PUSH, bat\n        PUSH, __OnOwnershipTransferred_intnl_2\n        COPY\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onOwnershipTransferredPlayer\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __OnOwnershipTransferred___inl1__player\n        COPY\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L0\n       
+    PUSH, __retaddr_6\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __OnOwnershipTransferred_L0:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, onOwnershipTransferredPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_vvbcStart\n       
@@ -1603,7 +1776,8 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, bat\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
@@ -1666,15 +1840,41 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, bat\n        PUSH, __const_41\n        PUSH, __OnOwnershipTransferred_intnl_1\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __OnOwnershipTransferred_intnl_1\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L2\n       
+    PUSH, bat\n        PUSH, __OnOwnershipTransferred___inl1____t0\n        COPY\n       
+    PUSH, bat\n        PUSH, __OnOwnershipTransferred_intnl_2\n        COPY\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L3\n       
+    PUSH, __retaddr_7\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __OnOwnershipTransferred_L3:\n        PUSH, __recStack\n        PUSH, __recSp\n       
+    PUSH, __OnOwnershipTransferred___inl1__player\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, bat\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __OnOwnershipTransferred_intnl_2\n        PUSH, __const_42\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_2\n       
@@ -1683,6 +1883,18 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_1\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1____t0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred___inl1__player\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnOwnershipTransferred_L2:\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnOwnershipTransferred_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1738,15 +1950,15 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onOwnershipTransferredPlayer\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnOwnershipTransferred_L1:\n       
-    PUSH, __OnOwnershipTransferred_vvbcStart\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __OnOwnershipTransferred_vvbcStart\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
     COPY\n        PUSH, _vvbcDepth\n        PUSH, __OnOwnershipTransferred___inl2____t0\n       
     COPY\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __OnOwnershipTransferred_vvbcStart\n        PUSH, __const_17\n        PUSH,
     __OnOwnershipTransferred_intnl_4\n        EXTERN, \"SystemDouble.__op_LessThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_4\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L2\n       
-    JUMP, __OnOwnershipTransferred_L9\n    __OnOwnershipTransferred_L2:\n       
+    PUSH, __OnOwnershipTransferred_intnl_4\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L4\n       
+    JUMP, __OnOwnershipTransferred_L11\n    __OnOwnershipTransferred_L4:\n       
     PUSH, __OnOwnershipTransferred___inl2__now\n        EXTERN, \"UnityEngineTime.__get_realtimeSinceStartupAsDouble__SystemDouble\"\n       
     PUSH, __OnOwnershipTransferred___inl2__now\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
     PUSH, __OnOwnershipTransferred___inl2__elapsed\n        EXTERN, \"SystemDouble.__op_Subtraction__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -1777,15 +1989,15 @@ MonoBehaviour:
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __OnOwnershipTransferred___inl2__elapsed\n        PUSH, __OnOwnershipTransferred_intnl_14\n       
     PUSH, __OnOwnershipTransferred_intnl_15\n        EXTERN, \"SystemDouble.__op_GreaterThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_15\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L5\n       
+    PUSH, __OnOwnershipTransferred_intnl_15\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L7\n       
     PUSH, _vvbcStats\n        PUSH, __OnOwnershipTransferred___inl2____t7\n       
     COPY\n        PUSH, _vvbcStats\n        PUSH, __const_28\n        PUSH, __OnOwnershipTransferred___inl2__elapsed\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n   
-    __OnOwnershipTransferred_L5:\n        PUSH, _vvbcStats\n        PUSH, __const_0\n       
+    __OnOwnershipTransferred_L7:\n        PUSH, _vvbcStats\n        PUSH, __const_0\n       
     PUSH, __OnOwnershipTransferred_intnl_16\n        EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n       
     PUSH, __OnOwnershipTransferred_intnl_16\n        PUSH, __const_17\n        PUSH,
     __OnOwnershipTransferred_intnl_17\n        EXTERN, \"SystemDouble.__op_Equality__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_17\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L6\n       
+    PUSH, __OnOwnershipTransferred_intnl_17\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L8\n       
     PUSH, _vvbcStats\n        PUSH, __OnOwnershipTransferred___inl2____t8\n       
     COPY\n        PUSH, _vvbcStats\n        PUSH, __const_8\n        PUSH, __OnOwnershipTransferred___inl2__start\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
@@ -1800,12 +2012,12 @@ MonoBehaviour:
     PUSH, __OnOwnershipTransferred_intnl_21\n        EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, _vvbcStats\n        PUSH, __const_0\n        PUSH, __OnOwnershipTransferred_intnl_21\n       
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
-    JUMP, __OnOwnershipTransferred_L9\n    __OnOwnershipTransferred_L6:\n       
+    JUMP, __OnOwnershipTransferred_L11\n    __OnOwnershipTransferred_L8:\n       
     PUSH, _vvbcStats\n        PUSH, __const_0\n        PUSH, __OnOwnershipTransferred_intnl_22\n       
     EXTERN, \"SystemDoubleArray.__Get__SystemInt32__SystemDouble\"\n        PUSH,
     __OnOwnershipTransferred___inl2__now\n        PUSH, __OnOwnershipTransferred_intnl_22\n       
     PUSH, __OnOwnershipTransferred_intnl_23\n        EXTERN, \"SystemDouble.__op_GreaterThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
-    PUSH, __OnOwnershipTransferred_intnl_23\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L9\n       
+    PUSH, __OnOwnershipTransferred_intnl_23\n        JUMP_IF_FALSE, __OnOwnershipTransferred_L11\n       
     PUSH, _vvbcStats\n        PUSH, __OnOwnershipTransferred___inl2____t10\n       
     COPY\n        PUSH, __OnOwnershipTransferred___inl2__now\n        PUSH, __const_29\n       
     PUSH, __OnOwnershipTransferred_intnl_24\n        EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -1813,7 +2025,41 @@ MonoBehaviour:
     EXTERN, \"SystemDoubleArray.__Set__SystemInt32_SystemDouble__SystemVoid\"\n       
     PUSH, __const_45\n        PUSH, __const_46\n        PUSH, __const_0\n       
     PUSH, __const_47\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __OnOwnershipTransferred_L9:\n        JUMP_INDIRECT, __OnOwnershipTransferred_retjump\n.code_end\n"
+    __OnOwnershipTransferred_L11:\n        JUMP_INDIRECT, __OnOwnershipTransferred_retjump\n   
+    __recGrowBlock:\n        PUSH, __recGrowBase\n        PUSH, __recGrowSpLimit\n       
+    PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_48\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
+    __recGrowStop\n        PUSH, __const_8\n        PUSH, __recGrowStopOut\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __recGrowBlockGrow:\n       
+    PUSH, __recSp\n        PUSH, __recGrowEdge\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockDone\n        PUSH,
+    __recGrowCap\n        PUSH, __recGrowCap\n        PUSH, __recGrowCap\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemObjectArray\n        EXTERN,
+    \"SystemObjectArray.__ctor__SystemInt32__SystemObjectArray\"\n        PUSH, __recStack\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recStack\n        COPY\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemDoubleArray\n        EXTERN,
+    \"SystemDoubleArray.__ctor__SystemInt32__SystemDoubleArray\"\n        PUSH, __recStack_SystemDouble\n       
+    PUSH, __recGrowSystemDoubleArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemDoubleArray\n        PUSH, __recStack_SystemDouble\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __const_0\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
+    __recGrowEdge\n        PUSH, __const_49\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
+    __const_49\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
+    __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   optBeforeInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BatBodyOwnershipBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
@@ -1825,6 +2071,8 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_scaled\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_whole\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__recStack\tArrayAlloc\t=SystemObjectArray\t1024\t\t\t\t\t"
+  - "=__recStack_SystemDouble\tArrayAlloc\t=SystemDoubleArray\t1024\t\t\t\t\t"
+  - "=__recGrowStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__const_14\tPrimConst\t=SystemChar\t0\tChar:= \t\t\t\t"
   - "=__const_15\tPrimConst\t=SystemChar\t0\tChar:=_\t\t\t\t"
   - "=__const_30\tPrimConst\t=SystemInt64\t0\tInt64:=1000\t\t\t\t"
@@ -1838,7 +2086,6 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_13\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_19\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_20\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
-  - "=__recStack_SystemDouble\tArrayAlloc\t=SystemDoubleArray\t1024\t\t\t\t\t"
   - "=__const_47\tEnumConst\t=VRCUdonCommonEnumsEventTiming\t0\t\tInt32:=0\t\t\t"
   optAfterInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BatBodyOwnershipBehaviour\x01String:=none"
@@ -1851,6 +2098,8 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_scaled\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_whole\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__recStack\tArrayAlloc\t=SystemObjectArray\t1024\t\t\t\t\t"
+  - "=__recStack_SystemDouble\tArrayAlloc\t=SystemDoubleArray\t1024\t\t\t\t\t"
+  - "=__recGrowStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__const_14\tPrimConst\t=SystemChar\t0\tChar:= \t\t\t\t"
   - "=__const_15\tPrimConst\t=SystemChar\t0\tChar:=_\t\t\t\t"
   - "=__const_30\tPrimConst\t=SystemInt64\t0\tInt64:=1000\t\t\t\t"
@@ -1862,13 +2111,12 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_13\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_19\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_20\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
-  - "=__recStack_SystemDouble\tArrayAlloc\t=SystemDoubleArray\t1024\t\t\t\t\t"
   - "=__const_47\tEnumConst\t=VRCUdonCommonEnumsEventTiming\t0\t\tInt32:=0\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 204
-  optExternAfter: 204
-  optInsnBefore: 1077
-  optInsnAfter: 961
-  optBytesBefore: 8308
-  optBytesAfter: 7532
+  optExternBefore: 236
+  optExternAfter: 236
+  optInsnBefore: 1234
+  optInsnAfter: 1121
+  optBytesBefore: 9540
+  optBytesAfter: 8784
   optStage: ran
