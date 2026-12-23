@@ -449,9 +449,15 @@ throw). So:
   values), so it is accepted without starting the flight or its contact sound again;
 - a client that saw itself as the owner when the event arrived and still does
   `HitOwnerCheckSeconds` (0.3 s) later answers the batter with one event (`HitAnswer`). In ordinary
-  play the batter's ownership has arrived by then and nothing is sent. On `split` the batter
-  requests the ball again, even though it already sees itself as the owner, and sends its Hit again
-  (`RepairHitOwnership`, bounded like a conflict republish); this works with diagnostics off;
+  play the batter's ownership has arrived by then and nothing is sent. On `split` a batter that sees
+  itself as the owner hands its view of the ball to the answering player, which has published the Hit
+  as its own state (asking for the ball again had no effect there, issue #60); otherwise it requests
+  the ball and sends its Hit again (`RepairHitOwnership`, bounded like a conflict republish). This
+  works with diagnostics off;
+- a Hit struck within `RetakeDelaySeconds` of another player's transfer waits for its ownership
+  request ([ball network](ball-network-prototype.md#diagnostics)), not for its event. When the owner's
+  copy of that Hit arrives first, it is accepted without a request and without starting the flight
+  again;
 - **a Hit that does not arrive within `HitAcceptSeconds` (2 s) of its contact is discarded.** A Hit
   event older than that is not applied; a Hit snapshot that reaches a client showing a catch of that
   pitch (or what followed it) later than that does not replace it, and the publisher of the
@@ -465,8 +471,7 @@ throw). So:
   ([server time](server-time.md)); a snapshot handled without a reception clock, and a late Hit
   that meets no catch of its pitch, are not discarded.
 
-The split itself can only be confirmed on devices (it is not known whether a client that already
-sees itself as the owner sends a real ownership request); the simulation covers the batter's
+The split itself can only be confirmed on devices; the simulation covers the batter's
 snapshots never arriving ([simulation](clientsim-simulation.md), `F5_Catcher_HitSnapshotLost_*`).
 
 **The catcher's own catch waits for a new owner's state (issue #14).** VRChat drops what other
@@ -479,6 +484,10 @@ published: the catcher sees the ball in the glove, nobody else sees a catch, and
 it. The wait ends when
 
 - a Hit of that pitch arrives: the catch is cancelled and the batted ball shown (`YieldToHit`);
+- that owner's own catch of the same pitch (or its throw) arrives, even while it is itself held back
+  here: the player who published first keeps the ball. The catch is given up without a request, and
+  the ball stays in this glove until the other catch is shown (issue #60: requesting it at the end of
+  the wait, moments after the transfer, split the views of the owner);
 - any other state of that owner is accepted: the catch is requested and contested as usual;
 - `OwnPitchCatchHoldSeconds` (0.75 s) pass: the catch is requested and published.
 

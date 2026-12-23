@@ -14,8 +14,9 @@ using VRC.SDKBase;
 //
 // The program RenderTexture is made at START at the chosen resolution, swapped in the same frame
 // when the resolution changes while running, and released at STOP. The fit renderer's transform
-// is the fit volume: a VRChat camera inside it shows the feed (VVBC/BroadcastFit shader). The
-// settings (resolution, graphics, desktop full screen) are kept in PlayerData.
+// is the fit volume: a VRChat camera inside it shows the feed (VVBC/BroadcastFit shader), and a
+// desktop player standing in it with the VRChat camera off gets the feed over the whole screen.
+// The settings (resolution, graphics) are kept in PlayerData.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BroadcastControllerBehaviour : TsukimiBehaviour
 {
@@ -100,7 +101,6 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
     }
 #endif
     private const string KeyResolution = "vvbc.broadcast.resolution";
-    private const string KeyDesktopFullScreen = "vvbc.broadcast.desktopFullScreen";
     private const string KeyGraphics = "vvbc.broadcast.graphics";
     public const float CameraCheckSeconds = 0.5f;
 
@@ -117,15 +117,15 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
     public Camera graphicsCamera;
     [Tooltip("Fit renderer: its transform is the fit volume (a unit cube) in the streaming room.")]
     public Renderer fitRenderer;
-    [Tooltip("Desktop full-screen renderer.")]
+    [Tooltip("Desktop full-screen renderer; on the PlayerLocal layer, so only the player's own camera draws it.")]
     public Renderer screenRenderer;
 
     // Read by the desk.
     [HideInInspector] public bool started;
     [HideInInspector] public int resolution = BroadcastRules.DefaultResolution;
-    [HideInInspector] public bool desktopFullScreen;
     [HideInInspector] public bool graphicsOn = true;
     [HideInInspector] public bool cameraInFrame;
+    [HideInInspector] public bool viewerInArea;
     [HideInInspector] public bool inVr;
     [HideInInspector] public RenderTexture feed;
 
@@ -154,6 +154,7 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
     {
         if (started) return;
         started = true;
+        viewerInArea = false;
         MakeFeed();
         if (rig != null) rig.SetActive(true);
         if (keys != null) keys.SetActive(!inVr);
@@ -173,6 +174,7 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
     {
         if (!started) return;
         started = false;
+        viewerInArea = false;
         if (director != null) director.End();
         if (graphics != null) graphics.End();
         if (rig != null) rig.SetActive(false);
@@ -194,17 +196,6 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         if (desk != null) desk.Refresh();
     }
 
-    public void SetDesktopFullScreen(bool value)
-    {
-        if (value == desktopFullScreen) return;
-        desktopFullScreen = value;
-        if (_restored) PlayerData.SetBool(KeyDesktopFullScreen, value);
-        ApplyOutputs();
-        if (desk != null) desk.Refresh();
-    }
-
-    public void ToggleDesktopFullScreen() { SetDesktopFullScreen(!desktopFullScreen); }
-
     public void SetGraphics(bool value)
     {
         if (value == graphicsOn) return;
@@ -224,27 +215,24 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         if (!Utilities.IsValid(player) || !player.isLocal || _restored) return;
         _restored = true;
         int storedResolution = resolution;
-        bool storedFullScreen = desktopFullScreen;
         bool storedGraphics = graphicsOn;
         if (PlayerData.TryGetInt(player, KeyResolution, out int r)) storedResolution = BroadcastRules.ClampResolution(r);
-        if (PlayerData.TryGetBool(player, KeyDesktopFullScreen, out bool f)) storedFullScreen = f;
         if (PlayerData.TryGetBool(player, KeyGraphics, out bool g)) storedGraphics = g;
-        ApplyRestored(storedResolution, storedFullScreen, storedGraphics);
+        ApplyRestored(storedResolution, storedGraphics);
     }
 
     // The stored values replace the defaults (or a change made before they were read).
-    public void ApplyRestored(int storedResolution, bool storedFullScreen, bool storedGraphics)
+    public void ApplyRestored(int storedResolution, bool storedGraphics)
     {
         bool resized = storedResolution != resolution;
         resolution = storedResolution;
-        desktopFullScreen = storedFullScreen;
         graphicsOn = storedGraphics;
         if (started && resized) MakeFeed();
         ApplyOutputs();
         if (desk != null) desk.Refresh();
     }
 
-    // ---- VRChat camera in the fit volume (2 Hz while started) ----
+    // ---- VRChat camera and desktop player in the fit volume (2 Hz while started) ----
 
 #if VVBC_PROFILING
     public void _CheckCamera() { double vvbcStart = VvbcBegin(false); VvbcBodyU_CheckCamera(); VvbcEnd(vvbcStart); }
@@ -259,9 +247,23 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
             return;
         }
         bool inFrame = false;
-        VRCCameraSettings camera = VRCCameraSettings.PhotoCamera;
-        if (camera != null && camera.Active && fitRenderer != null)
-            inFrame = BroadcastRules.InsideUnitBox(fitRenderer.transform.InverseTransformPoint(camera.Position));
+        bool inArea = false;
+        if (fitRenderer != null)
+        {
+            Transform volume = fitRenderer.transform;
+            VRCCameraSettings camera = VRCCameraSettings.PhotoCamera;
+            bool cameraActive = camera != null && camera.Active;
+            if (cameraActive) inFrame = BroadcastRules.InsideUnitBox(volume.InverseTransformPoint(camera.Position));
+            VRCPlayerApi local = Networking.LocalPlayer;
+            if (Utilities.IsValid(local))
+                inArea = BroadcastRules.FillsScreen(inVr, cameraActive,
+                    volume.InverseTransformPoint(local.GetPosition() + Vector3.up * BroadcastRules.ViewerLift));
+        }
+        if (inArea != viewerInArea)
+        {
+            viewerInArea = inArea;
+            ApplyOutputs();
+        }
         if (inFrame != cameraInFrame)
         {
             cameraInFrame = inFrame;
@@ -318,7 +320,7 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
     }
 
     // The program camera and the fit renderer while started; the full-screen renderer while started
-    // on desktop with the setting on; the graphics camera while started with graphics on. Both
+    // and the desktop player stands in the fit volume; the graphics camera while started with graphics on. Both
     // cameras are switched here: the VRChat client turns the program camera's component off when the
     // world loads (device log 2026-12-17), so activating the rig alone leaves it off.
     private void ApplyOutputs()
@@ -326,6 +328,6 @@ public partial class BroadcastControllerBehaviour : TsukimiBehaviour
         if (programCamera != null) programCamera.enabled = started;
         if (graphicsCamera != null) graphicsCamera.enabled = started && graphicsOn;
         if (fitRenderer != null) fitRenderer.enabled = started;
-        if (screenRenderer != null) screenRenderer.enabled = started && desktopFullScreen && !inVr;
+        if (screenRenderer != null) screenRenderer.enabled = started && viewerInArea;
     }
 }

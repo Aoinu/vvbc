@@ -227,6 +227,7 @@ public partial class BallBehaviour
         // Every other client sees the catcher as the owner.
         Networking.SetOwner(catcher, gameObject);
         HitAnswerArrives(catcher, batter.playerId, pitcher.playerId, 7, AnswerSplit);
+        RetakeWaitPassesForTest();
         Assert.AreEqual(batter.playerId, OwnerId(), "the batter takes the ball back");
         Assert.IsTrue(_acceptedSequence > published, "and sends its Hit again");
         Assert.AreEqual((byte)HitState, _kind);
@@ -237,6 +238,64 @@ public partial class BallBehaviour
         HitAnswerArrives(catcher, batter.playerId, pitcher.playerId, 6, AnswerSplit);
         HitAnswerArrives(catcher, catcher.playerId, pitcher.playerId, 7, AnswerSplit);
         Assert.AreEqual(again, _acceptedSequence);
+    }
+
+    // Asking for the ball again has no effect on a client that already sees itself as its owner
+    // (issue #60): its view follows the answering owner, which published the Hit as its own state.
+    [TsukimiTest]
+    public void ABatterThatSeesItselfAsTheOwnerFollowsTheOwnerThatAnswersASplit()
+    {
+        VRCPlayerApi pitcher = Mimic.Join();
+        VRCPlayerApi batter = Mimic.Join();
+        VRCPlayerApi catcher = Mimic.Join();
+        Networking.SetOwner(pitcher, gameObject);
+        Mimic.Become(batter);
+        TheBatterHitForTest(pitcher, batter);
+        Assert.AreEqual(batter.playerId, OwnerId());
+        int published = _acceptedSequence;
+        HitAnswerArrives(catcher, batter.playerId, pitcher.playerId, 7, AnswerSplit);
+        Assert.AreEqual(catcher.playerId, OwnerId());
+        Assert.AreEqual(HitState, _acceptedKind, "the Hit stands");
+        Assert.AreEqual(published, _acceptedSequence, "and is not sent again");
+    }
+
+    // The batter struck the pitch right after another player's transfer, and that owner publishes
+    // the Hit of the event before the batter has taken the ball.
+    [TsukimiTest]
+    public void AHitThatWaitsForTheBallIsNotRequestedOnceTheOwnerPublishedIt()
+    {
+        VRCPlayerApi pitcher = Mimic.Join();
+        VRCPlayerApi batter = Mimic.Join();
+        VRCPlayerApi catcher = Mimic.Join();
+        Networking.SetOwner(pitcher, gameObject);
+        Mimic.Become(batter);
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        AcceptedPitchForTest(pitcher.playerId, pitcher.playerId, 7);
+        Networking.SetOwner(catcher, gameObject);
+        QueueHit(Vector3.one, new Vector3(0f, 10f, 30f), Vector3.right, 10.0, batter.playerId, 0.8f, false);
+        Assert.IsTrue(_pending, "the request waits");
+        Assert.AreEqual(2, AnnouncedHitSequence(), "the Hit event does not");
+        int flight = flightSequence;
+        _sequence = 3;
+        _kind = (byte)HitState;
+        _position = Vector3.one;
+        _velocity = new Vector3(0f, 10f, 30f);
+        _spin = Vector3.right;
+        _serverTime = 10.0;
+        _batterOrHolderId = batter.playerId;
+        _hitStrengthOrWakeCoefficient = 0.8f;
+        _hold = HoldFree;
+        _publisherId = catcher.playerId;
+        _pitchPitcher = pitcher.playerId;
+        _pitchNumber = 7;
+        ReceiveSnapshot();
+        Assert.IsFalse(_pending);
+        Assert.AreEqual(HitState, _acceptedKind);
+        Assert.AreEqual(catcher.playerId, _acceptedPublisherId);
+        Assert.AreEqual(flight, flightSequence, "the flight shown is not started again");
+        RetakeWaitPassesForTest();
+        Assert.AreEqual(catcher.playerId, OwnerId(), "nothing is requested");
     }
 
     // ---- A Hit that arrives more than two seconds late ----
@@ -316,6 +375,7 @@ public partial class BallBehaviour
         ArriveOfPitch(caught + 1, HitState, HoldFree, 0, batter.playerId, 10.0, pitcher.playerId, 7, false);
         Assert.AreEqual(PossessionState, _acceptedKind);
         Assert.AreEqual(catcher.playerId, LocalHolderId(), "the ball stays in the glove");
+        RetakeWaitPassesForTest();
         Assert.AreEqual(catcher.playerId, OwnerId(), "taken back from the batter");
         Assert.IsTrue(_acceptedSequence > caught + 1, "and published above the late Hit");
         Assert.AreEqual(catcher.playerId, _publisherId);

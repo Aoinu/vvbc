@@ -297,7 +297,7 @@ public partial class ManualPitchBehaviour
         if (label == null) return;
         if (shown)
         {
-            label.transform.SetPositionAndRotation(position, Quaternion.LookRotation(_plate.valid ? _plate.normal : Vector3.forward, Vector3.up));
+            ((Component)label).transform.SetPositionAndRotation(position, Quaternion.LookRotation(_plate.valid ? _plate.normal : Vector3.forward, Vector3.up));
             label.fontSize = Mathf.Max(0.01f, poseLabelFontSize);
             label.text = text;
         }

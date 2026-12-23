@@ -55,6 +55,8 @@ public partial class BallBehaviour
     // the contact zone; any other flight by an actor whose reach the ball is in.
     private void CheckAiCatch(Vector3 ballPosition)
     {
+        // Another player just recalled the ball (FollowRecall).
+        if (_recallWait) return;
         if (_flightOrigin == PitchState)
         {
             int catcher = aiDirector.pitchCatchSlot;
@@ -124,10 +126,11 @@ public partial class BallBehaviour
     // ---- Release (the director's host, through the root adapter) ----
 
     // The AI actor that holds the ball here throws it (zero velocity: drops it). False when
-    // that actor does not hold the ball on this client.
+    // that actor does not hold the ball on this client, or while another player's recall of it is
+    // on its way (_EndRecallWait makes the director decide again).
     public bool AiRelease(int actorId, Vector3 position, Vector3 velocity, Vector3 spin, double serverTime)
     {
-        if (!AiPlanRules.IsAiActor(actorId) || _localHold == HoldFree || _localHolderId != actorId) return false;
+        if (_recallWait || !AiPlanRules.IsAiActor(actorId) || _localHold == HoldFree || _localHolderId != actorId) return false;
         if (!SnapshotSane(position, velocity, spin, Vector3.zero, 0f, serverTime)) return false;
         ReleaseAiHolder(velocity.sqrMagnitude > 0.01f);
         ExitHold();

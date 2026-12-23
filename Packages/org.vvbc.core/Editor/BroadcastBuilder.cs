@@ -88,6 +88,8 @@ namespace VVBC.Editor
         private static readonly Vector3 GraphicsSpot = new Vector3(0f, -200f, 0f);
         private const float GraphicsW = 1920f, GraphicsH = 1080f, GraphicsScale = 0.01f;
         private const int UiLayer = 5;
+        // Drawn by the player's own camera, not by the broadcast cameras.
+        private const int PlayerLocalLayer = 10;
         private const float NearClip = 0.5f, FarClip = 2000f;
         // Never drawn by the broadcast: UI (aids), PlayerLocal, UiMenu, MirrorReflection, InternalUI.
         // MirrorReflection (18) stays in: it carries the local player's full avatar (PlayerLocal is headless).
@@ -245,6 +247,7 @@ namespace VVBC.Editor
             markerRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             markerRenderer.receiveShadows = false;
             var screenObject = Child(room, "DesktopFullScreen");
+            screenObject.gameObject.layer = PlayerLocalLayer;
             var screen = QuadRenderer(screenObject.gameObject, Material(ScreenMaterialPath, 1f));
 
             var deskObject = BuildDesk(room, controller, director, out var desk);
@@ -279,7 +282,6 @@ namespace VVBC.Editor
             Set(controller, "graphicsCamera", graphicsCamera);
             Set(controller, "fitRenderer", fit);
             Set(controller, "screenRenderer", screen);
-            Set(keys, "controller", controller);
             Set(keys, "director", director);
             AddHomeRunReceiver(director);
 
@@ -544,7 +546,7 @@ namespace VVBC.Editor
             Text(rect, "InFrameLabel", Pad, belowY, 460f, 50f, "VRC CAMERA IN FRAME", FontNormal, TextColor, TextAlignmentOptions.MidlineLeft);
             var inFrameDot = Dot(rect, "InFrameDot", Pad + 470f, belowY + 12f, 26f);
             var inFrame = Text(rect, "InFrame", Pad + 510f, belowY, 200f, 50f, "NO", FontNormal, TextColor, TextAlignmentOptions.MidlineLeft);
-            Text(rect, "Keys", Pad, belowY + 70f, MonitorW, 44f, "Keys:  0 AUTO  /  1-9 cameras  /  keypad 1-6 C1W C9 C10 C12 C13 C14  /  keypad . full screen", FontSmall, MutedText, TextAlignmentOptions.MidlineLeft);
+            Text(rect, "Keys", Pad, belowY + 70f, MonitorW, 44f, "Keys:  0 AUTO  /  1-9 cameras  /  keypad 1-6 C1W C9 C10 C12 C13 C14", FontSmall, MutedText, TextAlignmentOptions.MidlineLeft);
 
             // Cameras.
             float y = HeaderH + 20f;
@@ -581,12 +583,11 @@ namespace VVBC.Editor
             };
             y += 84f;
             Text(rect, "GraphicsLabel", RightX, y, 420f, 64f, "GRAPHICS", FontNormal, TextColor, TextAlignmentOptions.MidlineLeft);
+            // The switch body lays out to the right of its rect: its right edge is set back by SwitchInset.
             var graphicsSwitch = Switch(rect, "Graphics", RightX + RightW - SwitchInset, y + 32f, "Off", "On", desk, "_GraphicsToggled");
             graphicsSwitch.SetIsOnWithoutNotify(true);
             y += 84f;
-            Text(rect, "FullScreenLabel", RightX, y, 420f, 64f, "DESKTOP FULL SCREEN", FontNormal, TextColor, TextAlignmentOptions.MidlineLeft);
-            // The switch body lays out to the right of its rect: its right edge is set back by SwitchInset.
-            var fullScreen = Switch(rect, "FullScreen", RightX + RightW - SwitchInset, y + 32f, "Off", "On", desk, "_FullScreenToggled");
+            Text(rect, "FullScreenHint", RightX, y, RightW, 64f, "DESKTOP: STEP INTO THE AREA FOR FULL SCREEN", FontSmall, MutedText, TextAlignmentOptions.MidlineLeft);
 
             var confirm = ConfirmModal(rect, desk, stop);
 
@@ -606,7 +607,6 @@ namespace VVBC.Editor
             Set(desk, "cameraToggles", cameras);
             Set(desk, "resolutionToggles", resolutions);
             Set(desk, "graphicsToggle", graphicsSwitch);
-            Set(desk, "fullScreenToggle", fullScreen);
             Set(desk, "cameraInFrameText", inFrame);
             Set(desk, "cameraInFrameDot", inFrameDot);
             MenuBuilder.TriggerUiShapeColliders(go);

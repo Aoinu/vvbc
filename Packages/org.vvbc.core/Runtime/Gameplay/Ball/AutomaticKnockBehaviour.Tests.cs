@@ -222,7 +222,7 @@ public partial class AutomaticKnockBehaviour
         Assert.AreEqual(200f, LimitSetting(0, 300f));
         Assert.AreEqual(-10f, LimitSetting(1, -40f));
         Assert.AreEqual(85f, LimitSetting(1, 90f));
-        Assert.AreEqual(-170f, LimitSetting(2, 190f), "direction wraps");
+        Assert.AreEqual(180f, LimitSetting(2, 190f), "a direction bound stops at 180");
         Assert.AreEqual(3500f, LimitSetting(3, 9000f));
         Assert.AreEqual(180f, LimitSetting(KnockMath.MaxIndex(KnockMath.SpinRoll), 180f), "a roll bound of 180 is kept");
         Assert.AreEqual(200f, LimitSetting(KnockMath.MaxIndex(KnockMath.Speed), 300f), "a maximum has the same range");
