@@ -648,7 +648,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     private static void PlaceText(TextMeshProUGUI text, float x, float y, float width, float height, float size, Color color, bool midline)
     {
         if (text == null) return;
-        Place(text.rectTransform, x, y, width, height);
+        Place((RectTransform)((Component)text).transform, x, y, width, height);
         StyleText(text, size, color, midline);
     }
 
@@ -656,7 +656,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     private static void PlaceInColumn(TextMeshProUGUI text, float y, float height, float size, Color color)
     {
         if (text == null) return;
-        RectTransform r = text.rectTransform;
+        RectTransform r = (RectTransform)((Component)text).transform;
         r.anchorMin = new Vector2(0f, 1f);
         r.anchorMax = new Vector2(1f, 1f);
         r.pivot = new Vector2(0.5f, 1f);

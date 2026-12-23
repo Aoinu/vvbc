@@ -4,7 +4,7 @@
       "version": "4.4.2"
     },
     "com.tsukimicode.udon-tools": {
-      "version": "0.10.1"
+      "version": "0.11.0"
     },
     "jp.lilxyzw.liltoon": {
       "version": "2.4.1"
@@ -38,7 +38,7 @@
       "dependencies": {}
     },
     "com.tsukimicode.udon-tools": {
-      "version": "0.10.2",
+      "version": "0.11.0",
       "dependencies": {
         "com.vrchat.worlds": ">=3.10.4"
       }

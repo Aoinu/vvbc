@@ -1,6 +1,6 @@
 # ClientSim 自動審判シミュレーション
 
-Unity 2022.3.22f1、Worlds SDK 3.10.6 同梱 ClientSim、TsukimiSharp 0.10.2 用の Editor テスト。ClientSim Net は VVBC のフォーク [Aoinu/ClientSimNet](https://github.com/Aoinu/ClientSimNet) の `0.1.3-vvbc.1`（本家 0.1.3 に、Null トークンの同期、所有権移譲前に届いた新所有者の状態、位置同期のないピックアップをパペットが掴むとき、パペットが持つ自分のコピーの手への追従の 4 修正を加えたもの）を、`Packages/manifest.json` の Git URL で導入する（Unity が Git から取得してロックする。VPM リポジトリの登録は不要で、本家の VPM 版と併用しない）。テストは Assets/VirtualVenueBaseballComponents/Simulation/Editor にあり、org.vvbc.core の利用者には導入されない。
+Unity 2022.3.22f1、Worlds SDK 3.10.6 同梱 ClientSim、TsukimiSharp 0.11.0 用の Editor テスト。ClientSim Net は VVBC のフォーク [Aoinu/ClientSimNet](https://github.com/Aoinu/ClientSimNet) の `0.1.3-vvbc.1`（本家 0.1.3 に、Null トークンの同期、所有権移譲前に届いた新所有者の状態、位置同期のないピックアップをパペットが掴むとき、パペットが持つ自分のコピーの手への追従の 4 修正を加えたもの）を、`Packages/manifest.json` の Git URL で導入する（Unity が Git から取得してロックする。VPM リポジトリの登録は不要で、本家の VPM 版と併用しない）。テストは Assets/VirtualVenueBaseballComponents/Simulation/Editor にあり、org.vvbc.core の利用者には導入されない。
 
 ## 実行
 

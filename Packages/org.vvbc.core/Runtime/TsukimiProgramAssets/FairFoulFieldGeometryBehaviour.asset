@@ -152,7 +152,16 @@ MonoBehaviour:
     0\n    __X13zFairFoulRules__m__BuildFrame___cse_4: %SystemSingle, 0\n    __X13zFairFoulRules__m__BuildFrame___cse_5:
     %SystemSingle, 0\n    __X13zFairFoulRules__m__BuildFrame_ret: %SystemBoolean,
     null\n    __X13zFairFoulRules__m__BuildFrame_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __returnValue:
+    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __recStack_SystemInt32:
+    %SystemInt32Array, null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n   
+    __recGrowSystemObjectArray: %SystemObjectArray, null\n    __recGrowSystemInt32Array:
+    %SystemInt32Array, null\n    __recGrowSystemBooleanArray: %SystemBooleanArray,
+    null\n    __recGrowCap: %SystemInt32, 1024\n    __recGrowDepth: %SystemInt32,
+    0\n    __recGrowSpLimit: %SystemInt32, 989\n    __recGrowFrame: %SystemInt32,
+    34\n    __recGrowEdge: %SystemInt32, 989\n    __recGrowBase: %SystemInt32, 989\n   
+    __recGrowZeros: %SystemInt32, 0\n    __recGrowTotal: %SystemInt32, 0\n    __recGrowCond:
+    %SystemBoolean, null\n    __recGrowJump: %SystemUInt32, 0xFFFFFFFC\n    __recGrowStop:
+    %SystemObjectArray, null\n    __recGrowStopOut: %SystemObject, null\n    __returnValue:
     %SystemObject, null\n    __const_0: %UnityEngineObject, null\n    __const_1:
     %SystemBoolean, null\n    __BuildFrame__SystemSingleArray_intnl_3: %UnityEngineVector3,
     null\n    __BuildFrame__SystemSingleArray_intnl_4: %UnityEngineVector3, null\n   
@@ -167,18 +176,19 @@ MonoBehaviour:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_4:
     %VRCUdonUdonBehaviour, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_5:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6:
-    %VRCUdonUdonBehaviour, null\n    __const_4: %SystemInt32, 1\n    __recStack_SystemInt32:
-    %SystemInt32Array, null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n   
-    __const_5: %SystemString, \"IsActiveZone\"\n    __const_6: %SystemString, \"__IsActiveZone_ret\"\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_7:
+    %VRCUdonUdonBehaviour, null\n    __const_4: %SystemInt32, 1\n    __retaddr_1:
+    %SystemUInt32, 0x0000048C\n    __const_5: %SystemString, \"IsActiveZone\"\n   
+    __const_6: %SystemString, \"__IsActiveZone_ret\"\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_7:
     %SystemObject, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_8:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_9:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10:
-    %VRCUdonUdonBehaviour, null\n    __const_7: %SystemString, \"ZoneKind\"\n   
-    __const_8: %SystemString, \"__ZoneKind_ret\"\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_2: %SystemUInt32, 0x0000138C\n   
+    __const_7: %SystemString, \"ZoneKind\"\n    __const_8: %SystemString, \"__ZoneKind_ret\"\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11:
     %SystemObject, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_12:
     %SystemInt32, 0\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13:
-    %VRCUdonUdonBehaviour, null\n    __const_9: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_0\"\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_3: %SystemUInt32, 0x00002440\n   
+    __const_9: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_0\"\n   
     __const_10: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_1\"\n   
     __const_11: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_2\"\n   
     __const_12: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_3\"\n   
@@ -200,8 +210,9 @@ MonoBehaviour:
     null\n    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_3: %SystemBoolean,
     null\n    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4: %VRCUdonUdonBehaviour,
     null\n    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5: %VRCUdonUdonBehaviour,
-    null\n    __const_16: %SystemString, \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\"\n   
-    __const_17: %SystemString, \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_1\"\n   
+    null\n    __retaddr_4: %SystemUInt32, 0x00003B50\n    __const_16: %SystemString,
+    \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\"\n    __const_17:
+    %SystemString, \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_1\"\n   
     __const_18: %SystemString, \"Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody\"\n   
     __const_19: %SystemObject, null\n    __X13zFairFoulRules__m__BuildFrame_intnl_1:
     %SystemInt32, 0\n    __const_20: %SystemInt32, 16\n    __X13zFairFoulRules__m__BuildFrame_intnl_13:
@@ -231,9 +242,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_33: %SystemInt32, 10\n    __const_34: %SystemInt32,
     11\n    __const_35: %SystemInt32, 12\n    __const_36: %SystemInt32, 13\n    __const_37:
     %SystemInt32, 14\n    __const_38: %SystemInt32, 15\n    __const_39: %SystemBoolean,
-    null\n.data_end\n.code_start\n    .export BuildFrame__SystemSingleArray\n   
-    BuildFrame__SystemSingleArray:\n        PUSH, homePlate\n        PUSH, __const_0\n       
-    PUSH, __BuildFrame__SystemSingleArray___t1\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    null\n    __const_40: %SystemInt32, 10000\n    __const_41: %SystemInt32, 9999\n.data_end\n.code_start\n   
+    .export BuildFrame__SystemSingleArray\n    BuildFrame__SystemSingleArray:\n       
+    PUSH, homePlate\n        PUSH, __const_0\n        PUSH, __BuildFrame__SystemSingleArray___t1\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __BuildFrame__SystemSingleArray___t1\n        JUMP_IF_FALSE, __BuildFrame__SystemSingleArray_L0\n       
     JUMP, __BuildFrame__SystemSingleArray_L1\n    __BuildFrame__SystemSingleArray_L0:\n       
     PUSH, firstBase\n        PUSH, __const_0\n        PUSH, __BuildFrame__SystemSingleArray___t1\n       
@@ -317,7 +329,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t2\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L6\n       
+    PUSH, __retaddr_1\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L6:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -361,7 +380,7 @@ MonoBehaviour:
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -421,12 +440,14 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
     PUSH, __const_5\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
@@ -523,9 +544,9 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t1\n       
     COPY\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L5:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t1\n       
-    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L7\n       
-    JUMP, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L7:\n       
+    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8\n       
+    JUMP, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L9\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t4\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
@@ -534,7 +555,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t6\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10\n       
+    PUSH, __retaddr_2\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -586,15 +614,15 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t4\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t5\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t6\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -654,12 +682,14 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
     PUSH, __const_7\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
@@ -758,6 +788,8 @@ MonoBehaviour:
     PUSH, __const_8\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
+    PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_12\n       
+    COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t7\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t4\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t5\n       
@@ -767,7 +799,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t8\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L11\n       
+    PUSH, __retaddr_3\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L11:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -831,11 +870,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t7\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t8\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -895,11 +934,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_12\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -923,6 +962,8 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
     PUSH, __const_15\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
@@ -1029,7 +1070,7 @@ MonoBehaviour:
     __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
     PUSH, __const_4\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8:\n       
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L9:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_i\n       
     PUSH, __const_4\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_i\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1039,14 +1080,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
-    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10\n       
+    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L13\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_18\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_18\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10:\n       
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L13:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t9\n       
     COPY\n        JUMP, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L2\n   
@@ -1128,8 +1169,17 @@ MonoBehaviour:
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
+    PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody___t0\n       
+    COPY\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_L4\n       
+    PUSH, __retaddr_4\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_L4:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1141,7 +1191,7 @@ MonoBehaviour:
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1165,7 +1215,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1177,6 +1227,8 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
     PUSH, __const_18\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
@@ -1386,12 +1438,51 @@ MonoBehaviour:
     PUSH, __X13zFairFoulRules__m__BuildFrame___cse_5\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __const_39\n        PUSH, __X13zFairFoulRules__m__BuildFrame_ret\n       
     COPY\n        JUMP_INDIRECT, __X13zFairFoulRules__m__BuildFrame_retjump\n       
-    JUMP_INDIRECT, __X13zFairFoulRules__m__BuildFrame_retjump\n.code_end\n"
+    JUMP_INDIRECT, __X13zFairFoulRules__m__BuildFrame_retjump\n    __recGrowBlock:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowZeros\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_40\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
+    __recGrowStop\n        PUSH, __const_3\n        PUSH, __recGrowStopOut\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __recGrowBlockGrow:\n       
+    PUSH, __recSp\n        PUSH, __recGrowEdge\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockDone\n        PUSH,
+    __recGrowCap\n        PUSH, __recGrowCap\n        PUSH, __recGrowCap\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemObjectArray\n        EXTERN,
+    \"SystemObjectArray.__ctor__SystemInt32__SystemObjectArray\"\n        PUSH, __recStack\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recStack\n        COPY\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemInt32Array\n        EXTERN,
+    \"SystemInt32Array.__ctor__SystemInt32__SystemInt32Array\"\n        PUSH, __recStack_SystemInt32\n       
+    PUSH, __recGrowSystemInt32Array\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemInt32Array\n        PUSH, __recStack_SystemInt32\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __recGrowSystemBooleanArray\n       
+    EXTERN, \"SystemBooleanArray.__ctor__SystemInt32__SystemBooleanArray\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recGrowSystemBooleanArray\n       
+    PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemBooleanArray\n        PUSH, __recStack_SystemBoolean\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __const_4\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
+    __recGrowEdge\n        PUSH, __const_41\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
+    __const_41\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
+    __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 8899c1d9979202741b85251eac3d8369, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 7a1dc8587d9693edad4a74ec8879b46d103d2ae9d8830bf6b1743f213dd51dc3
-  compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
+  sourceFingerprint: e2589b15ddb9ad6c9d5c1de235c612242e236d9aab25a17e3f06fd7781378a25
+  compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
   generatedGpuMaterials: []
@@ -1654,7 +1745,16 @@ MonoBehaviour:
     0\n    __X13zFairFoulRules__m__BuildFrame___cse_4: %SystemSingle, 0\n    __X13zFairFoulRules__m__BuildFrame___cse_5:
     %SystemSingle, 0\n    __X13zFairFoulRules__m__BuildFrame_ret: %SystemBoolean,
     null\n    __X13zFairFoulRules__m__BuildFrame_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __returnValue:
+    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __recStack_SystemInt32:
+    %SystemInt32Array, null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n   
+    __recGrowSystemObjectArray: %SystemObjectArray, null\n    __recGrowSystemInt32Array:
+    %SystemInt32Array, null\n    __recGrowSystemBooleanArray: %SystemBooleanArray,
+    null\n    __recGrowCap: %SystemInt32, 1024\n    __recGrowDepth: %SystemInt32,
+    0\n    __recGrowSpLimit: %SystemInt32, 989\n    __recGrowFrame: %SystemInt32,
+    34\n    __recGrowEdge: %SystemInt32, 989\n    __recGrowBase: %SystemInt32, 989\n   
+    __recGrowZeros: %SystemInt32, 0\n    __recGrowTotal: %SystemInt32, 0\n    __recGrowCond:
+    %SystemBoolean, null\n    __recGrowJump: %SystemUInt32, 0xFFFFFFFC\n    __recGrowStop:
+    %SystemObjectArray, null\n    __recGrowStopOut: %SystemObject, null\n    __returnValue:
     %SystemObject, null\n    __const_0: %UnityEngineObject, null\n    __BuildFrame__SystemSingleArray_intnl_0:
     %SystemBoolean, null\n    __BuildFrame__SystemSingleArray_intnl_1: %SystemBoolean,
     null\n    __BuildFrame__SystemSingleArray_intnl_2: %SystemBoolean, null\n   
@@ -1671,18 +1771,19 @@ MonoBehaviour:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_4:
     %VRCUdonUdonBehaviour, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_5:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6:
-    %VRCUdonUdonBehaviour, null\n    __const_4: %SystemInt32, 1\n    __recStack_SystemInt32:
-    %SystemInt32Array, null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n   
-    __const_5: %SystemString, \"IsActiveZone\"\n    __const_6: %SystemString, \"__IsActiveZone_ret\"\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_7:
+    %VRCUdonUdonBehaviour, null\n    __const_4: %SystemInt32, 1\n    __retaddr_1:
+    %SystemUInt32, 0x000004F8\n    __const_5: %SystemString, \"IsActiveZone\"\n   
+    __const_6: %SystemString, \"__IsActiveZone_ret\"\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_7:
     %SystemObject, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_8:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_9:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10:
-    %VRCUdonUdonBehaviour, null\n    __const_7: %SystemString, \"ZoneKind\"\n   
-    __const_8: %SystemString, \"__ZoneKind_ret\"\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_2: %SystemUInt32, 0x000013F8\n   
+    __const_7: %SystemString, \"ZoneKind\"\n    __const_8: %SystemString, \"__ZoneKind_ret\"\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11:
     %SystemObject, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_12:
     %SystemInt32, 0\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13:
-    %VRCUdonUdonBehaviour, null\n    __const_9: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_0\"\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_3: %SystemUInt32, 0x000024AC\n   
+    __const_9: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_0\"\n   
     __const_10: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_1\"\n   
     __const_11: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_2\"\n   
     __const_12: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_3\"\n   
@@ -1712,7 +1813,8 @@ MonoBehaviour:
     %VRCUdonUdonBehaviour, null\n    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_3:
     %SystemBoolean, null\n    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4:
     %VRCUdonUdonBehaviour, null\n    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5:
-    %VRCUdonUdonBehaviour, null\n    __const_16: %SystemString, \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\"\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_4: %SystemUInt32, 0x00003CBC\n   
+    __const_16: %SystemString, \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\"\n   
     __const_17: %SystemString, \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_1\"\n   
     __const_18: %SystemString, \"Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody\"\n   
     __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_6: %SystemInt32,
@@ -1764,9 +1866,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_33: %SystemInt32, 10\n    __const_34: %SystemInt32,
     11\n    __const_35: %SystemInt32, 12\n    __const_36: %SystemInt32, 13\n    __const_37:
     %SystemInt32, 14\n    __const_38: %SystemInt32, 15\n    __const_39: %SystemBoolean,
-    null\n.data_end\n.code_start\n    .export BuildFrame__SystemSingleArray\n   
-    BuildFrame__SystemSingleArray:\n        PUSH, homePlate\n        PUSH, __const_0\n       
-    PUSH, __BuildFrame__SystemSingleArray_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    null\n    __const_40: %SystemInt32, 10000\n    __const_41: %SystemInt32, 9999\n.data_end\n.code_start\n   
+    .export BuildFrame__SystemSingleArray\n    BuildFrame__SystemSingleArray:\n       
+    PUSH, homePlate\n        PUSH, __const_0\n        PUSH, __BuildFrame__SystemSingleArray_intnl_0\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __BuildFrame__SystemSingleArray_intnl_0\n        PUSH, __BuildFrame__SystemSingleArray___t1\n       
     COPY\n        PUSH, __BuildFrame__SystemSingleArray___t1\n        JUMP_IF_FALSE,
     __BuildFrame__SystemSingleArray_L0\n        JUMP, __BuildFrame__SystemSingleArray_L1\n   
@@ -1856,7 +1959,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t2\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t2\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L6\n       
+    PUSH, __retaddr_1\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L6:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1966,6 +2076,8 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
     PUSH, __const_5\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
@@ -2062,9 +2174,9 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t1\n       
     COPY\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L5:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t1\n       
-    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L7\n       
-    JUMP, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L7:\n       
+    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8\n       
+    JUMP, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L9\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t4\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
@@ -2073,7 +2185,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t6\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t6\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10\n       
+    PUSH, __retaddr_2\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2199,6 +2318,8 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
     PUSH, __const_7\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
@@ -2308,7 +2429,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t8\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t8\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L11\n       
+    PUSH, __retaddr_3\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L11:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2464,6 +2592,8 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
     PUSH, __const_15\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
@@ -2572,7 +2702,7 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_14\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
-    COPY\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8:\n       
+    COPY\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L9:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_i\n       
     PUSH, __const_4\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_15\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2586,7 +2716,7 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_17\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
-    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10\n       
+    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L13\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_18\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
@@ -2595,7 +2725,7 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_19\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
-    COPY\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10:\n       
+    COPY\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L13:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t9\n       
     COPY\n        JUMP, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L2\n   
@@ -2692,7 +2822,14 @@ MonoBehaviour:
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody___t0\n       
     COPY\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody___t0\n       
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_L4\n       
+    PUSH, __retaddr_4\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_L4:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2740,6 +2877,8 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
     PUSH, __const_18\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
@@ -3007,7 +3146,46 @@ MonoBehaviour:
     PUSH, __X13zFairFoulRules__m__BuildFrame___cse_5\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __const_39\n        PUSH, __X13zFairFoulRules__m__BuildFrame_ret\n       
     COPY\n        JUMP_INDIRECT, __X13zFairFoulRules__m__BuildFrame_retjump\n       
-    JUMP_INDIRECT, __X13zFairFoulRules__m__BuildFrame_retjump\n.code_end\n"
+    JUMP_INDIRECT, __X13zFairFoulRules__m__BuildFrame_retjump\n    __recGrowBlock:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowZeros\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_40\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
+    __recGrowStop\n        PUSH, __const_3\n        PUSH, __recGrowStopOut\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __recGrowBlockGrow:\n       
+    PUSH, __recSp\n        PUSH, __recGrowEdge\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockDone\n        PUSH,
+    __recGrowCap\n        PUSH, __recGrowCap\n        PUSH, __recGrowCap\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemObjectArray\n        EXTERN,
+    \"SystemObjectArray.__ctor__SystemInt32__SystemObjectArray\"\n        PUSH, __recStack\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recStack\n        COPY\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemInt32Array\n        EXTERN,
+    \"SystemInt32Array.__ctor__SystemInt32__SystemInt32Array\"\n        PUSH, __recStack_SystemInt32\n       
+    PUSH, __recGrowSystemInt32Array\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemInt32Array\n        PUSH, __recStack_SystemInt32\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __recGrowSystemBooleanArray\n       
+    EXTERN, \"SystemBooleanArray.__ctor__SystemInt32__SystemBooleanArray\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recGrowSystemBooleanArray\n       
+    PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemBooleanArray\n        PUSH, __recStack_SystemBoolean\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __const_4\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
+    __recGrowBase\n        PUSH, __const_41\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
+    __const_41\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
+    __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   optAfterUasm: ".data_start\n    homePlate: %UnityEngineTransform, null\n    .export
     homePlate\n    firstBase: %UnityEngineTransform, null\n    .export firstBase\n   
     thirdBase: %UnityEngineTransform, null\n    .export thirdBase\n    ballRadius:
@@ -3146,7 +3324,16 @@ MonoBehaviour:
     0\n    __X13zFairFoulRules__m__BuildFrame___cse_4: %SystemSingle, 0\n    __X13zFairFoulRules__m__BuildFrame___cse_5:
     %SystemSingle, 0\n    __X13zFairFoulRules__m__BuildFrame_ret: %SystemBoolean,
     null\n    __X13zFairFoulRules__m__BuildFrame_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __returnValue:
+    __recStack: %SystemObjectArray, null\n    __recSp: %SystemInt32, 0\n    __recStack_SystemInt32:
+    %SystemInt32Array, null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n   
+    __recGrowSystemObjectArray: %SystemObjectArray, null\n    __recGrowSystemInt32Array:
+    %SystemInt32Array, null\n    __recGrowSystemBooleanArray: %SystemBooleanArray,
+    null\n    __recGrowCap: %SystemInt32, 1024\n    __recGrowDepth: %SystemInt32,
+    0\n    __recGrowSpLimit: %SystemInt32, 989\n    __recGrowFrame: %SystemInt32,
+    34\n    __recGrowEdge: %SystemInt32, 989\n    __recGrowBase: %SystemInt32, 989\n   
+    __recGrowZeros: %SystemInt32, 0\n    __recGrowTotal: %SystemInt32, 0\n    __recGrowCond:
+    %SystemBoolean, null\n    __recGrowJump: %SystemUInt32, 0xFFFFFFFC\n    __recGrowStop:
+    %SystemObjectArray, null\n    __recGrowStopOut: %SystemObject, null\n    __returnValue:
     %SystemObject, null\n    __const_0: %UnityEngineObject, null\n    __const_1:
     %SystemBoolean, null\n    __BuildFrame__SystemSingleArray_intnl_3: %UnityEngineVector3,
     null\n    __BuildFrame__SystemSingleArray_intnl_4: %UnityEngineVector3, null\n   
@@ -3161,18 +3348,19 @@ MonoBehaviour:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_4:
     %VRCUdonUdonBehaviour, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_5:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6:
-    %VRCUdonUdonBehaviour, null\n    __const_4: %SystemInt32, 1\n    __recStack_SystemInt32:
-    %SystemInt32Array, null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n   
-    __const_5: %SystemString, \"IsActiveZone\"\n    __const_6: %SystemString, \"__IsActiveZone_ret\"\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_7:
+    %VRCUdonUdonBehaviour, null\n    __const_4: %SystemInt32, 1\n    __retaddr_1:
+    %SystemUInt32, 0x0000048C\n    __const_5: %SystemString, \"IsActiveZone\"\n   
+    __const_6: %SystemString, \"__IsActiveZone_ret\"\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_7:
     %SystemObject, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_8:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_9:
     %SystemBoolean, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10:
-    %VRCUdonUdonBehaviour, null\n    __const_7: %SystemString, \"ZoneKind\"\n   
-    __const_8: %SystemString, \"__ZoneKind_ret\"\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_2: %SystemUInt32, 0x0000138C\n   
+    __const_7: %SystemString, \"ZoneKind\"\n    __const_8: %SystemString, \"__ZoneKind_ret\"\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11:
     %SystemObject, null\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_12:
     %SystemInt32, 0\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13:
-    %VRCUdonUdonBehaviour, null\n    __const_9: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_0\"\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_3: %SystemUInt32, 0x00002440\n   
+    __const_9: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_0\"\n   
     __const_10: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_1\"\n   
     __const_11: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_2\"\n   
     __const_12: %SystemString, \"__Describe__UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_SystemInt32_p_3\"\n   
@@ -3194,8 +3382,9 @@ MonoBehaviour:
     null\n    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_3: %SystemBoolean,
     null\n    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4: %VRCUdonUdonBehaviour,
     null\n    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5: %VRCUdonUdonBehaviour,
-    null\n    __const_16: %SystemString, \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\"\n   
-    __const_17: %SystemString, \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_1\"\n   
+    null\n    __retaddr_4: %SystemUInt32, 0x00003B50\n    __const_16: %SystemString,
+    \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\"\n    __const_17:
+    %SystemString, \"__Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_1\"\n   
     __const_18: %SystemString, \"Attach__VRCUdonUdonBehaviour_UnityEngineRigidbody\"\n   
     __const_19: %SystemObject, null\n    __X13zFairFoulRules__m__BuildFrame_intnl_1:
     %SystemInt32, 0\n    __const_20: %SystemInt32, 16\n    __X13zFairFoulRules__m__BuildFrame_intnl_13:
@@ -3225,9 +3414,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __const_33: %SystemInt32, 10\n    __const_34: %SystemInt32,
     11\n    __const_35: %SystemInt32, 12\n    __const_36: %SystemInt32, 13\n    __const_37:
     %SystemInt32, 14\n    __const_38: %SystemInt32, 15\n    __const_39: %SystemBoolean,
-    null\n.data_end\n.code_start\n    .export BuildFrame__SystemSingleArray\n   
-    BuildFrame__SystemSingleArray:\n        PUSH, homePlate\n        PUSH, __const_0\n       
-    PUSH, __BuildFrame__SystemSingleArray___t1\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    null\n    __const_40: %SystemInt32, 10000\n    __const_41: %SystemInt32, 9999\n.data_end\n.code_start\n   
+    .export BuildFrame__SystemSingleArray\n    BuildFrame__SystemSingleArray:\n       
+    PUSH, homePlate\n        PUSH, __const_0\n        PUSH, __BuildFrame__SystemSingleArray___t1\n       
+    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __BuildFrame__SystemSingleArray___t1\n        JUMP_IF_FALSE, __BuildFrame__SystemSingleArray_L0\n       
     JUMP, __BuildFrame__SystemSingleArray_L1\n    __BuildFrame__SystemSingleArray_L0:\n       
     PUSH, firstBase\n        PUSH, __const_0\n        PUSH, __BuildFrame__SystemSingleArray___t1\n       
@@ -3311,7 +3501,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t2\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L6\n       
+    PUSH, __retaddr_1\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L6:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3355,7 +3552,7 @@ MonoBehaviour:
     EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t2\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3415,12 +3612,14 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
     PUSH, __const_5\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_6\n       
@@ -3517,9 +3716,9 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t1\n       
     COPY\n    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L5:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t1\n       
-    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L7\n       
-    JUMP, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L7:\n       
+    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8\n       
+    JUMP, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L9\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t4\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
@@ -3528,7 +3727,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t6\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10\n       
+    PUSH, __retaddr_2\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3580,15 +3786,15 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t4\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
+    PUSH, __recStack_SystemInt32\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t5\n       
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t6\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3648,12 +3854,14 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
     PUSH, __const_7\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_10\n       
@@ -3752,6 +3960,8 @@ MonoBehaviour:
     PUSH, __const_8\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
+    PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_12\n       
+    COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t7\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t4\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t5\n       
@@ -3761,7 +3971,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t8\n       
     COPY\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L11\n       
+    PUSH, __retaddr_3\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L11:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3825,11 +4042,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t7\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t8\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3889,11 +4106,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_11\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_12\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_zone\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3917,6 +4134,8 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
     PUSH, __const_15\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_13\n       
@@ -4023,7 +4242,7 @@ MonoBehaviour:
     __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
     PUSH, __const_4\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L8:\n       
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L9:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_i\n       
     PUSH, __const_4\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_i\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -4033,14 +4252,14 @@ MonoBehaviour:
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
-    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10\n       
+    JUMP_IF_FALSE, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L13\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_p_0\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_18\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_count\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_intnl_18\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L10:\n       
+    __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L13:\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t10\n       
     PUSH, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array___t9\n       
     COPY\n        JUMP, __DescribeZones__SystemInt32Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_UnityEngineVector3Array_L2\n   
@@ -4122,8 +4341,17 @@ MonoBehaviour:
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
     EXTERN, \"UnityEngineComponentArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
+    PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody___t0\n       
+    COPY\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
-    COPY\n        PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\n       
+    COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_L4\n       
+    PUSH, __retaddr_4\n        PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n   
+    __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_L4:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -4135,7 +4363,7 @@ MonoBehaviour:
     EXTERN, \"SystemInt32Array.__Set__SystemInt32_SystemInt32__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody___t0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -4159,7 +4387,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_4\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -4171,6 +4399,8 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
     PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
     PUSH, __const_18\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_4\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_4\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __AttachZones__VRCUdonUdonBehaviour_UnityEngineRigidbody_intnl_5\n       
@@ -4380,7 +4610,46 @@ MonoBehaviour:
     PUSH, __X13zFairFoulRules__m__BuildFrame___cse_5\n        EXTERN, \"SystemSingleArray.__Set__SystemInt32_SystemSingle__SystemVoid\"\n       
     PUSH, __const_39\n        PUSH, __X13zFairFoulRules__m__BuildFrame_ret\n       
     COPY\n        JUMP_INDIRECT, __X13zFairFoulRules__m__BuildFrame_retjump\n       
-    JUMP_INDIRECT, __X13zFairFoulRules__m__BuildFrame_retjump\n.code_end\n"
+    JUMP_INDIRECT, __X13zFairFoulRules__m__BuildFrame_retjump\n    __recGrowBlock:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowZeros\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_40\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
+    __recGrowStop\n        PUSH, __const_3\n        PUSH, __recGrowStopOut\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __recGrowBlockGrow:\n       
+    PUSH, __recSp\n        PUSH, __recGrowEdge\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockDone\n        PUSH,
+    __recGrowCap\n        PUSH, __recGrowCap\n        PUSH, __recGrowCap\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemObjectArray\n        EXTERN,
+    \"SystemObjectArray.__ctor__SystemInt32__SystemObjectArray\"\n        PUSH, __recStack\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recStack\n        COPY\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemInt32Array\n        EXTERN,
+    \"SystemInt32Array.__ctor__SystemInt32__SystemInt32Array\"\n        PUSH, __recStack_SystemInt32\n       
+    PUSH, __recGrowSystemInt32Array\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemInt32Array\n        PUSH, __recStack_SystemInt32\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __recGrowSystemBooleanArray\n       
+    EXTERN, \"SystemBooleanArray.__ctor__SystemInt32__SystemBooleanArray\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recGrowSystemBooleanArray\n       
+    PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemBooleanArray\n        PUSH, __recStack_SystemBoolean\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __const_4\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
+    __recGrowEdge\n        PUSH, __const_41\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
+    __const_41\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
+    __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   optBeforeInject:
   - "=deadBallZones\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
   - "=foulPoles\tArrayAlloc\t=UnityEngineTransformArray\t0\t\t\t\t\t"
@@ -4389,6 +4658,7 @@ MonoBehaviour:
   - "=__recStack\tArrayAlloc\t=SystemObjectArray\t1024\t\t\t\t\t"
   - "=__recStack_SystemInt32\tArrayAlloc\t=SystemInt32Array\t1024\t\t\t\t\t"
   - "=__recStack_SystemBoolean\tArrayAlloc\t=SystemBooleanArray\t1024\t\t\t\t\t"
+  - "=__recGrowStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__const_39\tBoolTrue\t\t0\t\t\t\t\t"
   optAfterInject:
   - "=deadBallZones\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
@@ -4398,12 +4668,13 @@ MonoBehaviour:
   - "=__recStack\tArrayAlloc\t=SystemObjectArray\t1024\t\t\t\t\t"
   - "=__recStack_SystemInt32\tArrayAlloc\t=SystemInt32Array\t1024\t\t\t\t\t"
   - "=__recStack_SystemBoolean\tArrayAlloc\t=SystemBooleanArray\t1024\t\t\t\t\t"
+  - "=__recGrowStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__const_39\tBoolTrue\t\t0\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 540
-  optExternAfter: 540
-  optInsnBefore: 2564
-  optInsnAfter: 2348
-  optBytesBefore: 20032
-  optBytesAfter: 18588
+  optExternBefore: 568
+  optExternAfter: 568
+  optInsnBefore: 2719
+  optInsnAfter: 2509
+  optBytesBefore: 21236
+  optBytesAfter: 19832
   optStage: ran
