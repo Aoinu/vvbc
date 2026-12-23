@@ -157,6 +157,10 @@ namespace VVBC.Editor
             var targets = Child(rig, "Targets");
             var focus = Child(targets, "Focus");
             focus.position = ball.transform.position;
+            var focusOut = Child(targets, "FocusOut");
+            focusOut.position = ball.transform.position;
+            var ballLead = Child(targets, "BallLead");
+            ballLead.position = ball.transform.position;
             var batterTarget = Child(targets, "Batter");
             batterTarget.position = BatterAimRight;
             var pitcherTarget = Child(targets, "Pitcher");
@@ -168,7 +172,8 @@ namespace VVBC.Editor
             platePoint.position = new Vector3(0f, 0.5f, 0f);
             var skyAim = Child(targets, "SkyAim");
             skyAim.position = C5Aim;
-            var follow = TargetGroup(targets, "FollowGroup", (ball.transform, 1f, 1f), (focus, 0.5f, 1f));
+            // Equal weights: the director fades a fielder in and out by moving his point from the ball.
+            var follow = TargetGroup(targets, "FollowGroup", (ball.transform, 1f, 1f), (focus, 1f, 0.5f), (focusOut, 1f, 0.5f), (ballLead, 1f, 0.5f));
             var batterGroup = TargetGroup(targets, "BatterGroup", (batterTarget, 1f, 0.45f));
             var pitcherGroup = TargetGroup(targets, "PitcherGroup", (pitcherTarget, 1f, 0.8f));
             var fielderGroup = TargetGroup(targets, "FielderGroup", (fielderTarget, 1f, 1f), (ball.transform, 1f, 1f));
@@ -177,7 +182,7 @@ namespace VVBC.Editor
 
             // The shots, in the order of BroadcastDirectorBehaviour's Shot constants.
             var shotRoot = Child(rig, "Shots");
-            var shots = new CinemachineVirtualCamera[24];
+            var shots = new CinemachineVirtualCamera[25];
             shots[0] = Vcam(shotRoot, "C1", C1Position, C1Aim, C1Fov);
             shots[1] = Vcam(shotRoot, "C2", C2Position, C2Aim, C2Fov);
             shots[2] = Aimed(Vcam(shotRoot, "C2Wide", C2Position, C2Aim, C2WideFov), ball.transform, false);
@@ -186,7 +191,7 @@ namespace VVBC.Editor
             shots[5] = Framed(Vcam(shotRoot, "C1W", C1Position, new Vector3(0f, 0.5f, -20f), 10f), follow, 0.6f, 6f, 14f, false);
             shots[6] = Framed(Vcam(shotRoot, "C3Batter", C3Position, BatterAimRight, 3f), batterGroup, 0.9f, 1.5f, 6f, true);
             shots[7] = Framed(Vcam(shotRoot, "C3Pitcher", C3Position, PitcherAim, 2.4f), pitcherGroup, 0.9f, 1.5f, 6f, true);
-            shots[8] = Framed(Vcam(shotRoot, "C3Plate", C3Position, PlateAim, 10f), plateGroup, 0.7f, 6f, 14f, false);
+            shots[8] = Framed(Vcam(shotRoot, "C3Plate", C3Position, PlateAim, 10f), plateGroup, 0.7f, 6f, 20f, false);
             shots[9] = Aimed(Vcam(shotRoot, "C3PlateWide", C3Position, PlateAim, 14f), platePoint, false);
             shots[10] = Framed(Vcam(shotRoot, "C4Pitcher", C4Position, PitcherAim, 2.4f), pitcherGroup, 0.9f, 1.5f, 6f, true);
             shots[11] = Framed(Vcam(shotRoot, "C4Batter", C4Position, BatterAimLeft, 3f), batterGroup, 0.9f, 1.5f, 6f, true);
@@ -202,6 +207,7 @@ namespace VVBC.Editor
             shots[21] = Vcam(shotRoot, "C12", C12Position, new Vector3(0.6f, 1f, 0.2f), 40f);
             var skyCart = SkyCam(shotRoot, skyAim, out shots[22]);
             shots[23] = InfieldDolly(shotRoot, runnerTarget, runnerGroup);
+            shots[24] = Framed(Vcam(shotRoot, "C1Runner", C1Position, new Vector3(0f, 1.3f, 0f), 2f), runnerGroup, 0.65f, 1f, 6f, false);
             foreach (var shot in shots) shot.m_StandbyUpdate = CinemachineVirtualCameraBase.StandbyUpdateMode.Never;
 
             // Graphics: drawn over the program picture into the same RenderTexture.
@@ -254,6 +260,8 @@ namespace VVBC.Editor
             Set(director, "ball", ball.transform);
             Set(director, "shots", shots);
             Set(director, "focus", focus);
+            Set(director, "focusOut", focusOut);
+            Set(director, "ballLead", ballLead);
             Set(director, "batterTarget", batterTarget);
             Set(director, "pitcherTarget", pitcherTarget);
             Set(director, "fielderTarget", fielderTarget);
@@ -346,7 +354,7 @@ namespace VVBC.Editor
             composer.m_GroupFramingSize = framing;
             composer.m_FramingMode = CinemachineGroupComposer.FramingMode.HorizontalAndVertical;
             composer.m_AdjustmentMode = CinemachineGroupComposer.AdjustmentMode.ZoomOnly;
-            composer.m_FrameDamping = closeUp ? 1f : 0.5f;
+            composer.m_FrameDamping = closeUp ? 1f : 0.8f;
             composer.m_MinimumFOV = minFov;
             composer.m_MaximumFOV = maxFov;
             return vcam;

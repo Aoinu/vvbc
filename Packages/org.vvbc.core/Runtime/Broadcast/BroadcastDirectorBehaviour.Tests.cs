@@ -15,6 +15,8 @@ public partial class BroadcastDirectorBehaviour
     private static readonly Vector3 FoulBall = new Vector3(-30f, 5f, -5f);
     private static readonly Vector3 Bunt = new Vector3(0f, 0.5f, -5f);
 
+    private static bool Near(float expected, float value, float tolerance) { return Mathf.Abs(expected - value) <= tolerance; }
+
     // Contact at `at`, then the zoom: C2 follow on air at at + 1.8.
     private void FollowGroundBall(float at)
     {
@@ -201,14 +203,17 @@ public partial class BroadcastDirectorBehaviour
         Assert.AreEqual(ShotC2Follow, onAir);
         FollowStep(5f, true, Plate);
         Assert.IsFalse(FollowStep(6f, true, Plate));
+        _batterReady = true;
         Due(8f);
         Assert.AreEqual(PhaseIntro, _phase);
         Assert.AreEqual(ShotC3Batter, onAir);
         Assert.AreEqual(GraphicsCaption, _graphicsMode);
-        Due(11f);
+        Due(15.9f);
+        Assert.AreEqual(ShotC3Batter, onAir);
+        Due(16f);
         Assert.AreEqual(ShotC1, onAir);
         Assert.AreEqual(GraphicsCaption, _graphicsMode);
-        PitchReleased(12f);
+        PitchReleased(17f);
         Assert.AreEqual(GraphicsBug, _graphicsMode);
     }
 
@@ -218,6 +223,7 @@ public partial class BroadcastDirectorBehaviour
         BeginAt(0f);
         MatchStep(0f, true, BroadcastRules.MatchInProgress, 1, 0, 5, true);
         _batterLeft = true;
+        _batterReady = true;
         MatchStep(5f, true, BroadcastRules.MatchInProgress, 1, 0, 6, true);
         Assert.AreEqual(ShotC4Batter, onAir);
     }
@@ -232,10 +238,11 @@ public partial class BroadcastDirectorBehaviour
         Assert.AreEqual(PhaseBreak, _phase);
         Assert.AreEqual(ShotC11, onAir);
         Assert.AreEqual(GraphicsFull, _graphicsMode);
+        _batterReady = true;
         Due(10f);
         Assert.AreEqual(ShotC3Batter, onAir);
         Assert.AreEqual(GraphicsCaption, _graphicsMode);
-        Due(13f);
+        Due(18f);
         Assert.AreEqual(ShotC1, onAir);
     }
 
@@ -247,6 +254,7 @@ public partial class BroadcastDirectorBehaviour
         MatchStep(3f, true, BroadcastRules.MatchInProgress, 1, 0, 1, true);
         Assert.AreEqual(ShotC11, onAir);
         Assert.AreEqual(GraphicsFull, _graphicsMode);
+        _batterReady = true;
         Due(7f);
         Assert.AreEqual(ShotC3Batter, onAir);
         PitchReleased(10f);
@@ -267,7 +275,7 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
-    public void AHomeRunKeepsTheStandsTwoSecondsAndFallsBackToC1WithoutABatterRunner()
+    public void AHomeRunKeepsTheStandsThreeSecondsAndFallsBackToC1WithoutABatterRunner()
     {
         BeginAt(-5f);
         Batted(0f, FlyBall, 0);
@@ -275,9 +283,9 @@ public partial class BroadcastDirectorBehaviour
         Due(1.8f);
         HomeRun(5f);
         Assert.AreEqual(PhaseStands, _phase);
-        Due(6.9f);
+        Due(7.9f);
         Assert.AreEqual(ShotC2Follow, onAir);
-        Due(7f);
+        Due(8f);
         Assert.AreEqual(ShotC1, onAir);
     }
 
@@ -286,7 +294,7 @@ public partial class BroadcastDirectorBehaviour
     {
         BeginAt(0f);
         _phase = PhaseDolly;
-        _dollyStart = 10f;
+        _trotStart = 10f;
         _runnerLeftHome = false;
         // Still at home: not his way back yet.
         Assert.IsTrue(HomeRunStep(11f, true, new Vector3(0.5f, 0f, 0.5f)));
@@ -303,7 +311,7 @@ public partial class BroadcastDirectorBehaviour
     {
         BeginAt(0f);
         _phase = PhaseDolly;
-        _dollyStart = 10f;
+        _trotStart = 10f;
         Assert.IsFalse(HomeRunStep(12f, false, Vector3.zero));
         Assert.AreEqual(PhaseIdle, _phase);
     }
@@ -360,5 +368,190 @@ public partial class BroadcastDirectorBehaviour
         Assert.IsFalse(manual);
         BeginAt(3f);
         Assert.AreEqual(ShotC1, onAir);
+    }
+
+    [TsukimiTest]
+    public void TheNextBatterIsAwaitedOnC1UntilHeStandsInTheBox()
+    {
+        BeginAt(0f);
+        MatchStep(0f, true, BroadcastRules.MatchInProgress, 1, 0, 5, true);
+        MatchStep(5f, true, BroadcastRules.MatchInProgress, 1, 0, 6, true);
+        Assert.AreEqual(ShotC1, onAir);
+        Assert.IsTrue(_pendingIntro);
+        Assert.IsTrue(NeedsTick(), "the box is watched");
+        _batterReady = true;
+        Next(9f, false);
+        Assert.AreEqual(PhaseIntro, _phase);
+        Assert.AreEqual(ShotC3Batter, onAir);
+        // The pitch cuts at once, however short the close-up was.
+        PitchReleased(9.5f);
+        Assert.AreEqual(ShotC1, onAir);
+        Assert.IsFalse(NeedsTick());
+    }
+
+    [TsukimiTest]
+    public void AStrikeoutStaysOnC1OneSecondBeforeTheBatterWhoIsOut()
+    {
+        BeginAt(0f);
+        MatchStep(0f, true, BroadcastRules.MatchInProgress, 1, 0, 5, true);
+        PitchReleased(5f);
+        BatterOutStep(6f, 3, 5, true);
+        MatchStep(6f, true, BroadcastRules.MatchInProgress, 1, 0, 6, true);
+        Assert.AreEqual(PhaseOutLead, _phase);
+        Assert.AreEqual(ShotC1, onAir);
+        Assert.AreEqual(3, _pendingOut);
+        Assert.AreEqual(ActNext, _action);
+        Assert.IsTrue(Near(7f, _actionAt, 0.001f));
+        // The same out told again changes nothing.
+        BatterOutStep(6.5f, 3, 5, true);
+        Assert.IsTrue(Near(7f, _actionAt, 0.001f));
+        PitchReleased(6.6f);
+        Assert.AreEqual(0, _pendingOut);
+        Assert.AreEqual(PhaseIdle, _phase);
+    }
+
+    [TsukimiTest]
+    public void TheOutBatterIsShownThreeSecondsAtLeastAndUntilTheNextOneIsInTheBox()
+    {
+        BeginAt(0f);
+        _pendingIntro = true;
+        ShowOutBatter(5f, 3, new Vector3(0.9f, 0f, 0f), false);
+        Assert.AreEqual(ShotC3Batter, onAir);
+        _batterReady = true;
+        Assert.IsTrue(OutBatterStep(7.5f, true, new Vector3(2f, 0f, 2f)));
+        Assert.IsFalse(OutBatterStep(8f, true, new Vector3(2f, 0f, 2f)));
+        Assert.AreEqual(PhaseIntro, _phase);
+    }
+
+    [TsukimiTest]
+    public void TheOutBatterIsShownSixSecondsAtMostThenTheHalfInningEnds()
+    {
+        BeginAt(0f);
+        _pendingBreak = true;
+        _batterLeft = true;
+        ShowOutBatter(5f, 3, new Vector3(-0.9f, 0f, 0f), false);
+        Assert.AreEqual(ShotC4Batter, onAir);
+        Assert.IsTrue(OutBatterStep(10f, true, new Vector3(-3f, 0f, 2f)));
+        Due(10.9f);
+        Assert.AreEqual(PhaseOutBatter, _phase);
+        Due(11f);
+        Assert.AreEqual(ShotC11, onAir);
+        Assert.AreEqual(PhaseBreak, _phase);
+    }
+
+    [TsukimiTest]
+    public void AnOutBatterWhoTeleportsIsNotFollowed()
+    {
+        BeginAt(0f);
+        // Near first base: from the first-base side.
+        ShowOutBatter(5f, 3, new Vector3(-18f, 0f, -18f), false);
+        Assert.AreEqual(ShotC3Batter, onAir);
+        Assert.IsFalse(OutBatterStep(5.5f, true, new Vector3(-30f, 0f, 5f)));
+        Assert.AreEqual(ShotC1, onAir);
+    }
+
+    [TsukimiTest]
+    public void ABatterOutWithNobodyOnBaseEndsThePlayOthersGoOn()
+    {
+        BeginAt(-5f);
+        FollowGroundBall(0f);
+        BatterOutStep(4f, 3, 5, false);
+        Assert.AreEqual(PhaseFollow, _phase);
+        Assert.IsTrue(FollowStep(4.1f, true, new Vector3(-19f, 1f, -19f)));
+        // The runner is out too.
+        BatterOutStep(6f, 3, 5, true);
+        Assert.IsFalse(FollowStep(6.1f, true, new Vector3(-19f, 1f, -19f)));
+        Assert.AreEqual(PhasePlayOver, _phase);
+        Assert.AreEqual(ShotC2Follow, onAir);
+        Assert.IsTrue(Near(8.1f, _actionAt, 0.001f));
+    }
+
+    [TsukimiTest]
+    public void ARecallDuringAPlayCutsToC1AtOnce()
+    {
+        BeginAt(-5f);
+        FollowGroundBall(0f);
+        Recalled(2f);
+        Assert.AreEqual(ShotC1, onAir);
+        Assert.AreEqual(PhaseIdle, _phase);
+        // While the last shot is held.
+        FollowGroundBall(10f);
+        BeginPlayOver(13f);
+        Recalled(13.5f);
+        Assert.AreEqual(ShotC1, onAir);
+        Due(15f);
+        Assert.AreEqual(ShotC1, onAir);
+    }
+
+    [TsukimiTest]
+    public void ARecallDoesNotEndTheHomeRunSequence()
+    {
+        BeginAt(-5f);
+        FollowGroundBall(0f);
+        HomeRun(3f);
+        Recalled(4f);
+        Assert.AreEqual(PhaseStands, _phase);
+        Assert.AreEqual(ShotC2Follow, onAir);
+        _phase = PhaseTrot;
+        Recalled(7f);
+        Assert.AreEqual(PhaseTrot, _phase);
+    }
+
+    [TsukimiTest]
+    public void TheCenterCameraHandsTheBatterRunnerToTheDollyPastSecond()
+    {
+        BeginAt(0f);
+        _phase = PhaseTrot;
+        _trotStart = 10f;
+        Cut(ShotC1Runner, 10f);
+        Assert.AreEqual(CameraC1, BroadcastRules.CameraOfShot(onAir));
+        // A right-handed batter starts on the third-base side.
+        Assert.IsTrue(HomeRunStep(10.5f, true, new Vector3(1.5f, 0f, 0f)));
+        Assert.IsTrue(HomeRunStep(15f, true, new Vector3(-19f, 0f, -19.5f)));
+        Assert.IsTrue(HomeRunStep(19f, true, new Vector3(0f, 0f, -38.5f)));
+        Assert.AreEqual(ShotC1Runner, onAir);
+        Assert.IsTrue(HomeRunStep(19.5f, true, new Vector3(3f, 0f, -36f)));
+        Assert.AreEqual(PhaseDolly, _phase);
+        Assert.AreEqual(ShotC14, onAir);
+    }
+
+    [TsukimiTest]
+    public void TheNearestFielderFadesInAndTheOneBeforeHimOut()
+    {
+        BeginAt(0f);
+        Vector3 camera = new Vector3(-45f, 17.5f, 24f);
+        Vector3 at = new Vector3(0f, 0f, -30f);
+        FrameStep(camera, at, 0.02f);
+        Assert.IsTrue(Near(0f, (_focusPoint - at).magnitude, 0.001f));
+        FadeTo(4, new Vector3(3f, 0f, -30f));
+        FrameStep(camera, at, 0.02f);
+        Assert.IsTrue((_focusPoint - at).magnitude < 0.05f, "no jump");
+        for (int i = 0; i < 10; i++) FrameStep(camera, at, 0.1f);
+        Assert.IsTrue(Near(3f * FielderPull, _focusPoint.x, 0.01f));
+        FadeTo(7, new Vector3(0f, 0f, -34f));
+        Assert.AreEqual(7, _inKey);
+        Assert.AreEqual(4, _outKey);
+        FrameStep(camera, at, 0.5f);
+        Assert.IsTrue(Near(1.5f * FielderPull, _focusOutPoint.x, 0.01f));
+        Assert.IsTrue(Near(-30f - 2f * FielderPull, _focusPoint.z, 0.01f));
+        // A third one waits; the one before comes back from where his fade is.
+        FadeTo(9, new Vector3(9f, 0f, -30f));
+        Assert.AreEqual(7, _inKey);
+        FadeTo(4, new Vector3(3f, 0f, -30f));
+        Assert.AreEqual(4, _inKey);
+        Assert.IsTrue(Near(0.5f, _fade, 0.001f));
+    }
+
+    [TsukimiTest]
+    public void TheLeadRunsAheadOfTheBallAndIgnoresAJump()
+    {
+        BeginAt(0f);
+        Vector3 camera = new Vector3(-45f, 17.5f, 24f);
+        FrameStep(camera, new Vector3(0f, 5f, 0f), 0.02f);
+        for (int i = 1; i <= 60; i++) FrameStep(camera, new Vector3(0f, 5f, -0.4f * i), 0.02f);
+        // 20 m/s.
+        Assert.IsTrue(Near(-24f - 20f * LeadSeconds, _leadPoint.z, 0.05f));
+        FrameStep(camera, new Vector3(0f, 1f, 30f), 0.02f);
+        Assert.IsTrue(Near(30f, _leadPoint.z, 0.001f));
     }
 }

@@ -1524,6 +1524,7 @@ public partial class BallBehaviour
             ",\"st\":" + DiagFixed(Networking.GetServerTimeInSeconds()) + ",\"obs\":" + LocalId() +
             ",\"ball\":\"" + gameObject.name + "\",\"by\":" + caller.playerId + ",\"ownerBefore\":" + before +
             ",\"dropped\":" + (busy ? "true" : "false") + ",\"accepted\":" + _acceptedSequence + ",\"publisher\":" + _acceptedPublisherId + "}");
+        NotifyRecalledListeners();
     }
 
     // Another player recalled the ball: this client's unpublished action and its own hold end
@@ -2002,6 +2003,14 @@ public partial class BallBehaviour
     {
         for (int i = 0; i < _presentationListeners.Length; i++)
             if (_presentationListeners[i] != null) _presentationListeners[i].SendCustomEvent("_OnBallGroundContact");
+    }
+
+    // The ball was recalled into a glove, by this client or by another player (RecallOwner; the
+    // ball itself may arrive a moment later). Local only: nothing is sent for it.
+    private void NotifyRecalledListeners()
+    {
+        for (int i = 0; i < _presentationListeners.Length; i++)
+            if (_presentationListeners[i] != null) _presentationListeners[i].SendCustomEvent("_OnBallRecalled");
     }
 
     // A batted flight (a local contact applied, or a received Hit) is flying with its origin

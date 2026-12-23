@@ -196,14 +196,17 @@ ball/match notification.
 Read only, through existing APIs (public fields preferred over getters, per T# performance rules):
 
 - Ball presentation listener: `_OnBallPitchReleased`, `_OnBallBattedFlightStarted`,
-  `_OnBallGroundContact`, `_OnBallObstacleContact`, `_OnBallPresentationChanged` (possession).
+  `_OnBallGroundContact`, `_OnBallObstacleContact`, `_OnBallPresentationChanged` (possession),
+  `_OnBallRecalled` (2026-12-23: sent locally where the recall is applied, by its own player and,
+  through the existing `RecallOwner` event, on the other clients; nothing new is sent).
   The director follows the **client-local visual ball** transform.
 - Match change listener `_OnMatchChanged`: inning, half, outs, count, runners, batter, score,
   pitch count, phase (live / dead), plate appearance id.
 - Batter side: the `BatterBoxBehaviour.isLeft` of the box the batter stands in.
 - Names: roster player → `VRCPlayerApi.displayName`.
 
-No new cross-Behaviour API is planned.
+Added 2026-12-23: `MatchControllerBehaviour.IsLastBatterOut(playerId)` (is the batter whose plate
+appearance ended last out?). The batter's box is read through the existing `ballQuery.BatterInBox()`.
 
 ## Cameras (v1 catalogue)
 
@@ -238,6 +241,7 @@ default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, n
 | 17 C11 Wide stadium | (0, 40, 58) | (0, 0, −45) | 45° | ≈29 mm | opening, inning breaks, game end |
 | 18 C12 Dirt cam | (0, 0.12, −2.3) | (0.6, 1.0, 0.2) | 40° | ≈33 mm | batter walk-in, slides at home |
 | 19 C13 Sky cam | start (0, 28, 12), dolly over the infield | (0, 0, −35) | 50° | ≈26 mm | long fly balls, inning breaks |
+| 25 C1 Center: batter-runner | same as 01 | batter-runner's chest (dynamic) | 1–6° (dynamic) | — | home run: from the stands shot until he rounds 2B |
 | 20 C14 Infield dolly | on a track inside the diamond, 1.6 m high (see *Home run*) | batter-runner's chest | ≈12–14° (dynamic 8–30°) | ≈100 mm | home-run trot, side to front |
 
 Notes from the previews:
@@ -264,7 +268,10 @@ All are read on the streamer's client from existing state; nothing new is synced
 
 | Input | Source | Used for |
 |---|---|---|
-| Pitch released | ball listener `_OnBallPitchReleased` | force C1 |
+| Pitch released (the ball leaves the pitcher's hand) | ball listener `_OnBallPitchReleased` | force C1 |
+| Recall | ball listener `_OnBallRecalled` | end the play at once |
+| Batter in the box | `BatterInBox()` = the batter of the plate appearance | when the batter close-up may start |
+| Batter out | `IsLastBatterOut` for the batter whose plate appearance ended last | out batter's close-up |
 | Batted flight started | `_OnBallBattedFlightStarted` + ball velocity at that moment | batted-ball class |
 | Ground / obstacle contact | `_OnBallGroundContact`, `_OnBallObstacleContact` | bounce, fence, stands |
 | Possession changed | `_OnBallPresentationChanged` + `IsHeld()` | caught / fielded / thrown |
@@ -302,20 +309,22 @@ smoothly. A shot lasts at least **1.2 s**, except the forced cuts marked ★, wh
 
 | # | Situation (condition) | Shot | Exit |
 |---|---|---|---|
-| 1 | **New plate appearance** (plate appearance id changed) | batter close-up from the batter-side low camera (06 RHB / 10 LHB), batter caption on | 3.0 s → 2 |
+| 1 | **New plate appearance** (plate appearance id changed) **and the batter stands in the batter's box** (2026-12-23; C1 while waiting) | batter close-up from the batter-side low camera (06 RHB / 10 LHB), batter caption on | 8.0 s → 2 |
 | 2 | **Pitcher close-up** | 09 (RHB) / 07 (LHB) | rule 3 |
 | 3 | **Pitcher set**: the pitcher holds the ball within 1.5 m of the pitching plate for 1.0 s | 01 C1 standard (caption off at the first pitch of the appearance) | release |
 | 4 | ★ **Pitch released**, whatever is on air | 01 C1 | 5 or 6 |
 | 5 | **Pitch not hit** (caught by the catcher, or dead ball without contact) | stay on 01 for 1.5 s, then batter close-up 2.5 s, then pitcher close-up until rule 3 | 3 |
 | 6 | **Batted ball** | stay on 01 until **1.5 s after contact or the ball's first bounce (`_OnBallGroundContact`), whichever comes first**. A fence or stands hit before any bounce (`_OnBallObstacleContact`) does not count: the cut then waits for 1.5 s (decided 2026-12-16); then the class's follow shot, opening wide and zooming in (see *Entry zoom*). A batted ball is never cut away from before that | 7–10 |
 | 7 | **Fly to the outfield**: class fly / line drive, `D ≥ 60 m`, ball descending, 1.5 s before the predicted landing | fielder close-up from the side camera: 13 C7 (`φ < −15°`), 14 C8 (`φ > 15°`), else stay on 05 | catch → 9 |
-| 8 | **Home run** (`_OnHomeRun`) | the stands for 2 s, then the batter-runner on 20 C14 infield dolly to home (see *Home run*); full profile adds the batting-team dugout and the pitcher after he touches home | 1 |
+| 8 | **Home run** (`_OnHomeRun`) | the stands for 3 s, then the batter-runner from center (25 C1) until he rounds 2B, then on 20 C14 infield dolly to home (see *Home run*); full profile adds the batting-team dugout and the pitcher after he touches home | 1 |
 | 9 | **Caught or fielded, play continues** (a runner is still advancing) | follow shot framing the holder and the base the runners head to | throw → 10 |
 | 10 | **Throw** (ball leaves a fielder's hand) | follow the ball with its target base in frame; ★ when the target is home and the ball is within 25 m of home or a runner within 10 m of home: 08 C3 play at the plate | play ends → 11 |
 | 11 | **Play over** (dead ball, or the pitcher holds the ball on the mound) | hold the last shot 1.5 s; if runs scored: 15 / 16 batting-team dugout 2.5 s | new appearance → 1, same batter → 5 |
 | 12 | **Steal / throw to 2B** (the catcher throws toward 2B after a pitch) | 03 C1W center wide | play over → 11 |
 | 13 | **Pickoff** (the pitcher throws to a base) | 11 C5 High home framing pitcher and that base | play over → 11 |
 | 14 | **Third out / half inning ends** | hold 1.5 s, then 17 C11 wide 4 s (score bug in full form), then 19 C13 sky cam drift 6 s | next appearance → 1 |
+| 17 | **Batter out** (see *Batter who is out*) | his close-up, 3–6 s | next batter in the box, or 14 |
+| 18 | ★ **Recall** during a play (not during a home run) | whatever is next, normally 01 C1 | — |
 | 15 | **Game start / game end** | 17 C11 wide | — |
 | 16 | **Cutaway** (variety) | 15 / 16 dugout or 12 C6 on a fielder, only during rule 5 when the ball is not with the pitcher on the mound | rule 3 always wins |
 
@@ -333,16 +342,48 @@ pitcher / batter, dugouts, wide) do not track except the close-ups below.
 | 11 C5 follow | ball (1.0) + focus (0.5) | 10 % / 60 % | 0.3 s / 0.5 s | 0.25 s | same, vFOV 10–40° |
 | 12 / 13 / 14 fielder close-up | fielder (1.0) + ball (1.0) | 15 % / 70 % | 0.4 s / 0.4 s | 0.1 s | group 60 % of height, vFOV 3–12°; ball out of frame for 0.5 s → back to the follow shot |
 | 03 C1W | ball (1.0) + target base (1.0) | 15 % / 70 % | 0.5 s / 0.5 s | 0 | vFOV 6–14° |
-| 08 play at the plate | home plate (1.0) + runner (0.7) + ball (0.7) | 20 % / 80 % | 0.3 s / 0.3 s | 0 | vFOV 6–14° |
+| 08 play at the plate | home plate (1.0) + runner (0.7) + ball (0.7) | 20 % / 80 % | 0.3 s / 0.3 s | 0 | vFOV 6–20° (2026-12-23) |
 | runner (C3 / C4) | runner's head | 10 % / 50 % | 0.2 s / 0.6 s | 0.2 s | runner's body 50 % of the frame height |
 | batter / pitcher close-up (06, 07, 09, 10) | the player's head | 20 % / 80 % | 1.0 s / 1.0 s | 0 | fixed vFOV (table above), distance-corrected so the chest-up framing holds if the player moves |
 
 The **focus** of a follow shot is, in order: the predicted landing point while a batted ball
 flies (landing indicator), the nearest fielder to the ball on the ground, the target base of a throw.
+(As built the focus is always the nearest fielder; see *Follow framing*.)
 
 Look-ahead puts the ball behind the frame's center in its direction of travel, leaving room ahead.
 
-#### Home run (decided 2026-12-16)
+#### Follow framing (2026-12-23)
+
+Udon cannot change a target group's weights or a composer, so the director moves the group's
+members every frame while the ball is followed (`_Frame`):
+
+- **Fielder change**: the new fielder fades in and the last one fades out over **1 s** (ease
+  in-out). A member's weight is emulated by its position: at weight 0 it lies on the ball, at
+  weight 1 at 0.67 of the way from the ball to the fielder.
+- **The ball stays in the picture**: the fielder's point is limited to 20° from the ball as seen
+  from the camera (8° for C1W), so at the zoom limit the fielder leaves the frame, not the ball.
+- **Lead**: a third point leads the ball by 0.25 s of its smoothed velocity, 8 m at most.
+- **Zoom damping 0.8 s** on the frame size (close-ups 1 s). Cinemachine damping is the time to 1 %
+  of the difference: 0.8 s has a time constant of about 0.17 s, so the fade does most of the smoothing.
+- **Weak contact** on C3 (widest vFOV 20°) also hands over to C2Follow when the ball is 24° from
+  home plate as seen from C3, before both stop fitting.
+- **A shot starts on its target**: its virtual camera is disabled and enabled just before it goes on
+  air, so that Cinemachine drops the pose it had when it was last on air and does not swing over.
+
+#### Batter who is out (2026-12-23)
+
+| Case | Shots |
+|---|---|
+| Strikeout | C1 for 1 s, then the batter's close-up |
+| Ground out, fly out | the play's shot is held 2 s, then the batter's close-up |
+| Third out | as above, before the wide shot of rule 14 |
+| Only another runner is out | none |
+
+The close-up (06 / 10, from the side he is on) lasts at least 3 s, until the next batter stands
+in the box, 6 s at most. It ends at once when he left or moved over 10 m within a tick
+(teleported). With runners on base the play first has to end (rule 11). A pitch always cuts to C1.
+
+#### Home run (decided 2026-12-16, sequence changed 2026-12-23)
 
 Both profiles. "Dolly" here is a Cinemachine tracked dolly of the world camera, not the
 VRChat Camera Dolly API.
@@ -350,9 +391,12 @@ VRChat Camera Dolly API.
 1. **Trigger**: `_OnHomeRun`, which `MatchPresentationBehaviour` already sends locally on every
    client to its `homeRunReceivers` when the calls meet a home-run award. The director is added
    to that list in Ballpark (scene wiring, no API change). Until then the follow shot keeps the ball.
-2. **Stands, 2.0 s** from the trigger: the follow camera stays on the ball's landing area in the
+2. **Stands, 3.0 s** from the trigger: the follow camera stays on the ball's landing area in the
    stands (the last ball position if the ball is gone).
-3. **Cut to 20 C14 infield dolly** following the **batter-runner only** (runners ahead are not followed):
+   Then **25 C1, the batter-runner from center**, his body 65 % of the frame height, until he has
+   passed 1B and rounded 2B (his way is also tracked during the stands shot). A recall does not
+   end the sequence. Outside a match there is no batter-runner: straight to C1.
+3. **Cut to 20 C14 infield dolly** once he has rounded 2B, following the **batter-runner only** (runners ahead are not followed):
    - Track: a closed smooth path inside the diamond, the base square scaled by 0.6 toward the
      diamond center (0, 0, −19.4): (0, −7.8) home side, (−11.4, −19.4) 1B side,
      (0, −31.0) 2B side, (11.4, −19.4) 3B side, corners rounded (≈3 m), lens 1.6 m high.
@@ -367,7 +411,7 @@ VRChat Camera Dolly API.
      (≈12–14° at the preview's 12 m), limits 8–30°.
 4. **End**: he touches home (within 1.5 m of the plate, or the run is recorded for him) → hold
    1.5 s → C1 (full profile: dugout, pitcher). Fallback to C1 if he is not found (not a player,
-   left the instance) or has not reached home 40 s after the cut. **A pitch release (`_OnBallPitchReleased`) at any point of this sequence (stands, dolly or the hold) cuts to C1 at once** (rule 4 always wins).
+   left the instance) or has not reached home 40 s after the stands shot. **A pitch release (`_OnBallPitchReleased`) at any point of this sequence (stands, center, dolly or the hold) cuts to C1 at once** (rule 4 always wins).
 
 #### Entry zoom (decided 2026-12-16)
 
@@ -384,7 +428,7 @@ until the ball and the nearest fielder fill the frame:
    apart the shot zooms out again (zoom damping 0.8 s).
 
 The nearest fielder is re-chosen at 10 Hz with a 2 m hysteresis, so the framing does not jump
-between two fielders at similar distances.
+between two fielders at similar distances. A change of fielder is faded (see *Follow framing*).
 
 ### Composition (構図)
 
@@ -402,7 +446,8 @@ between two fielders at similar distances.
 ### Cost
 
 The director decides on events and at **10 Hz** while a dynamic shot is on air (proxy target
-positions, the rules' distance checks); Cinemachine does the per-frame aiming natively. Player
+positions, the rules' distance checks); Cinemachine does the per-frame aiming natively. Only while
+the ball or a batter-runner is followed the director also moves the framing points every frame. Player
 positions are read only for the targets of the current shot. Nothing runs while the broadcast is off.
 
 ### Switching frequency: low profile first (decided 2026-12-16)
@@ -414,21 +459,23 @@ are the full set; the low profile is the default and every extra cut is a direct
 | Rule | Low profile (v1 default) | Full (later) |
 |---|---|---|
 | Minimum shot length | **2.0 s** | 1.2 s |
-| 1 New plate appearance | batter close-up 3.0 s with caption, then **straight to C1** (no pitcher close-up) | batter → pitcher → C1 |
+| 1 New plate appearance | once he is in the batter's box: batter close-up 8.0 s with caption, then **straight to C1** (no pitcher close-up) | batter → pitcher → C1 |
 | 2 / 3 Pitcher close-up, pitcher set | skipped; C1 stays on air between pitches | as above |
 | 5 Pitch not hit | **stay on C1** | C1 1.5 s → batter → pitcher → C1 |
 | 6 Batted ball | C1 until 1.5 s or the first bounce, then the follow shot with the entry zoom | same |
 | 7 Fielder close-up on outfield flies | **off**: stay on the follow shot | on |
-| 8 Home run | stands 2 s → **C14 dolly on the batter-runner** → C1 1.5 s after he touches home | + dugout, pitcher |
+| 8 Home run | stands 3 s → batter-runner from center (C1) → from 2B on **C14 dolly** → C1 1.5 s after he touches home | + dugout, pitcher |
 | 9 / 10 Throws | **stay on the follow shot** (ball + target base); no cut to the play at the plate | cut to 08 near home |
 | 11 Play over | hold 2.0 s, then C1 (no dugout on runs) | dugout on runs |
 | 12 / 13 Steal, pickoff | **stay on C1** (zooming out is not a cut) | C1W / C5 |
 | 14 Half inning ends | C11 wide 4 s with the full score bug, then C1 (no sky cam) | C11 → C13 |
 | 15 Game start / end | C11 | same |
+| 17 Batter out | close-up 3–6 s (after a strikeout C1 1 s first) | same |
+| 18 Recall | cut to what is next at once | same |
 | 16 Cutaways | **off** | allowed (frequency to be decided) |
 
 Per plate appearance this gives two cuts without a batted ball (into the batter close-up and
-back to C1) and four with one (plus C1 → follow → C1).
+back to C1) and four with one (plus C1 → follow → C1); an out batter's close-up adds one or two.
 
 ## Manual mode
 
