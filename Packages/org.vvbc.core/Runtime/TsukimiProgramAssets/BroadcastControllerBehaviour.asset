@@ -4160,7 +4160,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 4964f52c38fe59545aa73fe790482a14, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 976d2b01b88d3c7e48e9d129258a8c65c6694608ac54da3724715d7463399d07
+  sourceFingerprint: f50fdc67850f1d6b4f23db83406790c79552c01b72fd00200a97265c3362a422
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -12676,7 +12676,7 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   optBeforeInject:
-  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t25\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15\x01Int32:=1"
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BroadcastControllerBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=graphicsOn\tBoolTrue\t\t0\t\t\t\t\t"
@@ -12711,7 +12711,7 @@ MonoBehaviour:
   - "=__const_48\tBoolTrue\t\t0\t\t\t\t\t"
   - "=__const_67\tEnumConst\t=UnityEngineRenderTextureFormat\t0\t\tInt32:=0\t\t\t"
   optAfterInject:
-  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t24\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15"
+  - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t25\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15\x01Int32:=1"
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BroadcastControllerBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=graphicsOn\tBoolTrue\t\t0\t\t\t\t\t"
